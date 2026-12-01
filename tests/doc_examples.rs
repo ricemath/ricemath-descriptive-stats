@@ -51,24 +51,24 @@ fn readme_sections_and_example_match() {
         "## Accuracy and validation",
         "## Citations and licence",
     ] {
-        let (_, tail) = remaining.split_once(heading).unwrap_or_else(|| {
-            assert!(false, "missing or misplaced heading: {heading}");
-            ("", "")
-        });
+        let split = remaining.split_once(heading);
+        assert!(split.is_some(), "missing or misplaced heading: {heading}");
+        let (_, tail) = split.unwrap_or_default();
         remaining = tail;
     }
     let examples: Vec<_> = readme.split("```rust\n").skip(1).collect();
     assert_eq!(examples.len(), 1);
     for example in examples {
-        let Some((body, _)) = example.split_once("```") else {
-            assert!(false, "unclosed Rust example");
-            continue;
-        };
+        let split = example.split_once("```");
+        assert!(split.is_some(), "unclosed Rust example");
+        let (body, _) = split.unwrap_or_default();
         assert_eq!(body.lines().count(), 10);
-        let copied = body
-            .lines()
-            .map(|line| format!("    {line}\n"))
-            .collect::<String>();
+        let mut copied = String::new();
+        for line in body.lines() {
+            copied.push_str("    ");
+            copied.push_str(line);
+            copied.push('\n');
+        }
         assert!(include_str!("doc_examples.rs").contains(&copied));
     }
 }
