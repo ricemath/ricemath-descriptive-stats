@@ -1,9 +1,7 @@
 //! Robust location: the trimmed mean, the winsorized mean and the Hodges-Lehmann estimator.
 //! (The median is in `crate::order`.)
 //!
-//! Status: planned. Row `ROBUST-LOCATION` writes this module and its test file
-//! `tests/location.rs`, and sets `status: implemented` in `spec/location.yaml`. Nothing else
-//! is in this file yet.
+//! Row `ROBUST-LOCATION`; replay and property tests are in `tests/location.rs`.
 //!
 //! Functions to write (keep each signature exactly):
 //!
@@ -37,3 +35,147 @@
 //! The `x` column: scipy `trim_mean` and `mstats.winsorize(...).mean()` (their cut count is
 //! formed in float64, so they differ from the exact `k` at some proportions; the generator
 //! dropped those values), numpy median of the Walsh averages.
+
+use crate::error::{Error, check_data, check_len, check_proportion, invalid, value};
+use crate::float::Float;
+use crate::order::{median, sort_values};
+use crate::support::{Sum, floor_product, midpoint};
+
+/// The mean after removing `k = floor(n * proportion)` observations from each end.
+/// The product is exact for the binary value of `proportion`.
+///
+/// Sorts the caller's `data` slice ascending in place. Requires nonempty finite data
+/// with a length exactly countable in `T`, and finite `0 <= proportion < 1/2`.
+/// No scratch is needed.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"data"` for invalid data, then `"proportion"` for an
+/// invalid cut proportion. [`Error::NoValue`] indicates a nonfinite result.
+///
+/// # Example
+///
+/// ```
+/// let mut data = [100.0_f64, 1.0, 3.0, 2.0];
+/// let result = ricemath_stats::location::trimmed_mean(&mut data, 0.25).unwrap();
+/// assert!((result - 2.5).abs() < 1e-14);
+/// ```
+pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error> {
+    let n = check_data("data", data, 1)?;
+    check_proportion("proportion", proportion)?;
+    sort_values(data)?;
+    let (k, _, _) = floor_product(n, proportion);
+    let cut = cut_index(k);
+    let inner = data.get(cut..data.len() - cut).unwrap_or_default();
+    value(location_mean(inner.iter().copied(), n - T::TWO * k))
+}
+
+/// The mean with the `k = floor(n * proportion)` values at each end replaced by the
+/// nearest retained value. The cut count uses the exact binary product.
+///
+/// Sorts the caller's `data` slice ascending in place. Requires nonempty finite data
+/// with a length exactly countable in `T`, and finite `0 <= proportion < 1/2`.
+/// No scratch is needed.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"data"` for invalid data, then `"proportion"` for an
+/// invalid cut proportion. [`Error::NoValue`] indicates a nonfinite result.
+///
+/// # Example
+///
+/// ```
+/// let mut data = [100.0_f64, 1.0, 3.0, 2.0];
+/// let result = ricemath_stats::location::winsorized_mean(&mut data, 0.25).unwrap();
+/// assert!((result - 2.5).abs() < 1e-14);
+/// ```
+pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error> {
+    let n = check_data("data", data, 1)?;
+    check_proportion("proportion", proportion)?;
+    sort_values(data)?;
+    let (k, _, _) = floor_product(n, proportion);
+    let cut = cut_index(k);
+    let inner = data.get(cut..data.len() - cut).unwrap_or_default();
+    let lower = inner.first().copied().unwrap_or(T::NAN);
+    let upper = inner.last().copied().unwrap_or(T::NAN);
+    let values = core::iter::repeat_n(lower, cut)
+        .chain(inner.iter().copied())
+        .chain(core::iter::repeat_n(upper, cut));
+    value(location_mean(values, n))
+}
+
+/// The median of the `n * (n + 1) / 2` Walsh averages `(data[i] + data[j]) / 2`,
+/// for `i <= j`, using midpoints that avoid overflow.
+///
+/// Requires nonempty finite data whose length is exactly countable in `T`.
+/// Writes and sorts the first `n * (n + 1) / 2` elements of caller `scratch`;
+/// any surplus scratch and the input data remain unchanged.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"data"` for invalid data or an overflowing Walsh
+/// count, then `"scratch"` if the scratch slice is too short. The Walsh count must
+/// also be exactly countable in `T` for the median.
+///
+/// # Example
+///
+/// ```
+/// let mut scratch = [0.0_f64; 6];
+/// let result = ricemath_stats::location::hodges_lehmann(&[1.0, 2.0, 3.0], &mut scratch);
+/// assert_eq!(result.unwrap(), 2.0);
+/// ```
+pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
+    check_data("data", data, 1)?;
+    let n = data.len();
+    // Divide the even factor first so a representable triangular count is accepted.
+    let next = n
+        .checked_add(1)
+        .ok_or_else(|| invalid("data", "Walsh count overflows"))?;
+    let need = if n % 2 == 0 {
+        (n / 2).checked_mul(next)
+    } else {
+        n.checked_mul(next / 2)
+    }
+    .ok_or_else(|| invalid("data", "Walsh count overflows"))?;
+    check_len("scratch", scratch.len(), need)?;
+    let work = scratch.get_mut(..need).unwrap_or_default();
+    let mut output = work.iter_mut();
+    for (i, &x) in data.iter().enumerate() {
+        for &y in data.iter().skip(i) {
+            if let Some(slot) = output.next() {
+                *slot = midpoint(x, y);
+            }
+        }
+    }
+    median(work)
+}
+
+/// Converts an exact floating cut count to an index without a numeric cast.
+fn cut_index<T: Float>(k: T) -> usize {
+    let mut count = T::ZERO;
+    let mut index = 0;
+    while count < k {
+        count = count + T::ONE;
+        index += 1;
+    }
+    index
+}
+
+/// A corrected two-pass mean in units of the largest magnitude, avoiding overflow
+/// in both partial sums and deviations of opposite-sign finite inputs.
+fn location_mean<T: Float>(values: impl Iterator<Item = T> + Clone, n: T) -> T {
+    let scale = values.clone().fold(T::ZERO, |s, x| s.max(x.abs()));
+    if scale <= T::ZERO {
+        return T::ZERO;
+    }
+    let mut total = Sum::new();
+    for x in values.clone() {
+        total.add(x / scale);
+    }
+    let mean = total.value() / n;
+    let mut correction = Sum::new();
+    for x in values {
+        correction.add(x / scale - mean);
+    }
+    (mean + correction.value() / n) * scale
+}
