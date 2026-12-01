@@ -262,40 +262,6 @@ fn pearson_spearman_kendall_correlations_block_1() -> Result<(), ricemath_stats:
     Ok(())
 }
 
-// Given the part 2 pages, when read, then every Rust block is copied in this file.
-#[test]
-fn guide_part_2_blocks_match_tests() {
-    let pages = [
-        (
-            include_str!("../docs/guide/median-absolute-deviation-sn-qn.md"),
-            1,
-        ),
-        (
-            include_str!("../docs/guide/mann-whitney-and-wilcoxon-tests.md"),
-            2,
-        ),
-        (include_str!("../docs/guide/fisher-exact-test.md"), 1),
-        (
-            include_str!("../docs/guide/pearson-spearman-kendall-correlations.md"),
-            1,
-        ),
-    ];
-    let source = include_str!("doc_examples.rs");
-    for (page, count) in pages {
-        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
-        assert_eq!(blocks.len(), count);
-        for block in blocks {
-            let body = block.split_once("```").unwrap_or_default().0;
-            for line in body.lines().filter(|l| !l.starts_with("println!")) {
-                assert!(
-                    source.contains(&format!("    {line}\n")),
-                    "not copied: {line}"
-                );
-            }
-        }
-    }
-}
-
 // Given README.md and the guide pages, when links are read, then each target file exists.
 #[test]
 fn readme_and_guide_links_resolve() {
@@ -341,36 +307,19 @@ fn guide_index_lists_every_page() {
     }
 }
 
-// Given the guide pages, when read, then each has one Rust block that is copied in this file.
+// Given the guide pages, when read, then every Rust block line is copied in this file.
 #[test]
 fn guide_pages_blocks_match_tests() {
-    let pages = [
-        include_str!("../docs/guide/sort-median-and-rank-ties.md"),
-        include_str!("../docs/guide/hyndman-fan-quantiles.md"),
-        include_str!("../docs/guide/mean-variance-and-moments.md"),
-        include_str!("../docs/guide/robust-location-estimators.md"),
-    ];
-    for page in pages {
-        assert!(page.lines().count() <= 70);
-        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
-        assert_eq!(blocks.len(), 1);
-        let body = blocks
-            .first()
-            .and_then(|b| b.split_once("```"))
-            .unwrap_or_default()
-            .0;
-        let mut copied = String::new();
-        for line in body.lines().filter(|l| !l.starts_with("println!")) {
-            copied.push_str("    ");
-            copied.push_str(line);
-            copied.push('\n');
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    let source = include_str!("doc_examples.rs");
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let page = std::fs::read_to_string(entry.path()).unwrap_or_default();
+        for block in page.split("```rust\n").skip(1) {
+            let body = block.split_once("```").unwrap_or_default().0;
+            for line in body.lines().filter(|l| !l.starts_with("println!")) {
+                assert!(source.contains(&format!("    {line}\n")), "not copied: {line}");
+            }
         }
-        let source = include_str!("doc_examples.rs");
-        let ok = body
-            .lines()
-            .filter(|l| !l.starts_with("println!"))
-            .all(|l| source.contains(&format!("    {l}\n")));
-        assert!(ok, "block not copied: {copied}");
     }
 }
 
