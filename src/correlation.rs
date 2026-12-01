@@ -1,9 +1,7 @@
 //! Correlation coefficients: Pearson's r, Spearman's rho and Kendall's tau-b (coefficients
 //! only; the p-values need the t distribution and come in 0.2).
 //!
-//! Status: planned. Row `CORRELATION` writes this module and its test file
-//! `tests/correlation.rs`, and sets `status: implemented` in `spec/correlation.yaml`.
-//! Nothing else is in this file yet.
+//! Row `CORRELATION`. Tests: `tests/correlation.rs`. Spec: `spec/correlation.yaml`.
 //!
 //! Functions to write (keep each signature exactly):
 //!
@@ -37,3 +35,161 @@
 //! - Results through `crate::error::value`.
 //!
 //! The `x` column: scipy `pearsonr`, `spearmanr`, `kendalltau` (`variant='b'`).
+
+use crate::error::{Error, check_data, check_len, invalid, no_value, value};
+use crate::float::Float;
+use crate::support::{Sum, count_of, sorted_rank};
+
+/// Pearson's `r = sum(dx dy) / (sqrt(sum(dx²)) sqrt(sum(dy²)))`,
+/// using corrected two-pass means and clamping to `[-1, 1]`.
+/// Requires at least two finite values in each slice, equal lengths and exact counts.
+/// Does not sort the inputs or require scratch storage.
+/// # Errors
+/// Returns `InvalidInput` for invalid `x`, then invalid `y`; `NoValue` for
+/// zero variance or a nonfinite result.
+/// # Example
+/// ```
+/// let r = ricemath_stats::correlation::pearson(&[1.0_f64, 2.0], &[3.0, 5.0])?;
+/// assert!((r - 1.0).abs() <= 4.0 * f64::EPSILON);
+/// # Ok::<(), ricemath_stats::Error>(())
+/// ```
+pub fn pearson<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
+    let n = check_pair(x, y)?;
+    let mx = center(x, n);
+    let my = center(y, n);
+    let (mut cross, mut xx, mut yy) = (Sum::new(), Sum::new(), Sum::new());
+    for (&a, &b) in x.iter().zip(y) {
+        let dx = a - mx;
+        let dy = b - my;
+        cross.add(dx * dy);
+        xx.add(dx * dx);
+        yy.add(dy * dy);
+    }
+    let (sxy, sxx, syy) = (cross.value(), xx.value(), yy.value());
+    if sxx == T::ZERO || syy == T::ZERO {
+        return Err(no_value("zero variance"));
+    }
+    // Equal factors simplify exactly, preserving unit correlation of identical ranks.
+    let denominator = if sxx == syy {
+        sxx
+    } else {
+        sxx.sqrt() * syy.sqrt()
+    };
+    bounded(sxy / denominator)
+}
+
+fn check_pair<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
+    let n = check_data("x", x, 2)?;
+    if y.len() != x.len() {
+        return Err(invalid("y", "must have the same length as x"));
+    }
+    check_data("y", y, 2)?;
+    Ok(n)
+}
+
+fn center<T: Float>(data: &[T], n: T) -> T {
+    let mut sum = Sum::new();
+    for &v in data {
+        sum.add(v);
+    }
+    let mean = sum.value() / n;
+    let mut correction = Sum::new();
+    for &v in data {
+        correction.add(v - mean);
+    }
+    mean + correction.value() / n
+}
+
+fn bounded<T: Float>(r: T) -> Result<T, Error> {
+    // Check before clamping: a NaN must not become a finite endpoint.
+    let r = value(r)?;
+    value(r.max(-T::ONE).min(T::ONE))
+}
+
+/// Spearman's rho: Pearson's correlation of tie-averaged ranks.
+/// Requires equal slice lengths, at least two finite values and exact counts.
+/// Uses at least `3 * x.len()` scratch elements; sorts a copy in the first
+/// `x.len()` elements of the caller's scratch, leaving both inputs unchanged.
+/// # Errors
+/// Returns `InvalidInput` for invalid `x`, `y`, then insufficient `scratch`;
+/// `NoValue` for constant ranks or a nonfinite result.
+/// # Example
+/// ```
+/// let r = ricemath_stats::correlation::spearman(
+///     &[1.0_f64, 3.0, 2.0], &[2.0, 6.0, 4.0], &mut [0.0; 9])?;
+/// assert_eq!(r, 1.0);
+/// # Ok::<(), ricemath_stats::Error>(())
+/// ```
+pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
+    check_pair(x, y)?;
+    let n = x.len();
+    let need = n
+        .checked_mul(3)
+        .ok_or_else(|| invalid("scratch", "length overflow"))?;
+    check_len("scratch", scratch.len(), need)?;
+    let (sorted, ranks) = scratch.split_at_mut(n);
+    let (rx, rest) = ranks.split_at_mut(n);
+    let (ry, _) = rest.split_at_mut(n);
+    sorted.copy_from_slice(x);
+    sorted.sort_unstable_by(T::total_cmp);
+    for (rank, &v) in rx.iter_mut().zip(x) {
+        *rank = sorted_rank(sorted, v);
+    }
+    sorted.copy_from_slice(y);
+    sorted.sort_unstable_by(T::total_cmp);
+    for (rank, &v) in ry.iter_mut().zip(y) {
+        *rank = sorted_rank(sorted, v);
+    }
+    pearson(rx, ry)
+}
+
+/// Kendall's `tau_b = (nc - nd) / (sqrt(n0 - n1) sqrt(n0 - n2))`.
+/// Here `nc`, `nd` count concordant/discordant pairs; `n1`, `n2` count ties
+/// in each input and `n0 = n (n - 1) / 2`. Runs in quadratic time.
+/// Requires equal lengths, at least two finite values and an exact pair count.
+/// Does not sort the inputs or require scratch storage.
+/// # Errors
+/// Returns `InvalidInput` for invalid `x`, then `y`, then an inexact pair count
+/// (named `x`); `NoValue` for a constant input or a nonfinite result.
+/// # Example
+/// ```
+/// assert_eq!(ricemath_stats::correlation::kendall_tau_b(
+///     &[1.0_f64, 2.0], &[4.0, 3.0]), Ok(-1.0));
+/// ```
+pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
+    check_pair(x, y)?;
+    let n = x.len();
+    let (a, b) = if n % 2 == 0 {
+        (n / 2, n - 1)
+    } else {
+        (n, (n - 1) / 2)
+    };
+    let pairs = a
+        .checked_mul(b)
+        .and_then(count_of::<T>)
+        .ok_or_else(|| invalid("x", "pair count is not exact in this type"))?;
+    let (mut nc, mut nd, mut n1, mut n2) = (T::ZERO, T::ZERO, T::ZERO, T::ZERO);
+    for (i, (&xi, &yi)) in x.iter().zip(y).enumerate() {
+        for (&xj, &yj) in x.iter().zip(y).skip(i + 1) {
+            if xi == xj {
+                n1 = n1 + T::ONE;
+            }
+            if yi == yj {
+                n2 = n2 + T::ONE;
+            }
+            if xi != xj && yi != yj {
+                if (xi < xj) == (yi < yj) {
+                    nc = nc + T::ONE;
+                } else {
+                    nd = nd + T::ONE;
+                }
+            }
+        }
+    }
+    let (fx, fy) = (pairs - n1, pairs - n2);
+    if fx == T::ZERO || fy == T::ZERO {
+        return Err(no_value("all pairs tied in an input"));
+    }
+    let denominator = if fx == fy { fx } else { fx.sqrt() * fy.sqrt() };
+    bounded((nc - nd) / denominator)
+}

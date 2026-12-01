@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: correlation
 module: correlation
-status: planned
+status: implemented
 row: CORRELATION
 functions: [pearson, spearman, kendall_tau_b]
 signatures: |
