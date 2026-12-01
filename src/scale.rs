@@ -68,7 +68,10 @@ pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
     let center = median(data)?;
     let deviations = scratch.get_mut(..n).unwrap_or_default();
     for (slot, &x) in deviations.iter_mut().zip(data.iter()) {
-        *slot = (x - center).abs();
+        // More than half the deviations from a median are at most MAX.
+        // Saturating larger distances preserves both middle order statistics
+        // and lets median validate the scratch as finite data.
+        *slot = (x - center).abs().min(T::MAX);
     }
     value(median(deviations)?)
 }
