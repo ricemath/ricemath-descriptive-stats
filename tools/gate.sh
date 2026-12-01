@@ -51,10 +51,10 @@ step "cargo test"
 cargo test --offline --locked $J --workspace
 
 step "validation report matches fixture replay"
-cargo test --offline --locked $J --example validation_report
 REPORT_TEMP=$(mktemp)
 cargo run --offline --locked $J --example validation_report -- "$REPORT_TEMP"
 cmp "$REPORT_TEMP" docs/validation-report.json
+cargo test --offline --locked $J --example validation_report
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features

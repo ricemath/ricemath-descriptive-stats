@@ -45,14 +45,12 @@ fn samples(root: &Path) -> Fallible<Samples> {
     }
     Ok(samples)
 }
-
 fn integer<T: Float, N: core::str::FromStr>(v: T) -> Fallible<N>
 where
     N::Err: StdError + 'static,
 {
     Ok(v.to_f64().to_string().parse()?)
 }
-
 fn option<T: Float, V: Copy, const N: usize>(v: T, choices: [V; N]) -> Fallible<V> {
     choices
         .get(integer::<_, usize>(v)?)
@@ -156,11 +154,7 @@ fn check<T: Float>(fields: [&str; 13], samples: &Samples, report: &mut Agreement
     let [
         function,
         variant,
-        a1,
-        a2,
-        a3,
-        a4,
-        a5,
+        input @ ..,
         error,
         oracle,
         _,
@@ -183,7 +177,7 @@ fn check<T: Float>(fields: [&str; 13], samples: &Samples, report: &mut Agreement
     let mut x = data.next().transpose()?.unwrap_or_default();
     let y = data.next().transpose()?.unwrap_or_default();
     let mut args = [T::NAN; 5];
-    for (slot, text) in args.iter_mut().zip([a1, a2, a3, a4, a5]) {
+    for (slot, text) in args.iter_mut().zip(input) {
         if text != "-" {
             *slot = T::from_f64(text.parse()?);
         }
@@ -280,7 +274,6 @@ fn generate(root: &Path) -> Fallible<String> {
     json.push_str("}\n");
     Ok(json)
 }
-
 fn main() -> Fallible<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let output = std::env::args_os()
@@ -289,7 +282,6 @@ fn main() -> Fallible<()> {
     fs::write(output, generate(&root.join("tests/fixtures"))?)?;
     Ok(())
 }
-
 #[cfg(test)]
 mod tests {
     #[test]
