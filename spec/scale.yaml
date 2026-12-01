@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: scale
+module: scale
+status: planned
+row: ROBUST-SCALE
+functions: [mad, mad_normal, sn, qn]
+signatures: |
+  pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error>
+  pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error>
+  pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
+  pub fn qn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
+summary: "the median absolute deviation (raw and times 1 / Phi^-1(3/4)), and the Rousseeuw-Croux estimators Sn and Qn by their plain O(n^2) definitions with the asymptotic normal constants"
+fixture: values.tsv mad
+formula: "MAD = median |x_i - median(x)|; Sn = c lomed_i himed_j |x_i - x_j|; Qn = d {|x_i - x_j|; i < j}_(k), k = h (h - 1) / 2, h = floor(n / 2) + 1; c, d, 1 / Phi^-1(3/4) generated in mpmath (src/generated/consts.rs)"
+range_note: "data: finite values, at least 1 (MAD) or 2 (Sn, Qn); scratch at least n (MAD), 2 n (Sn), n (n - 1) / 2 (Qn) (InvalidInput scratch); the MAD sorts data in place; no small-sample correction factors in 0.1"
+citations:
+  - source: "The definitions of the estimators and tests, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Rousseeuw, P. J. and Croux, C. (1993). Alternatives to the median absolute deviation. J. Amer. Statist. Assoc. 88 (paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "scipy 1.18.1 scipy.stats.median_abs_deviation (BSD-3-Clause)"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "exact rationals or mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/scale.rs
+  - route: X
+    what: "scipy.stats.median_abs_deviation(scale=1.0 and 'normal') in float64, the x column; Sn and Qn have no installed reference (route S of the generator only)"
+    test: tests/scale.rs
+  - route: P
+    what: "a shift does not change any of the four; a scale s multiplies each by |s|; a permutation changes nothing; an outlier moved far changes the MAD, Sn and Qn by a bounded amount (n >= 5)"
+    test: tests/scale.rs
+types: [f32, f64]

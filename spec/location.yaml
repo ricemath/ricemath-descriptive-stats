@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: location
+module: location
+status: planned
+row: ROBUST-LOCATION
+functions: [trimmed_mean, winsorized_mean, hodges_lehmann]
+signatures: |
+  pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
+  pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
+  pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
+summary: "the trimmed mean, the winsorized mean (k = floor(n proportion) values at each end) and the Hodges-Lehmann estimator (the median of the Walsh averages)"
+fixture: values.tsv trimmed_mean
+formula: "k = floor(n proportion) exact; trimmed: mean of x(k+1) .. x(n-k); winsorized: the k extreme values at each end replaced by x(k+1) and x(n-k), mean of n values; Hodges-Lehmann: median of (x_i + x_j) / 2, i <= j"
+range_note: "data: at least 1 finite value; proportion finite in [0, 1/2) (InvalidInput proportion); scratch at least n (n + 1) / 2 (InvalidInput scratch); trimmed and winsorized sort data in place"
+citations:
+  - source: "The definitions of the estimators and tests, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hodges, J. L. and Lehmann, E. L. (1963). Estimates of location based on rank tests. Ann. Math. Statist. 34 (paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "scipy 1.18.1 scipy.stats.trim_mean, scipy.stats.mstats.winsorize; numpy 2.5.5 median (BSD-3-Clause)"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "exact rationals or mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/location.rs
+  - route: X
+    what: "scipy.stats.trim_mean, scipy.stats.mstats.winsorize(limits=(p, p)).mean(), numpy median of the Walsh averages in float64, the x column (cut counts that scipy rounds differently are dropped)"
+    test: tests/location.rs
+  - route: P
+    what: "proportion 0 gives the mean; a shift and a scale move each estimate; a symmetric sample gives its centre; an outlier moved far does not change the trimmed mean (k >= 1) or the Hodges-Lehmann estimate by more than the data gap"
+    test: tests/location.rs
+types: [f32, f64]

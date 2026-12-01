@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-stats"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Statistics for f32 and f64: the nine Hyndman-Fan sample quantiles, stable moments, robust location and scale estimators, ranks with ties, exact Mann-Whitney, Wilcoxon signed-rank and Fisher tests, and the Pearson, Spearman and Kendall correlation coefficients."

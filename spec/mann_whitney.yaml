@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: mann_whitney
+module: mann_whitney
+status: planned
+row: MANN-WHITNEY
+functions: [mann_whitney]
+signatures: |
+  pub fn mann_whitney<T: Float>(x: &[T], y: &[T], alternative: Alternative, method: Method, continuity: bool, scratch: &mut [T]) -> Result<TestResult<T>, Error>
+summary: "the Mann-Whitney U test of two independent samples: U of x, the exact p-value (no ties) or the normal approximation with the tie and continuity corrections"
+fixture: values.tsv mann_whitney
+formula: "U = R_x - m (m + 1) / 2; exact: Gaussian binomial frequencies [m + n, m]_q; asymptotic: mu = m n / 2, sigma^2 = m n / 12 (N + 1 - sum (t^3 - t) / (N (N - 1))), z with the continuity 1/2"
+range_note: "x, y: at least 1 finite value each (InvalidInput x, y); scratch at least N (exact: also floor(m n / 2) + 1); exact: no ties and C(N, m) <= 2^(MANTISSA_DIGITS - 2), else InvalidInput method; sigma = 0: NoValue"
+citations:
+  - source: "The definitions of the estimators and tests, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Mann, H. B. and Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. Ann. Math. Statist. 18 (paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "scipy 1.18.1 scipy.stats.mannwhitneyu (BSD-3-Clause)"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "exact rationals or mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/mann_whitney.rs
+  - route: X
+    what: "scipy.stats.mannwhitneyu(alternative, method, use_continuity) in float64, statistic and p-value, the x column"
+    test: tests/mann_whitney.rs
+  - route: P
+    what: "U(x, y) + U(y, x) = m n; the less p-value of (x, y) equals the greater p-value of (y, x); the exact p-values over all u sum to 1; a shift of both samples changes nothing"
+    test: tests/mann_whitney.rs
+types: [f32, f64]

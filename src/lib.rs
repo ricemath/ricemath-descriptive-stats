@@ -1,0 +1,78 @@
+//! Statistics for `f32` and `f64` that the distribution crates do not cover: the nine sample
+//! quantile types of Hyndman and Fan, moments with stable sums, robust location and scale
+//! estimators, ranks with ties, rank tests with exact null distributions (Mann-Whitney,
+//! Wilcoxon signed-rank), Fisher's exact test for 2x2 tables, and the correlation
+//! coefficients of Pearson, Spearman and Kendall (tau-b).
+//!
+//! The crate does not allocate. A function that sorts sorts the caller's slice in place and
+//! says so in its doc; a function that needs room takes a caller slice for it (`scratch`,
+//! `order`, `out`) and says how long it must be. The NaN policy: a NaN or an infinite value
+//! in the data is an [`Error::InvalidInput`], never a silent sort order. Every function
+//! returns a value or an [`Error`]. The functions are generic over the sealed trait
+//! [`Float`].
+//!
+//! The crate is unit-neutral: a location or scale result is in the unit of the data; a
+//! moment ratio, a rank, a correlation and a p-value have no unit.
+//!
+//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
+//! Today the module [`order`] is written (the checked sort, the median, the ranks). Each other
+//! function module holds the description of the functions that a row writes; functions are
+//! called by their module path, for example `ricemath_stats::order::median`.
+//!
+//! The crate is `no_std` without the default feature `std`. All transcendental math goes
+//! through `libm`, so results are the same bits on every platform.
+//!
+//! ```
+//! use ricemath_stats::{TieMethod, median, rank};
+//! let mut data = [3.0_f64, 1.0, 4.0, 1.0, 5.0];
+//! let ranks = {
+//!     let (mut order, mut out) = ([0_usize; 5], [0.0_f64; 5]);
+//!     rank(&data, TieMethod::Average, &mut order, &mut out).unwrap();
+//!     out
+//! };
+//! assert_eq!(ranks, [3.0, 1.5, 4.0, 1.5, 5.0]);
+//! // median sorts the slice in place.
+//! assert_eq!(median(&mut data).unwrap(), 3.0);
+//! assert_eq!(data, [1.0, 1.0, 3.0, 4.0, 5.0]);
+//! ```
+#![cfg_attr(not(feature = "std"), no_std)]
+#![forbid(unsafe_code)]
+
+mod error;
+mod float;
+mod support;
+mod types;
+
+mod generated {
+    pub(crate) mod consts;
+}
+
+pub mod correlation;
+pub mod fisher;
+pub mod location;
+pub mod mann_whitney;
+pub mod moments;
+pub mod order;
+pub mod quantile;
+pub mod scale;
+pub mod wilcoxon;
+
+pub use error::Error;
+pub use float::Float;
+pub use generated::consts::{MAD_NORMAL, QN_NORMAL, SN_NORMAL};
+pub use types::{Alternative, Bias, Method, QuantileType, TestResult, TieMethod, ZeroMethod};
+
+// Root-level re-exports of the functions. A function row adds nothing here: the report row of
+// release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use order::{median, rank, sort_values};
+
+/// The crate version, from `Cargo.toml`.
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_ne!(super::VERSION, "");
+    }
+}

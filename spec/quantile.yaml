@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: quantile
+module: quantile
+status: planned
+row: QUANTILES
+functions: [quantile, quantile_sorted, iqr]
+signatures: |
+  pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T, Error>
+  pub fn quantile_sorted<T: Float>(sorted: &[T], p: T, kind: QuantileType) -> Result<T, Error>
+  pub fn iqr<T: Float>(data: &mut [T], kind: QuantileType) -> Result<T, Error>
+summary: "the sample quantiles of the nine types of Hyndman and Fan (1996), and the interquartile range Q(3/4) - Q(1/4)"
+fixture: values.tsv quantile
+formula: "h = n p + m, j = floor(h), g = h - j, Q = (1 - gamma) x(j) + gamma x(j + 1), x(0) = x(1), x(n + 1) = x(n); m and gamma per type (QuantileType doc); types 1 to 3 use the exact product n p of the binary p"
+range_note: "data: at least 1 finite value (quantile_sorted: sorted ascending, else InvalidInput data); p finite in [0, 1] (InvalidInput p); quantile and iqr sort data in place"
+citations:
+  - source: "The definitions of the estimators and tests, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hyndman, R. J. and Fan, Y. (1996). Sample quantiles in statistical packages. The American Statistician 50 (paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 numpy.quantile(method=...) (BSD-3-Clause); type numbers to names: 1 inverted_cdf, 2 averaged_inverted_cdf, 3 closest_observation, 4 interpolated_inverted_cdf, 5 hazen, 6 weibull, 7 linear, 8 median_unbiased, 9 normal_unbiased"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "exact rationals or mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/quantile.rs
+  - route: X
+    what: "numpy.quantile(method=<name of the type>) in float64, the x column (values at the jump points where numpy's rounded n p differs from the exact rule are dropped)"
+    test: tests/quantile.rs
+  - route: P
+    what: "quantile is monotone in p for each type; a shift and a scale of the data move and scale the quantile; Q(0) is the minimum and Q(1) the maximum; quantile equals quantile_sorted of the sorted data; iqr is not changed by a shift"
+    test: tests/quantile.rs
+types: [f32, f64]

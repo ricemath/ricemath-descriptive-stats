@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: correlation
+module: correlation
+status: planned
+row: CORRELATION
+functions: [pearson, spearman, kendall_tau_b]
+signatures: |
+  pub fn pearson<T: Float>(x: &[T], y: &[T]) -> Result<T, Error>
+  pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error>
+  pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error>
+summary: "the correlation coefficients of Pearson, Spearman (Pearson of the tie-averaged ranks) and Kendall (tau-b), coefficients only"
+fixture: values.tsv pearson
+formula: "r = sxy / (sqrt(sxx) sqrt(syy)) from the two-pass deviations; rho = r of the average ranks; tau_b = (nc - nd) / sqrt((n0 - n1) (n0 - n2))"
+range_note: "x: at least 2 finite values (InvalidInput x); y the same length and finite (InvalidInput y); spearman scratch at least 3 n; kendall pair count exact in the type (InvalidInput x); a constant input: NoValue; result in [-1, 1]"
+citations:
+  - source: "The definitions of the estimators and tests, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Kendall, M. G. (1945). The treatment of ties in ranking problems. Biometrika 33 (paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "scipy 1.18.1 scipy.stats.pearsonr, spearmanr, kendalltau(variant='b') (BSD-3-Clause)"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "exact rationals or mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/correlation.rs
+  - route: X
+    what: "scipy.stats.pearsonr, spearmanr and kendalltau(variant='b') in float64, the x column"
+    test: tests/correlation.rs
+  - route: P
+    what: "symmetric in x and y; a positive affine map of y keeps each coefficient, a negative one changes its sign; y = 2 x + 1 gives 1 exactly for spearman and kendall; a common permutation changes nothing"
+    test: tests/correlation.rs
+types: [f32, f64]
