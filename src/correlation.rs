@@ -69,7 +69,13 @@ pub fn pearson<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     if sxx == T::ZERO || syy == T::ZERO {
         return Err(no_value("zero variance"));
     }
-    bounded(sxy / (sxx.sqrt() * syy.sqrt()))
+    // Equal factors simplify exactly, preserving unit correlation of identical ranks.
+    let denominator = if sxx == syy {
+        sxx
+    } else {
+        sxx.sqrt() * syy.sqrt()
+    };
+    bounded(sxy / denominator)
 }
 
 fn check_pair<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {

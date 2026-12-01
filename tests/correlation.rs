@@ -154,3 +154,27 @@ fn input_validation() {
         Err(Error::InvalidInput { name: "x", .. })
     ));
 }
+
+fn normalization<T: Float>() {
+    for n in 2..=12 {
+        let x: Vec<T> = (0..n).map(|i| T::from_f64(f64::from(i))).collect();
+        let y: Vec<T> = x.iter().map(|&v| T::TWO * v + T::ONE).collect();
+        assert_eq!(
+            spearman(&x, &y, &mut vec![T::ZERO; 3 * x.len()]),
+            Ok(T::ONE)
+        );
+        assert_eq!(kendall_tau_b(&x, &y), Ok(T::ONE));
+        let negative: Vec<T> = y.iter().map(|&v| -v).collect();
+        assert_eq!(
+            spearman(&x, &negative, &mut vec![T::ZERO; 3 * x.len()]),
+            Ok(-T::ONE)
+        );
+        assert_eq!(kendall_tau_b(&x, &negative), Ok(-T::ONE));
+    }
+}
+
+#[test]
+fn identical_rank_normalization() {
+    normalization::<f64>();
+    normalization::<f32>();
+}
