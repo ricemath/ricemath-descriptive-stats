@@ -7,8 +7,15 @@ use ricemath_stats::{Alternative, Error, Float, Method, TestResult};
 #[test]
 fn replay_f64() {
     let counts = common::replay::<f64, _>("mann_whitney", |x, y, a| {
-        mann_whitney(x, y, common::alternative(a[0]), common::method(a[1]), common::flag(a[2]),
-            &mut vec![f64::ZERO; x.len() + y.len() + x.len() * y.len() / 2 + 1]).map(Out::from)
+        mann_whitney(
+            x,
+            y,
+            common::alternative(a[0]),
+            common::method(a[1]),
+            common::flag(a[2]),
+            &mut vec![f64::ZERO; x.len() + y.len() + x.len() * y.len() / 2 + 1],
+        )
+        .map(Out::from)
     });
     assert_eq!(counts, (122, 26));
 }
@@ -16,17 +23,39 @@ fn replay_f64() {
 #[test]
 fn replay_f32() {
     let counts = common::replay::<f32, _>("mann_whitney", |x, y, a| {
-        mann_whitney(x, y, common::alternative(a[0]), common::method(a[1]), common::flag(a[2]),
-            &mut vec![f32::ZERO; x.len() + y.len() + x.len() * y.len() / 2 + 1]).map(Out::from)
+        mann_whitney(
+            x,
+            y,
+            common::alternative(a[0]),
+            common::method(a[1]),
+            common::flag(a[2]),
+            &mut vec![f32::ZERO; x.len() + y.len() + x.len() * y.len() / 2 + 1],
+        )
+        .map(Out::from)
     });
     assert_eq!(counts, (116, 32));
 }
 
-fn evaluate(x: &[f64], y: &[f64], alternative: Alternative, method: Method, continuity: bool) -> TestResult<f64> {
-    let result = mann_whitney(x, y, alternative, method, continuity,
-        &mut vec![0.0; (x.len() + y.len()).max(x.len() * y.len() / 2 + 1)]);
+fn evaluate(
+    x: &[f64],
+    y: &[f64],
+    alternative: Alternative,
+    method: Method,
+    continuity: bool,
+) -> TestResult<f64> {
+    let result = mann_whitney(
+        x,
+        y,
+        alternative,
+        method,
+        continuity,
+        &mut vec![0.0; (x.len() + y.len()).max(x.len() * y.len() / 2 + 1)],
+    );
     assert!(result.is_ok(), "{result:?}");
-    result.unwrap_or(TestResult { statistic: f64::NAN, p_value: f64::NAN })
+    result.unwrap_or(TestResult {
+        statistic: f64::NAN,
+        p_value: f64::NAN,
+    })
 }
 
 #[test]
@@ -37,7 +66,11 @@ fn symmetry_and_shift() {
     let shifted_y = y.map(|v| v + 100.0);
     for method in [Method::Exact, Method::Asymptotic] {
         for continuity in [false, true] {
-            for alternative in [Alternative::Less, Alternative::Greater, Alternative::TwoSided] {
+            for alternative in [
+                Alternative::Less,
+                Alternative::Greater,
+                Alternative::TwoSided,
+            ] {
                 let r = evaluate(&x, &y, alternative, method, continuity);
                 let shifted = evaluate(&shifted_x, &shifted_y, alternative, method, continuity);
                 assert_eq!(r, shifted);
@@ -61,7 +94,10 @@ fn exact_distribution_is_a_probability() {
         for b in a + 1..=6 {
             for c in b + 1..=7 {
                 let x = [f64::from(a), f64::from(b), f64::from(c)];
-                let y: Vec<f64> = (1_u32..=7).filter(|v| ![a, b, c].contains(v)).map(f64::from).collect();
+                let y: Vec<f64> = (1_u32..=7)
+                    .filter(|v| ![a, b, c].contains(v))
+                    .map(f64::from)
+                    .collect();
                 let r = evaluate(&x, &y, Alternative::Less, Method::Exact, false);
                 let u = usize::try_from(a + b + c - 6).unwrap_or(usize::MAX);
                 assert_eq!(r.statistic, f64::from(a + b + c - 6));
@@ -86,8 +122,19 @@ fn exact_distribution_is_a_probability() {
 
 #[test]
 fn invalid_and_degenerate_inputs() {
-    let run = |x: &[f64], y: &[f64], method| mann_whitney(x, y, Alternative::Less, method, false, &mut [0.0; 16]);
-    assert!(matches!(run(&[1.0, 2.0], &[2.0, 3.0], Method::Exact), Err(Error::InvalidInput { name: "method", .. })));
-    assert!(matches!(run(&[], &[2.0], Method::Exact), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(run(&[1.0], &[1.0], Method::Asymptotic), Err(Error::NoValue { .. })));
+    let run = |x: &[f64], y: &[f64], method| {
+        mann_whitney(x, y, Alternative::Less, method, false, &mut [0.0; 16])
+    };
+    assert!(matches!(
+        run(&[1.0, 2.0], &[2.0, 3.0], Method::Exact),
+        Err(Error::InvalidInput { name: "method", .. })
+    ));
+    assert!(matches!(
+        run(&[], &[2.0], Method::Exact),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        run(&[1.0], &[1.0], Method::Asymptotic),
+        Err(Error::NoValue { .. })
+    ));
 }
