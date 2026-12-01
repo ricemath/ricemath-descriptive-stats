@@ -3,3 +3,4 @@ Read the specification and shared helpers, then write failing replay and propert
 Implement exact and normal methods without allocation; finish with the project gate.
 The index is empty, so CodeGraph returned no symbols; using the current source files directly.
 The new replay tests failed with the expected unresolved import before implementation. Exact and asymptotic code is now written; focused tests are next.
+All 369 rows per type passed, including 69 errors; the full gate ended GATE GREEN. Added independent sign enumeration and scratch boundary coverage for the final review.

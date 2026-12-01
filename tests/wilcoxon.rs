@@ -140,3 +140,73 @@ fn input_errors() {
         Err(Error::InvalidInput { name: "data", .. })
     ));
 }
+
+#[test]
+fn exact_distribution_matches_sign_enumeration() {
+    let samples: Vec<_> = (0_u32..64)
+        .map(|mask| {
+            core::array::from_fn::<_, 6, _>(|i| {
+                let magnitude = f64::from(u32::try_from(i + 1).unwrap_or(0));
+                if mask & (1 << i) == 0 {
+                    -magnitude
+                } else {
+                    magnitude
+                }
+            })
+        })
+        .collect();
+    let sums: Vec<_> = samples
+        .iter()
+        .map(|data| data.iter().filter(|&&v| v > 0.0).sum::<f64>())
+        .collect();
+    for (data, &statistic) in samples.iter().zip(&sums) {
+        let less =
+            f64::from(u32::try_from(sums.iter().filter(|&&s| s <= statistic).count()).unwrap_or(0))
+                / 64.0;
+        let greater =
+            f64::from(u32::try_from(sums.iter().filter(|&&s| s >= statistic).count()).unwrap_or(0))
+                / 64.0;
+        for (alternative, expected) in [
+            (Alternative::Less, less),
+            (Alternative::Greater, greater),
+            (Alternative::TwoSided, (2.0 * less.min(greater)).min(1.0)),
+        ] {
+            close(
+                run(data, ZeroMethod::Wilcox, alternative, Method::Exact, false).p_value,
+                expected,
+            );
+        }
+    }
+}
+
+#[test]
+fn scratch_checks_precede_method_checks_and_preserve_suffix() {
+    let mut short = [0.0_f64; 3];
+    assert!(matches!(
+        wilcoxon(
+            &[1.0, 1.0, 3.0],
+            ZeroMethod::Wilcox,
+            Alternative::Less,
+            Method::Exact,
+            false,
+            &mut short
+        ),
+        Err(Error::InvalidInput {
+            name: "scratch",
+            ..
+        })
+    ));
+    let mut room = [99.0; 5];
+    assert!(
+        wilcoxon(
+            &[1.0, 2.0, 3.0],
+            ZeroMethod::Wilcox,
+            Alternative::Less,
+            Method::Exact,
+            false,
+            &mut room
+        )
+        .is_ok()
+    );
+    close(room.get(4).copied().unwrap_or(f64::NAN), 99.0);
+}
