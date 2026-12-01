@@ -116,7 +116,9 @@ pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Erro
 pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 2)?;
     let n = data.len();
-    let need = n.checked_mul(2).ok_or_else(|| invalid("data", "scratch length overflows"))?;
+    let need = n
+        .checked_mul(2)
+        .ok_or_else(|| invalid("data", "scratch length overflows"))?;
     check_len("scratch", scratch.len(), need)?;
     let (distances, medians) = scratch.get_mut(..need).unwrap_or_default().split_at_mut(n);
     for (&x, slot) in data.iter().zip(medians.iter_mut()) {
@@ -125,7 +127,9 @@ pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
         }
         *slot = *distances.select_nth_unstable_by(n / 2, Float::total_cmp).1;
     }
-    let selected = *medians.select_nth_unstable_by((n - 1) / 2, Float::total_cmp).1;
+    let selected = *medians
+        .select_nth_unstable_by((n - 1) / 2, Float::total_cmp)
+        .1;
     value(selected * T::from_f64(crate::SN_NORMAL))
 }
 
@@ -169,6 +173,11 @@ pub fn qn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
 
 /// Counts unordered pairs, dividing before multiplication to avoid false overflow.
 fn pair_count(n: usize) -> Result<usize, Error> {
-    let (a, b) = if n % 2 == 0 { (n / 2, n - 1) } else { (n, (n - 1) / 2) };
-    a.checked_mul(b).ok_or_else(|| invalid("data", "pair count overflows"))
+    let (a, b) = if n % 2 == 0 {
+        (n / 2, n - 1)
+    } else {
+        (n, (n - 1) / 2)
+    };
+    a.checked_mul(b)
+        .ok_or_else(|| invalid("data", "pair count overflows"))
 }
