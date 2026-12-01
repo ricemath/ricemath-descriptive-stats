@@ -199,7 +199,14 @@ fn mann_whitney_and_wilcoxon_tests_block_1() -> Result<(), ricemath_stats::Error
     let x = [1.0_f64, 2.0, 3.0];
     let y = [4.0_f64, 5.0, 6.0, 7.0];
     let mut scratch = [0.0_f64; 16];
-    let result = mann_whitney(&x, &y, Alternative::TwoSided, Method::Exact, false, &mut scratch)?;
+    let result = mann_whitney(
+        &x,
+        &y,
+        Alternative::TwoSided,
+        Method::Exact,
+        false,
+        &mut scratch,
+    )?;
     println!("U {}, p {}", result.statistic, result.p_value);
     assert_eq!(result.statistic, 0.0);
     assert!((result.p_value - 2.0 / 35.0).abs() < 1e-12);
@@ -259,10 +266,19 @@ fn pearson_spearman_kendall_correlations_block_1() -> Result<(), ricemath_stats:
 #[test]
 fn guide_part_2_blocks_match_tests() {
     let pages = [
-        (include_str!("../docs/guide/median-absolute-deviation-sn-qn.md"), 1),
-        (include_str!("../docs/guide/mann-whitney-and-wilcoxon-tests.md"), 2),
+        (
+            include_str!("../docs/guide/median-absolute-deviation-sn-qn.md"),
+            1,
+        ),
+        (
+            include_str!("../docs/guide/mann-whitney-and-wilcoxon-tests.md"),
+            2,
+        ),
         (include_str!("../docs/guide/fisher-exact-test.md"), 1),
-        (include_str!("../docs/guide/pearson-spearman-kendall-correlations.md"), 1),
+        (
+            include_str!("../docs/guide/pearson-spearman-kendall-correlations.md"),
+            1,
+        ),
     ];
     let source = include_str!("doc_examples.rs");
     for (page, count) in pages {
@@ -271,7 +287,10 @@ fn guide_part_2_blocks_match_tests() {
         for block in blocks {
             let body = block.split_once("```").unwrap_or_default().0;
             for line in body.lines().filter(|l| !l.starts_with("println!")) {
-                assert!(source.contains(&format!("    {line}\n")), "not copied: {line}");
+                assert!(
+                    source.contains(&format!("    {line}\n")),
+                    "not copied: {line}"
+                );
             }
         }
     }
@@ -298,7 +317,11 @@ fn readme_and_guide_links_resolve() {
                 continue;
             }
             checked += 1;
-            assert!(base.join(path).exists(), "{}: broken link {target}", file.display());
+            assert!(
+                base.join(path).exists(),
+                "{}: broken link {target}",
+                file.display()
+            );
         }
     }
     assert!(checked > 20);
