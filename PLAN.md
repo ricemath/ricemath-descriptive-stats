@@ -1,8 +1,7 @@
 # PLAN: ricemath-stats
 
-Status 2026-12-01: repository seeded (shared API, the order statistics `sort_values`, `median` and
-`rank` with tests, oracle and fixtures of every planned function, stubs and specs, lint standard v1,
-gate). The rows below are drafted for the SkyBuild project of this repository; a row key is written
+Status 2026-12-01: 0.1 complete, not published. All 25 functions are written and checked; the rows below
+are done. The rows were drafted for the SkyBuild project of this repository; a row key is written
 here by its tail (the service adds the project prefix `STATS-`). Nothing is published. Plan source:
 the owner's `ricemathplan` directory (domains/stat-statistics-mc.md row STAT-1, which points to the
 `stats` row of the older `ricemath-plan/PLAN.md`; 08-owner-decisions.md; 14-citations-and-validation.md;
@@ -128,28 +127,27 @@ the fixture bound, and the method used. The owner then decides on a new generato
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `order` (sort, median, ranks), oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| QUANTILES | `quantile`: `quantile`, `quantile_sorted`, `iqr` | - |
-| MOMENTS | `moments`: 6 functions | - |
-| ROBUST-LOCATION | `location`: `trimmed_mean`, `winsorized_mean`, `hodges_lehmann` | - |
-| ROBUST-SCALE | `scale`: `mad`, `mad_normal`, `sn`, `qn` | - |
-| MANN-WHITNEY | `mann_whitney`: 1 function | - |
-| WILCOXON-SIGNED-RANK | `wilcoxon`: 1 function | - |
-| FISHER-EXACT | `fisher`: `fisher_exact` | - |
-| CORRELATION | `correlation`: `pearson`, `spearman`, `kendall_tau_b` | - |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `order` (sort, median, ranks), oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| QUANTILES | `quantile`: `quantile`, `quantile_sorted`, `iqr` | - | done |
+| MOMENTS | `moments`: 6 functions | - | done |
+| ROBUST-LOCATION | `location`: `trimmed_mean`, `winsorized_mean`, `hodges_lehmann` | - | done |
+| ROBUST-SCALE | `scale`: `mad`, `mad_normal`, `sn`, `qn` | - | done |
+| MANN-WHITNEY | `mann_whitney`: 1 function | - | done |
+| WILCOXON-SIGNED-RANK | `wilcoxon`: 1 function | - | done |
+| FISHER-EXACT | `fisher`: `fisher_exact` | - | done |
+| CORRELATION | `correlation`: `pearson`, `spearman`, `kendall_tau_b` | - | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the eight
 rows without a dependency run in parallel without conflicts.
 
-## Not measured or not done in the seed
+## Not measured or not done
 
 - The tolerance factors `k` are set by rule (design point C9), not measured by a float mirror of each
-  method. The seed functions meet them; scipy and numpy meet them in float64 (fixture header); the stub
-  functions are not yet written. `tests/replay_guard.rs` proves that the oracle values meet the bounds of
+  method. The seed functions meet them; scipy and numpy meet them in float64 (fixture header); the 22 row functions are tested against them in their own test files. `tests/replay_guard.rs` proves that the oracle values meet the bounds of
   every function, that broken values fail, and that the one-pass variance and the rounded product `n p`
   fail.
 - No comparison with R or a Perl module (GPL; not read, not run) or with printed tables of the papers
