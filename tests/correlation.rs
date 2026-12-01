@@ -95,6 +95,12 @@ fn properties<T: Float>() -> Result<(), Error> {
     for results in [original, reverse, shifted, negative, perfect, permuted] {
         assert!(results.iter().all(|&r| r >= -T::ONE && r <= T::ONE));
     }
+    Ok(())
+}
+
+fn validation<T: Float>() {
+    let x = [1.0, 4.0, 2.5, 8.0, 5.0, 3.0].map(T::from_f64);
+    let y = [2.0, 3.5, 1.0, 9.0, 4.0, 4.0].map(T::from_f64);
     for f in [pearson::<T>, kendall_tau_b::<T>] {
         assert!(matches!(f(&x, &[T::ONE; 6]), Err(Error::NoValue { .. })));
         assert!(matches!(
@@ -126,7 +132,6 @@ fn properties<T: Float>() -> Result<(), Error> {
             ..
         })
     ));
-    Ok(())
 }
 
 #[test]
@@ -136,4 +141,16 @@ fn properties_f64() -> Result<(), Error> {
 #[test]
 fn properties_f32() -> Result<(), Error> {
     properties::<f32>()
+}
+
+#[test]
+fn input_validation() {
+    validation::<f64>();
+    validation::<f32>();
+    // The pair-count limit is checked before entering the quadratic loop.
+    let x = vec![1.0_f32; 5794];
+    assert!(matches!(
+        kendall_tau_b(&x, &x),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
 }
