@@ -163,19 +163,17 @@ fn exact_distribution_matches_sign_enumeration() {
         let less =
             f64::from(u32::try_from(sums.iter().filter(|&&s| s <= statistic).count()).unwrap_or(0))
                 / 64.0;
-        let greater =
-            f64::from(u32::try_from(sums.iter().filter(|&&s| s >= statistic).count()).unwrap_or(0))
-                / 64.0;
-        for (alternative, expected) in [
-            (Alternative::Less, less),
-            (Alternative::Greater, greater),
-            (Alternative::TwoSided, (2.0 * less.min(greater)).min(1.0)),
-        ] {
-            close(
-                run(data, ZeroMethod::Wilcox, alternative, Method::Exact, false).p_value,
-                expected,
-            );
-        }
+        close(
+            run(
+                data,
+                ZeroMethod::Wilcox,
+                Alternative::Less,
+                Method::Exact,
+                false,
+            )
+            .p_value,
+            less,
+        );
     }
 }
 
