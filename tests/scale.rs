@@ -181,9 +181,37 @@ fn scratch_suffix_and_data_mutation() {
     assert!(mad(&mut data, &mut scratch).is_ok());
     assert_eq!(data, [1.0, 4.0, 9.0]);
     assert_eq!(scratch.get(3..), Some([99.0; 4].as_slice()));
-    for result in [sn(&data, &mut scratch), qn(&data, &mut scratch)] {
+    let original = [9.0_f64, 1.0, 4.0];
+    for result in [sn(&original, &mut scratch), qn(&original, &mut scratch)] {
         assert!(result.is_ok());
     }
     assert_eq!(data, [1.0, 4.0, 9.0]);
+    assert_eq!(original, [9.0, 1.0, 4.0]);
     assert_eq!(scratch.last(), Some(&99.0));
+}
+
+#[test]
+fn overflowing_outlier_distance_preserves_finite_mad() {
+    for mut data in [
+        [-f64::MAX, f64::MAX, f64::MAX],
+        [f64::MAX, -f64::MAX, -f64::MAX],
+    ] {
+        assert_eq!(mad(&mut data, &mut [0.0; 3]), Ok(0.0));
+        assert_eq!(mad_normal(&mut data, &mut [0.0; 3]), Ok(0.0));
+    }
+    assert_eq!(
+        mad(&mut [-f32::MAX, f32::MAX, f32::MAX], &mut [0.0; 3]),
+        Ok(0.0)
+    );
+}
+
+#[test]
+fn overflowing_selected_scale_is_no_value() {
+    for result in [
+        sn(&[-f64::MAX, f64::MAX], &mut [0.0; 4]),
+        qn(&[-f64::MAX, f64::MAX], &mut [0.0; 1]),
+        mad_normal(&mut [-f64::MAX, f64::MAX], &mut [0.0; 2]),
+    ] {
+        assert!(matches!(result, Err(Error::NoValue { .. })));
+    }
 }
