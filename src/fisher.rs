@@ -1,8 +1,7 @@
 //! Fisher's exact test of a 2x2 contingency table.
 //!
-//! Status: planned. Row `FISHER-EXACT` writes this module and its test file
-//! `tests/fisher.rs`, and sets `status: implemented` in `spec/fisher.yaml`. Nothing else is
-//! in this file yet.
+//! Implemented for row `FISHER-EXACT`, with replay and property tests in
+//! `tests/fisher.rs` and the specification in `spec/fisher.yaml`.
 //!
 //! Function to write (keep the signature exactly):
 //!
@@ -39,3 +38,134 @@
 //! - An all-zero margin gives `p = 1`.
 //!
 //! The `x` column is scipy `fisher_exact`.
+
+use crate::error::invalid;
+use crate::support::{Sum, count_of};
+use crate::{Alternative, Error, Float, TestResult};
+
+/// Fisher's exact test, with sample odds ratio `a d / (b c)` for `[[a, b], [c, d]]`.
+///
+/// With fixed margins, `P(A = t) = C(a+b, t) C(c+d, a+c-t) / C(N, a+c)`.
+/// `Less` sums `P(A <= a)`, `Greater` sums `P(A >= a)`, and `TwoSided` sums
+/// probabilities at most `P(A = a) (1 + 1e-7)`. P-values are capped at one.
+/// A zero margin gives p-value one. The odds ratio is infinite when `b c = 0 < a d`,
+/// and NaN when both products are zero.
+///
+/// Counts must have total strictly below `2^T::MANTISSA_DIGITS`.
+/// No scratch storage is required; the table is passed by value.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with name `"table"` if the total overflows `u64`
+/// or cannot be counted exactly in `T`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stats::{Alternative, Error};
+/// use ricemath_stats::fisher::fisher_exact;
+/// # fn main() -> Result<(), Error> {
+/// let result = fisher_exact::<f64>([[1, 1], [1, 1]], Alternative::TwoSided)?;
+/// assert_eq!(result.statistic, 1.0);
+/// assert_eq!(result.p_value, 1.0);
+/// # Ok(())
+/// # }
+/// ```
+pub fn fisher_exact<T: Float>(
+    table: [[u64; 2]; 2],
+    alternative: Alternative,
+) -> Result<TestResult<T>, Error> {
+    let [[a, b], [c, d]] = table;
+    let total = a
+        .checked_add(b)
+        .and_then(|n| n.checked_add(c))
+        .and_then(|n| n.checked_add(d))
+        .ok_or_else(|| invalid("table", "the total overflows u64"))?;
+    let convert = |n| {
+        table_count::<T>(n)
+            .ok_or_else(|| invalid("table", "the total must be below 2^MANTISSA_DIGITS"))
+    };
+    let n = convert(total)?;
+    let (a, b, c, d) = (convert(a)?, convert(b)?, convert(c)?, convert(d)?);
+    let statistic = (a * d) / (b * c);
+    let distribution = Hypergeometric {
+        r1: a + b,
+        r2: c + d,
+        c1: a + c,
+    };
+    let low = (distribution.c1 - distribution.r2).max(T::ZERO);
+    let high = distribution.r1.min(distribution.c1);
+    let mode = (((distribution.r1 + T::ONE) * (distribution.c1 + T::ONE) / (n + T::TWO)).floor())
+        .max(low)
+        .min(high);
+    let mut observed = T::ONE;
+    let mut t = mode;
+    while t != a {
+        let up = t < a;
+        observed = observed * distribution.ratio(t, up);
+        t = if up { t + T::ONE } else { t - T::ONE };
+        if observed < T::MIN_POSITIVE {
+            break;
+        }
+    }
+    let cutoff = observed * T::from_f64(1.0 + 1e-7);
+    let mut total_weight = Sum::new();
+    let mut selected = Sum::new();
+    let mut add = |t, weight| {
+        total_weight.add(weight);
+        let include = match alternative {
+            Alternative::Less => t <= a,
+            Alternative::Greater => t >= a,
+            Alternative::TwoSided => weight <= cutoff,
+        };
+        if include {
+            selected.add(weight);
+        }
+    };
+    add(mode, T::ONE);
+    for up in [false, true] {
+        let bound = if up { high } else { low };
+        let mut t = mode;
+        let mut weight = T::ONE;
+        while t != bound {
+            weight = weight * distribution.ratio(t, up);
+            t = if up { t + T::ONE } else { t - T::ONE };
+            if weight < T::MIN_POSITIVE {
+                break;
+            }
+            add(t, weight);
+        }
+    }
+    Ok(TestResult {
+        statistic,
+        p_value: (selected.value() / total_weight.value()).min(T::ONE),
+    })
+}
+
+/// Margins of a hypergeometric distribution; counts have already been checked.
+struct Hypergeometric<T> {
+    r1: T,
+    r2: T,
+    c1: T,
+}
+
+impl<T: Float> Hypergeometric<T> {
+    /// Ratio of the adjacent probability to the probability at `t`.
+    fn ratio(&self, t: T, up: bool) -> T {
+        if up {
+            ((self.r1 - t) * (self.c1 - t)) / ((t + T::ONE) * (self.r2 - (self.c1 - t) + T::ONE))
+        } else {
+            (t * (self.r2 - (self.c1 - t))) / ((self.r1 - t + T::ONE) * (self.c1 - t + T::ONE))
+        }
+    }
+}
+
+/// Convert a checked table count without restricting it to the pointer width.
+fn table_count<T: Float>(n: u64) -> Option<T> {
+    if n >= 1_u64 << T::MANTISSA_DIGITS {
+        return None;
+    }
+    let hi = usize::try_from(n >> 32).ok()?;
+    let lo = usize::try_from(n & 0xFFFF_FFFF).ok()?;
+    Some(count_of::<T>(hi)? * T::from_f64(4_294_967_296.0) + count_of::<T>(lo)?)
+}
