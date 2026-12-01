@@ -147,11 +147,7 @@ fn exact_distribution_matches_sign_enumeration() {
         .map(|mask| {
             core::array::from_fn::<_, 6, _>(|i| {
                 let magnitude = f64::from(u32::try_from(i + 1).unwrap_or(0));
-                if mask & (1 << i) == 0 {
-                    -magnitude
-                } else {
-                    magnitude
-                }
+                magnitude * if mask & (1 << i) == 0 { -1.0 } else { 1.0 }
             })
         })
         .collect();
