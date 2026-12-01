@@ -28,7 +28,11 @@ fn readme_indexes_every_root_function() {
             continue;
         }
         for name in exports.trim_end_matches("};").split(',').map(str::trim) {
-            assert_eq!(readme.matches(&format!("| `{name}` |")).count(), 1, "{name}");
+            assert_eq!(
+                readme.matches(&format!("| `{name}` |")).count(),
+                1,
+                "{name}"
+            );
         }
     }
 }
@@ -61,7 +65,10 @@ fn readme_sections_and_example_match() {
             continue;
         };
         assert_eq!(body.lines().count(), 10);
-        let copied = body.lines().map(|line| format!("    {line}\n")).collect::<String>();
+        let copied = body
+            .lines()
+            .map(|line| format!("    {line}\n"))
+            .collect::<String>();
         assert!(include_str!("doc_examples.rs").contains(&copied));
     }
 }
@@ -84,12 +91,17 @@ fn package_and_repository_metadata_limits() {
         let values: Vec<_> = field.split('"').skip(1).step_by(2).collect();
         assert!((min..=max).contains(&values.len()), "{key}");
         if key != "search_phrases" {
-            assert!(values.iter().all(|value| value.bytes().all(|c| {
-                c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-'
-            })));
+            assert!(values.iter().all(|value| {
+                value
+                    .bytes()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+            }));
         }
     }
-    assert_eq!(string_field(cargo, "categories"), "[\"science\", \"mathematics\", \"no-std\"]");
+    assert_eq!(
+        string_field(cargo, "categories"),
+        "[\"science\", \"mathematics\", \"no-std\"]"
+    );
 }
 
 fn string_field<'a>(text: &'a str, key: &str) -> &'a str {
