@@ -1,10 +1,8 @@
 //! Sample quantiles of the nine types of Hyndman and Fan, and the interquartile range.
 //!
-//! Status: planned. Row `QUANTILES` writes this module and its test file
-//! `tests/quantile.rs`, and sets `status: implemented` in `spec/quantile.yaml`. Nothing else
-//! is in this file yet.
+//! Row: `QUANTILES`. Spec: `spec/quantile.yaml`. Test file: `tests/quantile.rs`.
 //!
-//! Functions to write (keep each signature exactly):
+//! Functions:
 //!
 //! ```text
 //! pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T, Error>
@@ -47,3 +45,169 @@
 //! `hazen`, 6 `weibull`, 7 `linear`, 8 `median_unbiased`, 9 `normal_unbiased`). numpy forms
 //! `n p` in float64, so it differs from the exact rule at the jump points; the generator
 //! dropped those `x` values (fixture header).
+
+use crate::error::{Error, check_data, check_probability, check_sorted, value};
+use crate::float::Float;
+use crate::order::sort_values;
+use crate::support::{count_of, floor_product};
+use crate::types::QuantileType;
+
+/// The sample quantile `Q(p)` of the type `kind`; sorts `data` ascending in place.
+///
+/// `Q(p) = (1 - gamma) x(j) + gamma x(j + 1)` with `j = floor(n p + m)`, `g = n p + m - j`
+/// and `x(k)` the `k`-th smallest of the `n` values; `m` and `gamma` are those of the type
+/// (see [`QuantileType`]). Types 1 to 3 use the exact product `n p` of the binary value of
+/// `p`. `data` needs at least 1 finite value and `p` is in `[0, 1]`. No scratch slice is
+/// needed (scratch length 0). When an input is invalid, `data` is not changed.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"data"` for an empty slice, a value that is NaN or infinite, or
+/// a length that is not exact in the type; `"p"` when `p` is not finite or not in `[0, 1]`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stats::QuantileType;
+/// let mut v = [4.0_f64, 1.0, 3.0, 2.0];
+/// let q = ricemath_stats::quantile::quantile(&mut v, 0.5, QuantileType::Type7);
+/// assert_eq!(q, Ok(2.5));
+/// assert_eq!(v, [1.0, 2.0, 3.0, 4.0]);
+/// ```
+pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T, Error> {
+    check_data("data", data, 1)?;
+    check_probability("p", p)?;
+    sort_values(data)?;
+    quantile_sorted(data, p, kind)
+}
+
+/// The sample quantile `Q(p)` of the type `kind` of data that are already sorted.
+///
+/// `Q(p) = (1 - gamma) x(j) + gamma x(j + 1)` as for [`quantile`]. `sorted` needs at least
+/// 1 finite value in ascending order and `p` is in `[0, 1]`. The slice is not changed. No
+/// scratch slice is needed (scratch length 0).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"data"` for an empty slice, a value that is NaN or infinite, a
+/// length that is not exact in the type, or values that are not sorted ascending; `"p"` when
+/// `p` is not finite or not in `[0, 1]`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stats::QuantileType;
+/// let v = [10.0_f64, 20.0, 30.0];
+/// let q = ricemath_stats::quantile::quantile_sorted(&v, 0.5, QuantileType::Type1);
+/// assert_eq!(q, Ok(20.0));
+/// ```
+pub fn quantile_sorted<T: Float>(sorted: &[T], p: T, kind: QuantileType) -> Result<T, Error> {
+    let n = check_data("data", sorted, 1)?;
+    check_sorted("data", sorted)?;
+    check_probability("p", p)?;
+    let (j, gamma) = position(n, p, kind);
+    // `index_of` clamps `j` to `[0, n]`; `x(0) = x(1)` and `x(n + 1) = x(n)`.
+    let j = index_of(j, sorted.len());
+    let at = |i: usize| sorted.get(i).copied().unwrap_or(T::NAN);
+    let lower = at(j.saturating_sub(1));
+    let upper = at(j.min(sorted.len().saturating_sub(1)));
+    Ok(interpolate(lower, upper, gamma))
+}
+
+/// The interquartile range `Q(3/4) - Q(1/4)` of the type `kind`; sorts `data` ascending in
+/// place (once).
+///
+/// `Q` is the quantile of [`quantile`]. `data` needs at least 1 finite value. No scratch
+/// slice is needed (scratch length 0).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"data"` for an empty slice, a value that is NaN or infinite, or
+/// a length that is not exact in the type; [`Error::NoValue`] when the range is above the
+/// largest value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stats::QuantileType;
+/// let mut v = [5.0_f64, 1.0, 4.0, 2.0, 3.0];
+/// let r = ricemath_stats::quantile::iqr(&mut v, QuantileType::Type7);
+/// assert_eq!(r, Ok(2.0));
+/// ```
+pub fn iqr<T: Float>(data: &mut [T], kind: QuantileType) -> Result<T, Error> {
+    check_data("data", data, 1)?;
+    sort_values(data)?;
+    let quarter = T::HALF * T::HALF;
+    let upper = quantile_sorted(data, T::ONE - quarter, kind)?;
+    let lower = quantile_sorted(data, quarter, kind)?;
+    value(upper - lower)
+}
+
+/// `(j, gamma)` for `n` values at `p`.
+fn position<T: Float>(n: T, p: T, kind: QuantileType) -> (T, T) {
+    let three = T::from_f64(3.0);
+    let h = match kind {
+        QuantileType::Type1 | QuantileType::Type2 | QuantileType::Type3 => {
+            return jump_position(n, p, kind);
+        }
+        QuantileType::Type4 => n * p,
+        QuantileType::Type5 => n * p + T::HALF,
+        QuantileType::Type6 => (n + T::ONE) * p,
+        QuantileType::Type7 => (n - T::ONE) * p + T::ONE,
+        QuantileType::Type8 => (n + T::ONE / three) * p + T::ONE / three,
+        QuantileType::Type9 => (n + T::from_f64(0.25)) * p + T::from_f64(0.375),
+    };
+    let j = h.floor();
+    (j, h - j)
+}
+
+/// `(j, gamma)` of the types 1 to 3, from the exact product `n p`.
+fn jump_position<T: Float>(n: T, p: T, kind: QuantileType) -> (T, T) {
+    let (j0, hi, lo) = floor_product(n, p);
+    let whole = hi == T::ZERO && lo == T::ZERO;
+    match kind {
+        QuantileType::Type1 => (j0, if whole { T::ZERO } else { T::ONE }),
+        QuantileType::Type2 => (j0, if whole { T::HALF } else { T::ONE }),
+        _ => {
+            let at_half = hi == T::HALF;
+            let j = if hi > T::HALF || (at_half && lo >= T::ZERO) {
+                j0
+            } else {
+                j0 - T::ONE
+            };
+            let even = (j * T::HALF).floor() == j * T::HALF;
+            let stay = at_half && lo == T::ZERO && even;
+            (j, if stay { T::ZERO } else { T::ONE })
+        }
+    }
+}
+
+/// The largest index in `[0, n]` whose count is at most `j` (0 when `j` is below 0).
+fn index_of<T: Float>(j: T, n: usize) -> usize {
+    let (mut low, mut high) = (0, n);
+    while low < high {
+        let mid = high - (high - low) / 2;
+        if count_of::<T>(mid).is_some_and(|c| c <= j) {
+            low = mid;
+        } else {
+            high = mid - 1;
+        }
+    }
+    low
+}
+
+/// `(1 - gamma) a + gamma b`; `gamma` 0 or 1 gives `a` or `b` itself.
+fn interpolate<T: Float>(a: T, b: T, gamma: T) -> T {
+    if gamma == T::ZERO {
+        return a;
+    }
+    if gamma == T::ONE {
+        return b;
+    }
+    let step = b - a;
+    if step.is_finite() {
+        a + gamma * step
+    } else {
+        (T::ONE - gamma) * a + gamma * b
+    }
+}
