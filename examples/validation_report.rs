@@ -64,6 +64,51 @@ fn method<T: Float>(v: T) -> Fallible<Method> {
     })
 }
 
+fn call_test<T: Float>(
+    name: &str,
+    x: &[T],
+    y: &[T],
+    a: [T; 5],
+    scratch: &mut [T],
+) -> Fallible<Result<Vec<T>, Error>> {
+    use ricemath_stats as stats;
+    let test = match name {
+        "mann_whitney" => stats::mann_whitney(
+            x,
+            y,
+            alternative(a[0])?,
+            method(a[1])?,
+            a[2] == T::ONE,
+            scratch,
+        ),
+        "wilcoxon" => {
+            let zero = match integer::<_, u32>(a[0])? {
+                0 => ZeroMethod::Wilcox,
+                1 => ZeroMethod::Pratt,
+                2 => ZeroMethod::Zsplit,
+                _ => return Err("bad zero method".into()),
+            };
+            stats::wilcoxon(
+                x,
+                zero,
+                alternative(a[1])?,
+                method(a[2])?,
+                a[3] == T::ONE,
+                scratch,
+            )
+        }
+        "fisher_exact" => stats::fisher_exact(
+            [
+                [integer(a[0])?, integer(a[1])?],
+                [integer(a[2])?, integer(a[3])?],
+            ],
+            alternative(a[4])?,
+        ),
+        _ => return Err(format!("unknown function {name}").into()),
+    };
+    Ok(test.map(|r| vec![r.statistic, r.p_value]))
+}
+
 fn call<T: Float>(name: &str, x: &mut [T], y: &[T], a: [T; 5]) -> Fallible<Result<Vec<T>, Error>> {
     use ricemath_stats as stats;
     let n = x.len();
@@ -118,43 +163,7 @@ fn call<T: Float>(name: &str, x: &mut [T], y: &[T], a: [T; 5]) -> Fallible<Resul
         "pearson" => stats::pearson(x, y),
         "spearman" => stats::spearman(x, y, &mut scratch),
         "kendall_tau_b" => stats::kendall_tau_b(x, y),
-        _ => {
-            let test = match name {
-                "mann_whitney" => stats::mann_whitney(
-                    x,
-                    y,
-                    alternative(a[0])?,
-                    method(a[1])?,
-                    a[2] == T::ONE,
-                    &mut scratch,
-                ),
-                "wilcoxon" => {
-                    let zero = match integer::<_, u32>(a[0])? {
-                        0 => ZeroMethod::Wilcox,
-                        1 => ZeroMethod::Pratt,
-                        2 => ZeroMethod::Zsplit,
-                        _ => return Err("bad zero method".into()),
-                    };
-                    stats::wilcoxon(
-                        x,
-                        zero,
-                        alternative(a[1])?,
-                        method(a[2])?,
-                        a[3] == T::ONE,
-                        &mut scratch,
-                    )
-                }
-                "fisher_exact" => stats::fisher_exact(
-                    [
-                        [integer(a[0])?, integer(a[1])?],
-                        [integer(a[2])?, integer(a[3])?],
-                    ],
-                    alternative(a[4])?,
-                ),
-                _ => return Err(format!("unknown function {name}").into()),
-            };
-            return Ok(test.map(|r| vec![r.statistic, r.p_value]));
-        }
+        _ => return call_test(name, x, y, a, &mut scratch),
     };
     Ok(result.map(|v| vec![v]))
 }
@@ -275,7 +284,13 @@ fn generate(root: &Path) -> Fallible<String> {
             r.max_error,
             r.route_x_rows,
             r.value_rows,
-            if i + 1 == report.len() { "" } else { "," }
+            if i + 1 == report.len() {
+                "\n"
+            } else if i % 2 == 1 {
+                ",\n"
+            } else {
+                ", "
+            }
         )?;
     }
     json.push_str("}\n");
@@ -289,4 +304,19 @@ fn main() -> Fallible<()> {
         .map_or_else(|| root.join("docs/validation-report.json"), Into::into);
     fs::write(output, generate(&root.join("tests/fixtures"))?)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn report_matches_committed_file_and_repeats() -> super::Fallible<()> {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let report = super::generate(&root.join("tests/fixtures"))?;
+        assert_eq!(report, super::generate(&root.join("tests/fixtures"))?);
+        assert_eq!(
+            report,
+            std::fs::read_to_string(root.join("docs/validation-report.json"))?
+        );
+        Ok(())
+    }
 }
