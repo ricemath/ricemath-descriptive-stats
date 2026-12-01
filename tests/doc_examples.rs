@@ -19,6 +19,11 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_stats::Error> {
 #[test]
 fn readme_indexes_every_root_function() {
     let readme = include_str!("../README.md");
+    let index = readme
+        .split_once("## Function index\n")
+        .and_then(|(_, section)| section.split_once("\n## "));
+    assert!(index.is_some(), "missing function index section");
+    let (index, _) = index.unwrap_or_default();
     let root = include_str!("../src/lib.rs");
     for line in root.lines().filter(|line| line.starts_with("pub use ")) {
         let Some((module, exports)) = line.trim_start_matches("pub use ").split_once("::{") else {
@@ -28,11 +33,7 @@ fn readme_indexes_every_root_function() {
             continue;
         }
         for name in exports.trim_end_matches("};").split(',').map(str::trim) {
-            assert_eq!(
-                readme.matches(&format!("| `{name}` |")).count(),
-                1,
-                "{name}"
-            );
+            assert_eq!(index.matches(&format!("| `{name}` |")).count(), 1, "{name}");
         }
     }
 }
