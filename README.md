@@ -1,40 +1,51 @@
 # ricemath-stats
 
-Statistics in Rust for `f32` and `f64` that the distribution crates do not cover: the nine sample
-quantile types of Hyndman and Fan, moments with stable sums, robust location (trimmed and winsorized
-means, Hodges-Lehmann) and robust scale (MAD, `Sn`, `Qn`), ranks with ties, the Mann-Whitney and
-Wilcoxon signed-rank tests with exact null distributions, Fisher's exact test for 2x2 tables, and the
-Pearson, Spearman and Kendall (tau-b) correlation coefficients. `no_std`, no allocation, no unsafe code,
-results bit-identical on every platform (all transcendental math through `libm`).
+Rust statistics for engineers and scientists: compute Hyndman-Fan sample quantiles, moments, robust location and scale, Mann-Whitney U, Wilcoxon signed-rank and Fisher exact tests, and Pearson, Spearman and Kendall correlations.
 
 ## Status: 0.1 complete, not published
 
 All 25 functions of release 0.1 are written and checked against the oracle fixtures (`PLAN.md`). Nothing is on crates.io; the crate has `publish = false`.
 
-The crate does not allocate: a function that sorts sorts your slice in place (its doc says so), and a
-function that needs room takes a `scratch` slice of a stated length. A NaN or an infinite value in the
-data is an error, never a silent sort order. The jump quantile types 1 to 3 use the exact product `n p`
-of the binary value of `p` (so `p = 0.1` is a little above 1/10).
+## What you can compute
 
-Every function is checked against an oracle in exact rational arithmetic (or mpmath at 60 digits), a
-second independent calculation that must agree, numpy and scipy in float64, and properties (permutation,
-shift and scale rules, symmetries of the tests). Each tolerance comes from the condition of the problem
-and is tight enough that the one-pass variance fails. There is no comparison with R (GPL, not run).
+- [Sort samples, find medians and rank ties](docs/guide/sort-median-and-rank-ties.md).
+- [Compute percentiles and interquartile ranges with Hyndman-Fan quantiles](docs/guide/hyndman-fan-quantiles.md).
+- [Compute means, variances, skewness and excess kurtosis](docs/guide/mean-variance-and-moments.md), including weighted means and variances.
+- [Estimate robust location with trimmed means, winsorized means and Hodges-Lehmann](docs/guide/robust-location-estimators.md).
+- [Estimate robust scale with MAD and Rousseeuw-Croux Sn and Qn](docs/guide/median-absolute-deviation-sn-qn.md).
+- [Compare samples with Mann-Whitney U and Wilcoxon signed-rank tests](docs/guide/mann-whitney-and-wilcoxon-tests.md).
+- [Test contingency tables with Fisher's exact test](docs/guide/fisher-exact-test.md).
+- [Compute Pearson, Spearman and Kendall tau-b correlations](docs/guide/pearson-spearman-kendall-correlations.md).
 
-```rust
-use ricemath_stats::{TieMethod, median, rank};
+These guide pages are planned for the following documentation rows. For current API details, see the function index below and the [specifications](spec/).
 
-let data = [20.0_f64, 10.0, 20.0, 30.0];
-let (mut order, mut ranks) = ([0_usize; 4], [0.0_f64; 4]);
-rank(&data, TieMethod::Average, &mut order, &mut ranks).unwrap();
-assert_eq!(ranks, [2.5, 1.0, 2.5, 4.0]);
-assert_eq!(median(&mut data.clone()).unwrap(), 20.0);
+## Install and compute sample statistics
+
+The package is `ricemath-stats`, imported as `ricemath_stats`. The current version is `0.1.0`; it is unpublished and publishing is disabled. Until a registry release exists, add a local dependency in your application's `Cargo.toml`, adjusting the path to your checkout:
+
+```toml
+[dependencies]
+ricemath-stats = { path = "../ricemath-stats" }
 ```
 
-The crate is unit-neutral: a location or scale result is in the unit of the data; a moment ratio, a rank,
-a correlation and a p-value have no unit.
+Compute a mean, sample variance, median and upper quartile. The example returns `Result<(), ricemath_stats::Error>`; the `?` operator propagates input errors. Median and quantile sort the caller's slice in place.
 
-## Functions
+```rust
+use ricemath_stats::{Bias, QuantileType, mean, median, quantile, variance};
+let mut data = [4.0_f64, 1.0, 3.0, 2.0];
+let average = mean(&data)?;
+let sample_variance = variance(&data, Bias::Corrected)?;
+let center = median(&mut data)?;
+let upper_quartile = quantile(&mut data, 0.75, QuantileType::Type7)?;
+assert_eq!(average, 2.5);
+assert_eq!(center, 2.5);
+assert!(sample_variance > 0.0 && upper_quartile >= center);
+Ok(())
+```
+
+The block runs as `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs).
+
+## Validated ranges and errors
 
 Largest error is in units of `eps * scale` (`docs/validation-report.json`), f64 / f32.
 
@@ -66,6 +77,75 @@ Largest error is in units of `eps * scale` (`docs/validation-report.json`), f64 
 | `spearman` | Spearman correlation | 2 or more pairs; scratch 3 n; in [-1, 1] | 0 / 0.784 |
 | `kendall_tau_b` | Kendall tau-b | 2 or more pairs; pair count exact in the type; in [-1, 1] | 0.588 / 0.206 |
 
-## Licence
+## Function index
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+All functions below are re-exported at the [crate root](src/lib.rs). The crate is unit-neutral: `U` below means the physical unit of your data, such as seconds; `U²` means its square. Ranks, probabilities, proportions, weights and correlations are dimensionless. `n` is the sample length. All functions return `Result<_, Error>`; `()` means no returned quantity.
+
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `sort_values` | `()`; sorted data (U) | mutable data (U) | IEEE total order; empty input is allowed. |
+| `median` | Median (U) | mutable data (U) | Sorts in place; midpoint for an even length. |
+| `rank` | `()`; writes ranks (dimensionless) | data (U), tie rule, index buffer, rank buffer | Average, min, max, dense or ordinal ties; each buffer needs n elements. |
+| `quantile` | Sample quantile (U) | mutable data (U), p (dimensionless), type | Hyndman-Fan types 1–9; sorts in place. |
+| `quantile_sorted` | Sample quantile (U) | ascending data (U), p (dimensionless), type | Checks the sorted input; does not sort. |
+| `iqr` | Interquartile range (U) | mutable data (U), quantile type | Q(3/4) − Q(1/4); sorts in place. |
+| `mean` | Arithmetic mean (U) | data (U) | Corrected two-pass mean with compensated sums. |
+| `variance` | Variance (U²) | data (U), bias rule | Denominator n for Biased, n − 1 for Corrected. |
+| `skewness` | Skewness (dimensionless) | data (U), bias rule | Biased g1 or corrected G1; zero spread gives NoValue. |
+| `kurtosis` | Excess kurtosis (dimensionless) | data (U), bias rule | Biased g2 or corrected G2; normal reference is zero. |
+| `weighted_mean` | Weighted mean (U) | data (U), weights (dimensionless) | Nonnegative weights with positive sum. |
+| `weighted_variance` | Weighted variance (U²) | data (U), weights (dimensionless) | Biased form, divided by the sum of weights. |
+| `trimmed_mean` | Trimmed mean (U) | mutable data (U), cut proportion (dimensionless) | Removes floor(n × proportion) values per tail; sorts in place. |
+| `winsorized_mean` | Winsorized mean (U) | mutable data (U), cut proportion (dimensionless) | Replaces tail values for the calculation; sorts input in place. |
+| `hodges_lehmann` | Hodges-Lehmann location (U) | data (U), scratch (U) | Median of Walsh averages; scratch needs n(n + 1)/2 elements. |
+| `mad` | Raw median absolute deviation (U) | mutable data (U), scratch (U) | Sorts data; scratch needs n elements. |
+| `mad_normal` | Normal-consistent MAD (U) | mutable data (U), scratch (U) | MAD × MAD_NORMAL; sorts data; scratch needs n elements. |
+| `sn` | Rousseeuw-Croux Sn scale (U) | data (U), scratch (U) | Asymptotic normal constant; scratch needs 2n elements. |
+| `qn` | Rousseeuw-Croux Qn scale (U) | data (U), scratch (U) | Asymptotic normal constant; scratch needs n(n − 1)/2 elements. |
+| `mann_whitney` | TestResult: U of first sample, p-value (both dimensionless) | x, y (same U), alternative, method, continuity, scratch (U) | Independent samples; exact or tie-corrected normal approximation. |
+| `wilcoxon` | TestResult: T+, p-value (both dimensionless) | differences (U), zero rule, alternative, method, continuity, scratch (U) | Paired differences; Wilcox, Pratt or Zsplit zeros; T+ for every alternative. |
+| `fisher_exact` | TestResult: sample odds ratio, p-value (both dimensionless) | 2×2 u64 counts (dimensionless), alternative | Fixed margins; zero cells can give an infinite or NaN odds ratio. |
+| `pearson` | Pearson r (dimensionless) | paired x, y (each in its own U) | Coefficient only; no p-value. |
+| `spearman` | Spearman rho (dimensionless) | paired x, y (each in its own U), scratch | Pearson of tie-averaged ranks; scratch needs 3n elements. |
+| `kendall_tau_b` | Kendall tau-b (dimensionless) | paired x, y (each in its own U) | Tie-adjusted coefficient; quadratic pair counting; no scratch. |
+
+The root also exports `Float`, `Error`, the option enums `QuantileType`, `Bias`, `TieMethod`, `Alternative`, `Method`, `ZeroMethod`, and `TestResult<T> { statistic, p_value }`. `QuantileType::from_number` converts numbers 1–9 to an option; `number` returns the type number. `MAD_NORMAL`, `SN_NORMAL`, `QN_NORMAL` are generated consistency constants; `VERSION` is the package version. See [src/types.rs](src/types.rs).
+
+## Handle errors and choose a float type
+
+`Error` is a non-exhaustive enum implementing Display and core::error::Error. `InvalidInput { name, reason }` identifies the bad argument; `NoValue { reason }` means valid inputs have no finite result. Inputs are checked in signature order; callers should handle an additional enum variant in a wildcard match.
+
+- Every data value must be finite. NaN and infinity give InvalidInput named data, x, y or weights. Lengths must be exactly countable in the float type. Most functions need nonempty data; sort_values permits empty input.
+- Corrected variance, skewness and kurtosis need at least 2, 3 and 4 values respectively. Sn, Qn and correlations need at least 2. Correlation pairs and data/weights must have matching lengths.
+- Quantile p must be finite in [0, 1]; cut proportions must be finite in [0, 1/2). Quantile_sorted requires ascending input. Weights must be finite, nonnegative and have positive sum.
+- Short scratch, order or out slices give InvalidInput with that buffer's name. No function allocates. Exact Mann-Whitney needs max(m + n, floor(mn/2) + 1) scratch elements. Exact Wilcoxon needs max(n, floor(r(r + 1)/4) + 1), where r excludes zeros only for Wilcox; normal approximations need m + n and n respectively.
+- Exact Mann-Whitney rejects pooled ties and counts C(m + n, m) above 2^(MANTISSA_DIGITS − 2). Exact Wilcoxon rejects ranked zeros, tied magnitudes and r >= MANTISSA_DIGITS. These return InvalidInput named method; there is no automatic method selection. Fisher rejects overflowing totals or totals >= 2^MANTISSA_DIGITS, named table.
+- Zero spread gives NoValue for skewness, kurtosis and correlations; zero normal-approximation variance or Wilcox discarding all values also gives NoValue. A computed result outside the finite type range gives NoValue. Fisher's odds ratio is an explicit exception: it can be infinite or NaN while its p-value is defined.
+
+Use f32 or f64 literals to select the sealed Float implementation, as the quick start selects f64. The same APIs support f32 with different count and precision limits. Disable default features with `default-features = false` in the dependency to build with no_std. The crate uses libm for transcendental math and caller-owned buffers for storage.
+
+Hyndman-Fan types 1–3 and trimmed/winsorized cut counts use the exact product of the binary p and n; results can differ from numpy/scipy at jumps. Sn and Qn use asymptotic normal constants without small-sample corrections. See [PLAN.md](PLAN.md) for these method choices.
+
+## Accuracy and validation
+
+[docs/validation-report.json](docs/validation-report.json) records 2,670 f32 and 2,849 f64 value rows; all 396 f32 and 228 f64 expected-error rows matched.
+Route O uses exact rationals or mpmath at 60 digits, checked against an independent route S; route X supplies 2,598 f32 and 2,715 f64 comparison rows from numpy/scipy float64 values.
+Sn and Qn have no route X reference; incompatible jump comparisons are omitted. Route P checks properties such as permutation, shift, scale and test symmetries in Rust tests.
+The largest recorded |result − oracle|/(epsilon × scale) is 0.844 for f32 and 1.12 for f64; scale and tolerance are fixture-specific, so these are measured fixture agreements, not universal error bounds.
+The gate replays fixtures, compares the report, and runs tests with default features and with no_std on the host; see [PLAN.md](PLAN.md) for route definitions.
+
+## Citations and licence
+
+The [specifications](spec/) record the following sources. Each paper has `read: none` and `locator: missing`; formulas were written from mathematical definitions, without reading these source texts.
+
+- Hyndman and Fan (1996), *Sample quantiles in statistical packages*.
+- Rousseeuw and Croux (1993), *Alternatives to the median absolute deviation*.
+- Hodges and Lehmann (1963), *Estimates of location based on rank tests*.
+- Mann and Whitney (1947), *On a test of whether one of two random variables is stochastically larger than the other*.
+- Wilcoxon (1945), *Individual comparisons by ranking methods*; Pratt (1959), *Remarks on zeros and ties in the Wilcoxon signed rank procedures*.
+- Fisher (1922), *On the interpretation of chi-squared from contingency tables, and the calculation of P*.
+- Kendall (1945), *The treatment of ties in ranking problems*.
+
+mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 supplied reference values only; their source code was not read. Specs record numpy/scipy citations as `read: none`, with locator `route X values only; source not read`. See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
+
+Licence: `MIT OR Apache-2.0`, as stated in Cargo.toml; see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
