@@ -25,8 +25,22 @@ fn all_functions_at_crate_root() -> Result<(), Error> {
     ricemath_stats::mad_normal(&mut x, &mut scratch)?;
     ricemath_stats::sn(&x, &mut scratch)?;
     ricemath_stats::qn(&x, &mut scratch)?;
-    ricemath_stats::mann_whitney(&x, &y, Alternative::TwoSided, Method::Exact, false, &mut scratch)?;
-    ricemath_stats::wilcoxon(&x, ZeroMethod::Wilcox, Alternative::TwoSided, Method::Exact, false, &mut scratch)?;
+    ricemath_stats::mann_whitney(
+        &x,
+        &y,
+        Alternative::TwoSided,
+        Method::Exact,
+        false,
+        &mut scratch,
+    )?;
+    ricemath_stats::wilcoxon(
+        &x,
+        ZeroMethod::Wilcox,
+        Alternative::TwoSided,
+        Method::Exact,
+        false,
+        &mut scratch,
+    )?;
     ricemath_stats::fisher_exact::<f64>([[1, 2], [3, 4]], Alternative::TwoSided)?;
     ricemath_stats::pearson(&x, &y)?;
     ricemath_stats::spearman(&x, &y, &mut scratch)?;
