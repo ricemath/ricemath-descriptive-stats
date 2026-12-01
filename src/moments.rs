@@ -1,45 +1,204 @@
-//! Moments: the mean, the variance, the skewness and the excess kurtosis (biased and
-//! bias-corrected), and the weighted mean and variance.
-//!
-//! Status: planned. Row `MOMENTS` writes this module and its test file `tests/moments.rs`,
-//! and sets `status: implemented` in `spec/moments.yaml`. Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly):
-//!
-//! ```text
-//! pub fn mean<T: Float>(data: &[T]) -> Result<T, Error>
-//! pub fn variance<T: Float>(data: &[T], bias: Bias) -> Result<T, Error>
-//! pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error>
-//! pub fn kurtosis<T: Float>(data: &[T], bias: Bias) -> Result<T, Error>
-//! pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error>
-//! pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error>
-//! ```
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, the functions of the same
-//! names (`a1` = the bias code, `common::bias`; the weighted functions: the second slice of
-//! the row is `weights`).
-//!
-//! Inputs: `crate::error::check_data("data", data, need)` with `need` 1, except
-//! `Bias::Corrected`: 2 (variance), 3 (skewness), 4 (kurtosis). Weights, in this order:
-//! the same length as `data`, each weight finite and at least 0, the sum greater than 0;
-//! else `InvalidInput "weights"`.
-//!
-//! Method (design point C6 of `PLAN.md`; every sum through `crate::support::Sum`):
-//! 1. Mean, corrected two-pass: `m0 = sum x / n`, `m = m0 + sum (x - m0) / n`.
-//! 2. When every value equals the first: variance 0, skewness and kurtosis `NoValue`
-//!    ("zero variance"). Test this first: a rounded mean must not make a false spread.
-//! 3. Variance: `d = x - m`, `ss = sum d^2 - (sum d)^2 / n`; `ss / n` (Biased) or
-//!    `ss / (n - 1)` (Corrected). The one-pass form `sum x^2 - n m^2` fails the fixture rows
-//!    of the sample `offset` (values near 1e8).
-//! 4. Skewness and kurtosis: divide each `d` by `s = max |d|` first (`u = d / s`), so that
-//!    `d^3` and `d^4` cannot overflow or underflow (samples `big` near 1e200 and `tiny` near
-//!    1e-200 have finite values); `m_k = sum u^k / n`. Biased: `g1 = m3 / m2^(3/2)`,
-//!    `g2 = m4 / m2^2 - 3`. Corrected: `G1 = g1 sqrt(n (n - 1)) / (n - 2)`,
-//!    `G2 = ((n + 1) g2 + 6) (n - 1) / ((n - 2) (n - 3))` (scipy `bias=False`).
-//! 5. Weighted: `W = sum w`, `m0 = sum w x / W`, `m = m0 + sum w (x - m0) / W`; variance
-//!    `sum w (x - m)^2 / W` (the biased form; it does not depend on the meaning of the
-//!    weights). Zero weights are permitted.
-//! 6. Each result through `crate::error::value` (a variance above the largest value of the
-//!    type is `NoValue`).
-//!
-//! Counts are carried as floats (`n` from `check_data`; no `as` cast).
+//! Stable, compensated moments and biased weighted variance.
+//! Inputs are read without sorting or scratch storage. All sums use Neumaier compensation.
+
+use crate::error::{Error, check_data, invalid, no_value, value};
+use crate::float::Float;
+use crate::support::Sum;
+use crate::types::Bias;
+
+/// Arithmetic mean: `m0 = sum x / n`, corrected by `sum (x - m0) / n`.
+/// Data must be finite and nonempty, with an exactly representable length.
+/// Does not sort or require scratch storage.
+/// # Errors
+/// Returns `InvalidInput` for invalid data and `NoValue` for a nonfinite result.
+/// # Example
+/// ```
+/// assert_eq!(ricemath_stats::moments::mean(&[1.0_f64, 3.0]), Ok(2.0));
+/// ```
+pub fn mean<T: Float>(data: &[T]) -> Result<T, Error> {
+    let n = check_data("data", data, 1)?;
+    value(center(data, n))
+}
+
+fn center<T: Float>(data: &[T], n: T) -> T {
+    let mut sum = Sum::new();
+    for &x in data {
+        sum.add(x);
+    }
+    let m0 = sum.value() / n;
+    let mut correction = Sum::new();
+    for &x in data {
+        correction.add(x - m0);
+    }
+    m0 + correction.value() / n
+}
+
+fn constant<T: Float>(data: &[T]) -> bool {
+    data.first()
+        .is_some_and(|first| data.iter().all(|x| x == first))
+}
+
+/// Variance: `(sum d² - (sum d)² / n) / denominator`, with `d = x - mean`.
+/// The denominator is `n` (biased) or `n - 1` (corrected).
+/// Requires finite data, an exact length, and at least one value (corrected: two).
+/// Does not sort or require scratch storage. Constant data gives exactly zero.
+/// # Errors
+/// Returns `InvalidInput` for invalid data and `NoValue` for a nonfinite result.
+/// # Example
+/// ```
+/// use ricemath_stats::{Bias, moments::variance};
+/// assert_eq!(variance(&[1.0_f64, 3.0], Bias::Biased), Ok(1.0));
+/// ```
+pub fn variance<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
+    let n = check_data("data", data, if bias == Bias::Corrected { 2 } else { 1 })?;
+    if constant(data) {
+        return value(T::ZERO);
+    }
+    let m = center(data, n);
+    let (mut squares, mut residual) = (Sum::new(), Sum::new());
+    for &x in data {
+        let d = x - m;
+        squares.add(d * d);
+        residual.add(d);
+    }
+    let r = residual.value();
+    let denominator = if bias == Bias::Corrected {
+        n - T::ONE
+    } else {
+        n
+    };
+    value((squares.value() - r * (r / n)) / denominator)
+}
+
+fn scaled_moments<T: Float>(data: &[T], n: T) -> Result<(T, T, T), Error> {
+    if constant(data) {
+        return Err(no_value("zero variance"));
+    }
+    let m = center(data, n);
+    let scale = data.iter().fold(T::ZERO, |s, &x| s.max((x - m).abs()));
+    let (mut second, mut third, mut fourth) = (Sum::new(), Sum::new(), Sum::new());
+    for &x in data {
+        let u = (x - m) / scale;
+        let square = u * u;
+        second.add(square);
+        third.add(square * u);
+        fourth.add(square * square);
+    }
+    Ok((second.value() / n, third.value() / n, fourth.value() / n))
+}
+
+/// Skewness `g1 = m3 / m2^(3/2)` from deviations scaled by their maximum magnitude.
+/// Corrected: `g1 sqrt(n (n - 1)) / (n - 2)`.
+/// Requires finite data, an exact length, and one value (corrected: three).
+/// Does not sort or require scratch storage.
+/// # Errors
+/// Returns `InvalidInput` for invalid data; `NoValue` for zero spread or a nonfinite result.
+/// # Example
+/// ```
+/// use ricemath_stats::{Bias, moments::skewness};
+/// assert_eq!(skewness(&[1.0_f64, 2.0, 3.0], Bias::Biased), Ok(0.0));
+/// ```
+pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
+    let n = check_data("data", data, if bias == Bias::Corrected { 3 } else { 1 })?;
+    let (m2, m3, _) = scaled_moments(data, n)?;
+    let g1 = m3 / (m2 * m2.sqrt());
+    value(if bias == Bias::Corrected {
+        g1 * (n * (n - T::ONE)).sqrt() / (n - T::TWO)
+    } else {
+        g1
+    })
+}
+
+/// Excess kurtosis `g2 = m4 / m2² - 3`, using scaled deviations.
+/// Corrected: `((n + 1) g2 + 6) (n - 1) / ((n - 2) (n - 3))`.
+/// Requires finite data, an exact length, and one value (corrected: four).
+/// Does not sort or require scratch storage.
+/// # Errors
+/// Returns `InvalidInput` for invalid data; `NoValue` for zero spread or a nonfinite result.
+/// # Example
+/// ```
+/// use ricemath_stats::{Bias, moments::kurtosis};
+/// assert_eq!(kurtosis(&[1.0_f64, 3.0], Bias::Biased), Ok(-2.0));
+/// ```
+pub fn kurtosis<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
+    let n = check_data("data", data, if bias == Bias::Corrected { 4 } else { 1 })?;
+    let (m2, _, m4) = scaled_moments(data, n)?;
+    let three = T::TWO + T::ONE;
+    let g2 = (m4 / m2) / m2 - three;
+    value(if bias == Bias::Corrected {
+        ((n + T::ONE) * g2 + three * T::TWO) * (n - T::ONE) / ((n - T::TWO) * (n - three))
+    } else {
+        g2
+    })
+}
+
+fn weight_sum<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
+    check_data("data", data, 1)?;
+    if weights.len() != data.len() {
+        return Err(invalid("weights", "must have the same length as data"));
+    }
+    let mut sum = Sum::new();
+    for &w in weights {
+        if !w.is_finite() || w < T::ZERO {
+            return Err(invalid("weights", "must be finite and nonnegative"));
+        }
+        sum.add(w);
+    }
+    let total = sum.value();
+    if total <= T::ZERO {
+        return Err(invalid("weights", "must have a positive sum"));
+    }
+    Ok(total)
+}
+
+fn weighted_center<T: Float>(data: &[T], weights: &[T], total: T) -> T {
+    let mut sum = Sum::new();
+    for (&x, &w) in data.iter().zip(weights) {
+        sum.add(w * x);
+    }
+    let m0 = sum.value() / total;
+    let mut correction = Sum::new();
+    for (&x, &w) in data.iter().zip(weights) {
+        correction.add(w * (x - m0));
+    }
+    m0 + correction.value() / total
+}
+
+/// Weighted mean `sum w x / sum w`, with a second pass correcting the center.
+/// Requires nonempty finite data with an exact length; weights must have the same length,
+/// be finite and nonnegative, and have a positive sum. Zero weights are permitted.
+/// Does not sort or require scratch storage.
+/// # Errors
+/// Returns `InvalidInput` for data first, then weights; `NoValue` for a nonfinite result.
+/// # Example
+/// ```
+/// assert_eq!(ricemath_stats::moments::weighted_mean(&[1.0_f64, 3.0], &[1.0, 3.0]), Ok(2.5));
+/// ```
+pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
+    let total = weight_sum(data, weights)?;
+    value(weighted_center(data, weights, total))
+}
+
+/// Biased weighted variance `sum w (x - mean)² / sum w`.
+/// Requires nonempty finite data with an exact length; weights must have the same length,
+/// be finite and nonnegative, and have a positive sum. Zero weights are permitted.
+/// Does not sort or require scratch storage.
+/// # Errors
+/// Returns `InvalidInput` for data first, then weights; `NoValue` for a nonfinite result.
+/// # Example
+/// ```
+/// assert_eq!(ricemath_stats::moments::weighted_variance(&[1.0_f64, 3.0], &[1.0, 1.0]), Ok(1.0));
+/// ```
+pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
+    let total = weight_sum(data, weights)?;
+    if constant(data) {
+        return value(T::ZERO);
+    }
+    let m = weighted_center(data, weights, total);
+    let mut sum = Sum::new();
+    for (&x, &w) in data.iter().zip(weights) {
+        let d = x - m;
+        sum.add(w * d * d);
+    }
+    value(sum.value() / total)
+}
