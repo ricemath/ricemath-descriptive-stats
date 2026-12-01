@@ -47,21 +47,24 @@ where
     Ok(v.to_f64().to_string().parse()?)
 }
 
-fn alternative<T: Float>(v: T) -> Fallible<Alternative> {
-    Ok(match integer::<_, u32>(v)? {
-        0 => Alternative::TwoSided,
-        1 => Alternative::Less,
-        2 => Alternative::Greater,
-        _ => return Err("bad alternative".into()),
-    })
+fn option<T: Float, V: Copy, const N: usize>(v: T, choices: [V; N]) -> Fallible<V> {
+    choices
+        .get(integer::<_, usize>(v)?)
+        .copied()
+        .ok_or_else(|| "bad option code".into())
 }
-
+fn alternative<T: Float>(v: T) -> Fallible<Alternative> {
+    option(
+        v,
+        [
+            Alternative::TwoSided,
+            Alternative::Less,
+            Alternative::Greater,
+        ],
+    )
+}
 fn method<T: Float>(v: T) -> Fallible<Method> {
-    Ok(match integer::<_, u32>(v)? {
-        0 => Method::Exact,
-        1 => Method::Asymptotic,
-        _ => return Err("bad method".into()),
-    })
+    option(v, [Method::Exact, Method::Asymptotic])
 }
 
 fn call_test<T: Float>(
@@ -82,12 +85,10 @@ fn call_test<T: Float>(
             scratch,
         ),
         "wilcoxon" => {
-            let zero = match integer::<_, u32>(a[0])? {
-                0 => ZeroMethod::Wilcox,
-                1 => ZeroMethod::Pratt,
-                2 => ZeroMethod::Zsplit,
-                _ => return Err("bad zero method".into()),
-            };
+            let zero = option(
+                a[0],
+                [ZeroMethod::Wilcox, ZeroMethod::Pratt, ZeroMethod::Zsplit],
+            )?;
             stats::wilcoxon(
                 x,
                 zero,
@@ -119,27 +120,23 @@ fn call<T: Float>(name: &str, x: &mut [T], y: &[T], a: [T; 5]) -> Fallible<Resul
             .max(n * y.len() / 2 + 1)
             .max(3 * n)
     ];
-    let bias = || -> Fallible<Bias> {
-        Ok(match integer::<_, u32>(a[0])? {
-            0 => Bias::Biased,
-            1 => Bias::Corrected,
-            _ => return Err("bad bias".into()),
-        })
-    };
+    let bias = || option(a[0], [Bias::Biased, Bias::Corrected]);
     let kind = |v| -> Fallible<QuantileType> {
         QuantileType::from_number(integer(v)?).ok_or_else(|| "bad quantile type".into())
     };
     let result = match name {
         "sort_values" => return Ok(stats::sort_values(x).map(|()| x.to_vec())),
         "rank" => {
-            let tie = match integer::<_, u32>(a[0])? {
-                0 => TieMethod::Average,
-                1 => TieMethod::Min,
-                2 => TieMethod::Max,
-                3 => TieMethod::Dense,
-                4 => TieMethod::Ordinal,
-                _ => return Err("bad tie method".into()),
-            };
+            let tie = option(
+                a[0],
+                [
+                    TieMethod::Average,
+                    TieMethod::Min,
+                    TieMethod::Max,
+                    TieMethod::Dense,
+                    TieMethod::Ordinal,
+                ],
+            )?;
             let mut out = vec![T::ZERO; n];
             return Ok(stats::rank(x, tie, &mut vec![0; n], &mut out).map(|()| out));
         }
@@ -276,7 +273,7 @@ fn generate(root: &Path) -> Fallible<String> {
     let mut json = String::from("{\n");
     for (i, (key, r)) in report.iter().enumerate() {
         // Scientific notation with two fractional digits gives three significant digits.
-        writeln!(
+        write!(
             json,
             "  \"{key}\": {{\"error_rows\": {}, \"errors_matched\": {}, \"max_error_eps_scale\": {:.2e}, \"route_x_rows\": {}, \"value_rows\": {}}}{}",
             r.error_rows,
