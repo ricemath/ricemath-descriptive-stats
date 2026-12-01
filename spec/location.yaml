@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: location
 module: location
-status: planned
+status: implemented
 row: ROBUST-LOCATION
 functions: [trimmed_mean, winsorized_mean, hodges_lehmann]
 signatures: |
