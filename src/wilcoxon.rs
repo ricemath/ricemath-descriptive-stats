@@ -1,8 +1,6 @@
 //! The Wilcoxon signed-rank test of one sample of differences.
 //!
-//! Status: planned. Row `WILCOXON-SIGNED-RANK` writes this module and its test file
-//! `tests/wilcoxon.rs`, and sets `status: implemented` in `spec/wilcoxon.yaml`. Nothing else
-//! is in this file yet.
+//! Row `WILCOXON-SIGNED-RANK`; replay and property tests are in `tests/wilcoxon.rs`.
 //!
 //! Function to write (keep the signature exactly):
 //!
@@ -87,7 +85,7 @@ pub fn wilcoxon<T: Float>(
     continuity: bool,
     scratch: &mut [T],
 ) -> Result<TestResult<T>, Error> {
-    let n = check_data("data", data, 1)?;
+    check_data("data", data, 1)?;
     check_len("scratch", scratch.len(), data.len())?;
     let zeros = data.iter().filter(|&&v| v == T::ZERO).count();
     let r = if zero == ZeroMethod::Wilcox {
@@ -156,7 +154,6 @@ pub fn wilcoxon<T: Float>(
             } else {
                 T::ZERO
             },
-            n,
             tie_sum(if zero == ZeroMethod::Pratt {
                 ranks.get(zeros..).unwrap_or_default()
             } else {
@@ -223,7 +220,6 @@ fn approximate<T: Float>(
     statistic: T,
     r: T,
     n0: T,
-    _n: T,
     ties: T,
     alternative: Alternative,
     continuity: bool,
