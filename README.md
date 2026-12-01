@@ -17,7 +17,7 @@ All 25 functions of release 0.1 are written and checked against the oracle fixtu
 - [Test contingency tables with Fisher's exact test](docs/guide/fisher-exact-test.md).
 - [Compute Pearson, Spearman and Kendall tau-b correlations](docs/guide/pearson-spearman-kendall-correlations.md).
 
-These guide pages are planned for the following documentation rows. For current API details, see the function index below and the [specifications](spec/).
+See the [guide index](docs/guide/index.md) to find the page for a question. For current API details, see the function index below and the [specifications](spec/).
 
 ## Install and compute sample statistics
 

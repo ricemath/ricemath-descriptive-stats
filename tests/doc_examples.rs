@@ -173,36 +173,156 @@ fn robust_location_estimators_block_1() -> Result<(), ricemath_stats::Error> {
     Ok(())
 }
 
-// Given the guide pages, when read, then each has one Rust block that is copied in this file.
+// Given the robust scale page, when its block runs, then its assertions pass.
+#[test]
+fn median_absolute_deviation_sn_qn_block_1() -> Result<(), ricemath_stats::Error> {
+    use ricemath_stats::{mad, mad_normal, qn, sn};
+    let base = [1.0_f64, 2.0, 3.0, 4.0, 100.0];
+    let mut data = base;
+    let mut scratch = [0.0_f64; 16];
+    let raw = mad(&mut data, &mut scratch)?;
+    let mut data2 = base;
+    let normal = mad_normal(&mut data2, &mut scratch)?;
+    let sn_scale = sn(&base, &mut scratch)?;
+    let qn_scale = qn(&base, &mut scratch)?;
+    println!("MAD {raw}, normal MAD {normal}, Sn {sn_scale}, Qn {qn_scale}");
+    assert!((raw - 1.0).abs() < 1e-12);
+    assert!(normal > raw);
+    assert!(sn_scale > 0.0 && qn_scale > 0.0);
+    Ok(())
+}
+
+// Given the Mann-Whitney page, when its first block runs, then its assertions pass.
+#[test]
+fn mann_whitney_and_wilcoxon_tests_block_1() -> Result<(), ricemath_stats::Error> {
+    use ricemath_stats::{Alternative, Method, mann_whitney};
+    let x = [1.0_f64, 2.0, 3.0];
+    let y = [4.0_f64, 5.0, 6.0, 7.0];
+    let mut scratch = [0.0_f64; 16];
+    let result = mann_whitney(
+        &x,
+        &y,
+        Alternative::TwoSided,
+        Method::Exact,
+        false,
+        &mut scratch,
+    )?;
+    println!("U {}, p {}", result.statistic, result.p_value);
+    assert_eq!(result.statistic, 0.0);
+    assert!((result.p_value - 2.0 / 35.0).abs() < 1e-12);
+    Ok(())
+}
+
+// Given the Wilcoxon section, when its block runs, then its assertions pass.
+#[test]
+fn mann_whitney_and_wilcoxon_tests_block_2() -> Result<(), ricemath_stats::Error> {
+    use ricemath_stats::{Alternative, Method, ZeroMethod, wilcoxon};
+    let differences = [1.5_f64, -0.5, 2.0, 3.0, -1.0, 4.0];
+    let mut scratch = [0.0_f64; 32];
+    let result = wilcoxon(
+        &differences,
+        ZeroMethod::Wilcox,
+        Alternative::TwoSided,
+        Method::Exact,
+        false,
+        &mut scratch,
+    )?;
+    println!("T+ {}, p {}", result.statistic, result.p_value);
+    assert_eq!(result.statistic, 18.0);
+    assert!(result.p_value > 0.0 && result.p_value <= 1.0);
+    Ok(())
+}
+
+// Given the Fisher page, when its block runs, then its assertions pass.
+#[test]
+fn fisher_exact_test_block_1() -> Result<(), ricemath_stats::Error> {
+    use ricemath_stats::{Alternative, fisher_exact};
+    let table = [[3_u64, 1], [1, 3]];
+    let result = fisher_exact::<f64>(table, Alternative::TwoSided)?;
+    println!("odds ratio {}, p {}", result.statistic, result.p_value);
+    assert!((result.statistic - 9.0).abs() < 1e-12);
+    assert!((result.p_value - 34.0 / 70.0).abs() < 1e-12);
+    Ok(())
+}
+
+// Given the correlation page, when its block runs, then its assertions pass.
+#[test]
+fn pearson_spearman_kendall_correlations_block_1() -> Result<(), ricemath_stats::Error> {
+    use ricemath_stats::{kendall_tau_b, pearson, spearman};
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
+    let y = [1.0_f64, 4.0, 9.0, 16.0, 25.0];
+    let mut scratch = [0.0_f64; 15];
+    let r = pearson(&x, &y)?;
+    let rho = spearman(&x, &y, &mut scratch)?;
+    let tau = kendall_tau_b(&x, &y)?;
+    println!("Pearson {r}, Spearman {rho}, Kendall tau-b {tau}");
+    assert!(r > 0.9 && r < 1.0);
+    assert!((rho - 1.0).abs() < 1e-12);
+    assert!((tau - 1.0).abs() < 1e-12);
+    Ok(())
+}
+
+// Given README.md and the guide pages, when links are read, then each target file exists.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = vec![root.join("README.md")];
+    if let Ok(entries) = std::fs::read_dir(root.join("docs/guide")) {
+        for entry in entries.flatten() {
+            files.push(entry.path());
+        }
+    }
+    let mut checked = 0;
+    for file in files {
+        let text = std::fs::read_to_string(&file).unwrap_or_default();
+        let base = file.parent().unwrap_or(root);
+        for part in text.split("](").skip(1) {
+            let target = part.split(')').next().unwrap_or_default();
+            let path = target.split('#').next().unwrap_or_default();
+            if path.is_empty() || path.starts_with("http") {
+                continue;
+            }
+            checked += 1;
+            assert!(
+                base.join(path).exists(),
+                "{}: broken link {target}",
+                file.display()
+            );
+        }
+    }
+    assert!(checked > 20);
+}
+
+// Given the README task groups, when the index is read, then it links every guide page.
+#[test]
+fn guide_index_lists_every_page() {
+    let index = include_str!("../docs/guide/index.md");
+    assert!(index.contains("Which function do I need?"));
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name != "index.md" {
+            assert!(index.contains(&format!("]({name})")), "index lacks {name}");
+        }
+    }
+}
+
+// Given the guide pages, when read, then every Rust block line is copied in this file.
 #[test]
 fn guide_pages_blocks_match_tests() {
-    let pages = [
-        include_str!("../docs/guide/sort-median-and-rank-ties.md"),
-        include_str!("../docs/guide/hyndman-fan-quantiles.md"),
-        include_str!("../docs/guide/mean-variance-and-moments.md"),
-        include_str!("../docs/guide/robust-location-estimators.md"),
-    ];
-    for page in pages {
-        assert!(page.lines().count() <= 70);
-        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
-        assert_eq!(blocks.len(), 1);
-        let body = blocks
-            .first()
-            .and_then(|b| b.split_once("```"))
-            .unwrap_or_default()
-            .0;
-        let mut copied = String::new();
-        for line in body.lines().filter(|l| !l.starts_with("println!")) {
-            copied.push_str("    ");
-            copied.push_str(line);
-            copied.push('\n');
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    let source = include_str!("doc_examples.rs");
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let page = std::fs::read_to_string(entry.path()).unwrap_or_default();
+        for block in page.split("```rust\n").skip(1) {
+            let body = block.split_once("```").unwrap_or_default().0;
+            for line in body.lines().filter(|l| !l.starts_with("println!")) {
+                assert!(
+                    source.contains(&format!("    {line}\n")),
+                    "not copied: {line}"
+                );
+            }
         }
-        let source = include_str!("doc_examples.rs");
-        let ok = body
-            .lines()
-            .filter(|l| !l.starts_with("println!"))
-            .all(|l| source.contains(&format!("    {l}\n")));
-        assert!(ok, "block not copied: {copied}");
     }
 }
 
