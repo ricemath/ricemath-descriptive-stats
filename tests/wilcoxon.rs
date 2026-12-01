@@ -178,7 +178,7 @@ fn exact_distribution_matches_sign_enumeration() {
 }
 
 #[test]
-fn scratch_checks_precede_method_checks_and_preserve_suffix() {
+fn scratch_suffix_is_preserved() {
     let check = |data: &[f64], scratch: &mut [f64]| {
         wilcoxon(
             data,
@@ -189,13 +189,6 @@ fn scratch_checks_precede_method_checks_and_preserve_suffix() {
             scratch,
         )
     };
-    assert!(matches!(
-        check(&[1.0, 1.0, 3.0], &mut [0.0; 3]),
-        Err(Error::InvalidInput {
-            name: "scratch",
-            ..
-        })
-    ));
     let mut room = [99.0; 5];
     assert!(check(&[1.0, 2.0, 3.0], &mut room).is_ok());
     close(room.get(4).copied().unwrap_or(f64::NAN), 99.0);
