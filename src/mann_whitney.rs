@@ -1,8 +1,6 @@
 //! The Mann-Whitney U test (Wilcoxon rank-sum test) of two independent samples.
 //!
-//! Status: planned. Row `MANN-WHITNEY` writes this module and its test file
-//! `tests/mann_whitney.rs`, and sets `status: implemented` in `spec/mann_whitney.yaml`.
-//! Nothing else is in this file yet.
+//! Row `MANN-WHITNEY`; replay and property tests in `tests/mann_whitney.rs`.
 //!
 //! Function to write (keep the signature exactly):
 //!
@@ -43,3 +41,170 @@
 //! - `TestResult { statistic: U, p_value }`.
 //!
 //! The `x` column is scipy `mannwhitneyu` (it reports the `U` of the first sample).
+
+use crate::error::{Error, check_data, check_len, invalid, no_value};
+use crate::float::Float;
+use crate::support::{Sum, count_of, normal_sf, sorted_rank, tie_sum};
+use crate::types::{Alternative, Method, TestResult};
+
+/// Tests two independent samples, reporting `U = R_x - m (m + 1) / 2`.
+///
+/// Exact probabilities use the Gaussian binomial frequencies without ties. The
+/// normal approximation uses variance `m n / 12 (N + 1 - sum(t^3-t)/(N(N-1)))`
+/// and an optional half-unit continuity correction. Two-sided exact probabilities
+/// are twice the smaller inclusive tail, capped at one.
+///
+/// Both samples must be nonempty and finite. Neither sample is changed: only the
+/// pooled copy in `scratch` is sorted. Scratch needs at least `N = m + n` elements,
+/// and for the exact method also at least `floor(m n / 2) + 1` elements (the larger
+/// of these two lengths suffices). Continuity has no effect on exact probabilities.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"x"` or `"y"` for invalid samples or inexact
+/// lengths, `"scratch"` for insufficient space or unrepresentable buffer sizes,
+/// and `"method"` for exact tests with pooled ties or
+/// `C(m + n, m) > 2^(T::MANTISSA_DIGITS - 2)`.
+/// [`Error::NoValue`] means the asymptotic variance is zero.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stats::{Alternative, Method, mann_whitney::mann_whitney};
+/// let r = mann_whitney(&[1.0_f64], &[2.0, 3.0], Alternative::Less,
+///     Method::Exact, false, &mut [0.0; 3]).unwrap();
+/// assert_eq!(r.statistic, 0.0);
+/// assert!((r.p_value - 1.0 / 3.0).abs() < 1e-15);
+/// ```
+pub fn mann_whitney<T: Float>(
+    x: &[T],
+    y: &[T],
+    alternative: Alternative,
+    method: Method,
+    continuity: bool,
+    scratch: &mut [T],
+) -> Result<TestResult<T>, Error> {
+    let m = check_data("x", x, 1)?;
+    let n = check_data("y", y, 1)?;
+    let size_error = || invalid("scratch", "required size is not representable");
+    let size = x.len().checked_add(y.len()).ok_or_else(size_error)?;
+    let pooled_count = count_of::<T>(size).ok_or_else(size_error)?;
+    check_len("scratch", scratch.len(), size)?;
+    let half_size = if method == Method::Exact {
+        let product = x.len().checked_mul(y.len()).ok_or_else(size_error)?;
+        let length = product / 2 + 1;
+        check_len("scratch", scratch.len(), length)?;
+        length
+    } else {
+        0
+    };
+    let pooled = scratch.get_mut(..size).unwrap_or_default();
+    for (slot, &v) in pooled.iter_mut().zip(x.iter().chain(y)) {
+        *slot = v;
+    }
+    pooled.sort_unstable_by(Float::total_cmp);
+    let total = if method == Method::Exact {
+        if pooled.windows(2).any(|w| matches!(w, [a, b] if a == b)) {
+            return Err(invalid("method", "exact tests require no pooled ties"));
+        }
+        exact_total::<T>(x.len(), y.len())?
+    } else {
+        T::ZERO
+    };
+    let mut ranks = Sum::new();
+    for &v in x {
+        ranks.add(sorted_rank(pooled, v));
+    }
+    let statistic = ranks.value() - m * (m + T::ONE) * T::HALF;
+    let p_value = match method {
+        Method::Exact => {
+            let frequencies = scratch.get_mut(..half_size).unwrap_or_default();
+            exact_frequencies(x.len(), y.len(), frequencies);
+            let less = exact_cdf(frequencies, statistic, m * n, total);
+            let greater = exact_cdf(frequencies, m * n - statistic, m * n, total);
+            match alternative {
+                Alternative::Less => less,
+                Alternative::Greater => greater,
+                Alternative::TwoSided => (T::TWO * less.min(greater)).min(T::ONE),
+            }
+        }
+        Method::Asymptotic => {
+            let variance = m * n / T::from_f64(12.0)
+                * (pooled_count + T::ONE
+                    - tie_sum(pooled) / (pooled_count * (pooled_count - T::ONE)));
+            if variance <= T::ZERO {
+                return Err(no_value("the pooled ranks have zero variance"));
+            }
+            let delta = statistic - m * n * T::HALF;
+            let c = if continuity { T::HALF } else { T::ZERO };
+            let sigma = variance.sqrt();
+            match alternative {
+                Alternative::Less => normal_sf(-(delta + c) / sigma),
+                Alternative::Greater => normal_sf((delta - c) / sigma),
+                Alternative::TwoSided => {
+                    (T::TWO * normal_sf((delta.abs() - c) / sigma)).min(T::ONE)
+                }
+            }
+        }
+    };
+    Ok(TestResult { statistic, p_value })
+}
+
+/// Checks the binomial count in integer arithmetic before converting it to `T`.
+fn exact_total<T: Float>(m: usize, n: usize) -> Result<T, Error> {
+    let error = || invalid("method", "exact null counts exceed the type's limit");
+    let limit = 1_u128 << (T::MANTISSA_DIGITS - 2);
+    let mut count = 1_u128;
+    for i in 1..=m {
+        let numerator = u64::try_from(n + i).map_err(|_| error())?;
+        let denominator = u64::try_from(i).map_err(|_| error())?;
+        count =
+            count.checked_mul(u128::from(numerator)).ok_or_else(error)? / u128::from(denominator);
+        if count > limit {
+            return Err(error());
+        }
+    }
+    count_of(usize::try_from(count).map_err(|_| error())?).ok_or_else(error)
+}
+
+/// Forms the lower half of the Gaussian binomial polynomial in place.
+fn exact_frequencies<T: Float>(m: usize, n: usize, c: &mut [T]) {
+    c.fill(T::ZERO);
+    if let Some(first) = c.first_mut() {
+        *first = T::ONE;
+    }
+    for i in 1..=m {
+        for k in (n + i..c.len()).rev() {
+            let previous = c.get(k - n - i).copied().unwrap_or(T::ZERO);
+            if let Some(slot) = c.get_mut(k) {
+                *slot = *slot - previous;
+            }
+        }
+        for k in i..c.len() {
+            let previous = c.get(k - i).copied().unwrap_or(T::ZERO);
+            if let Some(slot) = c.get_mut(k) {
+                *slot = *slot + previous;
+            }
+        }
+    }
+}
+
+/// Inclusive lower tail, reflecting upper-half thresholds about the midpoint.
+fn exact_cdf<T: Float>(c: &[T], u: T, product: T, total: T) -> T {
+    let reflected = u > product * T::HALF;
+    let end = if reflected { product - u - T::ONE } else { u };
+    let mut sum = Sum::new();
+    let mut k = T::ZERO;
+    for &frequency in c {
+        if k > end {
+            break;
+        }
+        sum.add(frequency);
+        k = k + T::ONE;
+    }
+    if reflected {
+        (total - sum.value()) / total
+    } else {
+        sum.value() / total
+    }
+}
