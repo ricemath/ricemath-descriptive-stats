@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: fisher
+module: fisher
+status: planned
+row: FISHER-EXACT
+functions: [fisher_exact]
+signatures: |
+  pub fn fisher_exact<T: Float>(table: [[u64; 2]; 2], alternative: Alternative) -> Result<TestResult<T>, Error>
+summary: "Fisher's exact test of a 2x2 table: the sample odds ratio and the one- or two-sided p-value of the hypergeometric distribution"
+fixture: values.tsv fisher_exact
+formula: "P(A = t) = C(r1, t) C(r2, c1 - t) / C(N, c1); less: P(A <= a), greater: P(A >= a); two-sided: sum of P(t) <= P(a) (1 + 1e-7); odds ratio a d / (b c)"
+range_note: "counts u64 with total N below 2^MANTISSA_DIGITS (else InvalidInput table); a zero margin gives p = 1; odds ratio infinite for b c = 0 < a d, NaN for a d = b c = 0; p-values below the smallest normal value are not in the fixtures"
+citations:
+  - source: "The definitions of the estimators and tests, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Fisher, R. A. (1922). On the interpretation of chi-squared from contingency tables, and the calculation of P. J. Roy. Statist. Soc. 85 (paper; not read)"
+    locator: "missing"
+    read: none
+  - source: "scipy 1.18.1 scipy.stats.fisher_exact (BSD-3-Clause)"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "exact rationals or mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/fisher.rs
+  - route: X
+    what: "scipy.stats.fisher_exact(table, alternative) in float64, statistic and p-value, the x column"
+    test: tests/fisher.rs
+  - route: P
+    what: "the transposed table gives the same result; swapping the rows swaps less and greater and inverts the odds ratio; less + greater - P(a) = 1; the two-sided p-value is at least the smaller one-sided p-value"
+    test: tests/fisher.rs
+types: [f32, f64]

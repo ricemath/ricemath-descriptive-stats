@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: moments
+module: moments
+status: planned
+row: MOMENTS
+functions: [mean, variance, skewness, kurtosis, weighted_mean, weighted_variance]
+signatures: |
+  pub fn mean<T: Float>(data: &[T]) -> Result<T, Error>
+  pub fn variance<T: Float>(data: &[T], bias: Bias) -> Result<T, Error>
+  pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error>
+  pub fn kurtosis<T: Float>(data: &[T], bias: Bias) -> Result<T, Error>
+  pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error>
+  pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error>
+summary: "the mean, the variance (biased or n - 1), the skewness and the excess kurtosis (biased g1, g2 or corrected G1, G2), the weighted mean and the weighted (biased) variance"
+fixture: values.tsv mean
+formula: "corrected two-pass mean; ss = sum d^2 - (sum d)^2 / n; g1 = m3 / m2^(3/2), g2 = m4 / m2^2 - 3 from u = d / max|d|; G1 = g1 sqrt(n (n - 1)) / (n - 2), G2 = ((n + 1) g2 + 6) (n - 1) / ((n - 2) (n - 3)); weighted: sum w x / sum w, sum w (x - m)^2 / sum w; compensated sums"
+range_note: "data: finite values, at least 1 (Corrected: 2 variance, 3 skewness, 4 kurtosis); equal values: variance 0, skewness and kurtosis NoValue; weights: same length, finite, >= 0, positive sum (InvalidInput weights); a result above the type range: NoValue"
+citations:
+  - source: "The definitions of the estimators and tests, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "scipy 1.18.1 scipy.stats.describe, skew, kurtosis; numpy 2.5.5 var, average (BSD-3-Clause)"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "exact rationals or mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/moments.rs
+  - route: X
+    what: "scipy.stats.describe (mean), numpy.var(ddof), scipy.stats.skew and kurtosis (bias), numpy.average in float64, the x column"
+    test: tests/moments.rs
+  - route: P
+    what: "a shift moves the mean and keeps the variance, skewness and kurtosis; a scale s scales the variance by s^2 and keeps the skewness sign rule (s < 0 changes it) and the kurtosis; integer weights equal the repeated data; a permutation changes nothing"
+    test: tests/moments.rs
+types: [f32, f64]

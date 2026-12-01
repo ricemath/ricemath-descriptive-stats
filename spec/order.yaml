@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: order
+module: order
+status: implemented
+row: seed
+functions: [sort_values, median, rank]
+signatures: |
+  pub fn sort_values<T: Float>(data: &mut [T]) -> Result<(), Error>
+  pub fn median<T: Float>(data: &mut [T]) -> Result<T, Error>
+  pub fn rank<T: Float>(data: &[T], method: TieMethod, order: &mut [usize], out: &mut [T]) -> Result<(), Error>
+summary: "the checked in-place sort, the median, and the ranks with the tie rules average, min, max, dense, ordinal"
+fixture: values.tsv sort_values
+formula: "sort by the IEEE total order after the NaN check; median: middle value or midpoint of the two middle values (one rounding); ranks from a sort of the positions by (value, position), tie groups by =="
+range_note: "data: finite values (NaN or infinity: InvalidInput data); median and rank need 1 value; order and out at least n long (InvalidInput order, out); the median sorts data in place"
+citations:
+  - source: "The definitions of the estimators and tests, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "numpy 2.5.5 sort and median, scipy 1.18.1 scipy.stats.rankdata (BSD-3-Clause)"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "exact rationals or mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/order.rs
+  - route: X
+    what: "numpy sort and median, scipy.stats.rankdata(method) in float64, the x column"
+    test: tests/order.rs
+  - route: P
+    what: "a shift and a scale of the data move the median and keep the ranks; a reversed order gives the same median; the average ranks sum to n (n + 1) / 2"
+    test: tests/order.rs
+types: [f32, f64]

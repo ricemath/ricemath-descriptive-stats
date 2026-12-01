@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: wilcoxon
+module: wilcoxon
+status: planned
+row: WILCOXON-SIGNED-RANK
+functions: [wilcoxon]
+signatures: |
+  pub fn wilcoxon<T: Float>(data: &[T], zero: ZeroMethod, alternative: Alternative, method: Method, continuity: bool, scratch: &mut [T]) -> Result<TestResult<T>, Error>
+summary: "the Wilcoxon signed-rank test of differences: T+, the exact p-value (no zero, no tie) or the normal approximation, with the zero rules wilcox, pratt and zsplit"
+fixture: values.tsv wilcoxon
+formula: "T+ = sum of the tie-averaged ranks of |d| of the positive d (zsplit: plus half the ranks of the zeros); exact: frequencies of the product of (1 + q^i); asymptotic: mu, sigma^2 per zero rule with the tie sum / 48"
+range_note: "data: at least 1 finite value; scratch at least n (exact: also floor(r (r + 1) / 4) + 1); exact: no ranked zero, no tie, r < MANTISSA_DIGITS, else InvalidInput method; wilcox with no nonzero value or sigma = 0: NoValue"
+citations:
+  - source: "The definitions of the estimators and tests, written from the mathematics; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Wilcoxon, F. (1945). Individual comparisons by ranking methods. Biometrics Bulletin 1; Pratt, J. W. (1959). Remarks on zeros and ties in the Wilcoxon signed rank procedures. J. Amer. Statist. Assoc. 54 (papers; not read)"
+    locator: "missing"
+    read: none
+  - source: "scipy 1.18.1 scipy.stats.wilcoxon (BSD-3-Clause)"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "exact rationals or mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/wilcoxon.rs
+  - route: X
+    what: "scipy.stats.wilcoxon(zero_method, correction, alternative, method) in float64, the x column (statistic only for the one-sided tests: scipy reports min(T+, T-) for two sides)"
+    test: tests/wilcoxon.rs
+  - route: P
+    what: "negated data give T- for T+ and swap the less and greater p-values; a scale s > 0 changes nothing; the exact frequencies sum to 2^r; the two-sided p-value is 1 for a symmetric sample"
+    test: tests/wilcoxon.rs
+types: [f32, f64]
