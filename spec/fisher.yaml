@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: fisher
 module: fisher
-status: planned
+status: implemented
 row: FISHER-EXACT
 functions: [fisher_exact]
 signatures: |
