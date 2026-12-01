@@ -6,31 +6,65 @@ use ricemath_stats::{Error, Float};
 
 #[test]
 fn pearson_f64() {
-    assert_eq!(common::replay::<f64, _>("pearson", |x, y, _| pearson(x, y).map(Out::Value)), (10, 4));
+    assert_eq!(
+        common::replay::<f64, _>("pearson", |x, y, _| pearson(x, y).map(Out::Value)),
+        (10, 4)
+    );
 }
 #[test]
 fn pearson_f32() {
-    assert_eq!(common::replay::<f32, _>("pearson", |x, y, _| pearson(x, y).map(Out::Value)), (10, 5));
+    assert_eq!(
+        common::replay::<f32, _>("pearson", |x, y, _| pearson(x, y).map(Out::Value)),
+        (10, 5)
+    );
 }
 #[test]
 fn spearman_f64() {
-    assert_eq!(common::replay::<f64, _>("spearman", |x, y, _| spearman(x, y, &mut vec![0.0; 3 * x.len()]).map(Out::Value)), (10, 4));
+    assert_eq!(
+        common::replay::<f64, _>("spearman", |x, y, _| spearman(
+            x,
+            y,
+            &mut vec![0.0; 3 * x.len()]
+        )
+        .map(Out::Value)),
+        (10, 4)
+    );
 }
 #[test]
 fn spearman_f32() {
-    assert_eq!(common::replay::<f32, _>("spearman", |x, y, _| spearman(x, y, &mut vec![0.0; 3 * x.len()]).map(Out::Value)), (10, 5));
+    assert_eq!(
+        common::replay::<f32, _>("spearman", |x, y, _| spearman(
+            x,
+            y,
+            &mut vec![0.0; 3 * x.len()]
+        )
+        .map(Out::Value)),
+        (10, 5)
+    );
 }
 #[test]
 fn kendall_f64() {
-    assert_eq!(common::replay::<f64, _>("kendall_tau_b", |x, y, _| kendall_tau_b(x, y).map(Out::Value)), (10, 4));
+    assert_eq!(
+        common::replay::<f64, _>("kendall_tau_b", |x, y, _| kendall_tau_b(x, y)
+            .map(Out::Value)),
+        (10, 4)
+    );
 }
 #[test]
 fn kendall_f32() {
-    assert_eq!(common::replay::<f32, _>("kendall_tau_b", |x, y, _| kendall_tau_b(x, y).map(Out::Value)), (10, 5));
+    assert_eq!(
+        common::replay::<f32, _>("kendall_tau_b", |x, y, _| kendall_tau_b(x, y)
+            .map(Out::Value)),
+        (10, 5)
+    );
 }
 
 fn coefficients<T: Float>(x: &[T], y: &[T]) -> Result<[T; 3], Error> {
-    Ok([pearson(x, y)?, spearman(x, y, &mut vec![T::ZERO; 3 * x.len()])?, kendall_tau_b(x, y)?])
+    Ok([
+        pearson(x, y)?,
+        spearman(x, y, &mut vec![T::ZERO; 3 * x.len()])?,
+        kendall_tau_b(x, y)?,
+    ])
 }
 
 fn properties<T: Float>() -> Result<(), Error> {
@@ -51,7 +85,11 @@ fn properties<T: Float>() -> Result<(), Error> {
         assert!((r - shifted[i]).abs() <= T::from_f64(4.0) * T::EPSILON);
         assert!((r + negative[i]).abs() <= T::from_f64(4.0) * T::EPSILON);
         assert!((r - permuted[i]).abs() <= symmetry_bound);
-        let perfect_bound = if i == 0 { T::from_f64(4.0) * T::EPSILON } else { T::ZERO };
+        let perfect_bound = if i == 0 {
+            T::from_f64(4.0) * T::EPSILON
+        } else {
+            T::ZERO
+        };
         assert!((perfect[i] - T::ONE).abs() <= perfect_bound);
     }
     for results in [original, reverse, shifted, negative, perfect, permuted] {
@@ -59,18 +97,43 @@ fn properties<T: Float>() -> Result<(), Error> {
     }
     for f in [pearson::<T>, kendall_tau_b::<T>] {
         assert!(matches!(f(&x, &[T::ONE; 6]), Err(Error::NoValue { .. })));
-        assert!(matches!(f(&x, &y[..5]), Err(Error::InvalidInput { name: "y", .. })));
-        assert!(matches!(f(&[T::ONE], &[T::ONE]), Err(Error::InvalidInput { name: "x", .. })));
+        assert!(matches!(
+            f(&x, &y[..5]),
+            Err(Error::InvalidInput { name: "y", .. })
+        ));
+        assert!(matches!(
+            f(&[T::ONE], &[T::ONE]),
+            Err(Error::InvalidInput { name: "x", .. })
+        ));
     }
     let mut scratch = [T::ZERO; 18];
-    assert!(matches!(spearman(&x, &[T::ONE; 6], &mut scratch), Err(Error::NoValue { .. })));
-    assert!(matches!(spearman(&x, &y[..5], &mut scratch), Err(Error::InvalidInput { name: "y", .. })));
-    assert!(matches!(spearman(&[T::ONE], &[T::ONE], &mut scratch), Err(Error::InvalidInput { name: "x", .. })));
-    assert!(matches!(spearman(&x, &y, &mut scratch[..17]), Err(Error::InvalidInput { name: "scratch", .. })));
+    assert!(matches!(
+        spearman(&x, &[T::ONE; 6], &mut scratch),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        spearman(&x, &y[..5], &mut scratch),
+        Err(Error::InvalidInput { name: "y", .. })
+    ));
+    assert!(matches!(
+        spearman(&[T::ONE], &[T::ONE], &mut scratch),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
+    assert!(matches!(
+        spearman(&x, &y, &mut scratch[..17]),
+        Err(Error::InvalidInput {
+            name: "scratch",
+            ..
+        })
+    ));
     Ok(())
 }
 
 #[test]
-fn properties_f64() -> Result<(), Error> { properties::<f64>() }
+fn properties_f64() -> Result<(), Error> {
+    properties::<f64>()
+}
 #[test]
-fn properties_f32() -> Result<(), Error> { properties::<f32>() }
+fn properties_f32() -> Result<(), Error> {
+    properties::<f32>()
+}
