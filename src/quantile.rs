@@ -1,10 +1,8 @@
 //! Sample quantiles of the nine types of Hyndman and Fan, and the interquartile range.
 //!
-//! Status: planned. Row `QUANTILES` writes this module and its test file
-//! `tests/quantile.rs`, and sets `status: implemented` in `spec/quantile.yaml`. Nothing else
-//! is in this file yet.
+//! Row: `QUANTILES`. Spec: `spec/quantile.yaml`. Test file: `tests/quantile.rs`.
 //!
-//! Functions to write (keep each signature exactly):
+//! Functions:
 //!
 //! ```text
 //! pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T, Error>
