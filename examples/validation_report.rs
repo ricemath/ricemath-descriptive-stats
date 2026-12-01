@@ -3,7 +3,13 @@
 use core::error::Error as StdError;
 use core::fmt::Write as _;
 use ricemath_stats::{
-    Alternative, Bias, Error, Float, Method, QuantileType, TieMethod, ZeroMethod,
+    Alternative::{self, Greater, Less, TwoSided},
+    Bias::{Biased, Corrected},
+    Error, Float,
+    Method::{self, Asymptotic, Exact},
+    QuantileType,
+    TieMethod::{Average, Dense, Max, Min, Ordinal},
+    ZeroMethod::{Pratt, Wilcox, Zsplit},
 };
 use std::collections::BTreeMap;
 use std::{fs, path::Path};
@@ -54,17 +60,10 @@ fn option<T: Float, V: Copy, const N: usize>(v: T, choices: [V; N]) -> Fallible<
         .ok_or_else(|| "bad option code".into())
 }
 fn alternative<T: Float>(v: T) -> Fallible<Alternative> {
-    option(
-        v,
-        [
-            Alternative::TwoSided,
-            Alternative::Less,
-            Alternative::Greater,
-        ],
-    )
+    option(v, [TwoSided, Less, Greater])
 }
 fn method<T: Float>(v: T) -> Fallible<Method> {
-    option(v, [Method::Exact, Method::Asymptotic])
+    option(v, [Exact, Asymptotic])
 }
 
 fn call_test<T: Float>(
@@ -85,10 +84,7 @@ fn call_test<T: Float>(
             scratch,
         ),
         "wilcoxon" => {
-            let zero = option(
-                a[0],
-                [ZeroMethod::Wilcox, ZeroMethod::Pratt, ZeroMethod::Zsplit],
-            )?;
+            let zero = option(a[0], [Wilcox, Pratt, Zsplit])?;
             stats::wilcoxon(
                 x,
                 zero,
@@ -120,23 +116,14 @@ fn call<T: Float>(name: &str, x: &mut [T], y: &[T], a: [T; 5]) -> Fallible<Resul
             .max(n * y.len() / 2 + 1)
             .max(3 * n)
     ];
-    let bias = || option(a[0], [Bias::Biased, Bias::Corrected]);
+    let bias = || option(a[0], [Biased, Corrected]);
     let kind = |v| -> Fallible<QuantileType> {
         QuantileType::from_number(integer(v)?).ok_or_else(|| "bad quantile type".into())
     };
     let result = match name {
         "sort_values" => return Ok(stats::sort_values(x).map(|()| x.to_vec())),
         "rank" => {
-            let tie = option(
-                a[0],
-                [
-                    TieMethod::Average,
-                    TieMethod::Min,
-                    TieMethod::Max,
-                    TieMethod::Dense,
-                    TieMethod::Ordinal,
-                ],
-            )?;
+            let tie = option(a[0], [Average, Min, Max, Dense, Ordinal])?;
             let mut out = vec![T::ZERO; n];
             return Ok(stats::rank(x, tie, &mut vec![0; n], &mut out).map(|()| out));
         }
