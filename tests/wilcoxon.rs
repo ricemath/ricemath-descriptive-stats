@@ -181,32 +181,24 @@ fn exact_distribution_matches_sign_enumeration() {
 
 #[test]
 fn scratch_checks_precede_method_checks_and_preserve_suffix() {
-    let mut short = [0.0_f64; 3];
-    assert!(matches!(
+    let check = |data: &[f64], scratch: &mut [f64]| {
         wilcoxon(
-            &[1.0, 1.0, 3.0],
+            data,
             ZeroMethod::Wilcox,
             Alternative::Less,
             Method::Exact,
             false,
-            &mut short
-        ),
+            scratch,
+        )
+    };
+    assert!(matches!(
+        check(&[1.0, 1.0, 3.0], &mut [0.0; 3]),
         Err(Error::InvalidInput {
             name: "scratch",
             ..
         })
     ));
     let mut room = [99.0; 5];
-    assert!(
-        wilcoxon(
-            &[1.0, 2.0, 3.0],
-            ZeroMethod::Wilcox,
-            Alternative::Less,
-            Method::Exact,
-            false,
-            &mut room
-        )
-        .is_ok()
-    );
+    assert!(check(&[1.0, 2.0, 3.0], &mut room).is_ok());
     close(room.get(4).copied().unwrap_or(f64::NAN), 99.0);
 }
