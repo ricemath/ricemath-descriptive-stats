@@ -1,8 +1,7 @@
 //! Fisher's exact test of a 2x2 contingency table.
 //!
-//! Status: planned. Row `FISHER-EXACT` writes this module and its test file
-//! `tests/fisher.rs`, and sets `status: implemented` in `spec/fisher.yaml`. Nothing else is
-//! in this file yet.
+//! Implemented for row `FISHER-EXACT`, with replay and property tests in
+//! `tests/fisher.rs` and the specification in `spec/fisher.yaml`.
 //!
 //! Function to write (keep the signature exactly):
 //!
@@ -77,11 +76,13 @@ pub fn fisher_exact<T: Float>(
     alternative: Alternative,
 ) -> Result<TestResult<T>, Error> {
     let [[a, b], [c, d]] = table;
-    let total = a.checked_add(b).and_then(|n| n.checked_add(c))
+    let total = a
+        .checked_add(b)
+        .and_then(|n| n.checked_add(c))
         .and_then(|n| n.checked_add(d))
         .ok_or_else(|| invalid("table", "the total overflows u64"))?;
     let convert = |n| {
-        usize::try_from(n).ok().and_then(count_of::<T>)
+        table_count::<T>(n)
             .ok_or_else(|| invalid("table", "the total must be below 2^MANTISSA_DIGITS"))
     };
     let n = convert(total)?;
@@ -94,8 +95,9 @@ pub fn fisher_exact<T: Float>(
     };
     let low = (distribution.c1 - distribution.r2).max(T::ZERO);
     let high = distribution.r1.min(distribution.c1);
-    let mode = (((distribution.r1 + T::ONE) * (distribution.c1 + T::ONE)
-        / (n + T::TWO)).floor()).max(low).min(high);
+    let mode = (((distribution.r1 + T::ONE) * (distribution.c1 + T::ONE) / (n + T::TWO)).floor())
+        .max(low)
+        .min(high);
     let mut observed = T::ONE;
     let mut t = mode;
     while t != a {
@@ -151,11 +153,19 @@ impl<T: Float> Hypergeometric<T> {
     /// Ratio of the adjacent probability to the probability at `t`.
     fn ratio(&self, t: T, up: bool) -> T {
         if up {
-            ((self.r1 - t) * (self.c1 - t))
-                / ((t + T::ONE) * (self.r2 - (self.c1 - t) + T::ONE))
+            ((self.r1 - t) * (self.c1 - t)) / ((t + T::ONE) * (self.r2 - (self.c1 - t) + T::ONE))
         } else {
-            (t * (self.r2 - (self.c1 - t)))
-                / ((self.r1 - t + T::ONE) * (self.c1 - t + T::ONE))
+            (t * (self.r2 - (self.c1 - t))) / ((self.r1 - t + T::ONE) * (self.c1 - t + T::ONE))
         }
     }
+}
+
+/// Convert a checked table count without restricting it to the pointer width.
+fn table_count<T: Float>(n: u64) -> Option<T> {
+    if n >= 1_u64 << T::MANTISSA_DIGITS {
+        return None;
+    }
+    let hi = usize::try_from(n >> 32).ok()?;
+    let lo = usize::try_from(n & 0xFFFF_FFFF).ok()?;
+    Some(count_of::<T>(hi)? * T::from_f64(4_294_967_296.0) + count_of::<T>(lo)?)
 }

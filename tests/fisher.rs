@@ -6,24 +6,36 @@ use ricemath_stats::{Alternative, Error};
 
 #[test]
 fn replay_f64() {
-    assert_eq!(common::replay::<f64, _>("fisher_exact", |_, _, a| {
-        fisher_exact::<f64>(
-            [[common::count(a[0]), common::count(a[1])],
-             [common::count(a[2]), common::count(a[3])]],
-            common::alternative(a[4]),
-        ).map(Out::from)
-    }), (76, 3));
+    assert_eq!(
+        common::replay::<f64, _>("fisher_exact", |_, _, a| {
+            fisher_exact::<f64>(
+                [
+                    [common::count(a[0]), common::count(a[1])],
+                    [common::count(a[2]), common::count(a[3])],
+                ],
+                common::alternative(a[4]),
+            )
+            .map(Out::from)
+        }),
+        (76, 3)
+    );
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(common::replay::<f32, _>("fisher_exact", |_, _, a| {
-        fisher_exact::<f32>(
-            [[common::count(a[0]), common::count(a[1])],
-             [common::count(a[2]), common::count(a[3])]],
-            common::alternative(a[4]),
-        ).map(Out::from)
-    }), (73, 6));
+    assert_eq!(
+        common::replay::<f32, _>("fisher_exact", |_, _, a| {
+            fisher_exact::<f32>(
+                [
+                    [common::count(a[0]), common::count(a[1])],
+                    [common::count(a[2]), common::count(a[3])],
+                ],
+                common::alternative(a[4]),
+            )
+            .map(Out::from)
+        }),
+        (73, 6)
+    );
 }
 
 fn close(x: f64, y: f64) {
@@ -32,7 +44,11 @@ fn close(x: f64, y: f64) {
 
 #[test]
 fn transpose_and_row_swap() -> Result<(), Error> {
-    for alternative in [Alternative::Less, Alternative::Greater, Alternative::TwoSided] {
+    for alternative in [
+        Alternative::Less,
+        Alternative::Greater,
+        Alternative::TwoSided,
+    ] {
         let original = fisher_exact::<f64>([[8, 2], [1, 5]], alternative)?;
         let transposed = fisher_exact::<f64>([[8, 1], [2, 5]], alternative)?;
         close(original.statistic, transposed.statistic);
@@ -65,7 +81,11 @@ fn inclusive_tails_and_two_sided_bound() -> Result<(), Error> {
 fn zero_cells_and_equal_probabilities() -> Result<(), Error> {
     let separated = fisher_exact::<f64>([[3, 0], [0, 3]], Alternative::TwoSided)?;
     assert!(separated.statistic.is_infinite());
-    for alternative in [Alternative::Less, Alternative::Greater, Alternative::TwoSided] {
+    for alternative in [
+        Alternative::Less,
+        Alternative::Greater,
+        Alternative::TwoSided,
+    ] {
         let empty = fisher_exact::<f64>([[0, 0], [0, 0]], alternative)?;
         assert!(empty.statistic.is_nan());
         close(empty.p_value, 1.0);
@@ -82,9 +102,13 @@ fn count_limits_and_overflow() {
         [[1 << 52, 1 << 52], [0, 0]],
         [[u64::MAX, 1], [0, 0]],
     ] {
-        assert!(matches!(fisher_exact::<f64>(table, Alternative::Less),
-            Err(Error::InvalidInput { name: "table", .. })));
+        assert!(matches!(
+            fisher_exact::<f64>(table, Alternative::Less),
+            Err(Error::InvalidInput { name: "table", .. })
+        ));
     }
-    assert!(matches!(fisher_exact::<f32>([[1 << 23, 1 << 23], [0, 0]], Alternative::Less),
-        Err(Error::InvalidInput { name: "table", .. })));
+    assert!(matches!(
+        fisher_exact::<f32>([[1 << 23, 1 << 23], [0, 0]], Alternative::Less),
+        Err(Error::InvalidInput { name: "table", .. })
+    ));
 }
