@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: moments
 module: moments
-status: planned
+status: implemented
 row: MOMENTS
 functions: [mean, variance, skewness, kurtosis, weighted_mean, weighted_variance]
 signatures: |
