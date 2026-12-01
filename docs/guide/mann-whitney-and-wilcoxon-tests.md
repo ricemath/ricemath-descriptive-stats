@@ -9,7 +9,14 @@ use ricemath_stats::{Alternative, Method, mann_whitney};
 let x = [1.0_f64, 2.0, 3.0];
 let y = [4.0_f64, 5.0, 6.0, 7.0];
 let mut scratch = [0.0_f64; 16];
-let result = mann_whitney(&x, &y, Alternative::TwoSided, Method::Exact, false, &mut scratch)?;
+let result = mann_whitney(
+    &x,
+    &y,
+    Alternative::TwoSided,
+    Method::Exact,
+    false,
+    &mut scratch,
+)?;
 println!("U {}, p {}", result.statistic, result.p_value);
 assert_eq!(result.statistic, 0.0);
 assert!((result.p_value - 2.0 / 35.0).abs() < 1e-12);
