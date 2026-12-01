@@ -317,7 +317,10 @@ fn guide_pages_blocks_match_tests() {
         for block in page.split("```rust\n").skip(1) {
             let body = block.split_once("```").unwrap_or_default().0;
             for line in body.lines().filter(|l| !l.starts_with("println!")) {
-                assert!(source.contains(&format!("    {line}\n")), "not copied: {line}");
+                assert!(
+                    source.contains(&format!("    {line}\n")),
+                    "not copied: {line}"
+                );
             }
         }
     }
