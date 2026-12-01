@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: mann_whitney
 module: mann_whitney
-status: planned
+status: implemented
 row: MANN-WHITNEY
 functions: [mann_whitney]
 signatures: |
