@@ -14,10 +14,9 @@
 //! The crate is unit-neutral: a location or scale result is in the unit of the data; a
 //! moment ratio, a rank, a correlation and a p-value have no unit.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`order`] is written (the checked sort, the median, the ranks). Each other
-//! function module holds the description of the functions that a row writes; functions are
-//! called by their module path, for example `ricemath_stats::order::median`.
+//! All 25 statistics functions are available at the crate root and through their modules,
+//! for example `ricemath_stats::median` and `ricemath_stats::order::median`.
+//! `PLAN.md` in the repository describes the scope and validation routes.
 //!
 //! The crate is `no_std` without the default feature `std`. All transcendental math goes
 //! through `libm`, so results are the same bits on every platform.
@@ -64,7 +63,15 @@ pub use types::{Alternative, Bias, Method, QuantileType, TestResult, TieMethod, 
 
 // Root-level re-exports of the functions. A function row adds nothing here: the report row of
 // release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use correlation::{kendall_tau_b, pearson, spearman};
+pub use fisher::fisher_exact;
+pub use location::{hodges_lehmann, trimmed_mean, winsorized_mean};
+pub use mann_whitney::mann_whitney;
+pub use moments::{kurtosis, mean, skewness, variance, weighted_mean, weighted_variance};
 pub use order::{median, rank, sort_values};
+pub use quantile::{iqr, quantile, quantile_sorted};
+pub use scale::{mad, mad_normal, qn, sn};
+pub use wilcoxon::wilcoxon;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
