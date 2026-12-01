@@ -2,3 +2,4 @@ Implement robust scale from the repository definitions, without changing the pla
 Add replay tests first and verify missing functions fail compilation.
 Implement allocation-free MAD, normal MAD, Sn and Qn using caller scratch.
 Run property tests and the configured gate; preserve fixtures and shared code.
+Replay tests fail with unresolved imports as required; CodeGraph has zero indexed files, so named source files were read directly. Next implement definitions and property checks.
