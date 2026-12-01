@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: scale
 module: scale
-status: planned
+status: implemented
 row: ROBUST-SCALE
 functions: [mad, mad_normal, sn, qn]
 signatures: |
