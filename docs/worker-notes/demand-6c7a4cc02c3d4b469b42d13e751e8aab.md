@@ -2,3 +2,4 @@ Implement the Wilcoxon row within its three-file set.
 Read the specification and shared helpers, then write failing replay and property tests.
 Implement exact and normal methods without allocation; finish with the project gate.
 The index is empty, so CodeGraph returned no symbols; using the current source files directly.
+The new replay tests failed with the expected unresolved import before implementation. Exact and asymptotic code is now written; focused tests are next.
