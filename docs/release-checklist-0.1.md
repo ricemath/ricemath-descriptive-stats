@@ -42,6 +42,7 @@ PLAN.md
 PROVENANCE.md
 README.md
 deny.toml
+docs/release-checklist-0.1.md
 docs/validation-report.json
 docs/worker-notes/demand-8fe4eeb8fa494a53a969ac019ea946c2.md
 examples/validation_report.rs
