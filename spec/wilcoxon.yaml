@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: wilcoxon
 module: wilcoxon
-status: planned
+status: implemented
 row: WILCOXON-SIGNED-RANK
 functions: [wilcoxon]
 signatures: |
