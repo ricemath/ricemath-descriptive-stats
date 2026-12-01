@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-stats"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Rust statistics: Hyndman-Fan quantiles, moments, robust estimators, exact rank tests, Fisher exact test and correlations for f32 and f64, with no_std and no allocation."
