@@ -1,0 +1,6 @@
+STATS-DOCS-HOW-TO-GUIDES-PART-1: four how-to guide pages with runnable examples
+
+Pages: sort/median/rank ties, Hyndman-Fan quantiles, mean/variance/moments,
+robust location. Each block is a test in tests/doc_examples.rs.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
