@@ -52,12 +52,7 @@ func Rank[T Float](data []T, method TieMethod, order []int, out []T) error {
 	for i := range order {
 		order[i] = i
 	}
-	slices.SortFunc(order, func(i, j int) int {
-		if c := cmp.Compare(data[i], data[j]); c != 0 {
-			return c
-		}
-		return cmp.Compare(i, j)
-	})
+	slices.SortStableFunc(order, func(i, j int) int { return cmp.Compare(data[i], data[j]) })
 	var dense T
 	for start := 0; start < n; {
 		end := start + 1
@@ -68,20 +63,11 @@ func Rank[T Float](data []T, method TieMethod, order []int, out []T) error {
 		first, last := T(start)+1, T(end)
 		ordinal := first
 		for _, i := range order[start:end] {
-			var r T
-			switch method {
-			case TieMethodAverage:
-				r = (first + last) * 0.5
-			case TieMethodMin:
-				r = first
-			case TieMethodMax:
-				r = last
-			case TieMethodDense:
-				r = dense
-			case TieMethodOrdinal:
-				r = ordinal
+			ranks := [...]T{(first + last) * 0.5, first, last, dense, ordinal}
+			out[i] = 0
+			if method >= TieMethodAverage && method <= TieMethodOrdinal {
+				out[i] = ranks[method]
 			}
-			out[i] = r
 			ordinal++
 		}
 		start = end
