@@ -25,8 +25,10 @@ func TestQuantileTypeNumbersRoundTrip(t *testing.T) {
 
 func TestAlternativeBiasMethodTieMethodZeroMethod(t *testing.T) {
 	for _, group := range [][]fmt.Stringer{
-		{BiasBiased, BiasCorrected}, {TieMethodAverage, TieMethodMin, TieMethodMax, TieMethodDense, TieMethodOrdinal},
-		{AlternativeTwoSided, AlternativeLess, AlternativeGreater}, {MethodExact, MethodAsymptotic},
+		{BiasBiased, BiasCorrected},
+		{TieMethodAverage, TieMethodMin, TieMethodMax, TieMethodDense, TieMethodOrdinal},
+		{AlternativeTwoSided, AlternativeLess, AlternativeGreater},
+		{MethodExact, MethodAsymptotic},
 		{ZeroMethodWilcox, ZeroMethodPratt, ZeroMethodZsplit},
 	} {
 		for _, option := range group {

@@ -137,6 +137,7 @@ const (
 
 // String returns the option name or invalid integer, without errors.
 func (m ZeroMethod) String() string { return optionName(int(m), []string{"Wilcox", "Pratt", "Zsplit"}) }
+
 func optionName(n int, names []string) string {
 	if n < 0 || n >= len(names) {
 		return strconv.Itoa(n)
