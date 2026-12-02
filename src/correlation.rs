@@ -305,3 +305,118 @@ pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     let denominator = if fx == fy { fx } else { fx.sqrt() * fy.sqrt() };
     bounded((nc - nd) / denominator)
 }
+/// Kendall's tau-b using pair heapsort and merge-sort inversion counting, in `O(n log n)`.
+/// Requires equal lengths, at least two finite values, and exact pair counts as in
+/// [`kendall_tau_b`]. Signed zeros are ties. Neither input is modified.
+/// Uses the first `3 * x.len()` elements of caller scratch; extra elements are untouched.
+/// # Errors
+/// Returns `InvalidInput` for invalid `x`, then `y`, inexact pair counts (`x`), or
+/// insufficient `scratch`, and `NoValue` when all pairs are tied in either input.
+pub fn kendall_tau_b_merge<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
+    check_pair(x, y)?;
+    let n = x.len();
+    let (a, b) = if n % 2 == 0 {
+        (n / 2, n - 1)
+    } else {
+        (n, (n - 1) / 2)
+    };
+    let pairs = a
+        .checked_mul(b)
+        .and_then(count_of::<T>)
+        .ok_or_else(|| invalid("x", "pair count is not exact in this type"))?;
+    let need = n
+        .checked_mul(3)
+        .ok_or_else(|| invalid("scratch", "length overflow"))?;
+    check_len("scratch", scratch.len(), need)?;
+    let (sx, rest) = scratch.split_at_mut(n);
+    let (sy, rest) = rest.split_at_mut(n);
+    let (buffer, _) = rest.split_at_mut(n);
+    sx.copy_from_slice(x);
+    sy.copy_from_slice(y);
+    pair_sort(sx, sy);
+    let n1 = tied_pairs(sx.iter().map(|&v| (v, T::ZERO)));
+    let n3 = tied_pairs(sx.iter().copied().zip(sy.iter().copied()));
+    let nd = merge_inversions(sy, buffer);
+    let n2 = tied_pairs(sy.iter().map(|&v| (v, T::ZERO)));
+    let (fx, fy) = (pairs - n1, pairs - n2);
+    if fx == T::ZERO || fy == T::ZERO {
+        return Err(no_value("all pairs tied in an input"));
+    }
+    let denominator = if fx == fy { fx } else { fx.sqrt() * fy.sqrt() };
+    bounded((pairs - n1 - n2 + n3 - T::TWO * nd) / denominator)
+}
+
+fn tied_pairs<T: Float>(values: impl Iterator<Item = (T, T)>) -> T {
+    let (mut previous, mut run, mut total) = (None, T::ZERO, T::ZERO);
+    for pair in values {
+        if previous == Some(pair) {
+            total = total + run;
+            run = run + T::ONE;
+        } else {
+            run = T::ONE;
+        }
+        previous = Some(pair);
+    }
+    total
+}
+
+fn pair_less<T: Float>(x: &[T], y: &[T], i: usize, j: usize) -> bool {
+    match (x.get(i).zip(y.get(i)), x.get(j).zip(y.get(j))) {
+        (Some((&xi, &yi)), Some((&xj, &yj))) => xi < xj || (xi == xj && yi < yj),
+        _ => false,
+    }
+}
+
+fn pair_sift<T: Float>(x: &mut [T], y: &mut [T], mut root: usize, end: usize) {
+    while root < end / 2 {
+        let mut child = 2 * root + 1;
+        if child + 1 < end && pair_less(x, y, child, child + 1) {
+            child += 1;
+        }
+        if !pair_less(x, y, root, child) {
+            break;
+        }
+        x.swap(root, child);
+        y.swap(root, child);
+        root = child;
+    }
+}
+
+fn pair_sort<T: Float>(x: &mut [T], y: &mut [T]) {
+    for root in (0..x.len() / 2).rev() {
+        pair_sift(x, y, root, x.len());
+    }
+    for end in (1..x.len()).rev() {
+        x.swap(0, end);
+        y.swap(0, end);
+        pair_sift(x, y, 0, end);
+    }
+}
+
+fn merge_inversions<T: Float>(values: &mut [T], buffer: &mut [T]) -> T {
+    let (mut width, mut inversions) = (1, T::ZERO);
+    while width < values.len() {
+        for (source, dest) in values.chunks(2 * width).zip(buffer.chunks_mut(2 * width)) {
+            let (left, right) = source.split_at(width.min(source.len()));
+            let (mut left, mut right) = (left.iter().peekable(), right.iter().peekable());
+            for slot in dest {
+                let take_right = match (left.peek(), right.peek()) {
+                    (Some(l), Some(r)) => r < l,
+                    (None, Some(_)) => true,
+                    _ => false,
+                };
+                *slot = if take_right {
+                    inversions = inversions + count_of::<T>(left.len()).unwrap_or(T::NAN);
+                    right.next()
+                } else {
+                    left.next()
+                }
+                .copied()
+                .unwrap_or(T::NAN);
+            }
+        }
+        values.copy_from_slice(buffer);
+        width *= 2;
+    }
+    inversions
+}
