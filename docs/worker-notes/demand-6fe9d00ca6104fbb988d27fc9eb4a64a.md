@@ -2,3 +2,5 @@ Port the four Fisher and Mann–Whitney functions into the Go package using the 
 Write fixture replay and behavior tests first, then implement within the four assigned Go files.
 Preserve validation order and numerical operations, and run focused Go tests followed by tools/gate.sh.
 Only the required worker notes are outside the assigned Go file set; no Git writes will be made.
+Read the Rust algorithms, fixture headers, and Go replay helpers; the packet row counts exclude error rows, so tests will assert actual total and error counts separately.
+- 2026-12-02T19:01:55Z launcher: no commit for 61 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-6fe9d00ca6104fbb988d27fc9eb4a64a.md.
