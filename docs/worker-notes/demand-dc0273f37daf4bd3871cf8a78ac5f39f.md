@@ -1,0 +1,1 @@
+- Cut Go row from 741 to 399 lines: merged helpers, dropped Rust property-test ports; replays kept. Gate run next.
