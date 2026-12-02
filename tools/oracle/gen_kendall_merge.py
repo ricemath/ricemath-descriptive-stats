@@ -5,11 +5,12 @@ import math
 import pathlib
 import platform
 from fractions import Fraction as Fr
+from importlib import import_module
 from importlib.metadata import version
 
-import mpmath as mp
-import numpy as np
-from scipy import stats
+mp = import_module("mpmath")
+np = import_module("numpy")
+stats = import_module("scipy.stats")
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -22,7 +23,7 @@ def cases() -> list[tuple[list[float], list[float], bool]]:
         ([1, 1, 2, 2, 3], [2, 2, 1, 3, 3]),
         ([-0.0, 0.0, 1, 2], [2, 1, -0.0, 0.0]),
         ([1, 2, 3, 4], [2, 4, 1, 3]),
-        ([1e8 + 8 * i for i in range(7)], [1e8 + 8 * i for i in [2, 6, 1, 5, 0, 4, 3]]),
+        ([1e8 + 8 * i for i in range(7)], [1e8 + 8 * i for i in (2, 6, 1, 5, 0, 4, 3)]),
         (list(range(40)), list(range(40))),
         (list(range(40)), list(reversed(range(40)))),
         ([i % 5 for i in range(31)], [(i * 7) % 9 for i in range(31)]),
@@ -55,11 +56,12 @@ def row(inputs: tuple[list[float], list[float], bool], bits: int) -> str:
         diff = sum((v > 0) - (v < 0) for v in products)
         fx = sum(xx[i] != xx[j] for i, j in pairs)
         fy = sum(yy[i] != yy[j] for i, j in pairs)
-        if fx == 0 or fy == 0:
+        if 0 in (fx, fy):
             error = "NoValue"
         else:
-            out = mp.mpf(diff) / mp.sqrt(fx * fy)
-            oracle, scale = mp.nstr(out, 62), mp.nstr(abs(out), 62)
+            with mp.workdps(60):
+                out = mp.mpf(diff) / mp.sqrt(fx * fy)
+                oracle, scale = mp.nstr(out, 62), mp.nstr(abs(out), 62)
             coarse = repr(float(stats.kendalltau(x, y, variant="b").statistic))
     slices = [",".join(map(repr, values)) or "-" for values in (x, y)]
     return "\t".join(["kendall_tau_b_merge", *slices, str(3 * len(x) - int(short)),
@@ -71,7 +73,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
     for bits in (64, 32):
         header = (
             "# gen_kendall_merge.py v1; "
