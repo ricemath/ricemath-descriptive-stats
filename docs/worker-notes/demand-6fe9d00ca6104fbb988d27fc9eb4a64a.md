@@ -6,3 +6,4 @@ The baseline focused race tests passed. The shared traversal now keeps Fisher ro
 Shared tail selection now serves both exact and normal Mann–Whitney probabilities. All fixture replays will be retained; the line cap requires omitting property-test ports, which I will name in the final answer.
 - 2026-12-02T19:13:15Z launcher: no commit for 60 s; 304 s elapsed. Files changed so far: docs/worker-notes/demand-6fe9d00ca6104fbb988d27fc9eb4a64a.md, go/fisher.go, go/fisher_test.go, go/mann_whitney.go, go/mann_whitney_test.go.
 Focused race replays pass for both precisions; the four task files are now below 400 lines. I am running the full gate and checking the final scope.
+The gate passed Rust, fixture, formatting, build and vet checks, then hit a read-only staticcheck cache. I will rerun the declared gate with writable temporary cache locations.

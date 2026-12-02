@@ -55,13 +55,12 @@ func FisherExact[T Float](table [2][2]uint64, alternative Alternative) (TestResu
 	}
 	cutoff := T(observed * fromF64[T](1+1e-7))
 	var weights, selected sum[T]
-	add := func(t, w T) {
+	h.walk(mode, low, high, 0, false, func(t, w T) {
 		weights.add(w)
 		if (alternative == AlternativeLess && t <= a) || (alternative == AlternativeGreater && t >= a) || (alternative == AlternativeTwoSided && w <= cutoff) {
 			selected.add(w)
 		}
-	}
-	h.walk(mode, low, high, 0, false, add)
+	})
 	return TestResult[T]{Statistic: T(a*d) / T(b*c), PValue: min(selected.value()/weights.value(), 1)}, nil
 }
 
@@ -121,9 +120,8 @@ func oddsEquation(h hypergeometric[float64], theta, a, low, high float64, tail i
 			right = middle
 		}
 	}
-	mode := left
 	var total, selected sum[float64]
-	add := func(t, w float64) {
+	h.walk(left, low, high, theta, true, func(t, w float64) {
 		total.add(w)
 		v := t - a
 		if tail != 0 {
@@ -133,8 +131,7 @@ func oddsEquation(h hypergeometric[float64], theta, a, low, high float64, tail i
 			}
 		}
 		selected.add(w * v)
-	}
-	h.walk(mode, low, high, theta, true, add)
+	})
 	return selected.value() / total.value()
 }
 
