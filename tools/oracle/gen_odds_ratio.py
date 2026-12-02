@@ -3,15 +3,18 @@
 import argparse
 import datetime as dt
 import math
-from importlib import import_module
 import pathlib
 import platform
+from importlib import import_module
+from typing import Any
 
 import numpy as np
 
 mp = import_module("mpmath")
 scipy = import_module("scipy")
 odds_ratio = import_module("scipy.stats.contingency").odds_ratio
+# Optional oracle packages are loaded at runtime; their scalar type is not bundled.
+OracleFloat = Any
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TABLES = [(8, 2, 1, 5), (1, 9, 11, 3), (3, 3, 3, 3), (0, 2, 3, 4),
           (2, 0, 3, 4), (2, 3, 0, 4), (2, 3, 4, 0), (250, 250, 250, 250),
@@ -19,8 +22,8 @@ TABLES = [(8, 2, 1, 5), (1, 9, 11, 3), (3, 3, 3, 3), (0, 2, 3, 4),
 
 
 def reference(
-    table: tuple[int, int, int, int], *, tail: bool | None = None, target: mp.mpf | int = 0,
-) -> tuple[mp.mpf, mp.mpf]:
+    table: tuple[int, int, int, int], *, tail: bool | None = None, target: OracleFloat | int = 0,
+) -> tuple[OracleFloat, OracleFloat]:
     """Solve an exact-weight expectation or inclusive tail at 60 digits."""
     a, b, c, d = table
     r1, r2, c1 = a + b, c + d, a + c
@@ -36,7 +39,7 @@ def reference(
     values = [t if tail is None else int(t >= a if tail else t <= a) for t in counts]
     target = mp.mpf(a if tail is None else target)
 
-    def moments(theta: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
+    def moments(theta: OracleFloat) -> tuple[OracleFloat, OracleFloat]:
         """Return F and dF/dlog(psi) from independent exact weights."""
         psi = mp.exp(theta)
         power = mp.mpf(1)
@@ -61,7 +64,7 @@ def reference(
 
 def encode(
     fields: list[str],
-    outputs: list[tuple[mp.mpf, mp.mpf]], xs: list[float],
+    outputs: list[tuple[OracleFloat, OracleFloat]], xs: list[float],
 ) -> str:
     """Check scipy values and serialize one reference row."""
     for (value, bound), x in zip(outputs, xs, strict=True):
