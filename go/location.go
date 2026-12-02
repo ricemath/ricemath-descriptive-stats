@@ -6,18 +6,7 @@ package stats
 // InvalidInputError names "data" (empty, nonfinite, inexact length), then
 // "proportion" (finite, at least 0, below 1/2). NoValueError means a nonfinite result.
 func TrimmedMean[T Float](data []T, proportion T) (T, error) {
-	n, err := checkData("data", data, 1)
-	if err != nil {
-		return 0, err
-	}
-	if err := checkProportion("proportion", proportion); err != nil {
-		return 0, err
-	}
-	data = sortedCopyless(data)
-	k, _, _ := floorProduct(n, proportion)
-	cut := int(k)
-	inner := data[cut : len(data)-cut]
-	return finiteValue(locationMean(0, inner[0], inner, inner[0], n-2*k))
+	return trimWin(data, proportion, false)
 }
 
 // WinsorizedMean sorts data in place and returns the mean in which the
@@ -25,6 +14,11 @@ func TrimmedMean[T Float](data []T, proportion T) (T, error) {
 // value. Formula: (k*x(k+1) + sum x(k+1)..x(n-k) + k*x(n-k))/n; the unit is the data
 // unit. Errors are those of TrimmedMean.
 func WinsorizedMean[T Float](data []T, proportion T) (T, error) {
+	return trimWin(data, proportion, true)
+}
+
+// trimWin checks, sorts and averages; winsor replaces the cut values.
+func trimWin[T Float](data []T, proportion T, winsor bool) (T, error) {
 	n, err := checkData("data", data, 1)
 	if err != nil {
 		return 0, err
@@ -32,16 +26,14 @@ func WinsorizedMean[T Float](data []T, proportion T) (T, error) {
 	if err := checkProportion("proportion", proportion); err != nil {
 		return 0, err
 	}
-	data = sortedCopyless(data)
+	_ = SortValues(data) // data was checked: SortValues cannot fail
 	k, _, _ := floorProduct(n, proportion)
 	cut := int(k)
 	inner := data[cut : len(data)-cut]
-	return finiteValue(locationMean(cut, inner[0], inner, inner[len(inner)-1], n))
-}
-
-func sortedCopyless[T Float](data []T) []T {
-	_ = SortValues(data) // data was checked: SortValues cannot fail
-	return data
+	if winsor {
+		return finiteValue(locationMean(cut, inner[0], inner, inner[len(inner)-1], n))
+	}
+	return finiteValue(locationMean(0, inner[0], inner, inner[0], n-2*k))
 }
 
 // HodgesLehmann returns the median of the n(n+1)/2 Walsh averages (x_i+x_j)/2,
@@ -53,11 +45,11 @@ func HodgesLehmann[T Float](data []T, scratch []T) (T, error) {
 		return 0, err
 	}
 	n := len(data)
-	need := n / 2 * (n + 1)
-	if n%2 == 1 {
-		need = n * ((n + 1) / 2)
+	need := n * ((n + 1) / 2)
+	if n%2 == 0 {
+		need = n / 2 * (n + 1)
 	}
-	if n > 0 && need/n < (n+1)/2 {
+	if need/n < (n+1)/2 {
 		return 0, invalid("data", "Walsh count overflows")
 	}
 	if err := checkLen("scratch", len(scratch), need); err != nil {
