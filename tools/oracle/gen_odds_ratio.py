@@ -42,11 +42,7 @@ def reference(
     def moments(theta: OracleFloat) -> tuple[OracleFloat, OracleFloat]:
         """Return F and dF/dlog(psi) from independent exact weights."""
         psi = mp.exp(theta)
-        power = mp.mpf(1)
-        weights = []
-        for coefficient in exact:
-            weights.append(coefficient * power)
-            power *= psi
+        weights = [coefficient * psi**i for i, coefficient in enumerate(exact)]
         normalizer = mp.fsum(weights)
         mean = mp.fsum(w * t for w, t in zip(weights, counts, strict=True)) / normalizer
         value = mp.fsum(w * g for w, g in zip(weights, values, strict=True)) / normalizer
@@ -119,8 +115,7 @@ def generate(date: dt.date, *, single: bool) -> None:
     path.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
 
 
-def main() -> None:
-    """Require an explicit generation date for reproducibility."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     args = parser.parse_args()
@@ -128,6 +123,3 @@ def main() -> None:
         generate(args.date, single=False)
         generate(args.date, single=True)
 
-
-if __name__ == "__main__":
-    main()

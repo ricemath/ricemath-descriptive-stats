@@ -172,9 +172,9 @@ fn table_count<T: Float>(n: u64) -> Option<T> {
 
 /// Conditional maximum likelihood odds ratio for `[[a, b], [c, d]]`.
 ///
-/// With fixed margins, weights are `C(a+b,t) C(c+d,a+c-t) psi^t`.
-/// Solves `E_psi[A] = a` by bisection in log odds. Support endpoints give
-/// zero or infinity; a zero margin gives NaN. No scratch storage is needed.
+/// Fixed-margin weights are `C(a+b,t) C(c+d,a+c-t) psi^t`; log-odds bisection solves
+/// `E_psi[A] = a`. Support endpoints give zero or infinity; a zero margin gives NaN.
+/// No scratch storage is needed.
 ///
 /// # Errors
 ///
@@ -196,9 +196,8 @@ pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T
 
 /// Exact conditional confidence interval for the odds ratio of a 2x2 table.
 ///
-/// Inverts inclusive conditional tails by bisection in log odds.
-/// `TwoSided` uses `(1-confidence)/2` in each tail; `Less` gives zero as
-/// its lower bound and `Greater` gives infinity as its upper bound.
+/// Log-odds bisection inverts inclusive tails at `(1-confidence)/2` for `TwoSided`.
+/// One-sided bounds use `1-confidence`: `Less` starts at zero, `Greater` ends at infinity.
 /// A zero margin gives `(0, infinity)`. No scratch storage is needed.
 ///
 /// # Errors
@@ -215,12 +214,12 @@ pub fn fisher_odds_ratio_interval<T: Float>(
     if !confidence.is_finite() || confidence <= T::ZERO || confidence >= T::ONE {
         return Err(invalid("confidence", "must be finite and in (0, 1)"));
     }
-    let alpha = (1.0 - confidence.to_f64())
-        / if alternative == Alternative::TwoSided {
-            2.0
-        } else {
-            1.0
-        };
+    let tails = if alternative == Alternative::TwoSided {
+        2.0
+    } else {
+        1.0
+    };
+    let alpha = (1.0 - confidence.to_f64()) / tails;
     let lower = if a <= low || alternative == Alternative::Less {
         0.0
     } else {
