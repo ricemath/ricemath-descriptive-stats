@@ -8,9 +8,9 @@ import (
 // maxOf returns the largest finite value of T.
 func maxOf[T Float]() T {
 	if is32[T]() {
-		return T(math.MaxFloat32)
+		return fromF64[T](math.MaxFloat32)
 	}
-	return T(math.MaxFloat64)
+	return fromF64[T](math.MaxFloat64)
 }
 
 // countOf returns n as T when T holds it exactly (n < 2^24 for float32, 2^53 for float64).
