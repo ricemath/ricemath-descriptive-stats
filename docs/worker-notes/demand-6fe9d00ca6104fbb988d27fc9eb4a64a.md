@@ -14,3 +14,4 @@ Go lint passes with zero issues using a writable temporary cache. Full gate has 
 The gate passed Rust, docs, microcontroller build, Go build/vet and formatting, then staticcheck failed writing its default read-only cache. Rerunning the unchanged gate with temporary writable cache environment variables.
 Reviewed final arithmetic and validation order against Rust; all requested properties are present, total Go addition is 693 lines, and no dependencies or fixture changes were made. The cache-adjusted full gate is still running.
 The cache-adjusted gate passed Go staticcheck/golangci-lint and the complete race-test suite; cross-platform builds are the final pending check.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN, including Go cross builds and big-endian vet. All four functions, fixture replays and Rust property-test ports are complete; no tests omitted and no Git writes performed.
