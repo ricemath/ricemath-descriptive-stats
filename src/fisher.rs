@@ -182,11 +182,11 @@ fn table_count<T: Float>(n: u64) -> Option<T> {
 /// `u64` or is not strictly below `2^T::MANTISSA_DIGITS`.
 pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T, Error> {
     let (distribution, a, low, high) = conditional_table::<T>(table)?;
-    let result = if low == high {
+    let result = if low >= high {
         f64::NAN
-    } else if a == low {
+    } else if a <= low {
         0.0
-    } else if a == high {
+    } else if a >= high {
         f64::INFINITY
     } else {
         distribution.solve(a, low, high, None, 0.0)
@@ -221,12 +221,12 @@ pub fn fisher_odds_ratio_interval<T: Float>(
         } else {
             1.0
         };
-    let lower = if a == low || alternative == Alternative::Less {
+    let lower = if a <= low || alternative == Alternative::Less {
         0.0
     } else {
         distribution.solve(a, low, high, Some(true), alpha)
     };
-    let upper = if a == high || alternative == Alternative::Greater {
+    let upper = if a >= high || alternative == Alternative::Greater {
         f64::INFINITY
     } else {
         distribution.solve(a, low, high, Some(false), alpha)
@@ -293,7 +293,7 @@ impl Hypergeometric<f64> {
         for up in [false, true] {
             let bound = if up { high } else { low };
             let (mut t, mut weight) = (mode, 1.0);
-            while t != bound {
+            while if up { t < bound } else { t > bound } {
                 weight *= libm::exp(libm::log(self.ratio(t, up)) + if up { theta } else { -theta });
                 t += if up { 1.0 } else { -1.0 };
                 if weight < f64::MIN_POSITIVE {
@@ -311,17 +311,17 @@ impl Hypergeometric<f64> {
         let (mut left, mut right) = (-1024.0, 1024.0);
         loop {
             let middle = left * 0.5 + right * 0.5;
-            if middle == left || middle == right {
+            if middle <= left || middle >= right {
                 return libm::exp(middle);
             }
             let residual = self.equation(middle, a, low, high, tail) - target;
             if residual == 0.0 {
                 return libm::exp(middle);
             }
-            if (residual < 0.0) != (tail == Some(false)) {
-                left = middle;
-            } else {
+            if (residual < 0.0) == (tail == Some(false)) {
                 right = middle;
+            } else {
+                left = middle;
             }
         }
     }
