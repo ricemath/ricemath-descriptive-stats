@@ -54,7 +54,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if len(matches) != 2 {
 		t.Fatalf("got %d marked examples with Output blocks, want 2", len(matches))
 	}
-	var outputs []string
+	outputs := make([]string, 0, len(matches))
 	for _, match := range matches {
 		code := strings.TrimPrefix(strings.ReplaceAll(match[2], "\n\t", "\n"), "\t")
 		if !strings.Contains(doc, "```go\n"+code+"```") {
