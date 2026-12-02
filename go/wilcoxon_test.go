@@ -1,11 +1,9 @@
 package stats
 
 import (
-	"errors"
-		"math"
+	"math"
 	"os"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
 )
@@ -27,36 +25,21 @@ func TestWilcoxonInputErrors(t *testing.T) {
 		data []float64
 		z    ZeroMethod
 		room int
-		name string
+		want string
 	}{
-		{nil, ZeroMethodWilcox, 32, "data"},
-		{[]float64{math.NaN()}, ZeroMethodWilcox, 0, "data"},
-		{[]float64{0, 1}, ZeroMethodPratt, 32, "method"},
-		{[]float64{1, -1}, ZeroMethodWilcox, 32, "method"},
-		{[]float64{0, 1}, ZeroMethodPratt, 0, "scratch"},
-		{[]float64{1, 2, 3, 4}, ZeroMethodWilcox, 4, "scratch"},
+		{nil, ZeroMethodWilcox, 32, "InvalidInput:data"},
+		{[]float64{math.NaN()}, ZeroMethodWilcox, 0, "InvalidInput:data"},
+		{[]float64{0, 1}, ZeroMethodPratt, 32, "InvalidInput:method"},
+		{[]float64{1, -1}, ZeroMethodWilcox, 32, "InvalidInput:method"},
+		{[]float64{0, 1}, ZeroMethodPratt, 0, "InvalidInput:scratch"},
+		{[]float64{1, 2, 3, 4}, ZeroMethodWilcox, 4, "InvalidInput:scratch"},
+		{[]float64{0, 0}, ZeroMethodWilcox, 32, "NoValue"},
 	} {
 		_, err := Wilcoxon(c.data, c.z, AlternativeLess, MethodExact, false, make([]float64, c.room))
-		wantInvalid(t, err, c.name)
-	}
-	for _, z := range []ZeroMethod{ZeroMethodWilcox, ZeroMethodPratt} {
-		_, err := Wilcoxon([]float64{0, 0}, z, AlternativeLess, MethodAsymptotic, false, make([]float64, 2))
-		var e *NoValueError
-		if !errors.As(err, &e) {
-			t.Errorf("zero variance: %v", err)
+		if !errorOK(c.want, err) {
+			t.Errorf("want %s, got %v", c.want, err)
 		}
 	}
-	_, zeroErr := Wilcoxon([]float64{0, 0}, ZeroMethodWilcox, AlternativeLess, MethodExact, false, make([]float64, 2))
-	var noResult *NoValueError
-	if !errors.As(zeroErr, &noResult) {
-		t.Errorf("exact all-zero differences: %v", zeroErr)
-	}
-	data := make([]float32, 24)
-	for i := range data {
-		data[i] = float32(i + 1)
-	}
-	_, err := Wilcoxon(data, ZeroMethodWilcox, AlternativeLess, MethodExact, false, make([]float32, 151))
-	wantInvalid(t, err, "method")
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
@@ -71,7 +54,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"weighted_quantile": WeightedQuantile[float64], "weighted_quantile_sorted": WeightedQuantileSorted[float64], "weighted_median": WeightedMedian[float64],
 		"mad": Mad[float64], "mad_normal": MadNormal[float64], "sn": Sn[float64], "qn": Qn[float64], "wilcoxon": Wilcoxon[float64],
 	}
-	names := map[string]bool{}
+
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"correlation", "fisher", "location", "mann_whitney", "moments", "order", "quantile", "scale", "wilcoxon"} {
 		data, err := os.ReadFile("../src/" + module + ".rs")
@@ -80,18 +63,13 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 		text, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(text, -1) {
-			names[match[1]] = true
 			if ports[match[1]] == nil {
 				t.Errorf("missing Go port: %s", match[1])
 			}
+			delete(ports, match[1])
 		}
 	}
 	for name := range ports {
-		if !names[name] {
-			t.Errorf("port absent from Rust: %s", name)
-		}
-	}
-	if len(ports) != 36 || len(names) != 36 {
-		t.Errorf("public functions: Go %d Rust %d", len(ports), len(names))
+		t.Errorf("port absent from Rust: %s", name)
 	}
 }

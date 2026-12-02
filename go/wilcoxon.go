@@ -3,11 +3,10 @@ package stats
 import "slices"
 
 // Wilcoxon returns unitless T+ (positive absolute-rank sum) and a p-value.
-// Wilcox drops zeros, Pratt ranks but omits them, Zsplit halves their ranks.
-// Exact uses coefficients of product(1+q^i); Asymptotic uses a tie-corrected
-// normal variance. Continuity affects only Asymptotic. Data is unchanged.
-// InvalidInputError checks data (nonempty, finite, exactly countable), scratch
-// (at least n and, for Exact, floor(r*(r+1)/4)+1), then method (Exact requires
+// Wilcox drops zeros, Pratt omits their ranks, Zsplit halves them. Exact uses
+// product(1+q^i); Asymptotic uses a tie-corrected normal variance and continuity.
+// Data is unchanged. InvalidInputError checks data (nonempty, finite, countable),
+// scratch (n and, for Exact, floor(r*(r+1)/4)+1), then method (Exact requires
 // distinct nonzero magnitudes and r below the mantissa digits). NoValueError
 // means no nonzero Wilcox differences or zero normal variance.
 func Wilcoxon[T Float](data []T, zero ZeroMethod, alternative Alternative, method Method, continuity bool, scratch []T) (TestResult[T], error) {

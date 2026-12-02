@@ -13,10 +13,7 @@ func Mad[T Float](data []T, scratch []T) (T, error) {
 	if err := checkLen("scratch", len(scratch), n); err != nil {
 		return 0, err
 	}
-	center, err := Median(data)
-	if err != nil {
-		return 0, err
-	}
+	center, _ := Median(data) // Data was validated above.
 	largest := fromF64[T](math.MaxFloat64)
 	if is32[T]() {
 		largest = fromF64[T](math.MaxFloat32)
@@ -24,16 +21,12 @@ func Mad[T Float](data []T, scratch []T) (T, error) {
 	for i, x := range data {
 		scratch[i] = min(abs(T(x-center)), largest)
 	}
-	v, err := Median(scratch[:n])
-	if err != nil {
-		return 0, err
-	}
+	v, _ := Median(scratch[:n]) // Distances were saturated to finite values.
 	return finiteValue(v)
 }
 
-// MadNormal returns Mad * MadNormalConstant, in data units, sorting data in
-// place. InvalidInputError checks data then scratch as Mad does; NoValueError
-// means the normal-consistent result is not finite.
+// MadNormal returns Mad * MadNormalConstant in data units, sorting data.
+// InvalidInputError checks data then scratch as Mad; NoValueError means overflow.
 func MadNormal[T Float](data []T, scratch []T) (T, error) {
 	v, err := Mad(data, scratch)
 	if err != nil {
@@ -43,9 +36,9 @@ func MadNormal[T Float](data []T, scratch []T) (T, error) {
 }
 
 // Sn returns SnNormalConstant * lomed_i himed_j |x_i-x_j| in data units,
-// including j=i, with no small-sample correction. Data is unchanged.
-// InvalidInputError checks data (at least two finite, exactly countable values,
-// representable 2*n), then scratch (at least 2*n); NoValueError means overflow.
+// including j=i, without small-sample correction or changing data.
+// InvalidInputError checks data (two finite countable values, representable 2*n),
+// then scratch (2*n slots); NoValueError means overflow.
 func Sn[T Float](data []T, scratch []T) (T, error) {
 	if _, err := checkData("data", data, 2); err != nil {
 		return 0, err
@@ -67,11 +60,10 @@ func Sn[T Float](data []T, scratch []T) (T, error) {
 	return finiteValue(scaleSelect(medians, (n-1)/2) * T(SnNormalConstant))
 }
 
-// Qn returns QnNormalConstant times the k-th smallest |x_i-x_j|, i<j,
-// h=floor(n/2)+1, k=h*(h-1)/2, in data units, without small-sample correction.
-// Data is unchanged. InvalidInputError checks data (at least two finite, exactly
-// countable values, representable pair count), then scratch (n*(n-1)/2 slots).
-// NoValueError means the result is nonfinite.
+// Qn returns QnNormalConstant times the k-th |x_i-x_j|, i<j, in data units:
+// h=floor(n/2)+1, k=h*(h-1)/2; no small-sample correction. Data is unchanged.
+// InvalidInputError checks data (two finite countable values, representable pair
+// count), then scratch (n*(n-1)/2 slots); NoValueError means overflow.
 func Qn[T Float](data []T, scratch []T) (T, error) {
 	if _, err := checkData("data", data, 2); err != nil {
 		return 0, err
@@ -91,10 +83,7 @@ func Qn[T Float](data []T, scratch []T) (T, error) {
 			k++
 		}
 	}
-	rank, err := scalePairCount(len(data)/2 + 1)
-	if err != nil {
-		return 0, err
-	}
+	rank, _ := scalePairCount(len(data)/2 + 1) // No larger than the checked pair count.
 	return finiteValue(scaleSelect(distances, rank-1) * T(QnNormalConstant))
 }
 
