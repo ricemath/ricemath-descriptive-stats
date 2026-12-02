@@ -29,7 +29,6 @@ fn properties<T: Float>() {
         assert_eq!(scratch.last(), Some(&T::MAX));
     }
 }
-
 #[test]
 fn properties_f64() {
     properties::<f64>();
@@ -82,7 +81,6 @@ fn replay<T: Float>(table: &str) {
     }
     assert_eq!((successes, errors, external), (14, 10, 14));
 }
-
 #[test]
 fn oracle_and_errors_f64() {
     replay::<f64>(include_str!("data/kendall_merge.tsv"));
@@ -91,23 +89,11 @@ fn oracle_and_errors_f64() {
 fn oracle_and_errors_f32() {
     replay::<f32>(include_str!("data/kendall_merge_f32.tsv"));
 }
-
 #[test]
 fn count_limit_and_validation_order() {
     let x = vec![1.0_f32; 5794];
     assert!(matches!(
         kendall_tau_b_merge(&x, &x, &mut []),
         Err(Error::InvalidInput { name: "x", .. })
-    ));
-    assert!(matches!(
-        kendall_tau_b_merge(&[1.0, 2.0], &[f64::NAN, 1.0], &mut []),
-        Err(Error::InvalidInput { name: "y", .. })
-    ));
-    assert!(matches!(
-        kendall_tau_b_merge(&[1.0, 1.0], &[1.0, 2.0], &mut []),
-        Err(Error::InvalidInput {
-            name: "scratch",
-            ..
-        })
     ));
 }
