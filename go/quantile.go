@@ -1,68 +1,53 @@
 package stats
 
+import "slices"
+
 // Quantile sorts data in place and returns the sample quantile of kind at p
 // (Hyndman-Fan types 1 to 9): h=n*p+m, j=floor(h), g=h-j and
 // Q=(1-gamma)*x(j)+gamma*x(j+1), indices clamped to [1,n]. The unit is the data
 // unit. InvalidInputError names "data" (empty, nonfinite, inexact length), then "p"
 // (finite, from 0 to 1).
 func Quantile[T Float](data []T, p T, kind QuantileType) (T, error) {
-	if _, err := checkData("data", data, 1); err != nil {
-		return 0, err
-	}
-	if err := checkProbability("p", p); err != nil {
-		return 0, err
-	}
-	if err := SortValues(data); err != nil {
-		return 0, err
-	}
-	return QuantileSorted(data, p, kind)
+	return quantileOf(data, p, kind, false)
 }
 
 // QuantileSorted is Quantile for data that is already ascending; data is not
 // changed. InvalidInputError names "data" (invalid or not sorted), then "p".
 func QuantileSorted[T Float](sorted []T, p T, kind QuantileType) (T, error) {
-	n, err := checkData("data", sorted, 1)
+	return quantileOf(sorted, p, kind, true)
+}
+
+func quantileOf[T Float](data []T, p T, kind QuantileType, sorted bool) (T, error) {
+	n, err := checkData("data", data, 1)
 	if err != nil {
 		return 0, err
 	}
-	if err := checkSorted("data", sorted); err != nil {
-		return 0, err
+	if sorted {
+		err = checkSorted("data", data)
 	}
-	if err := checkProbability("p", p); err != nil {
+	if err == nil {
+		err = checkProbability("p", p)
+	}
+	if err == nil && !sorted {
+		err = SortValues(data)
+	}
+	if err != nil {
 		return 0, err
 	}
 	j, gamma := position(n, p, kind)
 	// x(0)=x(1) and x(n+1)=x(n): clamp j to [0,n].
-	idx := 0
-	switch {
-	case j >= n:
-		idx = len(sorted)
-	case j > 0:
-		idx = int(j)
-	}
-	lower := sorted[max(idx-1, 0)]
-	upper := sorted[min(idx, len(sorted)-1)]
-	return interpolate(lower, upper, gamma), nil
+	idx := int(min(max(j, 0), n))
+	return interpolate(data[max(idx-1, 0)], data[min(idx, len(data)-1)], gamma), nil
 }
 
 // Iqr sorts data in place and returns Q(3/4)-Q(1/4) of kind, in data units.
 // InvalidInputError names "data"; NoValueError means a nonfinite difference.
 func Iqr[T Float](data []T, kind QuantileType) (T, error) {
-	if _, err := checkData("data", data, 1); err != nil {
-		return 0, err
-	}
-	if err := SortValues(data); err != nil {
-		return 0, err
-	}
-	const quarter = 0.25
-	upper, err := QuantileSorted(data, 1-quarter, kind)
+	upper, err := Quantile(data, 0.75, kind)
 	if err != nil {
 		return 0, err
 	}
-	lower, err := QuantileSorted(data, quarter, kind)
-	if err != nil {
-		return 0, err
-	}
+	lower, _ := QuantileSorted(data, 0.25, kind)
 	return finiteValue(T(upper - lower))
 }
 
@@ -88,11 +73,11 @@ func position[T Float](n, p T, kind QuantileType) (j, gamma T) {
 func jumpPosition[T Float](n, p T, kind QuantileType) (j, gamma T) {
 	j0, hi, lo := floorProduct(n, p)
 	whole := hi == 0 && lo == 0
-	if kind == QuantileTypeType1 {
-		return j0, boolGamma[T](!whole, 0)
-	}
-	if kind == QuantileTypeType2 {
-		return j0, boolGamma[T](!whole, 0.5)
+	if kind <= QuantileTypeType2 {
+		if !whole {
+			return j0, 1
+		}
+		return j0, T(kind-QuantileTypeType1) * 0.5
 	}
 	atHalf := hi == 0.5
 	j = j0 - 1
@@ -104,13 +89,6 @@ func jumpPosition[T Float](n, p T, kind QuantileType) (j, gamma T) {
 		return j, 0
 	}
 	return j, 1
-}
-
-func boolGamma[T Float](jump bool, whole T) T {
-	if jump {
-		return 1
-	}
-	return whole
 }
 
 func interpolate[T Float](a, b, gamma T) T {
@@ -131,51 +109,41 @@ func interpolate[T Float](a, b, gamma T) T {
 // p*W, W=sum(weights). The unit is the data unit. InvalidInputError names "data",
 // then "weights" (same length, finite, nonnegative, positive finite sum), then "p".
 func WeightedQuantile[T Float](data []T, weights []T, p T) (T, error) {
-	if _, err := checkData("data", data, 1); err != nil {
-		return 0, err
-	}
-	if _, err := checkWeights(data, weights); err != nil {
-		return 0, err
-	}
-	if err := checkProbability("p", p); err != nil {
-		return 0, err
-	}
-	for root := len(data)/2 - 1; root >= 0; root-- {
-		siftPairs(data, weights, root, len(data))
-	}
-	for end := len(data) - 1; end >= 1; end-- {
-		data[0], data[end] = data[end], data[0]
-		weights[0], weights[end] = weights[end], weights[0]
-		siftPairs(data, weights, 0, end)
-	}
-	return WeightedQuantileSorted(data, weights, p)
+	return weightedOf(data, weights, p, false)
 }
 
 // WeightedQuantileSorted is WeightedQuantile for ascending data; nothing is
 // changed. InvalidInputError names "data" (invalid or not sorted), then "weights",
 // then "p".
 func WeightedQuantileSorted[T Float](sorted []T, weights []T, p T) (T, error) {
-	if _, err := checkData("data", sorted, 1); err != nil {
+	return weightedOf(sorted, weights, p, true)
+}
+
+func weightedOf[T Float](data, weights []T, p T, sorted bool) (T, error) {
+	_, err := checkData("data", data, 1)
+	if sorted && err == nil {
+		err = checkSorted("data", data)
+	}
+	if err != nil {
 		return 0, err
 	}
-	if err := checkSorted("data", sorted); err != nil {
-		return 0, err
-	}
-	total, err := checkWeights(sorted, weights)
+	total, err := checkWeights(data, weights)
 	if err != nil {
 		return 0, err
 	}
 	if err := checkProbability("p", p); err != nil {
 		return 0, err
 	}
+	if !sorted {
+		sortPairs(data, weights)
+	}
 	hi := T(p * total)
 	lo := mulAdd(p, total, -hi)
 	var cumulative sum[T]
 	last := T(0)
-	for i, x := range sorted {
-		w := weights[i]
-		cumulative.add(w)
-		if w > 0 {
+	for i, x := range data {
+		cumulative.add(weights[i])
+		if weights[i] > 0 {
 			last = x
 			if c := cumulative.value(); c > hi || (c == hi && lo <= 0) {
 				return x, nil
@@ -209,19 +177,15 @@ func checkWeights[T Float](data, weights []T) (T, error) {
 	return total, nil
 }
 
-// siftPairs restores the max-heap order (by data, total order) below root,
-// moving the weights with the data.
-func siftPairs[T Float](data, weights []T, root, end int) {
-	for root < end/2 {
-		child := 2*root + 1
-		if child+1 < end && totalCmp(data[child], data[child+1]) < 0 {
-			child++
-		}
-		if totalCmp(data[root], data[child]) >= 0 {
-			break
-		}
-		data[root], data[child] = data[child], data[root]
-		weights[root], weights[child] = weights[child], weights[root]
-		root = child
+// sortPairs orders data ascending (total order) and moves the weights with it.
+func sortPairs[T Float](data, weights []T) {
+	idx := make([]int, len(data))
+	for i := range idx {
+		idx[i] = i
+	}
+	slices.SortStableFunc(idx, func(a, b int) int { return totalCmp(data[a], data[b]) })
+	x, w := slices.Clone(data), slices.Clone(weights)
+	for i, k := range idx {
+		data[i], weights[i] = x[k], w[k]
 	}
 }
