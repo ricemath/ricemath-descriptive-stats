@@ -5,6 +5,7 @@ import importlib
 import importlib.util
 import platform
 from pathlib import Path
+from typing import SupportsFloat
 
 # Oracle packages are runtime-only dependencies, absent from the gate environment.
 mp = importlib.import_module("mpmath")
@@ -15,7 +16,8 @@ stats = importlib.import_module("scipy.stats")
 # Isolated Python does not put the generator directory on sys.path.
 _spec = importlib.util.spec_from_file_location(
     "formulas", Path(__file__).with_name("formulas.py"))
-assert _spec is not None and _spec.loader is not None
+assert _spec is not None
+assert _spec.loader is not None
 fm = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(fm)
 
@@ -34,13 +36,14 @@ def coefficient(x: list[float], y: list[float]) -> tuple:
     return r, scale
 
 
-def tail(r: mp.mpf, n: int, alternative: str) -> mp.mpf:
+def tail(r: SupportsFloat, n: int, alternative: str) -> SupportsFloat:
     """Evaluate the Student-t tail through regularized incomplete beta."""
-    p = mp.betainc(mp.mpf(n - 2) / 2, mp.mpf("0.5"), 0, (1 - r) * (1 + r),
+    value = mp.mpf(r)
+    p = mp.betainc(mp.mpf(n - 2) / 2, mp.mpf("0.5"), 0, (1 - value) * (1 + value),
                    regularized=True)
     if alternative == "two-sided":
         return p
-    small = (r >= 0) == (alternative == "greater")
+    small = (value >= 0) == (alternative == "greater")
     return p / 2 if small else 1 - p / 2
 
 
@@ -71,10 +74,11 @@ def rows(dtype: type) -> list[str]:
     for function, reference in references:
         for raw_x, raw_y, alt in CASES:
             x, y = [list(map(float, np.asarray(z, dtype=dtype))) for z in (raw_x, raw_y)]
-            rx, ry = (fm.rank_o(fm.exact(x), "average"), fm.rank_o(fm.exact(y), "average")) if function == "spearman_test" else (x, y)
+            rx, ry = (fm.rank_o(fm.exact(x), "average"),
+                      fm.rank_o(fm.exact(y), "average")) if function == "spearman_test" else (x, y)
             r, sr = coefficient(rx, ry)
             sr = abs(r) if function == "spearman_test" else sr
-            p = tail(r, len(x), alt)
+            p = mp.mpf(tail(r, len(x), alt))
             # Endpoints have no rounding uncertainty when the existing coefficient is exact.
             size = len(x)
             derivative = mp.diff(lambda v, n=size, a=alt: tail(v, n, a), r) if abs(r) < 1 else 0
