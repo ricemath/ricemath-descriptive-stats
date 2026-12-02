@@ -2,27 +2,23 @@ package stats
 
 import "slices"
 
-// Quantile sorts data in place and returns the sample quantile of kind at p
-// (Hyndman-Fan types 1 to 9): h=n*p+m, j=floor(h), g=h-j and
-// Q=(1-gamma)*x(j)+gamma*x(j+1), indices clamped to [1,n]. The unit is the data
-// unit. InvalidInputError names "data" (empty, nonfinite, inexact length), then "p"
-// (finite, from 0 to 1).
+// Quantile sorts data in place and returns the Hyndman-Fan quantile of kind at p:
+// h=n*p+m, j=floor(h), g=h-j, Q=(1-gamma)*x(j)+gamma*x(j+1), indices clamped to
+// [1,n]; unit of data. InvalidInputError names "data" (empty, nonfinite), then "p"
+// (finite, 0 to 1).
 func Quantile[T Float](data []T, p T, kind QuantileType) (T, error) {
 	return quantileOf(data, p, kind, false)
 }
 
-// QuantileSorted is Quantile for data that is already ascending; data is not
-// changed. InvalidInputError names "data" (invalid or not sorted), then "p".
+// QuantileSorted is Quantile for ascending data, which it does not change.
+// InvalidInputError names "data" (invalid or not sorted), then "p".
 func QuantileSorted[T Float](sorted []T, p T, kind QuantileType) (T, error) {
 	return quantileOf(sorted, p, kind, true)
 }
 
 func quantileOf[T Float](data []T, p T, kind QuantileType, sorted bool) (T, error) {
 	n, err := checkData("data", data, 1)
-	if err != nil {
-		return 0, err
-	}
-	if sorted {
+	if sorted && err == nil {
 		err = checkSorted("data", data)
 	}
 	if err == nil {
@@ -35,8 +31,7 @@ func quantileOf[T Float](data []T, p T, kind QuantileType, sorted bool) (T, erro
 		return 0, err
 	}
 	j, gamma := position(n, p, kind)
-	// x(0)=x(1) and x(n+1)=x(n): clamp j to [0,n].
-	idx := int(min(max(j, 0), n))
+	idx := int(min(max(j, 0), n)) // x(0)=x(1) and x(n+1)=x(n)
 	return interpolate(data[max(idx-1, 0)], data[min(idx, len(data)-1)], gamma), nil
 }
 
@@ -54,7 +49,22 @@ func Iqr[T Float](data []T, kind QuantileType) (T, error) {
 // position returns j=floor(h) and gamma for the type.
 func position[T Float](n, p T, kind QuantileType) (j, gamma T) {
 	if kind <= QuantileTypeType3 {
-		return jumpPosition(n, p, kind)
+		j0, hi, lo := floorProduct(n, p)
+		whole := hi == 0 && lo == 0
+		if kind <= QuantileTypeType2 {
+			if !whole {
+				return j0, 1
+			}
+			return j0, T(kind-QuantileTypeType1) * 0.5
+		}
+		j = j0 - 1
+		if hi > 0.5 || (hi == 0.5 && lo >= 0) {
+			j = j0
+		}
+		if hi == 0.5 && lo == 0 && floor(j*0.5) == j*0.5 {
+			return j, 0
+		}
+		return j, 1
 	}
 	third := T(1) / T(3)
 	h := [...]T{
@@ -67,28 +77,6 @@ func position[T Float](n, p T, kind QuantileType) (j, gamma T) {
 	}[min(kind, QuantileTypeType9)]
 	j = floor(h)
 	return j, h - j
-}
-
-// jumpPosition handles types 1 to 3 with the exact product n*p.
-func jumpPosition[T Float](n, p T, kind QuantileType) (j, gamma T) {
-	j0, hi, lo := floorProduct(n, p)
-	whole := hi == 0 && lo == 0
-	if kind <= QuantileTypeType2 {
-		if !whole {
-			return j0, 1
-		}
-		return j0, T(kind-QuantileTypeType1) * 0.5
-	}
-	atHalf := hi == 0.5
-	j = j0 - 1
-	if hi > 0.5 || (atHalf && lo >= 0) {
-		j = j0
-	}
-	even := floor(j*0.5) == j*0.5
-	if atHalf && lo == 0 && even {
-		return j, 0
-	}
-	return j, 1
 }
 
 func interpolate[T Float](a, b, gamma T) T {
@@ -104,19 +92,23 @@ func interpolate[T Float](a, b, gamma T) T {
 	return T(T(1-gamma)*a) + T(gamma*b)
 }
 
-// WeightedQuantile sorts data and weights together (by data, in place) and
-// returns the inverted-CDF quantile: the first x whose cumulative weight reaches
-// p*W, W=sum(weights). The unit is the data unit. InvalidInputError names "data",
-// then "weights" (same length, finite, nonnegative, positive finite sum), then "p".
+// WeightedQuantile sorts data and weights together (by data) and returns the
+// first x whose cumulative weight reaches p*W, W=sum(weights); unit of data.
+// InvalidInputError names "data", then "weights" (same length, finite, nonnegative,
+// positive finite sum), then "p".
 func WeightedQuantile[T Float](data []T, weights []T, p T) (T, error) {
 	return weightedOf(data, weights, p, false)
 }
 
-// WeightedQuantileSorted is WeightedQuantile for ascending data; nothing is
-// changed. InvalidInputError names "data" (invalid or not sorted), then "weights",
-// then "p".
+// WeightedQuantileSorted is WeightedQuantile for ascending data, left unchanged.
+// InvalidInputError names "data" (invalid or not sorted), "weights", then "p".
 func WeightedQuantileSorted[T Float](sorted []T, weights []T, p T) (T, error) {
 	return weightedOf(sorted, weights, p, true)
+}
+
+// WeightedMedian is WeightedQuantile at p=1/2; errors as WeightedQuantile.
+func WeightedMedian[T Float](data []T, weights []T) (T, error) {
+	return WeightedQuantile(data, weights, 0.5)
 }
 
 func weightedOf[T Float](data, weights []T, p T, sorted bool) (T, error) {
@@ -128,10 +120,10 @@ func weightedOf[T Float](data, weights []T, p T, sorted bool) (T, error) {
 		return 0, err
 	}
 	total, err := checkWeights(data, weights)
-	if err != nil {
-		return 0, err
+	if err == nil {
+		err = checkProbability("p", p)
 	}
-	if err := checkProbability("p", p); err != nil {
+	if err != nil {
 		return 0, err
 	}
 	if !sorted {
@@ -153,28 +145,22 @@ func weightedOf[T Float](data, weights []T, p T, sorted bool) (T, error) {
 	return last, nil
 }
 
-// WeightedMedian is WeightedQuantile at p=1/2; it sorts data and weights in place.
-// Errors are those of WeightedQuantile.
-func WeightedMedian[T Float](data []T, weights []T) (T, error) {
-	return WeightedQuantile(data, weights, 0.5)
-}
-
 func checkWeights[T Float](data, weights []T) (T, error) {
+	const msg = "must match data and be finite and nonnegative"
 	if len(weights) != len(data) {
-		return 0, invalid("weights", "must match data and be finite and nonnegative")
+		return 0, invalid("weights", msg)
 	}
 	var s sum[T]
 	for _, w := range weights {
 		if !isFinite(w) || w < 0 {
-			return 0, invalid("weights", "must match data and be finite and nonnegative")
+			return 0, invalid("weights", msg)
 		}
 		s.add(w)
 	}
-	total := s.value()
-	if !isFinite(total) || total <= 0 {
-		return 0, invalid("weights", "sum must be positive and finite")
+	if total := s.value(); isFinite(total) && total > 0 {
+		return total, nil
 	}
-	return total, nil
+	return 0, invalid("weights", "sum must be positive and finite")
 }
 
 // sortPairs orders data ascending (total order) and moves the weights with it.

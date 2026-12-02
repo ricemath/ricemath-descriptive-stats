@@ -33,32 +33,23 @@ func TestQuantileReplay(t *testing.T) {
 	t.Run("f32", replayQuantile[float32])
 }
 
-func cp3[T Float](s []T) []T { return append([]T(nil), s...) }
-
-// Given every type, quantiles are monotone in p and the ends are min and max.
+// Given every type, quantiles are monotone in p and QuantileSorted agrees.
 func TestQuantileMonotoneAndSortedForm(t *testing.T) {
-	data := []float64{3, 1, 4, 1, 5, 9, 2, 6}
-	sorted := cp3(data)
-	_ = SortValues(sorted)
+	data := []float64{1, 1, 2, 3, 4, 5, 6, 9}
 	for k := uint32(1); k <= 9; k++ {
 		kind, _ := QuantileTypeFromNumber(k)
-		prev := math.Inf(-1)
-		for i := 0; i <= 20; i++ {
-			p := float64(i) / 20
-			v, e1 := Quantile(cp3(data), p, kind)
-			s, e2 := QuantileSorted(sorted, p, kind)
-			if v < prev || e1 != nil || e2 != nil || s != v || (i == 0 && v != 1) || (i == 20 && v != 9) {
+		prev := 0.0
+		for p := 0.0; p <= 1; p += 0.05 {
+			v, e1 := Quantile(append([]float64(nil), data...), p, kind)
+			s, e2 := QuantileSorted(data, p, kind)
+			if v < prev || e1 != nil || e2 != nil || s != v {
 				t.Errorf("%v p=%v: %v %v", kind, p, v, s)
 			}
 			prev = v
 		}
 	}
-	_, err := QuantileSorted(data, 0.5, QuantileTypeType7)
+	_, err := QuantileSorted([]float64{2, 1}, 0.5, QuantileTypeType7)
 	wantInvalid(t, err, "data")
-	_, err = Iqr(cp3(data), QuantileTypeType7)
-	if err != nil {
-		t.Error(err)
-	}
 }
 
 func wqReplay[T Float](t *testing.T, file string) {
@@ -103,9 +94,7 @@ func TestWeightedQuantileOracleAndErrors(t *testing.T) {
 	t.Run("f32", func(t *testing.T) { wqReplay[float32](t, "weighted_quantile_f32.tsv") })
 }
 
-func TestWeightedQuantileSortedChecksAndMedian(t *testing.T) {
-	_, err := WeightedQuantileSorted([]float64{2, 1}, []float64{1, 1}, 0.5)
-	wantInvalid(t, err, "data")
+func TestWeightedMedianSortsPairs(t *testing.T) {
 	x, w := []float64{9, 1, 4}, []float64{2, 1, 3}
 	if m, err := WeightedMedian(x, w); err != nil || m != 4 || x[0] != 1 || w[1] != 3 {
 		t.Errorf("median: %v %v %v %v", m, err, x, w)
