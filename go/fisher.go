@@ -73,26 +73,7 @@ func FisherExact[T Float](table [2][2]uint64, alternative Alternative) (TestResu
 			selected.add(w)
 		}
 	}
-	add(mode, 1)
-	for _, up := range []bool{false, true} {
-		bound := low
-		if up {
-			bound = high
-		}
-		t, w := mode, T(1)
-		for t != bound {
-			w = T(w * h.ratio(t, up))
-			if up {
-				t++
-			} else {
-				t--
-			}
-			if w < minNormal[T]() {
-				break
-			}
-			add(t, w)
-		}
-	}
+	h.walk(mode, low, high, 0, false, add)
 	return TestResult[T]{Statistic: T(a*d) / T(b*c), PValue: min(selected.value()/weights.value(), 1)}, nil
 }
 
@@ -177,22 +158,7 @@ func oddsEquation(h hypergeometric[float64], theta, a, low, high float64, tail i
 		}
 		selected.add(w * v)
 	}
-	add(mode, 1)
-	for _, up := range []bool{false, true} {
-		bound, shift, step := low, -theta, -1.0
-		if up {
-			bound, shift, step = high, theta, 1
-		}
-		t, w := mode, 1.0
-		for t != bound {
-			w *= math.Exp(math.Log(h.ratio(t, up)) + shift)
-			t += step
-			if w < 0x1p-1022 {
-				break
-			}
-			add(t, w)
-		}
-	}
+	h.walk(mode, low, high, theta, true, add)
 	return selected.value() / total.value()
 }
 
@@ -208,6 +174,26 @@ func solveOdds(h hypergeometric[float64], a, low, high float64, tail int, target
 			right = middle
 		} else {
 			left = middle
+		}
+	}
+}
+
+// walk visits the mode, then each tail, stopping below the smallest normal weight.
+func (h hypergeometric[T]) walk(mode, low, high, theta T, tilted bool, add func(T, T)) {
+	add(mode, 1)
+	for _, direction := range []struct{ bound, step T }{{low, -1}, {high, 1}} {
+		t, w := mode, T(1)
+		for t != direction.bound {
+			ratio := h.ratio(t, direction.step > 0)
+			if tilted {
+				ratio = exp(log(ratio) + T(theta*direction.step))
+			}
+			w = T(w * ratio)
+			t += direction.step
+			if w < minNormal[T]() {
+				break
+			}
+			add(t, w)
 		}
 	}
 }
