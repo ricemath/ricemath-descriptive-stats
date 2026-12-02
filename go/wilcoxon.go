@@ -49,15 +49,7 @@ func Wilcoxon[T Float](data []T, zero ZeroMethod, alternative Alternative, metho
 	if method == MethodExact && !wxExactAllowed(ranks) {
 		return TestResult[T]{}, invalid("method", "exact requires distinct nonzero ranks and an exact count")
 	}
-	var positive sum[T]
-	for _, v := range data {
-		if v > 0 {
-			positive.add(sortedRank(ranks, abs(v)))
-		} else if v == 0 && zero == ZeroMethodZsplit {
-			positive.add(sortedRank(ranks, T(0)) * 0.5)
-		}
-	}
-	statistic := positive.value()
+	statistic := wxStatistic(data, ranks, zero)
 	var p T
 	if method == MethodExact {
 		p = wxExact(statistic, r, alternative, scratch[:needed])
@@ -162,4 +154,16 @@ func wxApproximate[T Float](statistic, r, n0, ties T, alternative Alternative, c
 	case AlternativeTwoSided:
 	}
 	return min(T(2*normalSF((abs(delta)-c)/sigma)), 1), nil
+}
+
+func wxStatistic[T Float](data, ranks []T, zero ZeroMethod) T {
+	var positive sum[T]
+	for _, v := range data {
+		if v > 0 {
+			positive.add(sortedRank(ranks, abs(v)))
+		} else if v == 0 && zero == ZeroMethodZsplit {
+			positive.add(sortedRank(ranks, T(0)) * 0.5)
+		}
+	}
+	return positive.value()
 }

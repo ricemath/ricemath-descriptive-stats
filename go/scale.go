@@ -127,12 +127,13 @@ func scaleSelect[T Float](data []T, k int) T {
 				i++
 			}
 		}
-		if k < lo {
+		switch {
+		case k < lo:
 			data = data[:lo]
-		} else if k >= hi {
+		case k >= hi:
 			data = data[hi:]
 			k -= hi
-		} else {
+		default:
 			return pivot
 		}
 	}
