@@ -1,6 +1,9 @@
 package stats
 
-import "slices"
+import (
+	"cmp"
+	"slices"
+)
 
 // SortValues sorts data ascending in place in IEEE total order (-0 before +0),
 // preserving data units. InvalidInputError names data for nonfinite values or
@@ -50,19 +53,10 @@ func Rank[T Float](data []T, method TieMethod, order []int, out []T) error {
 		order[i] = i
 	}
 	slices.SortFunc(order, func(i, j int) int {
-		if data[i] < data[j] {
-			return -1
+		if c := cmp.Compare(data[i], data[j]); c != 0 {
+			return c
 		}
-		if data[i] > data[j] {
-			return 1
-		}
-		if i < j {
-			return -1
-		}
-		if i > j {
-			return 1
-		}
-		return 0
+		return cmp.Compare(i, j)
 	})
 	var dense T
 	for start := 0; start < n; {
