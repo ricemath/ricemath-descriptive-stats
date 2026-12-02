@@ -62,35 +62,25 @@ func MannWhitney[T Float](x, y []T, alternative Alternative, method Method, cont
 
 func mwSizes[T Float](m, n, room int, method Method) (int, int, error) {
 	maxInt := int(^uint(0) >> 1)
-	sizeError := func() (int, int, error) { return 0, 0, invalid("scratch", "required size is not representable") }
-	if m > maxInt-n {
-		return sizeError()
-	}
-	size := m + n
-	if _, ok := countOf[T](size); !ok {
-		return sizeError()
+	size, half := m+n, 0
+	_, exact := countOf[T](size)
+	if m > maxInt-n || !exact {
+		return 0, 0, invalid("scratch", "required size is not representable")
 	}
 	if err := checkLen("scratch", room, size); err != nil {
 		return 0, 0, err
 	}
-	half := 0
 	if method == MethodExact {
 		if m > maxInt/n {
-			return sizeError()
+			return 0, 0, invalid("scratch", "required size is not representable")
 		}
 		half = m*n/2 + 1
-		if err := checkLen("scratch", room, half); err != nil {
-			return 0, 0, err
-		}
 	}
-	return size, half, nil
+	return size, half, checkLen("scratch", room, half)
 }
 
 func mwTotal[T Float](m, n uint64) (T, error) {
-	limit := uint64(1) << 51
-	if is32[T]() {
-		limit = uint64(1) << 22
-	}
+	limit := uint64(1 / (2 * float64(epsilon[T]())))
 	count := uint64(1)
 	for i := uint64(1); i <= m; i++ {
 		hi, lo := bits.Mul64(count, n+i)
@@ -148,9 +138,8 @@ func selectTails[T Float](less, greater T, alternative Alternative) T {
 		return greater
 	case AlternativeTwoSided:
 		return min(T(2*min(less, greater)), 1)
-	default:
-		return min(T(2*min(less, greater)), 1)
 	}
+	return min(T(2*min(less, greater)), 1)
 }
 
 func mwApprox[T Float](delta, sigma T, alternative Alternative, continuity bool) T {
@@ -165,7 +154,6 @@ func mwApprox[T Float](delta, sigma T, alternative Alternative, continuity bool)
 		return normalSF((delta - c) / sigma)
 	case AlternativeTwoSided:
 		return min(T(2*normalSF((abs(delta)-c)/sigma)), 1)
-	default:
-		return min(T(2*normalSF((abs(delta)-c)/sigma)), 1)
 	}
+	return min(T(2*normalSF((abs(delta)-c)/sigma)), 1)
 }
