@@ -3,12 +3,11 @@ name: location
 module: location
 status: implemented
 row: ROBUST-LOCATION
-functions: [trimmed_mean, winsorized_mean, hodges_lehmann, hodges_lehmann_shift]
+functions: [trimmed_mean, winsorized_mean, hodges_lehmann]
 signatures: |
   pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
   pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
   pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
-  pub fn hodges_lehmann_shift<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error>
 summary: "the trimmed mean, the winsorized mean (k = floor(n proportion) values at each end) and the Hodges-Lehmann estimator (the median of the Walsh averages)"
 fixture: values.tsv trimmed_mean
 formula: "k = floor(n proportion) exact; trimmed: mean of x(k+1) .. x(n-k); winsorized: the k extreme values at each end replaced by x(k+1) and x(n-k), mean of n values; Hodges-Lehmann: median of (x_i + x_j) / 2, i <= j"
@@ -33,7 +32,4 @@ validation:
   - route: P
     what: "proportion 0 gives the mean; a shift and a scale move each estimate; a symmetric sample gives its centre; an outlier moved far does not change the trimmed mean (k >= 1) or the Hodges-Lehmann estimate by more than the data gap"
     test: tests/location.rs
-  - source: "Hodges and Lehmann (1963). Estimates of location based on rank tests (paper; not read)"
-    locator: "missing"
-    read: none
 types: [f32, f64]
