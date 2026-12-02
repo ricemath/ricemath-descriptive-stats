@@ -36,12 +36,10 @@ func Wilcoxon[T Float](data []T, zero ZeroMethod, alternative Alternative, metho
 	if r == 0 {
 		return TestResult[T]{}, noValue("no nonzero differences")
 	}
-	ranks := scratch[:r]
-	i := 0
+	ranks := scratch[:0]
 	for _, v := range data {
 		if zero != ZeroMethodWilcox || v != 0 {
-			ranks[i] = abs(v)
-			i++
+			ranks = append(ranks, abs(v))
 		}
 	}
 	slices.SortFunc(ranks, totalCmp[T])
@@ -80,11 +78,7 @@ func wxSize(r int, method Method) (int, error) {
 }
 
 func wxExactAllowed[T Float](ranks []T) bool {
-	digits := 53
-	if is32[T]() {
-		digits = 24
-	}
-	if len(ranks) >= digits || ranks[0] == 0 {
+	if len(ranks) >= 53 || (is32[T]() && len(ranks) >= 24) || ranks[0] == 0 {
 		return false
 	}
 	for i := 1; i < len(ranks); i++ {
