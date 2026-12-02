@@ -58,22 +58,24 @@ def cases() -> list[tuple]:
         (list(range(10)), [(i * 7) % 11 for i in range(10)], "two-sided"),
         (list(range(20)), [(i * 13) % 23 for i in range(20)], "less"),
         (list(range(40)), [(i * 17) % 41 for i in range(40)], "greater"),
-        (list(range(40)), [i + (i % 3) / 4 for i in range(40)], "two-sided"),
+        (list(range(40)), [i + (i == 19) - (i == 20) for i in range(40)], "two-sided"),
     ]
 
 
 def rows(dtype: type) -> list[str]:
     """Generate values, derivatives and error rows for one binary input type."""
     result = []
-    for function, reference in [("pearson_test", stats.pearsonr), ("spearman_test", stats.spearmanr)]:
-        for x, y, alt in cases():
-            x, y = [list(map(float, np.asarray(z, dtype=dtype))) for z in (x, y)]
+    references = [("pearson_test", stats.pearsonr), ("spearman_test", stats.spearmanr)]
+    for function, reference in references:
+        for raw_x, raw_y, alt in cases():
+            x, y = [list(map(float, np.asarray(z, dtype=dtype))) for z in (raw_x, raw_y)]
             rx, ry = (ranks(x), ranks(y)) if function == "spearman_test" else (x, y)
             r, sr = coefficient(rx, ry)
             sr = abs(r) if function == "spearman_test" else sr
             p = tail(r, len(x), alt)
             # Endpoints have no rounding uncertainty when the existing coefficient is exact.
-            derivative = mp.diff(lambda v: tail(v, len(x), alt), r) if abs(r) < 1 else 0
+            size = len(x)
+            derivative = mp.diff(lambda v, n=size, a=alt: tail(v, n, a), r) if abs(r) < 1 else 0
             scale = abs(p) + abs(derivative) * sr
             external = reference(x, y, alternative=alt).pvalue
             fields = [function, alt, ",".join(map(repr, x)), ",".join(map(repr, y)),
@@ -103,10 +105,12 @@ def main() -> None:
     mp.mp.dps = 60
     root = Path(__file__).resolve().parents[2] / "tests" / "data"
     root.mkdir(exist_ok=True)
-    header = (f"# gen_correlation_tests.py version 1; date {args.date}; Python {platform.python_version()}; "
+    header = (f"# gen_correlation_tests.py version 1; date {args.date}; "
+              f"Python {platform.python_version()}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
               "# O: mpmath betainc at exact-input r, 60 digits; X: scipy.stats.pearsonr/spearmanr\n"
-              "# bound: k eps scale; k=64; scale=abs(p)+abs(dp/dr)*s_r; s_r=C9: abs(r)+sum(abs(v*dr/dv)) for Pearson, abs(rho) for Spearman\n"
+              "# bound: k eps scale; k=64; scale=abs(p)+abs(dp/dr)*s_r\n"
+              "# C9 s_r: abs(r)+sum(abs(v*dr/dv)) for Pearson; abs(rho) for Spearman\n"
               "# exact endpoints: derivative contribution zero; X coarse bound 1e-6 (1+scale)\n"
               "# function alternative x y scratch error r p scale k external\n")
     for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
