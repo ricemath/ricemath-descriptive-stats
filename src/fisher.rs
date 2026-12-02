@@ -76,11 +76,7 @@ pub fn fisher_exact<T: Float>(
     alternative: Alternative,
 ) -> Result<TestResult<T>, Error> {
     let [[a, b], [c, d]] = table;
-    let total = a
-        .checked_add(b)
-        .and_then(|n| n.checked_add(c))
-        .and_then(|n| n.checked_add(d))
-        .ok_or_else(|| invalid("table", "the total overflows u64"))?;
+    let total = table_total(table)?;
     let convert = |n| {
         table_count::<T>(n)
             .ok_or_else(|| invalid("table", "the total must be below 2^MANTISSA_DIGITS"))
@@ -214,12 +210,10 @@ pub fn fisher_odds_ratio_interval<T: Float>(
     if !confidence.is_finite() || confidence <= T::ZERO || confidence >= T::ONE {
         return Err(invalid("confidence", "must be finite and in (0, 1)"));
     }
-    let tails = if alternative == Alternative::TwoSided {
-        2.0
-    } else {
-        1.0
-    };
-    let alpha = (1.0 - confidence.to_f64()) / tails;
+    let mut alpha = 1.0 - confidence.to_f64();
+    if alternative == Alternative::TwoSided {
+        alpha *= 0.5;
+    }
     let lower = if a <= low || alternative == Alternative::Less {
         0.0
     } else {
@@ -238,11 +232,7 @@ fn conditional_table<T: Float>(
     table: [[u64; 2]; 2],
 ) -> Result<(Hypergeometric<f64>, f64, f64, f64), Error> {
     let [[a, b], [c, d]] = table;
-    let total = a
-        .checked_add(b)
-        .and_then(|n| n.checked_add(c))
-        .and_then(|n| n.checked_add(d))
-        .ok_or_else(|| invalid("table", "the total overflows u64"))?;
+    let total = table_total(table)?;
     table_count::<T>(total)
         .ok_or_else(|| invalid("table", "the total must be below 2^MANTISSA_DIGITS"))?;
     // All four cells and their margins are exactly representable after the total check.
@@ -313,4 +303,12 @@ impl Hypergeometric<f64> {
             }
         }
     }
+}
+
+/// Sum table cells with overflow detection before computing margins.
+fn table_total(table: [[u64; 2]; 2]) -> Result<u64, Error> {
+    table.into_iter().flatten().try_fold(0_u64, |sum, cell| {
+        sum.checked_add(cell)
+            .ok_or_else(|| invalid("table", "the total overflows u64"))
+    })
 }
