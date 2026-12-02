@@ -202,3 +202,64 @@ pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error
     }
     value(sum.value() / total)
 }
+
+/// Frequency-weight corrected variance `sum w (x - mean)² / (sum w - 1)`.
+/// Requires nonempty finite data with an exact length; weights must have the same length,
+/// be finite and nonnegative, and have a positive sum. Real weights are permitted.
+/// Does not sort or require scratch storage. Constant data gives exactly zero when defined.
+/// # Errors
+/// Returns `InvalidInput` for data first, then weights; `NoValue` if the weight sum is
+/// at most one or the result is nonfinite.
+/// # Example
+/// ```
+/// use ricemath_stats::moments::weighted_variance_frequency;
+/// assert_eq!(weighted_variance_frequency(&[1.0_f64, 3.0], &[1.0, 1.0]), Ok(2.0));
+/// ```
+pub fn weighted_variance_frequency<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
+    let total = weight_sum(data, weights)?;
+    corrected_weighted_variance(data, weights, total, total - T::ONE)
+}
+
+/// Reliability-weight corrected variance `sum w (x - mean)² / (W - sum w² / W)`.
+/// Here `W = sum w`. Requires nonempty finite data with an exact length; weights must
+/// have the same length, be finite and nonnegative, and have a positive sum.
+/// Does not sort or require scratch storage. Constant data gives exactly zero when defined.
+/// # Errors
+/// Returns `InvalidInput` for data first, then weights; `NoValue` if the denominator is
+/// nonpositive (including a single nonzero weight) or the result is nonfinite.
+/// # Example
+/// ```
+/// use ricemath_stats::moments::weighted_variance_reliability;
+/// assert_eq!(weighted_variance_reliability(&[1.0_f64, 3.0], &[1.0, 3.0]), Ok(2.0));
+/// ```
+pub fn weighted_variance_reliability<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
+    let total = weight_sum(data, weights)?;
+    let mut squares = Sum::new();
+    for &w in weights {
+        squares.add(w * w);
+    }
+    corrected_weighted_variance(data, weights, total, total - squares.value() / total)
+}
+
+fn corrected_weighted_variance<T: Float>(
+    data: &[T],
+    weights: &[T],
+    total: T,
+    denominator: T,
+) -> Result<T, Error> {
+    if denominator <= T::ZERO || !denominator.is_finite() {
+        return Err(no_value(
+            "the corrected weight denominator must be positive and finite",
+        ));
+    }
+    if constant(data) {
+        return value(T::ZERO);
+    }
+    let m = weighted_center(data, weights, total);
+    let mut sum = Sum::new();
+    for (&x, &w) in data.iter().zip(weights) {
+        let d = x - m;
+        sum.add(w * d * d);
+    }
+    value(sum.value() / denominator)
+}
