@@ -21,11 +21,7 @@ func tableTotal[T Float](table [2][2]uint64) (uint64, error) {
 			total += cell
 		}
 	}
-	digits := 53
-	if is32[T]() {
-		digits = 24
-	}
-	if total >= uint64(1)<<digits {
+	if total >= uint64(2/float64(epsilon[T]())) {
 		return 0, invalid("table", "the total must be below 2^MANTISSA_DIGITS")
 	}
 	return total, nil
@@ -39,9 +35,8 @@ func minNormal[T Float]() T {
 }
 
 // FisherExact returns the unitless sample odds ratio ad/(bc) and p-value.
-// Fixed-margin probabilities are C(a+b,t) C(c+d,a+c-t)/C(N,a+c).
-// Inclusive one-sided tails and the two-sided P(t)<=P(a)*(1+1e-7) rule
-// are capped at one. Zero margins give p=1; odds may be NaN or infinite.
+// P(t)=C(a+b,t)C(c+d,a+c-t)/C(N,a+c); two-sided sums P(t)<=P(a)(1+1e-7).
+// Tails are inclusive, capped at one; zero margins give p=1 and odds may be NaN/Inf.
 // InvalidInputError names table for uint64 overflow or total >= 2^mantissa bits.
 func FisherExact[T Float](table [2][2]uint64, alternative Alternative) (TestResult[T], error) {
 	total, err := tableTotal[T](table)
@@ -87,9 +82,8 @@ func conditionalTable[T Float](table [2][2]uint64) (hypergeometric[float64], flo
 }
 
 // FisherConditionalOddsRatio returns unitless psi solving E_psi[A]=a with
-// weights C(a+b,t) C(c+d,a+c-t) psi^t. Endpoints give zero or infinity;
-// a zero margin gives NaN. InvalidInputError names table for overflow or
-// a total not strictly below 2^mantissa bits.
+// weights C(a+b,t)C(c+d,a+c-t)psi^t; endpoints give zero/Inf, zero margins NaN.
+// InvalidInputError names table for overflow or total >= 2^mantissa bits.
 func FisherConditionalOddsRatio[T Float](table [2][2]uint64) (T, error) {
 	h, a, low, high, err := conditionalTable[T](table)
 	if err != nil {
@@ -110,8 +104,7 @@ func FisherConditionalOddsRatio[T Float](table [2][2]uint64) (T, error) {
 // FisherOddsRatioInterval returns unitless exact conditional odds-ratio bounds.
 // It inverts inclusive tails at (1-confidence)/2 (two-sided) or 1-confidence.
 // Less starts at zero; Greater ends at infinity; zero margins give (0,infinity).
-// InvalidInputError names table for overflow or total >= 2^mantissa bits,
-// then confidence unless it is finite and strictly between zero and one.
+// InvalidInputError names table for invalid counts, then confidence unless finite in (0,1).
 func FisherOddsRatioInterval[T Float](table [2][2]uint64, confidence T, alternative Alternative) (T, T, error) {
 	h, a, low, high, err := conditionalTable[T](table)
 	if err != nil {
@@ -186,7 +179,7 @@ func (h hypergeometric[T]) walk(mode, low, high, theta T, tilted bool, add func(
 		for t != direction.bound {
 			ratio := h.ratio(t, direction.step > 0)
 			if tilted {
-				ratio = exp(log(ratio) + T(theta*direction.step))
+				ratio = exp(ln(ratio) + T(theta*direction.step))
 			}
 			w = T(w * ratio)
 			t += direction.step
