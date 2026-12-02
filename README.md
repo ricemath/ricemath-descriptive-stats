@@ -2,6 +2,8 @@
 
 Rust statistics for engineers and scientists: compute Hyndman-Fan sample quantiles, moments, robust location and scale, Mann-Whitney U, Wilcoxon signed-rank and Fisher exact tests, and Pearson, Spearman and Kendall correlations.
 
+A pure Go port of every function is in `go/` (package `stats`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Status: 0.1 complete, not published
 
 All 25 functions of release 0.1 are written and checked against the oracle fixtures (`PLAN.md`). Nothing is on crates.io; the crate has `publish = false`.
