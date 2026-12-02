@@ -8,6 +8,7 @@ import "math"
 // float32 evaluates in float64 then narrows. Agreement is within fixture bounds,
 // not a promise of identical libm bits for these transcendental operations.
 func is32[T Float]() bool { return T(1+0x1p-24) == T(1) }
+
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return 0x1p-23
@@ -22,6 +23,7 @@ func fmin[T Float](x, y T) T {
 	}
 	return y
 }
+
 func fmax[T Float](x, y T) T {
 	if x > y {
 		return x
@@ -82,24 +84,28 @@ func checkData[T Float](name string, data []T, minLen int) (T, error) {
 	}
 	return T(len(data)), nil
 }
+
 func checkLen(name string, length, need int) error {
 	if length >= need {
 		return nil
 	}
 	return &InvalidInputError{Name: name, Reason: "is too short"}
 }
+
 func checkProbability[T Float](name string, p T) error {
 	if isFinite(p) && p >= 0 && p <= 1 {
 		return nil
 	}
 	return &InvalidInputError{Name: name, Reason: "must be finite, at least 0 and at most 1"}
 }
+
 func checkProportion[T Float](name string, p T) error {
 	if isFinite(p) && p >= 0 && p < 0.5 {
 		return nil
 	}
 	return &InvalidInputError{Name: name, Reason: "must be finite, at least 0 and below 1/2"}
 }
+
 func checkSorted[T Float](name string, data []T) error {
 	for i := 1; i < len(data); i++ {
 		if !(data[i-1] <= data[i]) {
