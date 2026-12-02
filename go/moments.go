@@ -4,7 +4,7 @@ import "slices"
 
 // Mean returns m0 + sum(x-m0)/n, where m0=sum(x)/n, in the data unit.
 // InvalidInputError identifies nonfinite, empty, or inexact-length data;
-// NoValueError indicates a nonfinite result. Data is unchanged.
+// NoValueError indicates a nonfinite result.
 func Mean[T Float](data []T) (T, error) {
 	n, err := checkData("data", data, 1)
 	if err != nil {
@@ -24,32 +24,9 @@ func constantData[T Float](data []T) bool {
 // Variance returns (sum(d²)-sum(d)²/n)/D, where d=x-Mean(data) and
 // D is n (biased) or n-1 (corrected), in squared data units.
 // InvalidInputError identifies invalid data (minimum length 1, corrected 2);
-// NoValueError indicates a nonfinite result. Constant data gives zero.
+// NoValueError indicates a nonfinite result.
 func Variance[T Float](data []T, bias Bias) (T, error) {
-	minimum := 1
-	if bias == BiasCorrected {
-		minimum = 2
-	}
-	n, err := checkData("data", data, minimum)
-	if err != nil {
-		return 0, err
-	}
-	if constantData(data) {
-		return finiteValue(T(0))
-	}
-	m := momentCenter(data, n)
-	var squares, residual sum[T]
-	for _, x := range data {
-		d := x - m
-		squares.add(d * d)
-		residual.add(d)
-	}
-	r := residual.value()
-	denominator := n
-	if bias == BiasCorrected {
-		denominator = n - 1
-	}
-	return finiteValue((squares.value() - T(r*(r/n))) / denominator)
+	return centralMoment(data, bias, 2)
 }
 
 func scaledMoments[T Float](data []T, n T) (T, T, T, error) {
@@ -75,16 +52,16 @@ func scaledMoments[T Float](data []T, n T) (T, T, T, error) {
 // Skewness returns unitless g1=m3/m2^(3/2), corrected by sqrt(n*(n-1))/(n-2).
 // InvalidInputError names invalid data; NoValueError means zero spread or nonfinite output.
 func Skewness[T Float](data []T, bias Bias) (T, error) {
-	return momentRatio(data, bias, 3)
+	return centralMoment(data, bias, 3)
 }
 
 // Kurtosis returns unitless excess g2=(m4/m2)/m2-3; corrected:
 // ((n+1)*g2+6)*(n-1)/((n-2)*(n-3)). Errors follow Skewness.
 func Kurtosis[T Float](data []T, bias Bias) (T, error) {
-	return momentRatio(data, bias, 4)
+	return centralMoment(data, bias, 4)
 }
 
-func momentRatio[T Float](data []T, bias Bias, degree int) (T, error) {
+func centralMoment[T Float](data []T, bias Bias, degree int) (T, error) {
 	minimum := 1
 	if bias == BiasCorrected {
 		minimum = degree
@@ -92,6 +69,24 @@ func momentRatio[T Float](data []T, bias Bias, degree int) (T, error) {
 	n, err := checkData("data", data, minimum)
 	if err != nil {
 		return 0, err
+	}
+	if degree == 2 {
+		if constantData(data) {
+			return finiteValue(T(0))
+		}
+		m := momentCenter(data, n)
+		var squares, residual sum[T]
+		for _, x := range data {
+			d := x - m
+			squares.add(d * d)
+			residual.add(d)
+		}
+		r := residual.value()
+		denominator := n
+		if bias == BiasCorrected {
+			denominator = n - 1
+		}
+		return finiteValue((squares.value() - T(r*(r/n))) / denominator)
 	}
 	m2, m3, m4, err := scaledMoments(data, n)
 	if err != nil {

@@ -38,6 +38,11 @@ func weightedOracle[T Float](t *testing.T, file string) {
 		if len(c) != 8 {
 			t.Fatalf("row shape: %v", c)
 		}
+		for j := 1; j <= 2; j++ {
+			if c[j] == "-" {
+				c[j] = ""
+			}
+		}
 		x, w := parseList[T](c[1]), parseList[T](c[2])
 		i := 0
 		f := WeightedVarianceFrequency[T]
