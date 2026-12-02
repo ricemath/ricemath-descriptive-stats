@@ -1,9 +1,9 @@
 package stats
 
 import (
- "errors"
- "math"
- "testing"
+	"errors"
+	"math"
+	"testing"
 )
 
 func replayMoments[T Float](t *testing.T) {
@@ -220,9 +220,12 @@ func weightedErrors[T Float](t *testing.T) {
 			x, w []T
 			name string
 		}{
-			{nil, nil, "data"}, {[]T{T(math.NaN())}, nil, "data"},
-			{[]T{1, 2}, []T{1}, "weights"}, {[]T{1, 2}, []T{0, 0}, "weights"},
-			{[]T{1, 2}, []T{1, -1}, "weights"}, {[]T{1, 2}, []T{1, T(math.NaN())}, "weights"},
+			{nil, nil, "data"},
+			{[]T{T(math.NaN())}, nil, "data"},
+			{[]T{1, 2}, []T{1}, "weights"},
+			{[]T{1, 2}, []T{0, 0}, "weights"},
+			{[]T{1, 2}, []T{1, -1}, "weights"},
+			{[]T{1, 2}, []T{1, T(math.NaN())}, "weights"},
 			{[]T{1, 2}, []T{T(math.Inf(1)), 1}, "weights"},
 		} {
 			_, e := f(c.x, c.w)
