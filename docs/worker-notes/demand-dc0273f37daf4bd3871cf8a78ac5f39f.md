@@ -1,1 +1,2 @@
 - Cut Go row from 741 to 399 lines: merged helpers, dropped Rust property-test ports; replays kept. Gate run next.
+- 2026-12-02T22:08:19Z launcher: no commit for 62 s; 348 s elapsed. Files changed so far: docs/worker-notes/demand-dc0273f37daf4bd3871cf8a78ac5f39f.md, go/location.go, go/location_test.go, go/quantile.go, go/quantile_test.go.
