@@ -8,28 +8,19 @@ import (
 func replayMoments[T Float](t *testing.T) {
 	t.Helper()
 	for _, c := range []struct {
-		name       string
-		f          replayFunc[T]
-		rows, errs int
+		name                       string
+		f                          replayFunc[T]
+		rows, errs, rows32, errs32 int
 	}{
-		{"mean", func(x, _ []T, _ [5]T) (out[T], error) { v, e := Mean(x); return val(v), e }, 17, 3},
-		{"variance", func(x, _ []T, a [5]T) (out[T], error) { v, e := Variance(x, bias(t, a[0])); return val(v), e }, 32, 9},
-		{"skewness", func(x, _ []T, a [5]T) (out[T], error) { v, e := Skewness(x, bias(t, a[0])); return val(v), e }, 34, 11},
-		{"kurtosis", func(x, _ []T, a [5]T) (out[T], error) { v, e := Kurtosis(x, bias(t, a[0])); return val(v), e }, 34, 12},
-		{"weighted_mean", func(x, y []T, _ [5]T) (out[T], error) { v, e := WeightedMean(x, y); return val(v), e }, 7, 4},
-		{"weighted_variance", func(x, y []T, _ [5]T) (out[T], error) { v, e := WeightedVariance(x, y); return val(v), e }, 7, 4},
+		{"mean", func(x, _ []T, _ [5]T) (out[T], error) { v, e := Mean(x); return val(v), e }, 17, 3, 17, 4},
+		{"variance", func(x, _ []T, a [5]T) (out[T], error) { v, e := Variance(x, bias(t, a[0])); return val(v), e }, 32, 9, 34, 9},
+		{"skewness", func(x, _ []T, a [5]T) (out[T], error) { v, e := Skewness(x, bias(t, a[0])); return val(v), e }, 34, 11, 34, 17},
+		{"kurtosis", func(x, _ []T, a [5]T) (out[T], error) { v, e := Kurtosis(x, bias(t, a[0])); return val(v), e }, 34, 12, 34, 18},
+		{"weighted_mean", func(x, y []T, _ [5]T) (out[T], error) { v, e := WeightedMean(x, y); return val(v), e }, 7, 4, 7, 4},
+		{"weighted_variance", func(x, y []T, _ [5]T) (out[T], error) { v, e := WeightedVariance(x, y); return val(v), e }, 7, 4, 7, 4},
 	} {
 		if is32[T]() {
-			switch c.name {
-			case "mean":
-				c.errs = 4
-			case "variance":
-				c.rows = 34
-			case "skewness":
-				c.errs = 17
-			case "kurtosis":
-				c.errs = 18
-			}
+			c.rows, c.errs = c.rows32, c.errs32
 		}
 		replayAll(t, c.name, c.f, c.rows, c.errs)
 	}
@@ -47,13 +38,7 @@ func weightedOracle[T Float](t *testing.T, file string) {
 		if len(c) != 8 {
 			t.Fatalf("row shape: %v", c)
 		}
-		list := func(s string) []T {
-			if s == "-" {
-				return nil
-			}
-			return parseList[T](s)
-		}
-		x, w := list(c[1]), list(c[2])
+		x, w := parseList[T](c[1]), parseList[T](c[2])
 		i := 0
 		f := WeightedVarianceFrequency[T]
 		if c[0] == "weighted_variance_reliability" {

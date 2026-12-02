@@ -1,5 +1,7 @@
 package stats
 
+import "slices"
+
 // Mean returns m0 + sum(x-m0)/n, where m0=sum(x)/n, in the data unit.
 // InvalidInputError identifies nonfinite, empty, or inexact-length data;
 // NoValueError indicates a nonfinite result. Data is unchanged.
@@ -12,27 +14,11 @@ func Mean[T Float](data []T) (T, error) {
 }
 
 func momentCenter[T Float](data []T, n T) T {
-	var s, correction sum[T]
-	for _, x := range data {
-		s.add(x)
-	}
-	m0 := s.value() / n
-	for _, x := range data {
-		correction.add(x - m0)
-	}
-	return m0 + correction.value()/n
+	return weightedCenter(data, nil, n)
 }
 
 func constantData[T Float](data []T) bool {
-	if len(data) == 0 {
-		return false
-	}
-	for _, x := range data {
-		if x != data[0] {
-			return false
-		}
-	}
-	return true
+	return len(data) > 0 && slices.IndexFunc(data, func(x T) bool { return x != data[0] }) < 0
 }
 
 // Variance returns (sum(d²)-sum(d)²/n)/D, where d=x-Mean(data) and
@@ -149,11 +135,18 @@ func weightSum[T Float](data, weights []T) (T, error) {
 func weightedCenter[T Float](data, weights []T, total T) T {
 	var s, correction sum[T]
 	for i, x := range data {
-		s.add(weights[i] * x)
+		if weights != nil {
+			x *= weights[i]
+		}
+		s.add(x)
 	}
 	m0 := s.value() / total
 	for i, x := range data {
-		correction.add(weights[i] * (x - m0))
+		d := x - m0
+		if weights != nil {
+			d *= weights[i]
+		}
+		correction.add(d)
 	}
 	return m0 + correction.value()/total
 }
