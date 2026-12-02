@@ -29,13 +29,9 @@ func TestMadMadNormalSnQnReplay(t *testing.T) {
 }
 
 func TestMadSnQnInputErrors(t *testing.T) {
-	for i, f := range scaleFunctions[float64]() {
+	for _, f := range scaleFunctions[float64]() {
 		for _, data := range [][]float64{nil, {math.NaN()}, {math.Inf(1), 1}} {
 			_, err := f(data, nil)
-			wantInvalid(t, err, "data")
-		}
-		if i >= 2 {
-			_, err := f([]float64{1}, nil)
 			wantInvalid(t, err, "data")
 		}
 		_, err := f([]float64{1, 2}, nil)

@@ -3,8 +3,8 @@ package stats
 import "math"
 
 // Mad returns median |x_i-median(x)| in data units, sorting data in place.
-// InvalidInputError checks nonempty finite countable data, then n scratch slots;
-// NoValueError means a nonfinite result.
+// Errors: InvalidInputError checks finite nonempty countable data then n scratch
+// slots; NoValueError means a nonfinite result.
 func Mad[T Float](data []T, scratch []T) (T, error) {
 	if _, err := checkData("data", data, 1); err != nil {
 		return 0, err
@@ -36,9 +36,8 @@ func MadNormal[T Float](data []T, scratch []T) (T, error) {
 }
 
 // Sn returns SnNormalConstant * lomed_i himed_j |x_i-x_j| in data units,
-// including j=i, without small-sample correction; data is unchanged. Errors:
-// InvalidInputError checks two finite countable data, 2*n size, then scratch;
-// NoValueError means overflow.
+// including j=i, without small-sample correction; data is unchanged.
+// InvalidInputError checks finite countable data (n>=2), 2*n size, then scratch; NoValueError means overflow.
 func Sn[T Float](data []T, scratch []T) (T, error) {
 	if _, err := checkData("data", data, 2); err != nil {
 		return 0, err
@@ -62,8 +61,7 @@ func Sn[T Float](data []T, scratch []T) (T, error) {
 
 // Qn returns QnNormalConstant times the k-th |x_i-x_j|, i<j, in data units:
 // h=floor(n/2)+1, k=h*(h-1)/2; no small-sample correction. Data is unchanged.
-// InvalidInputError checks data (two finite countable values, representable pair
-// count), then scratch (n*(n-1)/2 slots); NoValueError means overflow.
+// InvalidInputError checks finite countable data (n>=2), pair count, then scratch (n*(n-1)/2 slots); NoValueError means overflow.
 func Qn[T Float](data []T, scratch []T) (T, error) {
 	if _, err := checkData("data", data, 2); err != nil {
 		return 0, err
