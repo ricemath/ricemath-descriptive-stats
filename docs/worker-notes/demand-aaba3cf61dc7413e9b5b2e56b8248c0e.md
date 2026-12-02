@@ -2,3 +2,4 @@ Implement weighted inverted-CDF quantiles within the authorized file set.
 Read the plan and shared numeric helpers, then write failing Rust coverage first.
 Generate exact reference rows with the new oracle and check both float types.
 Run the focused tests and full gate, recording outcomes and any constraints here.
+Read the plan, provenance, quantile implementation and existing weighted oracle pattern; added Rust properties first and confirmed the base fails because all three weighted APIs are missing. Next: generate reference rows and implement paired heap sorting and exact-product selection.
