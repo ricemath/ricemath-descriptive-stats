@@ -17,10 +17,7 @@ Every public Rust statistics function has a pure Go port. The package is not pub
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-stats-rust/go`; its package name is
-`stats`. It requires Go 1.24 or newer and uses the standard library only. There is
-no third-party module dependency. Until publication, use a clone and a local
-`replace` line in your application’s `go.mod`, adjusting the local path:
+The module path is `github.com/ricemath/ricemath-stats-rust/go`; its package name is `stats`. It requires Go 1.24 or newer and uses the standard library only. There is no third-party module dependency. Until publication, use a clone and a local `replace` line in your application’s `go.mod`, adjusting the local path:
 
 ```go
 module example.com/analysis
@@ -38,22 +35,13 @@ Import it with an explicit alias:
 import stats "github.com/ricemath/ricemath-stats-rust/go"
 ```
 
-The `require` above belongs to the application. The library itself has no
-`require` directive or `go.sum`. Run `go doc` inside `go/` for signatures.
+The `require` above belongs to the application. The library itself has no `require` directive or `go.sum`. Run `go doc` inside `go/` for signatures.
 
 ## API
 
-Generic functions accept `float32` and `float64` through the type set
-`Float`, defined as `interface{ ~float32 | ~float64 }`. Named types with either
-underlying type also work. Slice arguments normally infer the type; calls such
-as `FisherExact[float64]` select it explicitly because the table holds integers.
-Functions return `(value, error)`; `SortValues` and `Rank` return only an error,
-and `FisherOddsRatioInterval` returns `(lower, upper, error)`.
+Generic functions accept `float32` and `float64` through the type set `Float`, defined as `interface{ ~float32 | ~float64 }`. Named types with either underlying type also work. Slice arguments normally infer the type; calls such as `FisherExact[float64]` select it explicitly because the table holds integers. Functions return `(value, error)`; `SortValues` and `Rank` return only an error, and `FisherOddsRatioInterval` returns `(lower, upper, error)`.
 
-The package is unit-neutral. In the table, U is the input data unit, U² is its
-square, and 1 means dimensionless. Correlations permit different units for x and
-y; paired differences and shifts require compatible units. Weights, proportions,
-ranks, counts, probabilities, odds ratios, and option values are dimensionless.
+The package is unit-neutral. In the table, U is the input data unit, U² is its square, and 1 means dimensionless. Correlations permit different units for x and y; paired differences and shifts require compatible units. Weights, proportions, ranks, counts, probabilities, odds ratios, and option values are dimensionless.
 
 | Rust function | Go function | Result units and behavior |
 |---|---|---|
@@ -94,8 +82,7 @@ ranks, counts, probabilities, odds ratios, and option values are dimensionless.
 | `kendall_tau_b` | `KendallTauB` | 1; quadratic pair counting |
 | `kendall_tau_b_merge` | `KendallTauBMerge` | 1; O(n log n), scratch 3n |
 
-Public types, variants, helpers, and constants map as follows. Option constants
-carry their type prefix in Go; use the documented constants as valid options.
+Public types, variants, helpers, and constants map as follows. Option constants carry their type prefix in Go; use the documented constants as valid options.
 
 | Rust type, variant, or item | Go name | Meaning |
 |---|---|---|
@@ -124,63 +111,34 @@ carry their type prefix in Go; use the documented constants as valid options.
 | `QN_NORMAL` | `QnNormalConstant` | Asymptotic Qn multiplier |
 | Cargo package version | `Version` | Library version string |
 
-All six option types implement `String()`. Go uses `int` for slice indexes,
-including the caller’s `order` buffer. Functions needing scratch use caller
-storage of the stated length. For Mann-Whitney it is m+n for the approximation,
-or max(m+n, floor(mn/2)+1) for exact. Wilcoxon needs n for the approximation,
-or max(n, floor(r(r+1)/4)+1) for exact, where r excludes zeros under Wilcox.
-Exact methods reject ties and counts outside the float type’s exact range.
-Data must be finite. Signed zeros compare equal for ties; sorting puts −0 first.
-See each function’s Go doc comment for input limits and error order.
+All six option types implement `String()`. Go uses `int` for slice indexes, including the caller’s `order` buffer. Functions needing scratch use caller storage of the stated length. For Mann-Whitney it is m+n for the approximation, or max(m+n, floor(mn/2)+1) for exact. Wilcoxon needs n for the approximation, or max(n, floor(r(r+1)/4)+1) for exact, where r excludes zeros under Wilcox. Exact methods reject ties and counts outside the float type’s exact range. Data must be finite. Signed zeros compare equal for ties; sorting puts −0 first. See each function’s Go doc comment for input limits and error order.
 
 ## Errors
 
-The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use
-`errors.Is(err, stats.ErrInvalidInput)` or `errors.Is(err, stats.ErrNoValue)` to
-classify an error, including one wrapped with `%w`. Use `errors.As` with a
-`*stats.InvalidInputError` or `*stats.NoValueError` variable to read its fields.
-The checked error example below shows both operations.
+The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is(err, stats.ErrInvalidInput)` or `errors.Is(err, stats.ErrNoValue)` to classify an error, including one wrapped with `%w`. Use `errors.As` with a `*stats.InvalidInputError` or `*stats.NoValueError` variable to read its fields. The checked error example below shows both operations.
 
-`InvalidInputError` exposes `Name` and `Reason`; `NoValueError` exposes `Reason`.
-Their `Error()` strings match the Rust `Display` texts exactly:
+`InvalidInputError` exposes `Name` and `Reason`; `NoValueError` exposes `Reason`. Their `Error()` strings match the Rust `Display` texts exactly:
 
 - `invalid input {name}: {reason}`
 - `no value: {reason}`
 
-Invalid data, probabilities, weights, counts, or short buffers produce invalid
-input errors. Zero variance for a correlation or an overflowing finite result
-produces no value. Fisher odds estimates and bounds may legitimately be infinite
-or NaN at boundary tables; consult the function comments.
+Invalid data, probabilities, weights, counts, or short buffers produce invalid input errors. Zero variance for a correlation or an overflowing finite result produces no value. Fisher odds estimates and bounds may legitimately be infinite or NaN at boundary tables; consult the function comments.
 
 ## Results and bits
 
-The Go functions take the steps of the Rust code. Go’s `math` transcendental
-functions are not the Rust `libm` algorithms. Go also computes the float32
-transcendental operations in float64 and then narrows the result. A Go result can
-differ from Rust in the last bits: results are not promised to be bit-identical.
+The Go functions take the steps of the Rust code. Go’s `math` transcendental functions are not the Rust `libm` algorithms. Go also computes the float32 transcendental operations in float64 and then narrows the result. A Go result can differ from Rust in the last bits: results are not promised to be bit-identical.
 
-The Go tests hold every replayed result within the tolerance of its fixture row,
-using the same bounds as the Rust tests: |y−o| ≤ k·eps·scale. Route X also checks
+The Go tests hold every replayed result within the tolerance of its fixture row, using the same bounds as the Rust tests: |y−o| ≤ k·eps·scale. Route X also checks
 |y−x| ≤ k·eps·scale + |x−o| where a reference is present. The fixture row defines
 k and scale; eps is 2⁻²³ or 2⁻⁵² for the selected width.
 
-Products that feed a sum are written `T(x*y) + z` so no architecture fuses them
-into an FMA. The explicit type conversion forces the product’s rounding. This
-rule does not remove deliberate `math.FMA` calls used for exact product residuals.
-Quantile jumps and trimmed cut counts follow the exact binary probability product.
-Sn and Qn use asymptotic consistency constants, without small-sample corrections.
+Products that feed a sum are written `T(x*y) + z` so no architecture fuses them into an FMA. The explicit type conversion forces the product’s rounding. This rule does not remove deliberate `math.FMA` calls used for exact product residuals. Quantile jumps and trimmed cut counts follow the exact binary probability product. Sn and Qn use asymptotic consistency constants, without small-sample corrections.
 
 ## Tests
 
-The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, with samples
-from `tests/fixtures/samples.tsv`, against the same oracle bounds as Rust.
-Additional tables under `tests/data/` replay `correlation_tests.tsv`,
-`kendall_merge.tsv`, `odds_ratio.tsv`, `weighted_variance.tsv`, and
-`weighted_quantile.tsv`, with their `_f32.tsv` counterparts for float32. Properties check symmetries, permutations,
-shift and scale behavior, error cases, and limits for both float widths.
+The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, with samples from `tests/fixtures/samples.tsv`, against the same oracle bounds as Rust. Additional tables under `tests/data/` replay `correlation_tests.tsv`, `kendall_merge.tsv`, `odds_ratio.tsv`, `weighted_variance.tsv`, and `weighted_quantile.tsv`, with their `_f32.tsv` counterparts for float32. Properties check symmetries, permutations, shift and scale behavior, error cases, and limits for both float widths.
 
-From the checkout root, run `nice -n 10 tools/gate.sh`. Its Go steps run the
-following commands (optional tools are skipped when absent):
+From the checkout root, run `nice -n 10 tools/gate.sh`. Its Go steps run the following commands (optional tools are skipped when absent):
 
 ```sh
 (cd go && go build ./... && go vet ./...)
@@ -192,10 +150,7 @@ goimports -l go
 (cd go && CGO_ENABLED=1 go test -run "^$" -bench . -benchtime 1x ./...)
 ```
 
-Formatting commands must print nothing. `golangci-lint` reads `go/.golangci.yml`.
-The gate disables module downloads with `GOTOOLCHAIN=local GOPROXY=off GOWORK=off`
-and clears `GOFLAGS`. If no C compiler is installed, it runs tests and benchmarks
-with `CGO_ENABLED=0`, skipping the race detector. It also cross builds:
+Formatting commands must print nothing. `golangci-lint` reads `go/.golangci.yml`. The gate disables module downloads with `GOTOOLCHAIN=local GOPROXY=off GOWORK=off` and clears `GOFLAGS`. If no C compiler is installed, it runs tests and benchmarks with `CGO_ENABLED=0`, skipping the race detector. It also cross builds:
 
 ```sh
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
@@ -204,8 +159,7 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 ```
 
-The linux/s390x target checks a big-endian build. These are compile checks;
-target executables are not run. Focused document and example checks are:
+The linux/s390x target checks a big-endian build. These are compile checks; target executables are not run. Focused document and example checks are:
 
 ```sh
 cd go && go test -race -run "Example|Docs" -v ./...
@@ -213,39 +167,22 @@ cd go && go test -race -run "Example|Docs" -v ./...
 
 ## Example
 
-The following snippets are the marked bodies of `ExamplePearsonTest` and
-`Example_errors` in `go/example_test.go`. They use the imports `errors`, `fmt`,
-`math`, and the `stats` alias above. Each snippet runs inside an example function.
-The first uses the first good `pearson` pair in `values.tsv`, since that file has
-no `pearson_test` row, with a two-sided alternative. The second uses the first
-`sort_values` error row. The other checked examples use the first good fixture
-rows for `FisherExact`, `Mean`, and `TrimmedMean`. Values print to 10 significant
-digits. `go test` checks all five examples’ `Output` blocks.
+The following snippets are the marked bodies of `ExamplePearsonTest` and `Example_errors` in `go/example_test.go`. They use the imports `errors`, `fmt`, `math`, and the `stats` alias above. Each snippet runs inside an example function. The first uses the first good `pearson` pair in `values.tsv`, since that file has no `pearson_test` row, with a two-sided alternative. The second uses the first `sort_values` error row. The other checked examples use the first good fixture rows for `FisherExact`, `Mean`, and `TrimmedMean`. Values print to 10 significant digits. `go test` checks all five examples’ `Output` blocks.
 
 ```go
 x := []float64{
-	-0.39530128240585327, 0.26391488313674927, 0.6071282625198364,
-	-0.9721598029136658, 0.7676642537117004, 0.2550581097602844,
-	0.7829798460006714, 0.27241823077201843, 1.1620081663131714,
-	-0.937756359577179, 1.776099681854248, 1.2023898363113403,
-	-0.5999578237533569, 0.660166323184967, 0.44476738572120667,
-	-1.7457635402679443, 0.5952162742614746, -0.5853990912437439,
-	-0.250013530254364, -0.6023864150047302, -0.42808401584625244,
-	0.0717347040772438, 0.09671912342309952, -1.5591518878936768,
-	-0.2687060236930847, -1.344811201095581, -1.2707778215408325,
-	-0.3469536006450653, 0.85530024766922, 0.6308565139770508,
+	-0.39530128240585327, 0.26391488313674927, 0.6071282625198364, -0.9721598029136658, 0.7676642537117004, 0.2550581097602844,
+	0.7829798460006714, 0.27241823077201843, 1.1620081663131714, -0.937756359577179, 1.776099681854248, 1.2023898363113403,
+	-0.5999578237533569, 0.660166323184967, 0.44476738572120667, -1.7457635402679443, 0.5952162742614746, -0.5853990912437439,
+	-0.250013530254364, -0.6023864150047302, -0.42808401584625244, 0.0717347040772438, 0.09671912342309952, -1.5591518878936768,
+	-0.2687060236930847, -1.344811201095581, -1.2707778215408325, -0.3469536006450653, 0.85530024766922, 0.6308565139770508,
 }
 y := []float64{
-	0.49013540148735046, 0.7594662308692932, 0.34384626150131226,
-	-0.06129136681556702, -0.06016438826918602, -1.3105590343475342,
-	1.812596321105957, 0.5447421073913574, -0.9558735489845276,
-	-1.4098023176193237, 0.5700021386146545, 0.9946807622909546,
-	0.7015629410743713, 0.6422221064567566, -0.07952376455068588,
-	-0.6735675930976868, 0.17939326167106628, -0.2049458771944046,
-	-0.6829856634140015, -1.3268793821334839, 0.7696764469146729,
-	-0.21291859447956085, 0.15266327559947968, -1.4161341190338135,
-	-0.5971211194992065, -1.089847207069397, -0.2360946536064148,
-	0.7666617035865784, 0.9473245143890381, -0.06459420919418335,
+	0.49013540148735046, 0.7594662308692932, 0.34384626150131226, -0.06129136681556702, -0.06016438826918602, -1.3105590343475342,
+	1.812596321105957, 0.5447421073913574, -0.9558735489845276, -1.4098023176193237, 0.5700021386146545, 0.9946807622909546,
+	0.7015629410743713, 0.6422221064567566, -0.07952376455068588, -0.6735675930976868, 0.17939326167106628, -0.2049458771944046,
+	-0.6829856634140015, -1.3268793821334839, 0.7696764469146729, -0.21291859447956085, 0.15266327559947968, -1.4161341190338135,
+	-0.5971211194992065, -1.089847207069397, -0.2360946536064148, 0.7666617035865784, 0.9473245143890381, -0.06459420919418335,
 }
 result, err := stats.PearsonTest(x, y, stats.AlternativeTwoSided)
 if err != nil {
