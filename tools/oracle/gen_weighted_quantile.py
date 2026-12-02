@@ -73,7 +73,7 @@ def main() -> None:
             ([1, 2], [0, 0], 0.5), ([1, 2], [maximum, maximum], 0.5),
             *[([1, 2], [1, 1], p) for p in (-0.1, 1.1, math.nan, math.inf)],
         ]
-    
+
         header = (
             "# gen_weighted_quantile.py v1; "
             f"Python {platform.python_version()}; mpmath {version('mpmath')}; "
