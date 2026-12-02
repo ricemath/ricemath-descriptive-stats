@@ -170,7 +170,7 @@ func oddsTableProperties[T Float](t *testing.T, table [2][2]uint64) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		if !(l <= estimate && estimate <= u && widerL <= l && widerU >= u) {
+		if l > estimate || estimate > u || widerL > l || widerU < u {
 			t.Fatal("interval containment")
 		}
 		if a == AlternativeTwoSided {
