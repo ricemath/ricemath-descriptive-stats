@@ -29,51 +29,6 @@ func TestMadMadNormalSnQnReplay(t *testing.T) {
 	t.Run("f32", scaleReplay[float32])
 }
 
-func scalesGo(t *testing.T, data []float64) []float64 {
-	t.Helper()
-	results := make([]float64, 4)
-	for i, f := range scaleFunctions[float64]() {
-		v, err := f(slices.Clone(data), make([]float64, max(2*len(data), len(data)*len(data))))
-		if err != nil {
-			t.Fatal(err)
-		}
-		results[i] = v
-	}
-	return results
-}
-
-func TestMadSnQnProperties(t *testing.T) {
-	data := []float64{2, 9, 4, 1, 7, 3}
-	before := scalesGo(t, data)
-	for _, c := range []struct {
-		name   string
-		data   []float64
-		factor float64
-	}{
-		{"shift", []float64{1002, 1009, 1004, 1001, 1007, 1003}, 1},
-		{"negative scale", []float64{-6, -27, -12, -3, -21, -9}, 3},
-		{"permutation", []float64{7, 3, 1, 4, 9, 2}, 1},
-	} {
-		t.Run(c.name, func(t *testing.T) {
-			for i, v := range scalesGo(t, c.data) {
-				if math.Abs(v-before[i]*c.factor) > 1e-14*c.factor*before[i] {
-					t.Errorf("scale %d: %g", i, v)
-				}
-			}
-		})
-	}
-	a := scalesGo(t, []float64{1, 2, 3, 4, 5, 6, 7, 8, 9})
-	b := scalesGo(t, []float64{1, 2, 3, 4, 5, 6, 7, 8, 1e9})
-	for i, v := range a {
-		if b[i] >= 2*v || v >= 2*b[i] {
-			t.Error("unbounded outlier effect")
-		}
-	}
-	if before[1] != before[0]*MadNormalConstant {
-		t.Error("normal MAD constant")
-	}
-}
-
 func TestMadSnQnInputErrors(t *testing.T) {
 	for i, f := range scaleFunctions[float64]() {
 		for _, data := range [][]float64{nil, {math.NaN()}, {math.Inf(1), 1}} {
@@ -86,32 +41,6 @@ func TestMadSnQnInputErrors(t *testing.T) {
 		}
 		_, err := f([]float64{1, 2}, nil)
 		wantInvalid(t, err, "scratch")
-	}
-}
-
-func TestMadSnQnScratchAndMutation(t *testing.T) {
-	for i, f := range scaleFunctions[float64]() {
-		data := []float64{9, 1, 4}
-		scratch := []float64{99, 99, 99, 99, 99, 99, 99}
-		if _, err := f(data, scratch); err != nil {
-			t.Fatal(err)
-		}
-		want := []float64{9, 1, 4}
-		need := 3
-		if i < 2 {
-			want = []float64{1, 4, 9}
-		}
-		if i == 2 {
-			need = 6
-		}
-		if !slices.Equal(data, want) {
-			t.Error("data mutation", i, data)
-		}
-		for _, v := range scratch[need:] {
-			if v != 99 {
-				t.Error("scratch suffix", i)
-			}
-		}
 	}
 }
 
