@@ -22,6 +22,6 @@ validation:
     what: "scipy.stats.contingency.odds_ratio(kind=conditional).confidence_interval, values only, coarse check"
     test: tests/odds_ratio.rs
   - route: P
-    what: "conditional_properties: estimate enclosed, row swap inverts estimate and two-sided bounds, greater confidence widens interval"
+    what: "replay_f64 and replay_f32 properties: estimate enclosed, row swap inverts estimate and two-sided bounds, greater confidence widens interval"
     test: tests/odds_ratio.rs
 types: [f32, f64]

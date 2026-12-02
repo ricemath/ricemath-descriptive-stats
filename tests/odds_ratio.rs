@@ -39,12 +39,6 @@ fn properties<T: Float>() -> Result<(), Error> {
 }
 
 #[test]
-fn conditional_properties() -> Result<(), Error> {
-    properties::<f64>()?;
-    properties::<f32>()
-}
-
-#[test]
 fn existing_fisher_replay() {
     assert_eq!(
         common::replay::<f64, _>("fisher_exact", |_, _, a| {
@@ -61,13 +55,10 @@ fn existing_fisher_replay() {
 fn check<T: Float>(got: T, oracle: &str, scale: &str, external: &str) {
     let number = |s: &str| s.parse::<f64>().unwrap();
     let (o, s, x) = (number(oracle), number(scale), number(external));
-    let y = got.to_f64();
+    let (y, bound) = (got.to_f64(), 64.0 * T::EPSILON.to_f64() * s);
     if o.is_finite() {
-        assert!(
-            (y - o).abs() <= 64.0 * T::EPSILON.to_f64() * s,
-            "{y} != {o}"
-        );
-        assert!((y - x).abs() <= 64.0 * T::EPSILON.to_f64() * s + (o - x).abs());
+        assert!((y - o).abs() <= bound, "{y} != {o}");
+        assert!((y - x).abs() <= bound + (o - x).abs());
     } else {
         assert!(y.to_bits() == o.to_bits() || (y.is_nan() && o.is_nan()));
     }
@@ -110,11 +101,13 @@ fn replay<T: Float>(data: &str) {
 }
 
 #[test]
-fn replay_f64() {
+fn replay_f64() -> Result<(), Error> {
     replay::<f64>(include_str!("data/odds_ratio.tsv"));
+    properties::<f64>()
 }
 
 #[test]
-fn replay_f32() {
+fn replay_f32() -> Result<(), Error> {
     replay::<f32>(include_str!("data/odds_ratio_f32.tsv"));
+    properties::<f32>()
 }
