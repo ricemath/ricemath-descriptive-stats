@@ -38,10 +38,9 @@ func minNormal[T Float]() T {
 	return fromF64[T](0x1p-1022)
 }
 
-// FisherExact returns the unitless sample odds ratio ad/(bc) and p-value.
-// P(t)=C(a+b,t)C(c+d,a+c-t)/C(N,a+c); two-sided sums P(t)<=P(a)(1+1e-7).
-// Tails are inclusive, capped at one; zero margins give p=1 and odds may be NaN/Inf.
-// InvalidInputError names table for uint64 overflow or total >= 2^mantissa bits.
+// FisherExact returns unitless ad/(bc) and inclusive p, summing fixed-margin
+// C(a+b,t)C(c+d,a+c-t)/C(N,a+c); two-sided includes P(t)<=P(a)(1+1e-7).
+// InvalidInputError names table for overflow or total >= 2^mantissa bits.
 func FisherExact[T Float](table [2][2]uint64, alternative Alternative) (TestResult[T], error) {
 	wide, _, _, _, err := conditionalTable[T](table)
 	if err != nil {
@@ -96,10 +95,9 @@ func FisherConditionalOddsRatio[T Float](table [2][2]uint64) (T, error) {
 	}
 }
 
-// FisherOddsRatioInterval returns unitless exact conditional odds-ratio bounds.
-// It inverts inclusive tails at (1-confidence)/2 (two-sided) or 1-confidence.
-// Less starts at zero; Greater ends at infinity; zero margins give (0,infinity).
-// InvalidInputError names table for invalid counts, then confidence unless finite in (0,1).
+// FisherOddsRatioInterval inverts inclusive tails at (1-confidence)/2 or
+// 1-confidence for unitless conditional odds bounds. InvalidInputError names
+// table for invalid counts, then confidence unless finite in (0,1).
 func FisherOddsRatioInterval[T Float](table [2][2]uint64, confidence T, alternative Alternative) (T, T, error) {
 	h, a, low, high, err := conditionalTable[T](table)
 	if err != nil {
