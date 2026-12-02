@@ -14,7 +14,10 @@ func replayQuantile[T Float](t *testing.T) {
 		v, e := Quantile(append([]T(nil), x...), a[0], quantileType(t, a[1]))
 		return val(v), e
 	}
-	qs := func(x, _ []T, a [5]T) (out[T], error) { v, e := QuantileSorted(x, a[0], quantileType(t, a[1])); return val(v), e }
+	qs := func(x, _ []T, a [5]T) (out[T], error) {
+		v, e := QuantileSorted(x, a[0], quantileType(t, a[1]))
+		return val(v), e
+	}
 	iq := func(x, _ []T, a [5]T) (out[T], error) {
 		v, e := Iqr(append([]T(nil), x...), quantileType(t, a[0]))
 		return val(v), e
