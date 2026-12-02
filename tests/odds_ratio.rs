@@ -6,17 +6,12 @@ use ricemath_stats::fisher::{fisher_conditional_odds_ratio, fisher_odds_ratio_in
 use ricemath_stats::{Error, Float};
 
 fn properties<T: Float>() -> Result<(), Error> {
-    for table in [
-        [[8, 2], [1, 5]],
-        [[1, 9], [11, 3]],
-        [[250, 250], [250, 250]],
-    ] {
+    for table in [[[8, 2], [1, 5]], [[1, 9], [11, 3]], [[250; 2]; 2]] {
         let estimate = fisher_conditional_odds_ratio::<T>(table)?;
         let [[a, b], [c, d]] = table;
         let swapped = [[c, d], [a, b]];
-        let inverse = fisher_conditional_odds_ratio::<T>(swapped)?;
         let close = |x: T, y: T| assert!((x * y - T::ONE).abs() <= T::from_f64(128.0) * T::EPSILON);
-        close(estimate, inverse);
+        close(estimate, fisher_conditional_odds_ratio::<T>(swapped)?);
         for alternative in [TwoSided, Less, Greater] {
             let (lower, upper) = fisher_odds_ratio_interval(table, T::from_f64(0.95), alternative)?;
             assert!(lower <= estimate && estimate <= upper);
