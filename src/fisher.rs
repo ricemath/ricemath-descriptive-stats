@@ -275,19 +275,11 @@ impl Hypergeometric<f64> {
         let mut selected = Sum::new();
         let mut add = |t: f64, weight| {
             total.add(weight);
-            selected.add(
-                weight
-                    * match tail {
-                        None => t - a,
-                        Some(up) => {
-                            if (up && t >= a) || (!up && t <= a) {
-                                1.0
-                            } else {
-                                0.0
-                            }
-                        }
-                    },
-            );
+            let value = match tail {
+                None => t - a,
+                Some(up) => f64::from((up && t >= a) || (!up && t <= a)),
+            };
+            selected.add(weight * value);
         };
         add(mode, 1.0);
         for up in [false, true] {

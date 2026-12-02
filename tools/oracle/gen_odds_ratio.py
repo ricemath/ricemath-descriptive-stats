@@ -71,11 +71,8 @@ def encode(
         assert (mp.isnan(value) and math.isnan(x)) or value == x or (
             mp.isfinite(value) and abs(value - x) <= mp.mpf("1e-6") * bound)
     fields += [mp.nstr(v, 62) for pair in outputs for v in pair]
-    if len(outputs) == 1:
-        fields += ["nan", "1"]
-    fields += [repr(x) for x in xs]
-    if len(xs) == 1:
-        fields += ["nan"]
+    fields += ["nan", "1"] if len(outputs) == 1 else []
+    fields += [repr(x) for x in xs] + (["nan"] if len(xs) == 1 else [])
     return "\t".join(fields)
 
 
@@ -95,10 +92,8 @@ def generate(date: dt.date, *, single: bool) -> None:
                                                 alternative=alternative)
         bounds = [reference(cells, tail=True, target=alpha),
                   reference(cells, tail=False, target=alpha)]
-        if alternative == "less":
-            bounds[0] = mp.mpf(0), mp.mpf(1)
-        if alternative == "greater":
-            bounds[1] = mp.inf, mp.mpf(1)
+        bounds[0] = (mp.mpf(0), mp.mpf(1)) if alternative == "less" else bounds[0]
+        bounds[1] = (mp.inf, mp.mpf(1)) if alternative == "greater" else bounds[1]
         for function, outputs in (("fisher_conditional_odds_ratio", [(estimate, scale)]),
                                   ("fisher_odds_ratio_interval", bounds)):
             xs = [external.statistic] if len(outputs) == 1 else list(interval)
