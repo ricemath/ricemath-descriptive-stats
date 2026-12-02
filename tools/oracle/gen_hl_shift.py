@@ -32,7 +32,7 @@ def make_row(x: list[float], y: list[float], scratch: int, bits: int) -> str:
             diffs = []
         if not diffs:
             scale = max(map(abs, a + b))
-            return "\t".join((",".join(map(repr, a)), ",".join(map(repr, b)),
+            return "\t".join(("hodges_lehmann_shift", ",".join(map(repr, a)), ",".join(map(repr, b)),
                               str(scratch), err, "-", repr(scale), "16", "-"))
         vals = sorted(diffs)
         middle = len(vals) // 2
@@ -43,7 +43,7 @@ def make_row(x: list[float], y: list[float], scratch: int, bits: int) -> str:
         if abs(external - float(oracle)) <= 1e-6 * scale:
             coarse = repr(external)
     scale = max((abs(v) for v in a + b if math.isfinite(v)), default=0.0)
-    return "\t".join((",".join(map(repr, a)) or "-", ",".join(map(repr, b)) or "-",
+    return "\t".join(("hodges_lehmann_shift", ",".join(map(repr, a)) or "-", ",".join(map(repr, b)) or "-",
                       str(scratch), err, oracle, repr(scale), "16", coarse))
 
 
@@ -71,7 +71,7 @@ def main() -> None:
                 f"# f{bits}: |y-o| <= k eps scale; eps = 2^-{23 if bits == 32 else 52}; "
                 "scale = max |v| over x and y; k = 16.\n"
                 "# O: exact fractions of binary inputs; X: numpy.median(numpy.subtract.outer(x, y)); "
-                "'-' beyond 1e-6 scale.\n# x\ty\tscratch\terror\to\tscale\tk\txref\n")
+                "'-' beyond 1e-6 scale.\n# function\tx\ty\tscratch\terror\to\tscale\tk\txref\n")
         suffix = "_f32" if bits == 32 else ""
         (ROOT / "tests" / "data" / f"hl_shift{suffix}.tsv").write_text(
             head + "\n".join(rows) + "\n", encoding="utf-8")
