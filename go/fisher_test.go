@@ -48,15 +48,11 @@ func fisherReplay[T Float](t *testing.T, errs int, file string) {
 			if i == 1 && idx == 0 {
 				break
 			}
-			o := num(f[8+2*i])
-			r := row{o: o, scale: num(f[9+2*i]), k: 64, x: num(f[12+i]), hasX: true, field: "-"}
-			worst := 0.0
-			if isFinite(T(o)) {
-				if failure := checkValue(r, val(got), nil, &worst); failure != "" {
-					t.Error(f, failure)
-				}
-			} else if !(math.IsNaN(o) && isNaN(got)) && float64(got) != o {
-				t.Error(f, got)
+			o, y := num(f[8+2*i]), float64(got)
+			bound, x := 64*float64(epsilon[T]())*num(f[9+2*i]), num(f[12+i])
+			if !(math.IsNaN(o) && isNaN(got)) && y != o &&
+				(!within(math.Abs(y-o), bound) || !within(math.Abs(y-x), bound+math.Abs(o-x))) {
+				t.Errorf("%v: got %g, oracle %g, bound %g", f, y, o, bound)
 			}
 		}
 	}

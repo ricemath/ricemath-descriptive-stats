@@ -47,7 +47,16 @@ func MannWhitney[T Float](x, y []T, alternative Alternative, method Method, cont
 	var p T
 	if method == MethodExact {
 		frequencies := scratch[:half]
-		mwFrequencies(len(x), len(y), frequencies)
+		clear(frequencies)
+		frequencies[0] = 1
+		for i := 1; i <= len(x); i++ {
+			for k := len(frequencies) - 1; k >= len(y)+i; k-- {
+				frequencies[k] -= frequencies[k-len(y)-i]
+			}
+			for k := i; k < len(frequencies); k++ {
+				frequencies[k] += frequencies[k-i]
+			}
+		}
 		less, greater := mwCDF(frequencies, statistic, T(m*n), total), mwCDF(frequencies, T(m*n)-statistic, T(m*n), total)
 		p = selectTails(less, greater, alternative)
 	} else {
@@ -55,7 +64,11 @@ func MannWhitney[T Float](x, y []T, alternative Alternative, method Method, cont
 		if variance <= 0 {
 			return TestResult[T]{}, noValue("the pooled ranks have zero variance")
 		}
-		p = mwApprox(statistic-T(T(m*n)*0.5), sqrt(variance), alternative, continuity)
+		delta, sigma, c := statistic-T(T(m*n)*0.5), sqrt(variance), T(0)
+		if continuity {
+			c = 0.5
+		}
+		p = selectTails(normalSF(-(delta+c)/sigma), normalSF((delta-c)/sigma), alternative)
 	}
 	return TestResult[T]{Statistic: statistic, PValue: p}, nil
 }
@@ -96,19 +109,6 @@ func mwTotal[T Float](m, n uint64) (T, error) {
 	return T(count), nil
 }
 
-func mwFrequencies[T Float](m, n int, c []T) {
-	clear(c)
-	c[0] = 1
-	for i := 1; i <= m; i++ {
-		for k := len(c) - 1; k >= n+i; k-- {
-			c[k] -= c[k-n-i]
-		}
-		for k := i; k < len(c); k++ {
-			c[k] += c[k-i]
-		}
-	}
-}
-
 func mwCDF[T Float](c []T, u, product, total T) T {
 	reflected := u > T(product*0.5)
 	end := u
@@ -137,12 +137,4 @@ func selectTails[T Float](less, greater T, alternative Alternative) T {
 	case AlternativeTwoSided:
 	}
 	return min(T(2*min(less, greater)), 1)
-}
-
-func mwApprox[T Float](delta, sigma T, alternative Alternative, continuity bool) T {
-	c := T(0)
-	if continuity {
-		c = 0.5
-	}
-	return selectTails(normalSF(-(delta+c)/sigma), normalSF((delta-c)/sigma), alternative)
 }

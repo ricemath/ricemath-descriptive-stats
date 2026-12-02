@@ -15,13 +15,11 @@ func (h hypergeometric[T]) ratio(t T, up bool) T {
 func conditionalTable[T Float](table [2][2]uint64) (hypergeometric[float64], float64, float64, float64, error) {
 	var total uint64
 	var err error
-	for _, row := range table {
-		for _, cell := range row {
-			if cell > math.MaxUint64-total {
-				return hypergeometric[float64]{}, 0, 0, 0, invalid("table", "the total overflows u64")
-			}
-			total += cell
+	for _, cell := range [4]uint64{table[0][0], table[0][1], table[1][0], table[1][1]} {
+		if cell > math.MaxUint64-total {
+			return hypergeometric[float64]{}, 0, 0, 0, invalid("table", "the total overflows u64")
 		}
+		total += cell
 	}
 	if total >= uint64(2/float64(epsilon[T]())) {
 		err = invalid("table", "the total must be below 2^MANTISSA_DIGITS")
@@ -51,14 +49,9 @@ func FisherExact[T Float](table [2][2]uint64, alternative Alternative) (TestResu
 	low, high := max(h.c1-h.r2, 0), min(h.r1, h.c1)
 	mode := min(max(floor(T((h.r1+1)*(h.c1+1))/(T(wide.r1+wide.r2)+2)), low), high)
 	observed := T(1)
-	for t := mode; t != a; {
-		up := t < a
-		observed = T(observed * h.ratio(t, up))
-		if up {
-			t++
-		} else {
-			t--
-		}
+	step := T(math.Copysign(1, float64(a-mode)))
+	for t := mode; t != a; t += step {
+		observed = T(observed * h.ratio(t, step > 0))
 		if observed < minNormal[T]() {
 			break
 		}
