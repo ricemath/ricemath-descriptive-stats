@@ -1,6 +1,9 @@
 package stats
 
-import "math"
+import (
+	"cmp"
+	"math"
+)
 
 // abs, floor and conversions are exact or correctly rounded for both widths.
 // sqrt and mul_add are correctly rounded in float64; narrowing to float32 may
@@ -30,10 +33,12 @@ func fmax[T Float](x, y T) T {
 	}
 	return y
 }
-func isFinite[T Float](x T) bool   { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }
-func isNaN[T Float](x T) bool      { return math.IsNaN(float64(x)) }
-func abs[T Float](x T) T           { return T(math.Abs(float64(x))) }
-func floor[T Float](x T) T         { return T(math.Floor(float64(x))) }
+func isFinite[T Float](x T) bool { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }
+func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
+func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
+func floor[T Float](x T) T       { return T(math.Floor(float64(x))) }
+
+//nolint:revive // Match the Rust Float trait operation named by the port specification.
 func mul_add[T Float](x, a, b T) T { return T(math.FMA(float64(x), float64(a), float64(b))) }
 func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
 func exp[T Float](x T) T           { return T(math.Exp(float64(x))) }
@@ -46,24 +51,17 @@ func lnGamma[T Float](x T) T {
 
 // Transform the original bits to signed sortable keys, preserving NaN payloads.
 func totalCmp[T Float](x, y T) int {
-	key := func(v T) int64 {
-		bits := int64(math.Float64bits(float64(v)))
+	key := func(v T) uint64 {
+		bits := math.Float64bits(float64(v))
 		if is32[T]() {
-			bits = int64(int32(math.Float32bits(float32(v)))) << 32
+			bits = uint64(math.Float32bits(float32(v))) << 32
 		}
-		if bits < 0 {
-			bits ^= math.MaxInt64
+		if bits&(uint64(1)<<63) != 0 {
+			return ^bits
 		}
-		return bits
+		return bits | (uint64(1) << 63)
 	}
-	a, b := key(x), key(y)
-	if a < b {
-		return -1
-	}
-	if a > b {
-		return 1
-	}
-	return 0
+	return cmp.Compare(key(x), key(y))
 }
 
 func checkData[T Float](name string, data []T, minLen int) (T, error) {
@@ -108,9 +106,10 @@ func checkProportion[T Float](name string, p T) error {
 
 func checkSorted[T Float](name string, data []T) error {
 	for i := 1; i < len(data); i++ {
-		if !(data[i-1] <= data[i]) {
-			return &InvalidInputError{Name: name, Reason: "must be sorted ascending"}
+		if data[i-1] <= data[i] {
+			continue
 		}
+		return &InvalidInputError{Name: name, Reason: "must be sorted ascending"}
 	}
 	return nil
 }
