@@ -1,0 +1,91 @@
+package stats_test
+
+import (
+	"errors"
+	"fmt"
+	"math"
+
+	stats "github.com/ricemath/ricemath-stats-rust/go"
+)
+
+// ExamplePearsonTest uses the first Pearson pair in values.tsv;
+// that fixture file has no pearson_test row. The alternative is two-sided.
+func ExamplePearsonTest() {
+	// docs:start
+	x := []float64{
+		-0.39530128240585327, 0.26391488313674927, 0.6071282625198364, -0.9721598029136658, 0.7676642537117004, 0.2550581097602844,
+		0.7829798460006714, 0.27241823077201843, 1.1620081663131714, -0.937756359577179, 1.776099681854248, 1.2023898363113403,
+		-0.5999578237533569, 0.660166323184967, 0.44476738572120667, -1.7457635402679443, 0.5952162742614746, -0.5853990912437439,
+		-0.250013530254364, -0.6023864150047302, -0.42808401584625244, 0.0717347040772438, 0.09671912342309952, -1.5591518878936768,
+		-0.2687060236930847, -1.344811201095581, -1.2707778215408325, -0.3469536006450653, 0.85530024766922, 0.6308565139770508,
+	}
+	y := []float64{
+		0.49013540148735046, 0.7594662308692932, 0.34384626150131226, -0.06129136681556702, -0.06016438826918602, -1.3105590343475342,
+		1.812596321105957, 0.5447421073913574, -0.9558735489845276, -1.4098023176193237, 0.5700021386146545, 0.9946807622909546,
+		0.7015629410743713, 0.6422221064567566, -0.07952376455068588, -0.6735675930976868, 0.17939326167106628, -0.2049458771944046,
+		-0.6829856634140015, -1.3268793821334839, 0.7696764469146729, -0.21291859447956085, 0.15266327559947968, -1.4161341190338135,
+		-0.5971211194992065, -1.089847207069397, -0.2360946536064148, 0.7666617035865784, 0.9473245143890381, -0.06459420919418335,
+	}
+	result, err := stats.PearsonTest(x, y, stats.AlternativeTwoSided)
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
+	fmt.Printf("r=%.10g p=%.10g\n", result.Statistic, result.PValue)
+	// docs:end
+
+	// Output:
+	// r=0.5002030369 p=0.004879784849
+}
+
+func ExampleFisherExact() {
+	table := [2][2]uint64{{1, 9}, {11, 3}}
+	result, err := stats.FisherExact[float64](table, stats.AlternativeTwoSided)
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
+	fmt.Printf("odds=%.10g p=%.10g\n", result.Statistic, result.PValue)
+	// Output:
+	// odds=0.0303030303 p=0.002759456185
+}
+
+func ExampleMean() {
+	value, err := stats.Mean([]float64{3.5})
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
+	fmt.Printf("mean=%.10g\n", value)
+	// Output:
+	// mean=3.5
+}
+
+func ExampleTrimmedMean() {
+	value, err := stats.TrimmedMean([]float64{3.5}, 0.0)
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
+	fmt.Printf("trimmed mean=%.10g\n", value)
+	// Output:
+	// trimmed mean=3.5
+}
+
+func Example_errors() {
+	// docs:start
+	err := stats.SortValues([]float64{1.0, math.NaN(), 2.0})
+	fmt.Printf("invalid input: %t\n", errors.Is(err, stats.ErrInvalidInput))
+	var invalid *stats.InvalidInputError
+	if errors.As(err, &invalid) {
+		fmt.Printf("argument: %s\nreason: %s\n", invalid.Name, invalid.Reason)
+	}
+	fmt.Printf("error: %v\n", err)
+	// docs:end
+
+	// Output:
+	// invalid input: true
+	// argument: data
+	// reason: every value must be finite (no NaN, no infinity)
+	// error: invalid input data: every value must be finite (no NaN, no infinity)
+}
