@@ -46,10 +46,10 @@
 //! `n p` in float64, so it differs from the exact rule at the jump points; the generator
 //! dropped those `x` values (fixture header).
 
-use crate::error::{Error, check_data, check_probability, check_sorted, value};
+use crate::error::{Error, check_data, check_probability, check_sorted, invalid, value};
 use crate::float::Float;
 use crate::order::sort_values;
-use crate::support::{count_of, floor_product};
+use crate::support::{Sum, count_of, floor_product};
 use crate::types::QuantileType;
 
 /// The sample quantile `Q(p)` of the type `kind`; sorts `data` ascending in place.
@@ -209,5 +209,115 @@ fn interpolate<T: Float>(a: T, b: T, gamma: T) -> T {
         a + gamma * step
     } else {
         (T::ONE - gamma) * a + gamma * b
+    }
+}
+
+/// The inverted weighted CDF quantile; sorts `data` and matching `weights` in place.
+///
+/// Returns the first positive-weight value with cumulative weight at least `p W`.
+/// The product comparison uses a fused residual; cumulative and total weights use
+/// compensated sums. Zero weights are never selected, including at `p = 0` or `1`.
+/// Sorting uses the IEEE total order, takes `O(n log n)` time and needs no scratch.
+/// Invalid inputs leave both slices unchanged. See [`weighted_quantile_sorted`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"data"` for empty or nonfinite data or an inexact length;
+/// `"weights"` for unequal lengths, negative or nonfinite weights, or a sum that is
+/// nonpositive or nonfinite; `"p"` for a nonfinite probability or one outside `[0, 1]`.
+pub fn weighted_quantile<T: Float>(data: &mut [T], weights: &mut [T], p: T) -> Result<T, Error> {
+    check_data("data", data, 1)?;
+    check_weights(data, weights)?;
+    check_probability("p", p)?;
+    for root in (0..data.len() / 2).rev() {
+        sift_pairs(data, weights, root, data.len());
+    }
+    for end in (1..data.len()).rev() {
+        data.swap(0, end);
+        weights.swap(0, end);
+        sift_pairs(data, weights, 0, end);
+    }
+    weighted_quantile_sorted(data, weights, p)
+}
+
+/// The inverted weighted CDF quantile of ascending data, without changing the slices.
+///
+/// With total weight `W`, selects the smallest index `k` with positive weight and
+/// cumulative weight `C_k >= p W`. The comparison uses `hi = p W` and the fused
+/// residual `lo = fma(p, W, -hi)`: `C_k > hi` or `C_k == hi && lo <= 0`.
+/// It is exact when the cumulative sum, total and product residual are exact in `T`.
+/// Arbitrary real weights can round cumulative sums near a jump.
+/// Takes linear time, allocates nothing and needs no scratch slice.
+///
+/// # Errors
+///
+/// Same as [`weighted_quantile`], with `"data"` also for data not sorted ascending.
+pub fn weighted_quantile_sorted<T: Float>(sorted: &[T], weights: &[T], p: T) -> Result<T, Error> {
+    check_data("data", sorted, 1)?;
+    check_sorted("data", sorted)?;
+    let total = check_weights(sorted, weights)?;
+    check_probability("p", p)?;
+    let hi = p * total;
+    let lo = p.mul_add(total, -hi);
+    let mut cumulative = Sum::new();
+    let mut last = T::NAN;
+    for (&x, &w) in sorted.iter().zip(weights) {
+        cumulative.add(w);
+        if w > T::ZERO {
+            last = x;
+            let c = cumulative.value();
+            if c > hi || (c == hi && lo <= T::ZERO) {
+                return Ok(x);
+            }
+        }
+    }
+    Ok(last)
+}
+
+/// The weighted median by the inverted CDF (`p = 1/2`); sorts both slices in place.
+///
+/// Uses [`weighted_quantile`], including its zero-weight rule, without averaging.
+/// Needs no scratch slice and allocates nothing.
+///
+/// # Errors
+///
+/// Same data and weight errors as [`weighted_quantile`].
+pub fn weighted_median<T: Float>(data: &mut [T], weights: &mut [T]) -> Result<T, Error> {
+    weighted_quantile(data, weights, T::HALF)
+}
+
+/// Validate the matching weights and their positive finite compensated total.
+fn check_weights<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
+    if weights.len() != data.len() || weights.iter().any(|w| !w.is_finite() || *w < T::ZERO) {
+        return Err(invalid(
+            "weights",
+            "must match data and be finite and nonnegative",
+        ));
+    }
+    let mut sum = Sum::new();
+    for &w in weights {
+        sum.add(w);
+    }
+    let total = sum.value();
+    if !total.is_finite() || total <= T::ZERO {
+        return Err(invalid("weights", "sum must be positive and finite"));
+    }
+    Ok(total)
+}
+
+/// Restore a max heap over paired slices below `end`.
+fn sift_pairs<T: Float>(data: &mut [T], weights: &mut [T], mut root: usize, end: usize) {
+    let at = |values: &[T], i| values.get(i).copied().unwrap_or(T::NAN);
+    while root < end / 2 {
+        let mut child = 2 * root + 1;
+        if child + 1 < end && at(data, child).total_cmp(&at(data, child + 1)).is_lt() {
+            child += 1;
+        }
+        if !at(data, root).total_cmp(&at(data, child)).is_lt() {
+            break;
+        }
+        data.swap(root, child);
+        weights.swap(root, child);
+        root = child;
     }
 }
