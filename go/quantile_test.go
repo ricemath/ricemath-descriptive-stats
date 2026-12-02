@@ -34,9 +34,7 @@ func wqReplay[T Float](t *testing.T, file string) {
 		}
 		x, w, p := parseList[T](c[1]), parseList[T](c[2]), fromF64[T](num(c[3]))
 		i := map[string]int{"weighted_quantile": 0, "weighted_quantile_sorted": 1, "weighted_median": 2}[c[0]]
-		fn := []func([]T, []T, T) (T, error){WeightedQuantile[T], WeightedQuantileSorted[T],
-			func(x, w []T, _ T) (T, error) { return WeightedMedian(x, w) }}[i]
-		got, err := fn(x, w, p)
+		got, err := [](func([]T, []T, T) (T, error)){WeightedQuantile[T], WeightedQuantileSorted[T], func(x, w []T, _ T) (T, error) { return WeightedMedian(x, w) }}[i](x, w, p)
 		counts[i]++
 		if c[4] != "-" {
 			errs[i]++
