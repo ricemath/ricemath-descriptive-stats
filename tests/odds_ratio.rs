@@ -1,9 +1,9 @@
 //! Conditional odds ratio replay and interval properties.
-mod common;
-use ricemath_stats::fisher::{
-    fisher_conditional_odds_ratio, fisher_exact, fisher_odds_ratio_interval,
-};
-use ricemath_stats::{Alternative, Error, Float};
+#[path = "fisher.rs"]
+mod fisher;
+use ricemath_stats::Alternative::{Greater, Less, TwoSided};
+use ricemath_stats::fisher::{fisher_conditional_odds_ratio, fisher_odds_ratio_interval};
+use ricemath_stats::{Error, Float};
 
 fn properties<T: Float>() -> Result<(), Error> {
     for table in [
@@ -17,12 +17,12 @@ fn properties<T: Float>() -> Result<(), Error> {
         let inverse = fisher_conditional_odds_ratio::<T>(swapped)?;
         let close = |x: T, y: T| assert!((x * y - T::ONE).abs() <= T::from_f64(128.0) * T::EPSILON);
         close(estimate, inverse);
-        for alternative in [0.0, 1.0, 2.0].map(|v| common::alternative(T::from_f64(v))) {
+        for alternative in [TwoSided, Less, Greater] {
             let (lower, upper) = fisher_odds_ratio_interval(table, T::from_f64(0.95), alternative)?;
             assert!(lower <= estimate && estimate <= upper);
             let (l, u) = fisher_odds_ratio_interval(table, T::from_f64(0.99), alternative)?;
             assert!(l <= lower && u >= upper);
-            if alternative == Alternative::TwoSided {
+            if alternative == TwoSided {
                 let (l, u) = fisher_odds_ratio_interval(swapped, T::from_f64(0.95), alternative)?;
                 close(lower, u);
                 close(upper, l);
@@ -30,26 +30,10 @@ fn properties<T: Float>() -> Result<(), Error> {
         }
     }
     for confidence in [-1.0, 0.0, 1.0, f64::NAN, f64::INFINITY] {
-        let result = fisher_odds_ratio_interval(
-            [[1, 2], [3, 4]],
-            T::from_f64(confidence),
-            Alternative::Less,
-        );
+        let result = fisher_odds_ratio_interval([[1, 2], [3, 4]], T::from_f64(confidence), Less);
         assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == "confidence"));
     }
     Ok(())
-}
-
-#[test]
-fn existing_fisher_replay() {
-    assert_eq!(
-        common::replay::<f64, _>("fisher_exact", |_, _, a| {
-            let table =
-                std::array::from_fn(|r| std::array::from_fn(|c| common::count(a[2 * r + c])));
-            fisher_exact(table, common::alternative(a[4])).map(common::Out::from)
-        }),
-        (76, 3)
-    );
 }
 
 fn check<T: Float>(got: T, oracle: &str, scale: &str, external: &str) {
@@ -73,9 +57,9 @@ fn replay<T: Float>(data: &str) {
             std::array::from_fn(|col| fields[1 + 2 * row + col].parse().unwrap())
         });
         let alternative = match fields[6] {
-            "less" => Alternative::Less,
-            "greater" => Alternative::Greater,
-            _ => Alternative::TwoSided,
+            "less" => Less,
+            "greater" => Greater,
+            _ => TwoSided,
         };
         let estimate_row = fields[0] == "fisher_conditional_odds_ratio";
         let result = if estimate_row {
