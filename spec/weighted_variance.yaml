@@ -1,0 +1,31 @@
+# Corrected weighted variance forms for release 0.2.
+name: weighted_variance
+module: moments
+status: implemented
+row: WEIGHTED-VARIANCE-UNBIASED-FORMS
+functions: [weighted_variance_frequency, weighted_variance_reliability]
+signatures: |
+  pub fn weighted_variance_frequency<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error>
+  pub fn weighted_variance_reliability<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error>
+summary: "corrected weighted variances for frequency and reliability weights"
+fixture: ../data/weighted_variance.tsv weighted_variance_reliability
+formula: "m = sum w x / W, S = sum w (x - m)^2, W = sum w, V2 = sum w^2; frequency S / (W - 1); reliability S / (W - V2 / W)"
+range_note: "nonempty finite data with exact length; weights same length, finite, nonnegative, positive sum; nonpositive denominator or nonfinite result: NoValue; constant data: zero when denominator positive"
+citations:
+  - source: "Definitions of the two estimators; no source text read"
+    locator: "missing"
+    read: none
+  - source: "numpy cov (BSD-3-Clause), called for route X values only"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "gen_weighted_variance.py exact fractions of binary inputs and exact C9 derivatives, k 64; f64 and f32 tables; errors include variant and input name"
+    test: tests/weighted_variance.rs
+  - route: X
+    what: "numpy.cov ddof=1: aweights for reliability, fweights for integer frequency; coarse bound 1e-6 scale"
+    test: tests/weighted_variance.rs
+  - route: P
+    what: "integer frequency equals repeated corrected variance; equal reliability weights equal corrected variance; reliability invariant under weight scaling by 4; each form equals biased weighted variance times W divided by its denominator"
+    test: tests/weighted_variance.rs
+types: [f32, f64]
