@@ -4,3 +4,4 @@ I will preserve the numerical methods and test coverage, then run focused Go tes
 The existing port is 693 lines. I identified duplicate Fisher probability walks and will share the traversal; fixture and error replays remain mandatory, with property ports omitted only as needed for the 400-line cap.
 The baseline focused race tests passed. The shared traversal now keeps Fisher rounding and conditional log-space weights separate; I am reducing validation duplication and test harness code next.
 Shared tail selection now serves both exact and normal Mann–Whitney probabilities. All fixture replays will be retained; the line cap requires omitting property-test ports, which I will name in the final answer.
+- 2026-12-02T19:13:15Z launcher: no commit for 60 s; 304 s elapsed. Files changed so far: docs/worker-notes/demand-6fe9d00ca6104fbb988d27fc9eb4a64a.md, go/fisher.go, go/fisher_test.go, go/mann_whitney.go, go/mann_whitney_test.go.
