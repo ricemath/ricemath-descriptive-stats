@@ -49,7 +49,7 @@ func lnGamma[T Float](x T) T {
 	return T(v)
 }
 
-// Transform the original bits to signed sortable keys, preserving NaN payloads.
+// Transform the original bits to unsigned sortable keys, preserving NaN payloads.
 func totalCmp[T Float](x, y T) int {
 	key := func(v T) uint64 {
 		bits := math.Float64bits(float64(v))
