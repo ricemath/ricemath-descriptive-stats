@@ -11,20 +11,24 @@ func (h hypergeometric[T]) ratio(t T, up bool) T {
 	return T(t*(h.r2-(h.c1-t))) / T((T(h.r1-t)+1)*(T(h.c1-t)+1))
 }
 
-func tableTotal[T Float](table [2][2]uint64) (uint64, error) {
+// conditionalTable checks counts before constructing exactly representable margins.
+func conditionalTable[T Float](table [2][2]uint64) (hypergeometric[float64], float64, float64, float64, error) {
 	var total uint64
+	var err error
 	for _, row := range table {
 		for _, cell := range row {
 			if cell > math.MaxUint64-total {
-				return 0, invalid("table", "the total overflows u64")
+				return hypergeometric[float64]{}, 0, 0, 0, invalid("table", "the total overflows u64")
 			}
 			total += cell
 		}
 	}
 	if total >= uint64(2/float64(epsilon[T]())) {
-		return 0, invalid("table", "the total must be below 2^MANTISSA_DIGITS")
+		err = invalid("table", "the total must be below 2^MANTISSA_DIGITS")
 	}
-	return total, nil
+	a, b, c, d := table[0][0], table[0][1], table[1][0], table[1][1]
+	h := hypergeometric[float64]{float64(a + b), float64(c + d), float64(a + c)}
+	return h, float64(a), max(h.c1-h.r2, 0), min(h.r1, h.c1), err
 }
 
 func minNormal[T Float]() T {
@@ -39,14 +43,14 @@ func minNormal[T Float]() T {
 // Tails are inclusive, capped at one; zero margins give p=1 and odds may be NaN/Inf.
 // InvalidInputError names table for uint64 overflow or total >= 2^mantissa bits.
 func FisherExact[T Float](table [2][2]uint64, alternative Alternative) (TestResult[T], error) {
-	total, err := tableTotal[T](table)
+	wide, _, _, _, err := conditionalTable[T](table)
 	if err != nil {
 		return TestResult[T]{}, err
 	}
 	a, b, c, d := T(table[0][0]), T(table[0][1]), T(table[1][0]), T(table[1][1])
 	h := hypergeometric[T]{a + b, c + d, a + c}
 	low, high := max(h.c1-h.r2, 0), min(h.r1, h.c1)
-	mode := min(max(floor(T((h.r1+1)*(h.c1+1))/(T(total)+2)), low), high)
+	mode := min(max(floor(T((h.r1+1)*(h.c1+1))/(T(wide.r1+wide.r2)+2)), low), high)
 	observed := T(1)
 	for t := mode; t != a; {
 		up := t < a
@@ -70,15 +74,6 @@ func FisherExact[T Float](table [2][2]uint64, alternative Alternative) (TestResu
 	}
 	h.walk(mode, low, high, 0, false, add)
 	return TestResult[T]{Statistic: T(a*d) / T(b*c), PValue: min(selected.value()/weights.value(), 1)}, nil
-}
-
-func conditionalTable[T Float](table [2][2]uint64) (hypergeometric[float64], float64, float64, float64, error) {
-	if _, err := tableTotal[T](table); err != nil {
-		return hypergeometric[float64]{}, 0, 0, 0, err
-	}
-	a, b, c, d := table[0][0], table[0][1], table[1][0], table[1][1]
-	h := hypergeometric[float64]{float64(a + b), float64(c + d), float64(a + c)}
-	return h, float64(a), max(h.c1-h.r2, 0), min(h.r1, h.c1), nil
 }
 
 // FisherConditionalOddsRatio returns unitless psi solving E_psi[A]=a with

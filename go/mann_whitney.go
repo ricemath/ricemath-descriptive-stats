@@ -147,13 +147,5 @@ func mwApprox[T Float](delta, sigma T, alternative Alternative, continuity bool)
 	if continuity {
 		c = 0.5
 	}
-	switch alternative {
-	case AlternativeLess:
-		return normalSF(-(delta + c) / sigma)
-	case AlternativeGreater:
-		return normalSF((delta - c) / sigma)
-	case AlternativeTwoSided:
-		return min(T(2*normalSF((abs(delta)-c)/sigma)), 1)
-	}
-	return min(T(2*normalSF((abs(delta)-c)/sigma)), 1)
+	return selectTails(normalSF(-(delta+c)/sigma), normalSF((delta-c)/sigma), alternative)
 }
