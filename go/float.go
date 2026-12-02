@@ -6,7 +6,7 @@ import (
 )
 
 // abs, floor and conversions are exact or correctly rounded for both widths.
-// sqrt and mul_add are correctly rounded in float64; narrowing to float32 may
+// sqrt and mulAdd are correctly rounded in float64; narrowing to float32 may
 // round twice. exp, ln, lnGamma and erfc use Go algorithms rather than Rust libm;
 // float32 evaluates in float64 then narrows. Agreement is within fixture bounds,
 // not a promise of identical libm bits for these transcendental operations.
@@ -38,12 +38,11 @@ func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
 func abs[T Float](x T) T         { return T(math.Abs(float64(x))) }
 func floor[T Float](x T) T       { return T(math.Floor(float64(x))) }
 
-//nolint:revive // Match the Rust Float trait operation named by the port specification.
-func mul_add[T Float](x, a, b T) T { return T(math.FMA(float64(x), float64(a), float64(b))) }
-func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
-func exp[T Float](x T) T           { return T(math.Exp(float64(x))) }
-func ln[T Float](x T) T            { return T(math.Log(float64(x))) }
-func erfc[T Float](x T) T          { return T(math.Erfc(float64(x))) }
+func mulAdd[T Float](x, a, b T) T { return T(math.FMA(float64(x), float64(a), float64(b))) }
+func sqrt[T Float](x T) T         { return T(math.Sqrt(float64(x))) }
+func exp[T Float](x T) T          { return T(math.Exp(float64(x))) }
+func ln[T Float](x T) T           { return T(math.Log(float64(x))) }
+func erfc[T Float](x T) T         { return T(math.Erfc(float64(x))) }
 func lnGamma[T Float](x T) T {
 	v, _ := math.Lgamma(float64(x))
 	return T(v)
