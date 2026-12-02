@@ -2,6 +2,7 @@ package stats
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -152,7 +153,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"correlation", "fisher", "location", "mann_whitney", "moments", "order", "quantile", "scale", "wilcoxon"} {
-		data, err := os.ReadFile("../src/" + module + ".rs")
+		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		if err != nil {
 			t.Fatal(err)
 		}
