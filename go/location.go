@@ -24,7 +24,7 @@ func trimWin[T Float](data []T, proportion T, winsor bool) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	_ = SortValues(data) // data was checked: SortValues cannot fail
+	_ = SortValues(data)
 	k, _, _ := floorProduct(n, proportion)
 	cut := int(k)
 	inner := data[cut : len(data)-cut]

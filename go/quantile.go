@@ -106,7 +106,7 @@ func WeightedQuantileSorted[T Float](sorted []T, weights []T, p T) (T, error) {
 	return weightedOf(sorted, weights, p, true)
 }
 
-// WeightedMedian is WeightedQuantile at p=1/2; errors as WeightedQuantile.
+// WeightedMedian is WeightedQuantile at p=1/2; same errors.
 func WeightedMedian[T Float](data []T, weights []T) (T, error) {
 	return WeightedQuantile(data, weights, 0.5)
 }
