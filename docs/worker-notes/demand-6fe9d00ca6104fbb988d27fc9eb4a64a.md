@@ -10,3 +10,5 @@ Completed all Rust property-test ports, including the three conditional-odds tab
 Focused run passed all numerical and property checks but exposed my mistaken replay count assertions: helper totals already include errors. Corrected totals to 76/73 Fisher and 122/116 Mann–Whitney; packet totals 198/189 are correct. Odds files contain 27 rows each.
 Focused race tests now pass: all 198/189 main fixture rows and all conditional-odds fixture rows, with all requested property ports. Formatting tools applied; checking Go lint while the gate finishes Rust builds.
 Go lint found one integer-conversion warning and one test-expression simplification. Changed the exact-count helper to unsigned counts and simplified the assertion; no suppression or baseline edit.
+Go lint passes with zero issues using a writable temporary cache. Full gate has passed standard and no_std Rust replay suites; awaiting documentation and Go integration checks.
+The gate passed Rust, docs, microcontroller build, Go build/vet and formatting, then staticcheck failed writing its default read-only cache. Rerunning the unchanged gate with temporary writable cache environment variables.
