@@ -315,9 +315,6 @@ impl Hypergeometric<f64> {
                 return libm::exp(middle);
             }
             let residual = self.equation(middle, a, low, high, tail) - target;
-            if residual == 0.0 {
-                return libm::exp(middle);
-            }
             if (residual < 0.0) == (tail == Some(false)) {
                 right = middle;
             } else {

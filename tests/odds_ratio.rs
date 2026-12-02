@@ -1,22 +1,73 @@
 //! Conditional odds ratio replay and interval properties.
+mod common;
 use ricemath_stats::fisher::{fisher_conditional_odds_ratio, fisher_odds_ratio_interval};
 use ricemath_stats::{Alternative, Error, Float};
 
+fn properties<T: Float>() -> Result<(), Error> {
+    for table in [
+        [[8, 2], [1, 5]],
+        [[1, 9], [11, 3]],
+        [[250, 250], [250, 250]],
+    ] {
+        let estimate = fisher_conditional_odds_ratio::<T>(table)?;
+        let [[a, b], [c, d]] = table;
+        let swapped = [[c, d], [a, b]];
+        let inverse = fisher_conditional_odds_ratio::<T>(swapped)?;
+        let close = |x: T, y: T| assert!((x * y - T::ONE).abs() <= T::from_f64(128.0) * T::EPSILON);
+        close(estimate, inverse);
+        for alternative in [
+            Alternative::TwoSided,
+            Alternative::Less,
+            Alternative::Greater,
+        ] {
+            let (lower, upper) = fisher_odds_ratio_interval(table, T::from_f64(0.95), alternative)?;
+            assert!(lower <= estimate && estimate <= upper);
+            let (l, u) = fisher_odds_ratio_interval(table, T::from_f64(0.99), alternative)?;
+            assert!(l <= lower && u >= upper);
+            if alternative == Alternative::TwoSided {
+                let (l, u) = fisher_odds_ratio_interval(swapped, T::from_f64(0.95), alternative)?;
+                close(lower, u);
+                close(upper, l);
+            }
+        }
+    }
+    for confidence in [-1.0, 0.0, 1.0, f64::NAN, f64::INFINITY] {
+        assert!(matches!(
+            fisher_odds_ratio_interval(
+                [[1, 2], [3, 4]],
+                T::from_f64(confidence),
+                Alternative::Less
+            ),
+            Err(Error::InvalidInput {
+                name: "confidence",
+                ..
+            })
+        ));
+    }
+    Ok(())
+}
+
 #[test]
 fn conditional_properties() -> Result<(), Error> {
-    let table = [[8, 2], [1, 5]];
-    let estimate = fisher_conditional_odds_ratio::<f64>(table)?;
-    let (lower, upper) = fisher_odds_ratio_interval(table, 0.95, Alternative::TwoSided)?;
-    assert!(lower <= estimate && estimate <= upper);
-    let swapped = [[1, 5], [8, 2]];
-    let inverse = fisher_conditional_odds_ratio::<f64>(swapped)?;
-    assert!((estimate * inverse - 1.0).abs() < 1e-12);
-    let (l, u) = fisher_odds_ratio_interval(swapped, 0.95, Alternative::TwoSided)?;
-    assert!((lower * u - 1.0).abs() < 1e-12);
-    assert!((upper * l - 1.0).abs() < 1e-12);
-    let (l, u) = fisher_odds_ratio_interval(table, 0.99, Alternative::TwoSided)?;
-    assert!(l <= lower && u >= upper);
-    Ok(())
+    properties::<f64>()?;
+    properties::<f32>()
+}
+
+#[test]
+fn existing_fisher_replay() {
+    assert_eq!(
+        common::replay::<f64, _>("fisher_exact", |_, _, a| {
+            ricemath_stats::fisher::fisher_exact(
+                [
+                    [common::count(a[0]), common::count(a[1])],
+                    [common::count(a[2]), common::count(a[3])],
+                ],
+                common::alternative(a[4]),
+            )
+            .map(common::Out::from)
+        }),
+        (76, 3)
+    );
 }
 
 fn check<T: Float>(got: T, oracle: &str, scale: &str, external: &str) {
