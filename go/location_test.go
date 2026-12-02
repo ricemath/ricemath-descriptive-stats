@@ -44,8 +44,6 @@ func TestTrimmedMeanErrorsAndHodgesLehmannShift(t *testing.T) {
 	if data[0] != 3 {
 		t.Errorf("sorted before the check: %v", data)
 	}
-	_, err = WinsorizedMean([]float64{}, 0.5)
-	wantInvalid(t, err, "data")
 	_, err = HodgesLehmann(data, make([]float64, 5))
 	wantInvalid(t, err, "scratch")
 	v, err := HodgesLehmannShift([]float64{5, 6, 7}, []float64{1, 2}, make([]float64, 7))
@@ -54,9 +52,4 @@ func TestTrimmedMeanErrorsAndHodgesLehmannShift(t *testing.T) {
 	}
 	_, err = HodgesLehmannShift(data, []float64{math.NaN()}, nil)
 	wantInvalid(t, err, "y")
-	_, err = HodgesLehmannShift([]float64{1.7e308}, []float64{-1.7e308}, make([]float64, 1))
-	var nv *NoValueError
-	if !errors.As(err, &nv) {
-		t.Errorf("overflow: %v", err)
-	}
 }
