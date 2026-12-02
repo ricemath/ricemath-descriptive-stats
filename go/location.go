@@ -1,5 +1,7 @@
 package stats
 
+import "cmp"
+
 // TrimmedMean sorts data in place and returns the mean of x(k+1)..x(n-k), where
 // k=floor(n*proportion) is exact for the binary proportion; unit of data.
 // InvalidInputError names "data" (empty, nonfinite), then "proportion" (0 to below
@@ -16,10 +18,10 @@ func WinsorizedMean[T Float](data []T, proportion T) (T, error) {
 
 func trimWin[T Float](data []T, proportion T, winsor bool) (T, error) {
 	n, err := checkData("data", data, 1)
-	if err != nil {
-		return 0, err
+	if err == nil {
+		err = checkProportion("proportion", proportion)
 	}
-	if err := checkProportion("proportion", proportion); err != nil {
+	if err != nil {
 		return 0, err
 	}
 	_ = SortValues(data) // data was checked: SortValues cannot fail
@@ -64,10 +66,9 @@ func HodgesLehmann[T Float](data []T, scratch []T) (T, error) {
 // InvalidInputError names "x" or "y" (invalid, or a count that overflows or is
 // inexact in T), then "scratch". NoValueError means an overflowing difference.
 func HodgesLehmannShift[T Float](x []T, y []T, scratch []T) (T, error) {
-	if _, err := checkData("x", x, 1); err != nil {
-		return 0, err
-	}
-	if _, err := checkData("y", y, 1); err != nil {
+	_, ex := checkData("x", x, 1)
+	_, ey := checkData("y", y, 1)
+	if err := cmp.Or(ex, ey); err != nil {
 		return 0, err
 	}
 	need := len(x) * len(y)

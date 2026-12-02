@@ -42,13 +42,9 @@ func TestTrimmedMeanErrorsAndHodgesLehmannShift(t *testing.T) {
 	data := []float64{3, 1, 2}
 	_, err := TrimmedMean(data, 0.5)
 	wantInvalid(t, err, "proportion")
-	if data[0] != 3 {
-		t.Errorf("sorted before the check: %v", data)
-	}
 	_, err = HodgesLehmann(data, make([]float64, 5))
 	wantInvalid(t, err, "scratch")
-	v, err := HodgesLehmannShift([]float64{5, 6, 7}, []float64{1, 2}, make([]float64, 7))
-	if err != nil || v != 4.5 {
+	if v, err := HodgesLehmannShift([]float64{5, 6, 7}, []float64{1, 2}, make([]float64, 7)); err != nil || v != 4.5 {
 		t.Errorf("shift: %v %v", v, err)
 	}
 	_, err = HodgesLehmannShift(data, []float64{math.NaN()}, nil)

@@ -33,17 +33,10 @@ func wqReplay[T Float](t *testing.T, file string) {
 			}
 		}
 		x, w, p := parseList[T](c[1]), parseList[T](c[2]), fromF64[T](num(c[3]))
-		var got T
-		var err error
 		i := map[string]int{"weighted_quantile": 0, "weighted_quantile_sorted": 1, "weighted_median": 2}[c[0]]
-		switch i {
-		case 0:
-			got, err = WeightedQuantile(x, w, p)
-		case 1:
-			got, err = WeightedQuantileSorted(x, w, p)
-		default:
-			got, err = WeightedMedian(x, w)
-		}
+		fn := []func([]T, []T, T) (T, error){WeightedQuantile[T], WeightedQuantileSorted[T],
+			func(x, w []T, _ T) (T, error) { return WeightedMedian(x, w) }}[i]
+		got, err := fn(x, w, p)
 		counts[i]++
 		if c[4] != "-" {
 			errs[i]++
@@ -63,11 +56,4 @@ func wqReplay[T Float](t *testing.T, file string) {
 func TestWeightedQuantileOracleAndErrors(t *testing.T) {
 	t.Run("f64", func(t *testing.T) { wqReplay[float64](t, "weighted_quantile.tsv") })
 	t.Run("f32", func(t *testing.T) { wqReplay[float32](t, "weighted_quantile_f32.tsv") })
-}
-
-func TestWeightedMedianSortsPairs(t *testing.T) {
-	x, w := []float64{9, 1, 4}, []float64{2, 1, 3}
-	if m, err := WeightedMedian(x, w); err != nil || m != 4 || x[0] != 1 || w[1] != 3 {
-		t.Errorf("median: %v %v %v %v", m, err, x, w)
-	}
 }

@@ -116,10 +116,10 @@ func weightedOf[T Float](data, weights []T, p T, sorted bool) (T, error) {
 	if sorted && err == nil {
 		err = checkSorted("data", data)
 	}
-	if err != nil {
-		return 0, err
+	var total T
+	if err == nil {
+		total, err = checkWeights(data, weights)
 	}
-	total, err := checkWeights(data, weights)
 	if err == nil {
 		err = checkProbability("p", p)
 	}
@@ -135,9 +135,8 @@ func weightedOf[T Float](data, weights []T, p T, sorted bool) (T, error) {
 	last := T(0)
 	for i, x := range data {
 		cumulative.add(weights[i])
-		if weights[i] > 0 {
-			last = x
-			if c := cumulative.value(); c > hi || (c == hi && lo <= 0) {
+		if c := cumulative.value(); weights[i] > 0 {
+			if last = x; c > hi || (c == hi && lo <= 0) {
 				return x, nil
 			}
 		}
