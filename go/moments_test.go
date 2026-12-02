@@ -12,12 +12,12 @@ func replayMoments[T Float](t *testing.T) {
 		f          replayFunc[T]
 		rows, errs int
 	}{
-		{"mean", func(x, y []T, a [5]T) (out[T], error) { v, e := Mean(x); return val(v), e }, 17, 3},
-		{"variance", func(x, y []T, a [5]T) (out[T], error) { v, e := Variance(x, bias(t, a[0])); return val(v), e }, 32, 9},
-		{"skewness", func(x, y []T, a [5]T) (out[T], error) { v, e := Skewness(x, bias(t, a[0])); return val(v), e }, 34, 11},
-		{"kurtosis", func(x, y []T, a [5]T) (out[T], error) { v, e := Kurtosis(x, bias(t, a[0])); return val(v), e }, 34, 12},
-		{"weighted_mean", func(x, y []T, a [5]T) (out[T], error) { v, e := WeightedMean(x, y); return val(v), e }, 7, 4},
-		{"weighted_variance", func(x, y []T, a [5]T) (out[T], error) { v, e := WeightedVariance(x, y); return val(v), e }, 7, 4},
+		{"mean", func(x, _ []T, _ [5]T) (out[T], error) { v, e := Mean(x); return val(v), e }, 17, 3},
+		{"variance", func(x, _ []T, a [5]T) (out[T], error) { v, e := Variance(x, bias(t, a[0])); return val(v), e }, 32, 9},
+		{"skewness", func(x, _ []T, a [5]T) (out[T], error) { v, e := Skewness(x, bias(t, a[0])); return val(v), e }, 34, 11},
+		{"kurtosis", func(x, _ []T, a [5]T) (out[T], error) { v, e := Kurtosis(x, bias(t, a[0])); return val(v), e }, 34, 12},
+		{"weighted_mean", func(x, y []T, _ [5]T) (out[T], error) { v, e := WeightedMean(x, y); return val(v), e }, 7, 4},
+		{"weighted_variance", func(x, y []T, _ [5]T) (out[T], error) { v, e := WeightedVariance(x, y); return val(v), e }, 7, 4},
 	} {
 		if is32[T]() {
 			switch c.name {
