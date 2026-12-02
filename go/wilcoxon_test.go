@@ -92,6 +92,11 @@ func TestWilcoxonInputErrors(t *testing.T) {
 			t.Errorf("zero variance: %v", err)
 		}
 	}
+	_, zeroErr := Wilcoxon([]float64{0, 0}, ZeroMethodWilcox, AlternativeLess, MethodExact, false, make([]float64, 2))
+	var noResult *NoValueError
+	if !errors.As(zeroErr, &noResult) {
+		t.Errorf("exact all-zero differences: %v", zeroErr)
+	}
 	data := make([]float32, 24)
 	for i := range data {
 		data[i] = float32(i + 1)
