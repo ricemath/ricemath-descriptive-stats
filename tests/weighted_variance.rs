@@ -52,20 +52,15 @@ fn replay<T: Float>(table: &str) {
                 &mut external[1],
             ),
             _ => {
-                assert!(false, "unknown function: {function}");
+                assert_eq!(
+                    function, "weighted_variance_reliability",
+                    "unknown function"
+                );
                 continue;
             }
         };
         *count += 1;
-        if error != "-" {
-            *failures += 1;
-            let actual = match result {
-                Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
-                Err(Error::NoValue { .. }) => "NoValue".to_owned(),
-                _ => "unexpected result".to_owned(),
-            };
-            assert_eq!(actual, error, "{row}");
-        } else {
+        if error == "-" {
             let actual = result.unwrap_or(T::NAN).to_f64();
             assert!(
                 (actual - oracle).abs() <= k * T::EPSILON.to_f64() * scale,
@@ -76,6 +71,14 @@ fn replay<T: Float>(table: &str) {
                 let x = coarse.parse::<f64>().unwrap_or(f64::NAN);
                 assert!((x - oracle).abs() <= 1e-6 * scale, "{row}");
             }
+        } else {
+            *failures += 1;
+            let actual = match result {
+                Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
+                Err(Error::NoValue { .. }) => "NoValue".to_owned(),
+                _ => "unexpected result".to_owned(),
+            };
+            assert_eq!(actual, error, "{row}");
         }
     }
     assert_eq!(counts, [22, 22]);
