@@ -105,9 +105,10 @@ func momentProperties[T Float](t *testing.T) {
 			got, err = f(y, b)
 			momentClose(t, got, err, base, 4)
 			factor := T(1)
-			if i == 0 {
+			switch i {
+			case 0:
 				factor = 4
-			} else if i == 1 {
+			case 1:
 				factor = -1
 			}
 			got, err = f(scaled, b)
@@ -118,7 +119,10 @@ func momentProperties[T Float](t *testing.T) {
 
 func momentClose[T Float](t *testing.T, got T, err error, want T, k T) {
 	t.Helper()
-	if err != nil || !(abs(got-want) <= k*epsilon[T]()*abs(want)) {
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !(abs(got-want) <= k*epsilon[T]()*abs(want)) {
 		t.Fatalf("got %v (%v), want %v", got, err, want)
 	}
 }
