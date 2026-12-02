@@ -12,13 +12,13 @@ func replayOrder[T Float](t *testing.T) {
 	if is32[T]() {
 		n, errs, medErr = 108, 3, 5
 	}
-	replayAll(t, "sort_values", func(x, y []T, a [5]T) (out[T], error) {
+	replayAll(t, "sort_values", func(x, _ []T, _ [5]T) (out[T], error) {
 		v := slices.Clone(x)
 		e := SortValues(v)
 		return out[T]{kind: 1, vs: v}, e
 	}, n, errs)
-	replayAll(t, "median", func(x, y []T, a [5]T) (out[T], error) { v, e := Median(slices.Clone(x)); return val(v), e }, 15, medErr)
-	replayAll(t, "rank", func(x, y []T, a [5]T) (out[T], error) {
+	replayAll(t, "median", func(x, _ []T, _ [5]T) (out[T], error) { v, e := Median(slices.Clone(x)); return val(v), e }, 15, medErr)
+	replayAll(t, "rank", func(x, _ []T, a [5]T) (out[T], error) {
 		v := make([]T, len(x))
 		e := Rank(x, tie(t, a[0]), make([]int, len(x)), v)
 		return out[T]{kind: 1, vs: v}, e
