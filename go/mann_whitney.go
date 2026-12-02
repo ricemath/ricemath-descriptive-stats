@@ -116,13 +116,11 @@ func mwCDF[T Float](c []T, u, product, total T) T {
 		end = product - u - 1
 	}
 	var s sum[T]
-	k := T(0)
-	for _, f := range c {
-		if k > end {
+	for k, f := range c {
+		if T(k) > end {
 			break
 		}
 		s.add(f)
-		k++
 	}
 	if reflected {
 		return (total - s.value()) / total
@@ -137,7 +135,6 @@ func selectTails[T Float](less, greater T, alternative Alternative) T {
 	case AlternativeGreater:
 		return greater
 	case AlternativeTwoSided:
-		return min(T(2*min(less, greater)), 1)
 	}
 	return min(T(2*min(less, greater)), 1)
 }
