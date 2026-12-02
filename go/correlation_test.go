@@ -243,7 +243,11 @@ func oracleRow[T Float](t *testing.T, c []string, counts *[4]int) {
 	}
 	if error_ != "-" {
 		counts[idx+1]++
-		if !errorOK(strings.Replace(error_, "NoValue", "NoValue", 1), err) {
+		want := "InvalidInput:" + error_
+		if error_ == "NoValue" {
+			want = error_
+		}
+		if !errorOK(want, err) {
 			t.Errorf("wrong error: %v: %v", c, err)
 		}
 		return

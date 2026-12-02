@@ -117,7 +117,7 @@ func loadRows[T Float](t *testing.T) []row {
 // code returns the option code of a small whole number.
 func code[T Float](t *testing.T, a T) uint32 {
 	t.Helper()
-	c, err := strconv.ParseUint(strconv.FormatFloat(float64(a), 'g', -1, 64), 10, 32)
+	c, err := strconv.ParseUint(strconv.FormatFloat(float64(a), 'f', -1, 64), 10, 32)
 	if err != nil || c >= 100 {
 		t.Fatalf("not an option code: %v", a)
 	}
@@ -164,7 +164,7 @@ func flag[T Float](t *testing.T, a T) bool { return code(t, a) == 1 }
 // count returns a contingency-table count (a whole number written in the row).
 func count[T Float](t *testing.T, a T) uint64 {
 	t.Helper()
-	c, err := strconv.ParseUint(strconv.FormatFloat(float64(a), 'g', -1, 64), 10, 64)
+	c, err := strconv.ParseUint(strconv.FormatFloat(float64(a), 'f', -1, 64), 10, 64)
 	if err != nil {
 		t.Fatalf("not a count: %v", a)
 	}
