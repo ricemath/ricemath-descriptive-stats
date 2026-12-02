@@ -21,19 +21,12 @@ The module path is `github.com/ricemath/ricemath-stats-rust/go`; its package nam
 
 ```go
 module example.com/analysis
-
 go 1.24
-
 require github.com/ricemath/ricemath-stats-rust/go v0.0.0
-
 replace github.com/ricemath/ricemath-stats-rust/go => ../ricemath-stats-rust/go
 ```
 
-Import it with an explicit alias:
-
-```go
-import stats "github.com/ricemath/ricemath-stats-rust/go"
-```
+Import with `import stats "github.com/ricemath/ricemath-stats-rust/go"`.
 
 The `require` above belongs to the application. The library itself has no `require` directive or `go.sum`. Run `go doc` inside `go/` for signatures.
 
@@ -89,20 +82,14 @@ Public types, variants, helpers, and constants map as follows. Option constants 
 | `Float` | `Float` | Float type set; Rust trait operations are internal Go helpers |
 | `f32`, `f64` | `float32`, `float64` | Two supported widths |
 | `TestResult<T>` | `TestResult[T]` | Fields `statistic` → `Statistic`, `p_value` → `PValue` |
-| `QuantileType` | `QuantileType` | Hyndman-Fan quantile choice |
-| `QuantileType::Type1` … `Type9` | `QuantileTypeType1` … `QuantileTypeType9` | Nine quantile constants |
+| `QuantileType`, `QuantileType::Type1` … `Type9` | `QuantileType`, `QuantileTypeType1` … `QuantileTypeType9` | Hyndman-Fan quantile choice; Nine quantile constants |
 | `QuantileType::from_number` | `QuantileTypeFromNumber` | Returns (option, bool), false outside 1–9 |
 | `QuantileType::number` | `QuantileType.Number` | Returns 1–9, or 0 for an invalid Go value |
-| `Bias` | `Bias` | Moment normalization |
-| `Bias::Biased`, `Bias::Corrected` | `BiasBiased`, `BiasCorrected` | Population or corrected moments |
-| `TieMethod` | `TieMethod` | Rank tie handling |
-| `TieMethod::Average`, `Min`, `Max`, `Dense`, `Ordinal` | `TieMethodAverage`, `TieMethodMin`, `TieMethodMax`, `TieMethodDense`, `TieMethodOrdinal` | Rank rules |
-| `Alternative` | `Alternative` | Alternative hypothesis |
-| `Alternative::TwoSided`, `Less`, `Greater` | `AlternativeTwoSided`, `AlternativeLess`, `AlternativeGreater` | Tail choices |
-| `Method` | `Method` | Rank-test algorithm |
-| `Method::Exact`, `Asymptotic` | `MethodExact`, `MethodAsymptotic` | Exact distribution or normal approximation |
-| `ZeroMethod` | `ZeroMethod` | Wilcoxon zero handling |
-| `ZeroMethod::Wilcox`, `Pratt`, `Zsplit` | `ZeroMethodWilcox`, `ZeroMethodPratt`, `ZeroMethodZsplit` | Drop, omit ranks, or split ranks |
+| `Bias`, `Bias::Biased`, `Bias::Corrected` | `Bias`, `BiasBiased`, `BiasCorrected` | Moment normalization; Population or corrected moments |
+| `TieMethod`, `TieMethod::Average`, `Min`, `Max`, `Dense`, `Ordinal` | `TieMethod`, `TieMethodAverage`, `TieMethodMin`, `TieMethodMax`, `TieMethodDense`, `TieMethodOrdinal` | Rank tie handling; Rank rules |
+| `Alternative`, `Alternative::TwoSided`, `Less`, `Greater` | `Alternative`, `AlternativeTwoSided`, `AlternativeLess`, `AlternativeGreater` | Alternative hypothesis; Tail choices |
+| `Method`, `Method::Exact`, `Asymptotic` | `Method`, `MethodExact`, `MethodAsymptotic` | Rank-test algorithm; Exact distribution or normal approximation |
+| `ZeroMethod`, `ZeroMethod::Wilcox`, `Pratt`, `Zsplit` | `ZeroMethod`, `ZeroMethodWilcox`, `ZeroMethodPratt`, `ZeroMethodZsplit` | Wilcoxon zero handling; Drop, omit ranks, or split ranks |
 | `Error` | `error` | Go error interface |
 | `Error::InvalidInput { name, reason }` | `*InvalidInputError { Name, Reason }`, `ErrInvalidInput` | Invalid argument |
 | `Error::NoValue { reason }` | `*NoValueError { Reason }`, `ErrNoValue` | Valid inputs without a finite result |
@@ -117,10 +104,7 @@ All six option types implement `String()`. Go uses `int` for slice indexes, incl
 
 The two sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is(err, stats.ErrInvalidInput)` or `errors.Is(err, stats.ErrNoValue)` to classify an error, including one wrapped with `%w`. Use `errors.As` with a `*stats.InvalidInputError` or `*stats.NoValueError` variable to read its fields. The checked error example below shows both operations.
 
-`InvalidInputError` exposes `Name` and `Reason`; `NoValueError` exposes `Reason`. Their `Error()` strings match the Rust `Display` texts exactly:
-
-- `invalid input {name}: {reason}`
-- `no value: {reason}`
+`InvalidInputError` exposes `Name` and `Reason`; `NoValueError` exposes `Reason`. Their `Error()` strings match the Rust `Display` texts exactly: `invalid input {name}: {reason}` and `no value: {reason}`.
 
 Invalid data, probabilities, weights, counts, or short buffers produce invalid input errors. Zero variance for a correlation or an overflowing finite result produces no value. Fisher odds estimates and bounds may legitimately be infinite or NaN at boundary tables; consult the function comments.
 
@@ -128,9 +112,7 @@ Invalid data, probabilities, weights, counts, or short buffers produce invalid i
 
 The Go functions take the steps of the Rust code. Go’s `math` transcendental functions are not the Rust `libm` algorithms. Go also computes the float32 transcendental operations in float64 and then narrows the result. A Go result can differ from Rust in the last bits: results are not promised to be bit-identical.
 
-The Go tests hold every replayed result within the tolerance of its fixture row, using the same bounds as the Rust tests: |y−o| ≤ k·eps·scale. Route X also checks
-|y−x| ≤ k·eps·scale + |x−o| where a reference is present. The fixture row defines
-k and scale; eps is 2⁻²³ or 2⁻⁵² for the selected width.
+The Go tests hold every replayed result within the tolerance of its fixture row, using the same bounds as the Rust tests: |y−o| ≤ k·eps·scale. Route X also checks |y−x| ≤ k·eps·scale + |x−o| where a reference is present. The fixture row defines k and scale; eps is 2⁻²³ or 2⁻⁵² for the selected width.
 
 Products that feed a sum are written `T(x*y) + z` so no architecture fuses them into an FMA. The explicit type conversion forces the product’s rounding. This rule does not remove deliberate `math.FMA` calls used for exact product residuals. Quantile jumps and trimmed cut counts follow the exact binary probability product. Sn and Qn use asymptotic consistency constants, without small-sample corrections.
 
@@ -159,11 +141,7 @@ done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 ```
 
-The linux/s390x target checks a big-endian build. These are compile checks; target executables are not run. Focused document and example checks are:
-
-```sh
-cd go && go test -race -run "Example|Docs" -v ./...
-```
+The linux/s390x target checks a big-endian build; target executables are not run. Focused checks: `cd go && go test -race -run "Example|Docs" -v ./...`.
 
 ## Example
 

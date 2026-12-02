@@ -49,32 +49,19 @@ func docsMismatch(doc, want string) string {
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	doc := docsRead(t, "../docs/go.md")
 	source := docsRead(t, "example_test.go")
-	pattern := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n(.*?)^\}`)
+	pattern := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n\t// docs:start\n(.*?)\t// docs:end\n\n\t// Output:\n(.*?)^\}`)
+	matches := pattern.FindAllStringSubmatch(source, -1)
+	if len(matches) != 2 {
+		t.Fatalf("got %d marked examples with Output blocks, want 2", len(matches))
+	}
 	var outputs []string
-	marked := 0
-	for _, match := range pattern.FindAllStringSubmatch(source, -1) {
-		_, body, ok := strings.Cut(match[2], "\t// docs:start\n")
-		if !ok {
-			continue
-		}
-		code, tail, ok := strings.Cut(body, "\t// docs:end\n")
-		if !ok {
-			t.Fatalf("%s: missing docs:end", match[1])
-		}
-		marked++
-		code = strings.TrimPrefix(strings.ReplaceAll(code, "\n\t", "\n"), "\t")
+	for _, match := range matches {
+		code := strings.TrimPrefix(strings.ReplaceAll(match[2], "\n\t", "\n"), "\t")
 		if !strings.Contains(doc, "```go\n"+code+"```") {
 			t.Errorf("%s: marked code differs from docs/go.md", match[1])
 		}
-		_, output, ok := strings.Cut(tail, "\t// Output:\n")
-		if !ok {
-			t.Fatalf("%s: missing Output", match[1])
-		}
-		output = strings.TrimPrefix(strings.ReplaceAll(output, "\n\t// ", "\n"), "\t// ")
+		output := strings.TrimPrefix(strings.ReplaceAll(match[3], "\n\t// ", "\n"), "\t// ")
 		outputs = append(outputs, strings.TrimSuffix(output, "\n"))
-	}
-	if marked != 2 {
-		t.Fatalf("got %d marked examples, want 2", marked)
 	}
 	if issue := docsMismatch(doc, strings.Join(outputs, "\n")); issue != "" {
 		t.Error(issue)
