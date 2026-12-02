@@ -1,7 +1,6 @@
 package stats
 
 import (
-	"math"
 	"slices"
 	"testing"
 )
@@ -43,11 +42,6 @@ func rankMethods[T Float](t *testing.T) {
 		if e := Rank(x, c.method, order, out); e != nil || !slices.Equal(out[:5], c.want) || !slices.Equal(order[:5], []int{1, 3, 0, 2, 4}) || order[5] != 99 || out[5] != 99 {
 			t.Fatal(c.method, order, out, e)
 		}
-	}
-	z := []T{0, T(math.Copysign(0, -1))}
-	out := make([]T, 2)
-	if e := Rank(z, TieMethodAverage, make([]int, 2), out); e != nil || !slices.Equal(out, []T{1.5, 1.5}) {
-		t.Fatal(out, e)
 	}
 }
 

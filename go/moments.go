@@ -3,50 +3,23 @@ package stats
 import "slices"
 
 // Mean returns m0 + sum(x-m0)/n, where m0=sum(x)/n, in the data unit.
-// InvalidInputError identifies nonfinite, empty, or inexact-length data;
-// NoValueError indicates a nonfinite result.
+// InvalidInputError names invalid data; NoValueError means a nonfinite result.
 func Mean[T Float](data []T) (T, error) {
 	n, err := checkData("data", data, 1)
 	if err != nil {
 		return 0, err
 	}
-	return finiteValue(momentCenter(data, n))
-}
-
-func momentCenter[T Float](data []T, n T) T {
-	return weightedCenter(data, nil, n)
+	return finiteValue(weightedCenter(data, nil, n))
 }
 
 func constantData[T Float](data []T) bool {
 	return len(data) > 0 && slices.IndexFunc(data, func(x T) bool { return x != data[0] }) < 0
 }
 
-// Variance returns (sum(d²)-sum(d)²/n)/D, where d=x-Mean(data) and
-// D is n (biased) or n-1 (corrected), in squared data units.
-// InvalidInputError identifies invalid data (minimum length 1, corrected 2);
-// NoValueError indicates a nonfinite result.
+// Variance returns (sum(d²)-sum(d)²/n)/D in squared data units, d=x-mean;
+// D=n (biased) or n-1 (corrected). Errors follow Mean; corrected needs n>=2.
 func Variance[T Float](data []T, bias Bias) (T, error) {
 	return centralMoment(data, bias, 2)
-}
-
-func scaledMoments[T Float](data []T, n T) (T, T, T, error) {
-	if constantData(data) {
-		return 0, 0, 0, noValue("zero variance")
-	}
-	m := momentCenter(data, n)
-	var scale T
-	for _, x := range data {
-		scale = fmax(scale, abs(x-m))
-	}
-	var second, third, fourth sum[T]
-	for _, x := range data {
-		u := (x - m) / scale
-		square := u * u
-		second.add(square)
-		third.add(square * u)
-		fourth.add(square * square)
-	}
-	return second.value() / n, third.value() / n, fourth.value() / n, nil
 }
 
 // Skewness returns unitless g1=m3/m2^(3/2), corrected by sqrt(n*(n-1))/(n-2).
@@ -70,11 +43,14 @@ func centralMoment[T Float](data []T, bias Bias, degree int) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	if degree == 2 {
-		if constantData(data) {
+	if constantData(data) {
+		if degree == 2 {
 			return finiteValue(T(0))
 		}
-		m := momentCenter(data, n)
+		return 0, noValue("zero variance")
+	}
+	if degree == 2 {
+		m := weightedCenter(data, nil, n)
 		var squares, residual sum[T]
 		for _, x := range data {
 			d := x - m
@@ -88,10 +64,20 @@ func centralMoment[T Float](data []T, bias Bias, degree int) (T, error) {
 		}
 		return finiteValue((squares.value() - T(r*(r/n))) / denominator)
 	}
-	m2, m3, m4, err := scaledMoments(data, n)
-	if err != nil {
-		return 0, err
+	m := weightedCenter(data, nil, n)
+	var scale T
+	for _, x := range data {
+		scale = fmax(scale, abs(x-m))
 	}
+	var second, third, fourth sum[T]
+	for _, x := range data {
+		u := (x - m) / scale
+		square := u * u
+		second.add(square)
+		third.add(square * u)
+		fourth.add(square * square)
+	}
+	m2, m3, m4 := second.value()/n, third.value()/n, fourth.value()/n
 	if degree == 3 {
 		g1 := m3 / (m2 * sqrt(m2))
 		if bias == BiasCorrected {
@@ -148,7 +134,7 @@ func weightedCenter[T Float](data, weights []T, total T) T {
 
 // WeightedMean returns corrected sum(w*x)/W in data units, W=sum(w).
 // InvalidInputError checks data then weights (equal length, finite, nonnegative,
-// positive sum); NoValueError means nonfinite output. Zero weights are valid.
+// positive sum); NoValueError means nonfinite output.
 func WeightedMean[T Float](data, weights []T) (T, error) {
 	return weightedMoment(data, weights, 0)
 }
@@ -165,9 +151,8 @@ func WeightedVarianceFrequency[T Float](data, weights []T) (T, error) {
 	return weightedMoment(data, weights, 2)
 }
 
-// WeightedVarianceReliability returns sum(w*(x-mean)²)/(W-sum(w²)/W)
-// in squared data units. Errors follow WeightedMean; NoValueError also means
-// a nonpositive or nonfinite denominator. Inputs are unchanged.
+// WeightedVarianceReliability returns sum(w*(x-mean)²)/(W-sum(w²)/W) in squared
+// data units. Errors follow WeightedMean; NoValueError also means invalid denominator.
 func WeightedVarianceReliability[T Float](data, weights []T) (T, error) {
 	return weightedMoment(data, weights, 3)
 }

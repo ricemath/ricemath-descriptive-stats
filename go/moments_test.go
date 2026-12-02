@@ -1,9 +1,6 @@
 package stats
 
-import (
-	"math"
-	"testing"
-)
+import "testing"
 
 func replayMoments[T Float](t *testing.T) {
 	t.Helper()
@@ -29,6 +26,8 @@ func replayMoments[T Float](t *testing.T) {
 func TestMeanVarianceSkewnessKurtosisReplay(t *testing.T) {
 	t.Run("f64", replayMoments[float64])
 	t.Run("f32", replayMoments[float32])
+	t.Run("weighted_f64", func(t *testing.T) { weightedOracle[float64](t, "weighted_variance.tsv") })
+	t.Run("weighted_f32", func(t *testing.T) { weightedOracle[float32](t, "weighted_variance_f32.tsv") })
 }
 
 func weightedOracle[T Float](t *testing.T, file string) {
@@ -62,12 +61,12 @@ func weightedOracle[T Float](t *testing.T, file string) {
 			continue
 		}
 		oracle, scale := num(c[4]), num(c[5])
-		if err != nil || !within(math.Abs(float64(got)-oracle), num(c[6])*float64(epsilon[T]())*scale) {
+		if err != nil || !within(abs(float64(got)-oracle), num(c[6])*float64(epsilon[T]())*scale) {
 			t.Errorf("%v: %v %v", c, got, err)
 		}
 		if c[7] != "-" {
 			external[i]++
-			if !within(math.Abs(num(c[7])-oracle), 1e-6*scale) {
+			if !within(abs(num(c[7])-oracle), 1e-6*scale) {
 				t.Errorf("external: %v", c)
 			}
 		}
@@ -76,9 +75,4 @@ func weightedOracle[T Float](t *testing.T, file string) {
 	if counts != [2]int{22, 22} || failures != [2]int{11, 11} || external[0] < 6 || external[1] < 6 {
 		t.Fatal("replay counts")
 	}
-}
-
-func TestWeightedVarianceOracleAndErrors(t *testing.T) {
-	t.Run("f64", func(t *testing.T) { weightedOracle[float64](t, "weighted_variance.tsv") })
-	t.Run("f32", func(t *testing.T) { weightedOracle[float32](t, "weighted_variance_f32.tsv") })
 }

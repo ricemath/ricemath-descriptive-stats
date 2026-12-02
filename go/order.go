@@ -5,9 +5,8 @@ import (
 	"slices"
 )
 
-// SortValues sorts data ascending in place in IEEE total order (-0 before +0),
-// preserving data units. InvalidInputError names data for nonfinite values or
-// an inexact length; invalid data is unchanged. Empty data is valid.
+// SortValues sorts in place in IEEE total order (-0 before +0), keeping data units.
+// InvalidInputError names nonfinite or inexact-length data; empty data is valid.
 func SortValues[T Float](data []T) error {
 	if _, err := checkData("data", data, 0); err != nil {
 		return err
@@ -16,9 +15,8 @@ func SortValues[T Float](data []T) error {
 	return nil
 }
 
-// Median sorts data in place and returns the middle value, or the midpoint of
-// the two middle values, in data units. InvalidInputError names data for empty,
-// nonfinite, or inexact-length data; invalid data is unchanged.
+// Median sorts in place and returns the middle value or midpoint in data units.
+// InvalidInputError names empty, nonfinite, or inexact-length data.
 func Median[T Float](data []T) (T, error) {
 	if _, err := checkData("data", data, 1); err != nil {
 		return 0, err
@@ -33,10 +31,8 @@ func Median[T Float](data []T) (T, error) {
 
 // Rank writes unitless ranks starting at one into out, using method for ties:
 // average=(first+last)/2, min=first, max=last, dense=group number, ordinal=position.
-// Equal values (including signed zeros) tie, with ordinal ties in input order.
-// It writes sorted input indices into order, leaving data and excess storage
-// unchanged. InvalidInputError checks data first (finite, nonempty, exact length),
-// then order, then out (each at least len(data)).
+// Equal values tie; ordinal ties keep input order. Data and excess storage stay unchanged.
+// InvalidInputError checks data first, then order, then out (each at least len(data)).
 func Rank[T Float](data []T, method TieMethod, order []int, out []T) error {
 	if _, err := checkData("data", data, 1); err != nil {
 		return err
@@ -61,14 +57,12 @@ func Rank[T Float](data []T, method TieMethod, order []int, out []T) error {
 		}
 		dense++
 		first, last := T(start)+1, T(end)
-		ordinal := first
-		for _, i := range order[start:end] {
-			ranks := [...]T{(first + last) * 0.5, first, last, dense, ordinal}
+		for j, i := range order[start:end] {
+			ranks := [...]T{(first + last) * 0.5, first, last, dense, first + T(j)}
 			out[i] = 0
 			if method >= TieMethodAverage && method <= TieMethodOrdinal {
 				out[i] = ranks[method]
 			}
-			ordinal++
 		}
 		start = end
 	}
