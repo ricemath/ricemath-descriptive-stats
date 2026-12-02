@@ -90,7 +90,7 @@ fn oracle_and_errors_f32() {
     replay::<f32>(include_str!("data/kendall_merge_f32.tsv"));
 }
 #[test]
-fn count_limit_and_validation_order() {
+fn count_limit() {
     let x = vec![1.0_f32; 5794];
     assert!(matches!(
         kendall_tau_b_merge(&x, &x, &mut []),

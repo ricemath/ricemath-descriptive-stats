@@ -22,6 +22,6 @@ validation:
     what: "Given each successful fixture, when oracle_and_errors_f64/f32 replay scipy.stats.kendalltau(variant='b'), then all 14 external values agree within 1e-6 |o|"
     test: tests/kendall_merge.rs
   - route: P
-    what: "Given seeded tied samples through n 2000, when properties_f64/f32 compare both algorithms, then results are bit equal, swapping inputs preserves tau, negating y negates tau, inputs and extra scratch are unchanged; count_limit_and_validation_order checks rejection before sorting"
+    what: "Given seeded tied samples through n 2000, when properties_f64/f32 compare both algorithms, then results are bit equal, swapping inputs preserves tau, negating y negates tau, inputs and extra scratch are unchanged; count_limit checks rejection before sorting"
     test: tests/kendall_merge.rs
 types: [f32, f64]
