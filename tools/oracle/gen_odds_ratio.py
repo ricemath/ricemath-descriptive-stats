@@ -1,7 +1,7 @@
 """Generate conditional odds ratio references without calling the Rust implementation."""
 
 import argparse
-import datetime
+import datetime as dt
 import math
 import pathlib
 import platform
@@ -18,7 +18,9 @@ TABLES = [(8, 2, 1, 5), (1, 9, 11, 3), (3, 3, 3, 3), (0, 2, 3, 4),
           (0, 0, 2, 3), (0, 0, 0, 0)]
 
 
-def reference(table, tail=None, target=0):
+def reference(
+    table: tuple[int, int, int, int], *, tail: bool | None = None, target: mp.mpf = mp.mpf(0),
+) -> tuple[mp.mpf, mp.mpf]:
     """Solve an exact-weight expectation or inclusive tail at 60 digits."""
     a, b, c, d = table
     r1, r2, c1 = a + b, c + d, a + c
@@ -34,7 +36,7 @@ def reference(table, tail=None, target=0):
     values = [t if tail is None else int(t >= a if tail else t <= a) for t in counts]
     target = mp.mpf(a if tail is None else target)
 
-    def moments(theta):
+    def moments(theta: mp.mpf) -> tuple[mp.mpf, mp.mpf]:
         """Return F and dF/dlog(psi) from independent exact weights."""
         psi = mp.exp(theta)
         power = mp.mpf(1)
@@ -57,7 +59,25 @@ def reference(table, tail=None, target=0):
     return result, abs(result * condition * target / moments(root)[1])
 
 
-def generate(date, single):
+def encode(
+    function: str, cells: tuple[int, int, int, int], confidence: float, alternative: str,
+    outputs: list[tuple[mp.mpf, mp.mpf]], xs: list[float],
+) -> str:
+    """Check scipy values and serialize one reference row."""
+    for (value, bound), x in zip(outputs, xs, strict=True):
+        assert (mp.isnan(value) and math.isnan(x)) or value == x or (
+            mp.isfinite(value) and abs(value - x) <= mp.mpf("1e-6") * bound)
+    fields = [function, *map(str, cells), repr(confidence), alternative, "ok"]
+    fields += [mp.nstr(v, 62) for pair in outputs for v in pair]
+    if len(outputs) == 1:
+        fields += ["nan", "1"]
+    fields += [repr(float(x)) for x in xs]
+    if len(xs) == 1:
+        fields += ["nan"]
+    return "\t".join(fields)
+
+
+def generate(date: dt.date, *, single: bool) -> None:
     """Write both functions, oracle bounds, scipy checks and error cases."""
     rows = []
     for index, cells in enumerate(TABLES):
@@ -71,7 +91,7 @@ def generate(date, single):
         estimate, scale = reference(cells)
         interval = external.confidence_interval(confidence_level=confidence,
                                                 alternative=alternative)
-        bounds = [reference(cells, True, alpha), reference(cells, False, alpha)]
+        bounds = [reference(cells, tail=True, target=alpha), reference(cells, tail=False, target=alpha)]
         if alternative == "less":
             bounds[0] = mp.mpf(0), mp.mpf(1)
         if alternative == "greater":
@@ -79,42 +99,31 @@ def generate(date, single):
         for function, outputs in (("fisher_conditional_odds_ratio", [(estimate, scale)]),
                                   ("fisher_odds_ratio_interval", bounds)):
             xs = [external.statistic] if len(outputs) == 1 else list(interval)
-            for (value, bound), x in zip(outputs, xs, strict=True):
-                assert (mp.isnan(value) and math.isnan(x)) or value == x or (
-                    mp.isfinite(value) and abs(value - x) <= mp.mpf("1e-6") * bound)
-            fields = [function, *map(str, cells), repr(confidence), alternative, "ok"]
-            fields += [mp.nstr(v, 62) for pair in outputs for v in pair]
-            if len(outputs) == 1:
-                fields += ["nan", "1"]
-            fields += [repr(float(x)) for x in xs]
-            if len(xs) == 1:
-                fields += ["nan"]
-            rows.append("\t".join(fields))
+            rows.append(encode(function, cells, confidence, alternative, outputs, xs))
     limit = 1 << (24 if single else 53)
     for function in ("fisher_conditional_odds_ratio", "fisher_odds_ratio_interval"):
         errors = [(limit, 0, 0, 0), ((1 << 64) - 1, 1, 0, 0)]
-        for cells in errors:
-            rows.append("\t".join([function, *map(str, cells), "0.95", "less", "table",
-                                   "nan", "1", "nan", "1", "nan", "nan"]))
-    for confidence in ("0", "1", "nan"):
-        rows.append("\t".join(["fisher_odds_ratio_interval", "1", "2", "3", "4",
-                               confidence, "less", "confidence", "nan", "1", "nan", "1",
-                               "nan", "nan"]))
+        rows.extend("\t".join([function, *map(str, cells), "0.95", "less", "table",
+                               "nan", "1", "nan", "1", "nan", "nan"]) for cells in errors)
+    rows.extend(f"fisher_odds_ratio_interval\t1\t2\t3\t4\t{confidence}\tless\tconfidence"
+                "\tnan\t1\tnan\t1\tnan\tnan" for confidence in ("0", "1", "nan"))
     header = (f"# gen_odds_ratio.py v1; date={date}; Python={platform.python_version()}; "
               f"mpmath={mp.__version__}; numpy={np.__version__}; scipy={scipy.__version__}\n"
-              "# O: exact integer weights, mpmath findroot at 60 digits; X: scipy conditional odds_ratio\n"
+              "# O: exact integer weights, mpmath findroot at 60 digits; "
+              "X: scipy conditional odds_ratio\n"
               "# bound: k=64, eps=type epsilon, scale=|o|(1+sum|ln Gamma|)*|F|/|dF/dln psi|\n"
               "# F is the mean or inclusive tail; nine factorials: a,b,c,d,r1,r2,c1,c2,N\n"
-              "# function a b c d confidence alternative error o scale lower_or_upper scale x x_upper\n")
+              "# function a b c d confidence alternative error o scale "
+              "upper upper_scale x x_upper\n")
     path = ROOT / "tests" / "data" / ("odds_ratio_f32.tsv" if single else "odds_ratio.tsv")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
 
 
-def main():
+def main() -> None:
     """Require an explicit generation date for reproducibility."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", type=datetime.date.fromisoformat, required=True)
+    parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     args = parser.parse_args()
     generate(args.date, single=False)
     generate(args.date, single=True)
