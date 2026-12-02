@@ -289,7 +289,10 @@ pub fn weighted_median<T: Float>(data: &mut [T], weights: &mut [T]) -> Result<T,
 /// Validate the matching weights and their positive finite compensated total.
 fn check_weights<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     if weights.len() != data.len() || weights.iter().any(|w| !w.is_finite() || *w < T::ZERO) {
-        return Err(invalid("weights", "must match data and be finite and nonnegative"));
+        return Err(invalid(
+            "weights",
+            "must match data and be finite and nonnegative",
+        ));
     }
     let mut sum = Sum::new();
     for &w in weights {
