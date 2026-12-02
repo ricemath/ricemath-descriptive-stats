@@ -4,16 +4,16 @@
 
 Every public Rust statistics function has a pure Go port. The package is not published.
 
-| Part | Work | Status |
-|---|---|---|
-| 1 | Module, float support, options, errors, fixtures | done |
-| 2 | Order statistics | done |
-| 3 | Quantiles | done |
-| 4 | Moments | done |
-| 5 | Robust location and Mann-Whitney | done |
-| 6 | Correlation and Fisher tests | done |
-| 7 | Robust scale and Wilcoxon | done |
-| 8 | Document, checked examples, README link | done |
+| Part | Status |
+|---|---|
+| 1 | done |
+| 2 | done |
+| 3 | done |
+| 4 | done |
+| 5 | done |
+| 6 | done |
+| 7 | done |
+| 8 | done |
 
 ## Use
 
