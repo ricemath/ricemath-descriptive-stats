@@ -320,10 +320,18 @@ pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
 pub fn kendall_tau_b_merge<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_pair(x, y)?;
     let n = x.len();
-    let (a, b) = if n % 2 == 0 { (n / 2, n - 1) } else { (n, (n - 1) / 2) };
-    let pairs = a.checked_mul(b).and_then(count_of::<T>)
+    let (a, b) = if n % 2 == 0 {
+        (n / 2, n - 1)
+    } else {
+        (n, (n - 1) / 2)
+    };
+    let pairs = a
+        .checked_mul(b)
+        .and_then(count_of::<T>)
         .ok_or_else(|| invalid("x", "pair count is not exact in this type"))?;
-    let need = n.checked_mul(3).ok_or_else(|| invalid("scratch", "length overflow"))?;
+    let need = n
+        .checked_mul(3)
+        .ok_or_else(|| invalid("scratch", "length overflow"))?;
     check_len("scratch", scratch.len(), need)?;
     let (sx, rest) = scratch.split_at_mut(n);
     let (sy, rest) = rest.split_at_mut(n);
@@ -370,7 +378,9 @@ fn pair_sift<T: Float>(x: &mut [T], y: &mut [T], mut root: usize, end: usize) {
         if child + 1 < end && pair_less(x, y, child, child + 1) {
             child += 1;
         }
-        if !pair_less(x, y, root, child) { break; }
+        if !pair_less(x, y, root, child) {
+            break;
+        }
         x.swap(root, child);
         y.swap(root, child);
         root = child;
@@ -378,7 +388,9 @@ fn pair_sift<T: Float>(x: &mut [T], y: &mut [T], mut root: usize, end: usize) {
 }
 
 fn pair_sort<T: Float>(x: &mut [T], y: &mut [T]) {
-    for root in (0..x.len() / 2).rev() { pair_sift(x, y, root, x.len()); }
+    for root in (0..x.len() / 2).rev() {
+        pair_sift(x, y, root, x.len());
+    }
     for end in (1..x.len()).rev() {
         x.swap(0, end);
         y.swap(0, end);
@@ -401,7 +413,11 @@ fn merge_inversions<T: Float>(values: &mut [T], buffer: &mut [T]) -> T {
                 *slot = if take_right {
                     inversions = inversions + count_of::<T>(left.len()).unwrap_or(T::NAN);
                     right.next()
-                } else { left.next() }.copied().unwrap_or(T::NAN);
+                } else {
+                    left.next()
+                }
+                .copied()
+                .unwrap_or(T::NAN);
             }
         }
         values.copy_from_slice(buffer);
