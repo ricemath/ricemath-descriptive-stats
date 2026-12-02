@@ -3,15 +3,15 @@
 import argparse
 import datetime as dt
 import math
+from importlib import import_module
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
-import scipy
-from scipy.stats.contingency import odds_ratio
 
-mp.mp.dps = 60
+mp = import_module("mpmath")
+scipy = import_module("scipy")
+odds_ratio = import_module("scipy.stats.contingency").odds_ratio
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TABLES = [(8, 2, 1, 5), (1, 9, 11, 3), (3, 3, 3, 3), (0, 2, 3, 4),
           (2, 0, 3, 4), (2, 3, 0, 4), (2, 3, 4, 0), (250, 250, 250, 250),
@@ -70,7 +70,7 @@ def encode(
     fields += [mp.nstr(v, 62) for pair in outputs for v in pair]
     if len(outputs) == 1:
         fields += ["nan", "1"]
-    fields += [repr(float(x)) for x in xs]
+    fields += [repr(x) for x in xs]
     if len(xs) == 1:
         fields += ["nan"]
     return "\t".join(fields)
@@ -126,8 +126,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     args = parser.parse_args()
-    generate(args.date, single=False)
-    generate(args.date, single=True)
+    with mp.workdps(60):
+        generate(args.date, single=False)
+        generate(args.date, single=True)
 
 
 if __name__ == "__main__":
