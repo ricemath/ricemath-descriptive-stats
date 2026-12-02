@@ -33,4 +33,7 @@ validation:
   - route: P
     what: "proportion 0 gives the mean; a shift and a scale move each estimate; a symmetric sample gives its centre; an outlier moved far does not change the trimmed mean (k >= 1) or the Hodges-Lehmann estimate by more than the data gap"
     test: tests/location.rs
+  - source: "Hodges and Lehmann (1963). Estimates of location based on rank tests (paper; not read)"
+    locator: "missing"
+    read: none
 types: [f32, f64]
