@@ -312,6 +312,12 @@ func TestReplayGuard(t *testing.T) {
 	}); len(f) != 0 {
 		t.Fatal(f)
 	}
+	if v, ok := tst(TestResult[float64]{Statistic: 1, PValue: 2}).field("p_value"); !ok || v != 2 {
+		t.Fatal("test result field")
+	}
+	if _, ok := val(1.0).field("p_value"); ok {
+		t.Fatal("a number has no p_value field")
+	}
 	if rows, _, _, _ := replayRows(t, "no_such_function", wrong); rows != 0 {
 		t.Fatal("a missing function must have no rows")
 	}
