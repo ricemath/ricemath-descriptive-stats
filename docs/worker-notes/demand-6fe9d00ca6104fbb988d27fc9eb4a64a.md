@@ -5,3 +5,4 @@ Only the required worker notes are outside the assigned Go file set; no Git writ
 Read the Rust algorithms, fixture headers, and Go replay helpers; the packet row counts exclude error rows, so tests will assert actual total and error counts separately.
 - 2026-12-02T19:01:55Z launcher: no commit for 61 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-6fe9d00ca6104fbb988d27fc9eb4a64a.md.
 Added replay and property tests before implementation; checking the missing-symbol failure, then porting the fixed-margin ratios and Gaussian-binomial recurrence without dependencies.
+The tests failed on the expected undefined public functions before code was added. Implemented all four ports in 687 formatted lines including tests; focused race tests are running.
