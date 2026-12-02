@@ -18,13 +18,13 @@ fn call<T: Float>(
 
 fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
     let mut counts = [0; 4];
-    for line in text.lines().filter(|l| !l.starts_with("#")) {
-        let c: Vec<_> = line.split("\t").collect();
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let c: Vec<_> = line.split('\t').collect();
         let [f, alt, xs, ys, room, error, r, p, scale, k, external] = c.as_slice() else {
             return Err("row shape".into());
         };
         let parse = |s: &str| -> Result<Vec<T>, core::num::ParseFloatError> {
-            s.split(",")
+            s.split(',')
                 .filter(|v| !v.is_empty())
                 .map(|v| v.parse::<f64>().map(T::from_f64))
                 .collect()
@@ -48,7 +48,7 @@ fn replay<T: Float>(text: &str) -> Result<(), Box<dyn core::error::Error>> {
         }
         *counts.get_mut(index).ok_or("count")? += 1;
         let result = result?;
-        let expected = p.parse::<f64>()?;
+        let expected = T::from_f64(p.parse::<f64>()?).to_f64();
         let scale = scale.parse::<f64>()?;
         let bound = k.parse::<f64>()? * T::EPSILON.to_f64() * scale;
         assert!(
