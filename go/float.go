@@ -15,6 +15,7 @@ func epsilon[T Float]() T {
 	return 0x1p-52
 }
 func fromF64[T Float](v float64) T { return T(v) }
+func toF64[T Float](v T) float64   { return float64(v) }
 func fmin[T Float](x, y T) T {
 	if x < y {
 		return x
@@ -41,10 +42,13 @@ func lnGamma[T Float](x T) T {
 	return T(v)
 }
 
-// Widening preserves the IEEE total order, including float32 NaN payloads.
+// Transform the original bits to signed sortable keys, preserving NaN payloads.
 func totalCmp[T Float](x, y T) int {
 	key := func(v T) int64 {
 		bits := int64(math.Float64bits(float64(v)))
+		if is32[T]() {
+			bits = int64(int32(math.Float32bits(float32(v)))) << 32
+		}
 		if bits < 0 {
 			bits ^= math.MaxInt64
 		}

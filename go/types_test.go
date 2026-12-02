@@ -47,6 +47,9 @@ func TestTestResultFloatHelpers(t *testing.T) {
 	if !is32[named32]() || is32[float64]() {
 		t.Fatal("precision detection")
 	}
+	if totalCmp(math.Float32frombits(0x7f800002), math.Float32frombits(0x7fc00001)) >= 0 || toF64(float32(0.5)) != 0.5 {
+		t.Fatal("NaN payload order or widening")
+	}
 }
 
 func testFloatHelpers[T Float](t *testing.T) {
