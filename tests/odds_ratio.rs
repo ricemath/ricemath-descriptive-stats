@@ -1,6 +1,8 @@
 //! Conditional odds ratio replay and interval properties.
 mod common;
-use ricemath_stats::fisher::{fisher_conditional_odds_ratio, fisher_odds_ratio_interval};
+use ricemath_stats::fisher::{
+    fisher_conditional_odds_ratio, fisher_exact, fisher_odds_ratio_interval,
+};
 use ricemath_stats::{Alternative, Error, Float};
 
 fn properties<T: Float>() -> Result<(), Error> {
@@ -42,11 +44,9 @@ fn properties<T: Float>() -> Result<(), Error> {
 fn existing_fisher_replay() {
     assert_eq!(
         common::replay::<f64, _>("fisher_exact", |_, _, a| {
-            ricemath_stats::fisher::fisher_exact(
-                std::array::from_fn(|r| std::array::from_fn(|c| common::count(a[2 * r + c]))),
-                common::alternative(a[4]),
-            )
-            .map(common::Out::from)
+            let table =
+                std::array::from_fn(|r| std::array::from_fn(|c| common::count(a[2 * r + c])));
+            fisher_exact(table, common::alternative(a[4])).map(common::Out::from)
         }),
         (76, 3)
     );
