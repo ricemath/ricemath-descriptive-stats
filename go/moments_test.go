@@ -43,16 +43,12 @@ func weightedOracle[T Float](t *testing.T, file string) {
 			}
 		}
 		x, w := parseList[T](c[1]), parseList[T](c[2])
-		i := 0
-		f := WeightedVarianceFrequency[T]
-		if c[0] == "weighted_variance_reliability" {
-			i = 1
-			f = WeightedVarianceReliability[T]
-		} else if c[0] != "weighted_variance_frequency" {
+		i, ok := map[string]int{"weighted_variance_frequency": 0, "weighted_variance_reliability": 1}[c[0]]
+		if !ok {
 			t.Fatalf("function: %s", c[0])
 		}
 		counts[i]++
-		got, err := f(x, w)
+		got, err := []func([]T, []T) (T, error){WeightedVarianceFrequency[T], WeightedVarianceReliability[T]}[i](x, w)
 		if c[3] != "-" {
 			failures[i]++
 			if !errorOK(c[3], err) {
