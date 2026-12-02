@@ -36,7 +36,7 @@
 //! formed in float64, so they differ from the exact `k` at some proportions; the generator
 //! dropped those values), numpy median of the Walsh averages.
 
-use crate::error::{Error, check_data, check_len, check_proportion, invalid, value};
+use crate::error::{Error, check_data, check_len, check_proportion, invalid, no_value, value};
 use crate::float::Float;
 use crate::order::{median, sort_values};
 use crate::support::{Sum, floor_product, midpoint};
@@ -144,6 +144,44 @@ pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Erro
         for &y in data.iter().skip(i) {
             if let Some(slot) = output.next() {
                 *slot = midpoint(x, y);
+            }
+        }
+    }
+    median(work)
+}
+
+/// The median of all pairwise differences `x[i] - y[j]`.
+///
+/// Requires nonempty finite samples with exactly countable lengths. Writes and sorts the
+/// first `x.len() * y.len()` elements of caller `scratch`; the samples remain unchanged.
+/// The sign is positive when values in `x` lie above values in `y`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"x"` or `"y"` for invalid samples or count, then
+/// `"scratch"` when scratch is too short. [`Error::NoValue`] indicates an overflowing
+/// difference or nonfinite median.
+pub fn hodges_lehmann_shift<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
+    check_data("x", x, 1)?;
+    check_data("y", y, 1)?;
+    let need = x
+        .len()
+        .checked_mul(y.len())
+        .ok_or_else(|| invalid("x", "difference count overflows"))?;
+    if crate::support::count_of::<T>(need).is_none() {
+        return Err(invalid("x", "difference count is not exact in this type"));
+    }
+    check_len("scratch", scratch.len(), need)?;
+    let work = scratch.get_mut(..need).unwrap_or_default();
+    let mut output = work.iter_mut();
+    for &a in x {
+        for &b in y {
+            if let Some(slot) = output.next() {
+                let difference = a - b;
+                if !difference.is_finite() {
+                    return Err(no_value("difference above the type range"));
+                }
+                *slot = difference;
             }
         }
     }
