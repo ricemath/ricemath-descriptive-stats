@@ -92,52 +92,33 @@ fn replay<T: Float>(data: &str) {
     let mut counts = [0; 4];
     for line in data.lines().filter(|line| !line.starts_with('#')) {
         let fields: Vec<_> = line.split('\t').collect();
-        let [
-            function,
-            a,
-            b,
-            c,
-            d,
-            confidence,
-            alternative,
-            error,
-            o,
-            scale,
-            upper,
-            upper_scale,
-            x,
-            x_upper,
-        ] = fields.as_slice()
-        else {
-            panic!("bad fixture row")
-        };
-        let table = [
-            [a.parse().unwrap(), b.parse().unwrap()],
-            [c.parse().unwrap(), d.parse().unwrap()],
-        ];
-        let alternative = match *alternative {
+        assert_eq!(fields.len(), 14);
+        let table = std::array::from_fn(|row| {
+            std::array::from_fn(|col| fields[1 + 2 * row + col].parse().unwrap())
+        });
+        let alternative = match fields[6] {
             "less" => Alternative::Less,
             "greater" => Alternative::Greater,
             _ => Alternative::TwoSided,
         };
-        let estimate_row = *function == "fisher_conditional_odds_ratio";
+        let estimate_row = fields[0] == "fisher_conditional_odds_ratio";
         let result = if estimate_row {
             counts[0] += 1;
             fisher_conditional_odds_ratio::<T>(table).map(|v| (v, T::NAN))
         } else {
-            assert_eq!(*function, "fisher_odds_ratio_interval");
+            assert_eq!(fields[0], "fisher_odds_ratio_interval");
             counts[1] += 1;
-            fisher_odds_ratio_interval(table, T::from_f64(confidence.parse().unwrap()), alternative)
+            fisher_odds_ratio_interval(table, T::from_f64(fields[5].parse().unwrap()), alternative)
         };
-        if *error == "ok" {
+        if fields[7] == "ok" {
             let (l, u) = result.unwrap();
-            check(l, o, scale, x);
+            check(l, fields[8], fields[9], fields[12]);
             if !estimate_row {
-                check(u, upper, upper_scale, x_upper);
+                check(u, fields[10], fields[11], fields[13]);
             }
         } else {
             counts[if estimate_row { 2 } else { 3 }] += 1;
-            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == *error));
+            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == fields[7]));
         }
     }
     assert_eq!(counts, [12, 15, 2, 5]);
