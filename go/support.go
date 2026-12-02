@@ -14,12 +14,12 @@ func maxOf[T Float]() T {
 }
 
 // countOf returns n as T when T holds it exactly (n < 2^24 for float32, 2^53 for float64).
-func countOf[T Float](n uint64) (T, bool) {
-	limit := uint64(1) << 53
+func countOf[T Float](n int) (T, bool) {
+	limit := int64(1) << 53
 	if is32[T]() {
-		limit = uint64(1) << 24
+		limit = int64(1) << 24
 	}
-	if n >= limit {
+	if n < 0 || int64(n) >= limit {
 		return 0, false
 	}
 	return T(n), true
@@ -68,8 +68,8 @@ func midpoint[T Float](a, b T) T {
 func sortedRank[T Float](sorted []T, v T) T {
 	below := sort.Search(len(sorted), func(i int) bool { return sorted[i] >= v })
 	upto := sort.Search(len(sorted), func(i int) bool { return sorted[i] > v })
-	b, okB := countOf[T](uint64(below))
-	u, okU := countOf[T](uint64(upto))
+	b, okB := countOf[T](below)
+	u, okU := countOf[T](upto)
 	if !okB || !okU {
 		return T(math.NaN())
 	}
