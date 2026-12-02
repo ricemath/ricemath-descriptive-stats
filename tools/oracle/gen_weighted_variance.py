@@ -5,30 +5,29 @@ import math
 import pathlib
 import platform
 from fractions import Fraction as Fr
+from importlib.metadata import version
 
-import mpmath
 import numpy as np
-import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def exact(x: list[Fr], w: list[Fr], form: str) -> tuple[Fr, Fr] | None:
     """Return the exact value and C9 scale, including data and weight derivatives."""
-    total = sum(w)
-    v2 = sum(v * v for v in w)
+    total = sum(w, Fr(0))
+    v2 = sum((v * v for v in w), Fr(0))
     den = total - 1 if form == "frequency" else total - v2 / total
     if den <= 0:
         return None
-    mean = sum(a * b for a, b in zip(x, w, strict=True)) / total
+    mean = sum((a * b for a, b in zip(x, w, strict=True)), Fr(0)) / total
     delta = [v - mean for v in x]
-    ss = sum(b * a * a for a, b in zip(delta, w, strict=True))
+    ss = sum((b * a * a for a, b in zip(delta, w, strict=True)), Fr(0))
     out = ss / den
     scale = abs(out)
     for xi, wi, di in zip(x, w, delta, strict=True):
         scale += abs(xi * 2 * wi * di / den)
-        derivative = Fr(1) if form == "frequency" else 1 - 2 * wi / total + v2 / total**2
-        scale += abs(wi * (di * di * den - ss * derivative) / den**2)
+        derivative = Fr(1) if form == "frequency" else 1 - 2 * wi / total + v2 / (total * total)
+        scale += abs(wi * (di * di * den - ss * derivative) / (den * den))
     return out, scale
 
 
@@ -67,8 +66,8 @@ def row(inputs: tuple[list[float], list[float]], form: str, bits: int) -> str:
         out, bound = result
         oracle, scale = repr(float(out)), repr(float(bound))
         if form == "reliability" or all(v.is_integer() for v in w):
-            kwargs = {"aweights" if form == "reliability" else "fweights": w}
-            val = float(np.cov(x, ddof=1, **kwargs))
+            val = float(np.cov(x, ddof=1, aweights=w) if form == "reliability"
+                        else np.cov(x, ddof=1, fweights=w))
             if math.isfinite(val) and abs(val - float(out)) <= 1e-6 * float(bound):
                 coarse = repr(val)
     slices = [",".join(map(repr, values)) or "-" for values in (x, w)]
@@ -85,8 +84,8 @@ def main() -> None:
     for bits in (64, 32):
         header = (
             "# gen_weighted_variance.py v1; "
-            f"Python {platform.python_version()}; mpmath {mpmath.__version__}; "
-            f"numpy {np.__version__}; scipy {scipy.__version__}; date {args.date}\n"
+            f"Python {platform.python_version()}; mpmath {version('mpmath')}; "
+            f"numpy {np.__version__}; scipy {version('scipy')}; date {args.date}\n"
             f"# f{bits}: |y-o| <= k eps scale; eps = 2^-{23 if bits == 32 else 52}; "
             "scale = |o| + sum |v do/dv| over data and weights (exact rational derivatives).\n"
             "# O: fractions of binary inputs; X: numpy.cov ddof=1, aweights reliability, "
