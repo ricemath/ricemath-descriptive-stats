@@ -1,0 +1,92 @@
+//! Conditional odds ratio replay and interval properties.
+#[path = "fisher.rs"]
+mod fisher;
+use ricemath_stats::Alternative::{Greater, Less, TwoSided};
+use ricemath_stats::fisher::{fisher_conditional_odds_ratio, fisher_odds_ratio_interval};
+use ricemath_stats::{Error, Float};
+
+fn properties<T: Float>() -> Result<(), Error> {
+    for table in [[[8, 2], [1, 5]], [[1, 9], [11, 3]], [[250; 2]; 2]] {
+        let estimate = fisher_conditional_odds_ratio::<T>(table)?;
+        let [[a, b], [c, d]] = table;
+        let swapped = [[c, d], [a, b]];
+        let close = |x: T, y: T| assert!((x * y - T::ONE).abs() <= T::from_f64(128.0) * T::EPSILON);
+        close(estimate, fisher_conditional_odds_ratio::<T>(swapped)?);
+        for alternative in [TwoSided, Less, Greater] {
+            let (lower, upper) = fisher_odds_ratio_interval(table, T::from_f64(0.95), alternative)?;
+            assert!(lower <= estimate && estimate <= upper);
+            let (l, u) = fisher_odds_ratio_interval(table, T::from_f64(0.99), alternative)?;
+            assert!(l <= lower && u >= upper);
+            if alternative == TwoSided {
+                let (l, u) = fisher_odds_ratio_interval(swapped, T::from_f64(0.95), alternative)?;
+                close(lower, u);
+                close(upper, l);
+            }
+        }
+    }
+    for confidence in [-1.0, 0.0, 1.0, f64::NAN, f64::INFINITY] {
+        let result = fisher_odds_ratio_interval([[1, 2], [3, 4]], T::from_f64(confidence), Less);
+        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == "confidence"));
+    }
+    Ok(())
+}
+
+fn check<T: Float>(got: T, oracle: &str, scale: &str, external: &str) {
+    let number = |s: &str| s.parse::<f64>().unwrap();
+    let (o, s, x) = (number(oracle), number(scale), number(external));
+    let (y, bound) = (got.to_f64(), 64.0 * T::EPSILON.to_f64() * s);
+    if o.is_finite() {
+        assert!((y - o).abs() <= bound, "{y} != {o}");
+        assert!((y - x).abs() <= bound + (o - x).abs());
+    } else {
+        assert!(y.to_bits() == o.to_bits() || (y.is_nan() && o.is_nan()));
+    }
+}
+
+fn replay<T: Float>(data: &str) {
+    let mut counts = [0; 4];
+    for line in data.lines().filter(|line| !line.starts_with('#')) {
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 14);
+        let table = core::array::from_fn(|row| {
+            core::array::from_fn(|col| fields[1 + 2 * row + col].parse().unwrap())
+        });
+        let alternative = match fields[6] {
+            "less" => Less,
+            "greater" => Greater,
+            _ => TwoSided,
+        };
+        let estimate_row = fields[0] == "fisher_conditional_odds_ratio";
+        let result = if estimate_row {
+            counts[0] += 1;
+            fisher_conditional_odds_ratio::<T>(table).map(|v| (v, T::NAN))
+        } else {
+            assert_eq!(fields[0], "fisher_odds_ratio_interval");
+            counts[1] += 1;
+            fisher_odds_ratio_interval(table, T::from_f64(fields[5].parse().unwrap()), alternative)
+        };
+        if fields[7] == "ok" {
+            let (l, u) = result.unwrap();
+            check(l, fields[8], fields[9], fields[12]);
+            if !estimate_row {
+                check(u, fields[10], fields[11], fields[13]);
+            }
+        } else {
+            counts[if estimate_row { 2 } else { 3 }] += 1;
+            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == fields[7]));
+        }
+    }
+    assert_eq!(counts, [12, 15, 2, 5]);
+}
+
+#[test]
+fn replay_f64() -> Result<(), Error> {
+    replay::<f64>(include_str!("data/odds_ratio.tsv"));
+    properties::<f64>()
+}
+
+#[test]
+fn replay_f32() -> Result<(), Error> {
+    replay::<f32>(include_str!("data/odds_ratio_f32.tsv"));
+    properties::<f32>()
+}
