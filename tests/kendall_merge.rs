@@ -42,10 +42,10 @@ fn properties_f32() {
 fn replay<T: Float>(table: &str) {
     let (mut successes, mut errors, mut external) = (0, 0, 0);
     for row in table.lines().filter(|row| !row.starts_with('#')) {
-        let mut fields = row.split('\t');
-        assert_eq!(fields.next(), Some("kendall_tau_b_merge"));
-        let mut numbers = || {
-            let text = fields.next().unwrap_or("");
+        let fields: Vec<_> = row.split('\t').collect();
+        assert_eq!(fields.len(), 9);
+        assert_eq!(fields[0], "kendall_tau_b_merge");
+        let numbers = |text: &str| {
             if text == "-" {
                 Vec::new()
             } else {
@@ -54,19 +54,11 @@ fn replay<T: Float>(table: &str) {
                     .collect()
             }
         };
-        let (x, y) = (numbers(), numbers());
-        let len = fields.next().unwrap_or("").parse::<usize>().unwrap_or(0);
-        let error = fields.next().unwrap_or("");
-        let mut number = || {
-            fields
-                .next()
-                .unwrap_or("")
-                .parse::<f64>()
-                .unwrap_or(f64::NAN)
-        };
-        let (oracle, scale, k, coarse) = (number(), number(), number(), number());
-        assert!(fields.next().is_none());
-        let mut scratch = vec![T::NAN; len];
+        let (x, y) = (numbers(fields[1]), numbers(fields[2]));
+        let error = fields[4];
+        let number = |i: usize| fields[i].parse::<f64>().unwrap_or(f64::NAN);
+        let (oracle, scale, k, coarse) = (number(5), number(6), number(7), number(8));
+        let mut scratch = vec![T::NAN; fields[3].parse::<usize>().unwrap()];
         let result = kendall_tau_b_merge(&x, &y, &mut scratch);
         if error == "-" {
             successes += 1;
