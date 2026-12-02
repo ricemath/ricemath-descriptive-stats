@@ -1,0 +1,28 @@
+name: weighted_quantile
+module: quantile
+status: implemented
+row: WEIGHTED-QUANTILE-INVERTED-CDF
+functions: [weighted_quantile, weighted_quantile_sorted, weighted_median]
+signatures: |
+  pub fn weighted_quantile<T: Float>(data: &mut [T], weights: &mut [T], p: T) -> Result<T, Error>
+  pub fn weighted_quantile_sorted<T: Float>(sorted: &[T], weights: &[T], p: T) -> Result<T, Error>
+  pub fn weighted_median<T: Float>(data: &mut [T], weights: &mut [T]) -> Result<T, Error>
+summary: "weighted quantiles and median by the inverted weighted CDF"
+fixture: ../data/weighted_quantile.tsv weighted_quantile
+formula: "W = sum w; C_k = sum through k; select first positive w_k with C_k >= p W; median uses p = 1/2"
+range_note: "Nonempty finite data with exact length; sorted API checks ascending order; weights same length, finite, nonnegative, positive finite compensated sum; p finite in [0,1]. Checks data, weights, p before mutation. Paired heap sort uses total_cmp, O(n log n) time, no allocation or scratch. Cumulative sums use Sum; compare to hi=p W, lo=fma(p,W,-hi) by C>hi or C==hi and lo<=0. Comparison exact when sums and residual are exact; real weights can round near jumps. Zero weights never returned."
+citations:
+  - source: "Definition of the inverted weighted distribution function; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "gen_weighted_quantile.py exact fractions of binary f32/f64 inputs; real-weight rows exclude distances <= 2^-30 W from jumps; k 16, scale max |x|; oracle_and_errors_f64 and oracle_and_errors_f32 replay every row, errors and signed zeros"
+    test: tests/weighted_quantile.rs
+  - route: X
+    what: "numpy.quantile(method=inverted_cdf, weights=w), called for values; '-' beyond 1e-6 scale; both oracle_and_errors tests assert external coverage counts"
+    test: tests/weighted_quantile.rs
+  - route: P
+    what: "properties_f64/f32: unit weights and integer repetitions equal type 1; scaling weights by 4; monotonicity in p; pair permutation; paired sorting; sorted_checks_and_pair_sort_shapes checks unsorted rejection and heap shapes"
+    test: tests/weighted_quantile.rs
+types: [f32, f64]
