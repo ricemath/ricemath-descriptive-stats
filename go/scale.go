@@ -127,12 +127,11 @@ func scaleSelect[T Float](data []T, k int) T {
 	return data[0]
 }
 
-// Normal consistency constants copied mechanically from src/generated/consts.rs.
-const (
-	// MadNormalConstant is the generated asymptotic normal consistency factor.
-	MadNormalConstant = 1.482_602_218_505_601_8
-	// SnNormalConstant is the generated asymptotic normal consistency factor.
-	SnNormalConstant = 1.192_598_553_123_208_4
-	// QnNormalConstant is the generated asymptotic normal consistency factor.
-	QnNormalConstant = 2.219_144_465_985_076
-)
+// MadNormalConstant is the generated asymptotic normal consistency factor.
+const MadNormalConstant = 1.482_602_218_505_601_8
+
+// SnNormalConstant is the generated asymptotic normal consistency factor.
+const SnNormalConstant = 1.192_598_553_123_208_4
+
+// QnNormalConstant is the generated asymptotic normal consistency factor.
+const QnNormalConstant = 2.219_144_465_985_076
