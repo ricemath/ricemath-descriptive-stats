@@ -32,8 +32,9 @@ def make_row(x: list[float], y: list[float], scratch: int, bits: int) -> str:
             diffs = []
         if not diffs:
             scale = max(map(abs, a + b))
-            return "\t".join(("hodges_lehmann_shift", ",".join(map(repr, a)), ",".join(map(repr, b)),
-                              str(scratch), err, "-", repr(scale), "16", "-"))
+            return "\t".join((
+                "hodges_lehmann_shift", ",".join(map(repr, a)), ",".join(map(repr, b)),
+                str(scratch), err, "-", repr(scale), "16", "-"))
         vals = sorted(diffs)
         middle = len(vals) // 2
         exact = vals[middle] if len(vals) % 2 else (vals[middle - 1] + vals[middle]) / 2
@@ -43,8 +44,9 @@ def make_row(x: list[float], y: list[float], scratch: int, bits: int) -> str:
         if abs(external - float(oracle)) <= 1e-6 * scale:
             coarse = repr(external)
     scale = max((abs(v) for v in a + b if math.isfinite(v)), default=0.0)
-    return "\t".join(("hodges_lehmann_shift", ",".join(map(repr, a)) or "-", ",".join(map(repr, b)) or "-",
-                      str(scratch), err, oracle, repr(scale), "16", coarse))
+    return "\t".join((
+        "hodges_lehmann_shift", ",".join(map(repr, a)) or "-", ",".join(map(repr, b)) or "-",
+        str(scratch), err, oracle, repr(scale), "16", coarse))
 
 
 def main() -> None:
@@ -66,11 +68,13 @@ def main() -> None:
             if index == len(cases) - 1:
                 scratch = max(0, scratch - 1)
             rows.append(make_row(x, y, scratch, bits))
-        head = (f"# gen_hl_shift.py v1; Python {platform.python_version()}; mpmath {version('mpmath')}; "
+        head = (f"# gen_hl_shift.py v1; Python {platform.python_version()}; "
+                f"mpmath {version('mpmath')}; "
                 f"numpy {np.__version__}; scipy {version('scipy')}; date {args.date}\n"
                 f"# f{bits}: |y-o| <= k eps scale; eps = 2^-{23 if bits == 32 else 52}; "
                 "scale = max |v| over x and y; k = 16.\n"
-                "# O: exact fractions of binary inputs; X: numpy.median(numpy.subtract.outer(x, y)); "
+                "# O: exact fractions of binary inputs; "
+                "X: numpy.median(numpy.subtract.outer(x, y)); "
                 "'-' beyond 1e-6 scale.\n# function\tx\ty\tscratch\terror\to\tscale\tk\txref\n")
         suffix = "_f32" if bits == 32 else ""
         (ROOT / "tests" / "data" / f"hl_shift{suffix}.tsv").write_text(
