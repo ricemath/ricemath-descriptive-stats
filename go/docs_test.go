@@ -3,6 +3,7 @@ package stats
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -10,7 +11,7 @@ import (
 
 func docsRead(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20,7 +21,7 @@ func docsRead(t *testing.T, path string) string {
 // docsMismatch reports the document line of the first output difference.
 func docsMismatch(doc, want string) string {
 	const marker = "<!-- expected output of go/example_test.go -->\n"
-	_, after, ok := strings.Cut(doc, marker)
+	before, after, ok := strings.Cut(doc, marker)
 	if !ok || !strings.HasPrefix(after, "```text\n") {
 		return "missing expected output text block"
 	}
@@ -29,7 +30,7 @@ func docsMismatch(doc, want string) string {
 		return "unclosed expected output text block"
 	}
 	gotLines, wantLines := strings.Split(got, "\n"), strings.Split(want, "\n")
-	firstLine := strings.Count(doc[:strings.Index(doc, marker)], "\n") + 3
+	firstLine := strings.Count(before, "\n") + 3
 	for i := 0; i < max(len(gotLines), len(wantLines)); i++ {
 		g, w := "<missing>", "<missing>"
 		if i < len(gotLines) {
