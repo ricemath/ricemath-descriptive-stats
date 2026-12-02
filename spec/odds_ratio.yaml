@@ -1,0 +1,27 @@
+name: odds_ratio
+module: fisher
+status: implemented
+row: FISHER-CONDITIONAL-ODDS-RATIO
+functions: [fisher_conditional_odds_ratio, fisher_odds_ratio_interval]
+signatures: |
+  pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T, Error>
+  pub fn fisher_odds_ratio_interval<T: Float>(table: [[u64; 2]; 2], confidence: T, alternative: Alternative) -> Result<(T, T), Error>
+summary: "Conditional maximum likelihood odds ratio and exact conditional confidence interval"
+fixture: ../data/odds_ratio.tsv fisher_conditional_odds_ratio
+formula: "P_psi(A=t) proportional to C(r1,t) C(r2,c1-t) psi^t; estimate solves E[A]=a; bounds invert inclusive tails at alpha/2 or alpha"
+range_note: "Total below 2^MANTISSA_DIGITS; confidence finite in (0,1); support endpoints yield zero or infinity; zero margin gives NaN estimate and (0,infinity) interval"
+citations:
+  - source: "Mathematical definitions; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Exact integer weights and mpmath findroot at 60 digits; k=64 conditioned bounds, f64 and f32; replay_f64 and replay_f32"
+    test: tests/odds_ratio.rs
+  - route: X
+    what: "scipy.stats.contingency.odds_ratio(kind=conditional).confidence_interval, values only, coarse check"
+    test: tests/odds_ratio.rs
+  - route: P
+    what: "conditional_properties: estimate enclosed, row swap inverts estimate and two-sided bounds, greater confidence widens interval"
+    test: tests/odds_ratio.rs
+types: [f32, f64]
