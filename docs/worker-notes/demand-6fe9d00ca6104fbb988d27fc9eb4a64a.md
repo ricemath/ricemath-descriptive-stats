@@ -12,3 +12,4 @@ Focused race tests now pass: all 198/189 main fixture rows and all conditional-o
 Go lint found one integer-conversion warning and one test-expression simplification. Changed the exact-count helper to unsigned counts and simplified the assertion; no suppression or baseline edit.
 Go lint passes with zero issues using a writable temporary cache. Full gate has passed standard and no_std Rust replay suites; awaiting documentation and Go integration checks.
 The gate passed Rust, docs, microcontroller build, Go build/vet and formatting, then staticcheck failed writing its default read-only cache. Rerunning the unchanged gate with temporary writable cache environment variables.
+Reviewed final arithmetic and validation order against Rust; all requested properties are present, total Go addition is 693 lines, and no dependencies or fixture changes were made. The cache-adjusted full gate is still running.
