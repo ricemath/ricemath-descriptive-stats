@@ -254,8 +254,8 @@ impl Hypergeometric<f64> {
     fn equation(&self, theta: f64, a: f64, low: f64, high: f64, tail: Option<bool>) -> f64 {
         let (mut left, mut right) = (low, high);
         while left < right {
-            let middle = left + ((right - left) * 0.5).floor();
-            if self.ratio(middle, true).ln() + theta > 0.0 {
+            let middle = left + libm::floor((right - left) * 0.5);
+            if libm::log(self.ratio(middle, true)) + theta > 0.0 {
                 left = middle + 1.0;
             } else {
                 right = middle;
@@ -276,7 +276,7 @@ impl Hypergeometric<f64> {
             let bound = if up { high } else { low };
             let (mut t, mut weight) = (mode, 1.0);
             while t != bound {
-                weight *= (self.ratio(t, up).ln() + if up { theta } else { -theta }).exp();
+                weight *= libm::exp(libm::log(self.ratio(t, up)) + if up { theta } else { -theta });
                 t += if up { 1.0 } else { -1.0 };
                 if weight < f64::MIN_POSITIVE { break; }
                 add(t, weight);
@@ -291,9 +291,9 @@ impl Hypergeometric<f64> {
         let (mut left, mut right) = (-1024.0, 1024.0);
         loop {
             let middle = left * 0.5 + right * 0.5;
-            if middle == left || middle == right { return middle.exp(); }
+            if middle == left || middle == right { return libm::exp(middle); }
             let residual = self.equation(middle, a, low, high, tail) - target;
-            if residual == 0.0 { return middle.exp(); }
+            if residual == 0.0 { return libm::exp(middle); }
             if (residual < 0.0) != (tail == Some(false)) {
                 left = middle;
             } else {
