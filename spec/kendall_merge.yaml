@@ -1,0 +1,27 @@
+# Kendall tau-b with caller scratch for release 0.2.
+name: kendall_merge
+module: correlation
+status: implemented
+row: KENDALL-TAU-B-MERGE-SORT
+functions: [kendall_tau_b_merge]
+signatures: |
+  pub fn kendall_tau_b_merge<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error>
+summary: "Kendall tau-b in O(n log n) time, with 3 n caller scratch and unchanged inputs"
+fixture: ../data/kendall_merge.tsv kendall_tau_b_merge
+formula: "n0 = n (n - 1) / 2; n1, n2 count x, y ties; n3 counts joint ties; nd counts strict y inversions after (x,y) sorting; tau = (n0 - n1 - n2 + n3 - 2 nd) / (sqrt(n0 - n1) sqrt(n0 - n2)); equal factors use that factor directly"
+range_note: "x then y: same checks as kendall_tau_b, including exact pair count (InvalidInput x); then scratch length at least 3 n (InvalidInput scratch); zero denominator: NoValue; signed zeros tie; result bounded to [-1, 1]"
+citations:
+  - source: "Knight (1966); no source text read; method defined by the task"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given both generated type tables, when oracle_and_errors_f64/f32 in tests/kendall_merge.rs replay them, then all 14 values meet k 16 eps |o| and all 10 errors match variant and name; independent exact fraction counts and mpmath 60 digits"
+    test: tests/kendall_merge.rs
+  - route: X
+    what: "Given each successful fixture, when oracle_and_errors_f64/f32 replay scipy.stats.kendalltau(variant='b'), then all 14 external values agree within 1e-6 |o|"
+    test: tests/kendall_merge.rs
+  - route: P
+    what: "Given seeded tied samples through n 2000, when properties_f64/f32 compare both algorithms, then results are bit equal, swapping inputs preserves tau, negating y negates tau, inputs and extra scratch are unchanged; count_limit_and_validation_order checks rejection before sorting"
+    test: tests/kendall_merge.rs
+types: [f32, f64]
