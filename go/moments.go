@@ -23,13 +23,16 @@ func Variance[T Float](data []T, bias Bias) (T, error) {
 }
 
 // Skewness returns unitless g1=m3/m2^(3/2), corrected by sqrt(n*(n-1))/(n-2).
+// Data must be finite and nonempty; corrected skewness requires at least three values.
 // InvalidInputError names invalid data; NoValueError means zero spread or nonfinite output.
 func Skewness[T Float](data []T, bias Bias) (T, error) {
 	return centralMoment(data, bias, 3)
 }
 
 // Kurtosis returns unitless excess g2=(m4/m2)/m2-3; corrected:
-// ((n+1)*g2+6)*(n-1)/((n-2)*(n-3)). Errors follow Skewness.
+// ((n+1)*g2+6)*(n-1)/((n-2)*(n-3)). Data must be finite and nonempty;
+// corrected kurtosis requires at least four values. InvalidInputError names data;
+// NoValueError means zero spread or nonfinite output.
 func Kurtosis[T Float](data []T, bias Bias) (T, error) {
 	return centralMoment(data, bias, 4)
 }
