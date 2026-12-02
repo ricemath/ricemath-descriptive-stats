@@ -109,20 +109,9 @@ fn correlation_test<T: Float>(
     let small = two * 0.5;
     let p = match alternative {
         Alternative::TwoSided => two,
-        Alternative::Greater => {
-            if r64 >= 0.0 {
-                small
-            } else {
-                1.0 - small
-            }
-        }
-        Alternative::Less => {
-            if r64 <= 0.0 {
-                small
-            } else {
-                1.0 - small
-            }
-        }
+        Alternative::Greater if r64 < 0.0 => 1.0 - small,
+        Alternative::Less if r64 > 0.0 => 1.0 - small,
+        Alternative::Greater | Alternative::Less => small,
     };
     Ok(TestResult {
         statistic: r,
