@@ -68,24 +68,18 @@ func Iqr[T Float](data []T, kind QuantileType) (T, error) {
 
 // position returns j=floor(h) and gamma for the type.
 func position[T Float](n, p T, kind QuantileType) (j, gamma T) {
-	var h T
-	switch kind {
-	case QuantileTypeType4:
-		h = T(n * p)
-	case QuantileTypeType5:
-		h = T(n*p) + 0.5
-	case QuantileTypeType6:
-		h = T((n + 1) * p)
-	case QuantileTypeType7:
-		h = T((n-1)*p) + 1
-	case QuantileTypeType8:
-		third := T(1) / T(3)
-		h = T(T(n+third)*p) + third
-	case QuantileTypeType9:
-		h = T(T(n+0.25)*p) + 0.375
-	default:
+	if kind <= QuantileTypeType3 {
 		return jumpPosition(n, p, kind)
 	}
+	third := T(1) / T(3)
+	h := [...]T{
+		QuantileTypeType4: T(n * p),
+		QuantileTypeType5: T(n*p) + 0.5,
+		QuantileTypeType6: T((n + 1) * p),
+		QuantileTypeType7: T((n-1)*p) + 1,
+		QuantileTypeType8: T(T(n+third)*p) + third,
+		QuantileTypeType9: T(T(n+0.25)*p) + 0.375,
+	}[min(kind, QuantileTypeType9)]
 	j = floor(h)
 	return j, h - j
 }
@@ -94,10 +88,10 @@ func position[T Float](n, p T, kind QuantileType) (j, gamma T) {
 func jumpPosition[T Float](n, p T, kind QuantileType) (j, gamma T) {
 	j0, hi, lo := floorProduct(n, p)
 	whole := hi == 0 && lo == 0
-	switch kind {
-	case QuantileTypeType1:
+	if kind == QuantileTypeType1 {
 		return j0, boolGamma[T](!whole, 0)
-	case QuantileTypeType2:
+	}
+	if kind == QuantileTypeType2 {
 		return j0, boolGamma[T](!whole, 0.5)
 	}
 	atHalf := hi == 0.5
