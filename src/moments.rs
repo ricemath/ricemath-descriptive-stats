@@ -248,7 +248,9 @@ fn corrected_weighted_variance<T: Float>(
     denominator: T,
 ) -> Result<T, Error> {
     if denominator <= T::ZERO || !denominator.is_finite() {
-        return Err(no_value("the corrected weight denominator must be positive and finite"));
+        return Err(no_value(
+            "the corrected weight denominator must be positive and finite",
+        ));
     }
     if constant(data) {
         return value(T::ZERO);
