@@ -122,9 +122,10 @@ func momentClose[T Float](t *testing.T, got T, err error, want T, k T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !(abs(got-want) <= k*epsilon[T]()*abs(want)) {
-		t.Fatalf("got %v (%v), want %v", got, err, want)
+	if abs(got-want) <= k*epsilon[T]()*abs(want) {
+		return
 	}
+	t.Fatalf("got %v, want %v", got, want)
 }
 
 func TestMeanVarianceSkewnessKurtosisShiftAndScale(t *testing.T) {
