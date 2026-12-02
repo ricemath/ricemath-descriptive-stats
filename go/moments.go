@@ -50,19 +50,7 @@ func centralMoment[T Float](data []T, bias Bias, degree int) (T, error) {
 		return 0, noValue("zero variance")
 	}
 	if degree == 2 {
-		m := weightedCenter(data, nil, n)
-		var squares, residual sum[T]
-		for _, x := range data {
-			d := x - m
-			squares.add(d * d)
-			residual.add(d)
-		}
-		r := residual.value()
-		denominator := n
-		if bias == BiasCorrected {
-			denominator = n - 1
-		}
-		return finiteValue((squares.value() - T(r*(r/n))) / denominator)
+		return momentVariance(data, n, bias)
 	}
 	m := weightedCenter(data, nil, n)
 	var scale T
@@ -90,6 +78,22 @@ func centralMoment[T Float](data []T, bias Bias, degree int) (T, error) {
 		g2 = (T((n+1)*g2) + 6) * (n - 1) / ((n - 2) * (n - 3))
 	}
 	return finiteValue(g2)
+}
+
+func momentVariance[T Float](data []T, n T, bias Bias) (T, error) {
+	m := weightedCenter(data, nil, n)
+	var squares, residual sum[T]
+	for _, x := range data {
+		d := x - m
+		squares.add(d * d)
+		residual.add(d)
+	}
+	r := residual.value()
+	denominator := n
+	if bias == BiasCorrected {
+		denominator = n - 1
+	}
+	return finiteValue((squares.value() - T(r*(r/n))) / denominator)
 }
 
 func weightSum[T Float](data, weights []T) (T, error) {
