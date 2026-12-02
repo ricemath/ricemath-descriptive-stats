@@ -76,11 +76,7 @@ pub fn fisher_exact<T: Float>(
     alternative: Alternative,
 ) -> Result<TestResult<T>, Error> {
     let [[a, b], [c, d]] = table;
-    let total = a
-        .checked_add(b)
-        .and_then(|n| n.checked_add(c))
-        .and_then(|n| n.checked_add(d))
-        .ok_or_else(|| invalid("table", "the total overflows u64"))?;
+    let total = table_total(table)?;
     let convert = |n| {
         table_count::<T>(n)
             .ok_or_else(|| invalid("table", "the total must be below 2^MANTISSA_DIGITS"))
@@ -168,4 +164,151 @@ fn table_count<T: Float>(n: u64) -> Option<T> {
     let hi = usize::try_from(n >> 32).ok()?;
     let lo = usize::try_from(n & 0xFFFF_FFFF).ok()?;
     Some(count_of::<T>(hi)? * T::from_f64(4_294_967_296.0) + count_of::<T>(lo)?)
+}
+
+/// Conditional maximum likelihood odds ratio for `[[a, b], [c, d]]`.
+///
+/// Fixed-margin weights are `C(a+b,t) C(c+d,a+c-t) psi^t`; log-odds bisection solves
+/// `E_psi[A] = a`. Support endpoints give zero or infinity; a zero margin gives NaN.
+/// No scratch storage is needed.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"table"` when the total overflows
+/// `u64` or is not strictly below `2^T::MANTISSA_DIGITS`.
+pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T, Error> {
+    let (distribution, a, low, high) = conditional_table::<T>(table)?;
+    let result = if low >= high {
+        f64::NAN
+    } else if a <= low {
+        0.0
+    } else if a >= high {
+        f64::INFINITY
+    } else {
+        distribution.solve(a, low, high, None, 0.0)
+    };
+    Ok(T::from_f64(result))
+}
+
+/// Exact conditional confidence interval for the odds ratio of a 2x2 table.
+///
+/// Log-odds bisection inverts inclusive tails at `(1-confidence)/2` for `TwoSided`.
+/// One-sided bounds use `1-confidence`: `Less` starts at zero, `Greater` ends at infinity.
+/// A zero margin gives `(0, infinity)`. No scratch storage is needed.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `"table"` for overflow or a total
+/// not below `2^T::MANTISSA_DIGITS`, then named `"confidence"` unless
+/// confidence is finite and strictly between zero and one.
+pub fn fisher_odds_ratio_interval<T: Float>(
+    table: [[u64; 2]; 2],
+    confidence: T,
+    alternative: Alternative,
+) -> Result<(T, T), Error> {
+    let (distribution, a, low, high) = conditional_table::<T>(table)?;
+    if !confidence.is_finite() || confidence <= T::ZERO || confidence >= T::ONE {
+        return Err(invalid("confidence", "must be finite and in (0, 1)"));
+    }
+    let mut alpha = 1.0 - confidence.to_f64();
+    if alternative == Alternative::TwoSided {
+        alpha *= 0.5;
+    }
+    let lower = if a <= low || alternative == Alternative::Less {
+        0.0
+    } else {
+        distribution.solve(a, low, high, Some(true), alpha)
+    };
+    let upper = if a >= high || alternative == Alternative::Greater {
+        f64::INFINITY
+    } else {
+        distribution.solve(a, low, high, Some(false), alpha)
+    };
+    Ok((T::from_f64(lower), T::from_f64(upper)))
+}
+
+/// Check counts before converting to the wider arithmetic used by the solver.
+fn conditional_table<T: Float>(
+    table: [[u64; 2]; 2],
+) -> Result<(Hypergeometric<f64>, f64, f64, f64), Error> {
+    let [[a, b], [c, d]] = table;
+    let total = table_total(table)?;
+    table_count::<T>(total)
+        .ok_or_else(|| invalid("table", "the total must be below 2^MANTISSA_DIGITS"))?;
+    // All four cells and their margins are exactly representable after the total check.
+    let convert = |n| table_count::<f64>(n).unwrap_or(f64::NAN);
+    let distribution = Hypergeometric {
+        r1: convert(a + b),
+        r2: convert(c + d),
+        c1: convert(a + c),
+    };
+    let low = (distribution.c1 - distribution.r2).max(0.0);
+    let high = distribution.r1.min(distribution.c1);
+    Ok((distribution, convert(a), low, high))
+}
+
+impl Hypergeometric<f64> {
+    /// Increasing equation, evaluated with weights relative to a mode.
+    fn equation(&self, theta: f64, a: f64, low: f64, high: f64, tail: Option<bool>) -> f64 {
+        let (mut left, mut right) = (low, high);
+        while left < right {
+            let middle = left + libm::floor((right - left) * 0.5);
+            if libm::log(self.ratio(middle, true)) + theta > 0.0 {
+                left = middle + 1.0;
+            } else {
+                right = middle;
+            }
+        }
+        let mode = left;
+        let mut total = Sum::new();
+        let mut selected = Sum::new();
+        let mut add = |t: f64, weight| {
+            total.add(weight);
+            let value = match tail {
+                None => t - a,
+                Some(up) => f64::from((up && t >= a) || (!up && t <= a)),
+            };
+            selected.add(weight * value);
+        };
+        add(mode, 1.0);
+        for up in [false, true] {
+            let bound = if up { high } else { low };
+            let (mut t, mut weight) = (mode, 1.0);
+            while if up { t < bound } else { t > bound } {
+                weight *= libm::exp(libm::log(self.ratio(t, up)) + if up { theta } else { -theta });
+                t += if up { 1.0 } else { -1.0 };
+                if weight < f64::MIN_POSITIVE {
+                    break;
+                }
+                add(t, weight);
+            }
+        }
+        selected.value() / total.value()
+    }
+
+    /// Bisect until the log odds endpoints are adjacent floats.
+    fn solve(&self, a: f64, low: f64, high: f64, tail: Option<bool>, target: f64) -> f64 {
+        // Covers every representable positive f64 odds ratio, including subnormals.
+        let (mut left, mut right) = (-1024.0, 1024.0);
+        loop {
+            let middle = left * 0.5 + right * 0.5;
+            if middle <= left || middle >= right {
+                return libm::exp(middle);
+            }
+            let residual = self.equation(middle, a, low, high, tail) - target;
+            if (residual < 0.0) == (tail == Some(false)) {
+                right = middle;
+            } else {
+                left = middle;
+            }
+        }
+    }
+}
+
+/// Sum table cells with overflow detection before computing margins.
+fn table_total(table: [[u64; 2]; 2]) -> Result<u64, Error> {
+    table.into_iter().flatten().try_fold(0_u64, |sum, cell| {
+        sum.checked_add(cell)
+            .ok_or_else(|| invalid("table", "the total overflows u64"))
+    })
 }
