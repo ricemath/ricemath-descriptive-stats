@@ -2,7 +2,6 @@ package stats
 
 import (
 	"math"
-	"math/bits"
 	"slices"
 )
 
@@ -190,13 +189,14 @@ func Spearman[T Float](x, y []T, scratch []T) (T, error) {
 
 // pairCount returns n(n-1)/2 as T, or an InvalidInput error named x.
 func pairCount[T Float](n int) (T, error) {
-	a, b := uint64(n)/2, uint64(n-1)
+	a, b := n/2, n-1
 	if n%2 != 0 {
-		a, b = uint64(n), uint64(n-1)/2
+		a, b = n, (n-1)/2
 	}
-	hi, lo := bits.Mul64(a, b)
-	if v, ok := countOf[T](lo); hi == 0 && ok {
-		return v, nil
+	if a == 0 || b <= math.MaxInt/a {
+		if v, ok := countOf[T](a * b); ok {
+			return v, nil
+		}
 	}
 	return 0, invalid("x", "pair count is not exact in this type")
 }
@@ -327,7 +327,7 @@ func mergeInversions[T Float](values, buffer []T) T {
 			i, j := start, mid
 			for k := start; k < end; k++ {
 				if j < end && (i >= mid || values[j] < values[i]) {
-					c, ok := countOf[T](uint64(mid - i))
+					c, ok := countOf[T](mid - i)
 					if !ok {
 						c = T(math.NaN())
 					}

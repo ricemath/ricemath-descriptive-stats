@@ -3,6 +3,7 @@ package stats
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -200,7 +201,7 @@ func TestSpearmanKendallTauBIdenticalRankNormalization(t *testing.T) {
 
 func dataRows(t *testing.T, name string) [][]string {
 	t.Helper()
-	b, err := os.ReadFile("../tests/data/" + name)
+	b, err := os.ReadFile(filepath.Clean("../tests/data/" + name))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -232,7 +233,7 @@ func callTest[T Float](name string, x, y []T, a Alternative, room int) (TestResu
 
 func oracleRow[T Float](t *testing.T, c []string, counts *[4]int) {
 	t.Helper()
-	f, alt, error_ := c[0], c[1], c[5]
+	f, alt, errName := c[0], c[1], c[5]
 	a := map[string]Alternative{"less": AlternativeLess, "greater": AlternativeGreater}[alt]
 	x, y := parseList[T](c[2]), parseList[T](c[3])
 	room, _ := strconv.Atoi(c[4])
@@ -241,11 +242,11 @@ func oracleRow[T Float](t *testing.T, c []string, counts *[4]int) {
 	if f == "spearman_test" {
 		idx = 2
 	}
-	if error_ != "-" {
+	if errName != "-" {
 		counts[idx+1]++
-		want := "InvalidInput:" + error_
-		if error_ == "NoValue" {
-			want = error_
+		want := "InvalidInput:" + errName
+		if errName == "NoValue" {
+			want = errName
 		}
 		if !errorOK(want, err) {
 			t.Errorf("wrong error: %v: %v", c, err)
