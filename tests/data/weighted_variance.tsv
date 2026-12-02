@@ -1,0 +1,48 @@
+# gen_weighted_variance.py v1; Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
+# f64: |y-o| <= k eps scale; eps = 2^-52; scale = |o| + sum |v do/dv| over data and weights (exact rational derivatives).
+# O: fractions of binary inputs; X: numpy.cov ddof=1, aweights reliability, fweights integer frequency; '-' otherwise or outside 1e-6 scale.
+# function	data	weights	error	o	scale	k	x
+weighted_variance_frequency	1.0,3.0	1.0,1.0	-	2.0	12.0	64	2.0
+weighted_variance_frequency	1.5,4.0,9.0	1.0,3.0,2.0	-	9.375	52.125	64	9.375
+weighted_variance_frequency	1.0,4.0,8.0	0.25,0.5,1.5	-	11.2	68.65777777777778	64	-
+weighted_variance_frequency	1.0,4.0,8.0	0.0,2.0,3.0	-	4.8	35.76	64	4.8
+weighted_variance_frequency	7.0,7.0,7.0	1.0,2.0,3.0	-	0.0	0.0	64	0.0
+weighted_variance_frequency	0.0,0.0	2.0,3.0	-	0.0	0.0	64	0.0
+weighted_variance_frequency	100000000.0,100000001.0,99999999.0	1.0,3.0,2.0	-	0.9666666666666667	200000001.54222223	64	0.9666666666666668
+weighted_variance_frequency	-3.0,0.0,8.0	0.1,0.3,0.7	-	201.63636363636374	2621.2727272727298	64	-
+weighted_variance_frequency	1.0,3.0	0.5,0.5000000000000284	-	35184372088833.0	1.2379400392855914e+27	64	-
+weighted_variance_frequency	1.0,3.0	0.5,0.5	NoValue	-	-	64	-
+weighted_variance_frequency	1.0,3.0	0.25,0.25	NoValue	-	-	64	-
+weighted_variance_frequency	1.0,3.0	0.0,2.0	-	0.0	0.0	64	0.0
+weighted_variance_frequency	7.0	2.0	-	0.0	0.0	64	0.0
+weighted_variance_frequency	7.0,7.0	0.0,1.0	NoValue	-	-	64	-
+weighted_variance_frequency	-	-	InvalidInput:data	-	-	64	-
+weighted_variance_frequency	nan	-1.0	InvalidInput:data	-	-	64	-
+weighted_variance_frequency	1.0,2.0	1.0	InvalidInput:weights	-	-	64	-
+weighted_variance_frequency	1.0,2.0	-1.0,2.0	InvalidInput:weights	-	-	64	-
+weighted_variance_frequency	1.0,2.0	0.0,0.0	InvalidInput:weights	-	-	64	-
+weighted_variance_frequency	1.0,2.0	inf,1.0	InvalidInput:weights	-	-	64	-
+weighted_variance_frequency	inf,2.0	1.0,1.0	InvalidInput:data	-	-	64	-
+weighted_variance_frequency	1.0,2.0	nan,1.0	InvalidInput:weights	-	-	64	-
+weighted_variance_reliability	1.0,3.0	1.0,1.0	-	2.0	10.0	64	2.0
+weighted_variance_reliability	1.5,4.0,9.0	1.0,3.0,2.0	-	12.784090909090908	66.43078512396694	64	12.78409090909091
+weighted_variance_reliability	1.0,4.0,8.0	0.25,0.5,1.5	-	12.6	66.54	64	12.599999999999998
+weighted_variance_reliability	1.0,4.0,8.0	0.0,2.0,3.0	-	8.0	56.0	64	8.0
+weighted_variance_reliability	7.0,7.0,7.0	1.0,2.0,3.0	-	0.0	0.0	64	0.0
+weighted_variance_reliability	0.0,0.0	2.0,3.0	-	0.0	0.0	64	0.0
+weighted_variance_reliability	100000000.0,100000001.0,99999999.0	1.0,3.0,2.0	-	1.3181818181818181	272727274.8801653	64	1.3181818181818186
+weighted_variance_reliability	-3.0,0.0,8.0	0.1,0.3,0.7	-	35.774193548387096	118.48907388137357	64	35.77419354838708
+weighted_variance_reliability	1.0,3.0	0.5,0.5000000000000284	-	2.0	10.0	64	2.0
+weighted_variance_reliability	1.0,3.0	0.5,0.5	-	2.0	10.0	64	2.0
+weighted_variance_reliability	1.0,3.0	0.25,0.25	-	2.0	10.0	64	2.0
+weighted_variance_reliability	1.0,3.0	0.0,2.0	NoValue	-	-	64	-
+weighted_variance_reliability	7.0	2.0	NoValue	-	-	64	-
+weighted_variance_reliability	7.0,7.0	0.0,1.0	NoValue	-	-	64	-
+weighted_variance_reliability	-	-	InvalidInput:data	-	-	64	-
+weighted_variance_reliability	nan	-1.0	InvalidInput:data	-	-	64	-
+weighted_variance_reliability	1.0,2.0	1.0	InvalidInput:weights	-	-	64	-
+weighted_variance_reliability	1.0,2.0	-1.0,2.0	InvalidInput:weights	-	-	64	-
+weighted_variance_reliability	1.0,2.0	0.0,0.0	InvalidInput:weights	-	-	64	-
+weighted_variance_reliability	1.0,2.0	inf,1.0	InvalidInput:weights	-	-	64	-
+weighted_variance_reliability	inf,2.0	1.0,1.0	InvalidInput:data	-	-	64	-
+weighted_variance_reliability	1.0,2.0	nan,1.0	InvalidInput:weights	-	-	64	-
