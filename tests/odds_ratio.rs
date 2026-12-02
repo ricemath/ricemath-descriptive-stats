@@ -15,11 +15,7 @@ fn properties<T: Float>() -> Result<(), Error> {
         let inverse = fisher_conditional_odds_ratio::<T>(swapped)?;
         let close = |x: T, y: T| assert!((x * y - T::ONE).abs() <= T::from_f64(128.0) * T::EPSILON);
         close(estimate, inverse);
-        for alternative in [
-            Alternative::TwoSided,
-            Alternative::Less,
-            Alternative::Greater,
-        ] {
+        for alternative in [0.0, 1.0, 2.0].map(|v| common::alternative(T::from_f64(v))) {
             let (lower, upper) = fisher_odds_ratio_interval(table, T::from_f64(0.95), alternative)?;
             assert!(lower <= estimate && estimate <= upper);
             let (l, u) = fisher_odds_ratio_interval(table, T::from_f64(0.99), alternative)?;
@@ -32,17 +28,12 @@ fn properties<T: Float>() -> Result<(), Error> {
         }
     }
     for confidence in [-1.0, 0.0, 1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(
-            fisher_odds_ratio_interval(
-                [[1, 2], [3, 4]],
-                T::from_f64(confidence),
-                Alternative::Less
-            ),
-            Err(Error::InvalidInput {
-                name: "confidence",
-                ..
-            })
-        ));
+        let result = fisher_odds_ratio_interval(
+            [[1, 2], [3, 4]],
+            T::from_f64(confidence),
+            Alternative::Less,
+        );
+        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == "confidence"));
     }
     Ok(())
 }
@@ -58,10 +49,7 @@ fn existing_fisher_replay() {
     assert_eq!(
         common::replay::<f64, _>("fisher_exact", |_, _, a| {
             ricemath_stats::fisher::fisher_exact(
-                [
-                    [common::count(a[0]), common::count(a[1])],
-                    [common::count(a[2]), common::count(a[3])],
-                ],
+                std::array::from_fn(|r| std::array::from_fn(|c| common::count(a[2 * r + c]))),
                 common::alternative(a[4]),
             )
             .map(common::Out::from)
@@ -71,11 +59,8 @@ fn existing_fisher_replay() {
 }
 
 fn check<T: Float>(got: T, oracle: &str, scale: &str, external: &str) {
-    let (o, s, x) = (
-        oracle.parse::<f64>().unwrap(),
-        scale.parse::<f64>().unwrap(),
-        external.parse::<f64>().unwrap(),
-    );
+    let number = |s: &str| s.parse::<f64>().unwrap();
+    let (o, s, x) = (number(oracle), number(scale), number(external));
     let y = got.to_f64();
     if o.is_finite() {
         assert!(
