@@ -74,9 +74,12 @@ func TestWilcoxonInputErrors(t *testing.T) {
 		room int
 		name string
 	}{
-		{nil, ZeroMethodWilcox, 32, "data"}, {[]float64{math.NaN()}, ZeroMethodWilcox, 0, "data"},
-		{[]float64{0, 1}, ZeroMethodPratt, 32, "method"}, {[]float64{1, -1}, ZeroMethodWilcox, 32, "method"},
-		{[]float64{0, 1}, ZeroMethodPratt, 0, "scratch"}, {[]float64{1, 2, 3, 4}, ZeroMethodWilcox, 4, "scratch"},
+		{nil, ZeroMethodWilcox, 32, "data"},
+		{[]float64{math.NaN()}, ZeroMethodWilcox, 0, "data"},
+		{[]float64{0, 1}, ZeroMethodPratt, 32, "method"},
+		{[]float64{1, -1}, ZeroMethodWilcox, 32, "method"},
+		{[]float64{0, 1}, ZeroMethodPratt, 0, "scratch"},
+		{[]float64{1, 2, 3, 4}, ZeroMethodWilcox, 4, "scratch"},
 	} {
 		_, err := Wilcoxon(c.data, c.z, AlternativeLess, MethodExact, false, make([]float64, c.room))
 		wantInvalid(t, err, c.name)
