@@ -20,9 +20,9 @@ fisher_odds_ratio_interval	2	3	4	0	0.9	two-sided	ok	0.0	1.0	1.786421749675312304
 fisher_conditional_odds_ratio	250	250	250	250	0.95	less	ok	1.0	83494.94523421082931792165140950277173741828376558754253015655	nan	1	1.0	nan
 fisher_odds_ratio_interval	250	250	250	250	0.95	less	ok	0.0	1.0	1.2409076771653357311496558786356534213252427966987297105744289	1589.1916667844660337842733568847876031564419538363090004678816	0.0	1.2409076771653798
 fisher_conditional_odds_ratio	0	0	2	3	0.99	greater	ok	nan	1.0	nan	1	nan	nan
-fisher_odds_ratio_interval	0	0	2	3	0.99	greater	ok	0.0	1.0	inf	1.0	0	inf
+fisher_odds_ratio_interval	0	0	2	3	0.99	greater	ok	0	1.0	inf	1.0	0	inf
 fisher_conditional_odds_ratio	0	0	0	0	0.9	two-sided	ok	nan	1.0	nan	1	nan	nan
-fisher_odds_ratio_interval	0	0	0	0	0.9	two-sided	ok	0.0	1.0	inf	1.0	0	inf
+fisher_odds_ratio_interval	0	0	0	0	0.9	two-sided	ok	0	1.0	inf	1.0	0	inf
 fisher_conditional_odds_ratio	9007199254740992	0	0	0	0.95	less	table	nan	1	nan	1	nan	nan
 fisher_conditional_odds_ratio	18446744073709551615	1	0	0	0.95	less	table	nan	1	nan	1	nan	nan
 fisher_odds_ratio_interval	9007199254740992	0	0	0	0.95	less	table	nan	1	nan	1	nan	nan

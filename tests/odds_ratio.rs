@@ -48,8 +48,8 @@ fn replay<T: Float>(data: &str) {
     for line in data.lines().filter(|line| !line.starts_with('#')) {
         let fields: Vec<_> = line.split('\t').collect();
         assert_eq!(fields.len(), 14);
-        let table = std::array::from_fn(|row| {
-            std::array::from_fn(|col| fields[1 + 2 * row + col].parse().unwrap())
+        let table = core::array::from_fn(|row| {
+            core::array::from_fn(|col| fields[1 + 2 * row + col].parse().unwrap())
         });
         let alternative = match fields[6] {
             "less" => Less,
