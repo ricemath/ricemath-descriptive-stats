@@ -8,3 +8,5 @@ Added replay and property tests before implementation; checking the missing-symb
 The tests failed on the expected undefined public functions before code was added. Implemented all four ports in 687 formatted lines including tests; focused race tests are running.
 Completed all Rust property-test ports, including the three conditional-odds tables. Focused tests and the full gate are compiling; fixtures remain untouched.
 Focused run passed all numerical and property checks but exposed my mistaken replay count assertions: helper totals already include errors. Corrected totals to 76/73 Fisher and 122/116 Mann–Whitney; packet totals 198/189 are correct. Odds files contain 27 rows each.
+Focused race tests now pass: all 198/189 main fixture rows and all conditional-odds fixture rows, with all requested property ports. Formatting tools applied; checking Go lint while the gate finishes Rust builds.
+Go lint found one integer-conversion warning and one test-expression simplification. Changed the exact-count helper to unsigned counts and simplified the assertion; no suppression or baseline edit.

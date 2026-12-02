@@ -34,7 +34,7 @@ func MannWhitney[T Float](x, y []T, alternative Alternative, method Method, cont
 				return TestResult[T]{}, invalid("method", "exact tests require no pooled ties")
 			}
 		}
-		total, err = mwTotal[T](len(x), len(y))
+		total, err = mwTotal[T](uint64(len(x)), uint64(len(y)))
 		if err != nil {
 			return TestResult[T]{}, err
 		}
@@ -86,19 +86,19 @@ func mwSizes[T Float](m, n, room int, method Method) (int, int, error) {
 	return size, half, nil
 }
 
-func mwTotal[T Float](m, n int) (T, error) {
+func mwTotal[T Float](m, n uint64) (T, error) {
 	limit := uint64(1) << 51
 	if is32[T]() {
 		limit = uint64(1) << 22
 	}
 	count := uint64(1)
-	for i := 1; i <= m; i++ {
-		hi, lo := bits.Mul64(count, uint64(n+i))
+	for i := uint64(1); i <= m; i++ {
+		hi, lo := bits.Mul64(count, n+i)
 		// An oversized quotient also exceeds the much smaller exact-count limit.
-		if hi >= uint64(i) {
+		if hi >= i {
 			return 0, invalid("method", "exact null counts exceed the type's limit")
 		}
-		count, _ = bits.Div64(hi, lo, uint64(i))
+		count, _ = bits.Div64(hi, lo, i)
 		if count > limit {
 			return 0, invalid("method", "exact null counts exceed the type's limit")
 		}
