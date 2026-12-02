@@ -8,11 +8,10 @@ import (
 
 func replayLocation[T Float](t *testing.T) {
 	t.Helper()
-	tm := func(x, _ []T, a [5]T) (out[T], error) { v, e := TrimmedMean(cp3(x), a[0]); return val(v), e }
-	wm := func(x, _ []T, a [5]T) (out[T], error) { v, e := WinsorizedMean(cp3(x), a[0]); return val(v), e }
+	tm := func(x, _ []T, a [5]T) (out[T], error) { return ret(TrimmedMean(cp3(x), a[0])) }
+	wm := func(x, _ []T, a [5]T) (out[T], error) { return ret(WinsorizedMean(cp3(x), a[0])) }
 	hl := func(x, _ []T, _ [5]T) (out[T], error) {
-		v, e := HodgesLehmann(x, make([]T, len(x)*(len(x)+1)/2))
-		return val(v), e
+		return ret(HodgesLehmann(x, make([]T, len(x)*(len(x)+1)/2)))
 	}
 	te, he := 5, 3
 	if is32[T]() {
@@ -27,6 +26,8 @@ func TestLocationReplay(t *testing.T) {
 	t.Run("f64", replayLocation[float64])
 	t.Run("f32", replayLocation[float32])
 }
+
+func cp3[T Float](s []T) []T { return append([]T(nil), s...) }
 
 func wantInvalid(t *testing.T, err error, name string) {
 	t.Helper()

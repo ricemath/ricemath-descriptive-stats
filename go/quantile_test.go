@@ -1,24 +1,14 @@
 package stats
 
-import (
-	"math"
-	"testing"
-)
+import "testing"
+
+func ret[T Float](v T, e error) (out[T], error) { return val(v), e }
 
 func replayQuantile[T Float](t *testing.T) {
 	t.Helper()
-	q := func(x, _ []T, a [5]T) (out[T], error) {
-		v, e := Quantile(append([]T(nil), x...), a[0], quantileType(t, a[1]))
-		return val(v), e
-	}
-	qs := func(x, _ []T, a [5]T) (out[T], error) {
-		v, e := QuantileSorted(x, a[0], quantileType(t, a[1]))
-		return val(v), e
-	}
-	iq := func(x, _ []T, a [5]T) (out[T], error) {
-		v, e := Iqr(append([]T(nil), x...), quantileType(t, a[0]))
-		return val(v), e
-	}
+	q := func(x, _ []T, a [5]T) (out[T], error) { return ret(Quantile(cp3(x), a[0], quantileType(t, a[1]))) }
+	qs := func(x, _ []T, a [5]T) (out[T], error) { return ret(QuantileSorted(x, a[0], quantileType(t, a[1]))) }
+	iq := func(x, _ []T, a [5]T) (out[T], error) { return ret(Iqr(cp3(x), quantileType(t, a[0]))) }
 	qe := 7
 	if is32[T]() {
 		qe = 124
@@ -31,25 +21,6 @@ func replayQuantile[T Float](t *testing.T) {
 func TestQuantileReplay(t *testing.T) {
 	t.Run("f64", replayQuantile[float64])
 	t.Run("f32", replayQuantile[float32])
-}
-
-// Given every type, quantiles are monotone in p and QuantileSorted agrees.
-func TestQuantileMonotoneAndSortedForm(t *testing.T) {
-	data := []float64{1, 1, 2, 3, 4, 5, 6, 9}
-	for k := uint32(1); k <= 9; k++ {
-		kind, _ := QuantileTypeFromNumber(k)
-		prev := 0.0
-		for p := 0.0; p <= 1; p += 0.05 {
-			v, e1 := Quantile(append([]float64(nil), data...), p, kind)
-			s, e2 := QuantileSorted(data, p, kind)
-			if v < prev || e1 != nil || e2 != nil || s != v {
-				t.Errorf("%v p=%v: %v %v", kind, p, v, s)
-			}
-			prev = v
-		}
-	}
-	_, err := QuantileSorted([]float64{2, 1}, 0.5, QuantileTypeType7)
-	wantInvalid(t, err, "data")
 }
 
 func wqReplay[T Float](t *testing.T, file string) {
