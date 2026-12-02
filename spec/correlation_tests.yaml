@@ -1,0 +1,27 @@
+name: correlation_tests
+module: correlation
+status: implemented
+row: PEARSON-SPEARMAN-T-TESTS
+functions: [pearson_test, spearman_test]
+signatures: |
+  pub fn pearson_test<T: Float>(x: &[T], y: &[T], alternative: Alternative) -> Result<TestResult<T>, Error>
+  pub fn spearman_test<T: Float>(x: &[T], y: &[T], alternative: Alternative, scratch: &mut [T]) -> Result<TestResult<T>, Error>
+summary: "Pearson and Spearman coefficients with Student-t p-values; Spearman uses the asymptotic approximation"
+fixture: ../data/correlation_tests.tsv pearson_test
+formula: "nu=n-2; t=r sqrt(nu/((1-r)(1+r))); two-sided p=I_((1-r)(1+r))(nu/2,1/2); directional tails from p/2 and sign(r)"
+range_note: "x: at least three finite values, exact count; y: same length, finite; scratch: at least 3 n for Spearman; constant inputs: NoValue; perfect association: directional tails 0 or 1"
+citations:
+  - source: "Mathematical definitions of Student-t correlation tests and regularized incomplete beta; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Given generated inline inputs for both float types, when oracle_f64 and oracle_f32 run, then 16 rows per function and all named errors pass the derivative-scaled 64 eps bound"
+    test: tests/correlation_tests.rs
+  - route: X
+    what: "Given the generated scipy.stats.pearsonr and spearmanr tails, when oracle_f64 and oracle_f32 run, then the coarse reference bound holds"
+    test: tests/correlation_tests.rs
+  - route: P
+    what: "Given both float types, when properties_f64 and properties_f32 run, then directional tails sum to one, two-sided equals twice the smaller tail, swapping inputs preserves results and negating y swaps tails"
+    test: tests/correlation_tests.rs
+types: [f32, f64]
