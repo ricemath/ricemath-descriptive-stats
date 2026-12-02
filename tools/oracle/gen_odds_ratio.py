@@ -19,7 +19,7 @@ TABLES = [(8, 2, 1, 5), (1, 9, 11, 3), (3, 3, 3, 3), (0, 2, 3, 4),
 
 
 def reference(
-    table: tuple[int, int, int, int], *, tail: bool | None = None, target: mp.mpf = mp.mpf(0),
+    table: tuple[int, int, int, int], *, tail: bool | None = None, target: mp.mpf | int = 0,
 ) -> tuple[mp.mpf, mp.mpf]:
     """Solve an exact-weight expectation or inclusive tail at 60 digits."""
     a, b, c, d = table
@@ -60,14 +60,13 @@ def reference(
 
 
 def encode(
-    function: str, cells: tuple[int, int, int, int], confidence: float, alternative: str,
+    fields: list[str],
     outputs: list[tuple[mp.mpf, mp.mpf]], xs: list[float],
 ) -> str:
     """Check scipy values and serialize one reference row."""
     for (value, bound), x in zip(outputs, xs, strict=True):
         assert (mp.isnan(value) and math.isnan(x)) or value == x or (
             mp.isfinite(value) and abs(value - x) <= mp.mpf("1e-6") * bound)
-    fields = [function, *map(str, cells), repr(confidence), alternative, "ok"]
     fields += [mp.nstr(v, 62) for pair in outputs for v in pair]
     if len(outputs) == 1:
         fields += ["nan", "1"]
@@ -91,7 +90,8 @@ def generate(date: dt.date, *, single: bool) -> None:
         estimate, scale = reference(cells)
         interval = external.confidence_interval(confidence_level=confidence,
                                                 alternative=alternative)
-        bounds = [reference(cells, tail=True, target=alpha), reference(cells, tail=False, target=alpha)]
+        bounds = [reference(cells, tail=True, target=alpha),
+                  reference(cells, tail=False, target=alpha)]
         if alternative == "less":
             bounds[0] = mp.mpf(0), mp.mpf(1)
         if alternative == "greater":
@@ -99,7 +99,8 @@ def generate(date: dt.date, *, single: bool) -> None:
         for function, outputs in (("fisher_conditional_odds_ratio", [(estimate, scale)]),
                                   ("fisher_odds_ratio_interval", bounds)):
             xs = [external.statistic] if len(outputs) == 1 else list(interval)
-            rows.append(encode(function, cells, confidence, alternative, outputs, xs))
+            rows.append(encode([function, *map(str, cells), repr(confidence), alternative, "ok"],
+                               outputs, xs))
     limit = 1 << (24 if single else 53)
     for function in ("fisher_conditional_odds_ratio", "fisher_odds_ratio_interval"):
         errors = [(limit, 0, 0, 0), ((1 << 64) - 1, 1, 0, 0)]
