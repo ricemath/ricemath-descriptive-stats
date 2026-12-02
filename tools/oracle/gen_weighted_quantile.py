@@ -35,22 +35,24 @@ def row(inputs: tuple[list[float], list[float], float], function: str, bits: int
     data, weights, probability = inputs
     x, w = [[float(cast(v)) for v in values] for values in (data, weights)]
     p = 0.5 if function == "weighted_median" else float(cast(probability))
-    if function == "weighted_quantile_sorted":
-        pairs = sorted(zip(x, w, strict=True), key=lambda pair: (pair[0], math.copysign(1, pair[0]))) if len(x) == len(w) else []
-        if pairs:
-            x, w = map(list, zip(*pairs, strict=True))
+    def key(pair: tuple[float, float]) -> tuple[float, float]:
+        return pair[0], math.copysign(1, pair[0])
+
+    if function == "weighted_quantile_sorted" and len(x) == len(w) and x:
+        x, w = map(list, zip(*sorted(zip(x, w, strict=True), key=key), strict=True))
     error, oracle, scale, coarse = "-", "-", "-", "-"
     total = sum((Fr(v) for v in w if math.isfinite(v)), Fr(0))
     maximum = float(np.finfo(np.float32 if bits == 32 else np.float64).max)
     if not x or not all(math.isfinite(v) for v in x):
         error = "InvalidInput:data"
-    elif len(x) != len(w) or any(not math.isfinite(v) or v < 0 for v in w) or not 0 < total <= Fr(maximum):
+    elif (len(x) != len(w) or any(not math.isfinite(v) or v < 0 for v in w)
+          or not 0 < total <= Fr(maximum)):
         error = "InvalidInput:weights"
     elif not math.isfinite(p) or not 0 <= p <= 1:
         error = "InvalidInput:p"
     else:
         target, cumulative = Fr(p) * total, Fr(0)
-        pairs = sorted(zip(x, w, strict=True), key=lambda pair: (pair[0], math.copysign(1, pair[0])))
+        pairs = sorted(zip(x, w, strict=True), key=key)
         real = any(not v.is_integer() for v in w)
         for value, weight in pairs:
             cumulative += Fr(weight)
