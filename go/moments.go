@@ -86,50 +86,41 @@ func scaledMoments[T Float](data []T, n T) (T, T, T, error) {
 	return second.value() / n, third.value() / n, fourth.value() / n, nil
 }
 
-// Skewness returns g1=m3/m2^(3/2), with scaled central moments; corrected
-// g1 is multiplied by sqrt(n*(n-1))/(n-2). The result is unitless.
-// InvalidInputError identifies invalid data (minimum length 1, corrected 3);
-// NoValueError indicates zero variance or a nonfinite result.
+// Skewness returns unitless g1=m3/m2^(3/2), corrected by sqrt(n*(n-1))/(n-2).
+// InvalidInputError names invalid data; NoValueError means zero spread or nonfinite output.
 func Skewness[T Float](data []T, bias Bias) (T, error) {
-	minimum := 1
-	if bias == BiasCorrected {
-		minimum = 3
-	}
-	n, err := checkData("data", data, minimum)
-	if err != nil {
-		return 0, err
-	}
-	m2, m3, _, err := scaledMoments(data, n)
-	if err != nil {
-		return 0, err
-	}
-	g1 := m3 / (m2 * sqrt(m2))
-	if bias == BiasCorrected {
-		return finiteValue(g1 * sqrt(n*(n-1)) / (n - 2))
-	}
-	return finiteValue(g1)
+	return momentRatio(data, bias, 3)
 }
 
-// Kurtosis returns excess kurtosis g2=(m4/m2)/m2-3 from scaled moments;
-// corrected: ((n+1)*g2+6)*(n-1)/((n-2)*(n-3)). The result is unitless.
-// InvalidInputError identifies invalid data (minimum length 1, corrected 4);
-// NoValueError indicates zero variance or a nonfinite result.
+// Kurtosis returns unitless excess g2=(m4/m2)/m2-3; corrected:
+// ((n+1)*g2+6)*(n-1)/((n-2)*(n-3)). Errors follow Skewness.
 func Kurtosis[T Float](data []T, bias Bias) (T, error) {
+	return momentRatio(data, bias, 4)
+}
+
+func momentRatio[T Float](data []T, bias Bias, degree int) (T, error) {
 	minimum := 1
 	if bias == BiasCorrected {
-		minimum = 4
+		minimum = degree
 	}
 	n, err := checkData("data", data, minimum)
 	if err != nil {
 		return 0, err
 	}
-	m2, _, m4, err := scaledMoments(data, n)
+	m2, m3, m4, err := scaledMoments(data, n)
 	if err != nil {
 		return 0, err
+	}
+	if degree == 3 {
+		g1 := m3 / (m2 * sqrt(m2))
+		if bias == BiasCorrected {
+			g1 = g1 * sqrt(n*(n-1)) / (n - 2)
+		}
+		return finiteValue(g1)
 	}
 	g2 := (m4/m2)/m2 - 3
 	if bias == BiasCorrected {
-		return finiteValue((T((n+1)*g2) + 6) * (n - 1) / ((n - 2) * (n - 3)))
+		g2 = (T((n+1)*g2) + 6) * (n - 1) / ((n - 2) * (n - 3))
 	}
 	return finiteValue(g2)
 }
@@ -167,78 +158,62 @@ func weightedCenter[T Float](data, weights []T, total T) T {
 	return m0 + correction.value()/total
 }
 
-// WeightedMean returns sum(w*x)/sum(w), corrected by a second pass, in data units.
-// InvalidInputError checks data first (finite, nonempty, exact length), then
-// weights (equal length, finite, nonnegative, positive sum). Zero weights are valid.
-// NoValueError indicates a nonfinite result. Inputs are unchanged.
+// WeightedMean returns corrected sum(w*x)/W in data units, W=sum(w).
+// InvalidInputError checks data then weights (equal length, finite, nonnegative,
+// positive sum); NoValueError means nonfinite output. Zero weights are valid.
 func WeightedMean[T Float](data, weights []T) (T, error) {
+	return weightedMoment(data, weights, 0)
+}
+
+// WeightedVariance returns sum(w*(x-mean)²)/W in squared data units.
+// Errors and weight requirements follow WeightedMean.
+func WeightedVariance[T Float](data, weights []T) (T, error) {
+	return weightedMoment(data, weights, 1)
+}
+
+// WeightedVarianceFrequency returns sum(w*(x-mean)²)/(W-1) in squared data units.
+// Errors follow WeightedMean; NoValueError also means W<=1 or nonfinite denominator.
+func WeightedVarianceFrequency[T Float](data, weights []T) (T, error) {
+	return weightedMoment(data, weights, 2)
+}
+
+// WeightedVarianceReliability returns sum(w*(x-mean)²)/(W-sum(w²)/W)
+// in squared data units. Errors follow WeightedMean; NoValueError also means
+// a nonpositive or nonfinite denominator. Inputs are unchanged.
+func WeightedVarianceReliability[T Float](data, weights []T) (T, error) {
+	return weightedMoment(data, weights, 3)
+}
+
+func weightedMoment[T Float](data, weights []T, kind int) (T, error) {
 	total, err := weightSum(data, weights)
 	if err != nil {
 		return 0, err
 	}
-	return finiteValue(weightedCenter(data, weights, total))
-}
-
-func weightedSquares[T Float](data, weights []T, total T) T {
+	if kind == 0 {
+		return finiteValue(weightedCenter(data, weights, total))
+	}
+	denominator := total
+	if kind == 2 {
+		denominator--
+	}
+	if kind == 3 {
+		var squares sum[T]
+		for _, w := range weights {
+			squares.add(w * w)
+		}
+		denominator -= squares.value() / total
+	}
+	if kind >= 2 && (denominator <= 0 || !isFinite(denominator)) {
+		return 0, noValue("the corrected weight denominator must be positive and finite")
+	}
+	if constantData(data) {
+		return finiteValue(T(0))
+	}
 	m := weightedCenter(data, weights, total)
 	var s sum[T]
 	for i, x := range data {
 		d := x - m
 		s.add(T(weights[i]*d) * d)
 	}
-	return s.value()
-}
-
-// WeightedVariance returns sum(w*(x-mean)²)/sum(w), in squared data units.
-// InvalidInputError checks data first (finite, nonempty, exact length), then
-// weights (equal length, finite, nonnegative, positive sum).
-// NoValueError indicates a nonfinite result. Constant data gives zero.
-func WeightedVariance[T Float](data, weights []T) (T, error) {
-	total, err := weightSum(data, weights)
-	if err != nil {
-		return 0, err
-	}
-	if constantData(data) {
-		return finiteValue(T(0))
-	}
-	return finiteValue(weightedSquares(data, weights, total) / total)
-}
-
-// WeightedVarianceFrequency returns sum(w*(x-mean)²)/(W-1), W=sum(w),
-// in squared data units; real weights are valid. InvalidInputError checks data
-// first (finite, nonempty, exact length), then weights (equal length, finite,
-// nonnegative, positive sum). NoValueError indicates W<=1 or a nonfinite result.
-func WeightedVarianceFrequency[T Float](data, weights []T) (T, error) {
-	total, err := weightSum(data, weights)
-	if err != nil {
-		return 0, err
-	}
-	return correctedWeightedVariance(data, weights, total, total-1)
-}
-
-// WeightedVarianceReliability returns sum(w*(x-mean)²)/(W-sum(w²)/W),
-// W=sum(w), in squared data units. InvalidInputError checks data first (finite,
-// nonempty, exact length), then weights (equal length, finite, nonnegative,
-// positive sum). NoValueError indicates a nonpositive or nonfinite denominator
-// or a nonfinite result. Inputs are unchanged.
-func WeightedVarianceReliability[T Float](data, weights []T) (T, error) {
-	total, err := weightSum(data, weights)
-	if err != nil {
-		return 0, err
-	}
-	var squares sum[T]
-	for _, w := range weights {
-		squares.add(w * w)
-	}
-	return correctedWeightedVariance(data, weights, total, total-squares.value()/total)
-}
-
-func correctedWeightedVariance[T Float](data, weights []T, total, denominator T) (T, error) {
-	if denominator <= 0 || !isFinite(denominator) {
-		return 0, noValue("the corrected weight denominator must be positive and finite")
-	}
-	if constantData(data) {
-		return finiteValue(T(0))
-	}
-	return finiteValue(weightedSquares(data, weights, total) / denominator)
+	return finiteValue(s.value() / denominator)
 }
