@@ -29,7 +29,7 @@ def reference(
     r1, r2, c1 = a + b, c + d, a + c
     low, high = max(0, c1 - r2), min(r1, c1)
     if low == high:
-        return (mp.nan if tail is None else mp.mpf(0 if tail else mp.inf)), mp.mpf(1)
+        return (mp.nan if tail is None else 0 if tail else mp.inf), mp.mpf(1)
     if (tail is None and a == low) or (tail is True and a == low):
         return mp.mpf(0), mp.mpf(1)
     if (tail is None and a == high) or (tail is False and a == high):
