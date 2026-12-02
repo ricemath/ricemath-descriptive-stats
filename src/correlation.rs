@@ -1,5 +1,5 @@
-//! Correlation coefficients: Pearson's r, Spearman's rho and Kendall's tau-b (coefficients
-//! only; the p-values need the t distribution and come in 0.2).
+//! Correlation coefficients: Pearson's r, Spearman's rho and Kendall's tau-b.
+//! Pearson and Spearman tests use Student-t tails (regularized incomplete beta).
 //!
 //! Row `CORRELATION`. Tests: `tests/correlation.rs`. Spec: `spec/correlation.yaml`.
 //!
@@ -39,6 +39,129 @@
 use crate::error::{Error, check_data, check_len, invalid, no_value, value};
 use crate::float::Float;
 use crate::support::{Sum, count_of, sorted_rank};
+use crate::types::{Alternative, TestResult};
+
+/// Pearson's coefficient and its Student-t p-value with `n - 2` degrees of freedom.
+/// Requires equal lengths and at least three finite values per input.
+/// `Greater` tests positive association; `Less` tests negative association.
+/// Does not sort or modify either input and requires no scratch storage.
+/// # Errors
+/// Returns `InvalidInput` for invalid `x`, then `y`, and `NoValue` as in [`pearson`].
+/// # Example
+/// ```
+/// use ricemath_stats::{Alternative, correlation::pearson_test};
+/// let result = pearson_test(&[1.0_f64, 2.0, 3.0], &[1.0, 2.0, 3.0], Alternative::Greater)?;
+/// assert_eq!(result.p_value, 0.0);
+/// # Ok::<(), ricemath_stats::Error>(())
+/// ```
+pub fn pearson_test<T: Float>(
+    x: &[T],
+    y: &[T],
+    alternative: Alternative,
+) -> Result<TestResult<T>, Error> {
+    let n = check_data("x", x, 3)?;
+    correlation_test(pearson(x, y)?, n, alternative)
+}
+
+/// Spearman's coefficient and its asymptotic Student-t p-value with `n - 2` degrees of freedom.
+/// Uses tie-averaged ranks, equal lengths, and at least three finite values per input.
+/// Requires `3 * x.len()` scratch elements, as in [`spearman`]; inputs remain unchanged.
+/// `Greater` tests positive association; `Less` tests negative association.
+/// # Errors
+/// Returns `InvalidInput` for invalid `x`, then `y`, then short `scratch`;
+/// returns `NoValue` as in [`spearman`].
+/// # Example
+/// ```
+/// use ricemath_stats::{Alternative, correlation::spearman_test};
+/// let result = spearman_test(&[1.0_f32, 2.0, 3.0], &[3.0, 2.0, 1.0],
+///     Alternative::Less, &mut [0.0; 9])?;
+/// assert_eq!(result.p_value, 0.0);
+/// # Ok::<(), ricemath_stats::Error>(())
+/// ```
+pub fn spearman_test<T: Float>(
+    x: &[T],
+    y: &[T],
+    alternative: Alternative,
+    scratch: &mut [T],
+) -> Result<TestResult<T>, Error> {
+    let n = check_data("x", x, 3)?;
+    correlation_test(spearman(x, y, scratch)?, n, alternative)
+}
+
+fn correlation_test<T: Float>(
+    r: T,
+    n: T,
+    alternative: Alternative,
+) -> Result<TestResult<T>, Error> {
+    // Evaluate the beta tail in f64 also for f32, avoiding log-gamma cancellation there.
+    let (r64, a) = (r.to_f64(), (n.to_f64() - 2.0) * 0.5);
+    let w = (1.0 - r64) * (1.0 + r64);
+    let two = if w == 0.0 {
+        0.0
+    } else if r64 == 0.0 {
+        1.0
+    } else if w > a / (a + 0.5) {
+        // r² preserves the complementary argument even when w rounds to one.
+        1.0 - beta_lower(0.5, a, r64 * r64)?
+    } else {
+        beta_lower(a, 0.5, w)?
+    };
+    let small = two * 0.5;
+    let p = match alternative {
+        Alternative::TwoSided => two,
+        Alternative::Greater => {
+            if r64 >= 0.0 {
+                small
+            } else {
+                1.0 - small
+            }
+        }
+        Alternative::Less => {
+            if r64 <= 0.0 {
+                small
+            } else {
+                1.0 - small
+            }
+        }
+    };
+    Ok(TestResult {
+        statistic: r,
+        p_value: value(T::from_f64(p.clamp(0.0, 1.0)))?,
+    })
+}
+
+fn beta_lower(a: f64, b: f64, x: f64) -> Result<f64, Error> {
+    // Modified Lentz evaluation: alternating even/odd partial numerators of the
+    // incomplete-beta fraction, with tiny denominators kept away from zero.
+    let tiny = f64::MIN_POSITIVE / f64::EPSILON;
+    let protect = |v: f64| {
+        if v.abs() < tiny {
+            if v < 0.0 { -tiny } else { tiny }
+        } else {
+            v
+        }
+    };
+    let (mut c, mut d) = (1.0, 1.0 / protect(1.0 - (a + b) * x / (a + 1.0)));
+    let mut h = d;
+    for m in 1..=10000 {
+        let m = f64::from(m);
+        let twice = 2.0 * m;
+        let even = m * (b - m) * x / ((a + twice - 1.0) * (a + twice));
+        let odd = -(a + m) * (a + b + m) * x / ((a + twice) * (a + twice + 1.0));
+        for numerator in [even, odd] {
+            d = 1.0 / protect(1.0 + numerator * d);
+            c = protect(1.0 + numerator / c);
+            h *= d * c;
+        }
+        if (d * c - 1.0).abs() <= 4.0 * f64::EPSILON {
+            let log = Float::ln_gamma(a + b) - Float::ln_gamma(a) - Float::ln_gamma(b)
+                + a * Float::ln(x)
+                + b * Float::ln(1.0 - x);
+            return value(Float::exp(log) * h / a);
+        }
+    }
+    Err(no_value("incomplete beta did not converge"))
+}
 
 /// Pearson's `r = sum(dx dy) / (sqrt(sum(dx²)) sqrt(sum(dy²)))`,
 /// using corrected two-pass means and clamping to `[-1, 1]`.

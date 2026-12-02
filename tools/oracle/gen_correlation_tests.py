@@ -22,7 +22,11 @@ def coefficient(x: list[float], y: list[float]) -> tuple:
     dx, dy = [[v - mp.fsum(z) / len(z) for v in z] for z in (xx, yy)]
     sx, sy = [mp.fsum(v * v for v in z) for z in (dx, dy)]
     r = mp.fsum(a * b for a, b in zip(dx, dy, strict=True)) / mp.sqrt(sx * sy)
-    scale = mp.fsum(abs(a * b) for a, b in zip(dx, dy, strict=True)) / mp.sqrt(sx * sy)
+    denominator = mp.sqrt(sx * sy)
+    gx = [b / denominator - r * a / sx for a, b in zip(dx, dy, strict=True)]
+    gy = [a / denominator - r * b / sy for a, b in zip(dx, dy, strict=True)]
+    scale = abs(r) + mp.fsum(abs(v * g) for z, gs in [(xx, gx), (yy, gy)]
+                             for v, g in zip(z, gs, strict=True))
     return r, scale
 
 
@@ -66,6 +70,7 @@ def rows(dtype: type) -> list[str]:
             x, y = [list(map(float, np.asarray(z, dtype=dtype))) for z in (x, y)]
             rx, ry = (ranks(x), ranks(y)) if function == "spearman_test" else (x, y)
             r, sr = coefficient(rx, ry)
+            sr = abs(r) if function == "spearman_test" else sr
             p = tail(r, len(x), alt)
             # Endpoints have no rounding uncertainty when the existing coefficient is exact.
             derivative = mp.diff(lambda v: tail(v, len(x), alt), r) if abs(r) < 1 else 0
@@ -101,8 +106,8 @@ def main() -> None:
     header = (f"# gen_correlation_tests.py version 1; date {args.date}; Python {platform.python_version()}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}\n"
               "# O: mpmath betainc at exact-input r, 60 digits; X: scipy.stats.pearsonr/spearmanr\n"
-              "# bound: k eps scale; k=64; scale=abs(p)+abs(dp/dr)*s_r; s_r=sum(abs(dx*dy))/sqrt(sxx*syy)\n"
-              "# exact endpoints: derivative contribution zero; X coarse bound 1e-6 scale\n"
+              "# bound: k eps scale; k=64; scale=abs(p)+abs(dp/dr)*s_r; s_r=C9: abs(r)+sum(abs(v*dr/dv)) for Pearson, abs(rho) for Spearman\n"
+              "# exact endpoints: derivative contribution zero; X coarse bound 1e-6 (1+scale)\n"
               "# function alternative x y scratch error r p scale k external\n")
     for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
         (root / f"correlation_tests{suffix}.tsv").write_text(
