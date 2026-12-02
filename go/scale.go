@@ -3,8 +3,8 @@ package stats
 import "math"
 
 // Mad returns median |x_i-median(x)| in data units, sorting data in place.
-// InvalidInputError checks data (nonempty, finite, exactly countable), then
-// scratch (at least len(data)). NoValueError means a nonfinite result.
+// InvalidInputError checks nonempty finite countable data, then n scratch slots;
+// NoValueError means a nonfinite result.
 func Mad[T Float](data []T, scratch []T) (T, error) {
 	if _, err := checkData("data", data, 1); err != nil {
 		return 0, err
@@ -36,9 +36,9 @@ func MadNormal[T Float](data []T, scratch []T) (T, error) {
 }
 
 // Sn returns SnNormalConstant * lomed_i himed_j |x_i-x_j| in data units,
-// including j=i, without small-sample correction or changing data.
-// InvalidInputError checks data (two finite countable values, representable 2*n),
-// then scratch (2*n slots); NoValueError means overflow.
+// including j=i, without small-sample correction; data is unchanged. Errors:
+// InvalidInputError checks two finite countable data, 2*n size, then scratch;
+// NoValueError means overflow.
 func Sn[T Float](data []T, scratch []T) (T, error) {
 	if _, err := checkData("data", data, 2); err != nil {
 		return 0, err
@@ -98,30 +98,32 @@ func scalePairCount(n int) (int, error) {
 	return a * b, nil
 }
 
-// scaleSelect partitions around a pivot; totalCmp orders infinite distances too.
+// scaleSelect partitions in place around a pivot, keeping equal distances together.
 func scaleSelect[T Float](data []T, k int) T {
 	for len(data) > 1 {
-		pivot, lo, hi := data[len(data)/2], 0, len(data)-1
-		for lo <= hi {
-			for totalCmp(data[lo], pivot) < 0 {
+		pivot := data[len(data)/2]
+		lo, i, hi := 0, 0, len(data)
+		for i < hi {
+			switch totalCmp(data[i], pivot) {
+			case -1:
+				data[lo], data[i] = data[i], data[lo]
 				lo++
-			}
-			for totalCmp(data[hi], pivot) > 0 {
+				i++
+			case 1:
 				hi--
-			}
-			if lo <= hi {
-				data[lo], data[hi] = data[hi], data[lo]
-				lo++
-				hi--
+				data[i], data[hi] = data[hi], data[i]
+			default:
+				i++
 			}
 		}
 		switch {
-		case k <= hi:
-			data = data[:hi+1]
-		case k >= lo:
-			data, k = data[lo:], k-lo
+		case k < lo:
+			data = data[:lo]
+		case k >= hi:
+			data = data[hi:]
+			k -= hi
 		default:
-			return data[k]
+			return pivot
 		}
 	}
 	return data[0]

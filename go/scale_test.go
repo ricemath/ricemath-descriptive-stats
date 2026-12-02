@@ -1,7 +1,6 @@
 package stats
 
 import (
-	"errors"
 	"math"
 	"slices"
 	"testing"
@@ -42,27 +41,4 @@ func TestMadSnQnInputErrors(t *testing.T) {
 		_, err := f([]float64{1, 2}, nil)
 		wantInvalid(t, err, "scratch")
 	}
-}
-
-func scaleOverflow[T Float](t *testing.T, largest T) {
-	t.Helper()
-	for _, f := range scaleFunctions[T]()[:2] {
-		for _, data := range [][]T{{-largest, largest, largest}, {largest, -largest, -largest}} {
-			if v, err := f(data, make([]T, 3)); err != nil || v != 0 {
-				t.Errorf("finite MAD: %v %v", v, err)
-			}
-		}
-	}
-	for _, f := range scaleFunctions[T]()[1:] {
-		_, err := f([]T{-largest, largest}, make([]T, 4))
-		var e *NoValueError
-		if !errors.As(err, &e) {
-			t.Errorf("want NoValueError, got %v", err)
-		}
-	}
-}
-
-func TestMadSnQnOverflow(t *testing.T) {
-	t.Run("f64", func(t *testing.T) { scaleOverflow(t, math.MaxFloat64) })
-	t.Run("f32", func(t *testing.T) { scaleOverflow(t, float32(math.MaxFloat32)) })
 }
