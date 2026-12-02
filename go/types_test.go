@@ -24,21 +24,16 @@ func TestQuantileTypeNumbersRoundTrip(t *testing.T) {
 }
 
 func TestAlternativeBiasMethodTieMethodZeroMethod(t *testing.T) {
-	for _, group := range [][]fmt.Stringer{
-		{BiasBiased, BiasCorrected},
-		{TieMethodAverage, TieMethodMin, TieMethodMax, TieMethodDense, TieMethodOrdinal},
-		{AlternativeTwoSided, AlternativeLess, AlternativeGreater},
-		{MethodExact, MethodAsymptotic},
-		{ZeroMethodWilcox, ZeroMethodPratt, ZeroMethodZsplit},
+	for option, want := range map[fmt.Stringer]string{
+		BiasBiased: "Biased", BiasCorrected: "Corrected",
+		TieMethodAverage: "Average", TieMethodMin: "Min", TieMethodMax: "Max", TieMethodDense: "Dense", TieMethodOrdinal: "Ordinal",
+		AlternativeTwoSided: "TwoSided", AlternativeLess: "Less", AlternativeGreater: "Greater",
+		MethodExact: "Exact", MethodAsymptotic: "Asymptotic",
+		ZeroMethodWilcox: "Wilcox", ZeroMethodPratt: "Pratt", ZeroMethodZsplit: "Zsplit",
 	} {
-		for _, option := range group {
-			if option.String() == "" {
-				t.Fatalf("empty option: %T", option)
-			}
+		if option.String() != want {
+			t.Fatalf("%T: got %s, want %s", option, option, want)
 		}
-	}
-	if BiasCorrected.String() != "Corrected" || TieMethodAverage.String() != "Average" || AlternativeTwoSided.String() != "TwoSided" || MethodExact.String() != "Exact" || ZeroMethodZsplit.String() != "Zsplit" {
-		t.Fatal("incorrect option names")
 	}
 }
 
@@ -66,6 +61,11 @@ func testFloatHelpers[T Float](t *testing.T) {
 	if lo := mul_add(T(0.1), T(10), T(-1)); lo <= 0 || lo >= epsilon[T]() {
 		t.Fatal("FMA rounded product early")
 	}
+	testFloatOrder[T](t)
+}
+
+func testFloatOrder[T Float](t *testing.T) {
+	t.Helper()
 	negzero, nan := T(math.Copysign(0, -1)), T(math.NaN())
 	if math.Signbit(float64(abs(negzero))) || !math.Signbit(float64(fmin(T(0), negzero))) || math.Signbit(float64(fmax(negzero, T(0)))) {
 		t.Fatal("signed zero")
