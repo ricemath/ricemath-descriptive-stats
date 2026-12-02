@@ -11,7 +11,7 @@ func fisherReplay[T Float](t *testing.T, errs int) {
 		table := [2][2]uint64{{count(t, a[0]), count(t, a[1])}, {count(t, a[2]), count(t, a[3])}}
 		r, e := FisherExact[T](table, alternative(t, a[4]))
 		return tst(r), e
-	}, 79, errs)
+	}, 79-errs, errs)
 }
 
 func TestFisherExactReplay(t *testing.T) {
@@ -150,8 +150,8 @@ func oddsReplay[T Float](t *testing.T, file string) {
 	}
 }
 
-func oddsProperties[T Float](t *testing.T) {
-	table, swapped := [2][2]uint64{{8, 2}, {1, 5}}, [2][2]uint64{{1, 5}, {8, 2}}
+func oddsTableProperties[T Float](t *testing.T, table [2][2]uint64) {
+	swapped := [2][2]uint64{table[1], table[0]}
 	estimate, err := FisherConditionalOddsRatio[T](table)
 	if err != nil {
 		t.Fatal(err)
@@ -182,8 +182,14 @@ func oddsProperties[T Float](t *testing.T) {
 			fisherClose(t, u, 1/sl)
 		}
 	}
+}
+
+func oddsProperties[T Float](t *testing.T) {
+	for _, table := range [][2][2]uint64{{{8, 2}, {1, 5}}, {{1, 9}, {11, 3}}, {{250, 250}, {250, 250}}} {
+		oddsTableProperties[T](t, table)
+	}
 	for _, c := range []float64{-1, 0, 1, math.NaN(), math.Inf(1)} {
-		_, _, e := FisherOddsRatioInterval(table, T(c), AlternativeLess)
+		_, _, e := FisherOddsRatioInterval([2][2]uint64{{1, 2}, {3, 4}}, T(c), AlternativeLess)
 		if !isInvalid(e, "confidence") {
 			t.Fatal(e)
 		}
