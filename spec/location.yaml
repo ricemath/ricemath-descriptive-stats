@@ -3,11 +3,12 @@ name: location
 module: location
 status: implemented
 row: ROBUST-LOCATION
-functions: [trimmed_mean, winsorized_mean, hodges_lehmann]
+functions: [trimmed_mean, winsorized_mean, hodges_lehmann, hodges_lehmann_shift]
 signatures: |
   pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
   pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
   pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
+  pub fn hodges_lehmann_shift<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error>
 summary: "the trimmed mean, the winsorized mean (k = floor(n proportion) values at each end) and the Hodges-Lehmann estimator (the median of the Walsh averages)"
 fixture: values.tsv trimmed_mean
 formula: "k = floor(n proportion) exact; trimmed: mean of x(k+1) .. x(n-k); winsorized: the k extreme values at each end replaced by x(k+1) and x(n-k), mean of n values; Hodges-Lehmann: median of (x_i + x_j) / 2, i <= j"
