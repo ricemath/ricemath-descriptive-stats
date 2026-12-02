@@ -216,7 +216,11 @@ pub fn fisher_odds_ratio_interval<T: Float>(
         return Err(invalid("confidence", "must be finite and in (0, 1)"));
     }
     let alpha = (1.0 - confidence.to_f64())
-        / if alternative == Alternative::TwoSided { 2.0 } else { 1.0 };
+        / if alternative == Alternative::TwoSided {
+            2.0
+        } else {
+            1.0
+        };
     let lower = if a == low || alternative == Alternative::Less {
         0.0
     } else {
@@ -235,14 +239,19 @@ fn conditional_table<T: Float>(
     table: [[u64; 2]; 2],
 ) -> Result<(Hypergeometric<f64>, f64, f64, f64), Error> {
     let [[a, b], [c, d]] = table;
-    let total = a.checked_add(b).and_then(|n| n.checked_add(c)).and_then(|n| n.checked_add(d))
+    let total = a
+        .checked_add(b)
+        .and_then(|n| n.checked_add(c))
+        .and_then(|n| n.checked_add(d))
         .ok_or_else(|| invalid("table", "the total overflows u64"))?;
     table_count::<T>(total)
         .ok_or_else(|| invalid("table", "the total must be below 2^MANTISSA_DIGITS"))?;
     // All four cells and their margins are exactly representable after the total check.
     let convert = |n| table_count::<f64>(n).unwrap_or(f64::NAN);
     let distribution = Hypergeometric {
-        r1: convert(a + b), r2: convert(c + d), c1: convert(a + c),
+        r1: convert(a + b),
+        r2: convert(c + d),
+        c1: convert(a + c),
     };
     let low = (distribution.c1 - distribution.r2).max(0.0);
     let high = distribution.r1.min(distribution.c1);
@@ -266,10 +275,19 @@ impl Hypergeometric<f64> {
         let mut selected = Sum::new();
         let mut add = |t: f64, weight| {
             total.add(weight);
-            selected.add(weight * match tail {
-                None => t - a,
-                Some(up) => if (up && t >= a) || (!up && t <= a) { 1.0 } else { 0.0 },
-            });
+            selected.add(
+                weight
+                    * match tail {
+                        None => t - a,
+                        Some(up) => {
+                            if (up && t >= a) || (!up && t <= a) {
+                                1.0
+                            } else {
+                                0.0
+                            }
+                        }
+                    },
+            );
         };
         add(mode, 1.0);
         for up in [false, true] {
@@ -278,7 +296,9 @@ impl Hypergeometric<f64> {
             while t != bound {
                 weight *= libm::exp(libm::log(self.ratio(t, up)) + if up { theta } else { -theta });
                 t += if up { 1.0 } else { -1.0 };
-                if weight < f64::MIN_POSITIVE { break; }
+                if weight < f64::MIN_POSITIVE {
+                    break;
+                }
                 add(t, weight);
             }
         }
@@ -291,9 +311,13 @@ impl Hypergeometric<f64> {
         let (mut left, mut right) = (-1024.0, 1024.0);
         loop {
             let middle = left * 0.5 + right * 0.5;
-            if middle == left || middle == right { return libm::exp(middle); }
+            if middle == left || middle == right {
+                return libm::exp(middle);
+            }
             let residual = self.equation(middle, a, low, high, tail) - target;
-            if residual == 0.0 { return libm::exp(middle); }
+            if residual == 0.0 {
+                return libm::exp(middle);
+            }
             if (residual < 0.0) != (tail == Some(false)) {
                 left = middle;
             } else {
