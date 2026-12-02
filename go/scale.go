@@ -98,32 +98,30 @@ func scalePairCount(n int) (int, error) {
 	return a * b, nil
 }
 
-// scaleSelect partitions in place around a pivot, keeping equal distances together.
+// scaleSelect partitions around a pivot; totalCmp orders infinite distances too.
 func scaleSelect[T Float](data []T, k int) T {
 	for len(data) > 1 {
-		pivot := data[len(data)/2]
-		lo, i, hi := 0, 0, len(data)
-		for i < hi {
-			switch totalCmp(data[i], pivot) {
-			case -1:
-				data[lo], data[i] = data[i], data[lo]
+		pivot, lo, hi := data[len(data)/2], 0, len(data)-1
+		for lo <= hi {
+			for totalCmp(data[lo], pivot) < 0 {
 				lo++
-				i++
-			case 1:
+			}
+			for totalCmp(data[hi], pivot) > 0 {
 				hi--
-				data[i], data[hi] = data[hi], data[i]
-			default:
-				i++
+			}
+			if lo <= hi {
+				data[lo], data[hi] = data[hi], data[lo]
+				lo++
+				hi--
 			}
 		}
 		switch {
-		case k < lo:
-			data = data[:lo]
-		case k >= hi:
-			data = data[hi:]
-			k -= hi
+		case k <= hi:
+			data = data[:hi+1]
+		case k >= lo:
+			data, k = data[lo:], k-lo
 		default:
-			return pivot
+			return data[k]
 		}
 	}
 	return data[0]
