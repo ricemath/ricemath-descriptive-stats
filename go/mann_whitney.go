@@ -76,8 +76,7 @@ func MannWhitney[T Float](x, y []T, alternative Alternative, method Method, cont
 func mwSizes[T Float](m, n, room int, method Method) (int, int, error) {
 	maxInt := int(^uint(0) >> 1)
 	size, half := m+n, 0
-	_, exact := countOf[T](size)
-	if m > maxInt-n || !exact {
+	if _, exact := countOf[T](size); m > maxInt-n || !exact {
 		return 0, 0, invalid("scratch", "required size is not representable")
 	}
 	if err := checkLen("scratch", room, size); err != nil {
@@ -116,11 +115,8 @@ func mwCDF[T Float](c []T, u, product, total T) T {
 		end = product - u - 1
 	}
 	var s sum[T]
-	for k, f := range c {
-		if T(k) > end {
-			break
-		}
-		s.add(f)
+	for k := 0; k < len(c) && T(k) <= end; k++ {
+		s.add(c[k])
 	}
 	if reflected {
 		return (total - s.value()) / total

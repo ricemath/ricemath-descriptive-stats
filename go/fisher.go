@@ -50,11 +50,8 @@ func FisherExact[T Float](table [2][2]uint64, alternative Alternative) (TestResu
 	mode := min(max(floor(T((h.r1+1)*(h.c1+1))/(T(wide.r1+wide.r2)+2)), low), high)
 	observed := T(1)
 	step := T(math.Copysign(1, float64(a-mode)))
-	for t := mode; t != a; t += step {
+	for t := mode; t != a && observed >= minNormal[T](); t += step {
 		observed = T(observed * h.ratio(t, step > 0))
-		if observed < minNormal[T]() {
-			break
-		}
 	}
 	cutoff := T(observed * fromF64[T](1+1e-7))
 	var weights, selected sum[T]

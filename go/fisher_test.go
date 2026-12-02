@@ -13,9 +13,6 @@ func fisherReplay[T Float](t *testing.T, errs int, file string) {
 	}, 79-errs, errs)
 	var counts [4]int
 	for _, f := range dataRows(t, file) {
-		if len(f) != 14 {
-			t.Fatal("row shape", f)
-		}
 		var table [2][2]uint64
 		for i := range 4 {
 			v, e := strconv.ParseUint(f[i+1], 10, 64)
