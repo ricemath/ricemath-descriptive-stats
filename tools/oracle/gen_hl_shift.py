@@ -26,6 +26,14 @@ def make_row(x: list[float], y: list[float], scratch: int, bits: int) -> str:
         err = "InvalidInput:scratch"
     else:
         diffs = [Fraction(u) - Fraction(v) for u in a for v in b]
+        limit = Fraction(float(np.finfo("float32" if bits == 32 else "float64").max))
+        if any(abs(v) > limit for v in diffs):
+            err = "NoValue"
+            diffs = []
+        if not diffs:
+            scale = max(map(abs, a + b))
+            return "\t".join((",".join(map(repr, a)), ",".join(map(repr, b)),
+                              str(scratch), err, "-", repr(scale), "16", "-"))
         vals = sorted(diffs)
         middle = len(vals) // 2
         exact = vals[middle] if len(vals) % 2 else (vals[middle - 1] + vals[middle]) / 2

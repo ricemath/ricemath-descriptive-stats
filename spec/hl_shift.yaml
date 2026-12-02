@@ -1,0 +1,29 @@
+name: hl_shift
+module: location
+status: implemented
+row: STATS-HODGES-LEHMANN-TWO-SAMPLE-SHIFT
+functions: [hodges_lehmann_shift]
+signatures: |
+  pub fn hodges_lehmann_shift<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error>
+summary: "the median of all pairwise differences x_i - y_j"
+fixture: ../data/hl_shift.tsv hodges_lehmann_shift
+formula: "median of x_i - y_j for every i and j; positive when x lies above y"
+range_note: "x and y are nonempty finite samples with exactly countable lengths; scratch holds x.len() * y.len() values; a nonfinite difference gives NoValue"
+citations:
+  - source: "Definition of the estimator; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Hodges and Lehmann (1963). Estimates of location based on rank tests (paper; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "gen_hl_shift.py exact fractions of binary inputs; every row and error case replayed in both precisions with scale max |v| and k 16"
+    test: tests/hl_shift.rs
+  - route: X
+    what: "numpy.median(numpy.subtract.outer(x, y)) for coarse float64 comparison"
+    test: tests/hl_shift.rs
+  - route: P
+    what: "properties_f64 and properties_f32 check sign reversal, location shift, equal samples, and y=[0] median equivalence"
+    test: tests/hl_shift.rs
+types: [f32, f64]
