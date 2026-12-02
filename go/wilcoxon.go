@@ -108,31 +108,10 @@ func wxExact[T Float](statistic T, r int, alternative Alternative, frequencies [
 	}
 	count, _ := countOf[T](r)
 	rankSum := T(count*T(count+1)) * 0.5
-	less := wxCDF(statistic, rankSum, total, frequencies)
-	greater := wxCDF(rankSum-statistic, rankSum, total, frequencies)
+	// The total is a power of two, so mwCDF preserves the complement rounding.
+	less := mwCDF(frequencies, statistic, rankSum, total)
+	greater := mwCDF(frequencies, rankSum-statistic, rankSum, total)
 	return selectTails(less, greater, alternative)
-}
-
-func wxCDF[T Float](limit, rankSum, total T, frequencies []T) T {
-	complement := limit > T(rankSum*0.5)
-	cutoff := limit
-	if complement {
-		cutoff = rankSum - limit - 1
-	}
-	var s sum[T]
-	k := T(0)
-	for _, frequency := range frequencies {
-		if k > cutoff {
-			break
-		}
-		s.add(frequency)
-		k++
-	}
-	probability := s.value() / total
-	if complement {
-		return 1 - probability
-	}
-	return probability
 }
 
 func wxApproximate[T Float](statistic, r, n0, ties T, alternative Alternative, continuity bool) (T, error) {
