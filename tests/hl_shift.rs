@@ -17,8 +17,12 @@ fn replay<T: Float>(table: &str) -> usize {
         let scratch_len: usize = f[2].parse().unwrap();
         let (x_before, y_before) = (x.clone(), y.clone());
         let result = hodges_lehmann_shift(&x, &y, &mut vec![T::ZERO; scratch_len]);
-        assert_eq!(x, x_before);
-        assert_eq!(y, y_before);
+        for (actual, original) in x.iter().zip(&x_before) {
+            assert!(actual == original || (actual.is_nan() && original.is_nan()));
+        }
+        for (actual, original) in y.iter().zip(&y_before) {
+            assert!(actual == original || (actual.is_nan() && original.is_nan()));
+        }
         if f[3] == "-" {
             let actual = result.unwrap().to_f64();
             let oracle: f64 = f[4].parse().unwrap();
