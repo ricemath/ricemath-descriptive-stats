@@ -28,13 +28,6 @@ UnknownError = type("UnknownError", (StatsError, ArithmeticError), {})
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the corresponding error for a nonzero C status."""
     if code:
-        classes = [
-            StatsError,
-            InvalidInputError,
-            NoValueError,
-            NullPointerError,
-            PanicError,
-            UnknownError,
-        ]
+        classes = [InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError]
         kind = LIB.rm_stats_error_kind(code)
-        raise classes[kind if 0 <= kind < len(classes) else 5](code, detail)
+        raise classes[kind - 1 if 1 <= kind <= 5 else 4](code, detail)

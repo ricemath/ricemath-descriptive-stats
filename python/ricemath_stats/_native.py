@@ -81,18 +81,11 @@ def _prototypes() -> dict:
             ("", ct.c_double, TestResult, Interval),
             ("_f32", ct.c_float, TestResultF32, IntervalF32),
         ):
-            kinds = {
-                "i": ct.POINTER(scalar),
-                "s": ct.POINTER(scalar),
-                "n": ct.c_size_t,
-                "e": ct.c_int32,
-                "v": scalar,
-                "j": ct.POINTER(ct.c_size_t),
-                "t": ct.POINTER(ct.c_uint64),
-                "o": ct.POINTER(scalar),
-                "r": ct.POINTER(result),
-                "p": ct.POINTER(interval),
-            }
+            pointer = ct.POINTER(scalar)
+            kinds = {"i": pointer, "s": pointer, "o": pointer}
+            kinds |= {"n": ct.c_size_t, "e": ct.c_int32, "v": scalar}
+            kinds |= {"j": ct.POINTER(ct.c_size_t), "t": ct.POINTER(ct.c_uint64)}
+            kinds |= {"r": ct.POINTER(result), "p": ct.POINTER(interval)}
             params = [(p, kinds[k]) for p, k in (v.split(":") for v in text.split())]
             out["rm_stats_" + name + suffix] = (
                 ct.c_int32,
