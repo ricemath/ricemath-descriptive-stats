@@ -65,7 +65,7 @@ sub read_rows {
     for my $line (@lines) {
         chomp $line;
         croak 'Data after END in Rust replay' if defined $count;
-        if ( $line =~ /\AEND ([0-9]+)\z/xms ) {
+        if ( $line =~ /\AEND[ ]([0-9]+)\z/xms ) {
             $count = 0 + $1;
             next;
         }
@@ -152,7 +152,8 @@ sub compare_call {
             : ref $result eq 'HASH' ? (
             exists $result->{statistic}
             ? @{$result}{qw(statistic p_value)}
-            : @{$result}{qw(lower upper)} )
+            : @{$result}{qw(lower upper)}
+            )
             : ($result);
         $bits = @values ? join( q{,}, map { result_word( $_, $row->{precision} ) } @values ) : '-';
         1;
