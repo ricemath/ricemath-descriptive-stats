@@ -70,7 +70,7 @@ sub arguments {
         elsif ( $names->[$i] =~ /\A(?:x|y|data|sorted|weights|scratch|order|out)\z/xms ) {
             croak 'slice requires an array reference' if ref $value ne 'ARRAY';
             my $buffer = $names->[$i] =~ /\A(?:scratch|order|out)\z/xms ? $value : [ @{$value} ];
-            my @slice = ( @{$value} ? $buffer : [0], scalar @{$value} );
+            my @slice  = ( @{$value} ? $buffer : [0], scalar @{$value} );
             push @args, $names->[$i] eq 'out' ? reverse @slice : @slice;
         }
         else { push @args, $value; }
@@ -83,7 +83,7 @@ sub types {
     my @types;
     for my $name ( @{$names} ) {
         push @types,
-              $name eq 'table'                                         ? 'uint64[4]'
+              $name eq 'table'                                                   ? 'uint64[4]'
             : $name =~ /\A(?:alternative|method|continuity|bias|kind|zero)\z/xms ? 'sint32'
             : $name =~ /\A(?:confidence|p|proportion)\z/xms                      ? $type
             : $name eq 'order' ? ( 'size_t[]', 'size_t' )
@@ -96,8 +96,8 @@ sub types {
 sub result_of {
     my ( $cname, $shape, $args, $given, $result ) = @_;
     return [ @{ $args->[0] }[ 0 .. $#{ $given->[0] } ] ] if $cname =~ /sort_values/xms;
-    return $given->[-1] if $cname =~ /_rank/xms;
-    return $result if !$shape;
+    return $given->[-1]                                  if $cname =~ /_rank/xms;
+    return $result                                       if !$shape;
     return { map { $_ => $result->$_() }
             $shape eq 'Test' ? qw(statistic p_value) : qw(lower upper) };
 }
@@ -114,13 +114,14 @@ sub binding {
     my @types = types( $names, $type );
     push @types, $shape ? "record($class)*" : "$type*" if !$local;
     my $native
-        = library()->function( $cname => [ @types, 'record(Math::RiceMath::Stats::FFI::Detail)*' ] =>
-            'sint32' );
+        = library()
+        ->function(
+        $cname => [ @types, 'record(Math::RiceMath::Stats::FFI::Detail)*' ] => 'sint32' );
     return sub {
         my @args   = arguments( $names, \@_ );
         my $detail = Math::RiceMath::Stats::FFI::Detail->new;
         my $result = $shape ? $class->new : 0;
-        my @out    = $local ? () : ( $shape ? $result : \$result );
+        my @out    = $local ? ()          : ( $shape ? $result : \$result );
         my $status = $native->call( @args, @out, $detail );
         Math::RiceMath::Stats::Error->new( $status, $detail )->throw if $status;
         return result_of( $cname, $shape, \@args, \@_, $result );
