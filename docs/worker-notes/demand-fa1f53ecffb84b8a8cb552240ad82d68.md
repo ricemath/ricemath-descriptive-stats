@@ -8,3 +8,4 @@ Why: part 3 of the Perl binding; same table-driven design as part 2.
 - 2026-12-03T18:20:01Z launcher: no commit for 61 s; 336 s elapsed. Files changed so far: docs/worker-notes/demand-fa1f53ecffb84b8a8cb552240ad82d68.md, perl/MANIFEST, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/02-part2.t, perl/t/03-part3.t.
 - 2026-12-03T18:21:03Z launcher: no commit for 60 s; 398 s elapsed. Files changed so far: docs/worker-notes/demand-fa1f53ecffb84b8a8cb552240ad82d68.md, perl/MANIFEST, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/02-part2.t, perl/t/03-part3.t.
 - 2026-12-03T18:22:03Z launcher: no commit for 60 s; 458 s elapsed. Files changed so far: docs/worker-notes/demand-fa1f53ecffb84b8a8cb552240ad82d68.md, perl/MANIFEST, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/02-part2.t, perl/t/03-part3.t.
+- gate green (GATE GREEN); done.
