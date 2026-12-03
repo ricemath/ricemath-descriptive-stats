@@ -5,3 +5,4 @@ Leave git writes to the launcher; keep changes within named task paths plus this
 Distribution test failed before implementation because MANIFEST was absent; scaffold and lint configs now written. Next: add gate stages and run focused checks.
 Focused prove passes (10 checks, 0.19 s); perlcritic, perltidy and POD checks pass. Full nice-limited gate started; next validate checker edge cases.
 - 2026-12-03T15:07:13Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-71caad3f94c64edcb021dab181d57c3f.md, perl/.perlcriticrc, perl/.perltidyrc, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/Stats.pm, perl/t/00-dist.t, tools/gate.sh.
+Initial edge harness exposed a PATH dependency in the harness find wrapper; corrected harness to use system tools. Valid Error.pm, missing perlcritic/FFI, malformed exceptions, and POD warning/error rejection now checked.
