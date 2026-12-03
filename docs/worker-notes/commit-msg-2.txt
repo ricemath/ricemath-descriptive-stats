@@ -1,0 +1,1 @@
+Done: tests/mutants_2_fisher_moments.rs (11 tests), docs/mutants/2-fisher-moments.md; gate green. cargo-mutants was not run (call not allowed); 2 mutants checked by hand.
