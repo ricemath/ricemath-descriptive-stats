@@ -1,0 +1,5 @@
+STATS-MUTANTS-1-CORRELATION: tests for the mutants of src/correlation.rs
+
+11 mutants are killed by new tests, 14 are listed as equivalent in docs/mutants/1-correlation.md.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
