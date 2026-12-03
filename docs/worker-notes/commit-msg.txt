@@ -1,0 +1,3 @@
+STATS-WASM-3: replay treats every NaN as one value; gate prints SKIPPED without node
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
