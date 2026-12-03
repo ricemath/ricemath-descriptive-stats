@@ -15,3 +15,4 @@ Go race tests passed, but cross-compilation stopped with no space left on device
 The full filesystem has ample space; only /tmp is full. Rerunning the unchanged gate with TMPDIR, GOTMPDIR, GOCACHE and XDG_CACHE_HOME under target/ so all generated tool storage uses workspace capacity.
 The workspace-storage gate rerun is underway. Prior failures were environmental cache/storage failures, and the gate script and project implementation remain unchanged.
 The gate rerun has reached Go linting using workspace caches; Rust and documentation checks still pass and no further storage error has appeared.
+- 2026-12-03T17:24:04Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/python.md, docs/worker-notes/demand-7d503970fd834fafaaed26b106e92eb8.md, python/examples/example.py, python/tests/test_example.py, python/tests/test_threads.py.
