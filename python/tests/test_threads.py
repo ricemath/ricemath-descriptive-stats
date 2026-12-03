@@ -16,7 +16,7 @@ def outcome(row: ReplayRow) -> tuple:
         result = getattr(stats, name)(**arguments)
     except stats.StatsError as error:
         return type(error), error.status, error.name
-    values = astuple(result) if is_dataclass(result) else result
+    values = astuple(result) if is_dataclass(result) and not isinstance(result, type) else result
     if isinstance(values, float):
         values = (values,)
     return tuple(struct.pack(">d", value) for value in values)
