@@ -19,18 +19,11 @@ struct Row {
     room: Option<usize>,
     single: bool,
 }
+#[rustfmt::skip]
 impl Row {
     fn new(function: &str, label: String, single: bool) -> Self {
-        Self {
-            function: function.into(),
-            label,
-            x: Vec::new(),
-            y: Vec::new(),
-            args: [0.0; 5],
-            table: [[0; 2]; 2],
-            room: None,
-            single,
-        }
+        Self { function: function.into(), label, x: Vec::new(), y: Vec::new(),
+            args: [0.0; 5], table: [[0; 2]; 2], room: None, single }
     }
 }
 fn number(s: &str) -> f64 {
