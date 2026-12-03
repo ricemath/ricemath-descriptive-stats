@@ -112,13 +112,13 @@ sub result_word {
 
 sub equal_result_bits {
     my ( $actual, $expected ) = @_;
-    my $left  = bit_list($actual);
-    my $right = bit_list($expected);
-    return 0 if @{$left} != @{$right};
-    for my $i ( 0 .. $#{$left} ) {
-        next if $left->[$i] eq $right->[$i];
-        my $a = value_from_word( $left->[$i] );
-        my $b = value_from_word( $right->[$i] );
+    my $actual_words   = bit_list($actual);
+    my $expected_words = bit_list($expected);
+    return 0 if @{$actual_words} != @{$expected_words};
+    for my $i ( 0 .. $#{$actual_words} ) {
+        next if $actual_words->[$i] eq $expected_words->[$i];
+        my $a = value_from_word( $actual_words->[$i] );
+        my $b = value_from_word( $expected_words->[$i] );
 
         # As in the Python replay, NaN sign/payload do not distinguish results.
         return 0 if $a == $a || $b == $b;
