@@ -17,8 +17,10 @@ import multiprocessing
 import platform
 import sys
 import warnings
+from collections.abc import Callable
 from fractions import Fraction as Fr
 from pathlib import Path
+from types import ModuleType
 
 import mpmath as mp
 import numpy as np
@@ -26,7 +28,7 @@ import scipy
 from scipy import stats
 
 
-def _load_formulas() -> object:
+def _load_formulas() -> ModuleType:
     """Load tools/oracle/formulas.py (python -I does not put this folder on sys.path)."""
     spec = importlib.util.spec_from_file_location(
         "formulas", Path(__file__).resolve().parent / "formulas.py"
@@ -176,7 +178,7 @@ def mp_list(values: list[float]) -> list[mp.mpf]:
     return [mp.mpf(v) for v in values]
 
 
-def cond(fun: callable, lists: list[list[mp.mpf]]) -> mp.mpf:
+def cond(fun: Callable, lists: list[list[mp.mpf]]) -> mp.mpf:
     """|f| + sum over every data value v of |v df/dv| (forward difference, h = 1e-30 |v|)."""
     base = fun(lists)
     total = abs(base)
@@ -191,7 +193,7 @@ def cond(fun: callable, lists: list[list[mp.mpf]]) -> mp.mpf:
     return total
 
 
-def mp_moment(fun: str, bias: int) -> callable:
+def mp_moment(fun: str, bias: int) -> Callable:
     """Return a smooth mpmath form of a moment function of one list (for the condition)."""
     def f(lists: list[list[mp.mpf]]) -> mp.mpf:
         x = lists[0]
@@ -211,7 +213,7 @@ def mp_moment(fun: str, bias: int) -> callable:
     return f
 
 
-def mp_weighted(fun: str) -> callable:
+def mp_weighted(fun: str) -> Callable:
     """Return the weighted mean or variance of [data, weights] in mpmath."""
     def f(lists: list[list[mp.mpf]]) -> mp.mpf:
         x, w = lists
@@ -267,7 +269,7 @@ class Result:
                               mp.mpf(scale), x)
 
 
-def _x(call: callable) -> float | None:
+def _x(call: Callable) -> float | None:
     """Return a route X value, or None when the call fails or is not finite."""
     try:
         with warnings.catch_warnings():
@@ -458,7 +460,7 @@ def _mann_whitney(data: list[list[float]], a: list[float], digits: int) -> Resul
     return _test_result(Result(), (uo, us, res[0]), (po, ps, res[1]), z)
 
 
-def _xtest(call: callable) -> tuple[float | None, float | None]:
+def _xtest(call: Callable) -> tuple[float | None, float | None]:
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
@@ -553,7 +555,7 @@ def calls() -> list[tuple[str, list[str], list[float]]]:
     return out
 
 
-def _order_calls(add: callable) -> None:
+def _order_calls(add: Callable) -> None:
     for name in ["one", "three", "five", "ten", "ties", "negzero", "huge", "normal_a", *BAD]:
         add("sort_values", [name], [])
     for name in [*ORDER, "empty", *BAD]:
@@ -563,7 +565,7 @@ def _order_calls(add: callable) -> None:
             add("rank", [name], [float(t)])
 
 
-def _trim_calls(add: callable) -> None:
+def _trim_calls(add: Callable) -> None:
     for fun in ("trimmed_mean", "winsorized_mean"):
         for name in ["one", "two", "five", "ten", "ties", "normal_a", "skewed", "offset", "huge"]:
             for prop in PROPS:
@@ -574,7 +576,7 @@ def _trim_calls(add: callable) -> None:
         add(fun, ["nan"], [0.1])
 
 
-def _quantile_calls(add: callable) -> None:
+def _quantile_calls(add: Callable) -> None:
     _quantile_grid(add)
     for fun in ("quantile", "quantile_sorted"):
         for p in [float("nan"), -0.25, 1.5, float("inf")]:
@@ -586,7 +588,7 @@ def _quantile_calls(add: callable) -> None:
         add("iqr", [name], [7.0])
 
 
-def _quantile_grid(add: callable) -> None:
+def _quantile_grid(add: Callable) -> None:
     for name in ["one", "two", "five", "ten", "ties", "negzero", "normal_a", "huge", "offset"]:
         for kind in range(1, 10):
             for p in P_GRID:
@@ -598,7 +600,7 @@ def _quantile_grid(add: callable) -> None:
                 add("quantile_sorted", [name], [p, float(kind)])
 
 
-def _moment_calls(add: callable) -> None:
+def _moment_calls(add: Callable) -> None:
     for name in [*MOMENT, "empty", *BAD]:
         add("mean", [name], [])
         for fun in ("variance", "skewness", "kurtosis"):
@@ -606,7 +608,7 @@ def _moment_calls(add: callable) -> None:
                 add(fun, [name], [bias])
 
 
-def _test_calls(add: callable) -> None:
+def _test_calls(add: Callable) -> None:
     _rank_test_calls(add)
     for table in TABLES:
         for alt in range(3):
@@ -619,7 +621,7 @@ def _test_calls(add: callable) -> None:
         add(fun, ["one", "one"], [])
 
 
-def _rank_test_calls(add: callable) -> None:
+def _rank_test_calls(add: Callable) -> None:
     for name in ["mw_a", "mw_b", "mw_big", "mw_ties", "mw_small", "mw_const"]:
         for alt in range(3):
             for method in range(2):
@@ -631,7 +633,7 @@ def _rank_test_calls(add: callable) -> None:
     _wilcoxon_calls(add)
 
 
-def _wilcoxon_calls(add: callable) -> None:
+def _wilcoxon_calls(add: Callable) -> None:
     for name in ["wx_a", "wx_b", "wx_zeros", "wx_big", "wx_zero_only", "wx_one"]:
         for zero in range(3):
             for alt in range(3):
