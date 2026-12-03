@@ -7,6 +7,15 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Replay;
 
+# Given bit patterns, when compared, then NaNs alone ignore sign and payload.
+my $nan          = Replay::result_word( Replay::value_from_word('7ff8000000000000'), 'f64' );
+my $negative_nan = Replay::result_word( Replay::value_from_word('fff8000000000001'), 'f64' );
+ok( Replay::equal_result_bits( $nan,  $negative_nan ),      'NaN sign and payload are equivalent' );
+ok( !Replay::equal_result_bits( $nan, '0000000000000000' ), 'NaN does not equal a number' );
+ok( !Replay::equal_result_bits( '0000000000000000', '8000000000000000' ),
+    'signed zero bits remain distinct' );
+ok( !Replay::equal_result_bits( '-', '0000000000000000' ), 'result lengths must match' );
+
 # Given no results variable, when the reader runs, then its failure names the variable.
 {
     local $ENV{RICEMATH_STATS_RESULTS} = undef;
