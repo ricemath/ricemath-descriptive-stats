@@ -18,21 +18,23 @@ sub read_text {
     return $text;
 }
 
-my $root = File::Spec->catdir( $RealBin, '..', '..' );
+my $root     = File::Spec->catdir( $RealBin, '..', '..' );
 my $document = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
-my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
+my $script   = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 my ($source) = $document =~ / ^ ```perl \n (.*?) ^ ``` $ /xmsg;
 is( $source, read_text($script), 'Given the example, its documented Perl block equals the script' );
-my ($expected) = $document =~ m{
-    <!--\ expected\ output\ of\ perl/examples/example[.]pl\ --> \s*
-    ```text \n (.*?) ^ ``` $
-}xms;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my $offset = index $document, $marker;
+ok( $offset >= 0, 'Document has the expected output marker' );
+my $after_marker = $offset >= 0 ? substr( $document, $offset + length $marker ) : '';
+my ($expected) = $after_marker =~ / \A \s* ```text \n (.*?) ^ ``` $ /xms;
 ok( defined $expected, 'Document has the marked expected output block' );
 open my $process, '-|', $^X, "-I$root/perl/lib", $script or croak "Cannot run example: $!";
 my @actual = <$process>;
 ok( close($process), 'Given the example, running it succeeds' );
 my @expected = split /(?<=\n)/xms, $expected // '';
 is( scalar @actual, scalar @expected, 'Example output line count matches the document' );
+
 for my $index ( 0 .. $#expected ) {
     is( $actual[$index], $expected[$index], 'Example output line ' . ( $index + 1 ) );
 }
