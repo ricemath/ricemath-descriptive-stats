@@ -140,6 +140,10 @@ The gate replays fixtures, compares the report, and runs tests with default feat
 
 The unpublished `capi/` library exposes 36 statistical functions in both `double` and `float` precision (72 statistical entry points and 3 helpers, 75 exported functions). Build and link instructions, error details and a runnable example are in [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The unpublished `wasm/` module and its JavaScript wrapper call the same 36 functions from Node or a browser, in `f64` and `f32`. Nothing is published to npm. Build steps, rules and a checked example are in [docs/wasm.md](docs/wasm.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record the following sources. Each paper has `read: none` and `locator: missing`; formulas were written from mathematical definitions, without reading these source texts.

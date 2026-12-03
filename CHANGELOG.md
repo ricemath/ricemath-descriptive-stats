@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `capi/`: unpublished C library for 36 statistical functions (72 precision entry points and 3 helpers), with error details, replay and thread tests, documentation and a gate-checked example.
+- `wasm/`: unpublished WebAssembly module and JavaScript wrapper for the 36 functions, with a gate-checked fixture replay, type check and Node example (`docs/wasm.md`).
 
 ## 0.1.0 (no date: the owner adds it)
 
