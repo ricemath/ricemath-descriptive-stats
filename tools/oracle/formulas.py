@@ -528,9 +528,10 @@ def _z(dev: Fr, var: Fr, alt: int, cont: int) -> mp.mpf:
     return mpf(num) / mp.sqrt(mpf(var))
 
 
-def wilcoxon(d: list[Fr], zero: int, alt: int, method: int, cont: int,
-             digits: int, route: str) -> tuple[Fr, mp.mpf, mp.mpf | None]:
+def wilcoxon(d: list[Fr], zero: int, opts: RankOpts,
+             route: str) -> tuple[Fr, mp.mpf, mp.mpf | None]:
     """(T+, p-value, z or None) of the signed-rank test; zero 0 wilcox, 1 pratt, 2 zsplit."""
+    alt, method, cont, digits = opts
     if zero == 0:
         d = [v for v in d if v != 0]
     n = len(d)
@@ -545,7 +546,7 @@ def wilcoxon(d: list[Fr], zero: int, alt: int, method: int, cont: int,
     if method == 0:
         nonzero = [v for v in a if v != 0]
         if n0 or tie_sum(nonzero) or n >= digits:
-            raise InvalidError("method")
+            raise InvalidError(METHOD_NAME)
         counts = _signed_counts(n, route)
         return tplus, mpf(exact_p(counts, int(tplus), alt)), None
     if zero == 1:
