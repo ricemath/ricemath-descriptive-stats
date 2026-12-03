@@ -261,5 +261,11 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_stats_wa
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-PLACEHOLDER
+version: "0.1.0"
+mean: 5.125
+median f32: 4.75
+pearson: 0.9610252410055729
+mannWhitney: {"statistic":12,"p_value":0.5827341886445356}
+fisherExact: {"statistic":0.6666666666666666,"p_value":0.8333333333333334}
+error: status=257 code=invalid_input input=data reason=every value must be finite (no NaN, no infinity)
 ```
