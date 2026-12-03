@@ -28,6 +28,24 @@ my @table = (
     'weighted_variance rm_stats_weighted_variance data weights',
     'weighted_variance_frequency rm_stats_weighted_variance_frequency data weights',
     'weighted_variance_reliability rm_stats_weighted_variance_reliability data weights',
+    'sort_values rm_stats_sort_values data',
+    'median rm_stats_median data',
+    'rank rm_stats_rank data method order out',
+    'trimmed_mean rm_stats_trimmed_mean data proportion',
+    'winsorized_mean rm_stats_winsorized_mean data proportion',
+    'hodges_lehmann rm_stats_hodges_lehmann data scratch',
+    'hodges_lehmann_shift rm_stats_hodges_lehmann_shift x y scratch',
+    'quantile rm_stats_quantile data p kind',
+    'quantile_sorted rm_stats_quantile_sorted sorted p kind',
+    'iqr rm_stats_iqr data kind',
+    'weighted_quantile rm_stats_weighted_quantile data weights p',
+    'weighted_quantile_sorted rm_stats_weighted_quantile_sorted sorted weights p',
+    'weighted_median rm_stats_weighted_median data weights',
+    'mad rm_stats_mad data scratch',
+    'mad_normal rm_stats_mad_normal data scratch',
+    'sn rm_stats_sn data scratch',
+    'qn rm_stats_qn data scratch',
+    'wilcoxon rm_stats_wilcoxon data zero alternative method continuity scratch',
 );
 
 for my $row (@table) {
@@ -68,6 +86,11 @@ needs max(m+n, floor(m*n/2)+1) for exact or m+n for asymptotic tests.
 
 Options use C codes: alternative 0 two-sided, 1 less, 2 greater; bias 0 biased,
 1 corrected; method 0 exact, 1 asymptotic; continuity 0 false, 1 true.
+Rank method is 0 average, 1 min, 2 max, 3 dense, 4 ordinal. Quantile kind 0
+through 8 selects Hyndman-Fan types 1 through 9. Wilcoxon zero is 0 Wilcox,
+1 Pratt, 2 Zsplit. Data given to quantile, median, trimmed and winsorized means,
+iqr, weighted quantile, weighted median and mad is copied, so the caller keeps
+the original order. Wilcoxon returns statistic and p_value.
 
 =head1 FUNCTIONS
 
@@ -89,6 +112,24 @@ Options use C codes: alternative 0 two-sided, 1 less, 2 greater; bias 0 biased,
     weighted_variance / weighted_variance_f32 (data, weights): Biased weighted variance.
     weighted_variance_frequency / weighted_variance_frequency_f32 (data, weights): Frequency-weight corrected variance.
     weighted_variance_reliability / weighted_variance_reliability_f32 (data, weights): Reliability-weight corrected variance.
+    sort_values / sort_values_f32 (data): Sorted copy of the values, ascending; the input is unchanged.
+    median / median_f32 (data): Median.
+    rank / rank_f32 (data, method, order, out): Ranks; order and out are filled in place, each with length(data); returns out.
+    trimmed_mean / trimmed_mean_f32 (data, proportion): Trimmed mean.
+    winsorized_mean / winsorized_mean_f32 (data, proportion): Winsorized mean.
+    hodges_lehmann / hodges_lehmann_f32 (data, scratch): Hodges-Lehmann location; scratch: n*(n+1)/2.
+    hodges_lehmann_shift / hodges_lehmann_shift_f32 (x, y, scratch): Hodges-Lehmann shift; scratch: m*n.
+    quantile / quantile_f32 (data, p, kind): Quantile of type kind.
+    quantile_sorted / quantile_sorted_f32 (sorted, p, kind): Quantile of sorted data.
+    iqr / iqr_f32 (data, kind): Interquartile range.
+    weighted_quantile / weighted_quantile_f32 (data, weights, p): Weighted quantile.
+    weighted_quantile_sorted / weighted_quantile_sorted_f32 (sorted, weights, p): Weighted quantile of sorted data.
+    weighted_median / weighted_median_f32 (data, weights): Weighted median.
+    mad / mad_f32 (data, scratch): Median absolute deviation; scratch: n.
+    mad_normal / mad_normal_f32 (data, scratch): Normal-consistent MAD; scratch: n.
+    sn / sn_f32 (data, scratch): Sn scale; scratch: n.
+    qn / qn_f32 (data, scratch): Qn scale; scratch: n*(n-1)/2.
+    wilcoxon / wilcoxon_f32 (data, zero, alternative, method, continuity, scratch): Signed-rank statistic and p-value; scratch: n for asymptotic, more for exact.
 
 =head1 ERRORS
 
