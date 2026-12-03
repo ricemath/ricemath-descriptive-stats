@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 import pytest
 import ricemath_stats as stats
-from ricemath_stats import _functions
+from ricemath_stats import _functions, _native
 from ricemath_stats._errors import check
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,7 +31,9 @@ def _decode(number: int, text: str) -> dict:
     ]
     tail = values[-len(options) :] if options else []
     data = values[: -len(options)] if options else values
-    args = dict(zip(options, tail, strict=True))
+    args: dict[str, float | list] = {
+        n: v if n == "confidence" else int(v) for n, v in zip(options, tail, strict=True)
+    }
     if 6 <= number <= 8:
         counts = [int.from_bytes(v, "big") for v in raw[:4]]
         args["table"] = [counts[:2], counts[2:]]
@@ -41,11 +43,8 @@ def _decode(number: int, text: str) -> dict:
         args.update({first: data[1 : n + 1], second: data[n + 1 :]})
     else:
         args["data"] = data
-    for name in options:
-        if name != "confidence":
-            args[name] = int(args[name])
     if "scratch" in names:
-        args["scratch"] = [0.0] * (3 * len(args["x"]) + len(args["x"]) * len(args["y"]))
+        args["scratch"] = [0.0] * (3 * len(data) + len(data) ** 2)
     return args
 
 
@@ -88,9 +87,20 @@ def test_error_detail(number: int) -> None:
 def test_interface() -> None:
     """Given the package, when inspected, then stubs and version agree."""
     tree = ast.parse((ROOT / "python/ricemath_stats/__init__.pyi").read_text())
-    signatures = {n.name: [p.arg for p in n.args.args] for n in tree.body if hasattr(n, "args")}
+    signatures = {
+        n.name: [p.arg for p in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
+    }
+    for option in (stats.Alternative, stats.Bias, stats.Method):
+        assert [int(v) for v in option] == list(range(len(option)))
     for name in stats.__all__:
-        assert list(inspect.signature(getattr(stats, name)).parameters) == signatures[name]
+        function = getattr(stats, name)
+        assert function.__name__ == name and function.__doc__
+        assert list(function.__annotations__) == [*signatures[name], "return"]
+        assert inspect.signature(function) == function.__signature__
+        assert list(inspect.signature(function).parameters) == signatures[name]
+    for name, (result, params) in _native.PROTOTYPES.items():
+        function = getattr(_native.LIB, name)
+        assert (function.restype, function.argtypes) == (result, [kind for _, kind in params])
     assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
 
