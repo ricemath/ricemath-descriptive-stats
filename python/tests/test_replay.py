@@ -126,9 +126,12 @@ def compare_call(row: ReplayRow) -> str | None:
     status, field, bits = 0, "-", ()
     try:
         result = getattr(stats, name)(**arguments)
-        values = (
-            astuple(result) if is_dataclass(result) and not isinstance(result, type) else result
-        )
+        if is_dataclass(result):
+            if isinstance(result, type):
+                return f"{row.case} {name}: unexpected class result {result}"
+            values = astuple(result)
+        else:
+            values = result
         if isinstance(values, float):
             values = (values,)
         # f32 results are widened to f64 by Rust and Python alike. Comparing the
