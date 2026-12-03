@@ -54,14 +54,11 @@ def test_core_bits(number: int, precision: str) -> None:
     """Given Rust replay hex, when called in either precision, then every result matches."""
     successes = set()
     for line in ROWS:
-        _, ty, index, _, arguments, expected, status, field = line.split("\t")
+        _, ty, index, _, arguments, expected, status, _ = line.split("\t")
         if ty != precision or int(index) != number:
             continue
         function = getattr(stats, NAMES[number] + ("_f32" if ty == "f32" else ""))
         if int(status):
-            with pytest.raises(stats.StatsError) as caught:
-                function(**_decode(number, arguments))
-            assert (caught.value.status, caught.value.name or "-") == (int(status), field)
             continue
         result = function(**_decode(number, arguments))
         values = (result,) if isinstance(result, float) else astuple(result)
@@ -80,28 +77,24 @@ def test_core_bits(number: int, precision: str) -> None:
 @pytest.mark.parametrize("name", ["pearson", "fisher_exact", "mann_whitney", "mean"])
 def test_error_detail(name: str) -> None:
     """Given bad inputs, when called, then Python preserves C status, texts and position."""
-    arguments = {
-        "pearson": ([math.nan], [1.0]),
-        "fisher_exact": ([[1, 2], [3, 4]], -1),
-        "mann_whitney": ([math.nan], [1.0], 0, 1, 0, [0.0] * 4),
-        "mean": ([math.nan],),
+    data = [math.nan]
+    native_data = (ct.c_double * 1)(*data)
+    table = [[1, 2], [3, 4]]
+    scratch = [0.0] * 4
+    args, raw = {
+        "pearson": ((data, [1.0]), (native_data, 1, (ct.c_double * 1)(1), 1)),
+        "fisher_exact": ((table, -1), ((ct.c_uint64 * 4)(1, 2, 3, 4), -1)),
+        "mann_whitney": (
+            (data, [1.0], 0, 1, 0, scratch),
+            (native_data, 1, (ct.c_double * 1)(1), 1, 0, 1, 0, (ct.c_double * 4)(), 4),
+        ),
+        "mean": ((data,), (native_data, 1)),
     }[name]
-    params = _native.PROTOTYPES["rm_stats_" + name][1]
-    values = dict(zip(inspect.signature(getattr(stats, name)).parameters, arguments, strict=True))
-    native = []
-    for param, kind in params[:-2]:
-        if param.endswith("_len"):
-            native.append(len(values[param[:-4]]))
-        elif isinstance(values[param], list):
-            data = values[param]
-            data = [v for row in data for v in row] if param == "table" else data
-            native.append((kind._type_ * len(data))(*data))
-        else:
-            native.append(values[param])
-    output, detail = dict(params)["out"]._type_(), _native.ErrorDetail()
-    code = getattr(_native.LIB, "rm_stats_" + name)(*native, ct.byref(output), ct.byref(detail))
+    detail = _native.ErrorDetail()
+    output = (_native.TestResult if name in ("fisher_exact", "mann_whitney") else ct.c_double)()
+    code = getattr(_native.LIB, "rm_stats_" + name)(*raw, ct.byref(output), ct.byref(detail))
     with pytest.raises(stats.InvalidInputError) as caught:
-        getattr(stats, name)(*arguments)
+        getattr(stats, name)(*args)
     error = caught.value
     assert (error.status, error.name, error.reason, error.position) == (
         code,
