@@ -99,13 +99,8 @@ def test_interface() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given an absent explicit library, when imported, then loading fails with both paths."""
     missing = str(tmp_path / "absent.so")
-    result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_stats"],
-        env={**os.environ, "RICEMATH_STATS_LIB": missing},
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=5,
-    )
+    cmd = [sys.executable, "-c", "import ricemath_stats"]
+    env = {**os.environ, "RICEMATH_STATS_LIB": missing}
+    result = subprocess.run(cmd, env=env, capture_output=True, text=True, check=False, timeout=5)
     assert result.returncode != 0
     assert all(s in result.stderr for s in ("LibraryNotFoundError", missing, "target/release"))
