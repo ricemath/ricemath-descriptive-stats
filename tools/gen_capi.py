@@ -251,7 +251,7 @@ def build() -> str:
     out = [PREAMBLE.rstrip("\n"), *read_rules(lines), " */"]
     out += read_consts(lines) + read_structs(lines, known)
     for _, doc, text in funcs:
-        out += [f"/* {doc} */", text]
+        out.append(f"{text} /* {doc} */")
     return "\n".join([*out, CLOSING.rstrip("\n"), ""])
 
 

@@ -65,156 +65,81 @@ typedef struct RmStatsIntervalF32 {
     float lower; /* Lower bound. */
     float upper; /* Upper bound. */
 } RmStatsIntervalF32;
-/* Pearson correlation and p-value, both unitless. */
-int32_t rm_stats_pearson_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, RmStatsTestResult *out, RmStatsErrorDetail *detail);
-/* Pearson correlation and p-value, both unitless. */
-int32_t rm_stats_pearson_test_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t alternative, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail);
-/* Spearman correlation and p-value, both unitless. */
-int32_t rm_stats_spearman_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail);
-/* Spearman correlation and p-value, both unitless. */
-int32_t rm_stats_spearman_test_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t alternative, float *scratch, size_t scratch_len, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail);
-/* Pearson correlation, unitless. */
-int32_t rm_stats_pearson(const double *x, size_t x_len, const double *y, size_t y_len, double *out, RmStatsErrorDetail *detail);
-/* Pearson correlation, unitless. */
-int32_t rm_stats_pearson_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *out, RmStatsErrorDetail *detail);
-/* Spearman rank correlation, unitless. */
-int32_t rm_stats_spearman(const double *x, size_t x_len, const double *y, size_t y_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);
-/* Spearman rank correlation, unitless. */
-int32_t rm_stats_spearman_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail);
-/* Kendall tau-b, unitless. */
-int32_t rm_stats_kendall_tau_b(const double *x, size_t x_len, const double *y, size_t y_len, double *out, RmStatsErrorDetail *detail);
-/* Kendall tau-b, unitless. */
-int32_t rm_stats_kendall_tau_b_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *out, RmStatsErrorDetail *detail);
-/* Kendall tau-b by merge counting, unitless. */
-int32_t rm_stats_kendall_tau_b_merge(const double *x, size_t x_len, const double *y, size_t y_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);
-/* Kendall tau-b by merge counting, unitless. */
-int32_t rm_stats_kendall_tau_b_merge_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail);
-/* Fisher exact test of a 2 by 2 table: odds ratio and p-value. */
-int32_t rm_stats_fisher_exact(const uint64_t *table, int32_t alternative, RmStatsTestResult *out, RmStatsErrorDetail *detail);
-/* Fisher exact test of a 2 by 2 table: odds ratio and p-value. */
-int32_t rm_stats_fisher_exact_f32(const uint64_t *table, int32_t alternative, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail);
-/* Conditional odds ratio of a 2 by 2 table, unitless. */
-int32_t rm_stats_fisher_conditional_odds_ratio(const uint64_t *table, double *out, RmStatsErrorDetail *detail);
-/* Conditional odds ratio of a 2 by 2 table, unitless. */
-int32_t rm_stats_fisher_conditional_odds_ratio_f32(const uint64_t *table, float *out, RmStatsErrorDetail *detail);
-/* Odds ratio interval of a 2 by 2 table, unitless. */
-int32_t rm_stats_fisher_odds_ratio_interval(const uint64_t *table, double confidence, int32_t alternative, RmStatsInterval *out, RmStatsErrorDetail *detail);
-/* Odds ratio interval of a 2 by 2 table, unitless. */
-int32_t rm_stats_fisher_odds_ratio_interval_f32(const uint64_t *table, float confidence, int32_t alternative, RmStatsIntervalF32 *out, RmStatsErrorDetail *detail);
-/* Mann-Whitney U statistic and p-value. */
-int32_t rm_stats_mann_whitney(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, int32_t method, int32_t continuity, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail);
-/* Mann-Whitney U statistic and p-value. */
-int32_t rm_stats_mann_whitney_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t alternative, int32_t method, int32_t continuity, float *scratch, size_t scratch_len, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail);
-/* Arithmetic mean, in the unit of the data. */
-int32_t rm_stats_mean(const double *data, size_t data_len, double *out, RmStatsErrorDetail *detail);
-/* Arithmetic mean, in the unit of the data. */
-int32_t rm_stats_mean_f32(const float *data, size_t data_len, float *out, RmStatsErrorDetail *detail);
-/* Variance, in the squared unit of the data. */
-int32_t rm_stats_variance(const double *data, size_t data_len, int32_t bias, double *out, RmStatsErrorDetail *detail);
-/* Variance, in the squared unit of the data. */
-int32_t rm_stats_variance_f32(const float *data, size_t data_len, int32_t bias, float *out, RmStatsErrorDetail *detail);
-/* Skewness, unitless. */
-int32_t rm_stats_skewness(const double *data, size_t data_len, int32_t bias, double *out, RmStatsErrorDetail *detail);
-/* Skewness, unitless. */
-int32_t rm_stats_skewness_f32(const float *data, size_t data_len, int32_t bias, float *out, RmStatsErrorDetail *detail);
-/* Excess kurtosis, unitless. */
-int32_t rm_stats_kurtosis(const double *data, size_t data_len, int32_t bias, double *out, RmStatsErrorDetail *detail);
-/* Excess kurtosis, unitless. */
-int32_t rm_stats_kurtosis_f32(const float *data, size_t data_len, int32_t bias, float *out, RmStatsErrorDetail *detail);
-/* Weighted mean, in the unit of the data. */
-int32_t rm_stats_weighted_mean(const double *data, size_t data_len, const double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail);
-/* Weighted mean, in the unit of the data. */
-int32_t rm_stats_weighted_mean_f32(const float *data, size_t data_len, const float *weights, size_t weights_len, float *out, RmStatsErrorDetail *detail);
-/* Weighted variance, in the squared unit of the data. */
-int32_t rm_stats_weighted_variance(const double *data, size_t data_len, const double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail);
-/* Weighted variance, in the squared unit of the data. */
-int32_t rm_stats_weighted_variance_f32(const float *data, size_t data_len, const float *weights, size_t weights_len, float *out, RmStatsErrorDetail *detail);
-/* Frequency-weighted variance, in the squared unit of the data. */
-int32_t rm_stats_weighted_variance_frequency(const double *data, size_t data_len, const double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail);
-/* Frequency-weighted variance, in the squared unit of the data. */
-int32_t rm_stats_weighted_variance_frequency_f32(const float *data, size_t data_len, const float *weights, size_t weights_len, float *out, RmStatsErrorDetail *detail);
-/* Reliability-weighted variance, in the squared unit of the data. */
-int32_t rm_stats_weighted_variance_reliability(const double *data, size_t data_len, const double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail);
-/* Reliability-weighted variance, in the squared unit of the data. */
-int32_t rm_stats_weighted_variance_reliability_f32(const float *data, size_t data_len, const float *weights, size_t weights_len, float *out, RmStatsErrorDetail *detail);
-/* Sort the values in place, ascending. */
-int32_t rm_stats_sort_values(double *data, size_t data_len, RmStatsErrorDetail *detail);
-/* Sort the values in place, ascending. */
-int32_t rm_stats_sort_values_f32(float *data, size_t data_len, RmStatsErrorDetail *detail);
-/* Median, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_median(double *data, size_t data_len, double *out, RmStatsErrorDetail *detail);
-/* Median, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_median_f32(float *data, size_t data_len, float *out, RmStatsErrorDetail *detail);
-/* Ranks of the data; the order buffer and the output both hold one value per datum. */
-int32_t rm_stats_rank(const double *data, size_t data_len, int32_t method, size_t *order, size_t order_len, size_t out_len, double *out, RmStatsErrorDetail *detail);
-/* Ranks of the data; the order buffer and the output both hold one value per datum. */
-int32_t rm_stats_rank_f32(const float *data, size_t data_len, int32_t method, size_t *order, size_t order_len, size_t out_len, float *out, RmStatsErrorDetail *detail);
-/* Trimmed mean, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_trimmed_mean(double *data, size_t data_len, double proportion, double *out, RmStatsErrorDetail *detail);
-/* Trimmed mean, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_trimmed_mean_f32(float *data, size_t data_len, float proportion, float *out, RmStatsErrorDetail *detail);
-/* Winsorized mean, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_winsorized_mean(double *data, size_t data_len, double proportion, double *out, RmStatsErrorDetail *detail);
-/* Winsorized mean, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_winsorized_mean_f32(float *data, size_t data_len, float proportion, float *out, RmStatsErrorDetail *detail);
-/* Hodges-Lehmann location, in the unit of the data. */
-int32_t rm_stats_hodges_lehmann(const double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);
-/* Hodges-Lehmann location, in the unit of the data. */
-int32_t rm_stats_hodges_lehmann_f32(const float *data, size_t data_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail);
-/* Hodges-Lehmann shift of two samples, in the unit of the data. */
-int32_t rm_stats_hodges_lehmann_shift(const double *x, size_t x_len, const double *y, size_t y_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);
-/* Hodges-Lehmann shift of two samples, in the unit of the data. */
-int32_t rm_stats_hodges_lehmann_shift_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail);
-/* Quantile, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_quantile(double *data, size_t data_len, double p, int32_t kind, double *out, RmStatsErrorDetail *detail);
-/* Quantile, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_quantile_f32(float *data, size_t data_len, float p, int32_t kind, float *out, RmStatsErrorDetail *detail);
-/* Quantile of sorted data, in the unit of the data. */
-int32_t rm_stats_quantile_sorted(const double *sorted, size_t sorted_len, double p, int32_t kind, double *out, RmStatsErrorDetail *detail);
-/* Quantile of sorted data, in the unit of the data. */
-int32_t rm_stats_quantile_sorted_f32(const float *sorted, size_t sorted_len, float p, int32_t kind, float *out, RmStatsErrorDetail *detail);
-/* Interquartile range, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_iqr(double *data, size_t data_len, int32_t kind, double *out, RmStatsErrorDetail *detail);
-/* Interquartile range, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_iqr_f32(float *data, size_t data_len, int32_t kind, float *out, RmStatsErrorDetail *detail);
-/* Weighted quantile, in the unit of the data; reorders both inputs. */
-int32_t rm_stats_weighted_quantile(double *data, size_t data_len, double *weights, size_t weights_len, double p, double *out, RmStatsErrorDetail *detail);
-/* Weighted quantile, in the unit of the data; reorders both inputs. */
-int32_t rm_stats_weighted_quantile_f32(float *data, size_t data_len, float *weights, size_t weights_len, float p, float *out, RmStatsErrorDetail *detail);
-/* Weighted quantile of sorted data, in the unit of the data. */
-int32_t rm_stats_weighted_quantile_sorted(const double *sorted, size_t sorted_len, const double *weights, size_t weights_len, double p, double *out, RmStatsErrorDetail *detail);
-/* Weighted quantile of sorted data, in the unit of the data. */
-int32_t rm_stats_weighted_quantile_sorted_f32(const float *sorted, size_t sorted_len, const float *weights, size_t weights_len, float p, float *out, RmStatsErrorDetail *detail);
-/* Weighted median, in the unit of the data; reorders both inputs. */
-int32_t rm_stats_weighted_median(double *data, size_t data_len, double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail);
-/* Weighted median, in the unit of the data; reorders both inputs. */
-int32_t rm_stats_weighted_median_f32(float *data, size_t data_len, float *weights, size_t weights_len, float *out, RmStatsErrorDetail *detail);
-/* Median absolute deviation, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_mad(double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);
-/* Median absolute deviation, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_mad_f32(float *data, size_t data_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail);
-/* Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_mad_normal(double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);
-/* Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place. */
-int32_t rm_stats_mad_normal_f32(float *data, size_t data_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail);
-/* Sn scale, in the unit of the data. */
-int32_t rm_stats_sn(const double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);
-/* Sn scale, in the unit of the data. */
-int32_t rm_stats_sn_f32(const float *data, size_t data_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail);
-/* Qn scale, in the unit of the data. */
-int32_t rm_stats_qn(const double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);
-/* Qn scale, in the unit of the data. */
-int32_t rm_stats_qn_f32(const float *data, size_t data_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail);
-/* Wilcoxon signed-rank statistic and p-value. */
-int32_t rm_stats_wilcoxon(const double *data, size_t data_len, int32_t zero, int32_t alternative, int32_t method, int32_t continuity, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail);
-/* Wilcoxon signed-rank statistic and p-value. */
-int32_t rm_stats_wilcoxon_f32(const float *data, size_t data_len, int32_t zero, int32_t alternative, int32_t method, int32_t continuity, float *scratch, size_t scratch_len, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail);
-/* Extract the error kind from an encoded code. */
-int32_t rm_stats_error_kind(int32_t code);
-/* Static null-terminated name of an error kind. */
-const char *rm_stats_error_kind_name(int32_t code);
-/* Static null-terminated crate version. */
-const char *rm_stats_version(void);
+int32_t rm_stats_pearson_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Pearson correlation and p-value, both unitless. */
+int32_t rm_stats_pearson_test_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t alternative, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Pearson correlation and p-value, both unitless. */
+int32_t rm_stats_spearman_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Spearman correlation and p-value, both unitless. */
+int32_t rm_stats_spearman_test_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t alternative, float *scratch, size_t scratch_len, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Spearman correlation and p-value, both unitless. */
+int32_t rm_stats_pearson(const double *x, size_t x_len, const double *y, size_t y_len, double *out, RmStatsErrorDetail *detail); /* Pearson correlation, unitless. */
+int32_t rm_stats_pearson_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *out, RmStatsErrorDetail *detail); /* Pearson correlation, unitless. */
+int32_t rm_stats_spearman(const double *x, size_t x_len, const double *y, size_t y_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail); /* Spearman rank correlation, unitless. */
+int32_t rm_stats_spearman_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail); /* Spearman rank correlation, unitless. */
+int32_t rm_stats_kendall_tau_b(const double *x, size_t x_len, const double *y, size_t y_len, double *out, RmStatsErrorDetail *detail); /* Kendall tau-b, unitless. */
+int32_t rm_stats_kendall_tau_b_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *out, RmStatsErrorDetail *detail); /* Kendall tau-b, unitless. */
+int32_t rm_stats_kendall_tau_b_merge(const double *x, size_t x_len, const double *y, size_t y_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail); /* Kendall tau-b by merge counting, unitless. */
+int32_t rm_stats_kendall_tau_b_merge_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail); /* Kendall tau-b by merge counting, unitless. */
+int32_t rm_stats_fisher_exact(const uint64_t *table, int32_t alternative, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Fisher exact test of a 2 by 2 table: odds ratio and p-value. */
+int32_t rm_stats_fisher_exact_f32(const uint64_t *table, int32_t alternative, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Fisher exact test of a 2 by 2 table: odds ratio and p-value. */
+int32_t rm_stats_fisher_conditional_odds_ratio(const uint64_t *table, double *out, RmStatsErrorDetail *detail); /* Conditional odds ratio of a 2 by 2 table, unitless. */
+int32_t rm_stats_fisher_conditional_odds_ratio_f32(const uint64_t *table, float *out, RmStatsErrorDetail *detail); /* Conditional odds ratio of a 2 by 2 table, unitless. */
+int32_t rm_stats_fisher_odds_ratio_interval(const uint64_t *table, double confidence, int32_t alternative, RmStatsInterval *out, RmStatsErrorDetail *detail); /* Odds ratio interval of a 2 by 2 table, unitless. */
+int32_t rm_stats_fisher_odds_ratio_interval_f32(const uint64_t *table, float confidence, int32_t alternative, RmStatsIntervalF32 *out, RmStatsErrorDetail *detail); /* Odds ratio interval of a 2 by 2 table, unitless. */
+int32_t rm_stats_mann_whitney(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, int32_t method, int32_t continuity, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Mann-Whitney U statistic and p-value. */
+int32_t rm_stats_mann_whitney_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t alternative, int32_t method, int32_t continuity, float *scratch, size_t scratch_len, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Mann-Whitney U statistic and p-value. */
+int32_t rm_stats_mean(const double *data, size_t data_len, double *out, RmStatsErrorDetail *detail); /* Arithmetic mean, in the unit of the data. */
+int32_t rm_stats_mean_f32(const float *data, size_t data_len, float *out, RmStatsErrorDetail *detail); /* Arithmetic mean, in the unit of the data. */
+int32_t rm_stats_variance(const double *data, size_t data_len, int32_t bias, double *out, RmStatsErrorDetail *detail); /* Variance, in the squared unit of the data. */
+int32_t rm_stats_variance_f32(const float *data, size_t data_len, int32_t bias, float *out, RmStatsErrorDetail *detail); /* Variance, in the squared unit of the data. */
+int32_t rm_stats_skewness(const double *data, size_t data_len, int32_t bias, double *out, RmStatsErrorDetail *detail); /* Skewness, unitless. */
+int32_t rm_stats_skewness_f32(const float *data, size_t data_len, int32_t bias, float *out, RmStatsErrorDetail *detail); /* Skewness, unitless. */
+int32_t rm_stats_kurtosis(const double *data, size_t data_len, int32_t bias, double *out, RmStatsErrorDetail *detail); /* Excess kurtosis, unitless. */
+int32_t rm_stats_kurtosis_f32(const float *data, size_t data_len, int32_t bias, float *out, RmStatsErrorDetail *detail); /* Excess kurtosis, unitless. */
+int32_t rm_stats_weighted_mean(const double *data, size_t data_len, const double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail); /* Weighted mean, in the unit of the data. */
+int32_t rm_stats_weighted_mean_f32(const float *data, size_t data_len, const float *weights, size_t weights_len, float *out, RmStatsErrorDetail *detail); /* Weighted mean, in the unit of the data. */
+int32_t rm_stats_weighted_variance(const double *data, size_t data_len, const double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail); /* Weighted variance, in the squared unit of the data. */
+int32_t rm_stats_weighted_variance_f32(const float *data, size_t data_len, const float *weights, size_t weights_len, float *out, RmStatsErrorDetail *detail); /* Weighted variance, in the squared unit of the data. */
+int32_t rm_stats_weighted_variance_frequency(const double *data, size_t data_len, const double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail); /* Frequency-weighted variance, in the squared unit of the data. */
+int32_t rm_stats_weighted_variance_frequency_f32(const float *data, size_t data_len, const float *weights, size_t weights_len, float *out, RmStatsErrorDetail *detail); /* Frequency-weighted variance, in the squared unit of the data. */
+int32_t rm_stats_weighted_variance_reliability(const double *data, size_t data_len, const double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail); /* Reliability-weighted variance, in the squared unit of the data. */
+int32_t rm_stats_weighted_variance_reliability_f32(const float *data, size_t data_len, const float *weights, size_t weights_len, float *out, RmStatsErrorDetail *detail); /* Reliability-weighted variance, in the squared unit of the data. */
+int32_t rm_stats_sort_values(double *data, size_t data_len, RmStatsErrorDetail *detail); /* Sort the values in place, ascending. */
+int32_t rm_stats_sort_values_f32(float *data, size_t data_len, RmStatsErrorDetail *detail); /* Sort the values in place, ascending. */
+int32_t rm_stats_median(double *data, size_t data_len, double *out, RmStatsErrorDetail *detail); /* Median, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_median_f32(float *data, size_t data_len, float *out, RmStatsErrorDetail *detail); /* Median, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_rank(const double *data, size_t data_len, int32_t method, size_t *order, size_t order_len, size_t out_len, double *out, RmStatsErrorDetail *detail); /* Ranks of the data; the order buffer and the output both hold one value per datum. */
+int32_t rm_stats_rank_f32(const float *data, size_t data_len, int32_t method, size_t *order, size_t order_len, size_t out_len, float *out, RmStatsErrorDetail *detail); /* Ranks of the data; the order buffer and the output both hold one value per datum. */
+int32_t rm_stats_trimmed_mean(double *data, size_t data_len, double proportion, double *out, RmStatsErrorDetail *detail); /* Trimmed mean, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_trimmed_mean_f32(float *data, size_t data_len, float proportion, float *out, RmStatsErrorDetail *detail); /* Trimmed mean, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_winsorized_mean(double *data, size_t data_len, double proportion, double *out, RmStatsErrorDetail *detail); /* Winsorized mean, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_winsorized_mean_f32(float *data, size_t data_len, float proportion, float *out, RmStatsErrorDetail *detail); /* Winsorized mean, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_hodges_lehmann(const double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail); /* Hodges-Lehmann location, in the unit of the data. */
+int32_t rm_stats_hodges_lehmann_f32(const float *data, size_t data_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail); /* Hodges-Lehmann location, in the unit of the data. */
+int32_t rm_stats_hodges_lehmann_shift(const double *x, size_t x_len, const double *y, size_t y_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail); /* Hodges-Lehmann shift of two samples, in the unit of the data. */
+int32_t rm_stats_hodges_lehmann_shift_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail); /* Hodges-Lehmann shift of two samples, in the unit of the data. */
+int32_t rm_stats_quantile(double *data, size_t data_len, double p, int32_t kind, double *out, RmStatsErrorDetail *detail); /* Quantile, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_quantile_f32(float *data, size_t data_len, float p, int32_t kind, float *out, RmStatsErrorDetail *detail); /* Quantile, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_quantile_sorted(const double *sorted, size_t sorted_len, double p, int32_t kind, double *out, RmStatsErrorDetail *detail); /* Quantile of sorted data, in the unit of the data. */
+int32_t rm_stats_quantile_sorted_f32(const float *sorted, size_t sorted_len, float p, int32_t kind, float *out, RmStatsErrorDetail *detail); /* Quantile of sorted data, in the unit of the data. */
+int32_t rm_stats_iqr(double *data, size_t data_len, int32_t kind, double *out, RmStatsErrorDetail *detail); /* Interquartile range, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_iqr_f32(float *data, size_t data_len, int32_t kind, float *out, RmStatsErrorDetail *detail); /* Interquartile range, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_weighted_quantile(double *data, size_t data_len, double *weights, size_t weights_len, double p, double *out, RmStatsErrorDetail *detail); /* Weighted quantile, in the unit of the data; reorders both inputs. */
+int32_t rm_stats_weighted_quantile_f32(float *data, size_t data_len, float *weights, size_t weights_len, float p, float *out, RmStatsErrorDetail *detail); /* Weighted quantile, in the unit of the data; reorders both inputs. */
+int32_t rm_stats_weighted_quantile_sorted(const double *sorted, size_t sorted_len, const double *weights, size_t weights_len, double p, double *out, RmStatsErrorDetail *detail); /* Weighted quantile of sorted data, in the unit of the data. */
+int32_t rm_stats_weighted_quantile_sorted_f32(const float *sorted, size_t sorted_len, const float *weights, size_t weights_len, float p, float *out, RmStatsErrorDetail *detail); /* Weighted quantile of sorted data, in the unit of the data. */
+int32_t rm_stats_weighted_median(double *data, size_t data_len, double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail); /* Weighted median, in the unit of the data; reorders both inputs. */
+int32_t rm_stats_weighted_median_f32(float *data, size_t data_len, float *weights, size_t weights_len, float *out, RmStatsErrorDetail *detail); /* Weighted median, in the unit of the data; reorders both inputs. */
+int32_t rm_stats_mad(double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail); /* Median absolute deviation, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_mad_f32(float *data, size_t data_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail); /* Median absolute deviation, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_mad_normal(double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail); /* Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_mad_normal_f32(float *data, size_t data_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail); /* Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place. */
+int32_t rm_stats_sn(const double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail); /* Sn scale, in the unit of the data. */
+int32_t rm_stats_sn_f32(const float *data, size_t data_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail); /* Sn scale, in the unit of the data. */
+int32_t rm_stats_qn(const double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail); /* Qn scale, in the unit of the data. */
+int32_t rm_stats_qn_f32(const float *data, size_t data_len, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail); /* Qn scale, in the unit of the data. */
+int32_t rm_stats_wilcoxon(const double *data, size_t data_len, int32_t zero, int32_t alternative, int32_t method, int32_t continuity, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Wilcoxon signed-rank statistic and p-value. */
+int32_t rm_stats_wilcoxon_f32(const float *data, size_t data_len, int32_t zero, int32_t alternative, int32_t method, int32_t continuity, float *scratch, size_t scratch_len, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Wilcoxon signed-rank statistic and p-value. */
+int32_t rm_stats_error_kind(int32_t code); /* Extract the error kind from an encoded code. */
+const char *rm_stats_error_kind_name(int32_t code); /* Static null-terminated name of an error kind. */
+const char *rm_stats_version(void); /* Static null-terminated crate version. */
 #ifdef __cplusplus
 }
 #endif
