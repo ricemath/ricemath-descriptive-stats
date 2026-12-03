@@ -1,5 +1,5 @@
 //! Tests that pin results which a wrong sign, operator or comparison would change in the
-//! fisher, moments, quantile, mann_whitney and location modules.
+//! fisher, moments, quantile, `mann_whitney` and location modules.
 
 use ricemath_stats::fisher::{fisher_conditional_odds_ratio, fisher_exact};
 use ricemath_stats::location::{trimmed_mean, winsorized_mean};
@@ -14,18 +14,24 @@ fn close(a: f64, b: f64) -> bool {
 
 // A mean in f32 whose exact value (1000000.125) is only reached through the correction pass:
 // the rounded sum is off by one spacing, so a wrong sign on the correction is seen.
-const OFFSET_MEAN: [f32; 3] = [1_000_000.0, 1_000_000.0, 1_000_000.375];
+fn offset_mean() -> [f32; 3] {
+    [1_000_000.0, 1_000_000.0, 1_000_000.0 + 0.375]
+}
+
+fn offset(k: f32) -> f32 {
+    1_000_000.0 + k
+}
 
 #[test]
 fn mean_correction_pass_adds_the_residual() {
-    assert_eq!(mean(&OFFSET_MEAN), Ok(1_000_000.125_f32));
+    assert_eq!(mean(&offset_mean()), Ok(offset(0.125)));
 }
 
 #[test]
 fn weighted_mean_correction_pass_and_products() {
     assert_eq!(
-        weighted_mean(&OFFSET_MEAN, &[1.0_f32, 1.0, 1.0]),
-        Ok(1_000_000.125_f32)
+        weighted_mean(&offset_mean(), &[1.0_f32, 1.0, 1.0]),
+        Ok(offset(0.125))
     );
     assert_eq!(weighted_mean(&[1.0_f64, 3.0], &[1.0, 3.0]), Ok(2.5));
     assert_eq!(weighted_mean(&[2.0_f64, 4.0], &[3.0, 1.0]), Ok(2.5));
@@ -48,7 +54,9 @@ fn location_means_are_correctly_rounded_f32() {
             .map(|_| base + 0.0625 * f32::from(u16::try_from(lcg(&mut state) % 64).unwrap_or(0)))
             .collect();
         let sum: f64 = data.iter().map(|&x| f64::from(x)).sum();
-        let want = (sum / f64::from(u32::try_from(n).unwrap_or(1))) as f32;
+        let want = <f32 as ricemath_stats::Float>::from_f64(
+            sum / f64::from(u32::try_from(n).unwrap_or(1)),
+        );
         let trimmed = trimmed_mean(&mut data.clone(), 0.0_f32).unwrap_or(f32::NAN);
         let winsorized = winsorized_mean(&mut data, 0.0_f32).unwrap_or(f32::NAN);
         assert!((trimmed - want).abs() <= 0.0625, "{trimmed} {want}");
@@ -80,7 +88,7 @@ fn constant_data_has_zero_variance_and_no_shape() {
 fn variance_uses_the_residual_term_with_the_right_sign_and_size() {
     // Deviations 0, 0, d from the rounded center give a nonzero residual; the exact variances
     // of the three values are d^2 / 4.5 (biased) and d^2 / 3 (corrected), d = 2^-4.
-    let data = [1_000_000.0_f32, 1_000_000.0, 1_000_000.0625];
+    let data = [offset(0.0), offset(0.0), offset(0.0625)];
     let biased = variance(&data, Bias::Biased).unwrap_or(f32::NAN);
     let corrected = variance(&data, Bias::Corrected).unwrap_or(f32::NAN);
     let near = |got: f32, want: f64| (f64::from(got) - want).abs() <= 1e-6 * want;
@@ -132,10 +140,7 @@ fn exact_error<T: ricemath_stats::Float>(x: &[T], y: &[T], scratch_len: usize) -
 fn run_exact<T: ricemath_stats::Float>(m: u32, n: u32, scratch_len: usize) -> bool {
     let x: Vec<T> = (1..=m).map(|i| T::from_f64(f64::from(i))).collect();
     let y: Vec<T> = (m + 1..=m + n).map(|i| T::from_f64(f64::from(i))).collect();
-    if exact_error(&x, &y, scratch_len) {
-        return false;
-    }
-    true
+    !exact_error(&x, &y, scratch_len)
 }
 
 #[test]
@@ -189,7 +194,7 @@ fn fisher_counts_above_2_pow_32_keep_their_high_word() {
     // 2^32 / (2^32 + 1) and 1 / (2^32 + 1) (exact mathematics).
     let big = 1_u64 << 32;
     let t = [[big, 0], [0, 1]];
-    let tail = 1.0 / (big as f64 + 1.0);
+    let tail = 1.0 / (f64::from(u32::MAX) + 2.0);
     let two = fisher_exact::<f64>(t, Alternative::TwoSided).map(|r| r.p_value);
     let greater = fisher_exact::<f64>(t, Alternative::Greater).map(|r| r.p_value);
     let less = fisher_exact::<f64>(t, Alternative::Less).map(|r| r.p_value);
