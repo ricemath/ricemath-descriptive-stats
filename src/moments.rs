@@ -30,7 +30,7 @@ fn center<T: Float>(data: &[T], n: T) -> T {
     for &x in data {
         correction.add(x - m0);
     }
-    m0 - correction.value() / n
+    m0 + correction.value() / n
 }
 
 fn constant<T: Float>(data: &[T]) -> bool {
