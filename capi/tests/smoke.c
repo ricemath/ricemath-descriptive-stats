@@ -20,7 +20,7 @@ static void record(const char *name, int ok)
 }
 
 /* One macro writes the check of every type: the values are compared as double. */
-#define CHECK(name, cond) record(name, (cond) ? 1 : 0)
+#define CHECK(name, cond) record(name, (cond))
 
 static int text_is(const char *field, const char *want)
 {
