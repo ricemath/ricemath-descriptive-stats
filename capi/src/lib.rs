@@ -246,6 +246,7 @@ unsafe fn pearson<T: Float>(x: *const T, x_len: usize, y: *const T, y_len: usize
 }
 export!("Pearson correlation and p-value, both unitless.", rm_stats_pearson_test, rm_stats_pearson_test_f32, (x: input, x_len: len, y: input, y_len: len, alternative: option, out: output), pearson);
 type Params = &'static [&'static [&'static str]];
+type ScratchFn<T> = fn(&[T], &[T], &mut [T]) -> Result<T, Error>;
 unsafe fn view<'a, T>(p: *const T, n: usize) -> &'a [T] {
     // SAFETY: the export contract: nonnull, valid for n values.
     unsafe { core::slice::from_raw_parts(p, n) }
@@ -290,7 +291,8 @@ unsafe fn pair<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, out: *m
     Ok(())
 }
 #[rustfmt::skip]
-unsafe fn pair_scratch<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T, f: fn(&[T], &[T], &mut [T]) -> Result<T, Error>, params: Params) -> Result<(), Fault> {
+#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
+unsafe fn pair_scratch<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T, f: ScratchFn<T>, params: Params) -> Result<(), Fault> {
     // SAFETY: the export contract.
     let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
     // SAFETY: the export contract.
@@ -341,6 +343,7 @@ via!(weighted_variance, pair, mo::weighted_variance, (x: *const T, xn: usize, y:
 via!(weighted_frequency, pair, mo::weighted_variance_frequency, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
 via!(weighted_reliability, pair, mo::weighted_variance_reliability, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
 #[rustfmt::skip]
+#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
 unsafe fn spearman_p<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, a: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
     let a = alt(a, params)?;
     // SAFETY: the export contract.
@@ -353,6 +356,7 @@ unsafe fn spearman_p<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, a
     Ok(())
 }
 #[rustfmt::skip]
+#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
 unsafe fn rank_sum<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, a: i32, m: i32, c: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
     let a = alt(a, params)?;
     let m = choice(m, &[Method::Exact, Method::Asymptotic], "method", params)?;
