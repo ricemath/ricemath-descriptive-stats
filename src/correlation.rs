@@ -420,3 +420,71 @@ fn merge_inversions<T: Float>(values: &mut [T], buffer: &mut [T]) -> T {
     }
     inversions
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn probe(a: f64, b: f64, x: f64, tiny: f64, neg: bool) -> f64 {
+        let protect = |v: f64| {
+            if v.abs() < tiny {
+                if neg { -tiny } else { tiny }
+            } else {
+                v
+            }
+        };
+        let (mut c, mut d) = (1.0, 1.0 / protect(1.0 - (a + b) * x / (a + 1.0)));
+        let mut h = d;
+        for m in 1..=10000 {
+            let m = f64::from(m);
+            let twice = 2.0 * m;
+            let even = m * (b - m) * x / ((a + twice - 1.0) * (a + twice));
+            let odd = -(a + m) * (a + b + m) * x / ((a + twice) * (a + twice + 1.0));
+            for numerator in [even, odd] {
+                d = 1.0 / protect(1.0 + numerator * d);
+                c = protect(1.0 + numerator / c);
+                h *= d * c;
+            }
+            if (d * c - 1.0).abs() <= 4.0 * f64::EPSILON {
+                let log = Float::ln_gamma(a + b) - Float::ln_gamma(a) - Float::ln_gamma(b)
+                    + a * Float::ln(x)
+                    + b * Float::ln(1.0 - x);
+                return Float::exp(log) * h / a;
+            }
+        }
+        f64::NAN
+    }
+
+    #[test]
+    fn probe_all() {
+        let t = f64::MIN_POSITIVE / f64::EPSILON;
+        use std::println;
+        for k in 1..60 {
+            let a = f64::from(k) * 0.5;
+            for (b, x) in [(a + 2.0, 0.5), (3.0 * a + 4.0, 0.25), (7.0 * a + 8.0, 0.125)] {
+                let r = probe(a, b, x, t, false);
+                let m = probe(a, b, x, f64::MIN_POSITIVE, false);
+                let f = probe(a, b, x, t, true);
+                if r != m || r != f {
+                    println!("DIFF {a} {b} {x}: real {r:?} mod {m:?} flip {f:?}");
+                }
+            }
+        }
+        for (a, b, x) in [(1.0, 3.0, 0.5), (2.0, 5.0, 0.4), (1.0, 2.0, 2.0 / 3.0)] {
+            println!(
+                "BETA {a} {b} {x}: real {:?} mod {:?} mul {:?} flip {:?}",
+                probe(a, b, x, t, false),
+                probe(a, b, x, f64::MIN_POSITIVE, false),
+                probe(a, b, x, f64::MIN_POSITIVE * f64::EPSILON, false),
+                probe(a, b, x, t, true)
+            );
+        }
+        for (r, n) in [(0.1, 5.0), (0.5, 5.0), (0.3, 7.0), (0.05, 9.0)] {
+            let a = (n - 2.0) * 0.5;
+            let w = (1.0 - r) * (1.0 + r);
+            let b1 = 1.0 - beta_lower(0.5, a, r * r).unwrap();
+            let b2 = beta_lower(a, 0.5, w).unwrap();
+            println!("BRANCH r={r} n={n} thr={} b1={b1:?} b2={b2:?} same={}", a / (a + 0.5), b1 == b2);
+        }
+    }
+}
