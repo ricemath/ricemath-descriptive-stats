@@ -14,3 +14,4 @@ Go race tests and benchmark checks passed. The gate is checking Go cross builds;
 Go race tests passed, but cross-compilation stopped with no space left on device. Checking available writable storage before deciding whether the remaining gate steps can run.
 The full filesystem has ample space; only /tmp is full. Rerunning the unchanged gate with TMPDIR, GOTMPDIR, GOCACHE and XDG_CACHE_HOME under target/ so all generated tool storage uses workspace capacity.
 The workspace-storage gate rerun is underway. Prior failures were environmental cache/storage failures, and the gate script and project implementation remain unchanged.
+The gate rerun has reached Go linting using workspace caches; Rust and documentation checks still pass and no further storage error has appeared.
