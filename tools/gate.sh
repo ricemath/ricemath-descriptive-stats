@@ -187,4 +187,59 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in "${PERL_FILES[@]}"; do
+  if out=$(perl -Iperl/lib -c "$f" 2>&1); then
+    printf '%s\n' "$out"
+  elif [[ "$out" == *"Can't locate Test2/V0.pm in @INC"* ]]; then
+    echo "SKIPPED: Test2::V0 is not installed; perl -c $f"
+  elif [[ "$out" == *"Can't locate FFI/Platypus.pm in @INC"* ]]; then
+    echo "SKIPPED: FFI::Platypus is not installed; perl -c $f"
+  else
+    printf '%s\n' "$out"; exit 1
+  fi
+  if [[ "$f" == *.pm ]]; then
+    if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$out"; exit 1
+    fi
+    printf '%s\n' "$out"
+    if printf '%s\n' "$out" | grep -Eq '^\*\*\* (ERROR|WARNING)'; then exit 1; fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+perl -ne '
+  if (/##\s*no\s+critic\b/ &&
+      !/##\s*no\s+critic\s+\([A-Za-z]\w*(?:::\w+)+(?:\s*,\s*[A-Za-z]\w*(?:::\w+)+)*\)\s+--\s+\S/) {
+    die "$ARGV:$.: lint exception needs a named policy and -- reason\n";
+  }
+' "${PERL_FILES[@]}"
+if have perlcritic; then perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"; fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in "${PERL_FILES[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+perl_tests_ready=true
+for module in FFI::Platypus=2.00 Test2::V0; do
+  if ! perl -M"$module" -e1 2>/dev/null; then
+    echo "SKIPPED: $module is not installed; Perl tests under prove"
+    perl_tests_ready=false
+  fi
+done
+if "$perl_tests_ready"; then
+  cargo build --offline --locked $J --release -p ricemath-stats-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_STATS_LIB="$PWD/target/release/libricemath_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
