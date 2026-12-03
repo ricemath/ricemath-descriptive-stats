@@ -153,14 +153,44 @@ pub struct RmStatsTestResult<T = f64> {
 }
 /// Single-precision statistic and unitless p-value.
 pub type RmStatsTestResultF32 = RmStatsTestResult<f32>;
+impl<T> From<ricemath_stats::TestResult<T>> for RmStatsTestResult<T> {
+    fn from(r: ricemath_stats::TestResult<T>) -> Self {
+        Self { statistic: r.statistic, p_value: r.p_value }
+    }
+}
+/// Lower and upper bound of a confidence interval.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsInterval<T = f64> {
+    /// Lower bound.
+    pub lower: T,
+    /// Upper bound.
+    pub upper: T,
+}
+/// Single-precision interval.
+pub type RmStatsIntervalF32 = RmStatsInterval<f32>;
+/// Argument rules of every C function (the kinds of the `export!` lines):
+/// `f64` is `double`; the float type `T` gives an f64 function and an `_f32` twin with `float`;
+/// integers keep their width (`u64` is `uint64_t`, `usize` is `size_t`); a `bool` is `int32_t`, 0 or 1;
+/// a slice is a pointer and a `size_t` length (empty: a non-null pointer and length 0);
+/// a result struct is a `#[repr(C)]` mirror with a `From` of the core struct;
+/// an `Option` result is the value and an `int32_t` flag; a `Vec` result is a caller buffer,
+/// its capacity and a written count; a callback is a C function pointer with a `void *ctx`;
+/// an enum without data is an `int32_t` code. A 2 by 2 table is 4 `uint64_t` values in row order.
+/// Outputs come last, then `detail`.
+#[rustfmt::skip]
 macro_rules! abi {
-    ($t:ty, input) => { *const $t }; ($t:ty, len) => { usize }; ($t:ty, option) => { i32 }; (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
+    ($t:ty, input) => { *const $t }; ($t:ty, len) => { usize }; ($t:ty, option) => { i32 };
+    ($t:ty, scalar) => { $t }; ($t:ty, out) => { *mut $t }; ($t:ty, scratch) => { *mut $t };
+    ($t:ty, table) => { *const u64 }; ($t:ty, pair) => { *mut RmStatsInterval<$t> };
+    (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
 }
 #[rustfmt::skip]
 macro_rules! null {
-    ($p:ident, input) => { $p.is_null() };
-    ($p:ident, output) => { $p.is_null() };
-    ($p:ident, $kind:ident) => { false };
+    ($p:ident, len) => { false };
+    ($p:ident, option) => { false };
+    ($p:ident, scalar) => { false };
+    ($p:ident, $kind:ident) => { $p.is_null() };
 }
 #[rustfmt::skip]
 macro_rules! names {
