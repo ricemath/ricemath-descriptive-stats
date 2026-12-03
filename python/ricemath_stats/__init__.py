@@ -1,4 +1,4 @@
-"""Statistics through the C ABI; f32 twins round inputs to single precision."""
+"""Statistics through the C ABI; inputs are copied and f32 twins round to single precision."""
 
 from . import _errors, _functions, _native
 
