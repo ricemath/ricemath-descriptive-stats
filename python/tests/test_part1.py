@@ -2,6 +2,7 @@
 
 import ast
 import inspect
+import math
 import os
 import struct
 import subprocess
@@ -60,6 +61,7 @@ def test_core_bits(number: int, precision: str) -> None:
         # Hex comes from one Rust core run; f32 bits are compared via struct.pack("<f", v).
         pack = struct.Struct("<f" if ty == "f32" else ">d").pack
         wanted = [struct.unpack(">d", bytes.fromhex(h))[0] for h in expected.split(",")]
+        values = [math.nan if math.isnan(v) else v for v in values]
         assert list(map(pack, values)) == list(map(pack, wanted))
         successes.add(arguments)
     assert len(successes) >= 2
