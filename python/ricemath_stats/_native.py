@@ -13,12 +13,10 @@ class LibraryNotFoundError(OSError):
 class ErrorDetail(ct.Structure):
     """Caller-owned C error detail; each invocation creates its own instance."""
 
-    _fields_ = (
-        [("code", ct.c_int32), ("set", ct.c_uint32)]
-        + [(name, ct.c_uint64) for name in ("expected", "found", "index")]
-        + [(name, ct.c_double) for name in ("expected_value", "found_value")]
-        + [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
-    )
+    _fields_ = [("code", ct.c_int32), ("set", ct.c_uint32)]
+    _fields_ += [(name, ct.c_uint64) for name in ("expected", "found", "index")]
+    _fields_ += [(name, ct.c_double) for name in ("expected_value", "found_value")]
+    _fields_ += [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
 
 
 def _result(name: str, scalar: type, fields: tuple[str, str]) -> type:
@@ -30,6 +28,7 @@ TestResultF32 = _result("TestResultF32", ct.c_float, ("statistic", "p_value"))
 Interval = _result("Interval", ct.c_double, ("lower", "upper"))
 IntervalF32 = _result("IntervalF32", ct.c_float, ("lower", "upper"))
 # Argument kinds follow the C export order; slices expand to pointer and length.
+_W = "weighted_mean weighted_variance weighted_variance_frequency weighted_variance_reliability"
 _EXPORTS = {
     "pearson_test": "x:i x_len:n y:i y_len:n alternative:e out:r",
     "spearman_test": "x:i x_len:n y:i y_len:n alternative:e scratch:s scratch_len:n out:r",
@@ -45,9 +44,7 @@ _EXPORTS = {
     ),
     "mean": "data:i data_len:n out:o",
     "variance skewness kurtosis": "data:i data_len:n bias:e out:o",
-    (
-        "weighted_mean weighted_variance weighted_variance_frequency weighted_variance_reliability"
-    ): "data:i data_len:n weights:i weights_len:n out:o",
+    _W: "data:i data_len:n weights:i weights_len:n out:o",
     "sort_values": "data:s data_len:n",
     "median": "data:s data_len:n out:o",
     "rank": "data:i data_len:n method:e order:j order_len:n out_len:n out:o",
