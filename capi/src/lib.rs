@@ -838,12 +838,10 @@ mod tests {
                 let y = load("three\t")?;
                 let (n, k) = (x.len(), y.len());
                 let (px, py) = (x.as_ptr(), y.as_ptr());
-                let mut m = x.clone();
-                let mut w = x.clone();
+                let (mut m, mut w) = (x.clone(), x.clone());
                 let (pm, pw) = (m.as_mut_ptr(), w.as_mut_ptr());
-                let mut s = std::vec![<$t>::default(); 64];
+                let (mut s, mut s2) = (std::vec![<$t>::default(); 64], std::vec![<$t>::default(); 64]);
                 let ps = s.as_mut_ptr();
-                let mut s2 = s.clone();
                 let sc = |o: $t, e: $t| assert_eq!(o.to_bits(), e.to_bits());
                 let e = od::median(&mut x.clone())?;
                 run!($med(pm, n), $t, 3, |o| sc(o, e));
@@ -884,9 +882,7 @@ mod tests {
                 let e = ricemath_stats::wilcoxon::wilcoxon(&x, ZeroMethod::Wilcox, Alternative::TwoSided, Method::Exact, false, &mut s2)?;
                 run!($wx(px, n, 0, 0, 0, 0, ps, 64), R, 9, |o: R| { sc(o.statistic, e.statistic); sc(o.p_value, e.p_value); });
                 // rank and sort_values have no single output: written out here.
-                let mut ord = std::vec![0usize; n];
-                let mut ranks = std::vec![<$t>::default(); n];
-                let mut want = std::vec![<$t>::default(); n];
+                let (mut ord, mut ranks, mut want) = (std::vec![0usize; n], std::vec![<$t>::default(); n], std::vec![<$t>::default(); n]);
                 od::rank(&x, TieMethod::Average, &mut ord.clone(), &mut want)?;
                 let (po, pr) = (ord.as_mut_ptr(), ranks.as_mut_ptr());
                 let mut d = Fault::new(99, "stale", "stale").detail();
@@ -898,8 +894,7 @@ mod tests {
                 assert_eq!(go!($rank(px, n, 0, po, n, n, ptr::null_mut(), ptr::null_mut())), code);
                 let code = go!($rank(px, 0, 0, po, n, n, pr, &raw mut d));
                 assert_eq!((code, d.field, d.reason), (RM_STATS_INVALID_INPUT + 256, text("data"), text("has too few values")));
-                let mut sorted_c = x.clone();
-                let mut want = x.clone();
+                let (mut sorted_c, mut want) = (x.clone(), x.clone());
                 od::sort_values(&mut want)?;
                 assert_eq!(go!($sort(sorted_c.as_mut_ptr(), n, &raw mut d)), 0);
                 assert_eq!(sorted_c.iter().map(|v| v.to_bits()).collect::<std::vec::Vec<_>>(), want.iter().map(|v| v.to_bits()).collect::<std::vec::Vec<_>>());
