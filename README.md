@@ -3,7 +3,6 @@
 Rust statistics for engineers and scientists: compute Hyndman-Fan sample quantiles, moments, robust location and scale, Mann-Whitney U, Wilcoxon signed-rank and Fisher exact tests, and Pearson, Spearman and Kendall correlations.
 
 A pure Go port of every function is in `go/` (package `stats`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-The Perl binding uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
 
 ## Status: 0.1 complete, not published
 
@@ -148,6 +147,8 @@ The unpublished `wasm/` module and its JavaScript wrapper call the same 36 funct
 ## Python
 
 The unpublished `python/ricemath_stats` package uses standard-library `ctypes` to call all 36 functions of the C library in both precisions. No wheel is published. Setup, API details, threads and a checked example are in [docs/python.md](docs/python.md).
+
+The Perl binding uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
 
 ## Citations and licence
 
