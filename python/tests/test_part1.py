@@ -18,7 +18,8 @@ from ricemath_stats import _functions, _native
 from ricemath_stats._errors import check
 
 ROOT = Path(__file__).resolve().parents[2]
-ROWS = Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]
+_RESULTS = Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]
+ROWS = [r.split("\t") for r in _RESULTS]
 NAMES = stats.__all__[::2]
 
 
@@ -54,8 +55,7 @@ def _decode(number: int, text: str) -> dict:
 def test_core_bits(number: int, precision: str) -> None:
     """Given Rust replay hex, when called in either precision, then every result matches."""
     successes = set()
-    for line in ROWS:
-        _, ty, index, _, arguments, expected, status, _ = line.split("\t")
+    for _, ty, index, _, arguments, expected, status, _ in ROWS:
         if ty != precision or int(index) != number:
             continue
         function = getattr(stats, NAMES[number] + ("_f32" if ty == "f32" else ""))
@@ -75,11 +75,7 @@ def test_core_bits(number: int, precision: str) -> None:
 @pytest.mark.parametrize("number", [2, 6, 9, 10])
 def test_error_detail(number: int) -> None:
     """Given invalid input, when C returns, then the exception copies this call's detail."""
-    row = next(
-        line.split("\t")
-        for line in ROWS
-        if line.split("\t")[1:3] == ["f64", str(number)] and int(line.split("\t")[6]) & 255 == 1
-    )
+    row = next(r for r in ROWS if r[1:3] == ["f64", str(number)] and int(r[6]) & 255 == 1)
     with (
         patch.object(_functions, "check", wraps=check) as native,
         pytest.raises(stats.InvalidInputError) as caught,
@@ -95,11 +91,7 @@ def test_error_detail(number: int) -> None:
 def test_interface() -> None:
     """Given the package, when inspected, then stubs, version and immutable results agree."""
     tree = ast.parse((ROOT / "python/ricemath_stats/__init__.pyi").read_text())
-    signatures = {
-        node.name: [p.arg for p in node.args.args]
-        for node in tree.body
-        if isinstance(node, ast.FunctionDef)
-    }
+    signatures = {n.name: [p.arg for p in n.args.args] for n in tree.body if hasattr(n, "args")}
     for name in stats.__all__:
         assert list(inspect.signature(getattr(stats, name)).parameters) == signatures[name]
     assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
