@@ -30,6 +30,10 @@ CONFIGS = {
         'select = ["ALL"]\n'
         'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", '
         '"N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n'
+        "\n"
+        "[lint.per-file-ignores]\n"
+        "# Preserve the Rust parameter name in the public Python binding signatures.\n"
+        '"python/ricemath_stats/__init__.pyi" = ["A002"]\n'
     ),
     "tools/lint/clang-tidy.yaml": (
         "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,"
