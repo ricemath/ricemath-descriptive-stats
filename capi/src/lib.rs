@@ -423,6 +423,162 @@ export!("Weighted mean, in the unit of the data.", rm_stats_weighted_mean, rm_st
 export!("Weighted variance, in the squared unit of the data.", rm_stats_weighted_variance, rm_stats_weighted_variance_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_variance);
 export!("Frequency-weighted variance, in the squared unit of the data.", rm_stats_weighted_variance_frequency, rm_stats_weighted_variance_frequency_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_frequency);
 export!("Reliability-weighted variance, in the squared unit of the data.", rm_stats_weighted_variance_reliability, rm_stats_weighted_variance_reliability_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_reliability);
+use ricemath_stats::{QuantileType, TieMethod, ZeroMethod, location as lo, order as od, quantile as qu, scale as sc};
+const KINDS: [QuantileType; 9] = [QuantileType::Type1, QuantileType::Type2, QuantileType::Type3, QuantileType::Type4, QuantileType::Type5, QuantileType::Type6, QuantileType::Type7, QuantileType::Type8, QuantileType::Type9];
+/// Ends one helper: map the core result, then write the value.
+#[rustfmt::skip]
+unsafe fn emit<T>(r: Result<T, Error>, out: *mut T, params: Params) -> Result<(), Fault> {
+    let v = r.map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn sort_h<T: Float>(d: *mut T, n: usize, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { view_mut(d, n) };
+    od::sort_values(d).map_err(|e| fault_of(&e, params))
+}
+#[rustfmt::skip]
+unsafe fn median_h<T: Float>(d: *mut T, n: usize, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { view_mut(d, n) };
+    // SAFETY: the export contract.
+    unsafe { emit(od::median(d), out, params) }
+}
+#[rustfmt::skip]
+#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
+unsafe fn rank_h<T: Float>(d: *const T, n: usize, m: i32, o: *mut usize, on: usize, rn: usize, out: *mut T, params: Params) -> Result<(), Fault> {
+    let m = choice(m, &[TieMethod::Average, TieMethod::Min, TieMethod::Max, TieMethod::Dense, TieMethod::Ordinal], "method", params)?;
+    // SAFETY: the export contract.
+    let d = unsafe { view(d, n) };
+    // SAFETY: the export contract.
+    let o = unsafe { view_mut(o, on) };
+    // SAFETY: the export contract.
+    let r = unsafe { view_mut(out, rn) };
+    od::rank(d, m, o, r).map_err(|e| fault_of(&e, params))
+}
+#[rustfmt::skip]
+unsafe fn trimmed<T: Float>(d: *mut T, n: usize, p: T, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { view_mut(d, n) };
+    // SAFETY: the export contract.
+    unsafe { emit(lo::trimmed_mean(d, p), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn winsorized<T: Float>(d: *mut T, n: usize, p: T, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { view_mut(d, n) };
+    // SAFETY: the export contract.
+    unsafe { emit(lo::winsorized_mean(d, p), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn keep_scratch<T: Float>(d: *const T, n: usize, s: *mut T, sn: usize, out: *mut T, f: fn(&[T], &mut [T]) -> Result<T, Error>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { view(d, n) };
+    // SAFETY: the export contract.
+    let s = unsafe { view_mut(s, sn) };
+    // SAFETY: the export contract.
+    unsafe { emit(f(d, s), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn edit_scratch<T: Float>(d: *mut T, n: usize, s: *mut T, sn: usize, out: *mut T, f: fn(&mut [T], &mut [T]) -> Result<T, Error>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { view_mut(d, n) };
+    // SAFETY: the export contract.
+    let s = unsafe { view_mut(s, sn) };
+    // SAFETY: the export contract.
+    unsafe { emit(f(d, s), out, params) }
+}
+via!(hl, keep_scratch, lo::hodges_lehmann, (d: *const T, n: usize, s: *mut T, sn: usize, out: *mut T));
+via!(sn_h, keep_scratch, sc::sn, (d: *const T, n: usize, s: *mut T, sn: usize, out: *mut T));
+via!(qn_h, keep_scratch, sc::qn, (d: *const T, n: usize, s: *mut T, sn: usize, out: *mut T));
+via!(hl_shift, pair_scratch, lo::hodges_lehmann_shift, (x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T));
+via!(mad_h, edit_scratch, sc::mad, (d: *mut T, n: usize, s: *mut T, sn: usize, out: *mut T));
+via!(mad_normal_h, edit_scratch, sc::mad_normal, (d: *mut T, n: usize, s: *mut T, sn: usize, out: *mut T));
+#[rustfmt::skip]
+unsafe fn quantile_h<T: Float>(d: *mut T, n: usize, p: T, k: i32, out: *mut T, params: Params) -> Result<(), Fault> {
+    let k = choice(k, &KINDS, "kind", params)?;
+    // SAFETY: the export contract.
+    let d = unsafe { view_mut(d, n) };
+    // SAFETY: the export contract.
+    unsafe { emit(qu::quantile(d, p, k), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn quantile_sorted_h<T: Float>(d: *const T, n: usize, p: T, k: i32, out: *mut T, params: Params) -> Result<(), Fault> {
+    let k = choice(k, &KINDS, "kind", params)?;
+    // SAFETY: the export contract.
+    let d = unsafe { view(d, n) };
+    // SAFETY: the export contract.
+    unsafe { emit(qu::quantile_sorted(d, p, k), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn iqr_h<T: Float>(d: *mut T, n: usize, k: i32, out: *mut T, params: Params) -> Result<(), Fault> {
+    let k = choice(k, &KINDS, "kind", params)?;
+    // SAFETY: the export contract.
+    let d = unsafe { view_mut(d, n) };
+    // SAFETY: the export contract.
+    unsafe { emit(qu::iqr(d, k), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn wquantile<T: Float>(d: *mut T, n: usize, w: *mut T, wn: usize, p: T, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { view_mut(d, n) };
+    // SAFETY: the export contract.
+    let w = unsafe { view_mut(w, wn) };
+    // SAFETY: the export contract.
+    unsafe { emit(qu::weighted_quantile(d, w, p), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn wquantile_sorted<T: Float>(d: *const T, n: usize, w: *const T, wn: usize, p: T, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (d, w) = (unsafe { view(d, n) }, unsafe { view(w, wn) });
+    // SAFETY: the export contract.
+    unsafe { emit(qu::weighted_quantile_sorted(d, w, p), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn wmedian<T: Float>(d: *mut T, n: usize, w: *mut T, wn: usize, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { view_mut(d, n) };
+    // SAFETY: the export contract.
+    let w = unsafe { view_mut(w, wn) };
+    // SAFETY: the export contract.
+    unsafe { emit(qu::weighted_median(d, w), out, params) }
+}
+#[rustfmt::skip]
+#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
+unsafe fn signed_rank<T: Float>(d: *const T, n: usize, z: i32, a: i32, m: i32, c: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
+    let z = choice(z, &[ZeroMethod::Wilcox, ZeroMethod::Pratt, ZeroMethod::Zsplit], "zero", params)?;
+    let a = alt(a, params)?;
+    let m = choice(m, &[Method::Exact, Method::Asymptotic], "method", params)?;
+    let c = choice(c, &[false, true], "continuity", params)?;
+    // SAFETY: the export contract.
+    let d = unsafe { view(d, n) };
+    // SAFETY: the export contract.
+    let s = unsafe { view_mut(s, sn) };
+    let v = ricemath_stats::wilcoxon::wilcoxon(d, z, a, m, c, s).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+export!("Sort the values in place, ascending.", rm_stats_sort_values, rm_stats_sort_values_f32, (data: scratch, data_len: len), sort_h);
+export!("Median, in the unit of the data; sorts the data in place.", rm_stats_median, rm_stats_median_f32, (data: scratch, data_len: len, out: out), median_h);
+export!("Ranks of the data; the order buffer holds data_len indices and out_len is data_len.", rm_stats_rank, rm_stats_rank_f32, (data: input, data_len: len, method: option, order: index, order_len: len, out_len: len, out: out), rank_h);
+export!("Trimmed mean, in the unit of the data; sorts the data in place.", rm_stats_trimmed_mean, rm_stats_trimmed_mean_f32, (data: scratch, data_len: len, proportion: scalar, out: out), trimmed);
+export!("Winsorized mean, in the unit of the data; sorts the data in place.", rm_stats_winsorized_mean, rm_stats_winsorized_mean_f32, (data: scratch, data_len: len, proportion: scalar, out: out), winsorized);
+export!("Hodges-Lehmann location, in the unit of the data.", rm_stats_hodges_lehmann, rm_stats_hodges_lehmann_f32, (data: input, data_len: len, scratch: scratch, scratch_len: len, out: out), hl);
+export!("Hodges-Lehmann shift of two samples, in the unit of the data.", rm_stats_hodges_lehmann_shift, rm_stats_hodges_lehmann_shift_f32, (x: input, x_len: len, y: input, y_len: len, scratch: scratch, scratch_len: len, out: out), hl_shift);
+export!("Quantile, in the unit of the data; sorts the data in place.", rm_stats_quantile, rm_stats_quantile_f32, (data: scratch, data_len: len, p: scalar, kind: option, out: out), quantile_h);
+export!("Quantile of sorted data, in the unit of the data.", rm_stats_quantile_sorted, rm_stats_quantile_sorted_f32, (sorted: input, sorted_len: len, p: scalar, kind: option, out: out), quantile_sorted_h);
+export!("Interquartile range, in the unit of the data; sorts the data in place.", rm_stats_iqr, rm_stats_iqr_f32, (data: scratch, data_len: len, kind: option, out: out), iqr_h);
+export!("Weighted quantile, in the unit of the data; reorders both inputs.", rm_stats_weighted_quantile, rm_stats_weighted_quantile_f32, (data: scratch, data_len: len, weights: scratch, weights_len: len, p: scalar, out: out), wquantile);
+export!("Weighted quantile of sorted data, in the unit of the data.", rm_stats_weighted_quantile_sorted, rm_stats_weighted_quantile_sorted_f32, (sorted: input, sorted_len: len, weights: input, weights_len: len, p: scalar, out: out), wquantile_sorted);
+export!("Weighted median, in the unit of the data; reorders both inputs.", rm_stats_weighted_median, rm_stats_weighted_median_f32, (data: scratch, data_len: len, weights: scratch, weights_len: len, out: out), wmedian);
+export!("Median absolute deviation, in the unit of the data; sorts the data in place.", rm_stats_mad, rm_stats_mad_f32, (data: scratch, data_len: len, scratch: scratch, scratch_len: len, out: out), mad_h);
+export!("Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place.", rm_stats_mad_normal, rm_stats_mad_normal_f32, (data: scratch, data_len: len, scratch: scratch, scratch_len: len, out: out), mad_normal_h);
+export!("Sn scale, in the unit of the data.", rm_stats_sn, rm_stats_sn_f32, (data: input, data_len: len, scratch: scratch, scratch_len: len, out: out), sn_h);
+export!("Qn scale, in the unit of the data.", rm_stats_qn, rm_stats_qn_f32, (data: input, data_len: len, scratch: scratch, scratch_len: len, out: out), qn_h);
+export!("Wilcoxon signed-rank statistic and p-value.", rm_stats_wilcoxon, rm_stats_wilcoxon_f32, (data: input, data_len: len, zero: option, alternative: option, method: option, continuity: option, scratch: scratch, scratch_len: len, out: output), signed_rank);
 /// Extract the error kind from an encoded code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_stats_error_kind(code: i32) -> i32 {
