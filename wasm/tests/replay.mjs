@@ -11,9 +11,15 @@ assert.deepEqual(WebAssembly.Module.imports(module_), [], "the module has import
 const m = await load(module_);
 
 const scratch = new DataView(new ArrayBuffer(8));
-const bits = (v) => { scratch.setFloat64(0, v); return scratch.getBigUint64(0).toString(16).padStart(16, "0"); };
+// The sign and payload of a NaN made by arithmetic depend on the machine (x86 sets the sign bit,
+// WebAssembly gives the canonical NaN), so every NaN counts as one value; all other bits are exact.
+const canon = (hex) => {
+  const b = BigInt("0x" + hex);
+  return (b & 0x7ff0000000000000n) === 0x7ff0000000000000n && (b & 0xfffffffffffffn) !== 0n ? "7ff8000000000000" : hex;
+};
+const bits = (v) => { scratch.setFloat64(0, v); return canon(scratch.getBigUint64(0).toString(16).padStart(16, "0")); };
 const flat = (r) => (typeof r === "number" ? [r] : Array.isArray(r) ? r : Object.values(r));
-const bitList = (text) => (text === "-" ? [] : text.split(","));
+const bitList = (text) => (text === "-" ? [] : text.split(",").map(canon));
 
 const lines = (await readFile(tsvPath, "utf8")).split("\n").filter((l) => l !== "");
 const end = lines.pop() ?? "";
