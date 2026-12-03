@@ -1,0 +1,7 @@
+STATS-REFACTORY-1: clear ruff findings in gen_fixtures, formulas, check_lints
+
+Smaller functions, named argument constants, a RankOpts tuple and literal
+ruff arguments. The ruff baseline is empty; only the two sha256 lines of
+the MANIFEST changed. Gate green.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
