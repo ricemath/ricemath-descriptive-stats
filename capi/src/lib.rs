@@ -120,25 +120,22 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
 /// Map a core error to a stateless fault; aliases associate names with parameters.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
-    match e {
-        Error::InvalidInput { name, reason } => Fault {
-            code: positioned(
+    let (code, field, reason) = match e {
+        Error::InvalidInput { name, reason } => (
+            positioned(
                 RM_STATS_INVALID_INPUT,
                 params.iter().position(|names| names.contains(name)),
             ),
-            field: name,
-            reason,
-        },
-        Error::NoValue { reason } => Fault {
-            code: RM_STATS_NO_VALUE,
-            field: "",
-            reason,
-        },
-        _ => Fault {
-            code: RM_STATS_UNKNOWN_ERROR,
-            field: "",
-            reason: "unknown core error",
-        },
+            *name,
+            *reason,
+        ),
+        Error::NoValue { reason } => (RM_STATS_NO_VALUE, "", *reason),
+        _ => (RM_STATS_UNKNOWN_ERROR, "", "unknown core error"),
+    };
+    Fault {
+        code,
+        field,
+        reason,
     }
 }
 fn run<T>(
@@ -154,7 +151,7 @@ fn run<T>(
     }
     #[cfg(feature = "std")]
     {
-        std::panic::catch_unwind(std::panic::AssertUnwindSafe(call)).unwrap_or_else(|_| {
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or_else(|_| {
             Err(Fault {
                 code: RM_STATS_PANIC,
                 field: "",
@@ -216,9 +213,6 @@ macro_rules! null {
     };
 }
 macro_rules! names {
-    ($p:ident, len) => {
-        &[]
-    };
     ($p:ident, $kind:ident) => {
         &[stringify!($p)]
     };
@@ -353,72 +347,35 @@ mod tests {
                 let y = parse(columns.next().ok_or("y")?)?;
                 let expected =
                     ricemath_stats::correlation::pearson_test(&x, &y, Alternative::Greater)?;
+                // SAFETY: all nonnull pointers used below refer to distinct valid buffers.
+                let call = |n, alt, out, detail| unsafe {
+                    $call(x.as_ptr(), n, y.as_ptr(), y.len(), alt, out, detail)
+                };
                 let mut out = <$result>::default();
                 let mut detail = RmStatsErrorDetail::default();
-                // SAFETY: slices and distinct writable outputs are valid for this call.
-                let code = unsafe {
-                    $call(
-                        x.as_ptr(),
-                        x.len(),
-                        y.as_ptr(),
-                        y.len(),
-                        2,
-                        &raw mut out,
-                        &raw mut detail,
-                    )
-                };
-                assert_eq!(code, 0);
+                assert_eq!(call(x.len(), 2, &raw mut out, &raw mut detail), 0);
                 assert_eq!(out.statistic.to_bits(), expected.statistic.to_bits());
                 assert_eq!(out.p_value.to_bits(), expected.p_value.to_bits());
                 assert_eq!(detail, RmStatsErrorDetail::default());
                 let saved = out;
-                // SAFETY: the buffers remain valid; the short length triggers a core error.
-                let code = unsafe {
-                    $call(
-                        x.as_ptr(),
-                        1,
-                        y.as_ptr(),
-                        y.len(),
-                        0,
-                        &raw mut out,
-                        &raw mut detail,
-                    )
-                };
+                let code = call(1, 0, &raw mut out, &raw mut detail);
                 assert_eq!(code, RM_STATS_INVALID_INPUT + 256);
                 assert_eq!(out, saved);
                 assert_eq!(detail.code, code);
                 assert_eq!(detail.field, text("x"));
                 assert_eq!(detail.reason, text("has too few values"));
-                // SAFETY: null detail is permitted; other buffers are valid.
+                assert_eq!(call(1, 0, &raw mut out, ptr::null_mut()), code);
                 assert_eq!(
-                    unsafe {
-                        $call(
-                            x.as_ptr(),
-                            1,
-                            y.as_ptr(),
-                            y.len(),
-                            0,
-                            &raw mut out,
-                            ptr::null_mut(),
-                        )
-                    },
-                    code
+                    call(1, 99, ptr::null_mut(), &raw mut detail),
+                    RM_STATS_NULL_POINTER + 256 * 6
                 );
-                // SAFETY: null output is detected before any output access.
-                let code = unsafe {
-                    $call(
-                        x.as_ptr(),
-                        1,
-                        y.as_ptr(),
-                        y.len(),
-                        99,
-                        ptr::null_mut(),
-                        &raw mut detail,
-                    )
-                };
-                assert_eq!(code, RM_STATS_NULL_POINTER + 256 * 6);
                 assert_eq!(detail.field, text("out"));
                 assert_eq!(detail.reason, text("the pointer is null"));
+                assert_eq!(
+                    call(x.len(), 99, &raw mut out, &raw mut detail),
+                    RM_STATS_INVALID_INPUT + 256 * 5
+                );
+                assert_eq!(out, saved);
                 // SAFETY: null inputs are detected before slice construction.
                 let code = unsafe {
                     $call(
