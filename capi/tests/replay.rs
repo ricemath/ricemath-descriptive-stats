@@ -121,7 +121,7 @@ macro_rules! c32 { ($a:ident, $b:ident) => { c::$b }; }
 #[rustfmt::skip]
 macro_rules! bindings {
     ($emit:ident, $t:ty, $select:ident) => { $emit! { $t, $select;
-        (row, x, y, s, order, values, value, test, interval, a, i, table);
+        (row, x, y, s, order, values, value, test, interval, a, i, table, bias, kind0, kind1, tie, zero, method1, method2);
         order::sort_values, rm_stats_sort_values, rm_stats_sort_values_f32; (&mut x) .map(|()| x.clone()); (x.as_mut_ptr(), x.len()); x; [("data", 1)];
         order::median, rm_stats_median, rm_stats_median_f32; (&mut x) ; (x.as_mut_ptr(), x.len(), &mut value); value; [("data", 1)];
         order::rank, rm_stats_rank, rm_stats_rank_f32; (&x, tie, &mut order, &mut values) .map(|()| values.clone()); (x.as_ptr(), x.len(), i[0], order.as_mut_ptr(), order.len(), values.len(), values.as_mut_ptr()); values; [("data", 1), ("order", 4), ("out", 7)];
@@ -162,19 +162,19 @@ macro_rules! bindings {
 }
 #[rustfmt::skip]
 macro_rules! dispatch {
-    ($t:ty, $select:ident; ($row:ident, $x:ident, $y:ident, $s:ident, $order:ident, $values:ident, $value:ident, $test:ident, $interval:ident, $a:ident, $i:ident, $table:ident);
+    ($t:ty, $select:ident; ($row:ident, $x:ident, $y:ident, $s:ident, $order:ident, $values:ident, $value:ident, $test:ident, $interval:ident, $a:ident, $i:ident, $table:ident, $bias:ident, $kind0:ident, $kind1:ident, $tie:ident, $zero:ident, $method1:ident, $method2:ident);
         $($module:ident::$core:ident, $c64:ident, $c32:ident; ($($ca:expr),*) $(.map($map:expr))?; ($($fa:expr),*); $out:ident; [$($positions:expr),*];)*) => {
-        fn run($row: &Row) -> Check<Option<Snapshot>> {
+        pub(super) fn run($row: &Row) -> Check<Option<Snapshot>> {
             let $a = $row.args.map(<$t>::from_f64);
             let $i = $row.args.map(|v| integer::<i32>(v).unwrap_or(0));
             let $table = $row.table;
-            let bias = if $i[0] == 0 { Bias::Biased } else { Bias::Corrected };
-            let kind0 = QuantileType::from_number(integer($row.args[0]).unwrap_or(7)).unwrap_or(QuantileType::Type7);
-            let kind1 = QuantileType::from_number(integer($row.args[1]).unwrap_or(7)).unwrap_or(QuantileType::Type7);
-            let tie = match $i[0] { 1 => TieMethod::Min, 2 => TieMethod::Max, 3 => TieMethod::Dense, 4 => TieMethod::Ordinal, _ => TieMethod::Average };
-            let zero = match $i[0] { 1 => ZeroMethod::Pratt, 2 => ZeroMethod::Zsplit, _ => ZeroMethod::Wilcox };
-            let method1 = if $i[1] == 0 { Method::Exact } else { Method::Asymptotic };
-            let method2 = if $i[2] == 0 { Method::Exact } else { Method::Asymptotic };
+            let $bias = if $i[0] == 0 { Bias::Biased } else { Bias::Corrected };
+            let $kind0 = QuantileType::from_number(integer($row.args[0]).unwrap_or(7)).unwrap_or(QuantileType::Type7);
+            let $kind1 = QuantileType::from_number(integer($row.args[1]).unwrap_or(7)).unwrap_or(QuantileType::Type7);
+            let $tie = match $i[0] { 1 => TieMethod::Min, 2 => TieMethod::Max, 3 => TieMethod::Dense, 4 => TieMethod::Ordinal, _ => TieMethod::Average };
+            let $zero = match $i[0] { 1 => ZeroMethod::Pratt, 2 => ZeroMethod::Zsplit, _ => ZeroMethod::Wilcox };
+            let $method1 = if $i[1] == 0 { Method::Exact } else { Method::Asymptotic };
+            let $method2 = if $i[2] == 0 { Method::Exact } else { Method::Asymptotic };
             match $row.function.as_str() {
                 $(stringify!($core) => {
                     let n = $row.x.len(); let m = $row.y.len();
@@ -184,9 +184,10 @@ macro_rules! dispatch {
                         "wilcoxon" => n + n * (n + 1) / 4 + 1, _ => 3 * n,
                     });
                     let fresh = || ($row.x.iter().map(|&v| <$t>::from_f64(v)).collect::<Vec<_>>(),
-                        $row.y.iter().map(|&v| <$t>::from_f64(v)).collect::<Vec<_>>(), vec![0.0; room], vec![0_usize; n], vec![-123.0; n]);
+                        $row.y.iter().map(|&v| <$t>::from_f64(v)).collect::<Vec<_>>(), vec![<$t>::ZERO; room], vec![0_usize; n], vec![<$t>::from_f64(-123.0); n]);
                     let (mut $x, mut $y, mut $s, mut $order, mut $values) = fresh();
-                    let expected = ricemath_stats::$module::$core($($ca),*) $(.map($map))?.map(|v| v.bits());
+                    let _ = (&mut $x, &mut $y, &mut $s, &mut $order, &mut $values);
+                    let expected = ricemath_stats::$module::$core::<$t>($($ca),*) $(.map($map))?.map(|v| v.bits());
                     let (mut $x, mut $y, mut $s, mut $order, mut $values) = fresh();
                     let mut $value: $t = -123.0;
                     let mut $test = c::RmStatsTestResult { statistic: $value, p_value: $value };
@@ -195,6 +196,7 @@ macro_rules! dispatch {
                     let mut detail = c::RmStatsErrorDetail { code: -1, ..c::RmStatsErrorDetail::default() };
                     // SAFETY: all pointers refer to distinct live buffers with their exact lengths.
                     let code = unsafe { $select!($c64, $c32)($($fa,)* &mut detail) };
+                    let _ = (&mut $x, &mut $y, &mut $s, &mut $order, &mut $values, &mut $value, &mut $test, &mut $interval);
                     compare(expected, Snapshot { code, bits: $out.bits(), detail }, before, &[$($positions),*]).map(Some)
                 })*
                 _ => Ok(None),
