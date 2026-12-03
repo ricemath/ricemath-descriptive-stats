@@ -1,6 +1,8 @@
 //! Given fixture rows, C exports preserve core bits and errors, including concurrent calls.
 #![cfg(test)]
-use ricemath_stats::{Alternative, Bias, Error, Float, Method, QuantileType, TieMethod, ZeroMethod};
+use ricemath_stats::{
+    Alternative, Bias, Error, Float, Method, QuantileType, TieMethod, ZeroMethod,
+};
 use ricemath_stats_capi as c;
 use std::collections::HashMap;
 use std::io::Write;
@@ -19,68 +21,152 @@ struct Row {
 }
 impl Row {
     fn new(function: &str, label: String, single: bool) -> Self {
-        Self { function: function.into(), label, x: Vec::new(), y: Vec::new(),
-            args: [0.0; 5], table: [[0; 2]; 2], room: None, single }
+        Self {
+            function: function.into(),
+            label,
+            x: Vec::new(),
+            y: Vec::new(),
+            args: [0.0; 5],
+            table: [[0; 2]; 2],
+            room: None,
+            single,
+        }
     }
 }
-fn number(s: &str) -> f64 { s.parse().unwrap_or(f64::NAN) }
-fn numbers(s: &str) -> Vec<f64> {
-    s.split(',').filter(|v| !v.is_empty() && *v != "-").map(number).collect()
+fn number(s: &str) -> f64 {
+    s.parse().unwrap_or(f64::NAN)
 }
-fn at<'a>(fields: &[&'a str], i: usize) -> &'a str { fields.get(i).copied().unwrap_or("-") }
+fn numbers(s: &str) -> Vec<f64> {
+    s.split(',')
+        .filter(|v| !v.is_empty() && *v != "-")
+        .map(number)
+        .collect()
+}
+fn at<'a>(fields: &[&'a str], i: usize) -> &'a str {
+    fields.get(i).copied().unwrap_or("-")
+}
 fn integer<T: core::str::FromStr>(v: f64) -> Check<T> {
-    v.to_string().parse().map_err(|_| format!("invalid integer {v}"))
+    v.to_string()
+        .parse()
+        .map_err(|_| format!("invalid integer {v}"))
 }
 fn alternative(v: i32) -> Alternative {
-    match v { 1 => Alternative::Less, 2 => Alternative::Greater, _ => Alternative::TwoSided }
+    match v {
+        1 => Alternative::Less,
+        2 => Alternative::Greater,
+        _ => Alternative::TwoSided,
+    }
 }
-fn alt_code(s: &str) -> f64 { match s { "less" => 1.0, "greater" => 2.0, _ => 0.0 } }
+fn alt_code(s: &str) -> f64 {
+    match s {
+        "less" => 1.0,
+        "greater" => 2.0,
+        _ => 0.0,
+    }
+}
 fn rows() -> Check<Vec<Row>> {
     let mut samples: HashMap<&str, Vec<f64>> = HashMap::new();
     let mut sample_count = 0;
-    for line in include_str!("../../tests/fixtures/samples.tsv").lines().filter(|l| !l.starts_with('#')).skip(1) {
+    for line in include_str!("../../tests/fixtures/samples.tsv")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+    {
         let f: Vec<_> = line.split('\t').collect();
-        samples.entry(at(&f, 0)).or_default().push(number(at(&f, 2)));
+        samples
+            .entry(at(&f, 0))
+            .or_default()
+            .push(number(at(&f, 2)));
         sample_count += 1;
     }
-    writeln!(std::io::stdout().lock(), "samples.tsv: {sample_count} values").map_err(|e| e.to_string())?;
+    writeln!(
+        std::io::stdout().lock(),
+        "samples.tsv: {sample_count} values"
+    )
+    .map_err(|e| e.to_string())?;
     let mut out = Vec::new();
-    for (single, text) in [(false, include_str!("../../tests/fixtures/values.tsv")), (true, include_str!("../../tests/fixtures/values_f32.tsv"))] {
-        for (i, line) in text.lines().filter(|l| !l.starts_with('#')).skip(1).enumerate() {
+    for (single, text) in [
+        (false, include_str!("../../tests/fixtures/values.tsv")),
+        (true, include_str!("../../tests/fixtures/values_f32.tsv")),
+    ] {
+        for (i, line) in text
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .skip(1)
+            .enumerate()
+        {
             let f: Vec<_> = line.split('\t').collect();
-            let mut r = Row::new(at(&f, 0), format!("values f32={single} row {} {}", i + 1, at(&f, 1)), single);
+            let mut r = Row::new(
+                at(&f, 0),
+                format!("values f32={single} row {} {}", i + 1, at(&f, 1)),
+                single,
+            );
             let names = at(&f, 1).split('/').next().unwrap_or("-");
             let mut slices = names.split('+').map(|n| {
-                if n == "empty" || n == "-" { Ok(Vec::new()) }
-                else { samples.get(n).cloned().ok_or_else(|| format!("unknown sample {n}")) }
+                if n == "empty" || n == "-" {
+                    Ok(Vec::new())
+                } else {
+                    samples
+                        .get(n)
+                        .cloned()
+                        .ok_or_else(|| format!("unknown sample {n}"))
+                }
             });
             r.x = slices.next().transpose()?.unwrap_or_default();
             r.y = slices.next().transpose()?.unwrap_or_default();
             r.args = core::array::from_fn(|j| number(at(&f, j + 2)));
             if r.function == "fisher_exact" {
-                r.table = [[integer(r.args[0])?, integer(r.args[1])?], [integer(r.args[2])?, integer(r.args[3])?]];
+                r.table = [
+                    [integer(r.args[0])?, integer(r.args[1])?],
+                    [integer(r.args[2])?, integer(r.args[3])?],
+                ];
                 r.args[0] = r.args[4];
             }
             out.push(r);
         }
     }
     macro_rules! data { ($($name:literal),*) => { [$(($name, include_str!(concat!("../../tests/data/", $name, ".tsv")), include_str!(concat!("../../tests/data/", $name, "_f32.tsv")))),*] }; }
-    for (name, double, single) in data!("correlation_tests", "hl_shift", "kendall_merge", "odds_ratio", "weighted_quantile", "weighted_variance") {
+    for (name, double, single) in data!(
+        "correlation_tests",
+        "hl_shift",
+        "kendall_merge",
+        "odds_ratio",
+        "weighted_quantile",
+        "weighted_variance"
+    ) {
         for (single, text) in [(false, double), (true, single)] {
             for (i, line) in text.lines().filter(|l| !l.starts_with('#')).enumerate() {
                 let f: Vec<_> = line.split('\t').collect();
-                let mut r = Row::new(at(&f, 0), format!("{name} f32={single} row {}", i + 1), single);
+                let mut r = Row::new(
+                    at(&f, 0),
+                    format!("{name} f32={single} row {}", i + 1),
+                    single,
+                );
                 if name == "odds_ratio" {
-                    r.table = [[at(&f, 1).parse().map_err(|_| "cell")?, at(&f, 2).parse().map_err(|_| "cell")?],
-                        [at(&f, 3).parse().map_err(|_| "cell")?, at(&f, 4).parse().map_err(|_| "cell")?]];
-                    r.args[0] = number(at(&f, 5)); r.args[1] = alt_code(at(&f, 6));
+                    r.table = [
+                        [
+                            at(&f, 1).parse().map_err(|_| "cell")?,
+                            at(&f, 2).parse().map_err(|_| "cell")?,
+                        ],
+                        [
+                            at(&f, 3).parse().map_err(|_| "cell")?,
+                            at(&f, 4).parse().map_err(|_| "cell")?,
+                        ],
+                    ];
+                    r.args[0] = number(at(&f, 5));
+                    r.args[1] = alt_code(at(&f, 6));
                 } else {
                     let offset = usize::from(name == "correlation_tests");
-                    r.x = numbers(at(&f, 1 + offset)); r.y = numbers(at(&f, 2 + offset));
-                    if offset == 1 { r.args[0] = alt_code(at(&f, 1)); }
+                    r.x = numbers(at(&f, 1 + offset));
+                    r.y = numbers(at(&f, 2 + offset));
+                    if offset == 1 {
+                        r.args[0] = alt_code(at(&f, 1));
+                    }
                     if matches!(name, "correlation_tests" | "hl_shift" | "kendall_merge") {
                         r.room = Some(at(&f, 3 + offset).parse().map_err(|_| "scratch length")?);
-                    } else if name == "weighted_quantile" { r.args[0] = number(at(&f, 3)); }
+                    } else if name == "weighted_quantile" {
+                        r.args[0] = number(at(&f, 3));
+                    }
                 }
                 out.push(r);
             }
@@ -88,35 +174,98 @@ fn rows() -> Check<Vec<Row>> {
     }
     Ok(out)
 }
-trait Bits { fn bits(&self) -> Vec<u64>; }
-impl Bits for f64 { fn bits(&self) -> Vec<u64> { vec![self.to_bits()] } }
-impl Bits for f32 { fn bits(&self) -> Vec<u64> { vec![u64::from(self.to_bits())] } }
-impl<T: Bits> Bits for Vec<T> { fn bits(&self) -> Vec<u64> { self.iter().flat_map(Bits::bits).collect() } }
-impl<T: Bits> Bits for ricemath_stats::TestResult<T> { fn bits(&self) -> Vec<u64> { [self.statistic.bits(), self.p_value.bits()].concat() } }
-impl<T: Bits> Bits for c::RmStatsTestResult<T> { fn bits(&self) -> Vec<u64> { [self.statistic.bits(), self.p_value.bits()].concat() } }
-impl<T: Bits> Bits for (T, T) { fn bits(&self) -> Vec<u64> { [self.0.bits(), self.1.bits()].concat() } }
-impl<T: Bits> Bits for c::RmStatsInterval<T> { fn bits(&self) -> Vec<u64> { [self.lower.bits(), self.upper.bits()].concat() } }
+trait Bits {
+    fn bits(&self) -> Vec<u64>;
+}
+impl Bits for f64 {
+    fn bits(&self) -> Vec<u64> {
+        vec![self.to_bits()]
+    }
+}
+impl Bits for f32 {
+    fn bits(&self) -> Vec<u64> {
+        vec![u64::from(self.to_bits())]
+    }
+}
+impl<T: Bits> Bits for Vec<T> {
+    fn bits(&self) -> Vec<u64> {
+        self.iter().flat_map(Bits::bits).collect()
+    }
+}
+impl<T: Bits> Bits for ricemath_stats::TestResult<T> {
+    fn bits(&self) -> Vec<u64> {
+        [self.statistic.bits(), self.p_value.bits()].concat()
+    }
+}
+impl<T: Bits> Bits for c::RmStatsTestResult<T> {
+    fn bits(&self) -> Vec<u64> {
+        [self.statistic.bits(), self.p_value.bits()].concat()
+    }
+}
+impl<T: Bits> Bits for (T, T) {
+    fn bits(&self) -> Vec<u64> {
+        [self.0.bits(), self.1.bits()].concat()
+    }
+}
+impl<T: Bits> Bits for c::RmStatsInterval<T> {
+    fn bits(&self) -> Vec<u64> {
+        [self.lower.bits(), self.upper.bits()].concat()
+    }
+}
 #[derive(Clone, Debug, PartialEq)]
-struct Snapshot { code: i32, bits: Vec<u64>, detail: c::RmStatsErrorDetail }
-fn compare(core: Result<Vec<u64>, Error>, got: Snapshot, before: Vec<u64>, positions: &[(&str, i32)]) -> Check<Snapshot> {
+struct Snapshot {
+    code: i32,
+    bits: Vec<u64>,
+    detail: c::RmStatsErrorDetail,
+}
+fn compare(
+    core: Result<Vec<u64>, Error>,
+    got: Snapshot,
+    before: Vec<u64>,
+    positions: &[(&str, i32)],
+) -> Check<Snapshot> {
     let (code, field, bits) = match core {
         Ok(bits) => (0, "", bits),
         Err(Error::NoValue { .. }) => (2, "", before),
         Err(Error::InvalidInput { name, .. }) => {
-            let position = positions.iter().find(|(n, _)| *n == name).ok_or_else(|| format!("unmapped core error {name}"))?.1;
+            let position = positions
+                .iter()
+                .find(|(n, _)| *n == name)
+                .ok_or_else(|| format!("unmapped core error {name}"))?
+                .1;
             (1 + 256 * position, name, before)
         }
         Err(e) => return Err(format!("unmapped core error {e:?}")),
     };
-    let field_bytes: Vec<_> = got.detail.field.iter().take_while(|v| **v != 0).map(|v| v.to_ne_bytes()[0]).collect();
-    if got.code != code || got.detail.code != code || got.bits != bits || field_bytes != field.as_bytes()
-        || (code == 0 && got.detail != c::RmStatsErrorDetail::default()) {
-        return Err(format!("expected code={code} field={field} bits={bits:?}; got {got:?}"));
+    let field_bytes: Vec<_> = got
+        .detail
+        .field
+        .iter()
+        .take_while(|v| **v != 0)
+        .map(|v| v.to_ne_bytes()[0])
+        .collect();
+    if got.code != code
+        || got.detail.code != code
+        || got.bits != bits
+        || field_bytes != field.as_bytes()
+        || (code == 0 && got.detail != c::RmStatsErrorDetail::default())
+    {
+        return Err(format!(
+            "expected code={code} field={field} bits={bits:?}; got {got:?}"
+        ));
     }
     Ok(got)
 }
-macro_rules! c64 { ($a:ident, $b:ident) => { c::$a }; }
-macro_rules! c32 { ($a:ident, $b:ident) => { c::$b }; }
+macro_rules! c64 {
+    ($a:ident, $b:ident) => {
+        c::$a
+    };
+}
+macro_rules! c32 {
+    ($a:ident, $b:ident) => {
+        c::$b
+    };
+}
 // Each row binds one core function, its C twins, argument adapters and independent C error positions.
 #[rustfmt::skip]
 macro_rules! bindings {
@@ -204,29 +353,64 @@ macro_rules! dispatch {
         }
     };
 }
-mod double { use super::*; bindings!(dispatch, f64, c64); }
-mod single { use super::*; bindings!(dispatch, f32, c32); }
-fn run(row: &Row) -> Check<Option<Snapshot>> { if row.single { single::run(row) } else { double::run(row) } }
+mod double {
+    use super::*;
+    bindings!(dispatch, f64, c64);
+}
+mod single {
+    use super::*;
+    bindings!(dispatch, f32, c32);
+}
+fn run(row: &Row) -> Check<Option<Snapshot>> {
+    if row.single {
+        single::run(row)
+    } else {
+        double::run(row)
+    }
+}
 fn verify(rows: &[Row]) -> Check<()> {
     let mut failures = Vec::new();
     let mut counts = HashMap::new();
     for row in rows {
         let result = run(row);
-        let entry = counts.entry(row.label.split(" row").next().unwrap_or("").to_string()).or_insert([0_usize; 2]);
+        let entry = counts
+            .entry(row.label.split(" row").next().unwrap_or("").to_string())
+            .or_insert([0_usize; 2]);
         entry[usize::from(matches!(result, Ok(None)))] += 1;
-        if let Err(e) = result { failures.push(format!("{} {}: {e}", row.function, row.label)); }
+        if let Err(e) = result {
+            failures.push(format!("{} {}: {e}", row.function, row.label));
+        }
     }
-    let mut counts: Vec<_> = counts.into_iter().collect(); counts.sort();
+    let mut counts: Vec<_> = counts.into_iter().collect();
+    counts.sort();
     for (file, [used, skipped]) in counts {
-        writeln!(std::io::stdout().lock(), "{file}: used={used} skipped={skipped}").map_err(|e| e.to_string())?;
+        writeln!(
+            std::io::stdout().lock(),
+            "{file}: used={used} skipped={skipped}"
+        )
+        .map_err(|e| e.to_string())?;
     }
-    if failures.is_empty() { Ok(()) } else { Err(failures.into_iter().take(20).collect::<Vec<_>>().join("\n")) }
+    if failures.is_empty() {
+        Ok(())
+    } else {
+        Err(failures.into_iter().take(20).collect::<Vec<_>>().join("\n"))
+    }
 }
 #[test]
-fn fixture_replay() -> Check<()> { verify(&rows()?) }
+fn fixture_replay() -> Check<()> {
+    verify(&rows()?)
+}
 #[test]
 fn four_threads_match_serial() -> Check<()> {
-    let rows: Vec<_> = rows()?.into_iter().filter(|r| matches!(r.function.as_str(), "mean" | "quantile" | "pearson_test" | "hodges_lehmann_shift")).collect();
+    let rows: Vec<_> = rows()?
+        .into_iter()
+        .filter(|r| {
+            matches!(
+                r.function.as_str(),
+                "mean" | "quantile" | "pearson_test" | "hodges_lehmann_shift"
+            )
+        })
+        .collect();
     let serial: Vec<_> = rows.iter().map(run).collect::<Check<_>>()?;
     std::thread::scope(|scope| {
         let mut handles = Vec::new();
@@ -245,7 +429,9 @@ fn four_threads_match_serial() -> Check<()> {
                 Ok(())
             }));
         }
-        for handle in handles { handle.join().map_err(|_| "thread panicked")??; }
+        for handle in handles {
+            handle.join().map_err(|_| "thread panicked")??;
+        }
         Ok(())
     })
 }
