@@ -813,6 +813,109 @@ mod tests {
             rm_stats_weighted_variance_reliability_f32
         ]
     );
+    #[rustfmt::skip]
+    macro_rules! suite2 {
+        ($test:ident, $t:ty, [$sort:ident, $med:ident, $rank:ident, $trim:ident, $wins:ident, $hl:ident, $hls:ident, $q:ident, $qs:ident, $iqr:ident, $wq:ident, $wqs:ident, $wmed:ident, $mad:ident, $madn:ident, $sn:ident, $qn:ident, $wx:ident]) => {
+            #[test]
+            fn $test() -> Result<(), Box<dyn core::error::Error>> {
+                type R = RmStatsTestResult<$t>;
+                let load = |name: &str| -> Result<std::vec::Vec<$t>, Box<dyn core::error::Error>> {
+                    let rows = include_str!("../../tests/fixtures/samples.tsv").lines().filter(|s| s.starts_with(name)).filter_map(|s| s.split('\t').nth(2));
+                    Ok(rows.map(str::parse::<$t>).collect::<Result<std::vec::Vec<_>, _>>()?)
+                };
+                let x = load("five\t")?;
+                let y = load("three\t")?;
+                let (n, k) = (x.len(), y.len());
+                let (px, py) = (x.as_ptr(), y.as_ptr());
+                let mut m = x.clone();
+                let mut w = x.clone();
+                let (pm, pw) = (m.as_mut_ptr(), w.as_mut_ptr());
+                let mut s = std::vec![<$t>::default(); 64];
+                let ps = s.as_mut_ptr();
+                let mut s2 = s.clone();
+                let sc = |o: $t, e: $t| assert_eq!(o.to_bits(), e.to_bits());
+                let e = od::median(&mut x.clone())?;
+                run!($med(pm, n), $t, 3, |o| sc(o, e));
+                let e = lo::trimmed_mean(&mut x.clone(), 0.2)?;
+                run!($trim(pm, n, 0.2), $t, 4, |o| sc(o, e));
+                let e = lo::winsorized_mean(&mut x.clone(), 0.2)?;
+                run!($wins(pm, n, 0.2), $t, 4, |o| sc(o, e));
+                let e = lo::hodges_lehmann(&x, &mut s2)?;
+                run!($hl(px, n, ps, 64), $t, 5, |o| sc(o, e));
+                let e = lo::hodges_lehmann_shift(&x, &y, &mut s2)?;
+                run!($hls(px, n, py, k, ps, 64), $t, 7, |o| sc(o, e));
+                let e = qu::quantile(&mut x.clone(), 0.3, QuantileType::Type7)?;
+                run!($q(pm, n, 0.3, 6), $t, 5, |o| sc(o, e));
+                let mut sorted = x.clone();
+                od::sort_values(&mut sorted)?;
+                let ps2 = sorted.as_ptr();
+                let e = qu::quantile_sorted(&sorted, 0.3, QuantileType::Type7)?;
+                run!($qs(ps2, n, 0.3, 6), $t, 5, |o| sc(o, e));
+                let e = qu::iqr(&mut x.clone(), QuantileType::Type7)?;
+                run!($iqr(pm, n, 6), $t, 4, |o| sc(o, e));
+                let e = qu::weighted_quantile(&mut x.clone(), &mut x.clone(), 0.4)?;
+                run!($wq(pm, n, pw, n, 0.4), $t, 6, |o| sc(o, e));
+                let e = qu::weighted_quantile_sorted(&sorted, &sorted, 0.4)?;
+                run!($wqs(ps2, n, ps2, n, 0.4), $t, 6, |o| sc(o, e));
+                let e = qu::weighted_median(&mut x.clone(), &mut x.clone())?;
+                m.clone_from(&x);
+                w.clone_from(&x);
+                run!($wmed(pm, n, pw, n), $t, 5, |o| sc(o, e));
+                let e = sc::mad(&mut x.clone(), &mut s2)?;
+                run!($mad(pm, n, ps, 64), $t, 5, |o| sc(o, e));
+                let e = sc::mad_normal(&mut x.clone(), &mut s2)?;
+                run!($madn(pm, n, ps, 64), $t, 5, |o| sc(o, e));
+                let e = sc::sn(&x, &mut s2)?;
+                run!($sn(px, n, ps, 64), $t, 5, |o| sc(o, e));
+                let e = sc::qn(&x, &mut s2)?;
+                run!($qn(px, n, ps, 64), $t, 5, |o| sc(o, e));
+                let e = ricemath_stats::wilcoxon::wilcoxon(&x, ZeroMethod::Wilcox, Alternative::TwoSided, Method::Exact, false, &mut s2)?;
+                run!($wx(px, n, 0, 0, 0, 0, ps, 64), R, 9, |o: R| { sc(o.statistic, e.statistic); sc(o.p_value, e.p_value); });
+                // rank and sort_values have no single output: written out here.
+                let mut ord = std::vec![0usize; n];
+                let mut ranks = std::vec![<$t>::default(); n];
+                let mut want = std::vec![<$t>::default(); n];
+                od::rank(&x, TieMethod::Average, &mut ord.clone(), &mut want)?;
+                let (po, pr) = (ord.as_mut_ptr(), ranks.as_mut_ptr());
+                let mut d = Fault::new(99, "stale", "stale").detail();
+                assert_eq!(go!($rank(px, n, 0, po, n, n, pr, &raw mut d)), 0);
+                assert_eq!(d, RmStatsErrorDetail::default());
+                assert_eq!(ranks.iter().map(|v| v.to_bits()).collect::<std::vec::Vec<_>>(), want.iter().map(|v| v.to_bits()).collect::<std::vec::Vec<_>>());
+                let code = go!($rank(px, n, 0, po, n, n, ptr::null_mut(), &raw mut d));
+                assert_eq!((code, d.field), (RM_STATS_NULL_POINTER + 256 * 7, text("out")));
+                assert_eq!(go!($rank(px, n, 0, po, n, n, ptr::null_mut(), ptr::null_mut())), code);
+                let code = go!($rank(px, 0, 0, po, n, n, pr, &raw mut d));
+                assert_eq!((code, d.field, d.reason), (RM_STATS_INVALID_INPUT + 256, text("data"), text("has too few values")));
+                let mut sorted_c = x.clone();
+                let mut want = x.clone();
+                od::sort_values(&mut want)?;
+                assert_eq!(go!($sort(sorted_c.as_mut_ptr(), n, &raw mut d)), 0);
+                assert_eq!(sorted_c.iter().map(|v| v.to_bits()).collect::<std::vec::Vec<_>>(), want.iter().map(|v| v.to_bits()).collect::<std::vec::Vec<_>>());
+                let code = go!($sort(ptr::null_mut(), n, &raw mut d));
+                assert_eq!((code, d.field), (RM_STATS_NULL_POINTER + 256, text("data")));
+                assert_eq!(go!($sort(ptr::null_mut(), n, ptr::null_mut())), code);
+                // one error case per module
+                bad!($med(pm, 0), $t, RM_STATS_INVALID_INPUT + 256, "data", "has too few values");
+                bad!($trim(pm, 0, 0.2), $t, RM_STATS_INVALID_INPUT + 256, "data", "has too few values");
+                bad!($q(pm, 0, 0.3, 6), $t, RM_STATS_INVALID_INPUT + 256, "data", "has too few values");
+                bad!($mad(pm, 0, ps, 64), $t, RM_STATS_INVALID_INPUT + 256, "data", "has too few values");
+                bad!($wx(px, 0, 0, 0, 0, 0, ps, 64), R, RM_STATS_INVALID_INPUT + 256, "data", "has too few values");
+                bad!($q(pm, n, 0.3, 99), $t, RM_STATS_INVALID_INPUT + 256 * 4, "kind", "is not a valid code");
+                Ok(())
+            }
+        };
+    }
+    use ricemath_stats::{QuantileType, TieMethod, ZeroMethod, order as od, quantile as qu, scale as sc, location as lo};
+    suite2!(
+        order_f64,
+        f64,
+        [rm_stats_sort_values, rm_stats_median, rm_stats_rank, rm_stats_trimmed_mean, rm_stats_winsorized_mean, rm_stats_hodges_lehmann, rm_stats_hodges_lehmann_shift, rm_stats_quantile, rm_stats_quantile_sorted, rm_stats_iqr, rm_stats_weighted_quantile, rm_stats_weighted_quantile_sorted, rm_stats_weighted_median, rm_stats_mad, rm_stats_mad_normal, rm_stats_sn, rm_stats_qn, rm_stats_wilcoxon]
+    );
+    suite2!(
+        order_f32,
+        f32,
+        [rm_stats_sort_values_f32, rm_stats_median_f32, rm_stats_rank_f32, rm_stats_trimmed_mean_f32, rm_stats_winsorized_mean_f32, rm_stats_hodges_lehmann_f32, rm_stats_hodges_lehmann_shift_f32, rm_stats_quantile_f32, rm_stats_quantile_sorted_f32, rm_stats_iqr_f32, rm_stats_weighted_quantile_f32, rm_stats_weighted_quantile_sorted_f32, rm_stats_weighted_median_f32, rm_stats_mad_f32, rm_stats_mad_normal_f32, rm_stats_sn_f32, rm_stats_qn_f32, rm_stats_wilcoxon_f32]
+    );
     #[test]
     #[rustfmt::skip]
     fn boundary_metadata() {
