@@ -2,7 +2,6 @@
 
 import ast
 import inspect
-import math
 import os
 import struct
 import subprocess
@@ -27,13 +26,11 @@ def _decode(number: int, text: str) -> dict:
     raw = [bytes.fromhex(v) for v in text.split(",")] if text != "-" else []
     values = [struct.unpack(">d", v)[0] for v in raw]
     names = list(inspect.signature(getattr(stats, NAMES[number])).parameters)
-    options = [
-        n for n in names if n in {"alternative", "bias", "method", "continuity", "confidence"}
-    ]
-    tail = values[-len(options) :] if options else []
-    data = values[: -len(options)] if options else values
+    opts = [n for n in names if n in {"alternative", "bias", "method", "continuity", "confidence"}]
+    tail = values[-len(opts) :] if opts else []
+    data = values[: -len(opts)] if opts else values
     args: dict[str, float | list] = {
-        n: v if n == "confidence" else int(v) for n, v in zip(options, tail, strict=True)
+        n: v if n == "confidence" else int(v) for n, v in zip(opts, tail, strict=True)
     }
     if 6 <= number <= 8:
         counts = [int.from_bytes(v, "big") for v in raw[:4]]
@@ -61,11 +58,9 @@ def test_core_bits(number: int, precision: str) -> None:
         result = function(**_decode(number, arguments))
         values = (result,) if isinstance(result, float) else astuple(result)
         # Hex comes from one Rust core run; f32 bits are compared via struct.pack("<f", v).
-        fmt = "<f" if ty == "f32" else ">d"
+        pack = struct.Struct("<f" if ty == "f32" else ">d").pack
         wanted = [struct.unpack(">d", bytes.fromhex(h))[0] for h in expected.split(",")]
-        assert [struct.pack(fmt, math.nan if math.isnan(v) else v) for v in values] == [
-            struct.pack(fmt, v) for v in wanted
-        ]
+        assert list(map(pack, values)) == list(map(pack, wanted))
         successes.add(arguments)
     assert len(successes) >= 2
 
@@ -110,10 +105,9 @@ def test_interface() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given an absent explicit library, when imported, then loading fails with both paths."""
     missing = str(tmp_path / "absent.so")
-    env = {**os.environ, "RICEMATH_STATS_LIB": missing}
     result = subprocess.run(
         [sys.executable, "-c", "import ricemath_stats"],
-        env=env,
+        env=os.environ | {"RICEMATH_STATS_LIB": missing},
         capture_output=True,
         text=True,
         check=False,

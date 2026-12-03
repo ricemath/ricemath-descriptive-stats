@@ -64,7 +64,6 @@ _EXPORTS = {
     ),
 }
 
-
 PROTOTYPES = {}
 for name, text in ((n, text) for names, text in _EXPORTS.items() for n in names.split()):
     for suffix, scalar, result, interval in (

@@ -5,13 +5,13 @@ from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
+from itertools import chain
 
 from ._errors import check
 from ._native import LIB, PROTOTYPES, ErrorDetail
 
 TestResult = make_dataclass("TestResult", [("statistic", float), ("p_value", float)], frozen=True)
 Interval = make_dataclass("Interval", [("lower", float), ("upper", float)], frozen=True)
-
 Alternative = IntEnum("Alternative", {"TWO_SIDED": 0, "LESS": 1, "GREATER": 2})
 Bias = IntEnum("Bias", {"BIASED": 0, "CORRECTED": 1})
 Method = IntEnum("Method", {"EXACT": 0, "ASYMPTOTIC": 1})
@@ -19,6 +19,7 @@ Method = IntEnum("Method", {"EXACT": 0, "ASYMPTOTIC": 1})
 
 def _factory(name: str, params: list) -> Callable:
     inputs = [(p, k) for p, k in params if not p.endswith("_len") and p not in ("out", "detail")]
+    scalars = {ct.POINTER(t): t for t in (ct.c_float, ct.c_double, ct.c_uint64, ct.c_size_t)}
     result_type = dict(params)["out"]._type_
     result_fields = {"statistic": TestResult, "lower": Interval}
     annotation = next((v for k, v in result_fields.items() if hasattr(result_type, k)), float)
@@ -37,15 +38,13 @@ def _factory(name: str, params: list) -> Callable:
             value = values[p]
             if hasattr(kind, "_type_") and isinstance(kind._type_, type):
                 if p == "table":
-                    value = [cell for row in value for cell in row]
+                    value = list(chain.from_iterable(value))
                     if len(value) != 4 or any(
                         not isinstance(v, int) or not 0 <= v < 2**64 for v in value
                     ):
                         message = "table must contain four uint64 counts in two rows"
                         raise ValueError(message)
-                scalar = {
-                    ct.POINTER(t): t for t in (ct.c_float, ct.c_double, ct.c_uint64, ct.c_size_t)
-                }[kind]
+                scalar = scalars[kind]
                 converted[p] = (scalar * len(value))(*value)
             else:
                 converted[p] = value
