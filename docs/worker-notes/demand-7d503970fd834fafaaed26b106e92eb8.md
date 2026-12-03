@@ -6,3 +6,4 @@ Built the C library; the new example tests fail on the absent document as intend
 Ruff check and format checks pass. Full Python pytest is running after generating Rust replay output; next is the declared full gate.
 All 102 Python tests passed in 12.98 s; the eight-worker replay took 8.67 s and the example matched both documents. The declared full gate is now running.
 Reviewed the changes against the dependency head: only the seven named task files and required worker notes changed; the root documents gain exactly the requested additions. Gate lint stages passed and Rust tests are building.
+Default-feature and no_std Rust tests passed, including all 16 documentation-example tests. The gate is continuing through documentation and language bindings; no changes were needed.
