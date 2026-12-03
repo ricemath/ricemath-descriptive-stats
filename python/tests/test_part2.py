@@ -29,14 +29,14 @@ OPTIONS = {
 }
 
 
-def _decode(number: int, text: str) -> dict:
+def _decode(number: int, text: str) -> dict[str, float | int | list[float] | list[int]]:
     values = (
         [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")] if text != "-" else []
     )
     options = OPTIONS.get(number, ())
     data = values[: -len(options)] if options else values
     tail = values[-len(options) :] if options else []
-    args = {
+    args: dict[str, float | int | list[float] | list[int]] = {
         n: v if n in {"p", "proportion"} else int(v) for n, v in zip(options, tail, strict=True)
     }
     if number in {24, 28, 29, 30}:
