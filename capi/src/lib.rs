@@ -423,8 +423,20 @@ export!("Weighted mean, in the unit of the data.", rm_stats_weighted_mean, rm_st
 export!("Weighted variance, in the squared unit of the data.", rm_stats_weighted_variance, rm_stats_weighted_variance_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_variance);
 export!("Frequency-weighted variance, in the squared unit of the data.", rm_stats_weighted_variance_frequency, rm_stats_weighted_variance_frequency_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_frequency);
 export!("Reliability-weighted variance, in the squared unit of the data.", rm_stats_weighted_variance_reliability, rm_stats_weighted_variance_reliability_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_reliability);
-use ricemath_stats::{QuantileType, TieMethod, ZeroMethod, location as lo, order as od, quantile as qu, scale as sc};
-const KINDS: [QuantileType; 9] = [QuantileType::Type1, QuantileType::Type2, QuantileType::Type3, QuantileType::Type4, QuantileType::Type5, QuantileType::Type6, QuantileType::Type7, QuantileType::Type8, QuantileType::Type9];
+use ricemath_stats::{
+    QuantileType, TieMethod, ZeroMethod, location as lo, order as od, quantile as qu, scale as sc,
+};
+const KINDS: [QuantileType; 9] = [
+    QuantileType::Type1,
+    QuantileType::Type2,
+    QuantileType::Type3,
+    QuantileType::Type4,
+    QuantileType::Type5,
+    QuantileType::Type6,
+    QuantileType::Type7,
+    QuantileType::Type8,
+    QuantileType::Type9,
+];
 /// Ends one helper: map the core result, then write the value.
 #[rustfmt::skip]
 unsafe fn emit<T>(r: Result<T, Error>, out: *mut T, params: Params) -> Result<(), Fault> {
@@ -447,7 +459,6 @@ unsafe fn median_h<T: Float>(d: *mut T, n: usize, out: *mut T, params: Params) -
     unsafe { emit(od::median(d), out, params) }
 }
 #[rustfmt::skip]
-#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
 unsafe fn rank_h<T: Float>(d: *const T, n: usize, m: i32, o: *mut usize, on: usize, rn: usize, out: *mut T, params: Params) -> Result<(), Fault> {
     let m = choice(m, &[TieMethod::Average, TieMethod::Min, TieMethod::Max, TieMethod::Dense, TieMethod::Ordinal], "method", params)?;
     // SAFETY: the export contract.
@@ -563,7 +574,7 @@ unsafe fn signed_rank<T: Float>(d: *const T, n: usize, z: i32, a: i32, m: i32, c
 }
 export!("Sort the values in place, ascending.", rm_stats_sort_values, rm_stats_sort_values_f32, (data: scratch, data_len: len), sort_h);
 export!("Median, in the unit of the data; sorts the data in place.", rm_stats_median, rm_stats_median_f32, (data: scratch, data_len: len, out: out), median_h);
-export!("Ranks of the data; the order buffer holds data_len indices and out_len is data_len.", rm_stats_rank, rm_stats_rank_f32, (data: input, data_len: len, method: option, order: index, order_len: len, out_len: len, out: out), rank_h);
+export!("Ranks of the data; the order buffer and the output both hold one value per datum.", rm_stats_rank, rm_stats_rank_f32, (data: input, data_len: len, method: option, order: index, order_len: len, out_len: len, out: out), rank_h);
 export!("Trimmed mean, in the unit of the data; sorts the data in place.", rm_stats_trimmed_mean, rm_stats_trimmed_mean_f32, (data: scratch, data_len: len, proportion: scalar, out: out), trimmed);
 export!("Winsorized mean, in the unit of the data; sorts the data in place.", rm_stats_winsorized_mean, rm_stats_winsorized_mean_f32, (data: scratch, data_len: len, proportion: scalar, out: out), winsorized);
 export!("Hodges-Lehmann location, in the unit of the data.", rm_stats_hodges_lehmann, rm_stats_hodges_lehmann_f32, (data: input, data_len: len, scratch: scratch, scratch_len: len, out: out), hl);
@@ -854,6 +865,7 @@ mod tests {
                 let e = qu::iqr(&mut x.clone(), QuantileType::Type7)?;
                 run!($iqr(pm, n, 6), $t, 4, |o| sc(o, e));
                 let e = qu::weighted_quantile(&mut x.clone(), &mut x.clone(), 0.4)?;
+                m.clone_from(&x);
                 run!($wq(pm, n, pw, n, 0.4), $t, 6, |o| sc(o, e));
                 let e = qu::weighted_quantile_sorted(&sorted, &sorted, 0.4)?;
                 run!($wqs(ps2, n, ps2, n, 0.4), $t, 6, |o| sc(o, e));
@@ -905,16 +917,57 @@ mod tests {
             }
         };
     }
-    use ricemath_stats::{QuantileType, TieMethod, ZeroMethod, order as od, quantile as qu, scale as sc, location as lo};
+    use ricemath_stats::{
+        QuantileType, TieMethod, ZeroMethod, location as lo, order as od, quantile as qu,
+        scale as sc,
+    };
     suite2!(
         order_f64,
         f64,
-        [rm_stats_sort_values, rm_stats_median, rm_stats_rank, rm_stats_trimmed_mean, rm_stats_winsorized_mean, rm_stats_hodges_lehmann, rm_stats_hodges_lehmann_shift, rm_stats_quantile, rm_stats_quantile_sorted, rm_stats_iqr, rm_stats_weighted_quantile, rm_stats_weighted_quantile_sorted, rm_stats_weighted_median, rm_stats_mad, rm_stats_mad_normal, rm_stats_sn, rm_stats_qn, rm_stats_wilcoxon]
+        [
+            rm_stats_sort_values,
+            rm_stats_median,
+            rm_stats_rank,
+            rm_stats_trimmed_mean,
+            rm_stats_winsorized_mean,
+            rm_stats_hodges_lehmann,
+            rm_stats_hodges_lehmann_shift,
+            rm_stats_quantile,
+            rm_stats_quantile_sorted,
+            rm_stats_iqr,
+            rm_stats_weighted_quantile,
+            rm_stats_weighted_quantile_sorted,
+            rm_stats_weighted_median,
+            rm_stats_mad,
+            rm_stats_mad_normal,
+            rm_stats_sn,
+            rm_stats_qn,
+            rm_stats_wilcoxon
+        ]
     );
     suite2!(
         order_f32,
         f32,
-        [rm_stats_sort_values_f32, rm_stats_median_f32, rm_stats_rank_f32, rm_stats_trimmed_mean_f32, rm_stats_winsorized_mean_f32, rm_stats_hodges_lehmann_f32, rm_stats_hodges_lehmann_shift_f32, rm_stats_quantile_f32, rm_stats_quantile_sorted_f32, rm_stats_iqr_f32, rm_stats_weighted_quantile_f32, rm_stats_weighted_quantile_sorted_f32, rm_stats_weighted_median_f32, rm_stats_mad_f32, rm_stats_mad_normal_f32, rm_stats_sn_f32, rm_stats_qn_f32, rm_stats_wilcoxon_f32]
+        [
+            rm_stats_sort_values_f32,
+            rm_stats_median_f32,
+            rm_stats_rank_f32,
+            rm_stats_trimmed_mean_f32,
+            rm_stats_winsorized_mean_f32,
+            rm_stats_hodges_lehmann_f32,
+            rm_stats_hodges_lehmann_shift_f32,
+            rm_stats_quantile_f32,
+            rm_stats_quantile_sorted_f32,
+            rm_stats_iqr_f32,
+            rm_stats_weighted_quantile_f32,
+            rm_stats_weighted_quantile_sorted_f32,
+            rm_stats_weighted_median_f32,
+            rm_stats_mad_f32,
+            rm_stats_mad_normal_f32,
+            rm_stats_sn_f32,
+            rm_stats_qn_f32,
+            rm_stats_wilcoxon_f32
+        ]
     );
     #[test]
     #[rustfmt::skip]
