@@ -1,0 +1,49 @@
+//! Given lint-standard inputs, the checker accepts reasons and rejects hidden suppressions.
+
+use std::process::Command;
+
+fn python_check(args: &[&str]) -> String {
+    let output = Command::new("python3")
+        .arg("-I")
+        .args(args)
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs the standard-library lint checker");
+    assert!(
+        output.status.success(),
+        "checker failed:\n{}\n{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout).expect("checker output is UTF-8")
+}
+
+fn inspect_attribute(source: &str) -> String {
+    python_check(&[
+        "-c",
+        "import runpy, sys; checker = runpy.run_path('tools/lint/check_lints.py'); \
+         faults = []; count = checker['rust_exceptions'](sys.argv[1], 'src/probe.rs', faults); \
+         print(count); print('\\n'.join(faults), end='')",
+        source,
+    ])
+}
+
+#[test]
+fn reason_text_is_data_and_comments_do_not_supply_reasons() {
+    // Given lint-like reason text, when parsed, then only real attributes count.
+    assert_eq!(
+        inspect_attribute(r#"#[expect(dead_code, reason = "allow(dead_code)")] fn probe() {}"#),
+        "1\n"
+    );
+    assert_eq!(
+        inspect_attribute(r#"#[expect(dead_code /* reason = "x" */)] fn probe() {}"#),
+        "1\ncheck_lints: src/probe.rs: expect attribute needs a reason string"
+    );
+}
+
+#[test]
+fn checker_rejects_the_required_mutations() {
+    // Given a valid copy, when each forbidden change is made, then checking fails.
+    let output = python_check(&["tools/lint/check_lints.py", "--self-test"]);
+    assert!(output.starts_with("lint standard v1: ok, "), "{output}");
+}
