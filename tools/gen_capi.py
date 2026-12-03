@@ -38,12 +38,10 @@ extern "C" {
 #endif
 /*
  * Code rule: every function returns an int32_t code. The kind is rm_stats_error_kind of the
- * code (the low 8 bits): 0 is success. The rest of the code is the 1-based position of the
- * failing parameter in the argument list, or 0 when no parameter is meant.
- * Error texts cross only through detail: a caller-owned RmStatsErrorDetail that may be null.
- * The set field says which numeric fields hold a value; the others are zero. The field and
- * reason texts are null-terminated and copied into the detail; the library keeps no state.
- * Kinds are the RM_STATS_ constants below; rm_stats_error_kind_name gives a static name.
+ * code (the low 8 bits): 0 is success; the rest is the 1-based position of the failing
+ * parameter, or 0. Kinds are the RM_STATS_ constants below. The detail struct is caller-owned
+ * and may be null; its set bits say which numeric fields hold a value, the others are zero.
+ * Error texts cross only through detail (the field and reason arrays, null-terminated).
 """
 
 
