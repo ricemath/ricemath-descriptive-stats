@@ -3,6 +3,7 @@
 import ctypes as ct
 from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
+from enum import IntEnum
 from inspect import Parameter, Signature
 
 from ._errors import check
@@ -10,6 +11,10 @@ from ._native import LIB, PROTOTYPES, ErrorDetail
 
 TestResult = make_dataclass("TestResult", [("statistic", float), ("p_value", float)], frozen=True)
 Interval = make_dataclass("Interval", [("lower", float), ("upper", float)], frozen=True)
+
+Alternative = IntEnum("Alternative", {"TWO_SIDED": 0, "LESS": 1, "GREATER": 2})
+Bias = IntEnum("Bias", {"BIASED": 0, "CORRECTED": 1})
+Method = IntEnum("Method", {"EXACT": 0, "ASYMPTOTIC": 1})
 
 
 def _factory(name: str, params: list) -> Callable:

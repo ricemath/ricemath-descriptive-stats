@@ -8,14 +8,13 @@ from ._errors import NullPointerError as NullPointerError
 from ._errors import PanicError as PanicError
 from ._errors import StatsError as StatsError
 from ._errors import UnknownError as UnknownError
-
 from ._functions import Alternative as Alternative
 from ._functions import Bias as Bias
 from ._functions import Method as Method
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
-__all__: list[str] = ...
+__all__ = [*()]
 
 @dataclass(frozen=True)
 class TestResult:
