@@ -9,42 +9,12 @@ const LIMIT: usize = 16_777_216;
 /// Function numbers follow the C export declaration order.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 36] = [
-    c"pearson_test",
-    c"spearman_test",
-    c"pearson",
-    c"spearman",
-    c"kendall_tau_b",
-    c"kendall_tau_b_merge",
-    c"fisher_exact",
-    c"fisher_conditional_odds_ratio",
-    c"fisher_odds_ratio_interval",
-    c"mann_whitney",
-    c"mean",
-    c"variance",
-    c"skewness",
-    c"kurtosis",
-    c"weighted_mean",
-    c"weighted_variance",
-    c"weighted_variance_frequency",
-    c"weighted_variance_reliability",
-    c"sort_values",
-    c"median",
-    c"rank",
-    c"trimmed_mean",
-    c"winsorized_mean",
-    c"hodges_lehmann",
-    c"hodges_lehmann_shift",
-    c"quantile",
-    c"quantile_sorted",
-    c"iqr",
-    c"weighted_quantile",
-    c"weighted_quantile_sorted",
-    c"weighted_median",
-    c"mad",
-    c"mad_normal",
-    c"sn",
-    c"qn",
-    c"wilcoxon",
+    c"pearson_test", c"spearman_test", c"pearson", c"spearman", c"kendall_tau_b", c"kendall_tau_b_merge",
+    c"fisher_exact", c"fisher_conditional_odds_ratio", c"fisher_odds_ratio_interval", c"mann_whitney", c"mean", c"variance",
+    c"skewness", c"kurtosis", c"weighted_mean", c"weighted_variance", c"weighted_variance_frequency", c"weighted_variance_reliability",
+    c"sort_values", c"median", c"rank", c"trimmed_mean", c"winsorized_mean", c"hodges_lehmann",
+    c"hodges_lehmann_shift", c"quantile", c"quantile_sorted", c"iqr", c"weighted_quantile", c"weighted_quantile_sorted",
+    c"weighted_median", c"mad", c"mad_normal", c"sn", c"qn", c"wilcoxon",
 ];
 /// A transport failure or an error mapped by the C library.
 #[derive(Debug)]
@@ -101,6 +71,34 @@ fn workspace<T: Float>(function: u32, n: usize, m: usize, options: &[f64]) -> Re
     }.filter(|v| *v <= LIMIT).ok_or(Fault::BadCall("workspace exceeds limit"))?;
     Ok(vec![T::ZERO; need])
 }
+type Params = &'static [&'static [&'static str]];
+#[rustfmt::skip]
+fn metadata(function: u32) -> Result<(usize, bool, Params), Fault> {
+    Ok(match function {
+        0 => (1, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["alternative"], &["out"]]),
+        1 => (1, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["alternative"], &["scratch"], &["scratch_len"], &["out"]]),
+        2 | 4 => (0, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["out"]]),
+        3 | 5 | 24 => (0, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["scratch"], &["scratch_len"], &["out"]]),
+        6 => (1, false, &[&["table"], &["alternative"], &["out"]]),
+        7 => (0, false, &[&["table"], &["out"]]),
+        8 => (2, false, &[&["table"], &["confidence"], &["alternative"], &["out"]]),
+        9 => (3, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["alternative"], &["method"], &["continuity"], &["scratch"], &["scratch_len"], &["out"]]),
+        10 | 19 => (0, false, &[&["data"], &["data_len"], &["out"]]),
+        11 | 12 | 13 => (1, false, &[&["data"], &["data_len"], &["bias"], &["out"]]),
+        14 | 15 | 16 | 17 | 30 => (0, true, &[&["data"], &["data_len"], &["weights"], &["weights_len"], &["out"]]),
+        18 => (0, false, &[&["data"], &["data_len"]]),
+        20 => (1, false, &[&["data"], &["data_len"], &["method"], &["order"], &["order_len"], &["out_len"], &["out"]]),
+        21 | 22 => (1, false, &[&["data"], &["data_len"], &["proportion"], &["out"]]),
+        23 | 31 | 32 | 33 | 34 => (0, false, &[&["data"], &["data_len"], &["scratch"], &["scratch_len"], &["out"]]),
+        25 => (2, false, &[&["data"], &["data_len"], &["p"], &["kind"], &["out"]]),
+        26 => (2, false, &[&["sorted", "data"], &["sorted_len"], &["p"], &["kind"], &["out"]]),
+        27 => (1, false, &[&["data"], &["data_len"], &["kind"], &["out"]]),
+        28 => (1, true, &[&["data"], &["data_len"], &["weights"], &["weights_len"], &["p"], &["out"]]),
+        29 => (1, true, &[&["sorted", "data"], &["sorted_len"], &["weights"], &["weights_len"], &["p"], &["out"]]),
+        35 => (4, false, &[&["data"], &["data_len"], &["zero"], &["alternative"], &["method"], &["continuity"], &["scratch"], &["scratch_len"], &["out"]]),
+        _ => return Err(Fault::BadCall("unknown function")),
+    })
+}
 /// Call a numbered core function, rounding float inputs to T; clear outputs before validation.
 ///
 /// # Errors
@@ -109,85 +107,47 @@ fn workspace<T: Float>(function: u32, n: usize, m: usize, options: &[f64]) -> Re
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
     if args.len() > LIMIT { return Err(Fault::BadCall("argument list exceeds limit")); }
-    let (scalars, paired, params): (usize, bool, &[&[&str]]) = match function {
-        0 => (1, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["alternative"], &["out"]]),
-        1 => (1, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["alternative"], &["scratch"], &["scratch_len"], &["out"]]),
-        2 => (0, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["out"]]),
-        3 => (0, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["scratch"], &["scratch_len"], &["out"]]),
-        4 => (0, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["out"]]),
-        5 => (0, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["scratch"], &["scratch_len"], &["out"]]),
-        6 => (1, false, &[&["table"], &["alternative"], &["out"]]),
-        7 => (0, false, &[&["table"], &["out"]]),
-        8 => (2, false, &[&["table"], &["confidence"], &["alternative"], &["out"]]),
-        9 => (3, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["alternative"], &["method"], &["continuity"], &["scratch"], &["scratch_len"], &["out"]]),
-        10 => (0, false, &[&["data"], &["data_len"], &["out"]]),
-        11 => (1, false, &[&["data"], &["data_len"], &["bias"], &["out"]]),
-        12 => (1, false, &[&["data"], &["data_len"], &["bias"], &["out"]]),
-        13 => (1, false, &[&["data"], &["data_len"], &["bias"], &["out"]]),
-        14 => (0, true, &[&["data"], &["data_len"], &["weights"], &["weights_len"], &["out"]]),
-        15 => (0, true, &[&["data"], &["data_len"], &["weights"], &["weights_len"], &["out"]]),
-        16 => (0, true, &[&["data"], &["data_len"], &["weights"], &["weights_len"], &["out"]]),
-        17 => (0, true, &[&["data"], &["data_len"], &["weights"], &["weights_len"], &["out"]]),
-        18 => (0, false, &[&["data"], &["data_len"]]),
-        19 => (0, false, &[&["data"], &["data_len"], &["out"]]),
-        20 => (1, false, &[&["data"], &["data_len"], &["method"], &["order"], &["order_len"], &["out_len"], &["out"]]),
-        21 => (1, false, &[&["data"], &["data_len"], &["proportion"], &["out"]]),
-        22 => (1, false, &[&["data"], &["data_len"], &["proportion"], &["out"]]),
-        23 => (0, false, &[&["data"], &["data_len"], &["scratch"], &["scratch_len"], &["out"]]),
-        24 => (0, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["scratch"], &["scratch_len"], &["out"]]),
-        25 => (2, false, &[&["data"], &["data_len"], &["p"], &["kind"], &["out"]]),
-        26 => (2, false, &[&["sorted", "data"], &["sorted_len"], &["p"], &["kind"], &["out"]]),
-        27 => (1, false, &[&["data"], &["data_len"], &["kind"], &["out"]]),
-        28 => (1, true, &[&["data"], &["data_len"], &["weights"], &["weights_len"], &["p"], &["out"]]),
-        29 => (1, true, &[&["sorted", "data"], &["sorted_len"], &["weights"], &["weights_len"], &["p"], &["out"]]),
-        30 => (0, true, &[&["data"], &["data_len"], &["weights"], &["weights_len"], &["out"]]),
-        31 => (0, false, &[&["data"], &["data_len"], &["scratch"], &["scratch_len"], &["out"]]),
-        32 => (0, false, &[&["data"], &["data_len"], &["scratch"], &["scratch_len"], &["out"]]),
-        33 => (0, false, &[&["data"], &["data_len"], &["scratch"], &["scratch_len"], &["out"]]),
-        34 => (0, false, &[&["data"], &["data_len"], &["scratch"], &["scratch_len"], &["out"]]),
-        35 => (4, false, &[&["data"], &["data_len"], &["zero"], &["alternative"], &["method"], &["continuity"], &["scratch"], &["scratch_len"], &["out"]]),
-        _ => return Err(Fault::BadCall("unknown function")),
-    };
+    let (scalars, paired, params) = metadata(function)?;
     let Input { mut x, mut y, options, table } = decode::<T>(args, scalars, paired, (6..=8).contains(&function))?;
     let mut scratch = workspace::<T>(function, x.len(), y.len(), &options)?;
     let mut ranks = vec![T::ZERO; if function == 20 { x.len() } else { 0 }];
     match function {
-        0 => { let r = ricemath_stats::correlation::pearson_test::<T>(&x, &y, choice(*options.get(0).ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
-        1 => { let r = ricemath_stats::correlation::spearman_test::<T>(&x, &y, choice(*options.get(0).ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
+        0 => { let r = ricemath_stats::correlation::pearson_test::<T>(&x, &y, choice(*options.first().ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
+        1 => { let r = ricemath_stats::correlation::spearman_test::<T>(&x, &y, choice(*options.first().ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
         2 => { out.push(ricemath_stats::correlation::pearson::<T>(&x, &y).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         3 => { out.push(ricemath_stats::correlation::spearman::<T>(&x, &y, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         4 => { out.push(ricemath_stats::correlation::kendall_tau_b::<T>(&x, &y).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         5 => { out.push(ricemath_stats::correlation::kendall_tau_b_merge::<T>(&x, &y, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        6 => { let r = ricemath_stats::fisher::fisher_exact::<T>(table, choice(*options.get(0).ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
+        6 => { let r = ricemath_stats::fisher::fisher_exact::<T>(table, choice(*options.first().ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
         7 => { out.push(ricemath_stats::fisher::fisher_conditional_odds_ratio::<T>(table).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        8 => { let (a, b) = ricemath_stats::fisher::fisher_odds_ratio_interval::<T>(table, T::from_f64(*options.get(0).ok_or(Fault::BadCall("missing option"))?), choice(*options.get(1).ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([a.to_f64(), b.to_f64()]); }
-        9 => { let r = ricemath_stats::mann_whitney::mann_whitney::<T>(&x, &y, choice(*options.get(0).ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?, choice(*options.get(1).ok_or(Fault::BadCall("missing option"))?, &[Method::Exact, Method::Asymptotic], "method", params)?, choice(*options.get(2).ok_or(Fault::BadCall("missing option"))?, &[false, true], "continuity", params)?, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
+        8 => { let (a, b) = ricemath_stats::fisher::fisher_odds_ratio_interval::<T>(table, T::from_f64(*options.first().ok_or(Fault::BadCall("missing option"))?), choice(*options.get(1).ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([a.to_f64(), b.to_f64()]); }
+        9 => { let r = ricemath_stats::mann_whitney::mann_whitney::<T>(&x, &y, choice(*options.first().ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?, choice(*options.get(1).ok_or(Fault::BadCall("missing option"))?, &[Method::Exact, Method::Asymptotic], "method", params)?, choice(*options.get(2).ok_or(Fault::BadCall("missing option"))?, &[false, true], "continuity", params)?, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
         10 => { out.push(ricemath_stats::moments::mean::<T>(&x).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        11 => { out.push(ricemath_stats::moments::variance::<T>(&x, choice(*options.get(0).ok_or(Fault::BadCall("missing option"))?, &[Bias::Biased, Bias::Corrected], "bias", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        12 => { out.push(ricemath_stats::moments::skewness::<T>(&x, choice(*options.get(0).ok_or(Fault::BadCall("missing option"))?, &[Bias::Biased, Bias::Corrected], "bias", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        13 => { out.push(ricemath_stats::moments::kurtosis::<T>(&x, choice(*options.get(0).ok_or(Fault::BadCall("missing option"))?, &[Bias::Biased, Bias::Corrected], "bias", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        11 => { out.push(ricemath_stats::moments::variance::<T>(&x, choice(*options.first().ok_or(Fault::BadCall("missing option"))?, &[Bias::Biased, Bias::Corrected], "bias", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        12 => { out.push(ricemath_stats::moments::skewness::<T>(&x, choice(*options.first().ok_or(Fault::BadCall("missing option"))?, &[Bias::Biased, Bias::Corrected], "bias", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        13 => { out.push(ricemath_stats::moments::kurtosis::<T>(&x, choice(*options.first().ok_or(Fault::BadCall("missing option"))?, &[Bias::Biased, Bias::Corrected], "bias", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         14 => { out.push(ricemath_stats::moments::weighted_mean::<T>(&x, &y).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         15 => { out.push(ricemath_stats::moments::weighted_variance::<T>(&x, &y).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         16 => { out.push(ricemath_stats::moments::weighted_variance_frequency::<T>(&x, &y).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         17 => { out.push(ricemath_stats::moments::weighted_variance_reliability::<T>(&x, &y).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         18 => { ricemath_stats::order::sort_values::<T>(&mut x).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend(x.iter().map(|v| v.to_f64())); }
         19 => { out.push(ricemath_stats::order::median::<T>(&mut x).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        20 => { ricemath_stats::order::rank::<T>(&x, choice(*options.get(0).ok_or(Fault::BadCall("missing option"))?, &[TieMethod::Average, TieMethod::Min, TieMethod::Max, TieMethod::Dense, TieMethod::Ordinal], "method", params)?, &mut vec![0; x.len()], &mut ranks).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend(ranks.iter().map(|v| v.to_f64())); }
-        21 => { out.push(ricemath_stats::location::trimmed_mean::<T>(&mut x, T::from_f64(*options.get(0).ok_or(Fault::BadCall("missing option"))?)).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        22 => { out.push(ricemath_stats::location::winsorized_mean::<T>(&mut x, T::from_f64(*options.get(0).ok_or(Fault::BadCall("missing option"))?)).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        20 => { ricemath_stats::order::rank::<T>(&x, choice(*options.first().ok_or(Fault::BadCall("missing option"))?, &[TieMethod::Average, TieMethod::Min, TieMethod::Max, TieMethod::Dense, TieMethod::Ordinal], "method", params)?, &mut vec![0; x.len()], &mut ranks).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend(ranks.iter().map(|v| v.to_f64())); }
+        21 => { out.push(ricemath_stats::location::trimmed_mean::<T>(&mut x, T::from_f64(*options.first().ok_or(Fault::BadCall("missing option"))?)).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        22 => { out.push(ricemath_stats::location::winsorized_mean::<T>(&mut x, T::from_f64(*options.first().ok_or(Fault::BadCall("missing option"))?)).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         23 => { out.push(ricemath_stats::location::hodges_lehmann::<T>(&x, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         24 => { out.push(ricemath_stats::location::hodges_lehmann_shift::<T>(&x, &y, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        25 => { out.push(ricemath_stats::quantile::quantile::<T>(&mut x, T::from_f64(*options.get(0).ok_or(Fault::BadCall("missing option"))?), choice(*options.get(1).ok_or(Fault::BadCall("missing option"))?, &[QuantileType::Type1, QuantileType::Type2, QuantileType::Type3, QuantileType::Type4, QuantileType::Type5, QuantileType::Type6, QuantileType::Type7, QuantileType::Type8, QuantileType::Type9], "kind", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        26 => { out.push(ricemath_stats::quantile::quantile_sorted::<T>(&x, T::from_f64(*options.get(0).ok_or(Fault::BadCall("missing option"))?), choice(*options.get(1).ok_or(Fault::BadCall("missing option"))?, &[QuantileType::Type1, QuantileType::Type2, QuantileType::Type3, QuantileType::Type4, QuantileType::Type5, QuantileType::Type6, QuantileType::Type7, QuantileType::Type8, QuantileType::Type9], "kind", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        27 => { out.push(ricemath_stats::quantile::iqr::<T>(&mut x, choice(*options.get(0).ok_or(Fault::BadCall("missing option"))?, &[QuantileType::Type1, QuantileType::Type2, QuantileType::Type3, QuantileType::Type4, QuantileType::Type5, QuantileType::Type6, QuantileType::Type7, QuantileType::Type8, QuantileType::Type9], "kind", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        28 => { out.push(ricemath_stats::quantile::weighted_quantile::<T>(&mut x, &mut y, T::from_f64(*options.get(0).ok_or(Fault::BadCall("missing option"))?)).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        29 => { out.push(ricemath_stats::quantile::weighted_quantile_sorted::<T>(&x, &y, T::from_f64(*options.get(0).ok_or(Fault::BadCall("missing option"))?)).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        25 => { out.push(ricemath_stats::quantile::quantile::<T>(&mut x, T::from_f64(*options.first().ok_or(Fault::BadCall("missing option"))?), choice(*options.get(1).ok_or(Fault::BadCall("missing option"))?, &[QuantileType::Type1, QuantileType::Type2, QuantileType::Type3, QuantileType::Type4, QuantileType::Type5, QuantileType::Type6, QuantileType::Type7, QuantileType::Type8, QuantileType::Type9], "kind", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        26 => { out.push(ricemath_stats::quantile::quantile_sorted::<T>(&x, T::from_f64(*options.first().ok_or(Fault::BadCall("missing option"))?), choice(*options.get(1).ok_or(Fault::BadCall("missing option"))?, &[QuantileType::Type1, QuantileType::Type2, QuantileType::Type3, QuantileType::Type4, QuantileType::Type5, QuantileType::Type6, QuantileType::Type7, QuantileType::Type8, QuantileType::Type9], "kind", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        27 => { out.push(ricemath_stats::quantile::iqr::<T>(&mut x, choice(*options.first().ok_or(Fault::BadCall("missing option"))?, &[QuantileType::Type1, QuantileType::Type2, QuantileType::Type3, QuantileType::Type4, QuantileType::Type5, QuantileType::Type6, QuantileType::Type7, QuantileType::Type8, QuantileType::Type9], "kind", params)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        28 => { out.push(ricemath_stats::quantile::weighted_quantile::<T>(&mut x, &mut y, T::from_f64(*options.first().ok_or(Fault::BadCall("missing option"))?)).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        29 => { out.push(ricemath_stats::quantile::weighted_quantile_sorted::<T>(&x, &y, T::from_f64(*options.first().ok_or(Fault::BadCall("missing option"))?)).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         30 => { out.push(ricemath_stats::quantile::weighted_median::<T>(&mut x, &mut y).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         31 => { out.push(ricemath_stats::scale::mad::<T>(&mut x, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         32 => { out.push(ricemath_stats::scale::mad_normal::<T>(&mut x, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         33 => { out.push(ricemath_stats::scale::sn::<T>(&x, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         34 => { out.push(ricemath_stats::scale::qn::<T>(&x, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
-        35 => { let r = ricemath_stats::wilcoxon::wilcoxon::<T>(&x, choice(*options.get(0).ok_or(Fault::BadCall("missing option"))?, &[ZeroMethod::Wilcox, ZeroMethod::Pratt, ZeroMethod::Zsplit], "zero", params)?, choice(*options.get(1).ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?, choice(*options.get(2).ok_or(Fault::BadCall("missing option"))?, &[Method::Exact, Method::Asymptotic], "method", params)?, choice(*options.get(3).ok_or(Fault::BadCall("missing option"))?, &[false, true], "continuity", params)?, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
+        35 => { let r = ricemath_stats::wilcoxon::wilcoxon::<T>(&x, choice(*options.first().ok_or(Fault::BadCall("missing option"))?, &[ZeroMethod::Wilcox, ZeroMethod::Pratt, ZeroMethod::Zsplit], "zero", params)?, choice(*options.get(1).ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?, choice(*options.get(2).ok_or(Fault::BadCall("missing option"))?, &[Method::Exact, Method::Asymptotic], "method", params)?, choice(*options.get(3).ok_or(Fault::BadCall("missing option"))?, &[false, true], "continuity", params)?, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
         _ => return Err(Fault::BadCall("unknown function")),
     }
     Ok(())
@@ -239,7 +199,7 @@ macro_rules! export {
 }
 #[rustfmt::skip]
 mod exports {
-    use super::*;
+    use super::{run, STATE, address, FUNCTION_NAMES, RM_STATS_WASM_BAD_CALL, capi};
     export!(rm_stats_wasm_call(function: u32) -> i32, "Call using f64.", run::<f64>(function));
     export!(rm_stats_wasm_call_f32(function: u32) -> i32, "Call using f32.", run::<f32>(function));
     export!(rm_stats_wasm_result_ptr() -> u32, "Result buffer address.", STATE.with(|s| address(s.borrow().result.as_ptr())));
@@ -255,7 +215,6 @@ pub use exports::*;
 #[rustfmt::skip]
 mod tests {
     use super::*;
-    fn parity<T: Float>() {
         macro_rules! check { ($id:expr, $args:expr, $direct:expr) => {{
             let mut x = [1.25, 2.5, 4.75, 8.125].map(T::from_f64); let mut y = [1.0, 3.0, 6.0, 7.0].map(T::from_f64);
             let direct: fn(&mut [T], &mut [T], &mut [T], &mut [usize], &mut [T], [[u64; 2]; 2]) -> Vec<f64> = $direct;
@@ -263,6 +222,7 @@ mod tests {
             let mut actual = vec![99.0]; call::<T>($id, &$args, &mut actual).unwrap();
             assert_eq!(actual.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), "function {}", $id);
         }}; }
+    fn parity_first<T: Float>() {
         check!(0, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 2.0], |x, y, _scratch, _order, _ranks, _table| { let r = ricemath_stats::correlation::pearson_test::<T>(x, y, Alternative::Greater).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
         check!(1, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 2.0], |x, y, scratch, _order, _ranks, _table| { let r = ricemath_stats::correlation::spearman_test::<T>(x, y, Alternative::Greater, scratch).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
         check!(2, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::correlation::pearson::<T>(x, y).unwrap().to_f64()]);
@@ -270,7 +230,7 @@ mod tests {
         check!(4, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::correlation::kendall_tau_b::<T>(x, y).unwrap().to_f64()]);
         check!(5, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, scratch, _order, _ranks, _table| vec![ricemath_stats::correlation::kendall_tau_b_merge::<T>(x, y, scratch).unwrap().to_f64()]);
         check!(6, [1, 2, 3, 4].map(f64::from_bits).to_vec() .into_iter().chain([2.0]).collect::<Vec<_>>(), |_x, _y, _scratch, _order, _ranks, table| { let r = ricemath_stats::fisher::fisher_exact::<T>(table, Alternative::Greater).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
-        check!(7, [1, 2, 3, 4].map(f64::from_bits).to_vec(), |_x, _y, _scratch, _order, _ranks, table| vec![ricemath_stats::fisher::fisher_conditional_odds_ratio::<T>(table).unwrap().to_f64()]);
+        check!(7, [1, 2, 3, 4].map(f64::from_bits), |_x, _y, _scratch, _order, _ranks, table| vec![ricemath_stats::fisher::fisher_conditional_odds_ratio::<T>(table).unwrap().to_f64()]);
         check!(8, [1, 2, 3, 4].map(f64::from_bits).to_vec() .into_iter().chain([0.9, 0.0]).collect::<Vec<_>>(), |_x, _y, _scratch, _order, _ranks, table| { let (a, b) = ricemath_stats::fisher::fisher_odds_ratio_interval::<T>(table, T::from_f64(0.9), Alternative::TwoSided).unwrap(); vec![a.to_f64(), b.to_f64()] });
         check!(9, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 2.0, 1.0, 1.0], |x, y, scratch, _order, _ranks, _table| { let r = ricemath_stats::mann_whitney::mann_whitney::<T>(x, y, Alternative::Greater, Method::Asymptotic, true, scratch).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
         check!(10, [1.25, 2.5, 4.75, 8.125], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::mean::<T>(x).unwrap().to_f64()]);
@@ -281,6 +241,8 @@ mod tests {
         check!(15, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::weighted_variance::<T>(x, y).unwrap().to_f64()]);
         check!(16, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::weighted_variance_frequency::<T>(x, y).unwrap().to_f64()]);
         check!(17, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::weighted_variance_reliability::<T>(x, y).unwrap().to_f64()]);
+    }
+    fn parity_second<T: Float>() {
         check!(18, [1.25, 2.5, 4.75, 8.125], |x, _y, _scratch, _order, _ranks, _table| { ricemath_stats::order::sort_values::<T>(&mut *x).unwrap(); x.iter().map(|v| v.to_f64()).collect() });
         check!(19, [1.25, 2.5, 4.75, 8.125], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::order::median::<T>(x).unwrap().to_f64()]);
         check!(20, [1.25, 2.5, 4.75, 8.125, 3.0], |x, _y, _scratch, order, ranks, _table| { ricemath_stats::order::rank::<T>(x, TieMethod::Dense, order, &mut *ranks).unwrap(); ranks.iter().map(|v| v.to_f64()).collect() });
@@ -291,15 +253,15 @@ mod tests {
         check!(25, [1.25, 2.5, 4.75, 8.125, 0.4, 6.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::quantile::<T>(x, T::from_f64(0.4), QuantileType::Type7).unwrap().to_f64()]);
         check!(26, [1.25, 2.5, 4.75, 8.125, 0.4, 6.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::quantile_sorted::<T>(x, T::from_f64(0.4), QuantileType::Type7).unwrap().to_f64()]);
         check!(27, [1.25, 2.5, 4.75, 8.125, 6.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::iqr::<T>(x, QuantileType::Type7).unwrap().to_f64()]);
-        check!(28, [1.25, 2.5, 4.75, 8.125, 0.4], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::weighted_quantile::<T>(x, y, T::from_f64(0.4)).unwrap().to_f64()]);
+        check!(28, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 0.4], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::weighted_quantile::<T>(x, y, T::from_f64(0.4)).unwrap().to_f64()]);
         check!(29, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 0.4], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::weighted_quantile_sorted::<T>(x, y, T::from_f64(0.4)).unwrap().to_f64()]);
-        check!(30, [1.25, 2.5, 4.75, 8.125], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::weighted_median::<T>(x, y).unwrap().to_f64()]);
+        check!(30, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::weighted_median::<T>(x, y).unwrap().to_f64()]);
         check!(31, [1.25, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::scale::mad::<T>(x, scratch).unwrap().to_f64()]);
         check!(32, [1.25, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::scale::mad_normal::<T>(x, scratch).unwrap().to_f64()]);
         check!(33, [1.25, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::scale::sn::<T>(x, scratch).unwrap().to_f64()]);
         check!(34, [1.25, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::scale::qn::<T>(x, scratch).unwrap().to_f64()]);
         check!(35, [1.25, 2.5, 4.75, 8.125, 1.0, 2.0, 1.0, 1.0], |x, _y, scratch, _order, _ranks, _table| { let r = ricemath_stats::wilcoxon::wilcoxon::<T>(x, ZeroMethod::Pratt, Alternative::Greater, Method::Asymptotic, true, scratch).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
     }
-    #[test] fn core_bits_f64() { parity::<f64>(); }
-    #[test] fn core_bits_f32() { parity::<f32>(); }
+    #[test] fn core_bits_f64() { parity_first::<f64>(); parity_second::<f64>(); }
+    #[test] fn core_bits_f32() { parity_first::<f32>(); parity_second::<f32>(); }
 }
