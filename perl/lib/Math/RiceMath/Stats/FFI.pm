@@ -1,0 +1,91 @@
+package Math::RiceMath::Stats::FFI;
+use 5.020;
+use strict;
+use warnings;
+use Carp qw(croak);
+use File::Basename qw(dirname);
+use File::Spec;
+use FFI::Platypus 2.00;
+use Math::RiceMath::Stats::Error;
+{
+    package Math::RiceMath::Stats::FFI::Detail;
+    use FFI::Platypus::Record;
+    record_layout_1(qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value), 'string(32)' => 'field', 'string(128)' => 'reason');
+}
+{
+    package Math::RiceMath::Stats::FFI::Test;
+    use FFI::Platypus::Record;
+    record_layout_1(qw(double statistic double p_value));
+}
+{
+    package Math::RiceMath::Stats::FFI::TestF32;
+    use FFI::Platypus::Record;
+    record_layout_1(qw(float statistic float p_value));
+}
+{
+    package Math::RiceMath::Stats::FFI::Interval;
+    use FFI::Platypus::Record;
+    record_layout_1(qw(double lower double upper));
+}
+{
+    package Math::RiceMath::Stats::FFI::IntervalF32;
+    use FFI::Platypus::Record;
+    record_layout_1(qw(float lower float upper));
+}
+my $ffi;
+sub library {
+    return $ffi if $ffi;
+    my $root = dirname(File::Spec->rel2abs(__FILE__));
+    $root = dirname($root) for 1..5;
+    my $fallback = File::Spec->catfile($root, 'target', 'release', 'libricemath_stats_capi.' . ($^O eq 'darwin' ? 'dylib' : 'so'));
+    my $path = $ENV{RICEMATH_STATS_LIB} // $fallback;
+    if (!-f $path) {
+        die bless {message => "LibraryNotFound: RICEMATH_STATS_LIB=$path; repository library=$fallback"}, 'Math::RiceMath::Stats::Error::LibraryNotFound';
+    }
+    $ffi = FFI::Platypus->new(api => 2);
+    $ffi->lib($path);
+    return $ffi;
+}
+sub binding {
+    my ($cname, $names, $single) = @_;
+    my $type = $single ? 'float' : 'double';
+    my $record = $cname =~ /interval/xms ? 'Interval' : $cname =~ /test|exact|mann_whitney/xms ? 'Test' : '';
+    my $class = __PACKAGE__ . '::' . $record . ($single ? 'F32' : '');
+    my @types;
+    for my $name (@{$names}) {
+        push @types, $name eq 'table' ? 'uint64[4]' : $name =~ /\A(?:alternative|method|continuity|bias)\z/xms ? 'sint32' : $name eq 'confidence' ? $type : ("$type\[\]", 'size_t');
+    }
+    my $out = $record ? "record($class)*" : "$type*";
+    my $native = library()->function($cname => [@types, $out, 'record(Math::RiceMath::Stats::FFI::Detail)*'] => 'sint32');
+    return sub {
+        croak 'Wrong argument count' if @_ != @{$names};
+        my @args;
+        for my $i (0..$#{$names}) {
+            my $value = $_[$i];
+            if ($names->[$i] eq 'table') {
+                croak 'table requires four counts' if ref $value ne 'ARRAY' || @{$value} != 4;
+                push @args, [@{$value}];
+            } elsif ($names->[$i] =~ /\A(?:x|y|data|weights|scratch)\z/xms) {
+                croak 'slice requires an array reference' if ref $value ne 'ARRAY';
+                push @args, @{$value} ? $value : [0], scalar @{$value};
+            } else { push @args, $value; }
+        }
+        my $detail = Math::RiceMath::Stats::FFI::Detail->new;
+        my $result = $record ? $class->new : 0;
+        my $status = $native->call(@args, $record ? $result : \$result, $detail);
+        Math::RiceMath::Stats::Error->new($status, $detail)->throw if $status;
+        return $record ? {map { $_ => $result->$_() } $record eq 'Test' ? qw(statistic p_value) : qw(lower upper)} : $result;
+    };
+}
+1;
+__END__
+=head1 NAME
+
+Math::RiceMath::Stats::FFI - Internal library loader and ABI records
+
+=head1 DESCRIPTION
+
+Uses RICEMATH_STATS_LIB when set, otherwise the repository release library.
+Creates independent output and error records for each invocation.
+
+=cut
