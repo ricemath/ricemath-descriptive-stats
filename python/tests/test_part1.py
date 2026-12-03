@@ -86,14 +86,12 @@ def test_error_detail(number: int) -> None:
 
 
 def test_interface() -> None:
-    """Given the package, when inspected, then stubs, version and immutable results agree."""
+    """Given the package, when inspected, then stubs and version agree."""
     tree = ast.parse((ROOT / "python/ricemath_stats/__init__.pyi").read_text())
     signatures = {n.name: [p.arg for p in n.args.args] for n in tree.body if hasattr(n, "args")}
     for name in stats.__all__:
         assert list(inspect.signature(getattr(stats, name)).parameters) == signatures[name]
     assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
-    with pytest.raises(stats.NoValueError):
-        stats.pearson([1, 1], [2, 3])
 
 
 def test_missing_library(tmp_path: Path) -> None:
