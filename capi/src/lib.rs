@@ -81,6 +81,13 @@ pub struct Fault {
     reason: &'static str,
 }
 impl Fault {
+    fn new(code: i32, field: &'static str, reason: &'static str) -> Self {
+        Self {
+            code,
+            field,
+            reason,
+        }
+    }
     /// Construct the complete caller-owned detail.
     #[must_use]
     pub fn detail(&self) -> RmStatsErrorDetail {
@@ -142,20 +149,20 @@ fn run<T>(
     call: impl FnOnce() -> Result<T, Fault>,
 ) -> Result<T, Fault> {
     if let Some((i, (_, name))) = pointers.iter().enumerate().find(|(_, (null, _))| *null) {
-        return Err(Fault {
-            code: positioned(RM_STATS_NULL_POINTER, Some(i)),
-            field: name,
-            reason: "the pointer is null",
-        });
+        return Err(Fault::new(
+            positioned(RM_STATS_NULL_POINTER, Some(i)),
+            name,
+            "the pointer is null",
+        ));
     }
     #[cfg(feature = "std")]
     {
         std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or_else(|_| {
-            Err(Fault {
-                code: RM_STATS_PANIC,
-                field: "",
-                reason: "the library had an internal error",
-            })
+            Err(Fault::new(
+                RM_STATS_PANIC,
+                "",
+                "the library had an internal error",
+            ))
         })
     }
     #[cfg(not(feature = "std"))]
@@ -193,21 +200,15 @@ pub type RmStatsTestResultF32 = RmStatsTestResult<f32>;
 macro_rules! abi {
     ($t:ty, input) => { *const $t }; ($t:ty, len) => { usize }; ($t:ty, option) => { i32 }; (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
 }
+#[rustfmt::skip]
 macro_rules! null {
-    ($p:ident, input) => {
-        $p.is_null()
-    };
-    ($p:ident, output) => {
-        $p.is_null()
-    };
-    ($p:ident, $kind:ident) => {
-        false
-    };
+    ($p:ident, input) => { $p.is_null() };
+    ($p:ident, output) => { $p.is_null() };
+    ($p:ident, $kind:ident) => { false };
 }
+#[rustfmt::skip]
 macro_rules! names {
-    ($p:ident, $kind:ident) => {
-        &[stringify!($p)]
-    };
+    ($p:ident, $kind:ident) => { &[stringify!($p)] };
 }
 macro_rules! export {
     ($doc:literal, $name:ident, $name32:ident, ($($p:ident: $kind:ident),*), $body:ident) => {
@@ -248,21 +249,19 @@ unsafe fn pearson<T: Float>(
     out: *mut RmStatsTestResult<T>,
     params: &[&[&str]],
 ) -> Result<(), Fault> {
-    // SAFETY: checked nonnull and byte length; caller guarantees valid input memory.
+    // SAFETY: checked nonnull; caller guarantees valid input memory and byte length.
     let x = unsafe { core::slice::from_raw_parts(x, x_len) };
-    // SAFETY: checked nonnull and byte length; caller guarantees valid input memory.
+    // SAFETY: checked nonnull; caller guarantees valid input memory and byte length.
     let y = unsafe { core::slice::from_raw_parts(y, y_len) };
     let alternative = match alternative {
         0 => Alternative::TwoSided,
         1 => Alternative::Less,
         2 => Alternative::Greater,
         _ => {
-            return Err(fault_of(
-                &Error::InvalidInput {
-                    name: "alternative",
-                    reason: "must be 0, 1 or 2",
-                },
-                params,
+            return Err(Fault::new(
+                positioned(RM_STATS_INVALID_INPUT, Some(4)),
+                "alternative",
+                "must be 0, 1 or 2",
             ));
         }
     };
@@ -314,28 +313,19 @@ mod tests {
     use core::mem::{offset_of, size_of};
     use core::ptr;
 
+    #[rustfmt::skip]
     macro_rules! check {
         ($test:ident, $t:ty, $result:ty, $call:ident, $fixture:literal) => {
             #[test]
             fn $test() -> Result<(), Box<dyn core::error::Error>> {
-                let row = include_str!($fixture)
-                    .lines()
-                    .find(|s| s.starts_with("pearson_test\tgreater\t1.0,1.0"))
-                    .ok_or("fixture")?;
+                let row = include_str!($fixture).lines().find(|s| s.starts_with("pearson_test\tgreater\t1.0,1.0")).ok_or("fixture")?;
                 let mut columns = row.split('\t').skip(2);
-                let parse = |s: &str| {
-                    s.split(',')
-                        .map(str::parse::<$t>)
-                        .collect::<Result<std::vec::Vec<_>, _>>()
-                };
+                let parse = |s: &str| s.split(',').map(str::parse::<$t>).collect::<Result<std::vec::Vec<_>, _>>();
                 let x = parse(columns.next().ok_or("x")?)?;
                 let y = parse(columns.next().ok_or("y")?)?;
-                let expected =
-                    ricemath_stats::correlation::pearson_test(&x, &y, Alternative::Greater)?;
+                let expected = ricemath_stats::correlation::pearson_test(&x, &y, Alternative::Greater)?;
                 // SAFETY: all nonnull pointers used below refer to distinct valid buffers.
-                let call = |n, alt, out, detail| unsafe {
-                    $call(x.as_ptr(), n, y.as_ptr(), y.len(), alt, out, detail)
-                };
+                let call = |n, alt, out, detail| unsafe { $call(x.as_ptr(), n, y.as_ptr(), y.len(), alt, out, detail) };
                 let mut out = <$result>::default();
                 let mut detail = RmStatsErrorDetail::default();
                 assert_eq!(call(x.len(), 2, &raw mut out, &raw mut detail), 0);
@@ -350,29 +340,13 @@ mod tests {
                 assert_eq!(detail.field, text("x"));
                 assert_eq!(detail.reason, text("has too few values"));
                 assert_eq!(call(1, 0, &raw mut out, ptr::null_mut()), code);
-                assert_eq!(
-                    call(1, 99, ptr::null_mut(), &raw mut detail),
-                    RM_STATS_NULL_POINTER + 256 * 6
-                );
+                assert_eq!(call(1, 99, ptr::null_mut(), &raw mut detail), RM_STATS_NULL_POINTER + 256 * 6);
                 assert_eq!(detail.field, text("out"));
                 assert_eq!(detail.reason, text("the pointer is null"));
-                assert_eq!(
-                    call(x.len(), 99, &raw mut out, &raw mut detail),
-                    RM_STATS_INVALID_INPUT + 256 * 5
-                );
+                assert_eq!(call(x.len(), 99, &raw mut out, &raw mut detail), RM_STATS_INVALID_INPUT + 256 * 5);
                 assert_eq!(out, saved);
                 // SAFETY: null inputs are detected before slice construction.
-                let code = unsafe {
-                    $call(
-                        ptr::null(),
-                        0,
-                        ptr::null(),
-                        0,
-                        99,
-                        ptr::null_mut(),
-                        &raw mut detail,
-                    )
-                };
+                let code = unsafe { $call(ptr::null(), 0, ptr::null(), 0, 99, ptr::null_mut(), &raw mut detail) };
                 assert_eq!(code, RM_STATS_NULL_POINTER + 256);
                 assert_eq!(detail.field, text("x"));
                 assert_eq!(size_of::<$result>(), 2 * size_of::<$t>());
