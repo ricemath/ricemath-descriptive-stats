@@ -10,8 +10,8 @@ use Replay;
 # Given no results variable, when the reader runs, then its failure names the variable.
 {
     local $ENV{RICEMATH_STATS_RESULTS};
-    like( dies { Replay::read_rows() }, qr/RICEMATH_STATS_RESULTS/xms,
-        'missing results environment names RICEMATH_STATS_RESULTS' );
+    like( dies { Replay::read_rows() },
+        qr/RICEMATH_STATS_RESULTS/xms, 'missing results environment names RICEMATH_STATS_RESULTS' );
 }
 
 # Given Rust output, when every public Perl call runs, then status, bits and field agree.
