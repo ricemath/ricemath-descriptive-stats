@@ -6,6 +6,7 @@ from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 from itertools import chain
+
 from ._errors import check
 from ._native import LIB, PROTOTYPES, ErrorDetail
 

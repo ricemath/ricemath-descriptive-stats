@@ -1,6 +1,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TypeAlias
+
 from ._errors import InvalidInputError as InvalidInputError
 from ._errors import NoValueError as NoValueError
 from ._errors import NullPointerError as NullPointerError

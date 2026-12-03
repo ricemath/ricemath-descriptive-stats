@@ -10,6 +10,7 @@ import sys
 from dataclasses import astuple
 from pathlib import Path
 from unittest.mock import patch
+
 import pytest
 import ricemath_stats as stats
 from ricemath_stats import _functions, _native
@@ -104,13 +105,14 @@ def test_interface() -> None:
 def test_missing_library(tmp_path: Path) -> None:
     """Given an absent explicit library, when imported, then loading fails with both paths."""
     missing = str(tmp_path / "absent.so")
-    result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_stats"],
-        env=os.environ | {"RICEMATH_STATS_LIB": missing},
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=5,
+    with pytest.raises(subprocess.CalledProcessError) as caught:
+        subprocess.check_output(
+            [sys.executable, "-c", "import ricemath_stats"],
+            env=os.environ | {"RICEMATH_STATS_LIB": missing},
+            stderr=subprocess.STDOUT,
+            text=True,
+            timeout=5,
+        )
+    assert all(
+        s in caught.value.output for s in ("LibraryNotFoundError", missing, "target/release")
     )
-    assert result.returncode != 0
-    assert all(s in result.stderr for s in ("LibraryNotFoundError", missing, "target/release"))
