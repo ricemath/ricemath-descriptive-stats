@@ -14,7 +14,6 @@ from pathlib import Path
 import pytest
 import ricemath_stats as stats
 from ricemath_stats import _native
-from ricemath_stats._errors import check
 
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]
@@ -62,14 +61,11 @@ def test_core_bits(number: int, precision: str) -> None:
             continue
         result = function(**_decode(number, arguments))
         values = (result,) if isinstance(result, float) else astuple(result)
-        # Hex comes from one native Rust core run; f32 values use struct.pack("<f", value).
-        rounded = (
-            [struct.unpack("<f", struct.pack("<f", v))[0] for v in values]
-            if ty == "f32"
-            else values
-        )
-        bits = [struct.pack(">d", math.nan if math.isnan(v) else v).hex() for v in rounded]
-        assert ",".join(bits) == expected
+        # Hex comes from one Rust core run; f32 bits are compared via struct.pack("<f", v).
+        fmt = "<f" if ty == "f32" else ">d"
+        wanted = [struct.unpack(">d", bytes.fromhex(h))[0] for h in expected.split(",")]
+        actual = [math.nan if math.isnan(v) else v for v in values]
+        assert [struct.pack(fmt, v) for v in actual] == [struct.pack(fmt, v) for v in wanted]
         successes.add(arguments)
     assert len(successes) >= 2
 
@@ -96,13 +92,12 @@ def test_error_detail(name: str) -> None:
     with pytest.raises(stats.InvalidInputError) as caught:
         getattr(stats, name)(*args)
     error = caught.value
-    assert (error.status, error.name, error.reason, error.position) == (
-        code,
-        detail.field.decode(),
-        detail.reason.decode(),
-        (code >> 8) - 1,
+    assert error.status == code and error.position == (code >> 8) - 1
+    assert error.name == detail.field.decode() and error.reason == detail.reason.decode()
+    assert (
+        error.kind == 1 and error.kind_name == _native.LIB.rm_stats_error_kind_name(code).decode()
     )
-    assert isinstance(error, ValueError)
+    assert isinstance(error, ValueError) and not hasattr(error, "index")
 
 
 def test_interface() -> None:
@@ -120,19 +115,6 @@ def test_interface() -> None:
         stats.pearson_test([1, 2, 4], [2, 5, 3], 0).statistic = 0
     with pytest.raises(stats.NoValueError):
         stats.pearson([1, 1], [2, 3])
-    detail = _native.ErrorDetail(
-        set=31, expected=2, found=1, index=3, expected_value=4, found_value=5
-    )
-    with pytest.raises(stats.InvalidInputError) as caught:
-        check(1, detail)
-    assert [getattr(caught.value, n) for n, _ in _native.ErrorDetail._fields_[2:7]] == [
-        2,
-        1,
-        3,
-        4,
-        5,
-    ]
-    assert caught.value.position is None
     assert ct.sizeof(_native.ErrorDetail) == 208
 
 
