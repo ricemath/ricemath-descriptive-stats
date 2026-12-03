@@ -59,7 +59,6 @@ _EXPORTS = {
         "data:i data_len:n zero:e alternative:e method:e continuity:e scratch:s scratch_len:n out:r"
     ),
 }
-
 PROTOTYPES = {}
 for name, text in ((n, text) for names, text in _EXPORTS.items() for n in names.split()):
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):

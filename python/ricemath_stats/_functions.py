@@ -6,7 +6,6 @@ from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 from itertools import chain
-
 from ._errors import check
 from ._native import LIB, PROTOTYPES, ErrorDetail
 
@@ -32,10 +31,9 @@ def _factory(name: str, params: list) -> Callable:
     signature = Signature(parameters, return_annotation=annotation)
 
     def function(*args: object, **kwargs: object) -> object:
-        values = signature.bind(*args, **kwargs).arguments
-        converted = {}
+        converted = signature.bind(*args, **kwargs).arguments
         for p, kind in inputs:
-            value = values[p]
+            value = converted[p]
             if hasattr(kind, "_type_") and isinstance(kind._type_, type):
                 if p == "table":
                     value = list(chain.from_iterable(value))
@@ -46,8 +44,6 @@ def _factory(name: str, params: list) -> Callable:
                         raise ValueError(message)
                 scalar = scalars[kind]
                 converted[p] = (scalar * len(value))(*value)
-            else:
-                converted[p] = value
         result, detail = result_type(), ErrorDetail()
         arguments = [
             len(converted[p[:-4]]) if p.endswith("_len") else converted[p] for p, _ in params[:-2]

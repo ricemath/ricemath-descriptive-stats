@@ -10,7 +10,6 @@ import sys
 from dataclasses import astuple
 from pathlib import Path
 from unittest.mock import patch
-
 import pytest
 import ricemath_stats as stats
 from ricemath_stats import _functions, _native
@@ -30,9 +29,7 @@ def _decode(number: int, text: str) -> dict:
     opts = [n for n in names if n in {"alternative", "bias", "method", "continuity", "confidence"}]
     tail = values[-len(opts) :] if opts else []
     data = values[: -len(opts)] if opts else values
-    args: dict[str, float | list] = {
-        n: v if n == "confidence" else int(v) for n, v in zip(opts, tail, strict=True)
-    }
+    args: dict = {n: v if n == "confidence" else int(v) for n, v in zip(opts, tail, strict=True)}
     if 6 <= number <= 8:
         counts = [int.from_bytes(v, "big") for v in raw[:4]]
         args["table"] = [counts[:2], counts[2:]]
