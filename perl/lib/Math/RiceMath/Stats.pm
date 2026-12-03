@@ -36,7 +36,12 @@ for my $row (@table) {
         my $public = $name . ( $single ? '_f32' : '' );
         push @EXPORT_OK, $public;
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public functions.
-        *{$public} = Math::RiceMath::Stats::FFI::binding( 'rm_stats_' . $public, \@args, $single );
+        my $bound;
+        *{$public} = sub {
+            $bound
+                //= Math::RiceMath::Stats::FFI::binding( 'rm_stats_' . $public, \@args, $single );
+            return $bound->(@_);
+        };
     }
 }
 
@@ -69,54 +74,37 @@ Options use C codes: alternative 0 two-sided, 1 less, 2 greater; bias 0 biased,
 
 =head2 pearson_test / pearson_test_f32 (x, y, alternative)
 
-
 =head2 spearman_test / spearman_test_f32 (x, y, alternative, scratch)
-
 
 =head2 pearson / pearson_f32 (x, y)
 
-
 =head2 spearman / spearman_f32 (x, y, scratch)
-
 
 =head2 kendall_tau_b / kendall_tau_b_f32 (x, y)
 
-
 =head2 kendall_tau_b_merge / kendall_tau_b_merge_f32 (x, y, scratch)
-
 
 =head2 fisher_exact / fisher_exact_f32 (table, alternative)
 
-
 =head2 fisher_conditional_odds_ratio / fisher_conditional_odds_ratio_f32 (table)
-
 
 =head2 fisher_odds_ratio_interval / fisher_odds_ratio_interval_f32 (table, confidence, alternative)
 
-
 =head2 mann_whitney / mann_whitney_f32 (x, y, alternative, method, continuity, scratch)
-
 
 =head2 mean / mean_f32 (data)
 
-
 =head2 variance / variance_f32 (data, bias)
-
 
 =head2 skewness / skewness_f32 (data, bias)
 
-
 =head2 kurtosis / kurtosis_f32 (data, bias)
-
 
 =head2 weighted_mean / weighted_mean_f32 (data, weights)
 
-
 =head2 weighted_variance / weighted_variance_f32 (data, weights)
 
-
 =head2 weighted_variance_frequency / weighted_variance_frequency_f32 (data, weights)
-
 
 =head2 weighted_variance_reliability / weighted_variance_reliability_f32 (data, weights)
 
