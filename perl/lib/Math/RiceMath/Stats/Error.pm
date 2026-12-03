@@ -44,8 +44,7 @@ Math::RiceMath::Stats::Error - Per-call C error details
 Errors stringify to their message. Accessors are status (full C code), kind,
 kind_name, field, reason, position (zero-based C argument, or -1), expected,
 found, index, expected_value and found_value. Unset numeric fields return undef.
-C kinds select subclasses InvalidInput, NoValue, NullPointer, Panic and
-UnknownError. LibraryNotFound reports library lookup failures. throw dies with
-this object. No error state is shared between calls.
+Subclasses: InvalidInput, NoValue, NullPointer, Panic, UnknownError and
+LibraryNotFound. throw dies with this object. No state is shared.
 
 =cut

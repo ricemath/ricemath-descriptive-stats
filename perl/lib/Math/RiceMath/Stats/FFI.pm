@@ -69,7 +69,8 @@ sub arguments {
         }
         elsif ( $names->[$i] =~ /\A(?:x|y|data|weights|scratch)\z/xms ) {
             croak 'slice requires an array reference' if ref $value ne 'ARRAY';
-            push @args, @{$value} ? $value : [0], scalar @{$value};
+            my $buffer = $names->[$i] eq 'scratch' ? $value : [ @{$value} ];
+            push @args, @{$value} ? $buffer : [0], scalar @{$value};
         }
         else { push @args, $value; }
     }

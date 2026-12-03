@@ -103,6 +103,9 @@ is( scalar @Math::RiceMath::Stats::EXPORT_OK, 36, 'all functions exportable' );
         'missing library names both locations'
     );
 }
+my $input = [ 1 / 3 ];
+Math::RiceMath::Stats::mean_f32($input);
+is( $input, [ 1 / 3 ], 'f32 input is unchanged' );
 my @numeric = qw(expected found index expected_value found_value);
 for my $bit ( 0 .. 4 ) {
     my $detail = Math::RiceMath::Stats::FFI::Detail->new( set => 1 << $bit );
