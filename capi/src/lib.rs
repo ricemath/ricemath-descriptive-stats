@@ -153,14 +153,47 @@ pub struct RmStatsTestResult<T = f64> {
 }
 /// Single-precision statistic and unitless p-value.
 pub type RmStatsTestResultF32 = RmStatsTestResult<f32>;
+impl<T> From<ricemath_stats::TestResult<T>> for RmStatsTestResult<T> {
+    fn from(r: ricemath_stats::TestResult<T>) -> Self {
+        Self {
+            statistic: r.statistic,
+            p_value: r.p_value,
+        }
+    }
+}
+/// Lower and upper bound of a confidence interval.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsInterval<T = f64> {
+    /// Lower bound.
+    pub lower: T,
+    /// Upper bound.
+    pub upper: T,
+}
+/// Single-precision interval.
+pub type RmStatsIntervalF32 = RmStatsInterval<f32>;
+/// Argument rules of every C function (the kinds of the `export!` lines):
+/// `f64` is `double`; the float type `T` gives an f64 function and an `_f32` twin with `float`;
+/// integers keep their width (`u64` is `uint64_t`, `usize` is `size_t`); a `bool` is `int32_t`, 0 or 1;
+/// a slice is a pointer and a `size_t` length (empty: a non-null pointer and length 0);
+/// a result struct is a `#[repr(C)]` mirror with a `From` of the core struct;
+/// an `Option` result is the value and an `int32_t` flag; a `Vec` result is a caller buffer,
+/// its capacity and a written count; a callback is a C function pointer with a `void *ctx`;
+/// an enum without data is an `int32_t` code. A 2 by 2 table is 4 `uint64_t` values in row order.
+/// Outputs come last, then `detail`.
+#[rustfmt::skip]
 macro_rules! abi {
-    ($t:ty, input) => { *const $t }; ($t:ty, len) => { usize }; ($t:ty, option) => { i32 }; (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
+    ($t:ty, input) => { *const $t }; ($t:ty, len) => { usize }; ($t:ty, option) => { i32 };
+    ($t:ty, scalar) => { $t }; ($t:ty, out) => { *mut $t }; ($t:ty, scratch) => { *mut $t };
+    ($t:ty, table) => { *const u64 }; ($t:ty, pair) => { *mut RmStatsInterval<$t> };
+    (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
 }
 #[rustfmt::skip]
 macro_rules! null {
-    ($p:ident, input) => { $p.is_null() };
-    ($p:ident, output) => { $p.is_null() };
-    ($p:ident, $kind:ident) => { false };
+    ($p:ident, len) => { false };
+    ($p:ident, option) => { false };
+    ($p:ident, scalar) => { false };
+    ($p:ident, $kind:ident) => { $p.is_null() };
 }
 #[rustfmt::skip]
 macro_rules! names {
@@ -212,6 +245,183 @@ unsafe fn pearson<T: Float>(x: *const T, x_len: usize, y: *const T, y_len: usize
     Ok(())
 }
 export!("Pearson correlation and p-value, both unitless.", rm_stats_pearson_test, rm_stats_pearson_test_f32, (x: input, x_len: len, y: input, y_len: len, alternative: option, out: output), pearson);
+type Params = &'static [&'static [&'static str]];
+type ScratchFn<T> = fn(&[T], &[T], &mut [T]) -> Result<T, Error>;
+unsafe fn view<'a, T>(p: *const T, n: usize) -> &'a [T] {
+    // SAFETY: the export contract: nonnull, valid for n values.
+    unsafe { core::slice::from_raw_parts(p, n) }
+}
+unsafe fn view_mut<'a, T>(p: *mut T, n: usize) -> &'a mut [T] {
+    // SAFETY: the export contract: nonnull, valid for n values, not aliased.
+    unsafe { core::slice::from_raw_parts_mut(p, n) }
+}
+fn choice<E: Copy>(v: i32, all: &[E], name: &'static str, params: Params) -> Result<E, Fault> {
+    let at = params.iter().position(|n| n.contains(&name));
+    usize::try_from(v)
+        .ok()
+        .and_then(|i| all.get(i))
+        .copied()
+        .ok_or_else(|| {
+            Fault::new(
+                positioned(RM_STATS_INVALID_INPUT, at),
+                name,
+                "is not a valid code",
+            )
+        })
+}
+fn alt(v: i32, params: Params) -> Result<Alternative, Fault> {
+    choice(
+        v,
+        &[
+            Alternative::TwoSided,
+            Alternative::Less,
+            Alternative::Greater,
+        ],
+        "alternative",
+        params,
+    )
+}
+#[rustfmt::skip]
+unsafe fn pair<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T, f: fn(&[T], &[T]) -> Result<T, Error>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    let v = f(x, y).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v) };
+    Ok(())
+}
+#[rustfmt::skip]
+#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
+unsafe fn pair_scratch<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T, f: ScratchFn<T>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    // SAFETY: the export contract.
+    let s = unsafe { view_mut(s, sn) };
+    let v = f(x, y, s).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn one<T: Float>(d: *const T, n: usize, out: *mut T, f: fn(&[T]) -> Result<T, Error>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { view(d, n) };
+    let v = f(d).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn biased<T: Float>(d: *const T, n: usize, bias: i32, out: *mut T, f: fn(&[T], Bias) -> Result<T, Error>, params: Params) -> Result<(), Fault> {
+    let bias = choice(bias, &[Bias::Biased, Bias::Corrected], "bias", params)?;
+    // SAFETY: the export contract.
+    let d = unsafe { view(d, n) };
+    let v = f(d, bias).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v) };
+    Ok(())
+}
+macro_rules! via {
+    ($name:ident, $helper:ident, $f:path, ($($p:ident: $t:ty),*)) => {
+        unsafe fn $name<T: Float>($($p: $t,)* params: Params) -> Result<(), Fault> {
+            // SAFETY: forwards the export contract unchanged.
+            unsafe { $helper($($p,)* $f, params) }
+        }
+    };
+}
+use ricemath_stats::{Bias, Method, correlation as co, moments as mo};
+via!(pearson_r, pair, co::pearson, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
+via!(kendall, pair, co::kendall_tau_b, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
+via!(spearman_r, pair_scratch, co::spearman, (x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T));
+via!(kendall_merge, pair_scratch, co::kendall_tau_b_merge, (x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T));
+via!(mean, one, mo::mean, (d: *const T, n: usize, out: *mut T));
+via!(variance, biased, mo::variance, (d: *const T, n: usize, bias: i32, out: *mut T));
+via!(skewness, biased, mo::skewness, (d: *const T, n: usize, bias: i32, out: *mut T));
+via!(kurtosis, biased, mo::kurtosis, (d: *const T, n: usize, bias: i32, out: *mut T));
+via!(weighted_mean, pair, mo::weighted_mean, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
+via!(weighted_variance, pair, mo::weighted_variance, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
+via!(weighted_frequency, pair, mo::weighted_variance_frequency, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
+via!(weighted_reliability, pair, mo::weighted_variance_reliability, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
+#[rustfmt::skip]
+#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
+unsafe fn spearman_p<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, a: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
+    let a = alt(a, params)?;
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    // SAFETY: the export contract.
+    let s = unsafe { view_mut(s, sn) };
+    let v = co::spearman_test(x, y, a, s).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
+unsafe fn rank_sum<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, a: i32, m: i32, c: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
+    let a = alt(a, params)?;
+    let m = choice(m, &[Method::Exact, Method::Asymptotic], "method", params)?;
+    let c = choice(c, &[false, true], "continuity", params)?;
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    // SAFETY: the export contract.
+    let s = unsafe { view_mut(s, sn) };
+    let v = ricemath_stats::mann_whitney::mann_whitney(x, y, a, m, c, s).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+unsafe fn cells(table: *const u64) -> [[u64; 2]; 2] {
+    // SAFETY: the export contract: nonnull, 4 values.
+    let t = unsafe { view(table, 4) };
+    let &[a, b, c, d] = t else { return [[0; 2]; 2] };
+    [[a, b], [c, d]]
+}
+#[rustfmt::skip]
+unsafe fn fisher<T: Float>(table: *const u64, a: i32, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
+    let a = alt(a, params)?;
+    // SAFETY: the export contract.
+    let table = unsafe { cells(table) };
+    let v = ricemath_stats::fisher::fisher_exact(table, a).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn odds_ratio<T: Float>(table: *const u64, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let table = unsafe { cells(table) };
+    let v = ricemath_stats::fisher::fisher_conditional_odds_ratio(table).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn odds_interval<T: Float>(table: *const u64, confidence: T, a: i32, out: *mut RmStatsInterval<T>, params: Params) -> Result<(), Fault> {
+    let a = alt(a, params)?;
+    // SAFETY: the export contract.
+    let table = unsafe { cells(table) };
+    let (lower, upper) = ricemath_stats::fisher::fisher_odds_ratio_interval(table, confidence, a).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, RmStatsInterval { lower, upper }) };
+    Ok(())
+}
+export!("Spearman correlation and p-value, both unitless.", rm_stats_spearman_test, rm_stats_spearman_test_f32, (x: input, x_len: len, y: input, y_len: len, alternative: option, scratch: scratch, scratch_len: len, out: output), spearman_p);
+export!("Pearson correlation, unitless.", rm_stats_pearson, rm_stats_pearson_f32, (x: input, x_len: len, y: input, y_len: len, out: out), pearson_r);
+export!("Spearman rank correlation, unitless.", rm_stats_spearman, rm_stats_spearman_f32, (x: input, x_len: len, y: input, y_len: len, scratch: scratch, scratch_len: len, out: out), spearman_r);
+export!("Kendall tau-b, unitless.", rm_stats_kendall_tau_b, rm_stats_kendall_tau_b_f32, (x: input, x_len: len, y: input, y_len: len, out: out), kendall);
+export!("Kendall tau-b by merge counting, unitless.", rm_stats_kendall_tau_b_merge, rm_stats_kendall_tau_b_merge_f32, (x: input, x_len: len, y: input, y_len: len, scratch: scratch, scratch_len: len, out: out), kendall_merge);
+export!("Fisher exact test of a 2 by 2 table: odds ratio and p-value.", rm_stats_fisher_exact, rm_stats_fisher_exact_f32, (table: table, alternative: option, out: output), fisher);
+export!("Conditional odds ratio of a 2 by 2 table, unitless.", rm_stats_fisher_conditional_odds_ratio, rm_stats_fisher_conditional_odds_ratio_f32, (table: table, out: out), odds_ratio);
+export!("Odds ratio interval of a 2 by 2 table, unitless.", rm_stats_fisher_odds_ratio_interval, rm_stats_fisher_odds_ratio_interval_f32, (table: table, confidence: scalar, alternative: option, out: pair), odds_interval);
+export!("Mann-Whitney U statistic and p-value.", rm_stats_mann_whitney, rm_stats_mann_whitney_f32, (x: input, x_len: len, y: input, y_len: len, alternative: option, method: option, continuity: option, scratch: scratch, scratch_len: len, out: output), rank_sum);
+export!("Arithmetic mean, in the unit of the data.", rm_stats_mean, rm_stats_mean_f32, (data: input, data_len: len, out: out), mean);
+export!("Variance, in the squared unit of the data.", rm_stats_variance, rm_stats_variance_f32, (data: input, data_len: len, bias: option, out: out), variance);
+export!("Skewness, unitless.", rm_stats_skewness, rm_stats_skewness_f32, (data: input, data_len: len, bias: option, out: out), skewness);
+export!("Excess kurtosis, unitless.", rm_stats_kurtosis, rm_stats_kurtosis_f32, (data: input, data_len: len, bias: option, out: out), kurtosis);
+export!("Weighted mean, in the unit of the data.", rm_stats_weighted_mean, rm_stats_weighted_mean_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_mean);
+export!("Weighted variance, in the squared unit of the data.", rm_stats_weighted_variance, rm_stats_weighted_variance_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_variance);
+export!("Frequency-weighted variance, in the squared unit of the data.", rm_stats_weighted_variance_frequency, rm_stats_weighted_variance_frequency_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_frequency);
+export!("Reliability-weighted variance, in the squared unit of the data.", rm_stats_weighted_variance_reliability, rm_stats_weighted_variance_reliability_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_reliability);
 /// Extract the error kind from an encoded code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_stats_error_kind(code: i32) -> i32 {
@@ -298,6 +508,153 @@ mod tests {
         RmStatsTestResultF32,
         rm_stats_pearson_test_f32,
         "../../tests/data/correlation_tests_f32.tsv"
+    );
+    macro_rules! go {
+        ($f:ident($($a:expr),*)) => {
+            // SAFETY: each pointer is a live distinct buffer, or null where the null path is tested.
+            unsafe { $f($($a),*) }
+        };
+    }
+    #[rustfmt::skip]
+    macro_rules! run {
+        ($f:ident($($a:expr),*), $o:ty, $pos:expr, $expect:expr) => {{
+            let mut out = <$o>::default();
+            let mut d = Fault::new(99, "stale", "stale").detail();
+            assert_eq!(go!($f($($a,)* &raw mut out, &raw mut d)), 0);
+            assert_eq!(d, RmStatsErrorDetail::default());
+            $expect(out);
+            let code = go!($f($($a,)* ptr::null_mut(), &raw mut d));
+            assert_eq!(code, RM_STATS_NULL_POINTER + 256 * $pos);
+            assert_eq!((d.code, d.field), (code, text("out")));
+            assert_eq!(go!($f($($a,)* ptr::null_mut(), ptr::null_mut())), code);
+        }};
+    }
+    #[rustfmt::skip]
+    macro_rules! bad {
+        ($f:ident($($a:expr),*), $o:ty, $code:expr, $field:literal, $reason:literal) => {{
+            let mut out = <$o>::default();
+            let mut d = RmStatsErrorDetail::default();
+            let code = go!($f($($a,)* &raw mut out, &raw mut d));
+            assert_eq!(code, $code);
+            assert_eq!(out, <$o>::default());
+            assert_eq!((d.code, d.field, d.reason), (code, text($field), text($reason)));
+            assert_eq!(go!($f($($a,)* &raw mut out, ptr::null_mut())), code);
+        }};
+    }
+    #[rustfmt::skip]
+    macro_rules! suite {
+        ($test:ident, $t:ty, $corr:literal, $odds:literal, [$sp:ident, $pe:ident, $sr:ident, $kt:ident, $km:ident, $fe:ident, $fc:ident, $fi:ident, $mw:ident, $mean:ident, $var:ident, $skew:ident, $kurt:ident, $wm:ident, $wv:ident, $wf:ident, $wr:ident]) => {
+            #[test]
+            fn $test() -> Result<(), Box<dyn core::error::Error>> {
+                type R = RmStatsTestResult<$t>;
+                type B = (unsafe extern "C" fn(*const $t, usize, i32, *mut $t, *mut RmStatsErrorDetail) -> i32, fn(&[$t], Bias) -> Result<$t, Error>);
+                type W = (unsafe extern "C" fn(*const $t, usize, *const $t, usize, *mut $t, *mut RmStatsErrorDetail) -> i32, fn(&[$t], &[$t]) -> Result<$t, Error>);
+                let row = include_str!($corr).lines().find(|s| s.starts_with("pearson_test\tgreater\t1.0,1.0")).ok_or("fixture")?;
+                let mut c = row.split('\t').skip(2);
+                let parse = |s: &str| s.split(',').map(str::parse::<$t>).collect::<Result<std::vec::Vec<_>, _>>();
+                let x = parse(c.next().ok_or("x")?)?;
+                let y = parse(c.next().ok_or("y")?)?;
+                let row = include_str!($odds).lines().find(|s| s.starts_with("fisher_odds_ratio_interval\t")).ok_or("fixture")?;
+                let mut c = row.split('\t').skip(1);
+                let mut next = || c.next().ok_or("cell");
+                let t = [next()?.parse::<u64>()?, next()?.parse::<u64>()?, next()?.parse::<u64>()?, next()?.parse::<u64>()?];
+                let conf = next()?.parse::<$t>()?;
+                let table = [[t[0], t[1]], [t[2], t[3]]];
+                let (px, py, n, pt) = (x.as_ptr(), y.as_ptr(), x.len(), t.as_ptr());
+                let mut s = std::vec![<$t>::default(); 64];
+                let ps = s.as_mut_ptr();
+                let two = |o: R, e: ricemath_stats::TestResult<$t>| { assert_eq!(o.statistic.to_bits(), e.statistic.to_bits()); assert_eq!(o.p_value.to_bits(), e.p_value.to_bits()); };
+                let mut s2 = s.clone();
+                let e = co::spearman_test(&x, &y, Alternative::Greater, &mut s2)?;
+                run!($sp(px, n, py, n, 2, ps, 64), R, 8, |o| two(o, e));
+                let e = co::pearson(&x, &y)?;
+                run!($pe(px, n, py, n), $t, 5, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
+                let e = co::spearman(&x, &y, &mut s2)?;
+                run!($sr(px, n, py, n, ps, 64), $t, 7, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
+                let e = co::kendall_tau_b(&x, &y)?;
+                run!($kt(px, n, py, n), $t, 5, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
+                let e = co::kendall_tau_b_merge(&x, &y, &mut s2)?;
+                run!($km(px, n, py, n, ps, 64), $t, 7, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
+                let e = ricemath_stats::fisher::fisher_exact::<$t>(table, Alternative::TwoSided)?;
+                run!($fe(pt, 0), R, 3, |o| two(o, e));
+                let e = ricemath_stats::fisher::fisher_conditional_odds_ratio::<$t>(table)?;
+                run!($fc(pt), $t, 2, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
+                let e = ricemath_stats::fisher::fisher_odds_ratio_interval(table, conf, Alternative::TwoSided)?;
+                run!($fi(pt, conf, 0), RmStatsInterval<$t>, 4, |o: RmStatsInterval<$t>| assert_eq!((o.lower.to_bits(), o.upper.to_bits()), (e.0.to_bits(), e.1.to_bits())));
+                let e = ricemath_stats::mann_whitney::mann_whitney(&x, &y, Alternative::TwoSided, Method::Asymptotic, true, &mut s2)?;
+                run!($mw(px, n, py, n, 0, 1, 1, ps, 64), R, 10, |o| two(o, e));
+                let e = mo::mean(&x)?;
+                run!($mean(px, n), $t, 3, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
+                let biased: [B; 3] = [($var, mo::variance), ($skew, mo::skewness), ($kurt, mo::kurtosis)];
+                for (f, g) in biased {
+                    let e = g(&x, Bias::Corrected)?;
+                    run!(f(px, n, 1), $t, 4, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
+                }
+                let weighted: [W; 4] = [($wm, mo::weighted_mean), ($wv, mo::weighted_variance), ($wf, mo::weighted_variance_frequency), ($wr, mo::weighted_variance_reliability)];
+                for (f, g) in weighted {
+                    let e = g(&x, &y)?;
+                    run!(f(px, n, py, n), $t, 5, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
+                }
+                bad!($pe(px, 1, py, 1), $t, RM_STATS_INVALID_INPUT + 256, "x", "has too few values");
+                bad!($fi(pt, 2.0, 0), RmStatsInterval<$t>, RM_STATS_INVALID_INPUT + 256 * 2, "confidence", "must be finite and in (0, 1)");
+                bad!($mw(px, 0, py, n, 0, 1, 1, ps, 64), R, RM_STATS_INVALID_INPUT + 256, "x", "has too few values");
+                bad!($mean(px, 0), $t, RM_STATS_INVALID_INPUT + 256, "data", "has too few values");
+                assert_eq!(size_of::<RmStatsInterval<$t>>(), 2 * size_of::<$t>());
+                assert_eq!((offset_of!(RmStatsInterval<$t>, lower), offset_of!(RmStatsInterval<$t>, upper)), (0, size_of::<$t>()));
+                Ok(())
+            }
+        };
+    }
+    use ricemath_stats::{Bias, Method, correlation as co, moments as mo};
+    suite!(
+        c_f64,
+        f64,
+        "../../tests/data/correlation_tests.tsv",
+        "../../tests/data/odds_ratio.tsv",
+        [
+            rm_stats_spearman_test,
+            rm_stats_pearson,
+            rm_stats_spearman,
+            rm_stats_kendall_tau_b,
+            rm_stats_kendall_tau_b_merge,
+            rm_stats_fisher_exact,
+            rm_stats_fisher_conditional_odds_ratio,
+            rm_stats_fisher_odds_ratio_interval,
+            rm_stats_mann_whitney,
+            rm_stats_mean,
+            rm_stats_variance,
+            rm_stats_skewness,
+            rm_stats_kurtosis,
+            rm_stats_weighted_mean,
+            rm_stats_weighted_variance,
+            rm_stats_weighted_variance_frequency,
+            rm_stats_weighted_variance_reliability
+        ]
+    );
+    suite!(
+        c_f32,
+        f32,
+        "../../tests/data/correlation_tests_f32.tsv",
+        "../../tests/data/odds_ratio_f32.tsv",
+        [
+            rm_stats_spearman_test_f32,
+            rm_stats_pearson_f32,
+            rm_stats_spearman_f32,
+            rm_stats_kendall_tau_b_f32,
+            rm_stats_kendall_tau_b_merge_f32,
+            rm_stats_fisher_exact_f32,
+            rm_stats_fisher_conditional_odds_ratio_f32,
+            rm_stats_fisher_odds_ratio_interval_f32,
+            rm_stats_mann_whitney_f32,
+            rm_stats_mean_f32,
+            rm_stats_variance_f32,
+            rm_stats_skewness_f32,
+            rm_stats_kurtosis_f32,
+            rm_stats_weighted_mean_f32,
+            rm_stats_weighted_variance_f32,
+            rm_stats_weighted_variance_frequency_f32,
+            rm_stats_weighted_variance_reliability_f32
+        ]
     );
     #[test]
     #[rustfmt::skip]
