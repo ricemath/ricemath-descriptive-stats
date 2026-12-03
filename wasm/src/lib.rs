@@ -1,8 +1,8 @@
 //! Numbered, allocation-owning WebAssembly boundary; statistical formulas live in the core.
+use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_stats::{Alternative, Bias, Float, Method, QuantileType, TieMethod, ZeroMethod};
 use ricemath_stats_capi as capi;
-use core::cell::RefCell;
 /// Invalid packed call.
 pub const RM_STATS_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
@@ -306,7 +306,7 @@ mod tests {
         assert_eq!(names.len(), FUNCTION_NAMES.len());
         assert_eq!(names, FUNCTION_NAMES.map(|n| n.to_str().unwrap()));
         assert_eq!(rm_stats_wasm_function_count(), 36); assert_eq!(rm_stats_wasm_function_name(36), 0);
-        assert_eq!(core::mem::size_of::<capi::RmStatsErrorDetail>(), 208);
+        assert_eq!(size_of::<capi::RmStatsErrorDetail>(), 208);
         assert_eq!(core::mem::offset_of!(capi::RmStatsErrorDetail, field), 48);
     }
 }
