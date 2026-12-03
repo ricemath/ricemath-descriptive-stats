@@ -6,8 +6,38 @@
 |---|---|
 | 1: numbered module ABI | Implemented |
 | 2: JavaScript wrapper | done |
-| 3: gate replay and type checks | Implemented |
-| 4: wrapper guide and example | Pending |
+| 3: gate replay and type checks | done |
+| 4: wrapper guide and example | done |
+
+## Build
+
+The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then run, at the repository root:
+
+```sh
+cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-stats-wasm
+```
+
+The module is `target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm`.
+
+## Use from Node
+
+Read the file, pass the bytes to `load` from `wasm/js/stats.js`, and call a member of `f64` or `f32`:
+
+```js
+import { readFile } from "node:fs/promises";
+import { load } from "./wasm/js/stats.js";
+const m = await load(await readFile("target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm"));
+console.log(m.f64.mean([1, 2, 3]));
+```
+
+## Rules
+
+- Use one module instance per thread. Calls on one instance are synchronous.
+- The module requires no imports: pass an empty import list.
+- The `f32` members compute in single precision and round each result to f32.
+- The module accepts at most 16777216 argument slots; more is a bad call (status 100).
+- A panic inside the module is a `WebAssembly.RuntimeError`, not a `StatsError`.
+- The package `@ricemath/stats` is private and is not published.
 
 ## Module ABI
 Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-stats-wasm`. The module requires no imports. It exports linear memory and the functions below; linking the C library also retains its C exports. All addresses and counts are u32; status is i32. Argument and result slots are f64.
@@ -218,5 +248,24 @@ any successful NaN result; the replay comparator never normalizes result bits.
 Exact Mann–Whitney counts convert directly from bounded integer halves, so a
 32-bit address space does not reduce the statistical count limit.
 
-Run `nice -n 10 tools/gate.sh`. Without Node or the target, the WebAssembly step
-prints `SKIPPED:`; the remaining gate checks still run.
+Run `nice -n 10 tools/gate.sh`. Without Node or the target, the WebAssembly steps
+print `SKIPPED:`; the remaining gate checks still run.
+
+## Example
+
+`wasm/js/example.mjs` takes the path of the `.wasm` file. The gate runs it and compares its output with the block below.
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm
+```
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+version: "0.1.0"
+mean: 5.125
+median f32: 4.75
+pearson: 0.9610252410055729
+mannWhitney: {"statistic":12,"p_value":0.5827341886445356}
+fisherExact: {"statistic":0.6666666666666666,"p_value":0.8333333333333334}
+error: status=257 code=invalid_input input=data reason=every value must be finite (no NaN, no infinity)
+```
