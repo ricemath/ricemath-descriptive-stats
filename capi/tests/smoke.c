@@ -10,15 +10,17 @@
 static int failures = 0;
 static int checks = 0;
 
+static void record(const char *name, int ok)
+{
+    checks++;
+    if (ok == 0) {
+        printf("FAIL: %s\n", name);
+        failures = 1;
+    }
+}
+
 /* One macro writes the check of every type: the values are compared as double. */
-#define CHECK(name, cond)                                      \
-    do {                                                       \
-        checks++;                                              \
-        if (!(cond)) {                                         \
-            printf("FAIL: %s\n", name);                        \
-            failures = 1;                                      \
-        }                                                      \
-    } while (0)
+#define CHECK(name, cond) record(name, (cond) ? 1 : 0)
 
 static int text_is(const char *field, const char *want)
 {
@@ -117,10 +119,10 @@ static void layouts(void)
         code = rm_stats_weighted_variance_reliability##SUF(x, 5, w, 5, &v, &d);                \
         CHECK("weighted_variance_reliability" #SUF " code", code == 0);                        \
         memcpy(m, x, sizeof m);                                                                \
-        code = rm_stats_trimmed_mean##SUF(m, 5, 0.2, &v, &d);                                  \
+        code = rm_stats_trimmed_mean##SUF(m, 5, 0.25, &v, &d);                                  \
         CHECK("trimmed_mean" #SUF " value", code == 0 && (double)v == 3.0);                    \
         memcpy(m, x, sizeof m);                                                                \
-        code = rm_stats_winsorized_mean##SUF(m, 5, 0.2, &v, &d);                               \
+        code = rm_stats_winsorized_mean##SUF(m, 5, 0.25, &v, &d);                               \
         CHECK("winsorized_mean" #SUF " value", code == 0 && (double)v == 3.0);                 \
         code = rm_stats_hodges_lehmann##SUF(x, 5, scratch, 64, &v, &d);                        \
         CHECK("hodges_lehmann" #SUF " value", code == 0 && (double)v == 3.0);                  \
@@ -170,7 +172,7 @@ static void layouts(void)
         CHECK("wilcoxon" #SUF " error", code == 257 && text_is(d.field, "data"));              \
         code = rm_stats_mad##SUF(m, 0, scratch, 64, &v, &d);                                   \
         CHECK("mad" #SUF " error", code == 257 && text_is(d.field, "data"));                   \
-        code = rm_stats_trimmed_mean##SUF(m, 0, 0.2, &v, &d);                                  \
+        code = rm_stats_trimmed_mean##SUF(m, 0, 0.25, &v, &d);                                  \
         CHECK("trimmed_mean" #SUF " error", code == 257);                                      \
         /* null out: null pointer code at its position, no write */                            \
         v = 7;                                                                                 \
