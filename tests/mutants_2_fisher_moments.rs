@@ -103,15 +103,28 @@ fn quantile_index_over_many_lengths() {
     for n in 1..40_u32 {
         let v: Vec<f64> = (1..=n).map(f64::from).collect();
         assert_eq!(quantile_sorted(&v, 0.0, QuantileType::Type7), Ok(1.0));
-        assert_eq!(quantile_sorted(&v, 1.0, QuantileType::Type7), Ok(f64::from(n)));
-        assert_eq!(quantile_sorted(&v, 1.0, QuantileType::Type1), Ok(f64::from(n)));
+        assert_eq!(
+            quantile_sorted(&v, 1.0, QuantileType::Type7),
+            Ok(f64::from(n))
+        );
+        assert_eq!(
+            quantile_sorted(&v, 1.0, QuantileType::Type1),
+            Ok(f64::from(n))
+        );
     }
 }
 
 fn exact_error<T: ricemath_stats::Float>(x: &[T], y: &[T], scratch_len: usize) -> bool {
     let mut scratch = vec![T::ZERO; scratch_len];
     matches!(
-        mann_whitney(x, y, Alternative::TwoSided, Method::Exact, false, &mut scratch),
+        mann_whitney(
+            x,
+            y,
+            Alternative::TwoSided,
+            Method::Exact,
+            false,
+            &mut scratch
+        ),
         Err(Error::InvalidInput { .. })
     )
 }
@@ -183,8 +196,5 @@ fn fisher_counts_above_2_pow_32_keep_their_high_word() {
     assert!(close(two.unwrap_or(f64::NAN), tail));
     assert!(close(greater.unwrap_or(f64::NAN), tail));
     assert_eq!(less, Ok(1.0));
-    assert_eq!(
-        fisher_conditional_odds_ratio::<f64>(t),
-        Ok(f64::INFINITY)
-    );
+    assert_eq!(fisher_conditional_odds_ratio::<f64>(t), Ok(f64::INFINITY));
 }
