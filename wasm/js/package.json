@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/stats",
+  "private": true,
+  "type": "module",
+  "main": "./stats.js",
+  "types": "./stats.d.ts",
+  "exports": { ".": { "types": "./stats.d.ts", "import": "./stats.js", "default": "./stats.js" } },
+  "license": "MIT OR Apache-2.0"
+}

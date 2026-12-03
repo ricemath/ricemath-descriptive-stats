@@ -1,0 +1,163 @@
+/** Named access to the allocation-owning statistics module. No I/O is performed here. */
+/** @typedef {Readonly<{statistic: number, p_value: number}>} TestResult */
+/** @typedef {Readonly<{lower: number, upper: number}>} Interval */
+/** @typedef {number | number[] | TestResult | Interval} Result */
+/** @typedef {readonly [readonly [number | bigint, number | bigint], readonly [number | bigint, number | bigint]]} Table */
+/** @typedef {number | boolean | readonly number[] | Table} Argument */
+/** @typedef {{code: number, set: number, field: string, reason: string, expected?: bigint, found?: bigint, index?: bigint, expected_value?: number, found_value?: number}} Detail */
+/** C error kinds; positioned status codes retain the kind in their low byte. */
+export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2,
+  NULL_POINTER: 3, PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100 });
+/** Error returned by the core or the wrapper transport. */
+export class StatsError extends Error {
+  /** @param {number} status @param {string} code @param {string} input @param {string} reason @param {Detail} [detail] */
+  constructor(status, code, input, reason, detail = {code: status, set: 0, field: input, reason}) {
+    super(`${code}${input ? ` (${input})` : ""}: ${reason}`);
+    this.name = "StatsError";
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+    this.detail = Object.freeze(detail);
+  }
+}
+/** Member, module name, input names, result shape. Numbers are discovered from the module. */
+/** @type {Array<[string, string, string[], string[] | "value" | "array"]>} */
+const members = [
+  ["pearsonTest", "pearson_test", ["x", "y", "alternative"], ["statistic", "p_value"]],
+  ["spearmanTest", "spearman_test", ["x", "y", "alternative"], ["statistic", "p_value"]],
+  ["pearson", "pearson", ["x", "y"], "value"],
+  ["spearman", "spearman", ["x", "y"], "value"],
+  ["kendallTauB", "kendall_tau_b", ["x", "y"], "value"],
+  ["kendallTauBMerge", "kendall_tau_b_merge", ["x", "y"], "value"],
+  ["fisherExact", "fisher_exact", ["table", "alternative"], ["statistic", "p_value"]],
+  ["fisherConditionalOddsRatio", "fisher_conditional_odds_ratio", ["table"], "value"],
+  ["fisherOddsRatioInterval", "fisher_odds_ratio_interval", ["table", "confidence", "alternative"], ["lower", "upper"]],
+  ["mannWhitney", "mann_whitney", ["x", "y", "alternative", "method", "continuity"], ["statistic", "p_value"]],
+  ["mean", "mean", ["data"], "value"],
+  ["variance", "variance", ["data", "bias"], "value"],
+  ["skewness", "skewness", ["data", "bias"], "value"],
+  ["kurtosis", "kurtosis", ["data", "bias"], "value"],
+  ["weightedMean", "weighted_mean", ["data", "weights"], "value"],
+  ["weightedVariance", "weighted_variance", ["data", "weights"], "value"],
+  ["weightedVarianceFrequency", "weighted_variance_frequency", ["data", "weights"], "value"],
+  ["weightedVarianceReliability", "weighted_variance_reliability", ["data", "weights"], "value"],
+  ["sortValues", "sort_values", ["data"], "array"],
+  ["median", "median", ["data"], "value"],
+  ["rank", "rank", ["data", "method"], "array"],
+  ["trimmedMean", "trimmed_mean", ["data", "proportion"], "value"],
+  ["winsorizedMean", "winsorized_mean", ["data", "proportion"], "value"],
+  ["hodgesLehmann", "hodges_lehmann", ["data"], "value"],
+  ["hodgesLehmannShift", "hodges_lehmann_shift", ["x", "y"], "value"],
+  ["quantile", "quantile", ["data", "p", "kind"], "value"],
+  ["quantileSorted", "quantile_sorted", ["sorted", "p", "kind"], "value"],
+  ["iqr", "iqr", ["data", "kind"], "value"],
+  ["weightedQuantile", "weighted_quantile", ["data", "weights", "p"], "value"],
+  ["weightedQuantileSorted", "weighted_quantile_sorted", ["sorted", "weights", "p"], "value"],
+  ["weightedMedian", "weighted_median", ["data", "weights"], "value"],
+  ["mad", "mad", ["data"], "value"],
+  ["madNormal", "mad_normal", ["data"], "value"],
+  ["sn", "sn", ["data"], "value"],
+  ["qn", "qn", ["data"], "value"],
+  ["wilcoxon", "wilcoxon", ["data", "zero", "alternative", "method", "continuity"], ["statistic", "p_value"]],
+];
+/** @param {string} reason @returns {never} */
+function bad(reason) { throw new StatsError(STATUS.BAD_CALL, "bad_call", "", reason); }
+/** Instantiate supplied bytes or a compiled module; no imports, file access or fetch. */
+/** @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source */
+export async function load(source) {
+  const instance = source instanceof WebAssembly.Module
+    ? await WebAssembly.instantiate(source) : (await WebAssembly.instantiate(source)).instance;
+  /** @type {{memory: WebAssembly.Memory, rm_stats_wasm_args(n: number): number,
+   * rm_stats_wasm_call(n: number): number, rm_stats_wasm_call_f32(n: number): number,
+   * rm_stats_wasm_result_ptr(): number, rm_stats_wasm_result_len(): number,
+   * rm_stats_wasm_error_ptr(): number, rm_stats_wasm_function_count(): number,
+   * rm_stats_wasm_function_name(n: number): number, rm_stats_wasm_status_name(n: number): number,
+   * rm_stats_wasm_version(): number}} */
+  const abi = /** @type {any} */ (instance.exports);
+  const decoder = new TextDecoder();
+  /** @param {number} ptr @param {number} [limit] */
+  function text(ptr, limit = Infinity) {
+    const bytes = new Uint8Array(abi.memory.buffer);
+    let end = ptr;
+    while (end < bytes.length && end - ptr < limit && bytes[end] !== 0) end++;
+    return decoder.decode(bytes.subarray(ptr, end));
+  }
+  const functionNames = Object.freeze(Array.from({length: abi.rm_stats_wasm_function_count()},
+    (_, i) => text(abi.rm_stats_wasm_function_name(i))));
+  /** @param {number} status @returns {never} */
+  function fail(status) {
+    const ptr = abi.rm_stats_wasm_error_ptr();
+    const view = new DataView(abi.memory.buffer);
+    const set = view.getUint32(ptr + 4, true);
+    /** @type {Detail} */
+    const detail = {code: view.getInt32(ptr, true), set,
+      field: text(ptr + 48, 32), reason: text(ptr + 80, 128)};
+    if (set & 1) detail.expected = view.getBigUint64(ptr + 8, true);
+    if (set & 2) detail.found = view.getBigUint64(ptr + 16, true);
+    if (set & 4) detail.index = view.getBigUint64(ptr + 24, true);
+    if (set & 8) detail.expected_value = view.getFloat64(ptr + 32, true);
+    if (set & 16) detail.found_value = view.getFloat64(ptr + 40, true);
+    const code = text(abi.rm_stats_wasm_status_name(status));
+    throw new StatsError(status, code, detail.field, detail.reason, detail);
+  }
+  /** @param {(n: number) => number} invoke */
+  function precision(invoke) {
+    /** @param {string} name @param {ArrayLike<number | bigint>} args @returns {Result} */
+    function call(name, args) {
+      const number = functionNames.indexOf(name);
+      if (number < 0) return bad(`unknown function: ${name}`);
+      if (!Number.isInteger(args.length) || args.length < 0 || args.length > 16777216) return bad("invalid argument count");
+      const ptr = abi.rm_stats_wasm_args(args.length);
+      const view = new DataView(abi.memory.buffer);
+      for (let i = 0; i < args.length; i++) {
+        const value = args[i];
+        if (typeof value === "bigint") {
+          if (value < 0n || value > 0xffffffffffffffffn) return bad("count is outside u64");
+          view.setBigUint64(ptr + i * 8, value, true);
+        } else view.setFloat64(ptr + i * 8, value, true);
+      }
+      const status = invoke(number);
+      if (status !== STATUS.OK) return fail(status);
+      const resultPtr = abi.rm_stats_wasm_result_ptr();
+      const length = abi.rm_stats_wasm_result_len();
+      const resultView = new DataView(abi.memory.buffer);
+      const values = Array.from({length}, (_, i) => resultView.getFloat64(resultPtr + i * 8, true));
+      const shape = members.find(row => row[1] === name)?.[3] ?? "array";
+      if (shape === "value") return values[0];
+      if (shape === "array") return values;
+      return /** @type {TestResult | Interval} */ (Object.freeze(Object.fromEntries(shape.map((key, i) => [key, values[i]]))));
+    }
+    /** @type {{call: typeof call} & Record<string, (...args: any[]) => Result>} */
+    const functions = {call};
+    for (const [member, name, names] of members) {
+      /** @param {Argument[]} args */
+      functions[member] = (...args) => {
+        if (args.length !== names.length) return bad(`${member} needs ${names.length} arguments`);
+        /** @type {(number | bigint)[]} */
+        const packed = [];
+        const slices = names.filter(n => ["x", "y", "data", "sorted", "weights"].includes(n));
+        for (let i = 0; i < names.length; i++) {
+          const value = args[i];
+          if (names[i] === "table") {
+            const table = /** @type {Table} */ (value);
+            if (!Array.isArray(table) || table.length !== 2 || table.some(row => !Array.isArray(row) || row.length !== 2)) return bad("table needs two rows of two counts");
+            for (const row of table) for (const count of row) {
+              if (typeof count === "number" && (!Number.isSafeInteger(count) || count < 0)) return bad("use a nonnegative safe integer or bigint count");
+              packed.push(BigInt(count));
+            }
+          } else if (slices.includes(names[i])) {
+            const slice = /** @type {readonly number[]} */ (value);
+            if (!Array.isArray(slice) && !ArrayBuffer.isView(slice)) return bad(`${names[i]} must be an array or typed array`);
+            if (slices.length === 2 && names[i] === slices[0]) packed.push(slice.length);
+            for (const item of slice) packed.push(item);
+          } else packed.push(Number(value));
+        }
+        return call(name, packed);
+      };
+    }
+    return Object.freeze(functions);
+  }
+  return {version: text(abi.rm_stats_wasm_version()), exports: instance.exports, functionNames,
+    f64: precision(abi.rm_stats_wasm_call), f32: precision(abi.rm_stats_wasm_call_f32)};
+}
