@@ -42,11 +42,15 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
     my $output = do { local $/ = undef; <$process> };
     ok( close($process), "Given a temporary distribution, @{$command} succeeds" )
         or diag $output;
-    unlike(
-        $output,
-        qr/(?:No\s+such\s+file|not\s+found|Not\s+in\s+MANIFEST|MANIFEST.*missing)/xms,
-        "@{$command} reports no missing files"
-    );
+    for my $missing (
+        qr/No \s+ such \s+ file/xms,
+        qr/not \s+ found/xms,
+        qr/Not \s+ in \s+ MANIFEST/xms,
+        qr/MANIFEST .* missing/xms
+        )
+    {
+        unlike( $output, $missing, "@{$command} reports no missing files" );
+    }
 }
 my $archive = 'Math-RiceMath-Stats-' . $Math::RiceMath::Stats::VERSION . '.tar.gz';
 ok( -s $archive, 'make dist produces a nonempty distribution tarball outside the tree' );
