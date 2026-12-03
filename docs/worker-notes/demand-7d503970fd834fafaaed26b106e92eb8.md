@@ -3,3 +3,5 @@ Read the repository plan and rules, then narrow dataclass instances safely.
 Run focused Python checks and the declared repository gate to verify the change.
 Keep the repair within the authorized files and leave git writes to the launcher.
 Reproduced the astuple type error; added an assertion excluding class objects before dataclass conversion. Ruff and focused pyright checks pass; verifying Python tests and the gate next.
+Refined the narrowing: pyright requires the instance assertion after is_dataclass, not before it. The final code passes pyright and Ruff; the initial Python suite passed 102 tests in 13.31 s, and the full gate is running on the final code.
+The gate passed Rust checks but stopped because staticcheck tried to write its cache outside the writable workspace. Retry with XDG_CACHE_HOME in /tmp; no repository configuration changes are needed.
