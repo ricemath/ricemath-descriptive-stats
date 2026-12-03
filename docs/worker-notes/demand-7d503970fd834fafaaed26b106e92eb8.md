@@ -2,3 +2,4 @@ I will add Python thread coverage and a checked example using the existing repla
 I will document setup, API, errors, bit equality and threads, and add the requested project-document lines.
 I will keep the implementation and gate unchanged, run focused checks and the full gate, and leave git writes to the launcher.
 Added tests first: exact serial/thread outcomes, checked example output and API table coverage. Next I will confirm the missing example/document fails, then write them.
+Built the C library; the new example tests fail on the absent document as intended. Added the example, complete API documentation and the three requested project-document additions; output was captured from the running example.
