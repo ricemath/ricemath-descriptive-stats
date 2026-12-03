@@ -1,0 +1,32 @@
+"""Stateless translation of C statuses and caller-owned error details."""
+
+from ._native import LIB, ErrorDetail
+
+
+class StatsError(Exception):
+    """A C failure with its encoded status and available detail fields."""
+
+    def __init__(self, status: int, detail: ErrorDetail) -> None:
+        """Copy all present detail fields before the native call's storage expires."""
+        self.status, self.kind = status, LIB.rm_stats_error_kind(status)
+        self.kind_name = LIB.rm_stats_error_kind_name(status).decode()
+        self.name, self.reason = detail.field.decode(), detail.reason.decode()
+        self.position = (status >> 8) - 1 if status >= 256 else None
+        for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
+            if detail.set & (1 << bit):
+                setattr(self, name, getattr(detail, name))
+        super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
+
+
+InvalidInputError = type("InvalidInputError", (StatsError, ValueError), {})
+NoValueError = type("NoValueError", (StatsError, ArithmeticError), {})
+NullPointerError = type("NullPointerError", (StatsError, ValueError), {})
+PanicError = type("PanicError", (StatsError, ArithmeticError), {})
+UnknownError = type("UnknownError", (StatsError, ArithmeticError), {})
+
+
+def check(code: int, detail: ErrorDetail) -> None:
+    """Raise the corresponding error for a nonzero C status."""
+    if code:
+        classes = [InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError]
+        raise classes[(code & 255) - 1 if 1 <= code & 255 <= 5 else 4](code, detail)
