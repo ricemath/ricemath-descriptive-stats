@@ -123,7 +123,8 @@ def read_consts(lines: list[str]) -> list[str]:
         match = CONST_RE.fullmatch(line)
         if match:
             suffix = "u" if match.group(2) == "u32" else ""
-            out.append(f"#define {match.group(1)} {match.group(3)}{suffix} /* {doc_above(lines, i)} */")
+            value = f"{match.group(3)}{suffix}"
+            out.append(f"#define {match.group(1)} {value} /* {doc_above(lines, i)} */")
     return out
 
 
@@ -131,8 +132,8 @@ def struct_names(lines: list[str]) -> set[str]:
     """Return the C names of the repr(C) structs, with the _f32 twin of a generic one."""
     names: set[str] = set()
     for i, line in enumerate(lines):
-        match = STRUCT_RE.fullmatch(line) if i and lines[i - 1] != "" else None
-        if match and any(lines[j] == "#[repr(C)]" for j in range(max(0, i - 4), i)):
+        match = STRUCT_RE.fullmatch(line)
+        if match and "#[repr(C)]" in lines[max(0, i - 4) : i]:
             names.add(match.group(1))
             if match.group(2):
                 names.add(match.group(1) + "F32")
@@ -157,12 +158,17 @@ def read_fields(lines: list[str], start: int, name: str) -> list[tuple[str, str,
     return fail(f"struct {name}", "no closing brace")
 
 
-def emit_struct(name: str, tname: str, fields: list[tuple[str, str, str]], known: set[str]) -> list[str]:
+def emit_struct(
+    name: str, tname: str, fields: list[tuple[str, str, str]], known: set[str]
+) -> list[str]:
     """Return the typedef lines of one struct."""
     out = [f"typedef struct {name} {{"]
     for rust, field, doc in fields:
         array = re.fullmatch(r"\[(\w+); (\d+)\]", rust)
-        text = f"char {field}[{array.group(2)}]" if array else decl(c_type(rust, tname, known), field)
+        if array:
+            text = f"char {field}[{array.group(2)}]"
+        else:
+            text = decl(c_type(rust, tname, known), field)
         out.append(f"    {text}; /* {doc} */")
     return [*out, f"}} {name};"]
 
@@ -176,7 +182,8 @@ def read_structs(lines: list[str], known: set[str]) -> list[str]:
             continue
         name = match.group(1)
         fields = read_fields(lines, i, name)
-        out.append(f"/* {doc_above(lines, max(j for j in range(i) if lines[j] == '#[repr(C)]'))} */")
+        repr_at = max(j for j in range(i) if lines[j] == "#[repr(C)]")
+        out.append(f"/* {doc_above(lines, repr_at)} */")
         out += emit_struct(name, "f64", fields, known)
         if match.group(2):
             out += emit_struct(name + "F32", "f32", fields, known)
@@ -225,7 +232,8 @@ def read_fixed(lines: list[str], known: set[str]) -> list[tuple[str, str, str]]:
         doc = doc_above(lines, i)
         if not doc:
             fail(name, "no doc sentence")
-        out.append((name, doc, f"{decl(c_type(ret, 'f64', known), name)}({', '.join(args) or 'void'});"))
+        head = decl(c_type(ret, "f64", known), name)
+        out.append((name, doc, f"{head}({', '.join(args) or 'void'});"))
     return out
 
 
