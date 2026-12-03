@@ -114,5 +114,5 @@ def test_missing_library(tmp_path: Path) -> None:
             timeout=5,
         )
     assert all(
-        s in caught.value.output for s in ("LibraryNotFoundError", missing, "target/release")
+        s in caught.value.stdout for s in ("LibraryNotFoundError", missing, "target/release")
     )
