@@ -140,6 +140,7 @@ the fixture bound, and the method used. The owner then decides on a new generato
 | CORRELATION | `correlation`: `pearson`, `spearman`, `kendall_tau_b` | - | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+| C-LIBRARY-1 to -7 | `capi/`: 36 statistical functions (72 precision entry points and 3 helpers), C header, static/shared libraries, replay and thread tests, document and checked example | RELEASE-0-1-DRY-RUN | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the eight
 rows without a dependency run in parallel without conflicts.
