@@ -12,7 +12,9 @@ import ricemath_stats as stats
 from ricemath_stats import _functions, _native
 from ricemath_stats._errors import check
 
-ROWS = [r.split("\t") for r in Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]]
+ROWS = [
+    r.split("\t") for r in Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]
+]
 NAMES = [n.removeprefix("rm_stats_") for n in list(_native.PROTOTYPES)[36:72:2]]
 OPTIONS = {
     20: ("method",),
@@ -28,11 +30,15 @@ OPTIONS = {
 
 
 def _decode(number: int, text: str) -> dict:
-    values = [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")] if text != "-" else []
+    values = (
+        [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")] if text != "-" else []
+    )
     options = OPTIONS.get(number, ())
     data = values[: -len(options)] if options else values
     tail = values[-len(options) :] if options else []
-    args = {n: v if n in {"p", "proportion"} else int(v) for n, v in zip(options, tail, strict=True)}
+    args = {
+        n: v if n in {"p", "proportion"} else int(v) for n, v in zip(options, tail, strict=True)
+    }
     if number in {24, 28, 29, 30}:
         size = int(data[0])
         first, second = ("x", "y") if number == 24 else ("data", "weights")
@@ -78,11 +84,15 @@ def test_error_detail(number: int, suffix: str) -> None:
     """Given an empty sample, when C fails, then the exception preserves this call's detail."""
     function = getattr(stats, NAMES[number - 18] + suffix)
     args = {"data": []}
-    args.update({
-        19: {}, 21: {"proportion": 0.0}, 25: {"p": 0.0, "kind": 0},
-        31: {"scratch": []},
-        35: {"zero": 0, "alternative": 0, "method": 0, "continuity": 0, "scratch": []},
-    }[number])
+    args.update(
+        {
+            19: {},
+            21: {"proportion": 0.0},
+            25: {"p": 0.0, "kind": 0},
+            31: {"scratch": []},
+            35: {"zero": 0, "alternative": 0, "method": 0, "continuity": 0, "scratch": []},
+        }[number]
+    )
     with (
         patch.object(_functions, "check", wraps=check) as native,
         pytest.raises(stats.InvalidInputError) as caught,
@@ -91,15 +101,28 @@ def test_error_detail(number: int, suffix: str) -> None:
     code, detail = native.call_args.args
     error = caught.value
     assert (error.status, error.name, error.reason, error.position) == (
-        code, detail.field.decode(), detail.reason.decode(), (code >> 8) - 1
+        code,
+        detail.field.decode(),
+        detail.reason.decode(),
+        (code >> 8) - 1,
     )
-    assert (code, error.name, error.reason, error.position) == (257, "data", "has too few values", 0)
+    assert (code, error.name, error.reason, error.position) == (
+        257,
+        "data",
+        "has too few values",
+        0,
+    )
 
 
 def test_buffer_signatures() -> None:
     """Given buffer operations, when inspected, then argument names match the core."""
     for suffix in ("", "_f32"):
-        assert list(inspect.signature(getattr(stats, "sort_values" + suffix)).parameters) == ["data"]
+        assert list(inspect.signature(getattr(stats, "sort_values" + suffix)).parameters) == [
+            "data"
+        ]
         assert list(inspect.signature(getattr(stats, "rank" + suffix)).parameters) == [
-            "data", "method", "order", "out"
+            "data",
+            "method",
+            "order",
+            "out",
         ]
