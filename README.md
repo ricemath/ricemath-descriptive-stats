@@ -136,6 +136,10 @@ Sn and Qn have no route X reference; incompatible jump comparisons are omitted. 
 The largest recorded |result − oracle|/(epsilon × scale) is 0.844 for f32 and 1.12 for f64; scale and tolerance are fixture-specific, so these are measured fixture agreements, not universal error bounds.
 The gate replays fixtures, compares the report, and runs tests with default features and with no_std on the host; see [PLAN.md](PLAN.md) for route definitions.
 
+## C library
+
+The unpublished `capi/` library exposes 36 statistical functions in both `double` and `float` precision (72 statistical entry points and 3 helpers, 75 exported functions). Build and link instructions, error details and a runnable example are in [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record the following sources. Each paper has `read: none` and `locator: missing`; formulas were written from mathematical definitions, without reading these source texts.
