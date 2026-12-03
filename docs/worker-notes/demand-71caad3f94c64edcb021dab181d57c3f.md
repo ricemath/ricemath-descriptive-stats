@@ -8,3 +8,4 @@ Focused prove passes (10 checks, 0.19 s); perlcritic, perltidy and POD checks pa
 Initial edge harness exposed a PATH dependency in the harness find wrapper; corrected harness to use system tools. Valid Error.pm, missing perlcritic/FFI, malformed exceptions, and POD warning/error rejection now checked.
 Missing-Test2 compile handling now skips only the named missing-module diagnostics; an injected unrelated syntax error still fails. Full gate passed Rust workspace tests and is progressing through no_std and downstream checks.
 Corrected missing-module simulation to affect -c only (not the separate exception scanner); missing Test2/FFI/perlcritic now passes and unrelated Perl syntax errors remain fatal.
+MakeMaker metadata check found META_MERGE duplicated MIT; changed to META_ADD and verified exactly mit/apache_2_0 plus required runtime/test dependencies. Full gate now running Go checks.
