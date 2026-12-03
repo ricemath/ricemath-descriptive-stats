@@ -449,8 +449,9 @@ def _mann_whitney(data: list[list[float]], a: list[float], digits: int) -> Resul
     x = fm.check_data(xd, 1, "x")
     y = fm.check_data(yd, 1, "y")
     alt, method, cont = int(a[0]), int(a[1]), int(a[2])
-    uo, po, z = fm.mann_whitney(x, y, alt, method, cont, digits, "O")
-    us, ps, _ = fm.mann_whitney(x, y, alt, method, cont, digits, "S")
+    opts = fm.RankOpts(alt, method, cont, digits)
+    uo, po, z = fm.mann_whitney(x, y, opts, "O")
+    us, ps, _ = fm.mann_whitney(x, y, opts, "S")
     res = _xtest(lambda: stats.mannwhitneyu(
         xd, yd, alternative=ALTS[alt], method="exact" if method == 0 else "asymptotic",
         use_continuity=bool(cont)))
@@ -470,8 +471,9 @@ def _xtest(call: callable) -> tuple[float | None, float | None]:
 def _wilcoxon(data: list[float], a: list[float], digits: int) -> Result:
     d = fm.check_data(data, 1)
     zero, alt, method, cont = (int(v) for v in a[:4])
-    to, po, z = fm.wilcoxon(d, zero, alt, method, cont, digits, "O")
-    ts, ps, _ = fm.wilcoxon(d, zero, alt, method, cont, digits, "S")
+    opts = fm.RankOpts(alt, method, cont, digits)
+    to, po, z = fm.wilcoxon(d, zero, opts, "O")
+    ts, ps, _ = fm.wilcoxon(d, zero, opts, "S")
     res = _xtest(lambda: stats.wilcoxon(
         data, zero_method=ZEROS[zero], correction=bool(cont), alternative=ALTS[alt],
         method="exact" if method == 0 else "asymptotic"))
@@ -499,10 +501,10 @@ def _correlation(fun: str, data: list[list[float]], digits: int) -> Result:
     xd, yd = data
     x = fm.check_data(xd, 2, "x")
     if len(yd) != len(xd):
-        raise fm.InvalidError("y")
+        raise fm.InvalidError(ARG_Y)
     y = fm.check_data(yd, 2, "y")
     if fun == "kendall_tau_b" and len(x) * (len(x) - 1) // 2 >= 2**digits:
-        raise fm.InvalidError("x")
+        raise fm.InvalidError(ARG_X)
     r = Result()
     if fun == "pearson":
         o = fm.pearson_o(x, y)
@@ -718,8 +720,9 @@ def type_rows(rows: list[dict], typ: str) -> tuple[list[str], dict, mp.mpf, int,
     return lines, dropped, s_worst, s_count, x_worst
 
 
-def header(typ: str, n: int, s_worst: mp.mpf, s_count: int, dropped: dict, date: str) -> str:
-    """Return the header lines of a value file."""
+def header(typ: str, n: int, stats_o_s: tuple[mp.mpf, int, dict], date: str) -> str:
+    """Return the header lines of a value file; stats_o_s = (s_worst, s_count, dropped)."""
+    s_worst, s_count, dropped = stats_o_s
     lines = [
         (f"# generator: tools/oracle/gen_fixtures.py {VERSION}; "
          f"python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -777,7 +780,8 @@ def make_consts() -> None:
                       ("QN_NORMAL", fm.qn_constant)):
         o, s = fun()
         if abs(o - s) > S_TOL * abs(o):
-            raise SystemExit(f"constant {name}: routes differ {o} {s}")
+            msg = f"constant {name}: routes differ {o} {s}"
+            raise SystemExit(msg)
         CONSTS[name] = (o, s)
 
 
@@ -826,7 +830,7 @@ def main() -> None:
             done = pool.map(compute, [(f, n, a, typ) for f, n, a in jobs], chunksize=4)
             rows = [r for group in done for r in group]
             lines, dropped, s_worst, s_count, x_worst = type_rows(rows, typ)
-            text = header(typ, len(lines), s_worst, s_count, dropped, args.date)
+            text = header(typ, len(lines), (s_worst, s_count, dropped), args.date)
             (FIX / name).write_text(text + "\n".join(lines) + "\n", encoding="utf-8")
             manifest.append((FIX / name, len(lines)))
             print(f"{name}: {len(lines)} rows; x worst / eps scale:",
