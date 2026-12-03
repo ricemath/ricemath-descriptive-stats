@@ -56,6 +56,6 @@ export interface Functions {
   qn(data: Slice): number;
   wilcoxon(data: Slice, zero: number, alternative: number, method: number, continuity: boolean | number): TestResult;
 }
-export async function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<{
+export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<{
   version: string; exports: WebAssembly.Exports; functionNames: readonly string[]; f64: Functions; f32: Functions;
 }>;
