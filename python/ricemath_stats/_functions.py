@@ -69,3 +69,5 @@ FUNCTIONS = {
     name.removeprefix("rm_stats_"): _factory(name, params)
     for name, (_, params) in list(PROTOTYPES.items())[:36]
 }
+__all__: list[str]
+globals().update(__all__=list(FUNCTIONS))
