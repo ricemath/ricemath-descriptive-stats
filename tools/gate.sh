@@ -193,7 +193,15 @@ mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t'
 
 step "Perl: perl -c and podchecker (perl/)"
 for f in "${PERL_FILES[@]}"; do
-  perl -Iperl/lib -c "$f"
+  if out=$(perl -Iperl/lib -c "$f" 2>&1); then
+    printf '%s\n' "$out"
+  elif [[ "$out" == *"Can't locate Test2/V0.pm in @INC"* ]]; then
+    echo "SKIPPED: Test2::V0 is not installed; perl -c $f"
+  elif [[ "$out" == *"Can't locate FFI/Platypus.pm in @INC"* ]]; then
+    echo "SKIPPED: FFI::Platypus is not installed; perl -c $f"
+  else
+    printf '%s\n' "$out"; exit 1
+  fi
   if [[ "$f" == *.pm ]]; then
     if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
       printf '%s\n' "$out"; exit 1
