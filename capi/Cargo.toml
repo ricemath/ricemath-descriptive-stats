@@ -1,0 +1,22 @@
+[package]
+name = "ricemath-stats-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Stateless C interface for ricemath statistics."
+
+[lib]
+name = "ricemath_stats_capi"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-stats = { path = "..", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-stats/std"]
+
+[lints]
+workspace = true
