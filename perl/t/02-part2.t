@@ -21,9 +21,12 @@ sub decode {
     return @args;
 }
 open my $replay, '<', $ENV{RICEMATH_STATS_RESULTS} or croak "Rust replay: $!";
+my @rows = <$replay>;
+close $replay or croak "Rust replay close: $!";
+sub replay {
 my %seen;
 my %errors;
-while (my $line = <$replay>) {
+for my $line (@rows) {
     chomp $line;
     my ($tag, $ty, $number, $case, $arguments, $expected, $status, $field) = split /\t/xms, $line;
     next if $tag ne 'R' || $number >= @names;
@@ -51,15 +54,17 @@ while (my $line = <$replay>) {
        [map { $_ != $_ ? 'nan' : unpack 'H*', pack $format, $_ } @wanted], "$name $case bits");
     $seen{$name}{$arguments} = 1;
 }
-close $replay or croak "Rust replay close: $!";
 for my $name (@names) {
     for my $suffix ('', '_f32') { ok(keys %{$seen{$name . $suffix}} >= 2, "$name$suffix two inputs"); }
 }
 for my $number (2, 6, 9, 10) { ok($errors{$number}, "$names[$number] error case"); }
+return;
+}
+replay();
 open my $pod, '<', 'perl/lib/Math/RiceMath/Stats.pm' or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "POD close: $!";
-for my $name (@Math::RiceMath::Stats::EXPORT_OK) { like($text, qr/\b\Q$name\E\b/xms, "$name POD"); }
+for my $name (@Math::RiceMath::Stats::EXPORT_OK) { like($text, qr/^=head2[^\n]*\b\Q$name\E\b/xms, "$name POD"); }
 is(scalar @Math::RiceMath::Stats::EXPORT_OK, 36, 'all functions exportable');
 done_testing;
 1;

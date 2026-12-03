@@ -2,6 +2,7 @@ package Math::RiceMath::Stats::Error;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
 my @kinds = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError);
 my @names = qw(ok invalid_input no_value null_pointer panic unknown_error);
@@ -10,6 +11,7 @@ sub new {
     my $kind = $status & 255;
     my %fields = (status => $status, kind => $kind, kind_name => $names[$kind],
         position => ($status >> 8) - 1, field => $detail->field, reason => $detail->reason);
+    for my $name (qw(field reason)) { $fields{$name} =~ s/\0.*\z//xms; }
     my $mask = 1;
     for my $name (qw(expected found index expected_value found_value)) {
         $fields{$name} = $detail->$name() if $detail->set & $mask;
@@ -18,7 +20,7 @@ sub new {
     $fields{message} = "$fields{kind_name}: $fields{field}: $fields{reason}";
     return bless \%fields, __PACKAGE__ . '::' . ($kinds[$kind] // 'UnknownError');
 }
-sub throw { my ($self) = @_; die $self; }
+sub throw { my ($self) = @_; croak $self; }
 for my $name (qw(status kind kind_name field reason position expected found index expected_value found_value)) {
     no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install named accessors.
     *{$name} = sub { return $_[0]->{$name}; };
