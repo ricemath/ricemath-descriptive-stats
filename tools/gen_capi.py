@@ -45,12 +45,6 @@ extern "C" {
  * reason texts are null-terminated and copied into the detail; the library keeps no state.
  * Kinds are the RM_STATS_ constants below; rm_stats_error_kind_name gives a static name.
 """
-CLOSING = """\
-#ifdef __cplusplus
-}
-#endif
-#endif
-"""
 
 
 def fail(item: str, why: str) -> NoReturn:
@@ -140,37 +134,29 @@ def struct_names(lines: list[str]) -> set[str]:
     return names
 
 
-def read_fields(lines: list[str], start: int, name: str) -> list[tuple[str, str, str]]:
-    """Read the fields (Rust type, name, doc) of the struct that starts at a line."""
+def read_fields(lines: list[str], start: int, name: str) -> list[tuple[str, str]]:
+    """Read the fields (Rust type, name) of the struct that starts at a line."""
     fields = []
-    pending = ""
     for line in lines[start + 1 :]:
         if line == "}":
             return fields
         if line.strip().startswith("///"):
-            pending = line.strip()[3:].strip()
             continue
         match = FIELD_RE.fullmatch(line)
         if not match:
             fail(f"struct {name}", f"cannot read {line.strip()}")
-        fields.append((match.group(3), match.group(2), match.group(1) or pending))
-        pending = ""
+        fields.append((match.group(3), match.group(2)))
     return fail(f"struct {name}", "no closing brace")
 
 
-def emit_struct(
-    name: str, tname: str, fields: list[tuple[str, str, str]], known: set[str]
-) -> list[str]:
-    """Return the typedef lines of one struct."""
-    out = [f"typedef struct {name} {{"]
-    for rust, field, doc in fields:
+def emit_struct(name: str, tname: str, fields: list[tuple[str, str]], known: set[str]) -> str:
+    """Return the one-line typedef of one struct."""
+    parts = []
+    for rust, field in fields:
         array = re.fullmatch(r"\[(\w+); (\d+)\]", rust)
-        if array:
-            text = f"char {field}[{array.group(2)}]"
-        else:
-            text = decl(c_type(rust, tname, known), field)
-        out.append(f"    {text}; /* {doc} */")
-    return [*out, f"}} {name};"]
+        text = decl(c_type("u32" if array else rust, tname, known), field)
+        parts.append(f"char {field}[{array.group(2)}];" if array else text + ";")
+    return f"typedef struct {name} {{ {' '.join(parts)} }} {name};"
 
 
 def read_structs(lines: list[str], known: set[str]) -> list[str]:
@@ -184,9 +170,9 @@ def read_structs(lines: list[str], known: set[str]) -> list[str]:
         fields = read_fields(lines, i, name)
         repr_at = max(j for j in range(i) if lines[j] == "#[repr(C)]")
         out.append(f"/* {doc_above(lines, repr_at)} */")
-        out += emit_struct(name, "f64", fields, known)
+        out.append(emit_struct(name, "f64", fields, known))
         if match.group(2):
-            out += emit_struct(name + "F32", "f32", fields, known)
+            out.append(emit_struct(name + "F32", "f32", fields, known))
     return out
 
 
@@ -252,7 +238,7 @@ def build() -> str:
     out += read_consts(lines) + read_structs(lines, known)
     for _, doc, text in funcs:
         out.append(f"{text} /* {doc} */")
-    return "\n".join([*out, CLOSING.rstrip("\n"), ""])
+    return "\n".join([*out, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
 
 def main(argv: list[str]) -> int:

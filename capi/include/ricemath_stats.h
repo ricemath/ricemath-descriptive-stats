@@ -36,35 +36,13 @@ extern "C" {
 #define RM_STATS_DETAIL_EXPECTED_VALUE 8u /* Expected value is present. */
 #define RM_STATS_DETAIL_FOUND_VALUE 16u /* Found value is present. */
 /* Caller-owned error information; unset fields are zero. */
-typedef struct RmStatsErrorDetail {
-    int32_t code; /* Encoded error. */
-    uint32_t set; /* Presence bits of numeric fields. */
-    uint64_t expected; /* Expected count. */
-    uint64_t found; /* Found count. */
-    uint64_t index; /* Failing index. */
-    double expected_value; /* Expected numeric value. */
-    double found_value; /* Found numeric value. */
-    char field[32]; /* Null-terminated argument name. */
-    char reason[128]; /* Null-terminated explanation. */
-} RmStatsErrorDetail;
+typedef struct RmStatsErrorDetail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } RmStatsErrorDetail;
 /* Double-precision statistic and unitless p-value. */
-typedef struct RmStatsTestResult {
-    double statistic; /* Unitless correlation coefficient. */
-    double p_value; /* Unitless p-value. */
-} RmStatsTestResult;
-typedef struct RmStatsTestResultF32 {
-    float statistic; /* Unitless correlation coefficient. */
-    float p_value; /* Unitless p-value. */
-} RmStatsTestResultF32;
+typedef struct RmStatsTestResult { double statistic; double p_value; } RmStatsTestResult;
+typedef struct RmStatsTestResultF32 { float statistic; float p_value; } RmStatsTestResultF32;
 /* Lower and upper bound of a confidence interval. */
-typedef struct RmStatsInterval {
-    double lower; /* Lower bound. */
-    double upper; /* Upper bound. */
-} RmStatsInterval;
-typedef struct RmStatsIntervalF32 {
-    float lower; /* Lower bound. */
-    float upper; /* Upper bound. */
-} RmStatsIntervalF32;
+typedef struct RmStatsInterval { double lower; double upper; } RmStatsInterval;
+typedef struct RmStatsIntervalF32 { float lower; float upper; } RmStatsIntervalF32;
 int32_t rm_stats_pearson_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Pearson correlation and p-value, both unitless. */
 int32_t rm_stats_pearson_test_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t alternative, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Pearson correlation and p-value, both unitless. */
 int32_t rm_stats_spearman_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Spearman correlation and p-value, both unitless. */
