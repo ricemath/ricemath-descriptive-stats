@@ -547,6 +547,8 @@ mod tests {
             #[test]
             fn $test() -> Result<(), Box<dyn core::error::Error>> {
                 type R = RmStatsTestResult<$t>;
+                type B = (unsafe extern "C" fn(*const $t, usize, i32, *mut $t, *mut RmStatsErrorDetail) -> i32, fn(&[$t], Bias) -> Result<$t, Error>);
+                type W = (unsafe extern "C" fn(*const $t, usize, *const $t, usize, *mut $t, *mut RmStatsErrorDetail) -> i32, fn(&[$t], &[$t]) -> Result<$t, Error>);
                 let row = include_str!($corr).lines().find(|s| s.starts_with("pearson_test\tgreater\t1.0,1.0")).ok_or("fixture")?;
                 let mut c = row.split('\t').skip(2);
                 let parse = |s: &str| s.split(',').map(str::parse::<$t>).collect::<Result<std::vec::Vec<_>, _>>();
@@ -583,13 +585,11 @@ mod tests {
                 run!($mw(px, n, py, n, 0, 1, 1, ps, 64), R, 10, |o| two(o, e));
                 let e = mo::mean(&x)?;
                 run!($mean(px, n), $t, 3, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
-                type B = (unsafe extern "C" fn(*const $t, usize, i32, *mut $t, *mut RmStatsErrorDetail) -> i32, fn(&[$t], Bias) -> Result<$t, Error>);
                 let biased: [B; 3] = [($var, mo::variance), ($skew, mo::skewness), ($kurt, mo::kurtosis)];
                 for (f, g) in biased {
                     let e = g(&x, Bias::Corrected)?;
                     run!(f(px, n, 1), $t, 4, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
                 }
-                type W = (unsafe extern "C" fn(*const $t, usize, *const $t, usize, *mut $t, *mut RmStatsErrorDetail) -> i32, fn(&[$t], &[$t]) -> Result<$t, Error>);
                 let weighted: [W; 4] = [($wm, mo::weighted_mean), ($wv, mo::weighted_variance), ($wf, mo::weighted_variance_frequency), ($wr, mo::weighted_variance_reliability)];
                 for (f, g) in weighted {
                     let e = g(&x, &y)?;
