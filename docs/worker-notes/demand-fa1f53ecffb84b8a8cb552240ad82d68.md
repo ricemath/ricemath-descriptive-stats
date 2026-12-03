@@ -1,2 +1,3 @@
 - 18:27Z Start: gate red with 'no space left on device' in Go link (/tmp tmpfs 100% full). Checking whether the cause is the environment or the code; perl part 3 files already exist from the previous commit.
 - 2026-12-03T18:28:31Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-fa1f53ecffb84b8a8cb552240ad82d68.md, perl/MANIFEST, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/02-part2.t, perl/t/03-part3.t.
+- 2026-12-03T18:29:32Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-fa1f53ecffb84b8a8cb552240ad82d68.md, perl/MANIFEST, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/02-part2.t, perl/t/03-part3.t.
