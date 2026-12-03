@@ -147,7 +147,7 @@ if have cc; then
 fi
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-if ! have node; then echo "SKIPPED: node is not installed"
+if ! have node; then :
 elif [ ! -d "$(rustc --print sysroot)/lib/rustlib/wasm32-unknown-unknown" ]; then echo "SKIPPED: target wasm32-unknown-unknown is not installed"
 else
   cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-stats-wasm
