@@ -3,7 +3,7 @@
 /** @typedef {Readonly<{lower: number, upper: number}>} Interval */
 /** @typedef {number | number[] | TestResult | Interval} Result */
 /** @typedef {readonly [readonly [number | bigint, number | bigint], readonly [number | bigint, number | bigint]]} Table */
-/** @typedef {number | boolean | readonly number[] | Table} Argument */
+/** @typedef {number | boolean | readonly number[] | Float32Array | Float64Array | Table} Argument */
 /** @typedef {{code: number, set: number, field: string, reason: string, expected?: bigint, found?: bigint, index?: bigint, expected_value?: number, found_value?: number}} Detail */
 /** C error kinds; positioned status codes retain the kind in their low byte. */
 export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2,
@@ -78,6 +78,7 @@ export async function load(source) {
   const decoder = new TextDecoder();
   /** @param {number} ptr @param {number} [limit] */
   function text(ptr, limit = Infinity) {
+    ptr >>>= 0;
     const bytes = new Uint8Array(abi.memory.buffer);
     let end = ptr;
     while (end < bytes.length && end - ptr < limit && bytes[end] !== 0) end++;
@@ -87,7 +88,7 @@ export async function load(source) {
     (_, i) => text(abi.rm_stats_wasm_function_name(i))));
   /** @param {number} status @returns {never} */
   function fail(status) {
-    const ptr = abi.rm_stats_wasm_error_ptr();
+    const ptr = abi.rm_stats_wasm_error_ptr() >>> 0;
     const view = new DataView(abi.memory.buffer);
     const set = view.getUint32(ptr + 4, true);
     /** @type {Detail} */
@@ -108,7 +109,7 @@ export async function load(source) {
       const number = functionNames.indexOf(name);
       if (number < 0) return bad(`unknown function: ${name}`);
       if (!Number.isInteger(args.length) || args.length < 0 || args.length > 16777216) return bad("invalid argument count");
-      const ptr = abi.rm_stats_wasm_args(args.length);
+      const ptr = abi.rm_stats_wasm_args(args.length) >>> 0;
       const view = new DataView(abi.memory.buffer);
       for (let i = 0; i < args.length; i++) {
         const value = args[i];
@@ -119,7 +120,7 @@ export async function load(source) {
       }
       const status = invoke(number);
       if (status !== STATUS.OK) return fail(status);
-      const resultPtr = abi.rm_stats_wasm_result_ptr();
+      const resultPtr = abi.rm_stats_wasm_result_ptr() >>> 0;
       const length = abi.rm_stats_wasm_result_len();
       const resultView = new DataView(abi.memory.buffer);
       const values = Array.from({length}, (_, i) => resultView.getFloat64(resultPtr + i * 8, true));
