@@ -10,13 +10,10 @@ my @names
 
 sub decode {
     my ( $number, $text ) = @_;
-    my @raw  = split /,/xms, $text;
-    my @v    = map { unpack 'd>', pack 'H*', $_ } @raw;
-    my @opts = splice @v,
-        @v
-        - (    $number == 9 ? 3 : $number == 8 ? 2 : $number < 2
-            || $number == 6
-            || ( $number >= 11 && $number <= 13 ) ? 1 : 0 );
+    my @raw    = split /,/xms, $text;
+    my @v      = map { unpack 'd>', pack 'H*', $_ } @raw;
+    my @counts = ( 1, 1, 0, 0, 0, 0, 1, 0, 2, 3, 0, 1, 1, 1, 0, 0, 0, 0 );
+    my @opts   = splice @v, @v - $counts[$number];
     my @args;
     if ( $number >= 6 && $number <= 8 ) {
         @args = ( [ map { unpack 'Q>', pack 'H*', $_ } @raw[ 0 .. 3 ] ] );
