@@ -11,10 +11,10 @@ from ._errors import UnknownError as UnknownError
 from ._functions import Alternative as Alternative
 from ._functions import Bias as Bias
 from ._functions import Method as Method
+from ._functions import __all__ as __all__
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
-__all__ = [*()]
 
 @dataclass(frozen=True)
 class TestResult:

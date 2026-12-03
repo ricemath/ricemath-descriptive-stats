@@ -17,8 +17,9 @@ from ricemath_stats import _functions, _native
 from ricemath_stats._errors import check
 
 ROOT = Path(__file__).resolve().parents[2]
-_RESULTS = Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]
-ROWS = [r.split("\t") for r in _RESULTS]
+ROWS = [
+    r.split("\t") for r in Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]
+]
 NAMES = stats.__all__[::2]
 
 
@@ -27,7 +28,7 @@ def _decode(number: int, text: str) -> dict:
     values = [struct.unpack(">d", v)[0] for v in raw]
     names = list(inspect.signature(getattr(stats, NAMES[number])).parameters)
     options = [
-        n for n in names if n in ["alternative", "bias", "method", "continuity", "confidence"]
+        n for n in names if n in {"alternative", "bias", "method", "continuity", "confidence"}
     ]
     tail = values[-len(options) :] if options else []
     data = values[: -len(options)] if options else values
@@ -62,8 +63,9 @@ def test_core_bits(number: int, precision: str) -> None:
         # Hex comes from one Rust core run; f32 bits are compared via struct.pack("<f", v).
         fmt = "<f" if ty == "f32" else ">d"
         wanted = [struct.unpack(">d", bytes.fromhex(h))[0] for h in expected.split(",")]
-        actual = [math.nan if math.isnan(v) else v for v in values]
-        assert [struct.pack(fmt, v) for v in actual] == [struct.pack(fmt, v) for v in wanted]
+        assert [struct.pack(fmt, math.nan if math.isnan(v) else v) for v in values] == [
+            struct.pack(fmt, v) for v in wanted
+        ]
         successes.add(arguments)
     assert len(successes) >= 2
 
