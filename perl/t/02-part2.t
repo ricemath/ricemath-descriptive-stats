@@ -66,10 +66,8 @@ sub replay {
             next;
         }
         my $result = $function->(@args);
-        my @got
-            = ref $result
-            ? @{$result}{ $number == 8 ? qw(lower upper) : qw(statistic p_value) }
-            : ($result);
+        my @fields = $number == 8 ? qw(lower upper)     : qw(statistic p_value);
+        my @got    = ref $result  ? @{$result}{@fields} : ($result);
         my @wanted = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $expected;
 
         # Expected hex is emitted by one Rust core run in the gate; f32 compares via pack 'f'.
@@ -102,7 +100,7 @@ is( scalar @Math::RiceMath::Stats::EXPORT_OK, 36, 'all functions exportable' );
             $^X,
             '-Iperl/lib',
             '-e',
-            q{eval { require Math::RiceMath::Stats }; my $e = $@; exit(ref($e) eq 'Math::RiceMath::Stats::Error::LibraryNotFound' && "$e" =~ /absent/ && "$e" =~ /target.*release/ ? 0 : 1)}
+            q{eval { require Math::RiceMath::Stats; Math::RiceMath::Stats::mean([1]) }; my $e = $@; exit(ref($e) eq 'Math::RiceMath::Stats::Error::LibraryNotFound' && "$e" =~ /absent/ && "$e" =~ /target.*release/ ? 0 : 1)}
         ),
         0,
         'missing library names both locations'
