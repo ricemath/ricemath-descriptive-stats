@@ -198,6 +198,7 @@ macro_rules! null {
 }
 #[rustfmt::skip]
 macro_rules! names {
+    (sorted, $kind:ident) => { &["sorted", "data"] };
     ($p:ident, $kind:ident) => { &[stringify!($p)] };
 }
 macro_rules! export {
