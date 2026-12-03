@@ -67,47 +67,63 @@ sub arguments {
             croak 'table requires four counts' if ref $value ne 'ARRAY' || @{$value} != 4;
             push @args, [ @{$value} ];
         }
-        elsif ( $names->[$i] =~ /\A(?:x|y|data|weights|scratch)\z/xms ) {
+        elsif ( $names->[$i] =~ /\A(?:x|y|data|sorted|weights|scratch|order|out)\z/xms ) {
             croak 'slice requires an array reference' if ref $value ne 'ARRAY';
-            my $buffer = $names->[$i] eq 'scratch' ? $value : [ @{$value} ];
-            push @args, @{$value} ? $buffer : [0], scalar @{$value};
+            my $buffer = $names->[$i] =~ /\A(?:scratch|order|out)\z/xms ? $value : [ @{$value} ];
+            my @slice = ( @{$value} ? $buffer : [0], scalar @{$value} );
+            push @args, $names->[$i] eq 'out' ? reverse @slice : @slice;
         }
         else { push @args, $value; }
     }
     return @args;
 }
 
-sub binding {
-    my ( $cname, $names, $single ) = @_;
-    my $type = $single ? 'float' : 'double';
-    my $shape
-        = $cname =~ /interval/xms                ? 'Interval'
-        : $cname =~ /test|exact|mann_whitney/xms ? 'Test'
-        :                                          '';
-    my $class = __PACKAGE__ . '::' . $shape . ( $single ? 'F32' : '' );
+sub types {
+    my ( $names, $type ) = @_;
     my @types;
     for my $name ( @{$names} ) {
         push @types,
               $name eq 'table'                                         ? 'uint64[4]'
-            : $name =~ /\A(?:alternative|method|continuity|bias)\z/xms ? 'sint32'
-            : $name eq 'confidence'                                    ? $type
-            :                                                            ( "$type\[\]", 'size_t' );
+            : $name =~ /\A(?:alternative|method|continuity|bias|kind|zero)\z/xms ? 'sint32'
+            : $name =~ /\A(?:confidence|p|proportion)\z/xms                      ? $type
+            : $name eq 'order' ? ( 'size_t[]', 'size_t' )
+            : $name eq 'out'   ? ( 'size_t',   "$type\[\]" )
+            :                    ( "$type\[\]", 'size_t' );
     }
-    my $out = $shape ? "record($class)*" : "$type*";
+    return @types;
+}
+
+sub result_of {
+    my ( $cname, $shape, $args, $given, $result ) = @_;
+    return [ @{ $args->[0] }[ 0 .. $#{ $given->[0] } ] ] if $cname =~ /sort_values/xms;
+    return $given->[-1] if $cname =~ /_rank/xms;
+    return $result if !$shape;
+    return { map { $_ => $result->$_() }
+            $shape eq 'Test' ? qw(statistic p_value) : qw(lower upper) };
+}
+
+sub binding {
+    my ( $cname, $names, $single ) = @_;
+    my $type  = $single ? 'float' : 'double';
+    my $local = $cname =~ /sort_values|_rank/xms;
+    my $shape
+        = $cname =~ /interval/xms                         ? 'Interval'
+        : $cname =~ /test|exact|mann_whitney|wilcoxon/xms ? 'Test'
+        :                                                   '';
+    my $class = __PACKAGE__ . '::' . $shape . ( $single ? 'F32' : '' );
+    my @types = types( $names, $type );
+    push @types, $shape ? "record($class)*" : "$type*" if !$local;
     my $native
-        = library()
-        ->function(
-        $cname => [ @types, $out, 'record(Math::RiceMath::Stats::FFI::Detail)*' ] => 'sint32' );
+        = library()->function( $cname => [ @types, 'record(Math::RiceMath::Stats::FFI::Detail)*' ] =>
+            'sint32' );
     return sub {
         my @args   = arguments( $names, \@_ );
         my $detail = Math::RiceMath::Stats::FFI::Detail->new;
         my $result = $shape ? $class->new : 0;
-        my $status = $native->call( @args, $shape ? $result : \$result, $detail );
+        my @out    = $local ? () : ( $shape ? $result : \$result );
+        my $status = $native->call( @args, @out, $detail );
         Math::RiceMath::Stats::Error->new( $status, $detail )->throw if $status;
-        return $shape
-            ? { map { $_ => $result->$_() }
-                $shape eq 'Test' ? qw(statistic p_value) : qw(lower upper) }
-            : $result;
+        return result_of( $cname, $shape, \@args, \@_, $result );
     };
 }
 1;
