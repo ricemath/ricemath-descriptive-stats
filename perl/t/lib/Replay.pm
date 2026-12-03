@@ -59,8 +59,10 @@ sub read_rows {
     my $path = $ENV{RICEMATH_STATS_RESULTS};
     croak 'RICEMATH_STATS_RESULTS must name the Rust fixture_results.tsv file' if !$path;
     open my $input, '<', $path or croak "RICEMATH_STATS_RESULTS: $!";
+    my @lines = <$input>;
+    close $input or croak "Rust replay close: $!";
     my ( @rows, $count );
-    while ( my $line = <$input> ) {
+    for my $line (@lines) {
         chomp $line;
         croak 'Data after END in Rust replay' if defined $count;
         if ( $line =~ /\AEND ([0-9]+)\z/xms ) {
@@ -85,7 +87,6 @@ sub read_rows {
             };
         bit_list($results);
     }
-    close $input or croak "Rust replay close: $!";
     croak 'Missing END count in Rust replay' if !defined $count;
     return ( \@rows, $count );
 }
