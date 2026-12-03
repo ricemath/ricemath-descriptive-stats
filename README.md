@@ -3,6 +3,7 @@
 Rust statistics for engineers and scientists: compute Hyndman-Fan sample quantiles, moments, robust location and scale, Mann-Whitney U, Wilcoxon signed-rank and Fisher exact tests, and Pearson, Spearman and Kendall correlations.
 
 A pure Go port of every function is in `go/` (package `stats`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The Perl binding uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
 
 ## Status: 0.1 complete, not published
 
