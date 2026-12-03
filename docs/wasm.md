@@ -147,11 +147,11 @@ console.log(m.version, m.f64.mean([1, 2, 3]), m.f32.median([3, 1, 2]));
 Wrapper checks (run at the repository root after the build above; under a minute):
 
 ```sh
-node --input-type=module <<JS
-import assert from node:assert/strict;
-import {readFileSync} from node:fs;
-import {load, StatsError} from ./wasm/js/stats.js;
-const bytes = readFileSync(target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm);
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {load, StatsError} from './wasm/js/stats.js';
+const bytes = readFileSync('target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm');
 const m = await load(bytes), x = [1.25, 2.5, 4.75, 8.125], y = [1, 3, 6, 7];
 const cases = {
   pearson_test: [x,y,2], spearman_test: [x,y,2], pearson: [x,y], spearman: [x,y],
@@ -166,26 +166,40 @@ const cases = {
   weighted_quantile_sorted: [x,y,.4], weighted_median: [x,y], mad: [x], mad_normal: [x],
   sn: [x], qn: [x], wilcoxon: [x,1,2,1,1],
 };
-assert.deepEqual(Object.keys(m).sort(), [exports,f32,f64,functionNames,version]);
+assert.deepEqual(Object.keys(m).sort(), ['exports','f32','f64','functionNames','version']);
 assert.deepEqual([...m.functionNames].sort(), Object.keys(cases).sort());
-for (const [precision, invoke] of [[m.f64,rm_stats_wasm_call],[m.f32,rm_stats_wasm_call_f32]]) {
+for (const [precision, invoke] of [[m.f64,'rm_stats_wasm_call'],[m.f32,'rm_stats_wasm_call_f32']]) {
   for (const [name,args] of Object.entries(cases)) {
     const member = name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
     const actual = precision[member](...args);
-    const packed = name.startsWith(fisher_) ? [...args[0].flat(), ...args.slice(1)]
+    const packed = name.startsWith('fisher_') ? [...args[0].flat(), ...args.slice(1)]
       : [...(Array.isArray(args[1]) ? [args[0].length] : []), ...args.flat()];
     const e = m.exports, ptr = e.rm_stats_wasm_args(packed.length), view = new DataView(e.memory.buffer);
-    packed.forEach((v,i) => typeof v === bigint ? view.setBigUint64(ptr+8*i,v,true) : view.setFloat64(ptr+8*i,v,true));
+    packed.forEach((v,i) => typeof v === 'bigint' ? view.setBigUint64(ptr+8*i,v,true) : view.setFloat64(ptr+8*i,v,true));
     assert.equal(e[invoke](m.functionNames.indexOf(name)), 0);
     const rp = e.rm_stats_wasm_result_ptr(), len = e.rm_stats_wasm_result_len(), rv = new DataView(e.memory.buffer);
     const expected = Array.from({length:len}, (_,i) => rv.getFloat64(rp+8*i,true));
-    assert.deepEqual(typeof actual === number ? [actual] : Object.values(actual), expected);
-    if (typeof actual === object && !Array.isArray(actual)) assert(Object.isFrozen(actual));
+    assert.deepEqual(typeof actual === 'number' ? [actual] : Object.values(actual), expected);
+    if (typeof actual === 'object' && !Array.isArray(actual)) assert(Object.isFrozen(actual));
   }
-  assert.throws(() => precision.mean([NaN]), e => e instanceof StatsError && e.status === 257 && e.code === invalid_input && e.input === data && !!e.reason);
+  assert.throws(() => precision.mean([NaN]), e => e instanceof StatsError && e.status === 257 && e.code === 'invalid_input' && e.input === 'data' && !!e.reason);
   precision.mean([7]);
-  assert.throws(() => precision.call(unknown, []), e => e instanceof StatsError && e.status === 100);
+  assert.throws(() => precision.call('unknown', []), e => e instanceof StatsError && e.status === 100);
   assert.equal(m.exports.rm_stats_wasm_result_len(), 1);
-  assert.throws(() => precision.call(variance, []), e => e instanceof StatsError && e.status === 100);
+  assert.throws(() => precision.call('variance', []), e => e instanceof StatsError && e.status === 100);
 }
-const dts = readFileSync(wasm/js/stats.d.ts, utf8).split(export
+const dts = readFileSync('wasm/js/stats.d.ts', 'utf8').split('export interface Functions {')[1].split('\n}')[0];
+assert.deepEqual([...dts.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort());
+assert.deepEqual(Object.keys(m.f64), Object.keys(m.f32));
+const before = m.exports.memory.buffer;
+assert.equal(m.f64.mean(new Float64Array(200000).fill(2)), 2);
+assert.notEqual(m.exports.memory.buffer, before);
+m.exports.memory.grow(1);
+assert.equal(m.f32.mean(new Float32Array([1,2,3])), 2);
+const padded = new Uint8Array(bytes.length+16); padded.set(bytes,8);
+for (const source of [padded.subarray(8,-8), bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength), await WebAssembly.compile(bytes)]) {
+  assert.equal((await load(source)).f64.mean([3]), 3);
+}
+console.log('PASS: 72 member calls, errors, declaration parity, memory growth, load sources');
+JS
+```
