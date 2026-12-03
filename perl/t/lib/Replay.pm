@@ -110,6 +110,22 @@ sub result_word {
     return unpack 'H*', scalar reverse pack 'd<', $value;
 }
 
+sub equal_result_bits {
+    my ( $actual, $expected ) = @_;
+    my $left  = bit_list($actual);
+    my $right = bit_list($expected);
+    return 0 if @{$left} != @{$right};
+    for my $i ( 0 .. $#{$left} ) {
+        next if $left->[$i] eq $right->[$i];
+        my $a = value_from_word( $left->[$i] );
+        my $b = value_from_word( $right->[$i] );
+
+        # As in the Python replay, NaN sign/payload do not distinguish results.
+        return 0 if $a == $a || $b == $b;
+    }
+    return 1;
+}
+
 sub decode_arguments {
     my ($row) = @_;
     my ( $name, $options, $integers, $layout ) = @{ $functions[ $row->{number} ] };
@@ -164,7 +180,10 @@ sub compare_call {
         $status = $error->status;
         $field  = $error->field || '-';
     }
-    return if $status == $row->{status} && $field eq $row->{field} && $bits eq $row->{results};
+    return
+           if $status == $row->{status}
+        && $field eq $row->{field}
+        && equal_result_bits( $bits, $row->{results} );
     return "$row->{case} $name: Rust $row->{status} $row->{field} $row->{results}; "
         . "Perl $status $field $bits";
 }
@@ -178,6 +197,7 @@ Replay - Compare public Perl statistics calls with Rust fixture result bits
 
 Reads R records and the END count from RICEMATH_STATS_RESULTS. Function numbers,
 packed slices, integer option positions and caller-owned workspaces follow the
-Rust fixture emitter. Result comparisons preserve every bit, including signed zero.
+Rust fixture emitter. Result comparisons preserve every bit, including signed zero,
+except that NaN signs and payloads are equivalent, as in the Python replay.
 
 =cut
