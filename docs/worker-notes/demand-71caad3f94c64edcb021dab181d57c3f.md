@@ -14,3 +14,4 @@ Rerun uses writable tool caches; all implementation files remain within the pack
 Writable-cache rerun has reached Go staticcheck again after all Rust/native checks passed. Perl lint and dist checks remain green; awaiting the complete gate result.
 Go staticcheck and golangci-lint completed with 0 issues using writable caches; race tests/benchmarks are still running. No further implementation changes needed.
 Go race tests passed; cross-platform Go builds are running. Waiting for the gate to reach C/WebAssembly/Python and the new Perl stages.
+FINAL: Full gate exited 0 and ended GATE GREEN with writable cache environment overrides. All Perl stages ran, including actual prove (10 checks); FFI is available through the required HOME/perl5 path. Diff whitespace check passes; six Perl files, gate, AGENTS item and this required record are the only changes. No git writes or publishing performed.
