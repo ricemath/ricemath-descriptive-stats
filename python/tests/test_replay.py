@@ -89,7 +89,7 @@ def read_rows() -> tuple[list[ReplayRow], int]:
     return [decode_line(line) for line in lines[:-1]], int(lines[-1].removeprefix("END "))
 
 
-def decode_arguments(row: ReplayRow) -> tuple[str, dict]:
+def decode_arguments(row: ReplayRow) -> tuple[str, dict[str, object]]:
     """Unpack slices, uint64 table bits, option codes, and caller-owned buffers."""
     name = tuple(FUNCTIONS)[row.number]
     options, integers = FUNCTIONS[name]
@@ -98,7 +98,7 @@ def decode_arguments(row: ReplayRow) -> tuple[str, dict]:
     values = [struct.unpack(">d", bytes.fromhex(word))[0] for word in row.arguments]
     data = values[: -len(options)] if options else values
     tail = values[-len(options) :] if options else []
-    arguments = {
+    arguments: dict[str, object] = {
         option: int(value) if index in integers else value
         for index, (option, value) in enumerate(zip(options, tail, strict=True))
     }
@@ -126,7 +126,9 @@ def compare_call(row: ReplayRow) -> str | None:
     status, field, bits = 0, "-", ()
     try:
         result = getattr(stats, name)(**arguments)
-        values = astuple(result) if is_dataclass(result) else result
+        values = (
+            astuple(result) if is_dataclass(result) and not isinstance(result, type) else result
+        )
         if isinstance(values, float):
             values = (values,)
         # f32 results are widened to f64 by Rust and Python alike. Comparing the
