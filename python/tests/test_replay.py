@@ -1,6 +1,7 @@
 """Replay every Rust fixture row through Python with equal bits and error fields."""
 
 import inspect
+import math
 import os
 import struct
 from dataclasses import astuple, dataclass, is_dataclass
@@ -69,6 +70,17 @@ def bit_list(text: str) -> tuple[str, ...]:
     return () if text == "-" else tuple(text.split(","))
 
 
+def equal_result_bits(actual: tuple[str, ...], expected: tuple[str, ...]) -> bool:
+    """Match every bit except that any NaN sign and payload represent the same result."""
+    if len(actual) != len(expected):
+        return False
+    return all(
+        left == right
+        or all(math.isnan(struct.unpack(">d", bytes.fromhex(word))[0]) for word in (left, right))
+        for left, right in zip(actual, expected, strict=True)
+    )
+
+
 def decode_line(line: str) -> ReplayRow:
     """Decode and validate one R line for replay or concurrent callers."""
     tag, precision, number, case, arguments, results, status, field = line.split("\t")
@@ -135,13 +147,13 @@ def compare_call(row: ReplayRow) -> str | None:
         if isinstance(values, float):
             values = (values,)
         # f32 results are widened to f64 by Rust and Python alike. Comparing the
-        # widened bits preserves signed zero and NaN payloads without tolerance.
+        # widened bits preserves signed zero and every finite value without tolerance.
         bits = tuple(struct.pack(">d", value).hex() for value in values)
     except stats.StatsError as error:
         status, field = error.status, error.name or "-"
     actual = status, field, bits
     expected = row.status, row.field, row.results
-    if actual != expected:
+    if (status, field) != (row.status, row.field) or not equal_result_bits(bits, row.results):
         return f"{row.case} {name}: Rust {expected}; Python {actual}"
     return None
 
@@ -178,3 +190,38 @@ def test_missing_results_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_STATS_RESULTS", raising=False)
     with pytest.raises(AssertionError, match="RICEMATH_STATS_RESULTS"):
         read_rows()
+
+
+def test_fisher_exact_nan_rows() -> None:
+    """Given zero-margin Fisher rows, when replayed, then all 18 NaN results agree."""
+    rows, _ = read_rows()
+    fisher_exact_nan_rows = [
+        row
+        for row in rows
+        if tuple(FUNCTIONS)[row.number] == "fisher_exact"
+        and row.status == 0
+        and any(math.isnan(struct.unpack(">d", bytes.fromhex(word))[0]) for word in row.results)
+    ]
+    for precision in ("f32", "f64"):
+        cases = [row.case for row in fisher_exact_nan_rows if row.precision == precision]
+        assert len(cases) == 9, f"fisher_exact NaN rows for {precision}: {cases}"
+    for row in fisher_exact_nan_rows:
+        assert compare_call(row) is None, f"fisher_exact NaN row: {row.precision} {row.case}"
+
+
+@pytest.mark.parametrize(
+    ("actual", "expected", "matches"),
+    [
+        (("7ff8000000000001",), ("fff8000000000002",), True),
+        (("7ff0000000000000",), ("7ff8000000000001",), False),
+        (("0000000000000000",), ("8000000000000000",), False),
+        (("3ff0000000000000",), ("3ff0000000000001",), False),
+        (("3ff0000000000000",), ("3ff0000000000000",), True),
+        ((), ("0000000000000000",), False),
+    ],
+)
+def test_result_bit_comparison(
+    actual: tuple[str, ...], expected: tuple[str, ...], *, matches: bool
+) -> None:
+    """Given synthetic result bits, when compared, then only NaN payloads may differ."""
+    assert equal_result_bits(actual, expected) is matches
