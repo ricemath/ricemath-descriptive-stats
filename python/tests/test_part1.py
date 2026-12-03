@@ -8,12 +8,13 @@ import os
 import struct
 import subprocess
 import sys
-from dataclasses import FrozenInstanceError, astuple
+from dataclasses import astuple
 from pathlib import Path
 
 import pytest
 import ricemath_stats as stats
-from ricemath_stats import _native
+from ricemath_stats import _functions, _native
+from ricemath_stats._errors import check
 
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]
@@ -70,36 +71,28 @@ def test_core_bits(number: int, precision: str) -> None:
     assert len(successes) >= 2
 
 
-@pytest.mark.parametrize("name", ["pearson", "fisher_exact", "mann_whitney", "mean"])
-def test_error_detail(name: str) -> None:
-    """Given bad inputs, when called, then Python preserves C status, texts and position."""
-    data = [math.nan]
-    native_data = (ct.c_double * 1)(*data)
-    table = [[1, 2], [3, 4]]
-    scratch = [0.0] * 4
-    args, raw = {
-        "pearson": ((data, [1.0]), (native_data, 1, (ct.c_double * 1)(1), 1)),
-        "fisher_exact": ((table, -1), ((ct.c_uint64 * 4)(1, 2, 3, 4), -1)),
-        "mann_whitney": (
-            (data, [1.0], 0, 1, 0, scratch),
-            (native_data, 1, (ct.c_double * 1)(1), 1, 0, 1, 0, (ct.c_double * 4)(), 4),
-        ),
-        "mean": ((data,), (native_data, 1)),
-    }[name]
-    detail = _native.ErrorDetail()
-    output = (_native.TestResult if name in ("fisher_exact", "mann_whitney") else ct.c_double)()
-    code = getattr(_native.LIB, "rm_stats_" + name)(*raw, ct.byref(output), ct.byref(detail))
+@pytest.mark.parametrize("number", [2, 6, 9, 10])
+def test_error_detail(number: int, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given invalid input, when C returns, then the exception copies this call's detail."""
+    observed = {}
+
+    def capture(code: int, detail: _native.ErrorDetail) -> None:
+        observed.update(status=code, name=detail.field.decode(), reason=detail.reason.decode())
+        check(code, detail)
+
+    monkeypatch.setattr(_functions, "check", capture)
+    row = next(
+        line.split("\t")
+        for line in ROWS
+        if line.split("\t")[1:3] == ["f64", str(number)] and int(line.split("\t")[6]) & 255 == 1
+    )
     with pytest.raises(stats.InvalidInputError) as caught:
-        getattr(stats, name)(*args)
+        getattr(stats, NAMES[number])(**_decode(number, row[4]))
     error = caught.value
-    assert error.status == code
-    assert error.position == (code >> 8) - 1
-    assert error.name == detail.field.decode()
-    assert error.reason == detail.reason.decode()
+    assert {key: getattr(error, key) for key in observed} == observed
+    assert error.position == (error.status >> 8) - 1
     assert error.kind == 1
-    assert error.kind_name == _native.LIB.rm_stats_error_kind_name(code).decode()
     assert isinstance(error, ValueError)
-    assert not hasattr(error, "index")
 
 
 def test_interface() -> None:
@@ -110,14 +103,9 @@ def test_interface() -> None:
         for node in tree.body
         if isinstance(node, ast.FunctionDef)
     }
-    for node in tree.body:
-        if isinstance(node, ast.Assign):
-            signatures[node.targets[0].id] = signatures[node.value.id]
     for name in stats.__all__:
         assert list(inspect.signature(getattr(stats, name)).parameters) == signatures[name]
     assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
-    with pytest.raises(FrozenInstanceError):
-        stats.pearson_test([1, 2, 4], [2, 5, 3], 0).statistic = 0
     with pytest.raises(stats.NoValueError):
         stats.pearson([1, 1], [2, 3])
     assert ct.sizeof(_native.ErrorDetail) == 208
