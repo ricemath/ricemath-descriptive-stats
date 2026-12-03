@@ -32,7 +32,7 @@ _EXPORTS = {
     "fisher_exact": "table:t alternative:e out:r",
     "fisher_conditional_odds_ratio": "table:t out:o",
     "fisher_odds_ratio_interval": "table:t confidence:v alternative:e out:p",
-    "mann_whitney": _XY + "  alternative:e method:e continuity:e scratch:s scratch_len:n out:r",
+    "mann_whitney": _XY + " alternative:e method:e continuity:e scratch:s scratch_len:n out:r",
     "mean": _D + " out:o",
     "variance skewness kurtosis": _D + " bias:e out:o",
     _W: _D + " weights:i weights_len:n out:o",
@@ -60,9 +60,7 @@ for name, text in ((n, text) for names, text in _EXPORTS.items() for n in names.
         kinds |= {"n": ct.c_size_t, "e": ct.c_int32, "v": scalar}
         kinds |= {"j": ct.POINTER(ct.c_size_t), "t": ct.POINTER(ct.c_uint64)}
         for key, fields in (("r", ("statistic", "p_value")), ("p", ("lower", "upper"))):
-            result = type(
-                "Result" + suffix, (ct.Structure,), {"_fields_": [(n, scalar) for n in fields]}
-            )
+            result = type("Result", (ct.Structure,), {"_fields_": [(n, scalar) for n in fields]})
             kinds[key] = ct.POINTER(result)
         params = [(p, kinds[k]) for p, k in (v.split(":") for v in text.split())]
         params.append(("detail", ct.POINTER(ErrorDetail)))
