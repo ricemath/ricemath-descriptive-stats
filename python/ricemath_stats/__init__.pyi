@@ -1,6 +1,5 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
-from enum import IntEnum
 from typing import TypeAlias
 
 from ._errors import InvalidInputError as InvalidInputError
@@ -10,13 +9,13 @@ from ._errors import PanicError as PanicError
 from ._errors import StatsError as StatsError
 from ._errors import UnknownError as UnknownError
 
-Alternative = IntEnum("Alternative", {"TWO_SIDED": 0, "LESS": 1, "GREATER": 2})
-Bias = IntEnum("Bias", {"BIASED": 0, "CORRECTED": 1})
-Method = IntEnum("Method", {"EXACT": 0, "ASYMPTOTIC": 1})
+from ._functions import Alternative as Alternative
+from ._functions import Bias as Bias
+from ._functions import Method as Method
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
-__all__: list[str]
+__all__: list[str] = ...
 
 @dataclass(frozen=True)
 class TestResult:
