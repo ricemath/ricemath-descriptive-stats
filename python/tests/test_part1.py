@@ -25,7 +25,7 @@ def _decode(number: int, text: str) -> dict:
     values = [struct.unpack(">d", v)[0] for v in raw]
     names = list(inspect.signature(getattr(stats, NAMES[number])).parameters)
     options = [
-        n for n in names if n in ("alternative", "bias", "method", "continuity", "confidence")
+        n for n in names if n in ["alternative", "bias", "method", "continuity", "confidence"]
     ]
     tail = values[-len(options) :] if options else []
     data = values[: -len(options)] if options else values
@@ -92,12 +92,14 @@ def test_error_detail(name: str) -> None:
     with pytest.raises(stats.InvalidInputError) as caught:
         getattr(stats, name)(*args)
     error = caught.value
-    assert error.status == code and error.position == (code >> 8) - 1
-    assert error.name == detail.field.decode() and error.reason == detail.reason.decode()
-    assert (
-        error.kind == 1 and error.kind_name == _native.LIB.rm_stats_error_kind_name(code).decode()
-    )
-    assert isinstance(error, ValueError) and not hasattr(error, "index")
+    assert error.status == code
+    assert error.position == (code >> 8) - 1
+    assert error.name == detail.field.decode()
+    assert error.reason == detail.reason.decode()
+    assert error.kind == 1
+    assert error.kind_name == _native.LIB.rm_stats_error_kind_name(code).decode()
+    assert isinstance(error, ValueError)
+    assert not hasattr(error, "index")
 
 
 def test_interface() -> None:
@@ -108,6 +110,9 @@ def test_interface() -> None:
         for node in tree.body
         if isinstance(node, ast.FunctionDef)
     }
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            signatures[node.targets[0].id] = signatures[node.value.id]
     for name in stats.__all__:
         assert list(inspect.signature(getattr(stats, name)).parameters) == signatures[name]
     assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
