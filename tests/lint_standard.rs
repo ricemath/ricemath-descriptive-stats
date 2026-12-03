@@ -23,7 +23,7 @@ fn inspect_attribute(source: &str) -> String {
         "-c",
         "import runpy, sys; checker = runpy.run_path('tools/lint/check_lints.py'); \
          faults = []; count = checker['rust_exceptions'](sys.argv[1], 'src/probe.rs', faults); \
-         print(count); print('\n'.join(faults), end='')",
+         print(count); print('\\n'.join(faults), end='')",
         source,
     ])
 }
