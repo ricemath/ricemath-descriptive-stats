@@ -9,15 +9,10 @@ my @names = qw(ok invalid_input no_value null_pointer panic unknown_error);
 
 sub new {
     my ( $class, $status, $detail ) = @_;
-    my $kind   = $status & 255;
-    my %fields = (
-        status    => $status,
-        kind      => $kind,
-        kind_name => $names[$kind],
-        position  => ( $status >> 8 ) - 1,
-        field     => $detail->field,
-        reason    => $detail->reason
-    );
+    my $kind = $status & 255;
+    my %fields;
+    @fields{qw(status kind kind_name position field reason)}
+        = ( $status, $kind, $names[$kind], ( $status >> 8 ) - 1, $detail->field, $detail->reason );
     for my $name (qw(field reason)) { $fields{$name} =~ s/\0.*\z//xms; }
     my $mask = 1;
     for my $name (qw(expected found index expected_value found_value)) {

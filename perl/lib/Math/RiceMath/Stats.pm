@@ -67,46 +67,49 @@ is updated in place. Inputs must be finite. Functions return a number or a hash
 with statistic/p_value (tests), or lower/upper (intervals). The _f32 variants
 round inputs and outputs to single precision. Nothing is exported by default.
 
+Scratch needs 3*n for rank correlations, with n = length(x). Mann-Whitney
+needs max(m+n, floor(m*n/2)+1) for exact or m+n for asymptotic tests.
+
 Options use C codes: alternative 0 two-sided, 1 less, 2 greater; bias 0 biased,
 1 corrected; method 0 exact, 1 asymptotic; continuity 0 false, 1 true.
 
 =head1 FUNCTIONS
 
-=head2 pearson_test / pearson_test_f32 (x, y, alternative)
+C<pearson_test> / C<pearson_test_f32> (x, y, alternative): Pearson coefficient and p-value.
 
-=head2 spearman_test / spearman_test_f32 (x, y, alternative, scratch)
+C<spearman_test> / C<spearman_test_f32> (x, y, alternative, scratch): Spearman coefficient and p-value; scratch: 3*n.
 
-=head2 pearson / pearson_f32 (x, y)
+C<pearson> / C<pearson_f32> (x, y): Pearson coefficient.
 
-=head2 spearman / spearman_f32 (x, y, scratch)
+C<spearman> / C<spearman_f32> (x, y, scratch): Spearman coefficient; scratch: 3*n.
 
-=head2 kendall_tau_b / kendall_tau_b_f32 (x, y)
+C<kendall_tau_b> / C<kendall_tau_b_f32> (x, y): Kendall tau-b.
 
-=head2 kendall_tau_b_merge / kendall_tau_b_merge_f32 (x, y, scratch)
+C<kendall_tau_b_merge> / C<kendall_tau_b_merge_f32> (x, y, scratch): Merge tau-b; scratch: 3*n.
 
-=head2 fisher_exact / fisher_exact_f32 (table, alternative)
+C<fisher_exact> / C<fisher_exact_f32> (table, alternative): Sample odds ratio and exact p-value.
 
-=head2 fisher_conditional_odds_ratio / fisher_conditional_odds_ratio_f32 (table)
+C<fisher_conditional_odds_ratio> / C<fisher_conditional_odds_ratio_f32> (table): Conditional odds ratio.
 
-=head2 fisher_odds_ratio_interval / fisher_odds_ratio_interval_f32 (table, confidence, alternative)
+C<fisher_odds_ratio_interval> / C<fisher_odds_ratio_interval_f32> (table, confidence, alternative): Odds ratio interval.
 
-=head2 mann_whitney / mann_whitney_f32 (x, y, alternative, method, continuity, scratch)
+C<mann_whitney> / C<mann_whitney_f32> (x, y, alternative, method, continuity, scratch): U of x and p-value.
 
-=head2 mean / mean_f32 (data)
+C<mean> / C<mean_f32> (data): Arithmetic mean.
 
-=head2 variance / variance_f32 (data, bias)
+C<variance> / C<variance_f32> (data, bias): Variance.
 
-=head2 skewness / skewness_f32 (data, bias)
+C<skewness> / C<skewness_f32> (data, bias): Skewness.
 
-=head2 kurtosis / kurtosis_f32 (data, bias)
+C<kurtosis> / C<kurtosis_f32> (data, bias): Excess kurtosis.
 
-=head2 weighted_mean / weighted_mean_f32 (data, weights)
+C<weighted_mean> / C<weighted_mean_f32> (data, weights): Weighted mean.
 
-=head2 weighted_variance / weighted_variance_f32 (data, weights)
+C<weighted_variance> / C<weighted_variance_f32> (data, weights): Biased weighted variance.
 
-=head2 weighted_variance_frequency / weighted_variance_frequency_f32 (data, weights)
+C<weighted_variance_frequency> / C<weighted_variance_frequency_f32> (data, weights): Frequency-weight corrected variance.
 
-=head2 weighted_variance_reliability / weighted_variance_reliability_f32 (data, weights)
+C<weighted_variance_reliability> / C<weighted_variance_reliability_f32> (data, weights): Reliability-weight corrected variance.
 
 =head1 ERRORS
 
