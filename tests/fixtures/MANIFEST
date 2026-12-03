@@ -3,5 +3,5 @@
 352ea44c6c578408422fed011f8a1f6280b0d4b560f7d4d3e44f5ca4e6409337  3066  tests/fixtures/values_f32.tsv
 032bf13368410125ab050cbe370bd2b08bd89ba312e74b50efd14d8d847f1856  1320  tests/fixtures/samples.tsv
 e61ecdced03fe1c23535d2747ac9891ac7893efc528c657fb7304eb87ab5b853  0  src/generated/consts.rs
-dedb0e796437e0458775b7aee7034214fa7cce5f1a091667bef460abcfd7df74  0  tools/oracle/formulas.py
-997b75ee557f83a39e75e675663050b3fe9008fe9f78944bfe21bb148ef47e6f  0  tools/oracle/gen_fixtures.py
+f3b3ae535f6414606a6cc5c2cc89986038c91dfee53ea4399f9f35d09588522e  0  tools/oracle/formulas.py
+b98a012e3231a883286759a9811bab6613a49d00f73ac787603c28156cd7f4bd  0  tools/oracle/gen_fixtures.py
