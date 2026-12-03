@@ -144,6 +144,10 @@ The unpublished `capi/` library exposes 36 statistical functions in both `double
 
 The unpublished `wasm/` module and its JavaScript wrapper call the same 36 functions from Node or a browser, in `f64` and `f32`. Nothing is published to npm. Build steps, rules and a checked example are in [docs/wasm.md](docs/wasm.md).
 
+## Python
+
+The unpublished `python/ricemath_stats` package uses standard-library `ctypes` to call all 36 functions of the C library in both precisions. No wheel is published. Setup, API details, threads and a checked example are in [docs/python.md](docs/python.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record the following sources. Each paper has `read: none` and `locator: missing`; formulas were written from mathematical definitions, without reading these source texts.
