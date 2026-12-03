@@ -5,7 +5,7 @@
 | Part | Status |
 |---|---|
 | 1: numbered module ABI | Implemented |
-| 2: JavaScript wrapper | Pending |
+| 2: JavaScript wrapper | done |
 | 3: gate replay and type checks | Pending |
 | 4: wrapper guide and example | Pending |
 
@@ -28,7 +28,7 @@ The error record is the C library's `RmStatsErrorDetail`, in little-endian memor
 | 32, 40 | expected_value, found_value | f64 |
 | 48 | field | 32 bytes, NUL-terminated UTF-8 |
 | 80 | reason | 128 bytes, NUL-terminated UTF-8 |
-Total size: 208 bytes, alignment: 8. Presence bits and truncation rules match the C API. Integer fields use BigInt in the planned wrapper, preserving values wider than 53 bits.
+Total size: 208 bytes, alignment: 8. Presence bits and truncation rules match the C API. Integer fields use BigInt in the wrapper, preserving values wider than 53 bits.
 
 | Number | Function | Argument list | Result list |
 |---|---|---|---|
@@ -68,3 +68,124 @@ Total size: 208 bytes, alignment: 8. Presence bits and truncation rules match th
 | 33 | `sn` | data... | value |
 | 34 | `qn` | data... | value |
 | 35 | `wilcoxon` | data..., zero, alternative, method, continuity | statistic, p_value |
+
+## JavaScript wrapper
+
+`wasm/js/stats.js` is an ES module for Node 22 and browsers. It exports frozen
+`STATUS` (the C kinds plus `BAD_CALL: 100`), `StatsError`, and asynchronous `load`.
+`load(source)` accepts an ArrayBuffer, a typed array (including a byte subview),
+or a compiled WebAssembly.Module. It performs no I/O and returns exactly
+`version`, raw `exports`, frozen `functionNames`, `f64`, and `f32`.
+Both precision objects have the same members. Inputs are copied; sorting leaves
+caller arrays unchanged. Float32Array and Float64Array inputs are accepted.
+
+`call(name, args)` takes a module function name and ABI-packed arguments from the
+table above. Function numbers are discovered through `functionNames`. For Fisher
+counts, pass bigint slots to preserve their u64 bits; named members accept a
+nested 2-by-2 `table` of nonnegative safe integers or bigint counts. Other options
+use the zero-based codes above; continuity accepts a boolean or its numeric code.
+Each named member uses the following argument order (scratch is module-owned):
+
+| Member | Arguments |
+|---|---|
+| `pearsonTest` | x, y, alternative |
+| `spearmanTest` | x, y, alternative |
+| `pearson` | x, y |
+| `spearman` | x, y |
+| `kendallTauB` | x, y |
+| `kendallTauBMerge` | x, y |
+| `fisherExact` | table, alternative |
+| `fisherConditionalOddsRatio` | table |
+| `fisherOddsRatioInterval` | table, confidence, alternative |
+| `mannWhitney` | x, y, alternative, method, continuity |
+| `mean` | data |
+| `variance` | data, bias |
+| `skewness` | data, bias |
+| `kurtosis` | data, bias |
+| `weightedMean` | data, weights |
+| `weightedVariance` | data, weights |
+| `weightedVarianceFrequency` | data, weights |
+| `weightedVarianceReliability` | data, weights |
+| `sortValues` | data |
+| `median` | data |
+| `rank` | data, method |
+| `trimmedMean` | data, proportion |
+| `winsorizedMean` | data, proportion |
+| `hodgesLehmann` | data |
+| `hodgesLehmannShift` | x, y |
+| `quantile` | data, p, kind |
+| `quantileSorted` | sorted, p, kind |
+| `iqr` | data, kind |
+| `weightedQuantile` | data, weights, p |
+| `weightedQuantileSorted` | sorted, weights, p |
+| `weightedMedian` | data, weights |
+| `mad` | data |
+| `madNormal` | data |
+| `sn` | data |
+| `qn` | data |
+| `wilcoxon` | data, zero, alternative, method, continuity |
+
+Scalar results are numbers; sorting and ranking return independent number arrays.
+Test results are frozen `{statistic, p_value}` objects; intervals are frozen
+`{lower, upper}` objects. Every result value comes from the module. Views are
+refreshed after exports, including calls that grow memory.
+`StatsError` has full numeric `status`, string kind name `code`, `input` from the
+C detail field, and `reason`. Its frozen `detail` preserves `code`, `set`, `field`,
+`reason`, and only the numeric fields whose presence bits are set (u64 as bigint).
+Unknown names throw `StatsError` with status 100 before any module call.
+The handwritten `stats.d.ts` exports these types and the `Functions` interface;
+the private package has no dependencies or scripts.
+
+```js
+import { readFile } from "node:fs/promises";
+import { load } from "./wasm/js/stats.js";
+const m = await load(await readFile("target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm"));
+console.log(m.version, m.f64.mean([1, 2, 3]), m.f32.median([3, 1, 2]));
+// 0.1.0 2 2
+```
+
+Wrapper checks (run at the repository root after the build above; under a minute):
+
+```sh
+node --input-type=module <<JS
+import assert from node:assert/strict;
+import {readFileSync} from node:fs;
+import {load, StatsError} from ./wasm/js/stats.js;
+const bytes = readFileSync(target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm);
+const m = await load(bytes), x = [1.25, 2.5, 4.75, 8.125], y = [1, 3, 6, 7];
+const cases = {
+  pearson_test: [x,y,2], spearman_test: [x,y,2], pearson: [x,y], spearman: [x,y],
+  kendall_tau_b: [x,y], kendall_tau_b_merge: [x,y],
+  fisher_exact: [[[1n,2n],[3n,4n]],2], fisher_conditional_odds_ratio: [[[1n,2n],[3n,4n]]],
+  fisher_odds_ratio_interval: [[[1n,2n],[3n,4n]],.9,0], mann_whitney: [x,y,2,1,1],
+  mean: [x], variance: [x,1], skewness: [x,1], kurtosis: [x,1],
+  weighted_mean: [x,y], weighted_variance: [x,y], weighted_variance_frequency: [x,y],
+  weighted_variance_reliability: [x,y], sort_values: [[...x].reverse()], median: [x], rank: [x,3],
+  trimmed_mean: [x,.2], winsorized_mean: [x,.2], hodges_lehmann: [x], hodges_lehmann_shift: [x,y],
+  quantile: [x,.4,6], quantile_sorted: [x,.4,6], iqr: [x,6], weighted_quantile: [x,y,.4],
+  weighted_quantile_sorted: [x,y,.4], weighted_median: [x,y], mad: [x], mad_normal: [x],
+  sn: [x], qn: [x], wilcoxon: [x,1,2,1,1],
+};
+assert.deepEqual(Object.keys(m).sort(), [exports,f32,f64,functionNames,version]);
+assert.deepEqual([...m.functionNames].sort(), Object.keys(cases).sort());
+for (const [precision, invoke] of [[m.f64,rm_stats_wasm_call],[m.f32,rm_stats_wasm_call_f32]]) {
+  for (const [name,args] of Object.entries(cases)) {
+    const member = name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+    const actual = precision[member](...args);
+    const packed = name.startsWith(fisher_) ? [...args[0].flat(), ...args.slice(1)]
+      : [...(Array.isArray(args[1]) ? [args[0].length] : []), ...args.flat()];
+    const e = m.exports, ptr = e.rm_stats_wasm_args(packed.length), view = new DataView(e.memory.buffer);
+    packed.forEach((v,i) => typeof v === bigint ? view.setBigUint64(ptr+8*i,v,true) : view.setFloat64(ptr+8*i,v,true));
+    assert.equal(e[invoke](m.functionNames.indexOf(name)), 0);
+    const rp = e.rm_stats_wasm_result_ptr(), len = e.rm_stats_wasm_result_len(), rv = new DataView(e.memory.buffer);
+    const expected = Array.from({length:len}, (_,i) => rv.getFloat64(rp+8*i,true));
+    assert.deepEqual(typeof actual === number ? [actual] : Object.values(actual), expected);
+    if (typeof actual === object && !Array.isArray(actual)) assert(Object.isFrozen(actual));
+  }
+  assert.throws(() => precision.mean([NaN]), e => e instanceof StatsError && e.status === 257 && e.code === invalid_input && e.input === data && !!e.reason);
+  precision.mean([7]);
+  assert.throws(() => precision.call(unknown, []), e => e instanceof StatsError && e.status === 100);
+  assert.equal(m.exports.rm_stats_wasm_result_len(), 1);
+  assert.throws(() => precision.call(variance, []), e => e instanceof StatsError && e.status === 100);
+}
+const dts = readFileSync(wasm/js/stats.d.ts, utf8).split(export
