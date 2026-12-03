@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import TypeAlias
 
 from ._errors import InvalidInputError as InvalidInputError
@@ -9,12 +10,20 @@ from ._errors import StatsError as StatsError
 from ._errors import UnknownError as UnknownError
 from ._functions import Alternative as Alternative
 from ._functions import Bias as Bias
-from ._functions import Interval as Interval
 from ._functions import Method as Method
-from ._functions import TestResult as TestResult
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 __version__: str
+
+@dataclass(frozen=True)
+class TestResult:
+    statistic: float
+    p_value: float
+
+@dataclass(frozen=True)
+class Interval:
+    lower: float
+    upper: float
 
 S: TypeAlias = Sequence[float]
 R: TypeAlias = TestResult

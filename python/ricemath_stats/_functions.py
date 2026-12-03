@@ -2,28 +2,15 @@
 
 import ctypes as ct
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 
 from ._errors import check
 from ._native import LIB, PROTOTYPES, ErrorDetail
 
-
-@dataclass(frozen=True)
-class TestResult:
-    """A statistic and its unitless p-value."""
-
-    statistic: float
-    p_value: float
-
-
-@dataclass(frozen=True)
-class Interval:
-    """Lower and upper confidence bounds."""
-
-    lower: float
-    upper: float
+TestResult = make_dataclass("TestResult", [("statistic", float), ("p_value", float)], frozen=True)
+Interval = make_dataclass("Interval", [("lower", float), ("upper", float)], frozen=True)
 
 
 Alternative = IntEnum("Alternative", {"TWO_SIDED": 0, "LESS": 1, "GREATER": 2})
@@ -41,18 +28,9 @@ def _factory(name: str, params: list) -> Callable:
         if result_type in (ct.c_double, ct.c_float)
         else (TestResult if hasattr(result_type, "statistic") else Interval)
     )
+    kinds = {ct.c_float: float, ct.c_double: float, ct.c_int32: int}
     parameters = [
-        Parameter(
-            p,
-            Parameter.POSITIONAL_OR_KEYWORD,
-            annotation=(
-                Sequence[float]
-                if isinstance(k._type_, type)
-                else float
-                if k in (ct.c_float, ct.c_double)
-                else int
-            ),
-        )
+        Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=kinds.get(k, Sequence[float]))
         for p, k in inputs
     ]
     signature = Signature(parameters, return_annotation=annotation)

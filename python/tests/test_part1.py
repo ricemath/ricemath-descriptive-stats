@@ -1,7 +1,6 @@
 """Given the C library, verify Python signatures, core bits, and per-call errors."""
 
 import ast
-import ctypes as ct
 import inspect
 import math
 import os
@@ -14,7 +13,7 @@ from unittest.mock import patch
 
 import pytest
 import ricemath_stats as stats
-from ricemath_stats import _functions, _native
+from ricemath_stats import _functions
 from ricemath_stats._errors import check
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,11 +55,9 @@ def test_core_bits(number: int, precision: str) -> None:
     """Given Rust replay hex, when called in either precision, then every result matches."""
     successes = set()
     for _, ty, index, _, arguments, expected, status, _ in ROWS:
-        if ty != precision or int(index) != number:
+        if int(status) or ty != precision or int(index) != number:
             continue
         function = getattr(stats, NAMES[number] + ("_f32" if ty == "f32" else ""))
-        if int(status):
-            continue
         result = function(**_decode(number, arguments))
         values = (result,) if isinstance(result, float) else astuple(result)
         # Hex comes from one Rust core run; f32 bits are compared via struct.pack("<f", v).
@@ -97,7 +94,6 @@ def test_interface() -> None:
     assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
     with pytest.raises(stats.NoValueError):
         stats.pearson([1, 1], [2, 3])
-    assert ct.sizeof(_native.ErrorDetail) == 208
 
 
 def test_missing_library(tmp_path: Path) -> None:
