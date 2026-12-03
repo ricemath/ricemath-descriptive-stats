@@ -6,26 +6,37 @@ use warnings;
 
 use Exporter qw(import);
 
-our $VERSION   = q{0.1.0};
+our $VERSION = q{0.1.0};
 our @EXPORT_OK;
 use Math::RiceMath::Stats::FFI;
 my @table = (
-    'pearson_test x y alternative', 'spearman_test x y alternative scratch',
-    'pearson x y', 'spearman x y scratch', 'kendall_tau_b x y',
-    'kendall_tau_b_merge x y scratch', 'fisher_exact table alternative',
-    'fisher_conditional_odds_ratio table', 'fisher_odds_ratio_interval table confidence alternative',
-    'mann_whitney x y alternative method continuity scratch', 'mean data', 'variance data bias',
-    'skewness data bias', 'kurtosis data bias', 'weighted_mean data weights',
-    'weighted_variance data weights', 'weighted_variance_frequency data weights',
+    'pearson_test x y alternative',
+    'spearman_test x y alternative scratch',
+    'pearson x y',
+    'spearman x y scratch',
+    'kendall_tau_b x y',
+    'kendall_tau_b_merge x y scratch',
+    'fisher_exact table alternative',
+    'fisher_conditional_odds_ratio table',
+    'fisher_odds_ratio_interval table confidence alternative',
+    'mann_whitney x y alternative method continuity scratch',
+    'mean data',
+    'variance data bias',
+    'skewness data bias',
+    'kurtosis data bias',
+    'weighted_mean data weights',
+    'weighted_variance data weights',
+    'weighted_variance_frequency data weights',
     'weighted_variance_reliability data weights',
 );
+
 for my $row (@table) {
-    my ($name, @args) = split /\s+/xms, $row;
-    for my $single (0, 1) {
-        my $public = $name . ($single ? '_f32' : '');
+    my ( $name, @args ) = split /\s+/xms, $row;
+    for my $single ( 0, 1 ) {
+        my $public = $name . ( $single ? '_f32' : '' );
         push @EXPORT_OK, $public;
-        no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public functions.
-        *{$public} = Math::RiceMath::Stats::FFI::binding('rm_stats_' . $public, \@args, $single);
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public functions.
+        *{$public} = Math::RiceMath::Stats::FFI::binding( 'rm_stats_' . $public, \@args, $single );
     }
 }
 
