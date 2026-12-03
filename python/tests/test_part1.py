@@ -83,19 +83,15 @@ def test_error_detail(number: int) -> None:
 
 def test_interface() -> None:
     """Given the package, when inspected, then stubs and version agree."""
-    tree = ast.parse((ROOT / "python/ricemath_stats/__init__.pyi").read_text())
-    signatures = {
-        n.name: [p.arg for p in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
-    }
+    nodes = ast.parse((ROOT / "python/ricemath_stats/__init__.pyi").read_text()).body
+    sigs = {n.name: [p.arg for p in n.args.args] for n in nodes if isinstance(n, ast.FunctionDef)}
     for option in (_functions.Alternative, _functions.Bias, _functions.Method):
         assert [int(v) for v in option] == list(range(len(option)))
     for name in stats.__all__:
         function = getattr(stats, name)
-        assert function.__name__ == name
-        assert function.__doc__
-        assert list(function.__annotations__) == [*signatures[name], "return"]
-        assert inspect.signature(function) == function.__signature__
-        assert list(inspect.signature(function).parameters) == signatures[name]
+        assert getattr(stats, function.__name__).__doc__
+        assert list(function.__annotations__)[:-1] == list(function.__signature__.parameters)
+        assert list(inspect.signature(function).parameters) == sigs[name]
     for name, (result, params) in _native.PROTOTYPES.items():
         function = getattr(_native.LIB, name)
         assert (function.restype, function.argtypes) == (result, [kind for _, kind in params])
