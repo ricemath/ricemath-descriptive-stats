@@ -147,9 +147,9 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmStatsErrorDetail) -> 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct RmStatsTestResult<T = f64> {
     /// Unitless correlation coefficient.
-    pub statistic: T,
-    /// Unitless p-value.
     pub p_value: T,
+    /// Unitless p-value.
+    pub statistic: T,
 }
 /// Single-precision statistic and unitless p-value.
 pub type RmStatsTestResultF32 = RmStatsTestResult<f32>;

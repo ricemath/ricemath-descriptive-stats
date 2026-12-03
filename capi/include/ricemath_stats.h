@@ -36,8 +36,8 @@ extern "C" {
 /* Caller-owned error information; unset fields are zero. */
 typedef struct RmStatsErrorDetail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } RmStatsErrorDetail;
 /* Double-precision statistic and unitless p-value. */
-typedef struct RmStatsTestResult { double statistic; double p_value; } RmStatsTestResult;
-typedef struct RmStatsTestResultF32 { float statistic; float p_value; } RmStatsTestResultF32;
+typedef struct RmStatsTestResult { double p_value; double statistic; } RmStatsTestResult;
+typedef struct RmStatsTestResultF32 { float p_value; float statistic; } RmStatsTestResultF32;
 /* Lower and upper bound of a confidence interval. */
 typedef struct RmStatsInterval { double lower; double upper; } RmStatsInterval;
 typedef struct RmStatsIntervalF32 { float lower; float upper; } RmStatsIntervalF32;
