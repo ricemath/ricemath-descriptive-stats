@@ -13,12 +13,26 @@ import functools
 import itertools
 import math
 from fractions import Fraction as Fr
+from typing import TYPE_CHECKING, NamedTuple
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 mp.mp.dps = 60
 S_DPS = 100
 FISHER_REL = Fr(1, 10**7)
+METHOD_NAME = "method"
+
+
+class RankOpts(NamedTuple):
+    """The options shared by the rank tests: alternative, method, continuity and digits."""
+
+    alt: int
+    method: int
+    cont: int
+    digits: int
 
 
 class NoValueError(Exception):
@@ -161,6 +175,18 @@ ALPHA_BETA = {4: (Fr(0), Fr(1)), 5: (Fr(1, 2), Fr(1, 2)), 6: (Fr(0), Fr(0)),
               7: (Fr(1), Fr(1)), 8: (Fr(1, 3), Fr(1, 3)), 9: (Fr(3, 8), Fr(3, 8))}
 
 
+def _quantile_s_step(kth: Callable[[int], Fr], n: int, p: Fr, kind: int) -> Fr:
+    """Route S of the quantile types 1 to 3 (inverse of the empirical distribution function)."""
+    if kind == 1:
+        return kth(math.ceil(n * p))
+    if kind == 2:
+        np_ = n * p
+        if np_.denominator == 1 and 1 <= np_ < n:
+            return (kth(int(np_)) + kth(int(np_) + 1)) / 2
+        return kth(math.ceil(np_))
+    return kth(round(n * p))
+
+
 def quantile_s(x: list[Fr], p: Fr, kind: int) -> Fr:
     """Return route S of a quantile.
 
@@ -172,15 +198,8 @@ def quantile_s(x: list[Fr], p: Fr, kind: int) -> Fr:
     def kth(k: int) -> Fr:
         return select_kth(x, min(max(k, 1), n) - 1)
 
-    if kind == 1:
-        return kth(math.ceil(n * p))
-    if kind == 2:
-        np_ = n * p
-        if np_.denominator == 1 and 1 <= np_ < n:
-            return (kth(int(np_)) + kth(int(np_) + 1)) / 2
-        return kth(math.ceil(np_))
-    if kind == 3:
-        return kth(round(n * p))
+    if kind <= 3:
+        return _quantile_s_step(kth, n, p, kind)
     if n == 1:
         return x[0]
     a, b = ALPHA_BETA[kind]
@@ -473,9 +492,10 @@ def exact_p(counts: list[int], stat: int, alt: int) -> Fr:
     return le if alt == 1 else ge
 
 
-def mann_whitney(x: list[Fr], y: list[Fr], alt: int, method: int, cont: int,
-                 digits: int, route: str) -> tuple[Fr, mp.mpf, mp.mpf | None]:
+def mann_whitney(x: list[Fr], y: list[Fr], opts: RankOpts,
+                 route: str) -> tuple[Fr, mp.mpf, mp.mpf | None]:
     """(U of x, p-value, z or None). Route O ranks the pooled sample; route S counts the pairs."""
+    alt, method, cont, digits = opts
     m, n = len(x), len(y)
     if route == "O":
         pooled = x + y
@@ -486,7 +506,7 @@ def mann_whitney(x: list[Fr], y: list[Fr], alt: int, method: int, cont: int,
     ties = tie_sum(x + y)
     if method == 0:
         if ties or not binom_limit_ok(m, n, digits):
-            raise InvalidError("method")
+            raise InvalidError(METHOD_NAME)
         counts = mw_counts_o(m, n) if route == "O" else mw_counts_s(m, n)
         return u, mpf(exact_p(counts, int(u), alt)), None
     big_n = m + n
