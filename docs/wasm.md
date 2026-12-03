@@ -10,21 +10,15 @@
 | 4: wrapper guide and example | Pending |
 
 ## Module ABI
-
 Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-stats-wasm`. The module requires no imports. It exports linear memory and the functions below. All addresses and counts are u32; status is i32. Argument and result slots are f64.
-
 `rm_stats_wasm_args(count) -> address` allocates arguments (zero above 16777216).
 `rm_stats_wasm_call(function) -> status` computes in f64; `rm_stats_wasm_call_f32(function) -> status` computes in f32.
 `rm_stats_wasm_result_ptr() -> address`, `rm_stats_wasm_result_len() -> count`, and `rm_stats_wasm_error_ptr() -> address` expose buffers.
 `rm_stats_wasm_function_count() -> 36`, `rm_stats_wasm_function_name(function) -> address` (zero if unknown),
-`rm_stats_wasm_status_name(status) -> address`, and `rm_stats_wasm_version() -> address` expose static NUL-terminated strings.
-
+`rm_stats_wasm_status_name(status) -> address`, and `rm_stats_wasm_version() -> address` return names/version as static NUL-terminated strings.
 Call order: allocate arguments, refresh the memory view, write argument slots, call a precision entry point, then read status and results or detail. Refresh views after any call that can grow memory. Buffers belong to the module and may be reallocated on the next allocation or call. Calls on one instance are synchronous; consume the result before another call. Failure clears the result list. Status zero clears the entire error record.
-
 Inputs follow Rust parameter order, omitting scratch, order and output buffers. A single slice consumes the remaining slots before trailing scalars. For two slices, encode `length(first), first..., second..., trailing scalars...`. Scalar options use the zero-based C codes in [the C API](c-api.md). Scratch is allocated internally; a required workspace above 16777216 slots is rejected. Each table count is a u64 bit pattern in an f64 slot, including small integers: use a DataView or BigUint64Array to write bits, rather than numeric conversion. The f32 call preserves table bits and length/option metadata. Results are widened exactly to f64; records follow core field order. Sorting returns sorted values; ranking returns ranks in input order.
-
 Status is zero, the full C error code (including the C parameter position), or 100 (`bad_call`). Wrong fixed counts, missing options, invalid slice lengths, unknown function numbers and argument lists above 16777216 slots are bad calls. Invalid options are C invalid-input errors. An empty statistical slice reaches core validation. A failed oversized allocation returns zero.
-
 The error record is the C library's `RmStatsErrorDetail`, in little-endian memory:
 
 | Offset | Field | Encoding |
@@ -35,7 +29,6 @@ The error record is the C library's `RmStatsErrorDetail`, in little-endian memor
 | 32, 40 | expected_value, found_value | f64 |
 | 48 | field | 32 bytes, NUL-terminated UTF-8 |
 | 80 | reason | 128 bytes, NUL-terminated UTF-8 |
-
 Total size: 208 bytes, alignment: 8. Presence bits and truncation rules match the C API. Integer fields use BigInt in the planned wrapper, preserving values wider than 53 bits.
 
 | Number | Function | Argument list | Result list |

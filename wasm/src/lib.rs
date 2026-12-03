@@ -1,6 +1,5 @@
 //! Numbered, allocation-owning WebAssembly boundary; statistical formulas live in the core.
-use core::cell::RefCell;
-use core::ffi::CStr;
+use core::{cell::RefCell, ffi::CStr};
 use ricemath_stats::{Alternative, Bias, Float, Method, QuantileType, TieMethod, ZeroMethod};
 use ricemath_stats_capi as capi;
 /// Invalid packed call.
@@ -9,20 +8,16 @@ const LIMIT: usize = 16_777_216;
 /// Function numbers follow the C export declaration order.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 36] = [
-    c"pearson_test", c"spearman_test", c"pearson", c"spearman", c"kendall_tau_b", c"kendall_tau_b_merge",
-    c"fisher_exact", c"fisher_conditional_odds_ratio", c"fisher_odds_ratio_interval", c"mann_whitney", c"mean", c"variance",
-    c"skewness", c"kurtosis", c"weighted_mean", c"weighted_variance", c"weighted_variance_frequency", c"weighted_variance_reliability",
-    c"sort_values", c"median", c"rank", c"trimmed_mean", c"winsorized_mean", c"hodges_lehmann",
-    c"hodges_lehmann_shift", c"quantile", c"quantile_sorted", c"iqr", c"weighted_quantile", c"weighted_quantile_sorted",
-    c"weighted_median", c"mad", c"mad_normal", c"sn", c"qn", c"wilcoxon",
+    c"pearson_test", c"spearman_test", c"pearson", c"spearman", c"kendall_tau_b", c"kendall_tau_b_merge",c"fisher_exact", c"fisher_conditional_odds_ratio", c"fisher_odds_ratio_interval", c"mann_whitney", c"mean", c"variance",
+    c"skewness", c"kurtosis", c"weighted_mean", c"weighted_variance", c"weighted_variance_frequency", c"weighted_variance_reliability",c"sort_values", c"median", c"rank", c"trimmed_mean", c"winsorized_mean", c"hodges_lehmann",
+    c"hodges_lehmann_shift", c"quantile", c"quantile_sorted", c"iqr", c"weighted_quantile", c"weighted_quantile_sorted",c"weighted_median", c"mad", c"mad_normal", c"sn", c"qn", c"wilcoxon",
 ];
 /// A transport failure or an error mapped by the C library.
 #[derive(Debug)]
+#[rustfmt::skip]
 pub enum Fault {
-    /// Malformed argument list.
-    BadCall(&'static str),
-    /// Core error with the corresponding C parameter position.
-    Core(capi::Fault),
+    #[doc = "Malformed argument list."] BadCall(&'static str),
+    #[doc = "Core error with the corresponding C parameter position."] Core(capi::Fault),
 }
 #[rustfmt::skip]
 fn choice<E: Copy>(v: f64, values: &[E], name: &'static str, params: &[&[&str]]) -> Result<E, Fault> {
@@ -218,52 +213,53 @@ pub use exports::*;
 #[rustfmt::skip]
 mod tests {
     use super::*;
+    type Direct<T> = fn(&mut [T], &mut [T], &mut [T], &mut [usize], &mut [T], [[u64; 2]; 2]) -> Vec<f64>;
         macro_rules! check { ($id:expr, $args:expr, $direct:expr) => {{
-            let mut x = [1.25, 2.5, 4.75, 8.125].map(T::from_f64); let mut y = [1.0, 3.0, 6.0, 7.0].map(T::from_f64);
-            let direct: fn(&mut [T], &mut [T], &mut [T], &mut [usize], &mut [T], [[u64; 2]; 2]) -> Vec<f64> = $direct;
+            let mut x = [1.2500000001, 2.5, 4.75, 8.125].map(T::from_f64); let mut y = [1.0, 3.0, 6.0, 7.0].map(T::from_f64);
+            let direct: Direct<T> = $direct;
             let expected = direct(&mut x, &mut y, &mut [T::ZERO; 64], &mut [0; 4], &mut [T::ZERO; 4], [[1, 2], [3, 4]]);
             let mut actual = vec![99.0]; call::<T>($id, &$args, &mut actual).unwrap();
             assert_eq!(actual.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), "function {}", $id);
         }}; }
     fn parity_first<T: Float>() {
-        check!(0, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 2.0], |x, y, _scratch, _order, _ranks, _table| { let r = ricemath_stats::correlation::pearson_test::<T>(x, y, Alternative::Greater).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
-        check!(1, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 2.0], |x, y, scratch, _order, _ranks, _table| { let r = ricemath_stats::correlation::spearman_test::<T>(x, y, Alternative::Greater, scratch).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
-        check!(2, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::correlation::pearson::<T>(x, y).unwrap().to_f64()]);
-        check!(3, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, scratch, _order, _ranks, _table| vec![ricemath_stats::correlation::spearman::<T>(x, y, scratch).unwrap().to_f64()]);
-        check!(4, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::correlation::kendall_tau_b::<T>(x, y).unwrap().to_f64()]);
-        check!(5, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, scratch, _order, _ranks, _table| vec![ricemath_stats::correlation::kendall_tau_b_merge::<T>(x, y, scratch).unwrap().to_f64()]);
+        check!(0, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 2.0], |x, y, _scratch, _order, _ranks, _table| { let r = ricemath_stats::correlation::pearson_test::<T>(x, y, Alternative::Greater).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
+        check!(1, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 2.0], |x, y, scratch, _order, _ranks, _table| { let r = ricemath_stats::correlation::spearman_test::<T>(x, y, Alternative::Greater, scratch).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
+        check!(2, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::correlation::pearson::<T>(x, y).unwrap().to_f64()]);
+        check!(3, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, scratch, _order, _ranks, _table| vec![ricemath_stats::correlation::spearman::<T>(x, y, scratch).unwrap().to_f64()]);
+        check!(4, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::correlation::kendall_tau_b::<T>(x, y).unwrap().to_f64()]);
+        check!(5, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, scratch, _order, _ranks, _table| vec![ricemath_stats::correlation::kendall_tau_b_merge::<T>(x, y, scratch).unwrap().to_f64()]);
         check!(6, [1, 2, 3, 4].map(f64::from_bits).to_vec() .into_iter().chain([2.0]).collect::<Vec<_>>(), |_x, _y, _scratch, _order, _ranks, table| { let r = ricemath_stats::fisher::fisher_exact::<T>(table, Alternative::Greater).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
         check!(7, [1, 2, 3, 4].map(f64::from_bits), |_x, _y, _scratch, _order, _ranks, table| vec![ricemath_stats::fisher::fisher_conditional_odds_ratio::<T>(table).unwrap().to_f64()]);
         check!(8, [1, 2, 3, 4].map(f64::from_bits).to_vec() .into_iter().chain([0.9, 0.0]).collect::<Vec<_>>(), |_x, _y, _scratch, _order, _ranks, table| { let (a, b) = ricemath_stats::fisher::fisher_odds_ratio_interval::<T>(table, T::from_f64(0.9), Alternative::TwoSided).unwrap(); vec![a.to_f64(), b.to_f64()] });
-        check!(9, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 2.0, 1.0, 1.0], |x, y, scratch, _order, _ranks, _table| { let r = ricemath_stats::mann_whitney::mann_whitney::<T>(x, y, Alternative::Greater, Method::Asymptotic, true, scratch).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
-        check!(10, [1.25, 2.5, 4.75, 8.125], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::mean::<T>(x).unwrap().to_f64()]);
-        check!(11, [1.25, 2.5, 4.75, 8.125, 1.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::variance::<T>(x, Bias::Corrected).unwrap().to_f64()]);
-        check!(12, [1.25, 2.5, 4.75, 8.125, 1.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::skewness::<T>(x, Bias::Corrected).unwrap().to_f64()]);
-        check!(13, [1.25, 2.5, 4.75, 8.125, 1.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::kurtosis::<T>(x, Bias::Corrected).unwrap().to_f64()]);
-        check!(14, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::weighted_mean::<T>(x, y).unwrap().to_f64()]);
-        check!(15, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::weighted_variance::<T>(x, y).unwrap().to_f64()]);
-        check!(16, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::weighted_variance_frequency::<T>(x, y).unwrap().to_f64()]);
-        check!(17, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::weighted_variance_reliability::<T>(x, y).unwrap().to_f64()]);
+        check!(9, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 2.0, 1.0, 1.0], |x, y, scratch, _order, _ranks, _table| { let r = ricemath_stats::mann_whitney::mann_whitney::<T>(x, y, Alternative::Greater, Method::Asymptotic, true, scratch).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
+        check!(10, [1.2500000001, 2.5, 4.75, 8.125], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::mean::<T>(x).unwrap().to_f64()]);
+        check!(11, [1.2500000001, 2.5, 4.75, 8.125, 1.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::variance::<T>(x, Bias::Corrected).unwrap().to_f64()]);
+        check!(12, [1.2500000001, 2.5, 4.75, 8.125, 1.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::skewness::<T>(x, Bias::Corrected).unwrap().to_f64()]);
+        check!(13, [1.2500000001, 2.5, 4.75, 8.125, 1.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::kurtosis::<T>(x, Bias::Corrected).unwrap().to_f64()]);
+        check!(14, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::weighted_mean::<T>(x, y).unwrap().to_f64()]);
+        check!(15, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::weighted_variance::<T>(x, y).unwrap().to_f64()]);
+        check!(16, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::weighted_variance_frequency::<T>(x, y).unwrap().to_f64()]);
+        check!(17, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::moments::weighted_variance_reliability::<T>(x, y).unwrap().to_f64()]);
     }
     fn parity_second<T: Float>() {
-        check!(18, [1.25, 2.5, 4.75, 8.125], |x, _y, _scratch, _order, _ranks, _table| { ricemath_stats::order::sort_values::<T>(&mut *x).unwrap(); x.iter().map(|v| v.to_f64()).collect() });
-        check!(19, [1.25, 2.5, 4.75, 8.125], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::order::median::<T>(x).unwrap().to_f64()]);
-        check!(20, [1.25, 2.5, 4.75, 8.125, 3.0], |x, _y, _scratch, order, ranks, _table| { ricemath_stats::order::rank::<T>(x, TieMethod::Dense, order, &mut *ranks).unwrap(); ranks.iter().map(|v| v.to_f64()).collect() });
-        check!(21, [1.25, 2.5, 4.75, 8.125, 0.2], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::location::trimmed_mean::<T>(x, T::from_f64(0.2)).unwrap().to_f64()]);
-        check!(22, [1.25, 2.5, 4.75, 8.125, 0.2], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::location::winsorized_mean::<T>(x, T::from_f64(0.2)).unwrap().to_f64()]);
-        check!(23, [1.25, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::location::hodges_lehmann::<T>(x, scratch).unwrap().to_f64()]);
-        check!(24, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, scratch, _order, _ranks, _table| vec![ricemath_stats::location::hodges_lehmann_shift::<T>(x, y, scratch).unwrap().to_f64()]);
-        check!(25, [1.25, 2.5, 4.75, 8.125, 0.4, 6.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::quantile::<T>(x, T::from_f64(0.4), QuantileType::Type7).unwrap().to_f64()]);
-        check!(26, [1.25, 2.5, 4.75, 8.125, 0.4, 6.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::quantile_sorted::<T>(x, T::from_f64(0.4), QuantileType::Type7).unwrap().to_f64()]);
-        check!(27, [1.25, 2.5, 4.75, 8.125, 6.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::iqr::<T>(x, QuantileType::Type7).unwrap().to_f64()]);
-        check!(28, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 0.4], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::weighted_quantile::<T>(x, y, T::from_f64(0.4)).unwrap().to_f64()]);
-        check!(29, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 0.4], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::weighted_quantile_sorted::<T>(x, y, T::from_f64(0.4)).unwrap().to_f64()]);
-        check!(30, [4.0, 1.25, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::weighted_median::<T>(x, y).unwrap().to_f64()]);
-        check!(31, [1.25, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::scale::mad::<T>(x, scratch).unwrap().to_f64()]);
-        check!(32, [1.25, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::scale::mad_normal::<T>(x, scratch).unwrap().to_f64()]);
-        check!(33, [1.25, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::scale::sn::<T>(x, scratch).unwrap().to_f64()]);
-        check!(34, [1.25, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::scale::qn::<T>(x, scratch).unwrap().to_f64()]);
-        check!(35, [1.25, 2.5, 4.75, 8.125, 1.0, 2.0, 1.0, 1.0], |x, _y, scratch, _order, _ranks, _table| { let r = ricemath_stats::wilcoxon::wilcoxon::<T>(x, ZeroMethod::Pratt, Alternative::Greater, Method::Asymptotic, true, scratch).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
+        check!(18, [1.2500000001, 2.5, 4.75, 8.125], |x, _y, _scratch, _order, _ranks, _table| { ricemath_stats::order::sort_values::<T>(&mut *x).unwrap(); x.iter().map(|v| v.to_f64()).collect() });
+        check!(19, [1.2500000001, 2.5, 4.75, 8.125], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::order::median::<T>(x).unwrap().to_f64()]);
+        check!(20, [1.2500000001, 2.5, 4.75, 8.125, 3.0], |x, _y, _scratch, order, ranks, _table| { ricemath_stats::order::rank::<T>(x, TieMethod::Dense, order, &mut *ranks).unwrap(); ranks.iter().map(|v| v.to_f64()).collect() });
+        check!(21, [1.2500000001, 2.5, 4.75, 8.125, 0.2], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::location::trimmed_mean::<T>(x, T::from_f64(0.2)).unwrap().to_f64()]);
+        check!(22, [1.2500000001, 2.5, 4.75, 8.125, 0.2], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::location::winsorized_mean::<T>(x, T::from_f64(0.2)).unwrap().to_f64()]);
+        check!(23, [1.2500000001, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::location::hodges_lehmann::<T>(x, scratch).unwrap().to_f64()]);
+        check!(24, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, scratch, _order, _ranks, _table| vec![ricemath_stats::location::hodges_lehmann_shift::<T>(x, y, scratch).unwrap().to_f64()]);
+        check!(25, [1.2500000001, 2.5, 4.75, 8.125, 0.4, 6.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::quantile::<T>(x, T::from_f64(0.4), QuantileType::Type7).unwrap().to_f64()]);
+        check!(26, [1.2500000001, 2.5, 4.75, 8.125, 0.4, 6.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::quantile_sorted::<T>(x, T::from_f64(0.4), QuantileType::Type7).unwrap().to_f64()]);
+        check!(27, [1.2500000001, 2.5, 4.75, 8.125, 6.0], |x, _y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::iqr::<T>(x, QuantileType::Type7).unwrap().to_f64()]);
+        check!(28, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 0.4], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::weighted_quantile::<T>(x, y, T::from_f64(0.4)).unwrap().to_f64()]);
+        check!(29, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0, 0.4], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::weighted_quantile_sorted::<T>(x, y, T::from_f64(0.4)).unwrap().to_f64()]);
+        check!(30, [4.0, 1.2500000001, 2.5, 4.75, 8.125, 1.0, 3.0, 6.0, 7.0], |x, y, _scratch, _order, _ranks, _table| vec![ricemath_stats::quantile::weighted_median::<T>(x, y).unwrap().to_f64()]);
+        check!(31, [1.2500000001, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::scale::mad::<T>(x, scratch).unwrap().to_f64()]);
+        check!(32, [1.2500000001, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::scale::mad_normal::<T>(x, scratch).unwrap().to_f64()]);
+        check!(33, [1.2500000001, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::scale::sn::<T>(x, scratch).unwrap().to_f64()]);
+        check!(34, [1.2500000001, 2.5, 4.75, 8.125], |x, _y, scratch, _order, _ranks, _table| vec![ricemath_stats::scale::qn::<T>(x, scratch).unwrap().to_f64()]);
+        check!(35, [1.2500000001, 2.5, 4.75, 8.125, 1.0, 2.0, 1.0, 1.0], |x, _y, scratch, _order, _ranks, _table| { let r = ricemath_stats::wilcoxon::wilcoxon::<T>(x, ZeroMethod::Pratt, Alternative::Greater, Method::Asymptotic, true, scratch).unwrap(); vec![r.statistic.to_f64(), r.p_value.to_f64()] });
     }
     #[test] fn core_bits_f64() { parity_first::<f64>(); parity_second::<f64>(); }
     #[test] fn core_bits_f32() { parity_first::<f32>(); parity_second::<f32>(); }
@@ -271,42 +267,25 @@ mod tests {
     #[test] fn malformed_calls_clear_results() {
         for (id, args) in [(99, vec![]), (6, vec![]), (7, vec![0.0; 5]), (8, vec![0.0; 4]), (11, vec![]), (2, vec![-1.0]), (2, vec![0.5]), (2, vec![3.0, 1.0])] {
             STATE.with(|s| { let mut s = s.borrow_mut(); s.args = args; s.result = vec![99.0]; });
-            assert_eq!(run::<f64>(id), RM_STATS_WASM_BAD_CALL);
-            assert_eq!(rm_stats_wasm_result_len(), 0);
-            assert_eq!(run::<f32>(id), RM_STATS_WASM_BAD_CALL);
-        }
-        assert_eq!(rm_stats_wasm_args(16_777_217), 0);
-        assert_eq!(run::<f64>(10), RM_STATS_WASM_BAD_CALL);
-        rm_stats_wasm_args(1);
-        STATE.with(|s| s.borrow_mut().args = vec![2.0]);
-        assert_eq!(run::<f64>(10), 0);
-        STATE.with(|s| assert_eq!(s.borrow().detail, capi::RmStatsErrorDetail::default()));
-    }
+            assert_eq!(run::<f64>(id), RM_STATS_WASM_BAD_CALL); assert_eq!(rm_stats_wasm_result_len(), 0);
+            assert_eq!(run::<f32>(id), RM_STATS_WASM_BAD_CALL); assert_eq!(rm_stats_wasm_result_len(), 0); }
+        assert_eq!(rm_stats_wasm_args(16_777_217), 0); assert_eq!(run::<f64>(10), RM_STATS_WASM_BAD_CALL); rm_stats_wasm_args(1);
+        STATE.with(|s| s.borrow_mut().args = vec![2.0]); assert_eq!(run::<f64>(10), 0);
+        STATE.with(|s| assert_eq!(s.borrow().detail, capi::RmStatsErrorDetail::default())); }
     #[test] fn core_errors_match_c_details() {
-        for (id, args, field) in [
-            (2, vec![1.0, f64::NAN, 1.0], "x"), (7, vec![f64::from_bits(u64::MAX); 4], "table"),
+        for (id, args, field) in [ (2, vec![1.0, f64::NAN, 1.0], "x"), (7, vec![f64::from_bits(u64::MAX); 4], "table"),
             (9, vec![1.0, f64::NAN, 1.0, 0.0, 1.0, 0.0], "x"), (10, vec![f64::NAN], "data"),
             (18, vec![f64::NAN], "data"), (21, vec![f64::NAN, 0.1], "data"),
-            (25, vec![f64::NAN, 0.5, 6.0], "data"), (31, vec![f64::NAN], "data"),
-            (35, vec![f64::NAN, 0.0, 0.0, 1.0, 0.0], "data")] {
-            STATE.with(|s| s.borrow_mut().args = args);
-            for code in [run::<f64>(id), run::<f32>(id)] {
-                assert_eq!(code, 257);
+            (25, vec![f64::NAN, 0.5, 6.0], "data"), (31, vec![f64::NAN], "data"), (35, vec![f64::NAN, 0.0, 0.0, 1.0, 0.0], "data")] {
+            STATE.with(|s| s.borrow_mut().args = args); for single in [false, true] {
+                let code = if single { run::<f32>(id) } else { run::<f64>(id) }; assert_eq!(code, 257);
                 STATE.with(|s| { let s = s.borrow(); assert_eq!(s.detail.code, code); assert_eq!(s.detail.set, 0);
                     let bytes: Vec<_> = s.detail.field.iter().take_while(|v| **v != 0).map(|v| v.to_ne_bytes()[0]).collect();
-                    assert_eq!(bytes, field.as_bytes()); assert_ne!(s.detail.reason[0], 0);
-                });
-            }
-        }
-    }
+                    assert_eq!(bytes, field.as_bytes()); assert_ne!(s.detail.reason[0], 0); }); } } }
     #[test] fn names_follow_c_exports() {
         let names: Vec<_> = include_str!("../../capi/src/lib.rs").lines().filter(|l| l.starts_with("export!("))
             .filter_map(|l| l.split(", rm_stats_").nth(1)).filter_map(|s| s.split(',').next())
-            .filter(|s| FUNCTION_NAMES.iter().any(|n| n.to_str() == Ok(*s))).collect();
-        assert_eq!(names.len(), FUNCTION_NAMES.len());
+            .filter(|s| FUNCTION_NAMES.iter().any(|n| n.to_str() == Ok(*s))).collect(); assert_eq!(names.len(), FUNCTION_NAMES.len());
         assert_eq!(names, FUNCTION_NAMES.map(|n| n.to_str().unwrap()));
         assert_eq!(rm_stats_wasm_function_count(), 36); assert_eq!(rm_stats_wasm_function_name(36), 0);
-        assert_eq!(size_of::<capi::RmStatsErrorDetail>(), 208);
-        assert_eq!(core::mem::offset_of!(capi::RmStatsErrorDetail, field), 48);
-    }
-}
+        assert_eq!(size_of::<capi::RmStatsErrorDetail>(), 208); assert_eq!(core::mem::offset_of!(capi::RmStatsErrorDetail, field), 48); } }
