@@ -11,3 +11,5 @@ The gate stopped at Go staticcheck because its default cache is read-only. I wil
 The gate rerun uses a writable temporary cache and is progressing through the existing checks. Implementation, tests and documentation are complete; waiting for the final gate result.
 The writable-cache rerun passed staticcheck and golangci-lint with zero issues. Go race tests are now running before the remaining binding checks.
 Go race tests and benchmark checks passed. The gate is checking Go cross builds; no implementation changes have been required.
+Go race tests passed, but cross-compilation stopped with no space left on device. Checking available writable storage before deciding whether the remaining gate steps can run.
+The full filesystem has ample space; only /tmp is full. Rerunning the unchanged gate with TMPDIR, GOTMPDIR, GOCACHE and XDG_CACHE_HOME under target/ so all generated tool storage uses workspace capacity.
