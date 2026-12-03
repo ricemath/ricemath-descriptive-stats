@@ -49,7 +49,14 @@ sub replay {
         my @args = decode( $number, $arguments );
         if ($status) {
             my $error = dies { $function->(@args) };
-            isa_ok( $error, ['Math::RiceMath::Stats::Error'] );
+            isa_ok(
+                $error,
+                [   'Math::RiceMath::Stats::Error::'
+                        . ( $status % 256 == 1 ? 'InvalidInput' : 'NoValue' )
+                ]
+            );
+            is( $error->kind, $status & 255, 'error kind' );
+            like( "$error", qr/\Q@{[$error->reason]}\E/xms, 'error string contains reason' );
             is( $error->status,   $status,                     "$name status" );
             is( $error->field,    $field eq '-' ? '' : $field, "$name field" );
             is( $error->position, ( $status >> 8 ) - 1,        "$name C position" );
@@ -89,5 +96,26 @@ for my $name (@Math::RiceMath::Stats::EXPORT_OK) {
     like( $text, qr/^=head2[^\n]*\b\Q$name\E\b/xms, "$name POD" );
 }
 is( scalar @Math::RiceMath::Stats::EXPORT_OK, 36, 'all functions exportable' );
+{
+    local $ENV{RICEMATH_STATS_LIB} = '/absent/ricemath-stats-library.so';
+    is( system(
+            $^X,
+            '-Iperl/lib',
+            '-e',
+            q{eval { require Math::RiceMath::Stats }; my $e = $@; exit(ref($e) eq 'Math::RiceMath::Stats::Error::LibraryNotFound' && "$e" =~ /absent/ && "$e" =~ /target.*release/ ? 0 : 1)}
+        ),
+        0,
+        'missing library names both locations'
+    );
+}
+my @numeric = qw(expected found index expected_value found_value);
+for my $bit ( 0 .. 4 ) {
+    my $detail = Math::RiceMath::Stats::FFI::Detail->new( set => 1 << $bit );
+    $detail->$_(7) for @numeric;
+    my $error = Math::RiceMath::Stats::Error->new( 1, $detail );
+    for my $i ( 0 .. 4 ) {
+        is( $error->${ \$numeric[$i] }(), $i == $bit ? 7 : undef, 'presence mask' );
+    }
+}
 done_testing;
 1;
