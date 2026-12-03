@@ -2,7 +2,7 @@
 use core::ffi::CStr;
 use ricemath_stats::{Alternative, Bias, Float, Method, QuantileType, TieMethod, ZeroMethod};
 use ricemath_stats_capi as capi;
-use std::cell::RefCell;
+use core::cell::RefCell;
 /// Invalid packed call.
 pub const RM_STATS_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
@@ -62,11 +62,10 @@ fn workspace<T: Float>(function: u32, n: usize, m: usize, options: &[f64]) -> Re
         9 => n.checked_add(m),
         23 => n.checked_mul(n + 1).map(|v| v / 2),
         24 => n.checked_mul(m),
-        31 | 32 => Some(n),
         33 => n.checked_mul(2),
         34 => n.checked_mul(n.saturating_sub(1)).map(|v| v / 2),
         35 if options.get(2) == Some(&0.0) => n.checked_mul(n + 1).map(|v| (v / 4 + 1).max(n)),
-        35 => Some(n),
+        31 | 32 | 35 => Some(n),
         _ => Some(0),
     }.filter(|v| *v <= LIMIT).ok_or(Fault::BadCall("workspace exceeds limit"))?;
     Ok(vec![T::ZERO; need])
@@ -84,7 +83,7 @@ fn metadata(function: u32) -> Result<(usize, bool, Params), Fault> {
         8 => (2, false, &[&["table"], &["confidence"], &["alternative"], &["out"]]),
         9 => (3, true, &[&["x"], &["x_len"], &["y"], &["y_len"], &["alternative"], &["method"], &["continuity"], &["scratch"], &["scratch_len"], &["out"]]),
         10 | 19 => (0, false, &[&["data"], &["data_len"], &["out"]]),
-        11 | 12 | 13 => (1, false, &[&["data"], &["data_len"], &["bias"], &["out"]]),
+        11..=13 => (1, false, &[&["data"], &["data_len"], &["bias"], &["out"]]),
         14 | 15 | 16 | 17 | 30 => (0, true, &[&["data"], &["data_len"], &["weights"], &["weights_len"], &["out"]]),
         18 => (0, false, &[&["data"], &["data_len"]]),
         20 => (1, false, &[&["data"], &["data_len"], &["method"], &["order"], &["order_len"], &["out_len"], &["out"]]),
@@ -102,7 +101,7 @@ fn metadata(function: u32) -> Result<(usize, bool, Params), Fault> {
 /// Call a numbered core function, rounding float inputs to T; clear outputs before validation.
 ///
 /// # Errors
-/// Returns BadCall for malformed packing or oversized lists, and Core for a core error.
+/// Returns `Fault::BadCall` for malformed packing or oversized lists, and `Fault::Core` for a core error.
 #[rustfmt::skip]
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
@@ -153,7 +152,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     Ok(())
 }
 #[derive(Default)]
-struct State { args: Vec<f64>, result: Vec<f64>, detail: capi::RmStatsErrorDetail }
+#[rustfmt::skip]
+struct State { args: Vec<f64>, result: Vec<f64>, detail: capi::RmStatsErrorDetail, bad_args: bool }
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State::default()); }
 #[rustfmt::skip]
 fn address<T>(p: *const T) -> u32 {
@@ -165,8 +165,10 @@ fn address<T>(p: *const T) -> u32 {
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|cell| {
         let mut s = cell.borrow_mut();
-        let State { args, result, detail } = &mut *s;
-        *detail = match call::<T>(function, args, result) {
+        let State { args, result, detail, bad_args } = &mut *s;
+        result.clear();
+        let outcome = if *bad_args { Err(Fault::BadCall("argument list exceeds limit")) } else { call::<T>(function, args, result) };
+        *detail = match outcome {
             Ok(()) => capi::RmStatsErrorDetail::default(),
             Err(Fault::Core(f)) => f.detail(),
             Err(Fault::BadCall(reason)) => {
@@ -185,7 +187,8 @@ pub extern "C" fn rm_stats_wasm_args(count: u32) -> u32 {
     STATE.with(|cell| {
         let mut s = cell.borrow_mut();
         s.result.clear();
-        if usize::try_from(count).map_or(true, |n| n > LIMIT) { s.args.clear(); return 0; }
+        s.bad_args = usize::try_from(count).map_or(true, |n| n > LIMIT);
+        if s.bad_args { s.args.clear(); return 0; }
         s.args.resize(usize::try_from(count).unwrap_or(0), 0.0);
         address(s.args.as_ptr())
     })
@@ -264,4 +267,46 @@ mod tests {
     }
     #[test] fn core_bits_f64() { parity_first::<f64>(); parity_second::<f64>(); }
     #[test] fn core_bits_f32() { parity_first::<f32>(); parity_second::<f32>(); }
+
+    #[test] fn malformed_calls_clear_results() {
+        for (id, args) in [(99, vec![]), (6, vec![]), (7, vec![0.0; 5]), (8, vec![0.0; 4]), (11, vec![]), (2, vec![-1.0]), (2, vec![0.5]), (2, vec![3.0, 1.0])] {
+            STATE.with(|s| { let mut s = s.borrow_mut(); s.args = args; s.result = vec![99.0]; });
+            assert_eq!(run::<f64>(id), RM_STATS_WASM_BAD_CALL);
+            assert_eq!(rm_stats_wasm_result_len(), 0);
+            assert_eq!(run::<f32>(id), RM_STATS_WASM_BAD_CALL);
+        }
+        assert_eq!(rm_stats_wasm_args(16_777_217), 0);
+        assert_eq!(run::<f64>(10), RM_STATS_WASM_BAD_CALL);
+        rm_stats_wasm_args(1);
+        STATE.with(|s| s.borrow_mut().args = vec![2.0]);
+        assert_eq!(run::<f64>(10), 0);
+        STATE.with(|s| assert_eq!(s.borrow().detail, capi::RmStatsErrorDetail::default()));
+    }
+    #[test] fn core_errors_match_c_details() {
+        for (id, args, field) in [
+            (2, vec![1.0, f64::NAN, 1.0], "x"), (7, vec![f64::from_bits(u64::MAX); 4], "table"),
+            (9, vec![1.0, f64::NAN, 1.0, 0.0, 1.0, 0.0], "x"), (10, vec![f64::NAN], "data"),
+            (18, vec![f64::NAN], "data"), (21, vec![f64::NAN, 0.1], "data"),
+            (25, vec![f64::NAN, 0.5, 6.0], "data"), (31, vec![f64::NAN], "data"),
+            (35, vec![f64::NAN, 0.0, 0.0, 1.0, 0.0], "data")] {
+            STATE.with(|s| s.borrow_mut().args = args);
+            for code in [run::<f64>(id), run::<f32>(id)] {
+                assert_eq!(code, 257);
+                STATE.with(|s| { let s = s.borrow(); assert_eq!(s.detail.code, code); assert_eq!(s.detail.set, 0);
+                    let bytes: Vec<_> = s.detail.field.iter().take_while(|v| **v != 0).map(|v| v.to_ne_bytes()[0]).collect();
+                    assert_eq!(bytes, field.as_bytes()); assert_ne!(s.detail.reason[0], 0);
+                });
+            }
+        }
+    }
+    #[test] fn names_follow_c_exports() {
+        let names: Vec<_> = include_str!("../../capi/src/lib.rs").lines().filter(|l| l.starts_with("export!("))
+            .filter_map(|l| l.split(", rm_stats_").nth(1)).filter_map(|s| s.split(',').next())
+            .filter(|s| FUNCTION_NAMES.iter().any(|n| n.to_str() == Ok(*s))).collect();
+        assert_eq!(names.len(), FUNCTION_NAMES.len());
+        assert_eq!(names, FUNCTION_NAMES.map(|n| n.to_str().unwrap()));
+        assert_eq!(rm_stats_wasm_function_count(), 36); assert_eq!(rm_stats_wasm_function_name(36), 0);
+        assert_eq!(core::mem::size_of::<capi::RmStatsErrorDetail>(), 208);
+        assert_eq!(core::mem::offset_of!(capi::RmStatsErrorDetail, field), 48);
+    }
 }
