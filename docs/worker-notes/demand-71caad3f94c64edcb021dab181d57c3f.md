@@ -13,3 +13,4 @@ Full gate stopped at existing Go staticcheck: its HOME cache is read-only in thi
 Rerun uses writable tool caches; all implementation files remain within the packet file list. Net change remains below 400 lines, with six new dist files plus the required worker record.
 Writable-cache rerun has reached Go staticcheck again after all Rust/native checks passed. Perl lint and dist checks remain green; awaiting the complete gate result.
 Go staticcheck and golangci-lint completed with 0 issues using writable caches; race tests/benchmarks are still running. No further implementation changes needed.
+Go race tests passed; cross-platform Go builds are running. Waiting for the gate to reach C/WebAssembly/Python and the new Perl stages.
