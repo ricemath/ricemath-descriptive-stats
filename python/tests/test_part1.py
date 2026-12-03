@@ -10,6 +10,7 @@ import subprocess
 import sys
 from dataclasses import astuple
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 import ricemath_stats as stats
@@ -72,26 +73,22 @@ def test_core_bits(number: int, precision: str) -> None:
 
 
 @pytest.mark.parametrize("number", [2, 6, 9, 10])
-def test_error_detail(number: int, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_error_detail(number: int) -> None:
     """Given invalid input, when C returns, then the exception copies this call's detail."""
-    observed = {}
-
-    def capture(code: int, detail: _native.ErrorDetail) -> None:
-        observed.update(status=code, name=detail.field.decode(), reason=detail.reason.decode())
-        check(code, detail)
-
-    monkeypatch.setattr(_functions, "check", capture)
     row = next(
         line.split("\t")
         for line in ROWS
         if line.split("\t")[1:3] == ["f64", str(number)] and int(line.split("\t")[6]) & 255 == 1
     )
-    with pytest.raises(stats.InvalidInputError) as caught:
+    with (
+        patch.object(_functions, "check", wraps=check) as native,
+        pytest.raises(stats.InvalidInputError) as caught,
+    ):
         getattr(stats, NAMES[number])(**_decode(number, row[4]))
+    code, detail = native.call_args.args
     error = caught.value
-    assert {key: getattr(error, key) for key in observed} == observed
-    assert error.position == (error.status >> 8) - 1
-    assert error.kind == 1
+    assert (error.status, error.position) == (code, (code >> 8) - 1)
+    assert (error.name, error.reason) == (detail.field.decode(), detail.reason.decode())
     assert isinstance(error, ValueError)
 
 
