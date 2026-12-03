@@ -53,10 +53,6 @@ __END__
 
 Math::RiceMath::Stats - Statistics through the RiceMath C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Stats ();
-
 =head1 DESCRIPTION
 
 This distribution provides the foundation for Perl bindings to the RiceMath
@@ -75,41 +71,24 @@ Options use C codes: alternative 0 two-sided, 1 less, 2 greater; bias 0 biased,
 
 =head1 FUNCTIONS
 
-C<pearson_test> / C<pearson_test_f32> (x, y, alternative): Pearson coefficient and p-value.
-
-C<spearman_test> / C<spearman_test_f32> (x, y, alternative, scratch): Spearman coefficient and p-value; scratch: 3*n.
-
-C<pearson> / C<pearson_f32> (x, y): Pearson coefficient.
-
-C<spearman> / C<spearman_f32> (x, y, scratch): Spearman coefficient; scratch: 3*n.
-
-C<kendall_tau_b> / C<kendall_tau_b_f32> (x, y): Kendall tau-b.
-
-C<kendall_tau_b_merge> / C<kendall_tau_b_merge_f32> (x, y, scratch): Merge tau-b; scratch: 3*n.
-
-C<fisher_exact> / C<fisher_exact_f32> (table, alternative): Sample odds ratio and exact p-value.
-
-C<fisher_conditional_odds_ratio> / C<fisher_conditional_odds_ratio_f32> (table): Conditional odds ratio.
-
-C<fisher_odds_ratio_interval> / C<fisher_odds_ratio_interval_f32> (table, confidence, alternative): Odds ratio interval.
-
-C<mann_whitney> / C<mann_whitney_f32> (x, y, alternative, method, continuity, scratch): U of x and p-value.
-
-C<mean> / C<mean_f32> (data): Arithmetic mean.
-
-C<variance> / C<variance_f32> (data, bias): Variance.
-
-C<skewness> / C<skewness_f32> (data, bias): Skewness.
-
-C<kurtosis> / C<kurtosis_f32> (data, bias): Excess kurtosis.
-
-C<weighted_mean> / C<weighted_mean_f32> (data, weights): Weighted mean.
-
-C<weighted_variance> / C<weighted_variance_f32> (data, weights): Biased weighted variance.
-
-C<weighted_variance_frequency> / C<weighted_variance_frequency_f32> (data, weights): Frequency-weight corrected variance.
-
-C<weighted_variance_reliability> / C<weighted_variance_reliability_f32> (data, weights): Reliability-weight corrected variance.
+    pearson_test / pearson_test_f32 (x, y, alternative): Pearson coefficient and p-value.
+    spearman_test / spearman_test_f32 (x, y, alternative, scratch): Spearman coefficient and p-value; scratch: 3*n.
+    pearson / pearson_f32 (x, y): Pearson coefficient.
+    spearman / spearman_f32 (x, y, scratch): Spearman coefficient; scratch: 3*n.
+    kendall_tau_b / kendall_tau_b_f32 (x, y): Kendall tau-b.
+    kendall_tau_b_merge / kendall_tau_b_merge_f32 (x, y, scratch): Merge tau-b; scratch: 3*n.
+    fisher_exact / fisher_exact_f32 (table, alternative): Sample odds ratio and exact p-value.
+    fisher_conditional_odds_ratio / fisher_conditional_odds_ratio_f32 (table): Conditional odds ratio.
+    fisher_odds_ratio_interval / fisher_odds_ratio_interval_f32 (table, confidence, alternative): Odds ratio interval.
+    mann_whitney / mann_whitney_f32 (x, y, alternative, method, continuity, scratch): U of x and p-value.
+    mean / mean_f32 (data): Arithmetic mean.
+    variance / variance_f32 (data, bias): Variance.
+    skewness / skewness_f32 (data, bias): Skewness.
+    kurtosis / kurtosis_f32 (data, bias): Excess kurtosis.
+    weighted_mean / weighted_mean_f32 (data, weights): Weighted mean.
+    weighted_variance / weighted_variance_f32 (data, weights): Biased weighted variance.
+    weighted_variance_frequency / weighted_variance_frequency_f32 (data, weights): Frequency-weight corrected variance.
+    weighted_variance_reliability / weighted_variance_reliability_f32 (data, weights): Reliability-weight corrected variance.
 
 =head1 ERRORS
 

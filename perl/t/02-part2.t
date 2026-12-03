@@ -88,7 +88,7 @@ open my $pod, '<', 'perl/lib/Math/RiceMath/Stats.pm' or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "POD close: $!";
 for my $name (@Math::RiceMath::Stats::EXPORT_OK) {
-    like( $text, qr/^C<[^\n]*\b\Q$name\E\b/xms, "$name POD" );
+    like( $text, qr/^\s+[^\n]*\b\Q$name\E\b/xms, "$name POD" );
 }
 is( scalar @Math::RiceMath::Stats::EXPORT_OK, 36, 'all functions exportable' );
 {
