@@ -18,7 +18,7 @@ use Math::RiceMath::Stats ();
 my $make   = $Config{make} || 'make';
 my @search = File::Spec->path;
 plan skip_all => 'make is not installed'
-    if !grep { -x File::Spec->catfile( $_, $make ) } @search;
+    if !-x $make && !grep { -x File::Spec->catfile( $_, $make ) } @search;
 my $dist = File::Spec->catdir( $RealBin, '..' );
 open my $manifest, '<', File::Spec->catfile( $dist, 'MANIFEST' ) or croak "MANIFEST: $!";
 my @files = <$manifest>;
@@ -44,7 +44,7 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
         or diag $output;
     unlike(
         $output,
-        qr/(?:No such file|not found|Not in MANIFEST|MANIFEST.*missing)/xms,
+        qr/(?:No\s+such\s+file|not\s+found|Not\s+in\s+MANIFEST|MANIFEST.*missing)/xms,
         "@{$command} reports no missing files"
     );
 }
