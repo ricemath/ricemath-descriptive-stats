@@ -23,12 +23,10 @@ def _factory(name: str, params: list) -> Callable:
         (p, kind) for p, kind in params if not p.endswith("_len") and p not in ("out", "detail")
     ]
     result_type = dict(params)["out"]._type_
-    annotation = (
-        float
-        if result_type in (ct.c_double, ct.c_float)
-        else (TestResult if hasattr(result_type, "statistic") else Interval)
-    )
+    result_fields = {"statistic": TestResult, "lower": Interval}
+    annotation = next((v for k, v in result_fields.items() if hasattr(result_type, k)), float)
     kinds = {ct.c_float: float, ct.c_double: float, ct.c_int32: int}
+    kinds[ct.POINTER(ct.c_uint64)] = Sequence[Sequence[int]]
     parameters = [
         Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=kinds.get(k, Sequence[float]))
         for p, k in inputs
@@ -56,11 +54,9 @@ def _factory(name: str, params: list) -> Callable:
             len(converted[p[:-4]]) if p.endswith("_len") else converted[p] for p, _ in params[:-2]
         ]
         check(getattr(LIB, name)(*arguments, ct.byref(result), ct.byref(detail)), detail)
-        if hasattr(result, "statistic"):
-            return TestResult(result.statistic, result.p_value)
-        if hasattr(result, "lower"):
-            return Interval(result.lower, result.upper)
-        return result.value
+        if annotation is float:
+            return result.value
+        return annotation(*(getattr(result, field) for field, _ in result._fields_))
 
     function.__name__ = name.removeprefix("rm_stats_")
     function.__doc__ = f"Call {name}; scratch is caller-sized workspace copied for this call."
