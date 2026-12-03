@@ -40,7 +40,8 @@ PROTOTYPES = {
     "fisher_exact": "table:t alternative:e out:r",
     "fisher_conditional_odds_ratio": "table:t out:o",
     "fisher_odds_ratio_interval": "table:t confidence:v alternative:e out:p",
-    "mann_whitney": "x:i x_len:n y:i y_len:n alternative:e method:e continuity:e scratch:s scratch_len:n out:r",
+    "mann_whitney": ("x:i x_len:n y:i y_len:n alternative:e method:e continuity:e "
+                     "scratch:s scratch_len:n out:r"),
     "mean": "data:i data_len:n out:o",
     "variance": "data:i data_len:n bias:e out:o",
     "skewness": "data:i data_len:n bias:e out:o",
@@ -66,7 +67,8 @@ PROTOTYPES = {
     "mad_normal": "data:s data_len:n scratch:s scratch_len:n out:o",
     "sn": "data:i data_len:n scratch:s scratch_len:n out:o",
     "qn": "data:i data_len:n scratch:s scratch_len:n out:o",
-    "wilcoxon": "data:i data_len:n zero:e alternative:e method:e continuity:e scratch:s scratch_len:n out:r",
+    "wilcoxon": ("data:i data_len:n zero:e alternative:e method:e continuity:e "
+                 "scratch:s scratch_len:n out:r"),
 }
 
 
