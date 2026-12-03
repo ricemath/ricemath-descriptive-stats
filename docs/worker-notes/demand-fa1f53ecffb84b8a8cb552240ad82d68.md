@@ -1,0 +1,1 @@
+- 18:27Z Start: gate red with 'no space left on device' in Go link (/tmp tmpfs 100% full). Checking whether the cause is the environment or the code; perl part 3 files already exist from the previous commit.
