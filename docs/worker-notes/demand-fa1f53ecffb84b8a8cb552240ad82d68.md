@@ -4,3 +4,4 @@ Why: part 3 of the Perl binding; same table-driven design as part 2.
 - 2026-12-03T18:15:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-fa1f53ecffb84b8a8cb552240ad82d68.md.
 - tests pass (15393). next: perltidy/perlcritic, gate, commit.
 - 2026-12-03T18:17:58Z launcher: no commit for 61 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-fa1f53ecffb84b8a8cb552240ad82d68.md, perl/MANIFEST, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/02-part2.t, perl/t/03-part3.t.
+- 2026-12-03T18:18:59Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: docs/worker-notes/demand-fa1f53ecffb84b8a8cb552240ad82d68.md, perl/MANIFEST, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/02-part2.t, perl/t/03-part3.t.
