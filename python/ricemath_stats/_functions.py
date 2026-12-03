@@ -1,7 +1,7 @@
 """Table-driven public functions; sequences are copied into per-call C storage."""
 
 import ctypes as ct
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
@@ -35,8 +35,27 @@ def _factory(name: str, params: list) -> Callable:
     inputs = [
         (p, kind) for p, kind in params if not p.endswith("_len") and p not in ("out", "detail")
     ]
-    signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p, _ in inputs])
     result_type = dict(params)["out"]._type_
+    annotation = (
+        float
+        if result_type in (ct.c_double, ct.c_float)
+        else (TestResult if hasattr(result_type, "statistic") else Interval)
+    )
+    parameters = [
+        Parameter(
+            p,
+            Parameter.POSITIONAL_OR_KEYWORD,
+            annotation=(
+                Sequence[float]
+                if isinstance(k._type_, type)
+                else float
+                if k in (ct.c_float, ct.c_double)
+                else int
+            ),
+        )
+        for p, k in inputs
+    ]
+    signature = Signature(parameters, return_annotation=annotation)
 
     def function(*args: object, **kwargs: object) -> object:
         values = signature.bind(*args, **kwargs).arguments
@@ -67,6 +86,7 @@ def _factory(name: str, params: list) -> Callable:
 
     function.__name__ = name.removeprefix("rm_stats_")
     function.__doc__ = f"Call {name}; scratch is caller-sized workspace copied for this call."
+    function.__annotations__ = {p.name: p.annotation for p in parameters} | {"return": annotation}
     function.__signature__ = signature
     return function
 
