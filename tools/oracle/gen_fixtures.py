@@ -17,15 +17,18 @@ import multiprocessing
 import platform
 import sys
 import warnings
-from collections.abc import Callable
 from fractions import Fraction as Fr
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import mpmath as mp
 import numpy as np
 import scipy
 from scipy import stats
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
 
 
 def _load_formulas() -> ModuleType:
