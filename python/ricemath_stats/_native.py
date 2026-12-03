@@ -44,18 +44,14 @@ PROTOTYPES = {
         "x:i x_len:n y:i y_len:n alternative:e method:e continuity:e scratch:s scratch_len:n out:r"
     ),
     "mean": "data:i data_len:n out:o",
-    "variance": "data:i data_len:n bias:e out:o",
-    "skewness": "data:i data_len:n bias:e out:o",
-    "kurtosis": "data:i data_len:n bias:e out:o",
-    "weighted_mean": "data:i data_len:n weights:i weights_len:n out:o",
-    "weighted_variance": "data:i data_len:n weights:i weights_len:n out:o",
-    "weighted_variance_frequency": "data:i data_len:n weights:i weights_len:n out:o",
-    "weighted_variance_reliability": "data:i data_len:n weights:i weights_len:n out:o",
+    "variance skewness kurtosis": "data:i data_len:n bias:e out:o",
+    (
+        "weighted_mean weighted_variance weighted_variance_frequency weighted_variance_reliability"
+    ): "data:i data_len:n weights:i weights_len:n out:o",
     "sort_values": "data:s data_len:n",
     "median": "data:s data_len:n out:o",
     "rank": "data:i data_len:n method:e order:j order_len:n out_len:n out:o",
-    "trimmed_mean": "data:s data_len:n proportion:v out:o",
-    "winsorized_mean": "data:s data_len:n proportion:v out:o",
+    "trimmed_mean winsorized_mean": "data:s data_len:n proportion:v out:o",
     "hodges_lehmann": "data:i data_len:n scratch:s scratch_len:n out:o",
     "hodges_lehmann_shift": "x:i x_len:n y:i y_len:n scratch:s scratch_len:n out:o",
     "quantile": "data:s data_len:n p:v kind:e out:o",
@@ -64,10 +60,8 @@ PROTOTYPES = {
     "weighted_quantile": "data:s data_len:n weights:s weights_len:n p:v out:o",
     "weighted_quantile_sorted": "sorted:i sorted_len:n weights:i weights_len:n p:v out:o",
     "weighted_median": "data:s data_len:n weights:s weights_len:n out:o",
-    "mad": "data:s data_len:n scratch:s scratch_len:n out:o",
-    "mad_normal": "data:s data_len:n scratch:s scratch_len:n out:o",
-    "sn": "data:i data_len:n scratch:s scratch_len:n out:o",
-    "qn": "data:i data_len:n scratch:s scratch_len:n out:o",
+    "mad mad_normal": "data:s data_len:n scratch:s scratch_len:n out:o",
+    "sn qn": "data:i data_len:n scratch:s scratch_len:n out:o",
     "wilcoxon": (
         "data:i data_len:n zero:e alternative:e method:e continuity:e scratch:s scratch_len:n out:r"
     ),
@@ -76,7 +70,7 @@ PROTOTYPES = {
 
 def _prototypes() -> dict:
     out = {}
-    for name, text in PROTOTYPES.items():
+    for name, text in ((n, text) for names, text in PROTOTYPES.items() for n in names.split()):
         for suffix, scalar, result, interval in (
             ("", ct.c_double, TestResult, Interval),
             ("_f32", ct.c_float, TestResultF32, IntervalF32),
