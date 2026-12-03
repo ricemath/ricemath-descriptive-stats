@@ -2,7 +2,6 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
-use core::mem::size_of;
 use ricemath_stats::{Alternative, Error, Float};
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -183,21 +182,14 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmStatsErrorDetail) -> 
 /// Double-precision statistic and unitless p-value.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct RmStatsTestResult {
+pub struct RmStatsTestResult<T = f64> {
     /// Unitless correlation coefficient.
-    pub statistic: f64,
+    pub statistic: T,
     /// Unitless p-value.
-    pub p_value: f64,
+    pub p_value: T,
 }
 /// Single-precision statistic and unitless p-value.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct RmStatsTestResultF32 {
-    /// Unitless correlation coefficient.
-    pub statistic: f32,
-    /// Unitless p-value.
-    pub p_value: f32,
-}
+pub type RmStatsTestResultF32 = RmStatsTestResult<f32>;
 macro_rules! abi {
     ($t:ty, input) => { *const $t }; ($t:ty, len) => { usize }; ($t:ty, option) => { i32 }; (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
 }
@@ -226,11 +218,8 @@ macro_rules! export {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($($p: abi!(f64, $kind),)* detail: *mut RmStatsErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
-                // SAFETY: nulls were checked and the caller guarantees valid input slices.
-                let (out, value) = unsafe { $body($($p,)* &[ $(names!($p, $kind)),* ]) }?;
-                // SAFETY: caller guarantees a distinct writable output, checked nonnull.
-                unsafe { put(out, RmStatsTestResult { statistic: value.statistic, p_value: value.p_value }); }
-                Ok(())
+                // SAFETY: nulls were checked; caller guarantees valid, distinct buffers.
+                unsafe { $body($($p,)* &[ $(names!($p, $kind)),* ]) }
             });
             // SAFETY: caller guarantees writable detail or null.
             unsafe { finish(result, detail) }
@@ -243,36 +232,22 @@ macro_rules! export {
         pub unsafe extern "C" fn $name32($($p: abi!(f32, $kind),)* detail: *mut RmStatsErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 // SAFETY: nulls were checked and the caller guarantees valid input slices.
-                let (out, value) = unsafe { $body($($p,)* &[ $(names!($p, $kind)),* ]) }?;
-                // SAFETY: caller guarantees a distinct writable output, checked nonnull.
-                unsafe { put(out, RmStatsTestResultF32 { statistic: value.statistic, p_value: value.p_value }); }
-                Ok(())
+                unsafe { $body($($p,)* &[ $(names!($p, $kind)),* ]) }
             });
             // SAFETY: caller guarantees writable detail or null.
             unsafe { finish(result, detail) }
         }
     };
 }
-unsafe fn pearson<T: Float, R>(
+unsafe fn pearson<T: Float>(
     x: *const T,
     x_len: usize,
     y: *const T,
     y_len: usize,
     alternative: i32,
-    out: *mut R,
+    out: *mut RmStatsTestResult<T>,
     params: &[&[&str]],
-) -> Result<(*mut R, ricemath_stats::TestResult<T>), Fault> {
-    for (name, len) in [("x_len", x_len), ("y_len", y_len)] {
-        if len > usize::try_from(isize::MAX).unwrap_or(0) / size_of::<T>() {
-            return Err(fault_of(
-                &Error::InvalidInput {
-                    name,
-                    reason: "slice byte length exceeds isize::MAX",
-                },
-                params,
-            ));
-        }
-    }
+) -> Result<(), Fault> {
     // SAFETY: checked nonnull and byte length; caller guarantees valid input memory.
     let x = unsafe { core::slice::from_raw_parts(x, x_len) };
     // SAFETY: checked nonnull and byte length; caller guarantees valid input memory.
@@ -291,9 +266,19 @@ unsafe fn pearson<T: Float, R>(
             ));
         }
     };
-    ricemath_stats::correlation::pearson_test(x, y, alternative)
-        .map(|v| (out, v))
-        .map_err(|e| fault_of(&e, params))
+    let value = ricemath_stats::correlation::pearson_test(x, y, alternative)
+        .map_err(|e| fault_of(&e, params))?;
+    // SAFETY: caller guarantees a distinct writable output, checked nonnull.
+    unsafe {
+        put(
+            out,
+            RmStatsTestResult {
+                statistic: value.statistic,
+                p_value: value.p_value,
+            },
+        );
+    }
+    Ok(())
 }
 export!("Pearson correlation and p-value, both unitless.", rm_stats_pearson_test, rm_stats_pearson_test_f32, (x: input, x_len: len, y: input, y_len: len, alternative: option, out: output), pearson);
 
