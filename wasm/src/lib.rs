@@ -27,7 +27,7 @@ fn choice<E: Copy>(v: f64, values: &[E], name: &'static str, params: &[&[&str]])
 #[rustfmt::skip]
 fn count(v: f64) -> Result<usize, Fault> {
     if !(0.0..=16_777_216.0).contains(&v) { return Err(Fault::BadCall("invalid length")); }
-    v.to_string().parse().map_err(|_| Fault::BadCall("length must be an integer"))
+    if v == 0.0 { return Ok(0); } v.to_string().parse().map_err(|_| Fault::BadCall("length must be an integer"))
 }
 #[rustfmt::skip]
 struct Input<T> { x: Vec<T>, y: Vec<T>, options: Vec<f64>, table: [[u64; 2]; 2] }
@@ -60,8 +60,9 @@ fn workspace<T: Float>(function: u32, n: usize, m: usize, options: &[f64]) -> Re
         35 if options.get(2) == Some(&0.0) => n.checked_mul(n + 1).map(|v| (v / 4 + 1).max(n)),
         31 | 32 | 35 => Some(n),
         _ => Some(0),
-    }.filter(|v| *v <= LIMIT).ok_or(Fault::BadCall("workspace exceeds limit"))?;
-    Ok(vec![T::ZERO; need])
+    }.ok_or(Fault::BadCall("workspace size overflows"))?;
+    let mut scratch = Vec::new(); scratch.try_reserve_exact(need).map_err(|_| Fault::BadCall("workspace allocation failed"))?;
+    scratch.resize(need, T::ZERO); Ok(scratch)
 }
 type Params = &'static [&'static [&'static str]];
 #[rustfmt::skip]
