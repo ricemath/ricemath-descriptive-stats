@@ -104,15 +104,13 @@ def test_interface() -> None:
 
 def test_missing_library(tmp_path: Path) -> None:
     """Given an absent explicit library, when imported, then loading fails with both paths."""
-    missing = str(tmp_path / "absent.so")
+    path = str(tmp_path / "absent.so")
     with pytest.raises(subprocess.CalledProcessError) as caught:
         subprocess.check_output(
             [sys.executable, "-c", "import ricemath_stats"],
-            env=os.environ | {"RICEMATH_STATS_LIB": missing},
+            env=os.environ | {"RICEMATH_STATS_LIB": path},
             stderr=subprocess.STDOUT,
             text=True,
             timeout=5,
         )
-    assert all(
-        s in caught.value.stdout for s in ("LibraryNotFoundError", missing, "target/release")
-    )
+    assert all(s in caught.value.stdout for s in ("LibraryNotFoundError", path, "target/release"))
