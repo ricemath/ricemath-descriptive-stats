@@ -11,3 +11,4 @@ Corrected missing-module simulation to affect -c only (not the separate exceptio
 MakeMaker metadata check found META_MERGE duplicated MIT; changed to META_ADD and verified exactly mit/apache_2_0 plus required runtime/test dependencies. Full gate now running Go checks.
 Full gate stopped at existing Go staticcheck: its HOME cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE pointing under target/gate-cache; no gate logic changed for this environment issue.
 Rerun uses writable tool caches; all implementation files remain within the packet file list. Net change remains below 400 lines, with six new dist files plus the required worker record.
+Writable-cache rerun has reached Go staticcheck again after all Rust/native checks passed. Perl lint and dist checks remain green; awaiting the complete gate result.
