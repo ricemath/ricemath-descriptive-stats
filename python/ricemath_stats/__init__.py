@@ -2,15 +2,9 @@
 
 from . import _errors, _functions, _native
 
+_types = {"TestResult", "Interval", "Alternative", "Bias", "Method"}
 for _module in (_errors, _functions):
-    globals().update(
-        {
-            n: v
-            for n, v in vars(_module).items()
-            if n.endswith("Error")
-            or n in ("TestResult", "Interval", "Alternative", "Bias", "Method")
-        }
-    )
+    globals().update({n: v for n, v in vars(_module).items() if n.endswith("Error") or n in _types})
 LibraryNotFoundError = _native.LibraryNotFoundError
 __all__ = list(_functions.FUNCTIONS)
 globals().update(_functions.FUNCTIONS)

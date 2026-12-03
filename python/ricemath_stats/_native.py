@@ -30,7 +30,7 @@ TestResultF32 = _result("TestResultF32", ct.c_float, ("statistic", "p_value"))
 Interval = _result("Interval", ct.c_double, ("lower", "upper"))
 IntervalF32 = _result("IntervalF32", ct.c_float, ("lower", "upper"))
 # Argument kinds follow the C export order; slices expand to pointer and length.
-PROTOTYPES = {
+_EXPORTS = {
     "pearson_test": "x:i x_len:n y:i y_len:n alternative:e out:r",
     "spearman_test": "x:i x_len:n y:i y_len:n alternative:e scratch:s scratch_len:n out:r",
     "pearson": "x:i x_len:n y:i y_len:n out:o",
@@ -68,32 +68,27 @@ PROTOTYPES = {
 }
 
 
-def _prototypes() -> dict:
-    out = {}
-    for name, text in ((n, text) for names, text in PROTOTYPES.items() for n in names.split()):
-        for suffix, scalar, result, interval in (
-            ("", ct.c_double, TestResult, Interval),
-            ("_f32", ct.c_float, TestResultF32, IntervalF32),
-        ):
-            pointer = ct.POINTER(scalar)
-            kinds = {"i": pointer, "s": pointer, "o": pointer}
-            kinds |= {"n": ct.c_size_t, "e": ct.c_int32, "v": scalar}
-            kinds |= {"j": ct.POINTER(ct.c_size_t), "t": ct.POINTER(ct.c_uint64)}
-            kinds |= {"r": ct.POINTER(result), "p": ct.POINTER(interval)}
-            params = [(p, kinds[k]) for p, k in (v.split(":") for v in text.split())]
-            out["rm_stats_" + name + suffix] = (
-                ct.c_int32,
-                [*params, ("detail", ct.POINTER(ErrorDetail))],
-            )
-    out.update(
-        rm_stats_error_kind=(ct.c_int32, [("code", ct.c_int32)]),
-        rm_stats_error_kind_name=(ct.c_char_p, [("code", ct.c_int32)]),
-        rm_stats_version=(ct.c_char_p, []),
-    )
-    return out
-
-
-PROTOTYPES = _prototypes()
+PROTOTYPES = {}
+for name, text in ((n, text) for names, text in _EXPORTS.items() for n in names.split()):
+    for suffix, scalar, result, interval in (
+        ("", ct.c_double, TestResult, Interval),
+        ("_f32", ct.c_float, TestResultF32, IntervalF32),
+    ):
+        pointer = ct.POINTER(scalar)
+        kinds = {"i": pointer, "s": pointer, "o": pointer}
+        kinds |= {"n": ct.c_size_t, "e": ct.c_int32, "v": scalar}
+        kinds |= {"j": ct.POINTER(ct.c_size_t), "t": ct.POINTER(ct.c_uint64)}
+        kinds |= {"r": ct.POINTER(result), "p": ct.POINTER(interval)}
+        params = [(p, kinds[k]) for p, k in (v.split(":") for v in text.split())]
+        PROTOTYPES["rm_stats_" + name + suffix] = (
+            ct.c_int32,
+            [*params, ("detail", ct.POINTER(ErrorDetail))],
+        )
+PROTOTYPES.update(
+    rm_stats_error_kind=(ct.c_int32, [("code", ct.c_int32)]),
+    rm_stats_error_kind_name=(ct.c_char_p, [("code", ct.c_int32)]),
+    rm_stats_version=(ct.c_char_p, []),
+)
 
 
 def load() -> ct.CDLL:
