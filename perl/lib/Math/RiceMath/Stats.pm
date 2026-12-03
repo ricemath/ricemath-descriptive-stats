@@ -10,36 +10,36 @@ our $VERSION = q{0.1.0};
 our @EXPORT_OK;
 use Math::RiceMath::Stats::FFI;
 my @table = (
-    'pearson_test x y alternative',
-    'spearman_test x y alternative scratch',
-    'pearson x y',
-    'spearman x y scratch',
-    'kendall_tau_b x y',
-    'kendall_tau_b_merge x y scratch',
-    'fisher_exact table alternative',
-    'fisher_conditional_odds_ratio table',
-    'fisher_odds_ratio_interval table confidence alternative',
-    'mann_whitney x y alternative method continuity scratch',
-    'mean data',
-    'variance data bias',
-    'skewness data bias',
-    'kurtosis data bias',
-    'weighted_mean data weights',
-    'weighted_variance data weights',
-    'weighted_variance_frequency data weights',
-    'weighted_variance_reliability data weights',
+    'pearson_test rm_stats_pearson_test x y alternative',
+    'spearman_test rm_stats_spearman_test x y alternative scratch',
+    'pearson rm_stats_pearson x y',
+    'spearman rm_stats_spearman x y scratch',
+    'kendall_tau_b rm_stats_kendall_tau_b x y',
+    'kendall_tau_b_merge rm_stats_kendall_tau_b_merge x y scratch',
+    'fisher_exact rm_stats_fisher_exact table alternative',
+    'fisher_conditional_odds_ratio rm_stats_fisher_conditional_odds_ratio table',
+    'fisher_odds_ratio_interval rm_stats_fisher_odds_ratio_interval table confidence alternative',
+    'mann_whitney rm_stats_mann_whitney x y alternative method continuity scratch',
+    'mean rm_stats_mean data',
+    'variance rm_stats_variance data bias',
+    'skewness rm_stats_skewness data bias',
+    'kurtosis rm_stats_kurtosis data bias',
+    'weighted_mean rm_stats_weighted_mean data weights',
+    'weighted_variance rm_stats_weighted_variance data weights',
+    'weighted_variance_frequency rm_stats_weighted_variance_frequency data weights',
+    'weighted_variance_reliability rm_stats_weighted_variance_reliability data weights',
 );
 
 for my $row (@table) {
-    my ( $name, @args ) = split /\s+/xms, $row;
+    my ( $name, $cname, @args ) = split /\s+/xms, $row;
     for my $single ( 0, 1 ) {
         my $public = $name . ( $single ? '_f32' : '' );
         push @EXPORT_OK, $public;
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public functions.
         my $bound;
         *{$public} = sub {
-            $bound
-                //= Math::RiceMath::Stats::FFI::binding( 'rm_stats_' . $public, \@args, $single );
+            $bound //= Math::RiceMath::Stats::FFI::binding( $cname . ( $single ? '_f32' : '' ),
+                \@args, $single );
             return $bound->(@_);
         };
     }
