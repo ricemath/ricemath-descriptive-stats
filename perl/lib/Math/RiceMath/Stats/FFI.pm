@@ -7,9 +7,8 @@ use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
 use Math::RiceMath::Stats::Error;
-{
 
-    package Math::RiceMath::Stats::FFI::Detail;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records belong to the internal loader.
+package Math::RiceMath::Stats::FFI::Detail {    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records belong to the internal loader.
     use FFI::Platypus::Record;
     record_layout_1(
         qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value),
@@ -17,27 +16,23 @@ use Math::RiceMath::Stats::Error;
         'string(128)' => 'reason'
     );
 }
-{
 
-    package Math::RiceMath::Stats::FFI::Test;      ## no critic (Modules::ProhibitMultiplePackages) -- ABI records belong to the internal loader.
+package Math::RiceMath::Stats::FFI::Test {    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records belong to the internal loader.
     use FFI::Platypus::Record;
     record_layout_1(qw(double statistic double p_value));
 }
-{
 
-    package Math::RiceMath::Stats::FFI::TestF32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records belong to the internal loader.
+package Math::RiceMath::Stats::FFI::TestF32 {    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records belong to the internal loader.
     use FFI::Platypus::Record;
     record_layout_1(qw(float statistic float p_value));
 }
-{
 
-    package Math::RiceMath::Stats::FFI::Interval;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records belong to the internal loader.
+package Math::RiceMath::Stats::FFI::Interval {    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records belong to the internal loader.
     use FFI::Platypus::Record;
     record_layout_1(qw(double lower double upper));
 }
-{
 
-    package Math::RiceMath::Stats::FFI::IntervalF32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records belong to the internal loader.
+package Math::RiceMath::Stats::FFI::IntervalF32 {    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records belong to the internal loader.
     use FFI::Platypus::Record;
     record_layout_1(qw(float lower float upper));
 }
