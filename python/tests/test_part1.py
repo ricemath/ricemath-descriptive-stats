@@ -90,11 +90,12 @@ def test_interface() -> None:
     signatures = {
         n.name: [p.arg for p in n.args.args] for n in tree.body if isinstance(n, ast.FunctionDef)
     }
-    for option in (stats.Alternative, stats.Bias, stats.Method):
+    for option in (_functions.Alternative, _functions.Bias, _functions.Method):
         assert [int(v) for v in option] == list(range(len(option)))
     for name in stats.__all__:
         function = getattr(stats, name)
-        assert function.__name__ == name and function.__doc__
+        assert function.__name__ == name
+        assert function.__doc__
         assert list(function.__annotations__) == [*signatures[name], "return"]
         assert inspect.signature(function) == function.__signature__
         assert list(inspect.signature(function).parameters) == signatures[name]
