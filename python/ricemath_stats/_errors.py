@@ -29,4 +29,4 @@ def check(code: int, detail: ErrorDetail) -> None:
     """Raise the corresponding error for a nonzero C status."""
     if code:
         classes = [InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError]
-        raise classes[LIB.rm_stats_error_kind(code) - 1](code, detail)
+        raise classes[(code & 255) - 1 if 1 <= code & 255 <= 5 else 4](code, detail)
