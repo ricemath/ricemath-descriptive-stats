@@ -9,3 +9,5 @@ Initial edge harness exposed a PATH dependency in the harness find wrapper; corr
 Missing-Test2 compile handling now skips only the named missing-module diagnostics; an injected unrelated syntax error still fails. Full gate passed Rust workspace tests and is progressing through no_std and downstream checks.
 Corrected missing-module simulation to affect -c only (not the separate exception scanner); missing Test2/FFI/perlcritic now passes and unrelated Perl syntax errors remain fatal.
 MakeMaker metadata check found META_MERGE duplicated MIT; changed to META_ADD and verified exactly mit/apache_2_0 plus required runtime/test dependencies. Full gate now running Go checks.
+Full gate stopped at existing Go staticcheck: its HOME cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE pointing under target/gate-cache; no gate logic changed for this environment issue.
+Rerun uses writable tool caches; all implementation files remain within the packet file list. Net change remains below 400 lines, with six new dist files plus the required worker record.
