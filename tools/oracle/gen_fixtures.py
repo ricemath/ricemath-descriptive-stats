@@ -54,6 +54,9 @@ ALTS = ["two-sided", "less", "greater"]
 ZEROS = ["wilcox", "pratt", "zsplit"]
 P_GRID = [0.0, 1e-300, 0.01, 0.1, 0.25, 0.3, 0.5, 0.7, 0.75, 0.9, 0.99, 1.0 - 2.0**-53, 1.0]
 PROPS = [0.0, 0.1, 0.2, 0.25, 0.3, 0.45, 0.49]
+# Argument names of the expected InvalidInput errors.
+ARG_DATA, ARG_P, ARG_WEIGHTS, ARG_PROPORTION = "data", "p", "weights", "proportion"
+ARG_TABLE, ARG_X, ARG_Y = "table", "x", "y"
 
 # k per function (PLAN.md design point C9).
 K = {"sort_values": 16, "median": 16, "rank": 16, "quantile": 16, "quantile_sorted": 16,
@@ -287,6 +290,11 @@ def run(fun: str, data: list[list[float]], a: list[float], digits: int) -> Resul
         return _weighted(fun, data[0], data[1])
     if fun in ("trimmed_mean", "winsorized_mean", "hodges_lehmann"):
         return _location(fun, data[0], a)
+    return _run_tests(fun, data, a, digits)
+
+
+def _run_tests(fun: str, data: list[list[float]], a: list[float], digits: int) -> Result:
+    """Route O, route S and route X of the scale, test and correlation functions."""
     if fun in ("mad", "mad_normal", "sn", "qn"):
         return _scale(fun, data[0])
     if fun == "mann_whitney":
@@ -320,7 +328,7 @@ def _order(fun: str, data: list[float], a: list[float]) -> Result:
 def _quantile(fun: str, data: list[float], a: list[float]) -> Result:
     x = fm.check_data(data, 1)
     if fun == "quantile_sorted" and x != sorted(x):
-        raise fm.InvalidError("data")
+        raise fm.InvalidError(ARG_DATA)
     r = Result()
     big = max_abs(data)
     if fun == "iqr":
@@ -335,7 +343,7 @@ def _quantile(fun: str, data: list[float], a: list[float]) -> Result:
         return r
     p, kind = a[0], int(a[1])
     if not (math.isfinite(p) and 0 <= p <= 1):
-        raise fm.InvalidError("p")
+        raise fm.InvalidError(ARG_P)
     pf = Fr(p)
     r.add("-", fm.quantile_o(x, pf, kind), fm.quantile_s(x, pf, kind),
           big + q_slope(x, pf, kind),
@@ -365,10 +373,10 @@ def _moment(fun: str, data: list[float], a: list[float]) -> Result:
 def _weighted(fun: str, data: list[float], weights: list[float]) -> Result:
     x = fm.check_data(data, 1)
     if len(weights) != len(data) or not all(math.isfinite(v) and v >= 0 for v in weights):
-        raise fm.InvalidError("weights")
+        raise fm.InvalidError(ARG_WEIGHTS)
     w = fm.exact(weights)
     if sum(w) <= 0:
-        raise fm.InvalidError("weights")
+        raise fm.InvalidError(ARG_WEIGHTS)
     o = fm.weighted_o(fun, x, w)
     s = fm.weighted_s(fun, x, w)
     scale = cond(mp_weighted(fun), [mp_list(data), mp_list(weights)])
@@ -395,7 +403,7 @@ def _location(fun: str, data: list[float], a: list[float]) -> Result:
         return r
     prop = a[0]
     if not (math.isfinite(prop) and 0 <= prop < 0.5):
-        raise fm.InvalidError("proportion")
+        raise fm.InvalidError(ARG_PROPORTION)
     pf = Fr(prop)
     if fun == "trimmed_mean":
         r.add("-", fm.trimmed_o(x, pf), fm.trimmed_s(x, pf), big,
@@ -475,7 +483,7 @@ def _fisher(a: list[float], digits: int) -> Result:
     table = [int(v) for v in a[:4]]
     alt = int(a[4])
     if sum(table) >= 2**digits:
-        raise fm.InvalidError("table")
+        raise fm.InvalidError(ARG_TABLE)
     odds_o, po, lsum = fm.fisher(table, alt, "O")
     odds_s, ps, _ = fm.fisher(table, alt, "S")
     t2 = [[table[0], table[1]], [table[2], table[3]]]
