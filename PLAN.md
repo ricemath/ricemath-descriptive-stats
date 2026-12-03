@@ -142,6 +142,7 @@ the fixture bound, and the method used. The owner then decides on a new generato
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 | C-LIBRARY-1 to -7 | `capi/`: 36 statistical functions (72 precision entry points and 3 helpers), C header, static/shared libraries, replay and thread tests, document and checked example | RELEASE-0-1-DRY-RUN | done |
 | STATS-WASM-1 to -4 | `wasm/`: numbered module ABI, JavaScript wrapper, gate replay and type check, `docs/wasm.md` and checked Node example (not published) | C-LIBRARY-1 to -7 | done |
+| STATS-PYTHON-1 to -4 | `python/`: ctypes package, both precisions, fixture replay and thread tests, `docs/python.md` and checked example (not published, no wheel) | C-LIBRARY-1 to -7 | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the eight
 rows without a dependency run in parallel without conflicts.
