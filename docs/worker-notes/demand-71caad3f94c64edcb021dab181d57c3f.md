@@ -12,3 +12,4 @@ MakeMaker metadata check found META_MERGE duplicated MIT; changed to META_ADD an
 Full gate stopped at existing Go staticcheck: its HOME cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE pointing under target/gate-cache; no gate logic changed for this environment issue.
 Rerun uses writable tool caches; all implementation files remain within the packet file list. Net change remains below 400 lines, with six new dist files plus the required worker record.
 Writable-cache rerun has reached Go staticcheck again after all Rust/native checks passed. Perl lint and dist checks remain green; awaiting the complete gate result.
+Go staticcheck and golangci-lint completed with 0 issues using writable caches; race tests/benchmarks are still running. No further implementation changes needed.
