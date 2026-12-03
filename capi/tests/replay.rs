@@ -64,109 +64,53 @@ fn alt_code(s: &str) -> f64 {
         _ => 0.0,
     }
 }
+#[rustfmt::skip]
 fn rows() -> Check<Vec<Row>> {
     let mut samples: HashMap<&str, Vec<f64>> = HashMap::new();
     let mut sample_count = 0;
-    for line in include_str!("../../tests/fixtures/samples.tsv")
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-        .skip(1)
-    {
+    for line in include_str!("../../tests/fixtures/samples.tsv").lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
-        samples
-            .entry(at(&f, 0))
-            .or_default()
-            .push(number(at(&f, 2)));
+        samples.entry(at(&f, 0)).or_default().push(number(at(&f, 2)));
         sample_count += 1;
     }
-    writeln!(
-        std::io::stdout().lock(),
-        "samples.tsv: {sample_count} values"
-    )
-    .map_err(|e| e.to_string())?;
+    writeln!(std::io::stdout().lock(), "samples.tsv: {sample_count} values").map_err(|e| e.to_string())?;
     let mut out = Vec::new();
-    for (single, text) in [
-        (false, include_str!("../../tests/fixtures/values.tsv")),
-        (true, include_str!("../../tests/fixtures/values_f32.tsv")),
-    ] {
-        for (i, line) in text
-            .lines()
-            .filter(|l| !l.starts_with('#'))
-            .skip(1)
-            .enumerate()
-        {
+    for (single, text) in [(false, include_str!("../../tests/fixtures/values.tsv")), (true, include_str!("../../tests/fixtures/values_f32.tsv"))] {
+        for (i, line) in text.lines().filter(|l| !l.starts_with('#')).skip(1).enumerate() {
             let f: Vec<_> = line.split('\t').collect();
-            let mut r = Row::new(
-                at(&f, 0),
-                format!("values f32={single} row {} {}", i + 1, at(&f, 1)),
-                single,
-            );
+            let mut r = Row::new(at(&f, 0), format!("values f32={single} row {} {}", i + 1, at(&f, 1)), single);
             let names = at(&f, 1).split('/').next().unwrap_or("-");
             let mut slices = names.split('+').map(|n| {
-                if n == "empty" || n == "-" {
-                    Ok(Vec::new())
-                } else {
-                    samples
-                        .get(n)
-                        .cloned()
-                        .ok_or_else(|| format!("unknown sample {n}"))
-                }
+                if n == "empty" || n == "-" { Ok(Vec::new()) }
+                else { samples.get(n).cloned().ok_or_else(|| format!("unknown sample {n}")) }
             });
             r.x = slices.next().transpose()?.unwrap_or_default();
             r.y = slices.next().transpose()?.unwrap_or_default();
             r.args = core::array::from_fn(|j| number(at(&f, j + 2)));
             if r.function == "fisher_exact" {
-                r.table = [
-                    [integer(r.args[0])?, integer(r.args[1])?],
-                    [integer(r.args[2])?, integer(r.args[3])?],
-                ];
+                r.table = [[integer(r.args[0])?, integer(r.args[1])?], [integer(r.args[2])?, integer(r.args[3])?]];
                 r.args[0] = r.args[4];
             }
             out.push(r);
         }
     }
     macro_rules! data { ($($name:literal),*) => { [$(($name, include_str!(concat!("../../tests/data/", $name, ".tsv")), include_str!(concat!("../../tests/data/", $name, "_f32.tsv")))),*] }; }
-    for (name, double, single) in data!(
-        "correlation_tests",
-        "hl_shift",
-        "kendall_merge",
-        "odds_ratio",
-        "weighted_quantile",
-        "weighted_variance"
-    ) {
+    for (name, double, single) in data!("correlation_tests", "hl_shift", "kendall_merge", "odds_ratio", "weighted_quantile", "weighted_variance") {
         for (single, text) in [(false, double), (true, single)] {
             for (i, line) in text.lines().filter(|l| !l.starts_with('#')).enumerate() {
                 let f: Vec<_> = line.split('\t').collect();
-                let mut r = Row::new(
-                    at(&f, 0),
-                    format!("{name} f32={single} row {}", i + 1),
-                    single,
-                );
+                let mut r = Row::new(at(&f, 0), format!("{name} f32={single} row {}", i + 1), single);
                 if name == "odds_ratio" {
-                    r.table = [
-                        [
-                            at(&f, 1).parse().map_err(|_| "cell")?,
-                            at(&f, 2).parse().map_err(|_| "cell")?,
-                        ],
-                        [
-                            at(&f, 3).parse().map_err(|_| "cell")?,
-                            at(&f, 4).parse().map_err(|_| "cell")?,
-                        ],
-                    ];
-                    r.args[0] = number(at(&f, 5));
-                    r.args[1] = alt_code(at(&f, 6));
+                    r.table = [[at(&f, 1).parse().map_err(|_| "cell")?, at(&f, 2).parse().map_err(|_| "cell")?],
+                        [at(&f, 3).parse().map_err(|_| "cell")?, at(&f, 4).parse().map_err(|_| "cell")?]];
+                    r.args[0] = number(at(&f, 5)); r.args[1] = alt_code(at(&f, 6));
                 } else {
                     let offset = usize::from(name == "correlation_tests");
-                    r.x = numbers(at(&f, 1 + offset));
-                    r.y = numbers(at(&f, 2 + offset));
-                    if offset == 1 {
-                        r.args[0] = alt_code(at(&f, 1));
-                    }
+                    r.x = numbers(at(&f, 1 + offset)); r.y = numbers(at(&f, 2 + offset));
+                    if offset == 1 { r.args[0] = alt_code(at(&f, 1)); }
                     if matches!(name, "correlation_tests" | "hl_shift" | "kendall_merge") {
                         r.room = Some(at(&f, 3 + offset).parse().map_err(|_| "scratch length")?);
-                    } else if name == "weighted_quantile" {
-                        r.args[0] = number(at(&f, 3));
-                    }
+                    } else if name == "weighted_quantile" { r.args[0] = number(at(&f, 3)); }
                 }
                 out.push(r);
             }
@@ -219,12 +163,12 @@ struct Snapshot {
     detail: c::RmStatsErrorDetail,
 }
 fn compare(
-    core: Result<Vec<u64>, Error>,
+    expected: Result<Vec<u64>, Error>,
     got: Snapshot,
     before: Vec<u64>,
     positions: &[(&str, i32)],
 ) -> Check<Snapshot> {
-    let (code, field, bits) = match core {
+    let (code, field, bits) = match expected {
         Ok(bits) => (0, "", bits),
         Err(Error::NoValue { .. }) => (2, "", before),
         Err(Error::InvalidInput { name, .. }) => {
