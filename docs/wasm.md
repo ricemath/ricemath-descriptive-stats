@@ -6,7 +6,7 @@
 |---|---|
 | 1: numbered module ABI | Implemented |
 | 2: JavaScript wrapper | done |
-| 3: gate replay and type checks | Pending |
+| 3: gate replay and type checks | Implemented |
 | 4: wrapper guide and example | Pending |
 
 ## Module ABI
@@ -203,3 +203,20 @@ for (const source of [padded.subarray(8,-8), bytes.buffer.slice(bytes.byteOffset
 console.log('PASS: 72 member calls, errors, declaration parity, memory growth, load sources');
 JS
 ```
+
+## Tests and proof of equal bits
+
+The gate builds the module when Node and `wasm32-unknown-unknown` are installed.
+`wasm/tests/check-types.mjs` checks the JavaScript value exports, declaration
+members, and private dependency-free package. `wasm/examples/fixture_results.rs`
+replays the fixture inputs natively and writes `R` records followed by `END`.
+`wasm/tests/replay.mjs` replays those records under Node, checking status, error
+field, and every result bit, including NaN bits. It also checks function coverage,
+row counts, absent module imports, and three named members against packed calls.
+The shared native/WebAssembly boundary writes a canonical positive quiet NaN for
+any successful NaN result; the replay comparator never normalizes result bits.
+Exact Mann–Whitney counts convert directly from bounded integer halves, so a
+32-bit address space does not reduce the statistical count limit.
+
+Run `nice -n 10 tools/gate.sh`. Without Node or the target, the WebAssembly step
+prints `SKIPPED:`; the remaining gate checks still run.
