@@ -115,9 +115,4 @@ __END__
 
 Math::RiceMath::Stats::FFI - Internal library loader and ABI records
 
-=head1 DESCRIPTION
-
-Uses RICEMATH_STATS_LIB when set, otherwise the repository release library.
-Creates independent output and error records for each invocation.
-
 =cut
