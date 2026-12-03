@@ -69,76 +69,56 @@ Options use C codes: alternative 0 two-sided, 1 less, 2 greater; bias 0 biased,
 
 =head2 pearson_test / pearson_test_f32 (x, y, alternative)
 
-Pearson coefficient and Student-t p-value.
 
 =head2 spearman_test / spearman_test_f32 (x, y, alternative, scratch)
 
-Spearman coefficient and Student-t p-value; scratch needs 3 * length(x).
 
 =head2 pearson / pearson_f32 (x, y)
 
-Pearson coefficient.
 
 =head2 spearman / spearman_f32 (x, y, scratch)
 
-Spearman coefficient; scratch needs 3 * length(x).
 
 =head2 kendall_tau_b / kendall_tau_b_f32 (x, y)
 
-Kendall tau-b coefficient.
 
 =head2 kendall_tau_b_merge / kendall_tau_b_merge_f32 (x, y, scratch)
 
-Merge-counting tau-b; scratch needs 3 * length(x).
 
 =head2 fisher_exact / fisher_exact_f32 (table, alternative)
 
-Sample odds ratio and Fisher exact p-value.
 
 =head2 fisher_conditional_odds_ratio / fisher_conditional_odds_ratio_f32 (table)
 
-Conditional odds ratio.
 
 =head2 fisher_odds_ratio_interval / fisher_odds_ratio_interval_f32 (table, confidence, alternative)
 
-Conditional odds ratio confidence interval.
 
 =head2 mann_whitney / mann_whitney_f32 (x, y, alternative, method, continuity, scratch)
 
-U of x and p-value. Scratch needs max(m+n, floor(m*n/2)+1) for exact tests,
-or m+n for asymptotic tests, where m and n are the sample lengths.
 
 =head2 mean / mean_f32 (data)
 
-Arithmetic mean.
 
 =head2 variance / variance_f32 (data, bias)
 
-Variance.
 
 =head2 skewness / skewness_f32 (data, bias)
 
-Skewness.
 
 =head2 kurtosis / kurtosis_f32 (data, bias)
 
-Excess kurtosis.
 
 =head2 weighted_mean / weighted_mean_f32 (data, weights)
 
-Weighted mean.
 
 =head2 weighted_variance / weighted_variance_f32 (data, weights)
 
-Biased weighted variance.
 
 =head2 weighted_variance_frequency / weighted_variance_frequency_f32 (data, weights)
 
-Variance corrected for frequency weights.
 
 =head2 weighted_variance_reliability / weighted_variance_reliability_f32 (data, weights)
-
-Variance corrected for reliability weights.
 
 =head1 ERRORS
 
