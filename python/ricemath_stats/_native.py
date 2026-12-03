@@ -23,10 +23,6 @@ def _result(name: str, scalar: type, fields: tuple[str, str]) -> type:
     return type(name, (ct.Structure,), {"_fields_": [(n, scalar) for n in fields]})
 
 
-TestResult = _result("TestResult", ct.c_double, ("statistic", "p_value"))
-TestResultF32 = _result("TestResultF32", ct.c_float, ("statistic", "p_value"))
-Interval = _result("Interval", ct.c_double, ("lower", "upper"))
-IntervalF32 = _result("IntervalF32", ct.c_float, ("lower", "upper"))
 # Argument kinds follow the C export order; slices expand to pointer and length.
 _W = "weighted_mean weighted_variance weighted_variance_frequency weighted_variance_reliability"
 _EXPORTS = {
@@ -66,10 +62,9 @@ _EXPORTS = {
 
 PROTOTYPES = {}
 for name, text in ((n, text) for names, text in _EXPORTS.items() for n in names.split()):
-    for suffix, scalar, result, interval in (
-        ("", ct.c_double, TestResult, Interval),
-        ("_f32", ct.c_float, TestResultF32, IntervalF32),
-    ):
+    for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
+        result = _result("TestResult" + suffix, scalar, ("statistic", "p_value"))
+        interval = _result("Interval" + suffix, scalar, ("lower", "upper"))
         pointer = ct.POINTER(scalar)
         kinds: dict[str, type] = {"i": pointer, "s": pointer, "o": pointer}
         kinds |= {"n": ct.c_size_t, "e": ct.c_int32, "v": scalar}
