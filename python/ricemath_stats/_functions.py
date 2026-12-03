@@ -19,9 +19,7 @@ Method = IntEnum("Method", {"EXACT": 0, "ASYMPTOTIC": 1})
 
 
 def _factory(name: str, params: list) -> Callable:
-    inputs = [
-        (p, kind) for p, kind in params if not p.endswith("_len") and p not in ("out", "detail")
-    ]
+    inputs = [(p, k) for p, k in params if not p.endswith("_len") and p not in ("out", "detail")]
     result_type = dict(params)["out"]._type_
     result_fields = {"statistic": TestResult, "lower": Interval}
     annotation = next((v for k, v in result_fields.items() if hasattr(result_type, k)), float)

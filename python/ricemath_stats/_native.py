@@ -80,10 +80,8 @@ for name, text in ((n, text) for names, text in _EXPORTS.items() for n in names.
         kinds |= {"j": ct.POINTER(ct.c_size_t), "t": ct.POINTER(ct.c_uint64)}
         kinds |= {"r": ct.POINTER(result), "p": ct.POINTER(interval)}
         params = [(p, kinds[k]) for p, k in (v.split(":") for v in text.split())]
-        PROTOTYPES["rm_stats_" + name + suffix] = (
-            ct.c_int32,
-            [*params, ("detail", ct.POINTER(ErrorDetail))],
-        )
+        params.append(("detail", ct.POINTER(ErrorDetail)))
+        PROTOTYPES["rm_stats_" + name + suffix] = ct.c_int32, params
 PROTOTYPES.update(
     rm_stats_error_kind=(ct.c_int32, [("code", ct.c_int32)]),
     rm_stats_error_kind_name=(ct.c_char_p, [("code", ct.c_int32)]),
