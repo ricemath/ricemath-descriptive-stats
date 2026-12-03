@@ -111,4 +111,20 @@ if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-end
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-stats-capi
+mkdir -p target/capi
+step "C library: header names equal the exported symbols"
+if have nm; then
+  grep -oE 'rm_stats_[a-z0-9_]+\(' capi/include/ricemath_stats.h | tr -d '(' | sort > target/capi/declared.txt
+  nm -D --defined-only target/release/libricemath_stats_capi.so | awk '{print $NF}' | grep '^rm_stats_' | sort > target/capi/exported.txt
+  diff -u target/capi/declared.txt target/capi/exported.txt
+fi
+step "C library: header is valid C99 and C++11"
+echo '#include "capi/include/ricemath_stats.h"' > target/capi/check.c
+if have cc; then cc -std=c99 -Wall -Wextra -Werror -pedantic -I . -fsyntax-only -x c target/capi/check.c; fi
+if have c++; then c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I . -fsyntax-only -x c++ target/capi/check.c; fi
+
 printf '\nGATE GREEN\n'
