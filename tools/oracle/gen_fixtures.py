@@ -535,13 +535,7 @@ def calls() -> list[tuple[str, list[str], list[float]]]:
     def add(fun: str, names: list[str], args: list[float]) -> None:
         out.append((fun, names, args))
 
-    for name in ["one", "three", "five", "ten", "ties", "negzero", "huge", "normal_a", *BAD]:
-        add("sort_values", [name], [])
-    for name in [*ORDER, "empty", *BAD]:
-        add("median", [name], [])
-    for name in ["one", "three", "ten", "ties", "negzero", "empty", *BAD]:
-        for t in range(5):
-            add("rank", [name], [float(t)])
+    _order_calls(add)
     _quantile_calls(add)
     _moment_calls(add)
     for name in ["w_int", "w_frac", "w_offset", "w_zero", "w_neg", "w_len"]:
@@ -549,14 +543,7 @@ def calls() -> list[tuple[str, list[str], list[float]]]:
             add(fun, [name + ".x", name + ".y"], [])
     for fun in ("weighted_mean", "weighted_variance"):
         add(fun, ["nan", "w_len.x"], [])
-    for fun in ("trimmed_mean", "winsorized_mean"):
-        for name in ["one", "two", "five", "ten", "ties", "normal_a", "skewed", "offset", "huge"]:
-            for prop in PROPS:
-                add(fun, [name], [prop])
-        for prop in [0.5, -0.1, float("nan")]:
-            add(fun, ["ten"], [prop])
-        add(fun, ["empty"], [0.1])
-        add(fun, ["nan"], [0.1])
+    _trim_calls(add)
     for name in [*ORDER, "normal_b", "empty", *BAD]:
         add("hodges_lehmann", [name], [])
     for fun in ("mad", "mad_normal", "sn", "qn"):
@@ -566,7 +553,40 @@ def calls() -> list[tuple[str, list[str], list[float]]]:
     return out
 
 
+def _order_calls(add: callable) -> None:
+    for name in ["one", "three", "five", "ten", "ties", "negzero", "huge", "normal_a", *BAD]:
+        add("sort_values", [name], [])
+    for name in [*ORDER, "empty", *BAD]:
+        add("median", [name], [])
+    for name in ["one", "three", "ten", "ties", "negzero", "empty", *BAD]:
+        for t in range(5):
+            add("rank", [name], [float(t)])
+
+
+def _trim_calls(add: callable) -> None:
+    for fun in ("trimmed_mean", "winsorized_mean"):
+        for name in ["one", "two", "five", "ten", "ties", "normal_a", "skewed", "offset", "huge"]:
+            for prop in PROPS:
+                add(fun, [name], [prop])
+        for prop in [0.5, -0.1, float("nan")]:
+            add(fun, ["ten"], [prop])
+        add(fun, ["empty"], [0.1])
+        add(fun, ["nan"], [0.1])
+
+
 def _quantile_calls(add: callable) -> None:
+    _quantile_grid(add)
+    for fun in ("quantile", "quantile_sorted"):
+        for p in [float("nan"), -0.25, 1.5, float("inf")]:
+            add(fun, ["sorted_ten"], [p, 7.0])
+        for name in ["empty", *BAD]:
+            add(fun, [name], [0.5, 7.0])
+    add("quantile_sorted", ["ten"], [0.5, 7.0])
+    for name in ["empty", *BAD]:
+        add("iqr", [name], [7.0])
+
+
+def _quantile_grid(add: callable) -> None:
     for name in ["one", "two", "five", "ten", "ties", "negzero", "normal_a", "huge", "offset"]:
         for kind in range(1, 10):
             for p in P_GRID:
@@ -576,14 +596,6 @@ def _quantile_calls(add: callable) -> None:
         for kind in range(1, 10):
             for p in P_GRID:
                 add("quantile_sorted", [name], [p, float(kind)])
-    for fun in ("quantile", "quantile_sorted"):
-        for p in [float("nan"), -0.25, 1.5, float("inf")]:
-            add(fun, ["sorted_ten"], [p, 7.0])
-        for name in ["empty", *BAD]:
-            add(fun, [name], [0.5, 7.0])
-    add("quantile_sorted", ["ten"], [0.5, 7.0])
-    for name in ["empty", *BAD]:
-        add("iqr", [name], [7.0])
 
 
 def _moment_calls(add: callable) -> None:
@@ -595,23 +607,7 @@ def _moment_calls(add: callable) -> None:
 
 
 def _test_calls(add: callable) -> None:
-    for name in ["mw_a", "mw_b", "mw_big", "mw_ties", "mw_small", "mw_const"]:
-        for alt in range(3):
-            for method in range(2):
-                for cont in range(2):
-                    add("mann_whitney", [name + ".x", name + ".y"],
-                        [float(alt), float(method), float(cont)])
-    add("mann_whitney", ["empty", "mw_a.y"], [0.0, 1.0, 1.0])
-    add("mann_whitney", ["mw_a.x", "nan"], [0.0, 1.0, 1.0])
-    for name in ["wx_a", "wx_b", "wx_zeros", "wx_big", "wx_zero_only", "wx_one"]:
-        for zero in range(3):
-            for alt in range(3):
-                for method in range(2):
-                    for cont in range(2):
-                        add("wilcoxon", [name],
-                            [float(zero), float(alt), float(method), float(cont)])
-    for name in ["empty", *BAD]:
-        add("wilcoxon", [name], [0.0, 0.0, 1.0, 0.0])
+    _rank_test_calls(add)
     for table in TABLES:
         for alt in range(3):
             add("fisher_exact", [], [*map(float, table), float(alt)])
@@ -621,6 +617,30 @@ def _test_calls(add: callable) -> None:
             add(fun, [name + ".x", name + ".y"], [])
         add(fun, ["nan", "three"], [])
         add(fun, ["one", "one"], [])
+
+
+def _rank_test_calls(add: callable) -> None:
+    for name in ["mw_a", "mw_b", "mw_big", "mw_ties", "mw_small", "mw_const"]:
+        for alt in range(3):
+            for method in range(2):
+                for cont in range(2):
+                    add("mann_whitney", [name + ".x", name + ".y"],
+                        [float(alt), float(method), float(cont)])
+    add("mann_whitney", ["empty", "mw_a.y"], [0.0, 1.0, 1.0])
+    add("mann_whitney", ["mw_a.x", "nan"], [0.0, 1.0, 1.0])
+    _wilcoxon_calls(add)
+
+
+def _wilcoxon_calls(add: callable) -> None:
+    for name in ["wx_a", "wx_b", "wx_zeros", "wx_big", "wx_zero_only", "wx_one"]:
+        for zero in range(3):
+            for alt in range(3):
+                for method in range(2):
+                    for cont in range(2):
+                        add("wilcoxon", [name],
+                            [float(zero), float(alt), float(method), float(cont)])
+    for name in ["empty", *BAD]:
+        add("wilcoxon", [name], [0.0, 0.0, 1.0, 0.0])
 
 
 TABLES = [[1, 9, 11, 3], [8, 2, 1, 5], [0, 5, 5, 0], [3, 3, 3, 3], [1, 2, 2, 1],
