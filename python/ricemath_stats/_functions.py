@@ -54,14 +54,11 @@ def _factory(name: str, params: list) -> Callable:
                 scalar = scalars[kind]
                 converted[p] = (scalar * len(value))(*value)
         result, detail = result_type(), ErrorDetail()
-        arguments = []
-        for p, _ in params[:-1]:
-            if p.endswith("_len"):
-                arguments.append(len(converted[p[:-4]]))
-            elif p == "out" and not vector:
-                arguments.append(ct.byref(result))
-            else:
-                arguments.append(converted[p])
+        if not vector:
+            converted["out"] = ct.byref(result)
+        arguments = [
+            len(converted[p[:-4]]) if p.endswith("_len") else converted[p] for p, _ in params[:-1]
+        ]
         check(getattr(LIB, name)(*arguments, ct.byref(detail)), detail)
         if vector:
             return list(converted["out" if "out_len" in dict(params) else "data"])
