@@ -98,8 +98,7 @@ fn metadata(function: u32) -> Result<(usize, bool, Params), Fault> {
 /// Returns `Fault::BadCall` for malformed packing or oversized lists, and `Fault::Core` for a core error.
 #[rustfmt::skip]
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    out.clear();
-    if args.len() > LIMIT { return Err(Fault::BadCall("argument list exceeds limit")); }
+    out.clear(); if args.len() > LIMIT { return Err(Fault::BadCall("argument list exceeds limit")); }
     let (scalars, paired, params) = metadata(function)?;
     let Input { mut x, mut y, options, table } = decode::<T>(args, scalars, paired, (6..=8).contains(&function))?;
     let mut scratch = workspace::<T>(function, x.len(), y.len(), &options)?;
@@ -262,7 +261,6 @@ mod tests {
     }
     #[test] fn core_bits_f64() { parity_first::<f64>(); parity_second::<f64>(); }
     #[test] fn core_bits_f32() { parity_first::<f32>(); parity_second::<f32>(); }
-
     #[test] fn malformed_calls_clear_results() {
         for (id, args) in [(99, vec![]), (6, vec![]), (7, vec![0.0; 5]), (8, vec![0.0; 4]), (11, vec![]), (2, vec![-1.0]), (2, vec![0.5]), (2, vec![3.0, 1.0])] {
             STATE.with(|s| { let mut s = s.borrow_mut(); s.args = args; s.result = vec![99.0]; });
