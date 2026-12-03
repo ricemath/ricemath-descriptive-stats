@@ -142,6 +142,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         35 => { let r = ricemath_stats::wilcoxon::wilcoxon::<T>(&x, choice(*options.first().ok_or(Fault::BadCall("missing option"))?, &[ZeroMethod::Wilcox, ZeroMethod::Pratt, ZeroMethod::Zsplit], "zero", params)?, choice(*options.get(1).ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?, choice(*options.get(2).ok_or(Fault::BadCall("missing option"))?, &[Method::Exact, Method::Asymptotic], "method", params)?, choice(*options.get(3).ok_or(Fault::BadCall("missing option"))?, &[false, true], "continuity", params)?, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
         _ => return Err(Fault::BadCall("unknown function")),
     }
+    // Arithmetic NaN signs and payloads vary by target; define the transport bits here.
+    for value in out { if value.is_nan() { *value = f64::NAN; } }
     Ok(())
 }
 #[derive(Default)]
