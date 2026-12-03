@@ -1,0 +1,19 @@
+[package]
+name = "ricemath-stats-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Numbered WebAssembly interface for ricemath statistics. Not published."
+
+[lib]
+name = "ricemath_stats_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-stats = { path = "..", default-features = false }
+ricemath-stats-capi = { path = "../capi" }
+
+[lints]
+workspace = true
