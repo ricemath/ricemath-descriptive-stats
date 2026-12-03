@@ -6,7 +6,7 @@
 |---|---|
 | 1: numbered module ABI | Implemented |
 | 2: JavaScript wrapper | done |
-| 3: gate replay and type checks | Pending |
+| 3: gate replay and type checks | Implemented |
 | 4: wrapper guide and example | Pending |
 
 ## Module ABI
