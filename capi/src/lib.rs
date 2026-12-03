@@ -1,9 +1,7 @@
 //! Stateless C boundary for ricemath statistics.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use core::ffi::c_char;
 use ricemath_stats::{Alternative, Error, Float};
-
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -11,7 +9,6 @@ fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_STATS_OK: i32 = 0;
 /// Invalid core input.
@@ -34,43 +31,26 @@ pub const RM_STATS_DETAIL_INDEX: u32 = 4;
 pub const RM_STATS_DETAIL_EXPECTED_VALUE: u32 = 8;
 /// Found value is present.
 pub const RM_STATS_DETAIL_FOUND_VALUE: u32 = 16;
-
 /// Caller-owned error information; unset fields are zero.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[rustfmt::skip]
 pub struct RmStatsErrorDetail {
-    /// Encoded error.
-    pub code: i32,
-    /// Presence bits of numeric fields.
-    pub set: u32,
-    /// Expected count.
-    pub expected: u64,
-    /// Found count.
-    pub found: u64,
-    /// Failing index.
-    pub index: u64,
-    /// Expected numeric value.
-    pub expected_value: f64,
-    /// Found numeric value.
-    pub found_value: f64,
-    /// Null-terminated argument name.
-    pub field: [c_char; 32],
-    /// Null-terminated explanation.
-    pub reason: [c_char; 128],
+    #[doc = "Encoded error."] pub code: i32,
+    #[doc = "Presence bits of numeric fields."] pub set: u32,
+    #[doc = "Expected count."] pub expected: u64,
+    #[doc = "Found count."] pub found: u64,
+    #[doc = "Failing index."] pub index: u64,
+    #[doc = "Expected numeric value."] pub expected_value: f64,
+    #[doc = "Found numeric value."] pub found_value: f64,
+    #[doc = "Null-terminated argument name."] pub field: [c_char; 32],
+    #[doc = "Null-terminated explanation."] pub reason: [c_char; 128],
 }
 impl Default for RmStatsErrorDetail {
+    #[rustfmt::skip]
     fn default() -> Self {
-        Self {
-            code: 0,
-            set: 0,
-            expected: 0,
-            found: 0,
-            index: 0,
-            expected_value: 0.0,
-            found_value: 0.0,
-            field: [0; 32],
-            reason: [0; 128],
-        }
+        Self { code: 0, set: 0, expected: 0, found: 0, index: 0,
+            expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
     }
 }
 /// A mapped core or boundary failure, without stored state.
@@ -125,46 +105,22 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
 }
 /// Map a core error to a stateless fault; aliases associate names with parameters.
 #[must_use]
+#[rustfmt::skip]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
-    let (code, field, reason) = match e {
-        Error::InvalidInput { name, reason } => (
-            positioned(
-                RM_STATS_INVALID_INPUT,
-                params.iter().position(|names| names.contains(name)),
-            ),
-            *name,
-            *reason,
-        ),
-        Error::NoValue { reason } => (RM_STATS_NO_VALUE, "", *reason),
-        _ => (RM_STATS_UNKNOWN_ERROR, "", "unknown core error"),
+    let (kind, field, reason) = match e {
+        Error::InvalidInput { name, reason } => (RM_STATS_INVALID_INPUT, *name, *reason),
+        Error::NoValue { reason } => return Fault::new(RM_STATS_NO_VALUE, "", reason),
+        _ => return Fault::new(RM_STATS_UNKNOWN_ERROR, "", "unknown core error"),
     };
-    Fault {
-        code,
-        field,
-        reason,
-    }
+    Fault::new(positioned(kind, params.iter().position(|names| names.contains(&field))), field, reason)
 }
-fn run<T>(
-    pointers: &[(bool, &'static str)],
-    call: impl FnOnce() -> Result<T, Fault>,
-) -> Result<T, Fault> {
+#[rustfmt::skip]
+fn run<T>(pointers: &[(bool, &'static str)], call: impl FnOnce() -> Result<T, Fault>) -> Result<T, Fault> {
     if let Some((i, (_, name))) = pointers.iter().enumerate().find(|(_, (null, _))| *null) {
-        return Err(Fault::new(
-            positioned(RM_STATS_NULL_POINTER, Some(i)),
-            name,
-            "the pointer is null",
-        ));
+        return Err(Fault::new(positioned(RM_STATS_NULL_POINTER, Some(i)), name, "the pointer is null"));
     }
     #[cfg(feature = "std")]
-    {
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or_else(|_| {
-            Err(Fault::new(
-                RM_STATS_PANIC,
-                "",
-                "the library had an internal error",
-            ))
-        })
-    }
+    { std::panic::catch_unwind(core::panic::AssertUnwindSafe(call)).unwrap_or_else(|_| Err(Fault::new(RM_STATS_PANIC, "", "the library had an internal error"))) }
     #[cfg(not(feature = "std"))]
     call()
 }
@@ -240,47 +196,22 @@ macro_rules! export {
         }
     };
 }
-unsafe fn pearson<T: Float>(
-    x: *const T,
-    x_len: usize,
-    y: *const T,
-    y_len: usize,
-    alternative: i32,
-    out: *mut RmStatsTestResult<T>,
-    params: &[&[&str]],
-) -> Result<(), Fault> {
+#[rustfmt::skip]
+unsafe fn pearson<T: Float>(x: *const T, x_len: usize, y: *const T, y_len: usize, alternative: i32, out: *mut RmStatsTestResult<T>, params: &[&[&str]]) -> Result<(), Fault> {
     // SAFETY: checked nonnull; caller guarantees valid input memory and byte length.
     let x = unsafe { core::slice::from_raw_parts(x, x_len) };
     // SAFETY: checked nonnull; caller guarantees valid input memory and byte length.
     let y = unsafe { core::slice::from_raw_parts(y, y_len) };
     let alternative = match alternative {
-        0 => Alternative::TwoSided,
-        1 => Alternative::Less,
-        2 => Alternative::Greater,
-        _ => {
-            return Err(Fault::new(
-                positioned(RM_STATS_INVALID_INPUT, Some(4)),
-                "alternative",
-                "must be 0, 1 or 2",
-            ));
-        }
+        0 => Alternative::TwoSided, 1 => Alternative::Less, 2 => Alternative::Greater,
+        _ => return Err(Fault::new(positioned(RM_STATS_INVALID_INPUT, Some(4)), "alternative", "must be 0, 1 or 2")),
     };
-    let value = ricemath_stats::correlation::pearson_test(x, y, alternative)
-        .map_err(|e| fault_of(&e, params))?;
+    let value = ricemath_stats::correlation::pearson_test(x, y, alternative).map_err(|e| fault_of(&e, params))?;
     // SAFETY: caller guarantees a distinct writable output, checked nonnull.
-    unsafe {
-        put(
-            out,
-            RmStatsTestResult {
-                statistic: value.statistic,
-                p_value: value.p_value,
-            },
-        );
-    }
+    unsafe { put(out, RmStatsTestResult { statistic: value.statistic, p_value: value.p_value }); }
     Ok(())
 }
 export!("Pearson correlation and p-value, both unitless.", rm_stats_pearson_test, rm_stats_pearson_test_f32, (x: input, x_len: len, y: input, y_len: len, alternative: option, out: output), pearson);
-
 /// Extract the error kind from an encoded code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_stats_error_kind(code: i32) -> i32 {
@@ -306,13 +237,11 @@ static VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), "\0");
 pub extern "C" fn rm_stats_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use core::ptr;
-
     #[rustfmt::skip]
     macro_rules! check {
         ($test:ident, $t:ty, $result:ty, $call:ident, $fixture:literal) => {
@@ -327,7 +256,7 @@ mod tests {
                 // SAFETY: all nonnull pointers used below refer to distinct valid buffers.
                 let call = |n, alt, out, detail| unsafe { $call(x.as_ptr(), n, y.as_ptr(), y.len(), alt, out, detail) };
                 let mut out = <$result>::default();
-                let mut detail = RmStatsErrorDetail::default();
+                let mut detail = Fault::new(99, "stale", "stale").detail();
                 assert_eq!(call(x.len(), 2, &raw mut out, &raw mut detail), 0);
                 assert_eq!(out.statistic.to_bits(), expected.statistic.to_bits());
                 assert_eq!(out.p_value.to_bits(), expected.p_value.to_bits());
@@ -370,7 +299,30 @@ mod tests {
         rm_stats_pearson_test_f32,
         "../../tests/data/correlation_tests_f32.tsv"
     );
-
+    #[test]
+    #[rustfmt::skip]
+    fn boundary_metadata() {
+        assert_eq!(text::<4>("aéé"), [97, c_char::from_ne_bytes([0xc3]), c_char::from_ne_bytes([0xa9]), 0]);
+        assert_eq!(error_code(&Error::InvalidInput { name: "alias", reason: "bad" }, &[&[], &["x", "alias"]]), 513);
+        assert_eq!(fault_of(&Error::NoValue { reason: "zero variance" }, &[]).detail().code, RM_STATS_NO_VALUE);
+        for (code, name) in [(0, c"ok"), (257, c"invalid_input"), (2, c"no_value"), (3, c"null_pointer"), (4, c"panic"), (5, c"unknown_error"), (255, c"unknown")] {
+            assert_eq!(rm_stats_error_kind(code), code & 255);
+            // SAFETY: the fixed function returns a static null-terminated string.
+            assert_eq!(unsafe { core::ffi::CStr::from_ptr(rm_stats_error_kind_name(code)) }, name);
+        }
+        // SAFETY: the fixed function returns a static null-terminated string.
+        assert_eq!(unsafe { core::ffi::CStr::from_ptr(rm_stats_version()) }.to_bytes(), ricemath_stats::VERSION.as_bytes());
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_mapping() {
+        let result: Result<(), Fault> = run(&[], || std::panic::resume_unwind(Box::new(())));
+        let fault = result.err().map(|f| f.detail());
+        assert_eq!(
+            fault,
+            Some(Fault::new(4, "", "the library had an internal error").detail())
+        );
+    }
     #[test]
     fn detail_layout() {
         assert_eq!(size_of::<RmStatsErrorDetail>(), 208);

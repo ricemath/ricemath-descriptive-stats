@@ -102,7 +102,6 @@
 | `docs/` | Generated reports (made by rows) |
 
 ## C library error details
-
 The last argument is caller-owned error detail; null is allowed.
 The fixed kind, kind-name and version functions have no detail argument.
 `Fault` maps an error; `finish` writes the whole detail once, then returns its code.
