@@ -72,7 +72,7 @@ for name, text in ((n, text) for names, text in _EXPORTS.items() for n in names.
         ("_f32", ct.c_float, TestResultF32, IntervalF32),
     ):
         pointer = ct.POINTER(scalar)
-        kinds = {"i": pointer, "s": pointer, "o": pointer}
+        kinds: dict[str, type] = {"i": pointer, "s": pointer, "o": pointer}
         kinds |= {"n": ct.c_size_t, "e": ct.c_int32, "v": scalar}
         kinds |= {"j": ct.POINTER(ct.c_size_t), "t": ct.POINTER(ct.c_uint64)}
         kinds |= {"r": ct.POINTER(result), "p": ct.POINTER(interval)}
