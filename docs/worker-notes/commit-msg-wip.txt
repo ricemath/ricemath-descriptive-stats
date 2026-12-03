@@ -1,5 +1,7 @@
-wip: WebAssembly example, docs/wasm.md sections, gate step, README/CHANGELOG/PLAN lines
+STATS-WASM-4: docs/wasm.md complete, Node example, gate step, README/CHANGELOG/PLAN lines
 
-Expected-output block still a placeholder.
+The gate step compares the output of wasm/js/example.mjs with the block in docs/wasm.md.
+Try: with a wrong block (one line that did not match the output) the step failed with a diff
+and a non-zero exit; with the real output the gate prints GATE GREEN.
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
