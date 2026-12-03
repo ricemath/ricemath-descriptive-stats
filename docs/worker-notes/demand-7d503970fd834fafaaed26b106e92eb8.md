@@ -10,3 +10,4 @@ Default-feature and no_std Rust tests passed, including all 16 documentation-exa
 The gate stopped at Go staticcheck because its default cache is read-only. I will rerun the unchanged gate with XDG_CACHE_HOME in /tmp so tool caches stay writable.
 The gate rerun uses a writable temporary cache and is progressing through the existing checks. Implementation, tests and documentation are complete; waiting for the final gate result.
 The writable-cache rerun passed staticcheck and golangci-lint with zero issues. Go race tests are now running before the remaining binding checks.
+Go race tests and benchmark checks passed. The gate is checking Go cross builds; no implementation changes have been required.
