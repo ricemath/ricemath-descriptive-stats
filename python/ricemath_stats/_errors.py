@@ -18,36 +18,23 @@ class StatsError(Exception):
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
 
 
-class InvalidInputError(StatsError, ValueError):
-    """An invalid core input."""
-
-
-class NoValueError(StatsError, ArithmeticError):
-    """Valid inputs with no numeric value."""
-
-
-class NullPointerError(StatsError, ValueError):
-    """A required C pointer was null."""
-
-
-class PanicError(StatsError, ArithmeticError):
-    """The C boundary caught an internal panic."""
-
-
-class UnknownError(StatsError, ArithmeticError):
-    """An unrecognized core failure."""
+InvalidInputError = type("InvalidInputError", (StatsError, ValueError), {})
+NoValueError = type("NoValueError", (StatsError, ArithmeticError), {})
+NullPointerError = type("NullPointerError", (StatsError, ValueError), {})
+PanicError = type("PanicError", (StatsError, ArithmeticError), {})
+UnknownError = type("UnknownError", (StatsError, ArithmeticError), {})
 
 
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the corresponding error for a nonzero C status."""
     if code:
-        classes = (
+        classes = [
             StatsError,
             InvalidInputError,
             NoValueError,
             NullPointerError,
             PanicError,
             UnknownError,
-        )
+        ]
         kind = LIB.rm_stats_error_kind(code)
         raise classes[kind if 0 <= kind < len(classes) else 5](code, detail)
