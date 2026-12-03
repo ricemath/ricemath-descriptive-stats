@@ -167,7 +167,9 @@ fn exact_total<T: Float>(m: usize, n: usize) -> Result<T, Error> {
     // The checked count fits the float significand even on 32-bit targets.
     let high = u32::try_from(count >> 32).map_err(|_| error())?;
     let low = u32::try_from(count & u128::from(u32::MAX)).map_err(|_| error())?;
-    Ok(T::from_f64(f64::from(high) * (f64::from(u32::MAX) + 1.0) + f64::from(low)))
+    Ok(T::from_f64(
+        f64::from(high) * (f64::from(u32::MAX) + 1.0) + f64::from(low),
+    ))
 }
 
 /// Forms the lower half of the Gaussian binomial polynomial in place.
