@@ -2,3 +2,4 @@ Plan: add the 18 functions (x2 f32) to the table in Stats.pm, extend FFI.pm bind
 Why: part 3 of the Perl binding; same table-driven design as part 2.
 - 0: read perl files, header, wasm replay generator; next: look at replay rows for 18..35 then edit.
 - 2026-12-03T18:15:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-fa1f53ecffb84b8a8cb552240ad82d68.md.
+- tests pass (15393). next: perltidy/perlcritic, gate, commit.
