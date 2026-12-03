@@ -77,7 +77,12 @@ def test_core_bits(number: int, precision: str) -> None:
 def test_error_detail(number: int, suffix: str) -> None:
     """Given an empty sample, when C fails, then the exception preserves this call's detail."""
     function = getattr(stats, NAMES[number - 18] + suffix)
-    args = _decode(number, {19: "-", 21: "0000000000000000", 25: "0000000000000000,0000000000000000", 31: "-", 35: ",".join(["0000000000000000"] * 4)}[number])
+    args = {"data": []}
+    args.update({
+        19: {}, 21: {"proportion": 0.0}, 25: {"p": 0.0, "kind": 0},
+        31: {"scratch": []},
+        35: {"zero": 0, "alternative": 0, "method": 0, "continuity": 0, "scratch": []},
+    }[number])
     with (
         patch.object(_functions, "check", wraps=check) as native,
         pytest.raises(stats.InvalidInputError) as caught,
@@ -92,7 +97,7 @@ def test_error_detail(number: int, suffix: str) -> None:
 
 
 def test_buffer_signatures() -> None:
-    """Given buffer operations, when inspected, then argument names and vector returns are explicit."""
+    """Given buffer operations, when inspected, then argument names match the core."""
     for suffix in ("", "_f32"):
         assert list(inspect.signature(getattr(stats, "sort_values" + suffix)).parameters) == ["data"]
         assert list(inspect.signature(getattr(stats, "rank" + suffix)).parameters) == [
