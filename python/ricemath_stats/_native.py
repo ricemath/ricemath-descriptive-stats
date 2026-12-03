@@ -19,10 +19,6 @@ class ErrorDetail(ct.Structure):
     _fields_ += [("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
 
 
-def _result(name: str, scalar: type, fields: tuple[str, str]) -> type:
-    return type(name, (ct.Structure,), {"_fields_": [(n, scalar) for n in fields]})
-
-
 # Argument kinds follow the C export order; slices expand to pointer and length.
 _W = "weighted_mean weighted_variance weighted_variance_frequency weighted_variance_reliability"
 _XY, _D = "x:i x_len:n y:i y_len:n", "data:i data_len:n"
@@ -59,13 +55,15 @@ _EXPORTS = {
 PROTOTYPES = {}
 for name, text in ((n, text) for names, text in _EXPORTS.items() for n in names.split()):
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-        result = _result("TestResult" + suffix, scalar, ("statistic", "p_value"))
-        interval = _result("Interval" + suffix, scalar, ("lower", "upper"))
         pointer = ct.POINTER(scalar)
         kinds: dict[str, type] = {"i": pointer, "s": pointer, "o": pointer}
         kinds |= {"n": ct.c_size_t, "e": ct.c_int32, "v": scalar}
         kinds |= {"j": ct.POINTER(ct.c_size_t), "t": ct.POINTER(ct.c_uint64)}
-        kinds |= {"r": ct.POINTER(result), "p": ct.POINTER(interval)}
+        for key, fields in (("r", ("statistic", "p_value")), ("p", ("lower", "upper"))):
+            result = type(
+                "Result" + suffix, (ct.Structure,), {"_fields_": [(n, scalar) for n in fields]}
+            )
+            kinds[key] = ct.POINTER(result)
         params = [(p, kinds[k]) for p, k in (v.split(":") for v in text.split())]
         params.append(("detail", ct.POINTER(ErrorDetail)))
         PROTOTYPES["rm_stats_" + name + suffix] = ct.c_int32, params
