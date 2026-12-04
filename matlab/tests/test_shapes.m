@@ -70,4 +70,3 @@ end
 % Given empty vectors, when sorting runs, then it returns an empty column.
 %!test
 %! assert(size(ricemath.stats.sort_values([])), [0 1]);
-

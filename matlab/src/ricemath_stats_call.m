@@ -74,13 +74,13 @@ end
 
 function [table, use_single] = vector_inputs(table)
     use_single = false;
-        for k = 1:numel(table)
-            a = table{k};
-            if ~(isnumeric(a) || islogical(a)) || ~isreal(a) || ...
-                    (~isempty(a) && ~isvector(a))
-                bad_input('slice inputs must be real numeric vectors');
-            end
-            use_single = use_single || isa(a, 'single');
-            table{k} = full(double(a(:)));
+    for k = 1:numel(table)
+        a = table{k};
+        if ~(isnumeric(a) || islogical(a)) || ~isreal(a) || ...
+                (~isempty(a) && ~isvector(a))
+            bad_input('slice inputs must be real numeric vectors');
         end
+        use_single = use_single || isa(a, 'single');
+        table{k} = full(double(a(:)));
+    end
 end
