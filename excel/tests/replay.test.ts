@@ -140,5 +140,7 @@ function requireBindings(members: string[], available: Record<string, Custom | u
 }
 await test("Given a missing wrapper binding, coverage fails and names the member", (): void => {
   const missing = { ...bindings, rank: undefined };
-  assert.throws((): void => requireBindings(["rank"], missing), /missing custom function: rank/);
+  assert.throws((): void => {
+    requireBindings(["rank"], missing);
+  }, /missing custom function: rank/);
 });
