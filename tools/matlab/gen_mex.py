@@ -22,7 +22,8 @@ FUNC = re.compile(r"^int32_t rm_stats_(\w+)\((.*?)\); /\* (.*?) \*/$")
 STRUCT = re.compile(r"^typedef struct (\w+) \{ (.*?) \} \w+;")
 PARAM = re.compile(r"^(const )?([\w ]+?)\s*(\*?)(\w+)$")
 INTS = ("int32_t", "uint32_t", "int64_t", "uint64_t", "size_t")
-FN = "int32_t (*rmx_fn)(int single, const uint64_t *table, const double *s, const mxArray *v, double *o,"
+FN = ("int32_t (*rmx_fn)(int single, const uint64_t *table, "
+      "const double *s, const mxArray *v, double *o,")
 TYPEDEFS = f"""typedef {FN}
                           RmStatsErrorDetail *d);
 typedef struct rmx_entry {{
@@ -124,8 +125,10 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
             "qn": f"rmx_product({n}, {n} == 0 ? 0 : {n} - 1) / 2",
             "hodges_lehmann": f"rmx_product({n}, {n} + 1) / 2",
             "hodges_lehmann_shift": f"rmx_product({n}, {m})",
-            "mann_whitney": f"fmax((double){n} + (double){m}, s[1] == 0.0 ? (double)(rmx_product({n}, {m}) / 2 + 1) : 0.0)",
-            "wilcoxon": f"fmax((double){n}, s[2] == 0.0 ? (double)(rmx_product({n}, {n} + 1) / 4 + 1) : 0.0)",
+            "mann_whitney": (f"fmax((double){n} + (double){m}, s[1] == 0.0 ? "
+                             f"(double)(rmx_product({n}, {m}) / 2 + 1) : 0.0)"),
+            "wilcoxon": (f"fmax((double){n}, s[2] == 0.0 ? "
+                         f"(double)(rmx_product({n}, {n} + 1) / 4 + 1) : 0.0)"),
         }.get(e["name"], n)
         need = f"(size_t)({need})" if e["name"] in ("mann_whitney", "wilcoxon") else need
         body += [
@@ -192,7 +195,8 @@ def table_header(bound: list[Entry]) -> str:
         kinds = "".join("i" if p["type"] in INTS else "f" for p in e["scalars"])
         n, count, nout = e["name"], len(e["scalars"]), max(1, len(e["fields"]))
         lines.append(
-            f'    {{"{n}", rmx_{n}, {int(e["table"])}, {count}, "{kinds}", {nout}, {len(e["vectors"])}, {int(e["vector_out"])}}},'
+            f'    {{"{n}", rmx_{n}, {int(e["table"])}, {count}, "{kinds}", '
+            f'{nout}, {len(e["vectors"])}, {int(e["vector_out"])}}},'
         )
     lines += ["};", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])", "#endif", ""]
     return "\n".join(lines)

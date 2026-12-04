@@ -70,3 +70,29 @@ end
 % Given empty vectors, when sorting runs, then it returns an empty column.
 %!test
 %! assert(size(ricemath.stats.sort_values([])), [0 1]);
+% Given row or column inputs and array options, when called, then shape and inputs persist.
+%!test
+%! x = [4 1 3 2];
+%! assert(ricemath.stats.sort_values(x), [1; 2; 3; 4]);
+%! assert(x, [4 1 3 2]);
+%! assert(ricemath.stats.mean(x.'), ricemath.stats.mean(x));
+%! r = ricemath.stats.quantile(single(x), [0 0.5 1], 6);
+%! assert(isa(r, 'single'));
+%! assert(size(r), [1 3]);
+%! assert(r, single([1 2.5 4]));
+%! r = ricemath.stats.rank(x, [0 4]);
+%! assert(size(r), [4 2]);
+%! assert(r, [4 4; 1 1; 3 3; 2 2]);
+% Given malformed slice inputs, when called, then validation throws the stable identifier.
+%!test
+%! calls = {@() ricemath.stats.mean(ones(2)), @() ricemath.stats.mean([1 2i]), ...
+%!   @() ricemath.stats.weighted_mean([1 2], 1), @() ricemath.stats.mean([]), ...
+%!   @() ricemath.stats.variance([1 2], 0.5)};
+%! for call = calls
+%!   try
+%!     call{1}();
+%!     assert(false, 'no error');
+%!   catch err
+%!     assert(err.identifier, 'ricemath:stats:invalid_input');
+%!   end
+%! end
