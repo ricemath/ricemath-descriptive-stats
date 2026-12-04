@@ -85,3 +85,8 @@ await test("Given functions.json, when indexed, then every Excel id appears once
     metadata.functions.map((fn: { id: string }): string => fn.id).sort(),
   );
 });
+
+await test("Given the README, when read, then the Excel binding link appears once", async (): Promise<void> => {
+  const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
+  assert.equal(readme.split("- [Excel add-in](docs/excel.md)\n").length, 2);
+});
