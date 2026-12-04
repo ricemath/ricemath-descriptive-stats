@@ -58,10 +58,9 @@ Office.onReady(async (): Promise<void> => {
     "#N/A": CustomFunctions.ErrorCode.notAvailable,
     "#VALUE!": CustomFunctions.ErrorCode.invalidValue,
   };
-  setErrorFactory(class extends Error {
+  setErrorFactory(class extends CustomFunctions.Error {
     constructor(code: string, message: string) {
-      super(message);
-      return new CustomFunctions.Error(codes[code] ?? CustomFunctions.ErrorCode.invalidValue, message);
+      super(codes[code] ?? CustomFunctions.ErrorCode.invalidValue, message);
     }
   });
   for (const [id, fn] of Object.entries(associations)) CustomFunctions.associate(id, fn);
