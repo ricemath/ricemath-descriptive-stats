@@ -142,7 +142,7 @@ function runPin(files) {
 }
 
 test('no workflow file passes the pin check', () => {
-  const result = runPin(null);
+  const result = runPin({});
   assert.ifError(result.error);
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
 });
