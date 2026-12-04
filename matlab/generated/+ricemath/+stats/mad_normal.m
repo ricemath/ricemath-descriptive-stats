@@ -1,0 +1,20 @@
+function result = mad_normal(data)
+% MAD_NORMAL Normal-consistent median absolute deviation, in the unit of the data; sorts the data in
+%   place.
+%
+%   result = ricemath.stats.mad_normal(data)
+%
+% Inputs:
+%   data: real numeric vector; copied before the call.
+%
+% Outputs:
+%   result: the value; a single input gives a single result.
+%
+% Errors:
+%   ricemath:stats:<kind name> with the field and reason.
+%
+% Copyright (c) 2026 Kevin J. Rice
+    fields = {};
+    result = ricemath_stats_call('mad_normal', fields, ...
+                                 {data});
+end
