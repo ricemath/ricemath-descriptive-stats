@@ -1,4 +1,4 @@
-function result = spearman_test(x, y, alternative)
+function varargout = spearman_test(x, y, alternative)
 % SPEARMAN_TEST Spearman correlation and p-value, both unitless.
 %
 %   result = ricemath.stats.spearman_test(x, y, alternative)
@@ -11,11 +11,12 @@ function result = spearman_test(x, y, alternative)
 % Outputs:
 %   result: struct with the fields statistic, p_value; a single input gives a single result.
 %
+%   [result, err]: return C error detail instead of throwing; err is [] on success.
 % Errors:
 %   ricemath:stats:<kind name> with the field and reason.
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {'statistic', 'p_value'};
-    result = ricemath_stats_call('spearman_test', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('spearman_test', fields, ...
                                  {x, y}, alternative);
 end
