@@ -232,7 +232,10 @@ def wrapper(e: Entry) -> str:
         (["table"] if e["table"] else [vectors if e.get("vectors") else "[]"])
         + [p["name"] for p in e["scalars"]]
     )
-    text += [f"    [varargout{{1:max(1, nargout)}}] = ricemath_stats_call('{e['name']}', fields, ...", f"{' ' * 33}{rest});"]
+    text += [
+        f"    [varargout{{1:max(1, nargout)}}] = ricemath_stats_call('{e['name']}', fields, ...",
+        f"{' ' * 33}{rest});",
+    ]
     return "\n".join([*text, "end", ""])
 
 
