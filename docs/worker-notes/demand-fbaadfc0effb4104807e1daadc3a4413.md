@@ -16,3 +16,4 @@ Cache redirection resolved staticcheck/golangci-lint; Go tests passed, and the g
 The gate passed Go cross builds and C examples and reached WebAssembly type/replay checks; the implementation remains complete and unchanged.
 The second gate reached Perl, where the environment find shim truncated its NUL-delimited file list. Rerunning with the system find function and writable caches; compacted the frozen quantile table to preserve the line budget for this required record.
 After compacting the table, all 12 Excel tests still pass in 2.1 seconds and Prettier is clean. The final gate rerun has passed Rust/no_std and reached cached Go checks.
+Finished: tools/gate.sh exits 0 with final line GATE GREEN using writable caches and system find. All 12 Excel tests pass, with 3320 replayed lines across 36 functions; changed-file tsc/eslint and all Excel formatting pass. Existing gate reports undefined have for MATLAB, and whole-Excel lint has a pre-existing engine.ts warning.
