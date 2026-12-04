@@ -66,3 +66,41 @@ await test("Given tsc, when built, then the repository layout and runtime assets
   }
   assert.match(String(result.stdout), /SKIPPED:.*wasm/);
 });
+await test("Given Office readiness, when initialized, then engine and errors precede all associations", (): void => {
+  const source = readFileSync(join(root, "excel/src/register.ts"), "utf8");
+  const script = `
+    import assert from 'node:assert/strict';
+    import { stripTypeScriptTypes } from 'node:module';
+    let ready, factory;
+    const calls = [];
+    globalThis.Office = { onReady: callback => { ready = callback; } };
+    globalThis.CustomFunctions = {
+      ErrorCode: { invalidNumber: 'num', notAvailable: 'na', invalidValue: 'value' },
+      Error: class extends Error { constructor(code, message) { super(message); this.code = code; } },
+      associate: id => calls.push(id),
+    };
+    globalThis.fetch = async url => {
+      assert.ok(url.href.endsWith('/ricemath_stats_wasm.wasm'));
+      calls.push('fetch');
+      return { ok: true, arrayBuffer: async () => new ArrayBuffer(0) };
+    };
+    const prefix = \`const functions = new Proxy({}, { get: () => () => 0 });
+      async function load() { globalThis.trace.push('load'); return 'loaded'; }
+      function setEngine(value) { if (value !== 'loaded') throw Error('engine'); globalThis.trace.push('engine'); }
+      function setErrorFactory(value) { globalThis.saveFactory(value); }\`;
+    globalThis.trace = calls;
+    globalThis.saveFactory = value => { factory = value; calls.push('factory'); };
+    const code = prefix + stripTypeScriptTypes(${JSON.stringify(source)}.replace(/^import .*;$/gm, ''));
+    const runtime = await import('data:text/javascript,' + encodeURIComponent(code));
+    assert.deepEqual(calls, []);
+    await ready();
+    assert.deepEqual(calls.slice(0, 4), ['fetch', 'load', 'engine', 'factory']);
+    assert.deepEqual(calls.slice(4).sort(), Object.keys(runtime.associations).sort());
+    for (const [code, expected] of [['#NUM!', 'num'], ['#N/A', 'na'], ['#VALUE!', 'value']]) {
+      const error = new factory(code, 'reason');
+      assert.equal(error.code, expected); assert.equal(error.message, 'reason');
+    }
+  `;
+  const result = spawnSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+});
