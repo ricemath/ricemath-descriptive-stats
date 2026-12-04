@@ -90,7 +90,7 @@ await test("Given Office readiness, when initialized, then engine and errors pre
       function setErrorFactory(value) { globalThis.saveFactory(value); }\`;
     globalThis.trace = calls;
     globalThis.saveFactory = value => { factory = value; calls.push('factory'); };
-    const code = prefix + stripTypeScriptTypes(${JSON.stringify(source)}.replace(/^import .*;$/gm, ''));
+    const code = prefix + stripTypeScriptTypes(${JSON.stringify(source)}.replace(/^import .*;$/gm, '').replaceAll('import.meta.url', JSON.stringify('https://localhost:3000/excel/src/register.js')));
     const runtime = await import('data:text/javascript,' + encodeURIComponent(code));
     assert.deepEqual(calls, []);
     await ready();
@@ -100,6 +100,10 @@ await test("Given Office readiness, when initialized, then engine and errors pre
       const error = new factory(code, 'reason');
       assert.equal(error.code, expected); assert.equal(error.message, 'reason');
     }
+    calls.length = 0;
+    globalThis.fetch = async () => ({ ok: false, status: 404 });
+    await assert.rejects(ready, /Module fetch failed: 404/);
+    assert.deepEqual(calls, []);
   `;
   const result = spawnSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
