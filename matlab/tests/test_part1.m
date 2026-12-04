@@ -1,12 +1,9 @@
 function test_part1()
-    % TEST_PART1 Octave tests of the MEX gateway and the generated wrappers (part 1).
-    %
-    % The expected values are the rows of one Rust run of the C library: the TSV file named by
-    % the environment variable RICEMATH_STATS_RESULTS (the fixture_results example).
+    % TEST_PART1 Octave tests of the MEX gateway; expected bits come from one Rust run
+    % (the TSV file named by RICEMATH_STATS_RESULTS, written by the fixture_results example).
     %
     % Copyright (c) 2026 Kevin J. Rice
 end
-
 %!function v = hexvals(text, cls)
 %!  parts = strsplit(text, ',');
 %!  v = zeros(1, numel(parts), cls);
@@ -14,7 +11,6 @@ end
 %!    v(k) = typecast(flipud(uint8(hex2dec(reshape(parts{k}, 2, []).'))), cls);
 %!  end
 %!end
-
 %!function [r, row, table, parts] = run_row(number, ty, want_error)
 %!  lines = strsplit(fileread(getenv('RICEMATH_STATS_RESULTS')), "\n");
 %!  for k = 1:numel(lines)
@@ -27,48 +23,41 @@ end
 %!  parts = strsplit(row{5}, ',');
 %!  table = reshape(hexvals(strjoin(parts(1:4), ','), 'uint64'), 2, 2).';
 %!  opts = num2cell(hexvals(strjoin(parts(5:end), ','), 'double'));
-%!  names = {'', '', '', '', '', 'fisher_exact', 'fisher_conditional_odds_ratio', ...
-%!           'fisher_odds_ratio_interval'};
+%!  names = {'fisher_exact', 'fisher_conditional_odds_ratio', 'fisher_odds_ratio_interval'};
 %!  if strcmp(ty, 'f32')
 %!    table = single(table);
 %!    opts = cellfun(@single, opts, 'UniformOutput', false);
 %!  end
-%!  r = ricemath.stats.(names{number})(table, opts{:});
+%!  r = ricemath.stats.(names{number - 5})(table, opts{:});
 %!end
-
 %!function check_bits(number)
 %!  for ty = {'f64', 'f32'}
 %!    [r, row] = run_row(number, ty{1}, false);
-%!    if isstruct(r)
-%!      got = double(cell2mat(struct2cell(r)).');
-%!    else
-%!      got = double(r);
+%!    if ~isstruct(r)
+%!      r = struct('value', r);
 %!    end
+%!    got = double(cell2mat(struct2cell(r)).');
 %!    want = hexvals(row{6}, 'double');
 %!    keep = ~isnan(want);
 %!    assert(isequal(isnan(got), isnan(want)));
 %!    assert(isequal(typecast(got(keep), 'uint64'), typecast(want(keep), 'uint64')));
 %!  end
 %!end
-
-% Given one Rust run, when a wrapper of the Fisher module runs, then the bits equal the row.
+% Given one Rust run, when three Fisher wrappers run, then the bits equal the row (f32 and f64).
 %!test
-%! check_bits(6);
-%! check_bits(7);
-%! check_bits(8);
-
+%! for number = 6:8
+%!   check_bits(number);
+%! end
 % Given a single input, when a wrapper runs, then the result is single.
 %!test
 %! assert(isa(run_row(6, 'f32', false).statistic, 'single'));
-
 % Given an array option, when the wrapper runs, then the result keeps the shape and values.
 %!test
 %! [one, ~, table, parts] = run_row(6, 'f64', false);
 %! r = ricemath.stats.fisher_exact(table, repmat(hexvals(parts{5}, 'double'), 2, 3));
 %! assert(size(r.statistic), [2 3]);
 %! assert(all(r.p_value(:) == one.p_value));
-
-% Given an input the Rust code rejects, when the wrapper runs, then the identifier is thrown.
+% Given an input the Rust code rejects, when the wrapper runs, then its identifier is thrown.
 %!error <2 by 2> ricemath.stats.fisher_exact([1 2 3], 0)
 %!test
 %! try
@@ -77,14 +66,12 @@ end
 %! catch err
 %!   assert(strncmp(err.identifier, 'ricemath:stats:', 15), err.identifier);
 %! end
-
 % Given the crate manifest, when version runs, then the text equals the Cargo.toml version.
 %!test
 %! root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
 %! text = fileread(fullfile(root, 'Cargo.toml'));
 %! tok = regexp(text, '^version\s*=\s*"([^"]+)"', 'tokens', 'once', 'lineanchors');
 %! assert(ricemath.stats.version(), tok{1});
-
 % Given the generator list, when each name is looked up, then its wrapper file exists.
 %!test
 %! root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
