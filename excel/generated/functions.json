@@ -1,0 +1,934 @@
+{
+  "functions": [
+    {
+      "id": "FISHER_CONDITIONAL_ODDS_RATIO",
+      "name": "FISHER_CONDITIONAL_ODDS_RATIO",
+      "description": "Conditional maximum likelihood odds ratio with fixed margins.",
+      "parameters": [
+        {
+          "name": "table",
+          "description": "2 by 2 nonnegative integer counts; total below 2^53.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FISHER_EXACT",
+      "name": "FISHER_EXACT",
+      "description": "Fisher's exact test with the sample odds ratio.",
+      "parameters": [
+        {
+          "name": "table",
+          "description": "2 by 2 nonnegative integer counts; total below 2^53.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alternative",
+          "description": "Unitless code: 0 two-sided, 1 less, 2 greater.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FISHER_ODDS_RATIO_INTERVAL",
+      "name": "FISHER_ODDS_RATIO_INTERVAL",
+      "description": "Exact conditional confidence interval for the odds ratio.",
+      "parameters": [
+        {
+          "name": "table",
+          "description": "2 by 2 nonnegative integer counts; total below 2^53.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "confidence",
+          "description": "Unitless confidence, finite and strictly between zero and one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alternative",
+          "description": "Unitless code: 0 two-sided, 1 less, 2 greater.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HODGES_LEHMANN",
+      "name": "HODGES_LEHMANN",
+      "description": "Median of the Walsh averages, including each value paired with itself.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "scratch",
+          "description": "Workspace, unitless; at least n * (n + 1) / 2 cells, n = data.length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HODGES_LEHMANN_SHIFT",
+      "name": "HODGES_LEHMANN_SHIFT",
+      "description": "Median of all pairwise differences x minus y.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "scratch",
+          "description": "Workspace, unitless; at least x.length * y.length cells.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IQR",
+      "name": "IQR",
+      "description": "Difference between the three-quarter and one-quarter quantiles.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "kind",
+          "description": "Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KENDALL_TAU_B",
+      "name": "KENDALL_TAU_B",
+      "description": "Kendall's tau-b from concordant and discordant pairs.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit; at least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values in the data unit; finite, same length as x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KENDALL_TAU_B_MERGE",
+      "name": "KENDALL_TAU_B_MERGE",
+      "description": "Kendall's tau-b using merge-sort inversion counts.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit; at least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values in the data unit; finite, same length as x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "scratch",
+          "description": "Workspace, unitless; at least 3 * x.length cells.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KURTOSIS",
+      "name": "KURTOSIS",
+      "description": "Excess kurtosis from scaled deviations.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Finite values in the data unit; at least one value, corrected four.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "bias",
+          "description": "Unitless code: 0 biased, 1 corrected.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MAD",
+      "name": "MAD",
+      "description": "Median absolute deviation from the median.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "scratch",
+          "description": "Workspace, unitless; at least data.length cells.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MAD_NORMAL",
+      "name": "MAD_NORMAL",
+      "description": "Normal-consistent median absolute deviation.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "scratch",
+          "description": "Workspace, unitless; at least data.length cells.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MANN_WHITNEY",
+      "name": "MANN_WHITNEY",
+      "description": "Mann-Whitney U test for two independent samples.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit; nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values in the data unit; nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alternative",
+          "description": "Unitless code: 0 two-sided, 1 less, 2 greater.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "method",
+          "description": "Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "continuity",
+          "description": "Unitless flag: 0 false, 1 true; ignored for exact probabilities.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scratch",
+          "description": "Workspace, unitless; at least m+n cells, exact also floor(m*n/2)+1.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEAN",
+      "name": "MEAN",
+      "description": "Corrected two-pass arithmetic mean.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Finite values in the data unit; nonempty.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MEDIAN",
+      "name": "MEDIAN",
+      "description": "Median, using the midpoint for even lengths.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEARSON",
+      "name": "PEARSON",
+      "description": "Pearson's r from corrected two-pass means, clamped to [-1, 1].",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values in the data unit. Equal length to x. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEARSON_TEST",
+      "name": "PEARSON_TEST",
+      "description": "Names of the wrapper's alternative codes: 0 two-sided, 1 less, 2 greater. */ const ALTERNATIVES: readonly string[] = Object.freeze([\"two-sided\", \"less\", \"greater\"]);  function cells(range: number[][]): number[] { const values: number[] = []; for (const row of range) { for (const value of row) { values.push(value); } } return values; }  function cellCount(range: number[][]): number { let count = 0; for (const row of range) { count += row.length; } return count; }  /** Finite, whole, and inside the wrapper's alternative table, before the module call. */ function requireAlternative(value: number): number { return option(value, ALTERNATIVES, \"alternative\"); }  /** The wrapper allocates scratch; Excel still checks the Rust caller's required size. */ function requireScratch(xCount: number, scratch: number[][]): void { workspace(xCount * 3, scratch); }  function row(result: TestResult): number[][] { return [[result.statistic, result.p_value]]; }  /** Pearson's coefficient and its Student-t p-value with n - 2 degrees of freedom.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit. At least three finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values in the data unit. Equal length to x. At least three finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alternative",
+          "description": "Alternative, unitless: 0 two-sided, 1 less, 2 greater.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "QN",
+      "name": "QN",
+      "description": "Qn scale with the asymptotic normal constant and no small-sample correction.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least two finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "scratch",
+          "description": "Workspace, unitless; at least n * (n - 1) / 2 cells, n = data.length.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "QUANTILE",
+      "name": "QUANTILE",
+      "description": "Sample quantile using the selected type.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Unitless finite probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kind",
+          "description": "Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "QUANTILE_SORTED",
+      "name": "QUANTILE_SORTED",
+      "description": "Sample quantile of ascending data using the selected type.",
+      "parameters": [
+        {
+          "name": "sorted",
+          "description": "Nonempty finite values in ascending order, in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Unitless finite probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kind",
+          "description": "Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RANK",
+      "name": "RANK",
+      "description": "Ranks with the selected tie rule, in input order.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "method",
+          "description": "Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order",
+          "description": "Workspace, unitless; at least data.length cells.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Output workspace, unitless; at least data.length cells.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SKEWNESS",
+      "name": "SKEWNESS",
+      "description": "Skewness from scaled deviations.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Finite values in the data unit; at least one value, corrected three.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "bias",
+          "description": "Unitless code: 0 biased, 1 corrected.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SN",
+      "name": "SN",
+      "description": "Sn scale with the asymptotic normal constant and no small-sample correction.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "At least two finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "scratch",
+          "description": "Workspace, unitless; at least 2 * data.length cells.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SORT_VALUES",
+      "name": "SORT_VALUES",
+      "description": "Sorts a copy ascending in IEEE total order, negative zero before positive zero.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Finite values in the data unit; empty is allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPEARMAN",
+      "name": "SPEARMAN",
+      "description": "Spearman's rho: Pearson correlation of tie-averaged ranks.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values in the data unit. Equal length to x. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "scratch",
+          "description": "Workspace, unitless, at least 3 * x.length cells. Inputs stay unchanged.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPEARMAN_TEST",
+      "name": "SPEARMAN_TEST",
+      "description": "Spearman's coefficient and its asymptotic Student-t p-value with n - 2 degrees of freedom.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit. At least three finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values in the data unit. Equal length to x. At least three finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alternative",
+          "description": "Alternative, unitless: 0 two-sided, 1 less, 2 greater.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scratch",
+          "description": "Workspace, unitless, at least 3 * x.length cells. Inputs stay unchanged.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRIMMED_MEAN",
+      "name": "TRIMMED_MEAN",
+      "description": "Mean after removing the exact floor of n * proportion from each end.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "proportion",
+          "description": "Unitless finite cut proportion in [0, 0.5).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "VARIANCE",
+      "name": "VARIANCE",
+      "description": "Variance with biased or corrected denominator.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Finite values in the data unit; at least one value, corrected two.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "bias",
+          "description": "Unitless code: 0 biased, 1 corrected.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEIGHTED_MEAN",
+      "name": "WEIGHTED_MEAN",
+      "description": "Corrected two-pass weighted mean.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEIGHTED_MEDIAN",
+      "name": "WEIGHTED_MEDIAN",
+      "description": "Weighted median by the inverted CDF at probability one-half.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Unitless finite nonnegative weights, matching data length; positive finite sum.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEIGHTED_QUANTILE",
+      "name": "WEIGHTED_QUANTILE",
+      "description": "Inverted weighted CDF quantile.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Unitless finite nonnegative weights, matching data length; positive finite sum.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Unitless finite probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEIGHTED_QUANTILE_SORTED",
+      "name": "WEIGHTED_QUANTILE_SORTED",
+      "description": "Inverted weighted CDF quantile of ascending data.",
+      "parameters": [
+        {
+          "name": "sorted",
+          "description": "Nonempty finite values in ascending order, in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Unitless finite nonnegative weights, matching sorted length; positive finite sum.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Unitless finite probability in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEIGHTED_VARIANCE",
+      "name": "WEIGHTED_VARIANCE",
+      "description": "Biased weighted variance, denominator sum of weights.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEIGHTED_VARIANCE_FREQUENCY",
+      "name": "WEIGHTED_VARIANCE_FREQUENCY",
+      "description": "Frequency-weight corrected variance, denominator sum of weights minus one.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEIGHTED_VARIANCE_RELIABILITY",
+      "name": "WEIGHTED_VARIANCE_RELIABILITY",
+      "description": "Reliability-weight corrected variance.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WILCOXON",
+      "name": "WILCOXON",
+      "description": "Wilcoxon signed-rank test, reporting the positive rank sum for every alternative.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite paired differences in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "zero",
+          "description": "Unitless code: 0 wilcox, 1 pratt, 2 zsplit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alternative",
+          "description": "Unitless code: 0 two-sided, 1 less, 2 greater.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "method",
+          "description": "Unitless code: 0 exact (no ranked zeros or tied magnitudes, r < 53), 1 asymptotic.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "continuity",
+          "description": "Unitless code: 0 false, 1 true; applies to the approximation.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "scratch",
+          "description": "Workspace, unitless; at least n cells, exact also floor(r * (r + 1) / 4) + 1; r excludes zeros only for wilcox.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WINSORIZED_MEAN",
+      "name": "WINSORIZED_MEAN",
+      "description": "Mean with each tail replaced by its nearest retained value.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Nonempty finite values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "proportion",
+          "description": "Unitless finite cut proportion in [0, 0.5).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
