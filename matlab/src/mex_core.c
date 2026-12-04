@@ -55,7 +55,7 @@ static int rmx_args_ok(const rmx_entry *e, const mxArray *prhs[])
             return 0;
         }
         for (size_t i = 0; i < e->nvector; i++) {
-            const mxArray *v = mxGetCell(prhs[3], i);
+            const mxArray *v = mxGetCell(prhs[3], (mwIndex)i);
             if (v == NULL || !mxIsDouble(v) || mxIsComplex(v) || mxIsSparse(v)
                 || (mxGetNumberOfElements(v) != 0 && mxGetM(v) != 1 && mxGetN(v) != 1)) {
                 rmx_fail("expected a real full double vector");
