@@ -22,43 +22,18 @@ FUNC = re.compile(r"^int32_t rm_stats_(\w+)\((.*?)\); /\* (.*?) \*/$")
 STRUCT = re.compile(r"^typedef struct (\w+) \{ (.*?) \} \w+;")
 PARAM = re.compile(r"^(const )?([\w ]+?)\s*(\*?)(\w+)$")
 INTS = ("int32_t", "uint32_t", "int64_t", "uint64_t", "size_t")
-TYPEDEFS = """typedef int32_t (*rmx_fn)(int single, const uint64_t *table, const double *s, double *o,
+FN = "int32_t (*rmx_fn)(int single, const uint64_t *table, const double *s, double *o,"
+TYPEDEFS = f"""typedef {FN}
                           RmStatsErrorDetail *d);
-typedef struct rmx_entry {
+typedef struct rmx_entry {{
     const char *name;
     rmx_fn fn;
     int has_table;
     size_t nscalar;
     const char *kinds;
     size_t nout;
-} rmx_entry;
+}} rmx_entry;
 """
-VERSION_M = """function result = version()
-% VERSION Version text of the ricemath-stats C library.
-%
-%   result = ricemath.stats.version()
-%
-% Outputs:
-%   result: character vector, the crate version.
-%
-% Errors:
-%   none.
-%
-% Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_stats_mex('version');
-end
-"""
-
-
-def parse_params(text: str) -> list[Entry] | None:
-    """Split a C parameter list; None when a parameter does not parse."""
-    out: list[Entry] = []
-    for raw in text.split(","):
-        m = PARAM.match(raw.strip())
-        if m is None:
-            return None
-        out.append({"type": m[2].strip(), "ptr": bool(m[3]), "name": m[4]})
-    return out
 
 
 def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
@@ -66,28 +41,31 @@ def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
     funcs: dict[str, Entry] = {}
     structs: dict[str, list[str]] = {}
     for line in HEADER.read_text().splitlines():
-        m = STRUCT.match(line)
-        if m:
+        if m := STRUCT.match(line):
             structs[m[1]] = [f.strip().split()[-1] for f in m[2].split(";") if f.strip()]
-        m = FUNC.match(line)
-        if m and m[1] not in ("error_kind", "error_kind_name", "version"):
-            funcs[m[1]] = {"params": parse_params(m[2]), "doc": m[3]}
+        if (m := FUNC.match(line)) and m[1] not in ("error_kind", "error_kind_name", "version"):
+            params = [PARAM.match(raw.strip()) for raw in m[2].split(",")]
+            ok = all(params)
+            funcs[m[1]] = {"doc": m[3], "params": [
+                {"type": p[2].strip(), "ptr": bool(p[3]), "name": p[4]} for p in params if p
+            ] if ok else None}
     return funcs, structs
 
 
-def classify(name: str, info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, str]:
+def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, str]:
     """Return (bound entry, "") or (None, reason)."""
     params = info["params"]
-    if params is None or any("(" in p["name"] for p in params):
+    if params is None:
         return None, "callback"
     if len(params) < 2 or [p["name"] for p in params[-2:]] != ["out", "detail"]:
         return None, "no out argument"
-    entry = {"name": name, "doc": info["doc"], "table": False, "scalars": []}
+    entry = {"doc": info["doc"], "table": False, "scalars": []}
     for p in params[:-2]:
         if p["ptr"] and p["name"] == "table" and p["type"] == "uint64_t":
             entry["table"] = True
         elif p["ptr"]:
-            return None, "slice" if any(q["name"].endswith("_len") for q in params) else "caller buffer"
+            slice_like = any(q["name"].endswith("_len") for q in params)
+            return None, "slice" if slice_like else "caller buffer"
         else:
             entry["scalars"].append(p)
     entry["fields"] = structs.get(params[-2]["type"], [])
@@ -100,26 +78,25 @@ def bound_and_skipped() -> tuple[list[Entry], list[tuple[str, str]]]:
     bound: list[Entry] = []
     skipped: list[tuple[str, str]] = []
     for name, info in funcs.items():
-        if not name.endswith("_f32"):
-            entry, why = classify(name, info, structs)
-            if entry is None:
-                skipped.append((name, why))
-            else:
-                bound.append(entry)
+        entry, why = (None, "") if name.endswith("_f32") else classify(info, structs)
+        if entry is not None:
+            bound.append({**entry, "name": name})
+        elif why:
+            skipped.append((name, why))
     return bound, skipped
 
 
-def branch(entry: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], suffix: str):
+def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx: str) -> list[str]:
     """C lines of the f32 or the f64 branch of one thunk."""
-    twin = funcs[entry["name"] + suffix]["params"]
+    twin = funcs[e["name"] + sfx]["params"]
     out = twin[-2]["type"]
-    args = ["table"] if entry["table"] else []
     scalars = [p["type"] for p in twin[:-2] if not p["ptr"]]
-    args += [f"s[{k}]" if t == "double" else f"({t})s[{k}]" for k, t in enumerate(scalars)]
+    args = (["table"] if e["table"] else []) + [
+        f"s[{k}]" if t == "double" else f"({t})s[{k}]" for k, t in enumerate(scalars)
+    ]
     names = structs.get(out, [])
     init = "{0}" if names else ("0.0f" if out == "float" else "0.0")
-    call = ", ".join([*args, "&r", "d"])
-    body = [f"{out} r = {init};", f"code = rm_stats_{entry['name']}{suffix}({call});"]
+    body = [f"{out} r = {init};", f"code = rm_stats_{e['name']}{sfx}({', '.join([*args, '&r', 'd'])});"]
     body += [f"o[{i}] = (double)r.{f};" for i, f in enumerate(names)] or ["o[0] = (double)r;"]
     return ["        " + line for line in body]
 
@@ -129,44 +106,39 @@ def table_header(bound: list[Entry]) -> str:
     funcs, structs = read_header()
     lines = ["/* Generated by python3 -I tools/matlab/gen_mex.py. Do not edit by hand. */"]
     lines += ["#ifndef RICEMATH_STATS_MEX_TABLE_H", "#define RICEMATH_STATS_MEX_TABLE_H", ""]
-    lines += TYPEDEFS.splitlines() + [""]
+    lines += [*TYPEDEFS.splitlines(), ""]
     for e in bound:
         lines += [f"static int32_t rmx_{e['name']}(int single, const uint64_t *table,"]
         lines += ["    const double *s, double *o, RmStatsErrorDetail *d)", "{", "    int32_t code;"]
         lines += [] if e["table"] else ["    (void)table;"]
         lines += [] if e["scalars"] else ["    (void)s;"]
-        lines.append("    if (single != 0) {")
-        lines += branch(e, funcs, structs, "_f32") + ["    } else {"]
-        lines += branch(e, funcs, structs, "") + ["    }", "    return code;", "}", ""]
+        lines += ["    if (single != 0) {", *branch(e, funcs, structs, "_f32"), "    } else {"]
+        lines += [*branch(e, funcs, structs, ""), "    }", "    return code;", "}", ""]
     lines.append("static const rmx_entry rmx_table[] = {")
     for e in bound:
         kinds = "".join("i" if p["type"] in INTS else "f" for p in e["scalars"])
-        row = [f'"{e["name"]}"', f"rmx_{e['name']}", str(int(e["table"])), str(len(e["scalars"]))]
-        lines.append("    {" + ", ".join(row + [f'"{kinds}"', str(max(1, len(e["fields"])))]) + "},")
-    lines += ["};", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])", "#endif", ""]
-    return "\n".join(lines)
+        n, count, nout = e["name"], len(e["scalars"]), max(1, len(e["fields"]))
+        lines.append(f'    {{"{n}", rmx_{n}, {int(e["table"])}, {count}, "{kinds}", {nout}}},')
+    return "\n".join([*lines, "};", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])", "#endif", ""])
 
 
 def wrapper(e: Entry) -> str:
     """Text of the MATLAB wrapper of one bound function."""
     args = (["table"] if e["table"] else []) + [p["name"] for p in e["scalars"]]
     doc = textwrap.wrap(e["doc"], 90)
-    use = f"ricemath.stats.{e['name']}({', '.join(args)})"
-    text = [f"function result = {e['name']}({', '.join(args)})", f"% {e['name'].upper()} {doc[0]}"]
-    text += [f"%   {d}" for d in doc[1:]] + ["%", f"%   result = {use}", "%", "% Inputs:"]
-    if e["table"]:
-        text.append("%   table: 2 by 2 matrix of counts (unitless), non-negative integers.")
+    head = f"function result = {e['name']}({', '.join(args)})"
+    text = [head, f"% {e['name'].upper()} {doc[0]}", *[f"%   {d}" for d in doc[1:]], "%"]
+    text += [f"%   result = ricemath.stats.{head[24:]}", "%", "% Inputs:"]
+    text += ["%   table: 2 by 2 matrix of counts (unitless), non-negative integers."] * e["table"]
     for p in e["scalars"]:
         kind = "integer code" if p["type"] in INTS else "real value, unitless"
         text.append(f"%   {p['name']}: {kind}; an array broadcasts and keeps its shape.")
-    text += ["%", "% Outputs:"]
-    if e["fields"]:
-        text.append("%   result: struct with the fields " + ", ".join(e["fields"]) + ".")
-    else:
-        text.append("%   result: the value, same shape as the broadcast inputs.")
-    text += ["%   A single input gives a single result.", "%", "% Errors:"]
-    text += ["%   ricemath:stats:<kind name> with the field and reason of the C error detail."]
-    text += ["%", "% Copyright (c) 2026 Kevin J. Rice"]
+    out = "struct with the fields " + ", ".join(e["fields"]) if e["fields"] else "the value"
+    text += ["%", "% Outputs:", f"%   result: {out}; a single input gives a single result.", "%"]
+    text += ["% Errors:", "%   ricemath:stats:<kind name> with the field and reason.", "%"]
+    text += ["% Copyright (c) 2026 Kevin J. Rice"]
+    if e["name"] == "version":
+        return "\n".join([*text, "    result = ricemath_stats_mex('version');", "end", ""])
     text.append("    fields = {" + ", ".join(f"'{f}'" for f in e["fields"]) + "};")
     rest = ", ".join((["table"] if e["table"] else ["[]"]) + [p["name"] for p in e["scalars"]])
     text += [f"    result = ricemath_stats_call('{e['name']}', fields, ...", f"{' ' * 33}{rest});"]
@@ -176,12 +148,10 @@ def wrapper(e: Entry) -> str:
 def generate() -> dict[Path, str]:
     """Every generated file as a path and its text."""
     bound, _ = bound_and_skipped()
-    files = {
-        OUT / "ricemath_stats_mex_table.h": table_header(bound),
-        OUT / "miss_hit.cfg": "enable: false\n",
-        STATS / "version.m": VERSION_M,
-    }
-    files.update({STATS / f"{e['name']}.m": wrapper(e) for e in bound})
+    version = {"name": "version", "doc": "Version text of the C library.", "table": False}
+    version |= {"scalars": [], "fields": []}
+    files = {OUT / "ricemath_stats_mex_table.h": table_header(bound), OUT / "miss_hit.cfg": "enable: false\n"}
+    files.update({STATS / f"{e['name']}.m": wrapper(e) for e in [*bound, version]})
     return files
 
 
