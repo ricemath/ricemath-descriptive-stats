@@ -1,4 +1,4 @@
-function result = sn(data)
+function varargout = sn(data)
 % SN Sn scale, in the unit of the data.
 %
 %   result = ricemath.stats.sn(data)
@@ -14,6 +14,6 @@ function result = sn(data)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('sn', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('sn', fields, ...
                                  {data});
 end

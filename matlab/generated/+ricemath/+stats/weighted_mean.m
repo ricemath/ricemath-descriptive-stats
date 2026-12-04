@@ -1,4 +1,4 @@
-function result = weighted_mean(data, weights)
+function varargout = weighted_mean(data, weights)
 % WEIGHTED_MEAN Weighted mean, in the unit of the data.
 %
 %   result = ricemath.stats.weighted_mean(data, weights)
@@ -15,6 +15,6 @@ function result = weighted_mean(data, weights)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('weighted_mean', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('weighted_mean', fields, ...
                                  {data, weights});
 end

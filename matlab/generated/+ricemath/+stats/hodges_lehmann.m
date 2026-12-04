@@ -1,4 +1,4 @@
-function result = hodges_lehmann(data)
+function varargout = hodges_lehmann(data)
 % HODGES_LEHMANN Hodges-Lehmann location, in the unit of the data.
 %
 %   result = ricemath.stats.hodges_lehmann(data)
@@ -14,6 +14,6 @@ function result = hodges_lehmann(data)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('hodges_lehmann', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('hodges_lehmann', fields, ...
                                  {data});
 end

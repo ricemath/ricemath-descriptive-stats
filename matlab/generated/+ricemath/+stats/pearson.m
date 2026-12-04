@@ -1,4 +1,4 @@
-function result = pearson(x, y)
+function varargout = pearson(x, y)
 % PEARSON Pearson correlation, unitless.
 %
 %   result = ricemath.stats.pearson(x, y)
@@ -15,6 +15,6 @@ function result = pearson(x, y)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('pearson', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('pearson', fields, ...
                                  {x, y});
 end

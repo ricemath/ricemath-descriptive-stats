@@ -1,4 +1,4 @@
-function result = ricemath_stats_call(name, fields, table, varargin)
+function [result, err] = ricemath_stats_call(name, fields, table, varargin)
     % RICEMATH_STATS_CALL Call one function of the C library through the MEX gateway.
     %
     %   result = ricemath_stats_call(name, fields, table, scalar1, scalar2, ...)
@@ -11,6 +11,7 @@ function result = ricemath_stats_call(name, fields, table, varargin)
     %
     % Outputs:
     %   result: array or struct of arrays; single when an input is single.
+    %   err: C error detail, or [] on success; requesting it suppresses C status throws.
     %
     % Errors:
     %   ricemath:stats:<kind name> with the field and reason of the C error detail.
@@ -25,7 +26,19 @@ function result = ricemath_stats_call(name, fields, table, varargin)
     if ~vectors
         table = table_bits(table);
     end
-    out = ricemath_stats_mex('call', name, double(use_single), table, scalars);
+    [out, err] = ricemath_stats_mex('call', name, double(use_single), table, scalars);
+    if ~isempty(err)
+        if strcmp(err.kind_name, 'invalid_input')
+            err.message = ['invalid input ' err.field ': ' err.reason];
+        else
+            err.message = [strrep(err.kind_name, '_', ' ') ': ' err.reason];
+        end
+        result = [];
+        if nargout < 2
+            error(['ricemath:stats:' err.kind_name], '%s', err.message);
+        end
+        return
+    end
     if vectors && any(strcmp(name, {'sort_values', 'rank'}))
         shape = [numel(table{1}) prod(shape)];
     end

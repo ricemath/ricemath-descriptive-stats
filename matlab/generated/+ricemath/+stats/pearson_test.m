@@ -1,4 +1,4 @@
-function result = pearson_test(x, y, alternative)
+function varargout = pearson_test(x, y, alternative)
 % PEARSON_TEST Pearson correlation and p-value, both unitless.
 %
 %   result = ricemath.stats.pearson_test(x, y, alternative)
@@ -16,6 +16,6 @@ function result = pearson_test(x, y, alternative)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {'statistic', 'p_value'};
-    result = ricemath_stats_call('pearson_test', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('pearson_test', fields, ...
                                  {x, y}, alternative);
 end

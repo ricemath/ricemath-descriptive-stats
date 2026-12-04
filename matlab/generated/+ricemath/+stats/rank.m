@@ -1,4 +1,4 @@
-function result = rank(data, method)
+function varargout = rank(data, method)
 % RANK Ranks of the data; the order buffer and the output both hold one value per datum.
 %
 %   result = ricemath.stats.rank(data, method)
@@ -15,6 +15,6 @@ function result = rank(data, method)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('rank', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('rank', fields, ...
                                  {data}, method);
 end

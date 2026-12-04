@@ -1,4 +1,4 @@
-function result = quantile(data, p, kind)
+function varargout = quantile(data, p, kind)
 % QUANTILE Quantile, in the unit of the data; sorts the data in place.
 %
 %   result = ricemath.stats.quantile(data, p, kind)
@@ -16,6 +16,6 @@ function result = quantile(data, p, kind)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('quantile', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('quantile', fields, ...
                                  {data}, p, kind);
 end

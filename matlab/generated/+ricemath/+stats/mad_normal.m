@@ -1,4 +1,4 @@
-function result = mad_normal(data)
+function varargout = mad_normal(data)
 % MAD_NORMAL Normal-consistent median absolute deviation, in the unit of the data; sorts the data in
 %   place.
 %
@@ -15,6 +15,6 @@ function result = mad_normal(data)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('mad_normal', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('mad_normal', fields, ...
                                  {data});
 end

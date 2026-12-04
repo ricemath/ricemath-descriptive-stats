@@ -1,4 +1,4 @@
-function result = skewness(data, bias)
+function varargout = skewness(data, bias)
 % SKEWNESS Skewness, unitless.
 %
 %   result = ricemath.stats.skewness(data, bias)
@@ -15,6 +15,6 @@ function result = skewness(data, bias)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('skewness', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('skewness', fields, ...
                                  {data}, bias);
 end
