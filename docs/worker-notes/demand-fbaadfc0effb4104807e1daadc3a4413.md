@@ -15,3 +15,4 @@ Cache redirection resolved staticcheck/golangci-lint; Go tests passed, and the g
 - 2026-12-04T20:05:48Z launcher: no commit for 60 s; 583 s elapsed. Files changed so far: docs/worker-notes/demand-fbaadfc0effb4104807e1daadc3a4413.md, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts.
 The gate passed Go cross builds and C examples and reached WebAssembly type/replay checks; the implementation remains complete and unchanged.
 The second gate reached Perl, where the environment find shim truncated its NUL-delimited file list. Rerunning with the system find function and writable caches; compacted the frozen quantile table to preserve the line budget for this required record.
+After compacting the table, all 12 Excel tests still pass in 2.1 seconds and Prettier is clean. The final gate rerun has passed Rust/no_std and reached cached Go checks.
