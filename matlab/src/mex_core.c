@@ -81,8 +81,9 @@ static mxArray *rmx_call(const mxArray *prhs[])
     const size_t nout = e->vector_out != 0
         ? mxGetNumberOfElements(mxGetCell(prhs[3], 0)) : e->nout;
     mxArray *res = mxCreateDoubleMatrix((mwSize)nout, (mwSize)n, mxREAL);
-    const double *s = mxGetPr(prhs[4]);
-    double *o = mxGetPr(res);
+    double empty = 0.0;
+    const double *s = e->nscalar == 0 ? &empty : mxGetPr(prhs[4]);
+    double *o = nout == 0 ? &empty : mxGetPr(res);
     for (size_t j = 0; j < n; j++) {
         for (size_t k = 0; k < e->nscalar; k++) {
             const double v = s[(j * e->nscalar) + k];
