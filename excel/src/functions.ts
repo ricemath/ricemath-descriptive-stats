@@ -41,25 +41,16 @@ function requireAlternative(value: number): number {
   return value;
 }
 
-/** Rust `spearman` needs `3 * x.len()` caller scratch. The wrapper allocates its own. */
+/** The wrapper allocates scratch; Excel still checks the Rust caller's required size. */
 function requireScratch(xCount: number, scratch: number[][]): void {
-  const need = xCount * 3;
-  if (!Number.isSafeInteger(need) || cellCount(scratch) < need) {
-    throw new StatsError(
-      STATUS.INVALID_INPUT,
-      "invalid_input",
-      "scratch",
-      "needs at least 3 * x.length elements",
-    );
-  }
+  workspace(xCount * 3, scratch);
 }
 
 function row(result: TestResult): number[][] {
   return [[result.statistic, result.p_value]];
 }
 
-/**
- * Pearson's coefficient and its Student-t p-value with n - 2 degrees of freedom.
+/** Pearson's coefficient and its Student-t p-value with n - 2 degrees of freedom.
  * @customfunction PEARSON_TEST
  * @param x Sample values in the data unit. At least three finite values.
  * @param y Sample values in the data unit. Equal length to x. At least three finite values.
@@ -73,8 +64,7 @@ export function pearsonTest(x: number[][], y: number[][], alternative: number): 
   return call((): number[][] => row(engine().f64.pearsonTest(xs, ys, code)));
 }
 
-/**
- * Spearman's coefficient and its asymptotic Student-t p-value with n - 2 degrees of freedom.
+/** Spearman's coefficient and its asymptotic Student-t p-value with n - 2 degrees of freedom.
  * @customfunction SPEARMAN_TEST
  * @param x Sample values in the data unit. At least three finite values.
  * @param y Sample values in the data unit. Equal length to x. At least three finite values.
@@ -95,8 +85,7 @@ export function spearmanTest(
   return call((): number[][] => row(engine().f64.spearmanTest(xs, ys, code)));
 }
 
-/**
- * Pearson's r from corrected two-pass means, clamped to [-1, 1].
+/** Pearson's r from corrected two-pass means, clamped to [-1, 1].
  * @customfunction PEARSON
  * @param x Sample values in the data unit. At least two finite values.
  * @param y Sample values in the data unit. Equal length to x. At least two finite values.
@@ -108,8 +97,7 @@ export function pearson(x: number[][], y: number[][]): number {
   return call((): number => engine().f64.pearson(xs, ys));
 }
 
-/**
- * Spearman's rho: Pearson correlation of tie-averaged ranks.
+/** Spearman's rho: Pearson correlation of tie-averaged ranks.
  * @customfunction SPEARMAN
  * @param x Sample values in the data unit. At least two finite values.
  * @param y Sample values in the data unit. Equal length to x. At least two finite values.
@@ -136,7 +124,12 @@ function option(value: number, names: readonly string[], name: string): number {
 
 function workspace(need: number, scratch: number[][]): void {
   if (!Number.isSafeInteger(need) || cellCount(scratch) < need) {
-    throw new StatsError(STATUS.INVALID_INPUT, "invalid_input", "scratch", `needs ${need} cells`);
+    throw new StatsError(
+      STATUS.INVALID_INPUT,
+      "invalid_input",
+      "scratch",
+      `needs ${String(need)} cells`,
+    );
   }
 }
 
@@ -160,8 +153,7 @@ function tableCounts(table: number[][]): Table {
   ];
 }
 
-/**
- * Kendall's tau-b from concordant and discordant pairs.
+/** Kendall's tau-b from concordant and discordant pairs.
  * @customfunction KENDALL_TAU_B
  * @param x Sample values in the data unit; at least two finite values.
  * @param y Sample values in the data unit; finite, same length as x.
@@ -171,8 +163,7 @@ export function kendallTauB(x: number[][], y: number[][]): number {
   return call((): number => engine().f64.kendallTauB(cells(x), cells(y)));
 }
 
-/**
- * Kendall's tau-b using merge-sort inversion counts.
+/** Kendall's tau-b using merge-sort inversion counts.
  * @customfunction KENDALL_TAU_B_MERGE
  * @param x Sample values in the data unit; at least two finite values.
  * @param y Sample values in the data unit; finite, same length as x.
@@ -186,8 +177,7 @@ export function kendallTauBMerge(x: number[][], y: number[][], scratch: number[]
   });
 }
 
-/**
- * Fisher's exact test with the sample odds ratio.
+/** Fisher's exact test with the sample odds ratio.
  * @customfunction FISHER_EXACT
  * @param table 2 by 2 nonnegative integer counts; total below 2^53.
  * @param alternative Unitless code: 0 two-sided, 1 less, 2 greater.
@@ -199,8 +189,7 @@ export function fisherExact(table: number[][], alternative: number): number[][] 
   );
 }
 
-/**
- * Conditional maximum likelihood odds ratio with fixed margins.
+/** Conditional maximum likelihood odds ratio with fixed margins.
  * @customfunction FISHER_CONDITIONAL_ODDS_RATIO
  * @param table 2 by 2 nonnegative integer counts; total below 2^53.
  * @returns Odds ratio, unitless; endpoints zero or infinity, zero margin NaN.
@@ -209,8 +198,7 @@ export function fisherConditionalOddsRatio(table: number[][]): number {
   return call((): number => engine().f64.fisherConditionalOddsRatio(tableCounts(table)));
 }
 
-/**
- * Exact conditional confidence interval for the odds ratio.
+/** Exact conditional confidence interval for the odds ratio.
  * @customfunction FISHER_ODDS_RATIO_INTERVAL
  * @param table 2 by 2 nonnegative integer counts; total below 2^53.
  * @param confidence Unitless confidence, finite and strictly between zero and one.
@@ -232,8 +220,7 @@ export function fisherOddsRatioInterval(
   });
 }
 
-/**
- * Mann-Whitney U test for two independent samples.
+/** Mann-Whitney U test for two independent samples.
  * @customfunction MANN_WHITNEY
  * @param x Sample values in the data unit; nonempty and finite.
  * @param y Sample values in the data unit; nonempty and finite.
@@ -268,8 +255,7 @@ export function mannWhitney(
   });
 }
 
-/**
- * Corrected two-pass arithmetic mean.
+/** Corrected two-pass arithmetic mean.
  * @customfunction MEAN
  * @param data Finite values in the data unit; nonempty.
  * @returns Mean in the data unit.
@@ -278,8 +264,7 @@ export function mean(data: number[][]): number {
   return call((): number => engine().f64.mean(cells(data)));
 }
 
-/**
- * Variance with biased or corrected denominator.
+/** Variance with biased or corrected denominator.
  * @customfunction VARIANCE
  * @param data Finite values in the data unit; at least one value, corrected two.
  * @param bias Unitless code: 0 biased, 1 corrected.
@@ -289,8 +274,7 @@ export function variance(data: number[][], bias: number): number {
   return call((): number => engine().f64.variance(cells(data), option(bias, BIASES, "bias")));
 }
 
-/**
- * Skewness from scaled deviations.
+/** Skewness from scaled deviations.
  * @customfunction SKEWNESS
  * @param data Finite values in the data unit; at least one value, corrected three.
  * @param bias Unitless code: 0 biased, 1 corrected.
@@ -300,8 +284,7 @@ export function skewness(data: number[][], bias: number): number {
   return call((): number => engine().f64.skewness(cells(data), option(bias, BIASES, "bias")));
 }
 
-/**
- * Excess kurtosis from scaled deviations.
+/** Excess kurtosis from scaled deviations.
  * @customfunction KURTOSIS
  * @param data Finite values in the data unit; at least one value, corrected four.
  * @param bias Unitless code: 0 biased, 1 corrected.
@@ -311,8 +294,7 @@ export function kurtosis(data: number[][], bias: number): number {
   return call((): number => engine().f64.kurtosis(cells(data), option(bias, BIASES, "bias")));
 }
 
-/**
- * Corrected two-pass weighted mean.
+/** Corrected two-pass weighted mean.
  * @customfunction WEIGHTED_MEAN
  * @param data Nonempty finite values in the data unit.
  * @param weights Finite nonnegative weights, same length as data, positive sum; real weights allowed.
@@ -322,8 +304,7 @@ export function weightedMean(data: number[][], weights: number[][]): number {
   return call((): number => engine().f64.weightedMean(cells(data), cells(weights)));
 }
 
-/**
- * Biased weighted variance, denominator sum of weights.
+/** Biased weighted variance, denominator sum of weights.
  * @customfunction WEIGHTED_VARIANCE
  * @param data Nonempty finite values in the data unit.
  * @param weights Finite nonnegative weights, same length as data, positive sum; real weights allowed.
@@ -333,8 +314,7 @@ export function weightedVariance(data: number[][], weights: number[][]): number 
   return call((): number => engine().f64.weightedVariance(cells(data), cells(weights)));
 }
 
-/**
- * Frequency-weight corrected variance, denominator sum of weights minus one.
+/** Frequency-weight corrected variance, denominator sum of weights minus one.
  * @customfunction WEIGHTED_VARIANCE_FREQUENCY
  * @param data Nonempty finite values in the data unit.
  * @param weights Finite nonnegative weights, same length as data, positive sum; real weights allowed.
@@ -344,8 +324,7 @@ export function weightedVarianceFrequency(data: number[][], weights: number[][])
   return call((): number => engine().f64.weightedVarianceFrequency(cells(data), cells(weights)));
 }
 
-/**
- * Reliability-weight corrected variance.
+/** Reliability-weight corrected variance.
  * @customfunction WEIGHTED_VARIANCE_RELIABILITY
  * @param data Nonempty finite values in the data unit.
  * @param weights Finite nonnegative weights, same length as data, positive sum; real weights allowed.
@@ -355,8 +334,7 @@ export function weightedVarianceReliability(data: number[][], weights: number[][
   return call((): number => engine().f64.weightedVarianceReliability(cells(data), cells(weights)));
 }
 
-/**
- * Sorts a copy ascending in IEEE total order, negative zero before positive zero.
+/** Sorts a copy ascending in IEEE total order, negative zero before positive zero.
  * @customfunction SORT_VALUES
  * @param data Finite values in the data unit; empty is allowed.
  * @returns Sorted values as a column in the data unit.
@@ -369,8 +347,7 @@ export function sortValues(data: number[][]): number[][] {
   );
 }
 
-/**
- * Median, using the midpoint for even lengths.
+/** Median, using the midpoint for even lengths.
  * @customfunction MEDIAN
  * @param data Nonempty finite values in the data unit.
  * @returns Median in the data unit.
