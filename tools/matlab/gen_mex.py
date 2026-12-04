@@ -159,13 +159,14 @@ def table_header(bound: list[Entry]) -> str:
         kinds = "".join("i" if p["type"] in INTS else "f" for p in e["scalars"])
         nout = max(1, len(e["fields"]))
         has = 1 if e["table"] else 0
-        row = f'    {{"{e["name"]}", rmx_{e["name"]}, {has}, {len(e["scalars"])}, "{kinds}", {nout}}},'
-        lines.append(row)
+        name, count = e["name"], len(e["scalars"])
+        lines.append(f'    {{"{name}", rmx_{name}, {has}, {count}, "{kinds}", {nout}}},')
     lines += ["};", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])", "#endif", ""]
     return "\n".join(lines)
 
 
-def wrapper(e):
+def wrapper(e: Entry) -> str:
+    """Text of the MATLAB wrapper of one bound function."""
     args = (["table"] if e["table"] else []) + [p["name"] for p in e["scalars"]]
     upper = e["name"].upper()
     doc = textwrap.wrap(e["doc"], 90)
@@ -212,7 +213,8 @@ end
 """
 
 
-def generate():
+def generate() -> dict[Path, str]:
+    """Every generated file as a path and its text."""
     bound, _ = bound_and_skipped()
     files = {
         OUT / "ricemath_stats_mex_table.h": table_header(bound),
@@ -224,13 +226,19 @@ def generate():
     return files
 
 
-def check(files):
+def check(files: dict[Path, str]) -> int:
+    """Print a diff for each changed or stale file; return 1 when there is one."""
     bad = False
     for path, text in sorted(files.items()):
         old = path.read_text() if path.exists() else ""
         if old != text:
             bad = True
-            diff = difflib.unified_diff(old.splitlines(True), text.splitlines(True), str(path), "generated")
+            diff = difflib.unified_diff(
+                old.splitlines(keepends=True),
+                text.splitlines(keepends=True),
+                str(path),
+                "generated",
+            )
             sys.stdout.writelines(diff)
     stale = [p for p in OUT.rglob("*") if p.is_file() and p not in files]
     for path in stale:
@@ -239,7 +247,8 @@ def check(files):
     return 1 if bad else 0
 
 
-def main():
+def main() -> int:
+    """Run the command line."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--list", action="store_true")
