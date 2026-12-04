@@ -19,15 +19,7 @@ function result = ricemath_stats_call(name, fields, table, varargin)
     vectors = iscell(table);
     use_single = isa(table, 'single');
     if vectors
-        for k = 1:numel(table)
-            a = table{k};
-            if ~(isnumeric(a) || islogical(a)) || ~isreal(a) ...
-                    || (~isempty(a) && ~isvector(a))
-                bad_input('slice inputs must be real numeric vectors');
-            end
-            use_single = use_single || isa(a, 'single');
-            table{k} = full(double(a(:)));
-        end
+        [table, use_single] = vector_inputs(table);
     end
     shape = [1 1];
     for k = 1:numel(varargin)
@@ -78,4 +70,17 @@ function bits = table_bits(table)
         end
         bits = uint64(rows(:).');
     end
+end
+
+function [table, use_single] = vector_inputs(table)
+    use_single = false;
+        for k = 1:numel(table)
+            a = table{k};
+            if ~(isnumeric(a) || islogical(a)) || ~isreal(a) || ...
+                    (~isempty(a) && ~isvector(a))
+                bad_input('slice inputs must be real numeric vectors');
+            end
+            use_single = use_single || isa(a, 'single');
+            table{k} = full(double(a(:)));
+        end
 end
