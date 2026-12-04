@@ -51,7 +51,9 @@ function metadata(check) {
 function xml(source) {
   const stack = [], nodes = [];
   let roots = 0;
-  for (const token of source.match(/<!--[\s\S]*?-->|<\?xml[^?]*\?>|<[^>]*>|[^<]+/g) ?? []) {
+  const tokens = source.match(/<!--[\s\S]*?-->|<\?xml[^?]*\?>|<[^>]*>|[^<]+/g) ?? [];
+  if (tokens.join('') !== source) fail('XML malformed content');
+  for (const token of tokens) {
     if (token.startsWith('<!--') || token.startsWith('<?xml')) continue;
     if (/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-fA-F]+;)/.test(token)) fail('XML entity');
     if (!token.startsWith('<')) {
@@ -91,7 +93,8 @@ function manifest() {
   for (const node of nodes.filter(n => n.attrs.resid)) {
     if (![...resources, ...strings].some(r => r.attrs.id === node.attrs.resid)) fail(`missing resource ${node.attrs.resid}`);
   }
-  for (const value of nodes.flatMap(n => [n.attrs.DefaultValue, n.attrs.DefaultValue === undefined ? n.attrs.DefaultValue : undefined]).filter(v => v?.startsWith('https:'))) {
+  const urls = [...resources, ...nodes.filter(n => n.tag === 'SourceLocation' && n.attrs.DefaultValue)];
+  for (const { attrs: { DefaultValue: value } } of urls) {
     if (!value.startsWith('https://localhost:3000/') || !assets.includes(value.slice(23))) fail(`manifest missing build resource: ${value}`);
   }
   for (const asset of assets) {

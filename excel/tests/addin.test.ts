@@ -18,7 +18,9 @@ function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
 }
 function edit(dir: string, path: string, before: string, after: string): void {
   const file = join(dir, path);
-  writeFileSync(file, readFileSync(file, "utf8").replace(before, after));
+  const source = readFileSync(file, "utf8");
+  assert.ok(source.includes(before), before);
+  writeFileSync(file, source.replace(before, after));
 }
 await test("Given JSDoc, when checked, then 36 functions have matching registration ids", (): void => {
   const result = run(root, "functions-json", "--check");
@@ -46,7 +48,7 @@ await test("Given changed or missing documentation, when checked, then the funct
 });
 await test("Given valid or broken manifests, when checked, then resources and XML are validated", (): void => {
   assert.equal(run(root, "check-manifest").status, 0);
-  for (const [before, after] of [[">STATS<", ">WRONG<"], ["/excel/src/register.js", "/missing.js"], ["</Hosts>", "</Host>"], ["0.1.0.0", "0.2.0.0"]]) {
+  for (const [before, after] of [['DefaultValue="STATS"', 'DefaultValue="WRONG"'], ["/excel/src/register.js", "/missing.js"], ["</Hosts>", "</Host>"], ["0.1.0.0", "0.2.0.0"]]) {
     const dir = fixture();
     edit(dir, "excel/manifest.xml", before ?? "", after ?? "");
     const result = run(dir, "check-manifest");
