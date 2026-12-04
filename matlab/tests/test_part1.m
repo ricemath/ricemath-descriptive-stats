@@ -83,3 +83,16 @@ end
 %!   file = fullfile(root, 'matlab', 'generated', '+ricemath', '+stats', [names{k} '.m']);
 %!   assert(exist(file, 'file') == 2, names{k});
 %! end
+% Given struct outputs, when scalar or array options run, then every field keeps the shape.
+%!test
+%! table = zeros(2, 2, 'uint64');
+%! r = ricemath.stats.fisher_exact(table, 0);
+%! assert(size(r.statistic), [1 1]);
+%! assert(size(r.p_value), [1 1]);
+%! r = ricemath.stats.fisher_odds_ratio_interval(table, repmat(0.5, 2, 3), 0);
+%! assert(size(r.lower), [2 3]);
+%! assert(size(r.upper), [2 3]);
+% Given no scalar options, when a plain result runs, then it keeps its scalar shape.
+%!test
+%! r = ricemath.stats.fisher_conditional_odds_ratio(zeros(2, 2, 'uint64'));
+%! assert(size(r), [1 1]);
