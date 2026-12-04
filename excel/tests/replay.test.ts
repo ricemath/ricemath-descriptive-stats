@@ -95,10 +95,7 @@ await test("Given invalid options, counts or workspace, new bindings return name
     rejects("mannWhitney", [[[1]], [[2]], 0, value, 0, [[0, 0]]], "method");
     rejects("mannWhitney", [[[1]], [[2]], 0, 0, value, [[0, 0]]], "continuity");
   }
-  const table = [
-    [1, 1],
-    [1, 1],
-  ];
+  const table = Array.from({ length: 2 }, (): number[] => [1, 1]);
   for (const value of [NaN, Infinity, -1, 0.5, 2 ** 53]) {
     table[0] = [value, 1];
     rejects("fisherExact", [table, 0], "table");
