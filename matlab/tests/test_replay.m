@@ -12,7 +12,11 @@ function test_replay()
              'quantile_sorted', 'iqr', 'weighted_quantile', 'weighted_quantile_sorted', ...
              'weighted_median', 'mad', 'mad_normal', 'sn', 'qn', 'wilcoxon'};
     counts = [1 1 0 0 0 0 1 0 2 3 0 1 1 1 0 0 0 0 0 0 1 1 1 0 0 2 2 1 1 1 0 0 0 0 0 4];
-    lines = strsplit(strtrim(fileread(path)), '\n');
+    fid = fopen(path, 'r');
+    assert(fid >= 0, 'cannot open RICEMATH_STATS_RESULTS');
+    cleanup = onCleanup(@() fclose(fid));
+    data = textscan(fid, '%s', 'Delimiter', '\n', 'Whitespace', '');
+    lines = data{1};
     seen = false(2, numel(names));
     differences = 0;
     errors = 0;
