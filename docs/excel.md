@@ -153,11 +153,41 @@ nice -n 10 tools/gate.sh
 node excel/tools/addin.mjs functions-json --check
 node excel/tools/addin.mjs check-manifest
 tsc -p excel/tsconfig.json
-(cd excel && eslint src tests)
 prettier --check excel/examples/example.ts excel/tests/docs.test.ts
 RICEMATH_STATS_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm" \
 RICEMATH_STATS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
 node --experimental-strip-types --test excel/tests/*.test.ts
+```
+
+The existing ESLint configuration uses a source-only TypeScript project. For the
+Node example and documentation test, supply a TypeScript program that resolves
+Node types from the host prefix, while keeping the same lint rules:
+
+```sh
+node --input-type=module <<'JS'
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+const prefix = process.env.RICEMATH_JS_TOOLS ?? `${process.env.HOME}/.local/share/ricemath-js-tools`;
+const require = createRequire(`${prefix}/node_modules/typescript/package.json`);
+const ts = require('typescript');
+const { ESLint } = require('eslint');
+const files = ['excel/examples/example.ts', 'excel/tests/docs.test.ts'].map(p => resolve(p));
+const program = ts.createProgram(files, {
+  strict: true, noEmit: true, target: ts.ScriptTarget.ES2022,
+  module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext,
+  allowImportingTsExtensions: true, erasableSyntaxOnly: true, noUncheckedIndexedAccess: true,
+  types: ['node'], typeRoots: [`${prefix}/node_modules/@types`],
+});
+const diagnostics = ts.getPreEmitDiagnostics(program);
+for (const d of diagnostics) console.error(ts.flattenDiagnosticMessageText(d.messageText, '\n'));
+const eslint = new ESLint({ cwd: resolve('excel'), overrideConfig: [{
+  files: ['examples/example.ts', 'tests/docs.test.ts'],
+  languageOptions: { parserOptions: { projectService: false, programs: [program] } },
+}] });
+const results = await eslint.lintFiles(files);
+console.log(await (await eslint.loadFormatter('stylish')).format(results));
+process.exitCode = diagnostics.length || results.some(r => r.errorCount || r.warningCount) ? 1 : 0;
+JS
 ```
 
 The gate creates the native `fixture_results.tsv` used by the Excel replay.
