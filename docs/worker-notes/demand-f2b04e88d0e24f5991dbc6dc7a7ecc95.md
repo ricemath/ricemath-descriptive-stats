@@ -11,3 +11,4 @@ The gate rerun is progressing through cached Rust checks with the writable cache
 The writable cache resolved the gate blocker: Go staticcheck and golangci-lint report zero issues. The gate is running Go race tests before the remaining language checks.
 Go race tests and benchmarks pass; cross-platform builds are running. The task code is complete and the final full-gate result remains pending.
 The gate passed C checks, WebAssembly replay (6629 rows), and all 102 Python tests, then stopped because the Perl file list contained a KIT NOTE in a filename. Investigating command-output contamination without modifying protected paths; MATLAB-specific gate checks will also run directly.
+Confirmed the installed find shim truncates NUL-delimited output and injects KIT NOTE text into the gate file list. Rerunning the unchanged gate with an exported find function invoking /usr/bin/find and the writable cache; neither workaround changes repository files.
