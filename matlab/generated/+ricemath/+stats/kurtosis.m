@@ -1,4 +1,4 @@
-function result = kurtosis(data, bias)
+function varargout = kurtosis(data, bias)
 % KURTOSIS Excess kurtosis, unitless.
 %
 %   result = ricemath.stats.kurtosis(data, bias)
@@ -10,11 +10,12 @@ function result = kurtosis(data, bias)
 % Outputs:
 %   result: the value; a single input gives a single result.
 %
+%   [result, err]: return C error detail instead of throwing; err is [] on success.
 % Errors:
 %   ricemath:stats:<kind name> with the field and reason.
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('kurtosis', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('kurtosis', fields, ...
                                  {data}, bias);
 end

@@ -1,4 +1,4 @@
-function result = mad(data)
+function varargout = mad(data)
 % MAD Median absolute deviation, in the unit of the data; sorts the data in place.
 %
 %   result = ricemath.stats.mad(data)
@@ -9,11 +9,12 @@ function result = mad(data)
 % Outputs:
 %   result: the value; a single input gives a single result.
 %
+%   [result, err]: return C error detail instead of throwing; err is [] on success.
 % Errors:
 %   ricemath:stats:<kind name> with the field and reason.
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('mad', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('mad', fields, ...
                                  {data});
 end

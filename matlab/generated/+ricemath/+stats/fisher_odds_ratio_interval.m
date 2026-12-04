@@ -1,4 +1,4 @@
-function result = fisher_odds_ratio_interval(table, confidence, alternative)
+function varargout = fisher_odds_ratio_interval(table, confidence, alternative)
 % FISHER_ODDS_RATIO_INTERVAL Odds ratio interval of a 2 by 2 table, unitless.
 %
 %   result = ricemath.stats.fisher_odds_ratio_interval(table, confidence, alternative)
@@ -11,11 +11,12 @@ function result = fisher_odds_ratio_interval(table, confidence, alternative)
 % Outputs:
 %   result: struct with the fields lower, upper; a single input gives a single result.
 %
+%   [result, err]: return C error detail instead of throwing; err is [] on success.
 % Errors:
 %   ricemath:stats:<kind name> with the field and reason.
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {'lower', 'upper'};
-    result = ricemath_stats_call('fisher_odds_ratio_interval', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('fisher_odds_ratio_interval', fields, ...
                                  table, confidence, alternative);
 end
