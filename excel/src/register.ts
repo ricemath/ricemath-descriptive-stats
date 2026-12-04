@@ -1,0 +1,67 @@
+import { load } from "../../wasm/js/stats.js";
+import { setEngine, setErrorFactory } from "./engine.ts";
+import * as functions from "./functions.ts";
+
+declare const Office: { onReady(callback: () => Promise<void>): void };
+declare const CustomFunctions: {
+  associate(id: string, fn: unknown): void;
+  Error: new (code: string, message: string) => Error;
+  ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
+};
+
+/** The single association table, using the ids in generated/functions.json. */
+export const associations = {
+  PEARSON_TEST: functions.pearsonTest,
+  SPEARMAN_TEST: functions.spearmanTest,
+  PEARSON: functions.pearson,
+  SPEARMAN: functions.spearman,
+  KENDALL_TAU_B: functions.kendallTauB,
+  KENDALL_TAU_B_MERGE: functions.kendallTauBMerge,
+  FISHER_EXACT: functions.fisherExact,
+  FISHER_CONDITIONAL_ODDS_RATIO: functions.fisherConditionalOddsRatio,
+  FISHER_ODDS_RATIO_INTERVAL: functions.fisherOddsRatioInterval,
+  MANN_WHITNEY: functions.mannWhitney,
+  MEAN: functions.mean,
+  VARIANCE: functions.variance,
+  SKEWNESS: functions.skewness,
+  KURTOSIS: functions.kurtosis,
+  WEIGHTED_MEAN: functions.weightedMean,
+  WEIGHTED_VARIANCE: functions.weightedVariance,
+  WEIGHTED_VARIANCE_FREQUENCY: functions.weightedVarianceFrequency,
+  WEIGHTED_VARIANCE_RELIABILITY: functions.weightedVarianceReliability,
+  SORT_VALUES: functions.sortValues,
+  MEDIAN: functions.median,
+  RANK: functions.rank,
+  TRIMMED_MEAN: functions.trimmedMean,
+  WINSORIZED_MEAN: functions.winsorizedMean,
+  HODGES_LEHMANN: functions.hodgesLehmann,
+  HODGES_LEHMANN_SHIFT: functions.hodgesLehmannShift,
+  QUANTILE: functions.quantile,
+  QUANTILE_SORTED: functions.quantileSorted,
+  IQR: functions.iqr,
+  WEIGHTED_QUANTILE: functions.weightedQuantile,
+  WEIGHTED_QUANTILE_SORTED: functions.weightedQuantileSorted,
+  WEIGHTED_MEDIAN: functions.weightedMedian,
+  MAD: functions.mad,
+  MAD_NORMAL: functions.madNormal,
+  SN: functions.sn,
+  QN: functions.qn,
+  WILCOXON: functions.wilcoxon,
+};
+
+Office.onReady(async (): Promise<void> => {
+  const response = await fetch(new URL("./ricemath_stats_wasm.wasm", import.meta.url));
+  if (!response.ok) throw new Error(`Module fetch failed: ${String(response.status)}`);
+  setEngine(await load(await response.arrayBuffer()));
+  const codes: Record<string, string> = {
+    "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
+    "#N/A": CustomFunctions.ErrorCode.notAvailable,
+    "#VALUE!": CustomFunctions.ErrorCode.invalidValue,
+  };
+  setErrorFactory(class extends CustomFunctions.Error {
+    constructor(code: string, message: string) {
+      super(codes[code] ?? CustomFunctions.ErrorCode.invalidValue, message);
+    }
+  });
+  for (const [id, fn] of Object.entries(associations)) CustomFunctions.associate(id, fn);
+});
