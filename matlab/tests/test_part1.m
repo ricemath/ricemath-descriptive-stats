@@ -69,13 +69,13 @@ end
 %! end
 % Given the crate manifest, when version runs, then the text equals the Cargo.toml version.
 %!test
-%! root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
+%! root = pwd();
 %! text = fileread(fullfile(root, 'Cargo.toml'));
 %! tok = regexp(text, '^version\s*=\s*"([^"]+)"', 'tokens', 'once', 'lineanchors');
 %! assert(ricemath.stats.version(), tok{1});
 % Given the generator list, when each name is looked up, then its wrapper file exists.
 %!test
-%! root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
+%! root = pwd();
 %! [status, text] = system(['python3 -I "' root '/tools/matlab/gen_mex.py" --list']);
 %! assert(status, 0);
 %! names = strsplit(strtrim(text), "\n");
