@@ -7,3 +7,4 @@ The baseline focused run confirmed three invalid helper terminators and empty-st
 The repaired focused Octave suite passes with zero failures in 30.205 seconds, below the one-minute limit. Generation and all three MISS_HIT checks pass; the full gate has passed the default Rust suite and is continuing.
 The gate has passed no_std host tests, documentation, and the microcontroller build and is checking Go. Relative to part 1, MATLAB and generator changes remain below 400 added lines outside generated output.
 The full gate stopped at staticcheck because its default cache is read-only. Restarted the unchanged gate with XDG_CACHE_HOME under target/tool-cache so tooling can write its cache inside the checkout.
+The gate rerun is progressing through cached Rust checks with the writable cache setting. No further source changes were needed; whitespace checks pass.
