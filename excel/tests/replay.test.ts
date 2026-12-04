@@ -73,7 +73,7 @@ await test("Given native results, every bound f64 row replays through its Excel 
   }
   assert.equal(seen.size, 20, "all twenty custom functions must be exercised");
   console.log(
-    `Excel replay: ${replayed} f64 rows with equal bits; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
+    `Excel replay: ${String(replayed)} f64 rows with equal bits; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
 });
 
@@ -81,25 +81,56 @@ await test("Given fixture files, tab rows and absent bit vectors are read withou
   assert.deepStrictEqual(bitList("-"), []);
   const samples = await fields(new URL("../../tests/fixtures/samples.tsv", import.meta.url));
   assert.equal(samples.length - 1, 1320);
-  const names = [
-    "values",
-    "values_f32",
-    "correlation_tests",
-    "correlation_tests_f32",
-    "hl_shift",
-    "hl_shift_f32",
-    "kendall_merge",
-    "kendall_merge_f32",
-    "odds_ratio",
-    "odds_ratio_f32",
-    "weighted_quantile",
-    "weighted_quantile_f32",
-    "weighted_variance",
-    "weighted_variance_f32",
-  ];
+  const stems =
+    "values correlation_tests hl_shift kendall_merge odds_ratio weighted_quantile weighted_variance";
+  const names = stems.split(" ").flatMap((s: string): string[] => [s, `${s}_f32`]);
   for (const name of names) {
     const dir = name.startsWith("values") ? "fixtures" : "data";
     const rows = await fields(new URL(`../../tests/${dir}/${name}.tsv`, import.meta.url));
     assert.ok(rows.length > 0, name);
   }
+});
+
+await test("Given invalid options, counts or workspace, new bindings return named Excel errors", (): void => {
+  const rejects = (name: string, args: (number | number[][])[], field: string): void => {
+    const invoke = bindings[name];
+    assert.ok(invoke);
+    assert.throws(
+      (): void => {
+        invoke(...args);
+      },
+      { code: "#NUM!", message: new RegExp(`\\(${field}\\)`) },
+    );
+  };
+  for (const value of [NaN, Infinity, -1, 0.5, 2]) {
+    rejects("variance", [[[1, 2]], value], "bias");
+    rejects("mannWhitney", [[[1]], [[2]], 0, value, 0, [[0, 0]]], "method");
+    rejects("mannWhitney", [[[1]], [[2]], 0, 0, value, [[0, 0]]], "continuity");
+  }
+  for (const value of [NaN, Infinity, -1, 0.5, 2 ** 53])
+    rejects(
+      "fisherExact",
+      [
+        [
+          [value, 1],
+          [1, 1],
+        ],
+        0,
+      ],
+      "table",
+    );
+  rejects("fisherExact", [[[1, 1, 1, 1]], 0], "table");
+  rejects(
+    "fisherExact",
+    [
+      [
+        [1, 1],
+        [1, 1],
+      ],
+      0.5,
+    ],
+    "alternative",
+  );
+  rejects("kendallTauBMerge", [[[1, 2]], [[2, 1]], [[0]]], "scratch");
+  rejects("mannWhitney", [[[1]], [[2]], 0, 0, 0, []], "scratch");
 });
