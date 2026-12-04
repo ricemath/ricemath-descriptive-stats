@@ -9,11 +9,10 @@ function result = fisher_odds_ratio_interval(table, confidence, alternative)
 %   alternative: integer code; an array broadcasts and keeps its shape.
 %
 % Outputs:
-%   result: struct with the fields lower, upper.
-%   A single input gives a single result.
+%   result: struct with the fields lower, upper; a single input gives a single result.
 %
 % Errors:
-%   ricemath:stats:<kind name> with the field and reason of the C error detail.
+%   ricemath:stats:<kind name> with the field and reason.
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {'lower', 'upper'};
