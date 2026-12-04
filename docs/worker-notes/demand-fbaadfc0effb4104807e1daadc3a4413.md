@@ -12,3 +12,4 @@ Final Excel suite passes all 12 tests in 3.3 seconds; changed files stay within 
 Gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and Go lint caches under /tmp; changed Excel files have zero TypeScript diagnostics and zero ESLint warnings/errors.
 The cache-adjusted gate is rerunning; all implementation and Excel checks are complete, with 3320 replayed f64 lines and no changed-file lint findings.
 Cache redirection resolved staticcheck/golangci-lint; Go tests passed, and the gate has reached Go cross builds. No source changes were needed for this environment issue.
+- 2026-12-04T20:05:48Z launcher: no commit for 60 s; 583 s elapsed. Files changed so far: docs/worker-notes/demand-fbaadfc0effb4104807e1daadc3a4413.md, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts.
