@@ -56,3 +56,11 @@ end
 %! [result, err] = ricemath.stats.mean([1 2 3]);
 %! assert(result, 2);
 %! assert(isempty(err));
+
+%!test
+%! % Given a broadcast error after a success, when two outputs run, then no partial result escapes.
+%! [result, err] = ricemath.stats.variance([1 2 3], [0 99]);
+%! assert(isempty(result));
+%! assert(err.kind_name, 'invalid_input');
+%! assert(err.field, 'bias');
+%! assert(err.message, ['invalid input bias: ' err.reason]);
