@@ -16,7 +16,19 @@ function result = ricemath_stats_call(name, fields, table, varargin)
     %   ricemath:stats:<kind name> with the field and reason of the C error detail.
     %
     % Copyright (c) 2026 Kevin J. Rice
+    vectors = iscell(table);
     use_single = isa(table, 'single');
+    if vectors
+        for k = 1:numel(table)
+            a = table{k};
+            if ~(isnumeric(a) || islogical(a)) || ~isreal(a) ...
+                    || (~isempty(a) && ~isvector(a))
+                bad_input('slice inputs must be real numeric vectors');
+            end
+            use_single = use_single || isa(a, 'single');
+            table{k} = full(double(a(:)));
+        end
+    end
     shape = [1 1];
     for k = 1:numel(varargin)
         a = varargin{k};
@@ -33,7 +45,13 @@ function result = ricemath_stats_call(name, fields, table, varargin)
     for k = 1:numel(varargin)
         scalars(k, :) = double(varargin{k}(:)).';
     end
-    out = ricemath_stats_mex('call', name, double(use_single), table_bits(table), scalars);
+    if ~vectors
+        table = table_bits(table);
+    end
+    out = ricemath_stats_mex('call', name, double(use_single), table, scalars);
+    if vectors && any(strcmp(name, {'sort_values', 'rank'}))
+        shape = [numel(table{1}) prod(shape)];
+    end
     if use_single
         out = single(out);
     end
