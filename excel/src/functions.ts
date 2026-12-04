@@ -325,17 +325,12 @@ export function median(data: number[][]): number {
 }
 
 const TIES = Object.freeze(["average", "min", "max", "dense", "ordinal"]);
-const QUANTILES = Object.freeze([
-  "inverted_cdf",
-  "averaged_inverted_cdf",
-  "closest_observation",
-  "interpolated_inverted_cdf",
-  "hazen",
-  "weibull",
-  "linear",
-  "median_unbiased",
-  "normal_unbiased",
-]);
+const QUANTILES = Object.freeze(
+  (
+    "inverted_cdf averaged_inverted_cdf closest_observation interpolated_inverted_cdf " +
+    "hazen weibull linear median_unbiased normal_unbiased"
+  ).split(" "),
+);
 const ZEROS = Object.freeze(["wilcox", "pratt", "zsplit"]);
 /** Ranks with the selected tie rule, in input order.
  * @customfunction RANK
