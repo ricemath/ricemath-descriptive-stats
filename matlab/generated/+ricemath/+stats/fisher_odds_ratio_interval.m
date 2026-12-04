@@ -1,4 +1,4 @@
-function result = fisher_odds_ratio_interval(table, confidence, alternative)
+function varargout = fisher_odds_ratio_interval(table, confidence, alternative)
 % FISHER_ODDS_RATIO_INTERVAL Odds ratio interval of a 2 by 2 table, unitless.
 %
 %   result = ricemath.stats.fisher_odds_ratio_interval(table, confidence, alternative)
@@ -16,6 +16,6 @@ function result = fisher_odds_ratio_interval(table, confidence, alternative)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {'lower', 'upper'};
-    result = ricemath_stats_call('fisher_odds_ratio_interval', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('fisher_odds_ratio_interval', fields, ...
                                  table, confidence, alternative);
 end

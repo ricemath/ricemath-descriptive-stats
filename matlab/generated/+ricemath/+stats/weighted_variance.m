@@ -1,4 +1,4 @@
-function result = weighted_variance(data, weights)
+function varargout = weighted_variance(data, weights)
 % WEIGHTED_VARIANCE Weighted variance, in the squared unit of the data.
 %
 %   result = ricemath.stats.weighted_variance(data, weights)
@@ -15,6 +15,6 @@ function result = weighted_variance(data, weights)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('weighted_variance', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('weighted_variance', fields, ...
                                  {data, weights});
 end

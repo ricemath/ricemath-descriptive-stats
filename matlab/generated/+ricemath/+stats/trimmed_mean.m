@@ -1,4 +1,4 @@
-function result = trimmed_mean(data, proportion)
+function varargout = trimmed_mean(data, proportion)
 % TRIMMED_MEAN Trimmed mean, in the unit of the data; sorts the data in place.
 %
 %   result = ricemath.stats.trimmed_mean(data, proportion)
@@ -15,6 +15,6 @@ function result = trimmed_mean(data, proportion)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('trimmed_mean', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('trimmed_mean', fields, ...
                                  {data}, proportion);
 end

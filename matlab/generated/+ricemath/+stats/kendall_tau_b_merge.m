@@ -1,4 +1,4 @@
-function result = kendall_tau_b_merge(x, y)
+function varargout = kendall_tau_b_merge(x, y)
 % KENDALL_TAU_B_MERGE Kendall tau-b by merge counting, unitless.
 %
 %   result = ricemath.stats.kendall_tau_b_merge(x, y)
@@ -15,6 +15,6 @@ function result = kendall_tau_b_merge(x, y)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('kendall_tau_b_merge', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('kendall_tau_b_merge', fields, ...
                                  {x, y});
 end

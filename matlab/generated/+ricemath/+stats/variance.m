@@ -1,4 +1,4 @@
-function result = variance(data, bias)
+function varargout = variance(data, bias)
 % VARIANCE Variance, in the squared unit of the data.
 %
 %   result = ricemath.stats.variance(data, bias)
@@ -15,6 +15,6 @@ function result = variance(data, bias)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('variance', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('variance', fields, ...
                                  {data}, bias);
 end

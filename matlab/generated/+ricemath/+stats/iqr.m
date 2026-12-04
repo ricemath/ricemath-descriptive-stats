@@ -1,4 +1,4 @@
-function result = iqr(data, kind)
+function varargout = iqr(data, kind)
 % IQR Interquartile range, in the unit of the data; sorts the data in place.
 %
 %   result = ricemath.stats.iqr(data, kind)
@@ -15,6 +15,6 @@ function result = iqr(data, kind)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('iqr', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('iqr', fields, ...
                                  {data}, kind);
 end

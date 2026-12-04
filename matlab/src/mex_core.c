@@ -70,7 +70,36 @@ static int rmx_args_ok(const rmx_entry *e, const mxArray *prhs[])
     return 1;
 }
 
-static mxArray *rmx_call(const mxArray *prhs[])
+static mxArray *rmx_detail(const RmStatsErrorDetail *d)
+{
+    const char *fields[] = {"status", "kind_name", "code", "set", "field", "reason"};
+    const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t counts[] = {d->expected, d->found, d->index};
+    const double values[] = {d->expected_value, d->found_value};
+    mxArray *r = mxCreateStructMatrix(1, 1, 6, fields);
+    mxSetField(r, 0, "status", mxCreateDoubleScalar((double)d->code));
+    mxSetField(r, 0, "kind_name", mxCreateString(rm_stats_error_kind_name(d->code)));
+    mxSetField(r, 0, "code", mxCreateDoubleScalar((double)d->code));
+    mxSetField(r, 0, "set", mxCreateDoubleScalar((double)d->set));
+    mxSetField(r, 0, "field", mxCreateString(d->field));
+    mxSetField(r, 0, "reason", mxCreateString(d->reason));
+    for (size_t i = 0; i < 5; i++) {
+        if ((d->set & (UINT32_C(1) << i)) != 0) {
+            mxArray *v;
+            if (i < 3) {
+                v = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+                *(uint64_t *)mxGetData(v) = counts[i];
+            } else {
+                v = mxCreateDoubleScalar(values[i - 3]);
+            }
+            (void)mxAddField(r, numbers[i]);
+            mxSetField(r, 0, numbers[i], v);
+        }
+    }
+    return r;
+}
+
+static mxArray *rmx_call(const mxArray *prhs[], mxArray **detail)
 {
     const rmx_entry *e = rmx_find(prhs[1]);
     if (e == NULL || rmx_args_ok(e, prhs) == 0) {
@@ -96,9 +125,9 @@ static mxArray *rmx_call(const mxArray *prhs[])
         const int single = mxGetScalar(prhs[2]) != 0.0;
         const int32_t code = e->fn(single, table, s + j * e->nscalar, prhs[3], o + j * nout, &d);
         if (code != 0) {
-            char id[64];
-            (void)snprintf(id, sizeof id, "ricemath:stats:%s", rm_stats_error_kind_name(code));
-            mexErrMsgIdAndTxt(id, "%s: %s: %s", e->name, d.field, d.reason);
+            *detail = rmx_detail(&d);
+            mxDestroyArray(res);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
     }
     return res;
@@ -107,9 +136,9 @@ static mxArray *rmx_call(const mxArray *prhs[])
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char command[16];
-    if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0])
+    if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0])
         || mxGetString(prhs[0], command, sizeof command) != 0) {
-        rmx_fail("usage: ricemath_stats_mex(command, ...) with at most one output");
+        rmx_fail("usage: ricemath_stats_mex(command, ...) with at most two outputs");
     } else if (strcmp(command, "version") == 0) {
         plhs[0] = mxCreateString(rm_stats_version());
     } else if (strcmp(command, "functions") == 0) {
@@ -118,7 +147,14 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
             mxSetCell(plhs[0], (mwIndex)i, mxCreateString(rmx_table[i].name));
         }
     } else if (strcmp(command, "call") == 0 && nrhs == 5) {
-        plhs[0] = rmx_call(prhs);
+        mxArray *detail = NULL;
+        plhs[0] = rmx_call(prhs, &detail);
+        if (nlhs > 1) {
+            plhs[1] = detail != NULL ? detail : mxCreateDoubleMatrix(0, 0, mxREAL);
+        } else if (detail != NULL) {
+            mxDestroyArray(detail);
+            rmx_fail("request two gateway outputs for C error details");
+        }
     } else {
         rmx_fail("unknown command or wrong argument count");
     }

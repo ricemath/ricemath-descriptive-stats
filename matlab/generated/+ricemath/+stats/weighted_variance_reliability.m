@@ -1,4 +1,4 @@
-function result = weighted_variance_reliability(data, weights)
+function varargout = weighted_variance_reliability(data, weights)
 % WEIGHTED_VARIANCE_RELIABILITY Reliability-weighted variance, in the squared unit of the data.
 %
 %   result = ricemath.stats.weighted_variance_reliability(data, weights)
@@ -15,6 +15,6 @@ function result = weighted_variance_reliability(data, weights)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('weighted_variance_reliability', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('weighted_variance_reliability', fields, ...
                                  {data, weights});
 end

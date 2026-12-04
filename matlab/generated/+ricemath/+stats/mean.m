@@ -1,4 +1,4 @@
-function result = mean(data)
+function varargout = mean(data)
 % MEAN Arithmetic mean, in the unit of the data.
 %
 %   result = ricemath.stats.mean(data)
@@ -14,6 +14,6 @@ function result = mean(data)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('mean', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('mean', fields, ...
                                  {data});
 end

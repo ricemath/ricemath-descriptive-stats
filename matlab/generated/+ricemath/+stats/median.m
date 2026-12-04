@@ -1,4 +1,4 @@
-function result = median(data)
+function varargout = median(data)
 % MEDIAN Median, in the unit of the data; sorts the data in place.
 %
 %   result = ricemath.stats.median(data)
@@ -14,6 +14,6 @@ function result = median(data)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('median', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('median', fields, ...
                                  {data});
 end

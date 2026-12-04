@@ -1,4 +1,4 @@
-function result = wilcoxon(data, zero, alternative, method, continuity)
+function varargout = wilcoxon(data, zero, alternative, method, continuity)
 % WILCOXON Wilcoxon signed-rank statistic and p-value.
 %
 %   result = ricemath.stats.wilcoxon(data, zero, alternative, method, continuity)
@@ -18,6 +18,6 @@ function result = wilcoxon(data, zero, alternative, method, continuity)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {'statistic', 'p_value'};
-    result = ricemath_stats_call('wilcoxon', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('wilcoxon', fields, ...
                                  {data}, zero, alternative, method, continuity);
 end

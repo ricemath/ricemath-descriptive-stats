@@ -1,4 +1,4 @@
-function result = qn(data)
+function varargout = qn(data)
 % QN Qn scale, in the unit of the data.
 %
 %   result = ricemath.stats.qn(data)
@@ -14,6 +14,6 @@ function result = qn(data)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    result = ricemath_stats_call('qn', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_stats_call('qn', fields, ...
                                  {data});
 end

@@ -225,13 +225,14 @@ def wrapper(e: Entry) -> str:
     text += ["% Copyright (c) 2026 Kevin J. Rice"]
     if e["name"] == "version":
         return "\n".join([*text, "    result = ricemath_stats_mex('version');", "end", ""])
+    text[0] = head.replace("result", "varargout", 1)
     text.append("    fields = {" + ", ".join(f"'{f}'" for f in e["fields"]) + "};")
     vectors = "{" + ", ".join(p["name"] for p in e.get("vectors", [])) + "}"
     rest = ", ".join(
         (["table"] if e["table"] else [vectors if e.get("vectors") else "[]"])
         + [p["name"] for p in e["scalars"]]
     )
-    text += [f"    result = ricemath_stats_call('{e['name']}', fields, ...", f"{' ' * 33}{rest});"]
+    text += [f"    [varargout{{1:max(1, nargout)}}] = ricemath_stats_call('{e['name']}', fields, ...", f"{' ' * 33}{rest});"]
     return "\n".join([*text, "end", ""])
 
 
