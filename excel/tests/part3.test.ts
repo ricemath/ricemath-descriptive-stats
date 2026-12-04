@@ -73,3 +73,36 @@ await test("Given invalid module inputs, part 3 returns named Excel errors", ():
     });
   }
 });
+await test("Given invalid codes or short buffers, when called, then validation names the input", (): void => {
+  for (const value of [NaN, Infinity, -1, 0.5, 9]) {
+    for (const name of ["quantile", "quantileSorted"]) {
+      assert.throws((): unknown => invoke(name, [[1]], 0.5, value), {
+        code: "#NUM!",
+        message: /kind/,
+      });
+    }
+    assert.throws((): unknown => invoke("rank", [[1]], value, scratch, scratch), {
+      code: "#NUM!",
+      message: /method/,
+    });
+    assert.throws((): unknown => invoke("wilcoxon", [[1]], value, 0, 1, 0, scratch), {
+      code: "#NUM!",
+      message: /zero/,
+    });
+  }
+  const cases: [string, (number | number[][])[], string][] = [
+    ["rank", [[[1]], 0, [], scratch], "order"],
+    ["rank", [[[1]], 0, scratch, []], "out"],
+    ["hodgesLehmann", [[[1, 2]], [[0, 0]]], "scratch"],
+    ["hodgesLehmannShift", [[[1, 2]], [[3, 4]], [[0, 0, 0]]], "scratch"],
+    ["sn", [[[1, 2]], [[0, 0, 0]]], "scratch"],
+    ["qn", [[[1, 2, 3]], [[0, 0]]], "scratch"],
+    ["wilcoxon", [[[1, 2, 3, 4]], 0, 0, 0, 0, [[0, 0, 0, 0, 0]]], "scratch"],
+  ];
+  for (const [name, args, field] of cases) {
+    assert.throws((): unknown => invoke(name, ...args), {
+      code: "#NUM!",
+      message: new RegExp(field),
+    });
+  }
+});
