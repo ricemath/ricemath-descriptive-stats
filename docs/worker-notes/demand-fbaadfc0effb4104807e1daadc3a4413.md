@@ -7,3 +7,4 @@ The first test run failed on missing rank as expected; the wasm build was still 
 Extended replay argument decoding and required binding coverage, including a missing-rank regression check. The checked-in gate has no Excel steps; run Excel tsc/eslint/prettier and Node tests separately without editing the gate.
 Focused part 3 tests pass in under one second. Standard Excel eslint cannot resolve Node types in existing test files; checking the external toolchain type roots before judging code lint results.
 All 11 Excel Node tests pass; replay covers all 36 named members and 3320 f64 R lines with equal bits. Prettier and production tsc pass; resolving test lint through an in-memory TypeScript program with installed Node types.
+Added invalid enum and exact/short workspace edge cases; all 12 Excel tests pass. In-memory tsc and eslint find no errors; the only lint warning is the pre-existing unused suppression in protected excel/src/engine.ts.
