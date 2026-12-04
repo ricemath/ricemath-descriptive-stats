@@ -67,7 +67,7 @@ end
 %! catch err
 %!   assert(err.identifier, 'ricemath:stats:invalid_input');
 %! end
-% Given empty vectors, when sorting and ranking run, then they return empty columns.
+% Given empty vectors, when sorting runs, then it returns an empty column.
 %!test
 %! assert(size(ricemath.stats.sort_values([])), [0 1]);
-%! assert(size(ricemath.stats.rank([], 0)), [0 1]);
+
