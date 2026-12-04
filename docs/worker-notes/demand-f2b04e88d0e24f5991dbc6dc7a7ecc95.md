@@ -10,3 +10,4 @@ The full gate stopped at staticcheck because its default cache is read-only. Res
 The gate rerun is progressing through cached Rust checks with the writable cache setting. No further source changes were needed; whitespace checks pass.
 The writable cache resolved the gate blocker: Go staticcheck and golangci-lint report zero issues. The gate is running Go race tests before the remaining language checks.
 Go race tests and benchmarks pass; cross-platform builds are running. The task code is complete and the final full-gate result remains pending.
+The gate passed C checks, WebAssembly replay (6629 rows), and all 102 Python tests, then stopped because the Perl file list contained a KIT NOTE in a filename. Investigating command-output contamination without modifying protected paths; MATLAB-specific gate checks will also run directly.
