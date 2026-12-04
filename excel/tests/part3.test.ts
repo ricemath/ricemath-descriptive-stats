@@ -67,28 +67,16 @@ await test("Given invalid module inputs, part 3 returns named Excel errors", ():
     ["wilcoxon", [[[0]], 0, 0, 1, 0, scratch], "#NUM!"],
   ];
   for (const [name, args, field] of cases) {
-    assert.throws((): unknown => invoke(name, ...args), {
-      code: "#NUM!",
-      message: new RegExp(field),
-    });
+    rejects(name, args, field);
   }
 });
 await test("Given invalid codes or short buffers, when called, then validation names the input", (): void => {
   for (const value of [NaN, Infinity, -1, 0.5, 9]) {
     for (const name of ["quantile", "quantileSorted"]) {
-      assert.throws((): unknown => invoke(name, [[1]], 0.5, value), {
-        code: "#NUM!",
-        message: /kind/,
-      });
+      rejects(name, [[[1]], 0.5, value], "kind");
     }
-    assert.throws((): unknown => invoke("rank", [[1]], value, scratch, scratch), {
-      code: "#NUM!",
-      message: /method/,
-    });
-    assert.throws((): unknown => invoke("wilcoxon", [[1]], value, 0, 1, 0, scratch), {
-      code: "#NUM!",
-      message: /zero/,
-    });
+    rejects("rank", [[[1]], value, scratch, scratch], "method");
+    rejects("wilcoxon", [[[1]], value, 0, 1, 0, scratch], "zero");
   }
   const cases: [string, (number | number[][])[], string][] = [
     ["rank", [[[1]], 0, [], scratch], "order"],
@@ -100,9 +88,13 @@ await test("Given invalid codes or short buffers, when called, then validation n
     ["wilcoxon", [[[1, 2, 3, 4]], 0, 0, 0, 0, [[0, 0, 0, 0, 0]]], "scratch"],
   ];
   for (const [name, args, field] of cases) {
-    assert.throws((): unknown => invoke(name, ...args), {
-      code: "#NUM!",
-      message: new RegExp(field),
-    });
+    rejects(name, args, field);
   }
 });
+
+function rejects(name: string, args: (number | number[][])[], field: string): void {
+  assert.throws((): unknown => invoke(name, ...args), {
+    code: "#NUM!",
+    message: new RegExp(field),
+  });
+}
