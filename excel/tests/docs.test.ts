@@ -25,7 +25,15 @@ function sameLines(actual: string, expected: string, label: string): void {
 
 await test("Given the guide, when read, then required sections and owner steps exist", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
-  for (const section of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`## ${section}\n`), section);
   }
   assert.match(document, /Owner steps/);
@@ -37,10 +45,14 @@ await test("Given the module, when the example runs, then its output and source 
   const modulePath = process.env.RICEMATH_STATS_WASM;
   assert.ok(modulePath, "RICEMATH_STATS_WASM is unset");
   const example = new URL("../examples/example.ts", import.meta.url);
-  const result = spawnSync(process.execPath, ["--experimental-strip-types", example.pathname, modulePath], {
-    encoding: "utf8",
-    timeout: 10000,
-  });
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", example.pathname, modulePath],
+    {
+      encoding: "utf8",
+      timeout: 10000,
+    },
+  );
   assert.equal(result.status, 0, result.stderr);
   sameLines(result.stdout, block(document, "text"), "example output");
   sameLines(await readFile(example, "utf8"), block(document, "ts"), "example source");
@@ -53,12 +65,17 @@ await test("Given an altered output line, when compared, then the mismatch names
 });
 
 await test("Given functions.json, when indexed, then every Excel id appears once in the guide table", async (): Promise<void> => {
-  const metadata = JSON.parse(await readFile(new URL("../generated/functions.json", import.meta.url), "utf8")) as {
+  const metadata = JSON.parse(
+    await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   const document = await readFile(documentUrl, "utf8");
   const ids = [...document.matchAll(/^\| `STATS\.([A-Z_]+)` \|/gm)].map(
     (match: RegExpExecArray): string => match[1] ?? "",
   );
-  assert.deepEqual(ids.sort(), metadata.functions.map((fn: { id: string }): string => fn.id).sort());
+  assert.deepEqual(
+    ids.sort(),
+    metadata.functions.map((fn: { id: string }): string => fn.id).sort(),
+  );
 });

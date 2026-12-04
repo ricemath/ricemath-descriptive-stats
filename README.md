@@ -142,6 +142,8 @@ The unpublished `capi/` library exposes 36 statistical functions in both `double
 
 ## JavaScript and WebAssembly
 
+- [Excel add-in](docs/excel.md)
+
 The unpublished `wasm/` module and its JavaScript wrapper call the same 36 functions from Node or a browser, in `f64` and `f32`. Nothing is published to npm. Build steps, rules and a checked example are in [docs/wasm.md](docs/wasm.md).
 
 ## Python
