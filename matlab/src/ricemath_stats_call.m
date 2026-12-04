@@ -37,8 +37,9 @@ function result = ricemath_stats_call(name, fields, table, varargin)
     if use_single
         out = single(out);
     end
-    result = reshape(out, shape);
-    if ~isempty(fields)
+    if isempty(fields)
+        result = reshape(out, shape);
+    else
         result = cell2struct(cellfun(@(r) reshape(r, shape), num2cell(out, 2), ...
                                      'UniformOutput', false), fields(:), 1);
     end
