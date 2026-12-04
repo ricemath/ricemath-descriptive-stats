@@ -1,0 +1,21 @@
+function result = fisher_exact(table, alternative)
+% FISHER_EXACT Fisher exact test of a 2 by 2 table: odds ratio and p-value.
+%
+%   result = ricemath.stats.fisher_exact(table, alternative)
+%
+% Inputs:
+%   table: 2 by 2 matrix of counts (unitless), non-negative integers.
+%   alternative: integer code; an array broadcasts and keeps its shape.
+%
+% Outputs:
+%   result: struct with the fields statistic, p_value.
+%   A single input gives a single result.
+%
+% Errors:
+%   ricemath:stats:<kind name> with the field and reason of the C error detail.
+%
+% Copyright (c) 2026 Kevin J. Rice
+    fields = {'statistic', 'p_value'};
+    result = ricemath_stats_call('fisher_exact', fields, ...
+                                 table, alternative);
+end

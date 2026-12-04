@@ -242,4 +242,37 @@ if "$perl_tests_ready"; then
   RICEMATH_STATS_LIB="$PWD/target/release/libricemath_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+matlab_start=$SECONDS
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+if grep -rn 'mh:ignore_style' matlab --include='*.m' | grep -v 'mh:ignore_style -- .\+'; then
+  echo "mh:ignore_style needs ' -- <reason>'"; exit 1
+fi
+if grep -rn 'pragma Justify' matlab --include='*.m' | grep -v 'pragma Justify(mh_metric, "[^"]\+", "[^"]\+")'; then
+  echo "pragma Justify needs a reason"; exit 1
+fi
+for mh_tool in mh_style mh_lint; do if have "$mh_tool"; then "$mh_tool" matlab; fi; done
+if have mh_metric; then mh_metric --ci matlab; fi
+
+step "MATLAB: MEX gateway C lint"
+if have mkoctfile; then
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+  M_OCT="$(mkoctfile -p OCTINCLUDEDIR)"
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$M_OCT" -c matlab/src/mex_core.c -o /dev/null
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$M_OCT"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC matlab/src/mex_core.c; fi
+fi
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-stats-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_stats_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_STATS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+echo "MATLAB steps: $((SECONDS - matlab_start)) seconds"
+
 printf '\nGATE GREEN\n'
