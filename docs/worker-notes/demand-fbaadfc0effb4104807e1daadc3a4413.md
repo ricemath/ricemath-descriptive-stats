@@ -10,3 +10,4 @@ All 11 Excel Node tests pass; replay covers all 36 named members and 3320 f64 R 
 Added invalid enum and exact/short workspace edge cases; all 12 Excel tests pass. In-memory tsc and eslint find no errors; the only lint warning is the pre-existing unused suppression in protected excel/src/engine.ts.
 Final Excel suite passes all 12 tests in 3.3 seconds; changed files stay within the 400-line limit and git diff --check is clean. Waiting for the unchanged full project gate.
 Gate stopped at staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and Go lint caches under /tmp; changed Excel files have zero TypeScript diagnostics and zero ESLint warnings/errors.
+The cache-adjusted gate is rerunning; all implementation and Excel checks are complete, with 3320 replayed f64 lines and no changed-file lint findings.
