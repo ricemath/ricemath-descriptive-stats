@@ -4,11 +4,12 @@ function test_part1()
     %
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!function v = hexvals(text, cls)
 %!  parts = strsplit(text, ',');
 %!  v = zeros(1, numel(parts), cls);
 %!  for k = 1:numel(parts)
-%!    v(k) = typecast(flipud(uint8(hex2dec(reshape(parts{k}, 2, []).'))), cls);
+%!    v(k) = typecast(flipud(uint8(hex2dec(transpose(reshape(parts{k}, 2, []))))), cls);
 %!  end
 %!end
 %!function [r, row, table, parts] = run_row(number, ty, want_error)
@@ -21,7 +22,7 @@ end
 %!    end
 %!  end
 %!  parts = strsplit(row{5}, ',');
-%!  table = reshape(hexvals(strjoin(parts(1:4), ','), 'uint64'), 2, 2).';
+%!  table = transpose(reshape(hexvals(strjoin(parts(1:4), ','), 'uint64'), 2, 2));
 %!  opts = num2cell(hexvals(strjoin(parts(5:end), ','), 'double'));
 %!  names = {'fisher_exact', 'fisher_conditional_odds_ratio', 'fisher_odds_ratio_interval'};
 %!  if strcmp(ty, 'f32')
@@ -36,7 +37,7 @@ end
 %!    if ~isstruct(r)
 %!      r = struct('value', r);
 %!    end
-%!    got = double(cell2mat(struct2cell(r)).');
+%!    got = double(transpose(cell2mat(struct2cell(r))));
 %!    want = hexvals(row{6}, 'double');
 %!    keep = ~isnan(want);
 %!    assert(isequal(isnan(got), isnan(want)));
