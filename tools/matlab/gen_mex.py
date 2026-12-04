@@ -98,7 +98,8 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
     init = "{0}" if names else ("0.0f" if out == "float" else "0.0")
     call = ", ".join([*args, "&r", "d"])
     body = [f"{out} r = {init};", f"code = rm_stats_{e['name']}{sfx}({call});"]
-    body += [f"o[{i}] = (double)r.{f};" for i, f in enumerate(names)] or ["o[0] = (double)r;"]
+    cast = "" if sfx == "" else "(double)"
+    body += [f"o[{i}] = {cast}r.{f};" for i, f in enumerate(names)] or [f"o[0] = {cast}r;"]
     return ["        " + line for line in body]
 
 
