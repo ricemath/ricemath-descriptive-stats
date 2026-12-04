@@ -22,7 +22,7 @@ require_target() {
   [ "$found" -eq 1 ] || fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown; do
@@ -335,26 +335,22 @@ fi
 if grep -rn 'pragma Justify' matlab --include='*.m' | grep -v 'pragma Justify(mh_metric, "[^"]\+", "[^"]\+")'; then
   echo "pragma Justify needs a reason"; exit 1
 fi
-for mh_tool in mh_style mh_lint; do if have "$mh_tool"; then "$mh_tool" matlab; fi; done
-if have mh_metric; then mh_metric --ci matlab; fi
+for mh_tool in mh_style mh_lint; do "$mh_tool" matlab; done
+mh_metric --ci matlab
 
 step "MATLAB: MEX gateway C lint"
-if have mkoctfile; then
-  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-  M_OCT="$(mkoctfile -p OCTINCLUDEDIR)"
-  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$M_OCT" -c matlab/src/mex_core.c -o /dev/null
-  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$M_OCT"; fi
-  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC matlab/src/mex_core.c; fi
-fi
+M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+M_OCT="$(mkoctfile -p OCTINCLUDEDIR)"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$M_OCT" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$M_OCT"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC matlab/src/mex_core.c
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
-if have octave && have mkoctfile; then
-  cargo build --offline --locked $J --release -p ricemath-stats-capi
-  mkdir -p target/matlab
-  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_stats_mex.mex
-  cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/matlab/fixture_results.tsv
-  RICEMATH_STATS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-fi
+cargo build --offline --locked $J --release -p ricemath-stats-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_stats_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_STATS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB steps: $((SECONDS - matlab_start)) seconds"
 
 printf '\nGATE GREEN\n'
