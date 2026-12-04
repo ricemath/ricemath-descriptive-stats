@@ -1,0 +1,4 @@
+Implement the 16 remaining Excel custom functions within the named Excel files.
+Read the plan, wrapper contracts, and existing Excel tests before writing failing tests.
+Extend fixture replay coverage to require every non-callback f64 member.
+Run focused Node tests and the project gate; record results and replay counts here.
