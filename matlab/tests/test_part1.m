@@ -1,16 +1,16 @@
 function test_part1()
-% TEST_PART1 Octave tests of the MEX gateway and the generated wrappers (part 1).
-%
-%   Run with run_tests(); the expected values are the rows of the Rust replay file named by
-%   the environment variable RICEMATH_STATS_RESULTS (one Rust run of the C library).
-%
-% Outputs:
-%   none; the %!test blocks below are the tests.
-%
-% Errors:
-%   none.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Octave tests of the MEX gateway and the generated wrappers (part 1).
+    %
+    %   Run with run_tests(); the expected values are the rows of the Rust replay file named by
+    %   the environment variable RICEMATH_STATS_RESULTS (one Rust run of the C library).
+    %
+    % Outputs:
+    %   none; the %!test blocks below are the tests.
+    %
+    % Errors:
+    %   none.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!function v = hexvals(text, cls)
@@ -130,7 +130,8 @@ end
 % Given the generator list, when each name is looked up, then its wrapper file exists.
 %!test
 %! root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
-%! [status, text] = system(['python3 -I "' fullfile(root, 'tools', 'matlab', 'gen_mex.py') '" --list']);
+%! gen = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
+%! [status, text] = system(['python3 -I "' gen '" --list']);
 %! assert(status, 0);
 %! names = strsplit(strtrim(text), "\n");
 %! assert(numel(names) >= 4);

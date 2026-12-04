@@ -1,21 +1,21 @@
 function result = ricemath_stats_call(name, fields, table, varargin)
-% RICEMATH_STATS_CALL Call one function of the C library through the MEX gateway.
-%
-%   result = ricemath_stats_call(name, fields, table, scalar1, scalar2, ...)
-%
-% Inputs:
-%   name: character vector, the Rust function name.
-%   fields: cell array of result field names; empty for a plain value.
-%   table: 2 by 2 matrix of counts, or [] when the function takes none.
-%   scalarN: real numeric arrays; they broadcast and the result keeps their shape.
-%
-% Outputs:
-%   result: array or struct of arrays; single when an input is single.
-%
-% Errors:
-%   ricemath:stats:<kind name> with the field and reason of the C error detail.
-%
-% Copyright (c) 2026 Kevin J. Rice
+    % RICEMATH_STATS_CALL Call one function of the C library through the MEX gateway.
+    %
+    %   result = ricemath_stats_call(name, fields, table, scalar1, scalar2, ...)
+    %
+    % Inputs:
+    %   name: character vector, the Rust function name.
+    %   fields: cell array of result field names; empty for a plain value.
+    %   table: 2 by 2 matrix of counts, or [] when the function takes none.
+    %   scalarN: real numeric arrays; they broadcast and the result keeps their shape.
+    %
+    % Outputs:
+    %   result: array or struct of arrays; single when an input is single.
+    %
+    % Errors:
+    %   ricemath:stats:<kind name> with the field and reason of the C error detail.
+    %
+    % Copyright (c) 2026 Kevin J. Rice
     use_single = isa(table, 'single');
     shape = [1 1];
     for k = 1:numel(varargin)
