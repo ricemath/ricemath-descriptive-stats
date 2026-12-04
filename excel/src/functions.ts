@@ -131,7 +131,10 @@ function tableCounts(table: number[][]): Table {
       "needs 2 by 2 nonnegative safe integer counts",
     );
   }
-  return table as Table;
+  return [
+    [values[0] ?? 0, values[1] ?? 0],
+    [values[2] ?? 0, values[3] ?? 0],
+  ];
 }
 /** Kendall's tau-b from concordant and discordant pairs.
  * @customfunction KENDALL_TAU_B
