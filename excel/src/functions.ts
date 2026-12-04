@@ -203,7 +203,7 @@ export function fisherOddsRatioInterval(
  * @param x Sample values in the data unit; nonempty and finite.
  * @param y Sample values in the data unit; nonempty and finite.
  * @param alternative Unitless code: 0 two-sided, 1 less, 2 greater.
- * @param method Unitless code: 0 exact (no pooled ties), 1 asymptotic.
+ * @param method Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic.
  * @param continuity Unitless flag: 0 false, 1 true; ignored for exact probabilities.
  * @param scratch Workspace, unitless; at least m+n cells, exact also floor(m*n/2)+1.
  * @returns One row: statistic (unitless U of x), p_value (unitless).
@@ -270,7 +270,7 @@ export function kurtosis(data: number[][], bias: number): number {
 /** Corrected two-pass weighted mean.
  * @customfunction WEIGHTED_MEAN
  * @param data Nonempty finite values in the data unit.
- * @param weights Finite nonnegative weights, same length as data, positive sum; real weights allowed.
+ * @param weights Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed.
  * @returns Mean in the data unit.
  */
 export function weightedMean(data: number[][], weights: number[][]): number {
@@ -279,7 +279,7 @@ export function weightedMean(data: number[][], weights: number[][]): number {
 /** Biased weighted variance, denominator sum of weights.
  * @customfunction WEIGHTED_VARIANCE
  * @param data Nonempty finite values in the data unit.
- * @param weights Finite nonnegative weights, same length as data, positive sum; real weights allowed.
+ * @param weights Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed.
  * @returns Variance in squared data units.
  */
 export function weightedVariance(data: number[][], weights: number[][]): number {
@@ -288,7 +288,7 @@ export function weightedVariance(data: number[][], weights: number[][]): number 
 /** Frequency-weight corrected variance, denominator sum of weights minus one.
  * @customfunction WEIGHTED_VARIANCE_FREQUENCY
  * @param data Nonempty finite values in the data unit.
- * @param weights Finite nonnegative weights, same length as data, positive sum; real weights allowed.
+ * @param weights Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed.
  * @returns Variance in squared data units; requires weight sum above one.
  */
 export function weightedVarianceFrequency(data: number[][], weights: number[][]): number {
@@ -297,7 +297,7 @@ export function weightedVarianceFrequency(data: number[][], weights: number[][])
 /** Reliability-weight corrected variance.
  * @customfunction WEIGHTED_VARIANCE_RELIABILITY
  * @param data Nonempty finite values in the data unit.
- * @param weights Finite nonnegative weights, same length as data, positive sum; real weights allowed.
+ * @param weights Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed.
  * @returns Variance in squared data units; requires positive corrected denominator.
  */
 export function weightedVarianceReliability(data: number[][], weights: number[][]): number {
