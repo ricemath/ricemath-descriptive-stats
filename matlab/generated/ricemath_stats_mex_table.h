@@ -25,8 +25,8 @@ static int32_t rmx_fisher_exact(int single, const uint64_t *table,
     } else {
         RmStatsTestResult r = {0};
         code = rm_stats_fisher_exact(table, (int32_t)s[0], &r, d);
-        o[0] = (double)r.statistic;
-        o[1] = (double)r.p_value;
+        o[0] = r.statistic;
+        o[1] = r.p_value;
     }
     return code;
 }
@@ -43,7 +43,7 @@ static int32_t rmx_fisher_conditional_odds_ratio(int single, const uint64_t *tab
     } else {
         double r = 0.0;
         code = rm_stats_fisher_conditional_odds_ratio(table, &r, d);
-        o[0] = (double)r;
+        o[0] = r;
     }
     return code;
 }
@@ -60,8 +60,8 @@ static int32_t rmx_fisher_odds_ratio_interval(int single, const uint64_t *table,
     } else {
         RmStatsInterval r = {0};
         code = rm_stats_fisher_odds_ratio_interval(table, s[0], (int32_t)s[1], &r, d);
-        o[0] = (double)r.lower;
-        o[1] = (double)r.upper;
+        o[0] = r.lower;
+        o[1] = r.upper;
     }
     return code;
 }
