@@ -48,9 +48,14 @@ def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
         if (m := FUNC.match(line)) and m[1] not in ("error_kind", "error_kind_name", "version"):
             params = [PARAM.match(raw.strip()) for raw in m[2].split(",")]
             ok = all(params)
-            funcs[m[1]] = {"doc": m[3], "params": [
-                {"type": p[2].strip(), "ptr": bool(p[3]), "name": p[4]} for p in params if p
-            ] if ok else None}
+            funcs[m[1]] = {
+                "doc": m[3],
+                "params": [
+                    {"type": p[2].strip(), "ptr": bool(p[3]), "name": p[4]} for p in params if p
+                ]
+                if ok
+                else None,
+            }
     return funcs, structs
 
 
@@ -96,35 +101,50 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
     sort = e["name"] == "sort_values"
     out = ("float" if sfx else "double") if sort else twin[-2]["type"]
     body, args, buffers = [], [], []
+    real = "float" if sfx else "double"
+    cast = "(double)" if sfx else ""
     for k, p in enumerate(e["vectors"]):
         n = p["name"]
-        body += [f"const size_t {n}_len = mxGetNumberOfElements(mxGetCell(v, {k}));",
-                 f"{out if sort else ('float' if sfx else 'double')} *{n} = rmx_alloc({n}_len, sizeof *{n});",
-                 f"for (size_t i = 0; i < {n}_len; i++) {{",
-                 f"    {n}[i] = ({'float' if sfx else 'double'})mxGetPr(mxGetCell(v, {k}))[i];", "}"]
+        body += [
+            f"const size_t {n}_len = mxGetNumberOfElements(mxGetCell(v, {k}));",
+            f"{real} *{n} = rmx_alloc({n}_len, sizeof *{n});",
+            f"for (size_t i = 0; i < {n}_len; i++) {{",
+            f"    {n}[i] = {'(float)' if sfx else ''}mxGetPr(mxGetCell(v, {k}))[i];",
+            "}",
+        ]
         buffers.append(n)
     if any(p["name"] == "scratch" for p in twin):
         n = e["vectors"][0]["name"] + "_len"
         m = e["vectors"][-1]["name"] + "_len"
-        need = {"spearman": f"rmx_product(3, {n})", "spearman_test": f"rmx_product(3, {n})",
-                "kendall_tau_b_merge": f"rmx_product(3, {n})", "sn": f"rmx_product(2, {n})",
-                "qn": f"rmx_product({n}, {n} == 0 ? 0 : {n} - 1) / 2",
-                "hodges_lehmann": f"rmx_product({n}, {n} + 1) / 2",
-                "hodges_lehmann_shift": f"rmx_product({n}, {m})",
-                "mann_whitney": f"fmax((double){n} + (double){m}, s[1] == 0.0 ? (double)(rmx_product({n}, {m}) / 2 + 1) : 0.0)",
-                "wilcoxon": f"fmax((double){n}, s[2] == 0.0 ? (double)(rmx_product({n}, {n} + 1) / 4 + 1) : 0.0)"}.get(e["name"], n)
-        body += [f"const size_t scratch_len = (size_t)({need});",
-                 f"{'float' if sfx else 'double'} *scratch = rmx_alloc(scratch_len, sizeof *scratch);"]
+        need = {
+            "spearman": f"rmx_product(3, {n})",
+            "spearman_test": f"rmx_product(3, {n})",
+            "kendall_tau_b_merge": f"rmx_product(3, {n})",
+            "sn": f"rmx_product(2, {n})",
+            "qn": f"rmx_product({n}, {n} == 0 ? 0 : {n} - 1) / 2",
+            "hodges_lehmann": f"rmx_product({n}, {n} + 1) / 2",
+            "hodges_lehmann_shift": f"rmx_product({n}, {m})",
+            "mann_whitney": f"fmax((double){n} + (double){m}, s[1] == 0.0 ? (double)(rmx_product({n}, {m}) / 2 + 1) : 0.0)",
+            "wilcoxon": f"fmax((double){n}, s[2] == 0.0 ? (double)(rmx_product({n}, {n} + 1) / 4 + 1) : 0.0)",
+        }.get(e["name"], n)
+        need = f"(size_t)({need})" if e["name"] in ("mann_whitney", "wilcoxon") else need
+        body += [
+            f"const size_t scratch_len = {need};",
+            f"{real} *scratch = rmx_alloc(scratch_len, sizeof *scratch);",
+        ]
         buffers.append("scratch")
     if e["name"] == "rank":
-        body += ["const size_t order_len = data_len;", "const size_t out_len = data_len;",
-                 "size_t *order = rmx_alloc(order_len, sizeof *order);"]
+        body += [
+            "const size_t order_len = data_len;",
+            "const size_t out_len = data_len;",
+            "size_t *order = rmx_alloc(order_len, sizeof *order);",
+        ]
         buffers.append("order")
     for p in twin[:-1] if sort else twin[:-2]:
         n, t = p["name"], p["type"]
         if p in e["scalars"] or n in [q["name"] for q in e["scalars"]]:
             k = [q["name"] for q in e["scalars"]].index(n)
-            args.append(f"({t})s[{k}]")
+            args.append(f"s[{k}]" if t == "double" else f"({t})s[{k}]")
         else:
             args.append(n)
     names = structs.get(out, [])
@@ -139,10 +159,15 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
     body.append(f"code = rm_stats_{e['name']}{sfx}({', '.join([*args, 'd'])});")
     if e["vector_out"]:
         value = "data[i]" if sort else "r[i]"
-        body += ["if (code == 0) {", "    for (size_t i = 0; i < data_len; i++) {",
-                 f"        o[i] = (double){value};", "    }", "}"]
+        body += [
+            "if (code == 0) {",
+            "    for (size_t i = 0; i < data_len; i++) {",
+            f"        o[i] = {cast}{value};",
+            "    }",
+            "}",
+        ]
     else:
-        body += [f"o[{i}] = (double)r.{f};" for i, f in enumerate(names)] or ["o[0] = (double)r;"]
+        body += [f"o[{i}] = {cast}r.{f};" for i, f in enumerate(names)] or [f"o[0] = {cast}r;"]
     body += [f"mxFree({n});" for n in buffers]
     return ["        " + line for line in body]
 
@@ -166,14 +191,18 @@ def table_header(bound: list[Entry]) -> str:
     for e in bound:
         kinds = "".join("i" if p["type"] in INTS else "f" for p in e["scalars"])
         n, count, nout = e["name"], len(e["scalars"]), max(1, len(e["fields"]))
-        lines.append(f'    {{"{n}", rmx_{n}, {int(e["table"])}, {count}, "{kinds}", {nout}, {len(e["vectors"])}, {int(e["vector_out"])}}},')
+        lines.append(
+            f'    {{"{n}", rmx_{n}, {int(e["table"])}, {count}, "{kinds}", {nout}, {len(e["vectors"])}, {int(e["vector_out"])}}},'
+        )
     lines += ["};", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])", "#endif", ""]
     return "\n".join(lines)
 
 
 def wrapper(e: Entry) -> str:
     """Text of the MATLAB wrapper of one bound function."""
-    args = (["table"] if e["table"] else []) + [p["name"] for p in e.get("vectors", []) + e["scalars"]]
+    args = (["table"] if e["table"] else []) + [
+        p["name"] for p in e.get("vectors", []) + e["scalars"]
+    ]
     doc = textwrap.wrap(e["doc"], 90)
     head = f"function result = {e['name']}({', '.join(args)})"
     text = [head, f"% {e['name'].upper()} {doc[0]}", *[f"%   {d}" for d in doc[1:]], "%"]
@@ -192,7 +221,10 @@ def wrapper(e: Entry) -> str:
         return "\n".join([*text, "    result = ricemath_stats_mex('version');", "end", ""])
     text.append("    fields = {" + ", ".join(f"'{f}'" for f in e["fields"]) + "};")
     vectors = "{" + ", ".join(p["name"] for p in e.get("vectors", [])) + "}"
-    rest = ", ".join((["table"] if e["table"] else [vectors if e.get("vectors") else "[]"]) + [p["name"] for p in e["scalars"]])
+    rest = ", ".join(
+        (["table"] if e["table"] else [vectors if e.get("vectors") else "[]"])
+        + [p["name"] for p in e["scalars"]]
+    )
     text += [f"    result = ricemath_stats_call('{e['name']}', fields, ...", f"{' ' * 33}{rest});"]
     return "\n".join([*text, "end", ""])
 

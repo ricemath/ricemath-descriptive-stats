@@ -21,22 +21,7 @@ function result = ricemath_stats_call(name, fields, table, varargin)
     if vectors
         [table, use_single] = vector_inputs(table);
     end
-    shape = [1 1];
-    for k = 1:numel(varargin)
-        a = varargin{k};
-        use_single = use_single || isa(a, 'single');
-        if ~(isnumeric(a) || islogical(a)) || ~isreal(a)
-            bad_input('every input must be a real numeric array');
-        elseif numel(a) ~= 1 && isequal(shape, [1 1])
-            shape = size(a);
-        elseif numel(a) ~= 1 && ~isequal(shape, size(a))
-            bad_input('the input sizes do not broadcast');
-        end
-    end
-    scalars = zeros(numel(varargin), prod(shape));
-    for k = 1:numel(varargin)
-        scalars(k, :) = double(varargin{k}(:)).';
-    end
+    [scalars, shape, use_single] = scalar_inputs(varargin, use_single);
     if ~vectors
         table = table_bits(table);
     end
@@ -82,5 +67,24 @@ function [table, use_single] = vector_inputs(table)
         end
         use_single = use_single || isa(a, 'single');
         table{k} = full(double(a(:)));
+    end
+end
+
+function [scalars, shape, use_single] = scalar_inputs(args, use_single)
+    shape = [1 1];
+    for k = 1:numel(args)
+        a = args{k};
+        use_single = use_single || isa(a, 'single');
+        if ~(isnumeric(a) || islogical(a)) || ~isreal(a)
+            bad_input('every input must be a real numeric array');
+        elseif numel(a) ~= 1 && isequal(shape, [1 1])
+            shape = size(a);
+        elseif numel(a) ~= 1 && ~isequal(shape, size(a))
+            bad_input('the input sizes do not broadcast');
+        end
+    end
+    scalars = zeros(numel(args), prod(shape));
+    for k = 1:numel(args)
+        scalars(k, :) = double(args{k}(:)).';
     end
 end
