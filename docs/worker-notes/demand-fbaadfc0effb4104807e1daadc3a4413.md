@@ -6,3 +6,4 @@ Read wrapper contracts and existing tests; wrote part3.test.ts first with two in
 The first test run failed on missing rank as expected; the wasm build was still running. Added all 16 documented thin bindings with option and workspace validation inside error mapping.
 Extended replay argument decoding and required binding coverage, including a missing-rank regression check. The checked-in gate has no Excel steps; run Excel tsc/eslint/prettier and Node tests separately without editing the gate.
 Focused part 3 tests pass in under one second. Standard Excel eslint cannot resolve Node types in existing test files; checking the external toolchain type roots before judging code lint results.
+All 11 Excel Node tests pass; replay covers all 36 named members and 3320 f64 R lines with equal bits. Prettier and production tsc pass; resolving test lint through an in-memory TypeScript program with installed Node types.
