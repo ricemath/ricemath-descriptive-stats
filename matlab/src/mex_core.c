@@ -3,7 +3,6 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-
 #include "mex.h"
 #include "ricemath_stats.h"
 #include "ricemath_stats_mex_table.h"
@@ -31,16 +30,11 @@ static const rmx_entry *rmx_find(const mxArray *name)
 
 static int rmx_args_ok(const rmx_entry *e, const mxArray *prhs[])
 {
-    if (!mxIsDouble(prhs[2]) || mxGetNumberOfElements(prhs[2]) != 1) {
-        rmx_fail("the single flag must be a real scalar");
-        return 0;
-    }
-    if (e->has_table != 0 && (!mxIsUint64(prhs[3]) || mxGetNumberOfElements(prhs[3]) != 4)) {
-        rmx_fail("the table must be 4 uint64 values");
-        return 0;
-    }
-    if (!mxIsDouble(prhs[4]) || mxGetM(prhs[4]) != e->nscalar) {
-        rmx_fail("the scalar matrix must be double with one row per scalar argument");
+    const int flag = mxIsDouble(prhs[2]) && mxGetNumberOfElements(prhs[2]) == 1;
+    const int table = e->has_table == 0 || (mxIsUint64(prhs[3]) && mxGetNumberOfElements(prhs[3]) == 4);
+    const int scalars = mxIsDouble(prhs[4]) && mxGetM(prhs[4]) == e->nscalar;
+    if (flag == 0 || table == 0 || scalars == 0) {
+        rmx_fail("bad single flag, table (4 uint64 values) or scalar matrix (one row per scalar)");
         return 0;
     }
     return 1;
@@ -59,7 +53,7 @@ static mxArray *rmx_call(const mxArray *prhs[])
     double *o = mxGetPr(res);
     for (size_t j = 0; j < n; j++) {
         for (size_t k = 0; k < e->nscalar; k++) {
-            const double v = s[j * e->nscalar + k];
+            const double v = s[(j * e->nscalar) + k];
             if (e->kinds[k] == 'i' && (!(v >= -2147483648.0 && v <= 2147483647.0) || v != floor(v))) {
                 rmx_fail("an integer argument is not an integer or is out of range");
             }
