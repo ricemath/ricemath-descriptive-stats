@@ -11,6 +11,7 @@ function varargout = spearman_test(x, y, alternative)
 % Outputs:
 %   result: struct with the fields statistic, p_value; a single input gives a single result.
 %
+%   [result, err]: return C error detail instead of throwing; err is [] on success.
 % Errors:
 %   ricemath:stats:<kind name> with the field and reason.
 %

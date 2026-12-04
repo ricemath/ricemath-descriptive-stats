@@ -11,6 +11,7 @@ function varargout = quantile(data, p, kind)
 % Outputs:
 %   result: the value; a single input gives a single result.
 %
+%   [result, err]: return C error detail instead of throwing; err is [] on success.
 % Errors:
 %   ricemath:stats:<kind name> with the field and reason.
 %
