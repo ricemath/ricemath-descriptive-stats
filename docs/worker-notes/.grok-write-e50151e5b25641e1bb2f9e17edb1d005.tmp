@@ -1,0 +1,8 @@
+# STATS-EXCEL-1 worker notes
+
+Intent: add `excel/` (erasable TypeScript over the wasm `f64` wrapper) with engine error mapping, the four correlation custom functions, strict lint configs, Node tests, and the Excel steps in `tools/gate.sh` plus one AGENTS.md quality item.
+
+Why: owner decision D52/D53. Later Excel rows must not edit the gate. No runtime dependency; namespace `STATS`.
+
+Plan: read `wasm/js/stats.d.ts`, correlation Rust docs, and the gate tail; write the six new files and the two edits; run the Node tests and `tools/gate.sh`.
+
