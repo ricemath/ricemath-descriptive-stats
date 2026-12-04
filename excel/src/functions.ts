@@ -107,12 +107,12 @@ function option(value: number, names: readonly string[], name: string): number {
   }
   return value;
 }
-function workspace(need: number, scratch: number[][]): void {
+function workspace(need: number, scratch: number[][], name = "scratch"): void {
   if (!Number.isSafeInteger(need) || cellCount(scratch) < need) {
     throw new StatsError(
       STATUS.INVALID_INPUT,
       "invalid_input",
-      "scratch",
+      name,
       `needs ${String(need)} cells`,
     );
   }
@@ -322,4 +322,226 @@ export function sortValues(data: number[][]): number[][] {
  */
 export function median(data: number[][]): number {
   return call((): number => engine().f64.median(cells(data)));
+}
+
+const TIES = Object.freeze(["average", "min", "max", "dense", "ordinal"]);
+const QUANTILES = Object.freeze(
+  (
+    "inverted_cdf averaged_inverted_cdf closest_observation interpolated_inverted_cdf " +
+    "hazen weibull linear median_unbiased normal_unbiased"
+  ).split(" "),
+);
+const ZEROS = Object.freeze(["wilcox", "pratt", "zsplit"]);
+/** Ranks with the selected tie rule, in input order.
+ * @customfunction RANK
+ * @param data Nonempty finite values in the data unit.
+ * @param method Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal.
+ * @param order Workspace, unitless; at least data.length cells.
+ * @param out Output workspace, unitless; at least data.length cells.
+ * @returns Ranks as a column, unitless, starting at one.
+ */
+export function rank(
+  data: number[][],
+  method: number,
+  order: number[][],
+  out: number[][],
+): number[][] {
+  return call((): number[][] => {
+    workspace(cellCount(data), order, "order");
+    workspace(cellCount(data), out, "out");
+    return engine()
+      .f64.rank(cells(data), option(method, TIES, "method"))
+      .map((v: number): number[] => [v]);
+  });
+}
+/** Mean after removing the exact floor of n * proportion from each end.
+ * @customfunction TRIMMED_MEAN
+ * @param data Nonempty finite values in the data unit.
+ * @param proportion Unitless finite cut proportion in [0, 0.5).
+ * @returns Mean in the data unit.
+ */
+export function trimmedMean(data: number[][], proportion: number): number {
+  return call((): number => engine().f64.trimmedMean(cells(data), proportion));
+}
+/** Mean with each tail replaced by its nearest retained value.
+ * @customfunction WINSORIZED_MEAN
+ * @param data Nonempty finite values in the data unit.
+ * @param proportion Unitless finite cut proportion in [0, 0.5).
+ * @returns Mean in the data unit.
+ */
+export function winsorizedMean(data: number[][], proportion: number): number {
+  return call((): number => engine().f64.winsorizedMean(cells(data), proportion));
+}
+/** Median of the Walsh averages, including each value paired with itself.
+ * @customfunction HODGES_LEHMANN
+ * @param data Nonempty finite values in the data unit.
+ * @param scratch Workspace, unitless; at least n * (n + 1) / 2 cells, n = data.length.
+ * @returns Location in the data unit.
+ */
+export function hodgesLehmann(data: number[][], scratch: number[][]): number {
+  return call((): number => {
+    const n = cellCount(data);
+    workspace((n * (n + 1)) / 2, scratch);
+    return engine().f64.hodgesLehmann(cells(data));
+  });
+}
+/** Median of all pairwise differences x minus y.
+ * @customfunction HODGES_LEHMANN_SHIFT
+ * @param x Nonempty finite values in the data unit.
+ * @param y Nonempty finite values in the data unit.
+ * @param scratch Workspace, unitless; at least x.length * y.length cells.
+ * @returns Shift in the data unit, positive when x lies above y.
+ */
+export function hodgesLehmannShift(x: number[][], y: number[][], scratch: number[][]): number {
+  return call((): number => {
+    workspace(cellCount(x) * cellCount(y), scratch);
+    return engine().f64.hodgesLehmannShift(cells(x), cells(y));
+  });
+}
+/** Sample quantile using the selected type.
+ * @customfunction QUANTILE
+ * @param data Nonempty finite values in the data unit.
+ * @param p Unitless finite probability in [0, 1].
+ * @param kind Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9).
+ * @returns Quantile in the data unit.
+ */
+export function quantile(data: number[][], p: number, kind: number): number {
+  return call((): number => engine().f64.quantile(cells(data), p, option(kind, QUANTILES, "kind")));
+}
+/** Sample quantile of ascending data using the selected type.
+ * @customfunction QUANTILE_SORTED
+ * @param sorted Nonempty finite values in ascending order, in the data unit.
+ * @param p Unitless finite probability in [0, 1].
+ * @param kind Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9).
+ * @returns Quantile in the data unit.
+ */
+export function quantileSorted(sorted: number[][], p: number, kind: number): number {
+  return call((): number =>
+    engine().f64.quantileSorted(cells(sorted), p, option(kind, QUANTILES, "kind")),
+  );
+}
+/** Difference between the three-quarter and one-quarter quantiles.
+ * @customfunction IQR
+ * @param data Nonempty finite values in the data unit.
+ * @param kind Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9).
+ * @returns Interquartile range in the data unit.
+ */
+export function iqr(data: number[][], kind: number): number {
+  return call((): number => engine().f64.iqr(cells(data), option(kind, QUANTILES, "kind")));
+}
+/** Inverted weighted CDF quantile.
+ * @customfunction WEIGHTED_QUANTILE
+ * @param data Nonempty finite values in the data unit.
+ * @param weights Unitless finite nonnegative weights, matching data length; positive finite sum.
+ * @param p Unitless finite probability in [0, 1].
+ * @returns Quantile in the data unit.
+ */
+export function weightedQuantile(data: number[][], weights: number[][], p: number): number {
+  return call((): number => engine().f64.weightedQuantile(cells(data), cells(weights), p));
+}
+/** Inverted weighted CDF quantile of ascending data.
+ * @customfunction WEIGHTED_QUANTILE_SORTED
+ * @param sorted Nonempty finite values in ascending order, in the data unit.
+ * @param weights Unitless finite nonnegative weights, matching sorted length; positive finite sum.
+ * @param p Unitless finite probability in [0, 1].
+ * @returns Quantile in the data unit.
+ */
+export function weightedQuantileSorted(sorted: number[][], weights: number[][], p: number): number {
+  return call((): number => engine().f64.weightedQuantileSorted(cells(sorted), cells(weights), p));
+}
+/** Weighted median by the inverted CDF at probability one-half.
+ * @customfunction WEIGHTED_MEDIAN
+ * @param data Nonempty finite values in the data unit.
+ * @param weights Unitless finite nonnegative weights, matching data length; positive finite sum.
+ * @returns Median in the data unit.
+ */
+export function weightedMedian(data: number[][], weights: number[][]): number {
+  return call((): number => engine().f64.weightedMedian(cells(data), cells(weights)));
+}
+/** Median absolute deviation from the median.
+ * @customfunction MAD
+ * @param data Nonempty finite values in the data unit.
+ * @param scratch Workspace, unitless; at least data.length cells.
+ * @returns Deviation in the data unit.
+ */
+export function mad(data: number[][], scratch: number[][]): number {
+  return call((): number => {
+    workspace(cellCount(data), scratch);
+    return engine().f64.mad(cells(data));
+  });
+}
+/** Normal-consistent median absolute deviation.
+ * @customfunction MAD_NORMAL
+ * @param data Nonempty finite values in the data unit.
+ * @param scratch Workspace, unitless; at least data.length cells.
+ * @returns Scale in the data unit.
+ */
+export function madNormal(data: number[][], scratch: number[][]): number {
+  return call((): number => {
+    workspace(cellCount(data), scratch);
+    return engine().f64.madNormal(cells(data));
+  });
+}
+/** Sn scale with the asymptotic normal constant and no small-sample correction.
+ * @customfunction SN
+ * @param data At least two finite values in the data unit.
+ * @param scratch Workspace, unitless; at least 2 * data.length cells.
+ * @returns Scale in the data unit.
+ */
+export function sn(data: number[][], scratch: number[][]): number {
+  return call((): number => {
+    workspace(2 * cellCount(data), scratch);
+    return engine().f64.sn(cells(data));
+  });
+}
+/** Qn scale with the asymptotic normal constant and no small-sample correction.
+ * @customfunction QN
+ * @param data At least two finite values in the data unit.
+ * @param scratch Workspace, unitless; at least n * (n - 1) / 2 cells, n = data.length.
+ * @returns Scale in the data unit.
+ */
+export function qn(data: number[][], scratch: number[][]): number {
+  return call((): number => {
+    const n = cellCount(data);
+    workspace((n * (n - 1)) / 2, scratch);
+    return engine().f64.qn(cells(data));
+  });
+}
+/** Wilcoxon signed-rank test, reporting the positive rank sum for every alternative.
+ * @customfunction WILCOXON
+ * @param data Nonempty finite paired differences in the data unit.
+ * @param zero Unitless code: 0 wilcox, 1 pratt, 2 zsplit.
+ * @param alternative Unitless code: 0 two-sided, 1 less, 2 greater.
+ * @param method Unitless code: 0 exact (no ranked zeros or tied magnitudes, r < 53), 1 asymptotic.
+ * @param continuity Unitless code: 0 false, 1 true; applies to the approximation.
+ * @param scratch Workspace, unitless; at least n cells, exact also floor(r * (r + 1) / 4) + 1; r excludes zeros only for wilcox.
+ * @returns One row: statistic (unitless positive rank sum), p_value (unitless).
+ */
+export function wilcoxon(
+  data: number[][],
+  zero: number,
+  alternative: number,
+  method: number,
+  continuity: number,
+  scratch: number[][],
+): number[][] {
+  return call((): number[][] => {
+    const xs = cells(data);
+    const z = option(zero, ZEROS, "zero");
+    const m = option(method, METHODS, "method");
+    const r = z === 0 ? xs.filter((v: number): boolean => v !== 0).length : xs.length;
+    workspace(
+      m === 0 ? Math.max(xs.length, Math.floor((r * (r + 1)) / 4) + 1) : xs.length,
+      scratch,
+    );
+    return row(
+      engine().f64.wilcoxon(
+        xs,
+        z,
+        requireAlternative(alternative),
+        m,
+        option(continuity, FLAGS, "continuity"),
+      ),
+    );
+  });
 }
