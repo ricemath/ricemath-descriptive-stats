@@ -141,9 +141,8 @@ def table_header(bound: list[Entry]) -> str:
         "",
     ]
     for e in bound:
-        lines.append(f"static int32_t rmx_{e['name']}(int single, const uint64_t *table,")
-        lines.append("    const double *s, double *o, RmStatsErrorDetail *d)")
-        lines.append("{")
+        head = f"static int32_t rmx_{e['name']}(int single, const uint64_t *table,"
+        lines += [head, "    const double *s, double *o, RmStatsErrorDetail *d)", "{"]
         lines.append("    int32_t code;")
         if not e["table"]:
             lines.append("    (void)table;")
@@ -190,9 +189,8 @@ def wrapper(e: Entry) -> str:
     fields = "{" + ", ".join(f"'{f}'" for f in e["fields"]) + "}"
     text.append(f"    fields = {fields};")
     rest = ", ".join((["table"] if e["table"] else ["[]"]) + [p["name"] for p in e["scalars"]])
-    text.append(f"    result = ricemath_stats_call('{e['name']}', fields, ...")
-    text.append(f"                                 {rest});")
-    text += ["end", ""]
+    call = f"    result = ricemath_stats_call('{e['name']}', fields, ..."
+    text += [call, f"{' ' * 33}{rest});", "end", ""]
     return "\n".join(text)
 
 
