@@ -58,9 +58,15 @@ await test("Given the module, when the example runs, then its output and source 
   sameLines(await readFile(example, "utf8"), block(document, "ts"), "example source");
 });
 
-await test("Given an altered output line, when compared, then the mismatch names that line", (): void => {
+await test("Given an altered document output line, when compared, then the mismatch names that line", async (): Promise<void> => {
+  const document = await readFile(documentUrl, "utf8");
+  const output = block(document, "text");
+  const lines = output.split("\n");
+  const original = lines[1];
+  assert.ok(original);
+  const changed = document.replace(original, "changed output");
   assert.throws((): void => {
-    sameLines("formula | result\nchanged\n", "formula | result\noriginal\n", "example output");
+    sameLines(output, block(changed, "text"), "example output");
   }, /example output line 2/);
 });
 
