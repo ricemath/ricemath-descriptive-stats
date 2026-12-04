@@ -226,6 +226,7 @@ def wrapper(e: Entry) -> str:
     if e["name"] == "version":
         return "\n".join([*text, "    result = ricemath_stats_mex('version');", "end", ""])
     text[0] = head.replace("result", "varargout", 1)
+    text.insert(text.index("% Errors:"), "%   [result, err]: return C error detail instead of throwing; err is [] on success.")
     text.append("    fields = {" + ", ".join(f"'{f}'" for f in e["fields"]) + "};")
     vectors = "{" + ", ".join(p["name"] for p in e.get("vectors", [])) + "}"
     rest = ", ".join(
