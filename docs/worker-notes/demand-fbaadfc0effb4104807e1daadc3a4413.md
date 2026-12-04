@@ -5,3 +5,4 @@ Run focused Node tests and the project gate; record results and replay counts he
 Read wrapper contracts and existing tests; wrote part3.test.ts first with two inputs per new binding and module error cases. Replay currently skips 16 missing members.
 The first test run failed on missing rank as expected; the wasm build was still running. Added all 16 documented thin bindings with option and workspace validation inside error mapping.
 Extended replay argument decoding and required binding coverage, including a missing-rank regression check. The checked-in gate has no Excel steps; run Excel tsc/eslint/prettier and Node tests separately without editing the gate.
+Focused part 3 tests pass in under one second. Standard Excel eslint cannot resolve Node types in existing test files; checking the external toolchain type roots before judging code lint results.
