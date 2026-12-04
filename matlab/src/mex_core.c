@@ -5,6 +5,21 @@
 #include <string.h>
 #include "mex.h"
 #include "ricemath_stats.h"
+static size_t rmx_product(size_t a, size_t b)
+{
+    if (b != 0 && a > SIZE_MAX / b) {
+        mexErrMsgIdAndTxt("ricemath:stats:invalid_input", "buffer size overflow");
+        return 0;
+    }
+    return a * b;
+}
+
+static void *rmx_alloc(size_t n, size_t width)
+{
+    (void)rmx_product(n, width);
+    return mxCalloc(n == 0 ? 1 : n, width);
+}
+
 #include "ricemath_stats_mex_table.h"
 
 static void rmx_fail(const char *text)
@@ -32,7 +47,22 @@ static int rmx_args_ok(const rmx_entry *e, const mxArray *prhs[])
 {
     const int flag = mxIsDouble(prhs[2]) && mxGetNumberOfElements(prhs[2]) == 1;
     const int table = e->has_table == 0 || (mxIsUint64(prhs[3]) && mxGetNumberOfElements(prhs[3]) == 4);
-    const int scalars = mxIsDouble(prhs[4]) && mxGetM(prhs[4]) == e->nscalar;
+    const int scalars = mxIsDouble(prhs[4]) && !mxIsComplex(prhs[4])
+        && !mxIsSparse(prhs[4]) && mxGetM(prhs[4]) == e->nscalar;
+    if (e->nvector != 0) {
+        if (!mxIsCell(prhs[3]) || mxGetNumberOfElements(prhs[3]) != e->nvector) {
+            rmx_fail("expected a cell per vector input");
+            return 0;
+        }
+        for (size_t i = 0; i < e->nvector; i++) {
+            const mxArray *v = mxGetCell(prhs[3], (mwIndex)i);
+            if (v == NULL || !mxIsDouble(v) || mxIsComplex(v) || mxIsSparse(v)
+                || (mxGetNumberOfElements(v) != 0 && mxGetM(v) != 1 && mxGetN(v) != 1)) {
+                rmx_fail("expected a real full double vector");
+                return 0;
+            }
+        }
+    }
     if (flag == 0 || table == 0 || scalars == 0) {
         rmx_fail("bad single flag, table (4 uint64 values) or scalar matrix (one row per scalar)");
         return 0;
@@ -48,9 +78,12 @@ static mxArray *rmx_call(const mxArray *prhs[])
     }
     const uint64_t *table = e->has_table != 0 ? (const uint64_t *)mxGetData(prhs[3]) : NULL;
     const size_t n = mxGetN(prhs[4]);
-    mxArray *res = mxCreateDoubleMatrix((mwSize)e->nout, (mwSize)n, mxREAL);
-    const double *s = mxGetPr(prhs[4]);
-    double *o = mxGetPr(res);
+    const size_t nout = e->vector_out != 0
+        ? mxGetNumberOfElements(mxGetCell(prhs[3], 0)) : e->nout;
+    mxArray *res = mxCreateDoubleMatrix((mwSize)nout, (mwSize)n, mxREAL);
+    double empty = 0.0;
+    const double *s = e->nscalar == 0 ? &empty : mxGetPr(prhs[4]);
+    double *o = nout == 0 ? &empty : mxGetPr(res);
     for (size_t j = 0; j < n; j++) {
         for (size_t k = 0; k < e->nscalar; k++) {
             const double v = s[(j * e->nscalar) + k];
@@ -61,7 +94,7 @@ static mxArray *rmx_call(const mxArray *prhs[])
         RmStatsErrorDetail d;
         (void)memset(&d, 0, sizeof d);
         const int single = mxGetScalar(prhs[2]) != 0.0;
-        const int32_t code = e->fn(single, table, &s[j * e->nscalar], &o[j * e->nout], &d);
+        const int32_t code = e->fn(single, table, s + j * e->nscalar, prhs[3], o + j * nout, &d);
         if (code != 0) {
             char id[64];
             (void)snprintf(id, sizeof id, "ricemath:stats:%s", rm_stats_error_kind_name(code));

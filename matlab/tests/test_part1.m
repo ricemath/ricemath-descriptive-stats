@@ -6,12 +6,16 @@ function test_part1()
 end
 
 %!function v = hexvals(text, cls)
+%!  if isempty(text)
+%!    v = zeros(1, 0, cls);
+%!    return
+%!  end
 %!  parts = strsplit(text, ',');
 %!  v = zeros(1, numel(parts), cls);
 %!  for k = 1:numel(parts)
 %!    v(k) = typecast(flipud(uint8(hex2dec(transpose(reshape(parts{k}, 2, []))))), cls);
 %!  end
-%!end
+%!endfunction
 %!function [r, row, table, parts] = run_row(number, ty, want_error)
 %!  lines = strsplit(fileread(getenv('RICEMATH_STATS_RESULTS')), "\n");
 %!  for k = 1:numel(lines)
@@ -30,7 +34,7 @@ end
 %!    opts = cellfun(@single, opts, 'UniformOutput', false);
 %!  end
 %!  r = feval(['ricemath.stats.' names{number - 5}], table, opts{:});
-%!end
+%!endfunction
 %!function check_bits(number)
 %!  for ty = {'f64', 'f32'}
 %!    [r, row] = run_row(number, ty{1}, false);
@@ -43,7 +47,7 @@ end
 %!    assert(isequal(isnan(got), isnan(want)));
 %!    assert(isequal(typecast(got(keep), 'uint64'), typecast(want(keep), 'uint64')));
 %!  end
-%!end
+%!endfunction
 % Given one Rust run, when three Fisher wrappers run, then the bits equal the row (f32 and f64).
 %!test
 %! for number = 6:8

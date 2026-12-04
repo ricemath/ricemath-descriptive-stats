@@ -1,0 +1,20 @@
+function result = kendall_tau_b_merge(x, y)
+% KENDALL_TAU_B_MERGE Kendall tau-b by merge counting, unitless.
+%
+%   result = ricemath.stats.kendall_tau_b_merge(x, y)
+%
+% Inputs:
+%   x: real numeric vector; copied before the call.
+%   y: real numeric vector; copied before the call.
+%
+% Outputs:
+%   result: the value; a single input gives a single result.
+%
+% Errors:
+%   ricemath:stats:<kind name> with the field and reason.
+%
+% Copyright (c) 2026 Kevin J. Rice
+    fields = {};
+    result = ricemath_stats_call('kendall_tau_b_merge', fields, ...
+                                 {x, y});
+end
