@@ -169,3 +169,101 @@ test('a pinned uses line passes the pin check', () => {
   assert.ifError(result.error);
   assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
 });
+
+function runRelease(files = null) {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('# release-check: start\n');
+  const end = source.indexOf('# release-check: end');
+  assert.ok(start !== -1 && end > start, 'release gate step must exist');
+  const root = mkdtempSync(join(tmpdir(), 'stats-release-'));
+  try {
+    if (files) {
+      for (const [name, text] of Object.entries(files)) {
+        writeFileSync(join(root, name), text);
+      }
+    }
+    return spawnSync('/bin/bash', ['-c', source.slice(start, end)], {
+      cwd: files ? root : repo,
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function releaseFiles() {
+  return Object.fromEntries(['CITATION.cff', '.zenodo.json'].map((name) => [
+    name, readFileSync(join(repo, name), 'utf8'),
+  ]));
+}
+
+function expectRelease(files, status) {
+  const result = runRelease(files);
+  assert.ifError(result.error);
+  assert.equal(result.signal, null);
+  assert.equal(result.status, status, `${result.stdout}${result.stderr}`);
+}
+
+test('real release files pass with empty owner fields', () => {
+  expectRelease(null, 0);
+});
+
+test('a filled CITATION.cff DOI fails the release step', () => {
+  const files = releaseFiles();
+  files['CITATION.cff'] += '\ndoi: "10.0000/example"\n';
+  expectRelease(files, 1);
+});
+
+test('a filled Zenodo DOI fails the release step', () => {
+  const files = releaseFiles();
+  const metadata = JSON.parse(files['.zenodo.json']);
+  metadata.doi = '10.0000/example';
+  files['.zenodo.json'] = JSON.stringify(metadata);
+  expectRelease(files, 1);
+});
+
+test('release metadata rejects invalid JSON and mismatched titles or licenses', () => {
+  for (const [key, value] of [['title', 'different'], ['license', 'MIT'],
+    ['publication_date', '2026-12-04']]) {
+    const files = releaseFiles();
+    const metadata = JSON.parse(files['.zenodo.json']);
+    metadata[key] = value;
+    files['.zenodo.json'] = JSON.stringify(metadata);
+    expectRelease(files, 1);
+  }
+  const files = releaseFiles();
+  files['.zenodo.json'] = '{';
+  expectRelease(files, 1);
+});
+
+test('each creator ORCID and each citation owner field must be blank', () => {
+  const files = releaseFiles();
+  const metadata = JSON.parse(files['.zenodo.json']);
+  metadata.creators.push({ name: 'Rice, Kevin J.', orcid: 'filled' });
+  expectRelease({ ...files, '.zenodo.json': JSON.stringify(metadata) }, 1);
+  for (const key of ['orcid', 'doi', 'date-released']) {
+    expectRelease({ ...files, 'CITATION.cff': `${files['CITATION.cff']}\n${key}: "filled"\n` }, 1);
+    expectRelease({ ...files, 'CITATION.cff': `${files['CITATION.cff']}\n${key}: ""\n` }, 0);
+  }
+});
+
+test('CI runs setup, prerequisite tests and the project gate for pushes and pull requests', () => {
+  const source = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(source, /^name: gate$/m);
+  assert.match(source, /^on: \[push, pull_request\]$/m);
+  assert.match(source, /^permissions:\n  contents: read$/m);
+  assert.match(source, /runs-on: ubuntu-24\.04/);
+  const commands = ['bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs', 'nice -n 10 tools/gate.sh'];
+  let previous = -1;
+  for (const command of commands) {
+    const index = source.indexOf(`run: ${command}`);
+    assert.ok(index > previous, command);
+    previous = index;
+  }
+  assert.match(source, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(source, /dtolnay\/rust-toolchain/);
+  const pinned = runPin(null);
+  assert.equal(pinned.status, 0, `${pinned.stdout}${pinned.stderr}`);
+});
