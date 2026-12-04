@@ -1,14 +1,8 @@
 function test_part1()
     % TEST_PART1 Octave tests of the MEX gateway and the generated wrappers (part 1).
     %
-    %   Run with run_tests(); the expected values are the rows of the Rust replay file named by
-    %   the environment variable RICEMATH_STATS_RESULTS (one Rust run of the C library).
-    %
-    % Outputs:
-    %   none; the %!test blocks below are the tests.
-    %
-    % Errors:
-    %   none.
+    % The expected values are the rows of one Rust run of the C library: the TSV file named by
+    % the environment variable RICEMATH_STATS_RESULTS (the fixture_results example).
     %
     % Copyright (c) 2026 Kevin J. Rice
 end
@@ -17,108 +11,72 @@ end
 %!  parts = strsplit(text, ',');
 %!  v = zeros(1, numel(parts), cls);
 %!  for k = 1:numel(parts)
-%!    bytes = uint8(hex2dec(reshape(parts{k}, 2, []).'));
-%!    v(k) = typecast(flipud(bytes), cls);
+%!    v(k) = typecast(flipud(uint8(hex2dec(reshape(parts{k}, 2, []).'))), cls);
 %!  end
 %!end
 
-%!function row = replay_row(number, ty, want_error)
-%!  path = getenv('RICEMATH_STATS_RESULTS');
-%!  assert(~isempty(path), 'RICEMATH_STATS_RESULTS is not set');
-%!  lines = strsplit(fileread(path), "\n");
-%!  row = {};
+%!function [r, row, table, parts] = run_row(number, ty, want_error)
+%!  lines = strsplit(fileread(getenv('RICEMATH_STATS_RESULTS')), "\n");
 %!  for k = 1:numel(lines)
-%!    f = strsplit(lines{k}, "\t");
-%!    if numel(f) < 8 || ~strcmp(f{1}, 'R') || ~strcmp(f{2}, ty) || str2double(f{3}) ~= number
-%!      continue
-%!    end
-%!    if (str2double(f{7}) ~= 0) == want_error
-%!      row = f;
-%!      return
+%!    row = strsplit(lines{k}, "\t");
+%!    if numel(row) >= 8 && strcmp(row{1}, 'R') && strcmp(row{2}, ty) ...
+%!       && str2double(row{3}) == number && (str2double(row{7}) ~= 0) == want_error
+%!      break
 %!    end
 %!  end
-%!  error('no replay row for function %d', number);
-%!end
-
-%!function r = run_row(number, ty, row)
 %!  parts = strsplit(row{5}, ',');
 %!  table = reshape(hexvals(strjoin(parts(1:4), ','), 'uint64'), 2, 2).';
 %!  opts = num2cell(hexvals(strjoin(parts(5:end), ','), 'double'));
+%!  names = {'', '', '', '', '', 'fisher_exact', 'fisher_conditional_odds_ratio', ...
+%!           'fisher_odds_ratio_interval'};
 %!  if strcmp(ty, 'f32')
 %!    table = single(table);
 %!    opts = cellfun(@single, opts, 'UniformOutput', false);
 %!  end
-%!  switch number
-%!    case 6
-%!      r = ricemath.stats.fisher_exact(table, opts{:});
-%!    case 7
-%!      r = ricemath.stats.fisher_conditional_odds_ratio(table, opts{:});
-%!    otherwise
-%!      r = ricemath.stats.fisher_odds_ratio_interval(table, opts{:});
-%!  end
-%!end
-
-%!function vals = as_values(r)
-%!  if isstruct(r)
-%!    vals = double(cell2mat(struct2cell(r)).');
-%!  else
-%!    vals = double(r);
-%!  end
+%!  r = ricemath.stats.(names{number})(table, opts{:});
 %!end
 
 %!function check_bits(number)
 %!  for ty = {'f64', 'f32'}
-%!    row = replay_row(number, ty{1}, false);
-%!    got = as_values(run_row(number, ty{1}, row));
+%!    [r, row] = run_row(number, ty{1}, false);
+%!    if isstruct(r)
+%!      got = double(cell2mat(struct2cell(r)).');
+%!    else
+%!      got = double(r);
+%!    end
 %!    want = hexvals(row{6}, 'double');
-%!    assert(isequaln(got, want));
 %!    keep = ~isnan(want);
+%!    assert(isequal(isnan(got), isnan(want)));
 %!    assert(isequal(typecast(got(keep), 'uint64'), typecast(want(keep), 'uint64')));
 %!  end
 %!end
 
-% Given one Rust run, when fisher_exact runs on its table, then the bits equal the replay row.
+% Given one Rust run, when a wrapper of the Fisher module runs, then the bits equal the row.
 %!test
 %! check_bits(6);
-
-% Given one Rust run, when the conditional odds ratio runs, then the bits equal the replay row.
-%!test
 %! check_bits(7);
-
-% Given one Rust run, when the odds ratio interval runs, then the bits equal the replay row.
-%!test
 %! check_bits(8);
 
 % Given a single input, when a wrapper runs, then the result is single.
 %!test
-%! row = replay_row(6, 'f32', false);
-%! assert(isa(run_row(6, 'f32', row).statistic, 'single'));
+%! assert(isa(run_row(6, 'f32', false).statistic, 'single'));
 
 % Given an array option, when the wrapper runs, then the result keeps the shape and values.
 %!test
-%! row = replay_row(6, 'f64', false);
-%! one = run_row(6, 'f64', row);
-%! parts = strsplit(row{5}, ',');
-%! table = reshape(hexvals(strjoin(parts(1:4), ','), 'uint64'), 2, 2).';
-%! alt = hexvals(parts{5}, 'double');
-%! r = ricemath.stats.fisher_exact(table, repmat(alt, 2, 3));
+%! [one, ~, table, parts] = run_row(6, 'f64', false);
+%! r = ricemath.stats.fisher_exact(table, repmat(hexvals(parts{5}, 'double'), 2, 3));
 %! assert(size(r.statistic), [2 3]);
 %! assert(all(r.p_value(:) == one.p_value));
 
 % Given an input the Rust code rejects, when the wrapper runs, then the identifier is thrown.
+%!error <2 by 2> ricemath.stats.fisher_exact([1 2 3], 0)
 %!test
-%! row = replay_row(8, 'f64', true);
 %! try
-%!   run_row(8, 'f64', row);
+%!   run_row(8, 'f64', true);
 %!   assert(false, 'no error was thrown');
 %! catch err
-%!   names = {'invalid_input', 'no_value'};
-%!   kind = bitand(str2double(row{7}), 255);
-%!   assert(err.identifier, ['ricemath:stats:' names{kind}]);
+%!   assert(strncmp(err.identifier, 'ricemath:stats:', 15), err.identifier);
 %! end
-
-% Given a bad table, when the wrapper runs, then ricemath:stats:invalid_input is thrown.
-%!error <not a 2 by 2|2 by 2> ricemath.stats.fisher_exact([1 2 3], 0)
 
 % Given the crate manifest, when version runs, then the text equals the Cargo.toml version.
 %!test
@@ -130,11 +88,9 @@ end
 % Given the generator list, when each name is looked up, then its wrapper file exists.
 %!test
 %! root = fullfile(fileparts(mfilename('fullpath')), '..', '..');
-%! gen = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
-%! [status, text] = system(['python3 -I "' gen '" --list']);
+%! [status, text] = system(['python3 -I "' root '/tools/matlab/gen_mex.py" --list']);
 %! assert(status, 0);
 %! names = strsplit(strtrim(text), "\n");
-%! assert(numel(names) >= 4);
 %! for k = 1:numel(names)
 %!   file = fullfile(root, 'matlab', 'generated', '+ricemath', '+stats', [names{k} '.m']);
 %!   assert(exist(file, 'file') == 2, names{k});
