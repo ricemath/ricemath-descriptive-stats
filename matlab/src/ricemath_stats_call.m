@@ -39,6 +39,8 @@ function [result, err] = ricemath_stats_call(name, fields, table, varargin)
         end
         return
     end
+    % Match the native fixture replay's canonical NaN representation.
+    out(isnan(out)) = NaN;
     if vectors && any(strcmp(name, {'sort_values', 'rank'}))
         shape = [numel(table{1}) prod(shape)];
     end
