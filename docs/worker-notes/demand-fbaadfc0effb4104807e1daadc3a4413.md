@@ -13,3 +13,4 @@ Gate stopped at staticcheck because its default cache is read-only. Rerunning wi
 The cache-adjusted gate is rerunning; all implementation and Excel checks are complete, with 3320 replayed f64 lines and no changed-file lint findings.
 Cache redirection resolved staticcheck/golangci-lint; Go tests passed, and the gate has reached Go cross builds. No source changes were needed for this environment issue.
 - 2026-12-04T20:05:48Z launcher: no commit for 60 s; 583 s elapsed. Files changed so far: docs/worker-notes/demand-fbaadfc0effb4104807e1daadc3a4413.md, excel/src/functions.ts, excel/tests/part3.test.ts, excel/tests/replay.test.ts.
+The gate passed Go cross builds and C examples and reached WebAssembly type/replay checks; the implementation remains complete and unchanged.
