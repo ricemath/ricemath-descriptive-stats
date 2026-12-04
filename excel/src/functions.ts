@@ -25,20 +25,7 @@ function cellCount(range: number[][]): number {
 
 /** Finite, whole, and inside the wrapper's alternative table, before the module call. */
 function requireAlternative(value: number): number {
-  if (
-    !Number.isFinite(value) ||
-    !Number.isInteger(value) ||
-    value < 0 ||
-    value >= ALTERNATIVES.length
-  ) {
-    throw new StatsError(
-      STATUS.INVALID_INPUT,
-      "invalid_input",
-      "alternative",
-      "must be 0 (two-sided), 1 (less) or 2 (greater)",
-    );
-  }
-  return value;
+  return option(value, ALTERNATIVES, "alternative");
 }
 
 /** The wrapper allocates scratch; Excel still checks the Rust caller's required size. */
@@ -144,10 +131,7 @@ function tableCounts(table: number[][]): Table {
       "needs 2 by 2 nonnegative safe integer counts",
     );
   }
-  return [
-    [values[0] ?? 0, values[1] ?? 0],
-    [values[2] ?? 0, values[3] ?? 0],
-  ];
+  return table as Table;
 }
 /** Kendall's tau-b from concordant and discordant pairs.
  * @customfunction KENDALL_TAU_B

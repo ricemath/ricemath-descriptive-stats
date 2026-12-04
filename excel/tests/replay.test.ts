@@ -56,9 +56,7 @@ await test("Given native results, every bound f64 row replays through its Excel 
       const kind = Number(status) & 0xff;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
       assert.throws(
-        (): void => {
-          invoke(...input);
-        },
+        (): unknown => invoke(...input),
         (error: unknown): boolean => {
           assert.ok(error instanceof Error, label);
           assert.equal(Reflect.get(error, "code"), code, label);
@@ -90,12 +88,7 @@ await test("Given invalid options, counts or workspace, new bindings return name
   const rejects = (name: string, args: (number | number[][])[], field: string): void => {
     const invoke = bindings[name];
     assert.ok(invoke);
-    assert.throws(
-      (): void => {
-        invoke(...args);
-      },
-      { code: "#NUM!", message: new RegExp(field) },
-    );
+    assert.throws((): unknown => invoke(...args), { code: "#NUM!", message: new RegExp(field) });
   };
   for (const value of [NaN, Infinity, -1, 0.5, 2]) {
     rejects("variance", [[[1, 2]], value], "bias");
@@ -111,17 +104,8 @@ await test("Given invalid options, counts or workspace, new bindings return name
     rejects("fisherExact", [table, 0], "table");
   }
   rejects("fisherExact", [[[1, 1, 1, 1]], 0], "table");
-  rejects(
-    "fisherExact",
-    [
-      [
-        [1, 1],
-        [1, 1],
-      ],
-      0.5,
-    ],
-    "alternative",
-  );
+  table[0] = [1, 1];
+  rejects("fisherExact", [table, 0.5], "alternative");
   rejects("kendallTauBMerge", [[[1, 2]], [[2, 1]], [[0]]], "scratch");
   rejects("mannWhitney", [[[1]], [[2]], 0, 0, 0, []], "scratch");
 });

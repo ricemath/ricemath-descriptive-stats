@@ -26,7 +26,7 @@ export async function results(): Promise<string[][]> {
   const path = process.env.RICEMATH_STATS_RESULTS;
   assert.ok(path, "RICEMATH_STATS_RESULTS is unset");
   const rows = await fields(path);
-  assert.deepStrictEqual(rows.pop(), [`END ${rows.length}`]);
+  assert.deepStrictEqual(rows.pop(), [`END ${String(rows.length)}`]);
   for (const row of rows) {
     assert.equal(row[0], "R");
     assert.equal(row.length, 8);
