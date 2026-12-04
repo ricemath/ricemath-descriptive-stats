@@ -96,7 +96,8 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
     ]
     names = structs.get(out, [])
     init = "{0}" if names else ("0.0f" if out == "float" else "0.0")
-    body = [f"{out} r = {init};", f"code = rm_stats_{e['name']}{sfx}({', '.join([*args, '&r', 'd'])});"]
+    call = ", ".join([*args, "&r", "d"])
+    body = [f"{out} r = {init};", f"code = rm_stats_{e['name']}{sfx}({call});"]
     body += [f"o[{i}] = (double)r.{f};" for i, f in enumerate(names)] or ["o[0] = (double)r;"]
     return ["        " + line for line in body]
 
@@ -109,7 +110,8 @@ def table_header(bound: list[Entry]) -> str:
     lines += [*TYPEDEFS.splitlines(), ""]
     for e in bound:
         lines += [f"static int32_t rmx_{e['name']}(int single, const uint64_t *table,"]
-        lines += ["    const double *s, double *o, RmStatsErrorDetail *d)", "{", "    int32_t code;"]
+        lines += ["    const double *s, double *o, RmStatsErrorDetail *d)", "{"]
+        lines += ["    int32_t code;"]
         lines += [] if e["table"] else ["    (void)table;"]
         lines += [] if e["scalars"] else ["    (void)s;"]
         lines += ["    if (single != 0) {", *branch(e, funcs, structs, "_f32"), "    } else {"]
@@ -119,7 +121,8 @@ def table_header(bound: list[Entry]) -> str:
         kinds = "".join("i" if p["type"] in INTS else "f" for p in e["scalars"])
         n, count, nout = e["name"], len(e["scalars"]), max(1, len(e["fields"]))
         lines.append(f'    {{"{n}", rmx_{n}, {int(e["table"])}, {count}, "{kinds}", {nout}}},')
-    return "\n".join([*lines, "};", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])", "#endif", ""])
+    lines += ["};", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])", "#endif", ""]
+    return "\n".join(lines)
 
 
 def wrapper(e: Entry) -> str:
@@ -128,7 +131,7 @@ def wrapper(e: Entry) -> str:
     doc = textwrap.wrap(e["doc"], 90)
     head = f"function result = {e['name']}({', '.join(args)})"
     text = [head, f"% {e['name'].upper()} {doc[0]}", *[f"%   {d}" for d in doc[1:]], "%"]
-    text += [f"%   result = ricemath.stats.{head[24:]}", "%", "% Inputs:"]
+    text += [f"%   result = ricemath.stats.{head[18:]}", "%", "% Inputs:"]
     text += ["%   table: 2 by 2 matrix of counts (unitless), non-negative integers."] * e["table"]
     for p in e["scalars"]:
         kind = "integer code" if p["type"] in INTS else "real value, unitless"
@@ -150,7 +153,8 @@ def generate() -> dict[Path, str]:
     bound, _ = bound_and_skipped()
     version = {"name": "version", "doc": "Version text of the C library.", "table": False}
     version |= {"scalars": [], "fields": []}
-    files = {OUT / "ricemath_stats_mex_table.h": table_header(bound), OUT / "miss_hit.cfg": "enable: false\n"}
+    files = {OUT / "ricemath_stats_mex_table.h": table_header(bound)}
+    files[OUT / "miss_hit.cfg"] = "enable: false\n"
     files.update({STATS / f"{e['name']}.m": wrapper(e) for e in [*bound, version]})
     return files
 
