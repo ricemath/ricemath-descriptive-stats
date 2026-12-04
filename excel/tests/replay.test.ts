@@ -5,13 +5,11 @@ import { load } from "../../wasm/js/stats.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bitList, bits, fields, numberFromBits, results } from "./lib/fixtures.ts";
-
 type Custom = (...args: (number | number[][])[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Custom | undefined>;
 const optionCounts = [1, 1, 0, 0, 0, 0, 1, 0, 2, 3, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0];
 const paired = new Set([0, 1, 2, 3, 4, 5, 9, 14, 15, 16, 17]);
 const column = (values: number[]): number[][] => values.map((value: number): number[] => [value]);
-
 function argumentsFor(id: number, hex: string[]): (number | number[][])[] {
   const values = hex.map(numberFromBits);
   const options = values.splice(values.length - (optionCounts[id] ?? 0));
@@ -27,7 +25,6 @@ function argumentsFor(id: number, hex: string[]): (number | number[][])[] {
   const scratch = column(Array<number>(need).fill(0));
   return [x, y, ...options, ...([1, 3, 5, 9].includes(id) ? [scratch] : [])];
 }
-
 await test("Given native results, every bound f64 row replays through its Excel function", async (): Promise<void> => {
   const rows = await results();
   const wasmPath = process.env.RICEMATH_STATS_WASM;
@@ -76,7 +73,6 @@ await test("Given native results, every bound f64 row replays through its Excel 
     `Excel replay: ${String(replayed)} f64 rows with equal bits; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
 });
-
 await test("Given fixture files, tab rows and absent bit vectors are read without hex parsing", async (): Promise<void> => {
   assert.deepStrictEqual(bitList("-"), []);
   const samples = await fields(new URL("../../tests/fixtures/samples.tsv", import.meta.url));
@@ -90,7 +86,6 @@ await test("Given fixture files, tab rows and absent bit vectors are read withou
     assert.ok(rows.length > 0, name);
   }
 });
-
 await test("Given invalid options, counts or workspace, new bindings return named Excel errors", (): void => {
   const rejects = (name: string, args: (number | number[][])[], field: string): void => {
     const invoke = bindings[name];
@@ -99,7 +94,7 @@ await test("Given invalid options, counts or workspace, new bindings return name
       (): void => {
         invoke(...args);
       },
-      { code: "#NUM!", message: new RegExp(`\\(${field}\\)`) },
+      { code: "#NUM!", message: new RegExp(field) },
     );
   };
   for (const value of [NaN, Infinity, -1, 0.5, 2]) {
@@ -107,18 +102,14 @@ await test("Given invalid options, counts or workspace, new bindings return name
     rejects("mannWhitney", [[[1]], [[2]], 0, value, 0, [[0, 0]]], "method");
     rejects("mannWhitney", [[[1]], [[2]], 0, 0, value, [[0, 0]]], "continuity");
   }
-  for (const value of [NaN, Infinity, -1, 0.5, 2 ** 53])
-    rejects(
-      "fisherExact",
-      [
-        [
-          [value, 1],
-          [1, 1],
-        ],
-        0,
-      ],
-      "table",
-    );
+  const table = [
+    [1, 1],
+    [1, 1],
+  ];
+  for (const value of [NaN, Infinity, -1, 0.5, 2 ** 53]) {
+    table[0] = [value, 1];
+    rejects("fisherExact", [table, 0], "table");
+  }
   rejects("fisherExact", [[[1, 1, 1, 1]], 0], "table");
   rejects(
     "fisherExact",

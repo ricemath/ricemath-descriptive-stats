@@ -114,14 +114,12 @@ export function spearman(x: number[][], y: number[][], scratch: number[][]): num
 const BIASES = Object.freeze(["biased", "corrected"]);
 const METHODS = Object.freeze(["exact", "asymptotic"]);
 const FLAGS = Object.freeze(["false", "true"]);
-
 function option(value: number, names: readonly string[], name: string): number {
   if (!Number.isInteger(value) || value < 0 || value >= names.length) {
     throw new StatsError(STATUS.INVALID_INPUT, "invalid_input", name, `codes: ${names.join(", ")}`);
   }
   return value;
 }
-
 function workspace(need: number, scratch: number[][]): void {
   if (!Number.isSafeInteger(need) || cellCount(scratch) < need) {
     throw new StatsError(
@@ -132,7 +130,6 @@ function workspace(need: number, scratch: number[][]): void {
     );
   }
 }
-
 function tableCounts(table: number[][]): Table {
   const values = cells(table);
   if (
@@ -152,7 +149,6 @@ function tableCounts(table: number[][]): Table {
     [values[2] ?? 0, values[3] ?? 0],
   ];
 }
-
 /** Kendall's tau-b from concordant and discordant pairs.
  * @customfunction KENDALL_TAU_B
  * @param x Sample values in the data unit; at least two finite values.
@@ -162,7 +158,6 @@ function tableCounts(table: number[][]): Table {
 export function kendallTauB(x: number[][], y: number[][]): number {
   return call((): number => engine().f64.kendallTauB(cells(x), cells(y)));
 }
-
 /** Kendall's tau-b using merge-sort inversion counts.
  * @customfunction KENDALL_TAU_B_MERGE
  * @param x Sample values in the data unit; at least two finite values.
@@ -176,7 +171,6 @@ export function kendallTauBMerge(x: number[][], y: number[][], scratch: number[]
     return engine().f64.kendallTauBMerge(cells(x), cells(y));
   });
 }
-
 /** Fisher's exact test with the sample odds ratio.
  * @customfunction FISHER_EXACT
  * @param table 2 by 2 nonnegative integer counts; total below 2^53.
@@ -188,7 +182,6 @@ export function fisherExact(table: number[][], alternative: number): number[][] 
     row(engine().f64.fisherExact(tableCounts(table), requireAlternative(alternative))),
   );
 }
-
 /** Conditional maximum likelihood odds ratio with fixed margins.
  * @customfunction FISHER_CONDITIONAL_ODDS_RATIO
  * @param table 2 by 2 nonnegative integer counts; total below 2^53.
@@ -197,7 +190,6 @@ export function fisherExact(table: number[][], alternative: number): number[][] 
 export function fisherConditionalOddsRatio(table: number[][]): number {
   return call((): number => engine().f64.fisherConditionalOddsRatio(tableCounts(table)));
 }
-
 /** Exact conditional confidence interval for the odds ratio.
  * @customfunction FISHER_ODDS_RATIO_INTERVAL
  * @param table 2 by 2 nonnegative integer counts; total below 2^53.
@@ -219,7 +211,6 @@ export function fisherOddsRatioInterval(
     return [[r.lower, r.upper]];
   });
 }
-
 /** Mann-Whitney U test for two independent samples.
  * @customfunction MANN_WHITNEY
  * @param x Sample values in the data unit; nonempty and finite.
@@ -254,7 +245,6 @@ export function mannWhitney(
     );
   });
 }
-
 /** Corrected two-pass arithmetic mean.
  * @customfunction MEAN
  * @param data Finite values in the data unit; nonempty.
@@ -263,7 +253,6 @@ export function mannWhitney(
 export function mean(data: number[][]): number {
   return call((): number => engine().f64.mean(cells(data)));
 }
-
 /** Variance with biased or corrected denominator.
  * @customfunction VARIANCE
  * @param data Finite values in the data unit; at least one value, corrected two.
@@ -273,7 +262,6 @@ export function mean(data: number[][]): number {
 export function variance(data: number[][], bias: number): number {
   return call((): number => engine().f64.variance(cells(data), option(bias, BIASES, "bias")));
 }
-
 /** Skewness from scaled deviations.
  * @customfunction SKEWNESS
  * @param data Finite values in the data unit; at least one value, corrected three.
@@ -283,7 +271,6 @@ export function variance(data: number[][], bias: number): number {
 export function skewness(data: number[][], bias: number): number {
   return call((): number => engine().f64.skewness(cells(data), option(bias, BIASES, "bias")));
 }
-
 /** Excess kurtosis from scaled deviations.
  * @customfunction KURTOSIS
  * @param data Finite values in the data unit; at least one value, corrected four.
@@ -293,7 +280,6 @@ export function skewness(data: number[][], bias: number): number {
 export function kurtosis(data: number[][], bias: number): number {
   return call((): number => engine().f64.kurtosis(cells(data), option(bias, BIASES, "bias")));
 }
-
 /** Corrected two-pass weighted mean.
  * @customfunction WEIGHTED_MEAN
  * @param data Nonempty finite values in the data unit.
@@ -303,7 +289,6 @@ export function kurtosis(data: number[][], bias: number): number {
 export function weightedMean(data: number[][], weights: number[][]): number {
   return call((): number => engine().f64.weightedMean(cells(data), cells(weights)));
 }
-
 /** Biased weighted variance, denominator sum of weights.
  * @customfunction WEIGHTED_VARIANCE
  * @param data Nonempty finite values in the data unit.
@@ -313,7 +298,6 @@ export function weightedMean(data: number[][], weights: number[][]): number {
 export function weightedVariance(data: number[][], weights: number[][]): number {
   return call((): number => engine().f64.weightedVariance(cells(data), cells(weights)));
 }
-
 /** Frequency-weight corrected variance, denominator sum of weights minus one.
  * @customfunction WEIGHTED_VARIANCE_FREQUENCY
  * @param data Nonempty finite values in the data unit.
@@ -323,7 +307,6 @@ export function weightedVariance(data: number[][], weights: number[][]): number 
 export function weightedVarianceFrequency(data: number[][], weights: number[][]): number {
   return call((): number => engine().f64.weightedVarianceFrequency(cells(data), cells(weights)));
 }
-
 /** Reliability-weight corrected variance.
  * @customfunction WEIGHTED_VARIANCE_RELIABILITY
  * @param data Nonempty finite values in the data unit.
@@ -333,7 +316,6 @@ export function weightedVarianceFrequency(data: number[][], weights: number[][])
 export function weightedVarianceReliability(data: number[][], weights: number[][]): number {
   return call((): number => engine().f64.weightedVarianceReliability(cells(data), cells(weights)));
 }
-
 /** Sorts a copy ascending in IEEE total order, negative zero before positive zero.
  * @customfunction SORT_VALUES
  * @param data Finite values in the data unit; empty is allowed.
@@ -346,7 +328,6 @@ export function sortValues(data: number[][]): number[][] {
       .map((v: number): number[] => [v]),
   );
 }
-
 /** Median, using the midpoint for even lengths.
  * @customfunction MEDIAN
  * @param data Nonempty finite values in the data unit.
