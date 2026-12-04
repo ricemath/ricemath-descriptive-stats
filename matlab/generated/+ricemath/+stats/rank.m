@@ -8,7 +8,7 @@ function result = rank(data, method)
 %   method: integer code; an array broadcasts and keeps its shape.
 %
 % Outputs:
-%   result: the value; a single input gives a single result.
+%   result: column vector (one column per broadcast option); a single input gives a single result.
 %
 % Errors:
 %   ricemath:stats:<kind name> with the field and reason.

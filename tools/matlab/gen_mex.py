@@ -218,6 +218,8 @@ def wrapper(e: Entry) -> str:
         kind = "integer code" if p["type"] in INTS else "real value, unitless"
         text.append(f"%   {p['name']}: {kind}; an array broadcasts and keeps its shape.")
     out = "struct with the fields " + ", ".join(e["fields"]) if e["fields"] else "the value"
+    if e.get("vector_out"):
+        out = "column vector (one column per broadcast option)"
     text += ["%", "% Outputs:", f"%   result: {out}; a single input gives a single result.", "%"]
     text += ["% Errors:", "%   ricemath:stats:<kind name> with the field and reason.", "%"]
     text += ["% Copyright (c) 2026 Kevin J. Rice"]

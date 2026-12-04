@@ -6,7 +6,7 @@ function result = ricemath_stats_call(name, fields, table, varargin)
     % Inputs:
     %   name: character vector, the Rust function name.
     %   fields: cell array of result field names; empty for a plain value.
-    %   table: 2 by 2 matrix of counts, or [] when the function takes none.
+    %   table: count matrix, cell array of slice vectors, or [] with neither.
     %   scalarN: real numeric arrays; they broadcast and the result keeps their shape.
     %
     % Outputs:
