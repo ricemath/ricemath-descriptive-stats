@@ -107,12 +107,12 @@ function option(value: number, names: readonly string[], name: string): number {
   }
   return value;
 }
-function workspace(need: number, scratch: number[][]): void {
+function workspace(need: number, scratch: number[][], name = "scratch"): void {
   if (!Number.isSafeInteger(need) || cellCount(scratch) < need) {
     throw new StatsError(
       STATUS.INVALID_INPUT,
       "invalid_input",
-      "scratch",
+      name,
       `needs ${String(need)} cells`,
     );
   }
@@ -326,8 +326,15 @@ export function median(data: number[][]): number {
 
 const TIES = Object.freeze(["average", "min", "max", "dense", "ordinal"]);
 const QUANTILES = Object.freeze([
-  "inverted_cdf", "averaged_inverted_cdf", "closest_observation",
-  "interpolated_inverted_cdf", "hazen", "weibull", "linear", "median_unbiased", "normal_unbiased",
+  "inverted_cdf",
+  "averaged_inverted_cdf",
+  "closest_observation",
+  "interpolated_inverted_cdf",
+  "hazen",
+  "weibull",
+  "linear",
+  "median_unbiased",
+  "normal_unbiased",
 ]);
 const ZEROS = Object.freeze(["wilcox", "pratt", "zsplit"]);
 /** Ranks with the selected tie rule, in input order.
@@ -338,11 +345,18 @@ const ZEROS = Object.freeze(["wilcox", "pratt", "zsplit"]);
  * @param out Output workspace, unitless; at least data.length cells.
  * @returns Ranks as a column, unitless, starting at one.
  */
-export function rank(data: number[][], method: number, order: number[][], out: number[][]): number[][] {
+export function rank(
+  data: number[][],
+  method: number,
+  order: number[][],
+  out: number[][],
+): number[][] {
   return call((): number[][] => {
-    workspace(cellCount(data), order);
-    workspace(cellCount(data), out);
-    return engine().f64.rank(cells(data), option(method, TIES, "method")).map((v: number): number[] => [v]);
+    workspace(cellCount(data), order, "order");
+    workspace(cellCount(data), out, "out");
+    return engine()
+      .f64.rank(cells(data), option(method, TIES, "method"))
+      .map((v: number): number[] => [v]);
   });
 }
 /** Mean after removing the exact floor of n * proportion from each end.
@@ -372,7 +386,7 @@ export function winsorizedMean(data: number[][], proportion: number): number {
 export function hodgesLehmann(data: number[][], scratch: number[][]): number {
   return call((): number => {
     const n = cellCount(data);
-    workspace(n * (n + 1) / 2, scratch);
+    workspace((n * (n + 1)) / 2, scratch);
     return engine().f64.hodgesLehmann(cells(data));
   });
 }
@@ -407,7 +421,9 @@ export function quantile(data: number[][], p: number, kind: number): number {
  * @returns Quantile in the data unit.
  */
 export function quantileSorted(sorted: number[][], p: number, kind: number): number {
-  return call((): number => engine().f64.quantileSorted(cells(sorted), p, option(kind, QUANTILES, "kind")));
+  return call((): number =>
+    engine().f64.quantileSorted(cells(sorted), p, option(kind, QUANTILES, "kind")),
+  );
 }
 /** Difference between the three-quarter and one-quarter quantiles.
  * @customfunction IQR
@@ -492,7 +508,7 @@ export function sn(data: number[][], scratch: number[][]): number {
 export function qn(data: number[][], scratch: number[][]): number {
   return call((): number => {
     const n = cellCount(data);
-    workspace(n * (n - 1) / 2, scratch);
+    workspace((n * (n - 1)) / 2, scratch);
     return engine().f64.qn(cells(data));
   });
 }
@@ -506,13 +522,31 @@ export function qn(data: number[][], scratch: number[][]): number {
  * @param scratch Workspace, unitless; at least n cells, exact also floor(r * (r + 1) / 4) + 1; r excludes zeros only for wilcox.
  * @returns One row: statistic (unitless positive rank sum), p_value (unitless).
  */
-export function wilcoxon(data: number[][], zero: number, alternative: number, method: number, continuity: number, scratch: number[][]): number[][] {
+export function wilcoxon(
+  data: number[][],
+  zero: number,
+  alternative: number,
+  method: number,
+  continuity: number,
+  scratch: number[][],
+): number[][] {
   return call((): number[][] => {
     const xs = cells(data);
     const z = option(zero, ZEROS, "zero");
     const m = option(method, METHODS, "method");
     const r = z === 0 ? xs.filter((v: number): boolean => v !== 0).length : xs.length;
-    workspace(m === 0 ? Math.max(xs.length, Math.floor(r * (r + 1) / 4) + 1) : xs.length, scratch);
-    return row(engine().f64.wilcoxon(xs, z, requireAlternative(alternative), m, option(continuity, FLAGS, "continuity")));
+    workspace(
+      m === 0 ? Math.max(xs.length, Math.floor((r * (r + 1)) / 4) + 1) : xs.length,
+      scratch,
+    );
+    return row(
+      engine().f64.wilcoxon(
+        xs,
+        z,
+        requireAlternative(alternative),
+        m,
+        option(continuity, FLAGS, "continuity"),
+      ),
+    );
   });
 }

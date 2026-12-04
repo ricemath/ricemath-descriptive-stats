@@ -19,9 +19,15 @@ await test("Given two valid inputs, all part 3 functions equal wrapper bits", as
   assert.ok(path);
   const loaded = await load(await readFile(path));
   setEngine(loaded);
-  for (const x of [[1, 2, 4, 8], [-0, 0, 3, 3]]) {
+  for (const x of [
+    [1, 2, 4, 8],
+    [-0, 0, 3, 3],
+  ]) {
     const range = [x.slice(0, 2), x.slice(2)];
-    const weights = [[1, 2], [3, 4]];
+    const weights = [
+      [1, 2],
+      [3, 4],
+    ];
     const cases: [string, (number | number[][])[], number | number[]][] = [
       ["rank", [range, 0, scratch, scratch], loaded.f64.rank(x, 0)],
       ["trimmedMean", [range, 0.25], loaded.f64.trimmedMean(x, 0.25)],
@@ -32,7 +38,11 @@ await test("Given two valid inputs, all part 3 functions equal wrapper bits", as
       ["quantileSorted", [range, 1, 8], loaded.f64.quantileSorted(x, 1, 8)],
       ["iqr", [range, 6], loaded.f64.iqr(x, 6)],
       ["weightedQuantile", [range, weights, 0], loaded.f64.weightedQuantile(x, weights.flat(), 0)],
-      ["weightedQuantileSorted", [range, weights, 1], loaded.f64.weightedQuantileSorted(x, weights.flat(), 1)],
+      [
+        "weightedQuantileSorted",
+        [range, weights, 1],
+        loaded.f64.weightedQuantileSorted(x, weights.flat(), 1),
+      ],
       ["weightedMedian", [range, weights], loaded.f64.weightedMedian(x, weights.flat())],
       ["mad", [range, scratch], loaded.f64.mad(x)],
       ["madNormal", [range, scratch], loaded.f64.madNormal(x)],
@@ -57,6 +67,9 @@ await test("Given invalid module inputs, part 3 returns named Excel errors", ():
     ["wilcoxon", [[[0]], 0, 0, 1, 0, scratch], "#NUM!"],
   ];
   for (const [name, args, field] of cases) {
-    assert.throws((): unknown => invoke(name, ...args), { code: "#NUM!", message: new RegExp(field) });
+    assert.throws((): unknown => invoke(name, ...args), {
+      code: "#NUM!",
+      message: new RegExp(field),
+    });
   }
 });
