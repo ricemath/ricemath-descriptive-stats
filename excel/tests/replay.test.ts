@@ -58,23 +58,45 @@ await test("Given native results, every bound f64 row replays through its Excel 
     } else {
       const kind = Number(status) & 0xff;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
-      assert.throws((): void => { invoke(...input); }, (error: unknown): boolean => {
-        assert.ok(error instanceof Error, label);
-        assert.equal(Reflect.get(error, "code"), code, label);
-        if (field !== "-") assert.ok(error.message.includes(`(${field ?? ""})`), label);
-        return true;
-      });
+      assert.throws(
+        (): void => {
+          invoke(...input);
+        },
+        (error: unknown): boolean => {
+          assert.ok(error instanceof Error, label);
+          assert.equal(Reflect.get(error, "code"), code, label);
+          if (field !== "-") assert.ok(error.message.includes(`(${field ?? ""})`), label);
+          return true;
+        },
+      );
     }
   }
   assert.equal(seen.size, 20, "all twenty custom functions must be exercised");
-  console.log(`Excel replay: ${replayed} f64 rows with equal bits; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
+  console.log(
+    `Excel replay: ${replayed} f64 rows with equal bits; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
+  );
 });
 
 await test("Given fixture files, tab rows and absent bit vectors are read without hex parsing", async (): Promise<void> => {
   assert.deepStrictEqual(bitList("-"), []);
   const samples = await fields(new URL("../../tests/fixtures/samples.tsv", import.meta.url));
   assert.equal(samples.length - 1, 1320);
-  const names = ["values", "values_f32", "correlation_tests", "correlation_tests_f32", "hl_shift", "hl_shift_f32", "kendall_merge", "kendall_merge_f32", "odds_ratio", "odds_ratio_f32", "weighted_quantile", "weighted_quantile_f32", "weighted_variance", "weighted_variance_f32"];
+  const names = [
+    "values",
+    "values_f32",
+    "correlation_tests",
+    "correlation_tests_f32",
+    "hl_shift",
+    "hl_shift_f32",
+    "kendall_merge",
+    "kendall_merge_f32",
+    "odds_ratio",
+    "odds_ratio_f32",
+    "weighted_quantile",
+    "weighted_quantile_f32",
+    "weighted_variance",
+    "weighted_variance_f32",
+  ];
   for (const name of names) {
     const dir = name.startsWith("values") ? "fixtures" : "data";
     const rows = await fields(new URL(`../../tests/${dir}/${name}.tsv`, import.meta.url));
