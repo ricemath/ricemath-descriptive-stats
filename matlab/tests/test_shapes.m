@@ -10,7 +10,7 @@ end
 %!  for k = 1:numel(parts)
 %!    v(k) = typecast(flipud(uint8(hex2dec(transpose(reshape(parts{k}, 2, []))))), 'double');
 %!  end
-%!end
+%!endfunction
 % Given Rust results, when each slice wrapper runs in both types, then its bits agree.
 %!test
 %! names = {'pearson_test', 'spearman_test', 'pearson', 'spearman', 'kendall_tau_b', ...
