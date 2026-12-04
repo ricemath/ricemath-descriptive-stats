@@ -104,6 +104,51 @@ check_workflow_action_pins() {
 step "workflow actions are pinned by full commit hash"
 check_workflow_action_pins
 
+step "release files: CITATION.cff and .zenodo.json"
+# release-check: start
+python3 -I - <<'PY'
+import json
+import re
+from pathlib import Path
+
+try:
+    citation = Path("CITATION.cff").read_text(encoding="utf-8")
+    metadata = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+    # The seed CFF uses plain or JSON-quoted scalars for these top-level keys.
+    fields = {}
+    for key in ("cff-version", "title", "license"):
+        matches = re.findall(rf"^{key}: *([^\n]+)$", citation, re.MULTILINE)
+        if len(matches) != 1:
+            raise ValueError(f"CITATION.cff requires one {key}")
+        value = matches[0].strip()
+        fields[key] = json.loads(value) if value.startswith('"') else value
+    if fields["cff-version"] != "1.2.0" or not fields["title"]:
+        raise ValueError("CITATION.cff requires cff-version 1.2.0 and a title")
+    if fields["license"] != "MIT OR Apache-2.0":
+        raise ValueError("CITATION.cff license must be MIT OR Apache-2.0")
+    for key, value in re.findall(
+        r'^\s*(?:-\s*)?(orcid|doi|date-released): *([^\n]*)$', citation, re.MULTILINE
+    ):
+        if value.strip() != '""':
+            raise ValueError(f"CITATION.cff {key} must be absent or an empty string")
+    if metadata["title"] != fields["title"]:
+        raise ValueError("release titles must match")
+    if metadata["license"] != "MIT OR Apache-2.0":
+        raise ValueError(".zenodo.json license must be MIT OR Apache-2.0")
+    for key in ("doi", "publication_date"):
+        if metadata[key] != "":
+            raise ValueError(f".zenodo.json {key} must be empty")
+    creators = metadata["creators"]
+    if not isinstance(creators, list) or not creators:
+        raise ValueError(".zenodo.json requires creators")
+    if any(creator["orcid"] != "" for creator in creators):
+        raise ValueError(".zenodo.json creator orcid must be empty")
+except (OSError, ValueError, KeyError, TypeError) as error:
+    raise SystemExit(f"gate: ERROR: release files: {error}") from error
+print("release files: ok")
+PY
+# release-check: end
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
