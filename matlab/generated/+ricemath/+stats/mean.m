@@ -1,0 +1,19 @@
+function result = mean(data)
+% MEAN Arithmetic mean, in the unit of the data.
+%
+%   result = ricemath.stats.mean(data)
+%
+% Inputs:
+%   data: real numeric vector; copied before the call.
+%
+% Outputs:
+%   result: the value; a single input gives a single result.
+%
+% Errors:
+%   ricemath:stats:<kind name> with the field and reason.
+%
+% Copyright (c) 2026 Kevin J. Rice
+    fields = {};
+    result = ricemath_stats_call('mean', fields, ...
+                                 {data});
+end

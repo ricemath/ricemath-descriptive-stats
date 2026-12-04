@@ -1,0 +1,20 @@
+function result = rank(data, method)
+% RANK Ranks of the data; the order buffer and the output both hold one value per datum.
+%
+%   result = ricemath.stats.rank(data, method)
+%
+% Inputs:
+%   data: real numeric vector; copied before the call.
+%   method: integer code; an array broadcasts and keeps its shape.
+%
+% Outputs:
+%   result: the value; a single input gives a single result.
+%
+% Errors:
+%   ricemath:stats:<kind name> with the field and reason.
+%
+% Copyright (c) 2026 Kevin J. Rice
+    fields = {};
+    result = ricemath_stats_call('rank', fields, ...
+                                 {data}, method);
+end
