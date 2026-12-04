@@ -29,7 +29,7 @@ end
 %!    table = single(table);
 %!    opts = cellfun(@single, opts, 'UniformOutput', false);
 %!  end
-%!  r = ricemath.stats.(names{number - 5})(table, opts{:});
+%!  r = feval(['ricemath.stats.' names{number - 5}], table, opts{:});
 %!end
 %!function check_bits(number)
 %!  for ty = {'f64', 'f32'}
