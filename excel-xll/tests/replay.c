@@ -75,59 +75,45 @@ static int c_equal(unsigned fn, const ReplayInput *in, double *x, double *y, con
     uint64_t table[4] = {0};
     if (fn >= 6 && fn <= 8) { for (size_t i = 0; i < 4; ++i) { table[i] = (uint64_t)x[i]; } }
     int32_t code = 0; size_t count = 1;
-#define X x, in->nx
-#define Y y, in->ny
-#define S scratch, in->ns
-#define A (int32_t)v[0]
-#define B (int32_t)v[1]
-#define C (int32_t)v[2]
-#define D (int32_t)v[3]
     switch (fn) {
-    case 0: code = rm_stats_pearson_test(X,Y,A,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
-    case 1: code = rm_stats_spearman_test(X,Y,A,S,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
-    case 2: code = rm_stats_pearson(X,Y,r, NULL); break;
-    case 3: code = rm_stats_spearman(X,Y,S,r, NULL); break;
-    case 4: code = rm_stats_kendall_tau_b(X,Y,r, NULL); break;
-    case 5: code = rm_stats_kendall_tau_b_merge(X,Y,S,r, NULL); break;
-    case 6: code = rm_stats_fisher_exact(table,A,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
+    case 0: code = rm_stats_pearson_test(x, in->nx,y, in->ny,(int32_t)v[0],&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
+    case 1: code = rm_stats_spearman_test(x, in->nx,y, in->ny,(int32_t)v[0],scratch, in->ns,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
+    case 2: code = rm_stats_pearson(x, in->nx,y, in->ny,r, NULL); break;
+    case 3: code = rm_stats_spearman(x, in->nx,y, in->ny,scratch, in->ns,r, NULL); break;
+    case 4: code = rm_stats_kendall_tau_b(x, in->nx,y, in->ny,r, NULL); break;
+    case 5: code = rm_stats_kendall_tau_b_merge(x, in->nx,y, in->ny,scratch, in->ns,r, NULL); break;
+    case 6: code = rm_stats_fisher_exact(table,(int32_t)v[0],&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
     case 7: code = rm_stats_fisher_conditional_odds_ratio(table,r, NULL); break;
-    case 8: code = rm_stats_fisher_odds_ratio_interval(table,v[0],B,&interval, NULL); r[0] = interval.lower; r[1] = interval.upper; count = 2; break;
-    case 9: code = rm_stats_mann_whitney(X,Y,A,B,C,S,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
-    case 10: code = rm_stats_mean(X,r, NULL); break;
-    case 11: code = rm_stats_variance(X,A,r, NULL); break;
-    case 12: code = rm_stats_skewness(X,A,r, NULL); break;
-    case 13: code = rm_stats_kurtosis(X,A,r, NULL); break;
-    case 14: code = rm_stats_weighted_mean(X,Y,r, NULL); break;
-    case 15: code = rm_stats_weighted_variance(X,Y,r, NULL); break;
-    case 16: code = rm_stats_weighted_variance_frequency(X,Y,r, NULL); break;
-    case 17: code = rm_stats_weighted_variance_reliability(X,Y,r, NULL); break;
-    case 18: code = rm_stats_sort_values(X, NULL); r = x; count = in->nx; break;
-    case 19: code = rm_stats_median(X,r, NULL); break;
-    case 20: code = rm_stats_rank(X,A,order,in->nx,in->nx,r, NULL); count = in->nx; break;
-    case 21: code = rm_stats_trimmed_mean(X,v[0],r, NULL); break;
-    case 22: code = rm_stats_winsorized_mean(X,v[0],r, NULL); break;
-    case 23: code = rm_stats_hodges_lehmann(X,S,r, NULL); break;
-    case 24: code = rm_stats_hodges_lehmann_shift(X,Y,S,r, NULL); break;
-    case 25: code = rm_stats_quantile(X,v[0],B,r, NULL); break;
-    case 26: code = rm_stats_quantile_sorted(X,v[0],B,r, NULL); break;
-    case 27: code = rm_stats_iqr(X,A,r, NULL); break;
-    case 28: code = rm_stats_weighted_quantile(X,Y,v[0],r, NULL); break;
-    case 29: code = rm_stats_weighted_quantile_sorted(X,Y,v[0],r, NULL); break;
-    case 30: code = rm_stats_weighted_median(X,Y,r, NULL); break;
-    case 31: code = rm_stats_mad(X,S,r, NULL); break;
-    case 32: code = rm_stats_mad_normal(X,S,r, NULL); break;
-    case 33: code = rm_stats_sn(X,S,r, NULL); break;
-    case 34: code = rm_stats_qn(X,S,r, NULL); break;
-    case 35: code = rm_stats_wilcoxon(X,A,B,C,D,S,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
+    case 8: code = rm_stats_fisher_odds_ratio_interval(table,v[0],(int32_t)v[1],&interval, NULL); r[0] = interval.lower; r[1] = interval.upper; count = 2; break;
+    case 9: code = rm_stats_mann_whitney(x, in->nx,y, in->ny,(int32_t)v[0],(int32_t)v[1],(int32_t)v[2],scratch, in->ns,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
+    case 10: code = rm_stats_mean(x, in->nx,r, NULL); break;
+    case 11: code = rm_stats_variance(x, in->nx,(int32_t)v[0],r, NULL); break;
+    case 12: code = rm_stats_skewness(x, in->nx,(int32_t)v[0],r, NULL); break;
+    case 13: code = rm_stats_kurtosis(x, in->nx,(int32_t)v[0],r, NULL); break;
+    case 14: code = rm_stats_weighted_mean(x, in->nx,y, in->ny,r, NULL); break;
+    case 15: code = rm_stats_weighted_variance(x, in->nx,y, in->ny,r, NULL); break;
+    case 16: code = rm_stats_weighted_variance_frequency(x, in->nx,y, in->ny,r, NULL); break;
+    case 17: code = rm_stats_weighted_variance_reliability(x, in->nx,y, in->ny,r, NULL); break;
+    case 18: code = rm_stats_sort_values(x, in->nx, NULL); r = x; count = in->nx; break;
+    case 19: code = rm_stats_median(x, in->nx,r, NULL); break;
+    case 20: code = rm_stats_rank(x, in->nx,(int32_t)v[0],order,in->nx,in->nx,r, NULL); count = in->nx; break;
+    case 21: code = rm_stats_trimmed_mean(x, in->nx,v[0],r, NULL); break;
+    case 22: code = rm_stats_winsorized_mean(x, in->nx,v[0],r, NULL); break;
+    case 23: code = rm_stats_hodges_lehmann(x, in->nx,scratch, in->ns,r, NULL); break;
+    case 24: code = rm_stats_hodges_lehmann_shift(x, in->nx,y, in->ny,scratch, in->ns,r, NULL); break;
+    case 25: code = rm_stats_quantile(x, in->nx,v[0],(int32_t)v[1],r, NULL); break;
+    case 26: code = rm_stats_quantile_sorted(x, in->nx,v[0],(int32_t)v[1],r, NULL); break;
+    case 27: code = rm_stats_iqr(x, in->nx,(int32_t)v[0],r, NULL); break;
+    case 28: code = rm_stats_weighted_quantile(x, in->nx,y, in->ny,v[0],r, NULL); break;
+    case 29: code = rm_stats_weighted_quantile_sorted(x, in->nx,y, in->ny,v[0],r, NULL); break;
+    case 30: code = rm_stats_weighted_median(x, in->nx,y, in->ny,r, NULL); break;
+    case 31: code = rm_stats_mad(x, in->nx,scratch, in->ns,r, NULL); break;
+    case 32: code = rm_stats_mad_normal(x, in->nx,scratch, in->ns,r, NULL); break;
+    case 33: code = rm_stats_sn(x, in->nx,scratch, in->ns,r, NULL); break;
+    case 34: code = rm_stats_qn(x, in->nx,scratch, in->ns,r, NULL); break;
+    case 35: code = rm_stats_wilcoxon(x, in->nx,(int32_t)v[0],(int32_t)v[1],(int32_t)v[2],(int32_t)v[3],scratch, in->ns,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
     default: code = RM_STATS_UNKNOWN_ERROR; break;
     }
-#undef X
-#undef Y
-#undef S
-#undef A
-#undef B
-#undef C
-#undef D
     for (size_t i = 0; i < count; ++i) { if (isnan(r[i])) { r[i] = NAN; } }
     int equal = code == 0 && replay_equal(out, r, count, 0); free(scratch); free(order); return equal;
 }
