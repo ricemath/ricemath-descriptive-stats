@@ -19,3 +19,5 @@ The cache-adjusted gate passed Go cross-builds, C smoke (197 checks), WASM repla
 The Perl failure is environmental: find/sort pipeline output contains injected truncation text inside NUL-separated filenames, while Python lists intact repository filenames. Running the declared XLL section independently to finish task-specific verification.
 Confirmed /usr/bin/find preserves NUL-separated names; the environment find shim corrupts that pipeline. Rerunning the unchanged gate with a shell function selecting /usr/bin/find, plus writable cache variables. The independent Windows release build succeeded.
 Continuing full gate and focused XLL checks with environment-only cache/find adjustments; Windows compilation has passed, awaiting analyzer and Wine outcomes.
+Continuing full gate and focused XLL checks with environment-only cache/find adjustments; Windows compilation has passed, awaiting analyzer and Wine outcomes.
+All independent XLL build/analyzer steps pass. Wine could not create its server under read-only /run/user/1000, so I am retrying with a writable task-local XDG_RUNTIME_DIR; the full gate continues separately.
