@@ -13,7 +13,10 @@ func Mad[T Float](data []T, scratch []T) (T, error) {
 	if err := checkLen("scratch", len(scratch), n); err != nil {
 		return 0, err
 	}
-	center, _ := Median(data) // Data was validated above.
+	center, err := Median(data)
+	if err != nil {
+		return 0, err
+	}
 	largest := fromF64[T](math.MaxFloat64)
 	if is32[T]() {
 		largest = fromF64[T](math.MaxFloat32)
@@ -21,7 +24,10 @@ func Mad[T Float](data []T, scratch []T) (T, error) {
 	for i, x := range data {
 		scratch[i] = min(abs(T(x-center)), largest)
 	}
-	v, _ := Median(scratch[:n]) // Distances were saturated to finite values.
+	v, err := Median(scratch[:n])
+	if err != nil {
+		return 0, err
+	}
 	return finiteValue(v)
 }
 
@@ -81,7 +87,10 @@ func Qn[T Float](data []T, scratch []T) (T, error) {
 			k++
 		}
 	}
-	rank, _ := scalePairCount(len(data)/2 + 1) // No larger than the checked pair count.
+	rank, err := scalePairCount(len(data)/2 + 1)
+	if err != nil {
+		return 0, err
+	}
 	return finiteValue(scaleSelect(distances, rank-1) * T(QnNormalConstant))
 }
 
