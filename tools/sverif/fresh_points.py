@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fresh oracle points for SVERIF-2 (a fixture generator, like tools/oracle/).
 
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
@@ -8,6 +7,7 @@ Status: written but not yet run: the session that wrote it could not start
 python3 or cargo.
 """
 import datetime
+import importlib
 import random
 import sys
 from fractions import Fraction as Fr
@@ -15,10 +15,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-import formulas as F  # noqa: E402
-import mpmath as mp  # noqa: E402
-
-mp.mp.dps = 60
+F = importlib.import_module("formulas")
+mp = importlib.import_module("mpmath")
 
 
 def fixture_lines():
