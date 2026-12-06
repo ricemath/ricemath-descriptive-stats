@@ -1,6 +1,7 @@
 /* Given a console Excel host, verify registration and replay all statistical exports.
  * Arguments are the XLL and the native fixture results file. */
 #include "xll_abi.h"
+#include "docs.h"
 #include "ricemath_stats.h"
 #include <stdio.h>
 #include <string.h>
@@ -149,6 +150,7 @@ int main(int argc, char **argv) {
     action.val.num = 0; error(manager(&action), xlerrValue);
     action.xltype = xltypeInt; action.val.w = 1; check(same_text(manager(&action), "ricemath stats"));
     test_pearson(dll); test_spearman(dll); test_pearson_test(dll); test_spearman_test(dll);
+    failures += check_docs(dll);
     failures += replay(dll, argv[2]);
     check(frees > 1); check(close() == 1);
     fail_register = 1; check(open() == 0);
