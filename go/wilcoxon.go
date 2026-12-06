@@ -130,9 +130,10 @@ func wxApproximate[T Float](statistic, r, n0, ties T, alternative Alternative, c
 func wxStatistic[T Float](data, ranks []T, zero ZeroMethod) T {
 	var positive sum[T]
 	for _, v := range data {
-		if v > 0 {
+		switch {
+		case v > 0:
 			positive.add(sortedRank(ranks, abs(v)))
-		} else if v == 0 && zero == ZeroMethodZsplit {
+		case v == 0 && zero == ZeroMethodZsplit:
 			positive.add(sortedRank(ranks, T(0)) * 0.5)
 		}
 	}
