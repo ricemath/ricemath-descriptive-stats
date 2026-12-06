@@ -41,7 +41,10 @@ func wqReplay[T Float](t *testing.T, file string) {
 			if !errorOK(c[4], err) {
 				t.Errorf("%v: %v", c, err)
 			}
-		} else if oracle, scale := num(c[5]), num(c[6]); err != nil || !within(abs(float64(got)-oracle), num(c[7])*float64(epsilon[T]())*scale) {
+			continue
+		}
+		oracle, scale := num(c[5]), num(c[6])
+		if err != nil || !within(abs(float64(got)-oracle), num(c[7])*float64(epsilon[T]())*scale) {
 			t.Errorf("%v: %v %v", c, got, err)
 		}
 	}
