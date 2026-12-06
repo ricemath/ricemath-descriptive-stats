@@ -353,4 +353,57 @@ cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture
 RICEMATH_STATS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB steps: $((SECONDS - matlab_start)) seconds"
 
+xll_start=$SECONDS
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+# Prints the reason an XLL step cannot run (nothing when it can): a missing compiler, Rust target or tool.
+xll_missing() {
+  local tool installed
+  for tool in "$XLL_CC" "$@"; do
+    command -v "$tool" >/dev/null 2>&1 || { printf '%s is not installed' "$tool"; return 0; }
+  done
+  installed=$(rustup target list --installed 2>/dev/null || true)
+  case $'\n'"$installed"$'\n' in
+    *$'\n'"$XLL_TARGET"$'\n'*) ;;
+    *) printf 'Rust target %s is not installed' "$XLL_TARGET" ;;
+  esac
+}
+
+step "XLL: capi static library (windows-gnu)"
+xll_why=$(xll_missing)
+if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
+else cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-stats-capi; fi
+
+step "XLL: cross build with -Werror"
+if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
+else
+  mkdir -p target/xll
+  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-stats-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
+  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+  XLL_LIB="target/$XLL_TARGET/release/libricemath_stats_capi.a"
+  # shellcheck disable=SC2086
+  "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_stats.xll
+  # shellcheck disable=SC2086
+  "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+fi
+
+step "XLL: clang-tidy and cppcheck"
+xll_why=$(xll_missing clang-tidy cppcheck)
+if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
+else
+  XLL_INCLUDE=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+fi
+
+step "XLL: UDF harness under wine"
+xll_why=$(xll_missing wine)
+if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
+else
+  cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/xll/fixture_results.tsv
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_stats.xll target/xll/fixture_results.tsv tests/fixtures
+fi
+printf 'XLL steps: %s seconds\n' "$((SECONDS - xll_start))"
+
 printf '\nGATE GREEN\n'
