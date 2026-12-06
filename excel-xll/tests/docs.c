@@ -45,23 +45,23 @@ static int doc_read_line(FILE *file, char *line, size_t size) {
     }
     return 1;
 }
-static unsigned doc_compare(FILE *file, char expected[4][128], size_t *line_number) {
+static unsigned doc_compare(FILE *file, char expected[4][128], unsigned *line_number) {
     char line[2048];
     if (!doc_read_line(file, line, sizeof line) || strcmp(line, "```text\n") != 0) {
-        fprintf(stderr, "XLL document line %zu: expected text block\n", *line_number + 1); return 1;
+        fprintf(stderr, "XLL document line %u: expected text block\n", *line_number + 1); return 1;
     }
     ++*line_number;
     for (size_t i = 0; i < 4; ++i) {
         ++*line_number;
         int read = doc_read_line(file, line, sizeof line);
         if (!read || strcmp(line, expected[i]) != 0) {
-            fprintf(stderr, "XLL document line %zu: expected %sfound %s", *line_number, expected[i], read ? line : "<end of file>\n");
+            fprintf(stderr, "XLL document line %u: expected %sfound %s", *line_number, expected[i], read ? line : "<end of file>\n");
             return 1;
         }
     }
     ++*line_number;
     if (!doc_read_line(file, line, sizeof line) || strcmp(line, "```\n") != 0) {
-        fprintf(stderr, "XLL document line %zu: expected end of text block\n", *line_number); return 1;
+        fprintf(stderr, "XLL document line %u: expected end of text block\n", *line_number); return 1;
     }
     return 0;
 }
@@ -91,7 +91,7 @@ static unsigned check_docs(HMODULE dll) {
     if (!doc_example(dll, expected)) { fprintf(stderr, "XLL document: example call failed\n"); return 1; }
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { fprintf(stderr, "XLL document: cannot open docs/excel-xll.md\n"); return 1; }
-    char line[2048]; size_t number = 0; unsigned failures_found = 1;
+    char line[2048]; unsigned number = 0; unsigned failures_found = 1;
     while (doc_read_line(file, line, sizeof line)) {
         ++number;
         if (strcmp(line, "<!-- expected output of the XLL harness example -->\n") == 0) {
