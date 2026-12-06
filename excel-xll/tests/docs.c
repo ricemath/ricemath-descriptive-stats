@@ -2,7 +2,7 @@
 #include "xll_abi.h"
 #include "docs.h"
 #include <minwindef.h>
-#include <libloaderapi.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 
