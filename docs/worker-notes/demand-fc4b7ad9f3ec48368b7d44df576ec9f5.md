@@ -6,3 +6,4 @@ Added docs.c and included it in the fixed harness build; started the gate before
 Focused cross-compiler check found MinGW printf does not accept %zu here; changed document line counters to unsigned. Checking clang-tidy while the gate builds prerequisites.
 The cross-compiler now accepts the checker. The guide will reuse the existing binding's argument definitions, with XLL-specific row outputs, memory behavior, build and unsigned installation instructions.
 Wrote the complete XLL guide and the single README bullet. The gate is still running; missing-document and mutation checks will temporarily change only the guide and restore it after each harness run.
+clang-tidy requested checked fseek instead of rewind and flagged the intentional C inclusion. Used checked fseek and the permitted narrow NOLINT comment explaining the fixed gate build.
