@@ -1,0 +1,10 @@
+Name: ricemath-stats
+Version: 0.1.0
+Date: 2026-12-06
+Title: RiceMath stats through the C library
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Description: MATLAB and Octave functions over the RiceMath statistics C library,
+ in double or single precision.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
