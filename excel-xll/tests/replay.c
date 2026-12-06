@@ -88,7 +88,7 @@ static XLOPER12 *replay_call(HMODULE dll, unsigned fn, double *args, size_t n) {
         case 17: INVOKE(XY, &x, &y); break;
         case 18: INVOKE(SORT, &x); break;
         case 19: INVOKE(X, &x); break;
-        case 20: INVOKE(RANK, &x, v[0], &s, &x); break;
+        case 20: s.val.array.columns = (int32_t)nx; INVOKE(RANK, &x, v[0], &s, &x); break;
         case 21: INVOKE(XP, &x, v[0]); break;
         case 22: INVOKE(XP, &x, v[0]); break;
         case 23: INVOKE(XS, &x, &s); break;
