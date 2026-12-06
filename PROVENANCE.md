@@ -10,6 +10,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Hyndman, R. J. and Fan, Y., Sample quantiles in statistical packages (1996) | as published | paper (cite, no text copied) | text | the nine quantile types; not read for the seed (`read: none`) |
 | Rousseeuw, P. J. and Croux, C., Alternatives to the median absolute deviation (1993) | as published | paper (cite, no text copied) | text | `Sn` and `Qn`; not read for the seed (`read: none`) |
 | Hodges and Lehmann (1963), Mann and Whitney (1947), Wilcoxon (1945), Pratt (1959), Fisher (1922), Kendall (1945) | as published | papers (cite, no text copied) | text | the estimator and the tests; not read for the seed (`read: none`) |
+| Microsoft Excel C API reference (public documentation on Microsoft Learn) | as published | public documentation (cite, no text copied) | documentation | interoperability facts only for `excel-xll/src/xll_abi.h`; no documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
 
 The oracle ran in a private Python environment (Python 3.14.4, scipy 1.18.1, mpmath 1.4.1, numpy 2.5.5).
 The fixture header names these versions.
