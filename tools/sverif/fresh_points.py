@@ -65,8 +65,12 @@ def build_rows(source: Iterator[int]) -> list[tuple]:
             p = Fraction(next(source) % 999 + 1, 1000)
             value = formulas.mpf(formulas.quantile_o(xs, p, kind))
             rows.append(("quantile", xl, "-", f"{float(p)!r}/{kind}", value))
-        rows.append(("mad", xl, "-", "-", formulas.mpf(formulas.mad_o(xs))))
-        rows.append(("hodges_lehmann", xl, "-", "-", formulas.mpf(formulas.hodges_lehmann_o(xs))))
+        rows.extend(
+            (
+                ("mad", xl, "-", "-", formulas.mpf(formulas.mad_o(xs))),
+                ("hodges_lehmann", xl, "-", "-", formulas.mpf(formulas.hodges_lehmann_o(xs))),
+            )
+        )
         rows.append(("pearson", xl, yl, "-", formulas.pearson_o(xs, ys)))
         rows.append(("spearman", xl, yl, "-", formulas.spearman(xs, ys, "O")))
         rows.append(("kendall_tau_b", xl, yl, "-", formulas.kendall(xs, ys, "O")))
