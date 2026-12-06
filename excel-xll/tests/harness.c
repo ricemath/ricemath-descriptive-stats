@@ -13,7 +13,12 @@
 #include <winnls.h>
 #include <errhandlingapi.h>
 
-#define UDF_COUNT 4
+enum {
+#define UDF(name, id, shape, help) INDEX_##name,
+#include "udf_list.h"
+#undef UDF
+    UDF_COUNT
+};
 static unsigned failures;
 static unsigned registrations;
 static unsigned frees;
@@ -41,7 +46,6 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args
         check(same_text(args[1], "xll_" #name)); \
         check(same_text(args[2], shape##_TYPE)); check(same_text(args[4], shape##_ARGS)); check(same_text(args[9], help)); \
     }
-    enum { INDEX_pearson_test, INDEX_spearman_test, INDEX_pearson, INDEX_spearman };
 #include "udf_list.h"
 #undef UDF
     result->xltype = fail_register ? xltypeErr : xltypeNum;
@@ -121,8 +125,9 @@ static void test_spearman_test(HMODULE dll) {
     error(udf(&multi_x, &multi_y, 3, &multi_s), xlerrNum);
     error(udf(&multi_x, &multi_y, 0, &multi_short), xlerrNum);
 }
+#include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 2; }
+    if (argc < 3) { return 2; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 2; }
     fill(range_x, xs, 5); fill(range_y, ys, 5);
@@ -141,6 +146,7 @@ int main(int argc, char **argv) {
     action.val.num = 0; error(manager(&action), xlerrValue);
     action.xltype = xltypeInt; action.val.w = 1; check(same_text(manager(&action), "ricemath stats"));
     test_pearson(dll); test_spearman(dll); test_pearson_test(dll); test_spearman_test(dll);
+    failures += replay(dll, argv[2]);
     check(frees > 1); check(close() == 1);
     fail_register = 1; check(open() == 0);
     check(FreeLibrary(dll) != 0);
