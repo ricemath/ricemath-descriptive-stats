@@ -69,10 +69,6 @@ def build_rows(source: Iterator[int]) -> list[tuple]:
             (
                 ("mad", xl, "-", "-", formulas.mpf(formulas.mad_o(xs))),
                 ("hodges_lehmann", xl, "-", "-", formulas.mpf(formulas.hodges_lehmann_o(xs))),
-            )
-        )
-        rows.extend(
-            (
                 ("pearson", xl, yl, "-", formulas.pearson_o(xs, ys)),
                 ("spearman", xl, yl, "-", formulas.spearman(xs, ys, "O")),
                 ("kendall_tau_b", xl, yl, "-", formulas.kendall(xs, ys, "O")),
