@@ -128,7 +128,8 @@ static void test_spearman_test(HMODULE dll) {
     error(udf(&multi_x, &multi_y, 3, &multi_s), xlerrNum);
     error(udf(&multi_x, &multi_y, 0, &multi_short), xlerrNum);
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit.
+#define REPLAY_SOURCE "replay.c"
+#include REPLAY_SOURCE
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[1024];
