@@ -2,3 +2,4 @@ I will reproduce the retained gate failure and inspect the lint mismatch.
 I will preserve the verification report and acceptance criteria, changing only authorized task files where possible.
 I will run focused verification and the project gate with run-local cache and temporary folders.
 Reproduced gate exit 1 at lint standard v1; Ruff identifies ICN001 and PERF401 in the retained fresh-points generator. Applied the import alias and equivalent list extension without changing the lint baseline or generated values; next run focused lint and the gate.
+Focused Ruff and lint standard checks pass with the unchanged baseline. The full gate passed formatting, Clippy, baseline validation and C, JavaScript, Python and shell lint; Rust tests are running.
