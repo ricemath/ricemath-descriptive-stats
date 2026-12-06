@@ -9,3 +9,4 @@ Standalone replay analysis exposed uninitialized-array paths in the parser; init
 The separate replay translation unit now initializes parsed buffers; focused cppcheck and clang-tidy are running while the gate finishes Rust test compilation. Next verification is the Wine replay and its failure paths.
 Focused standalone clang-tidy and cppcheck both pass with no project diagnostics; Rust tests are now passing through the statistical modules. The authorized gate change compiles and analyzes replay.c alongside harness.c.
 - 2026-12-06T16:08:18Z launcher: no commit for 61 s; 335 s elapsed. Files changed so far: docs/worker-notes/demand-fab1c4365aec451f9c9c8aa97cf31ebd.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/gate.sh.
+Full gate remains active; focused XLL compiler and both static analyzers pass. Waiting for the gate to reach Windows builds and fixture replay before final verification.
