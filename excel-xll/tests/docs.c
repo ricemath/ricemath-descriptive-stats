@@ -13,7 +13,8 @@ static int doc_number(char *line, size_t size, const char *name, const XLOPER12 
     int count = snprintf(line, size, "%s = %.12g\n", name, value->val.num);
     return count >= 0 && (size_t)count < size;
 }
-static int doc_example(HMODULE dll, char lines[4][128]) {
+typedef struct { char text[4][128]; } DocLines;
+static int doc_example(HMODULE dll, DocLines *lines) {
     DocScalar mean; LOAD_PROC(mean, dll, "xll_mean");
     DocScalar median; LOAD_PROC(median, dll, "xll_median");
     DocPair pearson; LOAD_PROC(pearson, dll, "xll_pearson");
@@ -28,13 +29,13 @@ static int doc_example(HMODULE dll, char lines[4][128]) {
     }
     XLOPER12 x = {.val.array = {xcells, 1, 5}, .xltype = xltypeMulti};
     XLOPER12 other = {.val.array = {ycells, 1, 5}, .xltype = xltypeMulti};
-    if (!doc_number(lines[0], 128, "STATS.MEAN", mean(&x)) ||
-        !doc_number(lines[1], 128, "STATS.MEDIAN", median(&x)) ||
-        !doc_number(lines[2], 128, "STATS.PEARSON", pearson(&x, &other))) { return 0; }
+    if (!doc_number(lines->text[0], 128, "STATS.MEAN", mean(&x)) ||
+        !doc_number(lines->text[1], 128, "STATS.MEDIAN", median(&x)) ||
+        !doc_number(lines->text[2], 128, "STATS.PEARSON", pearson(&x, &other))) { return 0; }
     const XLOPER12 *bad = variance(&x, 2);
     if (bad == NULL || bad->xltype != xltypeErr || bad->val.err != xlerrNum) { return 0; }
-    (void)snprintf(lines[3], 128, "STATS.VARIANCE(data,2) = #NUM!\n");
-    for (size_t i = 0; i < 4; ++i) { fputs(lines[i], stdout); }
+    (void)snprintf(lines->text[3], 128, "STATS.VARIANCE(data,2) = #NUM!\n");
+    for (size_t i = 0; i < 4; ++i) { fputs(lines->text[i], stdout); }
     return 1;
 }
 static int doc_read_line(FILE *file, char *line, size_t size) {
@@ -45,7 +46,7 @@ static int doc_read_line(FILE *file, char *line, size_t size) {
     }
     return 1;
 }
-static unsigned doc_compare(FILE *file, const char expected[4][128], unsigned *line_number) {
+static unsigned doc_compare(FILE *file, const DocLines *expected, unsigned *line_number) {
     char line[2048];
     if (!doc_read_line(file, line, sizeof line) || strcmp(line, "```text\n") != 0) {
         fprintf(stderr, "XLL document line %u: expected text block\n", *line_number + 1); return 1;
@@ -54,8 +55,8 @@ static unsigned doc_compare(FILE *file, const char expected[4][128], unsigned *l
     for (size_t i = 0; i < 4; ++i) {
         ++*line_number;
         int read = doc_read_line(file, line, sizeof line);
-        if (!read || strcmp(line, expected[i]) != 0) {
-            fprintf(stderr, "XLL document line %u: expected %sfound %s", *line_number, expected[i], read ? line : "<end of file>\n");
+        if (!read || strcmp(line, expected->text[i]) != 0) {
+            fprintf(stderr, "XLL document line %u: expected %sfound %s", *line_number, expected->text[i], read ? line : "<end of file>\n");
             return 1;
         }
     }
@@ -87,15 +88,15 @@ static unsigned doc_names(FILE *file) {
     return 0;
 }
 static unsigned check_docs(HMODULE dll) {
-    char expected[4][128];
-    if (!doc_example(dll, expected)) { fprintf(stderr, "XLL document: example call failed\n"); return 1; }
+    DocLines expected;
+    if (!doc_example(dll, &expected)) { fprintf(stderr, "XLL document: example call failed\n"); return 1; }
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { fprintf(stderr, "XLL document: cannot open docs/excel-xll.md\n"); return 1; }
     char line[2048]; unsigned number = 0; unsigned failures_found = 1;
     while (doc_read_line(file, line, sizeof line)) {
         ++number;
         if (strcmp(line, "<!-- expected output of the XLL harness example -->\n") == 0) {
-            failures_found = doc_compare(file, expected, &number); break;
+            failures_found = doc_compare(file, &expected, &number); break;
         }
     }
     if (feof(file)) { fprintf(stderr, "XLL document: example marker missing\n"); }
