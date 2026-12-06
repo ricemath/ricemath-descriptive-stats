@@ -149,7 +149,7 @@ static int table_counts(const Cells *cells, uint64_t table[4]) {
 #define WRAP(name, shape, loading, checking, call, answer) \
     EXPORT XLOPER12 *WINAPI xll_##name(shape##_PARAMS); \
     EXPORT XLOPER12 *WINAPI xll_##name(shape##_PARAMS) { \
-        Inputs in = {0}; double value = 0; int32_t ca = 0, cb = 0, cc = 0, cd = 0; \
+        Inputs in = {0}; double value = 0; int32_t ca = 0; int32_t cb = 0; int32_t cc = 0; int32_t cd = 0; \
         RmStatsTestResult test = {0,0}; RmStatsInterval interval = {0,0}; uint64_t table[4] = {0}; \
         (void)value; (void)ca; (void)cb; (void)cc; (void)cd; (void)test; (void)interval; (void)table; \
         XLOPER12 *out; \
