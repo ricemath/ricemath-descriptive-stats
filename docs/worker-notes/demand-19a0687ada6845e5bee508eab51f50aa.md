@@ -5,3 +5,4 @@ Reproduced gate exit 1 at lint standard v1; Ruff identifies ICN001 and PERF401 i
 Focused Ruff and lint standard checks pass with the unchanged baseline. The full gate passed formatting, Clippy, baseline validation and C, JavaScript, Python and shell lint; Rust tests are running.
 The gate passed Rust workspace tests, no_std host tests, fixture replay report comparison, documentation and the microcontroller build. It is checking Go and the remaining binding surfaces; no additional failure has appeared.
 Go formatting, static analysis and race tests passed. The gate is still running its cross-build and binding checks; waiting for the final exit status before declaring the review criterion satisfied.
+The gate passed through Python (102 tests) but failed in Perl filename discovery: a discovered filename contained output-shortening text. Investigating the environment find shim; repository gate and binding sources remain unchanged.
