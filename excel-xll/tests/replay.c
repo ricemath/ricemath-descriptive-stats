@@ -73,7 +73,8 @@ static int replay_call(HMODULE dll, unsigned fn, double *args, size_t n, const d
     XLOPER12 x = in.x; XLOPER12 y = in.y; XLOPER12 s = in.s; double *v = in.v;
     XLOPER12 *out = NULL;
     char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", replay_names[fn]);
-#define INVOKE(shape, ...) do { typedef XLOPER12 *(WINAPI *Fn)(shape##_PARAMS); Fn udf; LOAD_PROC(udf, dll, procedure); if (udf != NULL) { out = udf(__VA_ARGS__); } } while (0)
+    if (GetProcAddress(dll, procedure) == NULL) { free(in.cells); return 0; }
+#define INVOKE(shape, ...) { typedef XLOPER12 *(WINAPI *Fn)(shape##_PARAMS); Fn udf; LOAD_PROC(udf, dll, procedure); out = udf(__VA_ARGS__); }
         switch (fn) {
         case 0: INVOKE(XYA, &x, &y, v[0]); break;
         case 1: INVOKE(XYAS, &x, &y, v[0], &s); break;
@@ -117,6 +118,11 @@ static int replay_call(HMODULE dll, unsigned fn, double *args, size_t n, const d
     int equal = replay_equal(out, expected, ne, status);
     free(in.cells); return equal;
 }
+static size_t replay_fields(char *line, char *fields[8]) {
+    char *part = strtok(line, "\t\r\n"); size_t nf = 0;
+    while (part != NULL && nf < 8) { fields[nf++] = part; part = strtok(NULL, "\t\r\n"); }
+    return nf;
+}
 static unsigned replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { fprintf(stderr, "missing results file: %s\n", path); return 1; }
@@ -124,8 +130,7 @@ static unsigned replay(HMODULE dll, const char *path) {
     unsigned coverage[36] = {0};
     while (fgets(line, sizeof line, file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { end_count = (unsigned)strtoul(line + 4, NULL, 10); continue; }
-        char *fields[8]; char *part = strtok(line, "\t\r\n"); size_t nf = 0;
-        while (part != NULL && nf < 8) { fields[nf++] = part; part = strtok(NULL, "\t\r\n"); }
+        char *fields[8]; size_t nf = replay_fields(line, fields);
         if (nf != 8 || strcmp(fields[0], "R") != 0) { ++differences; continue; }
         ++total;
         if (strcmp(fields[1], "f64") != 0) { ++skipped; continue; }

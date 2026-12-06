@@ -40,14 +40,17 @@ __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args
     if (fn != xlfRegister || count != 10) { ++failures; return 1; }
     ++registrations;
     check(same_text(args[6], "ricemath stats"));
-#define UDF(name, id, shape, help) \
-    if (same_text(args[3], "STATS." #id)) { \
-        ++seen[INDEX_##name]; \
-        check(same_text(args[1], "xll_" #name)); \
-        check(same_text(args[2], shape##_TYPE)); check(same_text(args[4], shape##_ARGS)); check(same_text(args[9], help)); \
-    }
+    static const struct { const char *name; const char *procedure; const char *types; const char *args; const char *help; } entries[] = {
+#define UDF(name, id, shape, help) {"STATS." #id, "xll_" #name, shape##_TYPE, shape##_ARGS, help},
 #include "udf_list.h"
 #undef UDF
+    };
+    for (size_t i = 0; i < UDF_COUNT; ++i) {
+        if (same_text(args[3], entries[i].name)) {
+            ++seen[i]; check(same_text(args[1], entries[i].procedure));
+            check(same_text(args[2], entries[i].types)); check(same_text(args[4], entries[i].args)); check(same_text(args[9], entries[i].help));
+        }
+    }
     result->xltype = fail_register ? xltypeErr : xltypeNum;
     result->val.num = 1;
     return xlretSuccess;
@@ -125,7 +128,7 @@ static void test_spearman_test(HMODULE dll) {
     error(udf(&multi_x, &multi_y, 3, &multi_s), xlerrNum);
     error(udf(&multi_x, &multi_y, 0, &multi_short), xlerrNum);
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate builds one harness translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[1024];

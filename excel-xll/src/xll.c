@@ -133,6 +133,10 @@ static XLOPER12 *vector(const Cells *cells) {
     result.xltype = xltypeMulti; result.val.array.lparray = buffer;
     result.val.array.rows = 1; result.val.array.columns = (int32_t)cells->len; return &result;
 }
+static int rank_buffers(Inputs *in, XLOPER12 *o) {
+    if (!read_cells(o, &in->o, 0)) { return 0; }
+    in->order = calloc(in->s.len + 1, sizeof *in->order); return in->order != NULL;
+}
 static int table_counts(const Cells *cells, uint64_t table[4]) {
     if (cells->len != 4) { return 0; }
     for (size_t i = 0; i < 4; ++i) {
@@ -170,7 +174,7 @@ static int table_counts(const Cells *cells, uint64_t table[4]) {
 #define MAKE_XYP(name) WRAP(name, XYP, load(&in,x,y,NULL,0), 1, rm_stats_##name(DX, DY, p, &value, NULL), number(value))
 #define MAKE_XYM(name) WRAP(name, XYM, load(&in,x,y,NULL,0), 1, rm_stats_##name(DX, DY, &value, NULL), number(value))
 #define MAKE_SORT(name) WRAP(name, SORT, RX, 1, rm_stats_##name(DX, NULL), vector(&in.x))
-#define MAKE_RANK(name) WRAP(name, RANK, RX && RS && read_cells(o, &in.o, 0) && (in.order = calloc(in.s.len + 1, sizeof *in.order)) != NULL, CA, rm_stats_##name(DX, ca, in.order, in.s.len, in.o.len, in.o.data, NULL), vector(&in.o))
+#define MAKE_RANK(name) WRAP(name, RANK, RX && RS && rank_buffers(&in, o), CA, rm_stats_##name(DX, ca, in.order, in.s.len, in.o.len, in.o.data, NULL), vector(&in.o))
 #define MAKE_T(name) WRAP(name, T, RX, table_counts(&in.x, table), rm_stats_##name(table, &value, NULL), number(value))
 #define MAKE_TA(name) WRAP(name, TA, RX, table_counts(&in.x, table) && CA, rm_stats_##name(table, ca, &test, NULL), TEST)
 #define MAKE_TCA(name) WRAP(name, TCA, RX, table_counts(&in.x, table) && CA, rm_stats_##name(table, p, ca, &interval, NULL), row_of_two(interval.lower, interval.upper))
@@ -204,9 +208,15 @@ EXPORT int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
-#define UDF(name, id, shape, help) ok = register_udf(&module, "xll_" #name, shape##_TYPE, "STATS." #id, shape##_ARGS, help) && ok;
+    static const struct { const char *procedure; const char *types; const char *name; const char *args; const char *help; } entries[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, shape##_TYPE, "STATS." #id, shape##_ARGS, help},
 #include "udf_list.h"
 #undef UDF
+    };
+    for (size_t i = 0; i < sizeof entries / sizeof entries[0]; ++i) {
+        int registered = register_udf(&module, entries[i].procedure, entries[i].types, entries[i].name, entries[i].args, entries[i].help);
+        ok = registered && ok;
+    }
     XLOPER12 *owned[] = {&module}; (void)excel12v(xlFree, NULL, 1, owned); return ok;
 }
 EXPORT int WINAPI xlAutoClose(void);
