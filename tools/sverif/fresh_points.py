@@ -5,7 +5,7 @@ Writes tests/sverif/generated/fresh_points.tsv. Reference values come from the
 oracle module tools/oracle/formulas.py (route O) only; no value is typed by hand.
 """
 
-import datetime
+import datetime as dt
 import importlib
 import sys
 from collections.abc import Iterator
@@ -58,8 +58,10 @@ def build_rows(source: Iterator[int]) -> list[tuple]:
         xl = ",".join(repr(v) for v in x)
         yl = ",".join(repr(v) for v in y)
         rows.append(("mean", xl, "-", "-", formulas.moment_o("mean", xs, 0)))
-        for ddof in (0, 1):
-            rows.append(("variance", xl, "-", str(ddof), formulas.moment_o("variance", xs, ddof)))
+        rows.extend(
+            ("variance", xl, "-", str(ddof), formulas.moment_o("variance", xs, ddof))
+            for ddof in (0, 1)
+        )
         rows.append(("median", xl, "-", "-", formulas.mpf(formulas.median_o(xs))))
         for kind in range(1, 10):
             p = Fraction(next(source) % 999 + 1, 1000)
@@ -84,7 +86,7 @@ def main() -> None:
     known = fixture_lines()
     out = ROOT / "tests/sverif/generated/fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
-    today = datetime.datetime.now(tz=datetime.UTC).date()
+    today = dt.datetime.now(tz=dt.UTC).date()
     head = (
         f"# generator: tools/sverif/fresh_points.py {today} "
         f"mpmath {mp.__version__} upstream {upstream}\n"
