@@ -1,5 +1,5 @@
-/* Given a console Excel host, verify registration and the four correlation exports.
- * Argument 1 is the XLL; later arguments (replay inputs) are for later parts. */
+/* Given a console Excel host, verify registration and replay all statistical exports.
+ * Arguments are the XLL and the native fixture results file. */
 #include "xll_abi.h"
 #include "ricemath_stats.h"
 #include <stdio.h>
@@ -128,7 +128,7 @@ static void test_spearman_test(HMODULE dll) {
     error(udf(&multi_x, &multi_y, 3, &multi_s), xlerrNum);
     error(udf(&multi_x, &multi_y, 0, &multi_short), xlerrNum);
 }
-#include "replay.c"
+unsigned replay(HMODULE dll, const char *path);
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[1024];

@@ -2,3 +2,4 @@ I will inspect the plan and existing XLL implementation to identify remaining wo
 I will keep the public API and fixture sources unchanged and limit implementation edits to authorized XLL files.
 I will verify replay coverage and run focused XLL checks, then the project gate.
 The launcher owns commits; I will leave the completed changes on disk.
+The prior attempt already supplies all UDFs; I separated replay.c from harness.c and added it to the three gate commands using the packet owner authorization.

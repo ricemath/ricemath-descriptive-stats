@@ -1,4 +1,15 @@
-/* Replay the native f64 results through loaded Excel entry points. Included by harness.c. */
+/* Replay the native f64 results through loaded Excel entry points. */
+#include "xll_abi.h"
+#include "ricemath_stats.h"
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#define UDF(name, id, shape, help)
+#include "udf_list.h"
+#undef UDF
+unsigned replay(HMODULE dll, const char *path);
 #include <stdlib.h>
 #include <inttypes.h>
 #include <math.h>
@@ -181,7 +192,7 @@ static unsigned check_coverage(const unsigned coverage[36]) {
     }
     return differences;
 }
-static unsigned replay(HMODULE dll, const char *path) {
+unsigned replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { fprintf(stderr, "missing results file: %s\n", path); return 1; }
     char line[131072]; unsigned rows = 0; unsigned total = 0; unsigned skipped = 0; unsigned differences = 0; unsigned end_count = 0;
