@@ -45,7 +45,7 @@ static int doc_read_line(FILE *file, char *line, size_t size) {
     }
     return 1;
 }
-static unsigned doc_compare(FILE *file, char expected[4][128], unsigned *line_number) {
+static unsigned doc_compare(FILE *file, const char expected[4][128], unsigned *line_number) {
     char line[2048];
     if (!doc_read_line(file, line, sizeof line) || strcmp(line, "```text\n") != 0) {
         fprintf(stderr, "XLL document line %u: expected text block\n", *line_number + 1); return 1;
