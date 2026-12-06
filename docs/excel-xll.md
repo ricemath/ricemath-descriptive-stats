@@ -1,0 +1,219 @@
+# Excel XLL
+
+## Status
+
+The XLL supports **64-bit Excel for Windows desktop only**. It is not signed
+and not published. Owner decision D55: the add-in is never code-signed.
+
+## Which route
+
+Use the [Office.js add-in](excel.md) where supported on Excel web, Mac and
+Windows. Use this XLL on Windows desktop when a native add-in without a web
+server is preferred. Native calls can be faster on large sheets; no speed
+benchmark is claimed here. Both routes register the same `STATS.<ID>` names:
+load only one of them in Excel.
+
+## Functions
+
+All 36 registered functions use double precision. `U` denotes the data unit;
+variance has units U². Probabilities, correlations, ranks, proportions, weights
+and option codes are unitless. Ranges are flattened row by row, and paired
+ranges must have matching cell counts. Only numeric cells are accepted as data;
+blanks, text, booleans and error cells are not silently skipped.
+
+The XLL copies inputs, so sorting never changes worksheet cells. Workspace
+contents are ignored; their cell counts provide capacity. Workspace cells
+remain unchanged. Each range is limited to 2^22 cells. Array results spill
+**across one row**, including sorted values and ranks. Test results are
+`[statistic, p_value]`; the odds-ratio interval is `[lower, upper]`.
+Leave enough empty cells to receive array results.
+
+Arguments below are in worksheet formula order. `n` and `m` count flattened
+cells, not worksheet rows. The C function column identifies the underlying
+entry point; pointer lengths, result pointers and error detail are supplied by
+the XLL, not by worksheet formulas. See the [C API](c-api.md) for C signatures.
+
+| Excel name | Arguments, units and ranges | C function (`double`) |
+|---|---|---|
+| `STATS.FISHER_CONDITIONAL_ODDS_RATIO` | `table`: 2 by 2 nonnegative integer counts; total below 2^53. | `rm_stats_fisher_conditional_odds_ratio` |
+| `STATS.FISHER_EXACT` | `table`: 2 by 2 nonnegative integer counts; total below 2^53.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater. | `rm_stats_fisher_exact` |
+| `STATS.FISHER_ODDS_RATIO_INTERVAL` | `table`: 2 by 2 nonnegative integer counts; total below 2^53.; `confidence`: Unitless confidence, finite and strictly between zero and one.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater. | `rm_stats_fisher_odds_ratio_interval` |
+| `STATS.HODGES_LEHMANN` | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least n * (n + 1) / 2 cells, n = data.length. | `rm_stats_hodges_lehmann` |
+| `STATS.HODGES_LEHMANN_SHIFT` | `x`: Nonempty finite values in the data unit.; `y`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least x.length * y.length cells. | `rm_stats_hodges_lehmann_shift` |
+| `STATS.IQR` | `data`: Nonempty finite values in the data unit.; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `rm_stats_iqr` |
+| `STATS.KENDALL_TAU_B` | `x`: Sample values in the data unit; at least two finite values.; `y`: Sample values in the data unit; finite, same length as x. | `rm_stats_kendall_tau_b` |
+| `STATS.KENDALL_TAU_B_MERGE` | `x`: Sample values in the data unit; at least two finite values.; `y`: Sample values in the data unit; finite, same length as x.; `scratch`: Workspace, unitless; at least 3 * x.length cells. | `rm_stats_kendall_tau_b_merge` |
+| `STATS.KURTOSIS` | `data`: Finite values in the data unit; at least one value, corrected four.; `bias`: Unitless code: 0 biased, 1 corrected. | `rm_stats_kurtosis` |
+| `STATS.MAD` | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least data.length cells. | `rm_stats_mad` |
+| `STATS.MAD_NORMAL` | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least data.length cells. | `rm_stats_mad_normal` |
+| `STATS.MANN_WHITNEY` | `x`: Sample values in the data unit; nonempty and finite.; `y`: Sample values in the data unit; nonempty and finite.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater.; `method`: Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic.; `continuity`: Unitless flag: 0 false, 1 true; ignored for exact probabilities.; `scratch`: Workspace, unitless; at least m+n cells, exact also floor(m*n/2)+1. | `rm_stats_mann_whitney` |
+| `STATS.MEAN` | `data`: Finite values in the data unit; nonempty. | `rm_stats_mean` |
+| `STATS.MEDIAN` | `data`: Nonempty finite values in the data unit. | `rm_stats_median` |
+| `STATS.PEARSON` | `x`: Sample values in the data unit. At least two finite values.; `y`: Sample values in the data unit. Equal length to x. At least two finite values. | `rm_stats_pearson` |
+| `STATS.PEARSON_TEST` | `x`: Sample values in the data unit. At least three finite values.; `y`: Sample values in the data unit. Equal length to x. At least three finite values.; `alternative`: Alternative, unitless: 0 two-sided, 1 less, 2 greater. | `rm_stats_pearson_test` |
+| `STATS.QN` | `data`: At least two finite values in the data unit.; `scratch`: Workspace, unitless; at least n * (n - 1) / 2 cells, n = data.length. | `rm_stats_qn` |
+| `STATS.QUANTILE` | `data`: Nonempty finite values in the data unit.; `p`: Unitless finite probability in [0, 1].; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `rm_stats_quantile` |
+| `STATS.QUANTILE_SORTED` | `sorted`: Nonempty finite values in ascending order, in the data unit.; `p`: Unitless finite probability in [0, 1].; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `rm_stats_quantile_sorted` |
+| `STATS.RANK` | `data`: Nonempty finite values in the data unit.; `method`: Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal.; `order`: Workspace, unitless; at least data.length cells.; `out`: Output workspace, unitless; at least data.length cells. | `rm_stats_rank` |
+| `STATS.SKEWNESS` | `data`: Finite values in the data unit; at least one value, corrected three.; `bias`: Unitless code: 0 biased, 1 corrected. | `rm_stats_skewness` |
+| `STATS.SN` | `data`: At least two finite values in the data unit.; `scratch`: Workspace, unitless; at least 2 * data.length cells. | `rm_stats_sn` |
+| `STATS.SORT_VALUES` | `data`: Finite values in the data unit; empty is allowed. | `rm_stats_sort_values` |
+| `STATS.SPEARMAN` | `x`: Sample values in the data unit. At least two finite values.; `y`: Sample values in the data unit. Equal length to x. At least two finite values.; `scratch`: Workspace, unitless, at least 3 * x.length cells. Inputs stay unchanged. | `rm_stats_spearman` |
+| `STATS.SPEARMAN_TEST` | `x`: Sample values in the data unit. At least three finite values.; `y`: Sample values in the data unit. Equal length to x. At least three finite values.; `alternative`: Alternative, unitless: 0 two-sided, 1 less, 2 greater.; `scratch`: Workspace, unitless, at least 3 * x.length cells. Inputs stay unchanged. | `rm_stats_spearman_test` |
+| `STATS.TRIMMED_MEAN` | `data`: Nonempty finite values in the data unit.; `proportion`: Unitless finite cut proportion in [0, 0.5). | `rm_stats_trimmed_mean` |
+| `STATS.VARIANCE` | `data`: Finite values in the data unit; at least one value, corrected two.; `bias`: Unitless code: 0 biased, 1 corrected. | `rm_stats_variance` |
+| `STATS.WEIGHTED_MEAN` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `rm_stats_weighted_mean` |
+| `STATS.WEIGHTED_MEDIAN` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, matching data length; positive finite sum. | `rm_stats_weighted_median` |
+| `STATS.WEIGHTED_QUANTILE` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, matching data length; positive finite sum.; `p`: Unitless finite probability in [0, 1]. | `rm_stats_weighted_quantile` |
+| `STATS.WEIGHTED_QUANTILE_SORTED` | `sorted`: Nonempty finite values in ascending order, in the data unit.; `weights`: Unitless finite nonnegative weights, matching sorted length; positive finite sum.; `p`: Unitless finite probability in [0, 1]. | `rm_stats_weighted_quantile_sorted` |
+| `STATS.WEIGHTED_VARIANCE` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `rm_stats_weighted_variance` |
+| `STATS.WEIGHTED_VARIANCE_FREQUENCY` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `rm_stats_weighted_variance_frequency` |
+| `STATS.WEIGHTED_VARIANCE_RELIABILITY` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `rm_stats_weighted_variance_reliability` |
+| `STATS.WILCOXON` | `data`: Nonempty finite paired differences in the data unit.; `zero`: Unitless code: 0 wilcox, 1 pratt, 2 zsplit.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater.; `method`: Unitless code: 0 exact (no ranked zeros or tied magnitudes, r < 53), 1 asymptotic.; `continuity`: Unitless code: 0 false, 1 true; applies to the approximation.; `scratch`: Workspace, unitless; at least n cells, exact also floor(r * (r + 1) / 4) + 1; r excludes zeros only for wilcox. | `rm_stats_wilcoxon` |
+| `STATS.WINSORIZED_MEAN` | `data`: Nonempty finite values in the data unit.; `proportion`: Unitless finite cut proportion in [0, 0.5). | `rm_stats_winsorized_mean` |
+
+Locations, quantiles and robust scales return U; variances return U².
+Skewness, excess kurtosis, correlations, odds ratios and test outputs are
+unitless. Sorting returns U values and ranking returns unitless ranks.
+Sn and Qn use asymptotic normal consistency constants without small-sample
+factors. Quantile jumps and trim counts follow the exact product of the binary
+probability and sample count, which can differ from rounded products.
+
+| Option | Integer codes (unitless) |
+|---|---|
+| `bias` (registered as `code`) | 0 biased, 1 corrected |
+| rank `method` | 0 average, 1 min, 2 max, 3 dense, 4 ordinal |
+| quantile `kind` (IQR registers it as `code`) | 0–8 select Hyndman-Fan types 1–9 |
+| `alternative` | 0 two-sided, 1 less, 2 greater |
+| rank-test `method` | 0 exact, 1 asymptotic; no automatic selection |
+| `continuity` | 0 false, 1 true |
+| Wilcoxon `zero` | 0 Wilcox, 1 Pratt, 2 Zsplit |
+
+Quantile types in order are inverted_cdf, averaged_inverted_cdf,
+closest_observation, interpolated_inverted_cdf, hazen, weibull, linear,
+median_unbiased and normal_unbiased. Codes must be finite whole numbers.
+Weighted-mean and weighted-variance functions register their second range as
+`y`; supply weights there. Sorted quantiles register their first range as
+`data`; it must already be ascending. Frequency variance uses denominator
+`sum(weights) - 1`; reliability variance uses
+`sum(weights) - sum(weights²) / sum(weights)`.
+
+## Errors
+
+| Condition | Excel result |
+|---|---|
+| Invalid statistical input or no value, including bad options, insufficient workspace and zero spread for correlation | `#NUM!` |
+| Failed range conversion, nonnumeric data cells, allocation failure or other boundary error | `#VALUE!` |
+
+The XLL returns the cell error without the C API's detailed reason text.
+Exact rank tests can reject ties or counts outside the exact-count range.
+Fisher statistics can successfully contain infinity or NaN at boundary tables;
+these are not converted into a statistical error by the XLL.
+
+## Build
+
+Run from the repository root:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps require `x86_64-w64-mingw32-gcc` (mingw-w64), the installed Rust
+`x86_64-pc-windows-gnu` target, and wine for the harness. Missing XLL tools cause
+those steps to print `SKIPPED`; that does not prove XLL behavior. The full gate
+also requires the other language toolchains it checks at startup.
+The gate builds the C static library with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release \
+  --target x86_64-pc-windows-gnu -p ricemath-stats-capi
+```
+
+It links `excel-xll/src/xll.c` with that static library and Rust's reported
+native system libraries, using mingw-w64 and `-static-libgcc -shared`.
+The output is `target/xll/ricemath_stats.xll`; the console test host is
+`target/xll/harness.exe`. The gate runs offline with two cargo jobs. There is
+no signing step or certificate placeholder in the build.
+
+## Install and unblock
+
+**Owner steps** (not performed by the gate):
+
+1. Copy `ricemath_stats.xll` to a trusted local folder on Windows.
+2. For a downloaded file, right-click the XLL, select **Properties**, tick
+   **Unblock** if shown, then select **Apply** and **OK**, before adding it to
+   Excel. The XLL is never signed (D55).
+3. In 64-bit Excel, select **File > Options > Add-ins**. Choose **Excel Add-ins**
+   in the Manage list, select **Go**, then **Browse** to the XLL. Enable its
+   checkbox. Disable the Office.js add-in using the same `STATS` names first.
+4. Windows SmartScreen or Excel may warn about an unsigned add-in. Follow the
+   organization's policy for trusted add-ins; Unblock does not sign the file
+   or override policy. Use the Office.js route if the XLL is not permitted.
+
+## The declarations
+
+`excel-xll/src/xll_abi.h` contains this project's own minimal declarations of
+public Excel C API interoperability facts, not Microsoft SDK code. Its source
+comment records that the public reference was recalled, not fetched or copied;
+no SDK header or sample was consulted. No Microsoft SDK file is in the tree
+or fetched by the build. The declarations are covered by this repository's
+MIT OR Apache-2.0 licence; this does not grant a licence to any Microsoft SDK.
+No additional source citation or locator is asserted here.
+
+Compile-time size checks pin the Win64 layout: eight-byte pointers,
+`XLOPER12.xltype` at offset 24, and a 32-byte record. The harness checks
+registration metadata and calls exports through the same declarations. This
+layout is supported only on 64-bit Windows.
+
+## Lint and tests
+
+The gate cross-compiles C11 at `-O2` with the following diagnostic flags:
+
+```text
+-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
+-Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2
+-Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
+```
+
+It runs clang-tidy with `excel-xll/.clang-tidy` and the Windows GNU target,
+and cppcheck with `--platform=win64`, `--std=c11`,
+`--enable=warning,style,performance,portability`, `--error-exitcode=1` and
+`--inline-suppr`. Exceptions use only `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>` at the smallest relevant location.
+
+The native fixture-results generator supplies independent host core outputs.
+The wine harness checks all registrations, error paths, all f64 fixture rows
+and bit equality against the Windows C library. `tests/docs.c` is included
+by `tests/harness.c`, so the unchanged gate compiles and lints the document
+check too. It requires every registered ID exactly once in the function table
+and compares the example block line by line, reporting the first differing
+line. The document path is relative to the repository root, where the gate
+runs. After the build, rerun the harness from that folder with:
+
+```sh
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
+  WINEDLLOVERRIDES="mscoree,mshtml=" \
+  wine target/xll/harness.exe target/xll/ricemath_stats.xll \
+  target/xll/fixture_results.tsv tests/fixtures
+```
+
+The wine prefix stays under `target/xll/wine`; the DLL overrides disable Mono
+and HTML runtime loading. A successful full gate ends with `GATE GREEN`.
+
+## Example
+
+The harness calls three exported UDFs from the moments, order and correlation
+modules with `data = [1, 2, 3, 4, 5]` and `y = [2, 1, 4, 3, 5]`. Worksheet
+formulas are `=STATS.MEAN(A1:A5)`, `=STATS.MEDIAN(A1:A5)` and
+`=STATS.PEARSON(A1:A5,B1:B5)` after entering those columns. The fourth call,
+`=STATS.VARIANCE(A1:A5,2)`, uses an invalid bias code and returns `#NUM!`.
+The console harness prints numeric results with 12 significant digits
+(`%.12g`, omitting trailing zeros):
+
+<!-- expected output of the XLL harness example -->
+```text
+STATS.MEAN = 3
+STATS.MEDIAN = 3
+STATS.PEARSON = 0.8
+STATS.VARIANCE(data,2) = #NUM!
+```
