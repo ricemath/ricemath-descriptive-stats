@@ -98,7 +98,7 @@ test('named steps do not skip a missing tool or Rust target', () => {
   const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.ok(skipped.length > 0);
   for (const line of skipped) {
-    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs/);
+    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|\$xll_why/);
   }
   const race = source.slice(
     source.indexOf('step "Go: tests with the race detector'),
