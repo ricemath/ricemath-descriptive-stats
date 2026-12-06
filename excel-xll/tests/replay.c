@@ -44,7 +44,7 @@ static int replay_equal(const XLOPER12 *out, const double *expected, size_t n, i
     return 1;
 }
 /* The packed format ends with options; paired slices start with the first length. */
-typedef struct { size_t nx; size_t ny; size_t ns; double *v; XLOPER12 x; XLOPER12 y; XLOPER12 s; XLOPER12 *cells; } ReplayInput;
+typedef struct { size_t nx; size_t ny; size_t ns; double *v; double *data; double *weights; XLOPER12 x; XLOPER12 y; XLOPER12 s; XLOPER12 *cells; } ReplayInput;
 static int prepare(ReplayInput *in, unsigned fn, double *args, size_t n) {
     static const unsigned options[] = {1,1,0,0,0,0,1,0,2,3,0,1,1,1,0,0,0,0,0,0,1,1,1,0,0,2,2,1,1,1,0,0,0,0,0,4};
     if (fn >= 36 || n < options[fn]) { return 0; }
@@ -63,15 +63,78 @@ static int prepare(ReplayInput *in, unsigned fn, double *args, size_t n) {
     if (in->ns > 4194304) { return 0; }
     in->cells = calloc(in->nx + in->ny + in->ns + 3, sizeof *in->cells);
     if (in->cells == NULL) { return 0; }
-    in->x = replay_range(in->cells, args + offset, in->nx);
+    in->data = args + offset; in->weights = args + offset + in->nx;
+    in->x = replay_range(in->cells, in->data, in->nx);
     in->y = replay_range(in->cells + in->nx, args + offset + in->nx, in->ny);
     in->s = replay_range(in->cells + in->nx + in->ny, NULL, in->ns); return 1;
+}
+static int c_equal(unsigned fn, const ReplayInput *in, double *x, double *y, const XLOPER12 *out) {
+    double *scratch = calloc(in->ns + in->nx + 3, sizeof *scratch); size_t *order = calloc(in->nx + 1, sizeof *order);
+    if (scratch == NULL || order == NULL) { free(scratch); free(order); return 0; }
+    double *r = scratch + in->ns; const double *v = in->v; RmStatsTestResult test = {0,0}; RmStatsInterval interval = {0,0};
+    uint64_t table[4] = {0};
+    if (fn >= 6 && fn <= 8) { for (size_t i = 0; i < 4; ++i) { table[i] = (uint64_t)x[i]; } }
+    int32_t code = 0; size_t count = 1;
+#define X x, in->nx
+#define Y y, in->ny
+#define S scratch, in->ns
+#define A (int32_t)v[0]
+#define B (int32_t)v[1]
+#define C (int32_t)v[2]
+#define D (int32_t)v[3]
+    switch (fn) {
+    case 0: code = rm_stats_pearson_test(X,Y,A,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
+    case 1: code = rm_stats_spearman_test(X,Y,A,S,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
+    case 2: code = rm_stats_pearson(X,Y,r, NULL); break;
+    case 3: code = rm_stats_spearman(X,Y,S,r, NULL); break;
+    case 4: code = rm_stats_kendall_tau_b(X,Y,r, NULL); break;
+    case 5: code = rm_stats_kendall_tau_b_merge(X,Y,S,r, NULL); break;
+    case 6: code = rm_stats_fisher_exact(table,A,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
+    case 7: code = rm_stats_fisher_conditional_odds_ratio(table,r, NULL); break;
+    case 8: code = rm_stats_fisher_odds_ratio_interval(table,v[0],B,&interval, NULL); r[0] = interval.lower; r[1] = interval.upper; count = 2; break;
+    case 9: code = rm_stats_mann_whitney(X,Y,A,B,C,S,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
+    case 10: code = rm_stats_mean(X,r, NULL); break;
+    case 11: code = rm_stats_variance(X,A,r, NULL); break;
+    case 12: code = rm_stats_skewness(X,A,r, NULL); break;
+    case 13: code = rm_stats_kurtosis(X,A,r, NULL); break;
+    case 14: code = rm_stats_weighted_mean(X,Y,r, NULL); break;
+    case 15: code = rm_stats_weighted_variance(X,Y,r, NULL); break;
+    case 16: code = rm_stats_weighted_variance_frequency(X,Y,r, NULL); break;
+    case 17: code = rm_stats_weighted_variance_reliability(X,Y,r, NULL); break;
+    case 18: code = rm_stats_sort_values(X, NULL); r = x; count = in->nx; break;
+    case 19: code = rm_stats_median(X,r, NULL); break;
+    case 20: code = rm_stats_rank(X,A,order,in->nx,in->nx,r, NULL); count = in->nx; break;
+    case 21: code = rm_stats_trimmed_mean(X,v[0],r, NULL); break;
+    case 22: code = rm_stats_winsorized_mean(X,v[0],r, NULL); break;
+    case 23: code = rm_stats_hodges_lehmann(X,S,r, NULL); break;
+    case 24: code = rm_stats_hodges_lehmann_shift(X,Y,S,r, NULL); break;
+    case 25: code = rm_stats_quantile(X,v[0],B,r, NULL); break;
+    case 26: code = rm_stats_quantile_sorted(X,v[0],B,r, NULL); break;
+    case 27: code = rm_stats_iqr(X,A,r, NULL); break;
+    case 28: code = rm_stats_weighted_quantile(X,Y,v[0],r, NULL); break;
+    case 29: code = rm_stats_weighted_quantile_sorted(X,Y,v[0],r, NULL); break;
+    case 30: code = rm_stats_weighted_median(X,Y,r, NULL); break;
+    case 31: code = rm_stats_mad(X,S,r, NULL); break;
+    case 32: code = rm_stats_mad_normal(X,S,r, NULL); break;
+    case 33: code = rm_stats_sn(X,S,r, NULL); break;
+    case 34: code = rm_stats_qn(X,S,r, NULL); break;
+    case 35: code = rm_stats_wilcoxon(X,A,B,C,D,S,&test, NULL); r[0] = test.statistic; r[1] = test.p_value; count = 2; break;
+    default: code = RM_STATS_UNKNOWN_ERROR; break;
+    }
+#undef X
+#undef Y
+#undef S
+#undef A
+#undef B
+#undef C
+#undef D
+    int equal = code == 0 && replay_equal(out, r, count, 0); free(scratch); free(order); return equal;
 }
 static int replay_call(HMODULE dll, unsigned fn, double *args, size_t n, const double *expected, size_t ne, int status) {
     ReplayInput in = {0};
     if (!prepare(&in, fn, args, n)) { return 0; }
     XLOPER12 x = in.x; XLOPER12 y = in.y; XLOPER12 s = in.s; double *v = in.v;
-    XLOPER12 *out = NULL;
+    const XLOPER12 *out = NULL;
     char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", replay_names[fn]);
     if (GetProcAddress(dll, procedure) == NULL) { free(in.cells); return 0; }
 #define INVOKE(shape, ...) { typedef XLOPER12 *(WINAPI *Fn)(shape##_PARAMS); Fn udf; LOAD_PROC(udf, dll, procedure); out = udf(__VA_ARGS__); }
@@ -116,12 +179,20 @@ static int replay_call(HMODULE dll, unsigned fn, double *args, size_t n, const d
         }
 #undef INVOKE
     int equal = replay_equal(out, expected, ne, status);
+    if (equal && status == 0) { equal = c_equal(fn, &in, in.data, in.weights, out); }
     free(in.cells); return equal;
 }
 static size_t replay_fields(char *line, char *fields[8]) {
     char *part = strtok(line, "\t\r\n"); size_t nf = 0;
     while (part != NULL && nf < 8) { fields[nf++] = part; part = strtok(NULL, "\t\r\n"); }
     return nf;
+}
+static unsigned check_coverage(const unsigned coverage[36]) {
+    unsigned differences = 0;
+    for (unsigned i = 0; i < 36; ++i) {
+        if (coverage[i] == 0) { fprintf(stderr, "no successful replay for rm_stats_%s\n", replay_names[i]); ++differences; }
+    }
+    return differences;
 }
 static unsigned replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r");
@@ -145,8 +216,6 @@ static unsigned replay(HMODULE dll, const char *path) {
     }
     if (ferror(file) || end_count != total || total == 0) { ++differences; }
     (void)fclose(file);
-    for (unsigned i = 0; i < 36; ++i) {
-        if (coverage[i] == 0) { fprintf(stderr, "no successful replay for rm_stats_%s\n", replay_names[i]); ++differences; }
-    }
+    differences += check_coverage(coverage);
     printf("XLL replay: %u f64 rows; %u skipped; %u differences\n", rows, skipped, differences); return differences;
 }
