@@ -15,3 +15,4 @@ Gate passed default/no_std Rust tests, docs, embedded build, and Go build/format
 Gate rerun is active with writable cache environment variables; continuing toward XLL replay and watching for concrete failures.
 Gate rerun is active with writable cache environment variables; continuing toward XLL replay and watching for concrete failures.
 Gate rerun is active with writable cache environment variables; continuing toward XLL replay and watching for concrete failures.
+The cache-adjusted gate passed Go cross-builds, C smoke (197 checks), WASM replay (6629 equal-bit rows), and Python tests (102). It now stops in an unrelated Perl source-file enumeration; investigating environment causes while preparing focused XLL verification.
