@@ -68,19 +68,9 @@ static int load(Inputs *in, XLOPER12 *x, XLOPER12 *y, XLOPER12 *scratch, int has
     int ok = read_cells(x, &in->x, 1) && read_cells(y, &in->y, 1);
     return ok && (!has_scratch || read_cells(scratch, &in->s, 0));
 }
-typedef int32_t (*ScalarFn)(const double *, size_t, const double *, size_t, double *, RmStatsErrorDetail *);
 typedef int32_t (*ScalarScratchFn)(const double *, size_t, const double *, size_t, double *, size_t, double *, RmStatsErrorDetail *);
 typedef int32_t (*TestFn)(const double *, size_t, const double *, size_t, int32_t, RmStatsTestResult *, RmStatsErrorDetail *);
 typedef int32_t (*TestScratchFn)(const double *, size_t, const double *, size_t, int32_t, double *, size_t, RmStatsTestResult *, RmStatsErrorDetail *);
-static XLOPER12 *call_xy(ScalarFn function, XLOPER12 *x, XLOPER12 *y) {
-    Inputs in = {0}; double value = 0; XLOPER12 *out;
-    if (!load(&in, x, y, NULL, 0)) { out = error_result(xlerrValue); }
-    else {
-        int32_t code = function(in.x.data, in.x.len, in.y.data, in.y.len, &value, NULL);
-        out = code != 0 ? fail(code) : number(value);
-    }
-    release(&in); return out;
-}
 static XLOPER12 *call_xys(ScalarScratchFn function, XLOPER12 *x, XLOPER12 *y, XLOPER12 *scratch) {
     Inputs in = {0}; double value = 0; XLOPER12 *out;
     if (!load(&in, x, y, scratch, 1)) { out = error_result(xlerrValue); }
@@ -111,9 +101,6 @@ static XLOPER12 *call_xyas(TestScratchFn function, XLOPER12 *x, XLOPER12 *y, dou
     release(&in); return out;
 }
 #define EXPORT __declspec(dllexport)
-#define MAKE_XY(name) \
-    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *x, XLOPER12 *y); \
-    EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *x, XLOPER12 *y) { return call_xy(rm_stats_##name, x, y); }
 #define MAKE_XYS(name) \
     EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *x, XLOPER12 *y, XLOPER12 *s); \
     EXPORT XLOPER12 *WINAPI xll_##name(XLOPER12 *x, XLOPER12 *y, XLOPER12 *s) { return call_xys(rm_stats_##name, x, y, s); }
@@ -172,7 +159,7 @@ static int table_counts(const Cells *cells, uint64_t table[4]) {
 #define MAKE_XPK(name) WRAP(name, XPK, RX, CA, rm_stats_##name(DX, p, ca, &value, NULL), number(value))
 #define MAKE_XS(name) WRAP(name, XS, RX && RS, 1, rm_stats_##name(DX, DS, &value, NULL), number(value))
 #define MAKE_XYP(name) WRAP(name, XYP, load(&in,x,y,NULL,0), 1, rm_stats_##name(DX, DY, p, &value, NULL), number(value))
-#define MAKE_XYM(name) WRAP(name, XYM, load(&in,x,y,NULL,0), 1, rm_stats_##name(DX, DY, &value, NULL), number(value))
+#define MAKE_XY(name) WRAP(name, XY, load(&in,x,y,NULL,0), 1, rm_stats_##name(DX, DY, &value, NULL), number(value))
 #define MAKE_SORT(name) WRAP(name, SORT, RX, 1, rm_stats_##name(DX, NULL), vector(&in.x))
 #define MAKE_RANK(name) WRAP(name, RANK, RX && RS && rank_buffers(&in, o), CA, rm_stats_##name(DX, ca, in.order, in.s.len, in.o.len, in.o.data, NULL), vector(&in.o))
 #define MAKE_T(name) WRAP(name, T, RX, table_counts(&in.x, table), rm_stats_##name(table, &value, NULL), number(value))
