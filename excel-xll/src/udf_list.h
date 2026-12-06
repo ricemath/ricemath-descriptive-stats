@@ -22,6 +22,9 @@
 #define XYP_PARAMS XLOPER12 *x, XLOPER12 *y, double p
 #define XYP_TYPE "QQQB$"
 #define XYP_ARGS "data,weights,p"
+#define XYM_PARAMS XY_PARAMS
+#define XYM_TYPE XY_TYPE
+#define XYM_ARGS XY_ARGS
 #define SORT_PARAMS XLOPER12 *x
 #define SORT_TYPE "QQ$"
 #define SORT_ARGS "data"
@@ -75,7 +78,7 @@ UDF(quantile_sorted, QUANTILE_SORTED, XPK, "Sorted quantile in data units; p in 
 UDF(iqr, IQR, XB, "Interquartile range in data units; kind 0 through 8.")
 UDF(weighted_quantile, WEIGHTED_QUANTILE, XYP, "Weighted quantile in data units; p in [0,1].")
 UDF(weighted_quantile_sorted, WEIGHTED_QUANTILE_SORTED, XYP, "Sorted weighted quantile in data units; p in [0,1].")
-UDF(weighted_median, WEIGHTED_MEDIAN, XY, "Weighted median in data units.")
+UDF(weighted_median, WEIGHTED_MEDIAN, XYM, "Weighted median in data units.")
 UDF(mad, MAD, XS, "MAD in data units; scratch n.")
 UDF(mad_normal, MAD_NORMAL, XS, "Normal MAD in data units; scratch n.")
 UDF(sn, SN, XS, "Sn in data units; scratch 2n.")

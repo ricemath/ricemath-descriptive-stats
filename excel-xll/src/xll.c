@@ -168,6 +168,7 @@ static int table_counts(const Cells *cells, uint64_t table[4]) {
 #define MAKE_XPK(name) WRAP(name, XPK, RX, CA, rm_stats_##name(DX, p, ca, &value, NULL), number(value))
 #define MAKE_XS(name) WRAP(name, XS, RX && RS, 1, rm_stats_##name(DX, DS, &value, NULL), number(value))
 #define MAKE_XYP(name) WRAP(name, XYP, load(&in,x,y,NULL,0), 1, rm_stats_##name(DX, DY, p, &value, NULL), number(value))
+#define MAKE_XYM(name) WRAP(name, XYM, load(&in,x,y,NULL,0), 1, rm_stats_##name(DX, DY, &value, NULL), number(value))
 #define MAKE_SORT(name) WRAP(name, SORT, RX, 1, rm_stats_##name(DX, NULL), vector(&in.x))
 #define MAKE_RANK(name) WRAP(name, RANK, RX && RS && read_cells(o, &in.o, 0) && (in.order = calloc(in.s.len + 1, sizeof *in.order)) != NULL, CA, rm_stats_##name(DX, ca, in.order, in.s.len, in.o.len, in.o.data, NULL), vector(&in.o))
 #define MAKE_T(name) WRAP(name, T, RX, table_counts(&in.x, table), rm_stats_##name(table, &value, NULL), number(value))
