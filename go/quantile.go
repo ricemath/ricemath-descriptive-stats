@@ -42,7 +42,10 @@ func Iqr[T Float](data []T, kind QuantileType) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	lower, _ := QuantileSorted(data, 0.25, kind)
+	lower, err := QuantileSorted(data, 0.25, kind)
+	if err != nil {
+		return 0, err
+	}
 	return finiteValue(T(upper - lower))
 }
 

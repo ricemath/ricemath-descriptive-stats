@@ -236,7 +236,10 @@ func oracleRow[T Float](t *testing.T, c []string, counts *[4]int) {
 	f, alt, errName := c[0], c[1], c[5]
 	a := map[string]Alternative{"less": AlternativeLess, "greater": AlternativeGreater}[alt]
 	x, y := parseList[T](c[2]), parseList[T](c[3])
-	room, _ := strconv.Atoi(c[4])
+	room, err := strconv.Atoi(c[4])
+	if err != nil {
+		t.Fatal(err)
+	}
 	res, err := callTest(f, x, y, a, room)
 	idx := 0
 	if f == "spearman_test" {
@@ -267,9 +270,12 @@ func oracleRow[T Float](t *testing.T, c []string, counts *[4]int) {
 	}
 	var coef T
 	if f == "pearson_test" {
-		coef, _ = Pearson(x, y)
+		coef, err = Pearson(x, y)
 	} else {
-		coef, _ = Spearman(x, y, make([]T, 3*len(x)))
+		coef, err = Spearman(x, y, make([]T, 3*len(x)))
+	}
+	if err != nil {
+		t.Fatal(err)
 	}
 	if res.Statistic != coef {
 		t.Errorf("%v: statistic differs from the coefficient", c)
@@ -385,7 +391,10 @@ func mergeOracle[T Float](t *testing.T, file string) {
 			}
 			return parseList[T](s)
 		}
-		room, _ := strconv.Atoi(c[3])
+		room, err := strconv.Atoi(c[3])
+		if err != nil {
+			t.Fatal(err)
+		}
 		scratch := make([]T, room)
 		for i := range scratch {
 			scratch[i] = T(math.NaN())
