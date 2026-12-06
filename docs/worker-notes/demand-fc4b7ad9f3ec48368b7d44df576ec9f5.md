@@ -10,3 +10,4 @@ clang-tidy requested checked fseek instead of rewind and flagged the intentional
 README comparison shows exactly the requested one-line bullet. The guide covers all 36 IDs and distinguishes XLL row spills from the Office.js column spills; full-gate compilation continues.
 The first gate stopped at the lint baseline because the intentional include exception was new. Removed that exception and am checking an explicit translation-unit include macro; no baseline or gate changes are permitted.
 Built the Windows Rust static library successfully and started the focused DLL/harness build. Testing document checks next, including missing guide, edited example and missing function row.
+Confirmed the checker counts every C lint suppression against tools/lint/baseline.txt. The allowed files cannot resolve the fixed gate's C-include warning and the zero-exception baseline together; preparing a scoped owner question after focused validation.
