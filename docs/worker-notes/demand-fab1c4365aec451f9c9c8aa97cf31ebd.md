@@ -14,3 +14,4 @@ Full gate remains active; focused XLL compiler and both static analyzers pass. W
 Gate passed default/no_std Rust tests, docs, embedded build, and Go build/format checks, then staticcheck failed writing its cache outside the writable checkout. Rerunning with writable XDG and golangci-lint cache environment variables, with no configuration changes.
 Gate rerun is active with writable cache environment variables; continuing toward XLL replay and watching for concrete failures.
 Gate rerun is active with writable cache environment variables; continuing toward XLL replay and watching for concrete failures.
+Gate rerun is active with writable cache environment variables; continuing toward XLL replay and watching for concrete failures.
