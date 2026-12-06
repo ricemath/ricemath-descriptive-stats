@@ -36,7 +36,7 @@ static int replay_equal(const XLOPER12 *out, const double *expected, size_t n, i
     }
     if (count != n || cells == NULL) { return 0; }
     for (size_t i = 0; i < n; ++i) {
-        uint64_t actual = 0, want = 0;
+        uint64_t actual = 0; uint64_t want = 0;
         if (cells[i].xltype != xltypeNum) { return 0; }
         memcpy(&actual, &cells[i].val.num, sizeof actual); memcpy(&want, &expected[i], sizeof want);
         if (actual != want) { return 0; }
@@ -44,29 +44,36 @@ static int replay_equal(const XLOPER12 *out, const double *expected, size_t n, i
     return 1;
 }
 /* The packed format ends with options; paired slices start with the first length. */
-static XLOPER12 *replay_call(HMODULE dll, unsigned fn, double *args, size_t n) {
+typedef struct { size_t nx; size_t ny; size_t ns; double *v; XLOPER12 x; XLOPER12 y; XLOPER12 s; XLOPER12 *cells; } ReplayInput;
+static int prepare(ReplayInput *in, unsigned fn, double *args, size_t n) {
     static const unsigned options[] = {1,1,0,0,0,0,1,0,2,3,0,1,1,1,0,0,0,0,0,0,1,1,1,0,0,2,2,1,1,1,0,0,0,0,0,4};
-    if (fn >= 36 || n < options[fn]) { return NULL; }
-    size_t data = n - options[fn], nx = data, ny = 0, offset = 0;
-    double *v = args + data;
+    if (fn >= 36 || n < options[fn]) { return 0; }
+    size_t data = n - options[fn]; size_t offset = 0;
+    in->nx = data; in->v = args + data;
     int paired = fn <= 5 || fn == 9 || (fn >= 14 && fn <= 17) || fn == 24 || (fn >= 28 && fn <= 30);
     if (paired) {
-        if (data == 0 || !(args[0] >= 0 && args[0] <= (double)(data - 1)) || floor(args[0]) != args[0]) { return NULL; }
-        nx = (size_t)args[0]; ny = data - nx - 1; offset = 1;
+        if (data == 0 || !(args[0] >= 0 && args[0] <= (double)(data - 1)) || floor(args[0]) != args[0]) { return 0; }
+        in->nx = (size_t)args[0]; in->ny = data - in->nx - 1; offset = 1;
     }
     if (fn >= 6 && fn <= 8) {
-        if (data != 4) { return NULL; }
+        if (data != 4) { return 0; }
         for (size_t i = 0; i < 4; ++i) { uint64_t bits = 0; memcpy(&bits, &args[i], sizeof bits); args[i] = (double)bits; }
     }
-    size_t ns = nx * (nx + ny + 1) + ny + 3 * nx + 1;
-    if (ns > 4194304 || nx > 4194304 || ny > 4194304) { return NULL; }
-    XLOPER12 *xc = calloc(nx + 1, sizeof *xc), *yc = calloc(ny + 1, sizeof *yc), *sc = calloc(ns + 1, sizeof *sc);
+    in->ns = in->nx * (in->nx + in->ny + 1) + in->ny + 3 * in->nx + 1;
+    if (in->ns > 4194304) { return 0; }
+    in->cells = calloc(in->nx + in->ny + in->ns + 3, sizeof *in->cells);
+    if (in->cells == NULL) { return 0; }
+    in->x = replay_range(in->cells, args + offset, in->nx);
+    in->y = replay_range(in->cells + in->nx, args + offset + in->nx, in->ny);
+    in->s = replay_range(in->cells + in->nx + in->ny, NULL, in->ns); return 1;
+}
+static int replay_call(HMODULE dll, unsigned fn, double *args, size_t n, const double *expected, size_t ne, int status) {
+    ReplayInput in = {0};
+    if (!prepare(&in, fn, args, n)) { return 0; }
+    XLOPER12 x = in.x; XLOPER12 y = in.y; XLOPER12 s = in.s; double *v = in.v;
     XLOPER12 *out = NULL;
-    if (xc != NULL && yc != NULL && sc != NULL) {
-        XLOPER12 x = replay_range(xc, args + offset, nx), y = replay_range(yc, args + offset + nx, ny), s = replay_range(sc, NULL, ns);
-        /* Dispatch uses typed pointers so scalar B and range Q arguments follow the ABI. */
+    char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", replay_names[fn]);
 #define INVOKE(shape, ...) do { typedef XLOPER12 *(WINAPI *Fn)(shape##_PARAMS); Fn udf; LOAD_PROC(udf, dll, procedure); if (udf != NULL) { out = udf(__VA_ARGS__); } } while (0)
-        char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", replay_names[fn]);
         switch (fn) {
         case 0: INVOKE(XYA, &x, &y, v[0]); break;
         case 1: INVOKE(XYAS, &x, &y, v[0], &s); break;
@@ -88,7 +95,7 @@ static XLOPER12 *replay_call(HMODULE dll, unsigned fn, double *args, size_t n) {
         case 17: INVOKE(XY, &x, &y); break;
         case 18: INVOKE(SORT, &x); break;
         case 19: INVOKE(X, &x); break;
-        case 20: s.val.array.columns = (int32_t)nx; INVOKE(RANK, &x, v[0], &s, &x); break;
+        case 20: s.val.array.columns = (int32_t)in.nx; INVOKE(RANK, &x, v[0], &s, &x); break;
         case 21: INVOKE(XP, &x, v[0]); break;
         case 22: INVOKE(XP, &x, v[0]); break;
         case 23: INVOKE(XS, &x, &s); break;
@@ -107,16 +114,16 @@ static XLOPER12 *replay_call(HMODULE dll, unsigned fn, double *args, size_t n) {
         default: break;
         }
 #undef INVOKE
-    }
-    free(xc); free(yc); free(sc); return out;
+    int equal = replay_equal(out, expected, ne, status);
+    free(in.cells); return equal;
 }
 static unsigned replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { fprintf(stderr, "missing results file: %s\n", path); return 1; }
-    char line[131072]; unsigned rows = 0, total = 0, skipped = 0, differences = 0, end_count = 0;
+    char line[131072]; unsigned rows = 0; unsigned total = 0; unsigned skipped = 0; unsigned differences = 0; unsigned end_count = 0;
     unsigned coverage[36] = {0};
     while (fgets(line, sizeof line, file) != NULL) {
-        if (sscanf(line, "END %u", &end_count) == 1) { continue; }
+        if (strncmp(line, "END ", 4) == 0) { end_count = (unsigned)strtoul(line + 4, NULL, 10); continue; }
         char *fields[8]; char *part = strtok(line, "\t\r\n"); size_t nf = 0;
         while (part != NULL && nf < 8) { fields[nf++] = part; part = strtok(NULL, "\t\r\n"); }
         if (nf != 8 || strcmp(fields[0], "R") != 0) { ++differences; continue; }
@@ -124,10 +131,10 @@ static unsigned replay(HMODULE dll, const char *path) {
         if (strcmp(fields[1], "f64") != 0) { ++skipped; continue; }
         unsigned fn = (unsigned)strtoul(fields[2], NULL, 10);
         if (fn >= 36) { ++skipped; continue; }
-        double args[8192], expected[8192];
-        size_t na = bit_list(fields[4], args, 8192), ne = bit_list(fields[5], expected, 8192);
+        double args[8192]; double expected[8192];
+        size_t na = bit_list(fields[4], args, 8192); size_t ne = bit_list(fields[5], expected, 8192);
         int status = (int)strtol(fields[6], NULL, 10);
-        int equal = na <= 8192 && ne <= 8192 && replay_equal(replay_call(dll, fn, args, na), expected, ne, status);
+        int equal = na <= 8192 && ne <= 8192 && replay_call(dll, fn, args, na, expected, ne, status);
         ++rows; if (equal && status == 0) { ++coverage[fn]; }
         if (!equal && ++differences <= 10) { fprintf(stderr, "replay difference: %s %s status %d\n", replay_names[fn], fields[3], status); }
     }
