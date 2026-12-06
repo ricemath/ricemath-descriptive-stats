@@ -73,7 +73,7 @@ static unsigned doc_names(FILE *file) {
     };
     unsigned found[sizeof names / sizeof names[0]] = {0};
     char line[2048];
-    rewind(file);
+    if (fseek(file, 0, SEEK_SET) != 0) { return 1; }
     while (doc_read_line(file, line, sizeof line)) {
         for (size_t i = 0; i < sizeof names / sizeof names[0]; ++i) {
             if (strncmp(line, names[i], strlen(names[i])) == 0) { ++found[i]; }
