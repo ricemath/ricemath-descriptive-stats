@@ -68,3 +68,73 @@ static XLOPER12 *replay_call(HMODULE dll, unsigned fn, double *args, size_t n) {
 #define INVOKE(shape, ...) do { typedef XLOPER12 *(WINAPI *Fn)(shape##_PARAMS); Fn udf; LOAD_PROC(udf, dll, procedure); if (udf != NULL) { out = udf(__VA_ARGS__); } } while (0)
         char procedure[96]; (void)snprintf(procedure, sizeof procedure, "xll_%s", replay_names[fn]);
         switch (fn) {
+        case 0: INVOKE(XYA, &x, &y, v[0]); break;
+        case 1: INVOKE(XYAS, &x, &y, v[0], &s); break;
+        case 2: INVOKE(XY, &x, &y); break;
+        case 3: INVOKE(XYS, &x, &y, &s); break;
+        case 4: INVOKE(XY, &x, &y); break;
+        case 5: INVOKE(XYS, &x, &y, &s); break;
+        case 6: INVOKE(TA, &x, v[0]); break;
+        case 7: INVOKE(T, &x); break;
+        case 8: INVOKE(TCA, &x, v[0], v[1]); break;
+        case 9: INVOKE(MW, &x, &y, v[0], v[1], v[2], &s); break;
+        case 10: INVOKE(X, &x); break;
+        case 11: INVOKE(XB, &x, v[0]); break;
+        case 12: INVOKE(XB, &x, v[0]); break;
+        case 13: INVOKE(XB, &x, v[0]); break;
+        case 14: INVOKE(XY, &x, &y); break;
+        case 15: INVOKE(XY, &x, &y); break;
+        case 16: INVOKE(XY, &x, &y); break;
+        case 17: INVOKE(XY, &x, &y); break;
+        case 18: INVOKE(SORT, &x); break;
+        case 19: INVOKE(X, &x); break;
+        case 20: INVOKE(RANK, &x, v[0], &s, &x); break;
+        case 21: INVOKE(XP, &x, v[0]); break;
+        case 22: INVOKE(XP, &x, v[0]); break;
+        case 23: INVOKE(XS, &x, &s); break;
+        case 24: INVOKE(XYS, &x, &y, &s); break;
+        case 25: INVOKE(XPK, &x, v[0], v[1]); break;
+        case 26: INVOKE(XPK, &x, v[0], v[1]); break;
+        case 27: INVOKE(XB, &x, v[0]); break;
+        case 28: INVOKE(XYP, &x, &y, v[0]); break;
+        case 29: INVOKE(XYP, &x, &y, v[0]); break;
+        case 30: INVOKE(XY, &x, &y); break;
+        case 31: INVOKE(XS, &x, &s); break;
+        case 32: INVOKE(XS, &x, &s); break;
+        case 33: INVOKE(XS, &x, &s); break;
+        case 34: INVOKE(XS, &x, &s); break;
+        case 35: INVOKE(WX, &x, v[0], v[1], v[2], v[3], &s); break;
+        default: break;
+        }
+#undef INVOKE
+    }
+    free(xc); free(yc); free(sc); return out;
+}
+static unsigned replay(HMODULE dll, const char *path) {
+    FILE *file = fopen(path, "r");
+    if (file == NULL) { fprintf(stderr, "missing results file: %s\n", path); return 1; }
+    char line[131072]; unsigned rows = 0, total = 0, skipped = 0, differences = 0, end_count = 0;
+    unsigned coverage[36] = {0};
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (sscanf(line, "END %u", &end_count) == 1) { continue; }
+        char *fields[8]; char *part = strtok(line, "\t\r\n"); size_t nf = 0;
+        while (part != NULL && nf < 8) { fields[nf++] = part; part = strtok(NULL, "\t\r\n"); }
+        if (nf != 8 || strcmp(fields[0], "R") != 0) { ++differences; continue; }
+        ++total;
+        if (strcmp(fields[1], "f64") != 0) { ++skipped; continue; }
+        unsigned fn = (unsigned)strtoul(fields[2], NULL, 10);
+        if (fn >= 36) { ++skipped; continue; }
+        double args[8192], expected[8192];
+        size_t na = bit_list(fields[4], args, 8192), ne = bit_list(fields[5], expected, 8192);
+        int status = (int)strtol(fields[6], NULL, 10);
+        int equal = na <= 8192 && ne <= 8192 && replay_equal(replay_call(dll, fn, args, na), expected, ne, status);
+        ++rows; if (equal && status == 0) { ++coverage[fn]; }
+        if (!equal && ++differences <= 10) { fprintf(stderr, "replay difference: %s %s status %d\n", replay_names[fn], fields[3], status); }
+    }
+    if (ferror(file) || end_count != total || total == 0) { ++differences; }
+    (void)fclose(file);
+    for (unsigned i = 0; i < 36; ++i) {
+        if (coverage[i] == 0) { fprintf(stderr, "no successful replay for rm_stats_%s\n", replay_names[i]); ++differences; }
+    }
+    printf("XLL replay: %u f64 rows; %u skipped; %u differences\n", rows, skipped, differences); return differences;
+}
