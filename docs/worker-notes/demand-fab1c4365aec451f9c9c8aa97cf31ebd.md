@@ -6,3 +6,4 @@ The prior attempt already supplies all UDFs; I separated replay.c from harness.c
 Confirmed the starting clang-tidy failure is bugprone-suspicious-include on replay.c; the replacement uses an external replay declaration and a separate translation unit without a new header or lint exception. The full gate is running.
 The gate has passed prerequisites, fixture integrity, specs, formatting, Rust/C/JavaScript/Python/shell lint and is compiling Rust tests. Focused clang-tidy has passed harness.c and is analyzing standalone replay.c.
 Standalone replay analysis exposed uninitialized-array paths in the parser; initialized the bounded argument/result buffers and am rerunning clang-tidy.
+The separate replay translation unit now initializes parsed buffers; focused cppcheck and clang-tidy are running while the gate finishes Rust test compilation. Next verification is the Wine replay and its failure paths.
