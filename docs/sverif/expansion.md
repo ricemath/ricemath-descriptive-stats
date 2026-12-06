@@ -42,7 +42,7 @@ The size column reads "Rust rows + binding rows".
 
 Adjacent candidates 14 to 16 should be owned by the catalog crate for distributions (its name is for the
 owner to fix); this crate may not depend on another ricemath crate (AGENTS.md section 1 item 4) without
-approval. Data with its own source terms: none; every candidate uses generated samples. Each of the six
+approval. Data with its own source terms: none; every candidate uses generated samples. Each of the five
 draft specs states routes that avoid the code under test (AGENTS.md section 2 item 4).
 
 ## Ranked list (best use per size first)
@@ -51,11 +51,10 @@ Each line names the draft spec in `docs/sverif/proposed/` and what must be decid
 
 1. Candidate 1, `proposed/quantiles_sorted.yaml`: decide that `out.len() == ps.len()` and that one bad `p` fails the whole call with no partial output.
 2. Candidate 2, `proposed/percentile_rank.yaml`: decide the three rank kinds and their default, and where `RankKind` lives (seed file `types.rs` needs owner approval).
-3. Candidate 3, `proposed/zscore.yaml`: decide the zero-variance rule (`NoValue`, as C3) and that the data is overwritten.
-4. Candidate 4, `proposed/pearson_from_summary.yaml`: decide whether to reject sums that lose all digits (a condition guard) or to document the loss.
-5. Candidate 13, `proposed/theil_sen.yaml`: decide the median of slopes for even counts, the intercept rule and the scratch size.
-6. Candidate 7, `proposed/online_moments.yaml`: decide a stateful struct in a crate of functions, and its merge rule.
+3. Candidate 4, `proposed/pearson_from_summary.yaml`: decide whether to reject sums that lose all digits (a condition guard) or to document the loss.
+4. Candidate 13, `proposed/theil_sen.yaml`: decide the median of slopes for even counts, the intercept rule and the scratch size.
+5. Candidate 7, `proposed/online_moments.yaml`: decide a stateful struct in a crate of functions, and its merge rule.
 
-Candidates 5 and 6 have no draft: they need an owner choice (a constant, a weight meaning). Candidates 8 to 10
+Candidates 3, 5 and 6 have no draft: they need an owner choice (a constant, a weight meaning). Candidates 8 to 10
 need a read of the papers first. Candidates 11 and 12 and 14 to 16 wait for the Student t and chi-squared tails
 and for the owner's choice of the crate that owns the tests.
