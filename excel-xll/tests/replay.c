@@ -205,7 +205,7 @@ unsigned replay(HMODULE dll, const char *path) {
         if (strcmp(fields[1], "f64") != 0) { ++skipped; continue; }
         unsigned fn = (unsigned)strtoul(fields[2], NULL, 10);
         if (fn >= 36) { ++skipped; continue; }
-        double args[8192]; double expected[8192];
+        double args[8192] = {0}; double expected[8192] = {0};
         size_t na = bit_list(fields[4], args, 8192); size_t ne = bit_list(fields[5], expected, 8192);
         int status = (int)strtol(fields[6], NULL, 10);
         int equal = na <= 8192 && ne <= 8192 && replay_call(dll, fn, args, na, expected, ne, status);
