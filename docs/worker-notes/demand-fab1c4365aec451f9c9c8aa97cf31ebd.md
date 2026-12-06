@@ -21,3 +21,4 @@ Confirmed /usr/bin/find preserves NUL-separated names; the environment find shim
 Continuing full gate and focused XLL checks with environment-only cache/find adjustments; Windows compilation has passed, awaiting analyzer and Wine outcomes.
 Continuing full gate and focused XLL checks with environment-only cache/find adjustments; Windows compilation has passed, awaiting analyzer and Wine outcomes.
 All independent XLL build/analyzer steps pass. Wine could not create its server under read-only /run/user/1000, so I am retrying with a writable task-local XDG_RUNTIME_DIR; the full gate continues separately.
+Wine ignores the task-local runtime override and still requires creating a server directory under read-only /run/user/1000/wine. This prevents runtime replay and negative-path checks in this sandbox; compiler/analyzer checks pass. Full gate has advanced past the corrected environment-only Perl enumeration.
