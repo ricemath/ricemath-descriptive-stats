@@ -11,3 +11,4 @@ Focused standalone clang-tidy and cppcheck both pass with no project diagnostics
 - 2026-12-06T16:08:18Z launcher: no commit for 61 s; 335 s elapsed. Files changed so far: docs/worker-notes/demand-fab1c4365aec451f9c9c8aa97cf31ebd.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c, tools/gate.sh.
 Full gate remains active; focused XLL compiler and both static analyzers pass. Waiting for the gate to reach Windows builds and fixture replay before final verification.
 Full gate remains active; focused XLL compiler and both static analyzers pass. Waiting for the gate to reach Windows builds and fixture replay before final verification.
+Gate passed default/no_std Rust tests, docs, embedded build, and Go build/format checks, then staticcheck failed writing its cache outside the writable checkout. Rerunning with writable XDG and golangci-lint cache environment variables, with no configuration changes.
