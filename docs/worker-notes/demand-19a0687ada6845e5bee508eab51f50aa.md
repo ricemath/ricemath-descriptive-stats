@@ -6,3 +6,4 @@ Focused Ruff and lint standard checks pass with the unchanged baseline. The full
 The gate passed Rust workspace tests, no_std host tests, fixture replay report comparison, documentation and the microcontroller build. It is checking Go and the remaining binding surfaces; no additional failure has appeared.
 Go formatting, static analysis and race tests passed. The gate is still running its cross-build and binding checks; waiting for the final exit status before declaring the review criterion satisfied.
 The gate passed through Python (102 tests) but failed in Perl filename discovery: a discovered filename contained output-shortening text. Investigating the environment find shim; repository gate and binding sources remain unchanged.
+Confirmed the find wrapper inserts truncation text into its null-delimited output. Reran the unchanged gate with the wrapper directory excluded from the process PATH; Perl passed 15,580 assertions and MATLAB verification is running.
