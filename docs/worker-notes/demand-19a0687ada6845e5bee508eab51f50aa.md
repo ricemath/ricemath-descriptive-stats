@@ -12,3 +12,4 @@ Third gate run again passed through Python and Perl and reached MATLAB with an e
 MATLAB completed with zero failures, including 6,629 replay rows with zero differences. The XLL cross build passed and its static analysis is running; retained Ruff fixes remain the only source changes.
 XLL static analysis passed; Wine could not create its server directory under the read-only default runtime directory. Retrying the unchanged gate with XDG_RUNTIME_DIR set to a private task-local temporary folder as well.
 The final environment-adjusted gate rerun passed lint and Rust/Go/C/Wasm/Python checks again and is progressing through binding tests; waiting for Wine with the writable runtime directory.
+The runtime-adjusted rerun completed MATLAB with zero failures and is finishing XLL static analysis before Wine. No further repository changes were needed.
