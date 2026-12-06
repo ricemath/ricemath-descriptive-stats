@@ -128,7 +128,8 @@ static void test_spearman_test(HMODULE dll) {
     error(udf(&multi_x, &multi_y, 3, &multi_s), xlerrNum);
     error(udf(&multi_x, &multi_y, 0, &multi_short), xlerrNum);
 }
-#include "docs.c"
+/* Compile the document check through the gate's existing harness translation unit. */
+#include <../tests/docs.c>
 unsigned replay(HMODULE dll, const char *path);
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
