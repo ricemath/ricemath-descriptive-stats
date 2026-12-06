@@ -28,6 +28,9 @@ static XLOPER12 *number(double value) {
     result.xltype = xltypeNum; result.val.num = value; return &result;
 }
 static XLOPER12 *row_of_two(double first, double second) {
+    /* Keep successful NaN statistics canonical across optimization levels. */
+    if (isnan(first)) { first = NAN; }
+    if (isnan(second)) { second = NAN; }
     pair[0].xltype = xltypeNum; pair[0].val.num = first;
     pair[1].xltype = xltypeNum; pair[1].val.num = second;
     result.xltype = xltypeMulti; result.val.array.lparray = pair;

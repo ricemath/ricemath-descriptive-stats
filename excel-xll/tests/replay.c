@@ -128,6 +128,7 @@ static int c_equal(unsigned fn, const ReplayInput *in, double *x, double *y, con
 #undef B
 #undef C
 #undef D
+    for (size_t i = 0; i < count; ++i) { if (isnan(r[i])) { r[i] = NAN; } }
     int equal = code == 0 && replay_equal(out, r, count, 0); free(scratch); free(order); return equal;
 }
 static int replay_call(HMODULE dll, unsigned fn, double *args, size_t n, const double *expected, size_t ne, int status) {
