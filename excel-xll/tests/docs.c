@@ -1,5 +1,8 @@
 /* Given the XLL exports, keep the guide's function table and example observable. */
 #include "xll_abi.h"
+#include "docs.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -87,7 +90,7 @@ static unsigned doc_names(FILE *file) {
     }
     return 0;
 }
-static unsigned check_docs(HMODULE dll) {
+unsigned check_docs(HMODULE dll) {
     DocLines expected;
     if (!doc_example(dll, &expected)) { fprintf(stderr, "XLL document: example call failed\n"); return 1; }
     FILE *file = fopen("docs/excel-xll.md", "r");

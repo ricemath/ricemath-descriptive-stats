@@ -183,9 +183,9 @@ and cppcheck with `--platform=win64`, `--std=c11`,
 
 The native fixture-results generator supplies independent host core outputs.
 The wine harness checks all registrations, error paths, all f64 fixture rows
-and bit equality against the Windows C library. `tests/docs.c` is included
-by `tests/harness.c`, so the unchanged gate compiles and lints the document
-check too. It requires every registered ID exactly once in the function table
+and bit equality against the Windows C library. The gate compiles and lints
+`excel-xll/tests/docs.c` as a separate translation unit, linked into the harness
+with declarations in `excel-xll/tests/docs.h`. It requires every registered ID exactly once in the function table
 and compares the example block line by line, reporting the first differing
 line. The document path is relative to the repository root, where the gate
 runs. After the build, rerun the harness from that folder with:
