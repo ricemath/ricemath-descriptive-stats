@@ -34,17 +34,17 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
 | D1.3 | yes | src/float.rs lines 12 to 14: private `Sealed` implemented for f32 and f64 only (read); no compile-fail doctest, as src/ is outside the scope of FIX-4 |
 | D1.4 | yes | `every_function_runs_in_f32_and_f64` (tests/sverif.rs): all 36 functions called with f32 and f64 at every fresh row; f32 refuses only the exact sizes above the D3.11 limit |
 | D1.5 | yes | each of the 36 `pub fn` lines of the spec `signatures` fields occurs in src/*.rs after whitespace is made uniform (a script, 36 of 36) |
-| D1.6 | no | the 11 functions exist as `pub fn` in their modules, but src/lib.rs has no root `pub use` for them (F1) |
-| D1.7 | no | PLAN.md decision 10 lists correlation p-values, weighted quantiles and medians and the O(n log n) Kendall as "Not in 0.1"; the specs and code have them (F1) |
+| D1.6 | yes | recheck 1: src/lib.rs lines 67 to 78 re-export the 11 functions at the root (`pub use correlation::{kendall_tau_b_merge, pearson_test, spearman_test}` and others); F1 closed |
+| D1.7 | yes | recheck 1: PLAN.md decision 10 (lines 74 to 80) says release 0.1 has 36 functions and names the 11 later rows; F1 closed |
 | D1.8 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!' src/ capi/src wasm/src`: empty |
 | D1.9 | yes | `grep -L 'status: implemented' spec/*.yaml`: empty; 15 files |
-| D1.10 | SKIPPED | tools/check_specs.py runs in the gate; the 15 x 13 field count was not done here (F4) |
-| D1.11 | SKIPPED | fixture coverage per function not counted (F4) |
+| D1.10 | yes | recheck 1: a shell loop `grep -q "^$k:"` over the 13 field names for each of the 15 spec/*.yaml files prints 13 for each file (15 x 13) |
+| D1.11 | yes | recheck 1: `cut -f1` of values.tsv and values_f32.tsv: each of the 25 functions of D1.1 has rows in both; tests/data/ has f64 and f32 files for correlation_tests, hl_shift, kendall_merge, odds_ratio, weighted_quantile and weighted_variance (the 11 functions of D1.6) |
 | D1.12 | yes | src/types.rs unit test (line 150) round-trips 1..=9; doc example `from_number(10) == None` |
-| D1.13 | SKIPPED | enum variants not read one by one (F4) |
+| D1.13 | yes | recheck 1: src/types.rs `pub enum` lines: TieMethod Average, Min, Max, Dense, Ordinal; ZeroMethod Wilcox, Pratt, Zsplit; Alternative TwoSided, Less, Greater; Bias Biased, Corrected; Method Exact, Asymptotic (doc: "the normal approximation") under `#[non_exhaustive]` (line 120) |
 | D1.14 | yes | src/error.rs: `#[non_exhaustive]`, InvalidInput { name, reason }, NoValue { reason }, Display; test `display_names_the_argument` |
 | D1.15 | yes | src/lib.rs line 37 `no_std` without `std`, line 38 `forbid(unsafe_code)`; Cargo.toml `publish = false`, only `libm` |
-| D1.16 | SKIPPED | `cargo build --no-default-features` not run separately (F4) |
+| D1.16 | yes | recheck 1: `grep -rnE '\bVec\b\|\bBox\b\|\bString\b\|extern crate alloc' src/`: empty; `cargo build --offline --no-default-features`: Finished |
 | D2.1 | yes | `fresh_points_f64_route_o`: mean, 5 fresh rows within 16 eps scale (weighted_mean SKIPPED, F4) |
 | D2.2 | yes | variance (both Bias) 10 fresh rows within 16 eps scale; skewness, kurtosis, weighted_variance and route X SKIPPED (F4) |
 | D2.3 | yes | median 5 fresh rows route O; sort_values, rank and route X SKIPPED (F4) |
@@ -74,26 +74,26 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
 | D4.15, D4.16, D4.17, D4.18, D4.19 | yes | `weight_properties`, `limits`, `mad_identities`, `sort_idempotent`, `hodges_lehmann_symmetry` |
 | D4.20 | yes | `fresh_points_f32_against_f64` (as D2.23) |
 | D5.1 | yes | `grep -o 'rm_stats_[a-z0-9_]*(' capi/include/ricemath_stats.h`: a pair (f64, `_f32`) for each of the 36 functions, plus version, error_kind, error_kind_name |
-| D5.2, D5.3 | SKIPPED | C error codes and NULL calls not run here (F4) |
+| D5.2, D5.3 | yes | recheck 1: capi/tests/smoke.c (gate step "C library: C99 smoke test", also under ASan) checks the codes with the kind in the low byte (257 invalid input, 513 no value, 771 null pointer), `rm_stats_error_kind` and `rm_stats_error_kind_name` (lines 244 to 247), the detail field and reason, NULL out pointers of mean, pearson_test, fisher_exact, and zero-length calls of mean, median, wilcoxon |
 | D5.4 | yes | capi/tests/replay.rs and mutants_1_text.rs name all 72 `rm_stats_*` math symbols; the capi tests run in the gate |
 | D5.5 | yes | wasm/src/lib.rs `call` dispatches function numbers 0 to 35 (36 functions), generic over f32 and f64 |
-| D5.6, D5.7 | SKIPPED | Node scripts (wasm/tests/replay.mjs) not run separately (F4) |
+| D5.6, D5.7 | yes | recheck 1: the gate runs `node wasm/tests/replay.mjs` (tools/gate.sh line 266): each fixture row is replayed and a thrown `StatsError` must give the status (kind) and field (name) of the native build, with equal bits; the reason text is not compared |
 | D5.8 | yes | `grep -ho '^func [A-Z][A-Za-z]*' go/*.go`: all 36 names present |
-| D5.9 | SKIPPED | go/errors.go not exercised here; go has `TestErrors` (F4) |
+| D5.9 | yes | recheck 1: go/example_test.go line 78 `errors.Is(err, stats.ErrInvalidInput)`, line 80 `errors.As`; go/replay_test.go line 191 `errors.As` with the name; the gate runs `go vet ./...` and `go test -race ./...` |
 | D5.10 | yes | `grep -rn 'import "C"' go/`: empty; go/replay_test.go present |
 | D5.11 | yes | python/ricemath_stats/_functions.py builds `__all__ = list(FUNCTIONS)` from the `rm_stats_*` names |
 | D5.12, D5.13 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_error_classes_of_errors_module` (NaN input gives `InvalidInputError`, constant input gives `NoValueError`, f64 and `_f32`); `test_stub_names_equal_all` (`__init__.pyi` names equal `__all__`) |
 | D5.14 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_values_rows_within_bound` replays every row of values.tsv and values_f32.tsv within its route O and route X bound and prints the row count; tests/python_replay.rs runs it in `cargo test` when python3 with pytest is present (F3 fixed) |
-| D5.15 | SKIPPED | no cross-binding fresh point run (F4) |
+| D5.15 | SKIPPED | recheck 1: still no harness that passes one fresh point list to C, wasm, Go and Python; not in the file set of this row (F4) |
 | D5.16 | yes | no pyo3 folder on the base: absent, not checked |
 | D6.1 | yes | Cargo.toml line 35 `missing_docs = "deny"`; the gate builds |
-| D6.2 | no | the f32 rule line is missing from the function docs (F2) |
-| D6.3 | no | `grep -rniE 'round(s\|ed)? once\|number type\|in f64' src/scale.rs src/quantile.rs src/moments.rs`: empty (F2) |
-| D6.4 | SKIPPED | doctest count not taken (F4) |
+| D6.2 | yes | recheck 1: `grep -c '^/// Number type:' src/*.rs` gives 36 lines, equal to the `pub fn` count per file (correlation 6, fisher 3, location 4, mann_whitney 1, moments 8, order 3, quantile 6, scale 4, wilcoxon 1); F2 closed |
+| D6.3 | yes | recheck 1: src/scale.rs lines 87, 114, 157: "computes in `f64` and rounds once to `T` (decision D45)" for mad_normal, sn, qn; line 54 and the other files: "computes in the caller's type `T`"; F2 closed |
+| D6.4 | no | recheck 1: `cargo test --offline --doc`: `31 passed`, fewer than 36; no doc example before `pub fn` of kendall_tau_b_merge, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, hodges_lehmann_shift, weighted_quantile, weighted_quantile_sorted, weighted_median (F7) |
 | D6.5 | yes | `grep -n 'read:' spec/*.yaml \| grep -v 'read: none'`: empty |
-| D6.6 | no | PLAN.md decision 10 contradicts the 36 implemented functions (F1) |
+| D6.6 | yes | recheck 1: PLAN.md decision 10 names the 36 functions of release 0.1; F1 closed |
 | D6.7 | yes | `grep -rlE '/home/\|/data/' src docs spec README.md`: hits are only relative `../data/` fixture paths and the text of dod.md |
-| D7.1, D7.2 | SKIPPED | tools/check_fixtures.py runs in the gate; generator imports not read (F4) |
+| D7.1, D7.2 | yes | recheck 1: `grep -rnE 'ricemath\|subprocess\|cargo' tools/oracle/*.py`: only the docstrings of formulas.py and gen_fixtures.py (no import, no call); `python3 -I tools/check_fixtures.py`: `6 files match tests/fixtures/MANIFEST`, exit 0 |
 | D7.3 | yes | tests/common/mod.rs `check_value`: bound = `r.k * eps * r.scale` from the row |
 | D7.4 | yes | `grep -rn '#\[ignore' tests src capi wasm \| grep -vc '= "'`: 0 |
 | D7.5 | yes | tests/common/mod.rs `check_value` reads `r.k` and `r.scale` |
