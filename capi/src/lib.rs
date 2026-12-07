@@ -203,6 +203,13 @@ macro_rules! names {
 }
 macro_rules! export {
     ($doc:literal, $name:ident, $name32:ident, ($($p:ident: $kind:ident),*), $body:ident) => {
+        export!(@go $doc, $name, $name32, ($($p: $kind),*), $body, ($($p,)*));
+    };
+    // The body takes the C arguments as one tuple, then the parameter names.
+    ($doc:literal, $name:ident, $name32:ident, ($($p:ident: $kind:ident),*), tuple $body:ident) => {
+        export!(@go $doc, $name, $name32, ($($p: $kind),*), $body, (($($p,)*),));
+    };
+    (@go $doc:literal, $name:ident, $name32:ident, ($($p:ident: $kind:ident),*), $body:ident, ($($arg:tt)*)) => {
         #[doc = $doc]
         /// # Safety
         /// Nonnull pointers must be aligned and valid for their stated lengths or output type.
@@ -211,7 +218,7 @@ macro_rules! export {
         pub unsafe extern "C" fn $name($($p: abi!(f64, $kind),)* detail: *mut RmStatsErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 // SAFETY: nulls were checked; caller guarantees valid, distinct buffers.
-                unsafe { $body($($p,)* &[ $(names!($p, $kind)),* ]) }
+                unsafe { $body($($arg)* &[ $(names!($p, $kind)),* ]) }
             });
             // SAFETY: caller guarantees writable detail or null.
             unsafe { finish(result, detail) }
@@ -224,7 +231,7 @@ macro_rules! export {
         pub unsafe extern "C" fn $name32($($p: abi!(f32, $kind),)* detail: *mut RmStatsErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 // SAFETY: nulls were checked and the caller guarantees valid input slices.
-                unsafe { $body($($p,)* &[ $(names!($p, $kind)),* ]) }
+                unsafe { $body($($arg)* &[ $(names!($p, $kind)),* ]) }
             });
             // SAFETY: caller guarantees writable detail or null.
             unsafe { finish(result, detail) }
@@ -368,6 +375,13 @@ macro_rules! packed {
             unsafe { $helper($($arg,)* params) }
         }
     };
+    // The C arguments come as one tuple, from `export!` with `tuple`.
+    (tuple $name:ident, $helper:ident, ($($p:ident: $t:ty),*), ($($arg:expr),*)) => {
+        unsafe fn $name<T: Float>(($($p,)*): ($($t,)*), params: Params) -> Result<(), Fault> {
+            // SAFETY: forwards the export contract unchanged.
+            unsafe { $helper($($arg,)* params) }
+        }
+    };
 }
 use ricemath_stats::{Bias, Method, correlation as co, moments as mo};
 via!(pearson_r, pair, co::pearson, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
@@ -443,8 +457,8 @@ unsafe fn odds_interval<T: Float>(table: *const u64, confidence: T, a: i32, out:
     unsafe { put(out, RmStatsInterval { lower, upper }) };
     Ok(())
 }
-packed!(spearman_p, spearman_p_in, (x: *const T, xn: usize, y: *const T, yn: usize, a: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>), (In { p: x, n: xn }, In { p: y, n: yn }, a, Scratch { p: s, n: sn }, out));
-export!("Spearman correlation and p-value, both unitless.", rm_stats_spearman_test, rm_stats_spearman_test_f32, (x: input, x_len: len, y: input, y_len: len, alternative: option, scratch: scratch, scratch_len: len, out: output), spearman_p);
+packed!(tuple spearman_p, spearman_p_in, (x: *const T, xn: usize, y: *const T, yn: usize, a: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>), (In { p: x, n: xn }, In { p: y, n: yn }, a, Scratch { p: s, n: sn }, out));
+export!("Spearman correlation and p-value, both unitless.", rm_stats_spearman_test, rm_stats_spearman_test_f32, (x: input, x_len: len, y: input, y_len: len, alternative: option, scratch: scratch, scratch_len: len, out: output), tuple spearman_p);
 export!("Pearson correlation, unitless.", rm_stats_pearson, rm_stats_pearson_f32, (x: input, x_len: len, y: input, y_len: len, out: out), pearson_r);
 export!("Spearman rank correlation, unitless.", rm_stats_spearman, rm_stats_spearman_f32, (x: input, x_len: len, y: input, y_len: len, scratch: scratch, scratch_len: len, out: out), spearman_r);
 export!("Kendall tau-b, unitless.", rm_stats_kendall_tau_b, rm_stats_kendall_tau_b_f32, (x: input, x_len: len, y: input, y_len: len, out: out), kendall);
@@ -452,8 +466,8 @@ export!("Kendall tau-b by merge counting, unitless.", rm_stats_kendall_tau_b_mer
 export!("Fisher exact test of a 2 by 2 table: odds ratio and p-value.", rm_stats_fisher_exact, rm_stats_fisher_exact_f32, (table: table, alternative: option, out: output), fisher);
 export!("Conditional odds ratio of a 2 by 2 table, unitless.", rm_stats_fisher_conditional_odds_ratio, rm_stats_fisher_conditional_odds_ratio_f32, (table: table, out: out), odds_ratio);
 export!("Odds ratio interval of a 2 by 2 table, unitless.", rm_stats_fisher_odds_ratio_interval, rm_stats_fisher_odds_ratio_interval_f32, (table: table, confidence: scalar, alternative: option, out: pair), odds_interval);
-packed!(rank_sum, rank_sum_in, (x: *const T, xn: usize, y: *const T, yn: usize, a: i32, m: i32, c: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>), (In { p: x, n: xn }, In { p: y, n: yn }, [a, m, c], Scratch { p: s, n: sn }, out));
-export!("Mann-Whitney U statistic and p-value.", rm_stats_mann_whitney, rm_stats_mann_whitney_f32, (x: input, x_len: len, y: input, y_len: len, alternative: option, method: option, continuity: option, scratch: scratch, scratch_len: len, out: output), rank_sum);
+packed!(tuple rank_sum, rank_sum_in, (x: *const T, xn: usize, y: *const T, yn: usize, a: i32, m: i32, c: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>), (In { p: x, n: xn }, In { p: y, n: yn }, [a, m, c], Scratch { p: s, n: sn }, out));
+export!("Mann-Whitney U statistic and p-value.", rm_stats_mann_whitney, rm_stats_mann_whitney_f32, (x: input, x_len: len, y: input, y_len: len, alternative: option, method: option, continuity: option, scratch: scratch, scratch_len: len, out: output), tuple rank_sum);
 export!("Arithmetic mean, in the unit of the data.", rm_stats_mean, rm_stats_mean_f32, (data: input, data_len: len, out: out), mean);
 export!("Variance, in the squared unit of the data.", rm_stats_variance, rm_stats_variance_f32, (data: input, data_len: len, bias: option, out: out), variance);
 export!("Skewness, unitless.", rm_stats_skewness, rm_stats_skewness_f32, (data: input, data_len: len, bias: option, out: out), skewness);
@@ -627,8 +641,8 @@ export!("Median absolute deviation, in the unit of the data; sorts the data in p
 export!("Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place.", rm_stats_mad_normal, rm_stats_mad_normal_f32, (data: scratch, data_len: len, scratch: scratch, scratch_len: len, out: out), mad_normal_h);
 export!("Sn scale, in the unit of the data.", rm_stats_sn, rm_stats_sn_f32, (data: input, data_len: len, scratch: scratch, scratch_len: len, out: out), sn_h);
 export!("Qn scale, in the unit of the data.", rm_stats_qn, rm_stats_qn_f32, (data: input, data_len: len, scratch: scratch, scratch_len: len, out: out), qn_h);
-packed!(signed_rank, signed_rank_in, (d: *const T, n: usize, z: i32, a: i32, m: i32, c: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>), (In { p: d, n }, [z, a, m, c], Scratch { p: s, n: sn }, out));
-export!("Wilcoxon signed-rank statistic and p-value.", rm_stats_wilcoxon, rm_stats_wilcoxon_f32, (data: input, data_len: len, zero: option, alternative: option, method: option, continuity: option, scratch: scratch, scratch_len: len, out: output), signed_rank);
+packed!(tuple signed_rank, signed_rank_in, (d: *const T, n: usize, z: i32, a: i32, m: i32, c: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>), (In { p: d, n }, [z, a, m, c], Scratch { p: s, n: sn }, out));
+export!("Wilcoxon signed-rank statistic and p-value.", rm_stats_wilcoxon, rm_stats_wilcoxon_f32, (data: input, data_len: len, zero: option, alternative: option, method: option, continuity: option, scratch: scratch, scratch_len: len, out: output), tuple signed_rank);
 /// Extract the error kind from an encoded code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_stats_error_kind(code: i32) -> i32 {
