@@ -150,7 +150,12 @@ fn list<T: Num>(m: Module<'_, '_>, values: Vec<T>) -> Out {
 }
 
 /// One sample.
-fn one<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>, f: fn(&[T]) -> Result<T, Error>, params: Params) -> Out {
+fn one<T: Num>(
+    m: Module<'_, '_>,
+    d: Arg<'_, '_>,
+    f: fn(&[T]) -> Result<T, Error>,
+    params: Params,
+) -> Out {
     let d = vals::<T>(d)?;
     let r = m.py().detach(move || f(&d));
     float(m, r, params)
@@ -188,7 +193,13 @@ fn biased<T: Num>(
     params: Params,
 ) -> Out {
     let d = vals::<T>(d)?;
-    let bias = code(m, bias, &[Bias::Biased, Bias::Corrected], ("bias", NOT_A_CODE), params)?;
+    let bias = code(
+        m,
+        bias,
+        &[Bias::Biased, Bias::Corrected],
+        ("bias", NOT_A_CODE),
+        params,
+    )?;
     let r = m.py().detach(move || f(&d, bias));
     float(m, r, params)
 }
@@ -247,7 +258,16 @@ fn spearman_test<T: Num>(
     a: Arg<'_, '_>,
     s: Arg<'_, '_>,
 ) -> Out {
-    const P: Params = &["x", "x_len", "y", "y_len", "alternative", "scratch", "scratch_len", "out"];
+    const P: Params = &[
+        "x",
+        "x_len",
+        "y",
+        "y_len",
+        "alternative",
+        "scratch",
+        "scratch_len",
+        "out",
+    ];
     let (x, y, mut s) = (vals::<T>(x)?, vals::<T>(y)?, vals::<T>(s)?);
     let a = alternative(m, a, P)?;
     let r = m.py().detach(move || co::spearman_test(&x, &y, a, &mut s));
@@ -278,16 +298,25 @@ fn fisher_exact<T: Num>(m: Module<'_, '_>, t: Arg<'_, '_>, a: Arg<'_, '_>) -> Ou
 fn fisher_odds<T: Num>(m: Module<'_, '_>, t: Arg<'_, '_>) -> Out {
     const P: Params = &["table", "out"];
     let t = table(t)?;
-    let r = m.py().detach(move || fi::fisher_conditional_odds_ratio::<T>(t));
+    let r = m
+        .py()
+        .detach(move || fi::fisher_conditional_odds_ratio::<T>(t));
     float(m, r, P)
 }
 
 /// `fisher_odds_ratio_interval`: an `Interval` of the module.
-fn fisher_interval<T: Num>(m: Module<'_, '_>, t: Arg<'_, '_>, c: Arg<'_, '_>, a: Arg<'_, '_>) -> Out {
+fn fisher_interval<T: Num>(
+    m: Module<'_, '_>,
+    t: Arg<'_, '_>,
+    c: Arg<'_, '_>,
+    a: Arg<'_, '_>,
+) -> Out {
     const P: Params = &["table", "confidence", "alternative", "out"];
     let (t, c) = (table(t)?, scalar::<T>(c)?);
     let a = alternative(m, a, P)?;
-    let r = m.py().detach(move || fi::fisher_odds_ratio_interval(t, c, a));
+    let r = m
+        .py()
+        .detach(move || fi::fisher_odds_ratio_interval(t, c, a));
     let (lower, upper) = done(m, r, P)?;
     let (lower, upper): (f64, f64) = (lower.into(), upper.into());
     Ok(m.getattr("Interval")?.call1((lower, upper))?.unbind())
@@ -303,14 +332,24 @@ fn mann_whitney<T: Num>(
     s: Arg<'_, '_>,
 ) -> Out {
     const P: Params = &[
-        "x", "x_len", "y", "y_len", "alternative", "method", "continuity", "scratch", "scratch_len",
+        "x",
+        "x_len",
+        "y",
+        "y_len",
+        "alternative",
+        "method",
+        "continuity",
+        "scratch",
+        "scratch_len",
         "out",
     ];
     let (x, y, mut s) = (vals::<T>(x)?, vals::<T>(y)?, vals::<T>(s)?);
     let a = alternative(m, a, P)?;
     let me = code(m, me, &METHODS, ("method", NOT_A_CODE), P)?;
     let c = code(m, c, &[false, true], ("continuity", NOT_A_CODE), P)?;
-    let r = m.py().detach(move || mw::mann_whitney(&x, &y, a, me, c, &mut s));
+    let r = m
+        .py()
+        .detach(move || mw::mann_whitney(&x, &y, a, me, c, &mut s));
     test(m, r, P)
 }
 
@@ -334,8 +373,22 @@ fn median<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>) -> Out {
 }
 
 /// `rank`: the ranks, a new list of the length of `out`.
-fn rank<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>, me: Arg<'_, '_>, o: Arg<'_, '_>, out: Arg<'_, '_>) -> Out {
-    const P: Params = &["data", "data_len", "method", "order", "order_len", "out_len", "out"];
+fn rank<T: Num>(
+    m: Module<'_, '_>,
+    d: Arg<'_, '_>,
+    me: Arg<'_, '_>,
+    o: Arg<'_, '_>,
+    out: Arg<'_, '_>,
+) -> Out {
+    const P: Params = &[
+        "data",
+        "data_len",
+        "method",
+        "order",
+        "order_len",
+        "out_len",
+        "out",
+    ];
     let (d, mut o, mut out) = (vals::<T>(d)?, indices(o)?, vals::<T>(out)?);
     let ties = [
         TieMethod::Average,
@@ -345,7 +398,9 @@ fn rank<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>, me: Arg<'_, '_>, o: Arg<'_, '
         TieMethod::Ordinal,
     ];
     let me = code(m, me, &ties, ("method", NOT_A_CODE), P)?;
-    let (r, out) = m.py().detach(move || (od::rank(&d, me, &mut o, &mut out), out));
+    let (r, out) = m
+        .py()
+        .detach(move || (od::rank(&d, me, &mut o, &mut out), out));
     done(m, r, P)?;
     list(m, out)
 }
@@ -353,7 +408,11 @@ fn rank<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>, me: Arg<'_, '_>, o: Arg<'_, '
 // --- quantile ---
 
 /// `quantile` and `quantile_sorted`: the quantile of `p` of a kind code.
-fn quantile<T: Num>(m: Module<'_, '_>, (d, p, k): (Arg<'_, '_>, Arg<'_, '_>, Arg<'_, '_>), sorted: bool) -> Out {
+fn quantile<T: Num>(
+    m: Module<'_, '_>,
+    (d, p, k): (Arg<'_, '_>, Arg<'_, '_>, Arg<'_, '_>),
+    sorted: bool,
+) -> Out {
     const P: Params = &["data", "data_len", "p", "kind", "out"];
     const PS: Params = &["sorted", "sorted_len", "p", "kind", "out"];
     let params = if sorted { PS } else { P };
@@ -415,7 +474,14 @@ fn wilcoxon<T: Num>(
     s: Arg<'_, '_>,
 ) -> Out {
     const P: Params = &[
-        "data", "data_len", "zero", "alternative", "method", "continuity", "scratch", "scratch_len",
+        "data",
+        "data_len",
+        "zero",
+        "alternative",
+        "method",
+        "continuity",
+        "scratch",
+        "scratch_len",
         "out",
     ];
     let (d, mut s) = (vals::<T>(d)?, vals::<T>(s)?);
@@ -454,50 +520,285 @@ mod py {
     use super::*;
 
     // correlation
-    twins!(pearson_test, pearson_test_f32, m, (x, y, alternative), super::pearson_test::<T>(m, x, y, alternative));
-    twins!(spearman_test, spearman_test_f32, m, (x, y, alternative, scratch), super::spearman_test::<T>(m, (x, y), alternative, scratch));
-    twins!(pearson, pearson_f32, m, (x, y), pair::<T>(m, (x, y), co::pearson, XY));
-    twins!(spearman, spearman_f32, m, (x, y, scratch), pair_scratch::<T>(m, (x, y, scratch), co::spearman, XYS));
-    twins!(kendall_tau_b, kendall_tau_b_f32, m, (x, y), pair::<T>(m, (x, y), co::kendall_tau_b, XY));
-    twins!(kendall_tau_b_merge, kendall_tau_b_merge_f32, m, (x, y, scratch), pair_scratch::<T>(m, (x, y, scratch), co::kendall_tau_b_merge, XYS));
+    twins!(
+        pearson_test,
+        pearson_test_f32,
+        m,
+        (x, y, alternative),
+        super::pearson_test::<T>(m, x, y, alternative)
+    );
+    twins!(
+        spearman_test,
+        spearman_test_f32,
+        m,
+        (x, y, alternative, scratch),
+        super::spearman_test::<T>(m, (x, y), alternative, scratch)
+    );
+    twins!(
+        pearson,
+        pearson_f32,
+        m,
+        (x, y),
+        pair::<T>(m, (x, y), co::pearson, XY)
+    );
+    twins!(
+        spearman,
+        spearman_f32,
+        m,
+        (x, y, scratch),
+        pair_scratch::<T>(m, (x, y, scratch), co::spearman, XYS)
+    );
+    twins!(
+        kendall_tau_b,
+        kendall_tau_b_f32,
+        m,
+        (x, y),
+        pair::<T>(m, (x, y), co::kendall_tau_b, XY)
+    );
+    twins!(
+        kendall_tau_b_merge,
+        kendall_tau_b_merge_f32,
+        m,
+        (x, y, scratch),
+        pair_scratch::<T>(m, (x, y, scratch), co::kendall_tau_b_merge, XYS)
+    );
     // fisher
-    twins!(fisher_exact, fisher_exact_f32, m, (table, alternative), super::fisher_exact::<T>(m, table, alternative));
-    twins!(fisher_conditional_odds_ratio, fisher_conditional_odds_ratio_f32, m, (table), fisher_odds::<T>(m, table));
-    twins!(fisher_odds_ratio_interval, fisher_odds_ratio_interval_f32, m, (table, confidence, alternative), fisher_interval::<T>(m, table, confidence, alternative));
+    twins!(
+        fisher_exact,
+        fisher_exact_f32,
+        m,
+        (table, alternative),
+        super::fisher_exact::<T>(m, table, alternative)
+    );
+    twins!(
+        fisher_conditional_odds_ratio,
+        fisher_conditional_odds_ratio_f32,
+        m,
+        (table),
+        fisher_odds::<T>(m, table)
+    );
+    twins!(
+        fisher_odds_ratio_interval,
+        fisher_odds_ratio_interval_f32,
+        m,
+        (table, confidence, alternative),
+        fisher_interval::<T>(m, table, confidence, alternative)
+    );
     // mann_whitney
-    twins!(mann_whitney, mann_whitney_f32, m, (x, y, alternative, method, continuity, scratch), super::mann_whitney::<T>(m, (x, y), (alternative, method, continuity), scratch));
+    twins!(
+        mann_whitney,
+        mann_whitney_f32,
+        m,
+        (x, y, alternative, method, continuity, scratch),
+        super::mann_whitney::<T>(m, (x, y), (alternative, method, continuity), scratch)
+    );
     // moments
-    twins!(mean, mean_f32, m, (data), one::<T>(m, data, mo::mean, &["data", "data_len", "out"]));
-    twins!(variance, variance_f32, m, (data, bias), biased::<T>(m, (data, bias), mo::variance, &["data", "data_len", "bias", "out"]));
-    twins!(skewness, skewness_f32, m, (data, bias), biased::<T>(m, (data, bias), mo::skewness, &["data", "data_len", "bias", "out"]));
-    twins!(kurtosis, kurtosis_f32, m, (data, bias), biased::<T>(m, (data, bias), mo::kurtosis, &["data", "data_len", "bias", "out"]));
-    twins!(weighted_mean, weighted_mean_f32, m, (data, weights), pair::<T>(m, (data, weights), mo::weighted_mean, DW));
-    twins!(weighted_variance, weighted_variance_f32, m, (data, weights), pair::<T>(m, (data, weights), mo::weighted_variance, DW));
-    twins!(weighted_variance_frequency, weighted_variance_frequency_f32, m, (data, weights), pair::<T>(m, (data, weights), mo::weighted_variance_frequency, DW));
-    twins!(weighted_variance_reliability, weighted_variance_reliability_f32, m, (data, weights), pair::<T>(m, (data, weights), mo::weighted_variance_reliability, DW));
+    twins!(
+        mean,
+        mean_f32,
+        m,
+        (data),
+        one::<T>(m, data, mo::mean, &["data", "data_len", "out"])
+    );
+    twins!(
+        variance,
+        variance_f32,
+        m,
+        (data, bias),
+        biased::<T>(
+            m,
+            (data, bias),
+            mo::variance,
+            &["data", "data_len", "bias", "out"]
+        )
+    );
+    twins!(
+        skewness,
+        skewness_f32,
+        m,
+        (data, bias),
+        biased::<T>(
+            m,
+            (data, bias),
+            mo::skewness,
+            &["data", "data_len", "bias", "out"]
+        )
+    );
+    twins!(
+        kurtosis,
+        kurtosis_f32,
+        m,
+        (data, bias),
+        biased::<T>(
+            m,
+            (data, bias),
+            mo::kurtosis,
+            &["data", "data_len", "bias", "out"]
+        )
+    );
+    twins!(
+        weighted_mean,
+        weighted_mean_f32,
+        m,
+        (data, weights),
+        pair::<T>(m, (data, weights), mo::weighted_mean, DW)
+    );
+    twins!(
+        weighted_variance,
+        weighted_variance_f32,
+        m,
+        (data, weights),
+        pair::<T>(m, (data, weights), mo::weighted_variance, DW)
+    );
+    twins!(
+        weighted_variance_frequency,
+        weighted_variance_frequency_f32,
+        m,
+        (data, weights),
+        pair::<T>(m, (data, weights), mo::weighted_variance_frequency, DW)
+    );
+    twins!(
+        weighted_variance_reliability,
+        weighted_variance_reliability_f32,
+        m,
+        (data, weights),
+        pair::<T>(m, (data, weights), mo::weighted_variance_reliability, DW)
+    );
     // order
-    twins!(sort_values, sort_values_f32, m, (data), super::sort_values::<T>(m, data));
+    twins!(
+        sort_values,
+        sort_values_f32,
+        m,
+        (data),
+        super::sort_values::<T>(m, data)
+    );
     twins!(median, median_f32, m, (data), super::median::<T>(m, data));
-    twins!(rank, rank_f32, m, (data, method, order, out), super::rank::<T>(m, data, method, order, out));
+    twins!(
+        rank,
+        rank_f32,
+        m,
+        (data, method, order, out),
+        super::rank::<T>(m, data, method, order, out)
+    );
     // location
-    twins!(trimmed_mean, trimmed_mean_f32, m, (data, proportion), proportion::<T>(m, (data, proportion), lo::trimmed_mean, &["data", "data_len", "proportion", "out"]));
-    twins!(winsorized_mean, winsorized_mean_f32, m, (data, proportion), proportion::<T>(m, (data, proportion), lo::winsorized_mean, &["data", "data_len", "proportion", "out"]));
-    twins!(hodges_lehmann, hodges_lehmann_f32, m, (data, scratch), keep_scratch::<T>(m, (data, scratch), lo::hodges_lehmann, DS));
-    twins!(hodges_lehmann_shift, hodges_lehmann_shift_f32, m, (x, y, scratch), pair_scratch::<T>(m, (x, y, scratch), lo::hodges_lehmann_shift, XYS));
+    twins!(
+        trimmed_mean,
+        trimmed_mean_f32,
+        m,
+        (data, proportion),
+        proportion::<T>(
+            m,
+            (data, proportion),
+            lo::trimmed_mean,
+            &["data", "data_len", "proportion", "out"]
+        )
+    );
+    twins!(
+        winsorized_mean,
+        winsorized_mean_f32,
+        m,
+        (data, proportion),
+        proportion::<T>(
+            m,
+            (data, proportion),
+            lo::winsorized_mean,
+            &["data", "data_len", "proportion", "out"]
+        )
+    );
+    twins!(
+        hodges_lehmann,
+        hodges_lehmann_f32,
+        m,
+        (data, scratch),
+        keep_scratch::<T>(m, (data, scratch), lo::hodges_lehmann, DS)
+    );
+    twins!(
+        hodges_lehmann_shift,
+        hodges_lehmann_shift_f32,
+        m,
+        (x, y, scratch),
+        pair_scratch::<T>(m, (x, y, scratch), lo::hodges_lehmann_shift, XYS)
+    );
     // quantile
-    twins!(quantile, quantile_f32, m, (data, p, kind), super::quantile::<T>(m, (data, p, kind), false));
-    twins!(quantile_sorted, quantile_sorted_f32, m, (sorted, p, kind), super::quantile::<T>(m, (sorted, p, kind), true));
-    twins!(iqr, iqr_f32, m, (data, kind), super::iqr::<T>(m, data, kind));
-    twins!(weighted_quantile, weighted_quantile_f32, m, (data, weights, p), super::weighted_quantile::<T>(m, (data, weights, p), false));
-    twins!(weighted_quantile_sorted, weighted_quantile_sorted_f32, m, (sorted, weights, p), super::weighted_quantile::<T>(m, (sorted, weights, p), true));
-    twins!(weighted_median, weighted_median_f32, m, (data, weights), super::weighted_median::<T>(m, data, weights));
+    twins!(
+        quantile,
+        quantile_f32,
+        m,
+        (data, p, kind),
+        super::quantile::<T>(m, (data, p, kind), false)
+    );
+    twins!(
+        quantile_sorted,
+        quantile_sorted_f32,
+        m,
+        (sorted, p, kind),
+        super::quantile::<T>(m, (sorted, p, kind), true)
+    );
+    twins!(
+        iqr,
+        iqr_f32,
+        m,
+        (data, kind),
+        super::iqr::<T>(m, data, kind)
+    );
+    twins!(
+        weighted_quantile,
+        weighted_quantile_f32,
+        m,
+        (data, weights, p),
+        super::weighted_quantile::<T>(m, (data, weights, p), false)
+    );
+    twins!(
+        weighted_quantile_sorted,
+        weighted_quantile_sorted_f32,
+        m,
+        (sorted, weights, p),
+        super::weighted_quantile::<T>(m, (sorted, weights, p), true)
+    );
+    twins!(
+        weighted_median,
+        weighted_median_f32,
+        m,
+        (data, weights),
+        super::weighted_median::<T>(m, data, weights)
+    );
     // scale
-    twins!(mad, mad_f32, m, (data, scratch), edit_scratch::<T>(m, (data, scratch), sc::mad, DS));
-    twins!(mad_normal, mad_normal_f32, m, (data, scratch), edit_scratch::<T>(m, (data, scratch), sc::mad_normal, DS));
-    twins!(sn, sn_f32, m, (data, scratch), keep_scratch::<T>(m, (data, scratch), sc::sn, DS));
-    twins!(qn, qn_f32, m, (data, scratch), keep_scratch::<T>(m, (data, scratch), sc::qn, DS));
+    twins!(
+        mad,
+        mad_f32,
+        m,
+        (data, scratch),
+        edit_scratch::<T>(m, (data, scratch), sc::mad, DS)
+    );
+    twins!(
+        mad_normal,
+        mad_normal_f32,
+        m,
+        (data, scratch),
+        edit_scratch::<T>(m, (data, scratch), sc::mad_normal, DS)
+    );
+    twins!(
+        sn,
+        sn_f32,
+        m,
+        (data, scratch),
+        keep_scratch::<T>(m, (data, scratch), sc::sn, DS)
+    );
+    twins!(
+        qn,
+        qn_f32,
+        m,
+        (data, scratch),
+        keep_scratch::<T>(m, (data, scratch), sc::qn, DS)
+    );
     // wilcoxon
-    twins!(wilcoxon, wilcoxon_f32, m, (data, zero, alternative, method, continuity, scratch), super::wilcoxon::<T>(m, data, (zero, alternative, method, continuity), scratch));
+    twins!(
+        wilcoxon,
+        wilcoxon_f32,
+        m,
+        (data, zero, alternative, method, continuity, scratch),
+        super::wilcoxon::<T>(m, data, (zero, alternative, method, continuity), scratch)
+    );
 
     /// Adds every Python function to the module.
     pub(crate) fn add(module: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -505,22 +806,78 @@ mod py {
             ($($f:ident),* $(,)?) => { $(module.add_function(wrap_pyfunction!($f, module)?)?;)* };
         }
         add!(
-            pearson_test, pearson_test_f32, spearman_test, spearman_test_f32, pearson, pearson_f32,
-            spearman, spearman_f32, kendall_tau_b, kendall_tau_b_f32, kendall_tau_b_merge,
-            kendall_tau_b_merge_f32, fisher_exact, fisher_exact_f32, fisher_conditional_odds_ratio,
-            fisher_conditional_odds_ratio_f32, fisher_odds_ratio_interval,
-            fisher_odds_ratio_interval_f32, mann_whitney, mann_whitney_f32, mean, mean_f32,
-            variance, variance_f32, skewness, skewness_f32, kurtosis, kurtosis_f32, weighted_mean,
-            weighted_mean_f32, weighted_variance, weighted_variance_f32,
-            weighted_variance_frequency, weighted_variance_frequency_f32,
-            weighted_variance_reliability, weighted_variance_reliability_f32, sort_values,
-            sort_values_f32, median, median_f32, rank, rank_f32, trimmed_mean, trimmed_mean_f32,
-            winsorized_mean, winsorized_mean_f32, hodges_lehmann, hodges_lehmann_f32,
-            hodges_lehmann_shift, hodges_lehmann_shift_f32, quantile, quantile_f32,
-            quantile_sorted, quantile_sorted_f32, iqr, iqr_f32, weighted_quantile,
-            weighted_quantile_f32, weighted_quantile_sorted, weighted_quantile_sorted_f32,
-            weighted_median, weighted_median_f32, mad, mad_f32, mad_normal, mad_normal_f32, sn,
-            sn_f32, qn, qn_f32, wilcoxon, wilcoxon_f32,
+            pearson_test,
+            pearson_test_f32,
+            spearman_test,
+            spearman_test_f32,
+            pearson,
+            pearson_f32,
+            spearman,
+            spearman_f32,
+            kendall_tau_b,
+            kendall_tau_b_f32,
+            kendall_tau_b_merge,
+            kendall_tau_b_merge_f32,
+            fisher_exact,
+            fisher_exact_f32,
+            fisher_conditional_odds_ratio,
+            fisher_conditional_odds_ratio_f32,
+            fisher_odds_ratio_interval,
+            fisher_odds_ratio_interval_f32,
+            mann_whitney,
+            mann_whitney_f32,
+            mean,
+            mean_f32,
+            variance,
+            variance_f32,
+            skewness,
+            skewness_f32,
+            kurtosis,
+            kurtosis_f32,
+            weighted_mean,
+            weighted_mean_f32,
+            weighted_variance,
+            weighted_variance_f32,
+            weighted_variance_frequency,
+            weighted_variance_frequency_f32,
+            weighted_variance_reliability,
+            weighted_variance_reliability_f32,
+            sort_values,
+            sort_values_f32,
+            median,
+            median_f32,
+            rank,
+            rank_f32,
+            trimmed_mean,
+            trimmed_mean_f32,
+            winsorized_mean,
+            winsorized_mean_f32,
+            hodges_lehmann,
+            hodges_lehmann_f32,
+            hodges_lehmann_shift,
+            hodges_lehmann_shift_f32,
+            quantile,
+            quantile_f32,
+            quantile_sorted,
+            quantile_sorted_f32,
+            iqr,
+            iqr_f32,
+            weighted_quantile,
+            weighted_quantile_f32,
+            weighted_quantile_sorted,
+            weighted_quantile_sorted_f32,
+            weighted_median,
+            weighted_median_f32,
+            mad,
+            mad_f32,
+            mad_normal,
+            mad_normal_f32,
+            sn,
+            sn_f32,
+            qn,
+            qn_f32,
+            wilcoxon,
+            wilcoxon_f32,
         );
         Ok(())
     }
@@ -536,8 +893,12 @@ pub(crate) fn add_types(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let float = py.import("builtins")?.getattr("float")?;
     let frozen = PyDict::new(py);
     frozen.set_item("frozen", true)?;
-    for (name, fields) in [("TestResult", ["statistic", "p_value"]), ("Interval", ["lower", "upper"])] {
-        let fields: Vec<(&str, Bound<'_, PyAny>)> = fields.iter().map(|f| (*f, float.clone())).collect();
+    for (name, fields) in [
+        ("TestResult", ["statistic", "p_value"]),
+        ("Interval", ["lower", "upper"]),
+    ] {
+        let fields: Vec<(&str, Bound<'_, PyAny>)> =
+            fields.iter().map(|f| (*f, float.clone())).collect();
         let class = make.call((name, fields), Some(&frozen))?;
         class.setattr("__module__", "pyrmstats._native_pyo3")?;
         module.add(name, class)?;
