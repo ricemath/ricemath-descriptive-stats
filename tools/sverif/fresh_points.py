@@ -142,13 +142,14 @@ def correlation_tests(x: list[float], y: list[float], alt: int) -> list[Row]:
     """pearson_test and spearman_test by the formulas of gen_correlation_tests."""
     rows: list[Row] = []
     name = gen.ALTS[alt]
+    size = len(x)
     for fun in ("pearson_test", "spearman_test"):
         rx, ry = ([float(v) for v in formulas.rank_o(formulas.exact(z), "average")]
                   for z in (x, y)) if fun == "spearman_test" else (x, y)
         r, sr = ctests.coefficient(rx, ry)
         sr = abs(r) if fun == "spearman_test" else sr
         p = mp.mpf(ctests.tail(r, len(x), name))
-        der = mp.diff(lambda v, m=len(x): ctests.tail(v, m, name), r)
+        der = mp.diff(lambda v: ctests.tail(v, size, name), r)
         rows.append((fun, x, y, [float(alt)], "statistic", r, sr, 64))
         rows.append((fun, x, y, [float(alt)], "p_value", p, abs(p) + abs(der) * sr, 64))
     return rows
