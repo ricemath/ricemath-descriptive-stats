@@ -257,6 +257,36 @@ unsafe fn view_mut<'a, T>(p: *mut T, n: usize) -> &'a mut [T] {
     // SAFETY: the export contract: nonnull, valid for n values, not aliased.
     unsafe { core::slice::from_raw_parts_mut(p, n) }
 }
+/// A C input slice: a pointer and its length in values.
+#[derive(Clone, Copy)]
+struct In<T> {
+    /// First value; nonnull by the export contract.
+    p: *const T,
+    /// Number of values.
+    n: usize,
+}
+impl<T> In<T> {
+    /// The slice of the pointer and length.
+    unsafe fn get<'a>(self) -> &'a [T] {
+        // SAFETY: the export contract: nonnull, valid for n values.
+        unsafe { view(self.p, self.n) }
+    }
+}
+/// A C scratch slice: a writable pointer and its length in values.
+#[derive(Clone, Copy)]
+struct Scratch<T> {
+    /// First value; nonnull by the export contract.
+    p: *mut T,
+    /// Number of values.
+    n: usize,
+}
+impl<T> Scratch<T> {
+    /// The writable slice of the pointer and length.
+    unsafe fn get<'a>(self) -> &'a mut [T] {
+        // SAFETY: the export contract: nonnull, valid for n values, not aliased.
+        unsafe { view_mut(self.p, self.n) }
+    }
+}
 fn choice<E: Copy>(v: i32, all: &[E], name: &'static str, params: Params) -> Result<E, Fault> {
     let at = params.iter().position(|n| n.contains(&name));
     usize::try_from(v)
@@ -293,12 +323,11 @@ unsafe fn pair<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, out: *m
     Ok(())
 }
 #[rustfmt::skip]
-#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
-unsafe fn pair_scratch<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T, f: ScratchFn<T>, params: Params) -> Result<(), Fault> {
+unsafe fn pair_scratch<T: Float>(x: In<T>, y: In<T>, s: Scratch<T>, out: *mut T, f: ScratchFn<T>, params: Params) -> Result<(), Fault> {
     // SAFETY: the export contract.
-    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    let (x, y) = (unsafe { x.get() }, unsafe { y.get() });
     // SAFETY: the export contract.
-    let s = unsafe { view_mut(s, sn) };
+    let s = unsafe { s.get() };
     let v = f(x, y, s).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
     unsafe { put(out, v) };
