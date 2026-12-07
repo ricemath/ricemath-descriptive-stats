@@ -179,8 +179,6 @@ def test_fixture_rows_replay() -> None:
 
 def pyo3_module() -> ModuleType:
     """Return the pyo3 module: the one of the installed wheel, else the one the gate built."""
-    if stats._native_pyo3 is not None:
-        return stats._native_pyo3
     return _native()
 
 
