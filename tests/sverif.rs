@@ -13,8 +13,8 @@ use std::path::PathBuf;
 
 use ricemath_stats::correlation::kendall_tau_b_merge;
 use ricemath_stats::{
-    hodges_lehmann, kendall_tau_b, kurtosis, mad, mean, median, pearson, quantile, rank,
-    skewness, spearman, variance, Bias, Error, Float, QuantileType, TieMethod,
+    Bias, Error, Float, QuantileType, TieMethod, hodges_lehmann, kendall_tau_b, kurtosis, mad,
+    mean, median, pearson, quantile, rank, skewness, spearman, variance,
 };
 
 /// One row of the fresh points file.
@@ -30,11 +30,15 @@ fn list(field: &str) -> Vec<f64> {
     if field == "-" {
         return Vec::new();
     }
-    field.split(',').map(|v| v.parse().expect("a number")).collect()
+    field
+        .split(',')
+        .map(|v| v.parse().expect("a number"))
+        .collect()
 }
 
 fn fresh() -> Vec<Fresh> {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/sverif/generated/fresh_points.tsv");
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/sverif/generated/fresh_points.tsv");
     let text = fs::read_to_string(path).expect("run tools/sverif/fresh_points.py");
     text.lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
@@ -59,7 +63,14 @@ fn call<T: Float>(r: &Fresh) -> Result<T, Error> {
     let mut scratch = vec![T::ZERO; n * (n + 1) / 2 + 2 * n];
     match r.function.as_str() {
         "mean" => mean(&x),
-        "variance" => variance(&x, if r.arg == "0" { Bias::Biased } else { Bias::Corrected }),
+        "variance" => variance(
+            &x,
+            if r.arg == "0" {
+                Bias::Biased
+            } else {
+                Bias::Corrected
+            },
+        ),
         "median" => median(&mut x.clone()),
         "quantile" => {
             let (p, k) = r.arg.split_once('/').expect("p/kind");
@@ -96,7 +107,10 @@ fn fresh_points_f64_route_o() {
         let got = call::<f64>(r);
         let ok = matches!(got, Ok(v) if (v - r.oracle).abs() <= k * f64::EPSILON * s);
         if !ok {
-            bad.push(format!("{} {:?} {}: got {got:?}, oracle {:e}", r.function, r.x, r.arg, r.oracle));
+            bad.push(format!(
+                "{} {:?} {}: got {got:?}, oracle {:e}",
+                r.function, r.x, r.arg, r.oracle
+            ));
         }
     }
     assert!(bad.is_empty(), "failed rows:\n{}", bad.join("\n"));
@@ -108,12 +122,21 @@ fn fresh_points_f32_against_f64() {
     let mut bad = Vec::new();
     for r in fresh() {
         let round = |v: &Vec<f64>| v.iter().map(|&a| f64::from(a as f32)).collect::<Vec<f64>>();
-        let rr = Fresh { function: r.function.clone(), x: round(&r.x), y: round(&r.y), arg: r.arg.clone(), oracle: r.oracle };
+        let rr = Fresh {
+            function: r.function.clone(),
+            x: round(&r.x),
+            y: round(&r.y),
+            arg: r.arg.clone(),
+            oracle: r.oracle,
+        };
         let (_, s) = scale(&rr);
         let (a, b) = (call::<f32>(&rr), call::<f64>(&rr));
         let ok = matches!((a, b), (Ok(a), Ok(b)) if (f64::from(a) - b).abs() <= 16.0 * f64::from(f32::EPSILON) * s);
         if !ok {
-            bad.push(format!("{} {:?} {}: f32 {a:?}, f64 {b:?}", rr.function, rr.x, rr.arg));
+            bad.push(format!(
+                "{} {:?} {}: f32 {a:?}, f64 {b:?}",
+                rr.function, rr.x, rr.arg
+            ));
         }
     }
     assert!(bad.is_empty(), "failed rows:\n{}", bad.join("\n"));
@@ -145,10 +168,19 @@ fn signed_zeros_are_ties() {
 fn constant_input_gives_no_value() {
     let c = [1.0; 4];
     let mut s = [0.0; 16];
-    assert!(matches!(skewness(&c, Bias::Biased), Err(Error::NoValue { .. })));
-    assert!(matches!(kurtosis(&c, Bias::Biased), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        skewness(&c, Bias::Biased),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        kurtosis(&c, Bias::Biased),
+        Err(Error::NoValue { .. })
+    ));
     assert!(matches!(pearson(&c, &c), Err(Error::NoValue { .. })));
-    assert!(matches!(spearman(&c, &c, &mut s), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        spearman(&c, &c, &mut s),
+        Err(Error::NoValue { .. })
+    ));
     assert!(matches!(kendall_tau_b(&c, &c), Err(Error::NoValue { .. })));
 }
 
