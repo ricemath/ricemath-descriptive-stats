@@ -185,6 +185,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         let bases = PyTuple::new(py, [stats_error.clone(), builtins.getattr(second)?])?;
         make_class(module, name, &bases, "")?;
     }
+    module.add("__version__", ricemath_stats::VERSION)?;
     functions::add_types(module)?;
     functions::add(module)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
