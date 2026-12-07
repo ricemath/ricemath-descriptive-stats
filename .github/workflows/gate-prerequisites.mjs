@@ -269,3 +269,92 @@ test('CI runs setup, prerequisite tests and the project gate for pushes and pull
   const pinned = runPin(null);
   assert.equal(pinned.status, 0, `${pinned.stdout}${pinned.stderr}`);
 });
+
+function packageList() {
+  // The files of this repository that the include list of Cargo.toml packs, as cargo lists them.
+  const list = ['.cargo_vcs_info.json', 'Cargo.lock', 'Cargo.toml', 'Cargo.toml.orig', 'README.md',
+    'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE', 'PROVENANCE.md', 'CHANGELOG.md', 'CITATION.cff'];
+  for (const folder of ['src', 'tests', 'examples']) {
+    for (const name of readdirSync(join(repo, folder), { recursive: true })) {
+      const path = `${folder}/${name}`;
+      if (statSync(join(repo, path)).isFile()) list.push(path);
+    }
+  }
+  return list;
+}
+
+function runPackage(cargoBody) {
+  const source = readFileSync(gate, 'utf8');
+  const start = source.indexOf('# package-check: start\n');
+  const end = source.indexOf('# package-check: end');
+  assert.ok(start !== -1 && end > start, 'package gate step must exist');
+  const root = mkdtempSync(join(tmpdir(), 'stats-package-'));
+  try {
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    writeStub(bin, 'cargo', cargoBody);
+    return spawnSync('/bin/bash', ['-c', source.slice(start, end)], {
+      cwd: repo,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+      timeout: 30000,
+    });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function listStub(list) {
+  return `cat <<'LIST'\n${list.join('\n')}\nLIST`;
+}
+
+test('the package list of this repository passes and prints the count and size', () => {
+  const list = packageList();
+  const result = runPackage(listStub(list));
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`);
+  assert.match(result.stdout, new RegExp(`^crates\\.io package: ok, ${list.length} files, archive \\d+ bytes$`, 'm'));
+});
+
+test('an extra path in the package list fails and the message names it', () => {
+  const result = runPackage(listStub([...packageList(), 'tools/gate.sh']));
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+  assert.match(result.stderr, /path not allowed in the package: tools\/gate\.sh/);
+});
+
+test('a package list without LICENSE-MIT fails', () => {
+  const result = runPackage(listStub(packageList().filter((path) => path !== 'LICENSE-MIT')));
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+  assert.match(result.stderr, /required path missing from the package: LICENSE-MIT/);
+});
+
+test('a failing cargo package fails the package step', () => {
+  const result = runPackage('exit 1');
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+  assert.match(result.stderr, /cargo package --list failed/);
+});
+
+test('the release workflow runs on v tags, gates first and publishes by trusted publishing', () => {
+  const source = readFileSync(join(repo, '.github/workflows/release.yml'), 'utf8');
+  assert.match(source, /^name: release$/m);
+  assert.match(source, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
+  assert.doesNotMatch(source, /pull_request|workflow_dispatch|schedule|branches/);
+  assert.doesNotMatch(source, /secrets\./);
+  assert.equal(source.match(/id-token: write/g).length, 1);
+  const publish = source.slice(source.indexOf('\n  publish-crate:\n'));
+  const check = source.slice(source.indexOf('\n  check:\n'), source.indexOf('\n  publish-crate:\n'));
+  assert.ok(check.length > 0 && publish.length > 0, 'jobs check and publish-crate must exist');
+  assert.match(publish, /id-token: write/);
+  assert.match(publish, /^    needs: check$/m);
+  assert.match(publish, /^    environment: crates-io$/m);
+  assert.match(check, /run: nice -n 10 tools\/gate\.sh/);
+  assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  assert.match(check, /run: cargo publish --dry-run --locked/);
+  assert.match(publish, /id: exists/);
+  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
+  assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  for (const line of source.split('\n').filter((text) => /^\s*-?\s*uses:/.test(text))) {
+    assert.match(line, /@[0-9a-f]{40} # v\S+$/, line);
+  }
+});
