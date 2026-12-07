@@ -233,6 +233,16 @@ fn interpolate<T: Float>(a: T, b: T, gamma: T) -> T {
 /// [`Error::InvalidInput`] `"data"` for empty or nonfinite data or an inexact length;
 /// `"weights"` for unequal lengths, negative or nonfinite weights, or a sum that is
 /// nonpositive or nonfinite; `"p"` for a nonfinite probability or one outside `[0, 1]`.
+///
+/// # Example
+///
+/// ```
+/// let (mut data, mut weights) = ([3.0_f64, 1.0, 2.0], [1.0, 1.0, 2.0]);
+/// // Sorted weights 1, 2, 1: the cumulative weight 3 is the first at least 0.5 * 4.
+/// let q = ricemath_stats::quantile::weighted_quantile(&mut data, &mut weights, 0.5);
+/// assert_eq!(q, Ok(2.0));
+/// assert_eq!((data, weights), ([1.0, 2.0, 3.0], [1.0, 2.0, 1.0]));
+/// ```
 pub fn weighted_quantile<T: Float>(data: &mut [T], weights: &mut [T], p: T) -> Result<T, Error> {
     check_data("data", data, 1)?;
     check_weights(data, weights)?;
@@ -262,6 +272,16 @@ pub fn weighted_quantile<T: Float>(data: &mut [T], weights: &mut [T], p: T) -> R
 /// # Errors
 ///
 /// Same as [`weighted_quantile`], with `"data"` also for data not sorted ascending.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_stats::quantile::weighted_quantile_sorted;
+/// // The cumulative weight 1 equals 0.5 * 2 exactly, so the first value is selected.
+/// assert_eq!(weighted_quantile_sorted(&[1.0_f64, 2.0, 3.0], &[1.0, 0.0, 1.0], 0.5), Ok(1.0));
+/// // A zero weight is never selected, also at `p = 1`.
+/// assert_eq!(weighted_quantile_sorted(&[1.0_f64, 2.0, 3.0], &[1.0, 1.0, 0.0], 1.0), Ok(2.0));
+/// ```
 pub fn weighted_quantile_sorted<T: Float>(sorted: &[T], weights: &[T], p: T) -> Result<T, Error> {
     check_data("data", sorted, 1)?;
     check_sorted("data", sorted)?;
@@ -294,6 +314,14 @@ pub fn weighted_quantile_sorted<T: Float>(sorted: &[T], weights: &[T], p: T) -> 
 /// # Errors
 ///
 /// Same data and weight errors as [`weighted_quantile`].
+///
+/// # Example
+///
+/// ```
+/// let (mut data, mut weights) = ([3.0_f64, 1.0, 2.0], [1.0, 1.0, 2.0]);
+/// let m = ricemath_stats::quantile::weighted_median(&mut data, &mut weights);
+/// assert_eq!(m, Ok(2.0));
+/// ```
 pub fn weighted_median<T: Float>(data: &mut [T], weights: &mut [T]) -> Result<T, Error> {
     weighted_quantile(data, weights, T::HALF)
 }
