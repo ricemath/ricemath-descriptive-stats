@@ -247,7 +247,8 @@ fn fisher_exact_test_block_1() -> Result<(), ricemath_descriptive_stats::Error> 
 
 // Given the correlation page, when its block runs, then its assertions pass.
 #[test]
-fn pearson_spearman_kendall_correlations_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
+fn pearson_spearman_kendall_correlations_block_1() -> Result<(), ricemath_descriptive_stats::Error>
+{
     use ricemath_descriptive_stats::{kendall_tau_b, pearson, spearman};
     let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
     let y = [1.0_f64, 4.0, 9.0, 16.0, 25.0];
