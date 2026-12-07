@@ -338,10 +338,16 @@ diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python: pyo3 package python/pyo3 (own workspace): fmt, clippy, build"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline $J --release --manifest-path python/pyo3/Cargo.toml
+PYO3_LIB="$PWD/python/pyo3/target/release/lib_native_pyo3.so"
+test -f "$PYO3_LIB" || fail "pyo3 step: $PYO3_LIB was not built"
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_PYO3_LIB="$PYO3_LIB" RICEMATH_STATS_LIB="$PWD/target/release/libricemath_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build, install and replay"
 # Named steps never skip a missing tool (gate-prerequisites.mjs), so setuptools and wheel are required.
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
