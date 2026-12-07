@@ -194,8 +194,7 @@ def test_values_rows_within_bound(name: str, capsys: pytest.CaptureFixture[str])
 
 
 def test_error_classes_of_errors_module() -> None:
-    """Given a NaN input and a constant input, when the functions are called, then the
-    InvalidInputError and NoValueError classes of _errors.py are raised."""
+    """Given NaN and constant inputs, then InvalidInputError and NoValueError are raised."""
     constant = [2.5, 2.5, 2.5, 2.5]
     for suffix in ("", "_f32"):
         with pytest.raises(_errors.InvalidInputError) as invalid:
