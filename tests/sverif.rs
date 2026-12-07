@@ -1247,8 +1247,9 @@ fn fresh_properties() {
 /// under the positive affine map v -> 2 v + 3 of either argument, within 64 eps.
 #[test]
 fn fresh_correlation_symmetry_and_affine_maps() {
+    type Corr = fn(&[f64], &[f64]) -> Result<f64, Error>;
     let tol = 64.0 * f64::EPSILON;
-    let funcs: [(&str, fn(&[f64], &[f64]) -> Result<f64, Error>); 3] = [
+    let funcs: [(&str, Corr); 3] = [
         ("pearson", pearson),
         ("spearman", |x, y| {
             spearman(x, y, &mut vec![0.0; 8 * x.len()])
@@ -1280,8 +1281,8 @@ fn fresh_correlation_symmetry_and_affine_maps() {
 }
 
 /// D4.14 weighted part (recheck 2): equal weights w give the biased variance; integer weights
-/// give the variance of the repeated data (biased for weighted_variance, corrected for
-/// weighted_variance_frequency). Bound: 256 eps times (variance + mean^2).
+/// give the variance of the repeated data (biased for `weighted_variance`, corrected for
+/// `weighted_variance_frequency`). Bound: 256 eps times (variance + mean^2).
 #[test]
 fn fresh_weighted_variance_relations() {
     for r in rows_of("variance") {
@@ -1302,7 +1303,7 @@ fn fresh_weighted_variance_relations() {
         let rep: Vec<f64> = x
             .iter()
             .zip(&counts)
-            .flat_map(|(&v, &c)| std::iter::repeat_n(v, c))
+            .flat_map(|(&v, &c)| core::iter::repeat_n(v, c))
             .collect();
         let rb = variance(&rep, Bias::Biased).expect("repeated biased");
         let rc = variance(&rep, Bias::Corrected).expect("repeated corrected");
