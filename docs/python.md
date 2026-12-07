@@ -42,7 +42,7 @@ layer loads the library in this search order: `RICEMATH_STATS_LIB`, then `_lib/`
 next to `_native.py`, then the repository's `target/release/`. To build the wheel
 from a checkout, first copy the C library of `cargo build --release -p
 ricemath-stats-capi` into `python/pyrmstats/_lib/`, then run
-`maturin build --release --out target/wheels -m python/pyproject.toml`
+`maturin build --release --out ../target/wheels` in `python/`
 (`tools/gate.sh` does both steps).
 
 ## Setup
