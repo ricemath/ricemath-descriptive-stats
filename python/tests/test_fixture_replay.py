@@ -96,7 +96,10 @@ def to_f32(value: float) -> float:
 
 
 def call_arguments(
-    function: Callable[..., object], row: Row, samples: dict[str, list[float]], suffix: str
+    function: Callable[..., object],
+    row: Row,
+    samples: dict[str, list[float]],
+    suffix: str,
 ) -> dict[str, object]:
     """Map the slices and a1 .. a5 of a row to the parameters of the Python function."""
     slices = [[] if s == "empty" else samples[s].copy() for s in row.samples]
@@ -107,7 +110,10 @@ def call_arguments(
         if name == "table":
             counts = [to_f32(v) if suffix else v for v in args[:4]]
             del args[:4]
-            arguments[name] = [[int(counts[0]), int(counts[1])], [int(counts[2]), int(counts[3])]]
+            arguments[name] = [
+                [int(counts[0]), int(counts[1])],
+                [int(counts[2]), int(counts[3])],
+            ]
         elif name == "scratch":
             # More than the largest workspace of any replayed algorithm.
             arguments[name] = [0.0] * (size * size + 3 * size + 8)

@@ -1,9 +1,34 @@
-"""Statistics through the C ABI; inputs are copied and f32 twins round to single precision."""
+"""Statistics through the pyo3 module when present, else through the C ABI with ctypes.
 
-from . import _errors, _functions, _native
+Inputs are copied and f32 twins round to single precision.
+"""
+
+import importlib
+from types import ModuleType
 
 _types = {"TestResult", "Interval", "Alternative", "Bias", "Method"}
-for _module in (_native, _errors, _functions):
-    globals().update({n: v for n, v in vars(_module).items() if n.endswith("Error") or n in _types})
-globals().update(_functions.FUNCTIONS, __all__=_functions.__all__)
-__version__ = _native.LIB.rm_stats_version().decode()
+
+
+def _pyo3() -> ModuleType | None:
+    """Return the pyo3 module, or None when it is absent or hidden from import."""
+    try:
+        return importlib.import_module(__name__ + "._native_pyo3")
+    except ImportError:
+        return None
+
+
+_native_pyo3 = _pyo3()
+if _native_pyo3 is not None:
+    _public = [n for n in vars(_native_pyo3) if not n.startswith("_")]
+    _names = [n for n in _public if n not in _types and not n.endswith("Error")]
+    globals().update({n: getattr(_native_pyo3, n) for n in _public}, __all__=_names)
+    __version__ = _native_pyo3.__version__
+else:
+    from . import _errors, _functions, _native
+
+    for _module in (_native, _errors, _functions):
+        globals().update(
+            {n: v for n, v in vars(_module).items() if n.endswith("Error") or n in _types}
+        )
+    globals().update(_functions.FUNCTIONS, __all__=_functions.__all__)
+    __version__ = _native.LIB.rm_stats_version().decode()

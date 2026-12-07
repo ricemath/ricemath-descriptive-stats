@@ -94,7 +94,10 @@ def test_interface() -> None:
         assert list(inspect.signature(function).parameters) == sigs[name]
     for name, (result, params) in _native.PROTOTYPES.items():
         function = getattr(_native.LIB, name)
-        assert (function.restype, function.argtypes) == (result, [kind for _, kind in params])
+        assert (function.restype, function.argtypes) == (
+            result,
+            [kind for _, kind in params],
+        )
     assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
 

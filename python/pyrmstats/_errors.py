@@ -28,5 +28,11 @@ UnknownError = type("UnknownError", (StatsError, ArithmeticError), {})
 def check(code: int, detail: ErrorDetail) -> None:
     """Raise the corresponding error for a nonzero C status."""
     if code:
-        classes = [InvalidInputError, NoValueError, NullPointerError, PanicError, UnknownError]
+        classes = [
+            InvalidInputError,
+            NoValueError,
+            NullPointerError,
+            PanicError,
+            UnknownError,
+        ]
         raise classes[(code & 255) - 1 if 1 <= code & 255 <= 5 else 4](code, detail)
