@@ -92,10 +92,10 @@ def main() -> None:
     data = rows()
     head = [f"# generator: {SELF} {VERSION}; date {args.date}",
             f"# file: buffer length rows (scratch, order, out); {len(data)} rows",
-            "# x, y: samples of samples.tsv (y empty for one slice); length: the buffer "
-            "length; the other buffers of the call have their needed length; "
-            "mann_whitney and wilcoxon: two-sided, asymptotic, no continuity; "
-            "rank: average ties; error: - (a value) or InvalidInput:<buffer>",
+            ("# x, y: samples of samples.tsv (y empty for one slice); length: the buffer "
+             "length; the other buffers of the call have their needed length; "
+             "mann_whitney and wilcoxon: two-sided, asymptotic, no continuity; "
+             "rank: average ties; error: - (a value) or InvalidInput:<buffer>"),
             COLUMNS]
     (FIX / NAME).write_text("\n".join(head + data) + "\n", encoding="utf-8")
     update_manifest([(FIX / NAME, len(data)), (ROOT / SELF, 0)])
