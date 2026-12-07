@@ -59,7 +59,7 @@ class PlatformWheel(bdist_wheel):
 
 
 BUILD.mkdir(parents=True, exist_ok=True)
-# pyproject.toml names the licence files of the repository root; python/.gitignore ignores the copies.
+# Copy the root licence files that pyproject.toml names; python/.gitignore ignores the copies.
 for licence in ("LICENSE-MIT", "LICENSE-APACHE"):
     if (ROOT / licence).is_file():
         shutil.copyfile(ROOT / licence, HERE / licence)
