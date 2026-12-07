@@ -7,3 +7,4 @@ of docs/sverif/report.md with yes/no plus evidence. Failing tests become #[ignor
 - 2026-12-07T10:06:22Z launcher: no commit for 60 s; 245 s elapsed. Files changed so far: docs/worker-notes/demand-4ff4e73881ce45b08ad7e6a911fcb8ef.md, tools/sverif/fresh_points.py.
 - 2026-12-07T10:07:23Z launcher: no commit for 60 s; 306 s elapsed. Files changed so far: docs/worker-notes/demand-4ff4e73881ce45b08ad7e6a911fcb8ef.md, tools/sverif/fresh_points.py.
 - 2026-12-07T10:08:27Z launcher: no commit for 61 s; 370 s elapsed. Files changed so far: docs/worker-notes/demand-4ff4e73881ce45b08ad7e6a911fcb8ef.md, tools/sverif/fresh_points.py.
+- 2026-12-07T10:10:29Z launcher: no commit for 60 s; 492 s elapsed. Files changed so far: docs/worker-notes/demand-4ff4e73881ce45b08ad7e6a911fcb8ef.md, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
