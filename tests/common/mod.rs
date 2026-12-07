@@ -96,7 +96,8 @@ fn num(field: &str) -> f64 {
     field.parse().unwrap_or(f64::NAN)
 }
 
-fn read(name: &str) -> String {
+/// The text of the fixture file `tests/fixtures/<name>`; panics when it is missing or empty.
+pub(crate) fn read(name: &str) -> String {
     let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
         .iter()
         .collect();
@@ -253,7 +254,8 @@ fn within(err: f64, bound: f64) -> bool {
     err <= bound
 }
 
-fn error_ok<V>(want: &str, got: &Result<V, Error>) -> bool {
+/// `got` is the error of the column `error`: `NoValue`, or `InvalidInput:<name>`.
+pub(crate) fn error_ok<V>(want: &str, got: &Result<V, Error>) -> bool {
     match want.strip_prefix("InvalidInput:") {
         Some(name) => matches!(got, Err(Error::InvalidInput { name: n, .. }) if *n == name),
         None => matches!(got, Err(Error::NoValue { .. })),
