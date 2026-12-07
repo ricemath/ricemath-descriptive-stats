@@ -3,3 +3,4 @@ Plan: clear 4 clippy::too_many_arguments expects in capi/src/lib.rs (pair_scratc
 - edits done: In/Scratch slice structs, packed! adapters, 4 expects removed, baseline line removed; running clippy
 - clippy limit is 8: added tuple arms to export!/packed! for the 3 test adapters; rerun clippy
 - 2026-12-07T06:37:04Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-62ef872ef80b48f99e081e9beeb154de.md, tools/lint/baseline.txt.
+- 2026-12-07T06:38:04Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-62ef872ef80b48f99e081e9beeb154de.md, tools/lint/baseline.txt.
