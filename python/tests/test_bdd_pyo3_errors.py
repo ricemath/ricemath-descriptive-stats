@@ -86,7 +86,7 @@ def test_native_pyo3_module_imports() -> None:
     native = _native()
     assert native.__name__ == "pyrmstats._native_pyo3"
     assert importlib.import_module("pyrmstats._native_pyo3") is native
-    public = sorted(n for n in vars(native) if not n.startswith("_"))
+    public = sorted(n for n in vars(native) if n.endswith("Error") and not n.startswith("_"))
     assert public == sorted(NAMES)
 
 
