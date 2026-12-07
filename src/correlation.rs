@@ -51,10 +51,10 @@ use crate::types::{Alternative, TestResult};
 /// Returns `InvalidInput` for invalid `x`, then `y`, and `NoValue` as in [`pearson`].
 /// # Example
 /// ```
-/// use ricemath_stats::{Alternative, correlation::pearson_test};
+/// use ricemath_descriptive_stats::{Alternative, correlation::pearson_test};
 /// let result = pearson_test(&[1.0_f64, 2.0, 3.0], &[1.0, 2.0, 3.0], Alternative::Greater)?;
 /// assert_eq!(result.p_value, 0.0);
-/// # Ok::<(), ricemath_stats::Error>(())
+/// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
 pub fn pearson_test<T: Float>(
     x: &[T],
@@ -76,11 +76,11 @@ pub fn pearson_test<T: Float>(
 /// returns `NoValue` as in [`spearman`].
 /// # Example
 /// ```
-/// use ricemath_stats::{Alternative, correlation::spearman_test};
+/// use ricemath_descriptive_stats::{Alternative, correlation::spearman_test};
 /// let result = spearman_test(&[1.0_f32, 2.0, 3.0], &[3.0, 2.0, 1.0],
 ///     Alternative::Less, &mut [0.0; 9])?;
 /// assert_eq!(result.p_value, 0.0);
-/// # Ok::<(), ricemath_stats::Error>(())
+/// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
 pub fn spearman_test<T: Float>(
     x: &[T],
@@ -166,9 +166,9 @@ fn beta_lower(a: f64, b: f64, x: f64) -> Result<f64, Error> {
 /// zero variance or a nonfinite result.
 /// # Example
 /// ```
-/// let r = ricemath_stats::correlation::pearson(&[1.0_f64, 2.0], &[3.0, 5.0])?;
+/// let r = ricemath_descriptive_stats::correlation::pearson(&[1.0_f64, 2.0], &[3.0, 5.0])?;
 /// assert!((r - 1.0).abs() <= 4.0 * f64::EPSILON);
-/// # Ok::<(), ricemath_stats::Error>(())
+/// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
 pub fn pearson<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     let n = check_pair(x, y)?;
@@ -233,10 +233,10 @@ fn bounded<T: Float>(r: T) -> Result<T, Error> {
 /// `NoValue` for constant ranks or a nonfinite result.
 /// # Example
 /// ```
-/// let r = ricemath_stats::correlation::spearman(
+/// let r = ricemath_descriptive_stats::correlation::spearman(
 ///     &[1.0_f64, 3.0, 2.0], &[2.0, 6.0, 4.0], &mut [0.0; 9])?;
 /// assert_eq!(r, 1.0);
-/// # Ok::<(), ricemath_stats::Error>(())
+/// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
 pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_pair(x, y)?;
@@ -272,7 +272,7 @@ pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Erro
 /// (named `x`); `NoValue` for a constant input or a nonfinite result.
 /// # Example
 /// ```
-/// assert_eq!(ricemath_stats::correlation::kendall_tau_b(
+/// assert_eq!(ricemath_descriptive_stats::correlation::kendall_tau_b(
 ///     &[1.0_f64, 2.0], &[4.0, 3.0]), Ok(-1.0));
 /// ```
 pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
@@ -323,7 +323,7 @@ pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
 /// # Example
 /// ```
 /// let mut scratch = [0.0_f64; 9];
-/// let tau = ricemath_stats::correlation::kendall_tau_b_merge(
+/// let tau = ricemath_descriptive_stats::correlation::kendall_tau_b_merge(
 ///     &[1.0, 2.0, 3.0], &[3.0, 2.0, 1.0], &mut scratch);
 /// assert_eq!(tau, Ok(-1.0));
 /// ```

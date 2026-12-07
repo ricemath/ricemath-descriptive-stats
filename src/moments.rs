@@ -14,7 +14,7 @@ use crate::types::Bias;
 /// Returns `InvalidInput` for invalid data and `NoValue` for a nonfinite result.
 /// # Example
 /// ```
-/// assert_eq!(ricemath_stats::moments::mean(&[1.0_f64, 3.0]), Ok(2.0));
+/// assert_eq!(ricemath_descriptive_stats::moments::mean(&[1.0_f64, 3.0]), Ok(2.0));
 /// ```
 pub fn mean<T: Float>(data: &[T]) -> Result<T, Error> {
     let n = check_data("data", data, 1)?;
@@ -48,7 +48,7 @@ fn constant<T: Float>(data: &[T]) -> bool {
 /// Returns `InvalidInput` for invalid data and `NoValue` for a nonfinite result.
 /// # Example
 /// ```
-/// use ricemath_stats::{Bias, moments::variance};
+/// use ricemath_descriptive_stats::{Bias, moments::variance};
 /// assert_eq!(variance(&[1.0_f64, 3.0], Bias::Biased), Ok(1.0));
 /// ```
 pub fn variance<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
@@ -98,7 +98,7 @@ fn scaled_moments<T: Float>(data: &[T], n: T) -> Result<(T, T, T), Error> {
 /// Returns `InvalidInput` for invalid data; `NoValue` for zero spread or a nonfinite result.
 /// # Example
 /// ```
-/// use ricemath_stats::{Bias, moments::skewness};
+/// use ricemath_descriptive_stats::{Bias, moments::skewness};
 /// assert_eq!(skewness(&[1.0_f64, 2.0, 3.0], Bias::Biased), Ok(0.0));
 /// ```
 pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
@@ -121,7 +121,7 @@ pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
 /// Returns `InvalidInput` for invalid data; `NoValue` for zero spread or a nonfinite result.
 /// # Example
 /// ```
-/// use ricemath_stats::{Bias, moments::kurtosis};
+/// use ricemath_descriptive_stats::{Bias, moments::kurtosis};
 /// assert_eq!(kurtosis(&[1.0_f64, 3.0], Bias::Biased), Ok(-2.0));
 /// ```
 pub fn kurtosis<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
@@ -177,7 +177,7 @@ fn weighted_center<T: Float>(data: &[T], weights: &[T], total: T) -> T {
 /// Returns `InvalidInput` for data first, then weights; `NoValue` for a nonfinite result.
 /// # Example
 /// ```
-/// assert_eq!(ricemath_stats::moments::weighted_mean(&[1.0_f64, 3.0], &[1.0, 3.0]), Ok(2.5));
+/// assert_eq!(ricemath_descriptive_stats::moments::weighted_mean(&[1.0_f64, 3.0], &[1.0, 3.0]), Ok(2.5));
 /// ```
 pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
@@ -193,7 +193,7 @@ pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
 /// Returns `InvalidInput` for data first, then weights; `NoValue` for a nonfinite result.
 /// # Example
 /// ```
-/// assert_eq!(ricemath_stats::moments::weighted_variance(&[1.0_f64, 3.0], &[1.0, 1.0]), Ok(1.0));
+/// assert_eq!(ricemath_descriptive_stats::moments::weighted_variance(&[1.0_f64, 3.0], &[1.0, 1.0]), Ok(1.0));
 /// ```
 pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
@@ -219,7 +219,7 @@ pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error
 /// at most one or the result is nonfinite.
 /// # Example
 /// ```
-/// use ricemath_stats::moments::weighted_variance_frequency;
+/// use ricemath_descriptive_stats::moments::weighted_variance_frequency;
 /// assert_eq!(weighted_variance_frequency(&[1.0_f64, 3.0], &[1.0, 1.0]), Ok(2.0));
 /// ```
 pub fn weighted_variance_frequency<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
@@ -237,7 +237,7 @@ pub fn weighted_variance_frequency<T: Float>(data: &[T], weights: &[T]) -> Resul
 /// nonpositive (including a single nonzero weight) or the result is nonfinite.
 /// # Example
 /// ```
-/// use ricemath_stats::moments::weighted_variance_reliability;
+/// use ricemath_descriptive_stats::moments::weighted_variance_reliability;
 /// assert_eq!(weighted_variance_reliability(&[1.0_f64, 3.0], &[1.0, 3.0]), Ok(2.0));
 /// ```
 pub fn weighted_variance_reliability<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {

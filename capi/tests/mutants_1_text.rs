@@ -1,7 +1,7 @@
 //! Given long multibyte names and reasons, the copied text is cut at a character boundary and ends in nul.
 #![cfg(test)]
-use ricemath_stats::Error;
-use ricemath_stats_capi as c;
+use ricemath_descriptive_stats::Error;
+use ricemath_descriptive_stats_capi as c;
 
 fn bytes(buf: &[core::ffi::c_char]) -> Vec<u8> {
     buf.iter().map(|b| b.to_ne_bytes()[0]).collect()

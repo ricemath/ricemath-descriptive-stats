@@ -1,4 +1,4 @@
-"""Write the fixtures of ricemath-stats. Run from the repository root.
+"""Write the fixtures of ricemath-descriptive-stats. Run from the repository root.
 
     nice -n 10 <python with mpmath, numpy, scipy> -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 

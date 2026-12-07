@@ -1,4 +1,4 @@
-# SVERIF-2 report: ricemath-stats against docs/sverif/dod.md
+# SVERIF-2 report: ricemath-descriptive-stats against docs/sverif/dod.md
 
 Base commit a4524b2, 2026-12-07. This row changes no line under src/, capi/, wasm/, go/, python/, spec/,
 tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
@@ -103,7 +103,7 @@ row changes no line outside tests/sverif.rs and docs/sverif/ (and its worker not
 | D4.14 | yes | `fresh_properties`: biased times n/(n - 1) equals corrected; recheck 2: `fresh_weighted_variance_relations` on the fresh variance samples: weights all 0.5, 1 or 3 give the biased variance; integer weights 1, 2, 3 give the biased (weighted_variance) and corrected (weighted_variance_frequency) variance of the repeated data, within 256 eps (variance + mean^2) (passes) |
 | D4.15, D4.16, D4.17, D4.18, D4.19 | yes | `weight_properties`, `limits`, `mad_identities`, `sort_idempotent`, `hodges_lehmann_symmetry` |
 | D4.20 | yes | `fresh_points_f32_against_f64` (as D2.23) |
-| D5.1 | yes | `grep -o 'rm_stats_[a-z0-9_]*(' capi/include/ricemath_stats.h`: a pair (f64, `_f32`) for each of the 36 functions, plus version, error_kind, error_kind_name |
+| D5.1 | yes | `grep -o 'rm_stats_[a-z0-9_]*(' capi/include/ricemath_descriptive_stats.h`: a pair (f64, `_f32`) for each of the 36 functions, plus version, error_kind, error_kind_name |
 | D5.2, D5.3 | yes | recheck 1: capi/tests/smoke.c (gate step "C library: C99 smoke test", also under ASan) checks the codes with the kind in the low byte (257 invalid input, 513 no value, 771 null pointer), `rm_stats_error_kind` and `rm_stats_error_kind_name` (lines 244 to 247), the detail field and reason, NULL out pointers of mean, pearson_test, fisher_exact, and zero-length calls of mean, median, wilcoxon |
 | D5.4 | yes | capi/tests/replay.rs and mutants_1_text.rs name all 72 `rm_stats_*` math symbols; the capi tests run in the gate |
 | D5.5 | yes | wasm/src/lib.rs `call` dispatches function numbers 0 to 35 (36 functions), generic over f32 and f64 |
@@ -111,7 +111,7 @@ row changes no line outside tests/sverif.rs and docs/sverif/ (and its worker not
 | D5.8 | yes | `grep -ho '^func [A-Z][A-Za-z]*' go/*.go`: all 36 names present |
 | D5.9 | yes | recheck 1: go/example_test.go line 78 `errors.Is(err, stats.ErrInvalidInput)`, line 80 `errors.As`; go/replay_test.go line 191 `errors.As` with the name; the gate runs `go vet ./...` and `go test -race ./...` |
 | D5.10 | yes | `grep -rn 'import "C"' go/`: empty; go/replay_test.go present |
-| D5.11 | yes | python/ricemath_stats/_functions.py builds `__all__ = list(FUNCTIONS)` from the `rm_stats_*` names |
+| D5.11 | yes | python/ricemath_descriptive_stats/_functions.py builds `__all__ = list(FUNCTIONS)` from the `rm_stats_*` names |
 | D5.12, D5.13 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_error_classes_of_errors_module` (NaN input gives `InvalidInputError`, constant input gives `NoValueError`, f64 and `_f32`); `test_stub_names_equal_all` (`__init__.pyi` names equal `__all__`) |
 | D5.14 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_values_rows_within_bound` replays every row of values.tsv and values_f32.tsv within its route O and route X bound and prints the row count; tests/python_replay.rs runs it in `cargo test` when python3 with pytest is present (F3 fixed) |
 | D5.15 | no | recheck 2: unchanged; no fix row of round 2 changed the replay harnesses (F8 open). FIX-R2-4: the replay harnesses capi/tests/replay.rs (`include_str!` of tests/fixtures/values.tsv), wasm/examples/fixture_results.rs (`include_str!` of tests/ fixture files), python/tests/test_fixture_replay.py (`FILES` = values.tsv, values_f32.tsv) and go/replay_test.go (`name := "values.tsv"`) read only tests/fixtures/; none reads tests/sverif/generated/fresh_points.tsv, and those files are outside the file set of FIX-R2-4 (F8) |

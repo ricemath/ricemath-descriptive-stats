@@ -80,7 +80,7 @@ await test("Given Office readiness, when initialized, then engine and errors pre
       associate: id => calls.push(id),
     };
     globalThis.fetch = async url => {
-      assert.ok(url.href.endsWith('/ricemath_stats_wasm.wasm'));
+      assert.ok(url.href.endsWith('/ricemath_descriptive_stats_wasm.wasm'));
       calls.push('fetch');
       return { ok: true, arrayBuffer: async () => new ArrayBuffer(0) };
     };

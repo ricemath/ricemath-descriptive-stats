@@ -13,7 +13,7 @@ requires-python = ">=3.11"
 readme = { content-type = "text/markdown", text = """
 # pyrmstats
 
-Python package of the Rust statistics library ricemath-stats. It calls the C library of the
+Python package of the Rust statistics library ricemath-descriptive-stats. It calls the C library of the
 repository through the compiled pyo3 module `pyrmstats._native_pyo3`; the abi3 platform wheel
 also holds the `ctypes` layer and the C library in `pyrmstats/_lib/`.
 
@@ -25,7 +25,7 @@ pip install pyrmstats
 import pyrmstats as stats
 ```
 
-Documentation: https://github.com/ricemath/ricemath-stats-rust/blob/HEAD/docs/python.md
+Documentation: https://github.com/ricemath/ricemath-descriptive-stats-rust/blob/HEAD/docs/python.md
 """ }
 dependencies = []
 classifiers = [
@@ -42,7 +42,7 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-stats-rust"
+Repository = "https://github.com/ricemath/ricemath-descriptive-stats-rust"
 
 [tool.maturin]
 bindings = "pyo3"

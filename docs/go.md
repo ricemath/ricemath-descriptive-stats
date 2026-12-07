@@ -17,16 +17,16 @@ Every public Rust statistics function has a pure Go port. The package is not pub
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-stats-rust/go`; its package name is `stats`. It requires Go 1.24 or newer and uses the standard library only. There is no third-party module dependency. Until publication, use a clone and a local `replace` line in your application’s `go.mod`, adjusting the local path:
+The module path is `github.com/ricemath/ricemath-descriptive-stats-rust/go`; its package name is `stats`. It requires Go 1.24 or newer and uses the standard library only. There is no third-party module dependency. Until publication, use a clone and a local `replace` line in your application’s `go.mod`, adjusting the local path:
 
 ```go
 module example.com/analysis
 go 1.24
-require github.com/ricemath/ricemath-stats-rust/go v0.0.0
-replace github.com/ricemath/ricemath-stats-rust/go => ../ricemath-stats-rust/go
+require github.com/ricemath/ricemath-descriptive-stats-rust/go v0.0.0
+replace github.com/ricemath/ricemath-descriptive-stats-rust/go => ../ricemath-descriptive-stats-rust/go
 ```
 
-Import with `import stats "github.com/ricemath/ricemath-stats-rust/go"`.
+Import with `import stats "github.com/ricemath/ricemath-descriptive-stats-rust/go"`.
 
 The `require` above belongs to the application. The library itself has no `require` directive or `go.sum`. Run `go doc` inside `go/` for signatures.
 

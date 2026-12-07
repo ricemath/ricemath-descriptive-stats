@@ -22,19 +22,19 @@ jobs:
         include:
           - os: ubuntu-24.04
             target: x86_64
-            library: libricemath_stats_capi.so
+            library: libricemath_descriptive_stats_capi.so
           - os: ubuntu-24.04-arm
             target: aarch64
-            library: libricemath_stats_capi.so
+            library: libricemath_descriptive_stats_capi.so
           - os: macos-13
             target: x86_64
-            library: libricemath_stats_capi.dylib
+            library: libricemath_descriptive_stats_capi.dylib
           - os: macos-14
             target: aarch64
-            library: libricemath_stats_capi.dylib
+            library: libricemath_descriptive_stats_capi.dylib
           - os: windows-2022
             target: x64
-            library: ricemath_stats_capi.dll
+            library: ricemath_descriptive_stats_capi.dll
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
@@ -46,7 +46,7 @@ jobs:
       - name: C library into pyrmstats/_lib
         shell: bash
         run: |
-          cargo build --release --locked -p ricemath-stats-capi
+          cargo build --release --locked -p ricemath-descriptive-stats-capi
           mkdir -p python/pyrmstats/_lib
           cp "target/release/${{ matrix.library }}" python/pyrmstats/_lib/
           cp LICENSE-MIT LICENSE-APACHE python/
@@ -61,7 +61,7 @@ jobs:
       - name: Install the wheel and replay the fixtures
         shell: bash
         run: |
-          cargo run --release --locked --quiet -p ricemath-stats-wasm --example fixture_results > fixture_results.tsv
+          cargo run --release --locked --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > fixture_results.tsv
           python -m venv wheel-venv
           if [ -x wheel-venv/Scripts/python ]; then py=wheel-venv/Scripts/python; else py=wheel-venv/bin/python; fi
           "$py" -m pip install pytest

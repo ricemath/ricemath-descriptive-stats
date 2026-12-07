@@ -1,12 +1,12 @@
 //! Tests that pin results which a wrong sign, operator or comparison would change in the
 //! fisher, moments, quantile, `mann_whitney` and location modules.
 
-use ricemath_stats::fisher::{fisher_conditional_odds_ratio, fisher_exact};
-use ricemath_stats::location::{trimmed_mean, winsorized_mean};
-use ricemath_stats::mann_whitney::mann_whitney;
-use ricemath_stats::moments::{mean, variance, weighted_mean};
-use ricemath_stats::quantile::quantile_sorted;
-use ricemath_stats::{Alternative, Bias, Error, Method, QuantileType};
+use ricemath_descriptive_stats::fisher::{fisher_conditional_odds_ratio, fisher_exact};
+use ricemath_descriptive_stats::location::{trimmed_mean, winsorized_mean};
+use ricemath_descriptive_stats::mann_whitney::mann_whitney;
+use ricemath_descriptive_stats::moments::{mean, variance, weighted_mean};
+use ricemath_descriptive_stats::quantile::quantile_sorted;
+use ricemath_descriptive_stats::{Alternative, Bias, Error, Method, QuantileType};
 
 fn close(a: f64, b: f64) -> bool {
     (a - b).abs() <= 1e-13 * b.abs()
@@ -54,7 +54,7 @@ fn location_means_are_correctly_rounded_f32() {
             .map(|_| base + 0.0625 * f32::from(u16::try_from(lcg(&mut state) % 64).unwrap_or(0)))
             .collect();
         let sum: f64 = data.iter().map(|&x| f64::from(x)).sum();
-        let want = <f32 as ricemath_stats::Float>::from_f64(
+        let want = <f32 as ricemath_descriptive_stats::Float>::from_f64(
             sum / f64::from(u32::try_from(n).unwrap_or(1)),
         );
         let trimmed = trimmed_mean(&mut data.clone(), 0.0_f32).unwrap_or(f32::NAN);
@@ -74,11 +74,11 @@ fn constant_data_has_zero_variance_and_no_shape() {
     assert_eq!(variance(&[0.7_f32; 5], Bias::Corrected), Ok(0.0));
     for bias in [Bias::Biased, Bias::Corrected] {
         assert!(matches!(
-            ricemath_stats::moments::skewness(&[0.1_f64; 5], bias),
+            ricemath_descriptive_stats::moments::skewness(&[0.1_f64; 5], bias),
             Err(Error::NoValue { .. })
         ));
         assert!(matches!(
-            ricemath_stats::moments::kurtosis(&[0.1_f64; 5], bias),
+            ricemath_descriptive_stats::moments::kurtosis(&[0.1_f64; 5], bias),
             Err(Error::NoValue { .. })
         ));
     }
@@ -122,7 +122,7 @@ fn quantile_index_over_many_lengths() {
     }
 }
 
-fn exact_error<T: ricemath_stats::Float>(x: &[T], y: &[T], scratch_len: usize) -> bool {
+fn exact_error<T: ricemath_descriptive_stats::Float>(x: &[T], y: &[T], scratch_len: usize) -> bool {
     let mut scratch = vec![T::ZERO; scratch_len];
     matches!(
         mann_whitney(
@@ -137,7 +137,7 @@ fn exact_error<T: ricemath_stats::Float>(x: &[T], y: &[T], scratch_len: usize) -
     )
 }
 
-fn run_exact<T: ricemath_stats::Float>(m: u32, n: u32, scratch_len: usize) -> bool {
+fn run_exact<T: ricemath_descriptive_stats::Float>(m: u32, n: u32, scratch_len: usize) -> bool {
     let x: Vec<T> = (1..=m).map(|i| T::from_f64(f64::from(i))).collect();
     let y: Vec<T> = (m + 1..=m + n).map(|i| T::from_f64(f64::from(i))).collect();
     !exact_error(&x, &y, scratch_len)

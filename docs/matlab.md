@@ -11,9 +11,9 @@ Run from the repository root with Rust, Python 3, Octave 8 or newer and its `mko
 gate's host build commands:
 
 ```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-stats-capi
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-descriptive-stats-capi
 mkdir -p target/matlab
-CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_stats_mex.mex
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_descriptive_stats_mex.mex
 ```
 
 In Octave, still from the repository root:
@@ -23,16 +23,16 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 run('matlab/examples/example.m');
 addpath('matlab/pkg');
-archive = build_pkg(tempname(), which('ricemath_stats_mex'));
+archive = build_pkg(tempname(), which('ricemath_descriptive_stats_mex'));
 pkg('install', '-local', archive);
-pkg('load', 'ricemath-stats');
+pkg('load', 'ricemath-descriptive-stats');
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-stats-0.1.0.tar.gz` as an absolute path outside the checkout. It checks that the
+`build_pkg(out_dir, mex_file)` returns `ricemath-descriptive-stats-0.1.0.tar.gz` as an absolute path outside the checkout. It checks that the
 package version equals the Cargo version and stages the helper, the `+ricemath` namespace, the MEX file, `DESCRIPTION`, an `INDEX`
 written from `tools/matlab/gen_mex.py --list`, and both licence files. The staging folder is removed on return or failure; the archive
 stays in `out_dir`, and nothing is written into the checkout. Building needs Python 3; using the package does not. In later sessions
-run `pkg load ricemath-stats`; remove it with `pkg uninstall ricemath-stats`.
+run `pkg load ricemath-descriptive-stats`; remove it with `pkg uninstall ricemath-descriptive-stats`.
 
 ## Build with MATLAB
 
@@ -41,9 +41,9 @@ repository root:
 
 ```matlab
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
-    'matlab/src/mex_core.c', 'target/release/libricemath_stats_capi.a', ...
+    'matlab/src/mex_core.c', 'target/release/libricemath_descriptive_stats_capi.a', ...
     '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', ...
-    '-output', 'ricemath_stats_mex');
+    '-output', 'ricemath_descriptive_stats_mex');
 addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```

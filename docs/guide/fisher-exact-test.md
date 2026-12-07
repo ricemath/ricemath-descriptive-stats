@@ -5,7 +5,7 @@ Use `fisher_exact` to test a 2x2 contingency table of counts and get the sample 
 ## Test a 2x2 table of counts
 
 ```rust
-use ricemath_stats::{Alternative, fisher_exact};
+use ricemath_descriptive_stats::{Alternative, fisher_exact};
 let table = [[3_u64, 1], [1, 3]];
 let result = fisher_exact::<f64>(table, Alternative::TwoSided)?;
 println!("odds ratio {}, p {}", result.statistic, result.p_value);

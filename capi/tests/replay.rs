@@ -1,9 +1,9 @@
 //! Given fixture rows, C exports preserve core bits and errors, including concurrent calls.
 #![cfg(test)]
-use ricemath_stats::{
+use ricemath_descriptive_stats::{
     Alternative, Bias, Error, Float, Method, QuantileType, TieMethod, ZeroMethod,
 };
-use ricemath_stats_capi as c;
+use ricemath_descriptive_stats_capi as c;
 use std::collections::HashMap;
 use std::io::Write;
 
@@ -129,7 +129,7 @@ impl<T: Bits> Bits for Vec<T> {
         self.iter().flat_map(Bits::bits).collect()
     }
 }
-impl<T: Bits> Bits for ricemath_stats::TestResult<T> {
+impl<T: Bits> Bits for ricemath_descriptive_stats::TestResult<T> {
     fn bits(&self) -> Vec<u64> {
         [self.statistic.bits(), self.p_value.bits()].concat()
     }
@@ -273,7 +273,7 @@ macro_rules! dispatch {
                         $row.y.iter().map(|&v| <$t>::from_f64(v)).collect::<Vec<_>>(), vec![<$t>::ZERO; room], vec![0_usize; n], vec![<$t>::from_f64(-123.0); n]);
                     let (mut $x, mut $y, mut $s, mut $order, mut $values) = fresh();
                     let _ = (&mut $x, &mut $y, &mut $s, &mut $order, &mut $values);
-                    let expected = ricemath_stats::$module::$core::<$t>($($ca),*) $(.map($map))?.map(|v| v.bits());
+                    let expected = ricemath_descriptive_stats::$module::$core::<$t>($($ca),*) $(.map($map))?.map(|v| v.bits());
                     let (mut $x, mut $y, mut $s, mut $order, mut $values) = fresh();
                     let mut $value: $t = -123.0;
                     let mut $test = c::RmStatsTestResult { statistic: $value, p_value: $value };

@@ -1,4 +1,4 @@
-# ricemath-stats
+# ricemath-descriptive-stats
 
 Rust statistics for engineers and scientists: compute Hyndman-Fan sample quantiles, moments, robust location and scale, Mann-Whitney U, Wilcoxon signed-rank and Fisher exact tests, and Pearson, Spearman and Kendall correlations.
 
@@ -23,17 +23,17 @@ See the [guide index](docs/guide/index.md) to find the page for a question. For 
 
 ## Install and compute sample statistics
 
-The package is `ricemath-stats`, imported as `ricemath_stats`. The current version is `0.1.0`; it is unpublished and publishing is disabled. Until a registry release exists, add a local dependency in your application's `Cargo.toml`, adjusting the path to your checkout:
+The package is `ricemath-descriptive-stats`, imported as `ricemath_descriptive_stats`. The current version is `0.1.0`; it is unpublished and publishing is disabled. Until a registry release exists, add a local dependency in your application's `Cargo.toml`, adjusting the path to your checkout:
 
 ```toml
 [dependencies]
-ricemath-stats = { path = "../ricemath-stats" }
+ricemath-descriptive-stats = { path = "../ricemath-descriptive-stats" }
 ```
 
-Compute a mean, sample variance, median and upper quartile. The example returns `Result<(), ricemath_stats::Error>`; the `?` operator propagates input errors. Median and quantile sort the caller's slice in place.
+Compute a mean, sample variance, median and upper quartile. The example returns `Result<(), ricemath_descriptive_stats::Error>`; the `?` operator propagates input errors. Median and quantile sort the caller's slice in place.
 
 ```rust
-use ricemath_stats::{Bias, QuantileType, mean, median, quantile, variance};
+use ricemath_descriptive_stats::{Bias, QuantileType, mean, median, quantile, variance};
 let mut data = [4.0_f64, 1.0, 3.0, 2.0];
 let average = mean(&data)?;
 let sample_variance = variance(&data, Bias::Corrected)?;

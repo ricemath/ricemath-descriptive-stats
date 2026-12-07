@@ -1,4 +1,4 @@
-# How-to guides for ricemath-stats
+# How-to guides for ricemath-descriptive-stats
 
 Find the guide page for the statistic you want to compute: median, percentile, mean, variance, robust location, robust scale, rank tests, Fisher's exact test or correlation. Each page has a runnable example, input ranges, errors and accuracy. See the [README](../../README.md) for the function index.
 

@@ -1,8 +1,8 @@
 //! Replay and distribution properties for Fisher's exact test.
 mod common;
 use common::Out;
-use ricemath_stats::fisher::fisher_exact;
-use ricemath_stats::{Alternative, Error};
+use ricemath_descriptive_stats::fisher::fisher_exact;
+use ricemath_descriptive_stats::{Alternative, Error};
 
 #[test]
 fn replay_f64() {

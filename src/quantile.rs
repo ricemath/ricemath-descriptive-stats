@@ -70,9 +70,9 @@ use crate::types::QuantileType;
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::QuantileType;
+/// use ricemath_descriptive_stats::QuantileType;
 /// let mut v = [4.0_f64, 1.0, 3.0, 2.0];
-/// let q = ricemath_stats::quantile::quantile(&mut v, 0.5, QuantileType::Type7);
+/// let q = ricemath_descriptive_stats::quantile::quantile(&mut v, 0.5, QuantileType::Type7);
 /// assert_eq!(q, Ok(2.5));
 /// assert_eq!(v, [1.0, 2.0, 3.0, 4.0]);
 /// ```
@@ -100,9 +100,9 @@ pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T,
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::QuantileType;
+/// use ricemath_descriptive_stats::QuantileType;
 /// let v = [10.0_f64, 20.0, 30.0];
-/// let q = ricemath_stats::quantile::quantile_sorted(&v, 0.5, QuantileType::Type1);
+/// let q = ricemath_descriptive_stats::quantile::quantile_sorted(&v, 0.5, QuantileType::Type1);
 /// assert_eq!(q, Ok(20.0));
 /// ```
 pub fn quantile_sorted<T: Float>(sorted: &[T], p: T, kind: QuantileType) -> Result<T, Error> {
@@ -135,9 +135,9 @@ pub fn quantile_sorted<T: Float>(sorted: &[T], p: T, kind: QuantileType) -> Resu
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::QuantileType;
+/// use ricemath_descriptive_stats::QuantileType;
 /// let mut v = [5.0_f64, 1.0, 4.0, 2.0, 3.0];
-/// let r = ricemath_stats::quantile::iqr(&mut v, QuantileType::Type7);
+/// let r = ricemath_descriptive_stats::quantile::iqr(&mut v, QuantileType::Type7);
 /// assert_eq!(r, Ok(2.0));
 /// ```
 pub fn iqr<T: Float>(data: &mut [T], kind: QuantileType) -> Result<T, Error> {
@@ -239,7 +239,7 @@ fn interpolate<T: Float>(a: T, b: T, gamma: T) -> T {
 /// ```
 /// let (mut data, mut weights) = ([3.0_f64, 1.0, 2.0], [1.0, 1.0, 2.0]);
 /// // Sorted weights 1, 2, 1: the cumulative weight 3 is the first at least 0.5 * 4.
-/// let q = ricemath_stats::quantile::weighted_quantile(&mut data, &mut weights, 0.5);
+/// let q = ricemath_descriptive_stats::quantile::weighted_quantile(&mut data, &mut weights, 0.5);
 /// assert_eq!(q, Ok(2.0));
 /// assert_eq!((data, weights), ([1.0, 2.0, 3.0], [1.0, 2.0, 1.0]));
 /// ```
@@ -276,7 +276,7 @@ pub fn weighted_quantile<T: Float>(data: &mut [T], weights: &mut [T], p: T) -> R
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::quantile::weighted_quantile_sorted;
+/// use ricemath_descriptive_stats::quantile::weighted_quantile_sorted;
 /// // The cumulative weight 1 equals 0.5 * 2 exactly, so the first value is selected.
 /// assert_eq!(weighted_quantile_sorted(&[1.0_f64, 2.0, 3.0], &[1.0, 0.0, 1.0], 0.5), Ok(1.0));
 /// // A zero weight is never selected, also at `p = 1`.
@@ -319,7 +319,7 @@ pub fn weighted_quantile_sorted<T: Float>(sorted: &[T], weights: &[T], p: T) -> 
 ///
 /// ```
 /// let (mut data, mut weights) = ([3.0_f64, 1.0, 2.0], [1.0, 1.0, 2.0]);
-/// let m = ricemath_stats::quantile::weighted_median(&mut data, &mut weights);
+/// let m = ricemath_descriptive_stats::quantile::weighted_median(&mut data, &mut weights);
 /// assert_eq!(m, Ok(2.0));
 /// ```
 pub fn weighted_median<T: Float>(data: &mut [T], weights: &mut [T]) -> Result<T, Error> {

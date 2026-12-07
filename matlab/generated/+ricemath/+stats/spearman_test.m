@@ -17,6 +17,6 @@ function varargout = spearman_test(x, y, alternative)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {'statistic', 'p_value'};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('spearman_test', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('spearman_test', fields, ...
                                  {x, y}, alternative);
 end

@@ -1,8 +1,8 @@
 //! Replay and property tests for the Mann-Whitney U test.
 mod common;
 use common::Out;
-use ricemath_stats::mann_whitney::mann_whitney;
-use ricemath_stats::{Alternative, Error, Float, Method, TestResult};
+use ricemath_descriptive_stats::mann_whitney::mann_whitney;
+use ricemath_descriptive_stats::{Alternative, Error, Float, Method, TestResult};
 
 #[test]
 fn replay_f64() {

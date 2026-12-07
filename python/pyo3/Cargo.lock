@@ -103,7 +103,7 @@ name = "pyrmstats-pyo3"
 version = "0.1.0"
 dependencies = [
  "pyo3",
- "ricemath-stats",
+ "ricemath-descriptive-stats",
 ]
 
 [[package]]
@@ -116,7 +116,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "ricemath-stats"
+name = "ricemath-descriptive-stats"
 version = "0.1.0"
 dependencies = [
  "libm",

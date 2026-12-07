@@ -5,7 +5,7 @@ Use `mad`, `mad_normal`, `sn` and `qn` to measure the spread of a sample with ou
 ## Measure the spread of a sample with an outlier
 
 ```rust
-use ricemath_stats::{mad, mad_normal, qn, sn};
+use ricemath_descriptive_stats::{mad, mad_normal, qn, sn};
 let base = [1.0_f64, 2.0, 3.0, 4.0, 100.0];
 let mut data = base;
 let mut scratch = [0.0_f64; 16];

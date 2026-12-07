@@ -1,6 +1,6 @@
 //! Tests that pin mutants found by the root-function mutation run (docs/mutants/3-root-functions.md).
 
-use ricemath_stats::kendall_tau_b;
+use ricemath_descriptive_stats::kendall_tau_b;
 
 /// Ties in `y` only: the tie correction of `y` is `pairs - n2`, and the one of `x` is `pairs`.
 #[test]

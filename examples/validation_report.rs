@@ -2,7 +2,7 @@
 //! An optional output path replaces the default `docs/validation-report.json`.
 use core::error::Error as StdError;
 use core::fmt::Write as _;
-use ricemath_stats::{
+use ricemath_descriptive_stats::{
     Alternative::{self, Greater, Less, TwoSided},
     Bias::{Biased, Corrected},
     Error, Float,
@@ -71,7 +71,7 @@ fn call_test<T: Float>(
     a: [T; 5],
     scratch: &mut [T],
 ) -> Fallible<Result<Vec<T>, Error>> {
-    use ricemath_stats as stats;
+    use ricemath_descriptive_stats as stats;
     let test = match name {
         "mann_whitney" => stats::mann_whitney(
             x,
@@ -105,7 +105,7 @@ fn call_test<T: Float>(
 }
 
 fn call<T: Float>(name: &str, x: &mut [T], y: &[T], a: [T; 5]) -> Fallible<Result<Vec<T>, Error>> {
-    use ricemath_stats as stats;
+    use ricemath_descriptive_stats as stats;
     let n = x.len();
     let mut scratch = vec![
         T::ZERO;

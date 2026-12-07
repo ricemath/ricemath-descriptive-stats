@@ -1,6 +1,6 @@
 # C library
 
-`ricemath-stats-capi` is a thin C boundary over 36 Rust statistical functions,
+`ricemath-descriptive-stats-capi` is a thin C boundary over 36 Rust statistical functions,
 with a `double` entry point and a `float` twin for each: 72 statistical entry
 points plus 3 helpers, 75 exported functions. It has no statistical formulas of
 its own. Successful numeric outputs preserve the bits of the corresponding Rust
@@ -12,10 +12,10 @@ The package is not published (`publish = false`).
 From the repository root, build the release libraries:
 
 ```sh
-cargo build --release -p ricemath-stats-capi
+cargo build --release -p ricemath-descriptive-stats-capi
 ```
 
-The header is [capi/include/ricemath_stats.h](../capi/include/ricemath_stats.h).
+The header is [capi/include/ricemath_descriptive_stats.h](../capi/include/ricemath_descriptive_stats.h).
 It supports C99 and C++11 (with `extern "C"` guards). Regenerate it after export
 changes with `python3 -I tools/gen_capi.py`; check it without writing with
 `python3 -I tools/gen_capi.py --check`.
@@ -25,7 +25,7 @@ libraries required by the Rust runtime:
 
 ```sh
 cc -std=c99 -I capi/include capi/examples/example.c \
-  target/release/libricemath_stats_capi.a -ldl -lpthread -lm \
+  target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm \
   -o target/capi-example-static
 target/capi-example-static
 ```
@@ -34,12 +34,12 @@ Or link with the shared library and embed its directory in the runtime search pa
 
 ```sh
 cc -std=c99 -I capi/include capi/examples/example.c \
-  -L target/release -lricemath_stats_capi \
+  -L target/release -lricemath_descriptive_stats_capi \
   -Wl,-rpath,"$PWD/target/release" -o target/capi-example-shared
 target/capi-example-shared
 ```
 
-These commands use `target/release/libricemath_stats_capi.so` for shared linking.
+These commands use `target/release/libricemath_descriptive_stats_capi.so` for shared linking.
 The gate builds and runs both variants and compares each output with the block
 under Example. Set the runtime search path to your installed library directory
 when distributing an application.
@@ -82,7 +82,7 @@ Options are zero-based C codes, including quantile types:
 
 Input ranges, sorting effects and scratch requirements follow the corresponding
 Rust function; see the [specifications](../spec/) and Rust API documentation
-(`cargo doc --open -p ricemath-stats`). In particular, finite data are required;
+(`cargo doc --open -p ricemath-descriptive-stats`). In particular, finite data are required;
 exact tests can reject ties or counts beyond the selected type's exact range.
 
 ## Codes and details
@@ -139,7 +139,7 @@ Each row names both precision entry points. Arguments below use the unsuffixed
 C declaration; replace `double` with `float` for `_f32`, and use the `F32` output
 structs. Every row returns a code and ends with `RmStatsErrorDetail *detail`,
 omitted here. `out` is shown in the output column; the other arguments appear
-in declaration order. Rust names are relative to `ricemath_stats`.
+in declaration order. Rust names are relative to `ricemath_descriptive_stats`.
 
 | C function (`double` / `float`) | Arguments | Outputs | Rust function |
 |---|---|---|---|
@@ -184,9 +184,9 @@ The three fixed helpers have no detail parameter:
 
 | C function | Arguments | Return | Rust boundary helper |
 |---|---|---|---|
-| `rm_stats_error_kind` | `int32_t code` | `int32_t` low 8 bits | `ricemath_stats_capi::rm_stats_error_kind` |
-| `rm_stats_error_kind_name` | `int32_t code` | `const char *` kind name | `ricemath_stats_capi::rm_stats_error_kind_name` |
-| `rm_stats_version` | `void` | `const char *` package version | `ricemath_stats_capi::rm_stats_version` |
+| `rm_stats_error_kind` | `int32_t code` | `int32_t` low 8 bits | `ricemath_descriptive_stats_capi::rm_stats_error_kind` |
+| `rm_stats_error_kind_name` | `int32_t code` | `const char *` kind name | `ricemath_descriptive_stats_capi::rm_stats_error_kind_name` |
+| `rm_stats_version` | `void` | `const char *` package version | `ricemath_descriptive_stats_capi::rm_stats_version` |
 
 ## Example
 
