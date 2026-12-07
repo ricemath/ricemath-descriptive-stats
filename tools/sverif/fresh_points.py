@@ -1,8 +1,14 @@
-"""Fresh oracle points for SVERIF-2 (a fixture generator, like tools/oracle/).
+"""Fresh oracle points for SVERIF (a fixture generator, like tools/oracle/).
 
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
-Writes tests/sverif/generated/fresh_points.tsv. Reference values come from the
-oracle module tools/oracle/formulas.py (route O) only; no value is typed by hand.
+Writes tests/sverif/generated/fresh_points.tsv: fresh inputs for each of the 36 public
+functions. Reference values and C9 scales come from the oracle modules of tools/oracle/
+(route O: gen_fixtures.run, formulas.py and the per-function generators); no value is typed
+by hand. A row whose input list occurs in a line of tests/fixtures/ is dropped.
+
+Columns: function, x, y (data slices, '-' none), args (numeric arguments in the order of the
+signature, option codes as in tests/common/mod.rs, '-' none), field ('-', an index, statistic,
+p_value, lo, hi), oracle, scale, k, upstream.
 """
 
 import datetime as dt
@@ -16,12 +22,21 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 formulas = importlib.import_module("formulas")
 mp = importlib.import_module("mpmath")
+gen = importlib.import_module("gen_fixtures")
+hl_shift = importlib.import_module("gen_hl_shift")
+wvar = importlib.import_module("gen_weighted_variance")
+wquant = importlib.import_module("gen_weighted_quantile")
+ctests = importlib.import_module("gen_correlation_tests")
+odds = importlib.import_module("gen_odds_ratio")
 
 MODULUS = 2**31 - 1
 MULTIPLIER = 48271
-SEED = 20261206
+SEED = 20261207
 SPAN = 100000
 HALF = 50
+SIZES = (3, 5, 8, 13)
+K_OF = {"skewness": 64, "kurtosis": 64, "weighted_variance": 64, "mann_whitney": 64,
+        "wilcoxon": 64, "fisher_exact": 64, "pearson": 64}
 
 
 def stream(seed: int) -> Iterator[int]:
@@ -47,42 +62,141 @@ def draw(source: Iterator[int], count: int) -> list[float]:
     return [next(source) % SPAN / 1000.0 - HALF for _ in range(count)]
 
 
-def build_rows(source: Iterator[int]) -> list[tuple]:
-    """Build one oracle row per function and sample size."""
-    rows: list[tuple] = []
-    for n in (3, 5, 8, 13, 21):
-        x = draw(source, n)
-        y = draw(source, n)
-        xs = [Fraction(v) for v in x]
-        ys = [Fraction(v) for v in y]
-        xl = ",".join(repr(v) for v in x)
-        yl = ",".join(repr(v) for v in y)
-        rows.append(("mean", xl, "-", "-", formulas.moment_o("mean", xs, 0)))
-        rows.extend(
-            ("variance", xl, "-", str(ddof), formulas.moment_o("variance", xs, ddof))
-            for ddof in (0, 1)
-        )
-        rows.append(("median", xl, "-", "-", formulas.mpf(formulas.median_o(xs))))
-        for kind in range(1, 10):
-            p = Fraction(next(source) % 999 + 1, 1000)
-            value = formulas.mpf(formulas.quantile_o(xs, p, kind))
-            rows.append(("quantile", xl, "-", f"{float(p)!r}/{kind}", value))
-        rows.extend(
-            (
-                ("mad", xl, "-", "-", formulas.mpf(formulas.mad_o(xs))),
-                ("hodges_lehmann", xl, "-", "-", formulas.mpf(formulas.hodges_lehmann_o(xs))),
-                ("pearson", xl, yl, "-", formulas.pearson_o(xs, ys)),
-                ("spearman", xl, yl, "-", formulas.spearman(xs, ys, "O")),
-                ("kendall_tau_b", xl, yl, "-", formulas.kendall(xs, ys, "O")),
-            )
-        )
+def ints(source: Iterator[int], count: int, low: int, high: int) -> list[float]:
+    """Draw count integers from low to high as floats."""
+    return [float(low + next(source) % (high - low + 1)) for _ in range(count)]
+
+
+def joined(values: list[float]) -> str:
+    """Join a list as the TSV does ('-' for none)."""
+    return ",".join(repr(v) for v in values) or "-"
+
+
+Row = tuple[str, list[float], list[float], list[float], str, object, object, int]
+
+
+def base_rows(fun: str, data: list[list[float]], a: list[float]) -> list[Row]:
+    """Rows of one gen_fixtures.run call (the 25 root functions)."""
+    res = gen.run(fun, data, a, 53)
+    x = data[0] if data else []
+    y = data[1] if len(data) > 1 else []
+    k = K_OF.get(fun, 16)
+    return [(fun, x, y, a, field, o, scale, k) for field, (o, _s, scale, _x) in res.fields.items()]
+
+
+def one_sample(src: Iterator[int], n: int) -> list[Row]:
+    """Build the rows of the one-sample root functions at one size."""
+    x = draw(src, n)
+    rows: list[Row] = []
+    for fun in ("sort_values", "median", "mean", "hodges_lehmann", "mad", "mad_normal", "sn",
+                "qn"):
+        rows += base_rows(fun, [x], [])
+    rows += base_rows("rank", [ints(src, n, 1, 4)], [float(n % 5)])
+    for kind in range(1, 10):
+        p = (next(src) % 999 + 1) / 1000
+        rows += base_rows("quantile", [x], [p, float(kind)])
+        rows += base_rows("quantile_sorted", [sorted(x)], [p, float(kind)])
+        rows += base_rows("iqr", [x], [float(kind)])
+    for fun in ("variance", "skewness", "kurtosis"):
+        for bias in (0.0, 1.0):
+            if not (fun == "kurtosis" and bias and n < 4):
+                rows += base_rows(fun, [x], [bias])
+    prop = (next(src) % 49 + 1) / 100
+    rows += base_rows("trimmed_mean", [x], [prop])
+    rows += base_rows("winsorized_mean", [x], [prop])
+    rows += base_rows("wilcoxon", [x], [0.0, float(n % 3), 0.0, 0.0])
+    rows += base_rows("wilcoxon", [x], [float(n % 3), 0.0, 1.0, 1.0])
     return rows
+
+
+def two_sample(src: Iterator[int], n: int) -> list[Row]:
+    """Build the rows of the two-slice functions at one size."""
+    x, y = draw(src, n), draw(src, n)
+    w = ints(src, n, 1, 5)
+    rows: list[Row] = []
+    for fun in ("pearson", "spearman", "kendall_tau_b"):
+        rows += base_rows(fun, [x, y], [])
+    for fun in ("weighted_mean", "weighted_variance"):
+        rows += base_rows(fun, [x, w], [])
+    yy = draw(src, n + 2)
+    rows += base_rows("mann_whitney", [x, yy], [float(n % 3), 0.0, 0.0])
+    rows += base_rows("mann_whitney", [x, yy], [float(n % 3), 1.0, 1.0])
+    xs, ys = formulas.exact(x), formulas.exact(y)
+    rows.append(("kendall_tau_b_merge", x, y, [], "-", formulas.kendall(xs, ys, "O"), 1, 16))
+    hl = hl_shift.make_row(x, yy, n * (n + 2), 64).split("\t")
+    rows.append(("hodges_lehmann_shift", x, yy, [], "-", hl[5], hl[6], 16))
+    for form in ("frequency", "reliability"):
+        out, scale = wvar.exact(formulas.exact(x), formulas.exact(w), form)
+        rows.append((f"weighted_variance_{form}", x, w, [], "-", out, scale, 64))
+    p = (next(src) % 999 + 1) / 1000
+    for fun in wquant.FUNCTIONS:
+        c = wquant.row((x, w, p), fun, 64).split("\t")
+        args = [] if fun == "weighted_median" else [p]
+        rows.append((fun, [float(v) for v in c[1].split(",")],
+                     [float(v) for v in c[2].split(",")], args, "-", c[5], c[6], 16))
+    rows += correlation_tests(x, y, n % 3)
+    return rows
+
+
+def correlation_tests(x: list[float], y: list[float], alt: int) -> list[Row]:
+    """pearson_test and spearman_test by the formulas of gen_correlation_tests."""
+    rows: list[Row] = []
+    name = gen.ALTS[alt]
+    size = len(x)
+    for fun in ("pearson_test", "spearman_test"):
+        rx, ry = ([float(v) for v in formulas.rank_o(formulas.exact(z), "average")]
+                  for z in (x, y)) if fun == "spearman_test" else (x, y)
+        r, sr = ctests.coefficient(rx, ry)
+        sr = abs(r) if fun == "spearman_test" else sr
+        p = mp.mpf(ctests.tail(r, len(x), name))
+        der = mp.diff(lambda v: ctests.tail(v, size, name), r)
+        rows.append((fun, x, y, [float(alt)], "statistic", r, sr, 64))
+        rows.append((fun, x, y, [float(alt)], "p_value", p, abs(p) + abs(der) * sr, 64))
+    return rows
+
+
+def tables(src: Iterator[int]) -> list[Row]:
+    """fisher_exact, the conditional odds ratio and its interval at fresh 2x2 tables."""
+    rows: list[Row] = []
+    for i in range(6):
+        cells = [int(v) for v in ints(src, 4, 1, 40)]
+        cf = [float(v) for v in cells]
+        rows += base_rows("fisher_exact", [], [*cf, float(i % 3)])
+        est, scale = odds.reference(tuple(cells))
+        rows.append(("fisher_conditional_odds_ratio", [], [], cf, "-", est, scale, 64))
+        conf = (0.9, 0.95)[i % 2]
+        alt = i % 3
+        alpha = (1 - mp.mpf(conf)) / (2 if alt == 0 else 1)
+        lo = (mp.mpf(0), mp.mpf(1)) if alt == 1 else odds.reference(
+            tuple(cells), tail=True, target=alpha)
+        hi = (mp.inf, mp.mpf(1)) if alt == 2 else odds.reference(
+            tuple(cells), tail=False, target=alpha)
+        for field, (v, s) in (("lo", lo), ("hi", hi)):
+            rows.append(("fisher_odds_ratio_interval", [], [], [*cf, conf, float(alt)], field,
+                         v, s, 64))
+    return rows
+
+
+def text(v: object) -> str:
+    """17 significant digits of an oracle value or scale."""
+    if isinstance(v, str):
+        return v
+    if isinstance(v, Fraction):
+        v = formulas.mpf(v)
+    return mp.nstr(mp.mpf(v), 17)
 
 
 def main() -> None:
     """Write the fresh points file."""
     upstream = "given" if "--upstream-src" in sys.argv else "none"
-    rows = build_rows(stream(SEED))
+    gen.make_consts()
+    src = stream(SEED)
+    rows: list[Row] = []
+    for n in SIZES:
+        rows += one_sample(src, n)
+        rows += two_sample(src, n)
+    rows += tables(src)
+    rows += [(name, [], [], [], "-", o, o, 1) for name, (o, _s) in gen.CONSTS.items()]
     known = fixture_lines()
     out = ROOT / "tests/sverif/generated/fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -91,11 +205,13 @@ def main() -> None:
         f"# generator: tools/sverif/fresh_points.py {today} "
         f"mpmath {mp.__version__} upstream {upstream}\n"
     )
-    lines = ["function\tx\ty\targ\toracle\tupstream"]
-    for fn, xl, yl, arg, oracle in rows:
-        if any(xl in k for k in known):
+    lines = ["function\tx\ty\targs\tfield\toracle\tscale\tk\tupstream"]
+    for fn, x, y, a, field, oracle, scale, k in rows:
+        xl = joined(x)
+        if x and any(xl in line for line in known):
             continue
-        lines.append(f"{fn}\t{xl}\t{yl}\t{arg}\t{mp.nstr(oracle, 17)}\t-")
+        lines.append(f"{fn}\t{xl}\t{joined(y)}\t{joined(a)}\t{field}\t{text(oracle)}\t"
+                     f"{text(scale)}\t{k}\t-")
     out.write_text(head + "\n".join(lines) + "\n")
 
 
