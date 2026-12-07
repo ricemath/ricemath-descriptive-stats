@@ -1,6 +1,0 @@
-STATS-REFACTORY-7-LINT-STANDARD: worker notes, tests-only row re-verified
-
-No code change: tests/lint_standard.rs holds no #[expect attribute and
-tools/lint/baseline.txt has no entry for it; check_lints.py is ok.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
