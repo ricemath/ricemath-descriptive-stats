@@ -11,10 +11,14 @@ an unsuffixed binary64 function and a binary32 `_f32` twin: 72 public functions.
 The package and its example use the Python standard library only. The test suite
 uses pytest; the gate also checks Python code with ruff when available.
 
-## Compiled module and ctypes
+## Compiled module
 
 `import pyrmstats` takes its public names from `pyrmstats._native_pyo3`, the pyo3
-module of [python/pyo3/](../python/pyo3/). The `ctypes` layer calls the existing C
+module of [python/pyo3/](../python/pyo3/).
+
+## Why ctypes
+
+The `ctypes` layer calls the existing C
 ABI directly and is the fallback. Neither layer has statistical formulas of its
 own: the same Rust core computes each result, with equal bits through both.
 
