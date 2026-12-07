@@ -50,7 +50,6 @@ module-name = "pyrmstats._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmstats"]
-features = ["pyo3/abi3-py311"]
 # The C library of capi/ for the ctypes layer; the build copies it into pyrmstats/_lib/ first.
 include = [
     { path = "pyrmstats/_lib/*", format = "wheel" },

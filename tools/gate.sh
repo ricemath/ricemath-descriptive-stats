@@ -348,33 +348,33 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_PYO3_LIB="$PYO3_LIB" RICEMATH_STATS_LIB="$PWD/target/release/libricemath_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
-step "Python: wheel build, install and replay"
-# Named steps never skip a missing tool (gate-prerequisites.mjs), so setuptools and wheel are required.
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
+step "Python: wheel build with maturin (pyo3 abi3), install and replay"
+# Named steps never skip a missing tool (gate-prerequisites.mjs), so maturin is required.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 {
   WHEEL_ROOT=$PWD
-  rm -rf target/wheels target/wheel-venv target/python-build
-  CARGO_NET_OFFLINE=true python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  rm -rf target/wheels target/wheel-venv python/pyrmstats/_lib
+  # The ctypes layer: the C library of capi/ goes into pyrmstats/_lib/ (ignored by git).
+  mkdir -p python/pyrmstats/_lib
+  cp target/release/libricemath_stats_capi.so python/pyrmstats/_lib/
+  for licence in LICENSE-MIT LICENSE-APACHE; do cp "$licence" python/; done
+  CARGO_NET_OFFLINE=true nice -n 10 maturin build -q --release --offline --locked $J \
+    --compatibility linux --interpreter python3 --out target/wheels -m python/pyproject.toml
+  rm -rf python/pyrmstats/_lib
   mapfile -t WHEELS < <(find target/wheels -type f)
   [ "${#WHEELS[@]}" -eq 1 ] || fail "wheel step: expected one wheel, found ${#WHEELS[@]}: ${WHEELS[*]}"
   case "${WHEELS[0]##*/}" in
-    *-any.whl) fail "wheel step: ${WHEELS[0]} is not a platform wheel" ;;
-    pyrmstats-0.1.0-py3-none-*.whl) ;;
-    *) fail "wheel step: ${WHEELS[0]} is not pyrmstats-0.1.0-py3-none-<platform>.whl" ;;
-  esac
-  WHEEL_FILES=$(python3 -m zipfile -l "${WHEELS[0]}")
-  case "$WHEEL_FILES" in
-    *pyrmstats/_lib/libricemath_stats_capi.so*) echo "wheel: ${WHEELS[0]} holds pyrmstats/_lib/libricemath_stats_capi.so" ;;
-    *) fail "wheel step: ${WHEELS[0]} has no pyrmstats/_lib/libricemath_stats_capi.so" ;;
+    pyrmstats-0.1.0-cp311-abi3-*.whl) echo "wheel: ${WHEELS[0]} is an abi3 platform wheel" ;;
+    *) fail "wheel step: ${WHEELS[0]} is not pyrmstats-0.1.0-cp311-abi3-<platform>.whl" ;;
   esac
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
   # Run outside python/ with no library path and no PYTHONPATH: only the installed wheel can load.
-  (cd target/wheel-venv && env -u RICEMATH_STATS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-    bin/python -c 'import pyrmstats, sys; sys.exit("wheel-venv" not in pyrmstats.__file__)')
-  (cd target/wheel-venv && env -u RICEMATH_STATS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+  (cd target/wheel-venv && env -u RICEMATH_STATS_LIB -u RICEMATH_STATS_PYO3_LIB -u PYTHONPATH \
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_WHEEL="$WHEEL_ROOT/${WHEELS[0]}" \
     RICEMATH_STATS_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
-    bin/python -m pytest -q -p no:cacheprovider "$WHEEL_ROOT/python/tests/test_replay.py")
+    bin/python -m pytest -q -p no:cacheprovider "$WHEEL_ROOT/python/tests/test_replay.py" \
+    "$WHEEL_ROOT/python/tests/test_pyo3_wheel.py")
 }
 
 mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
