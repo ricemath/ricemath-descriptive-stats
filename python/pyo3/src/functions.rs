@@ -24,6 +24,9 @@ type Arg<'a, 'py> = &'a Bound<'py, PyAny>;
 /// The C parameter names of a function, in order.
 type Params = &'static [&'static str];
 
+/// A two-sample function with scratch.
+type PairScratchFn<T> = fn(&[T], &[T], &mut [T]) -> Result<T, Error>;
+
 /// The float types of the two forms.
 trait Num: Float + Element + Copy + Send + Into<f64> + for<'py> FromPyObjectOwned<'py> {}
 impl Num for f64 {}
@@ -177,7 +180,7 @@ fn pair<T: Num>(
 fn pair_scratch<T: Num>(
     m: Module<'_, '_>,
     (x, y, s): (Arg<'_, '_>, Arg<'_, '_>, Arg<'_, '_>),
-    f: fn(&[T], &[T], &mut [T]) -> Result<T, Error>,
+    f: PairScratchFn<T>,
     params: Params,
 ) -> Out {
     let (x, y, mut s) = (vals::<T>(x)?, vals::<T>(y)?, vals::<T>(s)?);
@@ -229,7 +232,7 @@ fn keep_scratch<T: Num>(
 }
 
 /// One sample (reordered copy) and a proportion.
-fn proportion<T: Num>(
+fn proportion_g<T: Num>(
     m: Module<'_, '_>,
     (d, p): (Arg<'_, '_>, Arg<'_, '_>),
     f: fn(&mut [T], T) -> Result<T, Error>,
@@ -522,7 +525,13 @@ macro_rules! twins {
 
 /// The Python functions, one module of the crate after the other.
 mod py {
-    use super::*;
+    use super::{
+        DS, DW, Out, XY, XYS, biased, co, edit_scratch, fisher_exact_g, fisher_interval,
+        fisher_odds, iqr_g, keep_scratch, lo, mann_whitney_g, median_g, mo, one, pair,
+        pair_scratch, pearson_test_g, proportion_g, quantile_g, rank_g, sc, sort_values_g,
+        spearman_test_g, weighted_median_g, weighted_quantile_g, wilcoxon_g,
+    };
+    use pyo3::prelude::*;
 
     // correlation
     twins!(
@@ -691,7 +700,7 @@ mod py {
         trimmed_mean_f32,
         m,
         (data, proportion),
-        proportion::<T>(
+        proportion_g::<T>(
             m,
             (data, proportion),
             lo::trimmed_mean,
@@ -703,7 +712,7 @@ mod py {
         winsorized_mean_f32,
         m,
         (data, proportion),
-        proportion::<T>(
+        proportion_g::<T>(
             m,
             (data, proportion),
             lo::winsorized_mean,
