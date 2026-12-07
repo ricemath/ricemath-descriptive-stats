@@ -60,6 +60,8 @@ use crate::types::QuantileType;
 /// `p`. `data` needs at least 1 finite value and `p` is in `[0, 1]`. No scratch slice is
 /// needed (scratch length 0). When an input is invalid, `data` is not changed.
 ///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"data"` for an empty slice, a value that is NaN or infinite, or
@@ -86,6 +88,8 @@ pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T,
 /// `Q(p) = (1 - gamma) x(j) + gamma x(j + 1)` as for [`quantile`]. `sorted` needs at least
 /// 1 finite value in ascending order and `p` is in `[0, 1]`. The slice is not changed. No
 /// scratch slice is needed (scratch length 0).
+///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 ///
 /// # Errors
 ///
@@ -119,6 +123,8 @@ pub fn quantile_sorted<T: Float>(sorted: &[T], p: T, kind: QuantileType) -> Resu
 ///
 /// `Q` is the quantile of [`quantile`]. `data` needs at least 1 finite value. No scratch
 /// slice is needed (scratch length 0).
+///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 ///
 /// # Errors
 ///
@@ -220,6 +226,8 @@ fn interpolate<T: Float>(a: T, b: T, gamma: T) -> T {
 /// Sorting uses the IEEE total order, takes `O(n log n)` time and needs no scratch.
 /// Invalid inputs leave both slices unchanged. See [`weighted_quantile_sorted`].
 ///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"data"` for empty or nonfinite data or an inexact length;
@@ -248,6 +256,8 @@ pub fn weighted_quantile<T: Float>(data: &mut [T], weights: &mut [T], p: T) -> R
 /// It is exact when the cumulative sum, total and product residual are exact in `T`.
 /// Arbitrary real weights can round cumulative sums near a jump.
 /// Takes linear time, allocates nothing and needs no scratch slice.
+///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 ///
 /// # Errors
 ///
@@ -278,6 +288,8 @@ pub fn weighted_quantile_sorted<T: Float>(sorted: &[T], weights: &[T], p: T) -> 
 ///
 /// Uses [`weighted_quantile`], including its zero-weight rule, without averaging.
 /// Needs no scratch slice and allocates nothing.
+///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 ///
 /// # Errors
 ///

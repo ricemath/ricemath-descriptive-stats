@@ -17,6 +17,8 @@ use crate::types::TieMethod;
 
 /// Sorts `data` ascending in place, in the IEEE total order (`-0` before `+0`).
 ///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"data"` when a value is NaN or infinite (the slice is then not
@@ -42,6 +44,8 @@ pub fn sort_values<T: Float>(data: &mut [T]) -> Result<(), Error> {
 ///
 /// The function sorts `data` ascending in place (see [`sort_values`]). The midpoint has one
 /// rounding (`a / 2 + b / 2` when `a + b` would overflow).
+///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 ///
 /// # Errors
 ///
@@ -72,6 +76,8 @@ pub fn median<T: Float>(data: &mut [T]) -> Result<T, Error> {
 /// the sort: on return it holds the positions of the data in ascending order (ties in the
 /// order of their positions). `data` is not changed. Ranks are exact: every rank is an
 /// integer or (method `Average`) a half integer below the length.
+///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 ///
 /// # Errors
 ///
