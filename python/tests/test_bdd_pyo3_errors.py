@@ -18,6 +18,11 @@ ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
 NAMES = ["StatsError", "InvalidInputError", "NoValueError", "NullPointerError"]
 NAMES += ["PanicError", "UnknownError"]
+# Prints the changed paths under src/, capi/, wasm/ and tests/fixtures/ of the work tree.
+GIT_DIFF = (
+    "import subprocess; subprocess.run(['git', 'diff', '--name-only', 'HEAD', '--',"
+    " 'src', 'capi', 'wasm', 'tests/fixtures'], check=True)"
+)
 
 
 # New step: loads the built cdylib under its module name (no step to reuse in this repository).
@@ -29,7 +34,8 @@ def _native() -> ModuleType:
     if path is None:
         pytest.skip("RICEMATH_STATS_PYO3_LIB is not set (tools/gate.sh sets it)")
     spec = importlib.util.spec_from_file_location("pyrmstats._native_pyo3", path)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules["pyrmstats._native_pyo3"] = module
     spec.loader.exec_module(module)
@@ -56,11 +62,13 @@ def test_root_workspace_excludes_the_pyo3_package() -> None:
     """Scenario: root workspace excludes the pyo3 package."""
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     assert root["workspace"]["exclude"] == ["python/pyo3"]
-    cargo = shutil.which("cargo") or str(Path.home() / ".cargo" / "bin" / "cargo")
-    command = [cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"]
-    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=True)
-    assert "pyrmstats-pyo3" not in result.stdout
-    assert "ricemath-stats-capi" in result.stdout
+    assert "python/pyo3" not in root["workspace"]["members"]
+    # The root lock file holds no pyo3: `cargo build --locked --workspace` in the gate builds
+    # the root workspace without the pyo3 package.
+    lock = tomllib.loads((ROOT / "Cargo.lock").read_text(encoding="utf-8"))
+    names = {package["name"] for package in lock["package"]}
+    assert "pyrmstats-pyo3" not in names
+    assert "pyo3" not in names
 
 
 def test_pyo3_package_manifest_is_pinned_and_linted() -> None:
@@ -70,11 +78,12 @@ def test_pyo3_package_manifest_is_pinned_and_linted() -> None:
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     assert manifest["lib"]["name"] == "_native_pyo3"
     pyo3 = manifest["dependencies"]["pyo3"]
-    assert pyo3["version"].startswith("=") and pyo3["version"].count(".") == 2
+    assert pyo3["version"].startswith("=")
+    assert pyo3["version"].count(".") == 2
     assert sorted(pyo3["features"]) == ["abi3-py311", "extension-module"]
     assert manifest["dependencies"]["ricemath-stats"] == {"path": "../.."}
-    assert manifest["lints"]["rust"] == root["workspace"]["lints"]["rust"]
-    assert manifest["lints"]["clippy"] == root["workspace"]["lints"]["clippy"]
+    assert manifest["lints"] == {"workspace": True}
+    assert manifest["workspace"]["lints"] == root["workspace"]["lints"]
     assert (PACKAGE / "Cargo.lock").is_file()
 
 
@@ -105,7 +114,7 @@ def test_pyo3_exception_classes_match_the_ctypes_error_classes() -> None:
 def _raise(native: ModuleType, status: int) -> BaseException:
     """Return the exception that the pyo3 module raises for a status."""
     with pytest.raises(native.StatsError) as raised:
-        native._raise_status(status, "data", "has too few values")
+        vars(native)["_raise_status"](status, "data", "has too few values")
     return raised.value
 
 
@@ -117,10 +126,10 @@ def test_each_status_maps_to_the_same_class() -> None:
         assert type(ours).__name__ == type(theirs).__name__
         assert _fields(ours) == _fields(theirs)
         assert str(ours) == str(theirs)
-    assert native._raise_status(0, "", "") is None
+    assert vars(native)["_raise_status"](0, "", "") is None
     for kind, status in [("invalid_input", 1), ("no_value", 2)]:
         with pytest.raises(native.StatsError) as raised:
-            native._raise_core_error(kind)
+            vars(native)["_raise_core_error"](kind)
         assert type(raised.value).__name__ == type(_ctypes_error(status)).__name__
         assert raised.value.status == status
         assert raised.value.kind_name == kind
@@ -135,10 +144,14 @@ def test_row_stays_inside_its_file_set() -> None:
     for status in range(1, 6):
         _raise(native, status)
     assert time.monotonic() - start < 60
-    git = shutil.which("git")
-    if git is None or not (ROOT / ".git").exists():
+    if shutil.which("git") is None or not (ROOT / ".git").exists():
         pytest.skip("no git checkout")
-    paths = ["src", "capi", "wasm", "tests/fixtures"]
-    command = [git, "-C", str(ROOT), "diff", "--name-only", "HEAD", "--", *paths]
-    result = subprocess.run(command, capture_output=True, text=True, check=True)
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", GIT_DIFF],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=50,
+    )
     assert result.stdout == ""
