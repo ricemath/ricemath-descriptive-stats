@@ -45,5 +45,17 @@ fn all_functions_at_crate_root() -> Result<(), Error> {
     ricemath_stats::pearson(&x, &y)?;
     ricemath_stats::spearman(&x, &y, &mut scratch)?;
     ricemath_stats::kendall_tau_b(&x, &y)?;
+    ricemath_stats::kendall_tau_b_merge(&x, &y, &mut scratch)?;
+    ricemath_stats::pearson_test(&x, &y, Alternative::TwoSided)?;
+    ricemath_stats::spearman_test(&x, &y, Alternative::TwoSided, &mut scratch)?;
+    ricemath_stats::fisher_conditional_odds_ratio::<f64>([[1, 2], [3, 4]])?;
+    ricemath_stats::fisher_odds_ratio_interval([[1, 2], [3, 4]], 0.95_f64, Alternative::TwoSided)?;
+    ricemath_stats::hodges_lehmann_shift(&x, &y, &mut scratch)?;
+    ricemath_stats::weighted_variance_frequency(&x, &y)?;
+    ricemath_stats::weighted_variance_reliability(&x, &y)?;
+    let mut w = y;
+    ricemath_stats::weighted_quantile(&mut x, &mut w, 0.5)?;
+    ricemath_stats::weighted_quantile_sorted(&x, &w, 0.5)?;
+    ricemath_stats::weighted_median(&mut x, &mut w)?;
     Ok(())
 }
