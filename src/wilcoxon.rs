@@ -61,6 +61,8 @@ use crate::types::{Alternative, Method, TestResult, ZeroMethod};
 /// Scratch needs at least `data.len()` elements and, for `Exact`, also
 /// `floor(r * (r + 1) / 4) + 1`, where `r` excludes zeros only for `Wilcox`.
 ///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid `"data"`, short `"scratch"`, or
