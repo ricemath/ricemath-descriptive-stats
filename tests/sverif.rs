@@ -280,7 +280,7 @@ fn every_function_runs_in_f32_and_f64() {
         assert!(call::<f64>(&r).is_ok(), "f64 {}", r.function);
         // The exact tests refuse an f32 size above the count limit of D3.11 and D3.12.
         let limit = matches!(r.function.as_str(), "mann_whitney" | "wilcoxon")
-            && invalid(call::<f32>(&r), "method");
+            && invalid(&call::<f32>(&r), "method");
         assert!(
             call::<f32>(&r).is_ok() || limit,
             "f32 {} {:?}",
@@ -357,13 +357,19 @@ fn iqr_is_the_quartile_difference() {
     }
 }
 
-fn invalid(r: Result<impl core::fmt::Debug, Error>, want: &str) -> bool {
-    matches!(r, Err(Error::InvalidInput { name, .. }) if name == want)
+fn invalid<T>(r: &Result<T, Error>, want: &str) -> bool {
+    matches!(r, Err(Error::InvalidInput { name, .. }) if *name == want)
 }
 
-fn no_value(r: Result<impl core::fmt::Debug, Error>) -> bool {
+fn no_value<T>(r: &Result<T, Error>) -> bool {
     matches!(r, Err(Error::NoValue { .. }))
 }
+
+/// A call with a scratch slice.
+type Scratch<'a> = &'a dyn Fn(&mut [f64]) -> Result<f64, Error>;
+
+/// A one-sample function with a scratch slice.
+type Two = fn(&[f64], &mut [f64]) -> f64;
 
 /// D3.1: the length ends: empty data and a scratch one too short against long enough.
 #[test]
@@ -372,19 +378,19 @@ fn range_ends() {
     let n = x.len();
     let e: [f64; 0] = [];
     let mut s0: [f64; 0] = [];
-    assert!(invalid(mean(&e), "data"));
-    assert!(invalid(median::<f64>(&mut []), "data"));
+    assert!(invalid(&mean(&e), "data"));
+    assert!(invalid(&median::<f64>(&mut []), "data"));
     assert!(sort_values::<f64>(&mut []).is_ok());
-    assert!(invalid(variance(&[1.0], Bias::Corrected), "data"));
-    assert!(invalid(sn(&[1.0], &mut [0.0; 8]), "data"));
-    assert!(invalid(pearson(&[1.0], &[1.0]), "x"));
-    assert!(invalid(pearson(&x, &x[1..]), "y"));
-    let need = |f: &dyn Fn(&mut [f64]) -> Result<f64, Error>| -> usize {
+    assert!(invalid(&variance(&[1.0], Bias::Corrected), "data"));
+    assert!(invalid(&sn(&[1.0], &mut [0.0; 8]), "data"));
+    assert!(invalid(&pearson(&[1.0], &[1.0]), "x"));
+    assert!(invalid(&pearson(&x, &x[1..]), "y"));
+    let need = |f: Scratch<'_>| -> usize {
         (0..=4 * n * n)
             .find(|&m| f(&mut vec![0.0; m]).is_ok())
             .expect("a length works")
     };
-    let calls: [(&str, &dyn Fn(&mut [f64]) -> Result<f64, Error>); 7] = [
+    let calls: [(&str, Scratch<'_>); 7] = [
         ("mad", &|s| mad(&mut x.clone(), s)),
         ("hodges_lehmann", &|s| hodges_lehmann(&x, s)),
         ("sn", &|s| sn(&x, s)),
@@ -397,12 +403,12 @@ fn range_ends() {
         let m = need(f);
         assert!(m > 0, "{name} needs scratch");
         assert!(
-            invalid(f(&mut vec![0.0; m - 1]), "scratch"),
+            invalid(&f(&mut vec![0.0; m - 1]), "scratch"),
             "{name} at {}",
             m - 1
         );
     }
-    assert!(invalid(hodges_lehmann(&x, &mut s0), "scratch"));
+    assert!(invalid(&hodges_lehmann(&x, &mut s0), "scratch"));
 }
 
 /// D3.2 and D3.18: NaN, +inf and -inf in each data slice give `InvalidInput` with its name.
@@ -441,7 +447,7 @@ fn non_finite_inputs_name_the_slice() {
                     rr.y[len - 1] = v;
                 }
                 let got = call::<f64>(&rr);
-                if !invalid(got, want) {
+                if !invalid(&got, want) {
                     bad.push(format!("{f} {want} {v}: {:?}", call::<f64>(&rr)));
                 }
             }
@@ -454,18 +460,18 @@ fn non_finite_inputs_name_the_slice() {
 #[test]
 fn large_values() {
     let m = mean(&[f64::MAX, f64::MAX]);
-    assert!(matches!(m, Ok(v) if v == f64::MAX) || no_value(m));
+    assert!(matches!(m, Ok(v) if v.to_bits() == f64::MAX.to_bits()) || no_value(&m));
     let q = f64::MAX / 4.0;
     for x in samples() {
         let d: Vec<f64> = x.iter().map(|v| v / 50.0 * q).collect();
         for b in [Bias::Biased, Bias::Corrected] {
             for r in [variance(&d, b), skewness(&d, b)] {
-                assert!(matches!(r, Ok(v) if v.is_finite()) || no_value(r));
+                assert!(matches!(r, Ok(v) if v.is_finite()) || no_value(&r));
             }
         }
         if d.len() >= 4 {
             let k = kurtosis(&d, Bias::Biased);
-            assert!(matches!(k, Ok(v) if v.is_finite()) || no_value(k));
+            assert!(matches!(k, Ok(v) if v.is_finite()) || no_value(&k));
         }
         let mean_d = mean(&d).expect("mean");
         assert!(mean_d.is_finite());
@@ -476,7 +482,7 @@ fn large_values() {
 #[test]
 fn f32_overflow_is_no_value() {
     let d32 = [3e38_f32, -3e38_f32];
-    assert!(no_value(variance(&d32, Bias::Biased)));
+    assert!(no_value(&variance(&d32, Bias::Biased)));
     let d64 = [f64::from(d32[0]), f64::from(d32[1])];
     assert!(variance(&d64, Bias::Biased).expect("f64").is_finite());
 }
@@ -489,16 +495,16 @@ fn probability_ends() {
         assert!(quantile(&mut x.clone(), 0.0, k).is_ok());
         assert!(quantile(&mut x.clone(), 1.0, k).is_ok());
         for p in [-1e-300, 1.0 + f64::EPSILON, f64::NAN, f64::INFINITY] {
-            assert!(invalid(quantile(&mut x.clone(), p, k), "p"), "{p}");
+            assert!(invalid(&quantile(&mut x.clone(), p, k), "p"), "{p}");
         }
     }
     for p in [-1e-300, 0.5, f64::NAN, f64::INFINITY] {
         assert!(
-            invalid(trimmed_mean(&mut x.clone(), p), "proportion"),
+            invalid(&trimmed_mean(&mut x.clone(), p), "proportion"),
             "{p}"
         );
         assert!(
-            invalid(winsorized_mean(&mut x.clone(), p), "proportion"),
+            invalid(&winsorized_mean(&mut x.clone(), p), "proportion"),
             "{p}"
         );
     }
@@ -530,7 +536,7 @@ fn sorted_input_rules() {
     let mut x = samples()[2].clone();
     x.sort_by(|a, b| b.total_cmp(a));
     let k = QuantileType::from_number(7).expect("type 7");
-    assert!(invalid(quantile_sorted(&x, 0.5, k), "data"));
+    assert!(invalid(&quantile_sorted(&x, 0.5, k), "data"));
     quantile(&mut x, 0.5, k).expect("q");
     assert!(x.windows(2).all(|w| w[0] <= w[1]));
 }
@@ -540,7 +546,7 @@ fn sorted_input_rules() {
 fn one_value() {
     let v = samples()[0][0];
     assert_eq!(mean(&[v]).expect("mean").to_bits(), v.to_bits());
-    assert!(invalid(variance(&[v], Bias::Corrected), "data"));
+    assert!(invalid(&variance(&[v], Bias::Corrected), "data"));
     assert_eq!(variance(&[v], Bias::Biased).expect("biased"), 0.0);
 }
 
@@ -560,7 +566,7 @@ fn mann_whitney_exact_limits() {
         false,
         &mut s,
     );
-    assert!(invalid(r, "method"));
+    assert!(invalid(&r, "method"));
     let run64 = |m: u32| {
         let x = counting(m);
         let y: Vec<f64> = x.iter().map(|v| v + 0.5).collect();
@@ -574,7 +580,7 @@ fn mann_whitney_exact_limits() {
         )
     };
     assert!(run64(27).is_ok());
-    assert!(invalid(run64(28), "method"));
+    assert!(invalid(&run64(28), "method"));
     let run32 = |m: u32| {
         let x: Vec<f32> = (1..=m)
             .map(|v| f32::from(u16::try_from(v).expect("small")))
@@ -590,10 +596,10 @@ fn mann_whitney_exact_limits() {
         )
     };
     assert!(run32(12).is_ok());
-    assert!(invalid(run32(13), "method"));
+    assert!(invalid(&run32(13), "method"));
 }
 
-/// D3.12: Wilcoxon exact refuses r >= MANTISSA_DIGITS.
+/// D3.12: Wilcoxon exact refuses `r >= MANTISSA_DIGITS`.
 #[test]
 fn wilcoxon_exact_limits() {
     let w64 = |r: u32| {
@@ -607,7 +613,7 @@ fn wilcoxon_exact_limits() {
         )
     };
     assert!(w64(52).is_ok());
-    assert!(invalid(w64(53), "method"));
+    assert!(invalid(&w64(53), "method"));
     let w32 = |r: u32| {
         let d: Vec<f32> = (1..=r)
             .map(|v| f32::from(u16::try_from(v).expect("small")))
@@ -622,7 +628,7 @@ fn wilcoxon_exact_limits() {
         )
     };
     assert!(w32(23).is_ok());
-    assert!(invalid(w32(24), "method"));
+    assert!(invalid(&w32(24), "method"));
     let ties = wilcoxon(
         &[1.0, 1.0, 2.0],
         ZeroMethod::Wilcox,
@@ -631,7 +637,7 @@ fn wilcoxon_exact_limits() {
         false,
         &mut [0.0; 64],
     );
-    assert!(invalid(ties, "method"));
+    assert!(invalid(&ties, "method"));
 }
 
 /// D3.13: zero differences: an error or a p-value in [0, 1], never a panic.
@@ -675,7 +681,7 @@ fn mann_whitney_all_tied() {
         true,
         &mut [0.0; 64],
     );
-    assert!(no_value(r));
+    assert!(no_value(&r));
 }
 
 /// D3.15: Fisher at zero cells, zero margins, total 0 and bad confidence levels.
@@ -687,9 +693,9 @@ fn fisher_edges() {
     let margin = fisher_odds_ratio_interval::<f64>([[0, 0], [3, 2]], 0.95, Alternative::TwoSided);
     assert!(matches!(margin, Ok((lo, hi)) if lo == 0.0 && hi == f64::INFINITY) || margin.is_err());
     let empty = fisher_exact::<f64>([[0, 0], [0, 0]], Alternative::TwoSided);
-    assert!(matches!(empty, Ok(t) if t.p_value == 1.0) || empty.is_err());
+    assert!(matches!(empty, Ok(t) if (t.p_value - 1.0).abs() <= 1e-12) || empty.is_err());
     assert!(invalid(
-        fisher_exact::<f64>([[u64::MAX, 1], [1, 1]], Alternative::TwoSided),
+        &fisher_exact::<f64>([[u64::MAX, 1], [1, 1]], Alternative::TwoSided),
         "table"
     ));
     for c in [0.0, 1.0, f64::NAN] {
@@ -705,11 +711,11 @@ fn rank_short_slices() {
     let n = x.len();
     let mut out = vec![0.0; n];
     assert!(invalid(
-        rank(&x, TieMethod::Average, &mut vec![0; n - 1], &mut out),
+        &rank(&x, TieMethod::Average, &mut vec![0; n - 1], &mut out),
         "order"
     ));
     assert!(invalid(
-        rank(
+        &rank(
             &x,
             TieMethod::Average,
             &mut vec![0; n],
@@ -775,7 +781,7 @@ fn shift_and_scale() {
             let t: Vec<f64> = x.iter().map(|v| a * v + b).collect();
             let tol = 256.0 * f64::EPSILON * big(&t) * big(&x);
             let mut s = vec![0.0; 64 * x.len() * x.len()];
-            let loc: [(&str, fn(&[f64], &mut [f64]) -> f64); 4] = [
+            let loc: [(&str, Two); 4] = [
                 ("mean", |x, _| mean(x).expect("mean")),
                 ("median", |x, _| median(&mut x.to_vec()).expect("median")),
                 ("trimmed", |x, _| {
@@ -789,7 +795,7 @@ fn shift_and_scale() {
                     "{name}"
                 );
             }
-            let sc: [(&str, fn(&[f64], &mut [f64]) -> f64); 3] = [
+            let sc: [(&str, Two); 3] = [
                 ("mad", |x, s| mad(&mut x.to_vec(), s).expect("mad")),
                 ("sn", |x, s| sn(x, s).expect("sn")),
                 ("qn", |x, s| qn(x, s).expect("qn")),
@@ -957,7 +963,7 @@ fn fisher_symmetries() {
     }
 }
 
-/// D4.12: spearman is pearson of the average ranks; kendall +-1; increasing transforms.
+/// D4.12: `spearman` is `pearson` of the average ranks; kendall +-1; increasing transforms.
 #[test]
 fn rank_correlations() {
     for r in rows_of("spearman") {
@@ -994,7 +1000,7 @@ fn moment_identities() {
             .collect();
         assert!(skewness(&sym, Bias::Biased).expect("s").abs() <= 1e-12);
         let two = [x[0], x[0], x[1], x[1]];
-        if x[0] != x[1] {
+        if x[0].to_bits() != x[1].to_bits() {
             assert!((kurtosis(&two, Bias::Biased).expect("k") + 2.0).abs() <= 64.0 * f64::EPSILON);
         }
     }
@@ -1130,11 +1136,11 @@ fn signed_zeros_are_ties() {
 fn constant_input_gives_no_value() {
     let c = [1.0; 4];
     let mut s = [0.0; 16];
-    assert!(no_value(skewness(&c, Bias::Biased)));
-    assert!(no_value(kurtosis(&c, Bias::Biased)));
-    assert!(no_value(pearson(&c, &c)));
-    assert!(no_value(spearman(&c, &c, &mut s)));
-    assert!(no_value(kendall_tau_b(&c, &c)));
+    assert!(no_value(&skewness(&c, Bias::Biased)));
+    assert!(no_value(&kurtosis(&c, Bias::Biased)));
+    assert!(no_value(&pearson(&c, &c)));
+    assert!(no_value(&spearman(&c, &c, &mut s)));
+    assert!(no_value(&kendall_tau_b(&c, &c)));
 }
 
 /// D3.19: Display names the argument.
