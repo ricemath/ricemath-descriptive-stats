@@ -24,8 +24,12 @@ line outside docs/sverif/ (and its worker notes).
 - `cargo test --offline --test sverif`: `38 passed; 0 failed; 0 ignored` in 0.23 s; `-- --ignored`:
   `0 passed; 0 failed`. No test carries `#[ignore]`, so no test was turned on.
 - Tools now present: mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 in a separate Python environment (the
-  system python3 has mpmath 1.3.0). Route X still has no call in tools/sverif/fresh_points.py and no
-  column check in tests/sverif.rs; the route X parts of D2 stay SKIPPED and go to a follow-up row (F4).
+  system python3 has mpmath 1.3.0).
+- FIX-R2-4: tools/sverif/fresh_points.py writes the route X value of `gen_fixtures.run` (the numpy and
+  scipy calls of PROVENANCE.md) in the upstream column; the header names the mpmath, numpy and scipy
+  versions of the run (this run: the system python3, mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3).
+  `cargo test --offline --test sverif`: `40 passed; 0 failed; 0 ignored`; `fresh_points_f64_route_x`
+  checks 276 upstream rows of 23 functions, all within the route X bound.
 - Each statement that was SKIPPED or no was checked again; the rows with `recheck 1` give the command
   and its output.
 
@@ -58,21 +62,21 @@ line outside docs/sverif/ (and its worker notes).
 | D1.14 | yes | src/error.rs: `#[non_exhaustive]`, InvalidInput { name, reason }, NoValue { reason }, Display; test `display_names_the_argument` |
 | D1.15 | yes | src/lib.rs line 37 `no_std` without `std`, line 38 `forbid(unsafe_code)`; Cargo.toml `publish = false`, only `libm` |
 | D1.16 | yes | recheck 1: `grep -rnE '\bVec\b\|\bBox\b\|\bString\b\|extern crate alloc' src/`: empty; `cargo build --offline --no-default-features`: Finished |
-| D2.1 | yes | `fresh_points_f64_route_o`: mean, 5 fresh rows within 16 eps scale (weighted_mean SKIPPED, F4) |
-| D2.2 | yes | variance (both Bias) 10 fresh rows within 16 eps scale; skewness, kurtosis, weighted_variance and route X SKIPPED (F4) |
-| D2.3 | yes | median 5 fresh rows route O; sort_values, rank and route X SKIPPED (F4) |
-| D2.4 | yes | quantile types 1 to 9, 45 fresh rows route O within 16 eps scale; route X SKIPPED (F4) |
+| D2.1 | yes | `fresh_points_f64_route_o`: mean, 5 fresh rows within 16 eps scale; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks mean 4, weighted_mean 4 (numpy `average`) upstream rows within `k eps scale + |x - o|` |
+| D2.2 | yes | variance (both Bias) 10 fresh rows within 16 eps scale; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks variance 8, skewness 8, kurtosis 7, weighted_variance 4 upstream rows within `k eps scale + |x - o|` |
+| D2.3 | yes | median 5 fresh rows route O; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks median 4, sort_values 29, rank 29 upstream rows within `k eps scale + |x - o|` |
+| D2.4 | yes | quantile types 1 to 9, 45 fresh rows route O within 16 eps scale; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks quantile 36, quantile_sorted 36, iqr 36 (numpy `quantile`) upstream rows within `k eps scale + |x - o|` |
 | D2.5 | yes | `iqr_is_the_quartile_difference`: 4 fresh samples x 9 types within 32 eps scale; 36 iqr fresh rows route O |
-| D2.6 | yes | `fresh_points_f64_route_o`: trimmed_mean and winsorized_mean fresh rows route O (cut count `floor(n p)` of formulas.py); route X SKIPPED (no scipy run) |
-| D2.7 | yes | hodges_lehmann 5 fresh rows route O |
+| D2.6 | yes | `fresh_points_f64_route_o`: trimmed_mean and winsorized_mean fresh rows route O (cut count `floor(n p)` of formulas.py); route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks trimmed_mean 4, winsorized_mean 4 (scipy `trim_mean`, `mstats.winsorize`) upstream rows within `k eps scale + |x - o|` |
+| D2.7 | yes | hodges_lehmann 5 fresh rows route O; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks hodges_lehmann 4 (numpy `median` of the Walsh averages) upstream rows within `k eps scale + |x - o|` |
 | D2.8 | yes | hodges_lehmann_shift fresh rows route O (median of x - y, gen_hl_shift.py); `hodges_lehmann_symmetry`: shift of x + 1.5 against x is 1.5 |
-| D2.9 | yes | mad 5 fresh rows route O; mad_normal and the 60-digit constant SKIPPED (F4) |
+| D2.9 | yes | mad 5 fresh rows route O; MAD_NORMAL row equals the constant (D2.11); route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks mad 4, mad_normal 4 (scipy `median_abs_deviation`) upstream rows within `k eps scale + |x - o|` |
 | D2.10 | yes | sn, qn fresh rows (n = 3, 5, 8, 13) route O times SN_NORMAL, QN_NORMAL within 16 eps scale |
 | D2.11 | yes | rows MAD_NORMAL, SN_NORMAL, QN_NORMAL of fresh_points.tsv (fresh mpmath, `make_consts`) equal the crate constants within 1 eps |
-| D2.12, D2.13, D2.14, D2.15, D2.16, D2.17 | yes | mann_whitney (exact and normal), wilcoxon (three zero rules, exact and normal), fisher_exact, fisher_conditional_odds_ratio, fisher_odds_ratio_interval fresh rows agree with route O within 64 eps scale; scipy part SKIPPED (no route X run) |
-| D2.18 | yes | pearson (64 eps), spearman, kendall_tau_b (16 eps), 5 fresh pairs each, route O; route X SKIPPED |
+| D2.12, D2.13, D2.14, D2.15, D2.16, D2.17 | yes | mann_whitney (exact and normal), wilcoxon (three zero rules, exact and normal), fisher_exact, fisher_conditional_odds_ratio, fisher_odds_ratio_interval fresh rows agree with route O within 64 eps scale; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks mann_whitney 16, wilcoxon 11, fisher_exact 12 (scipy `mannwhitneyu`, `wilcoxon`, `fisher_exact`); 5 wilcoxon fields have no scipy value and the odds ratio functions have no route X in PROVENANCE.md upstream rows within `k eps scale + |x - o|` |
+| D2.18 | yes | pearson (64 eps), spearman, kendall_tau_b (16 eps), 5 fresh pairs each, route O; route X yes: `fresh_points_f64_route_x` (FIX-R2-4) checks pearson 4, spearman 4, kendall_tau_b 4 upstream rows within `k eps scale + |x - o|` |
 | D2.19 | yes | `kendall_merge_equals_plain_on_fresh_pairs`: 15 fresh pairs equal within 16 eps |
-| D2.20, D2.21, D2.22 | yes | pearson_test, spearman_test, weighted_quantile(_sorted), weighted_median (integer weights 1 to 5), weighted_variance(_frequency, _reliability) fresh rows route O; numpy/scipy part SKIPPED |
+| D2.20, D2.21, D2.22 | yes | pearson_test, spearman_test, weighted_quantile(_sorted), weighted_median (integer weights 1 to 5), weighted_variance(_frequency, _reliability) fresh rows route O; route X: no (PROVENANCE.md names no numpy or scipy call for these 7 functions, so the upstream column is `-` and `fresh_header_and_upstream_column` checks that no upstream value is given) |
 | D2.23 | yes | `fresh_points_f32_against_f64`: all 90 rows, f32 within 16 f32 eps scale of f64 on the rounded inputs |
 | D3.1, D3.2 | yes | `range_ends`: empty and too-short data, scratch one too short gives `InvalidInput "scratch"` for 7 scratch functions; `non_finite_inputs_name_the_slice`: NaN, +inf, -inf in each slice of the 36 functions name the slice |
 | D3.3 | yes | `signed_zeros_are_ties`: rank of -0 equals rank of +0 |
@@ -97,7 +101,7 @@ line outside docs/sverif/ (and its worker notes).
 | D5.11 | yes | python/ricemath_stats/_functions.py builds `__all__ = list(FUNCTIONS)` from the `rm_stats_*` names |
 | D5.12, D5.13 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_error_classes_of_errors_module` (NaN input gives `InvalidInputError`, constant input gives `NoValueError`, f64 and `_f32`); `test_stub_names_equal_all` (`__init__.pyi` names equal `__all__`) |
 | D5.14 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_values_rows_within_bound` replays every row of values.tsv and values_f32.tsv within its route O and route X bound and prints the row count; tests/python_replay.rs runs it in `cargo test` when python3 with pytest is present (F3 fixed) |
-| D5.15 | SKIPPED | recheck 1: still no harness that passes one fresh point list to C, wasm, Go and Python; not in the file set of this row (F4) |
+| D5.15 | no | FIX-R2-4: the replay harnesses capi/tests/replay.rs (`include_str!` of tests/fixtures/values.tsv), wasm/examples/fixture_results.rs (`include_str!` of tests/ fixture files), python/tests/test_fixture_replay.py (`FILES` = values.tsv, values_f32.tsv) and go/replay_test.go (`name := "values.tsv"`) read only tests/fixtures/; none reads tests/sverif/generated/fresh_points.tsv, and those files are outside the file set of FIX-R2-4 (F8) |
 | D5.16 | yes | no pyo3 folder on the base: absent, not checked |
 | D6.1 | yes | Cargo.toml line 35 `missing_docs = "deny"`; the gate builds |
 | D6.2 | yes | recheck 1: `grep -c '^/// Number type:' src/*.rs` gives 36 lines, equal to the `pub fn` count per file (correlation 6, fisher 3, location 4, mann_whitney 1, moments 8, order 3, quantile 6, scale 4, wilcoxon 1); F2 closed |
@@ -124,9 +128,13 @@ line outside docs/sverif/ (and its worker notes).
   src/scale.rs lines 87, 114 and 157 say mad_normal, sn and qn compute in `f64` and round once.
 - F3 (D5.14), grade B: closed by FIX-3. Evidence: python/tests/test_fixture_replay.py replays
   values.tsv and values_f32.tsv within the row bounds; the gate runs it under pytest.
-- F4 (the remaining SKIPPED rows), grade B: open. FIX-4 and this recheck turned every SKIPPED row into
-  yes or no except D5.15 (no cross-binding fresh point harness) and the route X parts of D2.1 to D2.22
-  (no numpy/scipy call in tools/sverif/fresh_points.py). mpmath, numpy and scipy are now present.
+- F4 (the remaining SKIPPED rows), grade B: closed by FIX-R2-4. Evidence: the route X parts of D2.1 to
+  D2.22 are yes (276 upstream rows, `fresh_points_f64_route_x`) or no with reason (D2.20 to D2.22 have no
+  route X); D5.15 is now no, with its open part moved to F8.
+- F8 (D5.15), grade B: new, open. The C, wasm, Go and Python replay harnesses read only tests/fixtures/;
+  a fix row must let them read tests/sverif/generated/fresh_points.tsv (C, wasm and Python: equal f64
+  bits with Rust; Go: within 1 ulp). Its files (capi/tests, wasm/examples, python/tests, go/) are outside
+  the file set of FIX-R2-4.
 - F5 (D7.7), grade B: open. Recheck: `grep -c 'InvalidInput:scratch\|InvalidInput:order\|InvalidInput:out'
   tests/fixtures/values.tsv` prints 0.
 - F6 (D7.8), grade B: open. Recheck: `ls docs/mutants` shows 1-correlation.md, 2-fisher-moments.md,
@@ -141,6 +149,6 @@ test is ignored.
 
 ## Grade
 
-The crate grade is the lowest grade of the open findings (F4, F5, F6, F7): B.
+The crate grade is the lowest grade of the open findings (F5, F6, F7, F8): B.
 
 SVERIF: B 2026-12-07 fd64cbe
