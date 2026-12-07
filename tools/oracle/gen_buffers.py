@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import operator
 from pathlib import Path
 
 VERSION = "1.0"
@@ -41,8 +42,8 @@ CASES = [
     ("hodges_lehmann", "ten", "empty", "scratch", lambda m, _n: m * (m + 1) // 2),
     ("spearman", "cor_a.x", "cor_a.y", "scratch", lambda m, _n: 3 * m),
     ("kendall_tau_b_merge", "cor_a.x", "cor_a.y", "scratch", lambda m, _n: 3 * m),
-    ("hodges_lehmann_shift", "mw_a.x", "mw_a.y", "scratch", lambda m, n: m * n),
-    ("mann_whitney", "mw_a.x", "mw_a.y", "scratch", lambda m, n: m + n),
+    ("hodges_lehmann_shift", "mw_a.x", "mw_a.y", "scratch", operator.mul),
+    ("mann_whitney", "mw_a.x", "mw_a.y", "scratch", operator.add),
     ("wilcoxon", "wx_a", "empty", "scratch", lambda m, _n: m),
     ("rank", "ten", "empty", "order", lambda m, _n: m),
     ("rank", "ten", "empty", "out", lambda m, _n: m),
