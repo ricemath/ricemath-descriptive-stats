@@ -128,7 +128,7 @@ def call_arguments(
 
 
 def result_field(result: object, field: str) -> float | None:
-    """The value of the row field: a number, an index from 0, statistic or p_value."""
+    """Return the row field: a number, an index from 0, statistic or p_value."""
     if isinstance(result, float):
         return result if field == "-" else None
     if is_dataclass(result) and not isinstance(result, type):
@@ -138,6 +138,16 @@ def result_field(result: object, field: str) -> float | None:
     return None
 
 
+def check_error(row: Row, error: stats.StatsError, at: str) -> str | None:
+    """Check that an error row raised its class of _errors.py and, if any, its name."""
+    if row.error == "NoValue" and isinstance(error, _errors.NoValueError):
+        return None
+    name = row.error.removeprefix("InvalidInput:")
+    if row.error != name and isinstance(error, _errors.InvalidInputError) and error.name == name:
+        return None
+    return f"{at}: expected {row.error}, got {type(error).__name__} {error}"
+
+
 def check_row(row: Row, samples: dict[str, list[float]], suffix: str, eps: float) -> str | None:
     """Replay one row; return the failure text, or None when the row is within its bound."""
     function = getattr(stats, row.function + suffix)
@@ -145,23 +155,20 @@ def check_row(row: Row, samples: dict[str, list[float]], suffix: str, eps: float
     try:
         result = function(**call_arguments(function, row, samples, suffix))
     except stats.StatsError as error:
-        if row.error == "NoValue" and isinstance(error, _errors.NoValueError):
-            return None
-        name = row.error.removeprefix("InvalidInput:")
-        if row.error != name and isinstance(error, _errors.InvalidInputError):
-            return None if error.name == name else f"{at}: name {error.name} != {name}"
-        return f"{at}: expected {row.error}, got {type(error).__name__} {error}"
-    if row.error != "-":
-        return f"{at}: expected {row.error}, got {result}"
+        return check_error(row, error, at)
     y = result_field(result, row.field)
-    if y is None:
-        return f"{at}: the result {astuple(result) if is_dataclass(result) else result} has no field {row.field}"
+    shown = astuple(result) if is_dataclass(result) and not isinstance(result, type) else result
     bound = row.k * eps * row.scale
-    if not abs(y - row.o) <= bound:
-        return f"{at}: route O: got {y!r}, oracle {row.o!r}, bound {bound!r}"
-    if row.x is not None and not abs(y - row.x) <= bound + abs(row.x - row.o):
-        return f"{at}: route X: got {y!r}, reference {row.x!r}"
-    return None
+    failure = None
+    if row.error != "-":
+        failure = f"expected {row.error}, got {shown}"
+    elif y is None:
+        failure = f"the result {shown} has no field {row.field}"
+    elif not abs(y - row.o) <= bound:
+        failure = f"route O: got {y!r}, oracle {row.o!r}, bound {bound!r}"
+    elif row.x is not None and not abs(y - row.x) <= bound + abs(row.x - row.o):
+        failure = f"route X: got {y!r}, reference {row.x!r}"
+    return None if failure is None else f"{at}: {failure}"
 
 
 def replay(name: str) -> tuple[int, list[str]]:
