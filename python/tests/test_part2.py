@@ -7,10 +7,10 @@ from dataclasses import astuple
 from pathlib import Path
 from unittest.mock import patch
 
+import pyrmstats as stats
 import pytest
-import ricemath_stats as stats
-from ricemath_stats import _functions, _native
-from ricemath_stats._errors import check
+from pyrmstats import _functions, _native
+from pyrmstats._errors import check
 
 ROWS = [
     r.split("\t") for r in Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]

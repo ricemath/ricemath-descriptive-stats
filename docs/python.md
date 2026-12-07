@@ -2,8 +2,8 @@
 
 ## Status
 
-The `ricemath_stats` package in [python/](../python/) is not published. There is
-no wheel. It exposes all 36 statistical functions through the C library, with
+The `pyrmstats` package in [python/](../python/) is not published yet. The PyPI
+name is `pyrmstats`; each platform wheel holds the C library in `pyrmstats/_lib/`. It exposes all 36 statistical functions through the C library, with
 an unsuffixed binary64 function and a binary32 `_f32` twin: 72 public functions.
 The package and its example use the Python standard library only. The test suite
 uses pytest; the gate also checks Python code with ruff when available.
@@ -14,6 +14,21 @@ uses pytest; the gate also checks Python code with ruff when available.
 statistical formulas or compiled Python extension of its own. The same Rust
 core computes each result. Explicit prototypes specify argument and result
 types. Type stubs and runtime signatures describe the Python arguments.
+
+## Install
+
+```sh
+pip install pyrmstats
+```
+
+```python
+import pyrmstats
+```
+
+An installed wheel loads its own `pyrmstats/_lib/` library. The library search
+order is `RICEMATH_STATS_LIB`, then `_lib/` next to `_native.py`, then the
+repository's `target/release/`. To build the wheel from a checkout:
+`python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python`.
 
 ## Setup
 
@@ -36,12 +51,12 @@ PYTHONPATH=python RICEMATH_STATS_LIB="$PWD/target/release/libricemath_stats_capi
 ```
 
 Import fails with `LibraryNotFoundError` (an `OSError`) if the library cannot be
-loaded; its message includes the configured path and repository default.
-`ricemath_stats.__version__` is read from the loaded C library.
+loaded; its message includes the configured path, the wheel path and the
+repository default. `pyrmstats.__version__` is read from the loaded C library.
 
 ## API
 
-Import with `import ricemath_stats as stats`. Arguments follow the C signatures
+Import with `import pyrmstats as stats`. Arguments follow the C signatures
 with pointer lengths and scalar result pointers omitted. Every argument is
 required; positional and keyword calls are supported. Python sequences are
 copied into new C arrays, including data, weights, scratch, order and out.

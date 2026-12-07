@@ -1,0 +1,51 @@
+[build-system]
+# setuptools 77 is the first release that reads an SPDX license expression.
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmstats"
+version = "0.1.0"
+description = "Rust statistics (quantiles, moments, robust estimators, rank tests, Fisher exact test, correlations) through the C library."
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.10"
+readme = { content-type = "text/markdown", text = """
+# pyrmstats
+
+Python package of the Rust statistics library ricemath-stats. It calls the C library of the
+repository through `ctypes`; the platform wheel holds that library in `pyrmstats/_lib/`.
+
+```sh
+pip install pyrmstats
+```
+
+```python
+import pyrmstats as stats
+```
+
+Documentation: https://github.com/ricemath/ricemath-stats-rust/blob/HEAD/docs/python.md
+""" }
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-stats-rust"
+
+[tool.setuptools]
+packages = ["pyrmstats"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+pyrmstats = ["_lib/*", "py.typed", "__init__.pyi"]
