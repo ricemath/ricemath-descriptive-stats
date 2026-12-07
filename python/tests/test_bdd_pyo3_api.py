@@ -191,7 +191,12 @@ def _import_module_name(*, hide: bool) -> str:
             "-c",
             (
                 "import os, sys\n"
-                "if os.environ['HIDE_PYO3']: sys.modules['pyrmstats._native_pyo3'] = None\n"
+                "from importlib import util\n"
+                "name, path = 'pyrmstats._native_pyo3', os.environ['RICEMATH_STATS_PYO3_LIB']\n"
+                "spec = util.spec_from_file_location(name, path)\n"
+                "sys.modules[name] = util.module_from_spec(spec)\n"
+                "spec.loader.exec_module(sys.modules[name])\n"
+                "if os.environ['HIDE_PYO3']: sys.modules[name] = None\n"
                 "import pyrmstats\n"
                 "print(pyrmstats.mean.__module__, len(pyrmstats.__all__))"
             ),

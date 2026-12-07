@@ -1,12 +1,9 @@
 """Statistics through the pyo3 module when present, else through the C ABI with ctypes.
 
-Inputs are copied and f32 twins round to single precision. ``RICEMATH_STATS_PYO3_LIB`` names a
-built pyo3 library to load as ``pyrmstats._native_pyo3`` (a repository build).
+Inputs are copied and f32 twins round to single precision.
 """
 
-import importlib.util
-import os
-import sys
+import importlib
 from types import ModuleType
 
 _types = {"TestResult", "Interval", "Alternative", "Bias", "Method"}
@@ -14,16 +11,8 @@ _types = {"TestResult", "Interval", "Alternative", "Bias", "Method"}
 
 def _pyo3() -> ModuleType | None:
     """Return the pyo3 module, or None when it is absent or hidden from import."""
-    name = __name__ + "._native_pyo3"
-    path = os.environ.get("RICEMATH_STATS_PYO3_LIB")
-    if path and name not in sys.modules:
-        spec = importlib.util.spec_from_file_location(name, path)
-        if spec is not None and spec.loader is not None:
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[name] = module
-            spec.loader.exec_module(module)
     try:
-        return importlib.import_module(name)
+        return importlib.import_module(__name__ + "._native_pyo3")
     except ImportError:
         return None
 
