@@ -238,8 +238,10 @@ def wrapper(e: Entry) -> str:
         + [p["name"] for p in e["scalars"]]
     )
     text += [
-        "    [varargout{1:max(1, nargout)}] = "
-        f"ricemath_descriptive_stats_call('{e['name']}', fields, ...",
+        (
+            "    [varargout{1:max(1, nargout)}] = "
+            f"ricemath_descriptive_stats_call('{e['name']}', fields, ..."
+        ),
         f"{' ' * 33}{rest});",
     ]
     return "\n".join([*text, "end", ""])
