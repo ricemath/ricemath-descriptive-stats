@@ -32,12 +32,16 @@ def test_threads_equal_serial_bits() -> None:
     rows, count = read_rows()
     assert len(rows) == count > 0
     assert {(row.precision, row.number) for row in rows} == {
-        (precision, number) for precision in ("f32", "f64") for number in range(len(FUNCTIONS))
+        (precision, number)
+        for precision in ("f32", "f64")
+        for number in range(len(FUNCTIONS))
     }
     serial = [outcome(row) for row in rows]
     # The C library has no state; each call makes its own detail struct and
     # ctypes releases the lock (the GIL) during CDLL calls. Buffers are per call.
     with ThreadPoolExecutor(max_workers=8) as pool:
-        for actual, expected in zip(pool.map(outcome, rows * 4), serial * 4, strict=True):
+        for actual, expected in zip(
+            pool.map(outcome, rows * 4), serial * 4, strict=True
+        ):
             assert actual == expected
     assert monotonic() - start < 20, "thread replay exceeded 20 seconds"

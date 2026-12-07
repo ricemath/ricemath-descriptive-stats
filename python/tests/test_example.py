@@ -42,7 +42,15 @@ def test_example_matches_python_and_c_documents() -> None:
 def test_document_sections_and_api_table() -> None:
     """Given the Python document, when read, then sections and every public name appear."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
-    for heading in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
+    for heading in (
+        "Status",
+        "Why ctypes",
+        "Setup",
+        "API",
+        "Threads",
+        "Equal bits",
+        "Example",
+    ):
         assert f"## {heading}\n" in document
     api = document.split("## API\n")[1].split("\n## ")[0]
     rows = [line for line in api.splitlines() if line.startswith("| ")]

@@ -32,10 +32,21 @@ class BuildWithLibrary(build_py):
         super().run()
         # The manifest path selects the repository root, so cargo writes to ROOT/target/.
         manifest = str(ROOT / "Cargo.toml")
-        command = ["cargo", "build", "--release", "--locked", "-p", "ricemath-stats-capi"]
+        command = [
+            "cargo",
+            "build",
+            "--release",
+            "--locked",
+            "-p",
+            "ricemath-stats-capi",
+        ]
         self.spawn([*command, "--manifest-path", manifest])
         target = os.environ.get("CARGO_BUILD_TARGET")
-        release = ROOT / "target" / target / "release" if target else ROOT / "target" / "release"
+        release = (
+            ROOT / "target" / target / "release"
+            if target
+            else ROOT / "target" / "release"
+        )
         destination = Path(self.build_lib) / "pyrmstats" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(release / library_name(), destination / library_name())
