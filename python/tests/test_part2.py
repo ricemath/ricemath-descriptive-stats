@@ -90,7 +90,13 @@ def test_error_detail(number: int, suffix: str) -> None:
             21: {"proportion": 0.0},
             25: {"p": 0.0, "kind": 0},
             31: {"scratch": []},
-            35: {"zero": 0, "alternative": 0, "method": 0, "continuity": 0, "scratch": []},
+            35: {
+                "zero": 0,
+                "alternative": 0,
+                "method": 0,
+                "continuity": 0,
+                "scratch": [],
+            },
         }[number]
     )
     with (

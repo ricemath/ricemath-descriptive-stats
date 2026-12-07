@@ -87,7 +87,13 @@ def decode_line(line: str) -> ReplayRow:
     assert tag == "R", f"unexpected replay tag: {tag}"
     assert precision in {"f32", "f64"}, f"unexpected precision: {precision}"
     return ReplayRow(
-        precision, int(number), case, bit_list(arguments), bit_list(results), int(status), field
+        precision,
+        int(number),
+        case,
+        bit_list(arguments),
+        bit_list(results),
+        int(status),
+        field,
     )
 
 

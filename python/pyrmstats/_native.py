@@ -74,9 +74,10 @@ PROTOTYPES.update(
 
 def load() -> ct.CDLL:
     """Load the environment path, else the wheel's _lib/ library, else the repository build."""
-    filename = {"darwin": "libricemath_stats_capi.dylib", "win32": "ricemath_stats_capi.dll"}.get(
-        sys.platform, "libricemath_stats_capi.so"
-    )
+    filename = {
+        "darwin": "libricemath_stats_capi.dylib",
+        "win32": "ricemath_stats_capi.dll",
+    }.get(sys.platform, "libricemath_stats_capi.so")
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / filename
     default = here.parents[1] / "target" / "release" / filename
