@@ -54,6 +54,8 @@ use crate::{Alternative, Error, Float, TestResult};
 /// Counts must have total strictly below `2^T::MANTISSA_DIGITS`.
 /// No scratch storage is required; the table is passed by value.
 ///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `"table"` if the total overflows `u64`
@@ -172,6 +174,8 @@ fn table_count<T: Float>(n: u64) -> Option<T> {
 /// `E_psi[A] = a`. Support endpoints give zero or infinity; a zero margin gives NaN.
 /// No scratch storage is needed.
 ///
+/// Number type: solves in `f64` for every `T` and rounds the result once to `T`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] named `"table"` when the total overflows
@@ -195,6 +199,8 @@ pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T
 /// Log-odds bisection inverts inclusive tails at `(1-confidence)/2` for `TwoSided`.
 /// One-sided bounds use `1-confidence`: `Less` starts at zero, `Greater` ends at infinity.
 /// A zero margin gives `(0, infinity)`. No scratch storage is needed.
+///
+/// Number type: solves in `f64` for every `T` and rounds each bound once to `T`.
 ///
 /// # Errors
 ///

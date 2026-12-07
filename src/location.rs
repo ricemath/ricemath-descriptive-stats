@@ -48,6 +48,8 @@ use crate::support::{Sum, floor_product, midpoint};
 /// with a length exactly countable in `T`, and finite `0 <= proportion < 1/2`.
 /// No scratch is needed.
 ///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"data"` for invalid data, then `"proportion"` for an
@@ -76,6 +78,8 @@ pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
 /// Sorts the caller's `data` slice ascending in place. Requires nonempty finite data
 /// with a length exactly countable in `T`, and finite `0 <= proportion < 1/2`.
 /// No scratch is needed.
+///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 ///
 /// # Errors
 ///
@@ -110,6 +114,8 @@ pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Err
 /// Requires nonempty finite data whose length is exactly countable in `T`.
 /// Writes and sorts the first `n * (n + 1) / 2` elements of caller `scratch`;
 /// any surplus scratch and the input data remain unchanged.
+///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 ///
 /// # Errors
 ///
@@ -155,6 +161,8 @@ pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Erro
 /// Requires nonempty finite samples with exactly countable lengths. Writes and sorts the
 /// first `x.len() * y.len()` elements of caller `scratch`; the samples remain unchanged.
 /// The sign is positive when values in `x` lie above values in `y`.
+///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 ///
 /// # Errors
 ///
