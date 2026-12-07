@@ -1,7 +1,9 @@
 //! The native module `pyrmstats._native_pyo3`: the exception classes of `pyrmstats._errors`
 //! (names, bases, fields and status numbers), and the map from a core [`Error`] to the class that
-//! the ctypes layer raises for the same C status. This row adds no public function; the two
-//! functions with a leading underscore are private test hooks.
+//! the ctypes layer raises for the same C status; every public function of the ctypes package
+//! (module `functions`). The two functions with a leading underscore are private test hooks.
+
+mod functions;
 
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
@@ -78,6 +80,31 @@ fn error_for(
     let position = (status >= 256).then_some((status >> 8) - 1);
     error.setattr("position", position)?;
     Ok(PyErr::from_value(error))
+}
+
+/// The C status of a kind and the zero-based C parameter position, as the C library encodes it.
+fn positioned(kind: i32, position: Option<usize>) -> i32 {
+    position
+        .and_then(|p| i32::try_from(p).ok())
+        .and_then(|p| p.checked_add(1))
+        .and_then(|p| p.checked_mul(256))
+        .and_then(|p| p.checked_add(kind))
+        .unwrap_or(kind)
+}
+
+/// The exception of a core error raised by the C function of the parameter names `params`
+/// (the C names in order, with `sorted` also standing for `data`).
+fn raise(module: &Bound<'_, PyModule>, error: &Error, params: &[&str]) -> PyErr {
+    let (status, name, reason) = status_of(error);
+    let status = if status == INVALID_INPUT {
+        let at = params
+            .iter()
+            .position(|p| *p == name || (*p == "sorted" && name == "data"));
+        positioned(status, at)
+    } else {
+        status
+    };
+    error_for(module, status, name, reason).unwrap_or_else(|e| e)
 }
 
 /// The exception of a core error.
@@ -158,6 +185,8 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         let bases = PyTuple::new(py, [stats_error.clone(), builtins.getattr(second)?])?;
         make_class(module, name, &bases, "")?;
     }
+    functions::add_types(module)?;
+    functions::add(module)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
     Ok(())
