@@ -61,7 +61,12 @@ fn status_of(error: &Error) -> (i32, &'static str, &'static str) {
 }
 
 /// Makes the exception of a nonzero status with the fields of `StatsError.__init__`.
-fn error_for(module: &Bound<'_, PyModule>, status: i32, name: &str, reason: &str) -> PyResult<PyErr> {
+fn error_for(
+    module: &Bound<'_, PyModule>,
+    status: i32,
+    name: &str,
+    reason: &str,
+) -> PyResult<PyErr> {
     let class = module.getattr(class_name(status))?;
     let message = format!("{}: {name}: {reason}", kind_name(status));
     let error = class.call1((message,))?;
@@ -84,7 +89,12 @@ fn core_error(module: &Bound<'_, PyModule>, error: &Error) -> PyErr {
 /// Test hook: raises the exception of a C status, as `_errors.check` does; returns for 0.
 #[pyfunction]
 #[pyo3(pass_module)]
-fn _raise_status(module: &Bound<'_, PyModule>, status: i32, name: &str, reason: &str) -> PyResult<()> {
+fn _raise_status(
+    module: &Bound<'_, PyModule>,
+    status: i32,
+    name: &str,
+    reason: &str,
+) -> PyResult<()> {
     if status == 0 {
         return Ok(());
     }
