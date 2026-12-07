@@ -4,3 +4,4 @@ Then: switch pyproject to maturin pyo3 abi3, gate wheel step builds+installs int
 wheels.yml to maturin-action with owner pins, docs/python.md note, tests proving each criterion.
 - turn 14: pyproject->maturin, gate step, tests, wheels.yml written; next docs + run gate
 - turn 18: docs written (overhead numbers pending measurement); full gate running in background
+- 2026-12-07T21:21:03Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/python.md, docs/worker-notes/demand-534be1a5decb4256a5aaf9715bd68a1a.md, python/.gitignore, python/pyproject.toml, python/tests/test_pyo3_wheel.py, python/tests/test_replay.py, tools/gate.sh.
