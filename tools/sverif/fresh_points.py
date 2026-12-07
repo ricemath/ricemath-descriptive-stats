@@ -1,6 +1,6 @@
 """Fresh oracle points for SVERIF (a fixture generator, like tools/oracle/).
 
-Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
+Usage: python3 -I tools/sverif/fresh_points.py
 Writes tests/sverif/generated/fresh_points.tsv: fresh inputs for each of the 36 public
 functions. Reference values and C9 scales come from the oracle modules of tools/oracle/
 (route O: gen_fixtures.run, formulas.py and the per-function generators); no value is typed
@@ -8,7 +8,8 @@ by hand. A row whose input list occurs in a line of tests/fixtures/ is dropped.
 
 Columns: function, x, y (data slices, '-' none), args (numeric arguments in the order of the
 signature, option codes as in tests/common/mod.rs, '-' none), field ('-', an index, statistic,
-p_value, lo, hi), oracle, scale, k, upstream.
+p_value, lo, hi), oracle, scale, k, upstream (the route X value of gen_fixtures.run: the numpy or
+scipy call that PROVENANCE.md names, in float64, repr; '-' where the function has no route X).
 """
 
 import datetime as dt
@@ -22,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 formulas = importlib.import_module("formulas")
 mp = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
+scipy = importlib.import_module("scipy")
 gen = importlib.import_module("gen_fixtures")
 hl_shift = importlib.import_module("gen_hl_shift")
 wvar = importlib.import_module("gen_weighted_variance")
@@ -72,7 +75,7 @@ def joined(values: list[float]) -> str:
     return ",".join(repr(v) for v in values) or "-"
 
 
-Row = tuple[str, list[float], list[float], list[float], str, object, object, int]
+Row = tuple[str, list[float], list[float], list[float], str, object, object, int, float | None]
 
 
 def base_rows(fun: str, data: list[list[float]], a: list[float]) -> list[Row]:
@@ -81,7 +84,7 @@ def base_rows(fun: str, data: list[list[float]], a: list[float]) -> list[Row]:
     x = data[0] if data else []
     y = data[1] if len(data) > 1 else []
     k = K_OF.get(fun, 16)
-    return [(fun, x, y, a, field, o, scale, k) for field, (o, _s, scale, _x) in res.fields.items()]
+    return [(fun, x, y, a, field, o, scale, k, xv) for field, (o, _s, scale, xv) in res.fields.items()]
 
 
 def one_sample(src: Iterator[int], n: int) -> list[Row]:
@@ -122,18 +125,18 @@ def two_sample(src: Iterator[int], n: int) -> list[Row]:
     rows += base_rows("mann_whitney", [x, yy], [float(n % 3), 0.0, 0.0])
     rows += base_rows("mann_whitney", [x, yy], [float(n % 3), 1.0, 1.0])
     xs, ys = formulas.exact(x), formulas.exact(y)
-    rows.append(("kendall_tau_b_merge", x, y, [], "-", formulas.kendall(xs, ys, "O"), 1, 16))
+    rows.append(("kendall_tau_b_merge", x, y, [], "-", formulas.kendall(xs, ys, "O"), 1, 16, None))
     hl = hl_shift.make_row(x, yy, n * (n + 2), 64).split("\t")
-    rows.append(("hodges_lehmann_shift", x, yy, [], "-", hl[5], hl[6], 16))
+    rows.append(("hodges_lehmann_shift", x, yy, [], "-", hl[5], hl[6], 16, None))
     for form in ("frequency", "reliability"):
         out, scale = wvar.exact(formulas.exact(x), formulas.exact(w), form)
-        rows.append((f"weighted_variance_{form}", x, w, [], "-", out, scale, 64))
+        rows.append((f"weighted_variance_{form}", x, w, [], "-", out, scale, 64, None))
     p = (next(src) % 999 + 1) / 1000
     for fun in wquant.FUNCTIONS:
         c = wquant.row((x, w, p), fun, 64).split("\t")
         args = [] if fun == "weighted_median" else [p]
         rows.append((fun, [float(v) for v in c[1].split(",")],
-                     [float(v) for v in c[2].split(",")], args, "-", c[5], c[6], 16))
+                     [float(v) for v in c[2].split(",")], args, "-", c[5], c[6], 16, None))
     rows += correlation_tests(x, y, n % 3)
     return rows
 
@@ -150,8 +153,8 @@ def correlation_tests(x: list[float], y: list[float], alt: int) -> list[Row]:
         sr = abs(r) if fun == "spearman_test" else sr
         p = mp.mpf(ctests.tail(r, len(x), name))
         der = mp.diff(lambda v: ctests.tail(v, size, name), r)
-        rows.append((fun, x, y, [float(alt)], "statistic", r, sr, 64))
-        rows.append((fun, x, y, [float(alt)], "p_value", p, abs(p) + abs(der) * sr, 64))
+        rows.append((fun, x, y, [float(alt)], "statistic", r, sr, 64, None))
+        rows.append((fun, x, y, [float(alt)], "p_value", p, abs(p) + abs(der) * sr, 64, None))
     return rows
 
 
@@ -163,7 +166,7 @@ def tables(src: Iterator[int]) -> list[Row]:
         cf = [float(v) for v in cells]
         rows += base_rows("fisher_exact", [], [*cf, float(i % 3)])
         est, scale = odds.reference(tuple(cells))
-        rows.append(("fisher_conditional_odds_ratio", [], [], cf, "-", est, scale, 64))
+        rows.append(("fisher_conditional_odds_ratio", [], [], cf, "-", est, scale, 64, None))
         conf = (0.9, 0.95)[i % 2]
         alt = i % 3
         alpha = (1 - mp.mpf(conf)) / (2 if alt == 0 else 1)
@@ -173,7 +176,7 @@ def tables(src: Iterator[int]) -> list[Row]:
             tuple(cells), tail=False, target=alpha)
         for field, (v, s) in (("lo", lo), ("hi", hi)):
             rows.append(("fisher_odds_ratio_interval", [], [], [*cf, conf, float(alt)], field,
-                         v, s, 64))
+                         v, s, 64, None))
     return rows
 
 
@@ -186,9 +189,13 @@ def text(v: object) -> str:
     return mp.nstr(mp.mpf(v), 17)
 
 
+def upstream(v: float | None) -> str:
+    """The upstream column: the route X value, or '-' when there is none."""
+    return "-" if v is None else repr(v)
+
+
 def main() -> None:
     """Write the fresh points file."""
-    upstream = "given" if "--upstream-src" in sys.argv else "none"
     gen.make_consts()
     src = stream(SEED)
     rows: list[Row] = []
@@ -196,22 +203,23 @@ def main() -> None:
         rows += one_sample(src, n)
         rows += two_sample(src, n)
     rows += tables(src)
-    rows += [(name, [], [], [], "-", o, o, 1) for name, (o, _s) in gen.CONSTS.items()]
+    rows += [(name, [], [], [], "-", o, o, 1, None) for name, (o, _s) in gen.CONSTS.items()]
     known = fixture_lines()
     out = ROOT / "tests/sverif/generated/fresh_points.tsv"
     out.parent.mkdir(parents=True, exist_ok=True)
     today = dt.datetime.now(tz=dt.UTC).date()
     head = (
         f"# generator: tools/sverif/fresh_points.py {today} "
-        f"mpmath {mp.__version__} upstream {upstream}\n"
+        f"mpmath {mp.__version__} numpy {np.__version__} scipy {scipy.__version__} "
+        "upstream route X\n"
     )
     lines = ["function\tx\ty\targs\tfield\toracle\tscale\tk\tupstream"]
-    for fn, x, y, a, field, oracle, scale, k in rows:
+    for fn, x, y, a, field, oracle, scale, k, xv in rows:
         xl = joined(x)
         if x and any(xl in line for line in known):
             continue
         lines.append(f"{fn}\t{xl}\t{joined(y)}\t{joined(a)}\t{field}\t{text(oracle)}\t"
-                     f"{text(scale)}\t{k}\t-")
+                     f"{text(scale)}\t{k}\t{upstream(xv)}")
     out.write_text(head + "\n".join(lines) + "\n")
 
 
