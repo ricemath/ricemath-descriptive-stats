@@ -59,6 +59,8 @@ use crate::types::{Alternative, Method, TestResult};
 /// and for the exact method also at least `floor(m n / 2) + 1` elements (the larger
 /// of these two lengths suffices). Continuity has no effect on exact probabilities.
 ///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"x"` or `"y"` for invalid samples or inexact

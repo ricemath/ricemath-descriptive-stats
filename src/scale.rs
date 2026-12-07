@@ -50,6 +50,8 @@ use crate::order::median;
 /// Sorts `data` in place. Requires at least one finite value, a length exactly
 /// countable in `T`, and at least `data.len()` elements in `scratch`.
 ///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid `"data"` or short `"scratch"`,
