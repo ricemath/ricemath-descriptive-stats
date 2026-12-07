@@ -169,6 +169,15 @@ pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Erro
 /// [`Error::InvalidInput`] names `"x"` or `"y"` for invalid samples or count, then
 /// `"scratch"` when scratch is too short. [`Error::NoValue`] indicates an overflowing
 /// difference or nonfinite median.
+///
+/// # Example
+///
+/// ```
+/// let mut scratch = [0.0_f64; 3];
+/// // The differences are 3, 4 and 5; their median is 4.
+/// let shift = ricemath_stats::location::hodges_lehmann_shift(&[4.0, 5.0, 6.0], &[1.0], &mut scratch);
+/// assert_eq!(shift, Ok(4.0));
+/// ```
 pub fn hodges_lehmann_shift<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("x", x, 1)?;
     check_data("y", y, 1)?;
