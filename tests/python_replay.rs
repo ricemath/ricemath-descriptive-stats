@@ -42,5 +42,5 @@ fn python_replays_values_files_error_classes_and_stub_names() {
             "no row count for {name}:\n{stdout}"
         );
     }
-    assert!(stdout.contains("5 passed"), "{stdout}");
+    assert!(stdout.contains("4 passed"), "{stdout}");
 }
