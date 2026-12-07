@@ -100,7 +100,8 @@ pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
 /// assert!((result - 2.0 * ricemath_stats::MAD_NORMAL).abs() <= f64::EPSILON);
 /// ```
 pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
-    value(T::from_f64(mad(data, scratch)?.to_f64() * crate::MAD_NORMAL))
+    let raw = mad(data, scratch)?;
+    value(T::from_f64(raw.to_f64() * crate::MAD_NORMAL))
 }
 
 /// `Sn = SN_NORMAL * lomed_i himed_j |x_i - x_j|`, including `j = i`.
