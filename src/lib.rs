@@ -14,7 +14,7 @@
 //! The crate is unit-neutral: a location or scale result is in the unit of the data; a
 //! moment ratio, a rank, a correlation and a p-value have no unit.
 //!
-//! All 25 statistics functions are available at the crate root and through their modules,
+//! All 36 statistics functions are available at the crate root and through their modules,
 //! for example `ricemath_stats::median` and `ricemath_stats::order::median`.
 //! `PLAN.md` in the repository describes the scope and validation routes.
 //!
@@ -63,13 +63,20 @@ pub use types::{Alternative, Bias, Method, QuantileType, TestResult, TieMethod, 
 
 // Root-level re-exports of the functions. A function row adds nothing here: the report row of
 // release 0.1 adds the re-exports of the functions that the other rows wrote.
-pub use correlation::{kendall_tau_b, pearson, spearman};
-pub use fisher::fisher_exact;
-pub use location::{hodges_lehmann, trimmed_mean, winsorized_mean};
+pub use correlation::{
+    kendall_tau_b, kendall_tau_b_merge, pearson, pearson_test, spearman, spearman_test,
+};
+pub use fisher::{fisher_conditional_odds_ratio, fisher_exact, fisher_odds_ratio_interval};
+pub use location::{hodges_lehmann, hodges_lehmann_shift, trimmed_mean, winsorized_mean};
 pub use mann_whitney::mann_whitney;
-pub use moments::{kurtosis, mean, skewness, variance, weighted_mean, weighted_variance};
+pub use moments::{
+    kurtosis, mean, skewness, variance, weighted_mean, weighted_variance,
+    weighted_variance_frequency, weighted_variance_reliability,
+};
 pub use order::{median, rank, sort_values};
-pub use quantile::{iqr, quantile, quantile_sorted};
+pub use quantile::{
+    iqr, quantile, quantile_sorted, weighted_median, weighted_quantile, weighted_quantile_sorted,
+};
 pub use scale::{mad, mad_normal, qn, sn};
 pub use wilcoxon::wilcoxon;
 
