@@ -358,8 +358,9 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   mkdir -p python/pyrmstats/_lib
   cp target/release/libricemath_stats_capi.so python/pyrmstats/_lib/
   for licence in LICENSE-MIT LICENSE-APACHE; do cp "$licence" python/; done
-  CARGO_NET_OFFLINE=true nice -n 10 maturin build -q --release --offline --locked $J \
-    --compatibility linux --interpreter python3 --out target/wheels -m python/pyproject.toml
+  # Run in python/: maturin reads [tool.maturin] of python/pyproject.toml.
+  (cd python && CARGO_NET_OFFLINE=true nice -n 10 maturin build -q --release --offline --locked $J \
+    --compatibility linux --interpreter python3 --out ../target/wheels)
   rm -rf python/pyrmstats/_lib
   mapfile -t WHEELS < <(find target/wheels -type f)
   [ "${#WHEELS[@]}" -eq 1 ] || fail "wheel step: expected one wheel, found ${#WHEELS[@]}: ${WHEELS[*]}"
