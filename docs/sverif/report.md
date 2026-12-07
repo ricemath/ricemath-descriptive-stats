@@ -82,8 +82,8 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
 | D5.9 | SKIPPED | go/errors.go not exercised here; go has `TestErrors` (F4) |
 | D5.10 | yes | `grep -rn 'import "C"' go/`: empty; go/replay_test.go present |
 | D5.11 | yes | python/ricemath_stats/_functions.py builds `__all__ = list(FUNCTIONS)` from the `rm_stats_*` names |
-| D5.12, D5.13 | SKIPPED | `_errors.py` and `__init__.pyi` not compared name by name (F4) |
-| D5.14 | no | python/tests holds test_example.py only (2 tests): no fixture replay (F3) |
+| D5.12, D5.13 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_error_classes_of_errors_module` (NaN input gives `InvalidInputError`, constant input gives `NoValueError`, f64 and `_f32`); `test_stub_names_equal_all` (`__init__.pyi` names equal `__all__`) |
+| D5.14 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_values_rows_within_bound` replays every row of values.tsv and values_f32.tsv within its route O and route X bound and prints the row count; tests/python_replay.rs runs it in `cargo test` when python3 with pytest is present (F3 fixed) |
 | D5.15 | SKIPPED | no cross-binding fresh point run (F4) |
 | D5.16 | yes | no pyo3 folder on the base: absent, not checked |
 | D6.1 | yes | Cargo.toml line 35 `missing_docs = "deny"`; the gate builds |
@@ -113,7 +113,10 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
   not say "computed in f64 and rounded once", and the general functions do not say "caller's type"
   (owner decision D45).
 - F3 (D5.14), grade B. Proof: `grep -c 'def test' python/tests/test_example.py` prints 2; no Python test
-  replays tests/fixtures/values.tsv or values_f32.tsv.
+  replays tests/fixtures/values.tsv or values_f32.tsv. Fixed by FIX-3 (2026-12-07):
+  python/tests/test_fixture_replay.py replays both files through the ctypes binding with the row bounds of
+  tests/common/mod.rs and checks the error classes of `_errors.py` (D5.12, D5.13, D5.14 now yes). The gate
+  step "Python: package tests under pytest" and tests/python_replay.rs run it.
 - F5 (D7.7), grade B. Proof: the `error` column of values.tsv has no `InvalidInput:scratch`,
   `InvalidInput:order` or `InvalidInput:out`; these errors are tested only by hand-made tests
   (tests/sverif.rs `range_ends`, `rank_short_slices`).
