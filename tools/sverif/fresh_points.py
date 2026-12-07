@@ -85,7 +85,7 @@ def base_rows(fun: str, data: list[list[float]], a: list[float]) -> list[Row]:
 
 
 def one_sample(src: Iterator[int], n: int) -> list[Row]:
-    """The one-sample root functions at one size."""
+    """Build the rows of the one-sample root functions at one size."""
     x = draw(src, n)
     rows: list[Row] = []
     for fun in ("sort_values", "median", "mean", "hodges_lehmann", "mad", "mad_normal", "sn",
@@ -110,7 +110,7 @@ def one_sample(src: Iterator[int], n: int) -> list[Row]:
 
 
 def two_sample(src: Iterator[int], n: int) -> list[Row]:
-    """The two-slice functions at one size."""
+    """Build the rows of the two-slice functions at one size."""
     x, y = draw(src, n), draw(src, n)
     w = ints(src, n, 1, 5)
     rows: list[Row] = []
