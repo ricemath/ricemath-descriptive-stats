@@ -311,9 +311,7 @@ python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python m
   (cd target/wheel-venv && env -u RICEMATH_STATS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_STATS_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
     bin/python -m pytest -q -p no:cacheprovider "$WHEEL_ROOT/python/tests/test_replay.py")
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+}
 
 mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
