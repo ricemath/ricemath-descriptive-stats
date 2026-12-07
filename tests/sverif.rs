@@ -1250,7 +1250,9 @@ fn fresh_correlation_symmetry_and_affine_maps() {
     let tol = 64.0 * f64::EPSILON;
     let funcs: [(&str, fn(&[f64], &[f64]) -> Result<f64, Error>); 3] = [
         ("pearson", pearson),
-        ("spearman", |x, y| spearman(x, y, &mut vec![0.0; 8 * x.len()])),
+        ("spearman", |x, y| {
+            spearman(x, y, &mut vec![0.0; 8 * x.len()])
+        }),
         ("kendall_tau_b", kendall_tau_b),
     ];
     for (name, f) in funcs {
@@ -1259,11 +1261,20 @@ fn fresh_correlation_symmetry_and_affine_maps() {
         for r in rows {
             let xy = f(&r.x, &r.y).expect("x y");
             assert!((-1.0..=1.0).contains(&xy), "{name}: {xy} outside [-1, 1]");
-            assert!((f(&r.y, &r.x).expect("y x") - xy).abs() <= tol, "{name}: symmetry");
+            assert!(
+                (f(&r.y, &r.x).expect("y x") - xy).abs() <= tol,
+                "{name}: symmetry"
+            );
             let ax: Vec<f64> = r.x.iter().map(|v| 2.0 * v + 3.0).collect();
             let ay: Vec<f64> = r.y.iter().map(|v| 2.0 * v + 3.0).collect();
-            assert!((f(&ax, &r.y).expect("ax y") - xy).abs() <= tol, "{name}: map of x");
-            assert!((f(&r.x, &ay).expect("x ay") - xy).abs() <= tol, "{name}: map of y");
+            assert!(
+                (f(&ax, &r.y).expect("ax y") - xy).abs() <= tol,
+                "{name}: map of x"
+            );
+            assert!(
+                (f(&r.x, &ay).expect("x ay") - xy).abs() <= tol,
+                "{name}: map of y"
+            );
         }
     }
 }
@@ -1284,7 +1295,10 @@ fn fresh_weighted_variance_relations() {
             assert!((got - b).abs() <= tol, "equal weights {w}: {got} vs {b}");
         }
         let counts: Vec<usize> = (0..x.len()).map(|i| 1 + i % 3).collect();
-        let ws: Vec<f64> = counts.iter().map(|&c| f64::from(u32::try_from(c).expect("small"))).collect();
+        let ws: Vec<f64> = counts
+            .iter()
+            .map(|&c| f64::from(u32::try_from(c).expect("small")))
+            .collect();
         let rep: Vec<f64> = x
             .iter()
             .zip(&counts)
@@ -1295,6 +1309,9 @@ fn fresh_weighted_variance_relations() {
         let wb = weighted_variance(x, &ws).expect("integer weights");
         let wf = weighted_variance_frequency(x, &ws).expect("frequency weights");
         assert!((wb - rb).abs() <= tol, "integer weights: {wb} vs {rb}");
-        assert!((wf - rc).abs() <= 2.0 * tol, "frequency weights: {wf} vs {rc}");
+        assert!(
+            (wf - rc).abs() <= 2.0 * tol,
+            "frequency weights: {wf} vs {rc}"
+        );
     }
 }
