@@ -5,3 +5,5 @@
 e61ecdced03fe1c23535d2747ac9891ac7893efc528c657fb7304eb87ab5b853  0  src/generated/consts.rs
 f3b3ae535f6414606a6cc5c2cc89986038c91dfee53ea4399f9f35d09588522e  0  tools/oracle/formulas.py
 b98a012e3231a883286759a9811bab6613a49d00f73ac787603c28156cd7f4bd  0  tools/oracle/gen_fixtures.py
+5ef84411021d69fb59b6e6727208c1d37de30664e0e70c4e9aae70d62cb56829  36  tests/fixtures/buffers.tsv
+1593112d962c4597c0b3eae4ec663a1b5f3cf81af7f23e04f58ce657682f938b  0  tools/oracle/gen_buffers.py
