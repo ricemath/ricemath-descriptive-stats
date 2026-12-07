@@ -33,6 +33,19 @@ line outside docs/sverif/ (and its worker notes).
 - Each statement that was SKIPPED or no was checked again; the rows with `recheck 1` give the command
   and its output.
 
+## Recheck 2 (STATS-SVERIF-4-RECHECK-2)
+
+Base commit 675a1bb, 2026-12-07, after the merges of FIX-R2-1, FIX-R2-2, FIX-R2-3 and FIX-R2-4. This
+row changes no line outside tests/sverif.rs and docs/sverif/ (and its worker notes).
+
+- No test carried `#[ignore]` before this row, so no test was turned on. Two tests were added for the
+  SKIPPED parts of D4.11 and D4.14 (properties of route P; no oracle digit is needed).
+- `cargo test --offline --test sverif`: `42 passed; 0 failed; 0 ignored` in 0.04 s.
+- `cargo test --offline --doc`: `38 passed; 0 failed`.
+- `grep -oE 'InvalidInput:(scratch|order|out)' tests/fixtures/buffers.tsv | sort | uniq -c`: 20 scratch,
+  2 order, 2 out.
+- docs/mutants/3-root-functions.md: `Status: PARTIAL run`, 233 of 1469 mutants tested.
+
 ## Tools that were missing
 
 - Upstream sources (scipy, numpy) and route X: no local copy and no download in this run. SKIPPED.
@@ -85,9 +98,9 @@ line outside docs/sverif/ (and its worker notes).
 | D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.16, D3.17, D3.18 | yes | `one_value`, `mann_whitney_exact_limits` (f64 27/28, f32 12/13), `wilcoxon_exact_limits` (f64 52/53, f32 23/24), `wilcoxon_zero_rules`, `mann_whitney_all_tied`, `fisher_edges`, fresh rows on both sides of each regime (D3.16), `rank_short_slices`, InvalidInput and NoValue reached (D3.18) |
 | D3.19 | yes | `display_names_the_argument`: Display of mean([NaN]) contains `data` |
 | D4.1, D4.2, D4.3, D4.4, D4.5, D4.6, D4.7, D4.8, D4.9, D4.10 | yes | `permutation_invariance`, `shift_and_scale`, `quantile_monotone_and_bounded` (all nine types, ends at min and max), `rank_conservation`, `mann_whitney_swaps`, `wilcoxon_negation`, `fisher_symmetries` |
-| D4.11 | yes | `fresh_properties`: pearson(x, x) = 1, pearson(x, -x) = -1 at fresh samples; symmetry and affine maps SKIPPED |
+| D4.11 | yes | `fresh_properties`: pearson(x, x) = 1, pearson(x, -x) = -1 at fresh samples; recheck 2: `fresh_correlation_symmetry_and_affine_maps` checks pearson, spearman and kendall_tau_b on their fresh pairs: in [-1, 1], f(x, y) = f(y, x), and the map v -> 2 v + 3 of x or of y keeps the value, within 64 eps (passes) |
 | D4.12, D4.13 | yes | `rank_correlations` (cube and exp transforms), `moment_identities` |
-| D4.14 | yes | `fresh_properties`: biased times n/(n - 1) equals corrected; weighted part SKIPPED |
+| D4.14 | yes | `fresh_properties`: biased times n/(n - 1) equals corrected; recheck 2: `fresh_weighted_variance_relations` on the fresh variance samples: weights all 0.5, 1 or 3 give the biased variance; integer weights 1, 2, 3 give the biased (weighted_variance) and corrected (weighted_variance_frequency) variance of the repeated data, within 256 eps (variance + mean^2) (passes) |
 | D4.15, D4.16, D4.17, D4.18, D4.19 | yes | `weight_properties`, `limits`, `mad_identities`, `sort_idempotent`, `hodges_lehmann_symmetry` |
 | D4.20 | yes | `fresh_points_f32_against_f64` (as D2.23) |
 | D5.1 | yes | `grep -o 'rm_stats_[a-z0-9_]*(' capi/include/ricemath_stats.h`: a pair (f64, `_f32`) for each of the 36 functions, plus version, error_kind, error_kind_name |
@@ -101,12 +114,13 @@ line outside docs/sverif/ (and its worker notes).
 | D5.11 | yes | python/ricemath_stats/_functions.py builds `__all__ = list(FUNCTIONS)` from the `rm_stats_*` names |
 | D5.12, D5.13 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_error_classes_of_errors_module` (NaN input gives `InvalidInputError`, constant input gives `NoValueError`, f64 and `_f32`); `test_stub_names_equal_all` (`__init__.pyi` names equal `__all__`) |
 | D5.14 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_values_rows_within_bound` replays every row of values.tsv and values_f32.tsv within its route O and route X bound and prints the row count; tests/python_replay.rs runs it in `cargo test` when python3 with pytest is present (F3 fixed) |
-| D5.15 | no | FIX-R2-4: the replay harnesses capi/tests/replay.rs (`include_str!` of tests/fixtures/values.tsv), wasm/examples/fixture_results.rs (`include_str!` of tests/ fixture files), python/tests/test_fixture_replay.py (`FILES` = values.tsv, values_f32.tsv) and go/replay_test.go (`name := "values.tsv"`) read only tests/fixtures/; none reads tests/sverif/generated/fresh_points.tsv, and those files are outside the file set of FIX-R2-4 (F8) |
+| D5.15 | no | recheck 2: unchanged; no fix row of round 2 changed the replay harnesses (F8 open). FIX-R2-4: the replay harnesses capi/tests/replay.rs (`include_str!` of tests/fixtures/values.tsv), wasm/examples/fixture_results.rs (`include_str!` of tests/ fixture files), python/tests/test_fixture_replay.py (`FILES` = values.tsv, values_f32.tsv) and go/replay_test.go (`name := "values.tsv"`) read only tests/fixtures/; none reads tests/sverif/generated/fresh_points.tsv, and those files are outside the file set of FIX-R2-4 (F8) |
 | D5.16 | yes | no pyo3 folder on the base: absent, not checked |
 | D6.1 | yes | Cargo.toml line 35 `missing_docs = "deny"`; the gate builds |
 | D6.2 | yes | recheck 1: `grep -c '^/// Number type:' src/*.rs` gives 36 lines, equal to the `pub fn` count per file (correlation 6, fisher 3, location 4, mann_whitney 1, moments 8, order 3, quantile 6, scale 4, wilcoxon 1); F2 closed |
 | D6.3 | yes | recheck 1: src/scale.rs lines 87, 114, 157: "computes in `f64` and rounds once to `T` (decision D45)" for mad_normal, sn, qn; line 54 and the other files: "computes in the caller's type `T`"; F2 closed |
-| D6.4 | no | recheck 1: `cargo test --offline --doc`: `31 passed`, fewer than 36; no doc example before `pub fn` of kendall_tau_b_merge, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, hodges_lehmann_shift, weighted_quantile, weighted_quantile_sorted, weighted_median (F7) |
+| D6.4 | yes | recheck 2: `cargo test --offline --doc`: `38 passed; 0 failed` (FIX-R2-1), at least one per public function; F7 closed. Recheck 1 was: |
+| D6.4 (recheck 1) | no | recheck 1: `cargo test --offline --doc`: `31 passed`, fewer than 36; no doc example before `pub fn` of kendall_tau_b_merge, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, hodges_lehmann_shift, weighted_quantile, weighted_quantile_sorted, weighted_median (F7) |
 | D6.5 | yes | `grep -n 'read:' spec/*.yaml \| grep -v 'read: none'`: empty |
 | D6.6 | yes | recheck 1: PLAN.md decision 10 names the 36 functions of release 0.1; F1 closed |
 | D6.7 | yes | `grep -rlE '/home/\|/data/' src docs spec README.md`: hits are only relative `../data/` fixture paths and the text of dod.md |
@@ -115,8 +129,9 @@ line outside docs/sverif/ (and its worker notes).
 | D7.4 | yes | `grep -rn '#\[ignore' tests src capi wasm \| grep -vc '= "'`: 0 |
 | D7.5 | yes | tests/common/mod.rs `check_value` reads `r.k` and `r.scale` |
 | D7.6 | yes | `cut -f1 tests/fixtures/values.tsv`: the 25 functions of D1.1 have rows; variant combinations not counted one by one |
-| D7.7 | no | `cut -f8 tests/fixtures/values.tsv \| sort \| uniq -c`: data, method, p, x, y, weights, proportion, table and NoValue have rows; scratch, order and out have none (F5) |
-| D7.8 | no | docs/mutants/ holds partial records (1-correlation, 2-fisher-moments, capi-1-text); no record of a run over the 25 root functions (F6) |
+| D7.7 | yes | recheck 2: the error column of tests/fixtures/buffers.tsv (FIX-R2-2, place chosen by the owner) has 20 `InvalidInput:scratch`, 2 `InvalidInput:order` and 2 `InvalidInput:out` rows, replayed by tests/buffers.rs in the gate; F5 closed. Before: |
+| D7.7 (before) | no | `cut -f8 tests/fixtures/values.tsv \| sort \| uniq -c`: data, method, p, x, y, weights, proportion, table and NoValue have rows; scratch, order and out have none (F5) |
+| D7.8 | no | recheck 2: docs/mutants/3-root-functions.md (FIX-R2-3) is a PARTIAL run: 233 of 1469 mutants (part of src/correlation.rs), 200 caught, 11 missed (each with a reason), 22 unviable, 1236 not tested; the other 8 modules have no record (F6 open). Before: docs/mutants/ holds partial records (1-correlation, 2-fisher-moments, capi-1-text); no record of a run over the 25 root functions (F6) |
 | D7.9 | yes | gate run of this row: last line `GATE GREEN` |
 
 ## Findings
@@ -131,15 +146,17 @@ line outside docs/sverif/ (and its worker notes).
 - F4 (the remaining SKIPPED rows), grade B: closed by FIX-R2-4. Evidence: the route X parts of D2.1 to
   D2.22 are yes (276 upstream rows, `fresh_points_f64_route_x`) or no with reason (D2.20 to D2.22 have no
   route X); D5.15 is now no, with its open part moved to F8.
-- F8 (D5.15), grade B: new, open. The C, wasm, Go and Python replay harnesses read only tests/fixtures/;
+- F8 (D5.15), grade B: open (recheck 2: no round 2 fix row changed the harnesses). The C, wasm, Go and Python replay harnesses read only tests/fixtures/;
   a fix row must let them read tests/sverif/generated/fresh_points.tsv (C, wasm and Python: equal f64
   bits with Rust; Go: within 1 ulp). Its files (capi/tests, wasm/examples, python/tests, go/) are outside
   the file set of FIX-R2-4.
-- F5 (D7.7), grade B: open. Recheck: `grep -c 'InvalidInput:scratch\|InvalidInput:order\|InvalidInput:out'
-  tests/fixtures/values.tsv` prints 0.
-- F6 (D7.8), grade B: open. Recheck: `ls docs/mutants` shows 1-correlation.md, 2-fisher-moments.md,
-  capi-1-text.md and commit-msg.txt only; no record of a run over the 25 root functions.
-- F7 (D6.4), grade B: new, open. Proof: `cargo test --offline --doc` gives `31 passed`; the docs of
+- F5 (D7.7), grade B: closed by FIX-R2-2. Evidence: `grep -oE 'InvalidInput:(scratch|order|out)'
+  tests/fixtures/buffers.tsv | sort | uniq -c` prints 2 order, 2 out, 20 scratch; tests/buffers.rs
+  replays the file in the gate. values.tsv still has none (the owner chose buffers.tsv).
+- F6 (D7.8), grade B: open. Recheck 2: docs/mutants/3-root-functions.md says `Status: PARTIAL run`;
+  233 of 1469 mutants tested (only part of src/correlation.rs), 1236 not tested.
+- F7 (D6.4), grade B: closed by FIX-R2-1. Evidence: `cargo test --offline --doc` gives `38 passed;
+  0 failed`. Recheck 1 proof: `cargo test --offline --doc` gives `31 passed`; the docs of
   kendall_tau_b_merge, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, hodges_lehmann_shift,
   weighted_quantile, weighted_quantile_sorted and weighted_median have no example. A document finding;
   the code is not changed in this row.
@@ -149,6 +166,8 @@ test is ignored.
 
 ## Grade
 
-The crate grade is the lowest grade of the open findings (F5, F6, F7, F8): B.
+Recheck 1: the lowest grade of the open findings (F5, F6, F7, F8) was B (SVERIF: B 2026-12-07 fd64cbe).
 
-SVERIF: B 2026-12-07 fd64cbe
+Recheck 2: F5 and F7 are closed; F6 and F8 are open with grade B. The crate grade is B.
+
+SVERIF: B 2026-12-07 675a1bb
