@@ -71,11 +71,17 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
    `SN_NORMAL = 1.1926`, `QN_NORMAL = 2.2191`) and no small-sample factors (those come from the
    simulations of the paper, which was not read). The MAD constant `MAD_NORMAL = 1 / Phi^-1(3/4)` is
    generated, not typed. The three constants are public.
-10. Not in 0.1 (0.2 or later): p-values of the correlation coefficients (need the t distribution),
-    confidence intervals, `Method::Auto`, an `O(n log n)` Kendall tau, `O(n log n)` `Sn` and `Qn`,
-    the small-sample factors of `Sn` and `Qn`, weighted quantiles and medians, other tests (Kruskal-Wallis,
-    Kolmogorov-Smirnov, chi-squared, t tests), streaming (online) moments, units, the Python package
-    (its own repository), calculator pages, a C ABI and other languages, the platform matrix.
+10. Not in 0.1 (0.2 or later): confidence intervals other than the exact conditional interval of the
+    Fisher odds ratio, `Method::Auto`, `O(n log n)` `Sn` and `Qn`, the small-sample factors of `Sn`
+    and `Qn`, other tests (Kruskal-Wallis, Kolmogorov-Smirnov, chi-squared, t tests), streaming
+    (online) moments, units, the platform matrix. Release 0.1 has 36 statistics functions, all
+    re-exported at the crate root (`src/lib.rs`, `tests/reexports.rs`): the 25 of the rows above and
+    11 later rows: `pearson_test`, `spearman_test` (correlation p-values), `kendall_tau_b_merge`
+    (`O(n log n)` Kendall tau-b), `fisher_conditional_odds_ratio`, `fisher_odds_ratio_interval`,
+    `hodges_lehmann_shift`, `weighted_variance_frequency`, `weighted_variance_reliability`,
+    `weighted_quantile`, `weighted_quantile_sorted`, `weighted_median`. The C library (`capi/`), the
+    WebAssembly module (`wasm/`) and the Python `ctypes` package (`python/`) call the same 36
+    functions; none of them is published.
 
 ## Design points
 

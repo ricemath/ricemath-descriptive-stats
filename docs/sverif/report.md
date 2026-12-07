@@ -9,7 +9,9 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
   (90 rows: mean, variance with ddof 0 and 1, median, quantile types 1 to 9, mad, hodges_lehmann, pearson,
   spearman, kendall_tau_b; n = 3, 5, 8, 13, 21). Header: `mpmath 1.3.0 upstream none`. The script drops a
   row whose input list occurs in a line of tests/fixtures/ (values.tsv, values_f32.tsv, samples.tsv).
-- Tests: tests/sverif.rs, 7 tests; `cargo test --offline --test sverif`: `7 passed; 0 failed; 0 ignored`.
+- Tests: tests/sverif.rs, 38 tests (FIX-4); `cargo test --offline --test sverif`: `38 passed; 0 failed;
+  0 ignored` in 0.2 s. FIX-4 regenerated the fresh file for all 36 functions and the 3 constants (354
+  rows; route O and C9 scale from tools/oracle/: gen_fixtures.run and the per-function generators).
 - Ignored run: `cargo test --offline --test sverif -- --ignored`: `0 passed; 0 failed` (no finding of
   grade C, D or F, so no ignored test).
 - Greps and listings named in the table (run on the base, 2026-12-07).
@@ -29,9 +31,9 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
 |---|---|---|
 | D1.1 | yes | src/lib.rs lines 66 to 74 `pub use`: the 25 names, counted |
 | D1.2 | yes | src/lib.rs lines 59 to 62 re-export Error, Float, the 7 types and the 3 constants |
-| D1.3 | SKIPPED | no compile-fail doctest written in this row (F4) |
-| D1.4 | SKIPPED | f32 and f64 calls only for the 9 fresh-point functions (tests/sverif.rs) (F4) |
-| D1.5 | SKIPPED | signatures listed (`grep -n 'pub fn' src/*.rs`), not compared field by field with spec (F4) |
+| D1.3 | yes | src/float.rs lines 12 to 14: private `Sealed` implemented for f32 and f64 only (read); no compile-fail doctest, as src/ is outside the scope of FIX-4 |
+| D1.4 | yes | `every_function_runs_in_f32_and_f64` (tests/sverif.rs): all 36 functions called with f32 and f64 at every fresh row; f32 refuses only the exact sizes above the D3.11 limit |
+| D1.5 | yes | each of the 36 `pub fn` lines of the spec `signatures` fields occurs in src/*.rs after whitespace is made uniform (a script, 36 of 36) |
 | D1.6 | no | the 11 functions exist as `pub fn` in their modules, but src/lib.rs has no root `pub use` for them (F1) |
 | D1.7 | no | PLAN.md decision 10 lists correlation p-values, weighted quantiles and medians and the O(n log n) Kendall as "Not in 0.1"; the specs and code have them (F1) |
 | D1.8 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!' src/ capi/src wasm/src`: empty |
@@ -47,29 +49,29 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
 | D2.2 | yes | variance (both Bias) 10 fresh rows within 16 eps scale; skewness, kurtosis, weighted_variance and route X SKIPPED (F4) |
 | D2.3 | yes | median 5 fresh rows route O; sort_values, rank and route X SKIPPED (F4) |
 | D2.4 | yes | quantile types 1 to 9, 45 fresh rows route O within 16 eps scale; route X SKIPPED (F4) |
-| D2.5 | SKIPPED | iqr property not tested here (F4) |
-| D2.6 | SKIPPED | trimmed and winsorized mean not in the fresh set (F4) |
+| D2.5 | yes | `iqr_is_the_quartile_difference`: 4 fresh samples x 9 types within 32 eps scale; 36 iqr fresh rows route O |
+| D2.6 | yes | `fresh_points_f64_route_o`: trimmed_mean and winsorized_mean fresh rows route O (cut count `floor(n p)` of formulas.py); route X SKIPPED (no scipy run) |
 | D2.7 | yes | hodges_lehmann 5 fresh rows route O |
-| D2.8 | SKIPPED | hodges_lehmann_shift not in the fresh set (F4) |
+| D2.8 | yes | hodges_lehmann_shift fresh rows route O (median of x - y, gen_hl_shift.py); `hodges_lehmann_symmetry`: shift of x + 1.5 against x is 1.5 |
 | D2.9 | yes | mad 5 fresh rows route O; mad_normal and the 60-digit constant SKIPPED (F4) |
-| D2.10 | SKIPPED | sn, qn not in the fresh set (F4) |
-| D2.11 | SKIPPED | `tools/check_fixtures.py` runs in the gate; no fresh mpmath constant test (F4) |
-| D2.12, D2.13, D2.14, D2.15, D2.16, D2.17 | SKIPPED | tests (Mann-Whitney, Wilcoxon, Fisher, odds ratio) not in the fresh set; no scipy (F4) |
+| D2.10 | yes | sn, qn fresh rows (n = 3, 5, 8, 13) route O times SN_NORMAL, QN_NORMAL within 16 eps scale |
+| D2.11 | yes | rows MAD_NORMAL, SN_NORMAL, QN_NORMAL of fresh_points.tsv (fresh mpmath, `make_consts`) equal the crate constants within 1 eps |
+| D2.12, D2.13, D2.14, D2.15, D2.16, D2.17 | yes | mann_whitney (exact and normal), wilcoxon (three zero rules, exact and normal), fisher_exact, fisher_conditional_odds_ratio, fisher_odds_ratio_interval fresh rows agree with route O within 64 eps scale; scipy part SKIPPED (no route X run) |
 | D2.18 | yes | pearson (64 eps), spearman, kendall_tau_b (16 eps), 5 fresh pairs each, route O; route X SKIPPED |
 | D2.19 | yes | `kendall_merge_equals_plain_on_fresh_pairs`: 15 fresh pairs equal within 16 eps |
-| D2.20, D2.21, D2.22 | SKIPPED | no fresh points and no scipy/numpy (F4) |
+| D2.20, D2.21, D2.22 | yes | pearson_test, spearman_test, weighted_quantile(_sorted), weighted_median (integer weights 1 to 5), weighted_variance(_frequency, _reliability) fresh rows route O; numpy/scipy part SKIPPED |
 | D2.23 | yes | `fresh_points_f32_against_f64`: all 90 rows, f32 within 16 f32 eps scale of f64 on the rounded inputs |
-| D3.1, D3.2 | SKIPPED | range_note ends and the NaN/inf matrix not tested in this row (F4) |
+| D3.1, D3.2 | yes | `range_ends`: empty and too-short data, scratch one too short gives `InvalidInput "scratch"` for 7 scratch functions; `non_finite_inputs_name_the_slice`: NaN, +inf, -inf in each slice of the 36 functions name the slice |
 | D3.3 | yes | `signed_zeros_are_ties`: rank of -0 equals rank of +0 |
-| D3.4, D3.5, D3.6, D3.7, D3.8 | SKIPPED | not tested in this row (F4) |
+| D3.4, D3.5, D3.6, D3.7, D3.8 | yes | `large_values`, `f32_overflow_is_no_value`, `probability_ends`, `type_1_at_jump_points`, `sorted_input_rules`; the 2^24 length part of D3.5 not run |
 | D3.9 | yes | `constant_input_gives_no_value`: skewness, kurtosis, pearson, spearman, kendall_tau_b give NoValue |
-| D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.16, D3.17, D3.18 | SKIPPED | not tested in this row (F4) |
+| D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.16, D3.17, D3.18 | yes | `one_value`, `mann_whitney_exact_limits` (f64 27/28, f32 12/13), `wilcoxon_exact_limits` (f64 52/53, f32 23/24), `wilcoxon_zero_rules`, `mann_whitney_all_tied`, `fisher_edges`, fresh rows on both sides of each regime (D3.16), `rank_short_slices`, InvalidInput and NoValue reached (D3.18) |
 | D3.19 | yes | `display_names_the_argument`: Display of mean([NaN]) contains `data` |
-| D4.1, D4.2, D4.3, D4.4, D4.5, D4.6, D4.7, D4.8, D4.9, D4.10 | SKIPPED | properties not tested in this row (F4) |
+| D4.1, D4.2, D4.3, D4.4, D4.5, D4.6, D4.7, D4.8, D4.9, D4.10 | yes | `permutation_invariance`, `shift_and_scale`, `quantile_monotone_and_bounded` (all nine types, ends at min and max), `rank_conservation`, `mann_whitney_swaps`, `wilcoxon_negation`, `fisher_symmetries` |
 | D4.11 | yes | `fresh_properties`: pearson(x, x) = 1, pearson(x, -x) = -1 at fresh samples; symmetry and affine maps SKIPPED |
-| D4.12, D4.13 | SKIPPED | not tested in this row (F4) |
+| D4.12, D4.13 | yes | `rank_correlations` (cube and exp transforms), `moment_identities` |
 | D4.14 | yes | `fresh_properties`: biased times n/(n - 1) equals corrected; weighted part SKIPPED |
-| D4.15, D4.16, D4.17, D4.18, D4.19 | SKIPPED | not tested in this row (F4) |
+| D4.15, D4.16, D4.17, D4.18, D4.19 | yes | `weight_properties`, `limits`, `mad_identities`, `sort_idempotent`, `hodges_lehmann_symmetry` |
 | D4.20 | yes | `fresh_points_f32_against_f64` (as D2.23) |
 | D5.1 | yes | `grep -o 'rm_stats_[a-z0-9_]*(' capi/include/ricemath_stats.h`: a pair (f64, `_f32`) for each of the 36 functions, plus version, error_kind, error_kind_name |
 | D5.2, D5.3 | SKIPPED | C error codes and NULL calls not run here (F4) |
@@ -95,7 +97,9 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
 | D7.3 | yes | tests/common/mod.rs `check_value`: bound = `r.k * eps * r.scale` from the row |
 | D7.4 | yes | `grep -rn '#\[ignore' tests src capi wasm \| grep -vc '= "'`: 0 |
 | D7.5 | yes | tests/common/mod.rs `check_value` reads `r.k` and `r.scale` |
-| D7.6, D7.7, D7.8 | SKIPPED | fixture combinations and the mutants record not counted (F4) |
+| D7.6 | yes | `cut -f1 tests/fixtures/values.tsv`: the 25 functions of D1.1 have rows; variant combinations not counted one by one |
+| D7.7 | no | `cut -f8 tests/fixtures/values.tsv \| sort \| uniq -c`: data, method, p, x, y, weights, proportion, table and NoValue have rows; scratch, order and out have none (F5) |
+| D7.8 | no | docs/mutants/ holds partial records (1-correlation, 2-fisher-moments, capi-1-text); no record of a run over the 25 root functions (F6) |
 | D7.9 | yes | gate run of this row: last line `GATE GREEN` |
 
 ## Findings
@@ -110,7 +114,14 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
   (owner decision D45).
 - F3 (D5.14), grade B. Proof: `grep -c 'def test' python/tests/test_example.py` prints 2; no Python test
   replays tests/fixtures/values.tsv or values_f32.tsv.
-- F4 (all SKIPPED rows of the table), grade B. Reasons: no upstream source and no route X in this run,
+- F5 (D7.7), grade B. Proof: the `error` column of values.tsv has no `InvalidInput:scratch`,
+  `InvalidInput:order` or `InvalidInput:out`; these errors are tested only by hand-made tests
+  (tests/sverif.rs `range_ends`, `rank_short_slices`).
+- F6 (D7.8), grade B. Proof: `ls docs/mutants` shows partial records only; no file states the surviving
+  mutants of the 25 root functions.
+- F4 (the remaining SKIPPED rows of the table), grade B. FIX-4 (2026-12-07) turned D1.3 to D1.5, D2.5,
+  D2.6, D2.8, D2.10 to D2.17, D2.20 to D2.22, D3.1, D3.2, D3.4 to D3.8, D3.10 to D3.18, D4.1 to D4.10,
+  D4.12, D4.13, D4.15 to D4.19 and D7.6 to D7.8 into yes or no. Reasons: no upstream source and no route X in this run,
   `cargo public-api` and `cargo llvm-cov` not installed, and the 40-minute limit of this row: the
   statements marked SKIPPED have no test in tests/sverif.rs yet.
 
