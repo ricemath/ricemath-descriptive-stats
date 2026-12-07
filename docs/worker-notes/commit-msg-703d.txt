@@ -1,0 +1,10 @@
+STATS-PYTHON-WHEEL-PYRMSTATS: fix post-check findings (bloat budget, vulture)
+
+- Remove the committed copies python/LICENSE-MIT and python/LICENSE-APACHE (196 lines).
+  setup.py now copies the root licence files before setup(), and python/.gitignore
+  ignores those copies. The wheel still has both files in dist-info/licenses/.
+- Remove PlatformWheel.finalize_options. bdist_wheel already sets root_is_pure from
+  has_ext_modules(), so the vulture finding about the unused attribute is gone.
+- tools/gate.sh: GATE GREEN. The wheel step built py3-none-linux_x86_64 and was not skipped.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
