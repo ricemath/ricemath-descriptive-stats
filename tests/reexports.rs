@@ -1,5 +1,7 @@
 //! Every public statistics function is callable through the crate root.
-use ricemath_descriptive_stats::{Alternative, Bias, Error, Method, QuantileType, TieMethod, ZeroMethod};
+use ricemath_descriptive_stats::{
+    Alternative, Bias, Error, Method, QuantileType, TieMethod, ZeroMethod,
+};
 
 #[test]
 fn all_functions_at_crate_root() -> Result<(), Error> {
@@ -49,7 +51,11 @@ fn all_functions_at_crate_root() -> Result<(), Error> {
     ricemath_descriptive_stats::pearson_test(&x, &y, Alternative::TwoSided)?;
     ricemath_descriptive_stats::spearman_test(&x, &y, Alternative::TwoSided, &mut scratch)?;
     ricemath_descriptive_stats::fisher_conditional_odds_ratio::<f64>([[1, 2], [3, 4]])?;
-    ricemath_descriptive_stats::fisher_odds_ratio_interval([[1, 2], [3, 4]], 0.95_f64, Alternative::TwoSided)?;
+    ricemath_descriptive_stats::fisher_odds_ratio_interval(
+        [[1, 2], [3, 4]],
+        0.95_f64,
+        Alternative::TwoSided,
+    )?;
     ricemath_descriptive_stats::hodges_lehmann_shift(&x, &y, &mut scratch)?;
     ricemath_descriptive_stats::weighted_variance_frequency(&x, &y)?;
     ricemath_descriptive_stats::weighted_variance_reliability(&x, &y)?;

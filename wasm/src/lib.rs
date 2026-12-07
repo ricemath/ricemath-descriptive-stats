@@ -1,6 +1,8 @@
 //! Numbered, allocation-owning WebAssembly boundary; statistical formulas live in the core.
 use core::{cell::RefCell, ffi::CStr};
-use ricemath_descriptive_stats::{Alternative, Bias, Float, Method, QuantileType, TieMethod, ZeroMethod};
+use ricemath_descriptive_stats::{
+    Alternative, Bias, Float, Method, QuantileType, TieMethod, ZeroMethod,
+};
 use ricemath_descriptive_stats_capi as capi;
 /// Invalid packed call.
 pub const RM_STATS_WASM_BAD_CALL: i32 = 100;

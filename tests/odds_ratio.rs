@@ -2,7 +2,9 @@
 #[path = "fisher.rs"]
 mod fisher;
 use ricemath_descriptive_stats::Alternative::{Greater, Less, TwoSided};
-use ricemath_descriptive_stats::fisher::{fisher_conditional_odds_ratio, fisher_odds_ratio_interval};
+use ricemath_descriptive_stats::fisher::{
+    fisher_conditional_odds_ratio, fisher_odds_ratio_interval,
+};
 use ricemath_descriptive_stats::{Error, Float};
 
 fn properties<T: Float>() -> Result<(), Error> {
