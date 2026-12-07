@@ -1,0 +1,74 @@
+"""The maturin wheel: pyo3 module in use, both layers inside, abi3 tag, workflow and docs."""
+
+import importlib
+import os
+import re
+import zipfile
+from pathlib import Path
+
+import pyrmstats
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+WORKFLOW = ROOT / ".github" / "workflows" / "wheels.yml"
+# The platforms of the cibuildwheel workflow before this change: maturin-action keeps them.
+PLATFORMS = {
+    ("ubuntu-24.04", "x86_64"),
+    ("ubuntu-24.04-arm", "aarch64"),
+    ("macos-13", "x86_64"),
+    ("macos-14", "aarch64"),
+    ("windows-2022", "x64"),
+}
+
+
+def wheel() -> Path:
+    """Return the wheel that the gate installed, or skip outside the wheel step."""
+    path = os.environ.get("RICEMATH_STATS_WHEEL")
+    if path is None:
+        pytest.skip("RICEMATH_STATS_WHEEL is not set (the gate wheel step sets it)")
+    return Path(path)
+
+
+def test_installed_wheel_uses_the_pyo3_module() -> None:
+    """Given the installed wheel, when pyrmstats is imported, then _native_pyo3 is in use."""
+    wheel()
+    native = importlib.import_module("pyrmstats._native_pyo3")
+    assert native.__name__ == "pyrmstats._native_pyo3"
+    assert "wheel-venv" in pyrmstats.__file__
+    assert Path(native.__file__).parent == Path(pyrmstats.__file__).parent
+    assert pyrmstats.mean is native.mean
+    assert pyrmstats.StatsError is native.StatsError
+
+
+def test_wheel_holds_both_layers() -> None:
+    """Given the wheel, when its file list is read, then it holds both layers and is abi3."""
+    path = wheel()
+    assert re.fullmatch(r"pyrmstats-0\.1\.0-cp311-abi3-[^-]+\.whl", path.name), path.name
+    with zipfile.ZipFile(path) as archive:
+        names = set(archive.namelist())
+        tags = archive.read("pyrmstats-0.1.0.dist-info/WHEEL").decode()
+    assert "pyrmstats/_native_pyo3.abi3.so" in names, sorted(names)
+    for layer in ("_functions.py", "_native.py", "_errors.py", "_lib/libricemath_stats_capi.so"):
+        assert "pyrmstats/" + layer in names, layer
+    assert "Tag: cp311-abi3-" in tags
+
+
+def test_wheel_workflow_builds_without_publish() -> None:
+    """Given wheels.yml, when it is read, then maturin-action builds every platform, no publish."""
+    text = WORKFLOW.read_text()
+    steps = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+    assert "PyO3/maturin-action@" in text
+    assert "cibuildwheel" not in text
+    assert set(re.findall(r"- os: (\S+)\n\s+target: (\S+)", text)) == PLATFORMS
+    assert not re.search(r"publish|twine|pypi|secrets", steps, re.IGNORECASE)
+    for action in re.findall(r"uses: (\S+)", text):
+        assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", action), action
+
+
+def test_docs_describe_the_compiled_module() -> None:
+    """Given docs/python.md, when it is read, then it names the compiled module and overhead."""
+    text = (ROOT / "docs" / "python.md").read_text()
+    assert "pyrmstats._native_pyo3" in text
+    assert "the wheel uses the compiled module" in text.lower()
+    assert re.search(r"call overhead", text, re.IGNORECASE)
+    assert "ctypes" in text
