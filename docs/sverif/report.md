@@ -16,6 +16,19 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
   grade C, D or F, so no ignored test).
 - Greps and listings named in the table (run on the base, 2026-12-07).
 
+## Recheck 1 (STATS-SVERIF-4-RECHECK-1)
+
+Base commit fd64cbe, 2026-12-07, after the merges of FIX-1, FIX-2, FIX-3 and FIX-4. This row changes no
+line outside docs/sverif/ (and its worker notes).
+
+- `cargo test --offline --test sverif`: `38 passed; 0 failed; 0 ignored` in 0.23 s; `-- --ignored`:
+  `0 passed; 0 failed`. No test carries `#[ignore]`, so no test was turned on.
+- Tools now present: mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 in a separate Python environment (the
+  system python3 has mpmath 1.3.0). Route X still has no call in tools/sverif/fresh_points.py and no
+  column check in tests/sverif.rs; the route X parts of D2 stay SKIPPED and go to a follow-up row (F4).
+- Each statement that was SKIPPED or no was checked again; the rows with `recheck 1` give the command
+  and its output.
+
 ## Tools that were missing
 
 - Upstream sources (scipy, numpy) and route X: no local copy and no download in this run. SKIPPED.
@@ -34,7 +47,7 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
 | D1.3 | yes | src/float.rs lines 12 to 14: private `Sealed` implemented for f32 and f64 only (read); no compile-fail doctest, as src/ is outside the scope of FIX-4 |
 | D1.4 | yes | `every_function_runs_in_f32_and_f64` (tests/sverif.rs): all 36 functions called with f32 and f64 at every fresh row; f32 refuses only the exact sizes above the D3.11 limit |
 | D1.5 | yes | each of the 36 `pub fn` lines of the spec `signatures` fields occurs in src/*.rs after whitespace is made uniform (a script, 36 of 36) |
-| D1.6 | yes | recheck 1: src/lib.rs lines 67 to 78 re-export the 11 functions at the root (`pub use correlation::{kendall_tau_b_merge, pearson_test, spearman_test}` and others); F1 closed |
+| D1.6 | yes | recheck 1: src/lib.rs lines 66 to 77 re-export the 11 functions at the root (`pub use correlation::{kendall_tau_b_merge, pearson_test, spearman_test}` and others); F1 closed |
 | D1.7 | yes | recheck 1: PLAN.md decision 10 (lines 74 to 80) says release 0.1 has 36 functions and names the 11 later rows; F1 closed |
 | D1.8 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!' src/ capi/src wasm/src`: empty |
 | D1.9 | yes | `grep -L 'status: implemented' spec/*.yaml`: empty; 15 files |
@@ -104,35 +117,30 @@ tests/fixtures/, tests/common/, tools/oracle/, README.md, PLAN.md or Cargo.toml.
 
 ## Findings
 
-- F1 (D1.6, D1.7, D6.6), grade B. Proof: PLAN.md lines 74 to 77, decision 10, "Not in 0.1 (0.2 or later):
-  p-values of the correlation coefficients ..., an `O(n log n)` Kendall tau, ... weighted quantiles and
-  medians"; but `grep -n 'pub fn' src/*.rs` shows pearson_test, spearman_test, kendall_tau_b_merge,
-  weighted_quantile, weighted_quantile_sorted, weighted_median as public, and every binding exports them.
-  src/lib.rs has no root `pub use` for the 11 functions of D1.6. A document and API-surface finding.
-- F2 (D6.2, D6.3), grade B. Proof: the command of D6.3 prints nothing; the docs of mad_normal, sn, qn do
-  not say "computed in f64 and rounded once", and the general functions do not say "caller's type"
-  (owner decision D45).
-- F3 (D5.14), grade B. Proof: `grep -c 'def test' python/tests/test_example.py` prints 2; no Python test
-  replays tests/fixtures/values.tsv or values_f32.tsv. Fixed by FIX-3 (2026-12-07):
-  python/tests/test_fixture_replay.py replays both files through the ctypes binding with the row bounds of
-  tests/common/mod.rs and checks the error classes of `_errors.py` (D5.12, D5.13, D5.14 now yes). The gate
-  step "Python: package tests under pytest" and tests/python_replay.rs run it.
-- F5 (D7.7), grade B. Proof: the `error` column of values.tsv has no `InvalidInput:scratch`,
-  `InvalidInput:order` or `InvalidInput:out`; these errors are tested only by hand-made tests
-  (tests/sverif.rs `range_ends`, `rank_short_slices`).
-- F6 (D7.8), grade B. Proof: `ls docs/mutants` shows partial records only; no file states the surviving
-  mutants of the 25 root functions.
-- F4 (the remaining SKIPPED rows of the table), grade B. FIX-4 (2026-12-07) turned D1.3 to D1.5, D2.5,
-  D2.6, D2.8, D2.10 to D2.17, D2.20 to D2.22, D3.1, D3.2, D3.4 to D3.8, D3.10 to D3.18, D4.1 to D4.10,
-  D4.12, D4.13, D4.15 to D4.19 and D7.6 to D7.8 into yes or no. Reasons: no upstream source and no route X in this run,
-  `cargo public-api` and `cargo llvm-cov` not installed, and the 40-minute limit of this row: the
-  statements marked SKIPPED have no test in tests/sverif.rs yet.
+- F1 (D1.6, D1.7, D6.6), grade B: closed by FIX-1. Evidence: src/lib.rs lines 66 to 77 re-export all 36
+  functions at the root; PLAN.md decision 10 (lines 74 to 80) names the 11 later functions as part of
+  release 0.1.
+- F2 (D6.2, D6.3), grade B: closed by FIX-2. Evidence: 36 `/// Number type:` lines, one per `pub fn`;
+  src/scale.rs lines 87, 114 and 157 say mad_normal, sn and qn compute in `f64` and round once.
+- F3 (D5.14), grade B: closed by FIX-3. Evidence: python/tests/test_fixture_replay.py replays
+  values.tsv and values_f32.tsv within the row bounds; the gate runs it under pytest.
+- F4 (the remaining SKIPPED rows), grade B: open. FIX-4 and this recheck turned every SKIPPED row into
+  yes or no except D5.15 (no cross-binding fresh point harness) and the route X parts of D2.1 to D2.22
+  (no numpy/scipy call in tools/sverif/fresh_points.py). mpmath, numpy and scipy are now present.
+- F5 (D7.7), grade B: open. Recheck: `grep -c 'InvalidInput:scratch\|InvalidInput:order\|InvalidInput:out'
+  tests/fixtures/values.tsv` prints 0.
+- F6 (D7.8), grade B: open. Recheck: `ls docs/mutants` shows 1-correlation.md, 2-fisher-moments.md,
+  capi-1-text.md and commit-msg.txt only; no record of a run over the 25 root functions.
+- F7 (D6.4), grade B: new, open. Proof: `cargo test --offline --doc` gives `31 passed`; the docs of
+  kendall_tau_b_merge, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, hodges_lehmann_shift,
+  weighted_quantile, weighted_quantile_sorted and weighted_median have no example. A document finding;
+  the code is not changed in this row.
 
-No finding has grade C, D or F: every fresh point of the 9 checked functions agrees with route O in f64,
-and f32 agrees with f64 on all 90 rows.
+No finding has grade C, D or F: every fresh point agrees with route O in f64, f32 agrees with f64, and no
+test is ignored.
 
 ## Grade
 
-The crate grade is the lowest finding grade: B.
+The crate grade is the lowest grade of the open findings (F4, F5, F6, F7): B.
 
-SVERIF: B 2026-12-07 a4524b2
+SVERIF: B 2026-12-07 fd64cbe
