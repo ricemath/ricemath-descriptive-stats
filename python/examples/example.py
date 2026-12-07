@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_stats as stats
+import pyrmstats as stats
 
 
 def main() -> None:

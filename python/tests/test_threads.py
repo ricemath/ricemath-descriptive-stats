@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import astuple, is_dataclass
 from time import monotonic
 
-import ricemath_stats as stats
+import pyrmstats as stats
 from test_replay import FUNCTIONS, ReplayRow, decode_arguments, read_rows
 
 
