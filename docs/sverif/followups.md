@@ -1,47 +1,48 @@
-KEY_TAIL: SVERIF-FIX-1-PLAN-SCOPE-AND-ROOT-EXPORTS
-TITLE: Align PLAN.md decision 10 and the root exports with the 36 implemented functions
+KEY_TAIL: SVERIF-FIX-R2-1-DOC-EXAMPLES-OF-LATER-FUNCTIONS
+TITLE: Add a doc example to each of the 7 later functions without one
 SIZE: m
 DEPENDS_ON: none
-TEXT: Findings F1 (D1.6, D1.7, D6.6) of docs/sverif/report.md. PLAN.md decision 10 lists correlation p-values, weighted quantiles and medians and the O(n log n) Kendall tau as "Not in 0.1", but the specs, src/ and every binding have them; src/lib.rs has no root `pub use` for the 11 functions of D1.6. Update PLAN.md (and README.md where it names the function list) to the 36 functions, and either add the root `pub use` lines or write in PLAN.md why they stay module-only. No ignored test to turn on. Files it may change: PLAN.md, README.md, src/lib.rs, tests/reexports.rs.
+TEXT: Finding F7 (D6.4) of docs/sverif/report.md. `cargo test --offline --doc` gives 31 passed, fewer than the 36 public functions: the docs of kendall_tau_b_merge, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, hodges_lehmann_shift, weighted_quantile, weighted_quantile_sorted and weighted_median have no example. Add one example that compiles and runs to each (doc comments only, no code change; an expected value comes from a fixture row or an exact relation, never typed from memory). No ignored test to turn on. Files it may change: the doc comments of src/correlation.rs, src/fisher.rs, src/location.rs, src/quantile.rs.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given PLAN.md at the head, when decision 10 is read, then it names none of the 11 functions of D1.6 as "not in 0.1".
-2. Given src/lib.rs, when its `pub use` lines are read, then each of the 11 functions is re-exported at the root, or PLAN.md states the module-only rule.
-3. Given tests/reexports.rs, when `cargo test --offline --test reexports` runs, then it passes and calls each root name it lists.
+1. Given src/, when the doc of each of the 7 functions is read, then it holds one example code block.
+2. Given the head, when `cargo test --offline --doc` runs, then at least 36 doctests pass and none fails.
+3. Given src/ at the head, when it is compared with the base, then only doc comment lines are changed.
 4. Given the head, when `tools/gate.sh` runs, then its last line is GATE GREEN.
 
-KEY_TAIL: SVERIF-FIX-2-F32-RULE-IN-DOCS
-TITLE: State the f32 rule of decision D45 in each public function doc
+KEY_TAIL: SVERIF-FIX-R2-2-FIXTURE-ROWS-FOR-SLICE-ERRORS
+TITLE: Add fixture rows for the scratch, order and out errors
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F2 (D6.2, D6.3) of docs/sverif/report.md. The docs of mad_normal, sn and qn do not say that they compute in f64 and round once; the docs of the general functions do not say that they use the caller's number type. Add one f32-rule line to each of the 36 public function docs (doc comments only, no code change). No ignored test to turn on. Files it may change: the doc comments of src/correlation.rs, src/fisher.rs, src/location.rs, src/mann_whitney.rs, src/moments.rs, src/order.rs, src/quantile.rs, src/scale.rs, src/wilcoxon.rs.
+TEXT: Finding F5 (D7.7) of docs/sverif/report.md. The `error` column of tests/fixtures/values.tsv has no `InvalidInput:scratch`, `InvalidInput:order` or `InvalidInput:out` row; these errors are tested only in tests/sverif.rs (`range_ends`, `rank_short_slices`). Add generator cases in tools/oracle/ so that the fixtures hold at least one row of each, regenerate the fixtures and the MANIFEST with the generators, and replay them in every binding. No ignored test to turn on. Files it may change: tools/oracle/, tests/fixtures/, tests/common/mod.rs.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given src/scale.rs, when the docs of mad_normal, sn and qn are read, then each says it computes in f64 and rounds once.
-2. Given the other public functions of src/, when their docs are read, then each says it computes in the caller's number type.
-3. Given the head, when `cargo test --offline --doc` runs, then every doctest passes.
+1. Given tests/fixtures/values.tsv, when `cut -f8 tests/fixtures/values.tsv | sort | uniq -c` runs, then scratch, order and out each have at least one row.
+2. Given the generators of tools/oracle/, when they run, then the fixture files equal the committed files and `python3 -I tools/check_fixtures.py` exits 0.
+3. Given the head, when `cargo test --offline` runs, then the fixture replay passes for the new rows.
 4. Given the head, when `tools/gate.sh` runs, then its last line is GATE GREEN.
 
-KEY_TAIL: SVERIF-FIX-3-PYTHON-FIXTURE-REPLAY
-TITLE: Replay the fixtures through the Python ctypes binding
+KEY_TAIL: SVERIF-FIX-R2-3-MUTANT-RECORD-OF-ROOT-FUNCTIONS
+TITLE: Record a mutation run over the 25 root functions
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F3 (D5.14, with D5.12 and D5.13 of F4) of docs/sverif/report.md. python/tests holds test_example.py only (2 tests); no test replays tests/fixtures/values.tsv or values_f32.tsv through python/ricemath_stats. Add a replay run with the route tolerances, and a check that each error code maps to its exception class. No ignored test to turn on. Files it may change: python/tests/, and a Rust test under tests/ that runs it when Python is present. Limits: tests only.
+TEXT: Finding F6 (D7.8) of docs/sverif/report.md. docs/mutants/ holds partial records only (1-correlation.md, 2-fisher-moments.md, capi-1-text.md); no record states the surviving mutants of the 25 root functions of D1.1. Run the mutation tool over the modules of the 25 functions, write one record with the command, the counts and each surviving mutant with its reason, and add tests that kill the survivors that a test can kill. No ignored test to turn on. Files it may change: docs/mutants/, tests/. Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the built C library, when the Python replay runs, then every row of values.tsv and values_f32.tsv is replayed within its row bound and the count of rows is printed.
-2. Given a NaN input and a constant input, when the Python functions are called, then the invalid-input and no-value exception classes of _errors.py are raised.
-3. Given python/ricemath_stats/__init__.pyi, when its names are compared with `__all__`, then they are equal.
+1. Given docs/mutants/, when it is read, then one record names the command, the module list of the 25 functions and the caught, missed and timeout counts.
+2. Given the record, when each missed mutant is read, then it has a reason or a test that now kills it.
+3. Given the head, when `cargo test --offline` runs, then every new test passes in under 5 seconds.
 4. Given the head, when `tools/gate.sh` runs, then its last line is GATE GREEN.
 
-KEY_TAIL: SVERIF-FIX-4-SKIPPED-STATEMENT-TESTS
-TITLE: Add tests for the dod.md statements that SVERIF-2 marked SKIPPED
+KEY_TAIL: SVERIF-FIX-R2-4-ROUTE-X-AND-CROSS-BINDING-POINTS
+TITLE: Check the fresh points against numpy and scipy and across the bindings
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F4 of docs/sverif/report.md: the SKIPPED rows of the statement table (D1.3 to D1.5, D2.5, D2.6, D2.8, D2.10 to D2.17, D2.20 to D2.22, D3.1, D3.2, D3.4 to D3.8, D3.10 to D3.18, D4.1 to D4.10, D4.12, D4.13, D4.15 to D4.19, D7.6 to D7.8). Extend tools/sverif/fresh_points.py to the remaining functions and add the edge, error and property tests to tests/sverif.rs. A test that fails becomes an `#[ignore = "SVERIF F<n>: ..."]` test and a new finding. No ignored test to turn on. Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md. Limits: tests only.
+TEXT: Finding F4 (D2.1 to D2.22 route X parts, D5.15) of docs/sverif/report.md. mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 are now present, but tools/sverif/fresh_points.py writes `upstream none` and no test compares a fresh point with numpy or scipy or passes the same points to the C, wasm, Go and Python bindings. Fill the upstream column from the route X functions that PROVENANCE.md names, check it in tests/sverif.rs within the route X bound, and add a cross-binding check of the fresh points. No ignored test to turn on. Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs, docs/sverif/report.md. Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given tests/sverif/generated/fresh_points.tsv, when it is read, then it has fresh rows for each of the 36 functions and no input row of tests/fixtures/.
-2. Given the head, when `cargo test --offline --test sverif` runs, then every test that is not ignored passes in under 5 seconds each.
-3. Given docs/sverif/report.md, when it is read, then each statement that was SKIPPED for want of a test is yes or no with its evidence.
-4. Given the head, when `tools/gate.sh` runs, then its last line is GATE GREEN.
+1. Given tests/sverif/generated/fresh_points.tsv, when it is read, then its header names the numpy and scipy versions and each route X function has an upstream value.
+2. Given the head, when `cargo test --offline --test sverif` runs, then each upstream value agrees with the crate within its route X bound, or the test is ignored with a new finding.
+3. Given the same fresh points, when the C, wasm and Python bindings are called, then the f64 bits equal the Rust result, and Go agrees within 1 ulp.
+4. Given docs/sverif/report.md, when it is read, then D5.15 and the route X parts of D2 are yes or no with evidence.
+5. Given the head, when `tools/gate.sh` runs, then its last line is GATE GREEN.
