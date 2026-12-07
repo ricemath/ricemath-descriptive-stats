@@ -52,11 +52,6 @@ class PlatformDistribution(Distribution):
 class PlatformWheel(bdist_wheel):
     """Tag the wheel py3-none-<platform>: ctypes needs no Python ABI."""
 
-    def finalize_options(self) -> None:
-        """Mark the wheel impure when the distribution reports a native part."""
-        super().finalize_options()
-        self.root_is_pure = not self.distribution.has_ext_modules()
-
     def get_tag(self) -> tuple[str, str, str]:
         """Keep the platform tag and replace the Python and ABI tags."""
         _, _, platform = super().get_tag()
@@ -64,6 +59,10 @@ class PlatformWheel(bdist_wheel):
 
 
 BUILD.mkdir(parents=True, exist_ok=True)
+# pyproject.toml names the licence files of the repository root; python/.gitignore ignores the copies.
+for licence in ("LICENSE-MIT", "LICENSE-APACHE"):
+    if (ROOT / licence).is_file():
+        shutil.copyfile(ROOT / licence, HERE / licence)
 setup(
     distclass=PlatformDistribution,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
