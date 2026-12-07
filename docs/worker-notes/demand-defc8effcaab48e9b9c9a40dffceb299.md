@@ -7,3 +7,4 @@ MANIFEST, and replay it in Rust only (tests/common/mod.rs + tests/buffers.rs). K
 - Read AGENTS.md, oracle layout, MANIFEST and common replay code.
 - gen_buffers.py + check_fixtures.py header list done; buffers.tsv 36 rows; next: Rust replay
 - tests/buffers.rs + common::replay_buffers pass (f64, f32); next: gate
+- dead_code in other test files: moved replay loop to tests/buffers.rs, common keeps read/error_ok pub(crate); clippy clean; running gate
