@@ -1,0 +1,62 @@
+# Platform wheels of the Python package pyrmstats (python/). Builds and tests only:
+# there is no publish step and no secret. Wheels are kept as workflow artifacts.
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.archs }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            archs: x86_64
+          - os: ubuntu-24.04-arm
+            archs: aarch64
+          - os: macos-13
+            archs: x86_64
+          - os: macos-14
+            archs: arm64
+          - os: windows-2022
+            archs: AMD64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pypa/cibuildwheel@ee63bf16da6cddfb925f542f2c7b59ad50e93969 # v2.22.0
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          CIBW_ARCHS: ${{ matrix.archs }}
+          # One py3-none-<platform> wheel per platform: build it with one CPython only.
+          CIBW_BUILD: "cp312-*"
+          CIBW_SKIP: "*-win32 *-manylinux_i686 *-musllinux_i686"
+          CIBW_BUILD_FRONTEND: "pip; args: --no-build-isolation"
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          CIBW_BEFORE_ALL_MACOS: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          CIBW_BEFORE_ALL_WINDOWS: rustup target add x86_64-pc-windows-msvc
+          CIBW_BEFORE_BUILD: python -m pip install "setuptools>=77" wheel
+          CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH"
+          CIBW_ENVIRONMENT_MACOS: >-
+            MACOSX_DEPLOYMENT_TARGET=11.0
+            CARGO_BUILD_TARGET=${{ matrix.archs == 'arm64' && 'aarch64-apple-darwin' || 'x86_64-apple-darwin' }}
+          CIBW_TEST_REQUIRES: pytest
+          # The replay compares the wheel's bits with the Rust core output of this checkout.
+          CIBW_BEFORE_TEST: >-
+            cargo run --release --locked --quiet --manifest-path {project}/Cargo.toml
+            -p ricemath-stats-wasm --example fixture_results > {project}/target/fixture_results.tsv
+          CIBW_TEST_ENVIRONMENT: RICEMATH_STATS_RESULTS={project}/target/fixture_results.tsv
+          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+      - uses: actions/upload-artifact@65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08 # v4.6.0
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.archs }}
+          path: wheelhouse/*.whl

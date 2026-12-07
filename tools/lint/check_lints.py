@@ -33,7 +33,7 @@ CONFIGS = {
         "\n"
         "[lint.per-file-ignores]\n"
         "# Preserve the Rust parameter name in the public Python binding signatures.\n"
-        '"python/ricemath_stats/__init__.pyi" = ["A002"]\n'
+        '"python/pyrmstats/__init__.pyi" = ["A002"]\n'
     ),
     "tools/lint/clang-tidy.yaml": (
         "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,"
