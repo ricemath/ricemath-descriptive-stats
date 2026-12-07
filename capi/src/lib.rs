@@ -201,6 +201,16 @@ macro_rules! names {
     (sorted, $kind:ident) => { &["sorted", "data"] };
     ($p:ident, $kind:ident) => { &[stringify!($p)] };
 }
+/// Calls an export body with the C arguments and the parameter names.
+/// The bodies of more than eight C arguments take them as one tuple (see `packed!`);
+/// the other bodies take them one by one.
+macro_rules! call {
+    (spearman_p; $($rest:tt)*) => { call!(@tuple spearman_p; $($rest)*) };
+    (rank_sum; $($rest:tt)*) => { call!(@tuple rank_sum; $($rest)*) };
+    (signed_rank; $($rest:tt)*) => { call!(@tuple signed_rank; $($rest)*) };
+    (@tuple $body:ident; $($a:ident),*; $names:expr) => { $body(($($a,)*), $names) };
+    ($body:ident; $($a:ident),*; $names:expr) => { $body($($a,)* $names) };
+}
 macro_rules! export {
     ($doc:literal, $name:ident, $name32:ident, ($($p:ident: $kind:ident),*), $body:ident) => {
         #[doc = $doc]
@@ -211,7 +221,7 @@ macro_rules! export {
         pub unsafe extern "C" fn $name($($p: abi!(f64, $kind),)* detail: *mut RmStatsErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 // SAFETY: nulls were checked; caller guarantees valid, distinct buffers.
-                unsafe { $body($($p,)* &[ $(names!($p, $kind)),* ]) }
+                unsafe { call!($body; $($p),*; &[ $(names!($p, $kind)),* ]) }
             });
             // SAFETY: caller guarantees writable detail or null.
             unsafe { finish(result, detail) }
@@ -224,7 +234,7 @@ macro_rules! export {
         pub unsafe extern "C" fn $name32($($p: abi!(f32, $kind),)* detail: *mut RmStatsErrorDetail) -> i32 {
             let result = run(&[$((null!($p, $kind), stringify!($p))),*], || {
                 // SAFETY: nulls were checked and the caller guarantees valid input slices.
-                unsafe { $body($($p,)* &[ $(names!($p, $kind)),* ]) }
+                unsafe { call!($body; $($p),*; &[ $(names!($p, $kind)),* ]) }
             });
             // SAFETY: caller guarantees writable detail or null.
             unsafe { finish(result, detail) }
@@ -256,6 +266,36 @@ unsafe fn view<'a, T>(p: *const T, n: usize) -> &'a [T] {
 unsafe fn view_mut<'a, T>(p: *mut T, n: usize) -> &'a mut [T] {
     // SAFETY: the export contract: nonnull, valid for n values, not aliased.
     unsafe { core::slice::from_raw_parts_mut(p, n) }
+}
+/// A C input slice: a pointer and its length in values.
+#[derive(Clone, Copy)]
+struct In<T> {
+    /// First value; nonnull by the export contract.
+    p: *const T,
+    /// Number of values.
+    n: usize,
+}
+impl<T> In<T> {
+    /// The slice of the pointer and length.
+    unsafe fn get<'a>(self) -> &'a [T] {
+        // SAFETY: the export contract: nonnull, valid for n values.
+        unsafe { view(self.p, self.n) }
+    }
+}
+/// A C scratch slice: a writable pointer and its length in values.
+#[derive(Clone, Copy)]
+struct Scratch<T> {
+    /// First value; nonnull by the export contract.
+    p: *mut T,
+    /// Number of values.
+    n: usize,
+}
+impl<T> Scratch<T> {
+    /// The writable slice of the pointer and length.
+    unsafe fn get<'a>(self) -> &'a mut [T] {
+        // SAFETY: the export contract: nonnull, valid for n values, not aliased.
+        unsafe { view_mut(self.p, self.n) }
+    }
 }
 fn choice<E: Copy>(v: i32, all: &[E], name: &'static str, params: Params) -> Result<E, Fault> {
     let at = params.iter().position(|n| n.contains(&name));
@@ -293,12 +333,11 @@ unsafe fn pair<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, out: *m
     Ok(())
 }
 #[rustfmt::skip]
-#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
-unsafe fn pair_scratch<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T, f: ScratchFn<T>, params: Params) -> Result<(), Fault> {
+unsafe fn pair_scratch<T: Float>(x: In<T>, y: In<T>, s: Scratch<T>, out: *mut T, f: ScratchFn<T>, params: Params) -> Result<(), Fault> {
     // SAFETY: the export contract.
-    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    let (x, y) = (unsafe { x.get() }, unsafe { y.get() });
     // SAFETY: the export contract.
-    let s = unsafe { view_mut(s, sn) };
+    let s = unsafe { s.get() };
     let v = f(x, y, s).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
     unsafe { put(out, v) };
@@ -331,11 +370,27 @@ macro_rules! via {
         }
     };
 }
+/// Packs the positional C arguments into slices and codes for a helper that takes them grouped.
+macro_rules! packed {
+    ($name:ident, $helper:ident, ($($p:ident: $t:ty),*), ($($arg:expr),*)) => {
+        unsafe fn $name<T: Float>($($p: $t,)* params: Params) -> Result<(), Fault> {
+            // SAFETY: forwards the export contract unchanged.
+            unsafe { $helper($($arg,)* params) }
+        }
+    };
+    // The C arguments come as one tuple, from `export!` with `tuple`.
+    (tuple $name:ident, $helper:ident, ($($p:ident: $t:ty),*), ($($arg:expr),*)) => {
+        unsafe fn $name<T: Float>(($($p,)*): ($($t,)*), params: Params) -> Result<(), Fault> {
+            // SAFETY: forwards the export contract unchanged.
+            unsafe { $helper($($arg,)* params) }
+        }
+    };
+}
 use ricemath_stats::{Bias, Method, correlation as co, moments as mo};
 via!(pearson_r, pair, co::pearson, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
 via!(kendall, pair, co::kendall_tau_b, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
-via!(spearman_r, pair_scratch, co::spearman, (x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T));
-via!(kendall_merge, pair_scratch, co::kendall_tau_b_merge, (x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T));
+packed!(spearman_r, pair_scratch, (x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T), (In { p: x, n: xn }, In { p: y, n: yn }, Scratch { p: s, n: sn }, out, co::spearman));
+packed!(kendall_merge, pair_scratch, (x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T), (In { p: x, n: xn }, In { p: y, n: yn }, Scratch { p: s, n: sn }, out, co::kendall_tau_b_merge));
 via!(mean, one, mo::mean, (d: *const T, n: usize, out: *mut T));
 via!(variance, biased, mo::variance, (d: *const T, n: usize, bias: i32, out: *mut T));
 via!(skewness, biased, mo::skewness, (d: *const T, n: usize, bias: i32, out: *mut T));
@@ -345,28 +400,26 @@ via!(weighted_variance, pair, mo::weighted_variance, (x: *const T, xn: usize, y:
 via!(weighted_frequency, pair, mo::weighted_variance_frequency, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
 via!(weighted_reliability, pair, mo::weighted_variance_reliability, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
 #[rustfmt::skip]
-#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
-unsafe fn spearman_p<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, a: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
+unsafe fn spearman_p_in<T: Float>(x: In<T>, y: In<T>, a: i32, s: Scratch<T>, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
     let a = alt(a, params)?;
     // SAFETY: the export contract.
-    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    let (x, y) = (unsafe { x.get() }, unsafe { y.get() });
     // SAFETY: the export contract.
-    let s = unsafe { view_mut(s, sn) };
+    let s = unsafe { s.get() };
     let v = co::spearman_test(x, y, a, s).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
     unsafe { put(out, v.into()) };
     Ok(())
 }
 #[rustfmt::skip]
-#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
-unsafe fn rank_sum<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, a: i32, m: i32, c: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
+unsafe fn rank_sum_in<T: Float>(x: In<T>, y: In<T>, [a, m, c]: [i32; 3], s: Scratch<T>, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
     let a = alt(a, params)?;
     let m = choice(m, &[Method::Exact, Method::Asymptotic], "method", params)?;
     let c = choice(c, &[false, true], "continuity", params)?;
     // SAFETY: the export contract.
-    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    let (x, y) = (unsafe { x.get() }, unsafe { y.get() });
     // SAFETY: the export contract.
-    let s = unsafe { view_mut(s, sn) };
+    let s = unsafe { s.get() };
     let v = ricemath_stats::mann_whitney::mann_whitney(x, y, a, m, c, s).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
     unsafe { put(out, v.into()) };
@@ -407,6 +460,7 @@ unsafe fn odds_interval<T: Float>(table: *const u64, confidence: T, a: i32, out:
     unsafe { put(out, RmStatsInterval { lower, upper }) };
     Ok(())
 }
+packed!(tuple spearman_p, spearman_p_in, (x: *const T, xn: usize, y: *const T, yn: usize, a: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>), (In { p: x, n: xn }, In { p: y, n: yn }, a, Scratch { p: s, n: sn }, out));
 export!("Spearman correlation and p-value, both unitless.", rm_stats_spearman_test, rm_stats_spearman_test_f32, (x: input, x_len: len, y: input, y_len: len, alternative: option, scratch: scratch, scratch_len: len, out: output), spearman_p);
 export!("Pearson correlation, unitless.", rm_stats_pearson, rm_stats_pearson_f32, (x: input, x_len: len, y: input, y_len: len, out: out), pearson_r);
 export!("Spearman rank correlation, unitless.", rm_stats_spearman, rm_stats_spearman_f32, (x: input, x_len: len, y: input, y_len: len, scratch: scratch, scratch_len: len, out: out), spearman_r);
@@ -415,6 +469,7 @@ export!("Kendall tau-b by merge counting, unitless.", rm_stats_kendall_tau_b_mer
 export!("Fisher exact test of a 2 by 2 table: odds ratio and p-value.", rm_stats_fisher_exact, rm_stats_fisher_exact_f32, (table: table, alternative: option, out: output), fisher);
 export!("Conditional odds ratio of a 2 by 2 table, unitless.", rm_stats_fisher_conditional_odds_ratio, rm_stats_fisher_conditional_odds_ratio_f32, (table: table, out: out), odds_ratio);
 export!("Odds ratio interval of a 2 by 2 table, unitless.", rm_stats_fisher_odds_ratio_interval, rm_stats_fisher_odds_ratio_interval_f32, (table: table, confidence: scalar, alternative: option, out: pair), odds_interval);
+packed!(tuple rank_sum, rank_sum_in, (x: *const T, xn: usize, y: *const T, yn: usize, a: i32, m: i32, c: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>), (In { p: x, n: xn }, In { p: y, n: yn }, [a, m, c], Scratch { p: s, n: sn }, out));
 export!("Mann-Whitney U statistic and p-value.", rm_stats_mann_whitney, rm_stats_mann_whitney_f32, (x: input, x_len: len, y: input, y_len: len, alternative: option, method: option, continuity: option, scratch: scratch, scratch_len: len, out: output), rank_sum);
 export!("Arithmetic mean, in the unit of the data.", rm_stats_mean, rm_stats_mean_f32, (data: input, data_len: len, out: out), mean);
 export!("Variance, in the squared unit of the data.", rm_stats_variance, rm_stats_variance_f32, (data: input, data_len: len, bias: option, out: out), variance);
@@ -505,7 +560,7 @@ unsafe fn edit_scratch<T: Float>(d: *mut T, n: usize, s: *mut T, sn: usize, out:
 via!(hl, keep_scratch, lo::hodges_lehmann, (d: *const T, n: usize, s: *mut T, sn: usize, out: *mut T));
 via!(sn_h, keep_scratch, sc::sn, (d: *const T, n: usize, s: *mut T, sn: usize, out: *mut T));
 via!(qn_h, keep_scratch, sc::qn, (d: *const T, n: usize, s: *mut T, sn: usize, out: *mut T));
-via!(hl_shift, pair_scratch, lo::hodges_lehmann_shift, (x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T));
+packed!(hl_shift, pair_scratch, (x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T), (In { p: x, n: xn }, In { p: y, n: yn }, Scratch { p: s, n: sn }, out, lo::hodges_lehmann_shift));
 via!(mad_h, edit_scratch, sc::mad, (d: *mut T, n: usize, s: *mut T, sn: usize, out: *mut T));
 via!(mad_normal_h, edit_scratch, sc::mad_normal, (d: *mut T, n: usize, s: *mut T, sn: usize, out: *mut T));
 #[rustfmt::skip]
@@ -558,16 +613,15 @@ unsafe fn wmedian<T: Float>(d: *mut T, n: usize, w: *mut T, wn: usize, out: *mut
     unsafe { emit(qu::weighted_median(d, w), out, params) }
 }
 #[rustfmt::skip]
-#[expect(clippy::too_many_arguments, reason = "one C pointer and length per slice")]
-unsafe fn signed_rank<T: Float>(d: *const T, n: usize, z: i32, a: i32, m: i32, c: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
+unsafe fn signed_rank_in<T: Float>(d: In<T>, [z, a, m, c]: [i32; 4], s: Scratch<T>, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
     let z = choice(z, &[ZeroMethod::Wilcox, ZeroMethod::Pratt, ZeroMethod::Zsplit], "zero", params)?;
     let a = alt(a, params)?;
     let m = choice(m, &[Method::Exact, Method::Asymptotic], "method", params)?;
     let c = choice(c, &[false, true], "continuity", params)?;
     // SAFETY: the export contract.
-    let d = unsafe { view(d, n) };
+    let d = unsafe { d.get() };
     // SAFETY: the export contract.
-    let s = unsafe { view_mut(s, sn) };
+    let s = unsafe { s.get() };
     let v = ricemath_stats::wilcoxon::wilcoxon(d, z, a, m, c, s).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
     unsafe { put(out, v.into()) };
@@ -590,6 +644,7 @@ export!("Median absolute deviation, in the unit of the data; sorts the data in p
 export!("Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place.", rm_stats_mad_normal, rm_stats_mad_normal_f32, (data: scratch, data_len: len, scratch: scratch, scratch_len: len, out: out), mad_normal_h);
 export!("Sn scale, in the unit of the data.", rm_stats_sn, rm_stats_sn_f32, (data: input, data_len: len, scratch: scratch, scratch_len: len, out: out), sn_h);
 export!("Qn scale, in the unit of the data.", rm_stats_qn, rm_stats_qn_f32, (data: input, data_len: len, scratch: scratch, scratch_len: len, out: out), qn_h);
+packed!(tuple signed_rank, signed_rank_in, (d: *const T, n: usize, z: i32, a: i32, m: i32, c: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>), (In { p: d, n }, [z, a, m, c], Scratch { p: s, n: sn }, out));
 export!("Wilcoxon signed-rank statistic and p-value.", rm_stats_wilcoxon, rm_stats_wilcoxon_f32, (data: input, data_len: len, zero: option, alternative: option, method: option, continuity: option, scratch: scratch, scratch_len: len, out: output), signed_rank);
 /// Extract the error kind from an encoded code.
 #[unsafe(no_mangle)]
