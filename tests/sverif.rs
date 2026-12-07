@@ -122,7 +122,7 @@ fn bias(v: f64) -> Bias {
 }
 
 fn kind(v: f64) -> QuantileType {
-    QuantileType::from_number(u8::try_from(code(v)).expect("small")).expect("1..=9")
+    QuantileType::from_number(code(v)).expect("1..=9")
 }
 
 fn table(a: &[f64]) -> [[u64; 2]; 2] {
@@ -359,7 +359,7 @@ fn range_ends() {
     let e: [f64; 0] = [];
     let mut s0: [f64; 0] = [];
     assert!(invalid(mean(&e), "data"));
-    assert!(invalid(median(&mut []), "data"));
+    assert!(invalid(median::<f64>(&mut []), "data"));
     assert!(sort_values::<f64>(&mut []).is_ok());
     assert!(invalid(variance(&[1.0], Bias::Corrected), "data"));
     assert!(invalid(sn(&[1.0], &mut [0.0; 8]), "data"));
