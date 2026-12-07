@@ -72,11 +72,7 @@ def _outcome(function: object, args: dict) -> tuple:
 def test_public_names_and_signatures_match() -> None:
     """Scenario: public names and signatures match."""
     module = _pyo3()
-    public = [
-        n
-        for n in vars(module)
-        if not n.startswith("_") and callable(getattr(module, n))
-    ]
+    public = [n for n in vars(module) if not n.startswith("_") and callable(getattr(module, n))]
     functions = [n for n in public if not n.endswith("Error") and n[0].islower()]
     assert functions == list(CTYPES)
     for name, function in CTYPES.items():
@@ -115,10 +111,7 @@ def test_table_and_type_errors_match() -> None:
             args = {"table": table} | ({"alternative": 0} if "exact" in name else {})
             assert _outcome(getattr(module, name), args) == _outcome(CTYPES[name], args)
     for bad in (["a", 1.0], [None], 5, "text"):
-        assert (
-            _outcome(module.mean, {"data": bad})[1]
-            == _outcome(CTYPES["mean"], {"data": bad})[1]
-        )
+        assert _outcome(module.mean, {"data": bad})[1] == _outcome(CTYPES["mean"], {"data": bad})[1]
 
 
 def test_f64_and_f32_forms_are_present() -> None:
@@ -135,9 +128,7 @@ def test_f64_and_f32_forms_are_present() -> None:
         values = astuple(result) if is_dataclass(result) else result
         values = values if isinstance(values, list | tuple) else [values]
         for v in values:
-            assert struct.unpack("f", struct.pack("f", v))[0] == v or math.isnan(v), (
-                name
-            )
+            assert struct.unpack("f", struct.pack("f", v))[0] == v or math.isnan(v), name
     tenth = [0.1, 0.2, 0.3]
     assert module.mean_f32(tenth) != module.mean(tenth)
 
@@ -191,24 +182,22 @@ def test_no_unsafe_and_no_numpy_crate() -> None:
 
 
 # New step: runs `import pyrmstats` in a fresh interpreter (no step to reuse).
-def _import_module_name(hide: bool) -> str:
+def _import_module_name(*, hide: bool) -> str:
     """Return the module of pyrmstats.mean, with the pyo3 module hidden or not."""
-    hide_code = (
-        "import sys; sys.modules['pyrmstats._native_pyo3'] = None; " if hide else ""
-    )
-    code = (
-        hide_code
-        + "import pyrmstats; print(pyrmstats.mean.__module__, len(pyrmstats.__all__))"
-    )
-    env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
-    out = subprocess.run(
-        [sys.executable, "-c", code],
+    env = os.environ | {"PYTHONPATH": str(ROOT / "python"), "HIDE_PYO3": "1" if hide else ""}
+    out = subprocess.check_output(
+        [
+            sys.executable,
+            "-c",
+            "import os, sys\n"
+            "if os.environ['HIDE_PYO3']: sys.modules['pyrmstats._native_pyo3'] = None\n"
+            "import pyrmstats\n"
+            "print(pyrmstats.mean.__module__, len(pyrmstats.__all__))",
+        ],
         env=env,
-        capture_output=True,
         text=True,
-        check=True,
     )
-    return out.stdout.strip()
+    return out.strip()
 
 
 def test_init_selects_pyo3_then_falls_back_to_ctypes() -> None:
@@ -221,9 +210,7 @@ def test_init_selects_pyo3_then_falls_back_to_ctypes() -> None:
 def test_stubs_match_the_pyo3_module() -> None:
     """Scenario: stubs match the pyo3 module."""
     module = _pyo3()
-    tree = ast.parse(
-        (ROOT / "python" / "pyrmstats" / "__init__.pyi").read_text(encoding="utf-8")
-    )
+    tree = ast.parse((ROOT / "python" / "pyrmstats" / "__init__.pyi").read_text(encoding="utf-8"))
     stubs = {
         node.name: [a.arg for a in node.args.args]
         for node in tree.body

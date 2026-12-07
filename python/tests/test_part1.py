@@ -18,8 +18,7 @@ from pyrmstats._errors import check
 
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = [
-    r.split("\t")
-    for r in Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]
+    r.split("\t") for r in Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]
 ]
 NAMES = stats.__all__[::2]
 
@@ -28,16 +27,10 @@ def _decode(number: int, text: str) -> dict:
     raw = [bytes.fromhex(v) for v in text.split(",")] if text != "-" else []
     values = [struct.unpack(">d", v)[0] for v in raw]
     names = list(inspect.signature(getattr(stats, NAMES[number])).parameters)
-    opts = [
-        n
-        for n in names
-        if n in {"alternative", "bias", "method", "continuity", "confidence"}
-    ]
+    opts = [n for n in names if n in {"alternative", "bias", "method", "continuity", "confidence"}]
     tail = values[-len(opts) :] if opts else []
     data = values[: -len(opts)] if opts else values
-    args: dict = {
-        n: v if n == "confidence" else int(v) for n, v in zip(opts, tail, strict=True)
-    }
+    args: dict = {n: v if n == "confidence" else int(v) for n, v in zip(opts, tail, strict=True)}
     if 6 <= number <= 8:
         counts = [int.from_bytes(v, "big") for v in raw[:4]]
         args["table"] = [counts[:2], counts[2:]]
@@ -75,9 +68,7 @@ def test_core_bits(number: int, precision: str) -> None:
 @pytest.mark.parametrize("number", [2, 6, 9, 10])
 def test_error_detail(number: int) -> None:
     """Given invalid input, when C returns, then the exception copies this call's detail."""
-    row = next(
-        r for r in ROWS if r[1:3] == ["f64", str(number)] and int(r[6]) & 255 == 1
-    )
+    row = next(r for r in ROWS if r[1:3] == ["f64", str(number)] and int(r[6]) & 255 == 1)
     with (
         patch.object(_functions, "check", wraps=check) as native,
         pytest.raises(stats.InvalidInputError) as caught,
@@ -93,19 +84,13 @@ def test_error_detail(number: int) -> None:
 def test_interface() -> None:
     """Given the package, when inspected, then stubs and version agree."""
     nodes = ast.parse((ROOT / "python/pyrmstats/__init__.pyi").read_text()).body
-    sigs = {
-        n.name: [p.arg for p in n.args.args]
-        for n in nodes
-        if isinstance(n, ast.FunctionDef)
-    }
+    sigs = {n.name: [p.arg for p in n.args.args] for n in nodes if isinstance(n, ast.FunctionDef)}
     for option in (_functions.Alternative, _functions.Bias, _functions.Method):
         assert [int(v) for v in option] == list(range(len(option)))
     for name in stats.__all__:
         function = getattr(stats, name)
         assert getattr(stats, function.__name__).__doc__
-        assert list(function.__annotations__)[:-1] == list(
-            function.__signature__.parameters
-        )
+        assert list(function.__annotations__)[:-1] == list(function.__signature__.parameters)
         assert list(inspect.signature(function).parameters) == sigs[name]
     for name, (result, params) in _native.PROTOTYPES.items():
         function = getattr(_native.LIB, name)
@@ -127,7 +112,4 @@ def test_missing_library(tmp_path: Path) -> None:
             text=True,
             timeout=5,
         )
-    assert all(
-        s in caught.value.stdout
-        for s in ("LibraryNotFoundError", path, "target/release")
-    )
+    assert all(s in caught.value.stdout for s in ("LibraryNotFoundError", path, "target/release"))

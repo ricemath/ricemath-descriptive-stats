@@ -51,9 +51,7 @@ def number(text: str) -> float:
 def read_samples() -> dict[str, list[float]]:
     """Read the samples of samples.tsv by name, in the order of their index."""
     samples: dict[str, list[float]] = {}
-    lines = [
-        line for line in (FIXTURES / "samples.tsv").read_text().splitlines() if line
-    ]
+    lines = [line for line in (FIXTURES / "samples.tsv").read_text().splitlines() if line]
     for line in [line for line in lines if not line.startswith("#")][1:]:
         name, _, value = line.split("\t")
         samples.setdefault(name, []).append(number(value))
@@ -85,9 +83,7 @@ def read_rows(name: str) -> list[Row]:
                 x=None if f[12] == "-" else number(f[12]),
             )
         )
-    assert declared.endswith(f"; {len(rows)} rows"), (
-        f"{name}: {declared} != {len(rows)} rows"
-    )
+    assert declared.endswith(f"; {len(rows)} rows"), f"{name}: {declared} != {len(rows)} rows"
     return rows
 
 
@@ -133,9 +129,7 @@ def call_arguments(
         elif parameter.annotation is float:
             arguments[name] = args.pop(0)
         else:
-            assert parameter.annotation == Sequence[float], (
-                f"{name}: {parameter.annotation}"
-            )
+            assert parameter.annotation == Sequence[float], f"{name}: {parameter.annotation}"
             arguments[name] = slices.pop(0)
     assert not args, f"{row.function} {row.variant}: unused arguments {args}"
     assert not slices, f"{row.function} {row.variant}: unused slices"
@@ -158,18 +152,12 @@ def check_error(row: Row, error: stats.StatsError, at: str) -> str | None:
     if row.error == "NoValue" and isinstance(error, _errors.NoValueError):
         return None
     name = row.error.removeprefix("InvalidInput:")
-    if (
-        row.error != name
-        and isinstance(error, _errors.InvalidInputError)
-        and error.name == name
-    ):
+    if row.error != name and isinstance(error, _errors.InvalidInputError) and error.name == name:
         return None
     return f"{at}: expected {row.error}, got {type(error).__name__} {error}"
 
 
-def check_row(
-    row: Row, samples: dict[str, list[float]], suffix: str, eps: float
-) -> str | None:
+def check_row(row: Row, samples: dict[str, list[float]], suffix: str, eps: float) -> str | None:
     """Replay one row; return the failure text, or None when the row is within its bound."""
     function = getattr(stats, row.function + suffix)
     at = f"{row.function}{suffix} {row.variant} {row.args}"
@@ -178,11 +166,7 @@ def check_row(
     except stats.StatsError as error:
         return check_error(row, error, at)
     y = result_field(result, row.field)
-    shown = (
-        astuple(result)
-        if is_dataclass(result) and not isinstance(result, type)
-        else result
-    )
+    shown = astuple(result) if is_dataclass(result) and not isinstance(result, type) else result
     bound = row.k * eps * row.scale
     failure = None
     if row.error != "-":
@@ -206,15 +190,11 @@ def replay(name: str) -> tuple[int, list[str]]:
 
 
 @pytest.mark.parametrize("name", sorted(FILES))
-def test_values_rows_within_bound(
-    name: str, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_values_rows_within_bound(name: str, capsys: pytest.CaptureFixture[str]) -> None:
     """Given the C library, when Python replays a values file, then each row is in its bound."""
     count, failures = replay(name)
     assert count > 3000, f"{name}: only {count} rows"
-    assert not failures, (
-        "\n".join(failures[:20]) + f"\n{len(failures)} of {count} rows failed"
-    )
+    assert not failures, "\n".join(failures[:20]) + f"\n{len(failures)} of {count} rows failed"
     with capsys.disabled():
         print(f"\n{name}: {count} rows replayed through Python within their bounds")
 
