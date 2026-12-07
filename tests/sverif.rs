@@ -16,10 +16,10 @@ use ricemath_stats::moments::{weighted_variance_frequency, weighted_variance_rel
 use ricemath_stats::quantile::{weighted_median, weighted_quantile, weighted_quantile_sorted};
 use ricemath_stats::{
     Alternative, Bias, Error, Float, MAD_NORMAL, Method, QN_NORMAL, QuantileType, SN_NORMAL,
-    TestResult, TieMethod, ZeroMethod, fisher_exact, hodges_lehmann, iqr, kendall_tau_b,
-    kurtosis, mad, mad_normal, mann_whitney, mean, median, pearson, qn, quantile,
-    quantile_sorted, rank, skewness, sn, sort_values, spearman, trimmed_mean, variance,
-    weighted_mean, weighted_variance, wilcoxon, winsorized_mean,
+    TestResult, TieMethod, ZeroMethod, fisher_exact, hodges_lehmann, iqr, kendall_tau_b, kurtosis,
+    mad, mad_normal, mann_whitney, mean, median, pearson, qn, quantile, quantile_sorted, rank,
+    skewness, sn, sort_values, spearman, trimmed_mean, variance, weighted_mean, weighted_variance,
+    wilcoxon, winsorized_mean,
 };
 
 /// One row of the fresh points file.
@@ -188,15 +188,8 @@ fn call<T: Float>(r: &Fresh) -> Result<T, Error> {
         "spearman_test" => spearman_test(&x, &y, alt(a[0]), &mut s).map(|t| pick(t, &r.field)),
         "mann_whitney" => mann_whitney(&x, &y, alt(a[0]), method(a[1]), a[2] > 0.5, &mut s)
             .map(|t| pick(t, &r.field)),
-        "wilcoxon" => wilcoxon(
-            &x,
-            zero(a[0]),
-            alt(a[1]),
-            method(a[2]),
-            a[3] > 0.5,
-            &mut s,
-        )
-        .map(|t| pick(t, &r.field)),
+        "wilcoxon" => wilcoxon(&x, zero(a[0]), alt(a[1]), method(a[2]), a[3] > 0.5, &mut s)
+            .map(|t| pick(t, &r.field)),
         "fisher_exact" => fisher_exact(table(a), alt(a[4])).map(|t| pick(t, &r.field)),
         "fisher_conditional_odds_ratio" => fisher_conditional_odds_ratio(table(a)),
         "fisher_odds_ratio_interval" => fisher_odds_ratio_interval(table(a), ta(4), alt(a[5]))
@@ -285,7 +278,15 @@ fn fresh_points_f64_route_o() {
 fn every_function_runs_in_f32_and_f64() {
     for r in fresh() {
         assert!(call::<f64>(&r).is_ok(), "f64 {}", r.function);
-        assert!(call::<f32>(&r).is_ok(), "f32 {} {:?}", r.function, r.x);
+        // The exact tests refuse an f32 size above the count limit of D3.11 and D3.12.
+        let limit = matches!(r.function.as_str(), "mann_whitney" | "wilcoxon")
+            && invalid(call::<f32>(&r), "method");
+        assert!(
+            call::<f32>(&r).is_ok() || limit,
+            "f32 {} {:?}",
+            r.function,
+            r.x
+        );
     }
 }
 
@@ -294,11 +295,21 @@ fn every_function_runs_in_f32_and_f64() {
 #[test]
 fn fresh_points_f32_against_f64() {
     let smooth = [
-        "mean", "variance", "median", "quantile", "mad", "hodges_lehmann", "pearson",
-        "spearman", "kendall_tau_b",
+        "mean",
+        "variance",
+        "median",
+        "quantile",
+        "mad",
+        "hodges_lehmann",
+        "pearson",
+        "spearman",
+        "kendall_tau_b",
     ];
     let mut bad = Vec::new();
-    for r in fresh().into_iter().filter(|r| smooth.contains(&r.function.as_str())) {
+    for r in fresh()
+        .into_iter()
+        .filter(|r| smooth.contains(&r.function.as_str()))
+    {
         let round = |v: &Vec<f64>| {
             v.iter()
                 .map(|&a| <f32 as Float>::from_f64(a).to_f64())
@@ -338,7 +349,10 @@ fn iqr_is_the_quartile_difference() {
             let i = iqr(&mut x.clone(), k).expect("iqr");
             let q3 = quantile(&mut x.clone(), 0.75, k).expect("q3");
             let q1 = quantile(&mut x.clone(), 0.25, k).expect("q1");
-            assert!((i - (q3 - q1)).abs() <= 32.0 * f64::EPSILON * big(&x), "{k:?}");
+            assert!(
+                (i - (q3 - q1)).abs() <= 32.0 * f64::EPSILON * big(&x),
+                "{k:?}"
+            );
         }
     }
 }
@@ -366,7 +380,9 @@ fn range_ends() {
     assert!(invalid(pearson(&[1.0], &[1.0]), "x"));
     assert!(invalid(pearson(&x, &x[1..]), "y"));
     let need = |f: &dyn Fn(&mut [f64]) -> Result<f64, Error>| -> usize {
-        (0..=4 * n * n).find(|&m| f(&mut vec![0.0; m]).is_ok()).expect("a length works")
+        (0..=4 * n * n)
+            .find(|&m| f(&mut vec![0.0; m]).is_ok())
+            .expect("a length works")
     };
     let calls: [(&str, &dyn Fn(&mut [f64]) -> Result<f64, Error>); 7] = [
         ("mad", &|s| mad(&mut x.clone(), s)),
@@ -380,7 +396,11 @@ fn range_ends() {
     for (name, f) in calls {
         let m = need(f);
         assert!(m > 0, "{name} needs scratch");
-        assert!(invalid(f(&mut vec![0.0; m - 1]), "scratch"), "{name} at {}", m - 1);
+        assert!(
+            invalid(f(&mut vec![0.0; m - 1]), "scratch"),
+            "{name} at {}",
+            m - 1
+        );
     }
     assert!(invalid(hodges_lehmann(&x, &mut s0), "scratch"));
 }
@@ -399,9 +419,17 @@ fn non_finite_inputs_name_the_slice() {
                 continue;
             }
             let want = match (f, slot) {
-                ("pearson" | "spearman" | "kendall_tau_b" | "kendall_tau_b_merge"
-                | "pearson_test" | "spearman_test" | "mann_whitney"
-                | "hodges_lehmann_shift", _) => name,
+                (
+                    "pearson"
+                    | "spearman"
+                    | "kendall_tau_b"
+                    | "kendall_tau_b_merge"
+                    | "pearson_test"
+                    | "spearman_test"
+                    | "mann_whitney"
+                    | "hodges_lehmann_shift",
+                    _,
+                ) => name,
                 (_, 0) => "data",
                 _ => "weights",
             };
@@ -465,8 +493,14 @@ fn probability_ends() {
         }
     }
     for p in [-1e-300, 0.5, f64::NAN, f64::INFINITY] {
-        assert!(invalid(trimmed_mean(&mut x.clone(), p), "proportion"), "{p}");
-        assert!(invalid(winsorized_mean(&mut x.clone(), p), "proportion"), "{p}");
+        assert!(
+            invalid(trimmed_mean(&mut x.clone(), p), "proportion"),
+            "{p}"
+        );
+        assert!(
+            invalid(winsorized_mean(&mut x.clone(), p), "proportion"),
+            "{p}"
+        );
     }
 }
 
@@ -480,8 +514,14 @@ fn type_1_at_jump_points() {
         .x;
     x.sort_by(f64::total_cmp);
     let t1 = QuantileType::from_number(1).expect("type 1");
-    assert_eq!(quantile(&mut x.clone(), 0.5, t1).expect("q").to_bits(), x[3].to_bits());
-    assert_eq!(quantile(&mut x.clone(), 0.25, t1).expect("q").to_bits(), x[1].to_bits());
+    assert_eq!(
+        quantile(&mut x.clone(), 0.5, t1).expect("q").to_bits(),
+        x[3].to_bits()
+    );
+    assert_eq!(
+        quantile(&mut x.clone(), 0.25, t1).expect("q").to_bits(),
+        x[1].to_bits()
+    );
 }
 
 /// D3.8: `quantile_sorted` refuses unsorted data; `quantile` sorts the slice in place.
@@ -512,19 +552,42 @@ fn counting(n: u32) -> Vec<f64> {
 #[test]
 fn mann_whitney_exact_limits() {
     let mut s = vec![0.0; 256];
-    let r = mann_whitney(&[1.0, 2.0], &[2.0, 3.0], Alternative::TwoSided, Method::Exact, false, &mut s);
+    let r = mann_whitney(
+        &[1.0, 2.0],
+        &[2.0, 3.0],
+        Alternative::TwoSided,
+        Method::Exact,
+        false,
+        &mut s,
+    );
     assert!(invalid(r, "method"));
     let run64 = |m: u32| {
         let x = counting(m);
         let y: Vec<f64> = x.iter().map(|v| v + 0.5).collect();
-        mann_whitney(&x, &y, Alternative::Less, Method::Exact, false, &mut vec![0.0; 1024])
+        mann_whitney(
+            &x,
+            &y,
+            Alternative::Less,
+            Method::Exact,
+            false,
+            &mut vec![0.0; 1024],
+        )
     };
     assert!(run64(27).is_ok());
     assert!(invalid(run64(28), "method"));
     let run32 = |m: u32| {
-        let x: Vec<f32> = (1..=m).map(|v| f32::from(u16::try_from(v).expect("small"))).collect();
+        let x: Vec<f32> = (1..=m)
+            .map(|v| f32::from(u16::try_from(v).expect("small")))
+            .collect();
         let y: Vec<f32> = x.iter().map(|v| v + 0.5).collect();
-        mann_whitney(&x, &y, Alternative::Less, Method::Exact, false, &mut vec![0.0; 1024])
+        mann_whitney(
+            &x,
+            &y,
+            Alternative::Less,
+            Method::Exact,
+            false,
+            &mut vec![0.0; 1024],
+        )
     };
     assert!(run32(12).is_ok());
     assert!(invalid(run32(13), "method"));
@@ -534,26 +597,51 @@ fn mann_whitney_exact_limits() {
 #[test]
 fn wilcoxon_exact_limits() {
     let w64 = |r: u32| {
-        wilcoxon(&counting(r), ZeroMethod::Wilcox, Alternative::Less, Method::Exact, false,
-            &mut vec![0.0; 1024])
+        wilcoxon(
+            &counting(r),
+            ZeroMethod::Wilcox,
+            Alternative::Less,
+            Method::Exact,
+            false,
+            &mut vec![0.0; 1024],
+        )
     };
     assert!(w64(52).is_ok());
     assert!(invalid(w64(53), "method"));
     let w32 = |r: u32| {
-        let d: Vec<f32> = (1..=r).map(|v| f32::from(u16::try_from(v).expect("small"))).collect();
-        wilcoxon(&d, ZeroMethod::Wilcox, Alternative::Less, Method::Exact, false, &mut vec![0.0; 1024])
+        let d: Vec<f32> = (1..=r)
+            .map(|v| f32::from(u16::try_from(v).expect("small")))
+            .collect();
+        wilcoxon(
+            &d,
+            ZeroMethod::Wilcox,
+            Alternative::Less,
+            Method::Exact,
+            false,
+            &mut vec![0.0; 1024],
+        )
     };
     assert!(w32(23).is_ok());
     assert!(invalid(w32(24), "method"));
-    let ties = wilcoxon(&[1.0, 1.0, 2.0], ZeroMethod::Wilcox, Alternative::Less, Method::Exact,
-        false, &mut [0.0; 64]);
+    let ties = wilcoxon(
+        &[1.0, 1.0, 2.0],
+        ZeroMethod::Wilcox,
+        Alternative::Less,
+        Method::Exact,
+        false,
+        &mut [0.0; 64],
+    );
     assert!(invalid(ties, "method"));
 }
 
 /// D3.13: zero differences: an error or a p-value in [0, 1], never a panic.
 #[test]
 fn wilcoxon_zero_rules() {
-    for d in [vec![0.0; 4], vec![0.0, 0.0, 0.0, 1.5], vec![0.0, 1.0, -2.0, 3.5, 0.0]] {
+    for d in [
+        vec![0.0; 4],
+        vec![0.0, 0.0, 0.0, 1.5],
+        vec![0.0, 1.0, -2.0, 3.5, 0.0],
+    ] {
         for z in [ZeroMethod::Wilcox, ZeroMethod::Pratt, ZeroMethod::Zsplit] {
             for m in [Method::Exact, Method::Asymptotic] {
                 let r = wilcoxon(&d, z, Alternative::TwoSided, m, false, &mut [0.0; 128]);
@@ -564,8 +652,14 @@ fn wilcoxon_zero_rules() {
             }
         }
         let all_zero = d.iter().all(|v| *v == 0.0);
-        let r = wilcoxon(&d, ZeroMethod::Wilcox, Alternative::TwoSided, Method::Asymptotic,
-            false, &mut [0.0; 128]);
+        let r = wilcoxon(
+            &d,
+            ZeroMethod::Wilcox,
+            Alternative::TwoSided,
+            Method::Asymptotic,
+            false,
+            &mut [0.0; 128],
+        );
         assert!(!all_zero || r.is_err());
     }
 }
@@ -573,8 +667,14 @@ fn wilcoxon_zero_rules() {
 /// D3.14: Mann-Whitney normal approximation with all values tied gives `NoValue`.
 #[test]
 fn mann_whitney_all_tied() {
-    let r = mann_whitney(&[2.0; 3], &[2.0; 4], Alternative::TwoSided, Method::Asymptotic, true,
-        &mut [0.0; 64]);
+    let r = mann_whitney(
+        &[2.0; 3],
+        &[2.0; 4],
+        Alternative::TwoSided,
+        Method::Asymptotic,
+        true,
+        &mut [0.0; 64],
+    );
     assert!(no_value(r));
 }
 
@@ -588,7 +688,10 @@ fn fisher_edges() {
     assert!(matches!(margin, Ok((lo, hi)) if lo == 0.0 && hi == f64::INFINITY) || margin.is_err());
     let empty = fisher_exact::<f64>([[0, 0], [0, 0]], Alternative::TwoSided);
     assert!(matches!(empty, Ok(t) if t.p_value == 1.0) || empty.is_err());
-    assert!(invalid(fisher_exact::<f64>([[u64::MAX, 1], [1, 1]], Alternative::TwoSided), "table"));
+    assert!(invalid(
+        fisher_exact::<f64>([[u64::MAX, 1], [1, 1]], Alternative::TwoSided),
+        "table"
+    ));
     for c in [0.0, 1.0, f64::NAN] {
         let r = fisher_odds_ratio_interval::<f64>([[3, 4], [5, 6]], c, Alternative::TwoSided);
         assert!(matches!(r, Err(Error::InvalidInput { .. })), "{c}");
@@ -601,8 +704,19 @@ fn rank_short_slices() {
     let x = samples()[1].clone();
     let n = x.len();
     let mut out = vec![0.0; n];
-    assert!(invalid(rank(&x, TieMethod::Average, &mut vec![0; n - 1], &mut out), "order"));
-    assert!(invalid(rank(&x, TieMethod::Average, &mut vec![0; n], &mut vec![0.0; n - 1]), "out"));
+    assert!(invalid(
+        rank(&x, TieMethod::Average, &mut vec![0; n - 1], &mut out),
+        "order"
+    ));
+    assert!(invalid(
+        rank(
+            &x,
+            TieMethod::Average,
+            &mut vec![0; n],
+            &mut vec![0.0; n - 1]
+        ),
+        "out"
+    ));
 }
 
 type One = fn(&[f64]) -> f64;
@@ -610,14 +724,25 @@ type One = fn(&[f64]) -> f64;
 fn one_sample_fns() -> Vec<(&'static str, One)> {
     vec![
         ("mean", |x| mean(x).expect("mean")),
-        ("variance", |x| variance(x, Bias::Corrected).expect("variance")),
+        ("variance", |x| {
+            variance(x, Bias::Corrected).expect("variance")
+        }),
         ("median", |x| median(&mut x.to_vec()).expect("median")),
         ("quantile", |x| {
-            quantile(&mut x.to_vec(), 0.3, QuantileType::from_number(7).expect("7")).expect("q")
+            quantile(
+                &mut x.to_vec(),
+                0.3,
+                QuantileType::from_number(7).expect("7"),
+            )
+            .expect("q")
         }),
-        ("mad", |x| mad(&mut x.to_vec(), &mut vec![0.0; x.len()]).expect("mad")),
+        ("mad", |x| {
+            mad(&mut x.to_vec(), &mut vec![0.0; x.len()]).expect("mad")
+        }),
         ("sn", |x| sn(x, &mut vec![0.0; 4 * x.len()]).expect("sn")),
-        ("qn", |x| qn(x, &mut vec![0.0; x.len() * x.len()]).expect("qn")),
+        ("qn", |x| {
+            qn(x, &mut vec![0.0; x.len() * x.len()]).expect("qn")
+        }),
         ("skewness", |x| skewness(x, Bias::Biased).expect("skewness")),
         ("kurtosis", |x| kurtosis(x, Bias::Biased).expect("kurtosis")),
     ]
@@ -634,7 +759,10 @@ fn permutation_invariance() {
         for (name, f) in one_sample_fns() {
             let a = f(&x);
             let tol = 64.0 * f64::EPSILON * big(&x).powi(2).max(a.abs());
-            assert!((f(&rev) - a).abs() <= tol && (f(&rot) - a).abs() <= tol, "{name}");
+            assert!(
+                (f(&rev) - a).abs() <= tol && (f(&rot) - a).abs() <= tol,
+                "{name}"
+            );
         }
     }
 }
@@ -650,11 +778,16 @@ fn shift_and_scale() {
             let loc: [(&str, fn(&[f64], &mut [f64]) -> f64); 4] = [
                 ("mean", |x, _| mean(x).expect("mean")),
                 ("median", |x, _| median(&mut x.to_vec()).expect("median")),
-                ("trimmed", |x, _| trimmed_mean(&mut x.to_vec(), 0.2).expect("t")),
+                ("trimmed", |x, _| {
+                    trimmed_mean(&mut x.to_vec(), 0.2).expect("t")
+                }),
                 ("hl", |x, s| hodges_lehmann(x, s).expect("hl")),
             ];
             for (name, f) in loc {
-                assert!((f(&t, &mut s) - (a * f(&x, &mut s) + b)).abs() <= tol, "{name}");
+                assert!(
+                    (f(&t, &mut s) - (a * f(&x, &mut s) + b)).abs() <= tol,
+                    "{name}"
+                );
             }
             let sc: [(&str, fn(&[f64], &mut [f64]) -> f64); 3] = [
                 ("mad", |x, s| mad(&mut x.to_vec(), s).expect("mad")),
@@ -662,7 +795,10 @@ fn shift_and_scale() {
                 ("qn", |x, s| qn(x, s).expect("qn")),
             ];
             for (name, f) in sc {
-                assert!((f(&t, &mut s) - a.abs() * f(&x, &mut s)).abs() <= tol, "{name}");
+                assert!(
+                    (f(&t, &mut s) - a.abs() * f(&x, &mut s)).abs() <= tol,
+                    "{name}"
+                );
             }
             let v = variance(&x, Bias::Biased).expect("v");
             let vt = variance(&t, Bias::Biased).expect("v");
@@ -687,7 +823,11 @@ fn quantile_monotone_and_bounded() {
             assert_eq!(quantile(&mut x.clone(), 0.0, k).expect("q0"), lo, "{k:?}");
             assert_eq!(quantile(&mut x.clone(), 1.0, k).expect("q1"), hi, "{k:?}");
         }
-        for m in [mean(&x), median(&mut x.clone()), trimmed_mean(&mut x.clone(), 0.2)] {
+        for m in [
+            mean(&x),
+            median(&mut x.clone()),
+            trimmed_mean(&mut x.clone(), 0.2),
+        ] {
             assert!((lo..=hi).contains(&m.expect("value")));
         }
     }
@@ -699,8 +839,13 @@ fn rank_conservation() {
     for r in rows_of("rank").into_iter().filter(|r| r.field == "0") {
         let n = r.x.len();
         let nf = f64::from(u32::try_from(n).expect("small"));
-        for t in [TieMethod::Average, TieMethod::Min, TieMethod::Max, TieMethod::Dense,
-            TieMethod::Ordinal] {
+        for t in [
+            TieMethod::Average,
+            TieMethod::Min,
+            TieMethod::Max,
+            TieMethod::Dense,
+            TieMethod::Ordinal,
+        ] {
             let mut out = vec![0.0; n];
             rank(&r.x, t, &mut vec![0; n], &mut out).expect("rank");
             assert!(out.iter().all(|v| (1.0..=nf).contains(v)), "{t:?}");
@@ -710,7 +855,12 @@ fn rank_conservation() {
             if t == TieMethod::Ordinal {
                 let mut s = out.clone();
                 s.sort_by(f64::total_cmp);
-                assert_eq!(s, (1..=n).map(|i| f64::from(u32::try_from(i).expect("small"))).collect::<Vec<_>>());
+                assert_eq!(
+                    s,
+                    (1..=n)
+                        .map(|i| f64::from(u32::try_from(i).expect("small")))
+                        .collect::<Vec<_>>()
+                );
             }
         }
     }
@@ -723,7 +873,10 @@ fn mw(x: &[f64], y: &[f64], a: Alternative) -> TestResult<f64> {
 /// D4.6 and D4.8: Mann-Whitney swaps, and the exact p-values close.
 #[test]
 fn mann_whitney_swaps() {
-    for r in rows_of("mann_whitney").into_iter().filter(|r| r.a[1] < 0.5 && r.field == "p_value") {
+    for r in rows_of("mann_whitney")
+        .into_iter()
+        .filter(|r| r.a[1] < 0.5 && r.field == "p_value")
+    {
         let (x, y) = (&r.x, &r.y);
         let mn = f64::from(u32::try_from(x.len() * y.len()).expect("small"));
         let u = mw(x, y, Alternative::TwoSided);
@@ -747,8 +900,15 @@ fn wilcoxon_negation() {
     for d in samples() {
         let neg: Vec<f64> = d.iter().map(|v| -v).collect();
         let w = |d: &[f64], a| {
-            wilcoxon(d, ZeroMethod::Wilcox, a, Method::Exact, false, &mut vec![0.0; 1024])
-                .expect("w")
+            wilcoxon(
+                d,
+                ZeroMethod::Wilcox,
+                a,
+                Method::Exact,
+                false,
+                &mut vec![0.0; 1024],
+            )
+            .expect("w")
         };
         let (l, g) = (w(&d, Alternative::Less), w(&d, Alternative::Greater));
         let (ln, gn) = (w(&neg, Alternative::Less), w(&neg, Alternative::Greater));
@@ -762,7 +922,10 @@ fn wilcoxon_negation() {
 }
 
 fn tables() -> Vec<[[u64; 2]; 2]> {
-    rows_of("fisher_exact").iter().map(|r| table(&r.a)).collect()
+    rows_of("fisher_exact")
+        .iter()
+        .map(|r| table(&r.a))
+        .collect()
 }
 
 /// D4.9, D4.10 and D4.8: Fisher symmetries and bounds at the fresh tables.
@@ -783,11 +946,14 @@ fn fisher_symmetries() {
             let p = f(t, alt).p_value;
             assert!((f(tr, alt).p_value - p).abs() <= 1e-12 * p.max(1e-300));
         }
-        let (l, g) = (f(t, Alternative::Less).p_value, f(t, Alternative::Greater).p_value);
+        let (l, g) = (
+            f(t, Alternative::Less).p_value,
+            f(t, Alternative::Greater).p_value,
+        );
         assert!(two.p_value >= l.min(g) * (1.0 - 1e-12) && two.p_value <= 1.0);
         assert!(l + g >= 1.0 - 1e-12);
-        let end = f([[0, a + b], [c + a, d + b - a - b + d.min(0)]], Alternative::Less);
-        assert!((0.0..=1.0).contains(&end.p_value));
+        let end = f([[0, b], [c, d]], Alternative::Greater);
+        assert!((end.p_value - 1.0).abs() <= 1e-12, "{:?}", end.p_value);
     }
 }
 
@@ -821,7 +987,11 @@ fn rank_correlations() {
 #[test]
 fn moment_identities() {
     for x in samples() {
-        let sym: Vec<f64> = x.iter().chain(x.iter().map(|v| -v).collect::<Vec<_>>().iter()).copied().collect();
+        let sym: Vec<f64> = x
+            .iter()
+            .chain(x.iter().map(|v| -v).collect::<Vec<_>>().iter())
+            .copied()
+            .collect();
         assert!(skewness(&sym, Bias::Biased).expect("s").abs() <= 1e-12);
         let two = [x[0], x[0], x[1], x[1]];
         if x[0] != x[1] {
@@ -839,8 +1009,13 @@ fn weight_properties() {
         let ones = vec![1.0; x.len()];
         assert!((weighted_mean(x, &ones).expect("wm") - mean(x).expect("m")).abs() <= tol);
         let w3: Vec<f64> = r.y.iter().map(|v| 3.0 * v).collect();
-        assert!((weighted_mean(x, &w3).expect("a") - weighted_mean(x, &r.y).expect("b")).abs() <= tol);
-        assert!((weighted_variance(x, &w3).expect("a") - weighted_variance(x, &r.y).expect("b")).abs() <= tol);
+        assert!(
+            (weighted_mean(x, &w3).expect("a") - weighted_mean(x, &r.y).expect("b")).abs() <= tol
+        );
+        assert!(
+            (weighted_variance(x, &w3).expect("a") - weighted_variance(x, &r.y).expect("b")).abs()
+                <= tol
+        );
         let mut w0 = r.y.clone();
         w0[0] = 0.0;
         let rest = weighted_mean(&x[1..], &r.y[1..]).expect("rest");
@@ -881,8 +1056,14 @@ fn mad_identities() {
         assert!((b - a * MAD_NORMAL).abs() <= 16.0 * f64::EPSILON * b.abs());
         let two = [x[0], x[1]];
         let d = (x[0] - x[1]).abs();
-        assert!((sn(&two, &mut s).expect("sn") - d * SN_NORMAL).abs() <= 16.0 * f64::EPSILON * d * SN_NORMAL);
-        assert!((qn(&two, &mut s).expect("qn") - d * QN_NORMAL).abs() <= 16.0 * f64::EPSILON * d * QN_NORMAL);
+        assert!(
+            (sn(&two, &mut s).expect("sn") - d * SN_NORMAL).abs()
+                <= 16.0 * f64::EPSILON * d * SN_NORMAL
+        );
+        assert!(
+            (qn(&two, &mut s).expect("qn") - d * QN_NORMAL).abs()
+                <= 16.0 * f64::EPSILON * d * QN_NORMAL
+        );
     }
 }
 
@@ -908,8 +1089,15 @@ fn hodges_lehmann_symmetry() {
     for x in samples() {
         let n = x.len();
         let mut s = vec![0.0; 8 * n * n + 8];
-        let sym: Vec<f64> = x.iter().map(|v| c + v).chain(x.iter().map(|v| c - v)).collect();
-        assert!((hodges_lehmann(&sym, &mut s).expect("hl") - c).abs() <= 16.0 * f64::EPSILON * big(&sym));
+        let sym: Vec<f64> = x
+            .iter()
+            .map(|v| c + v)
+            .chain(x.iter().map(|v| c - v))
+            .collect();
+        assert!(
+            (hodges_lehmann(&sym, &mut s).expect("hl") - c).abs()
+                <= 16.0 * f64::EPSILON * big(&sym)
+        );
         let moved: Vec<f64> = x.iter().map(|v| v + c).collect();
         let sh = hodges_lehmann_shift(&moved, &x, &mut s).expect("shift");
         assert!((sh - c).abs() <= 16.0 * f64::EPSILON * big(&moved));
