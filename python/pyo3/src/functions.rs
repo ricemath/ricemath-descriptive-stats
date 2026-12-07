@@ -243,7 +243,12 @@ fn proportion<T: Num>(
 // --- correlation ---
 
 /// `pearson_test`: Pearson correlation and p-value.
-fn pearson_test<T: Num>(m: Module<'_, '_>, x: Arg<'_, '_>, y: Arg<'_, '_>, a: Arg<'_, '_>) -> Out {
+fn pearson_test_g<T: Num>(
+    m: Module<'_, '_>,
+    x: Arg<'_, '_>,
+    y: Arg<'_, '_>,
+    a: Arg<'_, '_>,
+) -> Out {
     const P: Params = &["x", "x_len", "y", "y_len", "alternative", "out"];
     let (x, y) = (vals::<T>(x)?, vals::<T>(y)?);
     let a = code(m, a, &ALTERNATIVES, ("alternative", "must be 0, 1 or 2"), P)?;
@@ -252,7 +257,7 @@ fn pearson_test<T: Num>(m: Module<'_, '_>, x: Arg<'_, '_>, y: Arg<'_, '_>, a: Ar
 }
 
 /// `spearman_test`: Spearman correlation and p-value.
-fn spearman_test<T: Num>(
+fn spearman_test_g<T: Num>(
     m: Module<'_, '_>,
     (x, y): (Arg<'_, '_>, Arg<'_, '_>),
     a: Arg<'_, '_>,
@@ -286,7 +291,7 @@ const DS: Params = &["data", "data_len", "scratch", "scratch_len", "out"];
 // --- fisher ---
 
 /// `fisher_exact`: odds ratio and p-value of a 2 by 2 table.
-fn fisher_exact<T: Num>(m: Module<'_, '_>, t: Arg<'_, '_>, a: Arg<'_, '_>) -> Out {
+fn fisher_exact_g<T: Num>(m: Module<'_, '_>, t: Arg<'_, '_>, a: Arg<'_, '_>) -> Out {
     const P: Params = &["table", "alternative", "out"];
     let t = table(t)?;
     let a = alternative(m, a, P)?;
@@ -325,7 +330,7 @@ fn fisher_interval<T: Num>(
 // --- mann_whitney ---
 
 /// `mann_whitney`: U statistic and p-value.
-fn mann_whitney<T: Num>(
+fn mann_whitney_g<T: Num>(
     m: Module<'_, '_>,
     (x, y): (Arg<'_, '_>, Arg<'_, '_>),
     (a, me, c): (Arg<'_, '_>, Arg<'_, '_>, Arg<'_, '_>),
@@ -356,7 +361,7 @@ fn mann_whitney<T: Num>(
 // --- order ---
 
 /// `sort_values`: a new sorted list.
-fn sort_values<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>) -> Out {
+fn sort_values_g<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>) -> Out {
     const P: Params = &["data", "data_len"];
     let mut d = vals::<T>(d)?;
     let (r, d) = m.py().detach(move || (od::sort_values(&mut d), d));
@@ -365,7 +370,7 @@ fn sort_values<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>) -> Out {
 }
 
 /// `median`: the median of a copy.
-fn median<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>) -> Out {
+fn median_g<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>) -> Out {
     const P: Params = &["data", "data_len", "out"];
     let mut d = vals::<T>(d)?;
     let r = m.py().detach(move || od::median(&mut d));
@@ -373,7 +378,7 @@ fn median<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>) -> Out {
 }
 
 /// `rank`: the ranks, a new list of the length of `out`.
-fn rank<T: Num>(
+fn rank_g<T: Num>(
     m: Module<'_, '_>,
     d: Arg<'_, '_>,
     me: Arg<'_, '_>,
@@ -408,7 +413,7 @@ fn rank<T: Num>(
 // --- quantile ---
 
 /// `quantile` and `quantile_sorted`: the quantile of `p` of a kind code.
-fn quantile<T: Num>(
+fn quantile_g<T: Num>(
     m: Module<'_, '_>,
     (d, p, k): (Arg<'_, '_>, Arg<'_, '_>, Arg<'_, '_>),
     sorted: bool,
@@ -429,7 +434,7 @@ fn quantile<T: Num>(
 }
 
 /// `iqr`: the interquartile range of a kind code.
-fn iqr<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>, k: Arg<'_, '_>) -> Out {
+fn iqr_g<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>, k: Arg<'_, '_>) -> Out {
     const P: Params = &["data", "data_len", "kind", "out"];
     let mut d = vals::<T>(d)?;
     let k = code(m, k, &KINDS, ("kind", NOT_A_CODE), P)?;
@@ -438,7 +443,7 @@ fn iqr<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>, k: Arg<'_, '_>) -> Out {
 }
 
 /// `weighted_quantile` and `weighted_quantile_sorted`.
-fn weighted_quantile<T: Num>(
+fn weighted_quantile_g<T: Num>(
     m: Module<'_, '_>,
     (d, w, p): (Arg<'_, '_>, Arg<'_, '_>, Arg<'_, '_>),
     sorted: bool,
@@ -458,7 +463,7 @@ fn weighted_quantile<T: Num>(
 }
 
 /// `weighted_median`.
-fn weighted_median<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>, w: Arg<'_, '_>) -> Out {
+fn weighted_median_g<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>, w: Arg<'_, '_>) -> Out {
     let (mut d, mut w) = (vals::<T>(d)?, vals::<T>(w)?);
     let r = m.py().detach(move || qu::weighted_median(&mut d, &mut w));
     float(m, r, DW)
@@ -467,7 +472,7 @@ fn weighted_median<T: Num>(m: Module<'_, '_>, d: Arg<'_, '_>, w: Arg<'_, '_>) ->
 // --- wilcoxon ---
 
 /// `wilcoxon`: signed-rank statistic and p-value.
-fn wilcoxon<T: Num>(
+fn wilcoxon_g<T: Num>(
     m: Module<'_, '_>,
     d: Arg<'_, '_>,
     (z, a, me, c): (Arg<'_, '_>, Arg<'_, '_>, Arg<'_, '_>, Arg<'_, '_>),
@@ -525,14 +530,14 @@ mod py {
         pearson_test_f32,
         m,
         (x, y, alternative),
-        super::pearson_test::<T>(m, x, y, alternative)
+        pearson_test_g::<T>(m, x, y, alternative)
     );
     twins!(
         spearman_test,
         spearman_test_f32,
         m,
         (x, y, alternative, scratch),
-        super::spearman_test::<T>(m, (x, y), alternative, scratch)
+        spearman_test_g::<T>(m, (x, y), alternative, scratch)
     );
     twins!(
         pearson,
@@ -568,7 +573,7 @@ mod py {
         fisher_exact_f32,
         m,
         (table, alternative),
-        super::fisher_exact::<T>(m, table, alternative)
+        fisher_exact_g::<T>(m, table, alternative)
     );
     twins!(
         fisher_conditional_odds_ratio,
@@ -590,7 +595,7 @@ mod py {
         mann_whitney_f32,
         m,
         (x, y, alternative, method, continuity, scratch),
-        super::mann_whitney::<T>(m, (x, y), (alternative, method, continuity), scratch)
+        mann_whitney_g::<T>(m, (x, y), (alternative, method, continuity), scratch)
     );
     // moments
     twins!(
@@ -670,15 +675,15 @@ mod py {
         sort_values_f32,
         m,
         (data),
-        super::sort_values::<T>(m, data)
+        sort_values_g::<T>(m, data)
     );
-    twins!(median, median_f32, m, (data), super::median::<T>(m, data));
+    twins!(median, median_f32, m, (data), median_g::<T>(m, data));
     twins!(
         rank,
         rank_f32,
         m,
         (data, method, order, out),
-        super::rank::<T>(m, data, method, order, out)
+        rank_g::<T>(m, data, method, order, out)
     );
     // location
     twins!(
@@ -725,42 +730,36 @@ mod py {
         quantile_f32,
         m,
         (data, p, kind),
-        super::quantile::<T>(m, (data, p, kind), false)
+        quantile_g::<T>(m, (data, p, kind), false)
     );
     twins!(
         quantile_sorted,
         quantile_sorted_f32,
         m,
         (sorted, p, kind),
-        super::quantile::<T>(m, (sorted, p, kind), true)
+        quantile_g::<T>(m, (sorted, p, kind), true)
     );
-    twins!(
-        iqr,
-        iqr_f32,
-        m,
-        (data, kind),
-        super::iqr::<T>(m, data, kind)
-    );
+    twins!(iqr, iqr_f32, m, (data, kind), iqr_g::<T>(m, data, kind));
     twins!(
         weighted_quantile,
         weighted_quantile_f32,
         m,
         (data, weights, p),
-        super::weighted_quantile::<T>(m, (data, weights, p), false)
+        weighted_quantile_g::<T>(m, (data, weights, p), false)
     );
     twins!(
         weighted_quantile_sorted,
         weighted_quantile_sorted_f32,
         m,
         (sorted, weights, p),
-        super::weighted_quantile::<T>(m, (sorted, weights, p), true)
+        weighted_quantile_g::<T>(m, (sorted, weights, p), true)
     );
     twins!(
         weighted_median,
         weighted_median_f32,
         m,
         (data, weights),
-        super::weighted_median::<T>(m, data, weights)
+        weighted_median_g::<T>(m, data, weights)
     );
     // scale
     twins!(
@@ -797,7 +796,7 @@ mod py {
         wilcoxon_f32,
         m,
         (data, zero, alternative, method, continuity, scratch),
-        super::wilcoxon::<T>(m, data, (zero, alternative, method, continuity), scratch)
+        wilcoxon_g::<T>(m, data, (zero, alternative, method, continuity), scratch)
     );
 
     /// Adds every Python function to the module.
