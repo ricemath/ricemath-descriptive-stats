@@ -17,7 +17,10 @@ fn python_replays_values_files_error_classes_and_stub_names() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let library = root.join("target/release/libricemath_stats_capi.so");
     if !python_runs("import pytest") || !library.is_file() {
-        println!("skipped: python3 with pytest or {} is missing", library.display());
+        println!(
+            "skipped: python3 with pytest or {} is missing",
+            library.display()
+        );
         return;
     }
     let output = Command::new("python3")
@@ -38,7 +41,9 @@ fn python_replays_values_files_error_classes_and_stub_names() {
     for name in ["values.tsv", "values_f32.tsv"] {
         let line = format!("{name}: ");
         assert!(
-            stdout.lines().any(|l| l.starts_with(&line) && l.contains(" rows replayed")),
+            stdout
+                .lines()
+                .any(|l| l.starts_with(&line) && l.contains(" rows replayed")),
             "no row count for {name}:\n{stdout}"
         );
     }
