@@ -42,11 +42,7 @@ class BuildWithLibrary(build_py):
         ]
         self.spawn([*command, "--manifest-path", manifest])
         target = os.environ.get("CARGO_BUILD_TARGET")
-        release = (
-            ROOT / "target" / target / "release"
-            if target
-            else ROOT / "target" / "release"
-        )
+        release = ROOT / "target" / target / "release" if target else ROOT / "target" / "release"
         destination = Path(self.build_lib) / "pyrmstats" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(release / library_name(), destination / library_name())

@@ -23,10 +23,9 @@ def _pyo3() -> ModuleType | None:
             sys.modules[name] = module
             spec.loader.exec_module(module)
     try:
-        from . import _native_pyo3
+        return importlib.import_module(name)
     except ImportError:
         return None
-    return _native_pyo3
 
 
 _native_pyo3 = _pyo3()
@@ -40,11 +39,7 @@ else:
 
     for _module in (_native, _errors, _functions):
         globals().update(
-            {
-                n: v
-                for n, v in vars(_module).items()
-                if n.endswith("Error") or n in _types
-            }
+            {n: v for n, v in vars(_module).items() if n.endswith("Error") or n in _types}
         )
     globals().update(_functions.FUNCTIONS, __all__=_functions.__all__)
     __version__ = _native.LIB.rm_stats_version().decode()

@@ -13,8 +13,7 @@ from pyrmstats import _functions, _native
 from pyrmstats._errors import check
 
 ROWS = [
-    r.split("\t")
-    for r in Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]
+    r.split("\t") for r in Path(os.environ["RICEMATH_STATS_RESULTS"]).read_text().splitlines()[:-1]
 ]
 NAMES = [n.removeprefix("rm_stats_") for n in list(_native.PROTOTYPES)[36:72:2]]
 OPTIONS = {
@@ -32,16 +31,13 @@ OPTIONS = {
 
 def _decode(number: int, text: str) -> dict[str, float | int | list[float] | list[int]]:
     values = (
-        [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")]
-        if text != "-"
-        else []
+        [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")] if text != "-" else []
     )
     options = OPTIONS.get(number, ())
     data = values[: -len(options)] if options else values
     tail = values[-len(options) :] if options else []
     args: dict[str, float | int | list[float] | list[int]] = {
-        n: v if n in {"p", "proportion"} else int(v)
-        for n, v in zip(options, tail, strict=True)
+        n: v if n in {"p", "proportion"} else int(v) for n, v in zip(options, tail, strict=True)
     }
     if number in {24, 28, 29, 30}:
         size = int(data[0])
@@ -63,9 +59,7 @@ def _decode(number: int, text: str) -> dict[str, float | int | list[float] | lis
 def test_core_bits(number: int, precision: str) -> None:
     """Given Rust hex for two or more inputs, when bound, then all result bits agree."""
     successes = set()
-    function = getattr(
-        stats, NAMES[number - 18] + ("_f32" if precision == "f32" else "")
-    )
+    function = getattr(stats, NAMES[number - 18] + ("_f32" if precision == "f32" else ""))
     for _, ty, index, _, arguments, expected, status, _ in ROWS:
         if int(status) or ty != precision or int(index) != number:
             continue
@@ -129,9 +123,9 @@ def test_error_detail(number: int, suffix: str) -> None:
 def test_buffer_signatures() -> None:
     """Given buffer operations, when inspected, then argument names match the core."""
     for suffix in ("", "_f32"):
-        assert list(
-            inspect.signature(getattr(stats, "sort_values" + suffix)).parameters
-        ) == ["data"]
+        assert list(inspect.signature(getattr(stats, "sort_values" + suffix)).parameters) == [
+            "data"
+        ]
         assert list(inspect.signature(getattr(stats, "rank" + suffix)).parameters) == [
             "data",
             "method",

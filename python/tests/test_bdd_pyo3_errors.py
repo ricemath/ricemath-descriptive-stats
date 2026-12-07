@@ -96,12 +96,8 @@ def test_pyo3_exception_classes_match_the_ctypes_error_classes() -> None:
     for name in NAMES:
         ours, theirs = getattr(native, name), getattr(_errors, name)
         assert ours.__name__ == theirs.__name__ == name
-        assert [b.__name__ for b in ours.__bases__] == [
-            b.__name__ for b in theirs.__bases__
-        ]
-        assert [b.__name__ for b in ours.__mro__] == [
-            b.__name__ for b in theirs.__mro__
-        ]
+        assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
+        assert [b.__name__ for b in ours.__mro__] == [b.__name__ for b in theirs.__mro__]
     for status in range(1, 6):
         ours, theirs = _raise(native, status), _ctypes_error(status)
         assert sorted(_fields(ours)) == sorted(_fields(theirs))

@@ -12,9 +12,7 @@ class StatsError(Exception):
         self.kind_name = LIB.rm_stats_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
         self.position = (status >> 8) - 1 if status >= 256 else None
-        for bit, name in enumerate(
-            ("expected", "found", "index", "expected_value", "found_value")
-        ):
+        for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
             if detail.set & (1 << bit):
                 setattr(self, name, getattr(detail, name))
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
