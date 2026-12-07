@@ -285,10 +285,12 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+# Named steps never skip a missing tool (gate-prerequisites.mjs), so setuptools and wheel are required.
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
+{
   WHEEL_ROOT=$PWD
   rm -rf target/wheels target/wheel-venv target/python-build
-  CARGO_NET_OFFLINE=true python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels python
+  CARGO_NET_OFFLINE=true python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
   mapfile -t WHEELS < <(find target/wheels -type f)
   [ "${#WHEELS[@]}" -eq 1 ] || fail "wheel step: expected one wheel, found ${#WHEELS[@]}: ${WHEELS[*]}"
   case "${WHEELS[0]##*/}" in
