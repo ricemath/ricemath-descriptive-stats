@@ -33,6 +33,8 @@ struct Fresh {
     oracle: f64,
     scale: f64,
     k: f64,
+    /// The route X value (numpy or scipy in float64), if the function has one.
+    upstream: Option<f64>,
 }
 
 fn list(field: &str) -> Vec<f64> {
@@ -62,6 +64,7 @@ fn fresh() -> Vec<Fresh> {
                 oracle: c[5].parse().expect("an oracle value"),
                 scale: c[6].parse().expect("a scale"),
                 k: c[7].parse().expect("a k"),
+                upstream: (c[8] != "-").then(|| c[8].parse().expect("an upstream value")),
             }
         })
         .collect()
@@ -270,6 +273,82 @@ fn fresh_points_f64_route_o() {
             ));
         }
     }
+    assert!(bad.is_empty(), "failed rows:\n{}", bad.join("\n"));
+}
+
+/// The functions with a route X call named in PROVENANCE.md (numpy or scipy).
+const ROUTE_X: [&str; 23] = [
+    "sort_values",
+    "median",
+    "rank",
+    "quantile",
+    "quantile_sorted",
+    "iqr",
+    "mean",
+    "variance",
+    "skewness",
+    "kurtosis",
+    "weighted_mean",
+    "weighted_variance",
+    "trimmed_mean",
+    "winsorized_mean",
+    "hodges_lehmann",
+    "mad",
+    "mad_normal",
+    "pearson",
+    "spearman",
+    "kendall_tau_b",
+    "mann_whitney",
+    "wilcoxon",
+    "fisher_exact",
+];
+
+/// F4: the header names the numpy and scipy versions and each route X function has upstream values.
+#[test]
+fn fresh_header_and_upstream_column() {
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/sverif/generated/fresh_points.tsv");
+    let text = fs::read_to_string(path).expect("run tools/sverif/fresh_points.py");
+    let head = text.lines().next().expect("a header");
+    for name in ["mpmath ", "numpy ", "scipy ", "upstream route X"] {
+        assert!(head.contains(name), "header does not name {name:?}: {head}");
+    }
+    let rows = fresh();
+    for f in ROUTE_X {
+        assert!(
+            rows.iter().any(|r| r.function == f && r.upstream.is_some()),
+            "no upstream value for {f}"
+        );
+    }
+    for r in rows.iter().filter(|r| r.upstream.is_some()) {
+        assert!(
+            ROUTE_X.contains(&r.function.as_str()),
+            "upstream for {}",
+            r.function
+        );
+    }
+}
+
+/// D2.1 to D2.18, D2.20 to D2.22 (route X part): each upstream value agrees with the crate within
+/// the route X bound of tests/common/mod.rs, `|y - x| <= k * eps * scale + |x - o|`.
+#[test]
+fn fresh_points_f64_route_x() {
+    let rows = fresh();
+    let mut bad = Vec::new();
+    let mut checked = 0_usize;
+    for r in &rows {
+        let Some(x) = r.upstream else { continue };
+        checked += 1;
+        let bound = r.k * f64::EPSILON * r.scale + (x - r.oracle).abs();
+        let got = call::<f64>(r);
+        if !matches!(got, Ok(v) if near(v, x, bound)) {
+            bad.push(format!(
+                "{} {:?} {:?} {:?} {}: got {got:?}, upstream {x:e}, oracle {:e}",
+                r.function, r.x, r.y, r.a, r.field, r.oracle
+            ));
+        }
+    }
+    assert!(checked >= 250, "too few upstream rows: {checked}");
     assert!(bad.is_empty(), "failed rows:\n{}", bad.join("\n"));
 }
 
