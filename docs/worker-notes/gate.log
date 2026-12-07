@@ -1288,3 +1288,179 @@ values_f32.tsv: 3066 rows replayed through Python within their bounds
 
 == Perl: perl -c and podchecker (perl/)
 perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Stats/Error.pm syntax OK
+perl/lib/Math/RiceMath/Stats/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Stats/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Stats/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Stats.pm syntax OK
+perl/lib/Math/RiceMath/Stats.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Stats/Error.pm source OK
+perl/lib/Math/RiceMath/Stats/FFI.pm source OK
+perl/lib/Math/RiceMath/Stats.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=15580,  5 wallclock secs ( 1.33 usr  0.08 sys +  3.92 cusr  0.35 csys =  5.68 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 37 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 37 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 37 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4461 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-97262-cf03b61ca4a8429da2f3d74857b318b7/demand-3a1fa7f89f374fb596d1806f6ee8e14b-20261207-072143/work/matlab/tests/test_docs.m
+***** test
+ test_docs();
+***** test
+ document = fileread('docs/matlab.md');
+ marker = '<!-- expected output of matlab/examples/example.m -->';
+ at = strfind(document, marker);
+ tail = document(at:end);
+ tail = regexprep(tail, '(```text\n)[^\n]+', '$1changed output', 'once');
+ try
+   test_docs([document(1:at - 1), tail]);
+   error('test:missing', 'changed output was accepted');
+ catch err
+   assert(err.identifier, 'test_docs:output');
+   assert(~isempty(strfind(err.message, 'line 1')));
+ end
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-97262-cf03b61ca4a8429da2f3d74857b318b7/demand-3a1fa7f89f374fb596d1806f6ee8e14b-20261207-072143/work/matlab/tests/test_errors.m
+***** test
+ % Given empty data, when two outputs are requested, then detail is returned without a throw.
+ [result, err] = ricemath.stats.mean([]);
+ assert(isempty(result));
+ assert(err.status, 257);
+ assert(err.kind_name, 'invalid_input');
+ assert(err.field, 'data');
+ assert(err.reason, 'has too few values');
+ assert(err.message, 'invalid input data: has too few values');
+ assert(~isfield(err, 'expected'));
+ assert(~isfield(err, 'found'));
+ assert(~isfield(err, 'index'));
+ assert(~isfield(err, 'expected_value'));
+ assert(~isfield(err, 'found_value'));
+***** test
+ % Given constant data, when two outputs are requested, then no-value detail is returned.
+ [result, err] = ricemath.stats.skewness([1 1 1], 0);
+ assert(isempty(result));
+ assert(err.status, 2);
+ assert(err.kind_name, 'no_value');
+ assert(err.message, ['no value: ' err.reason]);
+***** test
+ % Given invalid data, when one output is requested, then the Rust Display text is thrown.
+ caught = false;
+ try
+     result = ricemath.stats.mean([]);
+ catch err
+     caught = true;
+     assert(err.identifier, 'ricemath:stats:invalid_input');
+     assert(err.message, 'invalid input data: has too few values');
+ end
+ assert(caught);
+***** test
+ % Given constant data, when one output is requested, then a no-value error is thrown.
+ caught = false;
+ try
+     result = ricemath.stats.skewness([1 1 1], 0);
+ catch err
+     caught = true;
+     assert(err.identifier, 'ricemath:stats:no_value');
+     assert(strncmp(err.message, 'no value: ', 10));
+ end
+ assert(caught);
+***** test
+ % Given valid data, when two outputs are requested, then the error output is empty.
+ [result, err] = ricemath.stats.mean([1 2 3]);
+ assert(result, 2);
+ assert(isempty(err));
+***** test
+ % Given a broadcast error after a success, when two outputs run, then no partial result escapes.
+ [result, err] = ricemath.stats.variance([1 2 3], [0 99]);
+ assert(isempty(result));
+ assert(err.kind_name, 'invalid_input');
+ assert(err.field, 'bias');
+ assert(err.message, ['invalid input bias: ' err.reason]);
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-97262-cf03b61ca4a8429da2f3d74857b318b7/demand-3a1fa7f89f374fb596d1806f6ee8e14b-20261207-072143/work/matlab/tests/test_part1.m
+***** function v = hexvals(text, cls)
+  if isempty(text)
+    v = zeros(1, 0, cls);
+    return
+  end
+  parts = strsplit(text, ',');
+  v = zeros(1, numel(parts), cls);
+  for k = 1:numel(parts)
+    v(k) = typecast(flipud(uint8(hex2dec(transpose(reshape(parts{k}, 2, []))))), cls);
+  end
+***** endfunction
+***** function [r, row, table, parts] = run_row(number, ty, want_error)
+  lines = strsplit(fileread(getenv('RICEMATH_STATS_RESULTS')), "\n");
+  for k = 1:numel(lines)
+    row = strsplit(lines{k}, "\t");
+    if numel(row) >= 8 && strcmp(row{1}, 'R') && strcmp(row{2}, ty) ...
+       && str2double(row{3}) == number && (str2double(row{7}) ~= 0) == want_error
+      break
+    end
+  end
+  parts = strsplit(row{5}, ',');
+  table = transpose(reshape(hexvals(strjoin(parts(1:4), ','), 'uint64'), 2, 2));
+  opts = num2cell(hexvals(strjoin(parts(5:end), ','), 'double'));
+  names = {'fisher_exact', 'fisher_conditional_odds_ratio', 'fisher_odds_ratio_interval'};
+  if strcmp(ty, 'f32')
+    table = single(table);
+    opts = cellfun(@single, opts, 'UniformOutput', false);
+  end
+  r = feval(['ricemath.stats.' names{number - 5}], table, opts{:});
+***** endfunction
+***** function check_bits(number)
+  for ty = {'f64', 'f32'}
+    [r, row] = run_row(number, ty{1}, false);
+    if ~isstruct(r)
+      r = struct('value', r);
+    end
+    got = double(transpose(cell2mat(struct2cell(r))));
+    want = hexvals(row{6}, 'double');
+    keep = ~isnan(want);
+    assert(isequal(isnan(got), isnan(want)));
+    assert(isequal(typecast(got(keep), 'uint64'), typecast(want(keep), 'uint64')));
+  end
+***** endfunction
+***** test
+ for number = 6:8
+   check_bits(number);
+ end
