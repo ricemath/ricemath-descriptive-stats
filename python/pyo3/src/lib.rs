@@ -88,8 +88,8 @@ fn core_error(module: &Bound<'_, PyModule>, error: &Error) -> PyErr {
 
 /// Test hook: raises the exception of a C status, as `_errors.check` does; returns for 0.
 #[pyfunction]
-#[pyo3(pass_module)]
-fn _raise_status(
+#[pyo3(pass_module, name = "_raise_status")]
+fn raise_status(
     module: &Bound<'_, PyModule>,
     status: i32,
     name: &str,
@@ -104,8 +104,8 @@ fn _raise_status(
 /// Test hook: raises the exception of the core error of a kind name (`"invalid_input"` or
 /// `"no_value"`).
 #[pyfunction]
-#[pyo3(pass_module)]
-fn _raise_core_error(module: &Bound<'_, PyModule>, kind: &str) -> PyResult<()> {
+#[pyo3(pass_module, name = "_raise_core_error")]
+fn raise_core_error(module: &Bound<'_, PyModule>, kind: &str) -> PyResult<()> {
     let error = match kind {
         "invalid_input" => Error::InvalidInput {
             name: "data",
@@ -143,8 +143,8 @@ fn make_class<'py>(
 }
 
 /// The module `pyrmstats._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let builtins = py.import("builtins")?;
     let base = PyTuple::new(py, [builtins.getattr("Exception")?])?;
@@ -158,7 +158,7 @@ fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         let bases = PyTuple::new(py, [stats_error.clone(), builtins.getattr(second)?])?;
         make_class(module, name, &bases, "")?;
     }
-    module.add_function(wrap_pyfunction!(_raise_status, module)?)?;
-    module.add_function(wrap_pyfunction!(_raise_core_error, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_status, module)?)?;
+    module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
     Ok(())
 }
