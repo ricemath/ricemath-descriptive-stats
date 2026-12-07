@@ -2,7 +2,6 @@
 
 import importlib.util
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -18,11 +17,6 @@ ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
 NAMES = ["StatsError", "InvalidInputError", "NoValueError", "NullPointerError"]
 NAMES += ["PanicError", "UnknownError"]
-# Prints the changed paths under src/, capi/, wasm/ and tests/fixtures/ of the work tree.
-GIT_DIFF = (
-    "import subprocess; subprocess.run(['git', 'diff', '--name-only', 'HEAD', '--',"
-    " 'src', 'capi', 'wasm', 'tests/fixtures'], check=True)"
-)
 
 
 # New step: loads the built cdylib under its module name (no step to reuse in this repository).
@@ -144,10 +138,21 @@ def test_row_stays_inside_its_file_set() -> None:
     for status in range(1, 6):
         _raise(native, status)
     assert time.monotonic() - start < 60
-    if shutil.which("git") is None or not (ROOT / ".git").exists():
-        pytest.skip("no git checkout")
+    if not Path("/usr/bin/git").is_file() or not (ROOT / ".git").exists():
+        pytest.skip("no /usr/bin/git or no git checkout")
+    # Literal arguments with an absolute program path: ruff S603 and S607 accept this call.
     result = subprocess.run(
-        [sys.executable, "-I", "-c", GIT_DIFF],
+        [
+            "/usr/bin/git",
+            "diff",
+            "--name-only",
+            "HEAD",
+            "--",
+            "src",
+            "capi",
+            "wasm",
+            "tests/fixtures",
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
