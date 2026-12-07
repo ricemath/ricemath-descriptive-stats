@@ -32,8 +32,8 @@ def _pyo3() -> ModuleType | None:
 _native_pyo3 = _pyo3()
 if _native_pyo3 is not None:
     _public = [n for n in vars(_native_pyo3) if not n.startswith("_")]
-    _functions = sorted(n for n in _public if n not in _types and not n.endswith("Error"))
-    globals().update({n: getattr(_native_pyo3, n) for n in _public}, __all__=_functions)
+    _names = [n for n in _public if n not in _types and not n.endswith("Error")]
+    globals().update({n: getattr(_native_pyo3, n) for n in _public}, __all__=_names)
     __version__ = _native_pyo3.__version__
 else:
     from . import _errors, _functions, _native
