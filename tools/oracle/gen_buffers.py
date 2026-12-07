@@ -34,18 +34,18 @@ COLUMNS = "function\tx\ty\tbuffer\tlength\terror"
 
 # (function, sample x, sample y or "empty", buffer, rule of the needed length).
 CASES = [
-    ("mad", "ten", "empty", "scratch", lambda m, n: m),
-    ("mad_normal", "ten", "empty", "scratch", lambda m, n: m),
-    ("sn", "ten", "empty", "scratch", lambda m, n: 2 * m),
-    ("qn", "ten", "empty", "scratch", lambda m, n: m * (m - 1) // 2),
-    ("hodges_lehmann", "ten", "empty", "scratch", lambda m, n: m * (m + 1) // 2),
-    ("spearman", "cor_a.x", "cor_a.y", "scratch", lambda m, n: 3 * m),
-    ("kendall_tau_b_merge", "cor_a.x", "cor_a.y", "scratch", lambda m, n: 3 * m),
+    ("mad", "ten", "empty", "scratch", lambda m, _n: m),
+    ("mad_normal", "ten", "empty", "scratch", lambda m, _n: m),
+    ("sn", "ten", "empty", "scratch", lambda m, _n: 2 * m),
+    ("qn", "ten", "empty", "scratch", lambda m, _n: m * (m - 1) // 2),
+    ("hodges_lehmann", "ten", "empty", "scratch", lambda m, _n: m * (m + 1) // 2),
+    ("spearman", "cor_a.x", "cor_a.y", "scratch", lambda m, _n: 3 * m),
+    ("kendall_tau_b_merge", "cor_a.x", "cor_a.y", "scratch", lambda m, _n: 3 * m),
     ("hodges_lehmann_shift", "mw_a.x", "mw_a.y", "scratch", lambda m, n: m * n),
     ("mann_whitney", "mw_a.x", "mw_a.y", "scratch", lambda m, n: m + n),
-    ("wilcoxon", "wx_a", "empty", "scratch", lambda m, n: m),
-    ("rank", "ten", "empty", "order", lambda m, n: m),
-    ("rank", "ten", "empty", "out", lambda m, n: m),
+    ("wilcoxon", "wx_a", "empty", "scratch", lambda m, _n: m),
+    ("rank", "ten", "empty", "order", lambda m, _n: m),
+    ("rank", "ten", "empty", "out", lambda m, _n: m),
 ]
 
 
