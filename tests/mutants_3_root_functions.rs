@@ -1,4 +1,4 @@
-//! Tests that kill the surviving mutants of the root-function mutation run (docs/mutants/3-root-functions.md).
+//! Tests that pin mutants found by the root-function mutation run (docs/mutants/3-root-functions.md).
 
 use ricemath_stats::kendall_tau_b;
 
