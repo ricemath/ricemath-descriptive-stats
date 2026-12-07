@@ -6,7 +6,6 @@
 //! magnitude of the inputs, squared for variance, 1 for the correlations). The f32 check is
 //! the route P statement D4.20: the f32 call on the rounded inputs against the f64 call on
 //! the same rounded inputs, within 16 f32 eps times the same scale.
-#![allow(clippy::float_cmp)]
 
 use std::fs;
 use std::path::PathBuf;
@@ -121,7 +120,11 @@ fn fresh_points_f64_route_o() {
 fn fresh_points_f32_against_f64() {
     let mut bad = Vec::new();
     for r in fresh() {
-        let round = |v: &Vec<f64>| v.iter().map(|&a| f64::from(a as f32)).collect::<Vec<f64>>();
+        let round = |v: &Vec<f64>| {
+            v.iter()
+                .map(|&a| <f32 as Float>::from_f64(a).to_f64())
+                .collect::<Vec<f64>>()
+        };
         let rr = Fresh {
             function: r.function.clone(),
             x: round(&r.x),
@@ -142,7 +145,7 @@ fn fresh_points_f32_against_f64() {
     assert!(bad.is_empty(), "failed rows:\n{}", bad.join("\n"));
 }
 
-/// D2.19: kendall_tau_b_merge equals kendall_tau_b on every fresh pair.
+/// D2.19: `kendall_tau_b_merge` equals `kendall_tau_b` on every fresh pair.
 #[test]
 fn kendall_merge_equals_plain_on_fresh_pairs() {
     for r in fresh().iter().filter(|r| !r.y.is_empty()) {
@@ -163,7 +166,7 @@ fn signed_zeros_are_ties() {
     assert_eq!(out[0], out[1]);
 }
 
-/// D3.9: a constant input gives NoValue.
+/// D3.9: a constant input gives `NoValue`.
 #[test]
 fn constant_input_gives_no_value() {
     let c = [1.0; 4];
@@ -198,7 +201,7 @@ fn fresh_properties() {
         let neg: Vec<f64> = r.x.iter().map(|v| -v).collect();
         assert!((pearson(&r.x, &r.x).expect("x x") - 1.0).abs() <= 64.0 * f64::EPSILON);
         assert!((pearson(&r.x, &neg).expect("x -x") + 1.0).abs() <= 64.0 * f64::EPSILON);
-        let n = r.x.len() as f64;
+        let n = f64::from(u32::try_from(r.x.len()).expect("small n"));
         let b = variance(&r.x, Bias::Biased).expect("biased");
         let c = variance(&r.x, Bias::Corrected).expect("corrected");
         assert!((b * n / (n - 1.0) - c).abs() <= 16.0 * f64::EPSILON * c);
