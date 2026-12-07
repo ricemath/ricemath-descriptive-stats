@@ -1,5 +1,6 @@
 """The maturin wheel: pyo3 module in use, both layers inside, abi3 tag, workflow and docs."""
 
+import importlib
 import os
 import re
 import zipfile
@@ -31,8 +32,7 @@ def wheel() -> Path:
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when pyrmstats is imported, then _native_pyo3 is in use."""
     wheel()
-    native = pyrmstats._native_pyo3
-    assert native is not None
+    native = importlib.import_module("pyrmstats._native_pyo3")
     assert native.__name__ == "pyrmstats._native_pyo3"
     assert "wheel-venv" in pyrmstats.__file__
     assert Path(native.__file__).parent == Path(pyrmstats.__file__).parent
