@@ -358,3 +358,69 @@ pub(crate) fn replay<T: Float, F: Fn(&[T], &[T], [T; 5]) -> Result<Out<T>, Error
     );
     (rows, error_rows)
 }
+
+/// Replays every row of `function` in `tests/fixtures/buffers.tsv` (the buffer length rows of
+/// `tools/oracle/gen_buffers.py`) through `f(x, y, buffer, length)` and returns
+/// `(rows, error rows)`.
+///
+/// `x` and `y` are the samples of the row as `T` (`y` empty for one slice); `buffer` names
+/// the buffer (`scratch`, `order` or `out`) that has `length` elements; the closure gives
+/// every other buffer of the call its needed length. Column `error`: `-` must give `Ok`,
+/// `InvalidInput:<name>` must give `Error::InvalidInput` with that name.
+pub(crate) fn replay_buffers<T, F>(function: &str, f: F) -> (usize, usize)
+where
+    T: Float,
+    F: Fn(&[T], &[T], &str, usize) -> Result<(), Error>,
+{
+    let samples = samples();
+    let slice = |name: &str| -> Vec<T> {
+        assert!(
+            name == "empty" || samples.contains_key(name),
+            "{function}: unknown sample {name}"
+        );
+        samples
+            .get(name)
+            .map(|d| d.iter().map(|&v| T::from_f64(v)).collect())
+            .unwrap_or_default()
+    };
+    let text = read("buffers.tsv");
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+    let columns = lines.next().unwrap_or_default();
+    assert_eq!(
+        columns, "function\tx\ty\tbuffer\tlength\terror",
+        "buffers.tsv: columns"
+    );
+    let (mut rows, mut error_rows, mut failures) = (0, 0, Vec::new());
+    for line in lines {
+        let cells: Vec<&str> = line.split('\t').collect();
+        assert_eq!(cells.len(), 6, "buffers.tsv: bad row {line:?}");
+        let at = |i: usize| cells.get(i).copied().unwrap_or_default();
+        if at(0) != function {
+            continue;
+        }
+        rows += 1;
+        let length: usize = at(4).parse().unwrap_or(usize::MAX);
+        assert!(length < 1 << 20, "buffers.tsv: bad length {line:?}");
+        let got = f(&slice(at(1)), &slice(at(2)), at(3), length);
+        let (want, ok) = if at(5) == "-" {
+            ("Ok", got.is_ok())
+        } else {
+            error_rows += 1;
+            (
+                at(5),
+                at(5).starts_with("InvalidInput:") && error_ok(at(5), &got),
+            )
+        };
+        if !ok {
+            failures.push(format!("{line}: expected {want}, got {got:?}"));
+        }
+    }
+    assert!(rows > 0, "no buffer rows of {function}");
+    assert!(
+        failures.is_empty(),
+        "{function}: {} failed rows:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+    (rows, error_rows)
+}
