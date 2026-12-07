@@ -61,7 +61,7 @@ use crate::order::median;
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::scale::mad;
+/// use ricemath_descriptive_stats::scale::mad;
 /// assert_eq!(mad(&mut [1.0_f64, 3.0, 5.0], &mut [0.0; 3]).unwrap(), 2.0);
 /// ```
 pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
@@ -95,9 +95,9 @@ pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::scale::mad_normal;
+/// use ricemath_descriptive_stats::scale::mad_normal;
 /// let result = mad_normal(&mut [1.0_f64, 3.0, 5.0], &mut [0.0; 3]).unwrap();
-/// assert!((result - 2.0 * ricemath_stats::MAD_NORMAL).abs() <= f64::EPSILON);
+/// assert!((result - 2.0 * ricemath_descriptive_stats::MAD_NORMAL).abs() <= f64::EPSILON);
 /// ```
 pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
     let raw = mad(data, scratch)?;
@@ -124,7 +124,7 @@ pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Erro
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::scale::sn;
+/// use ricemath_descriptive_stats::scale::sn;
 /// assert_eq!(sn(&[3.0_f64, 3.0], &mut [0.0; 4]).unwrap(), 0.0);
 /// ```
 pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
@@ -167,7 +167,7 @@ pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::scale::qn;
+/// use ricemath_descriptive_stats::scale::qn;
 /// assert_eq!(qn(&[3.0_f64, 3.0], &mut [0.0; 1]).unwrap(), 0.0);
 /// ```
 pub fn qn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {

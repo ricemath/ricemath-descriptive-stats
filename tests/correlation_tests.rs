@@ -1,6 +1,6 @@
 //! Given inline oracle rows, when correlation tests run, then O/X bounds and P hold.
-use ricemath_stats::correlation::{pearson, pearson_test, spearman, spearman_test};
-use ricemath_stats::{Alternative, Error, Float, TestResult};
+use ricemath_descriptive_stats::correlation::{pearson, pearson_test, spearman, spearman_test};
+use ricemath_descriptive_stats::{Alternative, Error, Float, TestResult};
 
 fn call<T: Float>(
     f: &str,

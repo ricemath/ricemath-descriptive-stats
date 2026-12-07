@@ -72,7 +72,7 @@ use crate::types::{Alternative, Method, TestResult};
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::{Alternative, Method, mann_whitney::mann_whitney};
+/// use ricemath_descriptive_stats::{Alternative, Method, mann_whitney::mann_whitney};
 /// let r = mann_whitney(&[1.0_f64], &[2.0, 3.0], Alternative::Less,
 ///     Method::Exact, false, &mut [0.0; 3]).unwrap();
 /// assert_eq!(r.statistic, 0.0);

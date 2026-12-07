@@ -1,8 +1,8 @@
 //! Corrected weighted variances: exact oracle replay and independent properties.
-use ricemath_stats::moments::{
+use ricemath_descriptive_stats::moments::{
     variance, weighted_variance, weighted_variance_frequency, weighted_variance_reliability,
 };
-use ricemath_stats::{Bias, Error, Float};
+use ricemath_descriptive_stats::{Bias, Error, Float};
 
 fn numbers<T: Float>(text: &str) -> Vec<T> {
     if text == "-" {

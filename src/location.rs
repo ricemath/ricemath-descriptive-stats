@@ -59,7 +59,7 @@ use crate::support::{Sum, floor_product, midpoint};
 ///
 /// ```
 /// let mut data = [100.0_f64, 1.0, 3.0, 2.0];
-/// let result = ricemath_stats::location::trimmed_mean(&mut data, 0.25).unwrap();
+/// let result = ricemath_descriptive_stats::location::trimmed_mean(&mut data, 0.25).unwrap();
 /// assert!((result - 2.5).abs() < 1e-14);
 /// ```
 pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error> {
@@ -90,7 +90,7 @@ pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
 ///
 /// ```
 /// let mut data = [100.0_f64, 1.0, 3.0, 2.0];
-/// let result = ricemath_stats::location::winsorized_mean(&mut data, 0.25).unwrap();
+/// let result = ricemath_descriptive_stats::location::winsorized_mean(&mut data, 0.25).unwrap();
 /// assert!((result - 2.5).abs() < 1e-14);
 /// ```
 pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error> {
@@ -127,7 +127,7 @@ pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Err
 ///
 /// ```
 /// let mut scratch = [0.0_f64; 6];
-/// let result = ricemath_stats::location::hodges_lehmann(&[1.0, 2.0, 3.0], &mut scratch);
+/// let result = ricemath_descriptive_stats::location::hodges_lehmann(&[1.0, 2.0, 3.0], &mut scratch);
 /// assert_eq!(result.unwrap(), 2.0);
 /// ```
 pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
@@ -175,7 +175,7 @@ pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Erro
 /// ```
 /// let mut scratch = [0.0_f64; 3];
 /// // The differences are 3, 4 and 5; their median is 4.
-/// let shift = ricemath_stats::location::hodges_lehmann_shift(&[4.0, 5.0, 6.0], &[1.0], &mut scratch);
+/// let shift = ricemath_descriptive_stats::location::hodges_lehmann_shift(&[4.0, 5.0, 6.0], &[1.0], &mut scratch);
 /// assert_eq!(shift, Ok(4.0));
 /// ```
 pub fn hodges_lehmann_shift<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {

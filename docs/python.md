@@ -41,7 +41,7 @@ An installed wheel imports its own `pyrmstats/_native_pyo3` module. The `ctypes`
 layer loads the library in this search order: `RICEMATH_STATS_LIB`, then `_lib/`
 next to `_native.py`, then the repository's `target/release/`. To build the wheel
 from a checkout, first copy the C library of `cargo build --release -p
-ricemath-stats-capi` into `python/pyrmstats/_lib/`, then run
+ricemath-descriptive-stats-capi` into `python/pyrmstats/_lib/`, then run
 `maturin build --release --out ../target/wheels` in `python/`
 (`tools/gate.sh` does both steps).
 
@@ -50,18 +50,18 @@ ricemath-stats-capi` into `python/pyrmstats/_lib/`, then run
 From the repository root, build the shared C library and run the example:
 
 ```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-stats-capi
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-descriptive-stats-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
 `PYTHONPATH=python` makes the local package importable. By default it loads the
-repository's `target/release/libricemath_stats_capi.so` on Linux,
-`libricemath_stats_capi.dylib` on macOS, or `ricemath_stats_capi.dll` on Windows.
+repository's `target/release/libricemath_descriptive_stats_capi.so` on Linux,
+`libricemath_descriptive_stats_capi.dylib` on macOS, or `ricemath_descriptive_stats_capi.dll` on Windows.
 To use another build, set `RICEMATH_STATS_LIB` to the shared library path before
 importing, while keeping the package on Python's import path:
 
 ```sh
-PYTHONPATH=python RICEMATH_STATS_LIB="$PWD/target/release/libricemath_stats_capi.so" \
+PYTHONPATH=python RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" \
   python3 python/examples/example.py
 ```
 

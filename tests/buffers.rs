@@ -7,13 +7,13 @@ mod common;
 use core::cell::Cell;
 
 use common::Out;
-use ricemath_stats::correlation::{kendall_tau_b_merge, spearman};
-use ricemath_stats::location::{hodges_lehmann, hodges_lehmann_shift};
-use ricemath_stats::mann_whitney::mann_whitney;
-use ricemath_stats::order::rank;
-use ricemath_stats::scale::{mad, mad_normal, qn, sn};
-use ricemath_stats::wilcoxon::wilcoxon;
-use ricemath_stats::{Alternative, Error, Float, Method, TieMethod, ZeroMethod};
+use ricemath_descriptive_stats::correlation::{kendall_tau_b_merge, spearman};
+use ricemath_descriptive_stats::location::{hodges_lehmann, hodges_lehmann_shift};
+use ricemath_descriptive_stats::mann_whitney::mann_whitney;
+use ricemath_descriptive_stats::order::rank;
+use ricemath_descriptive_stats::scale::{mad, mad_normal, qn, sn};
+use ricemath_descriptive_stats::wilcoxon::wilcoxon;
+use ricemath_descriptive_stats::{Alternative, Error, Float, Method, TieMethod, ZeroMethod};
 
 /// A zero buffer of `length` elements.
 fn buf<T: Float>(length: usize) -> Vec<T> {

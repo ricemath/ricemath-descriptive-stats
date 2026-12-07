@@ -16,6 +16,6 @@ function varargout = weighted_variance_reliability(data, weights)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('weighted_variance_reliability', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('weighted_variance_reliability', fields, ...
                                  {data, weights});
 end

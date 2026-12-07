@@ -15,6 +15,6 @@ function varargout = qn(data)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('qn', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('qn', fields, ...
                                  {data});
 end

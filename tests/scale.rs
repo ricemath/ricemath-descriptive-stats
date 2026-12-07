@@ -1,8 +1,8 @@
 //! Replay and property checks for robust scale estimators.
 mod common;
 use common::Out;
-use ricemath_stats::scale::{mad, mad_normal, qn, sn};
-use ricemath_stats::{Error, MAD_NORMAL};
+use ricemath_descriptive_stats::scale::{mad, mad_normal, qn, sn};
+use ricemath_descriptive_stats::{Error, MAD_NORMAL};
 
 #[test]
 fn mad_f64_replay() {

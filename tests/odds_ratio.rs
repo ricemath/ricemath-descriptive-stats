@@ -1,9 +1,9 @@
 //! Conditional odds ratio replay and interval properties.
 #[path = "fisher.rs"]
 mod fisher;
-use ricemath_stats::Alternative::{Greater, Less, TwoSided};
-use ricemath_stats::fisher::{fisher_conditional_odds_ratio, fisher_odds_ratio_interval};
-use ricemath_stats::{Error, Float};
+use ricemath_descriptive_stats::Alternative::{Greater, Less, TwoSided};
+use ricemath_descriptive_stats::fisher::{fisher_conditional_odds_ratio, fisher_odds_ratio_interval};
+use ricemath_descriptive_stats::{Error, Float};
 
 fn properties<T: Float>() -> Result<(), Error> {
     for table in [[[8, 2], [1, 5]], [[1, 9], [11, 3]], [[250; 2]; 2]] {

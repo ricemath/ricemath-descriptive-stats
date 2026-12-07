@@ -15,8 +15,8 @@ Nothing is published and no tag is pushed. The owner runs these steps from a cle
 
 ## Facts the owner decides
 
-- The crate name `ricemath-stats`: free on crates.io? (not checked: no network).
-- The repository URL in `Cargo.toml` (`https://github.com/ricemath/ricemath-stats-rust`) and its visibility (public before publish).
+- The crate name `ricemath-descriptive-stats`: free on crates.io? (not checked: no network).
+- The repository URL in `Cargo.toml` (`https://github.com/ricemath/ricemath-descriptive-stats-rust`) and its visibility (public before publish).
 - Decisions of `PLAN.md` open to change (list "Decisions of the seed session", items 1 to 9): the NaN policy, in-place sorting, exact products for jump quantiles (differs from numpy at some points), the Mann-Whitney and Wilcoxon statistics, the Fisher two-sided rule, the biased weighted variance, the Sn and Qn constants without small-sample factors, and what waits for 0.2 (item 10).
 - No CI workflow file exists; adding one is an owner step.
 
@@ -127,8 +127,8 @@ These files are left out of the package, because they read files that the packag
 
 Owner steps for trusted publishing, after the first publish by hand:
 
-1. crates.io: open the crate settings of `ricemath-stats`, then Trusted Publishing. Add GitHub
-   repository `ricemath/ricemath-stats-rust`, workflow `release.yml`, environment `crates-io`.
+1. crates.io: open the crate settings of `ricemath-descriptive-stats`, then Trusted Publishing. Add GitHub
+   repository `ricemath/ricemath-descriptive-stats-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub: in the repository settings, add the environment `crates-io` with required reviewers.
 3. Later versions: set the version in `Cargo.toml`, then push the tag `v<version>`. The workflow
    `.github/workflows/release.yml` runs the gate, then publishes. It publishes nothing for a version
@@ -136,7 +136,7 @@ Owner steps for trusted publishing, after the first publish by hand:
 
 Proof in a copy of the packed folder (step 7): NOT RUN YET. The worker session could not run
 `cargo` outside the gate (the call needed an approval). Before the first publish, run
-`cargo package --allow-dirty --offline`, copy `target/package/ricemath-stats-0.1.0/` to a new
+`cargo package --allow-dirty --offline`, copy `target/package/ricemath-descriptive-stats-0.1.0/` to a new
 temporary folder outside the repository, run `cargo test --offline` there, and write the last line
 of each command here:
 

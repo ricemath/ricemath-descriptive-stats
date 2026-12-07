@@ -6,15 +6,15 @@ function test_pkg(folder, archive)
         pkg('prefix', fullfile(folder, 'installed'), fullfile(folder, 'arch'));
         pkg('local_list', fullfile(folder, 'packages'));
         pkg('install', '-local', archive);
-        uninstall = onCleanup(@() pkg('uninstall', '-local', 'ricemath-stats'));
-        pkg('load', 'ricemath-stats');
-        assert(strncmp(which('ricemath_stats_mex'), folder, numel(folder)));
+        uninstall = onCleanup(@() pkg('uninstall', '-local', 'ricemath-descriptive-stats'));
+        pkg('load', 'ricemath-descriptive-stats');
+        assert(strncmp(which('ricemath_descriptive_stats_mex'), folder, numel(folder)));
         assert(strncmp(which('ricemath.stats.mean'), folder, numel(folder)));
         assert(isa(ricemath.stats.mean([1 2 3]), 'double'));
-        version = regexp(archive, 'ricemath-stats-(.+)\.tar\.gz$', 'tokens', 'once');
+        version = regexp(archive, 'ricemath-descriptive-stats-(.+)\.tar\.gz$', 'tokens', 'once');
         assert(ricemath.stats.version(), version{1});
-        pkg('unload', 'ricemath-stats');
-        clear ricemath_stats_mex ricemath_stats_call;
+        pkg('unload', 'ricemath-descriptive-stats');
+        clear ricemath_descriptive_stats_mex ricemath_descriptive_stats_call;
         return
     end
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
@@ -27,14 +27,14 @@ function test_pkg(folder, archive)
     folder = tempname();
     mkdir(folder);
     clean_folder = onCleanup(@() rmdir(folder, 's'));
-    archive = build_pkg(folder, which('ricemath_stats_mex'));
+    archive = build_pkg(folder, which('ricemath_descriptive_stats_mex'));
     entries = dir(folder);
     assert(numel(entries) == 3, 'staging directory was not removed');
     inspect = fullfile(folder, 'inspect');
     untar(archive, inspect);
     cargo = fileread(fullfile(root, 'Cargo.toml'));
     crate_version = regexp(cargo, '(?m)^version = "([^"]+)"', 'tokens', 'once');
-    package = fullfile(inspect, ['ricemath-stats-', crate_version{1}]);
+    package = fullfile(inspect, ['ricemath-descriptive-stats-', crate_version{1}]);
     for name = {'DESCRIPTION', 'LICENSE-MIT', 'LICENSE-APACHE', 'COPYING', 'INDEX'}
         assert(isfile(fullfile(package, name{1})), ['missing ', name{1}]);
     end
@@ -62,7 +62,7 @@ end
 %! addpath(fullfile(root, 'matlab', 'pkg'));
 %! destination = fullfile(root, 'matlab', 'pkg', 'must_not_exist');
 %! try
-%!   build_pkg(destination, which('ricemath_stats_mex'));
+%!   build_pkg(destination, which('ricemath_descriptive_stats_mex'));
 %!   error('test:missing', 'checkout output path was accepted');
 %! catch err
 %!   assert(err.identifier, 'build_pkg:directory');
