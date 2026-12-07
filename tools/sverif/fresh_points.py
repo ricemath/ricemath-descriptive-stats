@@ -143,8 +143,8 @@ def correlation_tests(x: list[float], y: list[float], alt: int) -> list[Row]:
     rows: list[Row] = []
     name = gen.ALTS[alt]
     for fun in ("pearson_test", "spearman_test"):
-        rx, ry = (formulas.rank_o(formulas.exact(x), "average"),
-                  formulas.rank_o(formulas.exact(y), "average")) if fun == "spearman_test" else (x, y)
+        rx, ry = ([float(v) for v in formulas.rank_o(formulas.exact(z), "average")]
+                  for z in (x, y)) if fun == "spearman_test" else (x, y)
         r, sr = ctests.coefficient(rx, ry)
         sr = abs(r) if fun == "spearman_test" else sr
         p = mp.mpf(ctests.tail(r, len(x), name))
