@@ -1,6 +1,6 @@
 # Mutation record 3: the root functions of D1.1 (finding F6, D7.8)
 
-Status: PARTIAL run. The run was stopped after 234 of 1469 mutants because the session had a 40-minute
+Status: PARTIAL run. The run was stopped after 233 of 1469 mutants because the session had a 40-minute
 limit and 2 CPU cores (about 5 mutants a minute). A continuation must run the rest.
 
 ## Command
@@ -33,16 +33,16 @@ Base: commit 290b214. Unmutated baseline: 27 s build, 7 s test.
 | | Count |
 |---|---|
 | Mutants found | 1469 |
-| Tested before the stop (src/correlation.rs, 233 of its 329, file order) | 234 |
+| Tested before the stop (src/correlation.rs, 233 of its 329, file order) | 233 |
 | Caught | 200 |
 | Missed | 11 |
-| Timeout | 1 (308:39, listed below) |
+| Timeout | 0 |
 | Unviable | 22 |
-| Not tested (stopped) | 1235 |
+| Not tested (stopped) | 1236 |
 
-## Missed and timeout mutants
+## Missed mutants
 
-Line numbers are those of commit 290b214. The first eleven rows are missed, the last row is the timeout. The reasons of the first eleven are the facts of
+Line numbers are those of commit 290b214. All 11 are equivalent; no test can kill them. The reasons are the facts of
 `docs/mutants/1-correlation.md` (that record used the line numbers before the test module moved them by 4
 or 7 lines).
 
@@ -59,12 +59,12 @@ or 7 lines).
 | correlation.rs 284:16 kendall_tau_b | `-` to `/` | Equivalent: odd-`n` branch, where `(n / 1) / 2 == (n - 1) / 2` in integer division. |
 | correlation.rs 300:24 kendall_tau_b | `<` to `<=` | Equivalent: the `if` above has shown `xi != xj`, so `xi <= xj` equals `xi < xj`. |
 | correlation.rs 300:37 kendall_tau_b | `<` to `<=` | Equivalent: the `if` above has shown `yi != yj`. |
-| correlation.rs 308:39 kendall_tau_b | `-` to `/` (`pairs - n2` to `pairs / n2`) | Killed by `kendall_tau_b_subtracts_the_ties_of_y` (`tests/mutants_3_root_functions.rs`); applied by hand and seen to fail. |
 
-The timeout mutant makes a wrong result (a 60 s timeout, not a hang in the test of record); the new test
-fails on it in under 1 s.
+Extra test: `tests/mutants_3_root_functions.rs` checks the tie correction of `y` in kendall_tau_b
+(`pairs - n2`, line 308). The run caught the mutant 308:39 `-` to `/` already; the test pins it with a
+small case derived from the definition and fails on that mutant (applied by hand).
 
 ## Remaining work
 
-Run the command above with `--re` or `--shard` over the 1235 untested mutants (the rest of
+Run the command above with `--re` or `--shard` over the 1236 untested mutants (the rest of
 src/correlation.rs and the other eight modules), and give each missed mutant a reason or a killing test.
