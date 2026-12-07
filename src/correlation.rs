@@ -320,6 +320,13 @@ pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
 /// # Errors
 /// Returns `InvalidInput` for invalid `x`, then `y`, inexact pair counts (`x`), or
 /// insufficient `scratch`, and `NoValue` when all pairs are tied in either input.
+/// # Example
+/// ```
+/// let mut scratch = [0.0_f64; 9];
+/// let tau = ricemath_stats::correlation::kendall_tau_b_merge(
+///     &[1.0, 2.0, 3.0], &[3.0, 2.0, 1.0], &mut scratch);
+/// assert_eq!(tau, Ok(-1.0));
+/// ```
 pub fn kendall_tau_b_merge<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_pair(x, y)?;
     let n = x.len();
