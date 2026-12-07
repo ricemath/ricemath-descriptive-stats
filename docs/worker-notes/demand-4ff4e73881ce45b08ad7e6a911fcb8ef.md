@@ -3,3 +3,4 @@ Plan: extend tools/sverif/fresh_points.py to all 36 functions (route O from tool
 regenerate the TSV, add edge/error/property tests in tests/sverif.rs, and update the SKIPPED rows
 of docs/sverif/report.md with yes/no plus evidence. Failing tests become #[ignore = "SVERIF F<n>: ..."].
 - 2026-12-07T10:03:49Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-4ff4e73881ce45b08ad7e6a911fcb8ef.md.
+- 2026-12-07T10:05:21Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: docs/worker-notes/demand-4ff4e73881ce45b08ad7e6a911fcb8ef.md, tools/sverif/fresh_points.py.
