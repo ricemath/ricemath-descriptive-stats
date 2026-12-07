@@ -189,10 +189,12 @@ def _import_module_name(*, hide: bool) -> str:
         [
             sys.executable,
             "-c",
-            "import os, sys\n"
-            "if os.environ['HIDE_PYO3']: sys.modules['pyrmstats._native_pyo3'] = None\n"
-            "import pyrmstats\n"
-            "print(pyrmstats.mean.__module__, len(pyrmstats.__all__))",
+            (
+                "import os, sys\n"
+                "if os.environ['HIDE_PYO3']: sys.modules['pyrmstats._native_pyo3'] = None\n"
+                "import pyrmstats\n"
+                "print(pyrmstats.mean.__module__, len(pyrmstats.__all__))"
+            ),
         ],
         env=env,
         text=True,
