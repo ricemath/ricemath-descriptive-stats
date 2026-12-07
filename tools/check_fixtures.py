@@ -3,10 +3,11 @@
 tests/fixtures/MANIFEST lists the sha256 of each fixture file, of the generated method
 constants (src/generated/consts.rs) and of the generator sources (tools/oracle/formulas.py,
 tools/oracle/gen_fixtures.py, tools/oracle/gen_buffers.py), and the number of data rows of
-each fixture file. A hand edit of a fixture or of the method constants, or a change of a generator source without a new run
-of the generator, changes a sha256 and fails this check. Every file in tests/fixtures/ and
-in src/generated/ must be listed, and each fixture file must start with the header line of its
-generator (gen_fixtures.py, or gen_buffers.py for buffers.tsv).
+each fixture file. A hand edit of a fixture or of the method constants, or a change of a
+generator source without a new run of the generator, changes a sha256 and fails this check.
+Every file in tests/fixtures/ and in src/generated/ must be listed, and each fixture file must
+start with the header line of its generator (gen_fixtures.py, or gen_buffers.py for
+buffers.tsv).
 """
 
 import hashlib
