@@ -1,4 +1,4 @@
-"""Generate capi/include/ricemath_descriptive_stats.h from capi/src/lib.rs (standard library only)."""
+"""Generate capi/include/ricemath_descriptive_stats.h from capi/src/lib.rs (stdlib only)."""
 
 import re
 import sys
