@@ -1,6 +1,7 @@
 """Scenarios of the pyo3 API: every public function of the ctypes layer, in pyo3, with parity."""
 
 import array
+import ctypes
 import ast
 import inspect
 import os
@@ -23,6 +24,8 @@ OPTIONS = {"alternative", "bias", "method", "continuity", "kind", "zero"}
 SCALARS = {"confidence": 0.95, "p": 0.25, "proportion": 0.1}
 SAMPLE = [3.5, 1.25, 2.0, 5.0, 4.75, 0.5, 6.0, 2.5]
 OTHER = [1.0, 2.5, 2.0, 4.0, 3.25, 0.75, 5.5, 3.0]
+ERRORS = (ArithmeticError, LookupError, TypeError, ValueError, NotImplementedError)
+ERRORS += (ctypes.ArgumentError,)
 SORTED_NAMES = {"quantile_sorted", "weighted_quantile_sorted"}
 
 
@@ -59,7 +62,7 @@ def _outcome(function: object, args: dict) -> tuple:
     """Return ('ok', values) or ('error', class name, status)."""
     try:
         result = function(**args)
-    except Exception as error:  # noqa: BLE001 - the class is the compared outcome
+    except ERRORS as error:
         return ("error", type(error).__name__, getattr(error, "status", None))
     values = astuple(result) if is_dataclass(result) else result
     return ("ok", repr(values))
