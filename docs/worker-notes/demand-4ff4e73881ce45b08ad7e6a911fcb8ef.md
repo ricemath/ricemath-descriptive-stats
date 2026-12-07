@@ -13,3 +13,4 @@ of docs/sverif/report.md with yes/no plus evidence. Failing tests become #[ignor
 - clippy fixed; gate run next, then report
 - 2026-12-07T10:14:32Z launcher: no commit for 60 s; 735 s elapsed. Files changed so far: docs/worker-notes/demand-4ff4e73881ce45b08ad7e6a911fcb8ef.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-07T10:15:33Z launcher: no commit for 60 s; 796 s elapsed. Files changed so far: docs/worker-notes/demand-4ff4e73881ce45b08ad7e6a911fcb8ef.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 2026-12-07T10:16:33Z launcher: no commit for 60 s; 856 s elapsed. Files changed so far: docs/worker-notes/demand-4ff4e73881ce45b08ad7e6a911fcb8ef.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
