@@ -30,6 +30,21 @@ const m = await load(await readFile("target/wasm32-unknown-unknown/release/ricem
 console.log(m.f64.mean([1, 2, 3]));
 ```
 
+## npm package
+
+`wasm/js/` is the npm package `@ricemath/stats`. `wasm/build-npm.sh` builds the module and copies it as
+`wasm/js/stats.wasm`, with `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` (these copies are git-ignored).
+`load()` with no argument loads that packaged `stats.wasm`: in Node with `node:fs/promises`, in a browser
+with `fetch`. `load(bytes)` works as before.
+
+```sh
+npm install @ricemath/stats
+```
+
+`node --test wasm/tests/package.mjs` packs the package with `npm pack`, installs the tarball offline into a
+temporary folder and checks `load()` and `load(bytes)` against a recorded row of the fixture results. The
+workflow `.github/workflows/npm.yml` publishes on a tag `npm-v*` with npm trusted publishing (OIDC, no token).
+
 ## Rules
 
 - Use one module instance per thread. Calls on one instance are synchronous.
