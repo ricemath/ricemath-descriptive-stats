@@ -1,0 +1,2 @@
+# demand-62ef872e notes
+Plan: clear 4 clippy::too_many_arguments expects in capi/src/lib.rs (pair_scratch, rank_sum, signed_rank, spearman_p) by grouping pointer+len pairs into small private structs; no arithmetic change; drop capi line from tools/lint/baseline.txt; run gate.
