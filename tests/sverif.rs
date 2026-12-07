@@ -1242,3 +1242,77 @@ fn fresh_properties() {
         assert!((b * n / (n - 1.0) - c).abs() <= 16.0 * f64::EPSILON * c);
     }
 }
+
+/// D4.11 (recheck 2): the three correlations are symmetric in (x, y) and keep their value
+/// under the positive affine map v -> 2 v + 3 of either argument, within 64 eps.
+#[test]
+fn fresh_correlation_symmetry_and_affine_maps() {
+    type Corr = fn(&[f64], &[f64]) -> Result<f64, Error>;
+    let tol = 64.0 * f64::EPSILON;
+    let funcs: [(&str, Corr); 3] = [
+        ("pearson", pearson),
+        ("spearman", |x, y| {
+            spearman(x, y, &mut vec![0.0; 8 * x.len()])
+        }),
+        ("kendall_tau_b", kendall_tau_b),
+    ];
+    for (name, f) in funcs {
+        let rows = rows_of(name);
+        assert!(!rows.is_empty(), "{name}: no fresh rows");
+        for r in rows {
+            let xy = f(&r.x, &r.y).expect("x y");
+            assert!((-1.0..=1.0).contains(&xy), "{name}: {xy} outside [-1, 1]");
+            assert!(
+                (f(&r.y, &r.x).expect("y x") - xy).abs() <= tol,
+                "{name}: symmetry"
+            );
+            let ax: Vec<f64> = r.x.iter().map(|v| 2.0 * v + 3.0).collect();
+            let ay: Vec<f64> = r.y.iter().map(|v| 2.0 * v + 3.0).collect();
+            assert!(
+                (f(&ax, &r.y).expect("ax y") - xy).abs() <= tol,
+                "{name}: map of x"
+            );
+            assert!(
+                (f(&r.x, &ay).expect("x ay") - xy).abs() <= tol,
+                "{name}: map of y"
+            );
+        }
+    }
+}
+
+/// D4.14 weighted part (recheck 2): equal weights w give the biased variance; integer weights
+/// give the variance of the repeated data (biased for `weighted_variance`, corrected for
+/// `weighted_variance_frequency`). Bound: 256 eps times (variance + mean^2).
+#[test]
+fn fresh_weighted_variance_relations() {
+    for r in rows_of("variance") {
+        let x = &r.x;
+        let b = variance(x, Bias::Biased).expect("biased");
+        let m = mean(x).expect("mean");
+        let tol = 256.0 * f64::EPSILON * (b + m * m);
+        for w in [0.5, 1.0, 3.0] {
+            let ws = vec![w; x.len()];
+            let got = weighted_variance(x, &ws).expect("equal weights");
+            assert!((got - b).abs() <= tol, "equal weights {w}: {got} vs {b}");
+        }
+        let counts: Vec<usize> = (0..x.len()).map(|i| 1 + i % 3).collect();
+        let ws: Vec<f64> = counts
+            .iter()
+            .map(|&c| f64::from(u32::try_from(c).expect("small")))
+            .collect();
+        let rep: Vec<f64> = x
+            .iter()
+            .zip(&counts)
+            .flat_map(|(&v, &c)| core::iter::repeat_n(v, c))
+            .collect();
+        let rb = variance(&rep, Bias::Biased).expect("repeated biased");
+        let rc = variance(&rep, Bias::Corrected).expect("repeated corrected");
+        let wb = weighted_variance(x, &ws).expect("integer weights");
+        let wf = weighted_variance_frequency(x, &ws).expect("frequency weights");
+        assert!((wb - rb).abs() <= tol, "integer weights: {wb} vs {rb}");
+        assert!(
+            (wf - rc).abs() <= 2.0 * tol,
+            "frequency weights: {wf} vs {rc}"
+        );
+    }
+}
