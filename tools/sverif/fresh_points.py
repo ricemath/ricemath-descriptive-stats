@@ -84,7 +84,8 @@ def base_rows(fun: str, data: list[list[float]], a: list[float]) -> list[Row]:
     x = data[0] if data else []
     y = data[1] if len(data) > 1 else []
     k = K_OF.get(fun, 16)
-    return [(fun, x, y, a, field, o, scale, k, xv) for field, (o, _s, scale, xv) in res.fields.items()]
+    return [(fun, x, y, a, field, o, scale, k, xv)
+            for field, (o, _s, scale, xv) in res.fields.items()]
 
 
 def one_sample(src: Iterator[int], n: int) -> list[Row]:
@@ -190,7 +191,7 @@ def text(v: object) -> str:
 
 
 def upstream(v: float | None) -> str:
-    """The upstream column: the route X value, or '-' when there is none."""
+    """Return the upstream column: the route X value, or '-' when there is none."""
     return "-" if v is None else repr(v)
 
 
