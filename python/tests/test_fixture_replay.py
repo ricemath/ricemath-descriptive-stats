@@ -10,7 +10,7 @@ import inspect
 import math
 import struct
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import astuple, dataclass, is_dataclass
 from pathlib import Path
 
@@ -96,10 +96,10 @@ def to_f32(value: float) -> float:
 
 
 def call_arguments(
-    function: object, row: Row, samples: dict[str, list[float]], suffix: str
+    function: Callable[..., object], row: Row, samples: dict[str, list[float]], suffix: str
 ) -> dict[str, object]:
     """Map the slices and a1 .. a5 of a row to the parameters of the Python function."""
-    slices = [[] if s == "empty" else list(samples[s]) for s in row.samples]
+    slices = [[] if s == "empty" else samples[s].copy() for s in row.samples]
     args = list(row.args)
     size = sum(len(s) for s in slices)
     arguments: dict[str, object] = {}
@@ -193,22 +193,18 @@ def test_values_rows_within_bound(name: str, capsys: pytest.CaptureFixture[str])
         print(f"\n{name}: {count} rows replayed through Python within their bounds")
 
 
-def test_nan_input_raises_invalid_input() -> None:
-    """Given a NaN input, when a function is called, then InvalidInputError is raised."""
-    for suffix in ("", "_f32"):
-        with pytest.raises(_errors.InvalidInputError) as caught:
-            getattr(stats, "mean" + suffix)([1.0, math.nan, 2.0])
-        assert isinstance(caught.value, ValueError)
-        assert caught.value.kind_name
-
-
-def test_constant_input_raises_no_value() -> None:
-    """Given a constant input, when a function is called, then NoValueError is raised."""
+def test_error_classes_of_errors_module() -> None:
+    """Given a NaN input and a constant input, when the functions are called, then the
+    InvalidInputError and NoValueError classes of _errors.py are raised."""
     constant = [2.5, 2.5, 2.5, 2.5]
     for suffix in ("", "_f32"):
-        with pytest.raises(_errors.NoValueError) as caught:
+        with pytest.raises(_errors.InvalidInputError) as invalid:
+            getattr(stats, "mean" + suffix)([1.0, math.nan, 2.0])
+        assert isinstance(invalid.value, ValueError)
+        assert invalid.value.kind_name
+        with pytest.raises(_errors.NoValueError) as no_value:
             getattr(stats, "skewness" + suffix)(constant, 0)
-        assert isinstance(caught.value, ArithmeticError)
+        assert isinstance(no_value.value, ArithmeticError)
         with pytest.raises(_errors.NoValueError):
             getattr(stats, "pearson" + suffix)(constant, [1.0, 2.0, 3.0, 4.0])
 
