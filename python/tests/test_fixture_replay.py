@@ -14,8 +14,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import astuple, dataclass, is_dataclass
 from pathlib import Path
 
-import pytest
 import pyrmstats as stats
+import pytest
 from pyrmstats import _errors
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -7,8 +7,8 @@ import struct
 from dataclasses import astuple, dataclass, is_dataclass
 from pathlib import Path
 
-import pytest
 import pyrmstats as stats
+import pytest
 
 # Declaration order is the numbered protocol in wasm/src/lib.rs. Each entry gives
 # the trailing option names and the positions of options that use integer codes.

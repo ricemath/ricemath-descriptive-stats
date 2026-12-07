@@ -284,6 +284,34 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  WHEEL_ROOT=$PWD
+  rm -rf target/wheels target/wheel-venv target/python-build
+  CARGO_NET_OFFLINE=true python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels python
+  mapfile -t WHEELS < <(find target/wheels -type f)
+  [ "${#WHEELS[@]}" -eq 1 ] || fail "wheel step: expected one wheel, found ${#WHEELS[@]}: ${WHEELS[*]}"
+  case "${WHEELS[0]##*/}" in
+    *-any.whl) fail "wheel step: ${WHEELS[0]} is not a platform wheel" ;;
+    pyrmstats-0.1.0-py3-none-*.whl) ;;
+    *) fail "wheel step: ${WHEELS[0]} is not pyrmstats-0.1.0-py3-none-<platform>.whl" ;;
+  esac
+  WHEEL_FILES=$(python3 -m zipfile -l "${WHEELS[0]}")
+  case "$WHEEL_FILES" in
+    *pyrmstats/_lib/libricemath_stats_capi.so*) echo "wheel: ${WHEELS[0]} holds pyrmstats/_lib/libricemath_stats_capi.so" ;;
+    *) fail "wheel step: ${WHEELS[0]} has no pyrmstats/_lib/libricemath_stats_capi.so" ;;
+  esac
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
+  # Run outside python/ with no library path and no PYTHONPATH: only the installed wheel can load.
+  (cd target/wheel-venv && env -u RICEMATH_STATS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    bin/python -c 'import pyrmstats, sys; sys.exit("wheel-venv" not in pyrmstats.__file__)')
+  (cd target/wheel-venv && env -u RICEMATH_STATS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_STATS_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
+    bin/python -m pytest -q -p no:cacheprovider "$WHEEL_ROOT/python/tests/test_replay.py")
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
 
 mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
