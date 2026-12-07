@@ -11,8 +11,8 @@ from dataclasses import astuple
 from pathlib import Path
 from unittest.mock import patch
 
-import pytest
 import pyrmstats as stats
+import pytest
 from pyrmstats import _functions, _native
 from pyrmstats._errors import check
 
