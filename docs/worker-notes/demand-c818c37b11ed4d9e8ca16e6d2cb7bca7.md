@@ -1,0 +1,6 @@
+# STATS-REFACTORY-7-LINT-STANDARD rev 3
+
+Plan: the fix (4d17d18, concat! split of the two probe attribute strings in tests/lint_standard.rs) is already in HEAD.
+The only review finding is "tests only: no product file changed"; the owner hint says the row is tests only by design,
+so add no product change. Verify the gate, clippy and check_lints at HEAD and report CRITERIA-PASS.
+- verified 4d17d18 is an ancestor of HEAD; next: run checks.
