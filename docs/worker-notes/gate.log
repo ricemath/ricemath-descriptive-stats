@@ -1464,3 +1464,188 @@ MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 37 file(s) 
  for number = 6:8
    check_bits(number);
  end
+***** test
+ assert(isa(run_row(6, 'f32', false).statistic, 'single'));
+***** test
+ [one, ~, table, parts] = run_row(6, 'f64', false);
+ r = ricemath.stats.fisher_exact(table, repmat(hexvals(parts{5}, 'double'), 2, 3));
+ assert(size(r.statistic), [2 3]);
+ assert(all(r.p_value(:) == one.p_value));
+***** error <2 by 2> ricemath.stats.fisher_exact([1 2 3], 0)
+***** test
+ try
+   run_row(8, 'f64', true);
+   assert(false, 'no error was thrown');
+ catch err
+   assert(strncmp(err.identifier, 'ricemath:stats:', 15), err.identifier);
+ end
+***** test
+ root = pwd();
+ text = fileread(fullfile(root, 'Cargo.toml'));
+ tok = regexp(text, '^version\s*=\s*"([^"]+)"', 'tokens', 'once', 'lineanchors');
+ assert(ricemath.stats.version(), tok{1});
+***** test
+ root = pwd();
+ [status, text] = system(['python3 -I "' root '/tools/matlab/gen_mex.py" --list']);
+ assert(status, 0);
+ names = strsplit(strtrim(text), "\n");
+ for k = 1:numel(names)
+   file = fullfile(root, 'matlab', 'generated', '+ricemath', '+stats', [names{k} '.m']);
+   assert(exist(file, 'file') == 2, names{k});
+ end
+***** test
+ table = zeros(2, 2, 'uint64');
+ r = ricemath.stats.fisher_exact(table, 0);
+ assert(size(r.statistic), [1 1]);
+ assert(size(r.p_value), [1 1]);
+ r = ricemath.stats.fisher_odds_ratio_interval(table, repmat(0.5, 2, 3), 0);
+ assert(size(r.lower), [2 3]);
+ assert(size(r.upper), [2 3]);
+***** test
+ r = ricemath.stats.fisher_conditional_odds_ratio(zeros(2, 2, 'uint64'));
+ assert(size(r), [1 1]);
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-97262-cf03b61ca4a8429da2f3d74857b318b7/demand-3a1fa7f89f374fb596d1806f6ee8e14b-20261207-072143/work/matlab/tests/test_pkg.m
+***** test
+ test_pkg();
+warning: doc_cache_create: unusable help text found in file 'ricemath_stats_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 8 column 9
+
+***** test
+ % Given a checkout output path, building must reject it before creating files.
+ root = fileparts(fileparts(fileparts(which('test_pkg'))));
+ saved_path = path();
+ restore_path = onCleanup(@() path(saved_path));
+ addpath(fullfile(root, 'matlab', 'pkg'));
+ destination = fullfile(root, 'matlab', 'pkg', 'must_not_exist');
+ try
+   build_pkg(destination, which('ricemath_stats_mex'));
+   error('test:missing', 'checkout output path was accepted');
+ catch err
+   assert(err.identifier, 'build_pkg:directory');
+ end
+ assert(~isfolder(destination));
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-97262-cf03b61ca4a8429da2f3d74857b318b7/demand-3a1fa7f89f374fb596d1806f6ee8e14b-20261207-072143/work/matlab/tests/test_replay.m
+***** test
+ % Given native fixture results, when replay runs, then every row agrees including NaN bits.
+ test_replay();
+MATLAB replay: 6629 rows, 820 errors, 0 differences
+***** test
+ % Given an unset results variable, when replay runs, then its failure names the variable.
+ saved = getenv('RICEMATH_STATS_RESULTS');
+ unwind_protect
+     unsetenv('RICEMATH_STATS_RESULTS');
+     caught = false;
+     try
+         test_replay();
+     catch err
+         caught = true;
+         assert(~isempty(strfind(err.message, 'RICEMATH_STATS_RESULTS')));
+     end
+     assert(caught);
+ unwind_protect_cleanup
+     setenv('RICEMATH_STATS_RESULTS', saved);
+ end_unwind_protect
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-97262-cf03b61ca4a8429da2f3d74857b318b7/demand-3a1fa7f89f374fb596d1806f6ee8e14b-20261207-072143/work/matlab/tests/test_shapes.m
+***** function v = unpack(text)
+  parts = strsplit(text, ',');
+  v = zeros(1, numel(parts));
+  for k = 1:numel(parts)
+    v(k) = typecast(flipud(uint8(hex2dec(transpose(reshape(parts{k}, 2, []))))), 'double');
+  end
+***** endfunction
+***** test
+ names = {'pearson_test', 'spearman_test', 'pearson', 'spearman', 'kendall_tau_b', ...
+   'kendall_tau_b_merge', 'fisher_exact', 'fisher_conditional_odds_ratio', ...
+   'fisher_odds_ratio_interval', 'mann_whitney', 'mean', 'variance', 'skewness', ...
+   'kurtosis', 'weighted_mean', 'weighted_variance', 'weighted_variance_frequency', ...
+   'weighted_variance_reliability', 'sort_values', 'median', 'rank', 'trimmed_mean', ...
+   'winsorized_mean', 'hodges_lehmann', 'hodges_lehmann_shift', 'quantile', ...
+   'quantile_sorted', 'iqr', 'weighted_quantile', 'weighted_quantile_sorted', ...
+   'weighted_median', 'mad', 'mad_normal', 'sn', 'qn', 'wilcoxon'};
+ counts = [1 1 0 0 0 0 1 0 2 3 0 1 1 1 0 0 0 0 0 0 1 1 1 0 0 2 2 1 1 1 0 0 0 0 0 4];
+ seen = false(2, 36);
+ lines = strsplit(fileread(getenv('RICEMATH_STATS_RESULTS')), "\n");
+ for line = lines
+   row = strsplit(line{1}, "\t");
+   if numel(row) < 8 || ~strcmp(row{1}, 'R') || str2double(row{7}) ~= 0
+     continue
+   end
+   n = str2double(row{3}) + 1;
+   ty = 1 + strcmp(row{2}, 'f32');
+   if ismember(n, 7:9) || seen(ty, n)
+     continue
+   end
+   args = unpack(row{5});
+   opts = num2cell(args(end - counts(n) + 1:end));
+   args = args(1:end - counts(n));
+   if ismember(n, [1:6 10 15:18 25 29:31])
+     len = args(1);
+     inputs = {args(2:len + 1), args(len + 2:end)};
+   else
+     inputs = {args};
+   end
+   if ty == 2
+     inputs = cellfun(@single, inputs, 'UniformOutput', false);
+   end
+   got = feval(['ricemath.stats.' names{n}], inputs{:}, opts{:});
+   if isstruct(got)
+     got = transpose(cell2mat(struct2cell(got)));
+   end
+   want = unpack(row{6});
+   assert(typecast(double(got(:)), 'uint64')(:), typecast(want(:), 'uint64')(:));
+   assert(isa(got, 'single'), ty == 2);
+   if ismember(n, [19 21])
+     assert(size(got), [numel(want) 1]);
+   end
+   seen(ty, n) = true;
+ end
+ assert(all(all(seen(:, [1:6 10:36]))));
+***** test
+ try
+   ricemath.stats.pearson([1 2 3], [1 2]);
+   assert(false, 'no error');
+ catch err
+   assert(err.identifier, 'ricemath:stats:invalid_input');
+ end
+***** test
+ assert(size(ricemath.stats.sort_values([])), [0 1]);
+***** test
+ x = [4 1 3 2];
+ assert(ricemath.stats.sort_values(x), [1; 2; 3; 4]);
+ assert(x, [4 1 3 2]);
+ assert(ricemath.stats.mean(x.'), ricemath.stats.mean(x));
+ r = ricemath.stats.quantile(single(x), [0 0.5 1], 6);
+ assert(isa(r, 'single'));
+ assert(size(r), [1 3]);
+ assert(r, single([1 2.5 4]));
+ r = ricemath.stats.rank(x, [0 4]);
+ assert(size(r), [4 2]);
+ assert(r, [4 4; 1 1; 3 3; 2 2]);
+***** test
+ calls = {@() ricemath.stats.mean(ones(2)), @() ricemath.stats.mean([1 2i]), ...
+   @() ricemath.stats.weighted_mean([1 2], 1), @() ricemath.stats.mean([]), ...
+   @() ricemath.stats.variance([1 2], 0.5)};
+ for call = calls
+   try
+     call{1}();
+     assert(false, 'no error');
+   catch err
+     assert(err.identifier, 'ricemath:stats:invalid_input');
+   end
+ end
+run_tests: 0 failure(s)
+MATLAB steps: 43 seconds
+
+== XLL: capi static library (windows-gnu)
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== XLL: cross build with -Werror
