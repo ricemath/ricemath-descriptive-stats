@@ -3,16 +3,24 @@
 ## Status
 
 The `pyrmstats` package in [python/](../python/) is not published yet. The PyPI
-name is `pyrmstats`; each platform wheel holds the C library in `pyrmstats/_lib/`. It exposes all 36 statistical functions through the C library, with
+name is `pyrmstats`. The wheel uses the compiled module `pyrmstats._native_pyo3`
+(pyo3, built by maturin as one abi3 wheel for CPython 3.11 and later per platform);
+it also holds the `ctypes` layer and the C library in `pyrmstats/_lib/`, which
+`import pyrmstats` uses only when the compiled module is absent. It exposes all 36 statistical functions, with
 an unsuffixed binary64 function and a binary32 `_f32` twin: 72 public functions.
 The package and its example use the Python standard library only. The test suite
 uses pytest; the gate also checks Python code with ruff when available.
 
-## Why ctypes
+## Compiled module and ctypes
 
-`ctypes` calls the existing C ABI directly, so the Python package has no
-statistical formulas or compiled Python extension of its own. The same Rust
-core computes each result. Explicit prototypes specify argument and result
+`import pyrmstats` takes its public names from `pyrmstats._native_pyo3`, the pyo3
+module of [python/pyo3/](../python/pyo3/). The `ctypes` layer calls the existing C
+ABI directly and is the fallback. Neither layer has statistical formulas of its
+own: the same Rust core computes each result, with equal bits through both.
+
+Call overhead, ctypes vs pyo3: a `ctypes` call converts each list into a C array
+and fills an error detail struct in Python; a pyo3 call reads the buffer and
+releases the GIL in compiled code. CALL_OVERHEAD_NOTE Explicit prototypes specify argument and result
 types. Type stubs and runtime signatures describe the Python arguments.
 
 ## Install
@@ -25,10 +33,13 @@ pip install pyrmstats
 import pyrmstats
 ```
 
-An installed wheel loads its own `pyrmstats/_lib/` library. The library search
-order is `RICEMATH_STATS_LIB`, then `_lib/` next to `_native.py`, then the
-repository's `target/release/`. To build the wheel from a checkout:
-`python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python`.
+An installed wheel imports its own `pyrmstats/_native_pyo3` module. The `ctypes`
+layer loads the library in this search order: `RICEMATH_STATS_LIB`, then `_lib/`
+next to `_native.py`, then the repository's `target/release/`. To build the wheel
+from a checkout, first copy the C library of `cargo build --release -p
+ricemath-stats-capi` into `python/pyrmstats/_lib/`, then run
+`maturin build --release --out target/wheels -m python/pyproject.toml`
+(`tools/gate.sh` does both steps).
 
 ## Setup
 
