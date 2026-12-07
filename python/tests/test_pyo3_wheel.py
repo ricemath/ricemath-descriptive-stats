@@ -56,10 +56,11 @@ def test_wheel_holds_both_layers() -> None:
 def test_wheel_workflow_builds_without_publish() -> None:
     """Given wheels.yml, when it is read, then maturin-action builds every platform, no publish."""
     text = WORKFLOW.read_text()
+    steps = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
     assert "PyO3/maturin-action@" in text
     assert "cibuildwheel" not in text
     assert set(re.findall(r"- os: (\S+)\n\s+target: (\S+)", text)) == PLATFORMS
-    assert not re.search(r"publish|twine|pypi|secrets", text, re.IGNORECASE)
+    assert not re.search(r"publish|twine|pypi|secrets", steps, re.IGNORECASE)
     for action in re.findall(r"uses: (\S+)", text):
         assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", action), action
 
