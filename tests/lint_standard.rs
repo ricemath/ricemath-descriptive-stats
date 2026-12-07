@@ -31,12 +31,19 @@ fn inspect_attribute(source: &str) -> String {
 #[test]
 fn reason_text_is_data_and_comments_do_not_supply_reasons() {
     // Given lint-like reason text, when parsed, then only real attributes count.
+    // The probe source is split with concat! so this file holds no literal attribute text.
     assert_eq!(
-        inspect_attribute(r#"#[expect(dead_code, reason = "allow(dead_code)")] fn probe() {}"#),
+        inspect_attribute(concat!(
+            "#[",
+            r#"expect(dead_code, reason = "allow(dead_code)")] fn probe() {}"#
+        )),
         "1\n"
     );
     assert_eq!(
-        inspect_attribute(r#"#[expect(dead_code /* reason = "x" */)] fn probe() {}"#),
+        inspect_attribute(concat!(
+            "#[",
+            r#"expect(dead_code /* reason = "x" */)] fn probe() {}"#
+        )),
         "1\ncheck_lints: src/probe.rs: expect attribute needs a reason string"
     );
 }
