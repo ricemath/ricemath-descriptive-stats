@@ -7,3 +7,4 @@ Plan: clear 4 clippy::too_many_arguments expects in capi/src/lib.rs (pair_scratc
 - 2026-12-07T06:39:05Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-62ef872ef80b48f99e081e9beeb154de.md, tools/lint/baseline.txt.
 - 2026-12-07T06:40:06Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-62ef872ef80b48f99e081e9beeb154de.md, tools/lint/baseline.txt.
 - gen_capi regex rejects a marker on export! lines; route via call! macro on body ident instead
+- 2026-12-07T06:42:07Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-62ef872ef80b48f99e081e9beeb154de.md, tools/lint/baseline.txt.
