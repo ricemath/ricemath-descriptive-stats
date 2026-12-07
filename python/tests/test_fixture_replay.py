@@ -115,6 +115,9 @@ def call_arguments(
             arguments[name] = [0] * size
         elif name == "out":
             arguments[name] = [0.0] * size
+        elif name == "kind":
+            # The fixture writes the quantile type 1 .. 9; the C code of that type is 0 .. 8.
+            arguments[name] = int(args.pop(0)) - 1
         elif parameter.annotation is int:
             arguments[name] = int(args.pop(0))
         elif parameter.annotation is float:
