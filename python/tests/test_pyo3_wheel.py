@@ -48,7 +48,12 @@ def test_wheel_holds_both_layers() -> None:
         names = set(archive.namelist())
         tags = archive.read("pyrmstats-0.1.0.dist-info/WHEEL").decode()
     assert "pyrmstats/_native_pyo3.abi3.so" in names, sorted(names)
-    for layer in ("_functions.py", "_native.py", "_errors.py", "_lib/libricemath_descriptive_stats_capi.so"):
+    for layer in (
+        "_functions.py",
+        "_native.py",
+        "_errors.py",
+        "_lib/libricemath_descriptive_stats_capi.so",
+    ):
         assert "pyrmstats/" + layer in names, layer
     assert "Tag: cp311-abi3-" in tags
 
