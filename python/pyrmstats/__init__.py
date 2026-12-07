@@ -40,7 +40,11 @@ else:
 
     for _module in (_native, _errors, _functions):
         globals().update(
-            {n: v for n, v in vars(_module).items() if n.endswith("Error") or n in _types}
+            {
+                n: v
+                for n, v in vars(_module).items()
+                if n.endswith("Error") or n in _types
+            }
         )
     globals().update(_functions.FUNCTIONS, __all__=_functions.__all__)
     __version__ = _native.LIB.rm_stats_version().decode()

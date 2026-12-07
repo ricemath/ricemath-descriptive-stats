@@ -1,9 +1,10 @@
 """Scenarios of the pyo3 API: every public function of the ctypes layer, in pyo3, with parity."""
 
 import array
-import ctypes
 import ast
+import ctypes
 import inspect
+import math
 import os
 import re
 import struct
@@ -71,7 +72,11 @@ def _outcome(function: object, args: dict) -> tuple:
 def test_public_names_and_signatures_match() -> None:
     """Scenario: public names and signatures match."""
     module = _pyo3()
-    public = [n for n in vars(module) if not n.startswith("_") and callable(getattr(module, n))]
+    public = [
+        n
+        for n in vars(module)
+        if not n.startswith("_") and callable(getattr(module, n))
+    ]
     functions = [n for n in public if not n.endswith("Error") and n[0].islower()]
     assert functions == list(CTYPES)
     for name, function in CTYPES.items():
@@ -91,18 +96,29 @@ def test_error_classes_match_per_function(size: int) -> None:
             args = _inputs(name, size, code)
             if name in SORTED_NAMES and size:
                 args["sorted"] = sorted(args["sorted"])
-            assert _outcome(getattr(module, name), args) == _outcome(function, args), (name, args)
+            assert _outcome(getattr(module, name), args) == _outcome(function, args), (
+                name,
+                args,
+            )
 
 
 def test_table_and_type_errors_match() -> None:
     """Scenario: error classes match per function, for bad tables and bad element types."""
     module = _pyo3()
-    for table in ([[1, 2], [3]], [[1, 2], [3, -1]], [[1.0, 2], [3, 4]], [[1, 2], [3, 2**64]]):
+    for table in (
+        [[1, 2], [3]],
+        [[1, 2], [3, -1]],
+        [[1.0, 2], [3, 4]],
+        [[1, 2], [3, 2**64]],
+    ):
         for name in ("fisher_exact", "fisher_conditional_odds_ratio_f32"):
             args = {"table": table} | ({"alternative": 0} if "exact" in name else {})
             assert _outcome(getattr(module, name), args) == _outcome(CTYPES[name], args)
     for bad in (["a", 1.0], [None], 5, "text"):
-        assert _outcome(module.mean, {"data": bad})[1] == _outcome(CTYPES["mean"], {"data": bad})[1]
+        assert (
+            _outcome(module.mean, {"data": bad})[1]
+            == _outcome(CTYPES["mean"], {"data": bad})[1]
+        )
 
 
 def test_f64_and_f32_forms_are_present() -> None:
@@ -119,7 +135,9 @@ def test_f64_and_f32_forms_are_present() -> None:
         values = astuple(result) if is_dataclass(result) else result
         values = values if isinstance(values, list | tuple) else [values]
         for v in values:
-            assert struct.unpack("f", struct.pack("f", v))[0] == v or v != v, name
+            assert struct.unpack("f", struct.pack("f", v))[0] == v or math.isnan(v), (
+                name
+            )
     tenth = [0.1, 0.2, 0.3]
     assert module.mean_f32(tenth) != module.mean(tenth)
 
@@ -130,7 +148,14 @@ def test_buffer_protocol_inputs_and_edge_cases() -> None:
     double, single = array.array("d", SAMPLE), array.array("f", SAMPLE)
     inputs = [double, single, memoryview(double), memoryview(single), bytes(range(8))]
     inputs += [bytearray(range(1, 9)), memoryview(bytes(range(8)))]
-    for name in ("mean", "mean_f32", "median", "median_f32", "sort_values", "sort_values_f32"):
+    for name in (
+        "mean",
+        "mean_f32",
+        "median",
+        "median_f32",
+        "sort_values",
+        "sort_values_f32",
+    ):
         for data in inputs:
             args = {"data": data}
             assert _outcome(getattr(module, name), args) == _outcome(CTYPES[name], args)
@@ -148,8 +173,9 @@ def test_buffer_protocol_inputs_and_edge_cases() -> None:
     ]
     for data in wrong:
         for name in ("mean", "mean_f32", "median"):
-            ours, theirs = _outcome(getattr(module, name), {"data": data}), _outcome(
-                CTYPES[name], {"data": data}
+            ours, theirs = (
+                _outcome(getattr(module, name), {"data": data}),
+                _outcome(CTYPES[name], {"data": data}),
             )
             assert ours[0] == "error"
             assert ours[:2] == theirs[:2], (name, data)
@@ -167,11 +193,20 @@ def test_no_unsafe_and_no_numpy_crate() -> None:
 # New step: runs `import pyrmstats` in a fresh interpreter (no step to reuse).
 def _import_module_name(hide: bool) -> str:
     """Return the module of pyrmstats.mean, with the pyo3 module hidden or not."""
-    hide_code = "import sys; sys.modules['pyrmstats._native_pyo3'] = None; " if hide else ""
-    code = hide_code + "import pyrmstats; print(pyrmstats.mean.__module__, len(pyrmstats.__all__))"
+    hide_code = (
+        "import sys; sys.modules['pyrmstats._native_pyo3'] = None; " if hide else ""
+    )
+    code = (
+        hide_code
+        + "import pyrmstats; print(pyrmstats.mean.__module__, len(pyrmstats.__all__))"
+    )
     env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     out = subprocess.run(
-        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
+        [sys.executable, "-c", code],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return out.stdout.strip()
 
@@ -186,7 +221,9 @@ def test_init_selects_pyo3_then_falls_back_to_ctypes() -> None:
 def test_stubs_match_the_pyo3_module() -> None:
     """Scenario: stubs match the pyo3 module."""
     module = _pyo3()
-    tree = ast.parse((ROOT / "python" / "pyrmstats" / "__init__.pyi").read_text(encoding="utf-8"))
+    tree = ast.parse(
+        (ROOT / "python" / "pyrmstats" / "__init__.pyi").read_text(encoding="utf-8")
+    )
     stubs = {
         node.name: [a.arg for a in node.args.args]
         for node in tree.body
