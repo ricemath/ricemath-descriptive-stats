@@ -10,6 +10,7 @@ from types import ModuleType
 
 import pyrmstats as stats
 import pytest
+from test_bdd_pyo3_errors import _native
 
 # Declaration order is the numbered protocol in wasm/src/lib.rs. Each entry gives
 # the trailing option names and the positions of options that use integer codes.
@@ -180,8 +181,6 @@ def pyo3_module() -> ModuleType:
     """Return the pyo3 module: the one of the installed wheel, else the one the gate built."""
     if stats._native_pyo3 is not None:
         return stats._native_pyo3
-    from test_bdd_pyo3_errors import _native  # noqa: PLC0415 (in-tree run only)
-
     return _native()
 
 
