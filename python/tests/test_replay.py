@@ -6,6 +6,7 @@ import os
 import struct
 from dataclasses import astuple, dataclass, is_dataclass
 from pathlib import Path
+from types import ModuleType
 
 import pyrmstats as stats
 import pytest
@@ -138,12 +139,12 @@ def decode_arguments(row: ReplayRow) -> tuple[str, dict[str, object]]:
     return function_name, arguments
 
 
-def compare_call(row: ReplayRow) -> str | None:
-    """Compare one public Python call; return a diagnostic only on a difference."""
+def compare_call(row: ReplayRow, module: ModuleType = stats) -> str | None:
+    """Compare one call of `module` (default: the package); return a diagnostic on a difference."""
     name, arguments = decode_arguments(row)
     status, field, bits = 0, "-", ()
     try:
-        result = getattr(stats, name)(**arguments)
+        result = getattr(module, name)(**arguments)
         if is_dataclass(result):
             if isinstance(result, type):
                 return f"{row.case} {name}: unexpected class result {result}"
@@ -155,7 +156,7 @@ def compare_call(row: ReplayRow) -> str | None:
         # f32 results are widened to f64 by Rust and Python alike. Comparing the
         # widened bits preserves signed zero and every finite value without tolerance.
         bits = tuple(struct.pack(">d", value).hex() for value in values)
-    except stats.StatsError as error:
+    except module.StatsError as error:
         status, field = error.status, error.name or "-"
     actual = status, field, bits
     expected = row.status, row.field, row.results
@@ -172,6 +173,24 @@ def test_fixture_rows_replay() -> None:
         difference = compare_call(row)
         if difference is not None:
             differences.append(difference)
+    assert not differences, "\n".join(differences[:10]) + f"\n{len(differences)} differences"
+
+
+def pyo3_module() -> ModuleType:
+    """Return the pyo3 module: the one of the installed wheel, else the one the gate built."""
+    if stats._native_pyo3 is not None:
+        return stats._native_pyo3
+    from test_bdd_pyo3_errors import _native  # noqa: PLC0415 (in-tree run only)
+
+    return _native()
+
+
+def test_fixture_rows_replay_pyo3() -> None:
+    """Given the pyo3 module, when it replays each row, then f64 and f32 bits are equal."""
+    module = pyo3_module()
+    rows, _ = read_rows()
+    assert {row.precision for row in rows} == {"f32", "f64"}
+    differences = [d for d in (compare_call(row, module) for row in rows) if d is not None]
     assert not differences, "\n".join(differences[:10]) + f"\n{len(differences)} differences"
 
 
