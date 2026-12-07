@@ -1,9 +1,14 @@
 {
   "name": "@ricemath/stats",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Statistics in WebAssembly: a thin JavaScript wrapper over the ricemath-stats Rust module.",
   "type": "module",
   "main": "./stats.js",
   "types": "./stats.d.ts",
   "exports": { ".": { "types": "./stats.d.ts", "import": "./stats.js", "default": "./stats.js" } },
+  "files": ["stats.js", "stats.d.ts", "stats.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-stats-rust.git", "directory": "wasm/js" },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }

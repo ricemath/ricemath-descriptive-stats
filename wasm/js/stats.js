@@ -63,9 +63,27 @@ const members = [
 ];
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new StatsError(STATUS.BAD_CALL, "bad_call", "", reason); }
-/** Instantiate supplied bytes or a compiled module; no imports, file access or fetch. */
-/** @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source */
+/** File name of the module that wasm/build-npm.sh puts next to this file. */
+const WASM_FILE = "stats.wasm";
+/** Read the packaged module: node:fs in Node, fetch in a browser. The specifiers are variables so the
+ * type check needs no Node types. @returns {Promise<ArrayBuffer | ArrayBufferView>} */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  const proc = /** @type {any} */ (globalThis).process;
+  if (proc?.versions?.node) {
+    const fsName = "node:fs/promises", urlName = "node:url";
+    const fs = /** @type {any} */ (await import(fsName));
+    const nodeUrl = /** @type {any} */ (await import(urlName));
+    return /** @type {ArrayBufferView} */ (await fs.readFile(nodeUrl.fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) return bad(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+/** Instantiate supplied bytes or a compiled module (no imports); with no argument, the packaged stats.wasm. */
+/** @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source] */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const instance = source instanceof WebAssembly.Module
     ? await WebAssembly.instantiate(source) : (await WebAssembly.instantiate(source)).instance;
   /** @type {{memory: WebAssembly.Memory, rm_stats_wasm_args(n: number): number,
