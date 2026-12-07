@@ -45,6 +45,8 @@ use crate::types::{Alternative, TestResult};
 /// Requires equal lengths and at least three finite values per input.
 /// `Greater` tests positive association; `Less` tests negative association.
 /// Does not sort or modify either input and requires no scratch storage.
+/// Number type: the coefficient is computed in the caller's type `T`; the p-value
+/// is computed in `f64` and rounded once to `T`.
 /// # Errors
 /// Returns `InvalidInput` for invalid `x`, then `y`, and `NoValue` as in [`pearson`].
 /// # Example
@@ -67,6 +69,8 @@ pub fn pearson_test<T: Float>(
 /// Uses tie-averaged ranks, equal lengths, and at least three finite values per input.
 /// Requires `3 * x.len()` scratch elements, as in [`spearman`]; inputs remain unchanged.
 /// `Greater` tests positive association; `Less` tests negative association.
+/// Number type: the coefficient is computed in the caller's type `T`; the p-value
+/// is computed in `f64` and rounded once to `T`.
 /// # Errors
 /// Returns `InvalidInput` for invalid `x`, then `y`, then short `scratch`;
 /// returns `NoValue` as in [`spearman`].
@@ -156,6 +160,7 @@ fn beta_lower(a: f64, b: f64, x: f64) -> Result<f64, Error> {
 /// using corrected two-pass means and clamping to `[-1, 1]`.
 /// Requires at least two finite values in each slice, equal lengths and exact counts.
 /// Does not sort the inputs or require scratch storage.
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 /// # Errors
 /// Returns `InvalidInput` for invalid `x`, then invalid `y`; `NoValue` for
 /// zero variance or a nonfinite result.
@@ -222,6 +227,7 @@ fn bounded<T: Float>(r: T) -> Result<T, Error> {
 /// Requires equal slice lengths, at least two finite values and exact counts.
 /// Uses at least `3 * x.len()` scratch elements; sorts a copy in the first
 /// `x.len()` elements of the caller's scratch, leaving both inputs unchanged.
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 /// # Errors
 /// Returns `InvalidInput` for invalid `x`, `y`, then insufficient `scratch`;
 /// `NoValue` for constant ranks or a nonfinite result.
@@ -260,6 +266,7 @@ pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Erro
 /// in each input and `n0 = n (n - 1) / 2`. Runs in quadratic time.
 /// Requires equal lengths, at least two finite values and an exact pair count.
 /// Does not sort the inputs or require scratch storage.
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 /// # Errors
 /// Returns `InvalidInput` for invalid `x`, then `y`, then an inexact pair count
 /// (named `x`); `NoValue` for a constant input or a nonfinite result.
@@ -309,6 +316,7 @@ pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
 /// Requires equal lengths, at least two finite values, and exact pair counts as in
 /// [`kendall_tau_b`]. Signed zeros are ties. Neither input is modified.
 /// Uses the first `3 * x.len()` elements of caller scratch; extra elements are untouched.
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 /// # Errors
 /// Returns `InvalidInput` for invalid `x`, then `y`, inexact pair counts (`x`), or
 /// insufficient `scratch`, and `NoValue` when all pairs are tied in either input.

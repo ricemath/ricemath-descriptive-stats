@@ -25,8 +25,9 @@
 //! `floor((m + 1) / 2)`-th smallest, `himed` the `floor(m / 2) + 1`-th smallest):
 //! - `mad`: `med = crate::order::median(data)` (sorts `data` in place; say so in the doc);
 //!   `scratch[i] = |x_i - med|`; the result is `crate::order::median` of `scratch[..n]`.
-//! - `mad_normal`: `mad` times `T::from_f64(crate::MAD_NORMAL)` (the generated constant
-//!   `1 / Phi^-1(3/4)`; never type it).
+//! - `mad_normal`: `mad` times `crate::MAD_NORMAL` (the generated constant
+//!   `1 / Phi^-1(3/4)`; never type it), multiplied in `f64` and rounded once to `T`
+//!   (decision D45; `sn` and `qn` apply their constants the same way).
 //! - `sn`: for each `i`, `m_i = himed_j |x_i - x_j|` over all `j` (`j = i` included; use
 //!   `scratch[..n]` and `select_nth_unstable_by` of `core`); `m_i` into `scratch[n + i]`;
 //!   `Sn = SN_NORMAL lomed_i m_i`. `data` is not changed.
@@ -49,6 +50,8 @@ use crate::order::median;
 ///
 /// Sorts `data` in place. Requires at least one finite value, a length exactly
 /// countable in `T`, and at least `data.len()` elements in `scratch`.
+///
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 ///
 /// # Errors
 ///
@@ -81,6 +84,9 @@ pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
 /// Sorts `data` in place. Requires at least one finite value, a length exactly
 /// countable in `T`, and at least `data.len()` elements in `scratch`.
 ///
+/// Number type: computes in `f64` and rounds once to `T` (decision D45): the
+/// MAD is multiplied by the `f64` constant in `f64`, then converted to `T`.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid `"data"` or short `"scratch"`,
@@ -94,7 +100,8 @@ pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
 /// assert!((result - 2.0 * ricemath_stats::MAD_NORMAL).abs() <= f64::EPSILON);
 /// ```
 pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
-    value(mad(data, scratch)? * T::from_f64(crate::MAD_NORMAL))
+    let raw = mad(data, scratch)?;
+    value(T::from_f64(raw.to_f64() * crate::MAD_NORMAL))
 }
 
 /// `Sn = SN_NORMAL * lomed_i himed_j |x_i - x_j|`, including `j = i`.
@@ -103,6 +110,10 @@ pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Erro
 /// median selects the upper. Uses the asymptotic constant, without small-sample
 /// correction. Leaves `data` unchanged. Requires at least two finite values,
 /// a length exactly countable in `T`, and `2 * data.len()` scratch elements.
+///
+/// Number type: computes in `f64` and rounds once to `T` (decision D45): the
+/// selected distance is multiplied by the `f64` constant in `f64`, then
+/// converted to `T`.
 ///
 /// # Errors
 ///
@@ -133,7 +144,7 @@ pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     let selected = *medians
         .select_nth_unstable_by((n - 1) / 2, Float::total_cmp)
         .1;
-    value(selected * T::from_f64(crate::SN_NORMAL))
+    value(T::from_f64(selected.to_f64() * crate::SN_NORMAL))
 }
 
 /// `Qn = QN_NORMAL` times the `k`-th smallest pairwise distance `|x_i - x_j|`
@@ -142,6 +153,10 @@ pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
 /// Uses the asymptotic constant, without small-sample correction. Leaves `data`
 /// unchanged. Requires at least two finite values, a length exactly countable
 /// in `T`, and `n * (n - 1) / 2` scratch elements.
+///
+/// Number type: computes in `f64` and rounds once to `T` (decision D45): the
+/// selected distance is multiplied by the `f64` constant in `f64`, then
+/// converted to `T`.
 ///
 /// # Errors
 ///
@@ -171,7 +186,7 @@ pub fn qn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     }
     let k = pair_count(n / 2 + 1)?;
     let selected = *distances.select_nth_unstable_by(k - 1, Float::total_cmp).1;
-    value(selected * T::from_f64(crate::QN_NORMAL))
+    value(T::from_f64(selected.to_f64() * crate::QN_NORMAL))
 }
 
 /// Counts unordered pairs, dividing before multiplication to avoid false overflow.

@@ -9,6 +9,7 @@ use crate::types::Bias;
 /// Arithmetic mean: `m0 = sum x / n`, corrected by `sum (x - m0) / n`.
 /// Data must be finite and nonempty, with an exactly representable length.
 /// Does not sort or require scratch storage.
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 /// # Errors
 /// Returns `InvalidInput` for invalid data and `NoValue` for a nonfinite result.
 /// # Example
@@ -42,6 +43,7 @@ fn constant<T: Float>(data: &[T]) -> bool {
 /// The denominator is `n` (biased) or `n - 1` (corrected).
 /// Requires finite data, an exact length, and at least one value (corrected: two).
 /// Does not sort or require scratch storage. Constant data gives exactly zero.
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 /// # Errors
 /// Returns `InvalidInput` for invalid data and `NoValue` for a nonfinite result.
 /// # Example
@@ -91,6 +93,7 @@ fn scaled_moments<T: Float>(data: &[T], n: T) -> Result<(T, T, T), Error> {
 /// Corrected: `g1 sqrt(n (n - 1)) / (n - 2)`.
 /// Requires finite data, an exact length, and one value (corrected: three).
 /// Does not sort or require scratch storage.
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 /// # Errors
 /// Returns `InvalidInput` for invalid data; `NoValue` for zero spread or a nonfinite result.
 /// # Example
@@ -113,6 +116,7 @@ pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
 /// Corrected: `((n + 1) g2 + 6) (n - 1) / ((n - 2) (n - 3))`.
 /// Requires finite data, an exact length, and one value (corrected: four).
 /// Does not sort or require scratch storage.
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 /// # Errors
 /// Returns `InvalidInput` for invalid data; `NoValue` for zero spread or a nonfinite result.
 /// # Example
@@ -168,6 +172,7 @@ fn weighted_center<T: Float>(data: &[T], weights: &[T], total: T) -> T {
 /// Requires nonempty finite data with an exact length; weights must have the same length,
 /// be finite and nonnegative, and have a positive sum. Zero weights are permitted.
 /// Does not sort or require scratch storage.
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 /// # Errors
 /// Returns `InvalidInput` for data first, then weights; `NoValue` for a nonfinite result.
 /// # Example
@@ -183,6 +188,7 @@ pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
 /// Requires nonempty finite data with an exact length; weights must have the same length,
 /// be finite and nonnegative, and have a positive sum. Zero weights are permitted.
 /// Does not sort or require scratch storage.
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 /// # Errors
 /// Returns `InvalidInput` for data first, then weights; `NoValue` for a nonfinite result.
 /// # Example
@@ -207,6 +213,7 @@ pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error
 /// Requires nonempty finite data with an exact length; weights must have the same length,
 /// be finite and nonnegative, and have a positive sum. Real weights are permitted.
 /// Does not sort or require scratch storage. Constant data gives exactly zero when defined.
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 /// # Errors
 /// Returns `InvalidInput` for data first, then weights; `NoValue` if the weight sum is
 /// at most one or the result is nonfinite.
@@ -224,6 +231,7 @@ pub fn weighted_variance_frequency<T: Float>(data: &[T], weights: &[T]) -> Resul
 /// Here `W = sum w`. Requires nonempty finite data with an exact length; weights must
 /// have the same length, be finite and nonnegative, and have a positive sum.
 /// Does not sort or require scratch storage. Constant data gives exactly zero when defined.
+/// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
 /// # Errors
 /// Returns `InvalidInput` for data first, then weights; `NoValue` if the denominator is
 /// nonpositive (including a single nonzero weight) or the result is nonfinite.

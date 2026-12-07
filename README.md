@@ -6,7 +6,7 @@ A pure Go port of every function is in `go/` (package `stats`, standard library 
 
 ## Status: 0.1 complete, not published
 
-All 25 functions of release 0.1 are written and checked against the oracle fixtures (`PLAN.md`). Nothing is on crates.io; the crate has `publish = false`.
+All 36 functions of release 0.1 are written and checked against the oracle fixtures (`PLAN.md`). Nothing is on crates.io; the crate has `publish = false`.
 
 ## What you can compute
 
@@ -107,9 +107,20 @@ All functions below are re-exported at the [crate root](src/lib.rs). The crate i
 | `mann_whitney` | TestResult: U of first sample, p-value (both dimensionless) | x, y (same U), alternative, method, continuity, scratch (U) | Independent samples; exact or tie-corrected normal approximation. |
 | `wilcoxon` | TestResult: T+, p-value (both dimensionless) | differences (U), zero rule, alternative, method, continuity, scratch (U) | Paired differences; Wilcox, Pratt or Zsplit zeros; T+ for every alternative. |
 | `fisher_exact` | TestResult: sample odds ratio, p-value (both dimensionless) | 2×2 u64 counts (dimensionless), alternative | Fixed margins; zero cells can give an infinite or NaN odds ratio. |
-| `pearson` | Pearson r (dimensionless) | paired x, y (each in its own U) | Coefficient only; no p-value. |
+| `pearson` | Pearson r (dimensionless) | paired x, y (each in its own U) | Coefficient only; see `pearson_test` for a p-value. |
 | `spearman` | Spearman rho (dimensionless) | paired x, y (each in its own U), scratch | Pearson of tie-averaged ranks; scratch needs 3n elements. |
 | `kendall_tau_b` | Kendall tau-b (dimensionless) | paired x, y (each in its own U) | Tie-adjusted coefficient; quadratic pair counting; no scratch. |
+| `kendall_tau_b_merge` | Kendall tau-b (dimensionless) | paired x, y (each in its own U), scratch | Same coefficient in O(n log n); scratch needs 3n elements. |
+| `pearson_test` | TestResult: Pearson r, p-value (both dimensionless) | paired x, y (each in its own U), alternative | Student-t p-value with n − 2 degrees of freedom; n ≥ 3. |
+| `spearman_test` | TestResult: Spearman rho, p-value (both dimensionless) | paired x, y (each in its own U), alternative, scratch | Asymptotic Student-t p-value; scratch needs 3n elements. |
+| `fisher_conditional_odds_ratio` | Conditional maximum-likelihood odds ratio (dimensionless) | 2×2 u64 counts (dimensionless) | Zero or infinity at the support ends; NaN for a zero margin. |
+| `fisher_odds_ratio_interval` | (lower, upper) odds-ratio bounds (dimensionless) | 2×2 u64 counts, confidence (dimensionless), alternative | Exact conditional interval; one-sided bounds for Less or Greater. |
+| `hodges_lehmann_shift` | Two-sample Hodges-Lehmann shift (U) | x, y (same U), scratch (U) | Median of all x[i] − y[j]; scratch needs mn elements. |
+| `weighted_variance_frequency` | Weighted variance (U²) | data (U), frequency weights (dimensionless) | Divides by the sum of weights minus one. |
+| `weighted_variance_reliability` | Weighted variance (U²) | data (U), reliability weights (dimensionless) | Divides by W − Σw²/W. |
+| `weighted_quantile` | Weighted quantile (U) | mutable data (U), mutable weights, p (dimensionless) | Inverted weighted CDF; sorts both slices in place. |
+| `weighted_quantile_sorted` | Weighted quantile (U) | ascending data (U), weights, p (dimensionless) | Checks the sorted input; does not sort. |
+| `weighted_median` | Weighted median (U) | mutable data (U), mutable weights | Weighted quantile at p = 1/2; sorts both slices in place. |
 
 The root also exports `Float`, `Error`, the option enums `QuantileType`, `Bias`, `TieMethod`, `Alternative`, `Method`, `ZeroMethod`, and `TestResult<T> { statistic, p_value }`. `QuantileType::from_number` converts numbers 1–9 to an option; `number` returns the type number. `MAD_NORMAL`, `SN_NORMAL`, `QN_NORMAL` are generated consistency constants; `VERSION` is the package version. See [src/types.rs](src/types.rs).
 
