@@ -15,7 +15,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmstats import _functions
+from pyrmathstats import _functions
 from test_bdd_pyo3_errors import _native
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,7 +32,7 @@ SORTED_NAMES = {"quantile_sorted", "weighted_quantile_sorted"}
 
 # New step: the pyo3 module under test (reuses the loader step of pyo3_errors).
 def _pyo3() -> ModuleType:
-    """Return pyrmstats._native_pyo3."""
+    """Return pyrmathstats._native_pyo3."""
     return _native()
 
 
@@ -181,9 +181,9 @@ def test_no_unsafe_and_no_numpy_crate() -> None:
         assert "numpy" not in text.lower(), path
 
 
-# New step: runs `import pyrmstats` in a fresh interpreter (no step to reuse).
+# New step: runs `import pyrmathstats` in a fresh interpreter (no step to reuse).
 def _import_module_name(*, hide: bool) -> str:
-    """Return the module of pyrmstats.mean, with the pyo3 module hidden or not."""
+    """Return the module of pyrmathstats.mean, with the pyo3 module hidden or not."""
     env = os.environ | {"PYTHONPATH": str(ROOT / "python"), "HIDE_PYO3": "1" if hide else ""}
     out = subprocess.check_output(
         [
@@ -192,13 +192,13 @@ def _import_module_name(*, hide: bool) -> str:
             (
                 "import os, sys\n"
                 "from importlib import util\n"
-                "name, path = 'pyrmstats._native_pyo3', os.environ['RICEMATH_STATS_PYO3_LIB']\n"
+                "name, path = 'pyrmathstats._native_pyo3', os.environ['RICEMATH_STATS_PYO3_LIB']\n"
                 "spec = util.spec_from_file_location(name, path)\n"
                 "sys.modules[name] = util.module_from_spec(spec)\n"
                 "spec.loader.exec_module(sys.modules[name])\n"
                 "if os.environ['HIDE_PYO3']: sys.modules[name] = None\n"
-                "import pyrmstats\n"
-                "print(pyrmstats.mean.__module__, len(pyrmstats.__all__))"
+                "import pyrmathstats\n"
+                "print(pyrmathstats.mean.__module__, len(pyrmathstats.__all__))"
             ),
         ],
         env=env,
@@ -210,14 +210,15 @@ def _import_module_name(*, hide: bool) -> str:
 def test_init_selects_pyo3_then_falls_back_to_ctypes() -> None:
     """Scenario: init selects pyo3 then falls back to ctypes."""
     _pyo3()
-    assert _import_module_name(hide=False) == f"pyrmstats._native_pyo3 {len(CTYPES)}"
-    assert _import_module_name(hide=True) == f"pyrmstats._functions {len(CTYPES)}"
+    assert _import_module_name(hide=False) == f"pyrmathstats._native_pyo3 {len(CTYPES)}"
+    assert _import_module_name(hide=True) == f"pyrmathstats._functions {len(CTYPES)}"
 
 
 def test_stubs_match_the_pyo3_module() -> None:
     """Scenario: stubs match the pyo3 module."""
     module = _pyo3()
-    tree = ast.parse((ROOT / "python" / "pyrmstats" / "__init__.pyi").read_text(encoding="utf-8"))
+    stub = ROOT / "python" / "pyrmathstats" / "__init__.pyi"
+    tree = ast.parse(stub.read_text(encoding="utf-8"))
     stubs = {
         node.name: [a.arg for a in node.args.args]
         for node in tree.body

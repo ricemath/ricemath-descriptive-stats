@@ -1,6 +1,6 @@
-# Platform wheels of the Python package pyrmstats (python/), built with maturin: one abi3 wheel
-# (cp311-abi3) per platform holds the pyo3 module pyrmstats._native_pyo3 and the ctypes layer
-# with the C library in pyrmstats/_lib/. Builds and tests only: there is no publish step and no
+# Platform wheels of the Python package pyrmathstats (python/), built with maturin: one abi3 wheel
+# (cp311-abi3) per platform holds the pyo3 module pyrmathstats._native_pyo3 and the ctypes layer
+# with the C library in pyrmathstats/_lib/. Builds and tests only: there is no publish step and no
 # secret. Wheels are kept as workflow artifacts.
 name: wheels
 
@@ -42,13 +42,13 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      # The ctypes layer: the C library of capi/ goes into pyrmstats/_lib/ before maturin runs.
-      - name: C library into pyrmstats/_lib
+      # The ctypes layer: the C library of capi/ goes into pyrmathstats/_lib/ before maturin runs.
+      - name: C library into pyrmathstats/_lib
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-descriptive-stats-capi
-          mkdir -p python/pyrmstats/_lib
-          cp "target/release/${{ matrix.library }}" python/pyrmstats/_lib/
+          mkdir -p python/pyrmathstats/_lib
+          cp "target/release/${{ matrix.library }}" python/pyrmathstats/_lib/
           cp LICENSE-MIT LICENSE-APACHE python/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:

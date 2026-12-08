@@ -178,7 +178,7 @@ The gate replays the fixtures, compares the report, and runs the tests with defa
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmstats`). Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathstats`). It uses standard-library `ctypes` to call all 36 functions of the C library in both precisions. Its PyPI package is `pyrmathstats` (platform wheels with the C library inside). Status: complete, not yet published. Setup, API details, threads and a checked example are in [docs/python.md](docs/python.md).
 
 ### C
 

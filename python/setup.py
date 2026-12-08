@@ -1,4 +1,4 @@
-"""Build the pyrmstats platform wheel with the C library of capi/ inside pyrmstats/_lib/."""
+"""Build the pyrmathstats platform wheel with the C library of capi/ inside pyrmathstats/_lib/."""
 
 import os
 import shutil
@@ -43,7 +43,7 @@ class BuildWithLibrary(build_py):
         self.spawn([*command, "--manifest-path", manifest])
         target = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / target / "release" if target else ROOT / "target" / "release"
-        destination = Path(self.build_lib) / "pyrmstats" / "_lib"
+        destination = Path(self.build_lib) / "pyrmathstats" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(release / library_name(), destination / library_name())
 

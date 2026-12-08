@@ -10,8 +10,8 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmstats import _errors
-from pyrmstats._native import ErrorDetail
+from pyrmathstats import _errors
+from pyrmathstats._native import ErrorDetail
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "pyo3"
@@ -21,17 +21,17 @@ NAMES += ["PanicError", "UnknownError"]
 
 # New step: loads the built cdylib under its module name (no step to reuse in this repository).
 def _native() -> ModuleType:
-    """Import pyrmstats._native_pyo3 from the library that the gate built."""
-    if "pyrmstats._native_pyo3" in sys.modules:
-        return sys.modules["pyrmstats._native_pyo3"]
+    """Import pyrmathstats._native_pyo3 from the library that the gate built."""
+    if "pyrmathstats._native_pyo3" in sys.modules:
+        return sys.modules["pyrmathstats._native_pyo3"]
     path = os.environ.get("RICEMATH_STATS_PYO3_LIB")
     if path is None:
         pytest.skip("RICEMATH_STATS_PYO3_LIB is not set (tools/gate.sh sets it)")
-    spec = importlib.util.spec_from_file_location("pyrmstats._native_pyo3", path)
+    spec = importlib.util.spec_from_file_location("pyrmathstats._native_pyo3", path)
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    sys.modules["pyrmstats._native_pyo3"] = module
+    sys.modules["pyrmathstats._native_pyo3"] = module
     spec.loader.exec_module(module)
     return module
 
@@ -61,7 +61,7 @@ def test_root_workspace_excludes_the_pyo3_package() -> None:
     # the root workspace without the pyo3 package.
     lock = tomllib.loads((ROOT / "Cargo.lock").read_text(encoding="utf-8"))
     names = {package["name"] for package in lock["package"]}
-    assert "pyrmstats-pyo3" not in names
+    assert "pyrmathstats-pyo3" not in names
     assert "pyo3" not in names
 
 
@@ -84,8 +84,8 @@ def test_pyo3_package_manifest_is_pinned_and_linted() -> None:
 def test_native_pyo3_module_imports() -> None:
     """Scenario: native pyo3 module imports."""
     native = _native()
-    assert native.__name__ == "pyrmstats._native_pyo3"
-    assert importlib.import_module("pyrmstats._native_pyo3") is native
+    assert native.__name__ == "pyrmathstats._native_pyo3"
+    assert importlib.import_module("pyrmathstats._native_pyo3") is native
     public = sorted(n for n in vars(native) if n.endswith("Error") and not n.startswith("_"))
     assert public == sorted(NAMES)
 

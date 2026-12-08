@@ -6,7 +6,7 @@ import re
 import zipfile
 from pathlib import Path
 
-import pyrmstats
+import pyrmathstats
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,31 +30,31 @@ def wheel() -> Path:
 
 
 def test_installed_wheel_uses_the_pyo3_module() -> None:
-    """Given the installed wheel, when pyrmstats is imported, then _native_pyo3 is in use."""
+    """Given the installed wheel, when pyrmathstats is imported, then _native_pyo3 is in use."""
     wheel()
-    native = importlib.import_module("pyrmstats._native_pyo3")
-    assert native.__name__ == "pyrmstats._native_pyo3"
-    assert "wheel-venv" in pyrmstats.__file__
-    assert Path(native.__file__).parent == Path(pyrmstats.__file__).parent
-    assert pyrmstats.mean is native.mean
-    assert pyrmstats.StatsError is native.StatsError
+    native = importlib.import_module("pyrmathstats._native_pyo3")
+    assert native.__name__ == "pyrmathstats._native_pyo3"
+    assert "wheel-venv" in pyrmathstats.__file__
+    assert Path(native.__file__).parent == Path(pyrmathstats.__file__).parent
+    assert pyrmathstats.mean is native.mean
+    assert pyrmathstats.StatsError is native.StatsError
 
 
 def test_wheel_holds_both_layers() -> None:
     """Given the wheel, when its file list is read, then it holds both layers and is abi3."""
     path = wheel()
-    assert re.fullmatch(r"pyrmstats-0\.1\.0-cp311-abi3-[^-]+\.whl", path.name), path.name
+    assert re.fullmatch(r"pyrmathstats-0\.1\.0-cp311-abi3-[^-]+\.whl", path.name), path.name
     with zipfile.ZipFile(path) as archive:
         names = set(archive.namelist())
-        tags = archive.read("pyrmstats-0.1.0.dist-info/WHEEL").decode()
-    assert "pyrmstats/_native_pyo3.abi3.so" in names, sorted(names)
+        tags = archive.read("pyrmathstats-0.1.0.dist-info/WHEEL").decode()
+    assert "pyrmathstats/_native_pyo3.abi3.so" in names, sorted(names)
     for layer in (
         "_functions.py",
         "_native.py",
         "_errors.py",
         "_lib/libricemath_descriptive_stats_capi.so",
     ):
-        assert "pyrmstats/" + layer in names, layer
+        assert "pyrmathstats/" + layer in names, layer
     assert "Tag: cp311-abi3-" in tags
 
 
@@ -73,7 +73,7 @@ def test_wheel_workflow_builds_without_publish() -> None:
 def test_docs_describe_the_compiled_module() -> None:
     """Given docs/python.md, when it is read, then it names the compiled module and overhead."""
     text = (ROOT / "docs" / "python.md").read_text()
-    assert "pyrmstats._native_pyo3" in text
+    assert "pyrmathstats._native_pyo3" in text
     assert "the wheel uses the compiled module" in text.lower()
     assert re.search(r"call overhead", text, re.IGNORECASE)
     assert "ctypes" in text
