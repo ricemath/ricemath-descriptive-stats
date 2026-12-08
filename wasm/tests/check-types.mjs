@@ -22,6 +22,7 @@ const m = await wrapper.load(await readFile(process.argv[2]));
 assert.deepEqual(declared, set(Object.keys(m.f64)), "Functions differs from the members of f64");
 assert.deepEqual(set(Object.keys(m.f32)), set(Object.keys(m.f64)), "f32 and f64 members differ");
 
-assert.equal(pkg.private, true, "package.json must be private");
+assert.equal(pkg.private, undefined, "package.json must not be private: it is the npm package @ricemath/stats");
+assert.equal(pkg.publishConfig?.access, "public", "package.json must publish with public access");
 for (const key of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) assert.equal(pkg[key], undefined, `package.json has ${key}`);
 console.log(`types check: ${jsNames.length} value exports, ${declared.length} members declared`);
