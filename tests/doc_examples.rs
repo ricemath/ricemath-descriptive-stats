@@ -45,8 +45,9 @@ fn readme_sections_and_example_match() {
     let mut remaining = readme;
     for heading in [
         "# ricemath-descriptive-stats",
-        "## What you can compute",
-        "## Install and compute sample statistics",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Function index",
         "## Handle errors and choose a float type",
         "## Accuracy and validation",
