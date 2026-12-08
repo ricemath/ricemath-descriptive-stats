@@ -30,6 +30,10 @@ Homepage = "https://github.com/ricemath/ricemath-descriptive-stats"
 Documentation = "https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-descriptive-stats"
 Issues = "https://github.com/ricemath/ricemath-descriptive-stats/issues"
+Install = "https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 bindings = "pyo3"
