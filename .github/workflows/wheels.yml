@@ -1,12 +1,12 @@
-# Platform wheels of the Python package pyrmathstats (python/), built with maturin: one abi3 wheel
-# (cp311-abi3) per platform holds the pyo3 module pyrmathstats._native_pyo3 and the ctypes layer
-# with the C library in pyrmathstats/_lib/. Builds and tests only: there is no publish step and no
-# secret. Wheels are kept as workflow artifacts.
+# Builds the platform wheels of the Python package pyrmathstats (python/), built with maturin: one
+# abi3 wheel (cp311-abi3) per platform holds the pyo3 module pyrmathstats._native_pyo3 and the ctypes
+# layer with the C library in pyrmathstats/_lib/. It builds the wheels and publishes them on a
+# py-v* tag, to PyPI by trusted publishing (no token, no secret). Wheels are kept as workflow artifacts.
 name: wheels
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 
 permissions:
@@ -71,3 +71,48 @@ jobs:
         with:
           name: wheels-${{ matrix.os }}-${{ matrix.target }}
           path: wheelhouse/*.whl
+
+  # Publishes the wheels of a py-v* tag to PyPI by trusted publishing (the OIDC permission is set here only).
+  publish:
+    name: publish pyrmathstats to PyPI
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathstats
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      # The tag py-v<version> must name the version of python/pyproject.toml.
+      - name: Check the version against the tag
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' python/pyproject.toml | head -n 1)
+          tag="${GITHUB_REF_NAME#py-v}"
+          if [ "$version" != "$tag" ]; then
+            echo "version $version of python/pyproject.toml is not the tag version $tag" >&2
+            exit 1
+          fi
+      - name: Check the file names
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/*)
+          [ "${#files[@]}" -gt 0 ] || { echo "no files in dist" >&2; exit 1; }
+          for f in "${files[@]}"; do
+            case "$(basename "$f")" in
+              pyrmathstats-*) ;;
+              *) echo "$f does not start with pyrmathstats-" >&2; exit 1 ;;
+            esac
+          done
+      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        with:
+          packages-dir: dist
