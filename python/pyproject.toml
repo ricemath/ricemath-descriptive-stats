@@ -6,27 +6,11 @@ build-backend = "maturin"
 [project]
 name = "pyrmathstats"
 version = "0.1.0"
-description = "Rust statistics (quantiles, moments, robust estimators, rank tests, Fisher exact test, correlations) through the C library."
+description = "Descriptive statistics for Python: quantiles, moments, robust estimators, rank tests and correlations."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
-readme = { content-type = "text/markdown", text = """
-# pyrmathstats
-
-Python package of the Rust statistics library ricemath-descriptive-stats. It calls the C library of the
-repository through the compiled pyo3 module `pyrmathstats._native_pyo3`; the abi3 platform wheel
-also holds the `ctypes` layer and the C library in `pyrmathstats/_lib/`.
-
-```sh
-pip install pyrmathstats
-```
-
-```python
-import pyrmathstats as stats
-```
-
-Documentation: https://github.com/ricemath/ricemath-descriptive-stats-rust/blob/HEAD/docs/python.md
-""" }
+readme = "README.md"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -42,7 +26,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-descriptive-stats-rust"
+Homepage = "https://github.com/ricemath/ricemath-descriptive-stats"
+Documentation = "https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-descriptive-stats"
+Issues = "https://github.com/ricemath/ricemath-descriptive-stats/issues"
 
 [tool.maturin]
 bindings = "pyo3"

@@ -2,7 +2,7 @@
 
 ## Status
 
-The `pyrmathstats` package in [python/](../python/) is not published yet. The PyPI
+The `pyrmathstats` package is in [python/](../python/). The PyPI
 name is `pyrmathstats`. The wheel uses the compiled module `pyrmathstats._native_pyo3`
 (pyo3, built by maturin as one abi3 wheel for CPython 3.11 and later per platform);
 it also holds the `ctypes` layer and the C library in `pyrmathstats/_lib/`, which
@@ -10,6 +10,35 @@ it also holds the `ctypes` layer and the C library in `pyrmathstats/_lib/`, whic
 an unsuffixed binary64 function and a binary32 `_f32` twin: 72 public functions.
 The package and its example use the Python standard library only. The test suite
 uses pytest; the gate also checks Python code with ruff when available.
+
+## Install
+
+```sh
+pip install pyrmathstats
+```
+
+```python
+import pyrmathstats
+```
+
+Python 3.11 or later is required (`requires-python = ">=3.11"` in `python/pyproject.toml`).
+Each wheel is one abi3 file for one platform. The workflow `.github/workflows/wheels.yml`
+builds wheels for Linux (x86_64 and aarch64), macOS (x86_64 and aarch64) and Windows (x64).
+The wheel has no runtime dependency (`dependencies = []`).
+
+An installed wheel imports its own `pyrmathstats/_native_pyo3` module. The `ctypes`
+layer loads the library in this search order: `RICEMATH_STATS_LIB`, then `_lib/`
+next to `_native.py`, then the repository's `target/release/`.
+
+### Build from source
+
+To build the wheel from a checkout, do these steps:
+
+1. Run `cargo build --release -p ricemath-descriptive-stats-capi`.
+2. Copy the C library from `target/release/` into `python/pyrmathstats/_lib/`.
+3. In `python/`, run `maturin build --release --out ../target/wheels`.
+
+The script `tools/gate.sh` does these steps.
 
 ## Compiled module
 
@@ -26,24 +55,6 @@ Call overhead, ctypes vs pyo3: a `ctypes` call converts each list into a C array
 and fills an error detail struct in Python; a pyo3 call reads the buffer and
 releases the GIL in compiled code. CALL_OVERHEAD_NOTE Explicit prototypes specify argument and result
 types. Type stubs and runtime signatures describe the Python arguments.
-
-## Install
-
-```sh
-pip install pyrmathstats
-```
-
-```python
-import pyrmathstats
-```
-
-An installed wheel imports its own `pyrmathstats/_native_pyo3` module. The `ctypes`
-layer loads the library in this search order: `RICEMATH_STATS_LIB`, then `_lib/`
-next to `_native.py`, then the repository's `target/release/`. To build the wheel
-from a checkout, first copy the C library of `cargo build --release -p
-ricemath-descriptive-stats-capi` into `python/pyrmathstats/_lib/`, then run
-`maturin build --release --out ../target/wheels` in `python/`
-(`tools/gate.sh` does both steps).
 
 ## Setup
 
