@@ -1,8 +1,45 @@
 # Python
 
+## Install
+
+```sh
+pip install pyrmathstats
+```
+
+```python
+import pyrmathstats
+```
+
+The package supports CPython 3.11 and later.
+The wheels are for Linux (x86_64 and aarch64), macOS 11.0 and later (x86_64 and aarch64) and Windows (x64).
+A wheel has no runtime dependency.
+
+An installed wheel imports its own `pyrmathstats/_native_pyo3` module.
+The `ctypes` layer searches for the library in this order:
+
+1. `RICEMATH_STATS_LIB`.
+2. `_lib/` next to `_native.py`.
+3. `target/release/` of the repository.
+
+### Build from source
+
+You need Rust and maturin. On Linux, run these commands from the repository root.
+
+```sh
+cargo build --release -p ricemath-descriptive-stats-capi
+mkdir -p python/pyrmathstats/_lib
+cp target/release/libricemath_descriptive_stats_capi.so python/pyrmathstats/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+cd python
+maturin build --release --out ../target/wheels
+```
+
+On macOS, copy `libricemath_descriptive_stats_capi.dylib`.
+On Windows, copy `ricemath_descriptive_stats_capi.dll`.
+
 ## Status
 
-The `pyrmathstats` package in [python/](../python/) is not published yet. The PyPI
+The `pyrmathstats` package is in [python/](../python/). The PyPI
 name is `pyrmathstats`. The wheel uses the compiled module `pyrmathstats._native_pyo3`
 (pyo3, built by maturin as one abi3 wheel for CPython 3.11 and later per platform);
 it also holds the `ctypes` layer and the C library in `pyrmathstats/_lib/`, which
@@ -26,24 +63,6 @@ Call overhead, ctypes vs pyo3: a `ctypes` call converts each list into a C array
 and fills an error detail struct in Python; a pyo3 call reads the buffer and
 releases the GIL in compiled code. CALL_OVERHEAD_NOTE Explicit prototypes specify argument and result
 types. Type stubs and runtime signatures describe the Python arguments.
-
-## Install
-
-```sh
-pip install pyrmathstats
-```
-
-```python
-import pyrmathstats
-```
-
-An installed wheel imports its own `pyrmathstats/_native_pyo3` module. The `ctypes`
-layer loads the library in this search order: `RICEMATH_STATS_LIB`, then `_lib/`
-next to `_native.py`, then the repository's `target/release/`. To build the wheel
-from a checkout, first copy the C library of `cargo build --release -p
-ricemath-descriptive-stats-capi` into `python/pyrmathstats/_lib/`, then run
-`maturin build --release --out ../target/wheels` in `python/`
-(`tools/gate.sh` does both steps).
 
 ## Setup
 
