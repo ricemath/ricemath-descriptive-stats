@@ -22,7 +22,7 @@ def job_block(text, name):
     for index, line in enumerate(lines):
         if line == f"  {name}:":
             start = index
-        elif start is not None and re.match(r"^  [A-Za-z0-9_-]+:$", line):
+        elif start is not None and re.match(r"^  (#|[A-Za-z0-9_-]+:)", line):
             return lines[start:index]
     if start is None:
         return None
@@ -61,7 +61,10 @@ def check(text):
     if text.count("id-token: write") != 1 or "id-token: write" not in body:
         fail("id-token: write must appear only in job publish")
     for line in lines:
-        if line.strip().startswith("uses:") and not PIN.match(line.strip()):
+        stripped = line.strip()
+        if stripped.startswith("- "):
+            stripped = stripped[2:].strip()
+        if stripped.startswith("uses:") and not PIN.match(stripped):
             fail(f"action is not pinned by a 40-hex commit with a version comment: {line}")
 
 
