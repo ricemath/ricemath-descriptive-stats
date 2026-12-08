@@ -104,6 +104,9 @@ check_workflow_action_pins() {
 step "workflow actions are pinned by full commit hash"
 check_workflow_action_pins
 
+step "PyPI publish job of wheels.yml (standard-library check)"
+python3 -I tools/check_pypi_publish.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 # release-check: start
 python3 -I - <<'PY'
@@ -239,6 +242,10 @@ JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | 
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 for f in $JS_FILES; do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -353,20 +360,20 @@ step "Python: wheel build with maturin (pyo3 abi3), install and replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
 {
   WHEEL_ROOT=$PWD
-  rm -rf target/wheels target/wheel-venv python/pyrmstats/_lib
-  # The ctypes layer: the C library of capi/ goes into pyrmstats/_lib/ (ignored by git).
-  mkdir -p python/pyrmstats/_lib
-  cp target/release/libricemath_descriptive_stats_capi.so python/pyrmstats/_lib/
+  rm -rf target/wheels target/wheel-venv python/pyrmathstats/_lib
+  # The ctypes layer: the C library of capi/ goes into pyrmathstats/_lib/ (ignored by git).
+  mkdir -p python/pyrmathstats/_lib
+  cp target/release/libricemath_descriptive_stats_capi.so python/pyrmathstats/_lib/
   for licence in LICENSE-MIT LICENSE-APACHE; do cp "$licence" python/; done
   # Run in python/: maturin reads [tool.maturin] of python/pyproject.toml.
   (cd python && CARGO_NET_OFFLINE=true nice -n 10 maturin build -q --release --offline --locked $J \
     --compatibility linux --interpreter python3 --out ../target/wheels)
-  rm -rf python/pyrmstats/_lib
+  rm -rf python/pyrmathstats/_lib
   mapfile -t WHEELS < <(find target/wheels -type f)
   [ "${#WHEELS[@]}" -eq 1 ] || fail "wheel step: expected one wheel, found ${#WHEELS[@]}: ${WHEELS[*]}"
   case "${WHEELS[0]##*/}" in
-    pyrmstats-0.1.0-cp311-abi3-*.whl) echo "wheel: ${WHEELS[0]} is an abi3 platform wheel" ;;
-    *) fail "wheel step: ${WHEELS[0]} is not pyrmstats-0.1.0-cp311-abi3-<platform>.whl" ;;
+    pyrmathstats-0.1.0-cp311-abi3-*.whl) echo "wheel: ${WHEELS[0]} is an abi3 platform wheel" ;;
+    *) fail "wheel step: ${WHEELS[0]} is not pyrmathstats-0.1.0-cp311-abi3-<platform>.whl" ;;
   esac
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"

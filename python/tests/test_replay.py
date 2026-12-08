@@ -8,7 +8,7 @@ from dataclasses import astuple, dataclass, is_dataclass
 from pathlib import Path
 from types import ModuleType
 
-import pyrmstats as stats
+import pyrmathstats as stats
 import pytest
 from test_bdd_pyo3_errors import _native
 

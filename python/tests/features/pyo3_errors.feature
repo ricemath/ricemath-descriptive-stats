@@ -1,4 +1,4 @@
-Feature: pyo3 package and exception classes equal to pyrmstats._errors
+Feature: pyo3 package and exception classes equal to pyrmathstats._errors
   The step module is python/tests/test_bdd_pyo3_errors.py. pytest-bdd is not installed on the
   build machine, so each scenario is one pytest test named after it.
 
@@ -14,11 +14,11 @@ Feature: pyo3 package and exception classes equal to pyrmstats._errors
 
   Scenario: native pyo3 module imports
     Given the pyo3 package built
-    When pyrmstats._native_pyo3 is imported
+    When pyrmathstats._native_pyo3 is imported
     Then the import succeeds
 
   Scenario: pyo3 exception classes match the ctypes error classes
-    Given python/pyrmstats/_errors.py and the pyo3 module
+    Given python/pyrmathstats/_errors.py and the pyo3 module
     When each exception class is compared
     Then the name, the base classes, the field names and the status number are equal
 

@@ -1,32 +1,16 @@
 [build-system]
-# maturin builds the pyo3 module pyrmstats._native_pyo3 (python/pyo3/) into an abi3 wheel.
+# maturin builds the pyo3 module pyrmathstats._native_pyo3 (python/pyo3/) into an abi3 wheel.
 requires = ["maturin>=1.8,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmstats"
+name = "pyrmathstats"
 version = "0.1.0"
-description = "Rust statistics (quantiles, moments, robust estimators, rank tests, Fisher exact test, correlations) through the C library."
+description = "Descriptive statistics for Python: quantiles, moments, robust estimators, rank tests and correlations."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
-readme = { content-type = "text/markdown", text = """
-# pyrmstats
-
-Python package of the Rust statistics library ricemath-descriptive-stats. It calls the C library of the
-repository through the compiled pyo3 module `pyrmstats._native_pyo3`; the abi3 platform wheel
-also holds the `ctypes` layer and the C library in `pyrmstats/_lib/`.
-
-```sh
-pip install pyrmstats
-```
-
-```python
-import pyrmstats as stats
-```
-
-Documentation: https://github.com/ricemath/ricemath-descriptive-stats-rust/blob/HEAD/docs/python.md
-""" }
+readme = "README.md"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -42,17 +26,20 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-descriptive-stats-rust"
+Homepage = "https://github.com/ricemath/ricemath-descriptive-stats"
+Documentation = "https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-descriptive-stats"
+Issues = "https://github.com/ricemath/ricemath-descriptive-stats/issues"
 
 [tool.maturin]
 bindings = "pyo3"
-module-name = "pyrmstats._native_pyo3"
+module-name = "pyrmathstats._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmstats"]
-# The C library of capi/ for the ctypes layer; the build copies it into pyrmstats/_lib/ first.
+python-packages = ["pyrmathstats"]
+# The C library of capi/ for the ctypes layer; the build copies it into pyrmathstats/_lib/ first.
 include = [
-    { path = "pyrmstats/_lib/*", format = "wheel" },
-    { path = "pyrmstats/py.typed", format = "wheel" },
-    { path = "pyrmstats/__init__.pyi", format = "wheel" },
+    { path = "pyrmathstats/_lib/*", format = "wheel" },
+    { path = "pyrmathstats/py.typed", format = "wheel" },
+    { path = "pyrmathstats/__init__.pyi", format = "wheel" },
 ]

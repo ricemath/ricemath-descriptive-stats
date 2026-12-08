@@ -1,4 +1,4 @@
-//! The native module `pyrmstats._native_pyo3`: the exception classes of `pyrmstats._errors`
+//! The native module `pyrmathstats._native_pyo3`: the exception classes of `pyrmathstats._errors`
 //! (names, bases, fields and status numbers), and the map from a core [`Error`] to the class that
 //! the ctypes layer raises for the same C status; every public function of the ctypes package
 //! (module `functions`). The two functions with a leading underscore are private test hooks.
@@ -159,7 +159,7 @@ fn make_class<'py>(
 ) -> PyResult<Bound<'py, PyAny>> {
     let py = module.py();
     let namespace = PyDict::new(py);
-    namespace.set_item("__module__", "pyrmstats._native_pyo3")?;
+    namespace.set_item("__module__", "pyrmathstats._native_pyo3")?;
     namespace.set_item("__doc__", doc)?;
     let class = py
         .import("builtins")?
@@ -169,7 +169,7 @@ fn make_class<'py>(
     Ok(class)
 }
 
-/// The module `pyrmstats._native_pyo3`.
+/// The module `pyrmathstats._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
