@@ -1,36 +1,37 @@
 # ricemath-descriptive-stats
 
-Rust statistics for engineers and scientists: compute Hyndman-Fan sample quantiles, moments, robust location and scale, Mann-Whitney U, Wilcoxon signed-rank and Fisher exact tests, and Pearson, Spearman and Kendall correlations.
+This crate calculates descriptive statistics for engineers and scientists who write Rust.
+It gives Hyndman-Fan sample quantiles, moments, robust location and robust scale.
+It also gives Mann-Whitney U, Wilcoxon signed-rank and Fisher exact tests, and Pearson, Spearman and Kendall correlations.
+The formulas come from the mathematical definitions, and exact or high-precision reference values check them.
 
-A pure Go port of every function is in `go/` (package `stats`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+- `no_std`: the crate works without the standard library when you disable the `std` feature.
+- No allocation: you give the scratch buffers.
+- No unsafe code (`#![forbid(unsafe_code)]`).
+- `f32` and `f64`: each function accepts the two float types.
+- Same bits on every platform: all transcendental math goes through `libm`.
+- One dependency: `libm`.
 
-## Status: 0.1 complete, not published
+## Install
 
-All 36 functions of release 0.1 are written and checked against the oracle fixtures (`PLAN.md`). Nothing is on crates.io; the crate has `publish = false`.
-
-## What you can compute
-
-- [Sort samples, find medians and rank ties](docs/guide/sort-median-and-rank-ties.md).
-- [Compute percentiles and interquartile ranges with Hyndman-Fan quantiles](docs/guide/hyndman-fan-quantiles.md).
-- [Compute means, variances, skewness and excess kurtosis](docs/guide/mean-variance-and-moments.md), including weighted means and variances.
-- [Estimate robust location with trimmed means, winsorized means and Hodges-Lehmann](docs/guide/robust-location-estimators.md).
-- [Estimate robust scale with MAD and Rousseeuw-Croux Sn and Qn](docs/guide/median-absolute-deviation-sn-qn.md).
-- [Compare samples with Mann-Whitney U and Wilcoxon signed-rank tests](docs/guide/mann-whitney-and-wilcoxon-tests.md).
-- [Test contingency tables with Fisher's exact test](docs/guide/fisher-exact-test.md).
-- [Compute Pearson, Spearman and Kendall tau-b correlations](docs/guide/pearson-spearman-kendall-correlations.md).
-
-See the [guide index](docs/guide/index.md) to find the page for a question. For current API details, see the function index below and the [specifications](spec/).
-
-## Install and compute sample statistics
-
-The package is `ricemath-descriptive-stats`, imported as `ricemath_descriptive_stats`. The current version is `0.1.0`; it is unpublished and publishing is disabled. Until a registry release exists, add a local dependency in your application's `Cargo.toml`, adjusting the path to your checkout:
-
-```toml
-[dependencies]
-ricemath-descriptive-stats = { path = "../ricemath-descriptive-stats" }
+```sh
+cargo add ricemath-descriptive-stats
 ```
 
-Compute a mean, sample variance, median and upper quartile. The example returns `Result<(), ricemath_descriptive_stats::Error>`; the `?` operator propagates input errors. Median and quantile sort the caller's slice in place.
+Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+
+```toml
+ricemath-descriptive-stats = "0.1"
+```
+
+For `no_std`, use `ricemath-descriptive-stats = { version = "0.1", default-features = false }`.
+The import name is `ricemath_descriptive_stats`.
+
+## Example
+
+This example calculates a mean, a sample variance, a median and an upper quartile.
+It returns `Result<(), ricemath_descriptive_stats::Error>`, and the `?` operator passes input errors to the caller.
+`median` and `quantile` sort the slice of the caller in place.
 
 ```rust
 use ricemath_descriptive_stats::{Bias, QuantileType, mean, median, quantile, variance};
@@ -45,11 +46,25 @@ assert!(sample_variance > 0.0 && upper_quartile >= center);
 Ok(())
 ```
 
-The block runs as `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs).
+The test `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs) runs this block.
+
+## What you can calculate
+
+- [Sort samples, find medians and rank ties](docs/guide/sort-median-and-rank-ties.md).
+- [Calculate percentiles and interquartile ranges with Hyndman-Fan quantiles](docs/guide/hyndman-fan-quantiles.md).
+- [Calculate means, variances, skewness and excess kurtosis](docs/guide/mean-variance-and-moments.md), also weighted means and variances.
+- [Estimate robust location with trimmed means, winsorized means and Hodges-Lehmann](docs/guide/robust-location-estimators.md).
+- [Estimate robust scale with MAD and Rousseeuw-Croux Sn and Qn](docs/guide/median-absolute-deviation-sn-qn.md).
+- [Compare samples with Mann-Whitney U and Wilcoxon signed-rank tests](docs/guide/mann-whitney-and-wilcoxon-tests.md).
+- [Test contingency tables with Fisher's exact test](docs/guide/fisher-exact-test.md).
+- [Calculate Pearson, Spearman and Kendall tau-b correlations](docs/guide/pearson-spearman-kendall-correlations.md).
+
+The [guide index](docs/guide/index.md) shows the page for each question.
+For API details, see the function index below and the [specifications](spec/).
 
 ## Validated ranges and errors
 
-Largest error is in units of `eps * scale` (`docs/validation-report.json`), f64 / f32.
+The largest error is in units of `eps * scale` (`docs/validation-report.json`), f64 / f32.
 
 | Function | Gives | Stated range | Largest error f64 / f32 |
 |---|---|---|---|
@@ -81,7 +96,10 @@ Largest error is in units of `eps * scale` (`docs/validation-report.json`), f64 
 
 ## Function index
 
-All functions below are re-exported at the [crate root](src/lib.rs). The crate is unit-neutral: `U` below means the physical unit of your data, such as seconds; `U²` means its square. Ranks, probabilities, proportions, weights and correlations are dimensionless. `n` is the sample length. All functions return `Result<_, Error>`; `()` means no returned quantity.
+The [crate root](src/lib.rs) re-exports all the functions below.
+The crate has no units: `U` is the physical unit of your data, for example seconds, and `U²` is its square.
+Ranks, probabilities, proportions, weights and correlations have no dimension. `n` is the sample length.
+All functions return `Result<_, Error>`. `()` means that the function returns no quantity.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -122,50 +140,78 @@ All functions below are re-exported at the [crate root](src/lib.rs). The crate i
 | `weighted_quantile_sorted` | Weighted quantile (U) | ascending data (U), weights, p (dimensionless) | Checks the sorted input; does not sort. |
 | `weighted_median` | Weighted median (U) | mutable data (U), mutable weights | Weighted quantile at p = 1/2; sorts both slices in place. |
 
-The root also exports `Float`, `Error`, the option enums `QuantileType`, `Bias`, `TieMethod`, `Alternative`, `Method`, `ZeroMethod`, and `TestResult<T> { statistic, p_value }`. `QuantileType::from_number` converts numbers 1–9 to an option; `number` returns the type number. `MAD_NORMAL`, `SN_NORMAL`, `QN_NORMAL` are generated consistency constants; `VERSION` is the package version. See [src/types.rs](src/types.rs).
+The root also exports `Float`, `Error`, the option enums `QuantileType`, `Bias`, `TieMethod`, `Alternative`, `Method`, `ZeroMethod`, and `TestResult<T> { statistic, p_value }`.
+`QuantileType::from_number` changes a number 1–9 to an option, and `number` gives the type number.
+`MAD_NORMAL`, `SN_NORMAL` and `QN_NORMAL` are generated consistency constants. `VERSION` is the package version. See [src/types.rs](src/types.rs).
 
 ## Handle errors and choose a float type
 
-`Error` is a non-exhaustive enum implementing Display and core::error::Error. `InvalidInput { name, reason }` identifies the bad argument; `NoValue { reason }` means valid inputs have no finite result. Inputs are checked in signature order; callers should handle an additional enum variant in a wildcard match.
+`Error` is a non-exhaustive enum. It implements Display and core::error::Error.
+`InvalidInput { name, reason }` names the bad argument. `NoValue { reason }` means that valid inputs have no finite result.
+The functions check the inputs in signature order. Add a wildcard match arm for new enum variants.
 
-- Every data value must be finite. NaN and infinity give InvalidInput named data, x, y or weights. Lengths must be exactly countable in the float type. Most functions need nonempty data; sort_values permits empty input.
-- Corrected variance, skewness and kurtosis need at least 2, 3 and 4 values respectively. Sn, Qn and correlations need at least 2. Correlation pairs and data/weights must have matching lengths.
-- Quantile p must be finite in [0, 1]; cut proportions must be finite in [0, 1/2). Quantile_sorted requires ascending input. Weights must be finite, nonnegative and have positive sum.
-- Short scratch, order or out slices give InvalidInput with that buffer's name. No function allocates. Exact Mann-Whitney needs max(m + n, floor(mn/2) + 1) scratch elements. Exact Wilcoxon needs max(n, floor(r(r + 1)/4) + 1), where r excludes zeros only for Wilcox; normal approximations need m + n and n respectively.
-- Exact Mann-Whitney rejects pooled ties and counts C(m + n, m) above 2^(MANTISSA_DIGITS − 2). Exact Wilcoxon rejects ranked zeros, tied magnitudes and r >= MANTISSA_DIGITS. These return InvalidInput named method; there is no automatic method selection. Fisher rejects overflowing totals or totals >= 2^MANTISSA_DIGITS, named table.
-- Zero spread gives NoValue for skewness, kurtosis and correlations; zero normal-approximation variance or Wilcox discarding all values also gives NoValue. A computed result outside the finite type range gives NoValue. Fisher's odds ratio is an explicit exception: it can be infinite or NaN while its p-value is defined.
+- Each data value must be finite. NaN and infinity give InvalidInput named data, x, y or weights. Lengths must be exactly countable in the float type. Most functions need nonempty data; sort_values accepts empty input.
+- Corrected variance, skewness and kurtosis need at least 2, 3 and 4 values. Sn, Qn and correlations need at least 2. Correlation pairs and data/weights must have the same lengths.
+- Quantile p must be finite in [0, 1]. Cut proportions must be finite in [0, 1/2). Quantile_sorted needs ascending input. Weights must be finite and nonnegative, with a positive sum.
+- A short scratch, order or out slice gives InvalidInput with the name of that buffer. No function allocates. Exact Mann-Whitney needs max(m + n, floor(mn/2) + 1) scratch elements. Exact Wilcoxon needs max(n, floor(r(r + 1)/4) + 1); r excludes zeros only for Wilcox. The normal approximations need m + n and n.
+- Exact Mann-Whitney rejects pooled ties and counts C(m + n, m) above 2^(MANTISSA_DIGITS − 2). Exact Wilcoxon rejects ranked zeros, tied magnitudes and r >= MANTISSA_DIGITS. These errors are InvalidInput named method. The crate does not select a method automatically. Fisher rejects totals that overflow or are >= 2^MANTISSA_DIGITS, named table.
+- Zero spread gives NoValue for skewness, kurtosis and correlations. A zero normal-approximation variance gives NoValue. Wilcox gives NoValue when it discards all values. A result outside the finite type range gives NoValue. Exception: the Fisher odds ratio can be infinite or NaN, but its p-value is defined.
 
-Use f32 or f64 literals to select the sealed Float implementation, as the quick start selects f64. The same APIs support f32 with different count and precision limits. Disable default features with `default-features = false` in the dependency to build with no_std. The crate uses libm for transcendental math and caller-owned buffers for storage.
+Use f32 or f64 literals to select the sealed Float implementation. The example above selects f64.
+The same API supports f32, with different count and precision limits.
+For no_std, set `default-features = false` in the dependency. The crate uses libm for transcendental math and buffers of the caller for storage.
 
-Hyndman-Fan types 1–3 and trimmed/winsorized cut counts use the exact product of the binary p and n; results can differ from numpy/scipy at jumps. Sn and Qn use asymptotic normal constants without small-sample corrections. See [PLAN.md](PLAN.md) for these method choices.
+Hyndman-Fan types 1–3 and the trimmed/winsorized cut counts use the exact product of the binary p and n. Thus results can be different from numpy/scipy at jumps.
+Sn and Qn use asymptotic normal constants without small-sample corrections. [PLAN.md](PLAN.md) explains these method choices.
 
 ## Accuracy and validation
 
-[docs/validation-report.json](docs/validation-report.json) records 2,670 f32 and 2,849 f64 value rows; all 396 f32 and 228 f64 expected-error rows matched.
-Route O uses exact rationals or mpmath at 60 digits, checked against an independent route S; route X supplies 2,598 f32 and 2,715 f64 comparison rows from numpy/scipy float64 values.
-Sn and Qn have no route X reference; incompatible jump comparisons are omitted. Route P checks properties such as permutation, shift, scale and test symmetries in Rust tests.
-The largest recorded |result − oracle|/(epsilon × scale) is 0.844 for f32 and 1.12 for f64; scale and tolerance are fixture-specific, so these are measured fixture agreements, not universal error bounds.
-The gate replays fixtures, compares the report, and runs tests with default features and with no_std on the host; see [PLAN.md](PLAN.md) for route definitions.
+[docs/validation-report.json](docs/validation-report.json) records 2,670 f32 and 2,849 f64 value rows. All 396 f32 and 228 f64 expected-error rows matched.
+Route O uses exact rationals or mpmath at 60 digits. An independent route S checks route O.
+Route X gives 2,598 f32 and 2,715 f64 comparison rows from numpy/scipy float64 values. Sn and Qn have no route X reference, and the reports omit incompatible jump comparisons.
+Route P checks properties in Rust tests, for example permutation, shift, scale and test symmetries.
+The largest recorded |result − oracle|/(epsilon × scale) is 0.844 for f32 and 1.12 for f64.
+Scale and tolerance are specific to each fixture. Thus these numbers are measured fixture agreements, not universal error bounds.
+The gate replays the fixtures, compares the report, and runs the tests with default features and with no_std on the host. [PLAN.md](PLAN.md) defines the routes.
 
-## C library
+## Other languages
 
-The unpublished `capi/` library exposes 36 statistical functions in both `double` and `float` precision (72 statistical entry points and 3 helpers, 75 exported functions). Build and link instructions, error details and a runnable example are in [docs/c-api.md](docs/c-api.md).
+### Python
 
-## JavaScript and WebAssembly
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathstats`). It uses standard-library `ctypes` to call all 36 functions of the C library in both precisions. Its PyPI package is `pyrmathstats` (platform wheels with the C library inside). Status: complete, not yet published. Setup, API details, threads and a checked example are in [docs/python.md](docs/python.md).
 
-The unpublished `wasm/` module and its JavaScript wrapper call the same 36 functions from Node or a browser, in `f64` and `f32`. Nothing is published to npm. Build steps, rules and a checked example are in [docs/wasm.md](docs/wasm.md).
+### C
 
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-## Python
+The repository of this crate also contains a binding over the C library for C: 36 functions in `double` and `float` (75 exported functions). Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-The `python/pyrmathstats` package uses standard-library `ctypes` to call all 36 functions of the C library in both precisions. Its PyPI package is `pyrmathstats` (platform wheels with the C library inside; not published yet). Setup, API details, threads and a checked example are in [docs/python.md](docs/python.md).
-The Perl binding uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
-- MATLAB/Octave functions through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript, in `f64` and `f32`. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `stats`, standard library only, `float32` and `float64`). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (Math::RiceMath::Stats, with FFI::Platypus). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel as an Office.js add-in. Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel as an XLL add-in (64-bit Excel for Windows desktop). Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (one MEX gateway). Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
-The [specifications](spec/) record the following sources. Each paper has `read: none` and `locator: missing`; formulas were written from mathematical definitions, without reading these source texts.
+The [specifications](spec/) record the sources below. Each paper has `read: none` and `locator: missing`.
+The formulas come from the mathematical definitions. Nobody read these source texts to write them.
 
 - Hyndman and Fan (1996), *Sample quantiles in statistical packages*.
 - Rousseeuw and Croux (1993), *Alternatives to the median absolute deviation*.
@@ -175,6 +221,7 @@ The [specifications](spec/) record the following sources. Each paper has `read: 
 - Fisher (1922), *On the interpretation of chi-squared from contingency tables, and the calculation of P*.
 - Kendall (1945), *The treatment of ties in ranking problems*.
 
-mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 supplied reference values only; their source code was not read. Specs record numpy/scipy citations as `read: none`, with locator `route X values only; source not read`. See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
+mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 gave reference values only. Nobody read their source code.
+The specs record the numpy/scipy citations as `read: none`, with locator `route X values only; source not read`. See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
 
-Licence: `MIT OR Apache-2.0`, as stated in Cargo.toml; see [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+Licence: `MIT OR Apache-2.0`, as Cargo.toml states. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
