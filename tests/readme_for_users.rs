@@ -23,7 +23,10 @@ fn first_line_is_crate_name() {
 // Given README.md, when the line after the title is read, then a plain description follows.
 #[test]
 fn description_follows_title() {
-    let mut lines = README.lines().skip(1).filter(|line| !line.trim().is_empty());
+    let mut lines = README
+        .lines()
+        .skip(1)
+        .filter(|line| !line.trim().is_empty());
     let first = lines.next().unwrap_or_default();
     assert!(first.starts_with("This crate calculates"), "{first}");
 }
