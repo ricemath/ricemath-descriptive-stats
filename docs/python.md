@@ -61,7 +61,7 @@ own: the same Rust core computes each result, with equal bits through both.
 
 Call overhead, ctypes vs pyo3: a `ctypes` call converts each list into a C array
 and fills an error detail struct in Python; a pyo3 call reads the buffer and
-releases the GIL in compiled code. CALL_OVERHEAD_NOTE Explicit prototypes specify argument and result
+releases the GIL in compiled code. Explicit prototypes specify argument and result
 types. Type stubs and runtime signatures describe the Python arguments.
 
 ## Setup

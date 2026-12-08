@@ -43,7 +43,11 @@ except stats.InvalidInputError as error:
 The output is:
 
 ```text
-OUTPUT_FROM_RUN
+mean: 2.5
+variance: 1.6666666666666667
+median: 2.5
+upper quartile: 3.25
+invalid argument: p
 ```
 
 ## What you can calculate
