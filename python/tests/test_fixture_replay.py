@@ -14,9 +14,9 @@ from collections.abc import Callable, Sequence
 from dataclasses import astuple, dataclass, is_dataclass
 from pathlib import Path
 
+import pyrmstats as stats
 import pytest
-import ricemath_stats as stats
-from ricemath_stats import _errors
+from pyrmstats import _errors
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -96,7 +96,10 @@ def to_f32(value: float) -> float:
 
 
 def call_arguments(
-    function: Callable[..., object], row: Row, samples: dict[str, list[float]], suffix: str
+    function: Callable[..., object],
+    row: Row,
+    samples: dict[str, list[float]],
+    suffix: str,
 ) -> dict[str, object]:
     """Map the slices and a1 .. a5 of a row to the parameters of the Python function."""
     slices = [[] if s == "empty" else samples[s].copy() for s in row.samples]
@@ -107,7 +110,10 @@ def call_arguments(
         if name == "table":
             counts = [to_f32(v) if suffix else v for v in args[:4]]
             del args[:4]
-            arguments[name] = [[int(counts[0]), int(counts[1])], [int(counts[2]), int(counts[3])]]
+            arguments[name] = [
+                [int(counts[0]), int(counts[1])],
+                [int(counts[2]), int(counts[3])],
+            ]
         elif name == "scratch":
             # More than the largest workspace of any replayed algorithm.
             arguments[name] = [0.0] * (size * size + 3 * size + 8)
@@ -210,7 +216,7 @@ def test_error_classes_of_errors_module() -> None:
 
 def test_stub_names_equal_all() -> None:
     """Given __init__.pyi, when its function names are compared with __all__, they are equal."""
-    tree = ast.parse((ROOT / "python/ricemath_stats/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmstats/__init__.pyi").read_text())
     names = [node.name for node in tree.body if isinstance(node, ast.FunctionDef)]
     assert len(names) == len(set(names)), "a stub name appears twice"
     assert set(names) == set(stats.__all__)

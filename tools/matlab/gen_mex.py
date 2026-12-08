@@ -15,7 +15,7 @@ from typing import Any
 
 Entry = dict[str, Any]
 ROOT = Path(__file__).resolve().parents[2]
-HEADER = ROOT / "capi" / "include" / "ricemath_stats.h"
+HEADER = ROOT / "capi" / "include" / "ricemath_descriptive_stats.h"
 OUT = ROOT / "matlab" / "generated"
 STATS = OUT / "+ricemath" / "+stats"
 FUNC = re.compile(r"^int32_t rm_stats_(\w+)\((.*?)\); /\* (.*?) \*/$")
@@ -224,7 +224,8 @@ def wrapper(e: Entry) -> str:
     text += ["% Errors:", "%   ricemath:stats:<kind name> with the field and reason.", "%"]
     text += ["% Copyright (c) 2026 Kevin J. Rice"]
     if e["name"] == "version":
-        return "\n".join([*text, "    result = ricemath_stats_mex('version');", "end", ""])
+        call = "    result = ricemath_descriptive_stats_mex('version');"
+        return "\n".join([*text, call, "end", ""])
     text[0] = head.replace("result", "varargout", 1)
     text.insert(
         text.index("% Errors:"),
@@ -237,7 +238,10 @@ def wrapper(e: Entry) -> str:
         + [p["name"] for p in e["scalars"]]
     )
     text += [
-        f"    [varargout{{1:max(1, nargout)}}] = ricemath_stats_call('{e['name']}', fields, ...",
+        (
+            "    [varargout{1:max(1, nargout)}] = "
+            f"ricemath_descriptive_stats_call('{e['name']}', fields, ..."
+        ),
         f"{' ' * 33}{rest});",
     ]
     return "\n".join([*text, "end", ""])
@@ -248,7 +252,7 @@ def generate() -> dict[Path, str]:
     bound, _ = bound_and_skipped()
     version = {"name": "version", "doc": "Version text of the C library.", "table": False}
     version |= {"scalars": [], "fields": []}
-    files = {OUT / "ricemath_stats_mex_table.h": table_header(bound)}
+    files = {OUT / "ricemath_descriptive_stats_mex_table.h": table_header(bound)}
     files[OUT / "miss_hit.cfg"] = "enable: false\n"
     files.update({STATS / f"{e['name']}.m": wrapper(e) for e in [*bound, version]})
     return files

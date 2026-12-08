@@ -5,7 +5,7 @@ Use `pearson` for the linear correlation coefficient, `spearman` for Spearman's 
 ## Correlate two paired samples
 
 ```rust
-use ricemath_stats::{kendall_tau_b, pearson, spearman};
+use ricemath_descriptive_stats::{kendall_tau_b, pearson, spearman};
 let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
 let y = [1.0_f64, 4.0, 9.0, 16.0, 25.0];
 let mut scratch = [0.0_f64; 15];

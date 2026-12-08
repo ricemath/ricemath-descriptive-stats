@@ -15,8 +15,8 @@ Nothing is published and no tag is pushed. The owner runs these steps from a cle
 
 ## Facts the owner decides
 
-- The crate name `ricemath-stats`: free on crates.io? (not checked: no network).
-- The repository URL in `Cargo.toml` (`https://github.com/ricemath/ricemath-stats-rust`) and its visibility (public before publish).
+- The crate name `ricemath-descriptive-stats`: free on crates.io? (not checked: no network).
+- The repository URL in `Cargo.toml` (`https://github.com/ricemath/ricemath-descriptive-stats-rust`) and its visibility (public before publish).
 - Decisions of `PLAN.md` open to change (list "Decisions of the seed session", items 1 to 9): the NaN policy, in-place sorting, exact products for jump quantiles (differs from numpy at some points), the Mann-Whitney and Wilcoxon statistics, the Fisher two-sided rule, the biased weighted variance, the Sn and Qn constants without small-sample factors, and what waits for 0.2 (item 10).
 - No CI workflow file exists; adding one is an owner step.
 
@@ -104,3 +104,41 @@ tools/oracle/gen_fixtures.py
 ```
 
 Note: the list contains the worker notes file of the factory (`docs/worker-notes/`); remove that folder before the package step if it is still there.
+
+## crates.io package
+
+The `include` key of `Cargo.toml` limits the package to the crate and its release files. The gate
+step `crates.io package: file list and size` checks the list of `cargo package --list` and the
+archive size. Its output line on 2026-12-07:
+
+```text
+crates.io package: ok, 68 files, archive 188768 bytes
+```
+
+Extra paths (step 1): none. The data files that the tests read are under `tests/`
+(`tests/data/`, `tests/fixtures/`, `tests/sverif/generated/`), so `EXTRA` in the gate step is empty.
+
+These files are left out of the package, because they read files that the package does not hold:
+
+- `tests/doc_examples.rs`: reads `docs/metadata.toml` and `docs/guide/`, and compares the `Cargo.toml` that cargo rewrites.
+- `tests/lint_standard.rs`: runs `tools/lint/check_lints.py`.
+- `tests/python_replay.rs`: runs `python/tests/test_fixture_replay.py` with the `capi` library.
+- `examples/validation_report.rs`: reads and writes `docs/validation-report.json`.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io: open the crate settings of `ricemath-descriptive-stats`, then Trusted Publishing. Add GitHub
+   repository `ricemath/ricemath-descriptive-stats-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: in the repository settings, add the environment `crates-io` with required reviewers.
+3. Later versions: set the version in `Cargo.toml`, then push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, then publishes. It publishes nothing for a version
+   that is on crates.io.
+
+Proof in a copy of the packed folder (step 7): NOT RUN YET. The worker session could not run
+`cargo` outside the gate (the call needed an approval). Before the first publish, run
+`cargo package --allow-dirty --offline`, copy `target/package/ricemath-descriptive-stats-0.1.0/` to a new
+temporary folder outside the repository, run `cargo test --offline` there, and write the last line
+of each command here:
+
+- `cargo package --allow-dirty --offline`: (not run)
+- `cargo test --offline` in the copy: (not run)

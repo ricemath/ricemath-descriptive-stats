@@ -2,7 +2,7 @@
  * Arguments are the XLL and the native fixture results file. */
 #include "xll_abi.h"
 #include "docs.h"
-#include "ricemath_stats.h"
+#include "ricemath_descriptive_stats.h"
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>

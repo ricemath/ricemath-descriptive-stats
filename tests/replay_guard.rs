@@ -10,7 +10,7 @@ mod common;
 use std::collections::HashMap;
 
 use common::Out;
-use ricemath_stats::{Error, Float, TestResult};
+use ricemath_descriptive_stats::{Error, Float, TestResult};
 
 /// The bits of the inputs of a call: the two slices and the five arguments (every NaN has
 /// the same key).
@@ -207,7 +207,7 @@ fn replay_rejects_the_one_pass_variance() {
         }
         let m = x.iter().sum::<f64>() / n;
         let s2 = x.iter().map(|v| v * v).sum::<f64>();
-        let d = if common::bias(a[0]) == ricemath_stats::Bias::Biased {
+        let d = if common::bias(a[0]) == ricemath_descriptive_stats::Bias::Biased {
             n
         } else {
             n - 1.0
@@ -224,7 +224,7 @@ fn replay_rejects_the_rounded_product_of_type_1() {
     let map = oracle::<f64>("quantile");
     common::replay::<f64, _>("quantile", |x, y, a| {
         let exact = answer(&map, &(bits(x), bits(y), bits(&a)), 1.0)?;
-        if common::quantile_type(a[1]) != ricemath_stats::QuantileType::Type1 {
+        if common::quantile_type(a[1]) != ricemath_descriptive_stats::QuantileType::Type1 {
             return Ok(exact);
         }
         let mut s = x.to_vec();

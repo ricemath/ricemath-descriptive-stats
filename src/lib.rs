@@ -15,14 +15,14 @@
 //! moment ratio, a rank, a correlation and a p-value have no unit.
 //!
 //! All 36 statistics functions are available at the crate root and through their modules,
-//! for example `ricemath_stats::median` and `ricemath_stats::order::median`.
+//! for example `ricemath_descriptive_stats::median` and `ricemath_descriptive_stats::order::median`.
 //! `PLAN.md` in the repository describes the scope and validation routes.
 //!
 //! The crate is `no_std` without the default feature `std`. All transcendental math goes
 //! through `libm`, so results are the same bits on every platform.
 //!
 //! ```
-//! use ricemath_stats::{TieMethod, median, rank};
+//! use ricemath_descriptive_stats::{TieMethod, median, rank};
 //! let mut data = [3.0_f64, 1.0, 4.0, 1.0, 5.0];
 //! let ranks = {
 //!     let (mut order, mut out) = ([0_usize; 5], [0.0_f64; 5]);

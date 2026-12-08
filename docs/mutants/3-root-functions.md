@@ -6,7 +6,7 @@ limit and 2 CPU cores (about 5 mutants a minute). A continuation must run the re
 ## Command
 
 ```
-CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=1 nice -n 10 cargo mutants -p ricemath-stats -j 2 --timeout 60 \
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=1 nice -n 10 cargo mutants -p ricemath-descriptive-stats -j 2 --timeout 60 \
   --output /tmp/mut-f6b \
   -f src/correlation.rs -f src/fisher.rs -f src/location.rs -f src/mann_whitney.rs -f src/moments.rs \
   -f src/order.rs -f src/quantile.rs -f src/scale.rs -f src/wilcoxon.rs -- --lib --tests

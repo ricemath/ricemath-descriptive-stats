@@ -1,5 +1,5 @@
 [package]
-name = "ricemath-stats"
+name = "ricemath-descriptive-stats"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
@@ -8,23 +8,19 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["statistics", "quantile", "robust", "rank-test", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-stats-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+repository = "https://github.com/ricemath/ricemath-descriptive-stats-rust"
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "!/tests/doc_examples.rs", "!/tests/lint_standard.rs", "!/tests/python_replay.rs",
+    "!/examples/validation_report.rs",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
-name = "ricemath_stats"
+name = "ricemath_descriptive_stats"
 
 [features]
 default = ["std"]
@@ -40,6 +36,7 @@ workspace = true
 
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

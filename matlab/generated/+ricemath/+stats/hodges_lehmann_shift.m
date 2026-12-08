@@ -16,6 +16,6 @@ function varargout = hodges_lehmann_shift(x, y)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('hodges_lehmann_shift', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('hodges_lehmann_shift', fields, ...
                                  {x, y});
 end

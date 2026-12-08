@@ -11,10 +11,10 @@ from dataclasses import astuple
 from pathlib import Path
 from unittest.mock import patch
 
+import pyrmstats as stats
 import pytest
-import ricemath_stats as stats
-from ricemath_stats import _functions, _native
-from ricemath_stats._errors import check
+from pyrmstats import _functions, _native
+from pyrmstats._errors import check
 
 ROOT = Path(__file__).resolve().parents[2]
 ROWS = [
@@ -83,7 +83,7 @@ def test_error_detail(number: int) -> None:
 
 def test_interface() -> None:
     """Given the package, when inspected, then stubs and version agree."""
-    nodes = ast.parse((ROOT / "python/ricemath_stats/__init__.pyi").read_text()).body
+    nodes = ast.parse((ROOT / "python/pyrmstats/__init__.pyi").read_text()).body
     sigs = {n.name: [p.arg for p in n.args.args] for n in nodes if isinstance(n, ast.FunctionDef)}
     for option in (_functions.Alternative, _functions.Bias, _functions.Method):
         assert [int(v) for v in option] == list(range(len(option)))
@@ -94,7 +94,10 @@ def test_interface() -> None:
         assert list(inspect.signature(function).parameters) == sigs[name]
     for name, (result, params) in _native.PROTOTYPES.items():
         function = getattr(_native.LIB, name)
-        assert (function.restype, function.argtypes) == (result, [kind for _, kind in params])
+        assert (function.restype, function.argtypes) == (
+            result,
+            [kind for _, kind in params],
+        )
     assert f'version = "{stats.__version__}"' in (ROOT / "Cargo.toml").read_text()
 
 
@@ -103,7 +106,7 @@ def test_missing_library(tmp_path: Path) -> None:
     path = str(tmp_path / "absent.so")
     with pytest.raises(subprocess.CalledProcessError) as caught:
         subprocess.check_output(
-            [sys.executable, "-c", "import ricemath_stats"],
+            [sys.executable, "-c", "import pyrmstats"],
             env=os.environ | {"RICEMATH_STATS_LIB": path},
             stderr=subprocess.STDOUT,
             text=True,

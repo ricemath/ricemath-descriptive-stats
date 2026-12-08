@@ -17,6 +17,6 @@ function varargout = quantile(data, p, kind)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('quantile', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('quantile', fields, ...
                                  {data}, p, kind);
 end

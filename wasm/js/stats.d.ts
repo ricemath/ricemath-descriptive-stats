@@ -56,6 +56,7 @@ export interface Functions {
   qn(data: Slice): number;
   wilcoxon(data: Slice, zero: number, alternative: number, method: number, continuity: boolean | number): TestResult;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<{
+/** With no argument, loads the stats.wasm file packaged next to stats.js. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<{
   version: string; exports: WebAssembly.Exports; functionNames: readonly string[]; f64: Functions; f32: Functions;
 }>;

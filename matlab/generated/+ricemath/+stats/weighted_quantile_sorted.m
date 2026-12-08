@@ -17,6 +17,6 @@ function varargout = weighted_quantile_sorted(sorted, weights, p)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('weighted_quantile_sorted', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('weighted_quantile_sorted', fields, ...
                                  {sorted, weights}, p);
 end

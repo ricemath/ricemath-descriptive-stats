@@ -1,4 +1,4 @@
-// Package stats ports the Rust crate ricemath-stats in this repository:
+// Package stats ports the Rust crate ricemath-descriptive-stats in this repository:
 // order statistics, quantiles, moments, robust location and scale, rank tests,
 // Fisher exact tests, and correlation coefficients for float32 and float64.
 // It is unit-neutral: location and scale have the data unit; moment ratios,

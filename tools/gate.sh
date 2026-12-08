@@ -149,6 +149,64 @@ print("release files: ok")
 PY
 # release-check: end
 
+step "crates.io package: file list and size"
+# package-check: start
+python3 -I - <<'PY'
+import os
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+ALLOWED_DIRS = ("src/", "tests/", "examples/")
+# Extra paths of the include list in Cargo.toml (none).
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: crates.io package: {message}")
+
+
+try:
+    result = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    fail(f"cargo package --list cannot run: {error}")
+if result.returncode != 0:
+    fail(f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    allowed = (path in ALLOWED or path.startswith(ALLOWED_DIRS)
+               or any(path == extra or path.startswith(extra.rstrip("/") + "/") for extra in EXTRA))
+    if not allowed:
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: ok, {len(paths)} files, archive {size} bytes")
+PY
+# package-check: end
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -230,22 +288,22 @@ done
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 step "C library: release build"
-cargo build --offline --locked $J --release -p ricemath-stats-capi
+cargo build --offline --locked $J --release -p ricemath-descriptive-stats-capi
 mkdir -p target/capi
 step "C library: header names equal the exported symbols"
-grep -oE 'rm_stats_[a-z0-9_]+\(' capi/include/ricemath_stats.h | tr -d '(' | sort > target/capi/declared.txt
-nm -D --defined-only target/release/libricemath_stats_capi.so | awk '{print $NF}' | grep '^rm_stats_' | sort > target/capi/exported.txt
+grep -oE 'rm_stats_[a-z0-9_]+\(' capi/include/ricemath_descriptive_stats.h | tr -d '(' | sort > target/capi/declared.txt
+nm -D --defined-only target/release/libricemath_descriptive_stats_capi.so | awk '{print $NF}' | grep '^rm_stats_' | sort > target/capi/exported.txt
 diff -u target/capi/declared.txt target/capi/exported.txt
 step "C library: header is valid C99 and C++11"
-echo '#include "capi/include/ricemath_stats.h"' > target/capi/check.c
+echo '#include "capi/include/ricemath_descriptive_stats.h"' > target/capi/check.c
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I . -fsyntax-only -x c target/capi/check.c
 c++ -std=c++11 -Wall -Wextra -Werror -pedantic -I . -fsyntax-only -x c++ target/capi/check.c
 step "C library: C99 smoke test"
-cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_stats_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm -o target/capi/smoke && target/capi/smoke
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
-cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_stats_capi.a -ldl -lpthread -lm -o target/capi/example-static
-cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_stats_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm -o target/capi/example-static
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_descriptive_stats_capi -Wl,-rpath,"$PWD/target/release" -o target/capi/example-shared
 awk '
   $0 == "<!-- expected output of capi/examples/example.c -->" { marker = 1; next }
   marker && $0 == "```text" { block = 1; next }
@@ -259,12 +317,12 @@ diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
-cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-stats-wasm
+cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-descriptive-stats-wasm
 mkdir -p target/wasm
-cp target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm target/wasm/ricemath_stats_wasm.wasm
-node wasm/tests/check-types.mjs target/wasm/ricemath_stats_wasm.wasm
-cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/wasm/fixture_results.tsv
-node wasm/tests/replay.mjs target/wasm/ricemath_stats_wasm.wasm target/wasm/fixture_results.tsv
+cp target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm target/wasm/ricemath_descriptive_stats_wasm.wasm
+node wasm/tests/check-types.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
+cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/replay.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm target/wasm/fixture_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
@@ -274,16 +332,51 @@ awk '
   block { print }
 ' docs/wasm.md > target/wasm/example-expected.txt
 test -s target/wasm/example-expected.txt
-node wasm/js/example.mjs target/wasm/ricemath_stats_wasm.wasm > target/wasm/example-actual.txt
+node wasm/js/example.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm > target/wasm/example-actual.txt
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python: pyo3 package python/pyo3 (own workspace): fmt, clippy, build"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline $J --release --manifest-path python/pyo3/Cargo.toml
+PYO3_LIB="$PWD/python/pyo3/target/release/lib_native_pyo3.so"
+test -f "$PYO3_LIB" || fail "pyo3 step: $PYO3_LIB was not built"
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
-cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_PYO3_LIB="$PYO3_LIB" RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: wheel build with maturin (pyo3 abi3), install and replay"
+# Named steps never skip a missing tool (gate-prerequisites.mjs), so maturin is required.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+{
+  WHEEL_ROOT=$PWD
+  rm -rf target/wheels target/wheel-venv python/pyrmstats/_lib
+  # The ctypes layer: the C library of capi/ goes into pyrmstats/_lib/ (ignored by git).
+  mkdir -p python/pyrmstats/_lib
+  cp target/release/libricemath_descriptive_stats_capi.so python/pyrmstats/_lib/
+  for licence in LICENSE-MIT LICENSE-APACHE; do cp "$licence" python/; done
+  # Run in python/: maturin reads [tool.maturin] of python/pyproject.toml.
+  (cd python && CARGO_NET_OFFLINE=true nice -n 10 maturin build -q --release --offline --locked $J \
+    --compatibility linux --interpreter python3 --out ../target/wheels)
+  rm -rf python/pyrmstats/_lib
+  mapfile -t WHEELS < <(find target/wheels -type f)
+  [ "${#WHEELS[@]}" -eq 1 ] || fail "wheel step: expected one wheel, found ${#WHEELS[@]}: ${WHEELS[*]}"
+  case "${WHEELS[0]##*/}" in
+    pyrmstats-0.1.0-cp311-abi3-*.whl) echo "wheel: ${WHEELS[0]} is an abi3 platform wheel" ;;
+    *) fail "wheel step: ${WHEELS[0]} is not pyrmstats-0.1.0-cp311-abi3-<platform>.whl" ;;
+  esac
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
+  # Run outside python/ with no library path and no PYTHONPATH: only the installed wheel can load.
+  (cd target/wheel-venv && env -u RICEMATH_STATS_LIB -u RICEMATH_STATS_PYO3_LIB -u PYTHONPATH \
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_WHEEL="$WHEEL_ROOT/${WHEELS[0]}" \
+    RICEMATH_STATS_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
+    bin/python -m pytest -q -p no:cacheprovider "$WHEEL_ROOT/python/tests/test_replay.py" \
+    "$WHEEL_ROOT/python/tests/test_pyo3_wheel.py")
+}
 
 mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
@@ -320,10 +413,10 @@ for f in "${PERL_FILES[@]}"; do
 done
 
 step "Perl: tests under prove"
-cargo build --offline --locked $J --release -p ricemath-stats-capi
+cargo build --offline --locked $J --release -p ricemath-descriptive-stats-capi
 mkdir -p target/perl
-cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/perl/fixture_results.tsv
-RICEMATH_STATS_LIB="$PWD/target/release/libricemath_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/perl/fixture_results.tsv
+RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 matlab_start=$SECONDS
 step "MATLAB: generated files match the C header"
@@ -347,10 +440,10 @@ clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.
 cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC matlab/src/mex_core.c
 
 step "MATLAB: mkoctfile --mex build and Octave tests"
-cargo build --offline --locked $J --release -p ricemath-stats-capi
+cargo build --offline --locked $J --release -p ricemath-descriptive-stats-capi
 mkdir -p target/matlab
-CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_stats_mex.mex
-cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/matlab/fixture_results.tsv
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_descriptive_stats_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_STATS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB steps: $((SECONDS - matlab_start)) seconds"
 
@@ -374,17 +467,17 @@ xll_missing() {
 step "XLL: capi static library (windows-gnu)"
 xll_why=$(xll_missing)
 if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
-else cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-stats-capi; fi
+else cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-descriptive-stats-capi; fi
 
 step "XLL: cross build with -Werror"
 if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
 else
   mkdir -p target/xll
-  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-stats-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
+  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-descriptive-stats-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
   NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-  XLL_LIB="target/$XLL_TARGET/release/libricemath_stats_capi.a"
+  XLL_LIB="target/$XLL_TARGET/release/libricemath_descriptive_stats_capi.a"
   # shellcheck disable=SC2086
-  "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_stats.xll
+  "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_descriptive_stats.xll
   # shellcheck disable=SC2086
   "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 fi
@@ -402,8 +495,8 @@ step "XLL: UDF harness under wine"
 xll_why=$(xll_missing wine)
 if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
 else
-  cargo run --offline --locked $J --quiet -p ricemath-stats-wasm --example fixture_results > target/xll/fixture_results.tsv
-  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_stats.xll target/xll/fixture_results.tsv tests/fixtures
+  cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/xll/fixture_results.tsv
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_descriptive_stats.xll target/xll/fixture_results.tsv tests/fixtures
 fi
 printf 'XLL steps: %s seconds\n' "$((SECONDS - xll_start))"
 

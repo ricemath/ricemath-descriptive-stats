@@ -21,17 +21,17 @@ Use Perl 5.20 or newer. Install FFI::Platypus 2.00 or newer and Test2::V0 with
 your Perl package manager. From the repository root:
 
 ```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-stats-capi
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-descriptive-stats-capi
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-The loader defaults to `target/release/libricemath_stats_capi.so` relative to
-the checkout, or `libricemath_stats_capi.dylib` on macOS. For an installed Perl
+The loader defaults to `target/release/libricemath_descriptive_stats_capi.so` relative to
+the checkout, or `libricemath_descriptive_stats_capi.dylib` on macOS. For an installed Perl
 distribution, or another C build, set `RICEMATH_STATS_LIB` to the shared library's
 absolute path before the first statistical call:
 
 ```sh
-RICEMATH_STATS_LIB="$PWD/target/release/libricemath_stats_capi.so" \
+RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" \
   perl -Iperl/lib perl/examples/example.pl
 ```
 

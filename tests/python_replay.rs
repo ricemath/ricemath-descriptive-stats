@@ -15,7 +15,7 @@ fn python_runs(code: &str) -> bool {
 fn python_replays_values_files_error_classes_and_stub_names() {
     // Given the built C library, when the Python replay runs, then every row is in its bound.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let library = root.join("target/release/libricemath_stats_capi.so");
+    let library = root.join("target/release/libricemath_descriptive_stats_capi.so");
     if !python_runs("import pytest") || !library.is_file() {
         println!(
             "skipped: python3 with pytest or {} is missing",

@@ -4,8 +4,8 @@
 mod common;
 
 use common::Out;
-use ricemath_stats::quantile::{iqr, quantile, quantile_sorted};
-use ricemath_stats::{Error, Float, QuantileType};
+use ricemath_descriptive_stats::quantile::{iqr, quantile, quantile_sorted};
+use ricemath_descriptive_stats::{Error, Float, QuantileType};
 
 const DATA: [f64; 8] = [3.0, 1.0, 4.0, 1.0, 5.0, 9.0, 2.0, 6.0];
 

@@ -27,13 +27,13 @@ function archive = build_pkg(out_dir, mex_file)
     stage = tempname(destination);
     mkdir(stage);
     cleanup = onCleanup(@() rmdir(stage, 's'));
-    name = ['ricemath-stats-', version{1}];
+    name = ['ricemath-descriptive-stats-', version{1}];
     package = fullfile(stage, name);
     inst = fullfile(package, 'inst');
     mkdir(inst);
     checked_copy(fullfile(root, 'matlab', 'src', '*'), inst);
     checked_copy(fullfile(root, 'matlab', 'generated', '+ricemath'), inst);
-    checked_copy(mex_file, fullfile(inst, ['ricemath_stats_mex.', mexext()]));
+    checked_copy(mex_file, fullfile(inst, ['ricemath_descriptive_stats_mex.', mexext()]));
     checked_copy(fullfile(here, 'DESCRIPTION'), package);
     checked_copy(fullfile(root, 'LICENSE-MIT'), package);
     checked_copy(fullfile(root, 'LICENSE-APACHE'), package);
@@ -41,7 +41,7 @@ function archive = build_pkg(out_dir, mex_file)
     fid = fopen(fullfile(package, 'INDEX'), 'w');
     assert(fid >= 0, 'cannot write package INDEX');
     close_index = onCleanup(@() fclose(fid));
-    fprintf(fid, 'ricemath-stats >> RiceMath stats\nStatistics\n');
+    fprintf(fid, 'ricemath-descriptive-stats >> RiceMath stats\nStatistics\n');
     for entry = strsplit(strtrim(names), '\n')
         fprintf(fid, ' ricemath.stats.%s\n', entry{1});
     end

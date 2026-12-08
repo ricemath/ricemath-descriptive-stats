@@ -1,7 +1,7 @@
 //! Tests for the error values of the correlation functions when only one input is constant.
 
-use ricemath_stats::Error;
-use ricemath_stats::correlation::{kendall_tau_b, kendall_tau_b_merge, pearson};
+use ricemath_descriptive_stats::Error;
+use ricemath_descriptive_stats::correlation::{kendall_tau_b, kendall_tau_b_merge, pearson};
 
 const ONE: [f64; 3] = [1.0, 1.0, 1.0];
 const RISING: [f64; 3] = [1.0, 2.0, 3.0];

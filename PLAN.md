@@ -1,4 +1,4 @@
-# PLAN: ricemath-stats
+# PLAN: ricemath-descriptive-stats
 
 Status 2026-12-01: 0.1 complete, not published. All 25 functions are written and checked; the rows below
 are done. The rows were drafted for the SkyBuild project of this repository; a row key is written

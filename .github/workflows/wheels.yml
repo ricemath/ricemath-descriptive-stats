@@ -1,0 +1,73 @@
+# Platform wheels of the Python package pyrmstats (python/), built with maturin: one abi3 wheel
+# (cp311-abi3) per platform holds the pyo3 module pyrmstats._native_pyo3 and the ctypes layer
+# with the C library in pyrmstats/_lib/. Builds and tests only: there is no publish step and no
+# secret. Wheels are kept as workflow artifacts.
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64
+            library: libricemath_descriptive_stats_capi.so
+          - os: ubuntu-24.04-arm
+            target: aarch64
+            library: libricemath_descriptive_stats_capi.so
+          - os: macos-13
+            target: x86_64
+            library: libricemath_descriptive_stats_capi.dylib
+          - os: macos-14
+            target: aarch64
+            library: libricemath_descriptive_stats_capi.dylib
+          - os: windows-2022
+            target: x64
+            library: ricemath_descriptive_stats_capi.dll
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # The ctypes layer: the C library of capi/ goes into pyrmstats/_lib/ before maturin runs.
+      - name: C library into pyrmstats/_lib
+        shell: bash
+        run: |
+          cargo build --release --locked -p ricemath-descriptive-stats-capi
+          mkdir -p python/pyrmstats/_lib
+          cp "target/release/${{ matrix.library }}" python/pyrmstats/_lib/
+          cp LICENSE-MIT LICENSE-APACHE python/
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          # On Linux, build on the host: the C library above was built for the host too.
+          container: "off"
+          args: --release --locked --compatibility linux --interpreter python --out ../wheelhouse
+      # The replay compares the wheel's bits with the Rust core output of this checkout.
+      - name: Install the wheel and replay the fixtures
+        shell: bash
+        run: |
+          cargo run --release --locked --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > fixture_results.tsv
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python ]; then py=wheel-venv/Scripts/python; else py=wheel-venv/bin/python; fi
+          "$py" -m pip install pytest
+          "$py" -m pip install --no-deps --no-index wheelhouse/*.whl
+          RICEMATH_STATS_RESULTS="$PWD/fixture_results.tsv" "$py" -m pytest -q -p no:cacheprovider python/tests/test_replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}
+          path: wheelhouse/*.whl

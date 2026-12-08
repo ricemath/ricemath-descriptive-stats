@@ -16,6 +16,6 @@ function varargout = kendall_tau_b_merge(x, y)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('kendall_tau_b_merge', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('kendall_tau_b_merge', fields, ...
                                  {x, y});
 end

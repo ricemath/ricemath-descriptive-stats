@@ -16,6 +16,6 @@ function varargout = fisher_exact(table, alternative)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {'statistic', 'p_value'};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('fisher_exact', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('fisher_exact', fields, ...
                                  table, alternative);
 end

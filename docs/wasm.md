@@ -14,10 +14,10 @@
 The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then run, at the repository root:
 
 ```sh
-cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-stats-wasm
+cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-descriptive-stats-wasm
 ```
 
-The module is `target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm`.
+The module is `target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm`.
 
 ## Use from Node
 
@@ -26,9 +26,24 @@ Read the file, pass the bytes to `load` from `wasm/js/stats.js`, and call a memb
 ```js
 import { readFile } from "node:fs/promises";
 import { load } from "./wasm/js/stats.js";
-const m = await load(await readFile("target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm"));
+const m = await load(await readFile("target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm"));
 console.log(m.f64.mean([1, 2, 3]));
 ```
+
+## npm package
+
+`wasm/js/` is the npm package `@ricemath/stats`. `wasm/build-npm.sh` builds the module and copies it as
+`wasm/js/stats.wasm`, with `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` (these copies are git-ignored).
+`load()` with no argument loads that packaged `stats.wasm`: in Node with `node:fs/promises`, in a browser
+with `fetch`. `load(bytes)` works as before.
+
+```sh
+npm install @ricemath/stats
+```
+
+`node --test wasm/tests/package.mjs` packs the package with `npm pack`, installs the tarball offline into a
+temporary folder and checks `load()` and `load(bytes)` against a recorded row of the fixture results. The
+workflow `.github/workflows/npm.yml` publishes on a tag `npm-v*` with npm trusted publishing (OIDC, no token).
 
 ## Rules
 
@@ -40,7 +55,7 @@ console.log(m.f64.mean([1, 2, 3]));
 - The package `@ricemath/stats` is private and is not published.
 
 ## Module ABI
-Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-stats-wasm`. The module requires no imports. It exports linear memory and the functions below; linking the C library also retains its C exports. All addresses and counts are u32; status is i32. Argument and result slots are f64.
+Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-descriptive-stats-wasm`. The module requires no imports. It exports linear memory and the functions below; linking the C library also retains its C exports. All addresses and counts are u32; status is i32. Argument and result slots are f64.
 `rm_stats_wasm_args(count) -> address` allocates arguments (zero above 16777216).
 `rm_stats_wasm_call(function) -> status` computes in f64; `rm_stats_wasm_call_f32(function) -> status` computes in f32.
 `rm_stats_wasm_result_ptr() -> address`, `rm_stats_wasm_result_len() -> count`, and `rm_stats_wasm_error_ptr() -> address` expose buffers.
@@ -169,7 +184,7 @@ the private package has no dependencies or scripts.
 ```js
 import { readFile } from "node:fs/promises";
 import { load } from "./wasm/js/stats.js";
-const m = await load(await readFile("target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm"));
+const m = await load(await readFile("target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm"));
 console.log(m.version, m.f64.mean([1, 2, 3]), m.f32.median([3, 1, 2]));
 // 0.1.0 2 2
 ```
@@ -181,7 +196,7 @@ node --input-type=module <<'JS'
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {load, StatsError} from './wasm/js/stats.js';
-const bytes = readFileSync('target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm');
+const bytes = readFileSync('target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm');
 const m = await load(bytes), x = [1.25, 2.5, 4.75, 8.125], y = [1, 3, 6, 7];
 const cases = {
   pearson_test: [x,y,2], spearman_test: [x,y,2], pearson: [x,y], spearman: [x,y],
@@ -256,7 +271,7 @@ print `SKIPPED:`; the remaining gate checks still run.
 `wasm/js/example.mjs` takes the path of the `.wasm` file. The gate runs it and compares its output with the block below.
 
 ```sh
-node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm
 ```
 
 <!-- expected output of wasm/js/example.mjs -->

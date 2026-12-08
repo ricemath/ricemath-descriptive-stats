@@ -73,16 +73,28 @@ PROTOTYPES.update(
 
 
 def load() -> ct.CDLL:
-    """Load the explicit environment path or the platform's repository release library."""
-    filename = {"darwin": "libricemath_stats_capi.dylib", "win32": "ricemath_stats_capi.dll"}.get(
-        sys.platform, "libricemath_stats_capi.so"
-    )
-    default = Path(__file__).resolve().parents[2] / "target" / "release" / filename
+    """Load the environment path, else the wheel's _lib/ library, else the repository build."""
+    filename = {
+        "darwin": "libricemath_descriptive_stats_capi.dylib",
+        "win32": "ricemath_descriptive_stats_capi.dll",
+    }.get(sys.platform, "libricemath_descriptive_stats_capi.so")
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    default = here.parents[1] / "target" / "release" / filename
     configured = os.environ.get("RICEMATH_STATS_LIB")
+    if configured is not None:
+        path = configured
+    elif bundled.is_file():
+        path = str(bundled)
+    else:
+        path = str(default)
     try:
-        library = ct.CDLL(str(default) if configured is None else configured)
+        library = ct.CDLL(path)
     except OSError as error:
-        message = f"RICEMATH_STATS_LIB={configured!r}; repository library: {default}: {error}"
+        message = (
+            f"RICEMATH_STATS_LIB={configured!r}; wheel library: {bundled}; "
+            f"repository library: {default}: {error}"
+        )
         raise LibraryNotFoundError(message) from error
     for name, (result, params) in PROTOTYPES.items():
         function = getattr(library, name)

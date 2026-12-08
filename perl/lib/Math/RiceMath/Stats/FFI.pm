@@ -43,7 +43,7 @@ sub library {
     my $root = dirname( File::Spec->rel2abs(__FILE__) );
     $root = dirname($root) for 1 .. 5;
     my $fallback = File::Spec->catfile( $root, 'target', 'release',
-        'libricemath_stats_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
+        'libricemath_descriptive_stats_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
     my $path = $ENV{RICEMATH_STATS_LIB} // $fallback;
     if ( !-f $path ) {
         (   bless {

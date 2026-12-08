@@ -1,7 +1,7 @@
-function [result, err] = ricemath_stats_call(name, fields, table, varargin)
+function [result, err] = ricemath_descriptive_stats_call(name, fields, table, varargin)
     % RICEMATH_STATS_CALL Call one function of the C library through the MEX gateway.
     %
-    %   result = ricemath_stats_call(name, fields, table, scalar1, scalar2, ...)
+    %   result = ricemath_descriptive_stats_call(name, fields, table, scalar1, scalar2, ...)
     %
     % Inputs:
     %   name: character vector, the Rust function name.
@@ -26,7 +26,7 @@ function [result, err] = ricemath_stats_call(name, fields, table, varargin)
     if ~vectors
         table = table_bits(table);
     end
-    [out, err] = ricemath_stats_mex('call', name, double(use_single), table, scalars);
+    [out, err] = ricemath_descriptive_stats_mex('call', name, double(use_single), table, scalars);
     if ~isempty(err)
         if strcmp(err.kind_name, 'invalid_input')
             err.message = ['invalid input ' err.field ': ' err.reason];

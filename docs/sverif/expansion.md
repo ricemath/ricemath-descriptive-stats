@@ -1,7 +1,7 @@
 # Expansion plan after release 0.1 (row STATS-SVERIF-3-EXPAND)
 
 This document writes no code. It scopes convenience, sibling and adjacent functions for the crate
-`ricemath-stats` (catalog shelf row STAT-1) so that a later row can start without more research.
+`ricemath-descriptive-stats` (catalog shelf row STAT-1) so that a later row can start without more research.
 
 Inputs read: `PLAN.md` (scope of 0.1 and decision 10, the list of items not in 0.1), `spec/` (15 files),
 the `pub use` lines of `src/lib.rs`, `PROVENANCE.md`. Sources named below are at the pinned versions of
