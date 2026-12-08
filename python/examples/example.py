@@ -2,7 +2,7 @@
 
 import sys
 
-import pyrmstats as stats
+import pyrmathstats as stats
 
 
 def main() -> None:

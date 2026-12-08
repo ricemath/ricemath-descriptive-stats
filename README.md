@@ -159,7 +159,7 @@ The unpublished `wasm/` module and its JavaScript wrapper call the same 36 funct
 - [Excel XLL](docs/excel-xll.md)
 ## Python
 
-The `python/pyrmstats` package uses standard-library `ctypes` to call all 36 functions of the C library in both precisions. Its PyPI package is `pyrmstats` (platform wheels with the C library inside; not published yet). Setup, API details, threads and a checked example are in [docs/python.md](docs/python.md).
+The `python/pyrmathstats` package uses standard-library `ctypes` to call all 36 functions of the C library in both precisions. Its PyPI package is `pyrmathstats` (platform wheels with the C library inside; not published yet). Setup, API details, threads and a checked example are in [docs/python.md](docs/python.md).
 The Perl binding uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
 - MATLAB/Octave functions through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
 

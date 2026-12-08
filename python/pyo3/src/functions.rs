@@ -908,7 +908,7 @@ pub(crate) fn add_types(module: &Bound<'_, PyModule>) -> PyResult<()> {
         let fields: Vec<(&str, Bound<'_, PyAny>)> =
             fields.iter().map(|f| (*f, float.clone())).collect();
         let class = make.call((name, fields), Some(&frozen))?;
-        class.setattr("__module__", "pyrmstats._native_pyo3")?;
+        class.setattr("__module__", "pyrmathstats._native_pyo3")?;
         module.add(name, class)?;
     }
     let enum_type = py.import("enum")?.getattr("IntEnum")?;
@@ -923,7 +923,7 @@ pub(crate) fn add_types(module: &Bound<'_, PyModule>) -> PyResult<()> {
             values.set_item(member, i)?;
         }
         let class = enum_type.call1((name, values))?;
-        class.setattr("__module__", "pyrmstats._native_pyo3")?;
+        class.setattr("__module__", "pyrmathstats._native_pyo3")?;
         module.add(name, class)?;
     }
     Ok(())

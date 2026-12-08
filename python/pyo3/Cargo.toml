@@ -1,9 +1,9 @@
 [package]
-name = "pyrmstats-pyo3"
+name = "pyrmathstats-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "The native pyo3 module pyrmstats._native_pyo3 over ricemath-descriptive-stats."
+description = "The native pyo3 module pyrmathstats._native_pyo3 over ricemath-descriptive-stats."
 license = "MIT OR Apache-2.0"
 publish = false
 

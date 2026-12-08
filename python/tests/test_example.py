@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmstats as stats
+import pyrmathstats as stats
 
 ROOT = Path(__file__).resolve().parents[2]
 
