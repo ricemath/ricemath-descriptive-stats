@@ -19,7 +19,7 @@ def test_readme_example_prints_the_shown_output() -> None:
     code, expected = found.groups()
     assert expected.strip()
     completed = subprocess.run(
-        [sys.executable, "-c", code], check=True, capture_output=True, text=True, timeout=10
+        [sys.executable, "-"], input=code, check=True, capture_output=True, text=True, timeout=10
     )
     assert completed.stdout == expected
 
