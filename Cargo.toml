@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-descriptive-stats"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Rust statistics: Hyndman-Fan quantiles, moments, robust estimators, exact rank tests, Fisher exact test and correlations for f32 and f64, with no_std and no allocation."
@@ -16,9 +16,6 @@ include = [
     "!/tests/doc_examples.rs", "!/tests/lint_standard.rs", "!/tests/python_replay.rs",
     "!/examples/validation_report.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [lib]
 name = "ricemath_descriptive_stats"
 
