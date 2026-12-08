@@ -6,7 +6,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-stats-rust/go/internal/fixture"
+	"github.com/ricemath/ricemath-descriptive-stats-rust/go/internal/fixture"
 )
 
 func TestQuantileTypeNumbersRoundTrip(t *testing.T) {

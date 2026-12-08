@@ -24,7 +24,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
-use ricemath_stats::{
+use ricemath_descriptive_stats::{
     Alternative, Bias, Error, Float, Method, QuantileType, TestResult, TieMethod, ZeroMethod,
 };
 

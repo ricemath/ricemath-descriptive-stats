@@ -3,8 +3,8 @@
 mod common;
 
 use common::Out;
-use ricemath_stats::wilcoxon::wilcoxon;
-use ricemath_stats::{Alternative, Error, Float, Method, TestResult, ZeroMethod};
+use ricemath_descriptive_stats::wilcoxon::wilcoxon;
+use ricemath_descriptive_stats::{Alternative, Error, Float, Method, TestResult, ZeroMethod};
 
 fn replay<T: Float>() {
     let counts = common::replay::<T, _>("wilcoxon", |x, _, a| {

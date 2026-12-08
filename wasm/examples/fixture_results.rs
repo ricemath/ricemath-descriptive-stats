@@ -6,8 +6,8 @@
 //! its own workspace, so it has no such error.
 //! Line: `R`, type, function number, case, argument bits, result bits, status, detail field or `-`.
 use core::fmt::Write as _;
-use ricemath_stats::Float;
-use ricemath_stats_wasm::{FUNCTION_NAMES, Fault, call};
+use ricemath_descriptive_stats::Float;
+use ricemath_descriptive_stats_wasm::{FUNCTION_NAMES, Fault, call};
 use std::collections::HashMap;
 use std::io::Write as _;
 use std::process::ExitCode;

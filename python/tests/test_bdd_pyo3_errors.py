@@ -75,7 +75,7 @@ def test_pyo3_package_manifest_is_pinned_and_linted() -> None:
     assert pyo3["version"].startswith("=")
     assert pyo3["version"].count(".") == 2
     assert sorted(pyo3["features"]) == ["abi3-py311", "extension-module"]
-    assert manifest["dependencies"]["ricemath-stats"] == {"path": "../.."}
+    assert manifest["dependencies"]["ricemath-descriptive-stats"] == {"path": "../.."}
     assert manifest["lints"] == {"workspace": True}
     assert manifest["workspace"]["lints"] == root["workspace"]["lints"]
     assert (PACKAGE / "Cargo.lock").is_file()

@@ -27,7 +27,7 @@ use crate::types::TieMethod;
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::order::sort_values;
+/// use ricemath_descriptive_stats::order::sort_values;
 /// let mut v = [3.0_f64, -1.0, 2.0];
 /// sort_values(&mut v).unwrap();
 /// assert_eq!(v, [-1.0, 2.0, 3.0]);
@@ -54,7 +54,7 @@ pub fn sort_values<T: Float>(data: &mut [T]) -> Result<(), Error> {
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::order::median;
+/// use ricemath_descriptive_stats::order::median;
 /// assert_eq!(median(&mut [5.0_f64, 1.0, 3.0]).unwrap(), 3.0);
 /// assert_eq!(median(&mut [4.0_f32, 1.0, 3.0, 2.0]).unwrap(), 2.5);
 /// ```
@@ -88,7 +88,7 @@ pub fn median<T: Float>(data: &mut [T]) -> Result<T, Error> {
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::{TieMethod, order::rank};
+/// use ricemath_descriptive_stats::{TieMethod, order::rank};
 /// let data = [20.0_f64, 10.0, 20.0, 30.0];
 /// let (mut order, mut out) = ([0_usize; 4], [0.0_f64; 4]);
 /// rank(&data, TieMethod::Average, &mut order, &mut out).unwrap();

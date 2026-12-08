@@ -114,8 +114,8 @@ function build(output) {
     mkdirSync(dirname(join(out, asset)), { recursive: true });
     copyFileSync(join(root, asset), join(out, asset));
   }
-  const wasm = join(root, 'target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm');
-  if (existsSync(wasm)) copyFileSync(wasm, join(out, 'excel/src/ricemath_stats_wasm.wasm'));
+  const wasm = join(root, 'target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm');
+  if (existsSync(wasm)) copyFileSync(wasm, join(out, 'excel/src/ricemath_descriptive_stats_wasm.wasm'));
   else console.log('SKIPPED: wasm module has not been built');
 }
 try {

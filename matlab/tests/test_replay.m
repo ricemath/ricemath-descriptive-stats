@@ -45,7 +45,7 @@ function test_replay()
     end
     fprintf('MATLAB replay: %d rows, %d errors, %d differences\n', rows, errors, differences);
     assert(strcmp(lines{end}, sprintf('END %d', rows)), 'END count differs');
-    bound = ricemath_stats_mex('functions');
+    bound = ricemath_descriptive_stats_mex('functions');
     assert(isequal(sort(bound), sort(names)), 'bound function catalog differs');
     assert(all(seen(:)), 'a bound function or precision has no fixture row');
     assert(differences == 0, '%d fixture differences', differences);

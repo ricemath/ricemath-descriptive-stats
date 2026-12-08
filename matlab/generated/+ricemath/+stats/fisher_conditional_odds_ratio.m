@@ -15,6 +15,6 @@ function varargout = fisher_conditional_odds_ratio(table)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('fisher_conditional_odds_ratio', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('fisher_conditional_odds_ratio', fields, ...
                                  table);
 end

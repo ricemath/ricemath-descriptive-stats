@@ -2,8 +2,8 @@
 
 // Given the README quick start, when run through the public API, then its assertions pass.
 #[test]
-fn readme_quick_start_block_1() -> Result<(), ricemath_stats::Error> {
-    use ricemath_stats::{Bias, QuantileType, mean, median, quantile, variance};
+fn readme_quick_start_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
+    use ricemath_descriptive_stats::{Bias, QuantileType, mean, median, quantile, variance};
     let mut data = [4.0_f64, 1.0, 3.0, 2.0];
     let average = mean(&data)?;
     let sample_variance = variance(&data, Bias::Corrected)?;
@@ -44,7 +44,7 @@ fn readme_sections_and_example_match() {
     let readme = include_str!("../README.md");
     let mut remaining = readme;
     for heading in [
-        "# ricemath-stats",
+        "# ricemath-descriptive-stats",
         "## What you can compute",
         "## Install and compute sample statistics",
         "## Function index",
@@ -107,8 +107,8 @@ fn package_and_repository_metadata_limits() {
 
 // Given the sort, median and rank page, when its block runs, then its assertions pass.
 #[test]
-fn sort_median_and_rank_ties_block_1() -> Result<(), ricemath_stats::Error> {
-    use ricemath_stats::{TieMethod, median, rank, sort_values};
+fn sort_median_and_rank_ties_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
+    use ricemath_descriptive_stats::{TieMethod, median, rank, sort_values};
     let data = [20.0_f64, 10.0, 20.0, 30.0];
     let mut sorted = data;
     sort_values(&mut sorted)?;
@@ -125,8 +125,8 @@ fn sort_median_and_rank_ties_block_1() -> Result<(), ricemath_stats::Error> {
 
 // Given the quantile page, when its block runs, then its assertions pass.
 #[test]
-fn hyndman_fan_quantiles_block_1() -> Result<(), ricemath_stats::Error> {
-    use ricemath_stats::{QuantileType, iqr, quantile, quantile_sorted};
+fn hyndman_fan_quantiles_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
+    use ricemath_descriptive_stats::{QuantileType, iqr, quantile, quantile_sorted};
     let mut data = [10.0_f64, 1.0, 3.0, 4.0, 2.0];
     let q1 = quantile(&mut data, 0.25, QuantileType::Type7)?;
     let q1_again = quantile_sorted(&data, 0.25, QuantileType::Type7)?;
@@ -140,8 +140,8 @@ fn hyndman_fan_quantiles_block_1() -> Result<(), ricemath_stats::Error> {
 
 // Given the mean and variance page, when its block runs, then its assertions pass.
 #[test]
-fn mean_variance_and_moments_block_1() -> Result<(), ricemath_stats::Error> {
-    use ricemath_stats::{Bias, mean, variance, weighted_mean};
+fn mean_variance_and_moments_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
+    use ricemath_descriptive_stats::{Bias, mean, variance, weighted_mean};
     let data = [2.0_f64, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0];
     let average = mean(&data)?;
     let population = variance(&data, Bias::Biased)?;
@@ -157,8 +157,8 @@ fn mean_variance_and_moments_block_1() -> Result<(), ricemath_stats::Error> {
 
 // Given the robust location page, when its block runs, then its assertions pass.
 #[test]
-fn robust_location_estimators_block_1() -> Result<(), ricemath_stats::Error> {
-    use ricemath_stats::{hodges_lehmann, trimmed_mean, winsorized_mean};
+fn robust_location_estimators_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
+    use ricemath_descriptive_stats::{hodges_lehmann, trimmed_mean, winsorized_mean};
     let base = [1.0_f64, 2.0, 3.0, 4.0, 100.0];
     let mut a = base;
     let trimmed = trimmed_mean(&mut a, 0.2)?;
@@ -175,8 +175,8 @@ fn robust_location_estimators_block_1() -> Result<(), ricemath_stats::Error> {
 
 // Given the robust scale page, when its block runs, then its assertions pass.
 #[test]
-fn median_absolute_deviation_sn_qn_block_1() -> Result<(), ricemath_stats::Error> {
-    use ricemath_stats::{mad, mad_normal, qn, sn};
+fn median_absolute_deviation_sn_qn_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
+    use ricemath_descriptive_stats::{mad, mad_normal, qn, sn};
     let base = [1.0_f64, 2.0, 3.0, 4.0, 100.0];
     let mut data = base;
     let mut scratch = [0.0_f64; 16];
@@ -194,8 +194,8 @@ fn median_absolute_deviation_sn_qn_block_1() -> Result<(), ricemath_stats::Error
 
 // Given the Mann-Whitney page, when its first block runs, then its assertions pass.
 #[test]
-fn mann_whitney_and_wilcoxon_tests_block_1() -> Result<(), ricemath_stats::Error> {
-    use ricemath_stats::{Alternative, Method, mann_whitney};
+fn mann_whitney_and_wilcoxon_tests_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
+    use ricemath_descriptive_stats::{Alternative, Method, mann_whitney};
     let x = [1.0_f64, 2.0, 3.0];
     let y = [4.0_f64, 5.0, 6.0, 7.0];
     let mut scratch = [0.0_f64; 16];
@@ -215,8 +215,8 @@ fn mann_whitney_and_wilcoxon_tests_block_1() -> Result<(), ricemath_stats::Error
 
 // Given the Wilcoxon section, when its block runs, then its assertions pass.
 #[test]
-fn mann_whitney_and_wilcoxon_tests_block_2() -> Result<(), ricemath_stats::Error> {
-    use ricemath_stats::{Alternative, Method, ZeroMethod, wilcoxon};
+fn mann_whitney_and_wilcoxon_tests_block_2() -> Result<(), ricemath_descriptive_stats::Error> {
+    use ricemath_descriptive_stats::{Alternative, Method, ZeroMethod, wilcoxon};
     let differences = [1.5_f64, -0.5, 2.0, 3.0, -1.0, 4.0];
     let mut scratch = [0.0_f64; 32];
     let result = wilcoxon(
@@ -235,8 +235,8 @@ fn mann_whitney_and_wilcoxon_tests_block_2() -> Result<(), ricemath_stats::Error
 
 // Given the Fisher page, when its block runs, then its assertions pass.
 #[test]
-fn fisher_exact_test_block_1() -> Result<(), ricemath_stats::Error> {
-    use ricemath_stats::{Alternative, fisher_exact};
+fn fisher_exact_test_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
+    use ricemath_descriptive_stats::{Alternative, fisher_exact};
     let table = [[3_u64, 1], [1, 3]];
     let result = fisher_exact::<f64>(table, Alternative::TwoSided)?;
     println!("odds ratio {}, p {}", result.statistic, result.p_value);
@@ -247,8 +247,9 @@ fn fisher_exact_test_block_1() -> Result<(), ricemath_stats::Error> {
 
 // Given the correlation page, when its block runs, then its assertions pass.
 #[test]
-fn pearson_spearman_kendall_correlations_block_1() -> Result<(), ricemath_stats::Error> {
-    use ricemath_stats::{kendall_tau_b, pearson, spearman};
+fn pearson_spearman_kendall_correlations_block_1() -> Result<(), ricemath_descriptive_stats::Error>
+{
+    use ricemath_descriptive_stats::{kendall_tau_b, pearson, spearman};
     let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
     let y = [1.0_f64, 4.0, 9.0, 16.0, 25.0];
     let mut scratch = [0.0_f64; 15];

@@ -40,7 +40,7 @@ impl QuantileType {
     /// The type with the number `n` of Hyndman and Fan (1 to 9), or `None`.
     ///
     /// ```
-    /// use ricemath_stats::QuantileType;
+    /// use ricemath_descriptive_stats::QuantileType;
     /// assert_eq!(QuantileType::from_number(7), Some(QuantileType::Type7));
     /// assert_eq!(QuantileType::from_number(10), None);
     /// ```

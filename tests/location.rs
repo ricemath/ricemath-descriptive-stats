@@ -1,8 +1,8 @@
 //! Replay and property checks for robust location estimators.
 mod common;
 use common::Out;
-use ricemath_stats::location::{hodges_lehmann, trimmed_mean, winsorized_mean};
-use ricemath_stats::{Error, Float};
+use ricemath_descriptive_stats::location::{hodges_lehmann, trimmed_mean, winsorized_mean};
+use ricemath_descriptive_stats::{Error, Float};
 
 #[test]
 fn trimmed_f64() {

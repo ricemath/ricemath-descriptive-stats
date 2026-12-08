@@ -126,12 +126,12 @@ The gate builds the C static library with:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release \
-  --target x86_64-pc-windows-gnu -p ricemath-stats-capi
+  --target x86_64-pc-windows-gnu -p ricemath-descriptive-stats-capi
 ```
 
 It links `excel-xll/src/xll.c` with that static library and Rust's reported
 native system libraries, using mingw-w64 and `-static-libgcc -shared`.
-The output is `target/xll/ricemath_stats.xll`; the console test host is
+The output is `target/xll/ricemath_descriptive_stats.xll`; the console test host is
 `target/xll/harness.exe`. The gate runs offline with two cargo jobs. There is
 no signing step or certificate placeholder in the build.
 
@@ -139,7 +139,7 @@ no signing step or certificate placeholder in the build.
 
 **Owner steps** (not performed by the gate):
 
-1. Copy `ricemath_stats.xll` to a trusted local folder on Windows.
+1. Copy `ricemath_descriptive_stats.xll` to a trusted local folder on Windows.
 2. For a downloaded file, right-click the XLL, select **Properties**, tick
    **Unblock** if shown, then select **Apply** and **OK**, before adding it to
    Excel. The XLL is never signed (D55).
@@ -193,7 +193,7 @@ runs. After the build, rerun the harness from that folder with:
 ```sh
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
   WINEDLLOVERRIDES="mscoree,mshtml=" \
-  wine target/xll/harness.exe target/xll/ricemath_stats.xll \
+  wine target/xll/harness.exe target/xll/ricemath_descriptive_stats.xll \
   target/xll/fixture_results.tsv tests/fixtures
 ```
 

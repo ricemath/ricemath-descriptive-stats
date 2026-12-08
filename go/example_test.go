@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	stats "github.com/ricemath/ricemath-stats-rust/go"
+	stats "github.com/ricemath/ricemath-descriptive-stats-rust/go"
 )
 
 // ExamplePearsonTest uses the first Pearson pair in values.tsv;

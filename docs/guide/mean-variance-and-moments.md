@@ -5,7 +5,7 @@ Use `mean`, `variance`, `skewness`, `kurtosis`, `weighted_mean` and `weighted_va
 ## Compute the mean and the variance of a sample
 
 ```rust
-use ricemath_stats::{Bias, mean, variance, weighted_mean};
+use ricemath_descriptive_stats::{Bias, mean, variance, weighted_mean};
 let data = [2.0_f64, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0];
 let average = mean(&data)?;
 let population = variance(&data, Bias::Biased)?;

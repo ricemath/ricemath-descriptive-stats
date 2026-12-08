@@ -1,10 +1,10 @@
-/* MEX gateway over the ricemath-stats C library: one translation unit. */
+/* MEX gateway over the ricemath-descriptive-stats C library: one translation unit. */
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include "mex.h"
-#include "ricemath_stats.h"
+#include "ricemath_descriptive_stats.h"
 static size_t rmx_product(size_t a, size_t b)
 {
     if (b != 0 && a > SIZE_MAX / b) {
@@ -20,7 +20,7 @@ static void *rmx_alloc(size_t n, size_t width)
     return mxCalloc(n == 0 ? 1 : n, width);
 }
 
-#include "ricemath_stats_mex_table.h"
+#include "ricemath_descriptive_stats_mex_table.h"
 
 static void rmx_fail(const char *text)
 {
@@ -138,7 +138,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     char command[16];
     if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0])
         || mxGetString(prhs[0], command, sizeof command) != 0) {
-        rmx_fail("usage: ricemath_stats_mex(command, ...) with at most two outputs");
+        rmx_fail("usage: ricemath_descriptive_stats_mex(command, ...) with at most two outputs");
     } else if (strcmp(command, "version") == 0) {
         plhs[0] = mxCreateString(rm_stats_version());
     } else if (strcmp(command, "functions") == 0) {

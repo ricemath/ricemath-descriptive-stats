@@ -1,5 +1,5 @@
 [package]
-name = "ricemath-stats"
+name = "ricemath-descriptive-stats"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["statistics", "quantile", "robust", "rank-test", "no-std"]
 categories = ["science", "mathematics", "no-std"]
-repository = "https://github.com/ricemath/ricemath-stats-rust"
+repository = "https://github.com/ricemath/ricemath-descriptive-stats-rust"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
@@ -20,7 +20,7 @@ include = [
 publish = false
 
 [lib]
-name = "ricemath_stats"
+name = "ricemath_descriptive_stats"
 
 [features]
 default = ["std"]

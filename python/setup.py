@@ -14,14 +14,14 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 BUILD = ROOT / "target" / "python-build"
 LIBRARIES = {
-    "darwin": "libricemath_stats_capi.dylib",
-    "win32": "ricemath_stats_capi.dll",
+    "darwin": "libricemath_descriptive_stats_capi.dylib",
+    "win32": "ricemath_descriptive_stats_capi.dll",
 }
 
 
 def library_name() -> str:
     """Return the file name of the shared C library on this platform."""
-    return LIBRARIES.get(sys.platform, "libricemath_stats_capi.so")
+    return LIBRARIES.get(sys.platform, "libricemath_descriptive_stats_capi.so")
 
 
 class BuildWithLibrary(build_py):
@@ -38,7 +38,7 @@ class BuildWithLibrary(build_py):
             "--release",
             "--locked",
             "-p",
-            "ricemath-stats-capi",
+            "ricemath-descriptive-stats-capi",
         ]
         self.spawn([*command, "--manifest-path", manifest])
         target = os.environ.get("CARGO_BUILD_TARGET")
