@@ -217,7 +217,8 @@ def test_init_selects_pyo3_then_falls_back_to_ctypes() -> None:
 def test_stubs_match_the_pyo3_module() -> None:
     """Scenario: stubs match the pyo3 module."""
     module = _pyo3()
-    tree = ast.parse((ROOT / "python" / "pyrmathstats" / "__init__.pyi").read_text(encoding="utf-8"))
+    stub = ROOT / "python" / "pyrmathstats" / "__init__.pyi"
+    tree = ast.parse(stub.read_text(encoding="utf-8"))
     stubs = {
         node.name: [a.arg for a in node.args.args]
         for node in tree.body
