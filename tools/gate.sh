@@ -104,6 +104,9 @@ check_workflow_action_pins() {
 step "workflow actions are pinned by full commit hash"
 check_workflow_action_pins
 
+step "wheels workflow names no retired macOS runner (standard-library check)"
+python3 -I tools/check_wheels_runners.py --self-test
+
 step "PyPI publish job of wheels.yml (standard-library check)"
 python3 -I tools/check_pypi_publish.py --self-test
 

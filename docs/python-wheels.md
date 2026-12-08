@@ -9,8 +9,8 @@ It uses maturin with the `abi3` setting for Python 3.11 and newer.
 |---|---|---|---|
 | Linux | x86_64 | `ubuntu-24.04` | `linux` |
 | Linux | aarch64 | `ubuntu-24.04-arm` | `linux` |
-| macOS | x86_64 | `macos-13` | `macosx` |
-| macOS | aarch64 | `macos-14` | `macosx` |
+| macOS | x86_64 | `macos-15-intel` | `macosx` |
+| macOS | aarch64 | `macos-15` | `macosx` |
 | Windows | x64 | `windows-2022` | `win_amd64` |
 
 Each wheel has the Python tag `cp311-abi3`.
