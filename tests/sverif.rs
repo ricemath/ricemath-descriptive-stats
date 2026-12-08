@@ -9,12 +9,18 @@
 use std::fs;
 use std::path::PathBuf;
 
-use ricemath_stats::correlation::{kendall_tau_b_merge, pearson_test, spearman_test};
-use ricemath_stats::fisher::{fisher_conditional_odds_ratio, fisher_odds_ratio_interval};
-use ricemath_stats::location::hodges_lehmann_shift;
-use ricemath_stats::moments::{weighted_variance_frequency, weighted_variance_reliability};
-use ricemath_stats::quantile::{weighted_median, weighted_quantile, weighted_quantile_sorted};
-use ricemath_stats::{
+use ricemath_descriptive_stats::correlation::{kendall_tau_b_merge, pearson_test, spearman_test};
+use ricemath_descriptive_stats::fisher::{
+    fisher_conditional_odds_ratio, fisher_odds_ratio_interval,
+};
+use ricemath_descriptive_stats::location::hodges_lehmann_shift;
+use ricemath_descriptive_stats::moments::{
+    weighted_variance_frequency, weighted_variance_reliability,
+};
+use ricemath_descriptive_stats::quantile::{
+    weighted_median, weighted_quantile, weighted_quantile_sorted,
+};
+use ricemath_descriptive_stats::{
     Alternative, Bias, Error, Float, MAD_NORMAL, Method, QN_NORMAL, QuantileType, SN_NORMAL,
     TestResult, TieMethod, ZeroMethod, fisher_exact, hodges_lehmann, iqr, kendall_tau_b, kurtosis,
     mad, mad_normal, mann_whitney, mean, median, pearson, qn, quantile, quantile_sorted, rank,

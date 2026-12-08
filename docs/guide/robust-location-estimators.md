@@ -5,7 +5,7 @@ Use `trimmed_mean`, `winsorized_mean` and `hodges_lehmann` to estimate the centr
 ## Estimate the centre of a sample with an outlier
 
 ```rust
-use ricemath_stats::{hodges_lehmann, trimmed_mean, winsorized_mean};
+use ricemath_descriptive_stats::{hodges_lehmann, trimmed_mean, winsorized_mean};
 let base = [1.0_f64, 2.0, 3.0, 4.0, 100.0];
 let mut a = base;
 let trimmed = trimmed_mean(&mut a, 0.2)?;

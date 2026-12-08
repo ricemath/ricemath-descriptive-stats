@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "ricemath_stats.h"
+#include "ricemath_descriptive_stats.h"
 
 static int failures = 0;
 static int checks = 0;

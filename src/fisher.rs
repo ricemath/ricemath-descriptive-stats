@@ -64,8 +64,8 @@ use crate::{Alternative, Error, Float, TestResult};
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::{Alternative, Error};
-/// use ricemath_stats::fisher::fisher_exact;
+/// use ricemath_descriptive_stats::{Alternative, Error};
+/// use ricemath_descriptive_stats::fisher::fisher_exact;
 /// # fn main() -> Result<(), Error> {
 /// let result = fisher_exact::<f64>([[1, 1], [1, 1]], Alternative::TwoSided)?;
 /// assert_eq!(result.statistic, 1.0);
@@ -184,11 +184,11 @@ fn table_count<T: Float>(n: u64) -> Option<T> {
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::fisher::fisher_conditional_odds_ratio;
+/// use ricemath_descriptive_stats::fisher::fisher_conditional_odds_ratio;
 /// // `a` at the lower end of its support gives zero; a zero margin gives NaN.
 /// assert_eq!(fisher_conditional_odds_ratio::<f64>([[0, 2], [2, 0]]), Ok(0.0));
 /// assert!(fisher_conditional_odds_ratio::<f64>([[0, 0], [1, 1]])?.is_nan());
-/// # Ok::<(), ricemath_stats::Error>(())
+/// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
 pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T, Error> {
     let (distribution, a, low, high) = conditional_table::<T>(table)?;
@@ -221,14 +221,14 @@ pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::{Alternative, fisher::fisher_odds_ratio_interval};
+/// use ricemath_descriptive_stats::{Alternative, fisher::fisher_odds_ratio_interval};
 /// let open = fisher_odds_ratio_interval([[0, 0], [1, 1]], 0.95_f64, Alternative::TwoSided)?;
 /// assert_eq!(open, (0.0, f64::INFINITY));
 /// let (lower, _) = fisher_odds_ratio_interval([[1, 1], [1, 1]], 0.95_f64, Alternative::Less)?;
 /// assert_eq!(lower, 0.0);
 /// let (_, upper) = fisher_odds_ratio_interval([[1, 1], [1, 1]], 0.95_f64, Alternative::Greater)?;
 /// assert_eq!(upper, f64::INFINITY);
-/// # Ok::<(), ricemath_stats::Error>(())
+/// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
 pub fn fisher_odds_ratio_interval<T: Float>(
     table: [[u64; 2]; 2],

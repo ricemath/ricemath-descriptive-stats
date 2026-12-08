@@ -5,7 +5,7 @@ Use `quantile`, `quantile_sorted` and `iqr` to compute a sample quantile (percen
 ## Compute the lower quartile and the IQR
 
 ```rust
-use ricemath_stats::{QuantileType, iqr, quantile, quantile_sorted};
+use ricemath_descriptive_stats::{QuantileType, iqr, quantile, quantile_sorted};
 let mut data = [10.0_f64, 1.0, 3.0, 4.0, 2.0];
 let q1 = quantile(&mut data, 0.25, QuantileType::Type7)?;
 let q1_again = quantile_sorted(&data, 0.25, QuantileType::Type7)?;

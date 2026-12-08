@@ -1,5 +1,5 @@
 /* Build and run instructions: docs/c-api.md. */
-#include "ricemath_stats.h"
+#include "ricemath_descriptive_stats.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>

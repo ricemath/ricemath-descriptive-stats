@@ -1,7 +1,7 @@
 //! Two-sample Hodges-Lehmann shift: exact oracle replay, errors and properties.
-use ricemath_stats::location::hodges_lehmann_shift;
-use ricemath_stats::order::median;
-use ricemath_stats::{Error, Float};
+use ricemath_descriptive_stats::location::hodges_lehmann_shift;
+use ricemath_descriptive_stats::order::median;
+use ricemath_descriptive_stats::{Error, Float};
 
 fn numbers<T: Float>(text: &str) -> Vec<T> {
     if text == "-" {

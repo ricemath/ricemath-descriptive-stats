@@ -7,7 +7,7 @@ mod functions;
 
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
-use ricemath_stats::Error;
+use ricemath_descriptive_stats::Error;
 
 /// The C status of an invalid input (`RM_STATS_INVALID_INPUT`).
 const INVALID_INPUT: i32 = 1;
@@ -185,7 +185,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         let bases = PyTuple::new(py, [stats_error.clone(), builtins.getattr(second)?])?;
         make_class(module, name, &bases, "")?;
     }
-    module.add("__version__", ricemath_stats::VERSION)?;
+    module.add("__version__", ricemath_descriptive_stats::VERSION)?;
     functions::add_types(module)?;
     functions::add(module)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;

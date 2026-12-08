@@ -19,6 +19,6 @@ function varargout = mann_whitney(x, y, alternative, method, continuity)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {'statistic', 'p_value'};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('mann_whitney', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('mann_whitney', fields, ...
                                  {x, y}, alternative, method, continuity);
 end

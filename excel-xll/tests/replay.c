@@ -1,6 +1,6 @@
 /* Replay the native f64 results through loaded Excel entry points. */
 #include "xll_abi.h"
-#include "ricemath_stats.h"
+#include "ricemath_descriptive_stats.h"
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>

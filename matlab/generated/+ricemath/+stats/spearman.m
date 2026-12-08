@@ -16,6 +16,6 @@ function varargout = spearman(x, y)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('spearman', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('spearman', fields, ...
                                  {x, y});
 end

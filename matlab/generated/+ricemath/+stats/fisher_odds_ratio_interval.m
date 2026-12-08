@@ -17,6 +17,6 @@ function varargout = fisher_odds_ratio_interval(table, confidence, alternative)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {'lower', 'upper'};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('fisher_odds_ratio_interval', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('fisher_odds_ratio_interval', fields, ...
                                  table, confidence, alternative);
 end

@@ -7,7 +7,7 @@ use pyo3::buffer::{Element, PyBuffer};
 use pyo3::conversion::FromPyObjectOwned;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyInt, PyList};
-use ricemath_stats::{
+use ricemath_descriptive_stats::{
     Alternative, Bias, Error, Float, Method, QuantileType, TestResult, TieMethod, ZeroMethod,
     correlation as co, fisher as fi, location as lo, mann_whitney as mw, moments as mo,
     order as od, quantile as qu, scale as sc, wilcoxon as wi,

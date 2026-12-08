@@ -1,10 +1,10 @@
 //! Replay routes O and X and independent moment properties (route P).
 mod common;
 use common::Out;
-use ricemath_stats::moments::{
+use ricemath_descriptive_stats::moments::{
     kurtosis, mean, skewness, variance, weighted_mean, weighted_variance,
 };
-use ricemath_stats::{Bias, Error};
+use ricemath_descriptive_stats::{Bias, Error};
 
 macro_rules! replay {
     ($name:ident, $t:ty, $f:ident, $rows:expr, $errors:expr, $call:expr) => {

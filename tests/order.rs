@@ -4,8 +4,8 @@
 mod common;
 
 use common::Out;
-use ricemath_stats::order::{median, rank, sort_values};
-use ricemath_stats::{Error, Float, TieMethod};
+use ricemath_descriptive_stats::order::{median, rank, sort_values};
+use ricemath_descriptive_stats::{Error, Float, TieMethod};
 
 fn replay<T: Float>() -> [(usize, usize); 3] {
     let sorted = common::replay::<T, _>("sort_values", |x, _, _| {

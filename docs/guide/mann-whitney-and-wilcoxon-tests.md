@@ -5,7 +5,7 @@ Use `mann_whitney` to compare two independent samples (the Wilcoxon rank-sum tes
 ## Compare two independent samples with Mann-Whitney U
 
 ```rust
-use ricemath_stats::{Alternative, Method, mann_whitney};
+use ricemath_descriptive_stats::{Alternative, Method, mann_whitney};
 let x = [1.0_f64, 2.0, 3.0];
 let y = [4.0_f64, 5.0, 6.0, 7.0];
 let mut scratch = [0.0_f64; 16];
@@ -28,7 +28,7 @@ Ok(())
 ## Test paired differences with Wilcoxon signed-rank
 
 ```rust
-use ricemath_stats::{Alternative, Method, ZeroMethod, wilcoxon};
+use ricemath_descriptive_stats::{Alternative, Method, ZeroMethod, wilcoxon};
 let differences = [1.5_f64, -0.5, 2.0, 3.0, -1.0, 4.0];
 let mut scratch = [0.0_f64; 32];
 let result = wilcoxon(

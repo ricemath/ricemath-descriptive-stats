@@ -1,7 +1,7 @@
 //! Stateless C boundary for ricemath statistics.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_stats::{Alternative, Error, Float};
+use ricemath_descriptive_stats::{Alternative, Error, Float};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo<'_>) -> ! {
@@ -153,8 +153,8 @@ pub struct RmStatsTestResult<T = f64> {
 }
 /// Single-precision statistic and unitless p-value.
 pub type RmStatsTestResultF32 = RmStatsTestResult<f32>;
-impl<T> From<ricemath_stats::TestResult<T>> for RmStatsTestResult<T> {
-    fn from(r: ricemath_stats::TestResult<T>) -> Self {
+impl<T> From<ricemath_descriptive_stats::TestResult<T>> for RmStatsTestResult<T> {
+    fn from(r: ricemath_descriptive_stats::TestResult<T>) -> Self {
         Self {
             statistic: r.statistic,
             p_value: r.p_value,
@@ -251,7 +251,7 @@ unsafe fn pearson<T: Float>(x: *const T, x_len: usize, y: *const T, y_len: usize
         0 => Alternative::TwoSided, 1 => Alternative::Less, 2 => Alternative::Greater,
         _ => return Err(Fault::new(positioned(RM_STATS_INVALID_INPUT, Some(4)), "alternative", "must be 0, 1 or 2")),
     };
-    let value = ricemath_stats::correlation::pearson_test(x, y, alternative).map_err(|e| fault_of(&e, params))?;
+    let value = ricemath_descriptive_stats::correlation::pearson_test(x, y, alternative).map_err(|e| fault_of(&e, params))?;
     // SAFETY: caller guarantees a distinct writable output, checked nonnull.
     unsafe { put(out, RmStatsTestResult { statistic: value.statistic, p_value: value.p_value }); }
     Ok(())
@@ -386,7 +386,7 @@ macro_rules! packed {
         }
     };
 }
-use ricemath_stats::{Bias, Method, correlation as co, moments as mo};
+use ricemath_descriptive_stats::{Bias, Method, correlation as co, moments as mo};
 via!(pearson_r, pair, co::pearson, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
 via!(kendall, pair, co::kendall_tau_b, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
 packed!(spearman_r, pair_scratch, (x: *const T, xn: usize, y: *const T, yn: usize, s: *mut T, sn: usize, out: *mut T), (In { p: x, n: xn }, In { p: y, n: yn }, Scratch { p: s, n: sn }, out, co::spearman));
@@ -420,7 +420,7 @@ unsafe fn rank_sum_in<T: Float>(x: In<T>, y: In<T>, [a, m, c]: [i32; 3], s: Scra
     let (x, y) = (unsafe { x.get() }, unsafe { y.get() });
     // SAFETY: the export contract.
     let s = unsafe { s.get() };
-    let v = ricemath_stats::mann_whitney::mann_whitney(x, y, a, m, c, s).map_err(|e| fault_of(&e, params))?;
+    let v = ricemath_descriptive_stats::mann_whitney::mann_whitney(x, y, a, m, c, s).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
     unsafe { put(out, v.into()) };
     Ok(())
@@ -436,7 +436,7 @@ unsafe fn fisher<T: Float>(table: *const u64, a: i32, out: *mut RmStatsTestResul
     let a = alt(a, params)?;
     // SAFETY: the export contract.
     let table = unsafe { cells(table) };
-    let v = ricemath_stats::fisher::fisher_exact(table, a).map_err(|e| fault_of(&e, params))?;
+    let v = ricemath_descriptive_stats::fisher::fisher_exact(table, a).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
     unsafe { put(out, v.into()) };
     Ok(())
@@ -445,7 +445,7 @@ unsafe fn fisher<T: Float>(table: *const u64, a: i32, out: *mut RmStatsTestResul
 unsafe fn odds_ratio<T: Float>(table: *const u64, out: *mut T, params: Params) -> Result<(), Fault> {
     // SAFETY: the export contract.
     let table = unsafe { cells(table) };
-    let v = ricemath_stats::fisher::fisher_conditional_odds_ratio(table).map_err(|e| fault_of(&e, params))?;
+    let v = ricemath_descriptive_stats::fisher::fisher_conditional_odds_ratio(table).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
     unsafe { put(out, v) };
     Ok(())
@@ -455,7 +455,7 @@ unsafe fn odds_interval<T: Float>(table: *const u64, confidence: T, a: i32, out:
     let a = alt(a, params)?;
     // SAFETY: the export contract.
     let table = unsafe { cells(table) };
-    let (lower, upper) = ricemath_stats::fisher::fisher_odds_ratio_interval(table, confidence, a).map_err(|e| fault_of(&e, params))?;
+    let (lower, upper) = ricemath_descriptive_stats::fisher::fisher_odds_ratio_interval(table, confidence, a).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
     unsafe { put(out, RmStatsInterval { lower, upper }) };
     Ok(())
@@ -479,7 +479,7 @@ export!("Weighted mean, in the unit of the data.", rm_stats_weighted_mean, rm_st
 export!("Weighted variance, in the squared unit of the data.", rm_stats_weighted_variance, rm_stats_weighted_variance_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_variance);
 export!("Frequency-weighted variance, in the squared unit of the data.", rm_stats_weighted_variance_frequency, rm_stats_weighted_variance_frequency_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_frequency);
 export!("Reliability-weighted variance, in the squared unit of the data.", rm_stats_weighted_variance_reliability, rm_stats_weighted_variance_reliability_f32, (data: input, data_len: len, weights: input, weights_len: len, out: out), weighted_reliability);
-use ricemath_stats::{
+use ricemath_descriptive_stats::{
     QuantileType, TieMethod, ZeroMethod, location as lo, order as od, quantile as qu, scale as sc,
 };
 const KINDS: [QuantileType; 9] = [
@@ -622,7 +622,7 @@ unsafe fn signed_rank_in<T: Float>(d: In<T>, [z, a, m, c]: [i32; 4], s: Scratch<
     let d = unsafe { d.get() };
     // SAFETY: the export contract.
     let s = unsafe { s.get() };
-    let v = ricemath_stats::wilcoxon::wilcoxon(d, z, a, m, c, s).map_err(|e| fault_of(&e, params))?;
+    let v = ricemath_descriptive_stats::wilcoxon::wilcoxon(d, z, a, m, c, s).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
     unsafe { put(out, v.into()) };
     Ok(())
@@ -686,7 +686,7 @@ mod tests {
                 let parse = |s: &str| s.split(',').map(str::parse::<$t>).collect::<Result<std::vec::Vec<_>, _>>();
                 let x = parse(columns.next().ok_or("x")?)?;
                 let y = parse(columns.next().ok_or("y")?)?;
-                let expected = ricemath_stats::correlation::pearson_test(&x, &y, Alternative::Greater)?;
+                let expected = ricemath_descriptive_stats::correlation::pearson_test(&x, &y, Alternative::Greater)?;
                 // SAFETY: all nonnull pointers used below refer to distinct valid buffers.
                 let call = |n, alt, out, detail| unsafe { $call(x.as_ptr(), n, y.as_ptr(), y.len(), alt, out, detail) };
                 let mut out = <$result>::default();
@@ -787,7 +787,7 @@ mod tests {
                 let (px, py, n, pt) = (x.as_ptr(), y.as_ptr(), x.len(), t.as_ptr());
                 let mut s = std::vec![<$t>::default(); 64];
                 let ps = s.as_mut_ptr();
-                let two = |o: R, e: ricemath_stats::TestResult<$t>| { assert_eq!(o.statistic.to_bits(), e.statistic.to_bits()); assert_eq!(o.p_value.to_bits(), e.p_value.to_bits()); };
+                let two = |o: R, e: ricemath_descriptive_stats::TestResult<$t>| { assert_eq!(o.statistic.to_bits(), e.statistic.to_bits()); assert_eq!(o.p_value.to_bits(), e.p_value.to_bits()); };
                 let mut s2 = s.clone();
                 let e = co::spearman_test(&x, &y, Alternative::Greater, &mut s2)?;
                 run!($sp(px, n, py, n, 2, ps, 64), R, 8, |o| two(o, e));
@@ -799,13 +799,13 @@ mod tests {
                 run!($kt(px, n, py, n), $t, 5, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
                 let e = co::kendall_tau_b_merge(&x, &y, &mut s2)?;
                 run!($km(px, n, py, n, ps, 64), $t, 7, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
-                let e = ricemath_stats::fisher::fisher_exact::<$t>(table, Alternative::TwoSided)?;
+                let e = ricemath_descriptive_stats::fisher::fisher_exact::<$t>(table, Alternative::TwoSided)?;
                 run!($fe(pt, 0), R, 3, |o| two(o, e));
-                let e = ricemath_stats::fisher::fisher_conditional_odds_ratio::<$t>(table)?;
+                let e = ricemath_descriptive_stats::fisher::fisher_conditional_odds_ratio::<$t>(table)?;
                 run!($fc(pt), $t, 2, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
-                let e = ricemath_stats::fisher::fisher_odds_ratio_interval(table, conf, Alternative::TwoSided)?;
+                let e = ricemath_descriptive_stats::fisher::fisher_odds_ratio_interval(table, conf, Alternative::TwoSided)?;
                 run!($fi(pt, conf, 0), RmStatsInterval<$t>, 4, |o: RmStatsInterval<$t>| assert_eq!((o.lower.to_bits(), o.upper.to_bits()), (e.0.to_bits(), e.1.to_bits())));
-                let e = ricemath_stats::mann_whitney::mann_whitney(&x, &y, Alternative::TwoSided, Method::Asymptotic, true, &mut s2)?;
+                let e = ricemath_descriptive_stats::mann_whitney::mann_whitney(&x, &y, Alternative::TwoSided, Method::Asymptotic, true, &mut s2)?;
                 run!($mw(px, n, py, n, 0, 1, 1, ps, 64), R, 10, |o| two(o, e));
                 let e = mo::mean(&x)?;
                 run!($mean(px, n), $t, 3, |o: $t| assert_eq!(o.to_bits(), e.to_bits()));
@@ -829,7 +829,7 @@ mod tests {
             }
         };
     }
-    use ricemath_stats::{Bias, Method, correlation as co, moments as mo};
+    use ricemath_descriptive_stats::{Bias, Method, correlation as co, moments as mo};
     suite!(
         c_f64,
         f64,
@@ -935,7 +935,7 @@ mod tests {
                 run!($sn(px, n, ps, 64), $t, 5, |o| sc(o, e));
                 let e = sc::qn(&x, &mut s2)?;
                 run!($qn(px, n, ps, 64), $t, 5, |o| sc(o, e));
-                let e = ricemath_stats::wilcoxon::wilcoxon(&x, ZeroMethod::Wilcox, Alternative::TwoSided, Method::Exact, false, &mut s2)?;
+                let e = ricemath_descriptive_stats::wilcoxon::wilcoxon(&x, ZeroMethod::Wilcox, Alternative::TwoSided, Method::Exact, false, &mut s2)?;
                 run!($wx(px, n, 0, 0, 0, 0, ps, 64), R, 9, |o: R| { sc(o.statistic, e.statistic); sc(o.p_value, e.p_value); });
                 // rank and sort_values have no single output: written out here.
                 let (mut ord, mut ranks, mut want) = (std::vec![0usize; n], std::vec![<$t>::default(); n], std::vec![<$t>::default(); n]);
@@ -968,7 +968,7 @@ mod tests {
             }
         };
     }
-    use ricemath_stats::{
+    use ricemath_descriptive_stats::{
         QuantileType, TieMethod, ZeroMethod, location as lo, order as od, quantile as qu,
         scale as sc,
     };
@@ -1032,7 +1032,7 @@ mod tests {
             assert_eq!(unsafe { core::ffi::CStr::from_ptr(rm_stats_error_kind_name(code)) }, name);
         }
         // SAFETY: the fixed function returns a static null-terminated string.
-        assert_eq!(unsafe { core::ffi::CStr::from_ptr(rm_stats_version()) }.to_bytes(), ricemath_stats::VERSION.as_bytes());
+        assert_eq!(unsafe { core::ffi::CStr::from_ptr(rm_stats_version()) }.to_bytes(), ricemath_descriptive_stats::VERSION.as_bytes());
     }
     #[cfg(feature = "std")]
     #[test]

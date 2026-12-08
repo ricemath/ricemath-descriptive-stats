@@ -111,13 +111,13 @@ Owner steps (not run by the gate):
    Build the module from the repository root:
 
    ```sh
-   nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-stats-wasm
+   nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-descriptive-stats-wasm
    node excel/tools/addin.mjs build target/excel/dist
    ```
 
 2. Serve `target/excel/dist` over HTTPS on `localhost:3000`, using a certificate
    trusted by the Excel host. Preserve the directory layout. The module must be
-   present as `excel/src/ricemath_stats_wasm.wasm` beneath the served directory.
+   present as `excel/src/ricemath_descriptive_stats_wasm.wasm` beneath the served directory.
 3. In an Excel host with CustomFunctionsRuntime 1.1 and SharedRuntime 1.1 support,
    use **Insert > Add-ins > Upload My Add-in**, and select
    `target/excel/dist/excel/manifest.xml`. Enter a formula from the example below.
@@ -154,7 +154,7 @@ node excel/tools/addin.mjs functions-json --check
 node excel/tools/addin.mjs check-manifest
 tsc -p excel/tsconfig.json
 prettier --check excel/examples/example.ts excel/tests/docs.test.ts
-RICEMATH_STATS_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm" \
+RICEMATH_STATS_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm" \
 RICEMATH_STATS_RESULTS="$PWD/target/wasm/fixture_results.tsv" \
 node --experimental-strip-types --test excel/tests/*.test.ts
 ```
@@ -203,7 +203,7 @@ A changed output line fails with its one-based output line number.
 Run from the repository root with the module path as the first argument:
 
 ```sh
-node --experimental-strip-types excel/examples/example.ts target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm
+node --experimental-strip-types excel/examples/example.ts target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm
 ```
 
 The formulas use English Excel array and argument separators. Numeric results

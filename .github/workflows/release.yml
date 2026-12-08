@@ -48,7 +48,7 @@ jobs:
         id: exists
         run: |
           v="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
-          if curl -sf https://index.crates.io/ri/ce/ricemath-stats | grep -qF "\"vers\":\"${v}\""; then
+          if curl -sf https://index.crates.io/ri/ce/ricemath-descriptive-stats | grep -qF "\"vers\":\"${v}\""; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"

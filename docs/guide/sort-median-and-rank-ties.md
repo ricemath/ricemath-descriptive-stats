@@ -5,7 +5,7 @@ Use `sort_values`, `median` and `rank` to sort a sample, find its middle value (
 ## Find the median and ranks of a sample
 
 ```rust
-use ricemath_stats::{TieMethod, median, rank, sort_values};
+use ricemath_descriptive_stats::{TieMethod, median, rank, sort_values};
 let data = [20.0_f64, 10.0, 20.0, 30.0];
 let mut sorted = data;
 sort_values(&mut sorted)?;

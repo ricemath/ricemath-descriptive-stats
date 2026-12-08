@@ -73,7 +73,7 @@ use crate::types::{Alternative, Method, TestResult, ZeroMethod};
 /// # Example
 ///
 /// ```
-/// use ricemath_stats::{Alternative, Method, ZeroMethod, wilcoxon::wilcoxon};
+/// use ricemath_descriptive_stats::{Alternative, Method, ZeroMethod, wilcoxon::wilcoxon};
 /// let r = wilcoxon(&[1.0_f64, 2.0, 3.0], ZeroMethod::Wilcox,
 ///     Alternative::Greater, Method::Exact, false, &mut [0.0; 4]).unwrap();
 /// assert_eq!(r.statistic, 6.0);

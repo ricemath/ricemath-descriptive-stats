@@ -12,5 +12,5 @@ function result = version()
 %   ricemath:stats:<kind name> with the field and reason.
 %
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_stats_mex('version');
+    result = ricemath_descriptive_stats_mex('version');
 end

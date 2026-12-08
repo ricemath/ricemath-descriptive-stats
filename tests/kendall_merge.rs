@@ -1,6 +1,6 @@
 //! Kendall merge: oracle/error replay and exact agreement with pair counting.
-use ricemath_stats::correlation::{kendall_tau_b, kendall_tau_b_merge};
-use ricemath_stats::{Error, Float};
+use ricemath_descriptive_stats::correlation::{kendall_tau_b, kendall_tau_b_merge};
+use ricemath_descriptive_stats::{Error, Float};
 
 fn properties<T: Float>() {
     let mut seed = 17_u32;

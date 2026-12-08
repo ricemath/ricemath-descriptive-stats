@@ -17,6 +17,6 @@ function varargout = quantile_sorted(sorted, p, kind)
 %
 % Copyright (c) 2026 Kevin J. Rice
     fields = {};
-    [varargout{1:max(1, nargout)}] = ricemath_stats_call('quantile_sorted', fields, ...
+    [varargout{1:max(1, nargout)}] = ricemath_descriptive_stats_call('quantile_sorted', fields, ...
                                  {sorted}, p, kind);
 end

@@ -1,4 +1,4 @@
-"""Route O and route S of the ricemath-stats oracle.
+"""Route O and route S of the ricemath-descriptive-stats oracle.
 
 Route O: the definitions in exact rational arithmetic (fractions.Fraction of the binary inputs);
 a square root or an error function in mpmath at 60 digits. Route S: a second calculation with

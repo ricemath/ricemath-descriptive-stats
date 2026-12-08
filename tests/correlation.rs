@@ -1,8 +1,8 @@
 //! Replay routes O/X and route P properties for correlation coefficients.
 mod common;
 use common::Out;
-use ricemath_stats::correlation::{kendall_tau_b, pearson, spearman};
-use ricemath_stats::{Error, Float};
+use ricemath_descriptive_stats::correlation::{kendall_tau_b, pearson, spearman};
+use ricemath_descriptive_stats::{Error, Float};
 
 #[test]
 fn pearson_f64() {

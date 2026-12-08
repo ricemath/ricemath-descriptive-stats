@@ -50,7 +50,7 @@ export const associations = {
 };
 
 Office.onReady(async (): Promise<void> => {
-  const response = await fetch(new URL("./ricemath_stats_wasm.wasm", import.meta.url));
+  const response = await fetch(new URL("./ricemath_descriptive_stats_wasm.wasm", import.meta.url));
   if (!response.ok) throw new Error(`Module fetch failed: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes: Record<string, string> = {

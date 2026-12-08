@@ -1,4 +1,4 @@
-"""Generate capi/include/ricemath_stats.h from capi/src/lib.rs (standard library only)."""
+"""Generate capi/include/ricemath_descriptive_stats.h from capi/src/lib.rs (stdlib only)."""
 
 import re
 import sys
@@ -7,8 +7,8 @@ from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "capi" / "src" / "lib.rs"
-HEADER = ROOT / "capi" / "include" / "ricemath_stats.h"
-HEADER_NAME = "capi/include/ricemath_stats.h"
+HEADER = ROOT / "capi" / "include" / "ricemath_descriptive_stats.h"
+HEADER_NAME = "capi/include/ricemath_descriptive_stats.h"
 BASE = {
     "f64": "double",
     "f32": "float",

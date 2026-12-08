@@ -1,8 +1,8 @@
 //! Weighted inverted-CDF quantiles: exact oracle replay, errors and properties.
-use ricemath_stats::quantile::{
+use ricemath_descriptive_stats::quantile::{
     quantile, weighted_median, weighted_quantile, weighted_quantile_sorted,
 };
-use ricemath_stats::{Error, Float, QuantileType};
+use ricemath_descriptive_stats::{Error, Float, QuantileType};
 
 fn properties<T: Float>() {
     let data = [9.0, 1.0, 4.0].map(T::from_f64);
