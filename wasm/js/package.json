@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/stats",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Statistics in WebAssembly: a thin JavaScript wrapper over the ricemath-stats Rust module.",
   "type": "module",
   "main": "./stats.js",

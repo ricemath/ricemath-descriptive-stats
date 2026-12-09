@@ -5,7 +5,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathstats"
-version = "0.1.0"
+version = "0.1.1"
 description = "Descriptive statistics for Python: quantiles, moments, robust estimators, rank tests and correlations."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]

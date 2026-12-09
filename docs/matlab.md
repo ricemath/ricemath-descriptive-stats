@@ -28,7 +28,7 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-descriptive-stats');
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-descriptive-stats-0.1.0.tar.gz` as an absolute path outside the checkout. It checks that the
+`build_pkg(out_dir, mex_file)` returns `ricemath-descriptive-stats-0.1.1.tar.gz` as an absolute path outside the checkout. It checks that the
 package version equals the Cargo version and stages the helper, the `+ricemath` namespace, the MEX file, `DESCRIPTION`, an `INDEX`
 written from `tools/matlab/gen_mex.py --list`, and both licence files. The staging folder is removed on return or failure; the archive
 stays in `out_dir`, and nothing is written into the checkout. Building needs Python 3; using the package does not. In later sessions

@@ -6,7 +6,7 @@ use warnings;
 
 use Exporter qw(import);
 
-our $VERSION = q{0.1.0};
+our $VERSION = q{0.1.1};
 our @EXPORT_OK;
 use Math::RiceMath::Stats::FFI;
 my @table = (
