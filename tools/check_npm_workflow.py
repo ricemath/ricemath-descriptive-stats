@@ -15,7 +15,10 @@ JOB_HEADER = re.compile(r"^  ([A-Za-z0-9_-]+):\s*$")
 PUBLISH = re.compile(r"\bnpm publish\b")
 PIN = re.compile(r"^\s*-?\s*uses: +[^@\s]+/[^@\s]+@[0-9a-f]{40} # \S+\s*$")
 USES = re.compile(r"^\s*-?\s*uses:")
-TAG_CHECK = re.compile(r"""GITHUB_REF_NAME.*npm-v\$\{version\}|npm-v\$\{version\}.*GITHUB_REF_NAME""")
+TAG_CHECK = re.compile(
+    r"""GITHUB_REF_NAME.*npm-v\$\{version\}|npm-v\$\{version\}.*GITHUB_REF_NAME"""
+)
+TAG_CONDITION = "github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')"
 
 GOOD = """name: npm
 on:
@@ -72,60 +75,109 @@ def job_of(lines: list[str], index: int) -> tuple[int, int]:
     return start, end
 
 
-def check(text: str) -> list[str]:
-    """Return one message per failed rule, each naming the line."""
+def check_triggers_and_tags(lines: list[str]) -> list[str]:
+    """Check workflow_dispatch and that every push tag line is npm-v*."""
     errors: list[str] = []
-    lines = text.splitlines()
-
     if not any(line.strip() == "workflow_dispatch:" for line in lines):
         errors.append("trigger: workflow_dispatch is missing")
     tag_lines = [n for n, line in enumerate(lines, 1) if TAGS_ANY.match(line)]
     if not tag_lines:
         errors.append("tag pattern: no push tags line; the tag pattern must be npm-v*")
-    for n in tag_lines:
-        if not TAGS_OK.match(lines[n - 1]):
-            errors.append(f"tag pattern: line {n} is not npm-v*")
-
-    if not TAG_CHECK.search(text) or "wasm/js/package.json" not in text:
-        errors.append("tag/version check: no step compares GITHUB_REF_NAME with npm-v + the package.json version")
-
-    for n, line in enumerate(lines, 1):
-        if USES.match(line) and not PIN.match(line):
-            errors.append(f"action pin: line {n} is not pinned by a 40-character sha with a version comment")
-        if PUBLISH.search(line) and "--dry-run" not in line:
-            start, end = job_of(lines, n - 1)
-            block = lines[start:end]
-            if not any(b.strip() == "environment: npm" for b in block):
-                errors.append(f"publish: line {n} runs npm publish without environment: npm")
-            conditions = [b for b in block if b.strip().startswith("if:")]
-            ok = any(
-                "github.ref_type == 'tag'" in c and "startsWith(github.ref_name, 'npm-v')" in c
-                for c in conditions
-            )
-            if not ok:
-                errors.append(
-                    f"publish: line {n} runs npm publish without a tag-only condition; it can run on workflow_dispatch"
-                )
+    errors.extend(
+        f"tag pattern: line {n} is not npm-v*" for n in tag_lines if not TAGS_OK.match(lines[n - 1])
+    )
     return errors
+
+
+def check_tag_version(text: str) -> list[str]:
+    """Check that a step compares the tag with npm-v + the package.json version."""
+    if TAG_CHECK.search(text) and "wasm/js/package.json" in text:
+        return []
+    return [
+        "tag/version check: no step compares GITHUB_REF_NAME with npm-v + the package.json version"
+    ]
+
+
+def check_pins(lines: list[str]) -> list[str]:
+    """Check that every uses: line is pinned by a 40-character sha with a version comment."""
+    message = "action pin: line {} is not pinned by a 40-character sha with a version comment"
+    return [
+        message.format(n)
+        for n, line in enumerate(lines, 1)
+        if USES.match(line) and not PIN.match(line)
+    ]
+
+
+def check_publish(lines: list[str]) -> list[str]:
+    """Check each npm publish line: a dry run, or a job with environment npm and a tag-only if."""
+    errors: list[str] = []
+    for n, line in enumerate(lines, 1):
+        if not PUBLISH.search(line) or "--dry-run" in line:
+            continue
+        start, end = job_of(lines, n - 1)
+        errors.extend(job_publish_errors(n, lines[start:end]))
+    return errors
+
+
+def job_publish_errors(n: int, block: list[str]) -> list[str]:
+    """Return the failed rules for the npm publish on line n of one job block."""
+    errors: list[str] = []
+    if not any(b.strip() == "environment: npm" for b in block):
+        errors.append(f"publish: line {n} runs npm publish without environment: npm")
+    conditions = [b.strip() for b in block if b.strip().startswith("if:")]
+    if not any(TAG_CONDITION in c for c in conditions):
+        errors.append(
+            f"publish: line {n} runs npm publish without a tag-only condition; "
+            "it can run on workflow_dispatch"
+        )
+    return errors
+
+
+def check(text: str) -> list[str]:
+    """Return one message per failed rule, each naming the line."""
+    lines = text.splitlines()
+    return (
+        check_triggers_and_tags(lines)
+        + check_tag_version(text)
+        + check_pins(lines)
+        + check_publish(lines)
+    )
 
 
 def self_test() -> None:
     """Check each failure case and the good file; stop with an error on any mismatch."""
     cases = [
-        ("dispatch publish", GOOD.replace("npm publish --dry-run --access public", "npm publish --access public"), "workflow_dispatch"),
+        (
+            "dispatch publish",
+            GOOD.replace("npm publish --dry-run --access public", "npm publish --access public"),
+            "workflow_dispatch",
+        ),
         ("no environment", GOOD.replace("    environment: npm\n", ""), "environment: npm"),
         ("tag pattern", GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"), "npm-v*"),
         ("no tag check", GOOD.replace('"npm-v${version}"', '"x"'), "tag/version check"),
-        ("unpinned action", GOOD.replace("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2", "actions/checkout@v4"), "action pin"),
-        ("publish without tag condition", GOOD.replace("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n", ""), "tag-only condition"),
+        (
+            "unpinned action",
+            GOOD.replace(
+                "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+                "actions/checkout@v4",
+            ),
+            "action pin",
+        ),
+        (
+            "publish without tag condition",
+            GOOD.replace(f"    if: {TAG_CONDITION}\n", ""),
+            "tag-only condition",
+        ),
     ]
     for label, text, expected in cases:
         errors = check(text)
         if not any(expected in e for e in errors):
-            raise SystemExit(f"self-test: {label}: expected a failure with {expected!r}, got {errors}")
+            message = f"self-test: {label}: expected a failure with {expected!r}, got {errors}"
+            raise SystemExit(message)
     good = check(GOOD)
     if good:
-        raise SystemExit(f"self-test: good file failed: {good}")
+        message = f"self-test: good file failed: {good}"
+        raise SystemExit(message)
     print("self-test: npm workflow check OK")
 
 
