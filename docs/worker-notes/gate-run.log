@@ -1638,3 +1638,61 @@ MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 37 file(s) 
  catch err
    assert(strncmp(err.identifier, 'ricemath:stats:', 15), err.identifier);
  end
+***** test
+ root = pwd();
+ text = fileread(fullfile(root, 'Cargo.toml'));
+ tok = regexp(text, '^version\s*=\s*"([^"]+)"', 'tokens', 'once', 'lineanchors');
+ assert(ricemath.stats.version(), tok{1});
+***** test
+ root = pwd();
+ [status, text] = system(['python3 -I "' root '/tools/matlab/gen_mex.py" --list']);
+ assert(status, 0);
+ names = strsplit(strtrim(text), "\n");
+ for k = 1:numel(names)
+   file = fullfile(root, 'matlab', 'generated', '+ricemath', '+stats', [names{k} '.m']);
+   assert(exist(file, 'file') == 2, names{k});
+ end
+***** test
+ table = zeros(2, 2, 'uint64');
+ r = ricemath.stats.fisher_exact(table, 0);
+ assert(size(r.statistic), [1 1]);
+ assert(size(r.p_value), [1 1]);
+ r = ricemath.stats.fisher_odds_ratio_interval(table, repmat(0.5, 2, 3), 0);
+ assert(size(r.lower), [2 3]);
+ assert(size(r.upper), [2 3]);
+***** test
+ r = ricemath.stats.fisher_conditional_odds_ratio(zeros(2, 2, 'uint64'));
+ assert(size(r), [1 1]);
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-116527-5870327fe9734eb6b82439e26bc4157a/demand-5e4701b43569449d95ac34fc48d2695b-20261208-194804/work/matlab/tests/test_pkg.m
+***** test
+ test_pkg();
+warning: doc_cache_create: unusable help text found in file 'ricemath_descriptive_stats_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    test_pkg at line 8 column 9
+
+***** test
+ % Given a checkout output path, building must reject it before creating files.
+ root = fileparts(fileparts(fileparts(which('test_pkg'))));
+ saved_path = path();
+ restore_path = onCleanup(@() path(saved_path));
+ addpath(fullfile(root, 'matlab', 'pkg'));
+ destination = fullfile(root, 'matlab', 'pkg', 'must_not_exist');
+ try
+   build_pkg(destination, which('ricemath_descriptive_stats_mex'));
+   error('test:missing', 'checkout output path was accepted');
+ catch err
+   assert(err.identifier, 'build_pkg:directory');
+ end
+ assert(~isfolder(destination));
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-116527-5870327fe9734eb6b82439e26bc4157a/demand-5e4701b43569449d95ac34fc48d2695b-20261208-194804/work/matlab/tests/test_replay.m
+***** test
+ % Given native fixture results, when replay runs, then every row agrees including NaN bits.
+ test_replay();
