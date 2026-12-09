@@ -9,6 +9,18 @@
 | 3: gate replay and type checks | done |
 | 4: wrapper guide and example | done |
 
+## Install from npm
+
+Run this command in your project:
+
+```sh
+npm install @ricemath/stats
+```
+
+You must have Node 22 or later. The package page is
+[@ricemath/stats on npm](https://www.npmjs.com/package/@ricemath/stats).
+The sections below tell you how to build from source.
+
 ## Build
 
 The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then run, at the repository root:
@@ -52,8 +64,6 @@ workflow `.github/workflows/npm.yml` publishes on a tag `npm-v*` with npm truste
 - The `f32` members compute in single precision and round each result to f32.
 - The module accepts at most 16777216 argument slots; more is a bad call (status 100).
 - A panic inside the module is a `WebAssembly.RuntimeError`, not a `StatsError`.
-- The package `@ricemath/stats` is private and is not published.
-
 ## Module ABI
 Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-descriptive-stats-wasm`. The module requires no imports. It exports linear memory and the functions below; linking the C library also retains its C exports. All addresses and counts are u32; status is i32. Argument and result slots are f64.
 `rm_stats_wasm_args(count) -> address` allocates arguments (zero above 16777216).
@@ -179,7 +189,7 @@ C detail field, and `reason`. Its frozen `detail` preserves `code`, `set`, `fiel
 `reason`, and only the numeric fields whose presence bits are set (u64 as bigint).
 Unknown names throw `StatsError` with status 100 before any module call.
 The handwritten `stats.d.ts` exports these types and the `Functions` interface;
-the private package has no dependencies or scripts.
+the package has no dependencies or scripts.
 
 ```js
 import { readFile } from "node:fs/promises";
