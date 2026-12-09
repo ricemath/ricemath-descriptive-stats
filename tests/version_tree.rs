@@ -3,7 +3,7 @@
 //! The files outside the published crate are read at run time; outside the repository
 //! (no `tools/gate.sh`) the tests have nothing to check.
 
-use std::error::Error;
+use core::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
