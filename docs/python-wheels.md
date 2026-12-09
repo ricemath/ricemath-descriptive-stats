@@ -18,6 +18,7 @@ The workflow builds no `musllinux` wheel and no `py3-none` wheel.
 The workflow builds the Linux wheels in a manylinux container (`manylinux: auto` of maturin-action).
 So the Linux wheels have a `manylinux` platform tag, which PyPI accepts, and not a `linux` tag.
 The C library of the `ctypes` layer is built in the same container as the compiled module.
+For version 0.1.1, each wheel file name starts with `pyrmathstats-0.1.1-cp311-abi3-`.
 The workflow sets `MACOSX_DEPLOYMENT_TARGET` to `11.0` for macOS.
 The workflow and `python/pyproject.toml` name no glibc version.
 The `manylinux` tag in the name of the wheel file states it.

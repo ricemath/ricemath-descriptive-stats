@@ -114,6 +114,10 @@ step "workflows name no retired macOS runner (standard-library check)"
 python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
 
+step "Python package version equals the crate version (standard-library check)"
+python3 -I tools/check_versions.py --self-test
+python3 -I tools/check_versions.py
+
 step "release files: CITATION.cff and .zenodo.json"
 # release-check: start
 python3 -I - <<'PY'
@@ -379,8 +383,8 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   mapfile -t WHEELS < <(find target/wheels -type f)
   [ "${#WHEELS[@]}" -eq 1 ] || fail "wheel step: expected one wheel, found ${#WHEELS[@]}: ${WHEELS[*]}"
   case "${WHEELS[0]##*/}" in
-    pyrmathstats-0.1.0-cp311-abi3-*.whl) echo "wheel: ${WHEELS[0]} is an abi3 platform wheel" ;;
-    *) fail "wheel step: ${WHEELS[0]} is not pyrmathstats-0.1.0-cp311-abi3-<platform>.whl" ;;
+    pyrmathstats-0.1.1-cp311-abi3-*.whl) echo "wheel: ${WHEELS[0]} is an abi3 platform wheel" ;;
+    *) fail "wheel step: ${WHEELS[0]} is not pyrmathstats-0.1.1-cp311-abi3-<platform>.whl" ;;
   esac
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"

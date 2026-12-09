@@ -186,7 +186,7 @@ import { readFile } from "node:fs/promises";
 import { load } from "./wasm/js/stats.js";
 const m = await load(await readFile("target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm"));
 console.log(m.version, m.f64.mean([1, 2, 3]), m.f32.median([3, 1, 2]));
-// 0.1.0 2 2
+// 0.1.1 2 2
 ```
 
 Wrapper checks (run at the repository root after the build above; under a minute):
@@ -276,7 +276,7 @@ node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_descript
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version: "0.1.0"
+version: "0.1.1"
 mean: 5.125
 median f32: 4.75
 pearson: 0.9610252410055729

@@ -48,7 +48,7 @@ await test("Given changed or missing documentation, when checked, then the funct
 });
 await test("Given valid or broken manifests, when checked, then resources and XML are validated", (): void => {
   assert.equal(run(root, "check-manifest").status, 0);
-  for (const [before, after] of [['DefaultValue="STATS"', 'DefaultValue="WRONG"'], ["/excel/src/register.js", "/missing.js"], ["</Hosts>", "</Host>"], ["0.1.0.0", "0.2.0.0"]]) {
+  for (const [before, after] of [['DefaultValue="STATS"', 'DefaultValue="WRONG"'], ["/excel/src/register.js", "/missing.js"], ["</Hosts>", "</Host>"], ["0.1.1.0", "0.2.0.0"]]) {
     const dir = fixture();
     edit(dir, "excel/manifest.xml", before ?? "", after ?? "");
     const result = run(dir, "check-manifest");
