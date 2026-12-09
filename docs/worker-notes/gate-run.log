@@ -1350,3 +1350,42 @@ ok  	github.com/ricemath/ricemath-descriptive-stats-rust/go	0.018s
 ?   	github.com/ricemath/ricemath-descriptive-stats-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+checks: 197
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-descriptive-stats v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116527-5870327fe9734eb6b82439e26bc4157a/demand-5e4701b43569449d95ac34fc48d2695b-20261208-194804/work)
+   Compiling ricemath-descriptive-stats-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116527-5870327fe9734eb6b82439e26bc4157a/demand-5e4701b43569449d95ac34fc48d2695b-20261208-194804/work/capi)
+   Compiling ricemath-descriptive-stats-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116527-5870327fe9734eb6b82439e26bc4157a/demand-5e4701b43569449d95ac34fc48d2695b-20261208-194804/work/wasm)
+    Finished `release` profile [optimized] target(s) in 13.02s
+types check: 3 value exports, 37 members declared
+wasm replay: 6629 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+19 files already formatted
+
+== Python: pyo3 package python/pyo3 (own workspace): fmt, clippy, build
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
