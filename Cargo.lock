@@ -17,14 +17,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-descriptive-stats-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-descriptive-stats",
 ]
 
 [[package]]
 name = "ricemath-descriptive-stats-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-descriptive-stats",
  "ricemath-descriptive-stats-capi",

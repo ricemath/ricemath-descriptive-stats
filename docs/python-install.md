@@ -73,7 +73,7 @@ pip install --no-deps --no-index --find-links target/wheels pyrmathstats
 
 The `maturin` line is the build command of the repository gate, without the option `-q`.
 The option `--offline` tells cargo to use only the sources in its local cache.
-The build makes a file `pyrmathstats-0.1.0-cp311-abi3-<platform>.whl` in `target/wheels`.
+The build makes a file `pyrmathstats-0.1.1-cp311-abi3-<platform>.whl` in `target/wheels`.
 The library file is `libricemath_descriptive_stats_capi.dylib` on macOS.
 It is `ricemath_descriptive_stats_capi.dll` on Windows.
 Copy the file that your platform uses.
