@@ -1,0 +1,317 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ fails before a build
+ok 1 - missing tool c++ fails before a build
+  ---
+  duration_ms: 20.268987
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before a build
+ok 2 - missing tool cargo fails before a build
+  ---
+  duration_ms: 9.84648
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before a build
+ok 3 - missing tool cc fails before a build
+  ---
+  duration_ms: 6.59891
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before a build
+ok 4 - missing tool clang-tidy fails before a build
+  ---
+  duration_ms: 6.285877
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before a build
+ok 5 - missing tool cppcheck fails before a build
+  ---
+  duration_ms: 7.135431
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before a build
+ok 6 - missing tool g++ fails before a build
+  ---
+  duration_ms: 6.236706
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before a build
+ok 7 - missing tool gcc fails before a build
+  ---
+  duration_ms: 8.726225
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before a build
+ok 8 - missing tool go fails before a build
+  ---
+  duration_ms: 13.991404
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before a build
+ok 9 - missing tool gofumpt fails before a build
+  ---
+  duration_ms: 11.228891
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before a build
+ok 10 - missing tool goimports fails before a build
+  ---
+  duration_ms: 11.297259
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before a build
+ok 11 - missing tool golangci-lint fails before a build
+  ---
+  duration_ms: 9.618241
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before a build
+ok 12 - missing tool mh_lint fails before a build
+  ---
+  duration_ms: 8.729181
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before a build
+ok 13 - missing tool mh_metric fails before a build
+  ---
+  duration_ms: 9.722746
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before a build
+ok 14 - missing tool mh_style fails before a build
+  ---
+  duration_ms: 7.719972
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before a build
+ok 15 - missing tool mkoctfile fails before a build
+  ---
+  duration_ms: 8.78477
+  type: 'test'
+  ...
+# Subtest: missing tool nm fails before a build
+ok 16 - missing tool nm fails before a build
+  ---
+  duration_ms: 8.810748
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before a build
+ok 17 - missing tool node fails before a build
+  ---
+  duration_ms: 9.440017
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before a build
+ok 18 - missing tool octave fails before a build
+  ---
+  duration_ms: 9.49227
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before a build
+ok 19 - missing tool perl fails before a build
+  ---
+  duration_ms: 9.012224
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before a build
+ok 20 - missing tool perlcritic fails before a build
+  ---
+  duration_ms: 8.130389
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before a build
+ok 21 - missing tool perltidy fails before a build
+  ---
+  duration_ms: 7.504382
+  type: 'test'
+  ...
+# Subtest: missing tool podchecker fails before a build
+ok 22 - missing tool podchecker fails before a build
+  ---
+  duration_ms: 7.446542
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before a build
+ok 23 - missing tool prove fails before a build
+  ---
+  duration_ms: 8.559493
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before a build
+ok 24 - missing tool python3 fails before a build
+  ---
+  duration_ms: 7.837203
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before a build
+ok 25 - missing tool ruff fails before a build
+  ---
+  duration_ms: 8.750637
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before a build
+ok 26 - missing tool rustup fails before a build
+  ---
+  duration_ms: 9.925363
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before a build
+ok 27 - missing tool staticcheck fails before a build
+  ---
+  duration_ms: 8.869536
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before a build
+ok 28 - missing tool tsc fails before a build
+  ---
+  duration_ms: 7.293843
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf fails before a build
+ok 29 - missing Rust target thumbv7em-none-eabihf fails before a build
+  ---
+  duration_ms: 11.619257
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown fails before a build
+ok 30 - missing Rust target wasm32-unknown-unknown fails before a build
+  ---
+  duration_ms: 12.849286
+  type: 'test'
+  ...
+# Subtest: Rust target discovery failure is diagnosed
+ok 31 - Rust target discovery failure is diagnosed
+  ---
+  duration_ms: 8.534687
+  type: 'test'
+  ...
+# Subtest: the gate requires the same tools and Rust targets
+ok 32 - the gate requires the same tools and Rust targets
+  ---
+  duration_ms: 1.787141
+  type: 'test'
+  ...
+# Subtest: named steps do not skip a missing tool or Rust target
+ok 33 - named steps do not skip a missing tool or Rust target
+  ---
+  duration_ms: 0.712926
+  type: 'test'
+  ...
+# Subtest: no workflow file passes the pin check
+ok 34 - no workflow file passes the pin check
+  ---
+  duration_ms: 4.561837
+  type: 'test'
+  ...
+# Subtest: an unpinned uses line fails the pin check
+ok 35 - an unpinned uses line fails the pin check
+  ---
+  duration_ms: 4.76569
+  type: 'test'
+  ...
+# Subtest: a pinned uses line passes the pin check
+ok 36 - a pinned uses line passes the pin check
+  ---
+  duration_ms: 7.595546
+  type: 'test'
+  ...
+# Subtest: real release files pass with empty owner fields
+ok 37 - real release files pass with empty owner fields
+  ---
+  duration_ms: 50.893924
+  type: 'test'
+  ...
+# Subtest: a filled CITATION.cff DOI fails the release step
+ok 38 - a filled CITATION.cff DOI fails the release step
+  ---
+  duration_ms: 53.05162
+  type: 'test'
+  ...
+# Subtest: a filled Zenodo DOI fails the release step
+ok 39 - a filled Zenodo DOI fails the release step
+  ---
+  duration_ms: 52.022057
+  type: 'test'
+  ...
+# Subtest: release metadata rejects invalid JSON and mismatched titles or licenses
+ok 40 - release metadata rejects invalid JSON and mismatched titles or licenses
+  ---
+  duration_ms: 249.804308
+  type: 'test'
+  ...
+# Subtest: each creator ORCID and each citation owner field must be blank
+ok 41 - each creator ORCID and each citation owner field must be blank
+  ---
+  duration_ms: 366.438351
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisite tests and the project gate for pushes and pull requests
+ok 42 - CI runs setup, prerequisite tests and the project gate for pushes and pull requests
+  ---
+  duration_ms: 30.661061
+  type: 'test'
+  ...
+# Subtest: the package list of this repository passes and prints the count and size
+ok 43 - the package list of this repository passes and prints the count and size
+  ---
+  duration_ms: 248.528367
+  type: 'test'
+  ...
+# Subtest: an extra path in the package list fails and the message names it
+ok 44 - an extra path in the package list fails and the message names it
+  ---
+  duration_ms: 81.685458
+  type: 'test'
+  ...
+# Subtest: a package list without LICENSE-MIT fails
+ok 45 - a package list without LICENSE-MIT fails
+  ---
+  duration_ms: 100.23456
+  type: 'test'
+  ...
+# Subtest: a failing cargo package fails the package step
+ok 46 - a failing cargo package fails the package step
+  ---
+  duration_ms: 88.509102
+  type: 'test'
+  ...
+# Subtest: the release workflow runs on v tags, gates first and publishes by trusted publishing
+ok 47 - the release workflow runs on v tags, gates first and publishes by trusted publishing
+  ---
+  duration_ms: 1.325596
+  type: 'test'
+  ...
+1..47
+# tests 47
+# suites 0
+# pass 47
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1854.543042
+
+== workflow actions are pinned by full commit hash
+
+== workflow action pins: known-bad PyPI publish pin and sha shape
+action pins self-test: ok
+
+== PyPI publish job of wheels.yml (standard-library check)
+pypi publish self-test: ok
+pypi publish: ok
+
+== release files: CITATION.cff and .zenodo.json
+release files: ok
+
+== crates.io package: file list and size
+crates.io package: ok, 69 files, archive 190525 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 8 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 15 specs, 36 functions, 36 implemented, all consistent
+
+== cargo fmt --check
