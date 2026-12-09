@@ -105,6 +105,7 @@ fn every_language_has_header_status_and_link() {
             .unwrap_or_default();
         assert!(
             body.contains("Status: complete, not yet published.")
+                || body.contains("Status: complete.")
                 || body.contains("Status: partial."),
             "{header} has no status"
         );

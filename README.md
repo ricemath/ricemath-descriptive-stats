@@ -186,7 +186,13 @@ The repository of this crate also contains a binding over the C library for C: 3
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript, in `f64` and `f32`. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript, in `f64` and `f32`. Status: complete. See [docs/wasm.md](docs/wasm.md).
+
+The npm package for JavaScript is `@ricemath/stats`. To install it from npm, use this command:
+
+```sh
+npm install @ricemath/stats
+```
 
 ### Go
 

@@ -345,6 +345,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm ta
 node wasm/tests/check-types.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
