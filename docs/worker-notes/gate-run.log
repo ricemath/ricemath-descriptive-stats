@@ -1814,3 +1814,7 @@ MATLAB steps: 102 seconds
 
 == XLL: clang-tidy and cppcheck
 [1/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116527-5870327fe9734eb6b82439e26bc4157a/demand-5e4701b43569449d95ac34fc48d2695b-20261208-194804/work/excel-xll/src/xll.c.
+78293 warnings generated.
+[2/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116527-5870327fe9734eb6b82439e26bc4157a/demand-5e4701b43569449d95ac34fc48d2695b-20261208-194804/work/excel-xll/tests/harness.c.
+159170 warnings generated.
+[3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116527-5870327fe9734eb6b82439e26bc4157a/demand-5e4701b43569449d95ac34fc48d2695b-20261208-194804/work/excel-xll/tests/docs.c.
