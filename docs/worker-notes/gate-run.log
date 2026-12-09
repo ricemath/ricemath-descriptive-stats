@@ -1414,3 +1414,26 @@ All checks passed!
    Compiling ricemath-descriptive-stats v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116527-5870327fe9734eb6b82439e26bc4157a/demand-5e4701b43569449d95ac34fc48d2695b-20261208-194804/work)
    Compiling pyo3-macros v0.30.1
    Compiling pyrmathstats-pyo3 v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116527-5870327fe9734eb6b82439e26bc4157a/demand-5e4701b43569449d95ac34fc48d2695b-20261208-194804/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 45.04s
+
+== Python: package tests under pytest (ctypes over the C library)
+..................
+values.tsv: 3077 rows replayed through Python within their bounds
+.
+values_f32.tsv: 3066 rows replayed through Python within their bounds
+..................................................... [ 49%]
+.......................................ss............................... [ 99%]
+.                                                                        [100%]
+=============================== warnings summary ===============================
+tests/test_bdd_pyo3_api.py::test_buffer_protocol_inputs_and_edge_cases
+  /home/kevin/.cache/skybuild-keeper-runs/run-116527-5870327fe9734eb6b82439e26bc4157a/demand-5e4701b43569449d95ac34fc48d2695b-20261208-194804/work/python/tests/test_bdd_pyo3_api.py:161: DeprecationWarning: The 'u' type code is deprecated and will be removed in Python 3.16
+    array.array("u", "ab"),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+143 passed, 2 skipped, 1 warning in 17.46s
+
+== Python: wheel build with maturin (pyo3 abi3), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
