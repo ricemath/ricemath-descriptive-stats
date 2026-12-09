@@ -110,6 +110,10 @@ python3 -I tools/check_action_pins.py --self-test
 step "PyPI publish job of wheels.yml (standard-library check)"
 python3 -I tools/check_pypi_publish.py --self-test
 
+step "npm publish job of npm.yml (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "workflows name no retired macOS runner (standard-library check)"
 python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
