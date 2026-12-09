@@ -85,12 +85,56 @@ def check_pins(text: str) -> None:
             fail(f"action is not pinned by a 40-hex commit with a version comment: {line}")
 
 
+def matrix_entries(lines: list[str]) -> list[str]:
+    """Return the text of each entry of the matrix include list."""
+    entries: list[list[str]] = []
+    indent = None
+    for line in lines:
+        stripped = line.lstrip()
+        depth = len(line) - len(stripped)
+        if stripped == "include:":
+            indent = depth
+        elif indent is None or not stripped:
+            continue
+        elif depth <= indent:
+            indent = None
+        elif depth == indent + 2 and stripped.startswith("- "):
+            entries.append([line])
+        elif entries:
+            entries[-1].append(line)
+    return ["\n".join(entry) for entry in entries]
+
+
+def check_manylinux(text: str) -> None:
+    """No Linux build may have manylinux off: PyPI refuses the linux_* wheel tags."""
+    build = job_block(text, "wheels")
+    if build is None:
+        fail("job wheels is missing")
+    lines = [re.sub(r"(^| )#.*$", "", line).rstrip() for line in build]
+    body = "\n".join(line for line in lines if line)
+    runners = sorted(set(UBUNTU.findall(body)))
+    if not runners:
+        return
+    names = ", ".join(runners)
+    if LINUX_TAG_ARG.search(body):
+        fail(f"maturin args give a linux_* wheel tag for runner {names}")
+    rest = body
+    for entry in matrix_entries(body.splitlines()):
+        found = UBUNTU.search(entry)
+        if found and OFF_KEY.search(entry):
+            fail(f"manylinux is off in the matrix entry of runner {found.group()}")
+        rest = rest.replace(entry, "", 1)
+    if OFF_KEY.search(rest):
+        fail(f"manylinux is off on the maturin step for runner {names}")
+
+
 def check(text: str) -> None:
-    """Run every check of the publish job on the text of wheels.yml."""
+    """Run every check of the publish job and the Linux builds on the text of wheels.yml."""
     check_triggers(text)
     check_publish_job(text)
     check_permissions(text)
     check_pins(text)
+    check_manylinux(text)
 
 
 def self_test(text: str) -> None:
@@ -104,8 +148,23 @@ def self_test(text: str) -> None:
         "id-token in build job": text.replace(
             "permissions:\n  contents: read", "permissions:\n  id-token: write\n  contents: read", 1
         ),
+        "with --compatibility linux": text.replace(
+            "args: --release", "args: --compatibility linux --release", 1
+        ),
+        'with manylinux "off" on the maturin step': text.replace(
+            "manylinux: auto", 'manylinux: "off"', 1
+        ),
+        'with manylinux "off" in an ubuntu matrix entry': text.replace(
+            "- os: ubuntu-24.04-arm\n",
+            '- os: ubuntu-24.04-arm\n            manylinux: "off"\n',
+            1,
+        ),
+        'with container "off"': text.replace("manylinux: auto", 'container: "off"', 1),
     }
+    check(text)  # the correct file passes
     for label, mutated in cases.items():
+        if mutated == text:
+            fail(f"self-test: the case '{label}' did not change wheels.yml")
         try:
             check(mutated)
         except SystemExit:
