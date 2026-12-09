@@ -1,0 +1,8 @@
+STATS-PYPI-MACOS-RUNNERS-THAT-EXIST: fix lint of the runner gate check
+
+The wheels workflow already names macos-15-intel and macos-15; the gate
+check tools/check_runners.py failed the ruff baseline (line length, EM102,
+TRY003). Rewrite its messages and long lines so the lint standard passes.
+The check still fails on any workflow that names macos-13 or macos-14.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
