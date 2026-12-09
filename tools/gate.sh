@@ -107,6 +107,10 @@ check_workflow_action_pins
 step "PyPI publish job of wheels.yml (standard-library check)"
 python3 -I tools/check_pypi_publish.py --self-test
 
+step "workflows name no retired macOS runner (standard-library check)"
+python3 -I tools/check_runners.py --self-test
+python3 -I tools/check_runners.py
+
 step "release files: CITATION.cff and .zenodo.json"
 # release-check: start
 python3 -I - <<'PY'
