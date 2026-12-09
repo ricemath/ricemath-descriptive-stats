@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { gunzipSync } from "node:zlib";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -62,6 +63,40 @@ test("package.json: public, version of Cargo.toml, files list", () => {
   assert.equal(pkg.repository.directory, "wasm/js");
 });
 
+/** Root Cargo.toml repository URL and version. */
+function rootCargo() {
+  const text = readFileSync(join(root, "Cargo.toml"), "utf8");
+  const version = text.match(/^version\s*=\s*"([^"]+)"/m);
+  const repo = text.match(/^repository\s*=\s*"([^"]+)"/m);
+  assert.ok(version, "root Cargo.toml has no version");
+  assert.ok(repo, "root Cargo.toml has no repository");
+  return { version: version[1], repository: repo[1] };
+}
+
+/** Returns a list of failure messages; each message names the field that failed. */
+function metadataFailures(pkg, cargo) {
+  const fails = [];
+  if (pkg.repository?.url !== "git+" + cargo.repository + ".git") fails.push(`repository.url must be "git+${cargo.repository}.git" (is "${pkg.repository?.url}")`);
+  if (!String(pkg.homepage ?? "").startsWith(cargo.repository)) fails.push(`homepage must start with "${cargo.repository}"`);
+  if (!String(pkg.bugs?.url ?? "").startsWith(cargo.repository)) fails.push(`bugs.url must start with "${cargo.repository}"`);
+  if (pkg.version !== cargo.version) fails.push(`version must equal the root Cargo.toml version "${cargo.version}" (is "${pkg.version}")`);
+  if (!Array.isArray(pkg.keywords) || pkg.keywords.length === 0) fails.push("keywords must be a non-empty list");
+  return fails;
+}
+
+test("package.json metadata matches the root Cargo.toml repository", () => {
+  const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
+  const cargo = rootCargo();
+  assert.deepEqual(metadataFailures(pkg, cargo), []);
+});
+
+test("package.json metadata check fails on the old repository name", () => {
+  const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
+  pkg.repository.url = "git+https://github.com/ricemath/ricemath-descriptive-stats-rust.git";
+  const fails = metadataFailures(pkg, rootCargo());
+  assert.ok(fails.some((m) => m.includes("repository.url")), `no failure names repository.url: ${fails.join("; ")}`);
+});
+
 test("npm pack tarball installs offline; load() and load(bytes) give the recorded bits", () => {
   const pkg = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
   const packed = JSON.parse(run("npm", ["pack", "--json", "--pack-destination", work], pkgDir));
@@ -70,6 +105,8 @@ test("npm pack tarball installs offline; load() and load(bytes) give the recorde
   const allowed = new Set([...pkg.files, "package.json"]);
   for (const f of listed) assert.ok(allowed.has(f), `the tarball has ${f}, which is outside "files"`);
   console.log(`npm pack file list: ${listed.join(" ")}`);
+  const tarText = gunzipSync(readFileSync(join(work, packed[0].filename))).toString("latin1");
+  assert.equal(tarText.includes("ricemath-descriptive-stats-rust"), false, "the tarball contains the old name ricemath-descriptive-stats-rust");
 
   const app = join(work, "app");
   mkdirSync(app);
