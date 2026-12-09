@@ -2,13 +2,16 @@
   "name": "@ricemath/stats",
   "version": "0.1.1",
   "description": "Statistics in WebAssembly: a thin JavaScript wrapper over the ricemath-stats Rust module.",
+  "keywords": ["statistics", "quantile", "robust", "rank-test", "no-std", "webassembly", "wasm"],
+  "homepage": "https://github.com/ricemath/ricemath-descriptive-stats/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-descriptive-stats/issues" },
   "type": "module",
   "main": "./stats.js",
   "types": "./stats.d.ts",
   "exports": { ".": { "types": "./stats.d.ts", "import": "./stats.js", "default": "./stats.js" } },
   "files": ["stats.js", "stats.d.ts", "stats.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": { "access": "public" },
-  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-stats-rust.git", "directory": "wasm/js" },
+  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-descriptive-stats.git", "directory": "wasm/js" },
   "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }
