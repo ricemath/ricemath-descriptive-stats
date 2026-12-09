@@ -104,6 +104,9 @@ check_workflow_action_pins() {
 step "workflow actions are pinned by full commit hash"
 check_workflow_action_pins
 
+step "workflow action pins: known-bad PyPI publish pin and sha shape"
+python3 -I tools/check_action_pins.py --self-test
+
 step "PyPI publish job of wheels.yml (standard-library check)"
 python3 -I tools/check_pypi_publish.py --self-test
 

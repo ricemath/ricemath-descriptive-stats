@@ -42,21 +42,32 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Licence files into python/
+        shell: bash
+        run: cp LICENSE-MIT LICENSE-APACHE python/
       # The ctypes layer: the C library of capi/ goes into pyrmathstats/_lib/ before maturin runs.
+      # On Linux, before-script-linux of the maturin step builds it instead.
       - name: C library into pyrmathstats/_lib
+        if: runner.os != 'Linux'
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-descriptive-stats-capi
           mkdir -p python/pyrmathstats/_lib
           cp "target/release/${{ matrix.library }}" python/pyrmathstats/_lib/
-          cp LICENSE-MIT LICENSE-APACHE python/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
           target: ${{ matrix.target }}
-          # On Linux, build on the host: the C library above was built for the host too.
-          container: "off"
-          args: --release --locked --compatibility linux --interpreter python --out ../wheelhouse
+          manylinux: auto
+          # Linux only, in the manylinux container: the C library links against the same old glibc
+          # as the pyo3 module. The target folder is outside the checkout, so that the container
+          # leaves no files of its own in target/, which the host cargo of the next step writes.
+          before-script-linux: |
+            cargo build --release --locked -p ricemath-descriptive-stats-capi --manifest-path ../Cargo.toml --target-dir /tmp/capi-target
+            mkdir -p pyrmathstats/_lib
+            cp "/tmp/capi-target/release/${{ matrix.library }}" pyrmathstats/_lib/
+          # In the manylinux container, plain `python` may be an old Python: name the version there.
+          args: --release --locked --interpreter ${{ runner.os == 'Linux' && 'python3.11' || 'python' }} --out ../wheelhouse
       # The replay compares the wheel's bits with the Rust core output of this checkout.
       - name: Install the wheel and replay the fixtures
         shell: bash
@@ -113,6 +124,6 @@ jobs:
               *) echo "$f does not start with pyrmathstats-" >&2; exit 1 ;;
             esac
           done
-      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
