@@ -11,6 +11,10 @@ from typing import NoReturn
 WORKFLOW = Path(".github/workflows/wheels.yml")
 PIN = re.compile(r"^uses: +[^@\s]+/[^@\s]+@[0-9a-f]{40} # \S+$")
 JOB_HEADER = re.compile(r"^  (#|[A-Za-z0-9_-]+:)")
+UBUNTU = re.compile(r"\bubuntu-[A-Za-z0-9.-]*[A-Za-z0-9]")
+# `container: off` of maturin-action turns the manylinux container off too.
+OFF_KEY = re.compile(r"""^[ -]*(manylinux|container): *(["']?)off\2 *$""", re.MULTILINE)
+LINUX_TAG_ARG = re.compile(r"""--(?:compatibility|manylinux)[ =]+["']?(?:linux|off)\b""")
 
 
 def fail(message: str) -> NoReturn:
