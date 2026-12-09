@@ -1,9 +1,0 @@
-STATS-PYPI-MACOS-RUNNERS-THAT-EXIST: wheels on macos-15-intel and macos-15
-
-Replace the retired runners macos-13 and macos-14 with macos-15-intel (x86_64)
-and macos-15 (arm64) in wheels.yml, docs/python-wheels.md and the PLATFORMS set
-of python/tests/test_pyo3_wheel.py. Add tools/check_runners.py, a gate check that
-fails when a workflow under .github/workflows/ names macos-13 or macos-14, with
-a self-test called from tools/gate.sh.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
