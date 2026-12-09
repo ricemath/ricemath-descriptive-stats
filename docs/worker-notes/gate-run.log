@@ -1623,3 +1623,18 @@ MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 37 file(s) 
  for number = 6:8
    check_bits(number);
  end
+***** test
+ assert(isa(run_row(6, 'f32', false).statistic, 'single'));
+***** test
+ [one, ~, table, parts] = run_row(6, 'f64', false);
+ r = ricemath.stats.fisher_exact(table, repmat(hexvals(parts{5}, 'double'), 2, 3));
+ assert(size(r.statistic), [2 3]);
+ assert(all(r.p_value(:) == one.p_value));
+***** error <2 by 2> ricemath.stats.fisher_exact([1 2 3], 0)
+***** test
+ try
+   run_row(8, 'f64', true);
+   assert(false, 'no error was thrown');
+ catch err
+   assert(strncmp(err.identifier, 'ricemath:stats:', 15), err.identifier);
+ end
