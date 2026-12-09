@@ -1,6 +1,0 @@
-STATS-PYPI-MACOS-RUNNERS-THAT-EXIST: cut tools/check_runners.py to three functions
-
-The bloat budget allows three functions per file. The runner gate check had four.
-The fail helper is removed and the self-test is folded into main. Behaviour is unchanged.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
