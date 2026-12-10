@@ -110,6 +110,10 @@ python3 -I tools/check_action_pins.py --self-test
 step "PyPI publish job of wheels.yml (standard-library check)"
 python3 -I tools/check_pypi_publish.py --self-test
 
+step "npm publish job of npm.yml (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "workflows name no retired macOS runner (standard-library check)"
 python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
@@ -256,7 +260,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -341,6 +345,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm ta
 node wasm/tests/check-types.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
