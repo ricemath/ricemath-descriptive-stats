@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-descriptive-stats-rust/go
+module ricemath.com/descriptive-stats
 
 go 1.24

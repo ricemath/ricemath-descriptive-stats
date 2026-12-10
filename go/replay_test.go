@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-descriptive-stats-rust/go/internal/fixture"
+	"ricemath.com/descriptive-stats/internal/fixture"
 )
 
 // Replay helper: a port of tests/common/mod.rs. A function under test is a
