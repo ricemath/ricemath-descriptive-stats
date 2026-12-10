@@ -2,8 +2,6 @@ package stats
 
 import (
 	"math"
-	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -201,10 +199,7 @@ func TestSpearmanKendallTauBIdenticalRankNormalization(t *testing.T) {
 
 func dataRows(t *testing.T, name string) [][]string {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Clean("../tests/data/" + name))
-	if err != nil {
-		t.Fatal(err)
-	}
+	b := repoFile(t, "tests/data/"+name)
 	var rows [][]string
 	for _, l := range strings.Split(string(b), "\n") {
 		if l != "" && !strings.HasPrefix(l, "#") {

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-descriptive-stats-rust/go/internal/fixture"
+	"ricemath.com/descriptive-stats/internal/fixture"
 )
 
 // Replay helper: a port of tests/common/mod.rs. A function under test is a
@@ -67,7 +67,7 @@ func num(s string) float64 {
 
 func readSamples(t *testing.T) map[string][]float64 {
 	t.Helper()
-	tab, err := fixture.Read("../tests/fixtures/samples.tsv")
+	tab, err := fixture.Read("testdata/fixtures/samples.tsv")
 	if err != nil || len(tab.Columns) != 3 {
 		t.Fatalf("samples.tsv: %v", err)
 	}
@@ -84,7 +84,7 @@ func loadRows[T Float](t *testing.T) []row {
 	if is32[T]() {
 		name = "values_f32.tsv"
 	}
-	tab, err := fixture.Read("../tests/fixtures/" + name)
+	tab, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil || len(tab.Columns) != 13 {
 		t.Fatalf("%s: %v", name, err)
 	}
