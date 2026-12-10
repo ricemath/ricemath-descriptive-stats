@@ -47,7 +47,7 @@ func docsMismatch(doc, want string) string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	source := docsRead(t, "example_test.go")
 	pattern := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n\t// docs:start\n(.*?)\t// docs:end\n\n\t// Output:\n(.*?)^\}`)
 	matches := pattern.FindAllStringSubmatch(source, -1)
@@ -69,7 +69,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	ports := docsRead(t, "wilcoxon_test.go")
 	pattern := regexp.MustCompile(`"([a-z_]+)": ([A-Z][A-Za-z]+)\[float64\]`)
 	matches := pattern.FindAllStringSubmatch(ports, -1)

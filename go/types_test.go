@@ -109,7 +109,7 @@ func TestTestResultInputChecks(t *testing.T) {
 
 func TestTestResultFixtureConversions(t *testing.T) {
 	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
-		table, err := fixture.Read("../tests/fixtures/" + name)
+		table, err := fixture.Read("testdata/fixtures/" + name)
 		if err != nil {
 			t.Fatal(err)
 		}
