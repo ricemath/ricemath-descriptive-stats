@@ -35,7 +35,7 @@ jobs:
       - run: bash wasm/build-npm.sh
       - name: Replay of the fixture results through the wrapper
         run: |
-          cargo run --locked --quiet -p ricemath-stats-wasm --example fixture_results > "$RUNNER_TEMP/fixture_results.tsv"
+          cargo run --locked --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > "$RUNNER_TEMP/fixture_results.tsv"
           node wasm/tests/replay.mjs wasm/js/stats.wasm "$RUNNER_TEMP/fixture_results.tsv"
       - name: Package test
         run: node --test wasm/tests/package.mjs
@@ -73,7 +73,7 @@ jobs:
       - run: bash wasm/build-npm.sh
       - name: Replay of the fixture results through the wrapper
         run: |
-          cargo run --locked --quiet -p ricemath-stats-wasm --example fixture_results > "$RUNNER_TEMP/fixture_results.tsv"
+          cargo run --locked --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > "$RUNNER_TEMP/fixture_results.tsv"
           node wasm/tests/replay.mjs wasm/js/stats.wasm "$RUNNER_TEMP/fixture_results.tsv"
       - name: Package test
         run: node --test wasm/tests/package.mjs

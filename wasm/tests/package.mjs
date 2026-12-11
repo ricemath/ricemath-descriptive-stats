@@ -30,7 +30,7 @@ function fixtureRow() {
   let tsv = join(root, "target", "wasm", "fixture_results.tsv");
   if (!existsSync(tsv)) {
     tsv = join(work, "fixture_results.tsv");
-    writeFileSync(tsv, run("cargo", ["run", "--locked", "--quiet", "-p", "ricemath-stats-wasm", "--example", "fixture_results"], root));
+    writeFileSync(tsv, run("cargo", ["run", "--locked", "--quiet", "-p", "ricemath-descriptive-stats-wasm", "--example", "fixture_results"], root));
   }
   for (const line of readFileSync(tsv, "utf8").split("\n")) {
     const [tag, type, number, , args, results, status] = line.split("\t");

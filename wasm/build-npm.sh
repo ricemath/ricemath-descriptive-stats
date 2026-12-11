@@ -5,6 +5,6 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 cargo build --locked --release --target wasm32-unknown-unknown --manifest-path wasm/Cargo.toml
-cp target/wasm32-unknown-unknown/release/ricemath_stats_wasm.wasm wasm/js/stats.wasm
+cp "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm" wasm/js/stats.wasm
 cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/
 echo "npm package content ready in wasm/js/"
