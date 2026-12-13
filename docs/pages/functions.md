@@ -57,6 +57,9 @@ The function gives a result or tells you why it cannot give one.
 - **Confidence interval:** bounds made by a method that covers the true value at the stated rate in repeated use.
 - **Scratch:** caller-owned space that a function can overwrite while it works.
 - **Overflow:** a number or storage size that is too large for its type.
+- **Population:** the larger set of values that a sample is used to describe.
+- **Student-t distribution:** a symmetric probability model used here to test correlation coefficients.
+- **Degrees of freedom:** the independent information count used to choose a test distribution.
 - **Gamma function:** an extension of factorials to noninteger inputs.
 - **Complementary error function:** a function used to calculate normal tail probabilities.
 - **Logarithm:** the power needed to obtain a number from a given base.
@@ -483,7 +486,7 @@ Option choices:
 - `alternative`: a unit-free choice, `TwoSided`, `Less` or `Greater`.
 - `method`: the unit-free choice `Exact` or `Asymptotic`.
 - `continuity`: a unit-free boolean, `true` or `false`, for the half-step correction.
-- `scratch`: writable unit-free work space; at least m + n elements, where m and n are the two sample lengths; Exact also needs floor(m * n / 2) + 1 elements.
+- `scratch`: writable work space for pooled values in U and unit-free counts; at least m + n elements, where m and n are the two sample lengths; Exact also needs floor(m * n / 2) + 1 elements.
 
 **Result:** A `TestResult`: unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged.
 
@@ -502,7 +505,7 @@ Option choices:
 - `alternative`: a unit-free choice, `TwoSided`, `Less` or `Greater`.
 - `method`: the unit-free choice `Exact` or `Asymptotic`.
 - `continuity`: a unit-free boolean, `true` or `false`, for the half-step correction.
-- `scratch`: writable unit-free work space; at least n elements; Exact also needs floor(r * (r + 1) / 4) + 1, where r excludes zeros for Wilcox only.
+- `scratch`: writable work space for magnitudes in U and unit-free counts; at least n elements; Exact also needs floor(r * (r + 1) / 4) + 1, where r excludes zeros for Wilcox only.
 
 **Result:** A `TestResult`: the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Data stay unchanged.
 
@@ -580,7 +583,7 @@ Option choices:
 **Inputs:**
 
 - `x`, `y`: paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit.
-- `scratch`: writable unit-free work space, at least 3 * n elements.
+- `scratch`: writable work space, at least 3 * n elements; it holds copies in the input units and unit-free ranks or counts.
 
 **Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -609,7 +612,7 @@ Option choices:
 **Inputs:**
 
 - `x`, `y`: paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit.
-- `scratch`: writable unit-free work space, at least 3 * n elements.
+- `scratch`: writable work space, at least 3 * n elements; it holds copies in the input units and unit-free ranks or counts.
 
 **Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -640,7 +643,7 @@ Option choices:
 
 - `x`, `y`: paired finite values, each in its own unit; equal lengths, at least three values each, under the common count limit.
 - `alternative`: a unit-free choice, `TwoSided`, `Less` or `Greater`.
-- `scratch`: writable unit-free work space, at least 3 * n elements.
+- `scratch`: writable work space, at least 3 * n elements; it holds copies in the input units and unit-free ranks or counts.
 
 **Result:** A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
