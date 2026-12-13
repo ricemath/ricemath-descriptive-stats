@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Check shared user-page text and exercise rejected page variants."""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = "https://github.com/ricemath/ricemath-descriptive-stats/blob/main/"
+LANGUAGES = "**Languages:** " + " | ".join(
+    f"[{label}]({BASE}{path})"
+    for label, path in (
+        ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
+        ("JavaScript and TypeScript", "wasm/js/README.md"), ("C", "docs/c-api.md"),
+        ("R (under construction)", "docs/pages/under-construction.md#r"),
+        ("Perl", "docs/perl.md"), ("Java (under construction)", "docs/pages/under-construction.md#java"),
+        ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
+        ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
+        ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
+        ("MATLAB and Octave", "docs/matlab.md"),
+        ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
+        ("Excel", "docs/excel.md"), ("PHP (under construction)", "docs/pages/under-construction.md#php"),
+        ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
+        ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
+    )
+)
+FOOTER = (
+    "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\nCopyright (c) 2026 Kevin J. Rice. Licensed under the "
+    f"[MIT licence]({BASE}LICENSE-MIT) or the [Apache Licence 2.0]({BASE}LICENSE-APACHE), "
+    "at your option.\n\n<!-- user-page -->"
+)
+BANNED = (
+    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+    "route O", "route X", "not yet published", "names no overlap",
+)
+FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
+
+
+def normalize(name: str, go: bool = False) -> str:
+    """Match spelling across languages; only Go permits a New prefix."""
+    name = name.replace("_", "").lower()
+    return name.removeprefix("new") if go else name
+
+
+def public_names(root: Path) -> set[str]:
+    """Read callable items from root re-exports, including public trait methods."""
+    names = set()
+    lib = (root / "src/lib.rs").read_text(encoding="utf-8")
+    for module, items in re.findall(r"pub use (\w+)::([^;]+);", lib):
+        path = root / f"src/{module}.rs"
+        if not path.exists():
+            continue
+        text = path.read_text(encoding="utf-8").split("#[cfg(test)]")[0]
+        exported = set(re.findall(r"\b\w+\b", items))
+        names.update(n for n in re.findall(r"pub (?:const )?fn (\w+)", text) if n in exported)
+        if exported & set(re.findall(r"pub (?:trait|enum|struct) (\w+)", text)):
+            names.update(re.findall(r"pub (?:const )?fn (\w+)", text))
+            if "pub trait " in text:
+                trait = text.split("pub trait ", 1)[1].split("\n}", 1)[0]
+                names.update(re.findall(r"^    fn (\w+)", trait, re.M))
+    return names
+
+
+def sections(text: str, go: bool = False) -> dict[str, list[str]]:
+    """Keep duplicate headers visible and stop a section at the next heading."""
+    found = {}
+    for match in re.finditer(r"^### +`?([\w]+)`?[^\n]*\n(.*?)(?=^#{1,3} |\Z)", text, re.M | re.S):
+        found.setdefault(normalize(match[1], go), []).append(match[2])
+    return found
+
+
+def plain(body: str) -> str:
+    """Return the exact paragraph after its label, preserving line breaks."""
+    match = re.search(r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n].*?)(?=\n\s*\n|\n\*\*|\Z)", body, re.S)
+    return match[1].strip() if match else ""
+
+
+def check_page(path: str, text: str, canonical: dict[str, str], reference: bool = False) -> list[str]:
+    """Validate one marked page and report its path with each fault."""
+    if "<!-- user-page -->" not in text.splitlines() and not reference:
+        return []
+    faults = []
+    if LANGUAGES not in text.splitlines():
+        faults.append("missing Languages line")
+    if not text.rstrip().endswith(FOOTER):
+        faults.append("missing footer")
+    placeholder = path == "docs/pages/under-construction.md"
+    if not reference and not placeholder and "## Release notes" not in text.splitlines():
+        faults.append("missing Release notes")
+    parts = re.split(r"^## Technical notes\s*$", text, flags=re.M)
+    if len(parts) > 2 or (len(parts) == 2 and re.search(r"^## ", parts[1], re.M)):
+        faults.append("Technical notes must be the last section")
+    for banned in BANNED:
+        if banned.lower() in parts[0].lower():
+            faults.append(f"banned text: {banned}")
+    if not placeholder:
+        go = path in ("go/README.md", "docs/go.md")
+        documented = sections(parts[0], go)
+        omitted = {normalize(n, go) for line in re.findall(r"^Not in this language: (.+)$", parts[0], re.M)
+                   for n in re.findall(r"\w+", line)}
+        for name, paragraph in canonical.items():
+            bodies = documented.get(name, [])
+            if not bodies and name in omitted and not reference:
+                continue
+            if len(bodies) != 1:
+                faults.append(f"{name}: expected one function section")
+            elif not plain(bodies[0]) or plain(bodies[0]) != paragraph:
+                faults.append(f"{name}: missing or changed In plain words paragraph")
+            if reference and bodies:
+                for field in FIELDS:
+                    if not re.search(rf"\*\*{field}:\*\*\s*\S", bodies[0]):
+                        faults.append(f"{name}: missing {field}")
+    return [f"{path}: {fault}" for fault in faults]
+
+
+def self_test() -> None:
+    """Given a valid page, each independent fault must produce a named diagnostic."""
+    body = "### mean\n\n**In plain words:** Find the average.\n\n"
+    text = LANGUAGES + "\n\n" + body + "## Release notes\n\n" + FOOTER
+    expected = {"mean": "Find the average."}
+    assert not check_page("README.md", text, expected)
+    mutations = [
+        (text.replace(body, ""), "function section"),
+        (text.replace("Find the average.", "Changed."), "changed In plain words"),
+        (text.replace(FOOTER, "<!-- user-page -->"), "footer"),
+        (text.replace(LANGUAGES, ""), "Languages"),
+        (text.replace("## Release notes", "## News"), "Release notes"),
+        (text.replace(body, body * 2), "function section"),
+    ]
+    mutations.extend((text.replace(body, body + word + "\n\n"), "banned text") for word in BANNED)
+    for changed, fault in mutations:
+        assert any("README.md:" in f and fault in f for f in check_page("README.md", changed, expected)), fault
+    assert not check_page("README.md", text.replace(body, "Not in this language: mean\n\n"), expected)
+    assert not check_page("go/README.md", text.replace("### mean", "### NewMean"), expected)
+    assert not check_page("README.md", text.replace("### mean", "### MeAn"), expected)
+    assert not check_page("README.md", text.replace(FOOTER, "## Technical notes\n\nfixture\n\n" + FOOTER), expected)
+    print("pages self-test: ok")
+
+
+def main() -> None:
+    """Check the canonical document and every opted-in language page."""
+    if "--self-test" in sys.argv:
+        self_test()
+    reference = ROOT / "docs/pages/functions.md"
+    text = reference.read_text(encoding="utf-8")
+    bodies = sections(text)
+    canonical = {normalize(n): plain(bodies.get(normalize(n), [""])[0]) for n in public_names(ROOT)}
+    faults = check_page("docs/pages/functions.md", text, canonical, reference=True)
+    paths = {ROOT / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")}
+    paths.update((ROOT / "docs").glob("*.md"))
+    paths.update((ROOT / "docs/pages").glob("*.md"))
+    for path in sorted(paths - {reference}):
+        if path.exists():
+            faults.extend(check_page(path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8"), canonical))
+    if faults:
+        raise SystemExit("\n".join(faults))
+    print("pages: ok")
+
+
+if __name__ == "__main__":
+    main()
