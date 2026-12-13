@@ -77,7 +77,7 @@ def sections(text: str, *, go: bool = False) -> dict[str, list[str]]:
 def plain(body: str) -> str:
     """Return the exact paragraph after its label, preserving line breaks."""
     match = re.search(
-        r"\*\*In plain words:\*\*[ \t]*(?:\n)?((?!\*\*)[^\s].*?)(?=\n\s*\n|\n\*\*|\Z)", body, re.DOTALL
+        r"\*\*In plain words:\*\*[ \t]*(?:\n)?((?!\*\*)\S.*?)(?=\n\s*\n|\n\*\*|\Z)", body, re.DOTALL
     )
     return match[1].strip() if match else ""
 
@@ -143,6 +143,7 @@ def self_test() -> None:
     mutations = [
         (text.replace(body, ""), "function section"),
         (text.replace("Find the average.", "Changed."), "changed In plain words"),
+        (text.replace("**In plain words:** Find the average.", ""), "In plain words"),
         (text.replace(FOOTER, "<!-- user-page -->"), "footer"),
         (text.replace(LANGUAGES, ""), "Languages"),
         (text.replace("## Release notes", "## News"), "Release notes"),
@@ -161,6 +162,8 @@ def self_test() -> None:
     assert not check_page(
         "README.md", text.replace(FOOTER, "## Technical notes\n\nfixture\n\n" + FOOTER), expected
     )
+    assert normalize("weighted_mean") == normalize("WeightedMean")
+    assert {"from_number", "number", "sqrt", "to_f64"} <= public_names(ROOT)
     print("pages self-test: ok")
 
 
