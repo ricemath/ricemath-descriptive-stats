@@ -13,13 +13,14 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("JavaScript and TypeScript", "wasm/js/README.md"),
         ("C", "docs/c-api.md"),
         ("R (under construction)", "docs/pages/under-construction.md#r"),
-        ("Perl", "docs/perl.md"), ("Excel", "docs/excel.md"),
+        ("Perl", "docs/perl.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
         ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
+        ("Excel", "docs/excel.md"),
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
         ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
@@ -32,16 +33,8 @@ FOOTER = (
     "at your option.\n\n<!-- user-page -->"
 )
 BANNED = (
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
+    "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+    "route O", "route X", "not yet published", "names no overlap",
 )
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
@@ -84,7 +77,7 @@ def sections(text: str, *, go: bool = False) -> dict[str, list[str]]:
 def plain(body: str) -> str:
     """Return the exact paragraph after its label, preserving line breaks."""
     match = re.search(
-        r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n].*?)(?=\n\s*\n|\n\*\*|\Z)", body, re.DOTALL
+        r"\*\*In plain words:\*\*[ \t]*(?:\n)?((?!\*\*)[^\s].*?)(?=\n\s*\n|\n\*\*|\Z)", body, re.DOTALL
     )
     return match[1].strip() if match else ""
 
