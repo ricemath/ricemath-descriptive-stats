@@ -1,5 +1,11 @@
 # Release notes
 
+Go, C, Perl, MATLAB and Octave, and Excel integrations are available in this checkout.
+They have no package-registry release. Build them from a checkout.
+For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
+Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
+[MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
+
 ## Unreleased
 
 - Added a shared guide that explains every Rust function in plain words, with input limits,
