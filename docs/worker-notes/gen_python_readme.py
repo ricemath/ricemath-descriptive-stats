@@ -140,7 +140,7 @@ except stats.InvalidInputError as error:
     print("position:", error.position)
     print("is a ValueError:", isinstance(error, ValueError))'''
 def blk(code): return f"```python\n{code}\n```\n\nThe program prints:\n\n```text\n{run(code).rstrip(chr(10))}\n```\n"
-index = "\n".join(f"- **{g}:** " + ", ".join(f"[`{n}`](#{n.replace('_','')})" for n in ns) + "." for g, ns in GROUPS)
+index = "\n".join(f"- **{g}:** " + ", ".join(f"[`{n}`](#{n})" for n in ns) + "." for g, ns in GROUPS)
 cl = open("CHANGELOG.md").read()
 py_notes = re.search(r"## Python 0\.1\.1.*?(?=\n## |\Z)", cl, re.S)[0].strip().replace("## Python", "### Python")
 head = f"""# pyrmathstats
@@ -167,7 +167,7 @@ Import the package in your program:
 import pyrmathstats as stats
 ```
 
-The [install guide]({B}docs/python-install.md) has more detail. The [Python guide]({B}docs/python.md) describes how the package works inside.
+The [install guide]({B}docs/python-install.md) has more detail. The [wheel notes]({B}docs/python-wheels.md) and the [notes for Python users]({B}docs/python-notes.md) answer common questions. The [Python guide]({B}docs/python.md) describes how the package works inside.
 
 ## Quick start
 

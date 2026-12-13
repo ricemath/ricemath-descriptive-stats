@@ -28,7 +28,7 @@ Import the package in your program:
 import pyrmathstats as stats
 ```
 
-The [install guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python-install.md) has more detail. The [Python guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python.md) describes how the package works inside.
+The [install guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python-install.md) has more detail. The [wheel notes](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python-notes.md) answer common questions. The [Python guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python.md) describes how the package works inside.
 
 ## Quick start
 
@@ -86,14 +86,14 @@ Two classes hold results. `TestResult` has the fields `statistic` and `p_value`.
 
 Index of functions:
 
-- **Order and ranks:** [`sort_values`](#sortvalues), [`median`](#median), [`rank`](#rank).
-- **Quantiles and middle spread:** [`quantile`](#quantile), [`quantile_sorted`](#quantilesorted), [`iqr`](#iqr), [`weighted_quantile`](#weightedquantile), [`weighted_quantile_sorted`](#weightedquantilesorted), [`weighted_median`](#weightedmedian).
-- **Means and moments:** [`mean`](#mean), [`variance`](#variance), [`skewness`](#skewness), [`kurtosis`](#kurtosis), [`weighted_mean`](#weightedmean), [`weighted_variance`](#weightedvariance), [`weighted_variance_frequency`](#weightedvariancefrequency), [`weighted_variance_reliability`](#weightedvariancereliability).
-- **Typical values with less influence from extremes:** [`trimmed_mean`](#trimmedmean), [`winsorized_mean`](#winsorizedmean), [`hodges_lehmann`](#hodgeslehmann), [`hodges_lehmann_shift`](#hodgeslehmannshift).
-- **Spread with less influence from extremes:** [`mad`](#mad), [`mad_normal`](#madnormal), [`sn`](#sn), [`qn`](#qn).
-- **Compare groups and paired changes:** [`mann_whitney`](#mannwhitney), [`wilcoxon`](#wilcoxon).
-- **Tables of counts and odds:** [`fisher_exact`](#fisherexact), [`fisher_conditional_odds_ratio`](#fisherconditionaloddsratio), [`fisher_odds_ratio_interval`](#fisheroddsratiointerval).
-- **Association between paired measurements:** [`pearson`](#pearson), [`spearman`](#spearman), [`kendall_tau_b`](#kendalltaub), [`kendall_tau_b_merge`](#kendalltaubmerge), [`pearson_test`](#pearsontest), [`spearman_test`](#spearmantest).
+- **Order and ranks:** [`sort_values`](#sort_values), [`median`](#median), [`rank`](#rank).
+- **Quantiles and middle spread:** [`quantile`](#quantile), [`quantile_sorted`](#quantile_sorted), [`iqr`](#iqr), [`weighted_quantile`](#weighted_quantile), [`weighted_quantile_sorted`](#weighted_quantile_sorted), [`weighted_median`](#weighted_median).
+- **Means and moments:** [`mean`](#mean), [`variance`](#variance), [`skewness`](#skewness), [`kurtosis`](#kurtosis), [`weighted_mean`](#weighted_mean), [`weighted_variance`](#weighted_variance), [`weighted_variance_frequency`](#weighted_variance_frequency), [`weighted_variance_reliability`](#weighted_variance_reliability).
+- **Typical values with less influence from extremes:** [`trimmed_mean`](#trimmed_mean), [`winsorized_mean`](#winsorized_mean), [`hodges_lehmann`](#hodges_lehmann), [`hodges_lehmann_shift`](#hodges_lehmann_shift).
+- **Spread with less influence from extremes:** [`mad`](#mad), [`mad_normal`](#mad_normal), [`sn`](#sn), [`qn`](#qn).
+- **Compare groups and paired changes:** [`mann_whitney`](#mann_whitney), [`wilcoxon`](#wilcoxon).
+- **Tables of counts and odds:** [`fisher_exact`](#fisher_exact), [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio), [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval).
+- **Association between paired measurements:** [`pearson`](#pearson), [`spearman`](#spearman), [`kendall_tau_b`](#kendall_tau_b), [`kendall_tau_b_merge`](#kendall_tau_b_merge), [`pearson_test`](#pearson_test), [`spearman_test`](#spearman_test).
 
 ### `sort_values`
 
