@@ -9,20 +9,17 @@ BASE = "https://github.com/ricemath/ricemath-descriptive-stats/blob/main/"
 LANGUAGES = "**Languages:** " + " | ".join(
     f"[{label}]({BASE}{path})"
     for label, path in (
-        ("Rust", "README.md"),
-        ("Go", "go/README.md"),
-        ("Python", "python/README.md"),
+        ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
         ("JavaScript and TypeScript", "wasm/js/README.md"),
         ("C", "docs/c-api.md"),
         ("R (under construction)", "docs/pages/under-construction.md#r"),
-        ("Perl", "docs/perl.md"),
+        ("Perl", "docs/perl.md"), ("Excel", "docs/excel.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
         ("Ada (under construction)", "docs/pages/under-construction.md#ada"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET (under construction)", "docs/pages/under-construction.md#csharp"),
-        ("Excel", "docs/excel.md"),
         ("PHP (under construction)", "docs/pages/under-construction.md#php"),
         ("Swift (under construction)", "docs/pages/under-construction.md#swift"),
         ("Visual Basic (under construction)", "docs/pages/under-construction.md#vb"),
