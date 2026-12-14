@@ -26,3 +26,4 @@ Wheel checks passed (15 tests); Perl discovery failed because the find wrapper a
 Gate rerun with intact archive and NUL streams remains green through Rust, Go, C, WebAssembly, and npm; finishing Python before Perl checks.
 Perl lint, 15,653 tests, and standalone package smoke tests passed; MATLAB generation, style, lint, and metrics passed. Gate is checking its gateway.
 MATLAB/Octave tests completed with zero failures; gate has reached the Excel XLL cross-build checks.
+- 2026-12-14T21:25:34Z launcher: no commit for 60 s; 1158 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-4cf27e5c4b474dd1b9dcebae8db3ce7a.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t.
