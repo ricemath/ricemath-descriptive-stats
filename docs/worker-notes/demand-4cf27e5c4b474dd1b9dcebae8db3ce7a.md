@@ -21,3 +21,4 @@ Read-only archive workaround passed the standalone Go check; C smoke checks (197
 WebAssembly replay matched 6,629 fixture rows bit for bit. npm pack then failed on its read-only home cache; add npm_config_cache under /tmp and rerun the unchanged gate.
 Writable npm cache resolved package example failure; all six Node documentation tests passed. Gate is building and linting Python bindings.
 - 2026-12-14T21:20:31Z launcher: no commit for 60 s; 855 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-4cf27e5c4b474dd1b9dcebae8db3ce7a.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t.
+Python binding lint/build passed; package tests passed (144 passed, 2 skipped), including f32/f64 fixture replay. Gate is checking the built wheel.
