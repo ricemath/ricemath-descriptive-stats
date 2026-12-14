@@ -20,3 +20,4 @@ Go race tests are still running without reported failures. Continue waiting for 
 Go race tests and benchmarks passed. The gate is performing its cross-platform Go builds before proceeding to the C and WebAssembly bindings.
 Cross-platform Go builds are still running without diagnostics. No further edits are needed; continue to wait for the gate's binding checks.
 The gate remains in cross-platform Go builds, with no failures. The writable cache is being populated for the target platforms.
+The gate passed Go lint, race tests, and cross builds, then failed because the supplied Git shim did not emit a tar archive. The read-only /usr/bin/git archive check succeeds. Rerun the unchanged gate with the system Git on PATH and the writable cache; the gate uses Git only for grep and archive.
