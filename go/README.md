@@ -115,42 +115,42 @@ Each name in the index links to its section. Every function takes slices of `flo
 
 | Function | What it gives |
 |---|---|
-| [`SortValues`](#sortvalues) |  |
-| [`Median`](#median) |  |
-| [`Rank`](#rank) |  |
-| [`Quantile`](#quantile) |  |
-| [`QuantileSorted`](#quantilesorted) |  |
-| [`Iqr`](#iqr) |  |
-| [`WeightedQuantile`](#weightedquantile) |  |
-| [`WeightedQuantileSorted`](#weightedquantilesorted) |  |
-| [`WeightedMedian`](#weightedmedian) |  |
-| [`Mean`](#mean) |  |
-| [`Variance`](#variance) |  |
-| [`Skewness`](#skewness) |  |
-| [`Kurtosis`](#kurtosis) |  |
-| [`WeightedMean`](#weightedmean) |  |
-| [`WeightedVariance`](#weightedvariance) |  |
-| [`WeightedVarianceFrequency`](#weightedvariancefrequency) |  |
-| [`WeightedVarianceReliability`](#weightedvariancereliability) |  |
-| [`TrimmedMean`](#trimmedmean) |  |
-| [`WinsorizedMean`](#winsorizedmean) |  |
-| [`HodgesLehmann`](#hodgeslehmann) |  |
-| [`HodgesLehmannShift`](#hodgeslehmannshift) |  |
-| [`Mad`](#mad) |  |
-| [`MadNormal`](#madnormal) |  |
-| [`Sn`](#sn) |  |
-| [`Qn`](#qn) |  |
-| [`MannWhitney`](#mannwhitney) |  |
-| [`Wilcoxon`](#wilcoxon) |  |
-| [`FisherExact`](#fisherexact) |  |
-| [`FisherConditionalOddsRatio`](#fisherconditionaloddsratio) |  |
-| [`FisherOddsRatioInterval`](#fisheroddsratiointerval) |  |
-| [`Pearson`](#pearson) |  |
-| [`PearsonTest`](#pearsontest) |  |
-| [`Spearman`](#spearman) |  |
-| [`SpearmanTest`](#spearmantest) |  |
-| [`KendallTauB`](#kendalltaub) |  |
-| [`KendallTauBMerge`](#kendalltaubmerge) |  |
+| [`SortValues`](#sortvalues) | U; sorts in place, empty input allowed |
+| [`Median`](#median) | U; sorts in place |
+| [`Rank`](#rank) | 1; writes out, needs n order indexes and n output values |
+| [`Quantile`](#quantile) | U; sorts in place, types 1–9 |
+| [`QuantileSorted`](#quantilesorted) | U; checks ascending input |
+| [`Iqr`](#iqr) | U; sorts in place |
+| [`WeightedQuantile`](#weightedquantile) | U; sorts data and weights together |
+| [`WeightedQuantileSorted`](#weightedquantilesorted) | U; checks ascending input |
+| [`WeightedMedian`](#weightedmedian) | U; weighted quantile at 1/2, sorts both slices |
+| [`Mean`](#mean) | U; corrected two-pass mean |
+| [`Variance`](#variance) | U²; biased or corrected |
+| [`Skewness`](#skewness) | 1; biased or corrected |
+| [`Kurtosis`](#kurtosis) | 1; excess kurtosis, biased or corrected |
+| [`WeightedMean`](#weightedmean) | U; nonnegative weights with positive finite sum |
+| [`WeightedVariance`](#weightedvariance) | U²; denominator W = sum of weights |
+| [`WeightedVarianceFrequency`](#weightedvariancefrequency) | U²; denominator W − 1 |
+| [`WeightedVarianceReliability`](#weightedvariancereliability) | U²; denominator W − sum(w²)/W |
+| [`TrimmedMean`](#trimmedmean) | U; sorts in place, cut proportion in [0, 1/2) |
+| [`WinsorizedMean`](#winsorizedmean) | U; sorts in place, replaces tails for calculation |
+| [`HodgesLehmann`](#hodgeslehmann) | U; Walsh median, scratch n(n+1)/2 |
+| [`HodgesLehmannShift`](#hodgeslehmannshift) | U; median of x−y, scratch len(x)*len(y) |
+| [`Mad`](#mad) | U; sorts data, scratch n |
+| [`MadNormal`](#madnormal) | U; normal-consistent MAD, sorts data, scratch n |
+| [`Sn`](#sn) | U; scratch 2n, asymptotic constant |
+| [`Qn`](#qn) | U; scratch n(n−1)/2, asymptotic constant |
+| [`MannWhitney`](#mannwhitney) | 1; U of x and p-value |
+| [`Wilcoxon`](#wilcoxon) | 1; positive rank sum T+ and p-value |
+| [`FisherExact`](#fisherexact) | 1; sample odds ratio and p-value of a 2×2 uint64 table |
+| [`FisherConditionalOddsRatio`](#fisherconditionaloddsratio) | 1; conditional odds estimate |
+| [`FisherOddsRatioInterval`](#fisheroddsratiointerval) | 1; conditional odds confidence bounds |
+| [`Pearson`](#pearson) | 1; coefficient |
+| [`PearsonTest`](#pearsontest) | 1; coefficient and Student-t p-value |
+| [`Spearman`](#spearman) | 1; coefficient, scratch 3n |
+| [`SpearmanTest`](#spearmantest) | 1; coefficient and asymptotic Student-t p-value, scratch 3n |
+| [`KendallTauB`](#kendalltaub) | 1; quadratic pair counting |
+| [`KendallTauBMerge`](#kendalltaubmerge) | 1; O(n log n), scratch 3n |
 
 ### Common input rules
 
@@ -165,12 +165,12 @@ Each name in the index links to its section. Every function takes slices of `flo
 **In plain words:** Put measurements in order from smallest to largest. Use this before you inspect a list or call a function that needs sorted values.
 
 **Call:** `func SortValues[T Float](data []T) error`. For single precision, pass `float32` slices.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | zero or more finite values, subject to the common count limit |
-
 
 **Result:** No value except the error. No value; it sorts `data` in place, with negative zero before positive zero.
 
@@ -199,12 +199,12 @@ fmt.Println(data)
 **In plain words:** Find a typical middle value. Use this when a few very large or small measurements could distort an average.
 
 **Call:** `func Median[T Float](data []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The median in U; it sorts `data` in place.
 
@@ -233,6 +233,7 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
 
 **Call:** `func Rank[T Float](data []T, method TieMethod, order []int, out []T) error`. For single precision, pass `float32` slices.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -241,7 +242,6 @@ fmt.Printf("%.6g\n", result)
 | `method` | `TieMethod` | none | unit-free `TieMethodAverage`, `Min`, `Max`, `Dense` or `Ordinal` | common input rules |
 | `order` | `[]int` | none | writable index storage, at least n elements | no unit |
 | `out` | `[]T` | none | writable rank storage, at least n elements | no unit |
-
 
 **Result:** No value except the error. No return value; `out[..n]` holds unit-free ranks starting at 1, and `order[..n]` holds sorted input positions. Data stay unchanged. Average shares the mean rank; Min and Max share the end ranks; Dense uses consecutive group ranks; Ordinal breaks ties by input position.
 
@@ -273,6 +273,7 @@ fmt.Println(out)
 **In plain words:** Find a value at a chosen point in a sorted sample. Use this for a delivery-time percentile or a lower or upper quartile.
 
 **Call:** `func Quantile[T Float](data []T, p T, kind QuantileType) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -280,7 +281,6 @@ fmt.Println(out)
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
 | `kind` | `QuantileType` | none | a unit-free quantile rule, `Type1` through `Type9` | common input rules |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A quantile in U. It sorts `data` in place.
 
@@ -309,6 +309,7 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Find a percentile when your measurements are already in order. This avoids sorting them again.
 
 **Call:** `func QuantileSorted[T Float](sorted []T, p T, kind QuantileType) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -316,7 +317,6 @@ fmt.Printf("%.6g\n", result)
 | `sorted` | `[]T` | U | values in U | at least one finite value, subject to the common count limit. Values must be in increasing order |
 | `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
 | `kind` | `QuantileType` | none | a unit-free quantile rule, `Type1` through `Type9` | common input rules |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A quantile in U. The input stays unchanged.
 
@@ -345,13 +345,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Measure the width of the middle half of your measurements. Use this to describe spread when extreme values are a concern.
 
 **Call:** `func Iqr[T Float](data []T, kind QuantileType) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `kind` | `QuantileType` | none | a unit-free quantile rule, `Type1` through `Type9` | common input rules |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The interquartile range in U; it sorts `data` in place.
 
@@ -380,6 +380,7 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
 
 **Call:** `func WeightedQuantile[T Float](data []T, weights []T, p T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -387,7 +388,6 @@ fmt.Printf("%.6g\n", result)
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
 | `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
 
@@ -416,6 +416,7 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
 
 **Call:** `func WeightedQuantileSorted[T Float](sorted []T, weights []T, p T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -423,7 +424,6 @@ fmt.Printf("%.6g\n", result)
 | `sorted` | `[]T` | U | values in U | at least one finite value, subject to the common count limit. Values must be in increasing order |
 | `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
 | `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged.
 
@@ -452,13 +452,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Find a middle value when observations have different weights. Use this when some observations must count more than others.
 
 **Call:** `func WeightedMedian[T Float](data []T, weights []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
 
@@ -487,12 +487,12 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Find the average measurement. Use this to describe the overall level when all observations should count equally.
 
 **Call:** `func Mean[T Float](data []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The arithmetic mean in U; data stay unchanged.
 
@@ -521,13 +521,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Measure how widely your measurements vary around their average. Use the corrected choice to estimate spread in a larger population.
 
 **Call:** `func Variance[T Float](data []T, bias Bias) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 2 values are required |
 | `bias` | `Bias` | none | the unit-free choice `Biased` or `Corrected` | common input rules |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The variance in U squared; constant data give zero. Data stay unchanged.
 
@@ -556,13 +556,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Check whether one side of your measurements stretches farther than the other. Use this to describe an uneven distribution.
 
 **Call:** `func Skewness[T Float](data []T, bias Bias) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 3 values are required |
 | `bias` | `Bias` | none | the unit-free choice `Biased` or `Corrected` | common input rules |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. Unit-free skewness; positive values indicate a longer upper side. Data stay unchanged.
 
@@ -591,13 +591,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Measure how strongly the tails of your measurements differ from a bell-shaped distribution. Use this to describe the influence of unusually distant values.
 
 **Call:** `func Kurtosis[T Float](data []T, bias Bias) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 4 values are required |
 | `bias` | `Bias` | none | the unit-free choice `Biased` or `Corrected` | common input rules |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. Unit-free excess kurtosis; a normal distribution has reference value zero. Data stay unchanged.
 
@@ -626,13 +626,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Find an average when observations have different weights. Use this when some measurements must contribute more than others.
 
 **Call:** `func WeightedMean[T Float](data, weights []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The weighted mean in U. Data stay unchanged.
 
@@ -661,13 +661,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Measure spread when observations have different weights. Use this to describe the supplied weighted data without a sample correction.
 
 **Call:** `func WeightedVariance[T Float](data, weights []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The weighted variance in U squared. Data stay unchanged.
 
@@ -696,13 +696,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Estimate spread when weights describe how often observations occur. Use this for data collected as values and counts.
 
 **Call:** `func WeightedVarianceFrequency[T Float](data, weights []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum. Real, noninteger weights are also accepted |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The weighted variance in U squared. Data stay unchanged.
 
@@ -731,13 +731,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Estimate spread when weights describe the relative reliability of measurements. Use this when more reliable measurements have more influence.
 
 **Call:** `func WeightedVarianceReliability[T Float](data, weights []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The weighted variance in U squared. Data stay unchanged.
 
@@ -766,13 +766,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Find an average after removing the smallest and largest observations. Use this to reduce the effect of extreme values.
 
 **Call:** `func TrimmedMean[T Float](data []T, proportion T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `proportion` | `T` | none | unit-free fraction to cut from each end | finite, at least 0 and below 0.5 |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A mean in U; it sorts `data` in place.
 
@@ -801,13 +801,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Find an average after limiting the effect of the smallest and largest observations. Use this when you want to keep the observation count.
 
 **Call:** `func WinsorizedMean[T Float](data []T, proportion T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `proportion` | `T` | none | unit-free fraction to cut from each end | finite, at least 0 and below 0.5 |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A mean in U; it sorts `data` in place.
 
@@ -836,13 +836,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Find a typical value from the centres of pairs of observations. Use this as an alternative to the mean when extremes are a concern.
 
 **Call:** `func HodgesLehmann[T Float](data []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `scratch` | `[]T` | U | writable storage in U | at least n * (n + 1) / 2 elements |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The median of all pair midpoints in U, including each value paired with itself; data stay unchanged.
 
@@ -871,6 +871,7 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Estimate how far one group lies above another. Use this to describe a difference in typical values with less influence from extremes.
 
 **Call:** `func HodgesLehmannShift[T Float](x []T, y []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -878,7 +879,6 @@ fmt.Printf("%.6g\n", result)
 | `x` | `[]T` | U | nonempty finite samples in the same unit U, under the common count limit | common input rules |
 | `y` | `[]T` | U | nonempty finite samples in the same unit U, under the common count limit | common input rules |
 | `scratch` | `[]T` | U | writable storage in U | at least x.len() * y.len() elements |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged.
 
@@ -907,13 +907,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Measure a typical distance from the middle of your observations. Use this for spread when a few extreme values could dominate variance.
 
 **Call:** `func Mad[T Float](data []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `scratch` | `[]T` | U | writable storage in U | at least n elements |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A nonnegative spread in U. It sorts `data` in place.
 
@@ -942,13 +942,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Measure spread with less influence from extremes, on the standard-deviation scale of bell-shaped data. Use this when you want to compare that spread with a standard deviation.
 
 **Call:** `func MadNormal[T Float](data []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
 | `scratch` | `[]T` | U | writable storage in U | at least n elements |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A nonnegative spread in U. It sorts `data` in place.
 
@@ -977,13 +977,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Measure spread from typical distances between observations. Use this when extreme values and an uneven distribution make distance from one centre less useful.
 
 **Call:** `func Sn[T Float](data []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least two finite value, subject to the common count limit |
 | `scratch` | `[]T` | U | writable storage in U | at least 2 * n elements |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
 
@@ -1012,13 +1012,13 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Measure spread from the smaller distances between pairs of observations. Use this as another spread measure that resists extreme values.
 
 **Call:** `func Qn[T Float](data []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `data` | `[]T` | U | values in U | at least two finite value, subject to the common count limit |
 | `scratch` | `[]T` | U | writable storage in U | at least n * (n - 1) / 2 elements |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
 
@@ -1047,6 +1047,7 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
 
 **Call:** `func MannWhitney[T Float](x, y []T, alternative Alternative, method Method, continuity bool, scratch []T) (TestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1057,7 +1058,6 @@ fmt.Printf("%.6g\n", result)
 | `method` | `Method` or `TieMethod` | none | the unit-free choice `Exact` or `Asymptotic` | common input rules |
 | `continuity` | `bool` | none | a unit-free boolean, `true` or `false`, for the half-step correction | common input rules |
 | `scratch` | `[]T` | none | writable work space for pooled values in U and unit-free counts | at least m + n elements, where m and n are the two sample lengths; Exact also needs floor(m * n / 2) + 1 elements |
-
 
 **Result:** A `TestResult[T]`, then the error. Fields: `Statistic` (`T`; the test statistic, no unit) and `PValue` (`T`; a probability from 0 to 1, no unit). A `TestResult`: unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged.
 
@@ -1086,6 +1086,7 @@ fmt.Printf("%.6g %.6g\n", result.Statistic, result.PValue)
 **In plain words:** Check whether paired measurements tend to increase or decrease. Use this for before-and-after differences from the same subjects.
 
 **Call:** `func Wilcoxon[T Float](data []T, zero ZeroMethod, alternative Alternative, method Method, continuity bool, scratch []T) (TestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1096,7 +1097,6 @@ fmt.Printf("%.6g %.6g\n", result.Statistic, result.PValue)
 | `method` | `Method` or `TieMethod` | none | the unit-free choice `Exact` or `Asymptotic` | common input rules |
 | `continuity` | `bool` | none | a unit-free boolean, `true` or `false`, for the half-step correction | common input rules |
 | `scratch` | `[]T` | none | writable work space for magnitudes in U and unit-free counts | at least n elements; Exact also needs floor(r * (r + 1) / 4) + 1, where r excludes zeros for Wilcox only |
-
 
 **Result:** A `TestResult[T]`, then the error. Fields: `Statistic` (`T`; the test statistic, no unit) and `PValue` (`T`; a probability from 0 to 1, no unit). A `TestResult`: the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Data stay unchanged.
 
@@ -1125,13 +1125,13 @@ error: invalid input method: exact requires distinct nonzero ranks and an exact 
 **In plain words:** Check whether two categories are associated in a table of counts. Use this to compare event rates in two groups, including small groups.
 
 **Call:** `func FisherExact[T Float](table [2][2]uint64, alternative Alternative) (TestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`. Give the type argument, for example `stats.FisherExact[float64](...)`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `table` | `[2][2]uint64` | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
 | `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
-
 
 **Result:** A `TestResult[T]`, then the error. Fields: `Statistic` (`T`; the test statistic, no unit) and `PValue` (`T`; a probability from 0 to 1, no unit). A TestResult with unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero.
 
@@ -1160,12 +1160,12 @@ fmt.Printf("%.6g %.6g\n", result.Statistic, result.PValue)
 **In plain words:** Estimate how much the odds differ between two groups while keeping the table totals fixed. Use this when you need the estimate that matches a conditional table analysis.
 
 **Call:** `func FisherConditionalOddsRatio[T Float](table [2][2]uint64) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`. Give the type argument, for example `stats.FisherConditionalOddsRatio[float64](...)`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `table` | `[2][2]uint64` | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A unit-free odds ratio; endpoint tables give zero or infinity, and a zero margin gives NaN.
 
@@ -1194,6 +1194,7 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Find bounds for the odds ratio between two groups. Use these bounds to show uncertainty in a table-based comparison.
 
 **Call:** `func FisherOddsRatioInterval[T Float](table [2][2]uint64, confidence T, alternative Alternative) (T, T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1201,7 +1202,6 @@ fmt.Printf("%.6g\n", result)
 | `table` | `[2][2]uint64` | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
 | `confidence` | `T` | none | unit-free confidence level | finite and strictly between 0 and 1 |
 | `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
-
 
 **Result:** Two values of type `T` (no unit), the lower and the upper bound, then the error. Lower and upper unit-free bounds; Less starts at zero, Greater ends at infinity, and a zero margin gives (0, infinity).
 
@@ -1230,13 +1230,13 @@ fmt.Printf("%.6g %.6g\n", lower, upper)
 **In plain words:** Measure how closely two measurements follow a straight-line relation. Use this for paired values such as temperature and length.
 
 **Call:** `func Pearson[T Float](x, y []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `x` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
 | `y` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -1265,6 +1265,7 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Check for evidence of a straight-line association between two measurements. Use this when you need a p-value as well as the strength of the relation.
 
 **Call:** `func PearsonTest[T Float](x, y []T, alternative Alternative) (TestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1272,7 +1273,6 @@ fmt.Printf("%.6g\n", result)
 | `x` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
 | `y` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
 | `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
-
 
 **Result:** A `TestResult[T]`, then the error. Fields: `Statistic` (`T`; the test statistic, no unit) and `PValue` (`T`; a probability from 0 to 1, no unit). A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -1301,6 +1301,7 @@ fmt.Printf("%.6g %.6g\n", result.Statistic, result.PValue)
 **In plain words:** Measure whether larger values of one measurement tend to go with larger values of another. Use this when the relation can bend but keeps the same direction.
 
 **Call:** `func Spearman[T Float](x, y []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1308,7 +1309,6 @@ fmt.Printf("%.6g %.6g\n", result.Statistic, result.PValue)
 | `x` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
 | `y` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
 | `scratch` | `[]T` | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -1337,6 +1337,7 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Check for evidence that two measurements tend to move in the same direction. Use this when you need a p-value for a rank-based relation.
 
 **Call:** `func SpearmanTest[T Float](x, y []T, alternative Alternative, scratch []T) (TestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1345,7 +1346,6 @@ fmt.Printf("%.6g\n", result)
 | `y` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
 | `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
 | `scratch` | `[]T` | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
-
 
 **Result:** A `TestResult[T]`, then the error. Fields: `Statistic` (`T`; the test statistic, no unit) and `PValue` (`T`; a probability from 0 to 1, no unit). A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -1374,13 +1374,13 @@ fmt.Printf("%.6g %.6g\n", result.Statistic, result.PValue)
 **In plain words:** Measure whether pairs agree about the ordering of two measurements. Use this when ties must be included in a rank comparison.
 
 **Call:** `func KendallTauB[T Float](x, y []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `x` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
 | `y` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -1409,6 +1409,7 @@ fmt.Printf("%.6g\n", result)
 **In plain words:** Measure agreement in the ordering of two measurements for a larger sample. Use this when comparing every pair would take too long.
 
 **Call:** `func KendallTauBMerge[T Float](x, y []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
 **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |
@@ -1416,7 +1417,6 @@ fmt.Printf("%.6g\n", result)
 | `x` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
 | `y` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
 | `scratch` | `[]T` | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
-
 
 **Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
