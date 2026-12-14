@@ -11,3 +11,4 @@ The standard Rust tests, doctests, and validation report checks passed. The gate
 The no_std test build is still running with the gate's two-job limit. No failures or additional edits; continue waiting for the required full gate result.
 The no_std tests and doctests passed, including the README absolute-link contract. The gate has moved on to documentation and target builds.
 Documentation and the microcontroller target build passed. The full gate is in the Go checks; the focused Excel test and TypeScript checks remain green.
+The gate stopped in staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME under target/ so tools use a writable cache; this needs no repository configuration change.
