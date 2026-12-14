@@ -405,7 +405,7 @@ fn readme_quick_start_result() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -436,7 +436,7 @@ fn readme_quick_start_error() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -465,7 +465,7 @@ fn readme_example_sort_values() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -490,7 +490,7 @@ fn readme_example_median() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -514,7 +514,7 @@ fn readme_example_rank() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -541,7 +541,7 @@ fn readme_example_quantile() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -565,7 +565,7 @@ fn readme_example_quantile_sorted() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -589,7 +589,7 @@ fn readme_example_iqr() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -613,7 +613,7 @@ fn readme_example_weighted_quantile() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -638,7 +638,7 @@ fn readme_example_weighted_quantile_sorted() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -663,7 +663,7 @@ fn readme_example_weighted_median() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -688,7 +688,7 @@ fn readme_example_mean() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -712,7 +712,7 @@ fn readme_example_variance() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -736,7 +736,7 @@ fn readme_example_skewness() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -760,7 +760,7 @@ fn readme_example_kurtosis() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -784,7 +784,7 @@ fn readme_example_weighted_mean() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -809,7 +809,7 @@ fn readme_example_weighted_variance() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -834,7 +834,7 @@ fn readme_example_weighted_variance_frequency() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -859,7 +859,7 @@ fn readme_example_weighted_variance_reliability() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -884,7 +884,7 @@ fn readme_example_trimmed_mean() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -908,7 +908,7 @@ fn readme_example_winsorized_mean() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -932,7 +932,7 @@ fn readme_example_hodges_lehmann() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -957,7 +957,7 @@ fn readme_example_hodges_lehmann_shift() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -983,7 +983,7 @@ fn readme_example_mad() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1008,7 +1008,7 @@ fn readme_example_mad_normal() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1033,7 +1033,7 @@ fn readme_example_sn() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1058,7 +1058,7 @@ fn readme_example_qn() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1083,7 +1083,7 @@ fn readme_example_mann_whitney() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1118,7 +1118,7 @@ fn readme_example_wilcoxon() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1152,7 +1152,7 @@ fn readme_example_fisher_exact() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1178,7 +1178,7 @@ fn readme_example_fisher_conditional_odds_ratio() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1202,7 +1202,7 @@ fn readme_example_fisher_odds_ratio_interval() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1228,7 +1228,7 @@ fn readme_example_pearson() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1253,7 +1253,7 @@ fn readme_example_spearman() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1279,7 +1279,7 @@ fn readme_example_kendall_tau_b() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1304,7 +1304,7 @@ fn readme_example_kendall_tau_b_merge() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1330,7 +1330,7 @@ fn readme_example_pearson_test() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1357,7 +1357,7 @@ fn readme_example_spearman_test() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1385,7 +1385,7 @@ fn readme_example_from_number() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1411,7 +1411,7 @@ fn readme_example_number() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1436,7 +1436,7 @@ fn readme_example_from_f64() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1461,7 +1461,7 @@ fn readme_example_to_f64() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1486,7 +1486,7 @@ fn readme_example_abs() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1511,7 +1511,7 @@ fn readme_example_min() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1536,7 +1536,7 @@ fn readme_example_max() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1561,7 +1561,7 @@ fn readme_example_floor() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1586,7 +1586,7 @@ fn readme_example_mul_add() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1611,7 +1611,7 @@ fn readme_example_sqrt() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1636,7 +1636,7 @@ fn readme_example_exp() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1661,7 +1661,7 @@ fn readme_example_ln() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1686,7 +1686,7 @@ fn readme_example_ln_gamma() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1711,7 +1711,7 @@ fn readme_example_erfc() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1736,7 +1736,7 @@ fn readme_example_total_cmp() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1761,7 +1761,7 @@ fn readme_example_is_nan() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
@@ -1786,7 +1786,7 @@ fn readme_example_is_finite() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     macro_rules! println {
         ($($arg:tt)*) => {{
-            use std::fmt::Write as _;
+            use core::fmt::Write as _;
             if let Ok(mut printed) = PRINTED.lock() {
                 let _ = writeln!(printed, $($arg)*);
             }
