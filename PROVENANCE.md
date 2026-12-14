@@ -31,3 +31,20 @@ existence may be named; their text and code may not be read or copied.
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 R, of a Perl `Statistics::*` module or of Numerical Recipes while writing this repository. Nothing was
 downloaded.
+
+## Citations
+
+Each paper below has `read: none` and `locator: missing` in the specifications. The formulas come from
+the mathematical definitions. Nobody read these source texts to write them.
+
+| Source | Used for | Read |
+|---|---|---|
+| Hyndman and Fan (1996), *Sample quantiles in statistical packages* | the nine quantile types | none |
+| Rousseeuw and Croux (1993), *Alternatives to the median absolute deviation* | Sn and Qn | none |
+| Hodges and Lehmann (1963), *Estimates of location based on rank tests* | Hodges-Lehmann estimators | none |
+| Mann and Whitney (1947), *On a test of whether one of two random variables is stochastically larger than the other* | the Mann-Whitney test | none |
+| Wilcoxon (1945), *Individual comparisons by ranking methods*; Pratt (1959), *Remarks on zeros and ties in the Wilcoxon signed rank procedures* | the signed-rank test and its zero rules | none |
+| Fisher (1922), *On the interpretation of chi-squared from contingency tables, and the calculation of P* | the exact test of a 2x2 table | none |
+| Kendall (1945), *The treatment of ties in ranking problems* | Kendall tau-b | none |
+
+mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 gave reference values only. Nobody read their source code.
