@@ -176,7 +176,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `data` | `Sequence[float]` | unit of the data | The sample. | finite values; at least 1 value; fewer than 2**53 values (2**24 for `_f32`) |
-  | `method` | `int (or `Method`)` | none | How to calculate the p-value: `Method.EXACT` (0) or `Method.ASYMPTOTIC` (1). | 0 average, 1 min, 2 max, 3 dense, 4 ordinal |
+  | `method` | `int` | none | How to calculate the p-value: `Method.EXACT` (0) or `Method.ASYMPTOTIC` (1). | 0 average, 1 min, 2 max, 3 dense, 4 ordinal |
   | `order` | `Sequence[int]` | none | Work space for sorted positions. Its length must be at least the length of `data`. The contents do not matter. | at least `len(data)` elements |
   | `out` | `Sequence[float]` | none | Work space for the ranks. Its length must be at least the length of `data`. The contents do not matter. | at least `len(data)` elements |
 
@@ -463,7 +463,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `data` | `Sequence[float]` | unit of the data | The sample. | finite values; at least 1 value; with `Bias.CORRECTED` at least 2 values; fewer than 2**53 values (2**24 for `_f32`) |
-  | `bias` | `int (or `Bias`)` | none | `Bias.BIASED` (0) describes the sample. `Bias.CORRECTED` (1) adjusts for estimating a population. | 0 or 1 |
+  | `bias` | `int` | none | `Bias.BIASED` (0) describes the sample. `Bias.CORRECTED` (1) adjusts for estimating a population. | 0 or 1 |
 
 - **Result:** `float`, in the unit of the data squared. Constant data give 0.
 - **Errors:**
@@ -498,7 +498,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `data` | `Sequence[float]` | unit of the data | The sample. | finite values; at least 1 value; with `Bias.CORRECTED` at least 3 values; fewer than 2**53 values (2**24 for `_f32`) |
-  | `bias` | `int (or `Bias`)` | none | `Bias.BIASED` (0) describes the sample. `Bias.CORRECTED` (1) adjusts for estimating a population. | 0 or 1 |
+  | `bias` | `int` | none | `Bias.BIASED` (0) describes the sample. `Bias.CORRECTED` (1) adjusts for estimating a population. | 0 or 1 |
 
 - **Result:** `float`, no unit. A positive value means the upper side is longer.
 - **Errors:**
@@ -534,7 +534,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `data` | `Sequence[float]` | unit of the data | The sample. | finite values; at least 1 value; with `Bias.CORRECTED` at least 4 values; fewer than 2**53 values (2**24 for `_f32`) |
-  | `bias` | `int (or `Bias`)` | none | `Bias.BIASED` (0) describes the sample. `Bias.CORRECTED` (1) adjusts for estimating a population. | 0 or 1 |
+  | `bias` | `int` | none | `Bias.BIASED` (0) describes the sample. `Bias.CORRECTED` (1) adjusts for estimating a population. | 0 or 1 |
 
 - **Result:** `float`, no unit: the excess kurtosis. A normal distribution gives 0.
 - **Errors:**
@@ -996,8 +996,8 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   |---|---|---|---|---|
   | `x` | `Sequence[float]` | unit of the data | The first sample. | finite values; at least 1 value; fewer than 2**53 values (2**24 for `_f32`) |
   | `y` | `Sequence[float]` | unit of the data | The second sample. | finite values; at least 1 value; fewer than 2**53 values (2**24 for `_f32`) |
-  | `alternative` | `int (or `Alternative`)` | none | The direction to test: `Alternative.TWO_SIDED` (0), `LESS` (1) or `GREATER` (2). | 0, 1 or 2 |
-  | `method` | `int (or `Method`)` | none | How to calculate the p-value: `Method.EXACT` (0) or `Method.ASYMPTOTIC` (1). | 0 or 1 |
+  | `alternative` | `int` | none | The direction to test: `Alternative.TWO_SIDED` (0), `LESS` (1) or `GREATER` (2). | 0, 1 or 2 |
+  | `method` | `int` | none | How to calculate the p-value: `Method.EXACT` (0) or `Method.ASYMPTOTIC` (1). | 0 or 1 |
   | `continuity` | `int` | none | 0 or 1. 1 applies the half-step correction to an approximation. | 0 or 1; exact tests ignore it |
   | `scratch` | `Sequence[float]` | none | Work space. Only its length matters. The contents do not matter. | at least `len(x) + len(y)` elements; with `Method.EXACT` also `len(x) * len(y) // 2 + 1` elements |
 
@@ -1038,8 +1038,8 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   |---|---|---|---|---|
   | `data` | `Sequence[float]` | unit of the data | The paired differences. | finite differences; at least 1 value; fewer than 2**53 values (2**24 for `_f32`) |
   | `zero` | `int` | none | How to treat zero differences: 0 Wilcox drops them, 1 Pratt ranks then drops them, 2 Zsplit shares their ranks between both signs. | 0, 1 or 2 |
-  | `alternative` | `int (or `Alternative`)` | none | The direction to test: `Alternative.TWO_SIDED` (0), `LESS` (1) or `GREATER` (2). | 0, 1 or 2 |
-  | `method` | `int (or `Method`)` | none | How to calculate the p-value: `Method.EXACT` (0) or `Method.ASYMPTOTIC` (1). | 0 or 1 |
+  | `alternative` | `int` | none | The direction to test: `Alternative.TWO_SIDED` (0), `LESS` (1) or `GREATER` (2). | 0, 1 or 2 |
+  | `method` | `int` | none | How to calculate the p-value: `Method.EXACT` (0) or `Method.ASYMPTOTIC` (1). | 0 or 1 |
   | `continuity` | `int` | none | 0 or 1. 1 applies the half-step correction to an approximation. | 0 or 1; exact tests ignore it |
   | `scratch` | `Sequence[float]` | none | Work space. Only its length matters. The contents do not matter. | at least `len(data)` elements; with exact tests also `r * (r + 1) // 4 + 1`, where `r` is the number of ranked differences |
 
@@ -1078,7 +1078,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `table` | `Sequence[Sequence[int]]` | none (counts) | Two rows of two counts: `[[a, b], [c, d]]`. | four integer counts, each from 0 to 2**64 - 1; the total is below 2**53 (2**24 for `_f32`) |
-  | `alternative` | `int (or `Alternative`)` | none | The direction to test: `Alternative.TWO_SIDED` (0), `LESS` (1) or `GREATER` (2). | 0, 1 or 2 |
+  | `alternative` | `int` | none | The direction to test: `Alternative.TWO_SIDED` (0), `LESS` (1) or `GREATER` (2). | 0, 1 or 2 |
 
 - **Result:** `TestResult`: `statistic` is the sample odds ratio (no unit). It is `inf` when only the denominator is 0, and `nan` when both products are 0. `p_value` is the p-value, from 0 to 1. A zero margin gives 1.
 - **Errors:**
@@ -1145,7 +1145,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   |---|---|---|---|---|
   | `table` | `Sequence[Sequence[int]]` | none (counts) | Two rows of two counts: `[[a, b], [c, d]]`. | four integer counts, each from 0 to 2**64 - 1; the total is below 2**53 (2**24 for `_f32`) |
   | `confidence` | `float` | none | The confidence level of the interval. | finite, above 0 and below 1 |
-  | `alternative` | `int (or `Alternative`)` | none | The direction to test: `Alternative.TWO_SIDED` (0), `LESS` (1) or `GREATER` (2). | 0, 1 or 2 |
+  | `alternative` | `int` | none | The direction to test: `Alternative.TWO_SIDED` (0), `LESS` (1) or `GREATER` (2). | 0, 1 or 2 |
 
 - **Result:** `Interval`: `lower` and `upper` are the bounds of the odds ratio (no unit). `LESS` gives `lower` = 0, `GREATER` gives `upper` = `inf`.
 - **Errors:**
@@ -1331,7 +1331,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   |---|---|---|---|---|
   | `x` | `Sequence[float]` | unit of x | The first sample. | finite values; at least 3 values; fewer than 2**53 values (2**24 for `_f32`) |
   | `y` | `Sequence[float]` | unit of y | The second sample. | finite values; at least 3 values; same length as `x`; fewer than 2**53 values (2**24 for `_f32`) |
-  | `alternative` | `int (or `Alternative`)` | none | The direction to test: `Alternative.TWO_SIDED` (0), `LESS` (1) or `GREATER` (2). | 0, 1 or 2 |
+  | `alternative` | `int` | none | The direction to test: `Alternative.TWO_SIDED` (0), `LESS` (1) or `GREATER` (2). | 0, 1 or 2 |
 
 - **Result:** `TestResult`: `statistic` is the coefficient, from -1 to 1 (no unit). `p_value` is the p-value, from 0 to 1.
 - **Errors:**
@@ -1369,7 +1369,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   |---|---|---|---|---|
   | `x` | `Sequence[float]` | unit of x | The first sample. | finite values; at least 3 values; fewer than 2**53 values (2**24 for `_f32`) |
   | `y` | `Sequence[float]` | unit of y | The second sample. | finite values; at least 3 values; same length as `x`; fewer than 2**53 values (2**24 for `_f32`) |
-  | `alternative` | `int (or `Alternative`)` | none | The direction to test: `Alternative.TWO_SIDED` (0), `LESS` (1) or `GREATER` (2). | 0, 1 or 2 |
+  | `alternative` | `int` | none | The direction to test: `Alternative.TWO_SIDED` (0), `LESS` (1) or `GREATER` (2). | 0, 1 or 2 |
   | `scratch` | `Sequence[float]` | none | Work space. Only its length matters. The contents do not matter. | at least `3 * n` elements |
 
 - **Result:** `TestResult`: `statistic` is the rank coefficient, from -1 to 1 (no unit). `p_value` is the p-value, from 0 to 1.
