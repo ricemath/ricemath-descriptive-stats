@@ -43,7 +43,7 @@ SKIP: {
         my $script = File::Spec->catfile( $dir, "example$index.pl" );
         open my $out, '>', $script or croak "Cannot write $script: $!";
         print {$out} $code or croak "Cannot print: $!";
-        close $out or croak "Cannot close $script: $!";
+        close $out         or croak "Cannot close $script: $!";
         my $got = run_script( $root, $script );
         is( $got, $want, "Example $index prints the shown result" );
     }
