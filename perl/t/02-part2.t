@@ -102,7 +102,7 @@ is( scalar @Math::RiceMath::Stats::EXPORT_OK, 72, 'all functions exportable' );
     local $ENV{RICEMATH_STATS_LIB} = '/absent/ricemath-descriptive-stats-library.so';
     is( system(
             $^X,
-            '-Iperl/lib',
+            '-I' . File::Spec->catdir( $RealBin, '..', 'lib' ),
             '-e',
             q{eval { require Math::RiceMath::Stats; Math::RiceMath::Stats::mean([1]) }; my $e = $@; exit(ref($e) eq 'Math::RiceMath::Stats::Error::LibraryNotFound' && "$e" =~ /absent/ && "$e" =~ /target.*release/ ? 0 : 1)}
         ),
