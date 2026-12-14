@@ -17,3 +17,4 @@ Next rerun with XDG_CACHE_HOME under /tmp so the read-only cache restriction doe
 - 2026-12-14T20:54:46Z launcher: no commit for 60 s; 456 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-8b16aff297e94affbecf4c0fc3d39365.md, perl/t/00-dist.t.
 The Go archive at HEAD is valid when written to a file; the prior streamed archive failed transiently.
 Retrying the gate once more to obtain its required final GATE GREEN line.
+- 2026-12-14T20:56:48Z launcher: no commit for 60 s; 578 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-8b16aff297e94affbecf4c0fc3d39365.md, perl/t/00-dist.t.
