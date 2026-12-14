@@ -9,3 +9,5 @@ The first perltidy diff showed the entire test file had formatting drift; I appl
 - 2026-12-14T22:41:32Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: docs/worker-notes/demand-ebec52d1ba0744e598e88efd6372adbe.md, perl/t/00-dist.t.
 - 2026-12-14T22:42:33Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: docs/worker-notes/demand-ebec52d1ba0744e598e88efd6372adbe.md, perl/t/00-dist.t.
 - 2026-12-14T22:43:34Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: docs/worker-notes/demand-ebec52d1ba0744e598e88efd6372adbe.md, perl/t/00-dist.t.
+The focused distribution test, perlcritic, and perltidy now pass after reformatting `perl/t/00-dist.t` to the configured style.
+The full gate passed Rust tests but staticcheck failed because its cache path is read-only; a temporary HOME then failed because rustup could not see installed targets. Next I will retry with the existing rustup home and redirect only staticcheck's cache via XDG.
