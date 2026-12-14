@@ -23,3 +23,5 @@ The gate remains in cross-platform Go builds, with no failures. The writable cac
 The gate passed Go lint, race tests, and cross builds, then failed because the supplied Git shim did not emit a tar archive. The read-only /usr/bin/git archive check succeeds. Rerun the unchanged gate with the system Git on PATH and the writable cache; the gate uses Git only for grep and archive.
 The gate rerun is using the working system Git and writable cache. All work remains on the authorized checkout, with no Git writes or configuration changes.
 The system-Git rerun is replaying the cached checks without failures. The archive issue was reproduced only with the launcher shim, and system Git emits the expected tar stream.
+The rerun has completed the Rust checks again and reached the cached Go stages. No failures with the system-Git and writable-cache environment so far.
+The standalone Go archive check now passes using system Git. C header, exported-symbol, smoke, and example checks pass; the gate is building WebAssembly next.
