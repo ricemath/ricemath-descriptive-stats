@@ -37,3 +37,4 @@ Also route grep, sed, and cat to their system binaries for the gate, since their
 The gate rerun is progressing with undecorated system command output and writable caches. The implementation remains complete and all Excel documentation tests pass.
 The gate with system text tools has passed lint and is finishing std/no_std test replay. All failures encountered so far were read-only-cache or decorated-command-output problems in this runner, with no source changes needed beyond the original assertion fix.
 Go, C, and WebAssembly checks passed in the system-tools gate rerun. It is rebuilding the Python extension before reaching the previously blocked Perl file-list stage.
+Python package tests again report 143 passed and 2 skipped. The wheel step is running, after which the gate can verify Perl with the corrected machine-readable file list.
