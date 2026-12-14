@@ -1,8 +1,18 @@
-# @ricemath/stats
+# @ricemath/stats, for JavaScript and TypeScript
 
-This package calculates sample quantiles, moments, robust location, robust scale, correlations and the
-Mann-Whitney U, Wilcoxon signed-rank and Fisher exact tests. Every number comes from the `stats.wasm` file in
-this package. The JavaScript wrapper only moves numbers into the module and out of it.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#vb)
+
+This library helps programs describe a set of numbers and compare two sets.
+It finds a typical value and shows how far values differ from one another.
+It can also check whether two measurements tend to rise together.
+Engineers, scientists and other people who work with measured numbers can use it.
+For example, a workshop can compare delivery times from two suppliers and find a typical wait.
+You give the numbers to a function, which is a named operation in your program.
+The function gives a result or tells you why it cannot give one.
+
+The package `@ricemath/stats` brings this library to JavaScript and TypeScript. Every number comes from the
+`stats.wasm` file in the package. The file is a WebAssembly module, which is a compact program that runs in
+Node and in a browser. The JavaScript code only moves numbers into the module and out of it.
 
 ## Install
 
@@ -10,15 +20,25 @@ this package. The JavaScript wrapper only moves numbers into the module and out 
 npm install @ricemath/stats
 ```
 
-You must have Node 22 or later. The package is an ES module only. Use `import`, not `require`.
-The package has no dependencies.
+- Version: the latest release is 0.1.1, from 2026-12-12.
+- Runtime: Node 22 or later, or a browser that runs WebAssembly.
+- Format: the package is an ES module only. Use `import`, not `require`. It has no dependencies.
+- Types: the file `stats.d.ts` gives the TypeScript types.
 
-## Example (Node)
+The import line:
+
+```js
+import { load, StatsError } from "@ricemath/stats";
+```
+
+## Quick start
+
+### In Node
 
 Save this program as `example.mjs`. Then run `node example.mjs`. Each `// =>` comment shows one output line.
 
 ```js
-import { load, StatsError } from "@ricemath/stats";
+import { load } from "@ricemath/stats";
 
 const m = await load(); // loads the stats.wasm file of this package
 const data = [4, 1, 3, 2];
@@ -29,6 +49,16 @@ console.log(m.f64.quantile(data, 0.75, 6)); // code 6 is Hyndman-Fan type 7
 // => 3.25
 console.log(m.f64.variance(data, 1)); // code 1 is the corrected variance
 // => 1.6666666666666667
+```
+
+### An error
+
+A bad input makes the call throw a `StatsError`. This program shows the error.
+
+```js
+import { load, StatsError } from "@ricemath/stats";
+
+const m = await load();
 
 try {
   m.f64.mean([1, Number.NaN]);
@@ -39,7 +69,7 @@ try {
 }
 ```
 
-## Example (browser)
+### In a browser
 
 `load()` with no argument gets `stats.wasm` with `fetch`. It uses the address of `stats.js` to find the file.
 Thus keep `stats.wasm` in the same folder as `stats.js`.
@@ -66,65 +96,1004 @@ const fromModule = await load(await WebAssembly.compile(bytes));
 
 ## Functions
 
-`await load(source)` gives `version`, `exports`, `functionNames`, `f64` and `f32`.
-`f64` computes in double precision. `f32` computes in single precision. The two objects have the same members.
-An input slice is a number array, a `Float32Array` or a `Float64Array`. The package never changes your input.
-A table is `[[a, b], [c, d]]` with counts that are not negative. A count is a safe integer or a `bigint`.
+`await load(source)` gives an object `m` with `version`, `exports`, `functionNames`, `f64` and `f32`.
+`m.f64` computes in double precision. `m.f32` computes in single precision. The two objects have the same members.
+Each section below shows the `f64` call. The `f32` call has the same arguments.
+In each example, `m` is the object that `await load()` gives.
 
-Options are number codes:
+The package also exports `STATUS` (the frozen status kinds), `StatsError` (the error class) and the
+function `call(name, args)`. The function `call` runs a module function by name, with arguments packed as the module ABI says.
 
-| Argument | Codes |
-|---|---|
-| `bias` | 0 biased, 1 corrected |
-| `method` of `rank` | 0 average, 1 min, 2 max, 3 dense, 4 ordinal |
-| `kind` | 0 through 8 select Hyndman-Fan types 1 through 9 |
-| `alternative` | 0 two-sided, 1 less, 2 greater |
-| `method` of a test | 0 exact, 1 asymptotic |
-| `continuity` | `false` or `true` (0 or 1) |
-| `zero` | 0 Wilcox, 1 Pratt, 2 Zsplit |
+Rules for all functions:
 
-| Export or member | Gives |
-|---|---|
-| `load(source?)` | The loaded module. |
-| `STATUS` | The frozen status kinds. |
-| `StatsError` | The error class. |
-| `call(name, args)` | The result of a module function name with arguments packed as the module ABI says. |
-| `mean(data)` | Arithmetic mean. |
-| `variance(data, bias)` | Variance. |
-| `skewness(data, bias)` | Skewness. |
-| `kurtosis(data, bias)` | Excess kurtosis. |
-| `weightedMean(data, weights)` | Weighted mean. |
-| `weightedVariance(data, weights)` | Weighted variance, biased form. |
-| `weightedVarianceFrequency(data, weights)` | Weighted variance for frequency weights. |
-| `weightedVarianceReliability(data, weights)` | Weighted variance for reliability weights. |
-| `sortValues(data)` | A sorted copy of the data. |
-| `median(data)` | Median. |
-| `rank(data, method)` | Ranks in the order of the input. |
-| `quantile(data, p, kind)` | Sample quantile. |
-| `quantileSorted(sorted, p, kind)` | Sample quantile of data in ascending order. |
-| `iqr(data, kind)` | Interquartile range. |
-| `weightedQuantile(data, weights, p)` | Weighted quantile. |
-| `weightedQuantileSorted(sorted, weights, p)` | Weighted quantile of data in ascending order. |
-| `weightedMedian(data, weights)` | Weighted median. |
-| `trimmedMean(data, proportion)` | Trimmed mean. |
-| `winsorizedMean(data, proportion)` | Winsorized mean. |
-| `hodgesLehmann(data)` | Hodges-Lehmann location estimate. |
-| `hodgesLehmannShift(x, y)` | Hodges-Lehmann shift of two samples. |
-| `mad(data)` | Median absolute deviation. |
-| `madNormal(data)` | Median absolute deviation, scaled to the normal standard deviation. |
-| `sn(data)` | Rousseeuw-Croux Sn scale. |
-| `qn(data)` | Rousseeuw-Croux Qn scale. |
-| `mannWhitney(x, y, alternative, method, continuity)` | Mann-Whitney U test: `{statistic, p_value}`. |
-| `wilcoxon(data, zero, alternative, method, continuity)` | Wilcoxon signed-rank test: `{statistic, p_value}`. |
-| `fisherExact(table, alternative)` | Fisher exact test: `{statistic, p_value}`. |
-| `fisherConditionalOddsRatio(table)` | Conditional maximum-likelihood odds ratio. |
-| `fisherOddsRatioInterval(table, confidence, alternative)` | Odds ratio interval: `{lower, upper}`. |
-| `pearson(x, y)` | Pearson correlation. |
-| `pearsonTest(x, y, alternative)` | Pearson correlation test: `{statistic, p_value}`. |
-| `spearman(x, y)` | Spearman correlation. |
-| `spearmanTest(x, y, alternative)` | Spearman correlation test: `{statistic, p_value}`. |
-| `kendallTauB(x, y)` | Kendall tau-b correlation. |
-| `kendallTauBMerge(x, y)` | The same Kendall tau-b, with a faster method for long samples. |
+- A data value must be a finite number. NaN and infinity are not allowed, unless a section says so.
+- An input slice is a number array, a `Float32Array` or a `Float64Array`. The package copies it and never changes your input.
+- A data slice must have fewer than 2^24 values for `f32` or 2^53 values for `f64`.
+- One call accepts at most 16777216 argument slots. More is a `bad_call`.
+- A 2 by 2 table is `[[a, b], [c, d]]`. Each count is a safe integer or a `bigint`. It is not negative.
+- Each section gives its own minimum length. The unit `U` of the data stays the unit of the result, unless the section says otherwise.
+- An option is a number code. The codes start at 0. A section names the codes of its options.
+
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp
+
+| Function | Call | Result type |
+|---|---|---|
+| [`pearsonTest`](#pearsontest) | `m.f64.pearsonTest(x, y, alternative)` | `TestResult` |
+| [`spearmanTest`](#spearmantest) | `m.f64.spearmanTest(x, y, alternative)` | `TestResult` |
+| [`pearson`](#pearson) | `m.f64.pearson(x, y)` | `number` |
+| [`spearman`](#spearman) | `m.f64.spearman(x, y)` | `number` |
+| [`kendallTauB`](#kendalltaub) | `m.f64.kendallTauB(x, y)` | `number` |
+| [`kendallTauBMerge`](#kendalltaubmerge) | `m.f64.kendallTauBMerge(x, y)` | `number` |
+| [`fisherExact`](#fisherexact) | `m.f64.fisherExact(table, alternative)` | `TestResult` |
+| [`fisherConditionalOddsRatio`](#fisherconditionaloddsratio) | `m.f64.fisherConditionalOddsRatio(table)` | `number` |
+| [`fisherOddsRatioInterval`](#fisheroddsratiointerval) | `m.f64.fisherOddsRatioInterval(table, confidence, alternative)` | `Interval` |
+| [`mannWhitney`](#mannwhitney) | `m.f64.mannWhitney(x, y, alternative, method, continuity)` | `TestResult` |
+| [`mean`](#mean) | `m.f64.mean(data)` | `number` |
+| [`variance`](#variance) | `m.f64.variance(data, bias)` | `number` |
+| [`skewness`](#skewness) | `m.f64.skewness(data, bias)` | `number` |
+| [`kurtosis`](#kurtosis) | `m.f64.kurtosis(data, bias)` | `number` |
+| [`weightedMean`](#weightedmean) | `m.f64.weightedMean(data, weights)` | `number` |
+| [`weightedVariance`](#weightedvariance) | `m.f64.weightedVariance(data, weights)` | `number` |
+| [`weightedVarianceFrequency`](#weightedvariancefrequency) | `m.f64.weightedVarianceFrequency(data, weights)` | `number` |
+| [`weightedVarianceReliability`](#weightedvariancereliability) | `m.f64.weightedVarianceReliability(data, weights)` | `number` |
+| [`sortValues`](#sortvalues) | `m.f64.sortValues(data)` | `number[]` |
+| [`median`](#median) | `m.f64.median(data)` | `number` |
+| [`rank`](#rank) | `m.f64.rank(data, method)` | `number[]` |
+| [`trimmedMean`](#trimmedmean) | `m.f64.trimmedMean(data, proportion)` | `number` |
+| [`winsorizedMean`](#winsorizedmean) | `m.f64.winsorizedMean(data, proportion)` | `number` |
+| [`hodgesLehmann`](#hodgeslehmann) | `m.f64.hodgesLehmann(data)` | `number` |
+| [`hodgesLehmannShift`](#hodgeslehmannshift) | `m.f64.hodgesLehmannShift(x, y)` | `number` |
+| [`quantile`](#quantile) | `m.f64.quantile(data, p, kind)` | `number` |
+| [`quantileSorted`](#quantilesorted) | `m.f64.quantileSorted(sorted, p, kind)` | `number` |
+| [`iqr`](#iqr) | `m.f64.iqr(data, kind)` | `number` |
+| [`weightedQuantile`](#weightedquantile) | `m.f64.weightedQuantile(data, weights, p)` | `number` |
+| [`weightedQuantileSorted`](#weightedquantilesorted) | `m.f64.weightedQuantileSorted(sorted, weights, p)` | `number` |
+| [`weightedMedian`](#weightedmedian) | `m.f64.weightedMedian(data, weights)` | `number` |
+| [`mad`](#mad) | `m.f64.mad(data)` | `number` |
+| [`madNormal`](#madnormal) | `m.f64.madNormal(data)` | `number` |
+| [`sn`](#sn) | `m.f64.sn(data)` | `number` |
+| [`qn`](#qn) | `m.f64.qn(data)` | `number` |
+| [`wilcoxon`](#wilcoxon) | `m.f64.wilcoxon(data, zero, alternative, method, continuity)` | `TestResult` |
+
+### `sortValues`
+
+- **In plain words:** Put measurements in order from smallest to largest. Use this before you inspect a list or call a function that needs sorted values.
+
+- **Call:** `m.f64.sortValues(data)` for double precision. `m.f32.sortValues(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; zero or more finite values, subject to the count limit in the rules for all functions. |
+
+- **Result:** `number[]`. No value; it sorts `data` in place, with negative zero before positive zero.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.sortValues([4, 1, 3, 2]));
+  // => 1,2,3,4
+  ```
+
+- **Method:** Check the input, then sort by the total order of floating-point values.
+
+### `median`
+
+- **In plain words:** Find a typical middle value. Use this when a few very large or small measurements could distort an average.
+
+- **Call:** `m.f64.median(data)` for double precision. `m.f32.median(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+
+- **Result:** `number`. The median in U; it sorts `data` in place.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.median([4, 1, 3, 2]));
+  // => 2.5
+  ```
+
+- **Method:** Sort the data and select the middle value or the midpoint of the two middle values.
+
+### `rank`
+
+- **In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
+
+- **Call:** `m.f64.rank(data, method)` for double precision. `m.f32.rank(data, method)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `method` | `number` | none | How equal values share ranks. 0 is average, 1 is min, 2 is max, 3 is dense, 4 is ordinal. | A number code. See Meaning. |
+
+- **Result:** `number[]`. No return value; `out[..n]` holds unit-free ranks starting at 1, and `order[..n]` holds sorted input positions. Data stay unchanged. Average shares the mean rank; Min and Max share the end ranks; Dense uses consecutive group ranks; Ordinal breaks ties by input position.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Either output buffer is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.rank([4, 1, 3, 2], 0));
+  // => 4,1,3,2
+  ```
+
+- **Method:** Sort input positions and assign ranks to each group of equal values.
+
+### `quantile`
+
+- **In plain words:** Find a value at a chosen point in a sorted sample. Use this for a delivery-time percentile or a lower or upper quartile.
+
+- **Call:** `m.f64.quantile(data, p, kind)` for double precision. `m.f32.quantile(data, p, kind)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `p` | `number` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
+  | `kind` | `number` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | A number code. See Meaning. |
+
+- **Result:** `number`. A quantile in U. It sorts `data` in place.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The probability is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.quantile([4, 1, 3, 2], 0.75, 6));
+  // => 3.25
+  ```
+
+- **Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### `quantileSorted`
+
+- **In plain words:** Find a percentile when your measurements are already in order. This avoids sorting them again.
+
+- **Call:** `m.f64.quantileSorted(sorted, p, kind)` for double precision. `m.f32.quantileSorted(sorted, p, kind)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sorted` | `Slice` | unit of the data | The values, already in ascending order. | values in U; at least one finite value, subject to the count limit in the rules for all functions. Values must be in increasing order. |
+  | `p` | `number` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
+  | `kind` | `number` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | A number code. See Meaning. |
+
+- **Result:** `number`. A quantile in U. The input stays unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The probability is invalid. The input is not in increasing order. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.quantileSorted([1, 2, 3, 4], 0.75, 6));
+  // => 3.25
+  ```
+
+- **Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### `iqr`
+
+- **In plain words:** Measure the width of the middle half of your measurements. Use this to describe spread when extreme values are a concern.
+
+- **Call:** `m.f64.iqr(data, kind)` for double precision. `m.f32.iqr(data, kind)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `kind` | `number` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | A number code. See Meaning. |
+
+- **Result:** `number`. The interquartile range in U; it sorts `data` in place.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.iqr([4, 1, 3, 2], 6));
+  // => 1.5
+  ```
+
+- **Method:** Subtract the lower quartile from the upper quartile using the chosen rule.
+
+### `weightedQuantile`
+
+- **In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+- **Call:** `m.f64.weightedQuantile(data, weights, p)` for double precision. `m.f32.weightedQuantile(data, weights, p)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
+  | `p` | `number` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
+
+- **Result:** `number`. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. A weight rule is broken. The probability is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.weightedQuantile([4, 1, 3, 2], [1, 2, 1, 2], 0.75));
+  // => 3
+  ```
+
+- **Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### `weightedQuantileSorted`
+
+- **In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+- **Call:** `m.f64.weightedQuantileSorted(sorted, weights, p)` for double precision. `m.f32.weightedQuantileSorted(sorted, weights, p)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sorted` | `Slice` | unit of the data | The values, already in ascending order. | values in U; at least one finite value, subject to the count limit in the rules for all functions. Values must be in increasing order. |
+  | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
+  | `p` | `number` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
+
+- **Result:** `number`. A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. A weight rule is broken. The probability is invalid. Values are not sorted. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.weightedQuantileSorted([1, 2, 3, 4], [1, 2, 1, 2], 0.75));
+  // => 4
+  ```
+
+- **Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### `weightedMedian`
+
+- **In plain words:** Find a middle value when observations have different weights. Use this when some observations must count more than others.
+
+- **Call:** `m.f64.weightedMedian(data, weights)` for double precision. `m.f32.weightedMedian(data, weights)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
+
+- **Result:** `number`. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. A weight rule is broken. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.weightedMedian([4, 1, 3, 2], [1, 2, 1, 2]));
+  // => 2
+  ```
+
+- **Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction of one half.
+
+### `mean`
+
+- **In plain words:** Find the average measurement. Use this to describe the overall level when all observations should count equally.
+
+- **Call:** `m.f64.mean(data)` for double precision. `m.f32.mean(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+
+- **Result:** `number`. The arithmetic mean in U; data stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.mean([4, 1, 3, 2]));
+  // => 2.5
+  ```
+
+- **Method:** Sum with rounding compensation and correct the mean in a second pass.
+
+### `variance`
+
+- **In plain words:** Measure how widely your measurements vary around their average. Use the corrected choice to estimate spread in a larger population.
+
+- **Call:** `m.f64.variance(data, bias)` for double precision. `m.f32.variance(data, bias)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. With `Corrected`, at least 2 values are required. |
+  | `bias` | `number` | none | 0 gives the biased form. 1 gives the corrected form. | A number code. See Meaning. |
+
+- **Result:** `number`. The variance in U squared; constant data give zero. Data stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.variance([4, 1, 3, 2], 1));
+  // => 1.6666666666666667
+  ```
+
+- **Method:** Use corrected two-pass squared distances from the mean.
+
+### `skewness`
+
+- **In plain words:** Check whether one side of your measurements stretches farther than the other. Use this to describe an uneven distribution.
+
+- **Call:** `m.f64.skewness(data, bias)` for double precision. `m.f32.skewness(data, bias)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. With `Corrected`, at least 3 values are required. |
+  | `bias` | `number` | none | 0 gives the biased form. 1 gives the corrected form. | A number code. See Meaning. |
+
+- **Result:** `number`. Unit-free skewness; positive values indicate a longer upper side. Data stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. Zero spread prevents this result. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.skewness([4, 1, 3, 2], 1));
+  // => 0
+  ```
+
+- **Method:** Use scaled third and second moments, with the selected bias adjustment.
+
+### `kurtosis`
+
+- **In plain words:** Measure how strongly the tails of your measurements differ from a bell-shaped distribution. Use this to describe the influence of unusually distant values.
+
+- **Call:** `m.f64.kurtosis(data, bias)` for double precision. `m.f32.kurtosis(data, bias)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. With `Corrected`, at least 4 values are required. |
+  | `bias` | `number` | none | 0 gives the biased form. 1 gives the corrected form. | A number code. See Meaning. |
+
+- **Result:** `number`. Unit-free excess kurtosis; a normal distribution has reference value zero. Data stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. Zero spread prevents this result. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.kurtosis([4, 1, 3, 2], 1));
+  // => -1.200000000000001
+  ```
+
+- **Method:** Use scaled fourth and second moments, with the selected bias adjustment.
+
+### `weightedMean`
+
+- **In plain words:** Find an average when observations have different weights. Use this when some measurements must contribute more than others.
+
+- **Call:** `m.f64.weightedMean(data, weights)` for double precision. `m.f32.weightedMean(data, weights)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
+
+- **Result:** `number`. The weighted mean in U. Data stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.weightedMean([4, 1, 3, 2], [1, 2, 1, 2]));
+  // => 2.1666666666666665
+  ```
+
+- **Method:** Use compensated weighted sums and a second correction pass.
+
+### `weightedVariance`
+
+- **In plain words:** Measure spread when observations have different weights. Use this to describe the supplied weighted data without a sample correction.
+
+- **Call:** `m.f64.weightedVariance(data, weights)` for double precision. `m.f32.weightedVariance(data, weights)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
+
+- **Result:** `number`. The weighted variance in U squared. Data stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.weightedVariance([4, 1, 3, 2], [1, 2, 1, 2]));
+  // => 1.1388888888888888
+  ```
+
+- **Method:** Divide the weighted squared distances from the weighted mean by the total weight.
+
+### `weightedVarianceFrequency`
+
+- **In plain words:** Estimate spread when weights describe how often observations occur. Use this for data collected as values and counts.
+
+- **Call:** `m.f64.weightedVarianceFrequency(data, weights)` for double precision. `m.f32.weightedVarianceFrequency(data, weights)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. Real, noninteger weights are also accepted. |
+
+- **Result:** `number`. The weighted variance in U squared. Data stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. The total weight is at most one. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.weightedVarianceFrequency([4, 1, 3, 2], [1, 2, 1, 2]));
+  // => 1.3666666666666667
+  ```
+
+- **Method:** Divide weighted squared distances by the total weight minus one.
+
+### `weightedVarianceReliability`
+
+- **In plain words:** Estimate spread when weights describe the relative reliability of measurements. Use this when more reliable measurements have more influence.
+
+- **Call:** `m.f64.weightedVarianceReliability(data, weights)` for double precision. `m.f32.weightedVarianceReliability(data, weights)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
+
+- **Result:** `number`. The weighted variance in U squared. Data stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.weightedVarianceReliability([4, 1, 3, 2], [1, 2, 1, 2]));
+  // => 1.5769230769230769
+  ```
+
+- **Method:** Adjust the weighted variance denominator using the sum of squared weights.
+
+### `trimmedMean`
+
+- **In plain words:** Find an average after removing the smallest and largest observations. Use this to reduce the effect of extreme values.
+
+- **Call:** `m.f64.trimmedMean(data, proportion)` for double precision. `m.f32.trimmedMean(data, proportion)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `proportion` | `number` | none | The share of values to treat at each end. | unit-free fraction to cut from each end; finite, at least 0 and below 0.5. |
+
+- **Result:** `number`. A mean in U; it sorts `data` in place.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The cut proportion is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.trimmedMean([4, 1, 3, 2], 0.25));
+  // => 2.5
+  ```
+
+- **Method:** Sort and remove the chosen count at each end before averaging.
+
+### `winsorizedMean`
+
+- **In plain words:** Find an average after limiting the effect of the smallest and largest observations. Use this when you want to keep the observation count.
+
+- **Call:** `m.f64.winsorizedMean(data, proportion)` for double precision. `m.f32.winsorizedMean(data, proportion)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `proportion` | `number` | none | The share of values to treat at each end. | unit-free fraction to cut from each end; finite, at least 0 and below 0.5. |
+
+- **Result:** `number`. A mean in U; it sorts `data` in place.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The cut proportion is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.winsorizedMean([4, 1, 3, 2], 0.25));
+  // => 2.5
+  ```
+
+- **Method:** Sort and replace each tail value by the nearest retained value before averaging.
+
+### `hodgesLehmann`
+
+- **In plain words:** Find a typical value from the centres of pairs of observations. Use this as an alternative to the mean when extremes are a concern.
+
+- **Call:** `m.f64.hodgesLehmann(data)` for double precision. `m.f32.hodgesLehmann(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+
+- **Result:** `number`. The median of all pair midpoints in U, including each value paired with itself; data stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The pair count overflows or reaches the count limit in the rules for all functions, or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.hodgesLehmann([4, 1, 3, 2]));
+  // => 2.5
+  ```
+
+- **Method:** Build all pair midpoints in scratch and take their median.
+
+### `hodgesLehmannShift`
+
+- **In plain words:** Estimate how far one group lies above another. Use this to describe a difference in typical values with less influence from extremes.
+
+- **Call:** `m.f64.hodgesLehmannShift(x, y)` for double precision. `m.f32.hodgesLehmannShift(x, y)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Slice` | unit of the data | The first sample. | nonempty finite samples in the same unit U, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | nonempty finite samples in the same unit U, under the count limit in the rules for all functions. |
+
+- **Result:** `number`. The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The difference count overflows or reaches the count limit in the rules for all functions, a difference is nonfinite, or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.hodgesLehmannShift([1.25, 2.5, 4.75, 8.125, 9], [1, 3, 6, 7, 10]));
+  // => -0.5
+  ```
+
+- **Method:** Form all cross-sample differences and take their median.
+
+### `mad`
+
+- **In plain words:** Measure a typical distance from the middle of your observations. Use this for spread when a few extreme values could dominate variance.
+
+- **Call:** `m.f64.mad(data)` for double precision. `m.f32.mad(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+
+- **Result:** `number`. A nonnegative spread in U. It sorts `data` in place.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.mad([4, 1, 3, 2]));
+  // => 1
+  ```
+
+- **Method:** Take the median of absolute distances from the sample median.
+
+### `madNormal`
+
+- **In plain words:** Measure spread with less influence from extremes, on the standard-deviation scale of bell-shaped data. Use this when you want to compare that spread with a standard deviation.
+
+- **Call:** `m.f64.madNormal(data)` for double precision. `m.f32.madNormal(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+
+- **Result:** `number`. A nonnegative spread in U. It sorts `data` in place.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.madNormal([4, 1, 3, 2]));
+  // => 1.4826022185056018
+  ```
+
+- **Method:** Multiply the median absolute deviation by MAD_NORMAL.
+
+### `sn`
+
+- **In plain words:** Measure spread from typical distances between observations. Use this when extreme values and an uneven distribution make distance from one centre less useful.
+
+- **Call:** `m.f64.sn(data)` for double precision. `m.f32.sn(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least two finite value, subject to the count limit in the rules for all functions. |
+
+- **Result:** `number`. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.sn([4, 1, 3, 2]));
+  // => 1.1925985531232084
+  ```
+
+- **Method:** Take the lower median of the upper medians of pair distances and multiply by SN_NORMAL.
+
+### `qn`
+
+- **In plain words:** Measure spread from the smaller distances between pairs of observations. Use this as another spread measure that resists extreme values.
+
+- **Call:** `m.f64.qn(data)` for double precision. `m.f32.qn(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least two finite value, subject to the count limit in the rules for all functions. |
+
+- **Result:** `number`. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.qn([4, 1, 3, 2]));
+  // => 2.219144465985076
+  ```
+
+- **Method:** Select pair distance number h * (h - 1) / 2, with h = floor(n / 2) + 1, and multiply by QN_NORMAL.
+
+### `mannWhitney`
+
+- **In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
+
+- **Call:** `m.f64.mannWhitney(x, y, alternative, method, continuity)` for double precision. `m.f32.mannWhitney(x, y, alternative, method, continuity)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Slice` | unit of the data | The first sample. | nonempty finite independent samples in the same unit U, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | nonempty finite independent samples in the same unit U, under the count limit in the rules for all functions. |
+  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+  | `method` | `number` | none | 0 uses the exact method. 1 uses the normal approximation. | A number code. See Meaning. |
+  | `continuity` | `boolean / number` | none | The half-step correction for an approximation. | A number code. See Meaning. |
+
+- **Result:** `TestResult`. A `TestResult`: unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged. Fields: `statistic` (number, the test statistic) and `p_value` (number from 0 to 1, no unit).
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The pooled count is not exact, storage sizes overflow, or scratch is too short. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for f32 and 53 for f64. The approximation fails if rank variance is zero. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.mannWhitney([1.25, 2.5, 4.75, 8.125, 9], [1, 3, 6, 7, 10], 0, 0, false)));
+  // => {"statistic":12,"p_value":1}
+  ```
+
+- **Method:** Sum pooled ranks of x, then use exact outcome counts or a tie-adjusted normal approximation.
+
+### `wilcoxon`
+
+- **In plain words:** Check whether paired measurements tend to increase or decrease. Use this for before-and-after differences from the same subjects.
+
+- **Call:** `m.f64.wilcoxon(data, zero, alternative, method, continuity)` for double precision. `m.f32.wilcoxon(data, zero, alternative, method, continuity)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Slice` | unit of the data | The values to describe. | finite paired differences in U, at least one, under the count limit in the rules for all functions. |
+  | `zero` | `number` | none | How to treat zero differences. 0 is Wilcox, 1 is Pratt, 2 is Zsplit. | A number code. See Meaning. |
+  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+  | `method` | `number` | none | 0 uses the exact method. 1 uses the normal approximation. | A number code. See Meaning. |
+  | `continuity` | `boolean / number` | none | The half-step correction for an approximation. | A number code. See Meaning. |
+
+- **Result:** `TestResult`. A `TestResult`: the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Data stay unchanged. Fields: `statistic` (number, the test statistic) and `p_value` (number from 0 to 1, no unit).
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Scratch is too short or its size overflows. Exact rejects ranked zeros, equal absolute differences, or r at least 24 for f32 or 53 for f64. Wilcox fails if all differences are zero; the approximation fails if its variance is zero. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.wilcoxon([1.5, -2.25, 3.5, 4, -0.5, 5.25], 1, 0, 0, false)));
+  // => {"statistic":17,"p_value":0.21875}
+  ```
+
+- **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
+
+### `fisherExact`
+
+- **In plain words:** Check whether two categories are associated in a table of counts. Use this to compare event rates in two groups, including small groups.
+
+- **Call:** `m.f64.fisherExact(table, alternative)` for double precision. `m.f32.fisherExact(table, alternative)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `Table` | none | A 2 by 2 table of counts, in row order. | [[a, b], [c, d]], four nonnegative u64 counts; total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow. |
+  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+
+- **Result:** `TestResult`. A TestResult with unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero. Fields: `statistic` (number, the test statistic) and `p_value` (number from 0 to 1, no unit).
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: The table total overflows or exceeds its permitted range. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.fisherExact([[1, 9], [11, 3]], 0)));
+  // => {"statistic":0.030303030303030304,"p_value":0.0027594561852200836}
+  ```
+
+- **Method:** Sum fixed-margin table probabilities in the requested tail; the two-sided test includes probabilities at most the observed probability times (1 + 1e-7).
+
+### `fisherConditionalOddsRatio`
+
+- **In plain words:** Estimate how much the odds differ between two groups while keeping the table totals fixed. Use this when you need the estimate that matches a conditional table analysis.
+
+- **Call:** `m.f64.fisherConditionalOddsRatio(table)` for double precision. `m.f32.fisherConditionalOddsRatio(table)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `Table` | none | A 2 by 2 table of counts, in row order. | [[a, b], [c, d]], four nonnegative u64 counts; total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow. |
+
+- **Result:** `number`. A unit-free odds ratio; endpoint tables give zero or infinity, and a zero margin gives NaN.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: The table total overflows or exceeds its permitted range. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.fisherConditionalOddsRatio([[1, 9], [11, 3]]));
+  // => 0.037209084832381174
+  ```
+
+- **Method:** Search log odds until the conditional expected count equals the observed count.
+
+### `fisherOddsRatioInterval`
+
+- **In plain words:** Find bounds for the odds ratio between two groups. Use these bounds to show uncertainty in a table-based comparison.
+
+- **Call:** `m.f64.fisherOddsRatioInterval(table, confidence, alternative)` for double precision. `m.f32.fisherOddsRatioInterval(table, confidence, alternative)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `Table` | none | A 2 by 2 table of counts, in row order. | [[a, b], [c, d]], four nonnegative u64 counts; total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow. |
+  | `confidence` | `number` | none | The confidence level of the interval. | unit-free confidence level; finite and strictly between 0 and 1. |
+  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+
+- **Result:** `Interval`. Lower and upper unit-free bounds; Less starts at zero, Greater ends at infinity, and a zero margin gives (0, infinity). Fields: `lower` (number, the lower end) and `upper` (number, the upper end), both without a unit.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: The table total overflows or exceeds its permitted range. Confidence is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.fisherOddsRatioInterval([[1, 9], [11, 3]], 0.95, 0)));
+  // => {"lower":0.0006360029488751072,"upper":0.42586647569637376}
+  ```
+
+- **Method:** Invert inclusive fixed-margin probability tails by searching log odds.
+
+### `pearson`
+
+- **In plain words:** Measure how closely two measurements follow a straight-line relation. Use this for paired values such as temperature and length.
+
+- **Call:** `m.f64.pearson(x, y)` for double precision. `m.f32.pearson(x, y)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+
+- **Result:** `number`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.pearson([1.25, 2.5, 4.75, 8.125, 9], [1, 3, 6, 7, 10]));
+  // => 0.9610252410055729
+  ```
+
+- **Method:** Use corrected sums of distances from the two means.
+
+### `spearman`
+
+- **In plain words:** Measure whether larger values of one measurement tend to go with larger values of another. Use this when the relation can bend but keeps the same direction.
+
+- **Call:** `m.f64.spearman(x, y)` for double precision. `m.f32.spearman(x, y)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+
+- **Result:** `number`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.spearman([1.25, 2.5, 4.75, 8.125, 9], [1, 3, 6, 7, 10]));
+  // => 1
+  ```
+
+- **Method:** Compute Pearson correlation of tie-averaged ranks.
+
+### `kendallTauB`
+
+- **In plain words:** Measure whether pairs agree about the ordering of two measurements. Use this when ties must be included in a rank comparison.
+
+- **Call:** `m.f64.kendallTauB(x, y)` for double precision. `m.f32.kendallTauB(x, y)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+
+- **Result:** `number`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit in the rules for all functions. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.kendallTauB([1.25, 2.5, 4.75, 8.125, 9], [1, 3, 6, 7, 10]));
+  // => 1
+  ```
+
+- **Method:** Compare every pair and adjust agreement counts for ties.
+
+### `kendallTauBMerge`
+
+- **In plain words:** Measure agreement in the ordering of two measurements for a larger sample. Use this when comparing every pair would take too long.
+
+- **Call:** `m.f64.kendallTauBMerge(x, y)` for double precision. `m.f32.kendallTauBMerge(x, y)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+
+- **Result:** `number`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit in the rules for all functions. Scratch is too short or its size overflows. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(m.f64.kendallTauBMerge([1.25, 2.5, 4.75, 8.125, 9], [1, 3, 6, 7, 10]));
+  // => 1
+  ```
+
+- **Method:** Sort paired values and count reversed pairs with merge sorting.
+
+### `pearsonTest`
+
+- **In plain words:** Check for evidence of a straight-line association between two measurements. Use this when you need a p-value as well as the strength of the relation.
+
+- **Call:** `m.f64.pearsonTest(x, y, alternative)` for double precision. `m.f32.pearsonTest(x, y, alternative)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
+  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+
+- **Result:** `TestResult`. A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Fields: `statistic` (number, the test statistic) and `p_value` (number from 0 to 1, no unit).
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.pearsonTest([1.25, 2.5, 4.75, 8.125, 9], [1, 3, 6, 7, 10], 0)));
+  // => {"statistic":0.9610252410055729,"p_value":0.009182345512245648}
+  ```
+
+- **Method:** Compute Pearson correlation and a Student-t tail probability with n - 2 degrees of freedom.
+
+### `spearmanTest`
+
+- **In plain words:** Check for evidence that two measurements tend to move in the same direction. Use this when you need a p-value for a rank-based relation.
+
+- **Call:** `m.f64.spearmanTest(x, y, alternative)` for double precision. `m.f32.spearmanTest(x, y, alternative)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
+  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+
+- **Result:** `TestResult`. A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Fields: `statistic` (number, the test statistic) and `p_value` (number from 0 to 1, no unit).
+
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. To correct it, read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.spearmanTest([1.25, 2.5, 4.75, 8.125, 9], [1, 3, 6, 7, 10], 0)));
+  // => {"statistic":1,"p_value":0}
+  ```
+
+- **Method:** Compute Spearman correlation and an approximate Student-t tail probability with n - 2 degrees of freedom.
 
 The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Interval`, `Result`,
 `ErrorDetail` and `Functions`.
@@ -145,12 +1114,12 @@ In `detail`, the properties `expected`, `found` and `index` are `bigint` values.
 The numbers `expected_value` and `found_value` can also be present.
 
 The low 8 bits of `status` give the kind. The other bits give the position of the parameter in the C library.
-Thus use `code`, not `status`, to find the kind.
+Thus use `code`, not `status`, to find the kind. Do not branch on the text of `reason`.
 
 | Kind | `code` | Meaning |
 |---|---|---|
-| 1 | `invalid_input` | An input or an option is not valid. |
-| 2 | `no_value` | The inputs are valid, but there is no value. |
+| 1 | `invalid_input` | An input or an option is not valid. Correct the input that `input` names. |
+| 2 | `no_value` | The inputs are valid, but there is no value. Use other data. |
 | 3 | `null_pointer` | A required pointer is null. |
 | 4 | `panic` | The C library caught an internal panic. |
 | 5 | `unknown_error` | The error is not recognized. |
@@ -158,23 +1127,48 @@ Thus use `code`, not `status`, to find the kind.
 
 A panic inside the module is a `WebAssembly.RuntimeError`, not a `StatsError`.
 
-## Numbers and accuracy
+## Number types
 
-- Results are JavaScript numbers, arrays of numbers or frozen objects.
-- The `f32` members compute in single precision and round each result to f32.
+- An input number is a JavaScript number. A `Float32Array` or a `Float64Array` is also valid.
+- A table count is a safe integer or a `bigint`.
+- A result is a JavaScript number, an array of numbers or a frozen object (`{ statistic, p_value }` or `{ lower, upper }`).
+- The `f64` members compute in double precision. The `f32` members compute in single precision and round each result to `f32`.
 - The package has no units. A mean, a median or a quantile has the unit of your data. A variance has the
   square of that unit. Correlations and p-values have no unit.
-- A test replays the fixture inputs under Node. It compares every result bit with the native build.
 - A successful NaN result is always the positive quiet NaN.
-- The 32-bit address space of the module does not reduce the count limit of the exact Mann-Whitney test.
-- One call accepts at most 16777216 argument slots. More is a `bad_call`.
 - Use one module instance in each thread. Calls on one instance are synchronous.
 
-## Documentation
+## Accuracy
 
-See [docs/wasm.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/HEAD/docs/wasm.md) for the module ABI,
-the wrapper rules and the build from source.
+- What was compared: the results of this package and the results of the native build, for all the test inputs of the
+  library, with the `f64` and the `f32` members.
+- How: a test replays the inputs under Node and compares every bit of every result.
+- The largest error: 0. Every result bit equals the native result.
+- The 32-bit address space of the module does not reduce the count limit of the exact Mann-Whitney test.
 
-## Licence
+## Release notes
 
-MIT OR Apache-2.0, at your option. See the files `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` in the package.
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
+
+### 0.1.1 (2026-12-12)
+
+- Released `@ricemath/stats` on npm for JavaScript and TypeScript programs.
+- The package gives access to all 36 statistics functions through WebAssembly.
+- Functions cover typical values, spread, percentiles, ranks, group comparisons and correlations.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
+
+## Technical notes
+
+- The module ABI, the rules of the wrapper and the build from source are in
+  [docs/wasm.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/wasm.md).
+- The gate builds the module, checks the types, replays the test inputs under Node and runs every example of this page.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

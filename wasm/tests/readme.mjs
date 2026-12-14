@@ -13,8 +13,9 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const pkgDir = join(root, "wasm", "js");
 const readme = readFileSync(join(pkgDir, "README.md"), "utf8");
 
-const SECTIONS = ["# @ricemath/stats", "## Install", "## Example (Node)", "## Example (browser)",
-  "## Functions", "## Errors", "## Numbers and accuracy", "## Documentation", "## Licence"];
+const SECTIONS = ["# @ricemath/stats, for JavaScript and TypeScript", "## Install", "## Quick start",
+  "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help",
+  "## Technical notes"];
 
 /** @param {string} cmd @param {string[]} args @param {string} cwd */
 function run(cmd, args, cwd) {
@@ -50,10 +51,10 @@ test("the sections are present and in order", () => {
   assert.deepEqual(headings(readme), SECTIONS);
 });
 
-test("every link starts with https://", () => {
+test("every link starts with https:// or is a # link inside the page", () => {
   const targets = linkTargets(readme);
   assert.ok(targets.length > 0, "the README has no link");
-  assert.deepEqual(targets.filter((target) => !target.startsWith("https://")), []);
+  assert.deepEqual(targets.filter((target) => !target.startsWith("https://") && !target.startsWith("#")), []);
 });
 
 test("no line names ricemath-descriptive-stats-rust", () => {
@@ -66,12 +67,20 @@ test("the old name check fails and names the line", () => {
   assert.deepEqual(oldNameFailures(`${readme}\n${bad}`), [`line ${lineNumber} names the old repository: ${bad}`]);
 });
 
-test("the first Node example runs on the packed package and prints the output of its comments", (t) => {
-  const section = readme.split("\n## Example (Node)\n")[1]?.split("\n## ")[0];
+/** The first js block of a subsection of the page. @param {string} title */
+function quickStart(title) {
+  const section = readme.split(`\n### ${title}\n`)[1]?.split("\n#")[0];
   const code = section?.match(/^```js\n([\s\S]*?)^```$/m)?.[1];
-  assert.ok(code, "no js block in ## Example (Node)");
-  const expected = [...code.matchAll(/^\s*\/\/ => (.*)$/gm)].map((m) => m[1]);
-  assert.ok(expected.length > 0, "the example has no // => comment");
+  assert.ok(code, `no js block in ### ${title}`);
+  return code;
+}
+
+/** The lines that a program must print: the text of each `// =>` comment. @param {string} code */
+const expectedLines = (code) => [...code.matchAll(/^\s*\/\/ => (.*)$/gm)].map((m) => m[1]);
+
+test("the Node examples run on the packed package and print the output of their comments", (t) => {
+  const programs = ["In Node", "An error"].map(quickStart);
+  for (const code of programs) assert.ok(expectedLines(code).length > 0, "an example has no // => comment");
 
   const work = mkdtempSync(join(tmpdir(), "ricemath-npm-readme-"));
   t.after(() => rmSync(work, { recursive: true, force: true }));
@@ -89,6 +98,31 @@ test("the first Node example runs on the packed package and prints the output of
   mkdirSync(app);
   writeFileSync(join(app, "package.json"), JSON.stringify({ name: "probe", private: true, type: "module" }));
   run("npm", ["install", "--offline", "--no-audit", "--no-fund", "--no-package-lock", join(work, packed[0].filename)], app);
-  writeFileSync(join(app, "example.mjs"), code);
-  assert.deepEqual(run(process.execPath, ["example.mjs"], app).trimEnd().split("\n"), expected);
+  programs.forEach((code, i) => {
+    writeFileSync(join(app, `example${i}.mjs`), code);
+    assert.deepEqual(run(process.execPath, [`example${i}.mjs`], app).trimEnd().split("\n"), expectedLines(code));
+  });
+});
+
+test("every function example runs and prints the output that the page shows", async () => {
+  const target = resolve(root, process.env.CARGO_TARGET_DIR ?? "target");
+  const wasm = join(target, "wasm32-unknown-unknown", "release", "ricemath_descriptive_stats_wasm.wasm");
+  const { load } = await import(join(pkgDir, "stats.js"));
+  const m = await load(readFileSync(wasm));
+  const section = readme.split("\n## Functions\n")[1].split("\n## Errors\n")[0];
+  const blocks = [...section.matchAll(/^### `(\w+)`\n[\s\S]*?^ {2}```js\n([\s\S]*?)^ {2}```$/gm)];
+  assert.equal(blocks.length, 36, "each of the 36 functions needs one js example");
+  const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
+  for (const [, name, indented] of blocks) {
+    const code = indented.replace(/^ {2}/gm, "");
+    const lines = [];
+    const real = console.log;
+    console.log = (...a) => lines.push(a.join(" "));
+    try {
+      await new AsyncFunction("m", code)(m);
+    } finally {
+      console.log = real;
+    }
+    assert.deepEqual(lines, expectedLines(code), `example of ${name}`);
+  }
 });

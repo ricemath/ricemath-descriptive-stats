@@ -20,28 +20,46 @@ fn first_line_is_crate_name() {
     assert_eq!(README.lines().next(), Some("# ricemath-descriptive-stats"));
 }
 
-// Given README.md, when the line after the title is read, then a plain description follows.
+// Given README.md, when its start is read, then the Languages line and a plain description come
+// before Install.
 #[test]
-fn description_follows_title() {
+fn languages_and_description_precede_install() {
     let mut lines = README
         .lines()
         .skip(1)
         .filter(|line| !line.trim().is_empty());
     let first = lines.next().unwrap_or_default();
-    assert!(first.starts_with("This crate calculates"), "{first}");
+    assert!(first.starts_with("**Languages:** [Rust]("), "{first}");
+    let second = lines.next().unwrap_or_default();
+    assert!(
+        second.starts_with("This library helps programs"),
+        "{second}"
+    );
+    let languages = README.find("**Languages:**").unwrap_or(usize::MAX);
+    let install = heading("## Install").unwrap_or_default();
+    assert!(languages < install);
 }
 
-// Given README.md, when headings are found, then Install, Example and Citations come in order.
+// Given README.md, when headings are found, then they come in the order of the page.
 #[test]
 fn main_headings_in_order() {
-    let install = heading("## Install");
-    let example = heading("## Example");
-    let citations = heading("## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    assert!(install < example && example < citations);
-    let languages = heading("## Other languages");
-    if languages.is_some() {
-        assert!(example < languages && languages < citations);
+    let mut previous = 0;
+    for name in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let position = heading(name);
+        assert!(position.is_some(), "missing {name}");
+        let position = position.unwrap_or_default();
+        assert!(position > previous, "{name} is out of order");
+        previous = position;
     }
 }
 
@@ -49,16 +67,17 @@ fn main_headings_in_order() {
 #[test]
 fn install_has_cargo_add() {
     let install = heading("## Install").unwrap_or_default();
-    let example = heading("## Example").unwrap_or_default();
-    assert!(install < example);
-    let section = README.get(install..example).unwrap_or_default();
+    let quick = heading("## Quick start").unwrap_or_default();
+    assert!(install < quick);
+    let section = README.get(install..quick).unwrap_or_default();
     assert!(section.contains("cargo add ricemath-descriptive-stats"));
     assert!(section.contains("ricemath-descriptive-stats = \"0.1\""));
+    assert!(section.contains("use ricemath_descriptive_stats::"));
 }
 
-// Given README.md, when searched, then no repository-work or publish-state text occurs.
+// Given README.md, when searched, then no repository-work text and no progress table occur.
 #[test]
-fn no_factory_or_publish_text() {
+fn no_factory_or_progress_text() {
     for banned in [
         "factory-progress",
         "Factory progress",
@@ -69,49 +88,59 @@ fn no_factory_or_publish_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "## Other languages",
+        "not yet published",
+        "| Status |",
     ] {
         assert!(!README.contains(banned), "README contains {banned:?}");
     }
 }
 
-// Given README.md, when Other languages is read, then each language has a header, status and link.
+// Given README.md, when the Release notes are read, then each release has a date and a link
+// to the full changelog follows.
 #[test]
-fn every_language_has_header_status_and_link() {
-    let start = heading("## Other languages").unwrap_or_default();
-    let end = heading("## Citations and licence").unwrap_or_default();
-    assert!(start < end, "missing Other languages section");
+fn release_notes_have_dates() {
+    let start = heading("## Release notes").unwrap_or_default();
+    let end = heading("## Help").unwrap_or_default();
     let section = README.get(start..end).unwrap_or_default();
-    let mut previous = 0;
-    for (header, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let found = section.find(&format!("{header}\n"));
-        assert!(found.is_some(), "missing {header}");
-        let position = found.unwrap_or_default();
-        assert!(position >= previous, "{header} is out of order");
-        previous = position;
-        let body = section
-            .get(position + header.len()..)
-            .unwrap_or_default()
-            .split("\n### ")
-            .next()
-            .unwrap_or_default();
+    assert!(section.contains("### 0.1.1 — 2026-12-08"));
+    assert!(section.contains("### 0.1.0 — 2026-12-08"));
+    assert!(section.find("### 0.1.1") < section.find("### 0.1.0"));
+    assert!(section.contains("/blob/main/CHANGELOG.md"));
+}
+
+// Given README.md, when its end is read, then the footer holds the home page, the copyright
+// and the licence.
+#[test]
+fn footer_is_present() {
+    let tail = README
+        .get(README.len().saturating_sub(700)..)
+        .unwrap_or_default();
+    assert!(tail.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(tail.contains("Copyright (c) 2026 Kevin J. Rice."));
+    assert!(tail.contains("MIT licence"));
+    assert!(tail.contains("Apache Licence 2.0"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+// Given README.md, when links are read, then each one is absolute or a link inside the page.
+#[test]
+fn links_are_absolute_or_inside_the_page() {
+    for part in README.split("](").skip(1) {
+        let target = part.split(')').next().unwrap_or_default();
         assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: complete.")
-                || body.contains("Status: partial."),
-            "{header} has no status"
-        );
-        assert!(
-            body.contains(&format!("]({document})")),
-            "{header} has no link"
+            target.starts_with("https://") || target.starts_with('#'),
+            "link {target}"
         );
     }
+}
+
+// Given README.md, when the Sources section is read, then it links PROVENANCE.md.
+#[test]
+fn sources_link_provenance() {
+    let start = heading("## Sources").unwrap_or_default();
+    let end = heading("## Release notes").unwrap_or_default();
+    let section = README.get(start..end).unwrap_or_default();
+    assert!(section.contains("/blob/main/PROVENANCE.md"));
+    assert!(!section.contains("was read"));
 }
