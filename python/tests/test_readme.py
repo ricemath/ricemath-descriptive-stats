@@ -84,7 +84,7 @@ def test_pyproject_uses_the_readme_file_and_has_the_urls() -> None:
 
 
 def test_every_link_is_absolute() -> None:
-    """Given the readme, when its links are read, then every target is absolute or an in-page link."""
+    """Given the readme, when its links are read, then each target is absolute or in-page."""
     targets = re.findall(r"\]\(([^)]*)\)", README)
     assert targets
     anchors = set(re.findall(r"^### `(\w+)`", README, re.MULTILINE))
