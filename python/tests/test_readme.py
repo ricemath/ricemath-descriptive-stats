@@ -62,7 +62,9 @@ def test_every_function_has_a_complete_section() -> None:
     functions = sorted(n for n in public if not n.endswith("_f32") and n[0].islower())
     assert len(functions) == 36
     for name in functions:
-        match = re.search(rf"^### `{name}`\n(.*?)(?=^#{{1,3}} )", README, re.DOTALL | re.MULTILINE)
+        match = re.search(
+            rf"^### `{name}`\n(.*?)(?=^#{{1,3}} )", README, re.DOTALL | re.MULTILINE
+        )
         assert match, name
         for field in FIELDS:
             assert f"**{field}:**" in match[1], (name, field)
