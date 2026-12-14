@@ -82,10 +82,12 @@ def test_pyproject_uses_the_readme_file_and_has_the_urls() -> None:
 
 
 def test_every_link_is_absolute() -> None:
-    """Given the readme, when its links are read, then every target starts with https."""
+    """Given the readme, when its links are read, then every target is absolute or an in-page link."""
     targets = re.findall(r"\]\(([^)]*)\)", README)
     assert targets
-    assert all(target.startswith("https://") for target in targets)
+    anchors = set(re.findall(r"^### `(\w+)`", README, re.MULTILINE))
+    assert all(t[1:] in anchors for t in targets if t.startswith("#"))
+    assert all(target.startswith(("https://", "#")) for target in targets)
 
 
 def test_first_line_sections_and_install_command() -> None:
