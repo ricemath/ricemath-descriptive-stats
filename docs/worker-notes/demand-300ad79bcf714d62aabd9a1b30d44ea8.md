@@ -10,3 +10,4 @@ The environment Git wrapper returns a tar stream with a bad checksum. I will use
 The rerun with system Git and writable caches has reached Go checks again; no source or documentation failure has appeared. I am waiting for the remaining binding checks before closing the task.
 System Git fixed archive extraction; C smoke tests and WebAssembly fixture replay passed. npm pack then hit its own read-only default cache, so the next run also sets npm_config_cache to a temporary writable directory.
 The complete rerun is progressing with writable Go and npm caches and system Git. Rust checks remain green; I am retaining the existing README because its required Excel link already appears exactly once.
+The npm cache setting fixed the package test; all WebAssembly guide checks now pass, along with C smoke tests and Go standalone checks. Python binding tests are running next.
