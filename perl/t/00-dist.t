@@ -60,7 +60,7 @@ if ( -f $cargo_path ) {
 my $workflow_path =
   File::Spec->catfile( $dist, q{..}, q{.github}, q{workflows}, q{cpan.yml} );
 SKIP: {
-    skip 'repository checkout required', 9
+    skip 'repository checkout required', 10
       if !-e File::Spec->catfile( $dist, q{..}, q{.git} );
     ok( -f $workflow_path, q{CPAN workflow exists} );
     open my $wf, q{<}, $workflow_path or croak "Cannot open $workflow_path: $!";
@@ -100,6 +100,11 @@ SKIP: {
         $yaml,
         qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/xms,
         q{Workflow uploads with cpan-upload}
+    );
+    like(
+        $yaml,
+        qr/if:\s*github[.]event_name\s*==\s*'push'.*?cpan-upload/xms,
+        q{Workflow gates cpan-upload on tag pushes only}
     );
 }
 done_testing;
