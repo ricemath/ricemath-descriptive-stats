@@ -67,6 +67,11 @@ close $out or croak "Cannot close $file: $!";
         = $^O eq 'MSWin32' ? 'PATH' : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
     local $ENV{$variable} = $dir;
     is( Math::RiceMath::Stats::library_path(), $file, 'system search path' );
+    {
+        local *Alien::RiceMath::dynamic_libs = sub { croak 'Alien unavailable'; };
+        local *FFI::CheckLib::find_lib       = sub { croak 'CheckLib unavailable'; };
+        is( Math::RiceMath::Stats::library_path(), $file, 'optional failures use system path' );
+    }
     is( Math::RiceMath::Stats::in_directories( [$name], undef, '', {}, $dir ),
         $file, 'directory scan ignores invalid entries' );
 }
