@@ -28,3 +28,4 @@ The standalone Go archive check now passes using system Git. C header, exported-
 WebAssembly built and replayed 6,629 fixture rows with equal bits. The gate stopped on npm's read-only default cache, so add npm_config_cache under target/ for the next unchanged-gate run. Run all Excel documentation tests now against the built module.
 The final gate rerun has explicit writable caches for npm and pip as well as XDG tools, while preserving the declared gate command and repository files.
 All six tests in excel/tests/docs.test.ts passed against the built WebAssembly module, including the reported failing assertion. Excel TypeScript checking also passed; continue the full gate rerun.
+The cache-adjusted gate has passed Rust std/no_std and Go lint again. The complete Excel documentation suite is green; wait for the remaining binding stages.
