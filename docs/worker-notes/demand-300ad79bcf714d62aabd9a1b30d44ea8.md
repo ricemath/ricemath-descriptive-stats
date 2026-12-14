@@ -34,3 +34,4 @@ Python binding lint and clippy passed. Its release build is running; no test fai
 Python release build passed. Package tests report 143 passed and 2 skipped, including fixture replay; continue to wheel and remaining binding checks.
 Python wheel build and all 15 installed-wheel tests passed. The gate's Perl stage was blocked by the supplied find shim inserting display truncation text into the NUL-separated file list. Use system find on the gate PATH as with system Git; no repository code change is needed.
 Also route grep, sed, and cat to their system binaries for the gate, since their supplied command shims can decorate machine-readable output. These overrides live only in ignored target/gate-bin and do not change project scripts.
+The gate rerun is progressing with undecorated system command output and writable caches. The implementation remains complete and all Excel documentation tests pass.
