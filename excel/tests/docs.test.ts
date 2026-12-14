@@ -87,9 +87,52 @@ await test("Given functions.json, when indexed, then every Excel id appears once
     ids.sort(),
     metadata.functions.map((fn: { id: string }): string => fn.id).sort(),
   );
+  for (const fn of metadata.functions) {
+    const name = fn.id.toLowerCase();
+    const section = document.split(`### ${name}\n`)[1]?.split("\n### ")[0];
+    assert.ok(section, `missing section ${name}`);
+    for (const label of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
+      assert.ok(section.includes(`**${label}:**`), `${name}: ${label}`);
+    }
+    assert.ok(section.includes("| Name | Type and size | Unit | Meaning | Limits |"), name);
+  }
 });
 
 await test("Given the README, when read, then the Excel binding link appears once", async (): Promise<void> => {
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
   assert.equal([...readme.matchAll(/\]\(docs\/excel\.md\)/g)].length, 1);
+});
+
+await test("Given the language pages, when read, then user sections are ordered and links are absolute", async (): Promise<void> => {
+  for (const path of ["matlab.md", "excel.md"]) {
+    const document = await readFile(new URL(`../../docs/${path}`, import.meta.url), "utf8");
+    let previous = -1;
+    for (const name of [
+      "Install",
+      "Quick start",
+      "Functions",
+      "Errors",
+      "Number types",
+      "Accuracy",
+      "Release notes",
+      "Help",
+      "Technical notes",
+    ]) {
+      const position = document.indexOf(`\n## ${name}\n`);
+      assert.ok(position > previous, `${path}: ${name}`);
+      previous = position;
+    }
+    for (const link of document.matchAll(/\]\(([^)]+)\)/g)) {
+      assert.match(link[1] ?? "", /^(https:\/\/|#)/, path);
+    }
+    assert.ok(document.trimEnd().endsWith("<!-- user-page -->"), path);
+  }
 });

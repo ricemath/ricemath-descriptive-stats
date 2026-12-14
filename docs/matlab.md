@@ -39,11 +39,10 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-descriptive-stats');
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-descriptive-stats-0.1.1.tar.gz` as an absolute path outside the checkout. It checks that the
-package version equals the Cargo version and stages the helper, the `+ricemath` namespace, the MEX file, `DESCRIPTION`, an `INDEX`
-written from `tools/matlab/gen_mex.py --list`, and both licence files. The staging folder is removed on return or failure; the archive
-stays in `out_dir`, and nothing is written into the checkout. Building needs Python 3; using the package does not. In later sessions
-run `pkg load ricemath-descriptive-stats`; remove it with `pkg uninstall ricemath-descriptive-stats`.
+`build_pkg` returns the absolute path of `ricemath-descriptive-stats-0.1.1.tar.gz`.
+Building the archive needs Python 3. Using the installed package does not.
+In later Octave sessions, run `pkg load ricemath-descriptive-stats`.
+Remove it with `pkg uninstall ricemath-descriptive-stats`.
 
 ### MATLAB
 
@@ -1403,6 +1402,14 @@ See the [full release notes](https://github.com/ricemath/ricemath-descriptive-st
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
 
 ## Technical notes
+
+### Package archive
+
+`build_pkg(out_dir, mex_file)` returns `ricemath-descriptive-stats-0.1.1.tar.gz` as an absolute path outside the checkout. It checks that the
+package version equals the Cargo version and stages the helper, the `+ricemath` namespace, the MEX file, `DESCRIPTION`, an `INDEX`
+written from `tools/matlab/gen_mex.py --list`, and both licence files. The staging folder is removed on return or failure; the archive
+stays in `out_dir`, and nothing is written into the checkout. Building needs Python 3; using the package does not. In later sessions
+run `pkg load ricemath-descriptive-stats`; remove it with `pkg uninstall ricemath-descriptive-stats`.
 
 ### Checks
 
