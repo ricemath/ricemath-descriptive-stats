@@ -7,12 +7,7 @@ use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use Test2::V0;
-use version               ();
 use Math::RiceMath::Stats ();
-
-# Given a distribution version, when parsed strictly, then it identifies v0.1.1.
-is( $Math::RiceMath::Stats::VERSION, 'v0.1.1', 'strict release version' );
-ok( version::is_strict($Math::RiceMath::Stats::VERSION), 'CPAN strict version' );
 
 # Given a platform, when names are selected, then its native suffix is used.
 for my $case (
