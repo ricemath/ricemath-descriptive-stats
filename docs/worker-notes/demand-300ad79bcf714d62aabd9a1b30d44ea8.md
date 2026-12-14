@@ -3,3 +3,4 @@ I will inspect the reported version mismatch against the repository rules and ex
 I will run focused checks followed by tools/gate.sh, keeping fixtures and gate rules unchanged.
 The focused README link test passes and the real manifests agree; the version error in the supplied output is expected from a negative regression test. Next I will run the full gate to find any remaining failure.
 The gate has passed prerequisites, page checks, fixture integrity, version consistency, and initial lint checks; Rust tests are running. No product change is justified by the reproduced results so far.
+The full gate stopped at Go staticcheck because its default cache is read-only in this sandbox; all preceding checks passed. I will rerun with XDG_CACHE_HOME pointing to a writable temporary directory, without changing the gate.
