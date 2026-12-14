@@ -76,7 +76,7 @@ is
    generic
       type Real is digits <>;
    package Generic_Types with
-     SPARK_Mode => Off  --  Real arithmetic: the proof tools do not model it.
+       SPARK_Mode => Off  --  Real arithmetic: the proof tools do not model it.
    is
       type Test_Result is record
          Statistic : Real;
