@@ -65,8 +65,9 @@ The package archive and its installer need Octave. Rebuild the MEX file for each
 
 ## Quick start
 
-The complete script is [matlab/examples/example.m](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/matlab/examples/example.m). `test_docs.m` keeps the block below equal to the
-file, and the output equal to what the script prints.
+Run this program after installation. It prints typical values, a percentile,
+a correlation and a group comparison. The last call shows an invalid option.
+The [complete script](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/matlab/examples/example.m) is also in the checkout.
 
 ```matlab
 % Typical calls of several modules on small samples; the numbers are for demonstration only.
@@ -114,8 +115,8 @@ Calls use the prefix `ricemath.stats.`. Data arguments are real numeric vectors 
 vectors never change even where the C function sorts or reorders its buffer. A 2 by 2 table is a numeric matrix of non-negative
 integer counts. The gateway supplies work space; you do not pass storage arrays.
 
-Real arguments are `double`; any `single` argument selects the `_f32` C export and a `single` result. Option arguments (such as
-`alternative` or `p`) may be arrays: they broadcast to a common shape and the result keeps that shape. Options are zero-based C codes:
+Real arguments use `double` precision by default. Any `single` argument selects single precision for the whole call. Option arguments (such as
+`alternative` or `p`) may be arrays: they broadcast to a common shape and the result keeps that shape. Options use the numeric codes below:
 
 | Argument | Codes |
 |---|---|

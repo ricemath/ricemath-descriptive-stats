@@ -51,6 +51,7 @@ await test("Given worksheet examples, when replayed through the binding, then ev
       );
     } catch (error: unknown) {
       assert.ok(error instanceof Error);
+      assert.equal(formula, "=STATS.QUANTILE({12,14,15,19},2,6)", "unexpected example failure");
       actual = error.message;
     }
     assert.equal(actual, block[3], formula);

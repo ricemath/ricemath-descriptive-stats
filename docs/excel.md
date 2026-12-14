@@ -40,12 +40,7 @@ Build and install the Office add-in from this checkout:
    use **Insert > Add-ins > Upload My Add-in**, and select
    `target/excel/dist/excel/manifest.xml`. Enter a formula from the example below.
 
-The localhost URLs in the manifest are sideload placeholders. They do not name a
-published service. The local `check-manifest` command checks XML and resource
-references; it does not replace the online `office-addin-manifest validate`
-owner check. Run that validator against the manifest separately before sharing
-the add-in. No online validation, HTTPS server or Excel host is needed for the
-Node tests.
+The server runs locally. There is no hosted service for this add-in.
 
 ### XLL
 
@@ -81,7 +76,7 @@ This complete formula shows an error because a probability cannot exceed one:
 
 ## Functions
 
-All 36 functions use the namespace `STATS` and double precision (`f64`) only.
+All 36 functions use the namespace `STATS` and double precision only.
 `U` means the unit of the sample data; variance has units U². Probabilities,
 correlations, ranks, proportions, weights and option codes are dimensionless.
 Each range is flattened row by row; paired ranges must have equal cell counts.
@@ -147,6 +142,61 @@ method selection. Sn and Qn use asymptotic constants without small-sample factor
 Hyndman-Fan types 1–3 and tail cut counts use the exact product of the binary
 probability and the sample count; results can differ at jumps from other packages.
 
+
+<details>
+<summary>Words used in this guide</summary>
+
+- **Sample:** a set of measured or observed values.
+- **Unit:** the measure attached to a value, such as seconds or metres.
+- **Slice:** a view of a sequence of values stored by your program.
+- **Finite:** a number that is neither infinity nor NaN, the marker for an undefined number.
+- **Float:** a number stored with limited precision, using Rust's `f32` or `f64` type.
+- **Precision:** the amount of detail a stored number can keep.
+- **Mean:** the sum of values divided by their count.
+- **Median:** the middle sorted value, or the average of the two middle values.
+- **Rank:** a value's position when the sample is put in increasing order.
+- **Tie:** two or more equal values, including negative and positive zero.
+- **Quantile:** a value at a chosen fraction of the sorted sample.
+- **Percentile:** a quantile whose fraction is written as a percentage.
+- **Quartile:** a quantile at one quarter, one half or three quarters of the sample.
+- **Interpolation:** choosing a value between two known values.
+- **Weight:** a number that sets how much an observation contributes.
+- **Variance:** a measure of spread in the square of the data unit.
+- **Standard deviation:** the square root of variance, in the data unit.
+- **Bias correction:** an adjustment for estimating a population from a sample.
+- **Moment:** a summary based on powers of distances from the mean.
+- **Skewness:** a measure of how uneven the two sides of a distribution are.
+- **Excess kurtosis:** a measure of tail weight relative to a normal distribution.
+- **Distribution:** a description of how values or probabilities are spread.
+- **Normal distribution:** the symmetric bell-shaped distribution used by some methods.
+- **Outlier:** a value far from most of the other values.
+- **Robust:** less sensitive to a few outliers.
+- **Location:** a typical value of a sample.
+- **Scale:** a measure of how far values spread.
+- **Correlation:** a measure of how two measurements vary together.
+- **Coefficient:** the number that describes the strength and direction of a relation.
+- **Statistic:** a number calculated from observations for a test.
+- **Null assumption:** the no-change or no-association assumption used by a test.
+- **P-value:** the probability, under the null assumption, of results at least as extreme as those observed.
+- **Alternative:** the direction of difference or association that a test checks.
+- **Exact test:** a test that counts possible results under the null assumption.
+- **Approximation:** a calculation that replaces a more detailed probability model.
+- **Continuity correction:** a half-step adjustment when a smooth model represents discrete ranks.
+- **Odds:** the chance of an event divided by the chance of its absence.
+- **Odds ratio:** the odds in one group divided by the odds in another group.
+- **Margin:** a row or column total of a table.
+- **Conditional:** calculated with the table margins held fixed.
+- **Confidence interval:** bounds made by a method that covers the true value at the stated rate in repeated use.
+- **Scratch:** caller-owned space that a function can overwrite while it works.
+- **Overflow:** a number or storage size that is too large for its type.
+- **Population:** the larger set of values that a sample is used to describe.
+- **Student-t distribution:** a symmetric probability model used here to test correlation coefficients.
+- **Degrees of freedom:** the independent information count used to choose a test distribution.
+- **Gamma function:** an extension of factorials to noninteger inputs.
+- **Complementary error function:** a function used to calculate normal tail probabilities.
+- **Logarithm:** the power needed to obtain a number from a given base.
+
+</details>
 
 Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min
 
@@ -1267,6 +1317,15 @@ See the [full release notes](https://github.com/ricemath/ricemath-descriptive-st
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
 
 ## Technical notes
+
+### Manifest validation
+
+The localhost URLs in the manifest are sideload placeholders. They do not name a
+published service. The local `check-manifest` command checks XML and resource
+references; it does not replace the online `office-addin-manifest validate`
+owner check. Run that validator against the manifest separately before sharing
+the add-in. No online validation, HTTPS server or Excel host is needed for the
+Node tests.
 
 ### How it works
 
