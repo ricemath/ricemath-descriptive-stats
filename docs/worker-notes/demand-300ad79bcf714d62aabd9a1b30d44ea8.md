@@ -31,3 +31,4 @@ All six tests in excel/tests/docs.test.ts passed against the built WebAssembly m
 The cache-adjusted gate has passed Rust std/no_std and Go lint again. The complete Excel documentation suite is green; wait for the remaining binding stages.
 The npm cache workaround succeeded: WebAssembly README package tests now pass, along with fixture replay and the C checks. The gate is building the Python binding next.
 Python binding lint and clippy passed. Its release build is running; no test failures have appeared in the cache-adjusted gate.
+Python release build passed. Package tests report 143 passed and 2 skipped, including fixture replay; continue to wheel and remaining binding checks.
