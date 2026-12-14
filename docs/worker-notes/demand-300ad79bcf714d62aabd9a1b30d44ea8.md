@@ -41,3 +41,4 @@ Python package tests again report 143 passed and 2 skipped. The wheel step is ru
 The system-find workaround succeeded: Perl syntax, POD, and perlcritic checks passed. Wheel replay also passed all 15 tests; the gate is checking Perl formatting and tests next.
 All 15,580 Perl assertions passed. MATLAB generated-file and style/lint/metric checks passed, MEX lint passed, and Octave documentation and API tests are running.
 Octave documentation, error handling, API, and package checks progressed successfully to fixture replay. Awaiting the replay and final XLL gate stages.
+MATLAB/Octave passed with zero failures; fixture replay checked 6,629 rows and 820 expected errors with zero differences. XLL release and cross builds passed, and XLL static checks are running.
