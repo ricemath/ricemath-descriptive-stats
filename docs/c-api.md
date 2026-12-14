@@ -1,50 +1,131 @@
-# C library
+# ricemath-descriptive-stats, for C
 
-`ricemath-descriptive-stats-capi` is a thin C boundary over 36 Rust statistical functions,
-with a `double` entry point and a `float` twin for each: 72 statistical entry
-points plus 3 helpers, 75 exported functions. It has no statistical formulas of
-its own. Successful numeric outputs preserve the bits of the corresponding Rust
-result; the same input type and options select the same core computation.
-The package is not published (`publish = false`).
+**Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#vb)
 
-## Build and link
+This library helps programs describe a set of numbers and compare two sets.
+It finds a typical value and shows how far values differ from one another.
+It can also check whether two measurements tend to rise together.
+Engineers, scientists and other people who work with measured numbers can use it.
+For example, a workshop can compare delivery times from two suppliers and find a typical wait.
+You give the numbers to a function, which is a named operation in your program.
+The function gives a result or tells you why it cannot give one.
 
-From the repository root, build the release libraries:
+`ricemath-descriptive-stats-capi` is the C library of this project. It has 36 statistics functions. Each has a
+`double` entry point and a `float` twin: 72 statistics entry points, plus 3 helper functions. It has no statistics
+code of its own. A successful numeric result has the same bits as the result of the Rust function.
+
+## Install
+
+The C library is in this repository. It is in no package registry. Build it from a checkout:
 
 ```sh
 cargo build --release -p ricemath-descriptive-stats-capi
 ```
 
-The header is [capi/include/ricemath_descriptive_stats.h](../capi/include/ricemath_descriptive_stats.h).
-It supports C99 and C++11 (with `extern "C"` guards). Regenerate it after export
-changes with `python3 -I tools/gen_capi.py`; check it without writing with
-`python3 -I tools/gen_capi.py --check`.
+- Tools: Rust 1.85 or later, and a C compiler. The commands below use `cc` on Linux.
+- Header: [ricemath_descriptive_stats.h](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/capi/include/ricemath_descriptive_stats.h). It supports C99.
+  The header also works in C++11, because it has `extern "C"` guards.
+- Include line: `#include "ricemath_descriptive_stats.h"`
+- Library files: `target/release/libricemath_descriptive_stats_capi.a` (static) and
+  `target/release/libricemath_descriptive_stats_capi.so` (shared).
 
-On Linux, link the example with the static archive, including the system
-libraries required by the Rust runtime:
+Link a program with the static archive. The Rust runtime needs the system libraries `-ldl -lpthread -lm`:
 
 ```sh
-cc -std=c99 -I capi/include capi/examples/example.c \
+cc -std=c99 -I capi/include my_program.c \
   target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm \
-  -o target/capi-example-static
-target/capi-example-static
+  -o my_program
 ```
 
 Or link with the shared library and embed its directory in the runtime search path:
 
 ```sh
-cc -std=c99 -I capi/include capi/examples/example.c \
+cc -std=c99 -I capi/include my_program.c \
   -L target/release -lricemath_descriptive_stats_capi \
-  -Wl,-rpath,"$PWD/target/release" -o target/capi-example-shared
-target/capi-example-shared
+  -Wl,-rpath,"$PWD/target/release" -o my_program
 ```
 
-These commands use `target/release/libricemath_descriptive_stats_capi.so` for shared linking.
-The gate builds and runs both variants and compares each output with the block
-under Example. Set the runtime search path to your installed library directory
-when distributing an application.
+Set the runtime search path to your installed library directory when you give an application to other people.
 
-## Names, arguments and memory
+## Quick start
+
+This program gets a result. Build it as the Install section shows.
+
+```c
+#include "ricemath_descriptive_stats.h"
+#include <stdio.h>
+
+int main(void)
+{
+    double data[] = {4.0, 1.0, 3.0, 2.0};
+    double out = 0.0;
+    RmStatsErrorDetail detail = {0};
+
+    int32_t code = rm_stats_mean(data, 4, &out, &detail);
+    if (code != RM_STATS_OK) {
+        return 1;
+    }
+    printf("mean: %.15g\n", out);
+    return 0;
+}
+```
+
+The program prints:
+
+```text
+mean: 2.5
+```
+
+This program shows an error. The kind 9 is not a quantile rule, because the rules are 0 through 8.
+
+```c
+#include "ricemath_descriptive_stats.h"
+#include <stdio.h>
+
+int main(void)
+{
+    double data[] = {4.0, 1.0, 3.0, 2.0};
+    double out = 0.0;
+    RmStatsErrorDetail detail = {0};
+
+    /* kind 9 is outside the codes 0 through 8 */
+    int32_t code = rm_stats_quantile(data, 4, 0.75, 9, &out, &detail);
+    if (code != RM_STATS_OK) {
+        printf("kind=%s position=%d field=%s reason=%s\n", rm_stats_error_kind_name(code),
+               (int)(code / 256 - 1), detail.field, detail.reason);
+        return 0;
+    }
+    return 1;
+}
+```
+
+The program prints:
+
+```text
+kind=invalid_input position=3 field=kind reason=is not a valid code
+```
+
+### A larger program
+
+[example.c](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/capi/examples/example.c) makes five successful calls from different modules and one failing
+call. It uses `%.15g` for double results and `%.6g` for the float result. The failing quantile call uses kind 9;
+position 3 identifies `kind`. The gate builds it with the static and the shared library and compares each output
+with this block:
+
+<!-- expected output of capi/examples/example.c -->
+```text
+mean_f32: 2.5
+quantile: 3.25
+trimmed_mean: 2.5
+mad: 1
+fisher_exact: 0.0303030303030303 0.00275945618522008
+error: code=1025 kind=1 name=invalid_input position=3 field=kind reason=is not a valid code
+```
+
+## Functions
+
+The 36 functions have the names `rm_stats_` followed by the name in the index. The unsuffixed name uses `double`.
+The name with `_f32` uses `float` for data, scalar inputs, scratch and numeric outputs.
 
 Names start with `rm_stats_` followed by the Rust function name. The unsuffixed
 name uses `double`; `_f32` uses `float` for data, scalar inputs, scratch and
@@ -81,11 +162,1579 @@ Options are zero-based C codes, including quantile types:
 | Wilcoxon `zero` | 0 Wilcox, 1 Pratt, 2 Zsplit |
 
 Input ranges, sorting effects and scratch requirements follow the corresponding
-Rust function; see the [specifications](../spec/) and Rust API documentation
+Rust function; see the [specifications](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/spec/) and Rust API documentation
 (`cargo doc --open -p ricemath-descriptive-stats`). In particular, finite data are required;
 exact tests can reject ties or counts beyond the selected type's exact range.
 
-## Codes and details
+Rules for all functions:
+
+- A data value must be finite, unless a section says so.
+- A data slice must have fewer than 2^24 values for `f32` or 2^53 values for `f64`.
+- Each section gives its own minimum length. The unit `U` of the data stays the unit of the result, unless the section says otherwise.
+- Each section names its function without the prefix `rm_stats_`. The Call line gives the full C declaration.
+
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp
+
+| Function | Double precision | Single precision |
+|---|---|---|
+| [`pearson_test`](#pearson_test) | `rm_stats_pearson_test` | `rm_stats_pearson_test_f32` |
+| [`spearman_test`](#spearman_test) | `rm_stats_spearman_test` | `rm_stats_spearman_test_f32` |
+| [`pearson`](#pearson) | `rm_stats_pearson` | `rm_stats_pearson_f32` |
+| [`spearman`](#spearman) | `rm_stats_spearman` | `rm_stats_spearman_f32` |
+| [`kendall_tau_b`](#kendall_tau_b) | `rm_stats_kendall_tau_b` | `rm_stats_kendall_tau_b_f32` |
+| [`kendall_tau_b_merge`](#kendall_tau_b_merge) | `rm_stats_kendall_tau_b_merge` | `rm_stats_kendall_tau_b_merge_f32` |
+| [`fisher_exact`](#fisher_exact) | `rm_stats_fisher_exact` | `rm_stats_fisher_exact_f32` |
+| [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio) | `rm_stats_fisher_conditional_odds_ratio` | `rm_stats_fisher_conditional_odds_ratio_f32` |
+| [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval) | `rm_stats_fisher_odds_ratio_interval` | `rm_stats_fisher_odds_ratio_interval_f32` |
+| [`mann_whitney`](#mann_whitney) | `rm_stats_mann_whitney` | `rm_stats_mann_whitney_f32` |
+| [`mean`](#mean) | `rm_stats_mean` | `rm_stats_mean_f32` |
+| [`variance`](#variance) | `rm_stats_variance` | `rm_stats_variance_f32` |
+| [`skewness`](#skewness) | `rm_stats_skewness` | `rm_stats_skewness_f32` |
+| [`kurtosis`](#kurtosis) | `rm_stats_kurtosis` | `rm_stats_kurtosis_f32` |
+| [`weighted_mean`](#weighted_mean) | `rm_stats_weighted_mean` | `rm_stats_weighted_mean_f32` |
+| [`weighted_variance`](#weighted_variance) | `rm_stats_weighted_variance` | `rm_stats_weighted_variance_f32` |
+| [`weighted_variance_frequency`](#weighted_variance_frequency) | `rm_stats_weighted_variance_frequency` | `rm_stats_weighted_variance_frequency_f32` |
+| [`weighted_variance_reliability`](#weighted_variance_reliability) | `rm_stats_weighted_variance_reliability` | `rm_stats_weighted_variance_reliability_f32` |
+| [`sort_values`](#sort_values) | `rm_stats_sort_values` | `rm_stats_sort_values_f32` |
+| [`median`](#median) | `rm_stats_median` | `rm_stats_median_f32` |
+| [`rank`](#rank) | `rm_stats_rank` | `rm_stats_rank_f32` |
+| [`trimmed_mean`](#trimmed_mean) | `rm_stats_trimmed_mean` | `rm_stats_trimmed_mean_f32` |
+| [`winsorized_mean`](#winsorized_mean) | `rm_stats_winsorized_mean` | `rm_stats_winsorized_mean_f32` |
+| [`hodges_lehmann`](#hodges_lehmann) | `rm_stats_hodges_lehmann` | `rm_stats_hodges_lehmann_f32` |
+| [`hodges_lehmann_shift`](#hodges_lehmann_shift) | `rm_stats_hodges_lehmann_shift` | `rm_stats_hodges_lehmann_shift_f32` |
+| [`quantile`](#quantile) | `rm_stats_quantile` | `rm_stats_quantile_f32` |
+| [`quantile_sorted`](#quantile_sorted) | `rm_stats_quantile_sorted` | `rm_stats_quantile_sorted_f32` |
+| [`iqr`](#iqr) | `rm_stats_iqr` | `rm_stats_iqr_f32` |
+| [`weighted_quantile`](#weighted_quantile) | `rm_stats_weighted_quantile` | `rm_stats_weighted_quantile_f32` |
+| [`weighted_quantile_sorted`](#weighted_quantile_sorted) | `rm_stats_weighted_quantile_sorted` | `rm_stats_weighted_quantile_sorted_f32` |
+| [`weighted_median`](#weighted_median) | `rm_stats_weighted_median` | `rm_stats_weighted_median_f32` |
+| [`mad`](#mad) | `rm_stats_mad` | `rm_stats_mad_f32` |
+| [`mad_normal`](#mad_normal) | `rm_stats_mad_normal` | `rm_stats_mad_normal_f32` |
+| [`sn`](#sn) | `rm_stats_sn` | `rm_stats_sn_f32` |
+| [`qn`](#qn) | `rm_stats_qn` | `rm_stats_qn_f32` |
+| [`wilcoxon`](#wilcoxon) | `rm_stats_wilcoxon` | `rm_stats_wilcoxon_f32` |
+
+### `sort_values`
+
+- **In plain words:** Put measurements in order from smallest to largest. Use this before you inspect a list or call a function that needs sorted values.
+
+- **Call:** `int32_t rm_stats_sort_values(double *data, size_t data_len, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_sort_values_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; zero or more finite values, subject to the count limit in the rules for all functions. The function may reorder it. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. No value; it sorts `data` in place, with negative zero before positive zero.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_sort_values(data, 4, &detail);
+  if (code == RM_STATS_OK) {
+      for (size_t i = 0; i < 4; i++) {
+          printf("%.15g ", data[i]);
+      }
+      printf("\n");
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1 2 3 4 
+  ```
+
+- **Method:** Check the input, then sort by the total order of floating-point values.
+
+### `median`
+
+- **In plain words:** Find a typical middle value. Use this when a few very large or small measurements could distort an average.
+
+- **Call:** `int32_t rm_stats_median(double *data, size_t data_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_median_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The median in U; it sorts `data` in place.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_median(data, 4, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.5
+  ```
+
+- **Method:** Sort the data and select the middle value or the midpoint of the two middle values.
+
+### `rank`
+
+- **In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
+
+- **Call:** `int32_t rm_stats_rank(const double *data, size_t data_len, int32_t method, size_t *order, size_t order_len, size_t out_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_rank_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `method` | `int32_t` | none | How equal values share ranks. 0 is average, 1 is min, 2 is max, 3 is dense, 4 is ordinal. | A number code. See Meaning. |
+  | `order` | `size_t *` | none | Work space for the sorted positions. | Not null. The caller owns it. writable index storage, at least n elements; no unit. |
+  | `order_len` | `size_t` | count | The number of elements that `order` holds. | Counts elements, not bytes. |
+  | `out_len` | `size_t` | count | The number of elements that `out` holds. | At least the number of data values. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. No return value; `out[..n]` holds unit-free ranks starting at 1, and `order[..n]` holds sorted input positions. Data stay unchanged. Average shares the mean rank; Min and Max share the end ranks; Dense uses consecutive group ranks; Ordinal breaks ties by input position.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Either output buffer is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  size_t order[4] = {0};
+  double out[4] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_rank(data, 4, 0, order, 4, 4, out, &detail);
+  if (code == RM_STATS_OK) {
+      for (size_t i = 0; i < 4; i++) {
+          printf("%.15g ", out[i]);
+      }
+      printf("\n");
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  4 1 3 2 
+  ```
+
+- **Method:** Sort input positions and assign ranks to each group of equal values.
+
+### `quantile`
+
+- **In plain words:** Find a value at a chosen point in a sorted sample. Use this for a delivery-time percentile or a lower or upper quartile.
+
+- **Call:** `int32_t rm_stats_quantile(double *data, size_t data_len, double p, int32_t kind, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_quantile_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `p` | `double` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
+  | `kind` | `int32_t` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | A number code. See Meaning. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A quantile in U. It sorts `data` in place.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The probability is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_quantile(data, 4, 0.75, 6, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  3.25
+  ```
+
+- **Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### `quantile_sorted`
+
+- **In plain words:** Find a percentile when your measurements are already in order. This avoids sorting them again.
+
+- **Call:** `int32_t rm_stats_quantile_sorted(const double *sorted, size_t sorted_len, double p, int32_t kind, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_quantile_sorted_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sorted` | `const double *` | unit of the data | The values, already in ascending order. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. Values must be in increasing order. |
+  | `sorted_len` | `size_t` | count | The number of elements that `sorted` holds. | Counts elements, not bytes. |
+  | `p` | `double` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
+  | `kind` | `int32_t` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | A number code. See Meaning. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A quantile in U. The input stays unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The probability is invalid. The input is not in increasing order. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double sorted[] = {1.0, 2.0, 3.0, 4.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_quantile_sorted(sorted, 4, 0.75, 6, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  3.25
+  ```
+
+- **Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### `iqr`
+
+- **In plain words:** Measure the width of the middle half of your measurements. Use this to describe spread when extreme values are a concern.
+
+- **Call:** `int32_t rm_stats_iqr(double *data, size_t data_len, int32_t kind, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_iqr_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `kind` | `int32_t` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | A number code. See Meaning. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The interquartile range in U; it sorts `data` in place.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_iqr(data, 4, 6, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1.5
+  ```
+
+- **Method:** Subtract the lower quartile from the upper quartile using the chosen rule.
+
+### `weighted_quantile`
+
+- **In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+- **Call:** `int32_t rm_stats_weighted_quantile(double *data, size_t data_len, double *weights, size_t weights_len, double p, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_weighted_quantile_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `weights` | `double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. The function may reorder it. |
+  | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
+  | `p` | `double` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. A weight rule is broken. The probability is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double weights[] = {1.0, 2.0, 1.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_weighted_quantile(data, 4, weights, 4, 0.75, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  3
+  ```
+
+- **Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### `weighted_quantile_sorted`
+
+- **In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+- **Call:** `int32_t rm_stats_weighted_quantile_sorted(const double *sorted, size_t sorted_len, const double *weights, size_t weights_len, double p, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_weighted_quantile_sorted_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `sorted` | `const double *` | unit of the data | The values, already in ascending order. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. Values must be in increasing order. |
+  | `sorted_len` | `size_t` | count | The number of elements that `sorted` holds. | Counts elements, not bytes. |
+  | `weights` | `const double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
+  | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
+  | `p` | `double` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. A weight rule is broken. The probability is invalid. Values are not sorted. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double sorted[] = {1.0, 2.0, 3.0, 4.0};
+  double weights[] = {1.0, 2.0, 1.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_weighted_quantile_sorted(sorted, 4, weights, 4, 0.75, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  4
+  ```
+
+- **Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### `weighted_median`
+
+- **In plain words:** Find a middle value when observations have different weights. Use this when some observations must count more than others.
+
+- **Call:** `int32_t rm_stats_weighted_median(double *data, size_t data_len, double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_weighted_median_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `weights` | `double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. The function may reorder it. |
+  | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. A weight rule is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double weights[] = {1.0, 2.0, 1.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_weighted_median(data, 4, weights, 4, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2
+  ```
+
+- **Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction of one half.
+
+### `mean`
+
+- **In plain words:** Find the average measurement. Use this to describe the overall level when all observations should count equally.
+
+- **Call:** `int32_t rm_stats_mean(const double *data, size_t data_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_mean_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The arithmetic mean in U; data stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_mean(data, 4, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.5
+  ```
+
+- **Method:** Sum with rounding compensation and correct the mean in a second pass.
+
+### `variance`
+
+- **In plain words:** Measure how widely your measurements vary around their average. Use the corrected choice to estimate spread in a larger population.
+
+- **Call:** `int32_t rm_stats_variance(const double *data, size_t data_len, int32_t bias, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_variance_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. With `Corrected`, at least 2 values are required. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `bias` | `int32_t` | none | 0 gives the biased form. 1 gives the corrected form. | A number code. See Meaning. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The variance in U squared; constant data give zero. Data stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_variance(data, 4, 1, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1.66666666666667
+  ```
+
+- **Method:** Use corrected two-pass squared distances from the mean.
+
+### `skewness`
+
+- **In plain words:** Check whether one side of your measurements stretches farther than the other. Use this to describe an uneven distribution.
+
+- **Call:** `int32_t rm_stats_skewness(const double *data, size_t data_len, int32_t bias, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_skewness_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. With `Corrected`, at least 3 values are required. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `bias` | `int32_t` | none | 0 gives the biased form. 1 gives the corrected form. | A number code. See Meaning. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. Unit-free skewness; positive values indicate a longer upper side. Data stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. Zero spread prevents this result. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_skewness(data, 4, 1, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0
+  ```
+
+- **Method:** Use scaled third and second moments, with the selected bias adjustment.
+
+### `kurtosis`
+
+- **In plain words:** Measure how strongly the tails of your measurements differ from a bell-shaped distribution. Use this to describe the influence of unusually distant values.
+
+- **Call:** `int32_t rm_stats_kurtosis(const double *data, size_t data_len, int32_t bias, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_kurtosis_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. With `Corrected`, at least 4 values are required. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `bias` | `int32_t` | none | 0 gives the biased form. 1 gives the corrected form. | A number code. See Meaning. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. Unit-free excess kurtosis; a normal distribution has reference value zero. Data stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. Zero spread prevents this result. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_kurtosis(data, 4, 1, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  -1.2
+  ```
+
+- **Method:** Use scaled fourth and second moments, with the selected bias adjustment.
+
+### `weighted_mean`
+
+- **In plain words:** Find an average when observations have different weights. Use this when some measurements must contribute more than others.
+
+- **Call:** `int32_t rm_stats_weighted_mean(const double *data, size_t data_len, const double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_weighted_mean_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `weights` | `const double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
+  | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The weighted mean in U. Data stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double weights[] = {1.0, 2.0, 1.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_weighted_mean(data, 4, weights, 4, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.16666666666667
+  ```
+
+- **Method:** Use compensated weighted sums and a second correction pass.
+
+### `weighted_variance`
+
+- **In plain words:** Measure spread when observations have different weights. Use this to describe the supplied weighted data without a sample correction.
+
+- **Call:** `int32_t rm_stats_weighted_variance(const double *data, size_t data_len, const double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_weighted_variance_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `weights` | `const double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
+  | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The weighted variance in U squared. Data stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double weights[] = {1.0, 2.0, 1.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_weighted_variance(data, 4, weights, 4, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1.13888888888889
+  ```
+
+- **Method:** Divide the weighted squared distances from the weighted mean by the total weight.
+
+### `weighted_variance_frequency`
+
+- **In plain words:** Estimate spread when weights describe how often observations occur. Use this for data collected as values and counts.
+
+- **Call:** `int32_t rm_stats_weighted_variance_frequency(const double *data, size_t data_len, const double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_weighted_variance_frequency_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `weights` | `const double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. Real, noninteger weights are also accepted. |
+  | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The weighted variance in U squared. Data stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. The total weight is at most one. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double weights[] = {1.0, 2.0, 1.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_weighted_variance_frequency(data, 4, weights, 4, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1.36666666666667
+  ```
+
+- **Method:** Divide weighted squared distances by the total weight minus one.
+
+### `weighted_variance_reliability`
+
+- **In plain words:** Estimate spread when weights describe the relative reliability of measurements. Use this when more reliable measurements have more influence.
+
+- **Call:** `int32_t rm_stats_weighted_variance_reliability(const double *data, size_t data_len, const double *weights, size_t weights_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_weighted_variance_reliability_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `weights` | `const double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
+  | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The weighted variance in U squared. Data stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double weights[] = {1.0, 2.0, 1.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_weighted_variance_reliability(data, 4, weights, 4, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1.57692307692308
+  ```
+
+- **Method:** Adjust the weighted variance denominator using the sum of squared weights.
+
+### `trimmed_mean`
+
+- **In plain words:** Find an average after removing the smallest and largest observations. Use this to reduce the effect of extreme values.
+
+- **Call:** `int32_t rm_stats_trimmed_mean(double *data, size_t data_len, double proportion, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_trimmed_mean_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `proportion` | `double` | none | The share of values to treat at each end. | unit-free fraction to cut from each end; finite, at least 0 and below 0.5. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A mean in U; it sorts `data` in place.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The cut proportion is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_trimmed_mean(data, 4, 0.25, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.5
+  ```
+
+- **Method:** Sort and remove the chosen count at each end before averaging.
+
+### `winsorized_mean`
+
+- **In plain words:** Find an average after limiting the effect of the smallest and largest observations. Use this when you want to keep the observation count.
+
+- **Call:** `int32_t rm_stats_winsorized_mean(double *data, size_t data_len, double proportion, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_winsorized_mean_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `proportion` | `double` | none | The share of values to treat at each end. | unit-free fraction to cut from each end; finite, at least 0 and below 0.5. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A mean in U; it sorts `data` in place.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The cut proportion is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_winsorized_mean(data, 4, 0.25, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.5
+  ```
+
+- **Method:** Sort and replace each tail value by the nearest retained value before averaging.
+
+### `hodges_lehmann`
+
+- **In plain words:** Find a typical value from the centres of pairs of observations. Use this as an alternative to the mean when extremes are a concern.
+
+- **Call:** `int32_t rm_stats_hodges_lehmann(const double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_hodges_lehmann_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable storage in U; at least n * (n + 1) / 2 elements. |
+  | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The median of all pair midpoints in U, including each value paired with itself; data stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The pair count overflows or reaches the count limit in the rules for all functions, or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double scratch[64] = {0.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_hodges_lehmann(data, 4, scratch, 64, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.5
+  ```
+
+- **Method:** Build all pair midpoints in scratch and take their median.
+
+### `hodges_lehmann_shift`
+
+- **In plain words:** Estimate how far one group lies above another. Use this to describe a difference in typical values with less influence from extremes.
+
+- **Call:** `int32_t rm_stats_hodges_lehmann_shift(const double *x, size_t x_len, const double *y, size_t y_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_hodges_lehmann_shift_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. nonempty finite samples in the same unit U, under the count limit in the rules for all functions. |
+  | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. nonempty finite samples in the same unit U, under the count limit in the rules for all functions. |
+  | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
+  | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable storage in U; at least x.len() * y.len() elements. |
+  | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The difference count overflows or reaches the count limit in the rules for all functions, a difference is nonfinite, or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.25, 2.5, 4.75, 8.125, 9.0};
+  double y[] = {1.0, 3.0, 6.0, 7.0, 10.0};
+  double scratch[64] = {0.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_hodges_lehmann_shift(x, 5, y, 5, scratch, 64, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  -0.5
+  ```
+
+- **Method:** Form all cross-sample differences and take their median.
+
+### `mad`
+
+- **In plain words:** Measure a typical distance from the middle of your observations. Use this for spread when a few extreme values could dominate variance.
+
+- **Call:** `int32_t rm_stats_mad(double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_mad_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable storage in U; at least n elements. |
+  | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A nonnegative spread in U. It sorts `data` in place.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double scratch[64] = {0.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_mad(data, 4, scratch, 64, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1
+  ```
+
+- **Method:** Take the median of absolute distances from the sample median.
+
+### `mad_normal`
+
+- **In plain words:** Measure spread with less influence from extremes, on the standard-deviation scale of bell-shaped data. Use this when you want to compare that spread with a standard deviation.
+
+- **Call:** `int32_t rm_stats_mad_normal(double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_mad_normal_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable storage in U; at least n elements. |
+  | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A nonnegative spread in U. It sorts `data` in place.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double scratch[64] = {0.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_mad_normal(data, 4, scratch, 64, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1.4826022185056
+  ```
+
+- **Method:** Multiply the median absolute deviation by MAD_NORMAL.
+
+### `sn`
+
+- **In plain words:** Measure spread from typical distances between observations. Use this when extreme values and an uneven distribution make distance from one centre less useful.
+
+- **Call:** `int32_t rm_stats_sn(const double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_sn_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least two finite value, subject to the count limit in the rules for all functions. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable storage in U; at least 2 * n elements. |
+  | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double scratch[64] = {0.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_sn(data, 4, scratch, 64, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1.19259855312321
+  ```
+
+- **Method:** Take the lower median of the upper medians of pair distances and multiply by SN_NORMAL.
+
+### `qn`
+
+- **In plain words:** Measure spread from the smaller distances between pairs of observations. Use this as another spread measure that resists extreme values.
+
+- **Call:** `int32_t rm_stats_qn(const double *data, size_t data_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_qn_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least two finite value, subject to the count limit in the rules for all functions. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable storage in U; at least n * (n - 1) / 2 elements. |
+  | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {4.0, 1.0, 3.0, 2.0};
+  double scratch[64] = {0.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_qn(data, 4, scratch, 64, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.21914446598508
+  ```
+
+- **Method:** Select pair distance number h * (h - 1) / 2, with h = floor(n / 2) + 1, and multiply by QN_NORMAL.
+
+### `mann_whitney`
+
+- **In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
+
+- **Call:** `int32_t rm_stats_mann_whitney(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, int32_t method, int32_t continuity, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_mann_whitney_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. nonempty finite independent samples in the same unit U, under the count limit in the rules for all functions. |
+  | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. nonempty finite independent samples in the same unit U, under the count limit in the rules for all functions. |
+  | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
+  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+  | `method` | `int32_t` | none | 0 uses the exact method. 1 uses the normal approximation. | A number code. See Meaning. |
+  | `continuity` | `int32_t` | none | The half-step correction for an approximation. | A number code. See Meaning. |
+  | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable work space for pooled values in U and unit-free counts; at least m + n elements, where m and n are the two sample lengths; Exact also needs floor(m * n / 2) + 1 elements. |
+  | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
+  | `out` | `RmStatsTestResult *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A `TestResult`: unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged. Fields of `RmStatsTestResult`: `statistic` (`double`, the test statistic) and `p_value` (`double`, from 0 to 1, no unit).
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The pooled count is not exact, storage sizes overflow, or scratch is too short. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for f32 and 53 for f64. The approximation fails if rank variance is zero. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.25, 2.5, 4.75, 8.125, 9.0};
+  double y[] = {1.0, 3.0, 6.0, 7.0, 10.0};
+  double scratch[64] = {0.0};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_mann_whitney(x, 5, y, 5, 0, 0, 0, scratch, 64, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.statistic, out.p_value);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  12 1
+  ```
+
+- **Method:** Sum pooled ranks of x, then use exact outcome counts or a tie-adjusted normal approximation.
+
+### `wilcoxon`
+
+- **In plain words:** Check whether paired measurements tend to increase or decrease. Use this for before-and-after differences from the same subjects.
+
+- **Call:** `int32_t rm_stats_wilcoxon(const double *data, size_t data_len, int32_t zero, int32_t alternative, int32_t method, int32_t continuity, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_wilcoxon_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. finite paired differences in U, at least one, under the count limit in the rules for all functions. |
+  | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
+  | `zero` | `int32_t` | none | How to treat zero differences. 0 is Wilcox, 1 is Pratt, 2 is Zsplit. | A number code. See Meaning. |
+  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+  | `method` | `int32_t` | none | 0 uses the exact method. 1 uses the normal approximation. | A number code. See Meaning. |
+  | `continuity` | `int32_t` | none | The half-step correction for an approximation. | A number code. See Meaning. |
+  | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable work space for magnitudes in U and unit-free counts; at least n elements; Exact also needs floor(r * (r + 1) / 4) + 1, where r excludes zeros for Wilcox only. |
+  | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
+  | `out` | `RmStatsTestResult *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A `TestResult`: the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Data stay unchanged. Fields of `RmStatsTestResult`: `statistic` (`double`, the test statistic) and `p_value` (`double`, from 0 to 1, no unit).
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Scratch is too short or its size overflows. Exact rejects ranked zeros, equal absolute differences, or r at least 24 for f32 or 53 for f64. Wilcox fails if all differences are zero; the approximation fails if its variance is zero. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double data[] = {1.5, -2.25, 3.5, 4.0, -0.5, 5.25};
+  double scratch[64] = {0.0};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_wilcoxon(data, 6, 1, 0, 0, 0, scratch, 64, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.statistic, out.p_value);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  17 0.21875
+  ```
+
+- **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
+
+### `fisher_exact`
+
+- **In plain words:** Check whether two categories are associated in a table of counts. Use this to compare event rates in two groups, including small groups.
+
+- **Call:** `int32_t rm_stats_fisher_exact(const uint64_t *table, int32_t alternative, RmStatsTestResult *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_fisher_exact_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `const uint64_t *` | none | A 2 by 2 table of counts, in row order. | Not null, even for a zero length. The caller owns it. [[a, b], [c, d]], four nonnegative u64 counts; total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow. |
+  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+  | `out` | `RmStatsTestResult *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A TestResult with unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero. Fields of `RmStatsTestResult`: `statistic` (`double`, the test statistic) and `p_value` (`double`, from 0 to 1, no unit).
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: The table total overflows or exceeds its permitted range. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  const uint64_t table[] = {1, 9, 11, 3};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_fisher_exact(table, 0, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.statistic, out.p_value);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.0303030303030303 0.00275945618522008
+  ```
+
+- **Method:** Sum fixed-margin table probabilities in the requested tail; the two-sided test includes probabilities at most the observed probability times (1 + 1e-7).
+
+### `fisher_conditional_odds_ratio`
+
+- **In plain words:** Estimate how much the odds differ between two groups while keeping the table totals fixed. Use this when you need the estimate that matches a conditional table analysis.
+
+- **Call:** `int32_t rm_stats_fisher_conditional_odds_ratio(const uint64_t *table, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_fisher_conditional_odds_ratio_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `const uint64_t *` | none | A 2 by 2 table of counts, in row order. | Not null, even for a zero length. The caller owns it. [[a, b], [c, d]], four nonnegative u64 counts; total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A unit-free odds ratio; endpoint tables give zero or infinity, and a zero margin gives NaN.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: The table total overflows or exceeds its permitted range. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  const uint64_t table[] = {1, 9, 11, 3};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_fisher_conditional_odds_ratio(table, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.0372090848323812
+  ```
+
+- **Method:** Search log odds until the conditional expected count equals the observed count.
+
+### `fisher_odds_ratio_interval`
+
+- **In plain words:** Find bounds for the odds ratio between two groups. Use these bounds to show uncertainty in a table-based comparison.
+
+- **Call:** `int32_t rm_stats_fisher_odds_ratio_interval(const uint64_t *table, double confidence, int32_t alternative, RmStatsInterval *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_fisher_odds_ratio_interval_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `const uint64_t *` | none | A 2 by 2 table of counts, in row order. | Not null, even for a zero length. The caller owns it. [[a, b], [c, d]], four nonnegative u64 counts; total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow. |
+  | `confidence` | `double` | none | The confidence level of the interval. | unit-free confidence level; finite and strictly between 0 and 1. |
+  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+  | `out` | `RmStatsInterval *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. Lower and upper unit-free bounds; Less starts at zero, Greater ends at infinity, and a zero margin gives (0, infinity). Fields of `RmStatsInterval`: `lower` and `upper` (`double`, both without a unit).
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: The table total overflows or exceeds its permitted range. Confidence is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  const uint64_t table[] = {1, 9, 11, 3};
+  RmStatsInterval out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_fisher_odds_ratio_interval(table, 0.95, 0, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.lower, out.upper);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.000636002948875107 0.425866475696374
+  ```
+
+- **Method:** Invert inclusive fixed-margin probability tails by searching log odds.
+
+### `pearson`
+
+- **In plain words:** Measure how closely two measurements follow a straight-line relation. Use this for paired values such as temperature and length.
+
+- **Call:** `int32_t rm_stats_pearson(const double *x, size_t x_len, const double *y, size_t y_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_pearson_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.25, 2.5, 4.75, 8.125, 9.0};
+  double y[] = {1.0, 3.0, 6.0, 7.0, 10.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_pearson(x, 5, y, 5, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.961025241005573
+  ```
+
+- **Method:** Use corrected sums of distances from the two means.
+
+### `spearman`
+
+- **In plain words:** Measure whether larger values of one measurement tend to go with larger values of another. Use this when the relation can bend but keeps the same direction.
+
+- **Call:** `int32_t rm_stats_spearman(const double *x, size_t x_len, const double *y, size_t y_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_spearman_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
+  | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable work space, at least 3 * n elements; it holds copies in the input units and unit-free ranks or counts. |
+  | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.25, 2.5, 4.75, 8.125, 9.0};
+  double y[] = {1.0, 3.0, 6.0, 7.0, 10.0};
+  double scratch[64] = {0.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_spearman(x, 5, y, 5, scratch, 64, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1
+  ```
+
+- **Method:** Compute Pearson correlation of tie-averaged ranks.
+
+### `kendall_tau_b`
+
+- **In plain words:** Measure whether pairs agree about the ordering of two measurements. Use this when ties must be included in a rank comparison.
+
+- **Call:** `int32_t rm_stats_kendall_tau_b(const double *x, size_t x_len, const double *y, size_t y_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_kendall_tau_b_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit in the rules for all functions. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.25, 2.5, 4.75, 8.125, 9.0};
+  double y[] = {1.0, 3.0, 6.0, 7.0, 10.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_kendall_tau_b(x, 5, y, 5, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1
+  ```
+
+- **Method:** Compare every pair and adjust agreement counts for ties.
+
+### `kendall_tau_b_merge`
+
+- **In plain words:** Measure agreement in the ordering of two measurements for a larger sample. Use this when comparing every pair would take too long.
+
+- **Call:** `int32_t rm_stats_kendall_tau_b_merge(const double *x, size_t x_len, const double *y, size_t y_len, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_kendall_tau_b_merge_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
+  | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable work space, at least 3 * n elements; it holds copies in the input units and unit-free ranks or counts. |
+  | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
+  | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit in the rules for all functions. Scratch is too short or its size overflows. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.25, 2.5, 4.75, 8.125, 9.0};
+  double y[] = {1.0, 3.0, 6.0, 7.0, 10.0};
+  double scratch[64] = {0.0};
+  double out = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_kendall_tau_b_merge(x, 5, y, 5, scratch, 64, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g\n", out);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1
+  ```
+
+- **Method:** Sort paired values and count reversed pairs with merge sorting.
+
+### `pearson_test`
+
+- **In plain words:** Check for evidence of a straight-line association between two measurements. Use this when you need a p-value as well as the strength of the relation.
+
+- **Call:** `int32_t rm_stats_pearson_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, RmStatsTestResult *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_pearson_test_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
+  | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
+  | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
+  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+  | `out` | `RmStatsTestResult *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Fields of `RmStatsTestResult`: `statistic` (`double`, the test statistic) and `p_value` (`double`, from 0 to 1, no unit).
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.25, 2.5, 4.75, 8.125, 9.0};
+  double y[] = {1.0, 3.0, 6.0, 7.0, 10.0};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_pearson_test(x, 5, y, 5, 0, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.statistic, out.p_value);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.961025241005573 0.00918234551224565
+  ```
+
+- **Method:** Compute Pearson correlation and a Student-t tail probability with n - 2 degrees of freedom.
+
+### `spearman_test`
+
+- **In plain words:** Check for evidence that two measurements tend to move in the same direction. Use this when you need a p-value for a rank-based relation.
+
+- **Call:** `int32_t rm_stats_spearman_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_spearman_test_f32`. It uses `float` for data, scalars, scratch and numeric results, and the `F32` result structs.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
+  | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
+  | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
+  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+  | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable work space, at least 3 * n elements; it holds copies in the input units and unit-free ranks or counts. |
+  | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
+  | `out` | `RmStatsTestResult *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Fields of `RmStatsTestResult`: `statistic` (`double`, the test statistic) and `p_value` (`double`, from 0 to 1, no unit).
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.25, 2.5, 4.75, 8.125, 9.0};
+  double y[] = {1.0, 3.0, 6.0, 7.0, 10.0};
+  double scratch[64] = {0.0};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_spearman_test(x, 5, y, 5, 0, scratch, 64, &out, &detail);
+  if (code == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.statistic, out.p_value);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1 0
+  ```
+
+- **Method:** Compute Spearman correlation and an approximate Student-t tail probability with n - 2 degrees of freedom.
+
+The three helper functions have no `detail` parameter:
+
+| C function | Arguments | Return |
+|---|---|---|
+| `rm_stats_error_kind` | `int32_t code` | `int32_t`: the low 8 bits, the kind |
+| `rm_stats_error_kind_name` | `int32_t code` | `const char *`: the kind name. Do not modify or free it. |
+| `rm_stats_version` | `void` | `const char *`: the package version. Do not modify or free it. |
+
+## Errors
 
 The 72 statistical entry points return an `int32_t` code. Zero (`RM_STATS_OK`)
 means success. For an error, the low 8 bits are the kind; when associated with a
@@ -133,78 +1782,45 @@ caller supplies distinct writable data, scratch, outputs and detail; read-only
 inputs may be shared. Helper names and the version are static strings that the
 caller must not modify or free.
 
-## Function table
+## Number types
 
-Each row names both precision entry points. Arguments below use the unsuffixed
-C declaration; replace `double` with `float` for `_f32`, and use the `F32` output
-structs. Every row returns a code and ends with `RmStatsErrorDetail *detail`,
-omitted here. `out` is shown in the output column; the other arguments appear
-in declaration order. Rust names are relative to `ricemath_descriptive_stats`.
+- `double` is the type of data, scalar inputs and results for the unsuffixed functions. `float` is the type for the `_f32` functions.
+- `uint64_t` holds table counts. A 2 by 2 table is four `uint64_t` values in row order.
+- `size_t` holds lengths and index buffers.
+- `int32_t` holds option codes, booleans and the return code.
+- Result structs: `RmStatsTestResult { double statistic; double p_value; }` and
+  `RmStatsInterval { double lower; double upper; }`. The `F32` versions have `float` fields.
+- A successful NaN result is always the positive quiet NaN.
 
-| C function (`double` / `float`) | Arguments | Outputs | Rust function |
-|---|---|---|---|
-| `rm_stats_pearson_test` / `rm_stats_pearson_test_f32` | `const double *x`, `size_t x_len`, `const double *y`, `size_t y_len`, `int32_t alternative` | `RmStatsTestResult *out`; Pearson correlation and p-value, both unitless. | `correlation::pearson_test` |
-| `rm_stats_spearman_test` / `rm_stats_spearman_test_f32` | `const double *x`, `size_t x_len`, `const double *y`, `size_t y_len`, `int32_t alternative`, `double *scratch`, `size_t scratch_len` | `RmStatsTestResult *out`; Spearman correlation and p-value, both unitless. | `correlation::spearman_test` |
-| `rm_stats_pearson` / `rm_stats_pearson_f32` | `const double *x`, `size_t x_len`, `const double *y`, `size_t y_len` | `double *out`; Pearson correlation, unitless. | `correlation::pearson` |
-| `rm_stats_spearman` / `rm_stats_spearman_f32` | `const double *x`, `size_t x_len`, `const double *y`, `size_t y_len`, `double *scratch`, `size_t scratch_len` | `double *out`; Spearman rank correlation, unitless. | `correlation::spearman` |
-| `rm_stats_kendall_tau_b` / `rm_stats_kendall_tau_b_f32` | `const double *x`, `size_t x_len`, `const double *y`, `size_t y_len` | `double *out`; Kendall tau-b, unitless. | `correlation::kendall_tau_b` |
-| `rm_stats_kendall_tau_b_merge` / `rm_stats_kendall_tau_b_merge_f32` | `const double *x`, `size_t x_len`, `const double *y`, `size_t y_len`, `double *scratch`, `size_t scratch_len` | `double *out`; Kendall tau-b by merge counting, unitless. | `correlation::kendall_tau_b_merge` |
-| `rm_stats_fisher_exact` / `rm_stats_fisher_exact_f32` | `const uint64_t *table`, `int32_t alternative` | `RmStatsTestResult *out`; Fisher exact test of a 2 by 2 table: odds ratio and p-value. | `fisher::fisher_exact` |
-| `rm_stats_fisher_conditional_odds_ratio` / `rm_stats_fisher_conditional_odds_ratio_f32` | `const uint64_t *table` | `double *out`; Conditional odds ratio of a 2 by 2 table, unitless. | `fisher::fisher_conditional_odds_ratio` |
-| `rm_stats_fisher_odds_ratio_interval` / `rm_stats_fisher_odds_ratio_interval_f32` | `const uint64_t *table`, `double confidence`, `int32_t alternative` | `RmStatsInterval *out`; Odds ratio interval of a 2 by 2 table, unitless. | `fisher::fisher_odds_ratio_interval` |
-| `rm_stats_mann_whitney` / `rm_stats_mann_whitney_f32` | `const double *x`, `size_t x_len`, `const double *y`, `size_t y_len`, `int32_t alternative`, `int32_t method`, `int32_t continuity`, `double *scratch`, `size_t scratch_len` | `RmStatsTestResult *out`; Mann-Whitney U statistic and p-value. | `mann_whitney::mann_whitney` |
-| `rm_stats_mean` / `rm_stats_mean_f32` | `const double *data`, `size_t data_len` | `double *out`; Arithmetic mean, in the unit of the data. | `moments::mean` |
-| `rm_stats_variance` / `rm_stats_variance_f32` | `const double *data`, `size_t data_len`, `int32_t bias` | `double *out`; Variance, in the squared unit of the data. | `moments::variance` |
-| `rm_stats_skewness` / `rm_stats_skewness_f32` | `const double *data`, `size_t data_len`, `int32_t bias` | `double *out`; Skewness, unitless. | `moments::skewness` |
-| `rm_stats_kurtosis` / `rm_stats_kurtosis_f32` | `const double *data`, `size_t data_len`, `int32_t bias` | `double *out`; Excess kurtosis, unitless. | `moments::kurtosis` |
-| `rm_stats_weighted_mean` / `rm_stats_weighted_mean_f32` | `const double *data`, `size_t data_len`, `const double *weights`, `size_t weights_len` | `double *out`; Weighted mean, in the unit of the data. | `moments::weighted_mean` |
-| `rm_stats_weighted_variance` / `rm_stats_weighted_variance_f32` | `const double *data`, `size_t data_len`, `const double *weights`, `size_t weights_len` | `double *out`; Weighted variance, in the squared unit of the data. | `moments::weighted_variance` |
-| `rm_stats_weighted_variance_frequency` / `rm_stats_weighted_variance_frequency_f32` | `const double *data`, `size_t data_len`, `const double *weights`, `size_t weights_len` | `double *out`; Frequency-weighted variance, in the squared unit of the data. | `moments::weighted_variance_frequency` |
-| `rm_stats_weighted_variance_reliability` / `rm_stats_weighted_variance_reliability_f32` | `const double *data`, `size_t data_len`, `const double *weights`, `size_t weights_len` | `double *out`; Reliability-weighted variance, in the squared unit of the data. | `moments::weighted_variance_reliability` |
-| `rm_stats_sort_values` / `rm_stats_sort_values_f32` | `double *data`, `size_t data_len` | `data in place`; Sort the values in place, ascending. | `order::sort_values` |
-| `rm_stats_median` / `rm_stats_median_f32` | `double *data`, `size_t data_len` | `double *out`; Median, in the unit of the data; sorts the data in place. | `order::median` |
-| `rm_stats_rank` / `rm_stats_rank_f32` | `const double *data`, `size_t data_len`, `int32_t method`, `size_t *order`, `size_t order_len`, `size_t out_len` | `double *out`; Ranks of the data; the order buffer and the output both hold one value per datum. | `order::rank` |
-| `rm_stats_trimmed_mean` / `rm_stats_trimmed_mean_f32` | `double *data`, `size_t data_len`, `double proportion` | `double *out`; Trimmed mean, in the unit of the data; sorts the data in place. | `location::trimmed_mean` |
-| `rm_stats_winsorized_mean` / `rm_stats_winsorized_mean_f32` | `double *data`, `size_t data_len`, `double proportion` | `double *out`; Winsorized mean, in the unit of the data; sorts the data in place. | `location::winsorized_mean` |
-| `rm_stats_hodges_lehmann` / `rm_stats_hodges_lehmann_f32` | `const double *data`, `size_t data_len`, `double *scratch`, `size_t scratch_len` | `double *out`; Hodges-Lehmann location, in the unit of the data. | `location::hodges_lehmann` |
-| `rm_stats_hodges_lehmann_shift` / `rm_stats_hodges_lehmann_shift_f32` | `const double *x`, `size_t x_len`, `const double *y`, `size_t y_len`, `double *scratch`, `size_t scratch_len` | `double *out`; Hodges-Lehmann shift of two samples, in the unit of the data. | `location::hodges_lehmann_shift` |
-| `rm_stats_quantile` / `rm_stats_quantile_f32` | `double *data`, `size_t data_len`, `double p`, `int32_t kind` | `double *out`; Quantile, in the unit of the data; sorts the data in place. | `quantile::quantile` |
-| `rm_stats_quantile_sorted` / `rm_stats_quantile_sorted_f32` | `const double *sorted`, `size_t sorted_len`, `double p`, `int32_t kind` | `double *out`; Quantile of sorted data, in the unit of the data. | `quantile::quantile_sorted` |
-| `rm_stats_iqr` / `rm_stats_iqr_f32` | `double *data`, `size_t data_len`, `int32_t kind` | `double *out`; Interquartile range, in the unit of the data; sorts the data in place. | `quantile::iqr` |
-| `rm_stats_weighted_quantile` / `rm_stats_weighted_quantile_f32` | `double *data`, `size_t data_len`, `double *weights`, `size_t weights_len`, `double p` | `double *out`; Weighted quantile, in the unit of the data; reorders both inputs. | `quantile::weighted_quantile` |
-| `rm_stats_weighted_quantile_sorted` / `rm_stats_weighted_quantile_sorted_f32` | `const double *sorted`, `size_t sorted_len`, `const double *weights`, `size_t weights_len`, `double p` | `double *out`; Weighted quantile of sorted data, in the unit of the data. | `quantile::weighted_quantile_sorted` |
-| `rm_stats_weighted_median` / `rm_stats_weighted_median_f32` | `double *data`, `size_t data_len`, `double *weights`, `size_t weights_len` | `double *out`; Weighted median, in the unit of the data; reorders both inputs. | `quantile::weighted_median` |
-| `rm_stats_mad` / `rm_stats_mad_f32` | `double *data`, `size_t data_len`, `double *scratch`, `size_t scratch_len` | `double *out`; Median absolute deviation, in the unit of the data; sorts the data in place. | `scale::mad` |
-| `rm_stats_mad_normal` / `rm_stats_mad_normal_f32` | `double *data`, `size_t data_len`, `double *scratch`, `size_t scratch_len` | `double *out`; Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place. | `scale::mad_normal` |
-| `rm_stats_sn` / `rm_stats_sn_f32` | `const double *data`, `size_t data_len`, `double *scratch`, `size_t scratch_len` | `double *out`; Sn scale, in the unit of the data. | `scale::sn` |
-| `rm_stats_qn` / `rm_stats_qn_f32` | `const double *data`, `size_t data_len`, `double *scratch`, `size_t scratch_len` | `double *out`; Qn scale, in the unit of the data. | `scale::qn` |
-| `rm_stats_wilcoxon` / `rm_stats_wilcoxon_f32` | `const double *data`, `size_t data_len`, `int32_t zero`, `int32_t alternative`, `int32_t method`, `int32_t continuity`, `double *scratch`, `size_t scratch_len` | `RmStatsTestResult *out`; Wilcoxon signed-rank statistic and p-value. | `wilcoxon::wilcoxon` |
+## Accuracy
 
-The three fixed helpers have no detail parameter:
+- What was compared: the results of the C library and the results of the Rust functions, for the test inputs of the library.
+- How: a test calls both and compares every bit of every result.
+- The largest error: 0. Every result bit equals the Rust result.
+- Exact tests can reject ties or counts beyond the exact range of the selected type.
 
-| C function | Arguments | Return | Rust boundary helper |
-|---|---|---|---|
-| `rm_stats_error_kind` | `int32_t code` | `int32_t` low 8 bits | `ricemath_descriptive_stats_capi::rm_stats_error_kind` |
-| `rm_stats_error_kind_name` | `int32_t code` | `const char *` kind name | `ricemath_descriptive_stats_capi::rm_stats_error_kind_name` |
-| `rm_stats_version` | `void` | `const char *` package version | `ricemath_descriptive_stats_capi::rm_stats_version` |
+## Release notes
 
-## Example
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
 
-[example.c](../capi/examples/example.c) makes five successful calls from different
-modules and one failing call. Each successful call checks its code before reading
-the output. The example uses `%.15g` for double results and `%.6g` for the float
-result (promoted explicitly to `double` for `printf`). The failing quantile call
-uses kind 9, outside the accepted 0 through 8 range; position 3 identifies `kind`.
+- The C library is in this repository. It has no release in a package registry.
+- Release 0.1.1 of the Rust crate has 36 statistics functions at the crate root and in their modules. The C library has the same functions.
+- Release 0.1.0 of the Rust crate gave the first functions: order, ranks, quantiles, moments, robust location and scale, tests and correlations.
 
-The following output is copied from a run; the gate compares both link modes
-with this block:
+## Help
 
-<!-- expected output of capi/examples/example.c -->
-```text
-mean_f32: 2.5
-quantile: 3.25
-trimmed_mean: 2.5
-mad: 1
-fisher_exact: 0.0303030303030303 0.00275945618522008
-error: code=1025 kind=1 name=invalid_input position=3 field=kind reason=is not a valid code
-```
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
+
+## Technical notes
+
+- Regenerate the header after an export change with `python3 -I tools/gen_capi.py`. Check it without writing with
+  `python3 -I tools/gen_capi.py --check`.
+- The package is not published (`publish = false`).
+- The gate builds and runs the larger program with both link modes, and runs every example of this page.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
