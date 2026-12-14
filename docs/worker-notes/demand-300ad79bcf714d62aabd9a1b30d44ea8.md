@@ -13,3 +13,4 @@ The no_std tests and doctests passed, including the README absolute-link contrac
 Documentation and the microcontroller target build passed. The full gate is in the Go checks; the focused Excel test and TypeScript checks remain green.
 The gate stopped in staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME under target/ so tools use a writable cache; this needs no repository configuration change.
 The gate rerun is using the writable target/cache directory. Prior build products are retained, so the repeat should reuse completed Rust builds.
+The rerun has passed the early gate checks and is replaying the cached Rust tests successfully. Continue through the Go cache check and remaining bindings.
