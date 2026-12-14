@@ -16,3 +16,4 @@ MATLAB generated-file checks and all three MISS_HIT checks passed. MEX and Octav
 Octave replay passed 6629 rows with zero differences, but the suite reported one failure elsewhere. I am running concise per-file results to locate the failure before making any correction.
 Focused Octave results pass docs (2/2), errors (6/6), page examples (2/2), API part1 (9/9), and package tests (2/2). I am checking the remaining shapes file to identify the suite discrepancy.
 Shapes passed 5/5, so every isolated MATLAB file passed, including replay in the earlier gate run. I started a full gate rerun with concise live output and failure context held only in memory to diagnose any recurrence.
+The diagnostic gate rerun has passed lint and standard Rust tests and reached no_std tests. The printed version mismatch is again the expected negative test, not a gate stop.
