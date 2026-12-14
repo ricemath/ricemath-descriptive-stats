@@ -17,3 +17,4 @@ The rerun has passed the early gate checks and is replaying the cached Rust test
 The rerun reached Go staticcheck again after all repeated Rust checks passed. Waiting to confirm the writable-cache workaround and finish the remaining gate stages.
 The writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. The gate is running Go race tests and benchmarks next.
 Go race tests are still running without reported failures. Continue waiting for the required gate; the source change remains the single Excel link assertion update.
+Go race tests and benchmarks passed. The gate is performing its cross-platform Go builds before proceeding to the C and WebAssembly bindings.
