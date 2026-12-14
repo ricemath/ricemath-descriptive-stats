@@ -24,3 +24,4 @@ The diagnostic run exposed a PATH issue: /usr/bin/node lacks TypeScript support,
 All seven Excel documentation/example tests passed, including the reported README criterion, and MATLAB error tests passed 6/6. The prior full run had one failure from the Node PATH selection; a final gate run preserves /usr/local/bin/node and uses system Git with writable caches.
 The final corrected-environment gate has passed Rust, Go, C, and WebAssembly checks and reached Python. No product or test edit is required by the focused failures reported in the task.
 The corrected-environment run passed Python source and wheel tests and entered Perl checks. I am waiting for the full gate result and will record it before stopping.
+Perl passed again, and MATLAB generated-file and lint checks passed. Octave tests are running with the intended Node executable and no failure has been reported so far.
