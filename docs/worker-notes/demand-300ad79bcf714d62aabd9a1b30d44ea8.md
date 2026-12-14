@@ -23,3 +23,4 @@ Wheel validation passed and Perl checks are progressing. I am continuing the com
 Perl and MATLAB generated-file/lint checks passed. The complete Octave suite is running again with the TypeScript-capable Node restored; I am waiting for its final result.
 The complete Octave suite finished with zero failures, including the Excel documentation checks it invokes. XLL cross compilation passed; clang-tidy/cppcheck and the final harness remain.
 XLL clang-tidy has reached the fourth and final source file without a reported failure. I am waiting for static analysis and the Wine UDF harness to finish, then I will record the gate result and final file status.
+XLL static analysis passed. The final Wine harness cannot start because wineserver tries to create its server directory under read-only /run/user/1000. XDG_RUNTIME_DIR did not redirect it; I am checking for a supported workspace runtime override.
