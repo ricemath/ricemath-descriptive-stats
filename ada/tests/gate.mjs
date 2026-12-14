@@ -21,7 +21,7 @@ test('without gprbuild every Ada step skips even if other tools exist', () => {
       chmodSync(path, 0o755);
     }
     const result = spawnSync('/bin/bash', ['-euc', `${section}\necho GATE GREEN`], {
-      env: { PATH: directory }, encoding: 'utf8', timeout: 1000,
+      env: { HOME: directory, PATH: directory }, encoding: 'utf8', timeout: 1000,
     });
     assert.ifError(result.error);
     assert.equal(result.status, 0, result.stdout + result.stderr);

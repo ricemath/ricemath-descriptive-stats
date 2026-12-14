@@ -324,23 +324,24 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 rm -rf "$tmp"
 
 step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)"
+node --test ada/tests/gate.mjs
 export RICEMATH_ADA_BUILD="$PWD/target/ada"
 if command -v gprbuild >/dev/null 2>&1; then
-  gprbuild -q -P ada/ricemath_descriptive_stats.gpr
+  gprbuild -q -j2 -P ada/ricemath_descriptive_stats.gpr
 else
   echo "SKIPPED: gprbuild"
 fi
-if command -v gnatformat >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
   gnatformat --check -P ada/ricemath_descriptive_stats.gpr
 else
   echo "SKIPPED: gnatformat"
 fi
-if command -v gnatcheck >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
   gnatcheck -q -P ada/ricemath_descriptive_stats.gpr -rules -from=ada/gnatcheck.rules
 else
   echo "SKIPPED: gnatcheck"
 fi
-if command -v gnatprove >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
   gnatprove -P ada/ricemath_descriptive_stats.gpr --level=2 -j2 --report=fail
 else
   echo "SKIPPED: gnatprove"
@@ -361,7 +362,7 @@ project Tests is
    end Compiler;
 end Tests;
 GPR
-  gprbuild -q -P "$RICEMATH_ADA_BUILD/tests.gpr"
+  gprbuild -q -j2 -p -P "$RICEMATH_ADA_BUILD/tests.gpr"
   "$RICEMATH_ADA_BUILD/tests-bin/run_tests"
 else
   echo "SKIPPED: aunit"
