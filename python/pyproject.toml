@@ -6,7 +6,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathstats"
 version = "0.1.1"
-description = "Descriptive statistics for Python: quantiles, moments, robust estimators, rank tests and correlations."
+description = "Find typical values, spread, percentiles, rank tests and correlations of your numbers in Python."
+keywords = ["statistics", "descriptive statistics", "quantile", "percentile", "median", "variance", "correlation", "rank test", "mann-whitney", "wilcoxon", "fisher exact", "robust statistics"]
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
@@ -14,13 +15,22 @@ readme = "README.md"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Information Analysis",
     "Topic :: Scientific/Engineering :: Mathematics",
     "Typing :: Typed",
 ]
