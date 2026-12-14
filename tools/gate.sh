@@ -225,6 +225,9 @@ print(f"crates.io package: ok, {len(paths)} files, archive {size} bytes")
 PY
 # package-check: end
 
+step "user pages: shared words and required content"
+python3 -I tools/check_pages.py --self-test
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
