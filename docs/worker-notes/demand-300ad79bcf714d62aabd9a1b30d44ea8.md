@@ -16,3 +16,4 @@ The gate rerun is using the writable target/cache directory. Prior build product
 The rerun has passed the early gate checks and is replaying the cached Rust tests successfully. Continue through the Go cache check and remaining bindings.
 The rerun reached Go staticcheck again after all repeated Rust checks passed. Waiting to confirm the writable-cache workaround and finish the remaining gate stages.
 The writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. The gate is running Go race tests and benchmarks next.
+Go race tests are still running without reported failures. Continue waiting for the required gate; the source change remains the single Excel link assertion update.
