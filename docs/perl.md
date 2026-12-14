@@ -1,180 +1,42 @@
-# Perl
+# Math::RiceMath::Stats, for Perl
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#vb)
 
-[Math::RiceMath::Stats](../perl/) is not on CPAN. The distribution exposes all
-36 statistical functions through the C library, each with a binary64 function
-and a binary32 `_f32` twin: 72 optional exports. Nothing is exported by default.
-The distribution is licensed MIT OR Apache-2.0.
+This library helps programs describe a set of numbers and compare two sets.
+It finds a typical value and shows how far values differ from one another.
+It can also check whether two measurements tend to rise together.
+Engineers, scientists and other people who work with measured numbers can use it.
+For example, a workshop can compare delivery times from two suppliers and find a typical wait.
+You give the numbers to a function, which is a named operation in your program.
+The function gives a result or tells you why it cannot give one.
 
-## Why this route
+This page covers the Perl module `Math::RiceMath::Stats`. It has all 36 functions. Each has a double-precision form and a single-precision form with the suffix `_f32`, so there are 72 optional exports. The module exports nothing by default. It is licensed MIT OR Apache-2.0.
 
-FFI::Platypus 2.x calls the existing C ABI without a compiled Perl extension.
-The Rust core computes the statistics; the Perl layer handles arrays, options,
-results and per-call errors. FFI::Platypus is the only runtime dependency.
-Tests use Test2::V0. The shared C library must be built separately and made
-available at runtime; it is not bundled in the Perl tarball.
+## Install
 
-## Setup
-
-Use Perl 5.20 or newer. Install FFI::Platypus 2.00 or newer and Test2::V0 with
-your Perl package manager. From the repository root:
+The module is not on CPAN. Build it from a checkout. It needs Perl 5.20 or newer, `FFI::Platypus` 2.00 or newer (the only runtime dependency) and, for the tests, `Test2::V0`. It runs on Linux and macOS, where the loader knows the shared-library names.
 
 ```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-descriptive-stats-capi
+git clone https://github.com/ricemath/ricemath-descriptive-stats.git
+cd ricemath-descriptive-stats
+cargo build --release -p ricemath-descriptive-stats-capi
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-The loader defaults to `target/release/libricemath_descriptive_stats_capi.so` relative to
-the checkout, or `libricemath_descriptive_stats_capi.dylib` on macOS. For an installed Perl
-distribution, or another C build, set `RICEMATH_STATS_LIB` to the shared library's
-absolute path before the first statistical call:
+The loader looks for `target/release/libricemath_descriptive_stats_capi.so` in the checkout, or the `.dylib` file on macOS. For another build or an installed module, set `RICEMATH_STATS_LIB` to the absolute path of the shared library before the first call.
 
 ```sh
 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" \
   perl -Iperl/lib perl/examples/example.pl
 ```
 
-To install the Perl distribution locally, run `perl Makefile.PL`, `make` and
-`make install` from `perl/`, with your normal local-install options. Keep the
-shared library installed separately and set the override above. Library loading
-is lazy: importing names alone does not load the C library. An unavailable
-library throws `Math::RiceMath::Stats::Error::LibraryNotFound` when first used;
-its message names the selected path and repository fallback. The current loader
-handles the Unix shared-library names above.
+To install the module for your user, run `perl Makefile.PL`, `make` and `make install` inside `perl/`. Install the shared library on its own and set the variable above. The library loads on the first call. If it is missing, the first call throws `Math::RiceMath::Stats::Error::LibraryNotFound`, and the message names the path that the loader tried.
 
-## API
+Import line: `use Math::RiceMath::Stats qw(mean mad);`. You can also call fully qualified names.
 
-Import selected names, for example `use Math::RiceMath::Stats qw(mean mad);`,
-or call fully qualified names. All arguments are required and positional.
-Samples, weights and workspace buffers are array references. A `table` is a
-flat array reference of four unsigned 64-bit counts in row order, such as
-`[1, 9, 11, 3]`, rather than an array of rows.
+## Quick start
 
-Input arrays are copied, so sorting operations preserve the caller's sample
-order. `sort_values` returns a sorted array reference. `rank` fills `order`
-and `out` in place and returns `out`; any extra tail of `out` is retained.
-`scratch` is caller-sized workspace and is updated in place. Allocate the
-stated capacity, for example `[(0) x (3 * @{$x})]` for Spearman correlation.
-Lengths and scalar output pointers of the C interface are omitted in Perl.
-
-The table lists every member of `@EXPORT_OK`. Both names in a row take the same
-arguments. The unsuffixed function uses binary64; `_f32` rounds floating inputs
-to binary32 and widens its binary32 results to Perl numbers. Counts, indices
-and option codes keep their integer C types. Tests return a hash reference
-with `statistic` and `p_value`; intervals return `lower` and `upper`.
-
-| Functions | Arguments | Result |
-|---|---|---|
-| `pearson_test` / `pearson_test_f32` | `x, y, alternative` | Pearson r and p-value hash |
-| `spearman_test` / `spearman_test_f32` | `x, y, alternative, scratch` | Spearman rho and p-value hash |
-| `pearson` / `pearson_f32` | `x, y` | Pearson r |
-| `spearman` / `spearman_f32` | `x, y, scratch` | Spearman rho |
-| `kendall_tau_b` / `kendall_tau_b_f32` | `x, y` | Kendall tau-b |
-| `kendall_tau_b_merge` / `kendall_tau_b_merge_f32` | `x, y, scratch` | Kendall tau-b by merge counting |
-| `fisher_exact` / `fisher_exact_f32` | `table, alternative` | Sample odds ratio and exact p-value hash |
-| `fisher_conditional_odds_ratio` / `fisher_conditional_odds_ratio_f32` | `table` | Conditional odds ratio |
-| `fisher_odds_ratio_interval` / `fisher_odds_ratio_interval_f32` | `table, confidence, alternative` | Odds ratio interval hash |
-| `mann_whitney` / `mann_whitney_f32` | `x, y, alternative, method, continuity, scratch` | U of x and p-value hash |
-| `mean` / `mean_f32` | `data` | Arithmetic mean |
-| `variance` / `variance_f32` | `data, bias` | Variance |
-| `skewness` / `skewness_f32` | `data, bias` | Skewness |
-| `kurtosis` / `kurtosis_f32` | `data, bias` | Excess kurtosis |
-| `weighted_mean` / `weighted_mean_f32` | `data, weights` | Weighted mean |
-| `weighted_variance` / `weighted_variance_f32` | `data, weights` | Biased weighted variance |
-| `weighted_variance_frequency` / `weighted_variance_frequency_f32` | `data, weights` | Frequency-weight corrected variance |
-| `weighted_variance_reliability` / `weighted_variance_reliability_f32` | `data, weights` | Reliability-weight corrected variance |
-| `sort_values` / `sort_values_f32` | `data` | Sorted array reference |
-| `median` / `median_f32` | `data` | Median |
-| `rank` / `rank_f32` | `data, method, order, out` | Rank array reference; fills both buffers |
-| `trimmed_mean` / `trimmed_mean_f32` | `data, proportion` | Trimmed mean |
-| `winsorized_mean` / `winsorized_mean_f32` | `data, proportion` | Winsorized mean |
-| `hodges_lehmann` / `hodges_lehmann_f32` | `data, scratch` | Hodges-Lehmann location |
-| `hodges_lehmann_shift` / `hodges_lehmann_shift_f32` | `x, y, scratch` | Hodges-Lehmann shift |
-| `quantile` / `quantile_f32` | `data, p, kind` | Sample quantile |
-| `quantile_sorted` / `quantile_sorted_f32` | `sorted, p, kind` | Quantile of ascending data |
-| `iqr` / `iqr_f32` | `data, kind` | Interquartile range |
-| `weighted_quantile` / `weighted_quantile_f32` | `data, weights, p` | Weighted quantile |
-| `weighted_quantile_sorted` / `weighted_quantile_sorted_f32` | `sorted, weights, p` | Weighted quantile of ascending data |
-| `weighted_median` / `weighted_median_f32` | `data, weights` | Weighted median |
-| `mad` / `mad_f32` | `data, scratch` | Raw median absolute deviation |
-| `mad_normal` / `mad_normal_f32` | `data, scratch` | Normal-consistent MAD |
-| `sn` / `sn_f32` | `data, scratch` | Sn scale |
-| `qn` / `qn_f32` | `data, scratch` | Qn scale |
-| `wilcoxon` / `wilcoxon_f32` | `data, zero, alternative, method, continuity, scratch` | T+ and p-value hash |
-
-Options use the [C API](c-api.md) codes:
-
-| Argument | Codes |
-|---|---|
-| `bias` | 0 biased, 1 corrected |
-| rank `method` | 0 average, 1 min, 2 max, 3 dense, 4 ordinal |
-| quantile `kind` | 0 through 8 select Hyndman-Fan types 1 through 9 |
-| `alternative` | 0 two-sided, 1 less, 2 greater |
-| test `method` | 0 exact, 1 asymptotic |
-| `continuity` | 0 false, 1 true |
-| Wilcoxon `zero` | 0 Wilcox, 1 Pratt, 2 Zsplit |
-
-For capacities, let n be the sample length, or length of x, and m the length of y.
-`rank` needs n entries each in `order` and `out`. Spearman and merge Kendall
-need 3n scratch entries; MAD needs n; Sn needs 2n; Qn needs n(n-1)/2;
-Hodges-Lehmann location needs n(n+1)/2 and shift needs nm. Mann-Whitney needs
-max(n+m, floor(nm/2)+1) for exact or n+m for asymptotic. Wilcoxon needs
-max(n, floor(r(r+1)/4)+1) for exact, where r is the number of ranked nonzero
-differences, or n for asymptotic. See the [specifications](../spec/) for exact
-method restrictions, size limits, units and algorithm costs.
-
-Data must be finite; paired samples and data/weights must have matching lengths.
-Weights must be nonnegative with positive sum. Quantile p lies in [0, 1], and
-cut proportions in [0, 1/2). Sorted APIs check ascending order. Exact rank tests
-can reject ties or sizes beyond the selected precision's count limit. There is
-no automatic method selection. Fisher sample odds ratios may be infinite or NaN
-at zero cells. Sn and Qn use asymptotic normal constants without small-sample
-corrections. Exact binary jump rules can differ from other libraries at quantile
-and trimming boundaries.
-
-## Errors
-
-Nonzero C status codes throw a `Math::RiceMath::Stats::Error` object. Branch
-with `->isa` or `->kind`, rather than matching explanation text. The subclasses
-are `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError` and
-`LibraryNotFound`, all under `Math::RiceMath::Stats::Error::`. The example below
-catches `InvalidInput` using `eval` and `->isa` and rethrows unexpected errors.
-
-For C errors, accessors are `status` (the full code), `kind`, `kind_name`,
-`position` (zero-based C argument position, or -1), `field` and `reason`.
-`expected`, `found`, `index`, `expected_value` and `found_value` are present only
-when the C detail marks them as set; otherwise their accessors return `undef`.
-The exception string includes the kind, field and reason. Each call has its own
-detail; there is no shared error state. `LibraryNotFound` carries a load message,
-not C numeric details. Perl argument count or array-shape errors use ordinary
-`croak` messages rather than C error objects.
-
-## Lint and tests
-
-Run the repository gate from its root with `bash tools/gate.sh`. Its Perl steps:
-
-- Compile every `.pm`, `.t`, `.pl` and `Makefile.PL` with `perl -c`, and check
-  module POD with `podchecker`.
-- Run `perlcritic --profile perl/.perlcriticrc` at severity 3 when installed.
-- Compare each file with `perltidy --profile=perl/.perltidyrc -st` when installed.
-- Build the release C library and Rust fixture results, then run
-  `prove -I perl/lib -r perl/t` with `RICEMATH_STATS_LIB` and
-  `RICEMATH_STATS_RESULTS` pointing at those outputs.
-
-The gate prints a skip reason when an optional linter or required Perl test
-module is unavailable. Lint exceptions use only
-`## no critic (Policy::Name) -- reason` on the smallest affected item.
-`20-docs.t` checks the example source, every output line and every export name.
-`21-dist.t` copies the distribution to a temporary directory outside the checkout,
-runs `perl Makefile.PL`, `make distcheck` and `make dist`, and checks the tarball.
-It skips with a reason when make is unavailable. It leaves no distribution build
-files in the checkout. No CPAN upload is part of these checks.
-
-## Example
-
-Run [perl/examples/example.pl](../perl/examples/example.pl) using the setup above.
-The following source and output are checked by `perl/t/20-docs.t`.
+This program gets results and catches an error. Its output follows it.
 
 ```perl
 package main;
@@ -215,3 +77,1344 @@ Pearson r: 1.00
 Fisher odds ratio: 0.030303; p-value: 0.002759
 caught: invalid_input (data)
 ```
+
+This program shows only the error handling:
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Stats qw(mean);
+
+my $ok = eval { mean( [] ); 1; };
+my $error = $@;
+if ( !$ok && ref $error && $error->isa('Math::RiceMath::Stats::Error::InvalidInput') ) {
+    printf "caught: %s (%s)\n", $error->kind_name, $error->field;
+}
+```
+
+```text
+caught: invalid_input (data)
+```
+
+## Functions
+
+All arguments are required and positional. Samples, weights and work space are array references. A `table` is a flat array reference of four counts in row order, such as `[1, 9, 11, 3]`. The module copies input arrays, so sorting functions keep the order of your array. Lengths and output pointers of the C interface do not appear in Perl.
+
+| Functions | Arguments | Result |
+|---|---|---|
+| [`pearson_test`](#pearson_test) / `pearson_test_f32` | `x, y, alternative` | Pearson r and p-value hash |
+| [`spearman_test`](#spearman_test) / `spearman_test_f32` | `x, y, alternative, scratch` | Spearman rho and p-value hash |
+| [`pearson`](#pearson) / `pearson_f32` | `x, y` | Pearson r |
+| [`spearman`](#spearman) / `spearman_f32` | `x, y, scratch` | Spearman rho |
+| [`kendall_tau_b`](#kendall_tau_b) / `kendall_tau_b_f32` | `x, y` | Kendall tau-b |
+| [`kendall_tau_b_merge`](#kendall_tau_b_merge) / `kendall_tau_b_merge_f32` | `x, y, scratch` | Kendall tau-b by merge counting |
+| [`fisher_exact`](#fisher_exact) / `fisher_exact_f32` | `table, alternative` | Sample odds ratio and exact p-value hash |
+| [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio) / `fisher_conditional_odds_ratio_f32` | `table` | Conditional odds ratio |
+| [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval) / `fisher_odds_ratio_interval_f32` | `table, confidence, alternative` | Odds ratio interval hash |
+| [`mann_whitney`](#mann_whitney) / `mann_whitney_f32` | `x, y, alternative, method, continuity, scratch` | U of x and p-value hash |
+| [`mean`](#mean) / `mean_f32` | `data` | Arithmetic mean |
+| [`variance`](#variance) / `variance_f32` | `data, bias` | Variance |
+| [`skewness`](#skewness) / `skewness_f32` | `data, bias` | Skewness |
+| [`kurtosis`](#kurtosis) / `kurtosis_f32` | `data, bias` | Excess kurtosis |
+| [`weighted_mean`](#weighted_mean) / `weighted_mean_f32` | `data, weights` | Weighted mean |
+| [`weighted_variance`](#weighted_variance) / `weighted_variance_f32` | `data, weights` | Biased weighted variance |
+| [`weighted_variance_frequency`](#weighted_variance_frequency) / `weighted_variance_frequency_f32` | `data, weights` | Frequency-weight corrected variance |
+| [`weighted_variance_reliability`](#weighted_variance_reliability) / `weighted_variance_reliability_f32` | `data, weights` | Reliability-weight corrected variance |
+| [`sort_values`](#sort_values) / `sort_values_f32` | `data` | Sorted array reference |
+| [`median`](#median) / `median_f32` | `data` | Median |
+| [`rank`](#rank) / `rank_f32` | `data, method, order, out` | Rank array reference; fills both buffers |
+| [`trimmed_mean`](#trimmed_mean) / `trimmed_mean_f32` | `data, proportion` | Trimmed mean |
+| [`winsorized_mean`](#winsorized_mean) / `winsorized_mean_f32` | `data, proportion` | Winsorized mean |
+| [`hodges_lehmann`](#hodges_lehmann) / `hodges_lehmann_f32` | `data, scratch` | Hodges-Lehmann location |
+| [`hodges_lehmann_shift`](#hodges_lehmann_shift) / `hodges_lehmann_shift_f32` | `x, y, scratch` | Hodges-Lehmann shift |
+| [`quantile`](#quantile) / `quantile_f32` | `data, p, kind` | Sample quantile |
+| [`quantile_sorted`](#quantile_sorted) / `quantile_sorted_f32` | `sorted, p, kind` | Quantile of ascending data |
+| [`iqr`](#iqr) / `iqr_f32` | `data, kind` | Interquartile range |
+| [`weighted_quantile`](#weighted_quantile) / `weighted_quantile_f32` | `data, weights, p` | Weighted quantile |
+| [`weighted_quantile_sorted`](#weighted_quantile_sorted) / `weighted_quantile_sorted_f32` | `sorted, weights, p` | Weighted quantile of ascending data |
+| [`weighted_median`](#weighted_median) / `weighted_median_f32` | `data, weights` | Weighted median |
+| [`mad`](#mad) / `mad_f32` | `data, scratch` | Raw median absolute deviation |
+| [`mad_normal`](#mad_normal) / `mad_normal_f32` | `data, scratch` | Normal-consistent MAD |
+| [`sn`](#sn) / `sn_f32` | `data, scratch` | Sn scale |
+| [`qn`](#qn) / `qn_f32` | `data, scratch` | Qn scale |
+| [`wilcoxon`](#wilcoxon) / `wilcoxon_f32` | `data, zero, alternative, method, continuity, scratch` | T+ and p-value hash |
+
+### Common input rules
+
+- Data values must be finite. A finite number is neither infinity nor NaN.
+- A data array must have fewer than 2^24 values for single precision and fewer than 2^53 values for double precision. Each function section gives its minimum length.
+- `n` is the number of data values. `U` is the unit of your data. Option inputs have no unit.
+- A scratch array is work space that the function may overwrite. Its length counts elements. Its first contents do not matter.
+- A broken rule gives an invalid-input error. Valid inputs with no finite result give a no-value error. The two Fisher odds results may be infinite or NaN without an error.
+
+, let n be the sample length, or length of x, and m the length of y.
+`rank` needs n entries each in `order` and `out`. Spearman and merge Kendall
+need 3n scratch entries; MAD needs n; Sn needs 2n; Qn needs n(n-1)/2;
+Hodges-Lehmann location needs n(n+1)/2 and shift needs nm. Mann-Whitney needs
+max(n+m, floor(nm/2)+1) for exact or n+m for asymptotic. Wilcoxon needs
+max(n, floor(r(r+1)/4)+1) for exact, where r is the number of ranked nonzero
+differences, or n for asymptotic. See the [specifications](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/spec/) for exact
+method restrictions, size limits, units and algorithm costs.
+
+Data must be finite; paired samples and data/weights must have matching lengths.
+Weights must be nonnegative with positive sum. Quantile p lies in [0, 1], and
+cut proportions in [0, 1/2). Sorted APIs check ascending order. Exact rank tests
+can reject ties or sizes beyond the selected precision's count limit. There is
+no automatic method selection. Fisher sample odds ratios may be infinite or NaN
+at zero cells. Sn and Qn use asymptotic normal constants without small-sample
+corrections. Exact binary jump rules can differ from other libraries at quantile
+and trimming boundaries.
+
+### `sort_values`
+
+**In plain words:** Put measurements in order from smallest to largest. Use this before you inspect a list or call a function that needs sorted values.
+
+**Call:** `use Math::RiceMath::Stats qw(sort_values);` then `sort_values( $data )`. For single precision, call `sort_values_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | zero or more finite values, subject to the common count limit |
+
+**Result:** An array reference with the sorted values. No value; it sorts `data` in place, with negative zero before positive zero.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(sort_values);
+my $sorted = sort_values( [ 9, 1, 5, 3, 7 ] );
+print "[", join( ' ', @{$sorted} ), "]\n";
+```
+
+```text
+[1 3 5 7 9]
+```
+
+
+**Method:** Check the input, then sort by the total order of floating-point values.
+
+### `median`
+
+**In plain words:** Find a typical middle value. Use this when a few very large or small measurements could distort an average.
+
+**Call:** `use Math::RiceMath::Stats qw(median);` then `median( $data )`. For single precision, call `median_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+
+**Result:** A Perl number. The median in U; it sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(median);
+my $result = median( [ 9, 1, 5, 3, 7 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+5
+```
+
+
+**Method:** Sort the data and select the middle value or the midpoint of the two middle values.
+
+### `rank`
+
+**In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
+
+**Call:** `use Math::RiceMath::Stats qw(rank);` then `rank( $data, $method, $order, $out )`. For single precision, call `rank_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `method` | integer code | none | unit-free `Average`, `Min`, `Max`, `Dense` or `Ordinal` | common input rules |
+| `order` | array ref | none | writable index storage, at least n elements | no unit |
+| `out` | array ref | none | writable rank storage, at least n elements | no unit |
+
+**Result:** The `out` array reference, filled with the ranks. No return value; `out[..n]` holds unit-free ranks starting at 1, and `order[..n]` holds sorted input positions. Data stay unchanged. Average shares the mean rank; Min and Max share the end ranks; Dense uses consecutive group ranks; Ordinal breaks ties by input position.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Either output buffer is too short. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(rank);
+my $data  = [ 9, 1, 5, 3, 7 ];
+my $order = [ (0) x @{$data} ];
+my $out   = [ (0) x @{$data} ];
+rank( $data, 0, $order, $out );
+print "[", join( ' ', @{$out} ), "]\n";
+```
+
+```text
+[5 1 3 2 4]
+```
+
+
+**Method:** Sort input positions and assign ranks to each group of equal values.
+
+### `quantile`
+
+**In plain words:** Find a value at a chosen point in a sorted sample. Use this for a delivery-time percentile or a lower or upper quartile.
+
+**Call:** `use Math::RiceMath::Stats qw(quantile);` then `quantile( $data, $p, $kind )`. For single precision, call `quantile_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `p` | number | none | a unit-free fraction | finite and in [0, 1] |
+| `kind` | integer code | none | a unit-free quantile rule, `Type1` through `Type9` | common input rules |
+
+**Result:** A Perl number. A quantile in U. It sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The probability is invalid. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(quantile);
+my $result = quantile( [ 9, 1, 5, 3, 7 ], 0.25, 6 );
+printf "%.6g\n", $result;
+```
+
+```text
+3
+```
+
+
+**Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### `quantile_sorted`
+
+**In plain words:** Find a percentile when your measurements are already in order. This avoids sorting them again.
+
+**Call:** `use Math::RiceMath::Stats qw(quantile_sorted);` then `quantile_sorted( $sorted, $p, $kind )`. For single precision, call `quantile_sorted_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sorted` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit. Values must be in increasing order |
+| `p` | number | none | a unit-free fraction | finite and in [0, 1] |
+| `kind` | integer code | none | a unit-free quantile rule, `Type1` through `Type9` | common input rules |
+
+**Result:** A Perl number. A quantile in U. The input stays unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The probability is invalid. The input is not in increasing order. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(quantile_sorted);
+my $result = quantile_sorted( [ 1, 3, 5, 7, 9 ], 0.25, 6 );
+printf "%.6g\n", $result;
+```
+
+```text
+3
+```
+
+
+**Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### `iqr`
+
+**In plain words:** Measure the width of the middle half of your measurements. Use this to describe spread when extreme values are a concern.
+
+**Call:** `use Math::RiceMath::Stats qw(iqr);` then `iqr( $data, $kind )`. For single precision, call `iqr_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `kind` | integer code | none | a unit-free quantile rule, `Type1` through `Type9` | common input rules |
+
+**Result:** A Perl number. The interquartile range in U; it sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(iqr);
+my $result = iqr( [ 9, 1, 5, 3, 7 ], 6 );
+printf "%.6g\n", $result;
+```
+
+```text
+4
+```
+
+
+**Method:** Subtract the lower quartile from the upper quartile using the chosen rule.
+
+### `weighted_quantile`
+
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**Call:** `use Math::RiceMath::Stats qw(weighted_quantile);` then `weighted_quantile( $data, $weights, $p )`. For single precision, call `weighted_quantile_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | array ref of numbers | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+| `p` | number | none | a unit-free fraction | finite and in [0, 1] |
+
+**Result:** A Perl number. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). A weight rule is broken. The probability is invalid. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(weighted_quantile);
+my $result = weighted_quantile( [ 9, 1, 5, 3, 7 ], [ 1, 2, 3, 4, 5 ], 0.5 );
+printf "%.6g\n", $result;
+```
+
+```text
+5
+```
+
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### `weighted_quantile_sorted`
+
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**Call:** `use Math::RiceMath::Stats qw(weighted_quantile_sorted);` then `weighted_quantile_sorted( $sorted, $weights, $p )`. For single precision, call `weighted_quantile_sorted_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sorted` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit. Values must be in increasing order |
+| `weights` | array ref of numbers | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+| `p` | number | none | a unit-free fraction | finite and in [0, 1] |
+
+**Result:** A Perl number. A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). A weight rule is broken. The probability is invalid. Values are not sorted. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(weighted_quantile_sorted);
+my $result = weighted_quantile_sorted( [ 1, 3, 5, 7, 9 ], [ 1, 2, 3, 4, 5 ], 0.5 );
+printf "%.6g\n", $result;
+```
+
+```text
+7
+```
+
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### `weighted_median`
+
+**In plain words:** Find a middle value when observations have different weights. Use this when some observations must count more than others.
+
+**Call:** `use Math::RiceMath::Stats qw(weighted_median);` then `weighted_median( $data, $weights )`. For single precision, call `weighted_median_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | array ref of numbers | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+
+**Result:** A Perl number. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). A weight rule is broken. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(weighted_median);
+my $result = weighted_median( [ 9, 1, 5, 3, 7 ], [ 1, 2, 3, 4, 5 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+5
+```
+
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction of one half.
+
+### `mean`
+
+**In plain words:** Find the average measurement. Use this to describe the overall level when all observations should count equally.
+
+**Call:** `use Math::RiceMath::Stats qw(mean);` then `mean( $data )`. For single precision, call `mean_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+
+**Result:** A Perl number. The arithmetic mean in U; data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(mean);
+my $result = mean( [ 9, 1, 5, 3, 7 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+5
+```
+
+
+**Method:** Sum with rounding compensation and correct the mean in a second pass.
+
+### `variance`
+
+**In plain words:** Measure how widely your measurements vary around their average. Use the corrected choice to estimate spread in a larger population.
+
+**Call:** `use Math::RiceMath::Stats qw(variance);` then `variance( $data, $bias )`. For single precision, call `variance_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 2 values are required |
+| `bias` | integer code | none | the unit-free choice `Biased` or `Corrected` | common input rules |
+
+**Result:** A Perl number. The variance in U squared; constant data give zero. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(variance);
+my $result = variance( [ 9, 1, 5, 3, 7 ], 1 );
+printf "%.6g\n", $result;
+```
+
+```text
+10
+```
+
+
+**Method:** Use corrected two-pass squared distances from the mean.
+
+### `skewness`
+
+**In plain words:** Check whether one side of your measurements stretches farther than the other. Use this to describe an uneven distribution.
+
+**Call:** `use Math::RiceMath::Stats qw(skewness);` then `skewness( $data, $bias )`. For single precision, call `skewness_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 3 values are required |
+| `bias` | integer code | none | the unit-free choice `Biased` or `Corrected` | common input rules |
+
+**Result:** A Perl number. Unit-free skewness; positive values indicate a longer upper side. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. Zero spread prevents this result. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(skewness);
+my $result = skewness( [ 9, 1, 5, 3, 7 ], 0 );
+printf "%.6g\n", $result;
+```
+
+```text
+0
+```
+
+
+**Method:** Use scaled third and second moments, with the selected bias adjustment.
+
+### `kurtosis`
+
+**In plain words:** Measure how strongly the tails of your measurements differ from a bell-shaped distribution. Use this to describe the influence of unusually distant values.
+
+**Call:** `use Math::RiceMath::Stats qw(kurtosis);` then `kurtosis( $data, $bias )`. For single precision, call `kurtosis_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 4 values are required |
+| `bias` | integer code | none | the unit-free choice `Biased` or `Corrected` | common input rules |
+
+**Result:** A Perl number. Unit-free excess kurtosis; a normal distribution has reference value zero. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. Zero spread prevents this result. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(kurtosis);
+my $result = kurtosis( [ 9, 1, 5, 3, 7 ], 1 );
+printf "%.6g\n", $result;
+```
+
+```text
+-1.2
+```
+
+
+**Method:** Use scaled fourth and second moments, with the selected bias adjustment.
+
+### `weighted_mean`
+
+**In plain words:** Find an average when observations have different weights. Use this when some measurements must contribute more than others.
+
+**Call:** `use Math::RiceMath::Stats qw(weighted_mean);` then `weighted_mean( $data, $weights )`. For single precision, call `weighted_mean_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | array ref of numbers | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+
+**Result:** A Perl number. The weighted mean in U. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. A weight rule is broken. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(weighted_mean);
+my $result = weighted_mean( [ 9, 1, 5, 3, 7 ], [ 1, 2, 3, 4, 5 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+4.86667
+```
+
+
+**Method:** Use compensated weighted sums and a second correction pass.
+
+### `weighted_variance`
+
+**In plain words:** Measure spread when observations have different weights. Use this to describe the supplied weighted data without a sample correction.
+
+**Call:** `use Math::RiceMath::Stats qw(weighted_variance);` then `weighted_variance( $data, $weights )`. For single precision, call `weighted_variance_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | array ref of numbers | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+
+**Result:** A Perl number. The weighted variance in U squared. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. A weight rule is broken. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(weighted_variance);
+my $result = weighted_variance( [ 9, 1, 5, 3, 7 ], [ 1, 2, 3, 4, 5 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+5.58222
+```
+
+
+**Method:** Divide the weighted squared distances from the weighted mean by the total weight.
+
+### `weighted_variance_frequency`
+
+**In plain words:** Estimate spread when weights describe how often observations occur. Use this for data collected as values and counts.
+
+**Call:** `use Math::RiceMath::Stats qw(weighted_variance_frequency);` then `weighted_variance_frequency( $data, $weights )`. For single precision, call `weighted_variance_frequency_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | array ref of numbers | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum. Real, noninteger weights are also accepted |
+
+**Result:** A Perl number. The weighted variance in U squared. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. A weight rule is broken. The total weight is at most one. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(weighted_variance_frequency);
+my $result = weighted_variance_frequency( [ 9, 1, 5, 3, 7 ], [ 1, 2, 3, 4, 5 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+5.98095
+```
+
+
+**Method:** Divide weighted squared distances by the total weight minus one.
+
+### `weighted_variance_reliability`
+
+**In plain words:** Estimate spread when weights describe the relative reliability of measurements. Use this when more reliable measurements have more influence.
+
+**Call:** `use Math::RiceMath::Stats qw(weighted_variance_reliability);` then `weighted_variance_reliability( $data, $weights )`. For single precision, call `weighted_variance_reliability_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | array ref of numbers | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+
+**Result:** A Perl number. The weighted variance in U squared. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. A weight rule is broken. The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(weighted_variance_reliability);
+my $result = weighted_variance_reliability( [ 9, 1, 5, 3, 7 ], [ 1, 2, 3, 4, 5 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+7.38824
+```
+
+
+**Method:** Adjust the weighted variance denominator using the sum of squared weights.
+
+### `trimmed_mean`
+
+**In plain words:** Find an average after removing the smallest and largest observations. Use this to reduce the effect of extreme values.
+
+**Call:** `use Math::RiceMath::Stats qw(trimmed_mean);` then `trimmed_mean( $data, $proportion )`. For single precision, call `trimmed_mean_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `proportion` | number | none | unit-free fraction to cut from each end | finite, at least 0 and below 0.5 |
+
+**Result:** A Perl number. A mean in U; it sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The cut proportion is invalid. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(trimmed_mean);
+my $result = trimmed_mean( [ 9, 1, 5, 3, 7 ], 0.2 );
+printf "%.6g\n", $result;
+```
+
+```text
+5
+```
+
+
+**Method:** Sort and remove the chosen count at each end before averaging.
+
+### `winsorized_mean`
+
+**In plain words:** Find an average after limiting the effect of the smallest and largest observations. Use this when you want to keep the observation count.
+
+**Call:** `use Math::RiceMath::Stats qw(winsorized_mean);` then `winsorized_mean( $data, $proportion )`. For single precision, call `winsorized_mean_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `proportion` | number | none | unit-free fraction to cut from each end | finite, at least 0 and below 0.5 |
+
+**Result:** A Perl number. A mean in U; it sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The cut proportion is invalid. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(winsorized_mean);
+my $result = winsorized_mean( [ 9, 1, 5, 3, 7 ], 0.2 );
+printf "%.6g\n", $result;
+```
+
+```text
+5
+```
+
+
+**Method:** Sort and replace each tail value by the nearest retained value before averaging.
+
+### `hodges_lehmann`
+
+**In plain words:** Find a typical value from the centres of pairs of observations. Use this as an alternative to the mean when extremes are a concern.
+
+**Call:** `use Math::RiceMath::Stats qw(hodges_lehmann);` then `hodges_lehmann( $data, $scratch )`. For single precision, call `hodges_lehmann_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `scratch` | array ref of numbers | U | writable storage in U | at least n * (n + 1) / 2 elements |
+
+**Result:** A Perl number. The median of all pair midpoints in U, including each value paired with itself; data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The pair count overflows or reaches the common count limit, or scratch is too short. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(hodges_lehmann);
+my $result = hodges_lehmann( [ 9, 1, 5, 3, 7 ], [ (0) x 15 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+5
+```
+
+
+**Method:** Build all pair midpoints in scratch and take their median.
+
+### `hodges_lehmann_shift`
+
+**In plain words:** Estimate how far one group lies above another. Use this to describe a difference in typical values with less influence from extremes.
+
+**Call:** `use Math::RiceMath::Stats qw(hodges_lehmann_shift);` then `hodges_lehmann_shift( $x, $y, $scratch )`. For single precision, call `hodges_lehmann_shift_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | U | nonempty finite samples in the same unit U, under the common count limit | common input rules |
+| `y` | array ref of numbers | U | nonempty finite samples in the same unit U, under the common count limit | common input rules |
+| `scratch` | array ref of numbers | U | writable storage in U | at least x.len() * y.len() elements |
+
+**Result:** A Perl number. The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The difference count overflows or reaches the common count limit, a difference is nonfinite, or scratch is too short. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(hodges_lehmann_shift);
+my $result = hodges_lehmann_shift( [ 9, 1, 5, 3, 7 ], [ 2, 4, 6, 8 ], [ (0) x 20 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+0
+```
+
+
+**Method:** Form all cross-sample differences and take their median.
+
+### `mad`
+
+**In plain words:** Measure a typical distance from the middle of your observations. Use this for spread when a few extreme values could dominate variance.
+
+**Call:** `use Math::RiceMath::Stats qw(mad);` then `mad( $data, $scratch )`. For single precision, call `mad_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `scratch` | array ref of numbers | U | writable storage in U | at least n elements |
+
+**Result:** A Perl number. A nonnegative spread in U. It sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The scratch size overflows or scratch is too short. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(mad);
+my $result = mad( [ 9, 1, 5, 3, 7 ], [ (0) x 5 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+2
+```
+
+
+**Method:** Take the median of absolute distances from the sample median.
+
+### `mad_normal`
+
+**In plain words:** Measure spread with less influence from extremes, on the standard-deviation scale of bell-shaped data. Use this when you want to compare that spread with a standard deviation.
+
+**Call:** `use Math::RiceMath::Stats qw(mad_normal);` then `mad_normal( $data, $scratch )`. For single precision, call `mad_normal_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least one finite value, subject to the common count limit |
+| `scratch` | array ref of numbers | U | writable storage in U | at least n elements |
+
+**Result:** A Perl number. A nonnegative spread in U. It sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The scratch size overflows or scratch is too short. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(mad_normal);
+my $result = mad_normal( [ 9, 1, 5, 3, 7 ], [ (0) x 5 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+2.9652
+```
+
+
+**Method:** Multiply the median absolute deviation by MAD_NORMAL.
+
+### `sn`
+
+**In plain words:** Measure spread from typical distances between observations. Use this when extreme values and an uneven distribution make distance from one centre less useful.
+
+**Call:** `use Math::RiceMath::Stats qw(sn);` then `sn( $data, $scratch )`. For single precision, call `sn_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least two finite value, subject to the common count limit |
+| `scratch` | array ref of numbers | U | writable storage in U | at least 2 * n elements |
+
+**Result:** A Perl number. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The scratch size overflows or scratch is too short. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(sn);
+my $result = sn( [ 9, 1, 5, 3, 7 ], [ (0) x 10 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+2.3852
+```
+
+
+**Method:** Take the lower median of the upper medians of pair distances and multiply by SN_NORMAL.
+
+### `qn`
+
+**In plain words:** Measure spread from the smaller distances between pairs of observations. Use this as another spread measure that resists extreme values.
+
+**Call:** `use Math::RiceMath::Stats qw(qn);` then `qn( $data, $scratch )`. For single precision, call `qn_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | values in U | at least two finite value, subject to the common count limit |
+| `scratch` | array ref of numbers | U | writable storage in U | at least n * (n - 1) / 2 elements |
+
+**Result:** A Perl number. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The scratch size overflows or scratch is too short. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(qn);
+my $result = qn( [ 9, 1, 5, 3, 7 ], [ (0) x 10 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+4.43829
+```
+
+
+**Method:** Select pair distance number h * (h - 1) / 2, with h = floor(n / 2) + 1, and multiply by QN_NORMAL.
+
+### `mann_whitney`
+
+**In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
+
+**Call:** `use Math::RiceMath::Stats qw(mann_whitney);` then `mann_whitney( $x, $y, $alternative, $method, $continuity, $scratch )`. For single precision, call `mann_whitney_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | U | nonempty finite independent samples in the same unit U, under the common count limit | common input rules |
+| `y` | array ref of numbers | U | nonempty finite independent samples in the same unit U, under the common count limit | common input rules |
+| `alternative` | integer code | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
+| `method` | integer code | none | the unit-free choice `Exact` or `Asymptotic` | common input rules |
+| `continuity` | integer code | none | a unit-free boolean, `true` or `false`, for the half-step correction | common input rules |
+| `scratch` | array ref of numbers | none | writable work space for pooled values in U and unit-free counts | at least m + n elements, where m and n are the two sample lengths; Exact also needs floor(m * n / 2) + 1 elements |
+
+**Result:** A hash reference. Keys: `statistic` (number; the test statistic, no unit) and `p_value` (number; a probability from 0 to 1, no unit). A `TestResult`: unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The pooled count is not exact, storage sizes overflow, or scratch is too short. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for f32 and 53 for f64. The approximation fails if rank variance is zero. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(mann_whitney);
+my $result = mann_whitney( [ 1.5, 2.5, 3.5, 6.5 ], [ 4.5, 5.5, 7.5, 8.5, 9.5 ], 0, 0, 0, [ (0) x 11 ] );
+printf "%.6g %.6g\n", $result->{statistic}, $result->{p_value};
+```
+
+```text
+2 0.0634921
+```
+
+
+**Method:** Sum pooled ranks of x, then use exact outcome counts or a tie-adjusted normal approximation.
+
+### `wilcoxon`
+
+**In plain words:** Check whether paired measurements tend to increase or decrease. Use this for before-and-after differences from the same subjects.
+
+**Call:** `use Math::RiceMath::Stats qw(wilcoxon);` then `wilcoxon( $data, $zero, $alternative, $method, $continuity, $scratch )`. For single precision, call `wilcoxon_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | finite paired differences in U, at least one, under the common count limit | common input rules |
+| `zero` | integer code | none | unit-free `Wilcox` drops zero differences, `Pratt` ranks then omits zeros, and `Zsplit` shares zero ranks equally between signs | common input rules |
+| `alternative` | integer code | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
+| `method` | integer code | none | the unit-free choice `Exact` or `Asymptotic` | common input rules |
+| `continuity` | integer code | none | a unit-free boolean, `true` or `false`, for the half-step correction | common input rules |
+| `scratch` | array ref of numbers | none | writable work space for magnitudes in U and unit-free counts | at least n elements; Exact also needs floor(r * (r + 1) / 4) + 1, where r excludes zeros for Wilcox only |
+
+**Result:** A hash reference. Keys: `statistic` (number; the test statistic, no unit) and `p_value` (number; a probability from 0 to 1, no unit). A `TestResult`: the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Scratch is too short or its size overflows. Exact rejects ranked zeros, equal absolute differences, or r at least 24 for f32 or 53 for f64. Wilcox fails if all differences are zero; the approximation fails if its variance is zero. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(wilcoxon);
+my $result = wilcoxon( [ 1.5, -0.5, 2.5, 3.5, -1.0, 4.5 ], 0, 0, 0, 0, [ (0) x 12 ] );
+printf "%.6g %.6g\n", $result->{statistic}, $result->{p_value};
+```
+
+```text
+18 0.15625
+```
+
+
+**Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
+
+### `fisher_exact`
+
+**In plain words:** Check whether two categories are associated in a table of counts. Use this to compare event rates in two groups, including small groups.
+
+**Call:** `use Math::RiceMath::Stats qw(fisher_exact);` then `fisher_exact( $table, $alternative )`. For single precision, call `fisher_exact_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | array ref of 4 counts | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
+| `alternative` | integer code | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
+
+**Result:** A hash reference. Keys: `statistic` (number; the test statistic, no unit) and `p_value` (number; a probability from 0 to 1, no unit). A TestResult with unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero.
+
+**Errors:** The table total overflows or exceeds its permitted range. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(fisher_exact);
+my $result = fisher_exact( [ 1, 9, 11, 3 ], 0 );
+printf "%.6g %.6g\n", $result->{statistic}, $result->{p_value};
+```
+
+```text
+0.030303 0.00275946
+```
+
+
+**Method:** Sum fixed-margin table probabilities in the requested tail; the two-sided test includes probabilities at most the observed probability times (1 + 1e-7).
+
+### `fisher_conditional_odds_ratio`
+
+**In plain words:** Estimate how much the odds differ between two groups while keeping the table totals fixed. Use this when you need the estimate that matches a conditional table analysis.
+
+**Call:** `use Math::RiceMath::Stats qw(fisher_conditional_odds_ratio);` then `fisher_conditional_odds_ratio( $table )`. For single precision, call `fisher_conditional_odds_ratio_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | array ref of 4 counts | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
+
+**Result:** A Perl number. A unit-free odds ratio; endpoint tables give zero or infinity, and a zero margin gives NaN.
+
+**Errors:** The table total overflows or exceeds its permitted range. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(fisher_conditional_odds_ratio);
+my $result = fisher_conditional_odds_ratio( [ 1, 9, 11, 3 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+0.0372091
+```
+
+
+**Method:** Search log odds until the conditional expected count equals the observed count.
+
+### `fisher_odds_ratio_interval`
+
+**In plain words:** Find bounds for the odds ratio between two groups. Use these bounds to show uncertainty in a table-based comparison.
+
+**Call:** `use Math::RiceMath::Stats qw(fisher_odds_ratio_interval);` then `fisher_odds_ratio_interval( $table, $confidence, $alternative )`. For single precision, call `fisher_odds_ratio_interval_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | array ref of 4 counts | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
+| `confidence` | number | none | unit-free confidence level | finite and strictly between 0 and 1 |
+| `alternative` | integer code | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
+
+**Result:** A hash reference. Keys: `lower` and `upper` (numbers; no unit). Lower and upper unit-free bounds; Less starts at zero, Greater ends at infinity, and a zero margin gives (0, infinity).
+
+**Errors:** The table total overflows or exceeds its permitted range. Confidence is invalid. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(fisher_odds_ratio_interval);
+my $result = fisher_odds_ratio_interval( [ 1, 9, 11, 3 ], 0.95, 0 );
+printf "%.6g %.6g\n", $result->{lower}, $result->{upper};
+```
+
+```text
+0.000636003 0.425866
+```
+
+
+**Method:** Invert inclusive fixed-margin probability tails by searching log odds.
+
+### `pearson`
+
+**In plain words:** Measure how closely two measurements follow a straight-line relation. Use this for paired values such as temperature and length.
+
+**Call:** `use Math::RiceMath::Stats qw(pearson);` then `pearson( $x, $y )`. For single precision, call `pearson_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `y` | array ref of numbers | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+
+**Result:** A Perl number. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Lengths differ, an input is constant, or the result is nonfinite. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(pearson);
+my $result = pearson( [ 1, 2, 3, 4, 5 ], [ 2, 4, 5, 4, 5 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+0.774597
+```
+
+
+**Method:** Use corrected sums of distances from the two means.
+
+### `pearson_test`
+
+**In plain words:** Check for evidence of a straight-line association between two measurements. Use this when you need a p-value as well as the strength of the relation.
+
+**Call:** `use Math::RiceMath::Stats qw(pearson_test);` then `pearson_test( $x, $y, $alternative )`. For single precision, call `pearson_test_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | U | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
+| `y` | array ref of numbers | U | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
+| `alternative` | integer code | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
+
+**Result:** A hash reference. Keys: `statistic` (number; the test statistic, no unit) and `p_value` (number; a probability from 0 to 1, no unit). A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Lengths differ, an input is constant, or the result is nonfinite. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(pearson_test);
+my $result = pearson_test( [ 1, 2, 3, 4, 5 ], [ 2, 4, 5, 4, 5 ], 0 );
+printf "%.6g %.6g\n", $result->{statistic}, $result->{p_value};
+```
+
+```text
+0.774597 0.124027
+```
+
+
+**Method:** Compute Pearson correlation and a Student-t tail probability with n - 2 degrees of freedom.
+
+### `spearman`
+
+**In plain words:** Measure whether larger values of one measurement tend to go with larger values of another. Use this when the relation can bend but keeps the same direction.
+
+**Call:** `use Math::RiceMath::Stats qw(spearman);` then `spearman( $x, $y, $scratch )`. For single precision, call `spearman_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `y` | array ref of numbers | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `scratch` | array ref of numbers | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
+
+**Result:** A Perl number. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(spearman);
+my $result = spearman( [ 1, 2, 3, 4, 5 ], [ 2, 4, 5, 4, 5 ], [ (0) x 15 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+0.737865
+```
+
+
+**Method:** Compute Pearson correlation of tie-averaged ranks.
+
+### `spearman_test`
+
+**In plain words:** Check for evidence that two measurements tend to move in the same direction. Use this when you need a p-value for a rank-based relation.
+
+**Call:** `use Math::RiceMath::Stats qw(spearman_test);` then `spearman_test( $x, $y, $alternative, $scratch )`. For single precision, call `spearman_test_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | U | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
+| `y` | array ref of numbers | U | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
+| `alternative` | integer code | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
+| `scratch` | array ref of numbers | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
+
+**Result:** A hash reference. Keys: `statistic` (number; the test statistic, no unit) and `p_value` (number; a probability from 0 to 1, no unit). A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(spearman_test);
+my $result = spearman_test( [ 1, 2, 3, 4, 5 ], [ 2, 4, 5, 4, 5 ], 0, [ (0) x 15 ] );
+printf "%.6g %.6g\n", $result->{statistic}, $result->{p_value};
+```
+
+```text
+0.737865 0.154619
+```
+
+
+**Method:** Compute Spearman correlation and an approximate Student-t tail probability with n - 2 degrees of freedom.
+
+### `kendall_tau_b`
+
+**In plain words:** Measure whether pairs agree about the ordering of two measurements. Use this when ties must be included in a rank comparison.
+
+**Call:** `use Math::RiceMath::Stats qw(kendall_tau_b);` then `kendall_tau_b( $x, $y )`. For single precision, call `kendall_tau_b_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `y` | array ref of numbers | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+
+**Result:** A Perl number. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the common count limit. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(kendall_tau_b);
+my $result = kendall_tau_b( [ 1, 2, 3, 4, 5 ], [ 2, 4, 5, 4, 5 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+0.67082
+```
+
+
+**Method:** Compare every pair and adjust agreement counts for ties.
+
+### `kendall_tau_b_merge`
+
+**In plain words:** Measure agreement in the ordering of two measurements for a larger sample. Use this when comparing every pair would take too long.
+
+**Call:** `use Math::RiceMath::Stats qw(kendall_tau_b_merge);` then `kendall_tau_b_merge( $x, $y, $scratch )`. For single precision, call `kendall_tau_b_merge_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `y` | array ref of numbers | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `scratch` | array ref of numbers | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
+
+**Result:** A Perl number. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the common count limit. Scratch is too short or its size overflows. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object for a broken input rule, and a `Math::RiceMath::Stats::Error::NoValue` object when valid inputs have no finite result. Correct the input that the `field` and `reason` accessors name.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(kendall_tau_b_merge);
+my $result = kendall_tau_b_merge( [ 1, 2, 3, 4, 5 ], [ 2, 4, 5, 4, 5 ], [ (0) x 15 ] );
+printf "%.6g\n", $result;
+```
+
+```text
+0.67082
+```
+
+
+**Method:** Sort paired values and count reversed pairs with merge sorting.
+
+Not in this language: isfinite isnan totalcmp from_number number from_f64 to_f64 abs min max floor mul_add sqrt exp ln ln_gamma erfc
+
+## Errors
+
+A failed call throws a `Math::RiceMath::Stats::Error` object. Catch it with `eval`, then test it with `->isa` or `->kind`. Do not match the explanation text. The subclasses are `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError` and `LibraryNotFound`, all under `Math::RiceMath::Stats::Error::`.
+
+- `status`: the full status code.
+- `kind` and `kind_name`: the class of the error, as a number and as text, such as `invalid_input`.
+- `position`: the zero-based position of the argument, or -1.
+- `field` and `reason`: the name of the input and the cause.
+- `expected`, `found`, `index`, `expected_value` and `found_value`: set only when the C detail has them; otherwise they return `undef`.
+
+The text of the exception holds the kind, the field and the reason. Each call has its own detail, so no error state is shared. `LibraryNotFound` has a load message and no numeric details. A wrong argument count or array shape throws an ordinary `croak` message, not an error object. The second Quick start program shows `eval` with `->isa`.
+
+## Number types
+
+All results are Perl numbers. A function without a suffix uses 64-bit binary floating point. A function with the suffix `_f32` rounds each floating input to 32-bit binary floating point and widens the result to a Perl number. Counts, indices and option codes are integers.
+
+Option codes:
+
+| Argument | Codes |
+|---|---|
+| `bias` | 0 biased, 1 corrected |
+| rank `method` | 0 average, 1 min, 2 max, 3 dense, 4 ordinal |
+| quantile `kind` | 0 through 8 select Hyndman-Fan types 1 through 9 |
+| `alternative` | 0 two-sided, 1 less, 2 greater |
+| test `method` | 0 exact, 1 asymptotic |
+| `continuity` | 0 false, 1 true |
+| Wilcoxon `zero` | 0 Wilcox, 1 Pratt, 2 Zsplit |
+
+## Accuracy
+
+The tests compared every result of the underlying library with a high-precision reference value. The largest error of all functions in the shared validation report is 1.12 times the unit of rounding of the number type, scaled for the case. The Perl module adds no arithmetic: the Perl tests replay the Rust results through the module and compare them.
+
+## Release notes
+
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
+
+- **Unreleased:** The Perl module is in this repository. It is not on CPAN. Build it from a checkout, as the Install section shows.
+- **Unreleased:** This page now has a plain-words section for every function. It lists inputs, units, limits, results and errors, with examples that the tests run.
+- **Rust 0.1.1 (2026-12-08):** The Perl module has the same 36 functions as this Rust release, with weighted percentiles, corrected weighted variances, the Hodges-Lehmann shift, correlation tests with p-values, a faster Kendall correlation and the conditional odds ratio with its interval.
+- **Rust 0.1.0 (2026-12-08):** First release of the functions. Sorting, ranks, quantiles, means, spread measures, group tests, Fisher tests and correlations.
+
+## Help
+
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
+
+## Technical notes
+
+FFI::Platypus 2.x calls the existing C ABI without a compiled Perl extension.
+The Rust core computes the statistics; the Perl layer handles arrays, options,
+results and per-call errors. FFI::Platypus is the only runtime dependency.
+Tests use Test2::V0. The shared C library must be built separately and made
+available at runtime; it is not bundled in the Perl tarball.
+
+Run the repository gate from its root with `bash tools/gate.sh`. Its Perl steps:
+
+- Compile every `.pm`, `.t`, `.pl` and `Makefile.PL` with `perl -c`, and check
+  module POD with `podchecker`.
+- Run `perlcritic --profile perl/.perlcriticrc` at severity 3 when installed.
+- Compare each file with `perltidy --profile=perl/.perltidyrc -st` when installed.
+- Build the release C library and Rust fixture results, then run
+  `prove -I perl/lib -r perl/t` with `RICEMATH_STATS_LIB` and
+  `RICEMATH_STATS_RESULTS` pointing at those outputs.
+
+The gate prints a skip reason when an optional linter or required Perl test
+module is unavailable. Lint exceptions use only
+`## no critic (Policy::Name) -- reason` on the smallest affected item.
+`20-docs.t` checks the example source, every output line and every export name.
+`21-dist.t` copies the distribution to a temporary directory outside the checkout,
+runs `perl Makefile.PL`, `make distcheck` and `make dist`, and checks the tarball.
+It skips with a reason when make is unavailable. It leaves no distribution build
+files in the checkout. No CPAN upload is part of these checks.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
