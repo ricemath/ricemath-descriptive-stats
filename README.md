@@ -19,6 +19,8 @@ The function gives a result or tells you why it cannot give one.
 
 ## Install
 
+For Perl, run `cpanm Math::RiceMath::Stats`. See [docs/perl.md](docs/perl.md) for the C library setup.
+
 Run this command in your project:
 
 ```sh

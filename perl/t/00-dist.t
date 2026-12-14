@@ -48,6 +48,27 @@ if ( -f $cargo_path ) {
     $perl_version =~ s/\Av//xms;
     is( $perl_version, $version, q{Perl version matches Cargo package} );
 }
+
+my $workflow_path = File::Spec->catfile( $dist, q{..}, q{.github}, q{workflows}, q{cpan.yml} );
+SKIP: {
+    skip 'repository checkout required', 9 if !-e File::Spec->catfile( $dist, q{..}, q{.git} );
+    ok( -f $workflow_path, q{CPAN workflow exists} );
+    open my $wf, q{<}, $workflow_path or croak "Cannot open $workflow_path: $!";
+    my $yaml = do { local $/ = undef; <$wf> };
+    close $wf or croak "Cannot close $workflow_path: $!";
+    like( $yaml, qr/^\s*tags:\s*\[\s*'v\*'\s*,\s*'perl-v\*'\s*\]/xms, q{Workflow triggers on v* and perl-v* tags} );
+    like( $yaml, qr/^\s*workflow_dispatch:/xms, q{Workflow has a manual trigger} );
+    like( $yaml, qr/ricemath-descriptive-stats-capi/xms, q{Workflow builds the C library} );
+    like( $yaml, qr/make\s+dist\b/xms, q{Workflow builds the tarball} );
+    like( $yaml, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-Stats-}xms, q{Workflow checks MetaCPAN for duplicates} );
+    like( $yaml, qr/environment:\s*cpan\b/xms, q{Workflow uses the cpan environment} );
+    like(
+        $yaml,
+        qr{if:\s*github\.event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github\.ref,\s*'refs/tags/v'\)\s*\|\|\s*startsWith\(github\.ref,\s*'refs/tags/perl-v'\)\)}xms,
+        q{Publish job runs on tag pushes only}
+    );
+    like( $yaml, qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/xms, q{Workflow uploads with cpan-upload} );
+}
 done_testing;
 
 1;
