@@ -16,3 +16,4 @@ The npm package example now passes. WebAssembly and Python package tests passed,
 The wheel and Perl checks passed. MATLAB generated-file and lint checks passed; the gate is running its MEX build and Octave tests next, followed by Excel XLL checks.
 The gate is still running the existing Octave checks. The focused README and complete Excel documentation suite remain green; I am waiting for the original gate to finish without altering its checks.
 The gate found one Octave test failure. I am rerunning the unchanged Octave suite with detailed output to identify its assertion before considering a scoped correction.
+Detailed Octave output identified an environment mistake: putting /usr/bin first selected Node without TypeScript support. I restored /usr/local/bin before /usr/bin, retaining system Git and writable caches. The README regression passes with this corrected PATH; I will rerun the full gate.
