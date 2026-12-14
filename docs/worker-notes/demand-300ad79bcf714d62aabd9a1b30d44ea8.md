@@ -6,3 +6,4 @@ The focused Node assertion now passes and git diff --check is clean. The full ga
 Excel TypeScript checking passes. The gate has passed Rust clippy and lint standard v1 and is progressing through C checks; no further source changes are needed so far.
 C, JavaScript, Python, and shell lint checks pass. The gate is now compiling and running the Rust tests; the change remains limited to the URL assertion and this required work record.
 The gate is still compiling the Rust integration tests with two build jobs; no failures have appeared. Waiting for the build before running the complete Excel documentation suite against its WebAssembly artifact.
+The Rust test build completed; core, oracle, and documentation example tests are passing. The gate is continuing, with no reported failure.
