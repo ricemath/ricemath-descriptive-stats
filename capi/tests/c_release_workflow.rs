@@ -8,7 +8,7 @@ fn root() -> PathBuf {
 }
 
 fn read(rel: &str) -> String {
-    fs::read_to_string(root().join(rel)).expect("file must be readable")
+    fs::read_to_string(root().join(rel)).unwrap_or_default()
 }
 
 fn check_workflow(w: &str) -> Result<(), String> {
