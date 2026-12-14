@@ -197,6 +197,17 @@ the original order. Wilcoxon returns statistic and p_value.
     qn / qn_f32 (data, scratch): Qn scale; scratch: n*(n-1)/2.
     wilcoxon / wilcoxon_f32 (data, zero, alternative, method, continuity, scratch): Signed-rank statistic and p-value; scratch: n for asymptotic, more for exact.
 
+=head1 NATIVE LIBRARY
+
+Set RICEMATH_STATS_LIB to a shared library file to select it directly.
+A missing override raises LibraryNotFound without a fallback search.
+Otherwise, the loader checks Alien::RiceMath, installed distribution share
+folders, FFI::CheckLib, system library paths, and the repository release folder.
+The Alien and CheckLib modules are optional.
+Linux uses .so files. macOS uses .dylib files. Windows uses .dll files.
+Get prebuilt archives from
+L<https://github.com/ricemath/ricemath-descriptive-stats/releases>.
+
 =head1 ERRORS
 
 Nonzero C codes throw a L<Math::RiceMath::Stats::Error> subclass with that
