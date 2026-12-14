@@ -51,10 +51,10 @@ test("the sections are present and in order", () => {
   assert.deepEqual(headings(readme), SECTIONS);
 });
 
-test("every link starts with https://", () => {
+test("every link starts with https:// or is a # link inside the page", () => {
   const targets = linkTargets(readme);
   assert.ok(targets.length > 0, "the README has no link");
-  assert.deepEqual(targets.filter((target) => !target.startsWith("https://")), []);
+  assert.deepEqual(targets.filter((target) => !target.startsWith("https://") && !target.startsWith("#")), []);
 });
 
 test("no line names ricemath-descriptive-stats-rust", () => {
