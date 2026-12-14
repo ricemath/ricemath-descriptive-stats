@@ -7,3 +7,4 @@ Excel TypeScript checking passes. The gate has passed Rust clippy and lint stand
 C, JavaScript, Python, and shell lint checks pass. The gate is now compiling and running the Rust tests; the change remains limited to the URL assertion and this required work record.
 The gate is still compiling the Rust integration tests with two build jobs; no failures have appeared. Waiting for the build before running the complete Excel documentation suite against its WebAssembly artifact.
 The Rust test build completed; core, oracle, and documentation example tests are passing. The gate is continuing, with no reported failure.
+The standard Rust tests, doctests, and validation report checks passed. The gate is now checking no_std mode; no implementation change was required.
