@@ -1,18 +1,43 @@
-# stats
+# ricemath-descriptive-stats, for Go
 
-[![Go Reference](https://pkg.go.dev/badge/ricemath.com/descriptive-stats.svg)](https://pkg.go.dev/ricemath.com/descriptive-stats)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#vb)
 
-Package `stats` calculates order statistics, quantiles, moments, robust location and scale, rank tests, Fisher exact tests and correlation coefficients for `float32` and `float64`. It is a port of the Rust crate of this repository.
+This library helps programs describe a set of numbers and compare two sets.
+It finds a typical value and shows how far values differ from one another.
+It can also check whether two measurements tend to rise together.
+Engineers, scientists and other people who work with measured numbers can use it.
+For example, a workshop can compare delivery times from two suppliers and find a typical wait.
+You give the numbers to a function, which is a named operation in your program.
+The function gives a result or tells you why it cannot give one.
+
+This page covers the Go package `stats`. It works with `float32` and `float64` values, and it is a port of the Rust crate of this repository.
 
 ## Install
 
+Go is not released yet, so `go get` does not work. Build the package from a checkout. The module needs Go 1.24 or later. It uses the standard library only, so it needs no cgo and no other module. It builds on every platform that Go supports.
+
 ```sh
-go get ricemath.com/descriptive-stats@latest
+git clone https://github.com/ricemath/ricemath-descriptive-stats.git
+cd ricemath-descriptive-stats/go
+go build ./...
 ```
 
-The module needs Go 1.24 or later. It uses the standard library only. It needs no cgo and no other module.
+To use the package in your own program, add these two lines to the `go.mod` of your program. Replace the path with the path of your checkout.
 
-## Example
+```text
+require ricemath.com/descriptive-stats v0.0.0
+replace ricemath.com/descriptive-stats => /path/to/ricemath-descriptive-stats/go
+```
+
+Import line:
+
+```text
+import stats "ricemath.com/descriptive-stats"
+```
+
+## Quick start
+
+This program finds a correlation and its p-value for two samples. A correlation is a number that shows how two measurements vary together.
 
 ```go
 package main
@@ -51,82 +76,1418 @@ func main() {
 r=0.5002030369 p=0.004879784849
 ```
 
+This program shows an error. `Mean` of an empty slice fails, and the program tests the error three ways.
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+
+	stats "ricemath.com/descriptive-stats"
+)
+
+func main() {
+	_, err := stats.Mean([]float64{})
+	var bad *stats.InvalidInputError
+	if errors.As(err, &bad) {
+		fmt.Println("argument:", bad.Name)
+		fmt.Println("reason:", bad.Reason)
+	}
+	fmt.Println("invalid input:", errors.Is(err, stats.ErrInvalidInput))
+	fmt.Println("no value:", errors.Is(err, stats.ErrNoValue))
+	fmt.Println("text:", err)
+}
+```
+
+```text
+argument: data
+reason: has too few values
+invalid input: true
+no value: false
+text: invalid input data: has too few values
+```
+
 ## Functions
 
-| Go function | Result and behaviour |
-|---|---|
-| `SortValues` | U; sorts in place, empty input allowed |
-| `Median` | U; sorts in place |
-| `Rank` | 1; writes out, needs n order indexes and n output values |
-| `Quantile` | U; sorts in place, types 1–9 |
-| `QuantileSorted` | U; checks ascending input |
-| `Iqr` | U; sorts in place |
-| `WeightedQuantile` | U; sorts data and weights together |
-| `WeightedQuantileSorted` | U; checks ascending input |
-| `WeightedMedian` | U; weighted quantile at 1/2, sorts both slices |
-| `Mean` | U; corrected two-pass mean |
-| `Variance` | U²; biased or corrected |
-| `Skewness` | 1; biased or corrected |
-| `Kurtosis` | 1; excess kurtosis, biased or corrected |
-| `WeightedMean` | U; nonnegative weights with positive finite sum |
-| `WeightedVariance` | U²; denominator W = sum of weights |
-| `WeightedVarianceFrequency` | U²; denominator W − 1 |
-| `WeightedVarianceReliability` | U²; denominator W − sum(w²)/W |
-| `TrimmedMean` | U; sorts in place, cut proportion in [0, 1/2) |
-| `WinsorizedMean` | U; sorts in place, replaces tails for calculation |
-| `HodgesLehmann` | U; Walsh median, scratch n(n+1)/2 |
-| `HodgesLehmannShift` | U; median of x−y, scratch len(x)*len(y) |
-| `Mad` | U; sorts data, scratch n |
-| `MadNormal` | U; normal-consistent MAD, sorts data, scratch n |
-| `Sn` | U; scratch 2n, asymptotic constant |
-| `Qn` | U; scratch n(n−1)/2, asymptotic constant |
-| `MannWhitney` | 1; U of x and p-value |
-| `Wilcoxon` | 1; positive rank sum T+ and p-value |
-| `FisherExact` | 1; sample odds ratio and p-value of a 2×2 uint64 table |
-| `FisherConditionalOddsRatio` | 1; conditional odds estimate |
-| `FisherOddsRatioInterval` | 1; conditional odds confidence bounds |
-| `Pearson` | 1; coefficient |
-| `PearsonTest` | 1; coefficient and Student-t p-value |
-| `Spearman` | 1; coefficient, scratch 3n |
-| `SpearmanTest` | 1; coefficient and asymptotic Student-t p-value, scratch 3n |
-| `KendallTauB` | 1; quadratic pair counting |
-| `KendallTauBMerge` | 1; O(n log n), scratch 3n |
-| `Float` | Float type set; Rust trait operations are internal Go helpers |
-| `error` | Go error interface |
-| `MadNormalConstant` | Normal MAD multiplier |
-| `SnNormalConstant` | Asymptotic Sn multiplier |
-| `QnNormalConstant` | Asymptotic Qn multiplier |
+Each name in the index links to its section. Every function takes slices of `float32` or `float64` and returns a value of the same type, with an `error` as the last result.
 
-| Type or item | Meaning |
+| Function | What it gives |
 |---|---|
-| `Float` | Type set `~float32 \| ~float64` |
-| `TestResult[T]` | Result of a test: `Statistic` and `PValue` |
-| `QuantileType` | Hyndman-Fan quantile type, `QuantileTypeType1` to `QuantileTypeType9` |
-| `Bias` | `BiasBiased` or `BiasCorrected` |
-| `TieMethod` | Rank tie handling |
-| `Alternative` | `AlternativeTwoSided`, `AlternativeLess`, `AlternativeGreater` |
-| `Method` | `MethodExact` or `MethodAsymptotic` |
-| `ZeroMethod` | Wilcoxon zero handling |
-| `InvalidInputError`, `NoValueError` | Error types |
-| `Version` | Library version string |
+| [`SortValues`](#sortvalues) |  |
+| [`Median`](#median) |  |
+| [`Rank`](#rank) |  |
+| [`Quantile`](#quantile) |  |
+| [`QuantileSorted`](#quantilesorted) |  |
+| [`Iqr`](#iqr) |  |
+| [`WeightedQuantile`](#weightedquantile) |  |
+| [`WeightedQuantileSorted`](#weightedquantilesorted) |  |
+| [`WeightedMedian`](#weightedmedian) |  |
+| [`Mean`](#mean) |  |
+| [`Variance`](#variance) |  |
+| [`Skewness`](#skewness) |  |
+| [`Kurtosis`](#kurtosis) |  |
+| [`WeightedMean`](#weightedmean) |  |
+| [`WeightedVariance`](#weightedvariance) |  |
+| [`WeightedVarianceFrequency`](#weightedvariancefrequency) |  |
+| [`WeightedVarianceReliability`](#weightedvariancereliability) |  |
+| [`TrimmedMean`](#trimmedmean) |  |
+| [`WinsorizedMean`](#winsorizedmean) |  |
+| [`HodgesLehmann`](#hodgeslehmann) |  |
+| [`HodgesLehmannShift`](#hodgeslehmannshift) |  |
+| [`Mad`](#mad) |  |
+| [`MadNormal`](#madnormal) |  |
+| [`Sn`](#sn) |  |
+| [`Qn`](#qn) |  |
+| [`MannWhitney`](#mannwhitney) |  |
+| [`Wilcoxon`](#wilcoxon) |  |
+| [`FisherExact`](#fisherexact) |  |
+| [`FisherConditionalOddsRatio`](#fisherconditionaloddsratio) |  |
+| [`FisherOddsRatioInterval`](#fisheroddsratiointerval) |  |
+| [`Pearson`](#pearson) |  |
+| [`PearsonTest`](#pearsontest) |  |
+| [`Spearman`](#spearman) |  |
+| [`SpearmanTest`](#spearmantest) |  |
+| [`KendallTauB`](#kendalltaub) |  |
+| [`KendallTauBMerge`](#kendalltaubmerge) |  |
+
+### Common input rules
+
+- Data values must be finite. A finite number is neither infinity nor NaN.
+- A data array must have fewer than 2^24 values for single precision and fewer than 2^53 values for double precision. Each function section gives its minimum length.
+- `n` is the number of data values. `U` is the unit of your data. Option inputs have no unit.
+- A scratch array is work space that the function may overwrite. Its length counts elements. Its first contents do not matter.
+- A broken rule gives an invalid-input error. Valid inputs with no finite result give a no-value error. The two Fisher odds results may be infinite or NaN without an error.
+
+### `SortValues`
+
+**In plain words:** Put measurements in order from smallest to largest. Use this before you inspect a list or call a function that needs sorted values.
+
+**Call:** `func SortValues[T Float](data []T) error`. For single precision, pass `float32` slices.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | zero or more finite values, subject to the common count limit |
+
+
+**Result:** No value except the error. No value; it sorts `data` in place, with negative zero before positive zero.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+data := []float64{9, 1, 5, 3, 7}
+if err := stats.SortValues(data); err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Println(data)
+```
+
+```text
+[1 3 5 7 9]
+```
+
+
+**Method:** Check the input, then sort by the total order of floating-point values.
+
+### `Median`
+
+**In plain words:** Find a typical middle value. Use this when a few very large or small measurements could distort an average.
+
+**Call:** `func Median[T Float](data []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The median in U; it sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Median([]float64{9, 1, 5, 3, 7})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+5
+```
+
+
+**Method:** Sort the data and select the middle value or the midpoint of the two middle values.
+
+### `Rank`
+
+**In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
+
+**Call:** `func Rank[T Float](data []T, method TieMethod, order []int, out []T) error`. For single precision, pass `float32` slices.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `method` | `TieMethod` | none | unit-free `TieMethodAverage`, `Min`, `Max`, `Dense` or `Ordinal` | common input rules |
+| `order` | `[]int` | none | writable index storage, at least n elements | no unit |
+| `out` | `[]T` | none | writable rank storage, at least n elements | no unit |
+
+
+**Result:** No value except the error. No return value; `out[..n]` holds unit-free ranks starting at 1, and `order[..n]` holds sorted input positions. Data stay unchanged. Average shares the mean rank; Min and Max share the end ranks; Dense uses consecutive group ranks; Ordinal breaks ties by input position.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Either output buffer is too short. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+data := []float64{9, 1, 5, 3, 7}
+order := make([]int, len(data))
+out := make([]float64, len(data))
+err := stats.Rank(data, stats.TieMethodAverage, order, out)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Println(out)
+```
+
+```text
+[5 1 3 2 4]
+```
+
+
+**Method:** Sort input positions and assign ranks to each group of equal values.
+
+### `Quantile`
+
+**In plain words:** Find a value at a chosen point in a sorted sample. Use this for a delivery-time percentile or a lower or upper quartile.
+
+**Call:** `func Quantile[T Float](data []T, p T, kind QuantileType) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
+| `kind` | `QuantileType` | none | a unit-free quantile rule, `Type1` through `Type9` | common input rules |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A quantile in U. It sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The probability is invalid. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Quantile([]float64{9, 1, 5, 3, 7}, 0.25, stats.QuantileTypeType7)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+3
+```
+
+
+**Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### `QuantileSorted`
+
+**In plain words:** Find a percentile when your measurements are already in order. This avoids sorting them again.
+
+**Call:** `func QuantileSorted[T Float](sorted []T, p T, kind QuantileType) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sorted` | `[]T` | U | values in U | at least one finite value, subject to the common count limit. Values must be in increasing order |
+| `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
+| `kind` | `QuantileType` | none | a unit-free quantile rule, `Type1` through `Type9` | common input rules |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A quantile in U. The input stays unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The probability is invalid. The input is not in increasing order. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.QuantileSorted([]float64{1, 3, 5, 7, 9}, 0.25, stats.QuantileTypeType7)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+3
+```
+
+
+**Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### `Iqr`
+
+**In plain words:** Measure the width of the middle half of your measurements. Use this to describe spread when extreme values are a concern.
+
+**Call:** `func Iqr[T Float](data []T, kind QuantileType) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `kind` | `QuantileType` | none | a unit-free quantile rule, `Type1` through `Type9` | common input rules |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The interquartile range in U; it sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Iqr([]float64{9, 1, 5, 3, 7}, stats.QuantileTypeType7)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+4
+```
+
+
+**Method:** Subtract the lower quartile from the upper quartile using the chosen rule.
+
+### `WeightedQuantile`
+
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**Call:** `func WeightedQuantile[T Float](data []T, weights []T, p T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+| `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). A weight rule is broken. The probability is invalid. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.WeightedQuantile([]float64{9, 1, 5, 3, 7}, []float64{1, 2, 3, 4, 5}, 0.5)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+5
+```
+
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### `WeightedQuantileSorted`
+
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**Call:** `func WeightedQuantileSorted[T Float](sorted []T, weights []T, p T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sorted` | `[]T` | U | values in U | at least one finite value, subject to the common count limit. Values must be in increasing order |
+| `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+| `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). A weight rule is broken. The probability is invalid. Values are not sorted. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.WeightedQuantileSorted([]float64{1, 3, 5, 7, 9}, []float64{1, 2, 3, 4, 5}, 0.5)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+7
+```
+
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### `WeightedMedian`
+
+**In plain words:** Find a middle value when observations have different weights. Use this when some observations must count more than others.
+
+**Call:** `func WeightedMedian[T Float](data []T, weights []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). A weight rule is broken. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.WeightedMedian([]float64{9, 1, 5, 3, 7}, []float64{1, 2, 3, 4, 5})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+5
+```
+
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction of one half.
+
+### `Mean`
+
+**In plain words:** Find the average measurement. Use this to describe the overall level when all observations should count equally.
+
+**Call:** `func Mean[T Float](data []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The arithmetic mean in U; data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Mean([]float64{9, 1, 5, 3, 7})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+5
+```
+
+
+**Method:** Sum with rounding compensation and correct the mean in a second pass.
+
+### `Variance`
+
+**In plain words:** Measure how widely your measurements vary around their average. Use the corrected choice to estimate spread in a larger population.
+
+**Call:** `func Variance[T Float](data []T, bias Bias) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 2 values are required |
+| `bias` | `Bias` | none | the unit-free choice `Biased` or `Corrected` | common input rules |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The variance in U squared; constant data give zero. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Variance([]float64{9, 1, 5, 3, 7}, stats.BiasCorrected)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+10
+```
+
+
+**Method:** Use corrected two-pass squared distances from the mean.
+
+### `Skewness`
+
+**In plain words:** Check whether one side of your measurements stretches farther than the other. Use this to describe an uneven distribution.
+
+**Call:** `func Skewness[T Float](data []T, bias Bias) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 3 values are required |
+| `bias` | `Bias` | none | the unit-free choice `Biased` or `Corrected` | common input rules |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. Unit-free skewness; positive values indicate a longer upper side. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. Zero spread prevents this result. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Skewness([]float64{9, 1, 5, 3, 7}, stats.BiasBiased)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+0
+```
+
+
+**Method:** Use scaled third and second moments, with the selected bias adjustment.
+
+### `Kurtosis`
+
+**In plain words:** Measure how strongly the tails of your measurements differ from a bell-shaped distribution. Use this to describe the influence of unusually distant values.
+
+**Call:** `func Kurtosis[T Float](data []T, bias Bias) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 4 values are required |
+| `bias` | `Bias` | none | the unit-free choice `Biased` or `Corrected` | common input rules |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. Unit-free excess kurtosis; a normal distribution has reference value zero. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. Zero spread prevents this result. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Kurtosis([]float64{9, 1, 5, 3, 7}, stats.BiasCorrected)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+-1.2
+```
+
+
+**Method:** Use scaled fourth and second moments, with the selected bias adjustment.
+
+### `WeightedMean`
+
+**In plain words:** Find an average when observations have different weights. Use this when some measurements must contribute more than others.
+
+**Call:** `func WeightedMean[T Float](data, weights []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The weighted mean in U. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. A weight rule is broken. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.WeightedMean([]float64{9, 1, 5, 3, 7}, []float64{1, 2, 3, 4, 5})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+4.86667
+```
+
+
+**Method:** Use compensated weighted sums and a second correction pass.
+
+### `WeightedVariance`
+
+**In plain words:** Measure spread when observations have different weights. Use this to describe the supplied weighted data without a sample correction.
+
+**Call:** `func WeightedVariance[T Float](data, weights []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The weighted variance in U squared. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. A weight rule is broken. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.WeightedVariance([]float64{9, 1, 5, 3, 7}, []float64{1, 2, 3, 4, 5})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+5.58222
+```
+
+
+**Method:** Divide the weighted squared distances from the weighted mean by the total weight.
+
+### `WeightedVarianceFrequency`
+
+**In plain words:** Estimate spread when weights describe how often observations occur. Use this for data collected as values and counts.
+
+**Call:** `func WeightedVarianceFrequency[T Float](data, weights []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum. Real, noninteger weights are also accepted |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The weighted variance in U squared. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. A weight rule is broken. The total weight is at most one. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.WeightedVarianceFrequency([]float64{9, 1, 5, 3, 7}, []float64{1, 2, 3, 4, 5})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+5.98095
+```
+
+
+**Method:** Divide weighted squared distances by the total weight minus one.
+
+### `WeightedVarianceReliability`
+
+**In plain words:** Estimate spread when weights describe the relative reliability of measurements. Use this when more reliable measurements have more influence.
+
+**Call:** `func WeightedVarianceReliability[T Float](data, weights []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | `[]T` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The weighted variance in U squared. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. A weight rule is broken. The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.WeightedVarianceReliability([]float64{9, 1, 5, 3, 7}, []float64{1, 2, 3, 4, 5})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+7.38824
+```
+
+
+**Method:** Adjust the weighted variance denominator using the sum of squared weights.
+
+### `TrimmedMean`
+
+**In plain words:** Find an average after removing the smallest and largest observations. Use this to reduce the effect of extreme values.
+
+**Call:** `func TrimmedMean[T Float](data []T, proportion T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `proportion` | `T` | none | unit-free fraction to cut from each end | finite, at least 0 and below 0.5 |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A mean in U; it sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The cut proportion is invalid. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.TrimmedMean([]float64{9, 1, 5, 3, 7}, 0.2)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+5
+```
+
+
+**Method:** Sort and remove the chosen count at each end before averaging.
+
+### `WinsorizedMean`
+
+**In plain words:** Find an average after limiting the effect of the smallest and largest observations. Use this when you want to keep the observation count.
+
+**Call:** `func WinsorizedMean[T Float](data []T, proportion T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `proportion` | `T` | none | unit-free fraction to cut from each end | finite, at least 0 and below 0.5 |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A mean in U; it sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The cut proportion is invalid. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.WinsorizedMean([]float64{9, 1, 5, 3, 7}, 0.2)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+5
+```
+
+
+**Method:** Sort and replace each tail value by the nearest retained value before averaging.
+
+### `HodgesLehmann`
+
+**In plain words:** Find a typical value from the centres of pairs of observations. Use this as an alternative to the mean when extremes are a concern.
+
+**Call:** `func HodgesLehmann[T Float](data []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `scratch` | `[]T` | U | writable storage in U | at least n * (n + 1) / 2 elements |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The median of all pair midpoints in U, including each value paired with itself; data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The pair count overflows or reaches the common count limit, or scratch is too short. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.HodgesLehmann([]float64{9, 1, 5, 3, 7}, make([]float64, 15))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+5
+```
+
+
+**Method:** Build all pair midpoints in scratch and take their median.
+
+### `HodgesLehmannShift`
+
+**In plain words:** Estimate how far one group lies above another. Use this to describe a difference in typical values with less influence from extremes.
+
+**Call:** `func HodgesLehmannShift[T Float](x []T, y []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | U | nonempty finite samples in the same unit U, under the common count limit | common input rules |
+| `y` | `[]T` | U | nonempty finite samples in the same unit U, under the common count limit | common input rules |
+| `scratch` | `[]T` | U | writable storage in U | at least x.len() * y.len() elements |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The difference count overflows or reaches the common count limit, a difference is nonfinite, or scratch is too short. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.HodgesLehmannShift([]float64{9, 1, 5, 3, 7}, []float64{2, 4, 6, 8}, make([]float64, 20))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+0
+```
+
+
+**Method:** Form all cross-sample differences and take their median.
+
+### `Mad`
+
+**In plain words:** Measure a typical distance from the middle of your observations. Use this for spread when a few extreme values could dominate variance.
+
+**Call:** `func Mad[T Float](data []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `scratch` | `[]T` | U | writable storage in U | at least n elements |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A nonnegative spread in U. It sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The scratch size overflows or scratch is too short. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Mad([]float64{9, 1, 5, 3, 7}, make([]float64, 5))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+2
+```
+
+
+**Method:** Take the median of absolute distances from the sample median.
+
+### `MadNormal`
+
+**In plain words:** Measure spread with less influence from extremes, on the standard-deviation scale of bell-shaped data. Use this when you want to compare that spread with a standard deviation.
+
+**Call:** `func MadNormal[T Float](data []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least one finite value, subject to the common count limit |
+| `scratch` | `[]T` | U | writable storage in U | at least n elements |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A nonnegative spread in U. It sorts `data` in place.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The scratch size overflows or scratch is too short. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.MadNormal([]float64{9, 1, 5, 3, 7}, make([]float64, 5))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+2.9652
+```
+
+
+**Method:** Multiply the median absolute deviation by MAD_NORMAL.
+
+### `Sn`
+
+**In plain words:** Measure spread from typical distances between observations. Use this when extreme values and an uneven distribution make distance from one centre less useful.
+
+**Call:** `func Sn[T Float](data []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least two finite value, subject to the common count limit |
+| `scratch` | `[]T` | U | writable storage in U | at least 2 * n elements |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The scratch size overflows or scratch is too short. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Sn([]float64{9, 1, 5, 3, 7}, make([]float64, 10))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+2.3852
+```
+
+
+**Method:** Take the lower median of the upper medians of pair distances and multiply by SN_NORMAL.
+
+### `Qn`
+
+**In plain words:** Measure spread from the smaller distances between pairs of observations. Use this as another spread measure that resists extreme values.
+
+**Call:** `func Qn[T Float](data []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | values in U | at least two finite value, subject to the common count limit |
+| `scratch` | `[]T` | U | writable storage in U | at least n * (n - 1) / 2 elements |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The calculated result is not finite. The scratch size overflows or scratch is too short. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Qn([]float64{9, 1, 5, 3, 7}, make([]float64, 10))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+4.43829
+```
+
+
+**Method:** Select pair distance number h * (h - 1) / 2, with h = floor(n / 2) + 1, and multiply by QN_NORMAL.
+
+### `MannWhitney`
+
+**In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
+
+**Call:** `func MannWhitney[T Float](x, y []T, alternative Alternative, method Method, continuity bool, scratch []T) (TestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | U | nonempty finite independent samples in the same unit U, under the common count limit | common input rules |
+| `y` | `[]T` | U | nonempty finite independent samples in the same unit U, under the common count limit | common input rules |
+| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
+| `method` | `Method` or `TieMethod` | none | the unit-free choice `Exact` or `Asymptotic` | common input rules |
+| `continuity` | `bool` | none | a unit-free boolean, `true` or `false`, for the half-step correction | common input rules |
+| `scratch` | `[]T` | none | writable work space for pooled values in U and unit-free counts | at least m + n elements, where m and n are the two sample lengths; Exact also needs floor(m * n / 2) + 1 elements |
+
+
+**Result:** A `TestResult[T]`, then the error. Fields: `Statistic` (`T`; the test statistic, no unit) and `PValue` (`T`; a probability from 0 to 1, no unit). A `TestResult`: unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). The pooled count is not exact, storage sizes overflow, or scratch is too short. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for f32 and 53 for f64. The approximation fails if rank variance is zero. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.MannWhitney([]float64{1.5, 2.5, 3.5, 6.5}, []float64{4.5, 5.5, 7.5, 8.5, 9.5}, stats.AlternativeTwoSided, stats.MethodExact, false, make([]float64, 11))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g %.6g\n", result.Statistic, result.PValue)
+```
+
+```text
+2 0.0634921
+```
+
+
+**Method:** Sum pooled ranks of x, then use exact outcome counts or a tie-adjusted normal approximation.
+
+### `Wilcoxon`
+
+**In plain words:** Check whether paired measurements tend to increase or decrease. Use this for before-and-after differences from the same subjects.
+
+**Call:** `func Wilcoxon[T Float](data []T, zero ZeroMethod, alternative Alternative, method Method, continuity bool, scratch []T) (TestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `[]T` | U | finite paired differences in U, at least one, under the common count limit | common input rules |
+| `zero` | `ZeroMethod` | none | unit-free `Wilcox` drops zero differences, `Pratt` ranks then omits zeros, and `Zsplit` shares zero ranks equally between signs | common input rules |
+| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
+| `method` | `Method` or `TieMethod` | none | the unit-free choice `Exact` or `Asymptotic` | common input rules |
+| `continuity` | `bool` | none | a unit-free boolean, `true` or `false`, for the half-step correction | common input rules |
+| `scratch` | `[]T` | none | writable work space for magnitudes in U and unit-free counts | at least n elements; Exact also needs floor(r * (r + 1) / 4) + 1, where r excludes zeros for Wilcox only |
+
+
+**Result:** A `TestResult[T]`, then the error. Fields: `Statistic` (`T`; the test statistic, no unit) and `PValue` (`T`; a probability from 0 to 1, no unit). A `TestResult`: the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Data stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Scratch is too short or its size overflows. Exact rejects ranked zeros, equal absolute differences, or r at least 24 for f32 or 53 for f64. Wilcox fails if all differences are zero; the approximation fails if its variance is zero. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Wilcoxon([]float64{1.5, -0.5, 2.5, 3.5, -1.5, 4.5}, stats.ZeroMethodWilcox, stats.AlternativeTwoSided, stats.MethodExact, false, make([]float64, 12))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g %.6g\n", result.Statistic, result.PValue)
+```
+
+```text
+error: invalid input method: exact requires distinct nonzero ranks and an exact count
+```
+
+
+**Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
+
+### `FisherExact`
+
+**In plain words:** Check whether two categories are associated in a table of counts. Use this to compare event rates in two groups, including small groups.
+
+**Call:** `func FisherExact[T Float](table [2][2]uint64, alternative Alternative) (TestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`. Give the type argument, for example `stats.FisherExact[float64](...)`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | `[2][2]uint64` | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
+| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
+
+
+**Result:** A `TestResult[T]`, then the error. Fields: `Statistic` (`T`; the test statistic, no unit) and `PValue` (`T`; a probability from 0 to 1, no unit). A TestResult with unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero.
+
+**Errors:** The table total overflows or exceeds its permitted range. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.FisherExact[float64]([2][2]uint64{{1, 9}, {11, 3}}, stats.AlternativeTwoSided)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g %.6g\n", result.Statistic, result.PValue)
+```
+
+```text
+0.030303 0.00275946
+```
+
+
+**Method:** Sum fixed-margin table probabilities in the requested tail; the two-sided test includes probabilities at most the observed probability times (1 + 1e-7).
+
+### `FisherConditionalOddsRatio`
+
+**In plain words:** Estimate how much the odds differ between two groups while keeping the table totals fixed. Use this when you need the estimate that matches a conditional table analysis.
+
+**Call:** `func FisherConditionalOddsRatio[T Float](table [2][2]uint64) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`. Give the type argument, for example `stats.FisherConditionalOddsRatio[float64](...)`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | `[2][2]uint64` | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A unit-free odds ratio; endpoint tables give zero or infinity, and a zero margin gives NaN.
+
+**Errors:** The table total overflows or exceeds its permitted range. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.FisherConditionalOddsRatio[float64]([2][2]uint64{{1, 9}, {11, 3}})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+0.0372091
+```
+
+
+**Method:** Search log odds until the conditional expected count equals the observed count.
+
+### `FisherOddsRatioInterval`
+
+**In plain words:** Find bounds for the odds ratio between two groups. Use these bounds to show uncertainty in a table-based comparison.
+
+**Call:** `func FisherOddsRatioInterval[T Float](table [2][2]uint64, confidence T, alternative Alternative) (T, T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | `[2][2]uint64` | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
+| `confidence` | `T` | none | unit-free confidence level | finite and strictly between 0 and 1 |
+| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
+
+
+**Result:** Two values of type `T` (no unit), the lower and the upper bound, then the error. Lower and upper unit-free bounds; Less starts at zero, Greater ends at infinity, and a zero margin gives (0, infinity).
+
+**Errors:** The table total overflows or exceeds its permitted range. Confidence is invalid. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+lower, upper, err := stats.FisherOddsRatioInterval([2][2]uint64{{1, 9}, {11, 3}}, 0.95, stats.AlternativeTwoSided)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g %.6g\n", lower, upper)
+```
+
+```text
+0.000636003 0.425866
+```
+
+
+**Method:** Invert inclusive fixed-margin probability tails by searching log odds.
+
+### `Pearson`
+
+**In plain words:** Measure how closely two measurements follow a straight-line relation. Use this for paired values such as temperature and length.
+
+**Call:** `func Pearson[T Float](x, y []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `y` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Lengths differ, an input is constant, or the result is nonfinite. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Pearson([]float64{1, 2, 3, 4, 5}, []float64{2, 4, 5, 4, 5})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+0.774597
+```
+
+
+**Method:** Use corrected sums of distances from the two means.
+
+### `PearsonTest`
+
+**In plain words:** Check for evidence of a straight-line association between two measurements. Use this when you need a p-value as well as the strength of the relation.
+
+**Call:** `func PearsonTest[T Float](x, y []T, alternative Alternative) (TestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
+| `y` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
+| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
+
+
+**Result:** A `TestResult[T]`, then the error. Fields: `Statistic` (`T`; the test statistic, no unit) and `PValue` (`T`; a probability from 0 to 1, no unit). A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Lengths differ, an input is constant, or the result is nonfinite. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.PearsonTest([]float64{1, 2, 3, 4, 5}, []float64{2, 4, 5, 4, 5}, stats.AlternativeTwoSided)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g %.6g\n", result.Statistic, result.PValue)
+```
+
+```text
+0.774597 0.124027
+```
+
+
+**Method:** Compute Pearson correlation and a Student-t tail probability with n - 2 degrees of freedom.
+
+### `Spearman`
+
+**In plain words:** Measure whether larger values of one measurement tend to go with larger values of another. Use this when the relation can bend but keeps the same direction.
+
+**Call:** `func Spearman[T Float](x, y []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `y` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `scratch` | `[]T` | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.Spearman([]float64{1, 2, 3, 4, 5}, []float64{2, 4, 5, 4, 5}, make([]float64, 15))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+0.737865
+```
+
+
+**Method:** Compute Pearson correlation of tie-averaged ranks.
+
+### `SpearmanTest`
+
+**In plain words:** Check for evidence that two measurements tend to move in the same direction. Use this when you need a p-value for a rank-based relation.
+
+**Call:** `func SpearmanTest[T Float](x, y []T, alternative Alternative, scratch []T) (TestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
+| `y` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
+| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | common input rules |
+| `scratch` | `[]T` | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
+
+
+**Result:** A `TestResult[T]`, then the error. Fields: `Statistic` (`T`; the test statistic, no unit) and `PValue` (`T`; a probability from 0 to 1, no unit). A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.SpearmanTest([]float64{1, 2, 3, 4, 5}, []float64{2, 4, 5, 4, 5}, stats.AlternativeTwoSided, make([]float64, 15))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g %.6g\n", result.Statistic, result.PValue)
+```
+
+```text
+0.737865 0.154619
+```
+
+
+**Method:** Compute Spearman correlation and an approximate Student-t tail probability with n - 2 degrees of freedom.
+
+### `KendallTauB`
+
+**In plain words:** Measure whether pairs agree about the ordering of two measurements. Use this when ties must be included in a rank comparison.
+
+**Call:** `func KendallTauB[T Float](x, y []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `y` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the common count limit. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.KendallTauB([]float64{1, 2, 3, 4, 5}, []float64{2, 4, 5, 4, 5})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+0.67082
+```
+
+
+**Method:** Compare every pair and adjust agreement counts for ties.
+
+### `KendallTauBMerge`
+
+**In plain words:** Measure agreement in the ordering of two measurements for a larger sample. Use this when comparing every pair would take too long.
+
+**Call:** `func KendallTauBMerge[T Float](x, y []T, scratch []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `y` | `[]T` | U | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `scratch` | `[]T` | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
+
+
+**Result:** A `T`, the type of the input (`float32` or `float64`), then the error. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:** An input breaks a rule in [Common input rules](#common-input-rules). Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the common count limit. Scratch is too short or its size overflows. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+result, err := stats.KendallTauBMerge([]float64{1, 2, 3, 4, 5}, []float64{2, 4, 5, 4, 5}, make([]float64, 15))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("%.6g\n", result)
+```
+
+```text
+0.67082
+```
+
+
+**Method:** Sort paired values and count reversed pairs with merge sorting.
+
+Not in this language: isfinite isnan totalcmp from_number number from_f64 to_f64 abs min max floor mul_add sqrt exp ln ln_gamma erfc
 
 ## Errors
 
-The sentinels are `ErrInvalidInput` and `ErrNoValue`. Use `errors.Is` to classify an error. Use `errors.As` with `*InvalidInputError` or `*NoValueError` to read its fields. The error texts are `invalid input {name}: {reason}` and `no value: {reason}`.
+Every function can return an error. There are two sentinel values and two error types.
+
+- `ErrInvalidInput`: an argument breaks a rule. The text is `invalid input {name}: {reason}`.
+- `ErrNoValue`: the inputs are valid, but no finite result exists. The text is `no value: {reason}`.
+- `*InvalidInputError` has the string fields `Name` and `Reason`. `*NoValueError` has the string field `Reason`.
+
+Use `errors.Is(err, stats.ErrInvalidInput)` to classify an error. Use `errors.As(err, &bad)` with `var bad *stats.InvalidInputError` or `*stats.NoValueError` to read its fields. The Quick start shows both calls.
+
+## Number types
+
+- `Float` is the type set `~float32 | ~float64`. Every function has the type parameter `T Float`. Go infers `T` from the slices. Give it by hand when no argument has type `T`, as for `FisherExact[float64]`.
+- `TestResult[T]` holds `Statistic` and `PValue`.
+- A table of counts is `[2][2]uint64`.
+- `Rank` takes an `[]int` for `order`.
+- `QuantileType` is `QuantileTypeType1` to `QuantileTypeType9`. `Bias` is `BiasBiased` or `BiasCorrected`. `Alternative` is `AlternativeTwoSided`, `AlternativeLess` or `AlternativeGreater`. `Method` is `MethodExact` or `MethodAsymptotic`. `TieMethod` is `TieMethodAverage`, `TieMethodMin`, `TieMethodMax`, `TieMethodDense` or `TieMethodOrdinal`. `ZeroMethod` is `ZeroMethodWilcox`, `ZeroMethodPratt` or `ZeroMethodZsplit`.
+- `MadNormalConstant`, `SnNormalConstant` and `QnNormalConstant` are the multipliers that make each scale measure match a normal distribution. `Version` is the library version string.
 
 ## Accuracy
 
-The Go code takes the steps of the Rust code. A Go result can differ from Rust in the last bits. The tests keep every result within the tolerance of its fixture row.
+The tests compared every Go result with a high-precision reference value, within a tolerance of a few steps of the number type, for both `float32` and `float64`. The Go code follows the steps of the Rust code, so a Go result can differ from the Rust result in the last bits. The shared validation report lists the largest error of all functions: 1.12 times the unit of rounding of the number type, scaled for the case. The Rust, C, Perl and Go pages share this report.
 
-## Versions
+## Release notes
 
-Each release is a git tag of the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version v0 makes no stability promise. See [CHANGELOG.md](CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
 
-## Documentation
+- **Unreleased:** The Go package is in this repository and has no release. `go get` does not work yet. Build it from a checkout, as the Install section shows.
+- **Unreleased:** This page now has a plain-words section for every function. It lists inputs, units, limits, results and errors, with examples that the tests run.
+- **Rust 0.1.1 (2026-12-08):** The Go package has the same 36 functions as this Rust release, with weighted percentiles, corrected weighted variances, the Hodges-Lehmann shift, correlation tests with p-values, a faster Kendall correlation and the conditional odds ratio with its interval.
+- **Rust 0.1.0 (2026-12-08):** First release of the functions. Sorting, ranks, quantiles, means, spread measures, group tests, Fisher tests and correlations.
 
-- https://pkg.go.dev/ricemath.com/descriptive-stats
-- https://github.com/ricemath/ricemath-descriptive-stats/blob/HEAD/docs/go.md
+## Help
 
-## Licence
+Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
 
-MIT OR Apache-2.0. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+## Technical notes
+
+- Each release is a git tag of the form `go/vX.Y.Z`. The version is the version of the Rust crate. Version v0 makes no stability promise.
+- Go documentation: https://pkg.go.dev/ricemath.com/descriptive-stats and [docs/go.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/go.md) for how the port is made and checked.
+- The Go tests hold every replayed result within the tolerance of its reference row. The tests of this page run every example above and compare the printed result with the text block that follows it.
+- The licence files are the same as the files in the repository root.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
