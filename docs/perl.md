@@ -14,7 +14,21 @@ This page covers the Perl module `Math::RiceMath::Stats`. It has all 36 function
 
 ## Install
 
-The module is not on CPAN. Build it from a checkout. It needs Perl 5.20 or newer, `FFI::Platypus` 2.00 or newer (the only runtime dependency) and, for the tests, `Test2::V0`. It runs on Linux and macOS, where the loader knows the shared-library names.
+The module needs Perl 5.20 or newer and `FFI::Platypus` 2.00 or newer (the only runtime dependency). For the tests, you also need `Test2::V0`. It runs on Linux and macOS, where the loader knows the shared-library names.
+
+The module needs the C shared library. Get a prebuilt library from the releases page: `https://github.com/ricemath/ricemath-descriptive-stats/releases`. Or install it into a system path. Then set `RICEMATH_STATS_LIB` to the absolute path of the library file.
+
+Install the module from CPAN with `cpanm`:
+
+```sh
+cpanm Math::RiceMath::Stats
+```
+
+The CPAN page for the module is at `https://metacpan.org/pod/Math::RiceMath::Stats`.
+
+Set `RICEMATH_STATS_LIB` before your program makes its first call. Then load the module in your program with `use Math::RiceMath::Stats qw(mean mad);`.
+
+To build from source instead, use a checkout. Build the library first. Then run the example.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-descriptive-stats.git
