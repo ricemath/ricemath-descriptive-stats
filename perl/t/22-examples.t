@@ -27,8 +27,8 @@ sub run_script {
     return $text;
 }
 
-my $root     = File::Spec->catdir( $RealBin, '..', '..' );
-my $document = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
+my $root         = File::Spec->catdir( $RealBin, '..', '..' );
+my $document     = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
 my $pair_pattern = qr/ ^ ```perl \n (.*?) ^ ``` \n\n /xms;
 my $text_pattern = qr/ (?: <!-- [^\n]* --> \n\n )? ```text \n (.*?) ^ ``` $ /xms;
 my @pairs        = $document =~ / $pair_pattern $text_pattern /xmsg;
