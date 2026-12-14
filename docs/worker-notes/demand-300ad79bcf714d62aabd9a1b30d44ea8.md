@@ -9,3 +9,4 @@ Go lint, race tests, benchmarks, and cross builds passed. The gate next failed w
 The environment Git wrapper returns a tar stream with a bad checksum. I will use the system Git executable through PATH for read-only gate operations and retain the writable cache setting; no gate or test changes are needed.
 The rerun with system Git and writable caches has reached Go checks again; no source or documentation failure has appeared. I am waiting for the remaining binding checks before closing the task.
 System Git fixed archive extraction; C smoke tests and WebAssembly fixture replay passed. npm pack then hit its own read-only default cache, so the next run also sets npm_config_cache to a temporary writable directory.
+The complete rerun is progressing with writable Go and npm caches and system Git. Rust checks remain green; I am retaining the existing README because its required Excel link already appears exactly once.
