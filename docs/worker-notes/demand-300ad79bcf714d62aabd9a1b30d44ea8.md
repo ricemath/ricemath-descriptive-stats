@@ -18,3 +18,4 @@ Focused Octave results pass docs (2/2), errors (6/6), page examples (2/2), API p
 Shapes passed 5/5, so every isolated MATLAB file passed, including replay in the earlier gate run. I started a full gate rerun with concise live output and failure context held only in memory to diagnose any recurrence.
 The diagnostic gate rerun has passed lint and standard Rust tests and reached no_std tests. The printed version mismatch is again the expected negative test, not a gate stop.
 The diagnostic rerun has passed Go, C, and WebAssembly and is building the Python binding. The working tree still needs no product edits; validation continues toward the previously intermittent MATLAB suite.
+Python source tests passed again; the gate is now building and testing the wheel. No failure has recurred in the diagnostic run.
