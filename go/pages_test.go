@@ -18,8 +18,9 @@ type pageExample struct {
 // pageExamples returns every go block that a text block follows directly.
 func pageExamples(doc string) []pageExample {
 	pattern := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```")
-	var found []pageExample
-	for _, m := range pattern.FindAllStringSubmatch(doc, -1) {
+	matches := pattern.FindAllStringSubmatch(doc, -1)
+	found := make([]pageExample, 0, len(matches))
+	for _, m := range matches {
 		found = append(found, pageExample{code: m[1], want: strings.TrimSuffix(m[2], "\n")})
 	}
 	return found
