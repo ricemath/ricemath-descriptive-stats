@@ -7,3 +7,5 @@ Next build the C API library, then rerun the focused Perl tests and gate.
 Formatting created a backup file that the distribution test correctly detected as unlisted.
 Removed that temporary backup; rerun focused tests and gate with the formatted test file.
 - 2026-12-14T20:49:41Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-8b16aff297e94affbecf4c0fc3d39365.md, perl/t/00-dist.t.
+Gate found README's new relative docs link violates the existing absolute-link check.
+Changed its target to the repository docs/perl.md URL; rerun gate for final confirmation.
