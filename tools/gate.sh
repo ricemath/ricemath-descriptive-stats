@@ -323,6 +323,36 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)"
+export RICEMATH_ADA_BUILD="$PWD/target/ada"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -q -P ada/ricemath_descriptive_stats.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+if command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_descriptive_stats.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+if command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -q -P ada/ricemath_descriptive_stats.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+if command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_descriptive_stats.gpr --level=2 -j2 --report=fail
+else
+  echo "SKIPPED: gnatprove"
+fi
+if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/ricemath_descriptive_stats_tests.gpr >/dev/null 2>&1; then
+  gprbuild -q -P ada/tests/ricemath_descriptive_stats_tests.gpr
+  "$RICEMATH_ADA_BUILD/tests-bin/run_tests"
+else
+  echo "SKIPPED: aunit"
+fi
+unset RICEMATH_ADA_BUILD
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 step "C library: release build"
