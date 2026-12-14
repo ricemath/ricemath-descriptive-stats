@@ -345,8 +345,23 @@ if command -v gnatprove >/dev/null 2>&1; then
 else
   echo "SKIPPED: gnatprove"
 fi
-if command -v gprbuild >/dev/null 2>&1 && gprls -P ada/tests/ricemath_descriptive_stats_tests.gpr >/dev/null 2>&1; then
-  gprbuild -q -P ada/tests/ricemath_descriptive_stats_tests.gpr
+if command -v gprbuild >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1; then
+  mkdir -p "$RICEMATH_ADA_BUILD"
+  cat > "$RICEMATH_ADA_BUILD/tests.gpr" <<GPR
+with "aunit";
+project Tests is
+   for Source_Dirs use ("$PWD/ada/tests", "$PWD/ada/src");
+   for Object_Dir use "$RICEMATH_ADA_BUILD/tests-obj";
+   for Exec_Dir use "$RICEMATH_ADA_BUILD/tests-bin";
+   for Main use ("run_tests.adb");
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1");
+   end Compiler;
+end Tests;
+GPR
+  gprbuild -q -P "$RICEMATH_ADA_BUILD/tests.gpr"
   "$RICEMATH_ADA_BUILD/tests-bin/run_tests"
 else
   echo "SKIPPED: aunit"

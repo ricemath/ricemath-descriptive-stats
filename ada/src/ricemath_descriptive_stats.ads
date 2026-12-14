@@ -72,4 +72,18 @@ is
    type Alternative is (Two_Sided, Less, Greater);
    type Method is (Exact, Asymptotic);
    type Zero_Method is (Wilcox, Pratt, Zsplit);
+   --  The result type of a test, generic over the float type.
+   generic
+      type Real is digits <>;
+   package Generic_Types with
+     SPARK_Mode => Off  --  Real arithmetic: the proof tools do not model it.
+   is
+      type Test_Result is record
+         Statistic : Real;
+         P_Value   : Real;
+      end record;
+   end Generic_Types;
+
+   package Float_Types is new Generic_Types (Real => Float);
+   package Long_Float_Types is new Generic_Types (Real => Long_Float);
 end Ricemath_Descriptive_Stats;
