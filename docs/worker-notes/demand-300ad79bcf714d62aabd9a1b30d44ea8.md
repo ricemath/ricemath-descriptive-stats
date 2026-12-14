@@ -39,3 +39,4 @@ The gate with system text tools has passed lint and is finishing std/no_std test
 Go, C, and WebAssembly checks passed in the system-tools gate rerun. It is rebuilding the Python extension before reaching the previously blocked Perl file-list stage.
 Python package tests again report 143 passed and 2 skipped. The wheel step is running, after which the gate can verify Perl with the corrected machine-readable file list.
 The system-find workaround succeeded: Perl syntax, POD, and perlcritic checks passed. Wheel replay also passed all 15 tests; the gate is checking Perl formatting and tests next.
+All 15,580 Perl assertions passed. MATLAB generated-file and style/lint/metric checks passed, MEX lint passed, and Octave documentation and API tests are running.
