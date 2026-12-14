@@ -12,3 +12,5 @@ Gate passed Rust tests, docs, and the microcontroller build, then failed because
 Gate rerun with writable XDG cache passed Go lint with zero issues and has reached language binding tests; Rust checks remain green.
 - 2026-12-14T21:14:27Z launcher: no commit for 60 s; 491 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-4cf27e5c4b474dd1b9dcebae8db3ce7a.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t.
 Go race tests and benchmark smoke checks passed; gate is cross-compiling Go targets before the remaining binding checks.
+Go cross-builds passed, but the standalone-module gate step failed because git archive output was rejected as a tar archive. Investigating the environment's git wrapper before the next gate run.
+A direct repeat of git archive produced a valid POSIX tar archive and tar listed it successfully; rerunning the unchanged gate with the writable cache.
