@@ -8,3 +8,4 @@ Focused batch tests pass (5 tests, 0.56 s), and Clippy for the batch target pass
 Full workspace Clippy and lint checks passed; the gate has reached workspace Rust tests. No source or fixture changes were needed.
 Workspace tests and doctests passed, including all batch tests (0.65 s); validation report matches. Gate is now checking no_std mode.
 no_std host tests passed, including all five batch tests in 0.63 s; documentation and platform checks are next in the gate.
+Gate passed Rust tests, docs, and the microcontroller build, then failed because Staticcheck's default cache is read-only. Rerun with XDG_CACHE_HOME under /tmp; no project configuration changes.
