@@ -7,3 +7,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only i
 The cache-adjusted gate has again passed Rust tests, doctests, and the no_std target, and is now at Go lint. The reported README failure remains unreproducible on the merged checkout.
 Go lint, race tests, benchmarks, and cross builds passed. The gate next failed while extracting git archive output; I am checking whether the sandbox archive command is producing a valid stream before considering another run.
 The environment Git wrapper returns a tar stream with a bad checksum. I will use the system Git executable through PATH for read-only gate operations and retain the writable cache setting; no gate or test changes are needed.
+The rerun with system Git and writable caches has reached Go checks again; no source or documentation failure has appeared. I am waiting for the remaining binding checks before closing the task.
