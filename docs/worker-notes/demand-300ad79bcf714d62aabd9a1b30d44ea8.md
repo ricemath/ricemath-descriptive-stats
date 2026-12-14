@@ -44,3 +44,4 @@ Octave documentation, error handling, API, and package checks progressed success
 MATLAB/Octave passed with zero failures; fixture replay checked 6,629 rows and 820 expected errors with zero differences. XLL release and cross builds passed, and XLL static checks are running.
 XLL clang-tidy is progressing through the harness and documentation test sources. No new failure; wait for static analysis and the final harness run.
 XLL build and static analysis passed. The last Wine harness step hit a read-only /run/user runtime directory. Supply XDG_RUNTIME_DIR=target/runtime with mode 700 for the gate rerun; the code and tests remain unchanged.
+A direct XLL harness retry confirms Wine ignores the runtime override and still needs the read-only /run/user/1000/wine directory. This machine cannot complete that final harness step under its filesystem policy. All task code and Excel tests are complete; retain the gate limitation in the handoff.
