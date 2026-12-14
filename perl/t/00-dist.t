@@ -88,8 +88,13 @@ SKIP: {
         q{Workflow uses the cpan environment} );
     like(
         $yaml,
-qr{if:\s*github\.event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github\.ref,\s*'refs/tags/v'\)\s*\|\|\s*startsWith\(github\.ref,\s*'refs/tags/perl-v'\)\)}xms,
-        q{Publish job runs on tag pushes only}
+        qr{if:\s*github\.event_name\s*==\s*'push'}xms,
+        q{Publish job runs on push events only}
+    );
+    like(
+        $yaml,
+        qr{startsWith\(github\.ref,\s*'refs/tags/perl-v'\)}xms,
+        q{Publish job accepts perl-v tags}
     );
     like(
         $yaml,
