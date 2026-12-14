@@ -1034,7 +1034,7 @@ printf "%.6g %.6g\n", $result->{statistic}, $result->{p_value};
 
 ```perl
 use Math::RiceMath::Stats qw(wilcoxon);
-my $result = wilcoxon( [ 1.5, -0.5, 2.5, 3.5, -1.5, 4.5 ], 0, 0, 0, 0, [ (0) x 12 ] );
+my $result = wilcoxon( [ 1.5, -0.5, 2.5, 3.5, -1.0, 4.5 ], 0, 0, 0, 0, [ (0) x 12 ] );
 printf "%.6g %.6g\n", $result->{statistic}, $result->{p_value};
 ```
 
