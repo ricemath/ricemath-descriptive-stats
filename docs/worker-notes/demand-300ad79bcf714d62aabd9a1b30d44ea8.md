@@ -14,3 +14,4 @@ WebAssembly replay passed, but npm pack could not write its default cache outsid
 The gate rerun again passed Rust, Go and C checks and reached WebAssembly. Both caches and the read-only Git export now use sandbox-compatible locations or binaries; continuing through the original checks.
 The npm package example now passes. WebAssembly and Python package tests passed, and the gate is testing the built wheel before continuing to MATLAB and Excel XLL. No repository implementation changes have been required.
 The wheel and Perl checks passed. MATLAB generated-file and lint checks passed; the gate is running its MEX build and Octave tests next, followed by Excel XLL checks.
+The gate is still running the existing Octave checks. The focused README and complete Excel documentation suite remain green; I am waiting for the original gate to finish without altering its checks.
