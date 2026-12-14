@@ -172,14 +172,14 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The table total overflows or exceeds its permitted range. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Rows are two treatment groups. Columns count recovery and no recovery.
 
 ```excel
-=STATS.FISHER_CONDITIONAL_ODDS_RATIO({8,2;,3,7})
+=STATS.FISHER_CONDITIONAL_ODDS_RATIO({8,2;3,7})
 ```
 
 ```text
-#NUM! (table): needs 2 by 2 nonnegative safe integer counts
+8.15383541450
 ```
 
 **Method:** Search log odds until the conditional expected count equals the observed count.
@@ -197,18 +197,18 @@ The input tables give all numeric options. The two corrected weighted variances 
 | `table` | numeric 2-by-2 range | none | 2 by 2 nonnegative integer counts; total below 2^53. |
 | `alternative` | numeric cell or scalar | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
 
-**Result:** One row: statistic, then p-value. unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero. All numbers use double precision.
+**Result:** One row: statistic, then p-value. Unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero. All numbers use double precision.
 
 **Errors:** `#NUM!`: The table total overflows or exceeds its permitted range. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Rows are two treatment groups. Columns count recovery and no recovery.
 
 ```excel
-=STATS.FISHER_EXACT({8,2;,3,7},0)
+=STATS.FISHER_EXACT({8,2;3,7},0)
 ```
 
 ```text
-#NUM! (table): needs 2 by 2 nonnegative safe integer counts
+[[9.33333333333, 0.0697785186949]]
 ```
 
 **Method:** Sum fixed-margin table probabilities in the requested tail; the two-sided test includes probabilities at most the observed probability times (1 + 1e-7).
@@ -231,14 +231,14 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The table total overflows or exceeds its permitted range. Confidence is invalid. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Rows are two treatment groups. Columns count recovery and no recovery.
 
 ```excel
-=STATS.FISHER_ODDS_RATIO_INTERVAL({8,2;,3,7},0.95,0)
+=STATS.FISHER_ODDS_RATIO_INTERVAL({8,2;3,7},0.95,0)
 ```
 
 ```text
-#NUM! (table): needs 2 by 2 nonnegative safe integer counts
+[[0.882115186937, 127.009025324]]
 ```
 
 **Method:** Invert inclusive fixed-margin probability tails by searching log odds.
@@ -260,7 +260,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The pair count overflows or reaches the count limit above, or scratch is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.HODGES_LEHMANN({12,14,15,19},{0,0,0,0,0,0,0,0,0,0})
@@ -290,7 +290,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The difference count overflows or reaches the count limit above, a difference is nonfinite, or scratch is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.HODGES_LEHMANN_SHIFT({12,14,15,19},{10,13,16,18},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0})
@@ -319,7 +319,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.IQR({12,14,15,19},6)
@@ -348,7 +348,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit above. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.KENDALL_TAU_B({12,14,15,19},{10,13,16,18})
@@ -378,7 +378,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit above. Scratch is too short or its size overflows. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.KENDALL_TAU_B_MERGE({12,14,15,19},{10,13,16,18},{0,0,0,0,0,0,0,0,0,0,0,0})
@@ -407,7 +407,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Zero spread prevents this result. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.KURTOSIS({12,14,15,19},1)
@@ -436,7 +436,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or scratch is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.MAD({12,14,15,19},{0,0,0,0})
@@ -465,7 +465,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or scratch is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.MAD_NORMAL({12,14,15,19},{0,0,0,0})
@@ -494,11 +494,11 @@ The input tables give all numeric options. The two corrected weighted variances 
 | `continuity` | numeric cell or scalar | none | Unitless flag: 0 false, 1 true; ignored for exact probabilities. |
 | `scratch` | numeric cell or rectangular range | none | Workspace, unitless; at least m+n cells, exact also floor(m*n/2)+1. |
 
-**Result:** One row: statistic, then p-value. unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged. All numbers use double precision.
+**Result:** One row: statistic, then p-value. Unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged. All numbers use double precision.
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The pooled count is not exact, storage sizes overflow, or scratch is too short. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for binary32 and 53 for double. The approximation fails if rank variance is zero. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.MANN_WHITNEY({12,14,15,19},{10,13,16,18},0,0,0,{0,0,0,0,0,0,0,0,0})
@@ -526,7 +526,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.MEAN({12,14,15,19})
@@ -554,7 +554,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.MEDIAN({12,14,15,19})
@@ -583,7 +583,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.PEARSON({12,14,15,19},{10,13,16,18})
@@ -613,7 +613,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.PEARSON_TEST({12,14,15,19},{10,13,16,18},0)
@@ -642,7 +642,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or scratch is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.QN({12,14,15,19},{0,0,0,0,0,0})
@@ -672,7 +672,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The probability is invalid. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.QUANTILE({12,14,15,19},0.75,6)
@@ -702,7 +702,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The probability is invalid. The input is not in increasing order. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.QUANTILE_SORTED({12,14,15,19},0.75,6)
@@ -733,7 +733,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Either output buffer is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.RANK({12,14,15,19},0,{0,0,0,0},{0,0,0,0})
@@ -762,7 +762,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Zero spread prevents this result. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.SKEWNESS({12,14,15,19},1)
@@ -791,7 +791,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or scratch is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.SN({12,14,15,19},{0,0,0,0,0,0,0,0})
@@ -819,7 +819,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.SORT_VALUES({12,14,15,19})
@@ -849,7 +849,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.SPEARMAN({12,14,15,19},{10,13,16,18},{0,0,0,0,0,0,0,0,0,0,0,0})
@@ -880,7 +880,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.SPEARMAN_TEST({12,14,15,19},{10,13,16,18},0,{0,0,0,0,0,0,0,0,0,0,0,0})
@@ -909,7 +909,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The cut proportion is invalid. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.TRIMMED_MEAN({12,14,15,19},0.25)
@@ -938,7 +938,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.VARIANCE({12,14,15,19},1)
@@ -967,7 +967,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.WEIGHTED_MEAN({12,14,15,19},{1,2,1,2})
@@ -996,7 +996,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.WEIGHTED_MEDIAN({12,14,15,19},{1,2,1,2})
@@ -1026,7 +1026,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The probability is invalid. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.WEIGHTED_QUANTILE({12,14,15,19},{1,2,1,2},0.75)
@@ -1056,7 +1056,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The probability is invalid. Values are not sorted. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.WEIGHTED_QUANTILE_SORTED({12,14,15,19},{1,2,1,2},0.75)
@@ -1085,7 +1085,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.WEIGHTED_VARIANCE({12,14,15,19},{1,2,1,2})
@@ -1114,7 +1114,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The total weight is at most one. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.WEIGHTED_VARIANCE_FREQUENCY({12,14,15,19},{1,2,1,2})
@@ -1143,7 +1143,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.WEIGHTED_VARIANCE_RELIABILITY({12,14,15,19},{1,2,1,2})
@@ -1176,7 +1176,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Scratch is too short or its size overflows. Exact rejects ranked zeros, equal absolute differences, or r at least 24 for binary32 or 53 for double. Wilcox fails if all differences are zero; the approximation fails if its variance is zero. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Paired differences in delivery times are in days.
 
 ```excel
 =STATS.WILCOXON({12,14,15,19},0,0,0,0,{0,0,0,0,0,0})
@@ -1205,7 +1205,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The cut proportion is invalid. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 ```excel
 =STATS.WINSORIZED_MEAN({12,14,15,19},0.25)

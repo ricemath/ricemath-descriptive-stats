@@ -242,7 +242,7 @@ Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The table total overflows or exceeds its permitted range. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Rows are two treatment groups. Columns count recovery and no recovery.
 
 <!-- checked-example -->
 ```matlab
@@ -272,7 +272,7 @@ disp(mat2str(ricemath.stats.fisher_conditional_odds_ratio([8 2; 3 7]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The table total overflows or exceeds its permitted range. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Rows are two treatment groups. Columns count recovery and no recovery.
 
 <!-- checked-example -->
 ```matlab
@@ -304,7 +304,7 @@ disp(mat2str([r.statistic r.p_value], 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The table total overflows or exceeds its permitted range. Confidence is invalid. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Rows are two treatment groups. Columns count recovery and no recovery.
 
 <!-- checked-example -->
 ```matlab
@@ -334,7 +334,7 @@ disp(mat2str([r.lower r.upper], 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The pair count overflows or reaches the count limit above, or internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -364,7 +364,7 @@ disp(mat2str(ricemath.stats.hodges_lehmann([12 14 15 19]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The difference count overflows or reaches the count limit above, a difference is nonfinite, or internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -394,7 +394,7 @@ disp(mat2str(ricemath.stats.hodges_lehmann_shift([12 14 15 19], [10 13 16 18]), 
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -424,7 +424,7 @@ disp(mat2str(ricemath.stats.iqr([12 14 15 19], 6), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit above. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -454,7 +454,7 @@ disp(mat2str(ricemath.stats.kendall_tau_b([12 14 15 19], [10 13 16 18]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit above. Internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -484,7 +484,7 @@ disp(mat2str(ricemath.stats.kendall_tau_b_merge([12 14 15 19], [10 13 16 18]), 1
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Zero spread prevents this result. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -513,7 +513,7 @@ disp(mat2str(ricemath.stats.kurtosis([12 14 15 19], 1), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -542,7 +542,7 @@ disp(mat2str(ricemath.stats.mad([12 14 15 19]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -575,7 +575,7 @@ disp(mat2str(ricemath.stats.mad_normal([12 14 15 19]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The pooled count is not exact, storage sizes overflow, or internal work space cannot fit in memory. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for single and 53 for double. The approximation fails if rank variance is zero. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -605,7 +605,7 @@ disp(mat2str([r.statistic r.p_value], 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -634,7 +634,7 @@ disp(mat2str(ricemath.stats.mean([12 14 15 19]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -664,7 +664,7 @@ disp(mat2str(ricemath.stats.median([12 14 15 19]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -695,7 +695,7 @@ disp(mat2str(ricemath.stats.pearson([12 14 15 19], [10 13 16 18]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -725,7 +725,7 @@ disp(mat2str([r.statistic r.p_value], 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -756,7 +756,7 @@ disp(mat2str(ricemath.stats.qn([12 14 15 19]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The probability is invalid. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -787,7 +787,7 @@ disp(mat2str(ricemath.stats.quantile([12 14 15 19], 0.75, 6), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The probability is invalid. The input is not in increasing order. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -817,7 +817,7 @@ disp(mat2str(ricemath.stats.quantile_sorted([12 14 15 19], 0.75, 6), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Either output buffer is too short. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -847,7 +847,7 @@ disp(mat2str(ricemath.stats.rank([12 14 15 19], 0), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Zero spread prevents this result. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -876,7 +876,7 @@ disp(mat2str(ricemath.stats.skewness([12 14 15 19], 1), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -905,7 +905,7 @@ disp(mat2str(ricemath.stats.sn([12 14 15 19]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -935,7 +935,7 @@ disp(mat2str(ricemath.stats.sort_values([12 14 15 19]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. Internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -966,7 +966,7 @@ disp(mat2str(ricemath.stats.spearman([12 14 15 19], [10 13 16 18]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. Internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -997,7 +997,7 @@ disp(mat2str([r.statistic r.p_value], 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The cut proportion is invalid. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -1027,7 +1027,7 @@ disp(mat2str(ricemath.stats.trimmed_mean([12 14 15 19], 0.25), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -1057,7 +1057,7 @@ disp(mat2str(ricemath.stats.variance([12 14 15 19], 1), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -1087,7 +1087,7 @@ disp(mat2str(ricemath.stats.weighted_mean([12 14 15 19], [1 2 1 2]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -1118,7 +1118,7 @@ disp(mat2str(ricemath.stats.weighted_median([12 14 15 19], [1 2 1 2]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The probability is invalid. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -1149,7 +1149,7 @@ disp(mat2str(ricemath.stats.weighted_quantile([12 14 15 19], [1 2 1 2], 0.75), 1
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The probability is invalid. Values are not sorted. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -1179,7 +1179,7 @@ disp(mat2str(ricemath.stats.weighted_quantile_sorted([12 14 15 19], [1 2 1 2], 0
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -1209,7 +1209,7 @@ disp(mat2str(ricemath.stats.weighted_variance([12 14 15 19], [1 2 1 2]), 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The total weight is at most one. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -1239,7 +1239,7 @@ disp(mat2str(ricemath.stats.weighted_variance_frequency([12 14 15 19], [1 2 1 2]
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -1265,14 +1265,14 @@ disp(mat2str(ricemath.stats.weighted_variance_reliability([12 14 15 19], [1 2 1 
 | `data` | real double or single, row or column vector | U | Nonempty finite paired differences in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
 | `zero` | real numeric scalar or matching option array | none | Unitless code: 0 wilcox, 1 pratt, 2 zsplit. |
 | `alternative` | real numeric scalar or matching option array | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
-| `method` | real numeric scalar or matching option array | none | Unitless code: 0 exact (no ranked zeros or tied magnitudes, r < 53), 1 asymptotic. |
+| `method` | real numeric scalar or matching option array | none | Unitless code: 0 exact (no ranked zeros or tied magnitudes; r below 24 for single or 53 for double), 1 asymptotic. |
 | `continuity` | real numeric scalar or matching option array | none | Unitless code: 0 false, 1 true; applies to the approximation. |
 
-**Result:** A struct with `statistic` and `p_value` fields. the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+**Result:** A struct with `statistic` and `p_value` fields. The unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Internal work space cannot fit in memory. Exact rejects ranked zeros, equal absolute differences, or r at least 24 for single or 53 for double. Wilcox fails if all differences are zero; the approximation fails if its variance is zero. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Paired differences in delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
@@ -1303,7 +1303,7 @@ disp(mat2str([r.statistic r.p_value], 12));
 
 **Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The cut proportion is invalid. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
 
-**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+**Example:** Delivery times are in days.
 
 <!-- checked-example -->
 ```matlab
