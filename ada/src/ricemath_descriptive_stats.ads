@@ -1,0 +1,75 @@
+--  Descriptive statistics. Part 1: version, error values and enumerations.
+--  An error is a value, not an exception. Texts equal the Rust Display texts.
+
+package Ricemath_Descriptive_Stats
+  with SPARK_Mode => On, Pure
+is
+   Version : constant String := "0.1.1";
+
+   Max_Text : constant := 96;
+   subtype Text_Length is Natural range 0 .. Max_Text;
+
+   --  A short text of at most Max_Text characters.
+   type Text is record
+      Length : Text_Length := 0;
+      Data   : String (1 .. Max_Text) := [others => ' '];
+   end record;
+
+   function To_Text (S : String) return Text
+   with Pre => S'Length <= Max_Text;
+
+   function Image (T : Text) return String
+   is (T.Data (1 .. T.Length));
+
+   type Status_Kind is (Ok, Invalid_Input, No_Value);
+
+   --  Every variant of the Rust Error enum.
+   type Error (Kind : Status_Kind := Ok) is record
+      case Kind is
+         when Ok =>
+            null;
+
+         when Invalid_Input =>
+            Name   : Text;
+            Reason : Text;
+
+         when No_Value =>
+            No_Value_Reason : Text;
+      end case;
+   end record;
+
+   function Invalid (Name, Reason : String) return Error
+   with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
+
+   function No_Value_Error (Reason : String) return Error
+   with Pre => Reason'Length <= Max_Text;
+
+   --  The Rust Display text of an error.
+   function Display (E : Error) return String;
+
+   type Batch_Error_Kind is (Zero_Row_Length, Length_Mismatch);
+
+   type Batch_Error (Kind : Batch_Error_Kind := Zero_Row_Length) is record
+      case Kind is
+         when Zero_Row_Length =>
+            null;
+
+         when Length_Mismatch =>
+            Name : Text;
+      end case;
+   end record;
+
+   function Display (E : Batch_Error) return String;
+
+   type Quantile_Type is
+     (Type_1, Type_2, Type_3, Type_4, Type_5, Type_6, Type_7, Type_8, Type_9);
+
+   function Number (T : Quantile_Type) return Positive
+   is (Quantile_Type'Pos (T) + 1);
+
+   type Bias is (Biased, Corrected);
+   type Tie_Method is (Average, Min, Max, Dense, Ordinal);
+   type Alternative is (Two_Sided, Less, Greater);
+   type Method is (Exact, Asymptotic);
+   type Zero_Method is (Wilcox, Pratt, Zsplit);
+end Ricemath_Descriptive_Stats;
