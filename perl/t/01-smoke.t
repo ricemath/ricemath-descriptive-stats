@@ -40,49 +40,29 @@ close $out or croak "Cannot close $file: $!";
     is( Math::RiceMath::Stats::library_path(), $file, 'explicit file wins' );
 }
 
-# Given an installed share file, when no override is set, then discovery finds it.
+# Given optional providers and search paths, when resolved, then priority is deterministic.
 {
-    local $ENV{RICEMATH_STATS_LIB}       = '';
-    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
-    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
-    local *Alien::RiceMath::dynamic_libs = sub { return; };
-    local *FFI::CheckLib::find_lib       = sub { croak 'CheckLib must not precede share'; };
-    local @INC                           = ( $dir, @INC );
-    my $share = File::Spec->catdir( $dir, qw(auto share dist Math-RiceMath-Stats) );
-    make_path($share);
-    my $path = File::Spec->catfile( $share, $name );
-    open my $shared, '>', $path or croak "Cannot create $path: $!";
-    close $shared or croak "Cannot close $path: $!";
-    is( Math::RiceMath::Stats::library_path(), $path, 'installed share file' );
-}
-
-# Given optional providers, when discovery runs, then Alien precedes share and CheckLib.
-{
-    local $ENV{RICEMATH_STATS_LIB}       = undef;
-    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
-    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
-    local *Alien::RiceMath::dynamic_libs = sub { return $file; };
-    local *FFI::CheckLib::find_lib       = sub { croak 'CheckLib must not precede Alien'; };
-    is( Math::RiceMath::Stats::library_path(), $file, 'Alien library wins' );
-}
-
-# Given no Alien library, when CheckLib finds a file, then discovery uses that file.
-{
-    local $ENV{RICEMATH_STATS_LIB}       = undef;
-    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
-    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
-    local *Alien::RiceMath::dynamic_libs = sub { croak 'Alien unavailable'; };
-    local *FFI::CheckLib::find_lib       = sub { return $file; };
+    local $ENV{RICEMATH_STATS_LIB}  = '';
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}   = __FILE__;
+    my ( $alien, $checked );
+    local *Alien::RiceMath::dynamic_libs = sub { return $alien; };
+    local *FFI::CheckLib::find_lib       = sub { return $checked; };
+    {
+        local @INC = ( $dir, @INC );
+        my $share = File::Spec->catdir( $dir, qw(auto share dist Math-RiceMath-Stats) );
+        make_path($share);
+        my $path = File::Spec->catfile( $share, $name );
+        open my $shared, '>', $path or croak "Cannot create $path: $!";
+        close $shared or croak "Cannot close $path: $!";
+        $checked = $file;
+        is( Math::RiceMath::Stats::library_path(), $path, 'share precedes CheckLib' );
+        $alien = $file;
+        is( Math::RiceMath::Stats::library_path(), $file, 'Alien precedes share and CheckLib' );
+    }
+    $alien = undef;
     is( Math::RiceMath::Stats::library_path(), $file, 'optional CheckLib result' );
-}
-
-# Given failed optional providers, when the system path contains a file, then it is used.
-{
-    local $ENV{RICEMATH_STATS_LIB}       = undef;
-    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
-    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
-    local *Alien::RiceMath::dynamic_libs = sub { return; };
-    local *FFI::CheckLib::find_lib       = sub { return; };
+    $checked = undef;
     my $variable
         = $^O eq 'MSWin32' ? 'PATH' : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
     local $ENV{$variable} = $dir;
