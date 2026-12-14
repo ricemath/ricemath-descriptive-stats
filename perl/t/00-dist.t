@@ -4,8 +4,9 @@ use 5.020;
 use strict;
 use warnings;
 
-use Carp       qw(croak);
-use File::Find qw(find);
+use Carp               qw(croak);
+use ExtUtils::Manifest qw(maniread);
+use File::Find         qw(find);
 use File::Spec;
 use FindBin qw($RealBin);
 use Test2::V0;
@@ -13,19 +14,18 @@ use version ();
 
 my $dist          = File::Spec->catdir( $RealBin, q{..} );
 my $manifest_path = File::Spec->catfile( $dist, q{MANIFEST} );
-open my $manifest, q{<}, $manifest_path or croak "Cannot open $manifest_path: $!";
-my @listed = <$manifest>;
-chomp @listed;
-close $manifest or croak "Cannot close $manifest_path: $!";
+my @listed        = grep { !/\AMETA[.](?:yml|json)\z/xms } keys %{ maniread($manifest_path) };
 my @files;
 find(
     {   wanted => sub {
+            my $relative = File::Spec->abs2rel( $File::Find::name, $dist );
+            $relative = join '/', File::Spec->splitdir($relative);
             my $metadata = qr/(?:META[.](?:yml|json)|MYMETA[.][^\/]+)/xms;
-            return if $File::Find::name =~ m{/(?:$metadata|Makefile|pm_to_blib)\z}xms;
-            my $build = qr{/(?:blib|Math-RiceMath-Stats-v[^/]+)}xms;
-            return if $File::Find::name =~ m{$build (?:/|[.]tar[.]gz\z)}xms;
+            return if $relative =~ m{\A(?:$metadata|Makefile|pm_to_blib)\z}xms;
+            my $build = qr/(?:blib|Math-RiceMath-Stats-v[^\/]+)/xms;
+            return if $relative =~ m{\A$build (?:/|[.]tar[.]gz\z)}xms;
             return if !-f $File::Find::name;
-            push @files, File::Spec->abs2rel( $File::Find::name, $dist );
+            push @files, $relative;
         },
         no_chdir => 1,
     },
