@@ -105,7 +105,7 @@ end
 ```
 
 ```text
-PENDING
+ricemath:stats:invalid_input
 ```
 
 ## Functions
@@ -250,7 +250,7 @@ disp(mat2str(ricemath.stats.fisher_conditional_odds_ratio([8 2; 3 7]), 12));
 ```
 
 ```text
-PENDING
+8.1538354145
 ```
 
 **Method:** Search log odds until the conditional expected count equals the observed count.
@@ -281,7 +281,7 @@ disp(mat2str([r.statistic r.p_value], 12));
 ```
 
 ```text
-PENDING
+[9.33333333333 0.0697785186949]
 ```
 
 **Method:** Sum fixed-margin table probabilities in the requested tail; the two-sided test includes probabilities at most the observed probability times (1 + 1e-7).
@@ -313,7 +313,7 @@ disp(mat2str([r.lower r.upper], 12));
 ```
 
 ```text
-PENDING
+[0.882115186937 127.009025324]
 ```
 
 **Method:** Invert inclusive fixed-margin probability tails by searching log odds.
@@ -342,7 +342,7 @@ disp(mat2str(ricemath.stats.hodges_lehmann([12 14 15 19]), 12));
 ```
 
 ```text
-PENDING
+14.75
 ```
 
 **Method:** Build all pair midpoints in scratch and take their median.
@@ -372,7 +372,7 @@ disp(mat2str(ricemath.stats.hodges_lehmann_shift([12 14 15 19], [10 13 16 18]), 
 ```
 
 ```text
-PENDING
+1
 ```
 
 **Method:** Form all cross-sample differences and take their median.
@@ -402,7 +402,7 @@ disp(mat2str(ricemath.stats.iqr([12 14 15 19], 6), 12));
 ```
 
 ```text
-PENDING
+2.5
 ```
 
 **Method:** Subtract the lower quartile from the upper quartile using the chosen rule.
@@ -432,7 +432,7 @@ disp(mat2str(ricemath.stats.kendall_tau_b([12 14 15 19], [10 13 16 18]), 12));
 ```
 
 ```text
-PENDING
+1
 ```
 
 **Method:** Compare every pair and adjust agreement counts for ties.
@@ -462,7 +462,7 @@ disp(mat2str(ricemath.stats.kendall_tau_b_merge([12 14 15 19], [10 13 16 18]), 1
 ```
 
 ```text
-PENDING
+1
 ```
 
 **Method:** Sort paired values and count reversed pairs with merge sorting.
@@ -492,7 +492,7 @@ disp(mat2str(ricemath.stats.kurtosis([12 14 15 19], 1), 12));
 ```
 
 ```text
-PENDING
+1.5
 ```
 
 **Method:** Use scaled fourth and second moments, with the selected bias adjustment.
@@ -521,7 +521,7 @@ disp(mat2str(ricemath.stats.mad([12 14 15 19]), 12));
 ```
 
 ```text
-PENDING
+1.5
 ```
 
 **Method:** Take the median of absolute distances from the sample median.
@@ -550,7 +550,7 @@ disp(mat2str(ricemath.stats.mad_normal([12 14 15 19]), 12));
 ```
 
 ```text
-PENDING
+2.22390332776
 ```
 
 **Method:** Multiply the median absolute deviation by MAD_NORMAL.
@@ -584,7 +584,7 @@ disp(mat2str([r.statistic r.p_value], 12));
 ```
 
 ```text
-PENDING
+[9 0.885714285714]
 ```
 
 **Method:** Sum pooled ranks of x, then use exact outcome counts or a tie-adjusted normal approximation.
@@ -613,7 +613,7 @@ disp(mat2str(ricemath.stats.mean([12 14 15 19]), 12));
 ```
 
 ```text
-PENDING
+15
 ```
 
 **Method:** Sum with rounding compensation and correct the mean in a second pass.
@@ -642,7 +642,7 @@ disp(mat2str(ricemath.stats.median([12 14 15 19]), 12));
 ```
 
 ```text
-PENDING
+14.5
 ```
 
 **Method:** Sort the data and select the middle value or the midpoint of the two middle values.
@@ -672,7 +672,7 @@ disp(mat2str(ricemath.stats.pearson([12 14 15 19], [10 13 16 18]), 12));
 ```
 
 ```text
-PENDING
+0.93817239972
 ```
 
 **Method:** Use corrected sums of distances from the two means.
@@ -704,7 +704,7 @@ disp(mat2str([r.statistic r.p_value], 12));
 ```
 
 ```text
-PENDING
+[0.93817239972 0.0618276002802]
 ```
 
 **Method:** Compute Pearson correlation and a Student-t tail probability with n - 2 degrees of freedom.
@@ -733,7 +733,7 @@ disp(mat2str(ricemath.stats.qn([12 14 15 19]), 12));
 ```
 
 ```text
-PENDING
+6.65743339796
 ```
 
 **Method:** Select pair distance number h * (h - 1) / 2, with h = floor(n / 2) + 1, and multiply by QN_NORMAL.
@@ -764,7 +764,7 @@ disp(mat2str(ricemath.stats.quantile([12 14 15 19], 0.75, 6), 12));
 ```
 
 ```text
-PENDING
+16
 ```
 
 **Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
@@ -795,7 +795,7 @@ disp(mat2str(ricemath.stats.quantile_sorted([12 14 15 19], 0.75, 6), 12));
 ```
 
 ```text
-PENDING
+16
 ```
 
 **Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
@@ -825,7 +825,7 @@ disp(mat2str(ricemath.stats.rank([12 14 15 19], 0), 12));
 ```
 
 ```text
-PENDING
+[1;2;3;4]
 ```
 
 **Method:** Sort input positions and assign ranks to each group of equal values.
@@ -855,7 +855,7 @@ disp(mat2str(ricemath.stats.skewness([12 14 15 19], 1), 12));
 ```
 
 ```text
-PENDING
+0.940660920674
 ```
 
 **Method:** Use scaled third and second moments, with the selected bias adjustment.
@@ -884,7 +884,7 @@ disp(mat2str(ricemath.stats.sn([12 14 15 19]), 12));
 ```
 
 ```text
-PENDING
+3.57779565937
 ```
 
 **Method:** Take the lower median of the upper medians of pair distances and multiply by SN_NORMAL.
@@ -913,7 +913,7 @@ disp(mat2str(ricemath.stats.sort_values([12 14 15 19]), 12));
 ```
 
 ```text
-PENDING
+[12;14;15;19]
 ```
 
 **Method:** Check the input, then sort by the total order of floating-point values.
@@ -943,7 +943,7 @@ disp(mat2str(ricemath.stats.spearman([12 14 15 19], [10 13 16 18]), 12));
 ```
 
 ```text
-PENDING
+1
 ```
 
 **Method:** Compute Pearson correlation of tie-averaged ranks.
@@ -975,7 +975,7 @@ disp(mat2str([r.statistic r.p_value], 12));
 ```
 
 ```text
-PENDING
+[1 0]
 ```
 
 **Method:** Compute Spearman correlation and an approximate Student-t tail probability with n - 2 degrees of freedom.
@@ -1005,7 +1005,7 @@ disp(mat2str(ricemath.stats.trimmed_mean([12 14 15 19], 0.25), 12));
 ```
 
 ```text
-PENDING
+14.5
 ```
 
 **Method:** Sort and remove the chosen count at each end before averaging.
@@ -1035,7 +1035,7 @@ disp(mat2str(ricemath.stats.variance([12 14 15 19], 1), 12));
 ```
 
 ```text
-PENDING
+8.66666666667
 ```
 
 **Method:** Use corrected two-pass squared distances from the mean.
@@ -1065,7 +1065,7 @@ disp(mat2str(ricemath.stats.weighted_mean([12 14 15 19], [1 2 1 2]), 12));
 ```
 
 ```text
-PENDING
+15.5
 ```
 
 **Method:** Use compensated weighted sums and a second correction pass.
@@ -1095,7 +1095,7 @@ disp(mat2str(ricemath.stats.weighted_median([12 14 15 19], [1 2 1 2]), 12));
 ```
 
 ```text
-PENDING
+14
 ```
 
 **Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction of one half.
@@ -1126,7 +1126,7 @@ disp(mat2str(ricemath.stats.weighted_quantile([12 14 15 19], [1 2 1 2], 0.75), 1
 ```
 
 ```text
-PENDING
+19
 ```
 
 **Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
@@ -1157,7 +1157,7 @@ disp(mat2str(ricemath.stats.weighted_quantile_sorted([12 14 15 19], [1 2 1 2], 0
 ```
 
 ```text
-PENDING
+19
 ```
 
 **Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
@@ -1187,7 +1187,7 @@ disp(mat2str(ricemath.stats.weighted_variance([12 14 15 19], [1 2 1 2]), 12));
 ```
 
 ```text
-PENDING
+6.91666666667
 ```
 
 **Method:** Divide the weighted squared distances from the weighted mean by the total weight.
@@ -1217,7 +1217,7 @@ disp(mat2str(ricemath.stats.weighted_variance_frequency([12 14 15 19], [1 2 1 2]
 ```
 
 ```text
-PENDING
+8.3
 ```
 
 **Method:** Divide weighted squared distances by the total weight minus one.
@@ -1247,7 +1247,7 @@ disp(mat2str(ricemath.stats.weighted_variance_reliability([12 14 15 19], [1 2 1 
 ```
 
 ```text
-PENDING
+9.57692307692
 ```
 
 **Method:** Adjust the weighted variance denominator using the sum of squared weights.
@@ -1281,7 +1281,7 @@ disp(mat2str([r.statistic r.p_value], 12));
 ```
 
 ```text
-PENDING
+[10 0.125]
 ```
 
 **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
@@ -1311,7 +1311,7 @@ disp(mat2str(ricemath.stats.winsorized_mean([12 14 15 19], 0.25), 12));
 ```
 
 ```text
-PENDING
+14.5
 ```
 
 **Method:** Sort and replace each tail value by the nearest retained value before averaging.
@@ -1336,7 +1336,7 @@ disp(ricemath.stats.version());
 ```
 
 ```text
-PENDING
+0.1.1
 ```
 
 **Method:** Read the version from the loaded library.

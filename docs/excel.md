@@ -66,7 +66,7 @@ Results below show 12 significant digits. The worksheet can display fewer digits
 ```
 
 ```text
-PENDING
+15.0000000000
 ```
 
 This complete formula shows an error because a probability cannot exceed one:
@@ -76,7 +76,7 @@ This complete formula shows an error because a probability cannot exceed one:
 ```
 
 ```text
-PENDING
+#NUM! (p): must be finite, at least 0 and at most 1
 ```
 
 ## Functions
@@ -179,7 +179,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 ```
 
 ```text
-PENDING
+#NUM! (table): needs 2 by 2 nonnegative safe integer counts
 ```
 
 **Method:** Search log odds until the conditional expected count equals the observed count.
@@ -208,7 +208,7 @@ PENDING
 ```
 
 ```text
-PENDING
+#NUM! (table): needs 2 by 2 nonnegative safe integer counts
 ```
 
 **Method:** Sum fixed-margin table probabilities in the requested tail; the two-sided test includes probabilities at most the observed probability times (1 + 1e-7).
@@ -238,7 +238,7 @@ PENDING
 ```
 
 ```text
-PENDING
+#NUM! (table): needs 2 by 2 nonnegative safe integer counts
 ```
 
 **Method:** Invert inclusive fixed-margin probability tails by searching log odds.
@@ -267,7 +267,7 @@ PENDING
 ```
 
 ```text
-PENDING
+14.7500000000
 ```
 
 **Method:** Build all pair midpoints in scratch and take their median.
@@ -297,7 +297,7 @@ PENDING
 ```
 
 ```text
-PENDING
+1.00000000000
 ```
 
 **Method:** Form all cross-sample differences and take their median.
@@ -326,7 +326,7 @@ PENDING
 ```
 
 ```text
-PENDING
+2.50000000000
 ```
 
 **Method:** Subtract the lower quartile from the upper quartile using the chosen rule.
@@ -355,7 +355,7 @@ PENDING
 ```
 
 ```text
-PENDING
+1.00000000000
 ```
 
 **Method:** Compare every pair and adjust agreement counts for ties.
@@ -385,7 +385,7 @@ PENDING
 ```
 
 ```text
-PENDING
+1.00000000000
 ```
 
 **Method:** Sort paired values and count reversed pairs with merge sorting.
@@ -414,7 +414,7 @@ PENDING
 ```
 
 ```text
-PENDING
+1.50000000000
 ```
 
 **Method:** Use scaled fourth and second moments, with the selected bias adjustment.
@@ -443,7 +443,7 @@ PENDING
 ```
 
 ```text
-PENDING
+1.50000000000
 ```
 
 **Method:** Take the median of absolute distances from the sample median.
@@ -472,7 +472,7 @@ PENDING
 ```
 
 ```text
-PENDING
+2.22390332776
 ```
 
 **Method:** Multiply the median absolute deviation by MAD_NORMAL.
@@ -505,7 +505,7 @@ PENDING
 ```
 
 ```text
-PENDING
+[[9.00000000000, 0.885714285714]]
 ```
 
 **Method:** Sum pooled ranks of x, then use exact outcome counts or a tie-adjusted normal approximation.
@@ -533,7 +533,7 @@ PENDING
 ```
 
 ```text
-PENDING
+15.0000000000
 ```
 
 **Method:** Sum with rounding compensation and correct the mean in a second pass.
@@ -561,7 +561,7 @@ PENDING
 ```
 
 ```text
-PENDING
+14.5000000000
 ```
 
 **Method:** Sort the data and select the middle value or the midpoint of the two middle values.
@@ -590,7 +590,7 @@ PENDING
 ```
 
 ```text
-PENDING
+0.938172399720
 ```
 
 **Method:** Use corrected sums of distances from the two means.
@@ -620,7 +620,7 @@ PENDING
 ```
 
 ```text
-PENDING
+[[0.938172399720, 0.0618276002802]]
 ```
 
 **Method:** Compute Pearson correlation and a Student-t tail probability with n - 2 degrees of freedom.
@@ -649,7 +649,7 @@ PENDING
 ```
 
 ```text
-PENDING
+6.65743339796
 ```
 
 **Method:** Select pair distance number h * (h - 1) / 2, with h = floor(n / 2) + 1, and multiply by QN_NORMAL.
@@ -679,7 +679,7 @@ PENDING
 ```
 
 ```text
-PENDING
+16.0000000000
 ```
 
 **Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
@@ -709,7 +709,7 @@ PENDING
 ```
 
 ```text
-PENDING
+16.0000000000
 ```
 
 **Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
@@ -740,7 +740,7 @@ PENDING
 ```
 
 ```text
-PENDING
+[[1.00000000000], [2.00000000000], [3.00000000000], [4.00000000000]]
 ```
 
 **Method:** Sort input positions and assign ranks to each group of equal values.
@@ -769,7 +769,7 @@ PENDING
 ```
 
 ```text
-PENDING
+0.940660920674
 ```
 
 **Method:** Use scaled third and second moments, with the selected bias adjustment.
@@ -798,7 +798,7 @@ PENDING
 ```
 
 ```text
-PENDING
+3.57779565937
 ```
 
 **Method:** Take the lower median of the upper medians of pair distances and multiply by SN_NORMAL.
@@ -826,7 +826,7 @@ PENDING
 ```
 
 ```text
-PENDING
+[[12.0000000000], [14.0000000000], [15.0000000000], [19.0000000000]]
 ```
 
 **Method:** Check the input, then sort by the total order of floating-point values.
@@ -856,7 +856,7 @@ PENDING
 ```
 
 ```text
-PENDING
+1.00000000000
 ```
 
 **Method:** Compute Pearson correlation of tie-averaged ranks.
@@ -887,7 +887,7 @@ PENDING
 ```
 
 ```text
-PENDING
+[[1.00000000000, 0.00000000000]]
 ```
 
 **Method:** Compute Spearman correlation and an approximate Student-t tail probability with n - 2 degrees of freedom.
@@ -916,7 +916,7 @@ PENDING
 ```
 
 ```text
-PENDING
+14.5000000000
 ```
 
 **Method:** Sort and remove the chosen count at each end before averaging.
@@ -945,7 +945,7 @@ PENDING
 ```
 
 ```text
-PENDING
+8.66666666667
 ```
 
 **Method:** Use corrected two-pass squared distances from the mean.
@@ -974,7 +974,7 @@ PENDING
 ```
 
 ```text
-PENDING
+15.5000000000
 ```
 
 **Method:** Use compensated weighted sums and a second correction pass.
@@ -1003,7 +1003,7 @@ PENDING
 ```
 
 ```text
-PENDING
+14.0000000000
 ```
 
 **Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction of one half.
@@ -1033,7 +1033,7 @@ PENDING
 ```
 
 ```text
-PENDING
+19.0000000000
 ```
 
 **Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
@@ -1063,7 +1063,7 @@ PENDING
 ```
 
 ```text
-PENDING
+19.0000000000
 ```
 
 **Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
@@ -1092,7 +1092,7 @@ PENDING
 ```
 
 ```text
-PENDING
+6.91666666667
 ```
 
 **Method:** Divide the weighted squared distances from the weighted mean by the total weight.
@@ -1121,7 +1121,7 @@ PENDING
 ```
 
 ```text
-PENDING
+8.30000000000
 ```
 
 **Method:** Divide weighted squared distances by the total weight minus one.
@@ -1150,7 +1150,7 @@ PENDING
 ```
 
 ```text
-PENDING
+9.57692307692
 ```
 
 **Method:** Adjust the weighted variance denominator using the sum of squared weights.
@@ -1183,7 +1183,7 @@ PENDING
 ```
 
 ```text
-PENDING
+[[10.0000000000, 0.125000000000]]
 ```
 
 **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
@@ -1212,7 +1212,7 @@ PENDING
 ```
 
 ```text
-PENDING
+14.5000000000
 ```
 
 **Method:** Sort and replace each tail value by the nearest retained value before averaging.
