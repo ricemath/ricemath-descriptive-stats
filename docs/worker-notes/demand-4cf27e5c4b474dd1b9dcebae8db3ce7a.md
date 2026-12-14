@@ -10,3 +10,4 @@ Workspace tests and doctests passed, including all batch tests (0.65 s); validat
 no_std host tests passed, including all five batch tests in 0.63 s; documentation and platform checks are next in the gate.
 Gate passed Rust tests, docs, and the microcontroller build, then failed because Staticcheck's default cache is read-only. Rerun with XDG_CACHE_HOME under /tmp; no project configuration changes.
 Gate rerun with writable XDG cache passed Go lint with zero issues and has reached language binding tests; Rust checks remain green.
+- 2026-12-14T21:14:27Z launcher: no commit for 60 s; 491 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-4cf27e5c4b474dd1b9dcebae8db3ce7a.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t.
