@@ -1478,7 +1478,7 @@ pub fn mann_whitney<T: Float>(
 | `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
 | `method` | `Method` | none | the unit-free choice `Exact` or `Asymptotic` | none beyond the common input rules |
 | `continuity` | `bool` | none | a unit-free boolean, `true` or `false`, for the half-step correction | none beyond the common input rules |
-| `scratch` | `&mut [T]` | none | writable work space for pooled values in U and unit-free counts | at least m + n elements, where m and n are the two sample lengths; Exact also needs floor(m * n / 2) + 1 elements |
+| `scratch` | `&mut [T]` | U and none | writable work space for pooled values in U and unit-free counts | at least m + n elements, where m and n are the two sample lengths; Exact also needs floor(m * n / 2) + 1 elements |
 
 **Result:** type `Result<TestResult<T>, Error>`. A `TestResult`: unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged.
 
@@ -1550,7 +1550,7 @@ pub fn wilcoxon<T: Float>(
 | `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
 | `method` | `Method` | none | the unit-free choice `Exact` or `Asymptotic` | none beyond the common input rules |
 | `continuity` | `bool` | none | a unit-free boolean, `true` or `false`, for the half-step correction | none beyond the common input rules |
-| `scratch` | `&mut [T]` | none | writable work space for magnitudes in U and unit-free counts | at least n elements; Exact also needs floor(r * (r + 1) / 4) + 1, where r excludes zeros for Wilcox only |
+| `scratch` | `&mut [T]` | U and none | writable work space for magnitudes in U and unit-free counts | at least n elements; Exact also needs floor(r * (r + 1) / 4) + 1, where r excludes zeros for Wilcox only |
 
 **Result:** type `Result<TestResult<T>, Error>`. A `TestResult`: the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Data stay unchanged.
 
