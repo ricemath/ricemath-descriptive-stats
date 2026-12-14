@@ -10,7 +10,6 @@ use File::Spec;
 use FindBin qw($RealBin);
 use Pod::Checker;
 use Test2::V0;
-use Math::RiceMath::Stats ();
 
 my $lib = File::Spec->catdir( $RealBin, '..', 'lib' );
 my $main = File::Spec->catfile( $lib, qw(Math RiceMath Stats.pm) );
@@ -39,7 +38,11 @@ my @found = grep { my $h = $_; grep { $h eq $_ } @required } $text =~ /^=head1[ 
 is( \@found, \@required, 'Given the module, all 13 required head1 sections exist in order' );
 like( $text, qr{https://justanyone\.com}xms, 'Given the module, it names justanyone.com' );
 
-for my $name ( @Math::RiceMath::Stats::EXPORT_OK ) {
+my $loaded = eval { require Math::RiceMath::Stats; 1 };
+my @exports = $loaded ? @Math::RiceMath::Stats::EXPORT_OK
+    : map { ( $_, $_ . '_f32' ) } $text =~ /^[ ]{4}'(\w+)[ ]rm_stats_/xmsg;
+ok( scalar @exports, 'Given the module, it lists exported functions' );
+for my $name (@exports) {
     my ($body) = $text =~ /^=head2[ ]+\Q$name\E[ ]*\n(.*?)(?=^=head[12]|^=cut)/xmsg;
     ok( defined $body && $body =~ /\S/xms, "Given $name, it has a non-empty head2 section" );
 }
@@ -48,7 +51,7 @@ my ($synopsis) = $text =~ /^=head1[ ]SYNOPSIS\n(.*?)^=head1/xms;
 my $script = join "\n", map { s/\A[ ]{4}//xmsr } grep { /\A[ ]{4}/xms || /\A\s*\z/xms } split /\n/xms, $synopsis // q{};
 unlike( $script, qr/print\w*\s+\$VERSION|\$VERSION\s*;/xms, 'Given the synopsis, it does not just print the version' );
 like( $script, qr/use[ ]Math::RiceMath::Stats/xms, 'Given the synopsis, it loads the module' );
-my $has_library = eval { Math::RiceMath::Stats::library_path(); 1 };
+my $has_library = $loaded && eval { Math::RiceMath::Stats::library_path(); 1 };
 SKIP: {
     skip 'native library not present', 2 if !$has_library;
     my $file = File::Spec->catfile( File::Spec->tmpdir, "synopsis-$$.pl" );
@@ -64,7 +67,7 @@ SKIP: {
 
 my $changes = File::Spec->catfile( $RealBin, '..', 'Changes' );
 ok( -f $changes, 'Given the distribution, Changes exists' );
-my $version = $Math::RiceMath::Stats::VERSION =~ s/\Av//xmsr;
+my $version = ( $text =~ /our[ ]\$VERSION[ ]=[ ]'([^']+)'/xms )[0] =~ s/\Av//xmsr;
 open my $changes_handle, '<', $changes or croak "Cannot open $changes: $!";
 my $changes_text = do { local $/ = undef; <$changes_handle> };
 close $changes_handle or croak "Cannot close $changes: $!";
