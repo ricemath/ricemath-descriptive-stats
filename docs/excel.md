@@ -1,111 +1,29 @@
-# Excel Office.js add-in
+# STATS, for Excel
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#vb)
 
-The Office.js add-in is implemented and unpublished. Nothing has been published to
-AppSource or npm. The XLL chain follows this Office.js chain.
+This library helps programs describe a set of numbers and compare two sets.
+It finds a typical value and shows how far values differ from one another.
+It can also check whether two measurements tend to rise together.
+Engineers, scientists and other people who work with measured numbers can use it.
+For example, a workshop can compare delivery times from two suppliers and find a typical wait.
+You give the numbers to a function, which is a named operation in your program.
+The function gives a result or tells you why it cannot give one.
 
-## Functions
 
-All 36 functions use the namespace `STATS` and double precision (`f64`) only.
-`U` means the unit of the sample data; variance has units U². Probabilities,
-correlations, ranks, proportions, weights and option codes are dimensionless.
-Each range is flattened row by row; paired ranges must have equal cell counts.
-Inputs stay unchanged, including workspace ranges. Pass numeric cells for data;
-workspace contents are ignored, but their cell count is checked.
-A vector result spills down a column. Tests spill one row containing statistic
-and p-value; the odds-ratio interval spills one row containing lower and upper.
-Leave enough empty cells for these results.
+## Install
 
-The table lists arguments in formula order. In workspace sizes, `n` and `m` count
-flattened cells, not worksheet rows. Codes are zero-based; in particular quantile
-`kind` 0–8 selects Hyndman-Fan types 1–9 in order. Those types are inverted_cdf,
-averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen,
-weibull, linear, median_unbiased and normal_unbiased.
+An add-in adds functions to Excel. Choose one of these two forms:
 
-| Excel name | Arguments, units and ranges | Rust function |
-|---|---|---|
-| `STATS.FISHER_CONDITIONAL_ODDS_RATIO` | `table`: 2 by 2 nonnegative integer counts; total below 2^53. | `fisher_conditional_odds_ratio` |
-| `STATS.FISHER_EXACT` | `table`: 2 by 2 nonnegative integer counts; total below 2^53.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater. | `fisher_exact` |
-| `STATS.FISHER_ODDS_RATIO_INTERVAL` | `table`: 2 by 2 nonnegative integer counts; total below 2^53.; `confidence`: Unitless confidence, finite and strictly between zero and one.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater. | `fisher_odds_ratio_interval` |
-| `STATS.HODGES_LEHMANN` | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least n * (n + 1) / 2 cells, n = data.length. | `hodges_lehmann` |
-| `STATS.HODGES_LEHMANN_SHIFT` | `x`: Nonempty finite values in the data unit.; `y`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least x.length * y.length cells. | `hodges_lehmann_shift` |
-| `STATS.IQR` | `data`: Nonempty finite values in the data unit.; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `iqr` |
-| `STATS.KENDALL_TAU_B` | `x`: Sample values in the data unit; at least two finite values.; `y`: Sample values in the data unit; finite, same length as x. | `kendall_tau_b` |
-| `STATS.KENDALL_TAU_B_MERGE` | `x`: Sample values in the data unit; at least two finite values.; `y`: Sample values in the data unit; finite, same length as x.; `scratch`: Workspace, unitless; at least 3 * x.length cells. | `kendall_tau_b_merge` |
-| `STATS.KURTOSIS` | `data`: Finite values in the data unit; at least one value, corrected four.; `bias`: Unitless code: 0 biased, 1 corrected. | `kurtosis` |
-| `STATS.MAD` | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least data.length cells. | `mad` |
-| `STATS.MAD_NORMAL` | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least data.length cells. | `mad_normal` |
-| `STATS.MANN_WHITNEY` | `x`: Sample values in the data unit; nonempty and finite.; `y`: Sample values in the data unit; nonempty and finite.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater.; `method`: Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic.; `continuity`: Unitless flag: 0 false, 1 true; ignored for exact probabilities.; `scratch`: Workspace, unitless; at least m+n cells, exact also floor(m*n/2)+1. | `mann_whitney` |
-| `STATS.MEAN` | `data`: Finite values in the data unit; nonempty. | `mean` |
-| `STATS.MEDIAN` | `data`: Nonempty finite values in the data unit. | `median` |
-| `STATS.PEARSON` | `x`: Sample values in the data unit. At least two finite values.; `y`: Sample values in the data unit. Equal length to x. At least two finite values. | `pearson` |
-| `STATS.PEARSON_TEST` | `x`: Sample values in the data unit. At least three finite values.; `y`: Sample values in the data unit. Equal length to x. At least three finite values.; `alternative`: Alternative, unitless: 0 two-sided, 1 less, 2 greater. | `pearson_test` |
-| `STATS.QN` | `data`: At least two finite values in the data unit.; `scratch`: Workspace, unitless; at least n * (n - 1) / 2 cells, n = data.length. | `qn` |
-| `STATS.QUANTILE` | `data`: Nonempty finite values in the data unit.; `p`: Unitless finite probability in [0, 1].; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `quantile` |
-| `STATS.QUANTILE_SORTED` | `sorted`: Nonempty finite values in ascending order, in the data unit.; `p`: Unitless finite probability in [0, 1].; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `quantile_sorted` |
-| `STATS.RANK` | `data`: Nonempty finite values in the data unit.; `method`: Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal.; `order`: Workspace, unitless; at least data.length cells.; `out`: Output workspace, unitless; at least data.length cells. | `rank` |
-| `STATS.SKEWNESS` | `data`: Finite values in the data unit; at least one value, corrected three.; `bias`: Unitless code: 0 biased, 1 corrected. | `skewness` |
-| `STATS.SN` | `data`: At least two finite values in the data unit.; `scratch`: Workspace, unitless; at least 2 * data.length cells. | `sn` |
-| `STATS.SORT_VALUES` | `data`: Finite values in the data unit; empty is allowed. | `sort_values` |
-| `STATS.SPEARMAN` | `x`: Sample values in the data unit. At least two finite values.; `y`: Sample values in the data unit. Equal length to x. At least two finite values.; `scratch`: Workspace, unitless, at least 3 * x.length cells. Inputs stay unchanged. | `spearman` |
-| `STATS.SPEARMAN_TEST` | `x`: Sample values in the data unit. At least three finite values.; `y`: Sample values in the data unit. Equal length to x. At least three finite values.; `alternative`: Alternative, unitless: 0 two-sided, 1 less, 2 greater.; `scratch`: Workspace, unitless, at least 3 * x.length cells. Inputs stay unchanged. | `spearman_test` |
-| `STATS.TRIMMED_MEAN` | `data`: Nonempty finite values in the data unit.; `proportion`: Unitless finite cut proportion in [0, 0.5). | `trimmed_mean` |
-| `STATS.VARIANCE` | `data`: Finite values in the data unit; at least one value, corrected two.; `bias`: Unitless code: 0 biased, 1 corrected. | `variance` |
-| `STATS.WEIGHTED_MEAN` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `weighted_mean` |
-| `STATS.WEIGHTED_MEDIAN` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, matching data length; positive finite sum. | `weighted_median` |
-| `STATS.WEIGHTED_QUANTILE` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, matching data length; positive finite sum.; `p`: Unitless finite probability in [0, 1]. | `weighted_quantile` |
-| `STATS.WEIGHTED_QUANTILE_SORTED` | `sorted`: Nonempty finite values in ascending order, in the data unit.; `weights`: Unitless finite nonnegative weights, matching sorted length; positive finite sum.; `p`: Unitless finite probability in [0, 1]. | `weighted_quantile_sorted` |
-| `STATS.WEIGHTED_VARIANCE` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `weighted_variance` |
-| `STATS.WEIGHTED_VARIANCE_FREQUENCY` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `weighted_variance_frequency` |
-| `STATS.WEIGHTED_VARIANCE_RELIABILITY` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `weighted_variance_reliability` |
-| `STATS.WILCOXON` | `data`: Nonempty finite paired differences in the data unit.; `zero`: Unitless code: 0 wilcox, 1 pratt, 2 zsplit.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater.; `method`: Unitless code: 0 exact (no ranked zeros or tied magnitudes, r < 53), 1 asymptotic.; `continuity`: Unitless code: 0 false, 1 true; applies to the approximation.; `scratch`: Workspace, unitless; at least n cells, exact also floor(r * (r + 1) / 4) + 1; r excludes zeros only for wilcox. | `wilcoxon` |
-| `STATS.WINSORIZED_MEAN` | `data`: Nonempty finite values in the data unit.; `proportion`: Unitless finite cut proportion in [0, 0.5). | `winsorized_mean` |
+- **Office add-in:** loads a local web page and the calculation module. Use it on Excel web, Mac or Windows with CustomFunctionsRuntime 1.1 and SharedRuntime 1.1 support.
+- **XLL:** a native extension for 64-bit Excel on Windows desktop. It needs no web server. Follow the [XLL build and install guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel-xll.md).
 
-Locations, quantiles and robust scales return U; variances return U². Skewness,
-excess kurtosis, correlations, odds ratios and all test outputs are dimensionless.
-`SORT_VALUES` returns sorted U values; `RANK` returns dimensionless ranks. Bias 0
-uses the biased denominator, bias 1 the corrected denominator. Rank method codes
-0–4 mean average, min, max, dense and ordinal. Method 0 requests exact rank-test
-probabilities; method 1 requests the normal approximation. There is no automatic
-method selection. Sn and Qn use asymptotic constants without small-sample factors.
-Hyndman-Fan types 1–3 and tail cut counts use the exact product of the binary
-probability and the sample count; results can differ at jumps from other packages.
+Both use `STATS` names. Load only one at a time. There is no import command in a cell.
+Neither form has a package-registry release. Build from the checkout.
 
-## Errors
+### Office add-in
 
-| Condition | Cell | Message |
-|---|---|---|
-| Invalid input or no finite result (`invalid_input`, `no_value`) | `#NUM!` | Code, input name when present, and reason |
-| Other `StatsError`, including malformed module calls | `#VALUE!` | Code, input name when present, and reason |
-
-The runtime supplies `CustomFunctions.Error`; its message is available in the
-cell's error details (hover or select the cell). For example, an invalid `p`
-names `(p)` in the message. Non-`StatsError` exceptions pass through unchanged.
-`#N/A` has a runtime code association but no current statistical error maps to it.
-Zero spread gives no value for skewness, kurtosis and correlations. Fisher odds
-ratios can legitimately return infinity or NaN at boundary tables; these are
-successful module results, and are not converted to `StatsError` by this layer.
-
-## How it works
-
-The manifest starts `excel/src/functions.html` as a long-lived shared runtime.
-That page loads Office.js and `register.js`. After Office is ready, registration
-fetches the WebAssembly bytes, loads the wrapper, calls `setEngine`, installs the
-Office error constructor and associates each function id. The manifest uses the
-namespace `STATS`.
-
-`excel/generated/functions.json` is generated from the JSDoc in
-`excel/src/functions.ts` by `excel/tools/addin.mjs functions-json`; do not edit it
-by hand. `functions-json --check` compares the generated text without writing.
-The TypeScript functions flatten ranges, validate option codes and workspace
-sizes, then call `wasm/js/stats.js`. The Rust `wasm/` module calls the same core
-statistics as the other bindings. Scratch memory belongs to the module; Excel
-workspace arguments preserve the Rust API's required capacity checks.
-
-## Build and sideload
-
-Owner steps (not run by the gate):
+Build and install the Office add-in from this checkout:
 
 1. Install the Rust target once with `rustup target add wasm32-unknown-unknown`.
    Build the module from the repository root:
@@ -122,6 +40,1286 @@ Owner steps (not run by the gate):
    use **Insert > Add-ins > Upload My Add-in**, and select
    `target/excel/dist/excel/manifest.xml`. Enter a formula from the example below.
 
+The server runs locally. There is no hosted service for this add-in.
+
+### XLL
+
+Build with the gate as described in the XLL guide. Copy `target/xll/ricemath_descriptive_stats.xll` to Windows.
+In file Properties, select **Unblock** if shown. In 64-bit Excel, select
+**File > Options > Add-ins > Excel Add-ins > Go > Browse** and select the XLL.
+Enable its checkbox. The file is unsigned; follow your organisation’s add-in policy.
+
+## Quick start
+
+After installation, type this in an empty cell. These are delivery times in days.
+The braces make a row of numbers. You can use a range such as `A1:D1` instead.
+These examples use English Excel separators; local settings can require other separators.
+Results below show 12 significant digits. The worksheet can display fewer digits.
+
+```excel
+=STATS.MEAN({12,14,15,19})
+```
+
+```text
+15.0000000000
+```
+
+This complete formula shows an error because a probability cannot exceed one:
+
+```excel
+=STATS.QUANTILE({12,14,15,19},2,6)
+```
+
+```text
+#NUM! (p): must be finite, at least 0 and at most 1
+```
+
+## Functions
+
+All 36 functions use the namespace `STATS` and double precision only.
+`U` means the unit of the sample data; variance has units U². Probabilities,
+correlations, ranks, proportions, weights and option codes are dimensionless.
+Each range is flattened row by row; paired ranges must have equal cell counts.
+Inputs stay unchanged, including workspace ranges. Pass numeric cells for data;
+workspace contents are ignored, but their cell count is checked.
+A vector result spills down a column. Tests spill one row containing statistic
+and p-value; the odds-ratio interval spills one row containing lower and upper.
+Leave enough empty cells for these results.
+
+The table lists arguments in formula order. In workspace sizes, `n` and `m` count
+flattened cells, not worksheet rows. Codes are zero-based; in particular quantile
+`kind` 0–8 selects Hyndman-Fan types 1–9 in order. Those types are inverted_cdf,
+averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen,
+weibull, linear, median_unbiased and normal_unbiased.
+
+
+| Excel name | Arguments, units and ranges | Rust function |
+|---|---|---|
+| `STATS.FISHER_CONDITIONAL_ODDS_RATIO` [details](#fisher_conditional_odds_ratio) | `table`: 2 by 2 nonnegative integer counts; total below 2^53. | `fisher_conditional_odds_ratio` |
+| `STATS.FISHER_EXACT` [details](#fisher_exact) | `table`: 2 by 2 nonnegative integer counts; total below 2^53.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater. | `fisher_exact` |
+| `STATS.FISHER_ODDS_RATIO_INTERVAL` [details](#fisher_odds_ratio_interval) | `table`: 2 by 2 nonnegative integer counts; total below 2^53.; `confidence`: Unitless confidence, finite and strictly between zero and one.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater. | `fisher_odds_ratio_interval` |
+| `STATS.HODGES_LEHMANN` [details](#hodges_lehmann) | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least n * (n + 1) / 2 cells, n = data.length. | `hodges_lehmann` |
+| `STATS.HODGES_LEHMANN_SHIFT` [details](#hodges_lehmann_shift) | `x`: Nonempty finite values in the data unit.; `y`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least x.length * y.length cells. | `hodges_lehmann_shift` |
+| `STATS.IQR` [details](#iqr) | `data`: Nonempty finite values in the data unit.; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `iqr` |
+| `STATS.KENDALL_TAU_B` [details](#kendall_tau_b) | `x`: Sample values in the data unit; at least two finite values.; `y`: Sample values in the data unit; finite, same length as x. | `kendall_tau_b` |
+| `STATS.KENDALL_TAU_B_MERGE` [details](#kendall_tau_b_merge) | `x`: Sample values in the data unit; at least two finite values.; `y`: Sample values in the data unit; finite, same length as x.; `scratch`: Workspace, unitless; at least 3 * x.length cells. | `kendall_tau_b_merge` |
+| `STATS.KURTOSIS` [details](#kurtosis) | `data`: Finite values in the data unit; at least one value, corrected four.; `bias`: Unitless code: 0 biased, 1 corrected. | `kurtosis` |
+| `STATS.MAD` [details](#mad) | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least data.length cells. | `mad` |
+| `STATS.MAD_NORMAL` [details](#mad_normal) | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least data.length cells. | `mad_normal` |
+| `STATS.MANN_WHITNEY` [details](#mann_whitney) | `x`: Sample values in the data unit; nonempty and finite.; `y`: Sample values in the data unit; nonempty and finite.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater.; `method`: Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic.; `continuity`: Unitless flag: 0 false, 1 true; ignored for exact probabilities.; `scratch`: Workspace, unitless; at least m+n cells, exact also floor(m*n/2)+1. | `mann_whitney` |
+| `STATS.MEAN` [details](#mean) | `data`: Finite values in the data unit; nonempty. | `mean` |
+| `STATS.MEDIAN` [details](#median) | `data`: Nonempty finite values in the data unit. | `median` |
+| `STATS.PEARSON` [details](#pearson) | `x`: Sample values in the data unit. At least two finite values.; `y`: Sample values in the data unit. Equal length to x. At least two finite values. | `pearson` |
+| `STATS.PEARSON_TEST` [details](#pearson_test) | `x`: Sample values in the data unit. At least three finite values.; `y`: Sample values in the data unit. Equal length to x. At least three finite values.; `alternative`: Alternative, unitless: 0 two-sided, 1 less, 2 greater. | `pearson_test` |
+| `STATS.QN` [details](#qn) | `data`: At least two finite values in the data unit.; `scratch`: Workspace, unitless; at least n * (n - 1) / 2 cells, n = data.length. | `qn` |
+| `STATS.QUANTILE` [details](#quantile) | `data`: Nonempty finite values in the data unit.; `p`: Unitless finite probability in [0, 1].; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `quantile` |
+| `STATS.QUANTILE_SORTED` [details](#quantile_sorted) | `sorted`: Nonempty finite values in ascending order, in the data unit.; `p`: Unitless finite probability in [0, 1].; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `quantile_sorted` |
+| `STATS.RANK` [details](#rank) | `data`: Nonempty finite values in the data unit.; `method`: Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal.; `order`: Workspace, unitless; at least data.length cells.; `out`: Output workspace, unitless; at least data.length cells. | `rank` |
+| `STATS.SKEWNESS` [details](#skewness) | `data`: Finite values in the data unit; at least one value, corrected three.; `bias`: Unitless code: 0 biased, 1 corrected. | `skewness` |
+| `STATS.SN` [details](#sn) | `data`: At least two finite values in the data unit.; `scratch`: Workspace, unitless; at least 2 * data.length cells. | `sn` |
+| `STATS.SORT_VALUES` [details](#sort_values) | `data`: Finite values in the data unit; empty is allowed. | `sort_values` |
+| `STATS.SPEARMAN` [details](#spearman) | `x`: Sample values in the data unit. At least two finite values.; `y`: Sample values in the data unit. Equal length to x. At least two finite values.; `scratch`: Workspace, unitless, at least 3 * x.length cells. Inputs stay unchanged. | `spearman` |
+| `STATS.SPEARMAN_TEST` [details](#spearman_test) | `x`: Sample values in the data unit. At least three finite values.; `y`: Sample values in the data unit. Equal length to x. At least three finite values.; `alternative`: Alternative, unitless: 0 two-sided, 1 less, 2 greater.; `scratch`: Workspace, unitless, at least 3 * x.length cells. Inputs stay unchanged. | `spearman_test` |
+| `STATS.TRIMMED_MEAN` [details](#trimmed_mean) | `data`: Nonempty finite values in the data unit.; `proportion`: Unitless finite cut proportion in [0, 0.5). | `trimmed_mean` |
+| `STATS.VARIANCE` [details](#variance) | `data`: Finite values in the data unit; at least one value, corrected two.; `bias`: Unitless code: 0 biased, 1 corrected. | `variance` |
+| `STATS.WEIGHTED_MEAN` [details](#weighted_mean) | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `weighted_mean` |
+| `STATS.WEIGHTED_MEDIAN` [details](#weighted_median) | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, matching data length; positive finite sum. | `weighted_median` |
+| `STATS.WEIGHTED_QUANTILE` [details](#weighted_quantile) | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, matching data length; positive finite sum.; `p`: Unitless finite probability in [0, 1]. | `weighted_quantile` |
+| `STATS.WEIGHTED_QUANTILE_SORTED` [details](#weighted_quantile_sorted) | `sorted`: Nonempty finite values in ascending order, in the data unit.; `weights`: Unitless finite nonnegative weights, matching sorted length; positive finite sum.; `p`: Unitless finite probability in [0, 1]. | `weighted_quantile_sorted` |
+| `STATS.WEIGHTED_VARIANCE` [details](#weighted_variance) | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `weighted_variance` |
+| `STATS.WEIGHTED_VARIANCE_FREQUENCY` [details](#weighted_variance_frequency) | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `weighted_variance_frequency` |
+| `STATS.WEIGHTED_VARIANCE_RELIABILITY` [details](#weighted_variance_reliability) | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `weighted_variance_reliability` |
+| `STATS.WILCOXON` [details](#wilcoxon) | `data`: Nonempty finite paired differences in the data unit.; `zero`: Unitless code: 0 wilcox, 1 pratt, 2 zsplit.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater.; `method`: Unitless code: 0 exact (no ranked zeros or tied magnitudes, r < 53), 1 asymptotic.; `continuity`: Unitless code: 0 false, 1 true; applies to the approximation.; `scratch`: Workspace, unitless; at least n cells, exact also floor(r * (r + 1) / 4) + 1; r excludes zeros only for wilcox. | `wilcoxon` |
+| `STATS.WINSORIZED_MEAN` [details](#winsorized_mean) | `data`: Nonempty finite values in the data unit.; `proportion`: Unitless finite cut proportion in [0, 0.5). | `winsorized_mean` |
+
+Locations, quantiles and robust scales return U; variances return U². Skewness,
+excess kurtosis, correlations, odds ratios and all test outputs are dimensionless.
+`SORT_VALUES` returns sorted U values; `RANK` returns dimensionless ranks. Bias 0
+uses the biased denominator, bias 1 the corrected denominator. Rank method codes
+0–4 mean average, min, max, dense and ordinal. Method 0 requests exact rank-test
+probabilities; method 1 requests the normal approximation. There is no automatic
+method selection. Sn and Qn use asymptotic constants without small-sample factors.
+Hyndman-Fan types 1–3 and tail cut counts use the exact product of the binary
+probability and the sample count; results can differ at jumps from other packages.
+
+
+<details>
+<summary>Words used in this guide</summary>
+
+- **Sample:** a set of measured or observed values.
+- **Unit:** the measure attached to a value, such as seconds or metres.
+- **Slice:** a view of a sequence of values stored by your program.
+- **Finite:** a number that is neither infinity nor NaN, the marker for an undefined number.
+- **Float:** a number stored with limited precision, using Rust's `f32` or `f64` type.
+- **Precision:** the amount of detail a stored number can keep.
+- **Mean:** the sum of values divided by their count.
+- **Median:** the middle sorted value, or the average of the two middle values.
+- **Rank:** a value's position when the sample is put in increasing order.
+- **Tie:** two or more equal values, including negative and positive zero.
+- **Quantile:** a value at a chosen fraction of the sorted sample.
+- **Percentile:** a quantile whose fraction is written as a percentage.
+- **Quartile:** a quantile at one quarter, one half or three quarters of the sample.
+- **Interpolation:** choosing a value between two known values.
+- **Weight:** a number that sets how much an observation contributes.
+- **Variance:** a measure of spread in the square of the data unit.
+- **Standard deviation:** the square root of variance, in the data unit.
+- **Bias correction:** an adjustment for estimating a population from a sample.
+- **Moment:** a summary based on powers of distances from the mean.
+- **Skewness:** a measure of how uneven the two sides of a distribution are.
+- **Excess kurtosis:** a measure of tail weight relative to a normal distribution.
+- **Distribution:** a description of how values or probabilities are spread.
+- **Normal distribution:** the symmetric bell-shaped distribution used by some methods.
+- **Outlier:** a value far from most of the other values.
+- **Robust:** less sensitive to a few outliers.
+- **Location:** a typical value of a sample.
+- **Scale:** a measure of how far values spread.
+- **Correlation:** a measure of how two measurements vary together.
+- **Coefficient:** the number that describes the strength and direction of a relation.
+- **Statistic:** a number calculated from observations for a test.
+- **Null assumption:** the no-change or no-association assumption used by a test.
+- **P-value:** the probability, under the null assumption, of results at least as extreme as those observed.
+- **Alternative:** the direction of difference or association that a test checks.
+- **Exact test:** a test that counts possible results under the null assumption.
+- **Approximation:** a calculation that replaces a more detailed probability model.
+- **Continuity correction:** a half-step adjustment when a smooth model represents discrete ranks.
+- **Odds:** the chance of an event divided by the chance of its absence.
+- **Odds ratio:** the odds in one group divided by the odds in another group.
+- **Margin:** a row or column total of a table.
+- **Conditional:** calculated with the table margins held fixed.
+- **Confidence interval:** bounds made by a method that covers the true value at the stated rate in repeated use.
+- **Scratch:** caller-owned space that a function can overwrite while it works.
+- **Overflow:** a number or storage size that is too large for its type.
+- **Population:** the larger set of values that a sample is used to describe.
+- **Student-t distribution:** a symmetric probability model used here to test correlation coefficients.
+- **Degrees of freedom:** the independent information count used to choose a test distribution.
+- **Gamma function:** an extension of factorials to noninteger inputs.
+- **Complementary error function:** a function used to calculate normal tail probabilities.
+- **Logarithm:** the power needed to obtain a number from a given base.
+
+</details>
+
+Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min
+
+A finite number is neither infinity nor NaN (undefined). Each data range must have fewer than 2^53 cells.
+The XLL has a further limit of 2^22 cells per range.
+Only numeric cells are valid data. Do not include text, blanks, booleans or cell errors.
+Scratch means work space. Pass a range with the stated cell count; its contents stay unchanged.
+The input tables give all numeric options. The two corrected weighted variances require a positive denominator.
+
+### fisher_conditional_odds_ratio
+
+**In plain words:** Estimate how much the odds differ between two groups while keeping the table totals fixed. Use this when you need the estimate that matches a conditional table analysis.
+
+**Call:** `=STATS.FISHER_CONDITIONAL_ODDS_RATIO(table)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | numeric 2-by-2 range | none | Event and no-event counts for two groups | 2 by 2 nonnegative integer counts; total below 2^53. |
+
+**Result:** A unit-free odds ratio; endpoint tables give zero or infinity, and a zero margin gives NaN. All numbers use double precision.
+
+**Errors:** `#NUM!`: The table total overflows or exceeds its permitted range. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Rows are two treatment groups. Columns count recovery and no recovery.
+
+```excel
+=STATS.FISHER_CONDITIONAL_ODDS_RATIO({8,2;3,7})
+```
+
+```text
+8.15383541450
+```
+
+**Method:** Search log odds until the conditional expected count equals the observed count.
+
+### fisher_exact
+
+**In plain words:** Check whether two categories are associated in a table of counts. Use this to compare event rates in two groups, including small groups.
+
+**Call:** `=STATS.FISHER_EXACT(table, alternative)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | numeric 2-by-2 range | none | Event and no-event counts for two groups | 2 by 2 nonnegative integer counts; total below 2^53. |
+| `alternative` | numeric cell or scalar | none | Direction to test | Unitless code: 0 two-sided, 1 less, 2 greater. |
+
+**Result:** One row: statistic, then p-value. Unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero. All numbers use double precision.
+
+**Errors:** `#NUM!`: The table total overflows or exceeds its permitted range. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Rows are two treatment groups. Columns count recovery and no recovery.
+
+```excel
+=STATS.FISHER_EXACT({8,2;3,7},0)
+```
+
+```text
+[[9.33333333333, 0.0697785186949]]
+```
+
+**Method:** Sum fixed-margin table probabilities in the requested tail; the two-sided test includes probabilities at most the observed probability times (1 + 1e-7).
+
+### fisher_odds_ratio_interval
+
+**In plain words:** Find bounds for the odds ratio between two groups. Use these bounds to show uncertainty in a table-based comparison.
+
+**Call:** `=STATS.FISHER_ODDS_RATIO_INTERVAL(table, confidence, alternative)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | numeric 2-by-2 range | none | Event and no-event counts for two groups | 2 by 2 nonnegative integer counts; total below 2^53. |
+| `confidence` | numeric cell or scalar | none | Requested coverage rate | Unitless confidence, finite and strictly between zero and one. |
+| `alternative` | numeric cell or scalar | none | Direction to test | Unitless code: 0 two-sided, 1 less, 2 greater. |
+
+**Result:** One row: lower, then upper. Lower and upper unit-free bounds; Less starts at zero, Greater ends at infinity, and a zero margin gives (0, infinity). All numbers use double precision.
+
+**Errors:** `#NUM!`: The table total overflows or exceeds its permitted range. Confidence is invalid. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Rows are two treatment groups. Columns count recovery and no recovery.
+
+```excel
+=STATS.FISHER_ODDS_RATIO_INTERVAL({8,2;3,7},0.95,0)
+```
+
+```text
+[[0.882115186937, 127.009025324]]
+```
+
+**Method:** Invert inclusive fixed-margin probability tails by searching log odds.
+
+### hodges_lehmann
+
+**In plain words:** Find a typical value from the centres of pairs of observations. Use this as an alternative to the mean when extremes are a concern.
+
+**Call:** `=STATS.HODGES_LEHMANN(data, scratch)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least n * (n + 1) / 2 cells, n = n. |
+
+**Result:** The median of all pair midpoints in U, including each value paired with itself; data stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The pair count overflows or reaches the count limit above, or scratch is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.HODGES_LEHMANN({12,14,15,19},{0,0,0,0,0,0,0,0,0,0})
+```
+
+```text
+14.7500000000
+```
+
+**Method:** Build all pair midpoints in scratch and take their median.
+
+### hodges_lehmann_shift
+
+**In plain words:** Estimate how far one group lies above another. Use this to describe a difference in typical values with less influence from extremes.
+
+**Call:** `=STATS.HODGES_LEHMANN_SHIFT(x, y, scratch)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least n * m cells. |
+
+**Result:** The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The difference count overflows or reaches the count limit above, a difference is nonfinite, or scratch is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.HODGES_LEHMANN_SHIFT({12,14,15,19},{10,13,16,18},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0})
+```
+
+```text
+1.00000000000
+```
+
+**Method:** Form all cross-sample differences and take their median.
+
+### iqr
+
+**In plain words:** Measure the width of the middle half of your measurements. Use this to describe spread when extreme values are a concern.
+
+**Call:** `=STATS.IQR(data, kind)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `kind` | numeric cell or scalar | none | Quantile rule | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
+
+**Result:** The interquartile range in U. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.IQR({12,14,15,19},6)
+```
+
+```text
+2.50000000000
+```
+
+**Method:** Subtract the lower quartile from the upper quartile using the chosen rule.
+
+### kendall_tau_b
+
+**In plain words:** Measure whether pairs agree about the ordering of two measurements. Use this when ties must be included in a rank comparison.
+
+**Call:** `=STATS.KENDALL_TAU_B(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit; at least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit; finite, same length as x. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+
+**Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit above. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.KENDALL_TAU_B({12,14,15,19},{10,13,16,18})
+```
+
+```text
+1.00000000000
+```
+
+**Method:** Compare every pair and adjust agreement counts for ties.
+
+### kendall_tau_b_merge
+
+**In plain words:** Measure agreement in the ordering of two measurements for a larger sample. Use this when comparing every pair would take too long.
+
+**Call:** `=STATS.KENDALL_TAU_B_MERGE(x, y, scratch)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit; at least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit; finite, same length as x. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least 3 * n cells. |
+
+**Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit above. Scratch is too short or its size overflows. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.KENDALL_TAU_B_MERGE({12,14,15,19},{10,13,16,18},{0,0,0,0,0,0,0,0,0,0,0,0})
+```
+
+```text
+1.00000000000
+```
+
+**Method:** Sort paired values and count reversed pairs with merge sorting.
+
+### kurtosis
+
+**In plain words:** Measure how strongly the tails of your measurements differ from a bell-shaped distribution. Use this to describe the influence of unusually distant values.
+
+**Call:** `=STATS.KURTOSIS(data, bias)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Finite values in the data unit; at least one value, corrected four. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `bias` | numeric cell or scalar | none | Population adjustment choice | Unitless code: 0 biased, 1 corrected. |
+
+**Result:** Unit-free excess kurtosis; a normal distribution has reference value zero. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Zero spread prevents this result. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.KURTOSIS({12,14,15,19},1)
+```
+
+```text
+1.50000000000
+```
+
+**Method:** Use scaled fourth and second moments, with the selected bias adjustment.
+
+### mad
+
+**In plain words:** Measure a typical distance from the middle of your observations. Use this for spread when a few extreme values could dominate variance.
+
+**Call:** `=STATS.MAD(data, scratch)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least n cells. |
+
+**Result:** A nonnegative spread in U. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or scratch is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.MAD({12,14,15,19},{0,0,0,0})
+```
+
+```text
+1.50000000000
+```
+
+**Method:** Take the median of absolute distances from the sample median.
+
+### mad_normal
+
+**In plain words:** Measure spread with less influence from extremes, on the standard-deviation scale of bell-shaped data. Use this when you want to compare that spread with a standard deviation.
+
+**Call:** `=STATS.MAD_NORMAL(data, scratch)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least n cells. |
+
+**Result:** A nonnegative spread in U. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or scratch is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.MAD_NORMAL({12,14,15,19},{0,0,0,0})
+```
+
+```text
+2.22390332776
+```
+
+**Method:** Multiply the median absolute deviation by MAD_NORMAL.
+
+### mann_whitney
+
+**In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
+
+**Call:** `=STATS.MANN_WHITNEY(x, y, alternative, method, continuity, scratch)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit; nonempty and finite. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit; nonempty and finite. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `alternative` | numeric cell or scalar | none | Direction to test | Unitless code: 0 two-sided, 1 less, 2 greater. |
+| `method` | numeric cell or scalar | none | Rank or test rule | Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic. |
+| `continuity` | numeric cell or scalar | none | Half-step adjustment for an approximation | Unitless flag: 0 false, 1 true; ignored for exact probabilities. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least m+n cells, exact also floor(m*n/2)+1. |
+
+**Result:** One row: statistic, then p-value. Unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The pooled count is not exact, storage sizes overflow, or scratch is too short. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for binary32 and 53 for double. The approximation fails if rank variance is zero. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.MANN_WHITNEY({12,14,15,19},{10,13,16,18},0,0,0,{0,0,0,0,0,0,0,0,0})
+```
+
+```text
+[[9.00000000000, 0.885714285714]]
+```
+
+**Method:** Sum pooled ranks of x, then use exact outcome counts or a tie-adjusted normal approximation.
+
+### mean
+
+**In plain words:** Find the average measurement. Use this to describe the overall level when all observations should count equally.
+
+**Call:** `=STATS.MEAN(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+
+**Result:** The arithmetic mean in U; data stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.MEAN({12,14,15,19})
+```
+
+```text
+15.0000000000
+```
+
+**Method:** Sum with rounding compensation and correct the mean in a second pass.
+
+### median
+
+**In plain words:** Find a typical middle value. Use this when a few very large or small measurements could distort an average.
+
+**Call:** `=STATS.MEDIAN(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+
+**Result:** The median in U. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.MEDIAN({12,14,15,19})
+```
+
+```text
+14.5000000000
+```
+
+**Method:** Sort the data and select the middle value or the midpoint of the two middle values.
+
+### pearson
+
+**In plain words:** Measure how closely two measurements follow a straight-line relation. Use this for paired values such as temperature and length.
+
+**Call:** `=STATS.PEARSON(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit. At least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit. Equal length to x. At least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+
+**Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.PEARSON({12,14,15,19},{10,13,16,18})
+```
+
+```text
+0.938172399720
+```
+
+**Method:** Use corrected sums of distances from the two means.
+
+### pearson_test
+
+**In plain words:** Check for evidence of a straight-line association between two measurements. Use this when you need a p-value as well as the strength of the relation.
+
+**Call:** `=STATS.PEARSON_TEST(x, y, alternative)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit. At least three finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit. Equal length to x. At least three finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `alternative` | numeric cell or scalar | none | Direction to test | Alternative, unitless: 0 two-sided, 1 less, 2 greater. |
+
+**Result:** One row: statistic, then p-value. a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.PEARSON_TEST({12,14,15,19},{10,13,16,18},0)
+```
+
+```text
+[[0.938172399720, 0.0618276002802]]
+```
+
+**Method:** Compute Pearson correlation and a Student-t tail probability with n - 2 degrees of freedom.
+
+### qn
+
+**In plain words:** Measure spread from the smaller distances between pairs of observations. Use this as another spread measure that resists extreme values.
+
+**Call:** `=STATS.QN(data, scratch)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | At least two finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least n * (n - 1) / 2 cells, n = n. |
+
+**Result:** A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or scratch is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.QN({12,14,15,19},{0,0,0,0,0,0})
+```
+
+```text
+6.65743339796
+```
+
+**Method:** Select pair distance number h * (h - 1) / 2, with h = floor(n / 2) + 1, and multiply by QN_NORMAL.
+
+### quantile
+
+**In plain words:** Find a value at a chosen point in a sorted sample. Use this for a delivery-time percentile or a lower or upper quartile.
+
+**Call:** `=STATS.QUANTILE(data, p, kind)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `p` | numeric cell or scalar | none | Fraction of the sorted distribution | Unitless finite probability in [0, 1]. |
+| `kind` | numeric cell or scalar | none | Quantile rule | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
+
+**Result:** A quantile in U. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The probability is invalid. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.QUANTILE({12,14,15,19},0.75,6)
+```
+
+```text
+16.0000000000
+```
+
+**Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### quantile_sorted
+
+**In plain words:** Find a percentile when your measurements are already in order. This avoids sorting them again.
+
+**Call:** `=STATS.QUANTILE_SORTED(sorted, p, kind)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sorted` | numeric cell or rectangular range | U | Measurements already in ascending order | Nonempty finite values in ascending order, in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `p` | numeric cell or scalar | none | Fraction of the sorted distribution | Unitless finite probability in [0, 1]. |
+| `kind` | numeric cell or scalar | none | Quantile rule | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
+
+**Result:** A quantile in U. The input stays unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The probability is invalid. The input is not in increasing order. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.QUANTILE_SORTED({12,14,15,19},0.75,6)
+```
+
+```text
+16.0000000000
+```
+
+**Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### rank
+
+**In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
+
+**Call:** `=STATS.RANK(data, method, order, out)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `method` | numeric cell or scalar | none | Rank or test rule | Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal. |
+| `order` | numeric cell or rectangular range | none | Workspace for sorted positions | Workspace, unitless; at least n cells. |
+| `out` | numeric cell or rectangular range | none | Workspace for result ranks | Output workspace, unitless; at least n cells. |
+
+**Result:** Ranks starting at 1, with no unit. Average shares the mean rank; Min and Max share end ranks. Dense uses consecutive group ranks. Ordinal breaks ties by input position. All numbers use double precision. Office results spill down a column; XLL results spill across one row.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Either output buffer is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.RANK({12,14,15,19},0,{0,0,0,0},{0,0,0,0})
+```
+
+```text
+[[1.00000000000], [2.00000000000], [3.00000000000], [4.00000000000]]
+```
+
+**Method:** Sort input positions and assign ranks to each group of equal values.
+
+### skewness
+
+**In plain words:** Check whether one side of your measurements stretches farther than the other. Use this to describe an uneven distribution.
+
+**Call:** `=STATS.SKEWNESS(data, bias)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Finite values in the data unit; at least one value, corrected three. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `bias` | numeric cell or scalar | none | Population adjustment choice | Unitless code: 0 biased, 1 corrected. |
+
+**Result:** Unit-free skewness; positive values indicate a longer upper side. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Zero spread prevents this result. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.SKEWNESS({12,14,15,19},1)
+```
+
+```text
+0.940660920674
+```
+
+**Method:** Use scaled third and second moments, with the selected bias adjustment.
+
+### sn
+
+**In plain words:** Measure spread from typical distances between observations. Use this when extreme values and an uneven distribution make distance from one centre less useful.
+
+**Call:** `=STATS.SN(data, scratch)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | At least two finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least 2 * n cells. |
+
+**Result:** A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or scratch is too short. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.SN({12,14,15,19},{0,0,0,0,0,0,0,0})
+```
+
+```text
+3.57779565937
+```
+
+**Method:** Take the lower median of the upper medians of pair distances and multiply by SN_NORMAL.
+
+### sort_values
+
+**In plain words:** Put measurements in order from smallest to largest. Use this before you inspect a list or call a function that needs sorted values.
+
+**Call:** `=STATS.SORT_VALUES(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Zero or more finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+
+**Result:** Sorted values in U; negative zero precedes positive zero. Inputs stay unchanged. All numbers use double precision. Office results spill down a column; XLL results spill across one row.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.SORT_VALUES({12,14,15,19})
+```
+
+```text
+[[12.0000000000], [14.0000000000], [15.0000000000], [19.0000000000]]
+```
+
+**Method:** Check the input, then sort by the total order of floating-point values.
+
+### spearman
+
+**In plain words:** Measure whether larger values of one measurement tend to go with larger values of another. Use this when the relation can bend but keeps the same direction.
+
+**Call:** `=STATS.SPEARMAN(x, y, scratch)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit. At least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit. Equal length to x. At least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless, at least 3 * n cells. Inputs stay unchanged. |
+
+**Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.SPEARMAN({12,14,15,19},{10,13,16,18},{0,0,0,0,0,0,0,0,0,0,0,0})
+```
+
+```text
+1.00000000000
+```
+
+**Method:** Compute Pearson correlation of tie-averaged ranks.
+
+### spearman_test
+
+**In plain words:** Check for evidence that two measurements tend to move in the same direction. Use this when you need a p-value for a rank-based relation.
+
+**Call:** `=STATS.SPEARMAN_TEST(x, y, alternative, scratch)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit. At least three finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit. Equal length to x. At least three finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `alternative` | numeric cell or scalar | none | Direction to test | Alternative, unitless: 0 two-sided, 1 less, 2 greater. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless, at least 3 * n cells. Inputs stay unchanged. |
+
+**Result:** One row: statistic, then p-value. a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.SPEARMAN_TEST({12,14,15,19},{10,13,16,18},0,{0,0,0,0,0,0,0,0,0,0,0,0})
+```
+
+```text
+[[1.00000000000, 0.00000000000]]
+```
+
+**Method:** Compute Spearman correlation and an approximate Student-t tail probability with n - 2 degrees of freedom.
+
+### trimmed_mean
+
+**In plain words:** Find an average after removing the smallest and largest observations. Use this to reduce the effect of extreme values.
+
+**Call:** `=STATS.TRIMMED_MEAN(data, proportion)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `proportion` | numeric cell or scalar | none | Fraction cut at each tail | Unitless finite cut proportion in [0, 0.5). |
+
+**Result:** A mean in U. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The cut proportion is invalid. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.TRIMMED_MEAN({12,14,15,19},0.25)
+```
+
+```text
+14.5000000000
+```
+
+**Method:** Sort and remove the chosen count at each end before averaging.
+
+### variance
+
+**In plain words:** Measure how widely your measurements vary around their average. Use the corrected choice to estimate spread in a larger population.
+
+**Call:** `=STATS.VARIANCE(data, bias)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Finite values in the data unit; at least one value, corrected two. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `bias` | numeric cell or scalar | none | Population adjustment choice | Unitless code: 0 biased, 1 corrected. |
+
+**Result:** The variance in U squared; constant data give zero. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.VARIANCE({12,14,15,19},1)
+```
+
+```text
+8.66666666667
+```
+
+**Method:** Use corrected two-pass squared distances from the mean.
+
+### weighted_mean
+
+**In plain words:** Find an average when observations have different weights. Use this when some measurements must contribute more than others.
+
+**Call:** `=STATS.WEIGHTED_MEAN(data, weights)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+
+**Result:** The weighted mean in U. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.WEIGHTED_MEAN({12,14,15,19},{1,2,1,2})
+```
+
+```text
+15.5000000000
+```
+
+**Method:** Use compensated weighted sums and a second correction pass.
+
+### weighted_median
+
+**In plain words:** Find a middle value when observations have different weights. Use this when some observations must count more than others.
+
+**Call:** `=STATS.WEIGHTED_MEDIAN(data, weights)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, matching data length; positive finite sum. |
+
+**Result:** A selected data value in U; zero-weight values are never selected. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.WEIGHTED_MEDIAN({12,14,15,19},{1,2,1,2})
+```
+
+```text
+14.0000000000
+```
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction of one half.
+
+### weighted_quantile
+
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**Call:** `=STATS.WEIGHTED_QUANTILE(data, weights, p)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, matching data length; positive finite sum. |
+| `p` | numeric cell or scalar | none | Fraction of the sorted distribution | Unitless finite probability in [0, 1]. |
+
+**Result:** A selected data value in U; zero-weight values are never selected. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The probability is invalid. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.WEIGHTED_QUANTILE({12,14,15,19},{1,2,1,2},0.75)
+```
+
+```text
+19.0000000000
+```
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### weighted_quantile_sorted
+
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**Call:** `=STATS.WEIGHTED_QUANTILE_SORTED(sorted, weights, p)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sorted` | numeric cell or rectangular range | U | Measurements already in ascending order | Nonempty finite values in ascending order, in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, matching sorted length; positive finite sum. |
+| `p` | numeric cell or scalar | none | Fraction of the sorted distribution | Unitless finite probability in [0, 1]. |
+
+**Result:** A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The probability is invalid. Values are not sorted. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.WEIGHTED_QUANTILE_SORTED({12,14,15,19},{1,2,1,2},0.75)
+```
+
+```text
+19.0000000000
+```
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### weighted_variance
+
+**In plain words:** Measure spread when observations have different weights. Use this to describe the supplied weighted data without a sample correction.
+
+**Call:** `=STATS.WEIGHTED_VARIANCE(data, weights)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+
+**Result:** The weighted variance in U squared. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.WEIGHTED_VARIANCE({12,14,15,19},{1,2,1,2})
+```
+
+```text
+6.91666666667
+```
+
+**Method:** Divide the weighted squared distances from the weighted mean by the total weight.
+
+### weighted_variance_frequency
+
+**In plain words:** Estimate spread when weights describe how often observations occur. Use this for data collected as values and counts.
+
+**Call:** `=STATS.WEIGHTED_VARIANCE_FREQUENCY(data, weights)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Total weight must exceed one. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+
+**Result:** The weighted variance in U squared. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The total weight is at most one. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.WEIGHTED_VARIANCE_FREQUENCY({12,14,15,19},{1,2,1,2})
+```
+
+```text
+8.30000000000
+```
+
+**Method:** Divide weighted squared distances by the total weight minus one.
+
+### weighted_variance_reliability
+
+**In plain words:** Estimate spread when weights describe the relative reliability of measurements. Use this when more reliable measurements have more influence.
+
+**Call:** `=STATS.WEIGHTED_VARIANCE_RELIABILITY(data, weights)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. The corrected denominator must be positive and finite. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+
+**Result:** The weighted variance in U squared. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.WEIGHTED_VARIANCE_RELIABILITY({12,14,15,19},{1,2,1,2})
+```
+
+```text
+9.57692307692
+```
+
+**Method:** Adjust the weighted variance denominator using the sum of squared weights.
+
+### wilcoxon
+
+**In plain words:** Check whether paired measurements tend to increase or decrease. Use this for before-and-after differences from the same subjects.
+
+**Call:** `=STATS.WILCOXON(data, zero, alternative, method, continuity, scratch)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite paired differences in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `zero` | numeric cell or scalar | none | Treatment of zero differences | Unitless code: 0 wilcox, 1 pratt, 2 zsplit. |
+| `alternative` | numeric cell or scalar | none | Direction to test | Unitless code: 0 two-sided, 1 less, 2 greater. |
+| `method` | numeric cell or scalar | none | Rank or test rule | Unitless code: 0 exact (no ranked zeros or tied magnitudes, r < 53), 1 asymptotic. |
+| `continuity` | numeric cell or scalar | none | Half-step adjustment for an approximation | Unitless code: 0 false, 1 true; applies to the approximation. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least n cells, exact also floor(r * (r + 1) / 4) + 1; r excludes zeros only for wilcox. |
+
+**Result:** One row: statistic, then p-value. the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Inputs stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. Scratch is too short or its size overflows. Exact rejects ranked zeros, equal absolute differences, or r at least 24 for binary32 or 53 for double. Wilcox fails if all differences are zero; the approximation fails if its variance is zero. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Paired differences in delivery times are in days.
+
+```excel
+=STATS.WILCOXON({12,14,15,19},0,0,0,0,{0,0,0,0,0,0})
+```
+
+```text
+[[10.0000000000, 0.125000000000]]
+```
+
+**Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
+
+### winsorized_mean
+
+**In plain words:** Find an average after limiting the effect of the smallest and largest observations. Use this when you want to keep the observation count.
+
+**Call:** `=STATS.WINSORIZED_MEAN(data, proportion)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `proportion` | numeric cell or scalar | none | Fraction cut at each tail | Unitless finite cut proportion in [0, 0.5). |
+
+**Result:** A mean in U. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The cut proportion is invalid. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Delivery times are in days.
+
+```excel
+=STATS.WINSORIZED_MEAN({12,14,15,19},0.25)
+```
+
+```text
+14.5000000000
+```
+
+**Method:** Sort and replace each tail value by the nearest retained value before averaging.
+
+## Errors
+
+| Condition | Cell | Message |
+|---|---|---|
+| Invalid input or no finite result (`invalid_input`, `no_value`) | `#NUM!` | Code, input name when present, and reason |
+| Other `StatsError`, including malformed module calls | `#VALUE!` | Code, input name when present, and reason |
+
+The runtime supplies `CustomFunctions.Error`; its message is available in the
+cell's error details (hover or select the cell). For example, an invalid `p`
+names `(p)` in the message. Non-`StatsError` exceptions pass through unchanged.
+`#N/A` has a runtime code association but no current statistical error maps to it.
+Zero spread gives no value for skewness, kurtosis and correlations. Fisher odds
+ratios can legitimately return infinity or NaN at boundary tables; these are
+successful module results, and are not converted to `StatsError` by this layer.
+
+For the XLL, nonnumeric cells or failed range conversion give `#VALUE!`.
+The XLL does not return the detailed reason text. Correct the input limits in the function section.
+
+## Number types
+
+Both add-ins use double precision (binary64), with about 16 decimal digits.
+There is no single-precision formula. Counts must be nonnegative whole numbers with total below 2^53.
+
+## Accuracy
+
+The core results were compared with exact rational calculations, 60-digit mpmath
+calculations and a second independent method. NumPy and SciPy double-precision
+results were also compared where their definitions agree.
+The [accuracy report](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/validation-report.json) covers the original 25 functions.
+Its largest error is 1.12 times epsilon times the problem scale, for double-precision kurtosis.
+Epsilon is the spacing of stored numbers near one; scale uses the size and sensitivity of the inputs.
+The largest single-precision error in that report is 0.844 on this scale.
+The report is a measured comparison, not a bound for every possible input.
+The binding replay compares results with the core at the same precision, bit for bit.
+
+## Release notes
+
+### Checkout version 0.1.1
+
+Build this integration from a checkout. It has no package-registry release.
+All 36 statistics functions are available. They include weighted percentiles,
+corrected weighted variances, correlation tests and odds-ratio bounds.
+
+See the [full release notes](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
+
+## Technical notes
+
+### Manifest validation
+
 The localhost URLs in the manifest are sideload placeholders. They do not name a
 published service. The local `check-manifest` command checks XML and resource
 references; it does not replace the online `office-addin-manifest validate`
@@ -129,7 +1327,23 @@ owner check. Run that validator against the manifest separately before sharing
 the add-in. No online validation, HTTPS server or Excel host is needed for the
 Node tests.
 
-## Lint and tests
+### How it works
+
+The manifest starts `excel/src/functions.html` as a long-lived shared runtime.
+That page loads Office.js and `register.js`. After Office is ready, registration
+fetches the WebAssembly bytes, loads the wrapper, calls `setEngine`, installs the
+Office error constructor and associates each function id. The manifest uses the
+namespace `STATS`.
+
+`excel/generated/functions.json` is generated from the JSDoc in
+`excel/src/functions.ts` by `excel/tools/addin.mjs functions-json`; do not edit it
+by hand. `functions-json --check` compares the generated text without writing.
+The TypeScript functions flatten ranges, validate option codes and workspace
+sizes, then call `wasm/js/stats.js`. The Rust `wasm/` module calls the same core
+statistics as the other bindings. Scratch memory belongs to the module; Excel
+workspace arguments preserve the Rust API's required capacity checks.
+
+### Lint and tests
 
 Install host tools outside the repository (owner setup):
 
@@ -198,7 +1412,7 @@ the example against `RICEMATH_STATS_WASM`, compares every output line and the
 source block below, and checks that the function table names every metadata id.
 A changed output line fails with its one-based output line number.
 
-## Example
+### Example replay
 
 Run from the repository root with the module path as the first argument:
 
@@ -263,3 +1477,10 @@ for (const [formula, evaluate] of formulas) {
   }
 }
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

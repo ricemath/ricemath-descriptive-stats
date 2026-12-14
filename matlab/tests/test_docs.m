@@ -23,6 +23,13 @@ function test_docs(document)
     assert(status == 0);
     for name = strsplit(strtrim(names), '\n')
         assert(~isempty(strfind(document, ['`', name{1}, '`'])), ['missing API ', name{1}]);
+        pattern = ['### ', name{1}, '\n(.*?)(?=\n##|$)'];
+        section = regexp(document, pattern, 'tokens', 'once');
+        assert(~isempty(section), ['missing section ', name{1}]);
+        for label = {'In plain words', 'Call', 'Inputs', 'Result', 'Errors', 'Example', 'Method'}
+            assert(~isempty(strfind(section{1}, ['**', label{1}, ':**'])), ...
+                   ['missing ', label{1}, ' for ', name{1}]);
+        end
     end
 end
 
