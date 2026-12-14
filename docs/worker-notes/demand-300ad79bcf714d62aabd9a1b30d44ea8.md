@@ -10,3 +10,4 @@ The Rust test build completed; core, oracle, and documentation example tests are
 The standard Rust tests, doctests, and validation report checks passed. The gate is now checking no_std mode; no implementation change was required.
 The no_std test build is still running with the gate's two-job limit. No failures or additional edits; continue waiting for the required full gate result.
 The no_std tests and doctests passed, including the README absolute-link contract. The gate has moved on to documentation and target builds.
+Documentation and the microcontroller target build passed. The full gate is in the Go checks; the focused Excel test and TypeScript checks remain green.
