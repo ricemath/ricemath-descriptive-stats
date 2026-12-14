@@ -29,3 +29,4 @@ WebAssembly built and replayed 6,629 fixture rows with equal bits. The gate stop
 The final gate rerun has explicit writable caches for npm and pip as well as XDG tools, while preserving the declared gate command and repository files.
 All six tests in excel/tests/docs.test.ts passed against the built WebAssembly module, including the reported failing assertion. Excel TypeScript checking also passed; continue the full gate rerun.
 The cache-adjusted gate has passed Rust std/no_std and Go lint again. The complete Excel documentation suite is green; wait for the remaining binding stages.
+The npm cache workaround succeeded: WebAssembly README package tests now pass, along with fixture replay and the C checks. The gate is building the Python binding next.
