@@ -5,3 +5,4 @@ Run focused Rust tests, then tools/gate.sh, and record the outcome.
 Reproduced all 17 unused-helper warnings; replaced the custom fixture loop with common::replay so batch results also receive the O/X checks, without changing shared helpers.
 Focused batch tests pass (5 tests, 0.56 s), and Clippy for the batch target passes with warnings denied; full gate is running and has passed pages, fixtures, specs, and formatting.
 - 2026-12-14T21:09:20Z launcher: no commit for 60 s; 184 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-4cf27e5c4b474dd1b9dcebae8db3ce7a.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t.
+Full workspace Clippy and lint checks passed; the gate has reached workspace Rust tests. No source or fixture changes were needed.
