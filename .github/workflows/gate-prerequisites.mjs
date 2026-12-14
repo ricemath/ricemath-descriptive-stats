@@ -93,6 +93,28 @@ test('the gate requires the same tools and Rust targets', () => {
   assert.deepEqual(targetLine[1].trim().split(/\s+/), targets);
 });
 
+test('the setup installs every tool that the gate needs and the runner image lacks', () => {
+  const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
+  // tool -> text that the setup must hold. Tools of the runner image are not listed.
+  const providers = {
+    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@v',
+    goimports: 'x/tools/cmd/goimports@v', 'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@v',
+    mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
+    mkoctfile: 'liboctave-dev', octave: ' octave', perlcritic: 'libperl-critic-perl',
+    perltidy: 'perltidy', ruff: 'ruff==', staticcheck: 'staticcheck@v', tsc: 'typescript@',
+    maturin: 'maturin==',
+  };
+  for (const [tool, text] of Object.entries(providers)) {
+    assert.ok(setup.includes(text), `the setup does not install ${tool}`);
+  }
+  assert.ok(setup.includes('pytest=='), 'the setup does not install pytest');
+  for (const target of targets) {
+    assert.ok(setup.includes(target), `the setup does not add Rust target ${target}`);
+  }
+  assert.match(setup, /cargo fetch --locked\n/);
+  assert.match(setup, /cargo fetch --locked --manifest-path capi\/Cargo\.toml/);
+});
+
 test('named steps do not skip a missing tool or Rust target', () => {
   const source = readFileSync(gate, 'utf8');
   assert.doesNotMatch(source, /\bhave_go\b/);
