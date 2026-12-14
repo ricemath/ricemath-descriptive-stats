@@ -164,9 +164,9 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `table` | numeric 2-by-2 range | none | 2 by 2 nonnegative integer counts; total below 2^53. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | numeric 2-by-2 range | none | Event and no-event counts for two groups | 2 by 2 nonnegative integer counts; total below 2^53. |
 
 **Result:** A unit-free odds ratio; endpoint tables give zero or infinity, and a zero margin gives NaN. All numbers use double precision.
 
@@ -192,10 +192,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `table` | numeric 2-by-2 range | none | 2 by 2 nonnegative integer counts; total below 2^53. |
-| `alternative` | numeric cell or scalar | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | numeric 2-by-2 range | none | Event and no-event counts for two groups | 2 by 2 nonnegative integer counts; total below 2^53. |
+| `alternative` | numeric cell or scalar | none | Direction to test | Unitless code: 0 two-sided, 1 less, 2 greater. |
 
 **Result:** One row: statistic, then p-value. Unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero. All numbers use double precision.
 
@@ -221,11 +221,11 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `table` | numeric 2-by-2 range | none | 2 by 2 nonnegative integer counts; total below 2^53. |
-| `confidence` | numeric cell or scalar | none | Unitless confidence, finite and strictly between zero and one. |
-| `alternative` | numeric cell or scalar | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | numeric 2-by-2 range | none | Event and no-event counts for two groups | 2 by 2 nonnegative integer counts; total below 2^53. |
+| `confidence` | numeric cell or scalar | none | Requested coverage rate | Unitless confidence, finite and strictly between zero and one. |
+| `alternative` | numeric cell or scalar | none | Direction to test | Unitless code: 0 two-sided, 1 less, 2 greater. |
 
 **Result:** One row: lower, then upper. Lower and upper unit-free bounds; Less starts at zero, Greater ends at infinity, and a zero margin gives (0, infinity). All numbers use double precision.
 
@@ -251,10 +251,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `scratch` | numeric cell or rectangular range | none | Workspace, unitless; at least n * (n + 1) / 2 cells, n = n. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least n * (n + 1) / 2 cells, n = n. |
 
 **Result:** The median of all pair midpoints in U, including each value paired with itself; data stay unchanged. All numbers use double precision.
 
@@ -280,11 +280,11 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `y` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `scratch` | numeric cell or rectangular range | none | Workspace, unitless; at least n * m cells. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least n * m cells. |
 
 **Result:** The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged. All numbers use double precision.
 
@@ -310,10 +310,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `kind` | numeric cell or scalar | none | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `kind` | numeric cell or scalar | none | Quantile rule | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
 
 **Result:** The interquartile range in U. All numbers use double precision.
 
@@ -339,10 +339,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | numeric cell or rectangular range | U | Sample values in the data unit; at least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `y` | numeric cell or rectangular range | U | Sample values in the data unit; finite, same length as x. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit; at least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit; finite, same length as x. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
 
 **Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. All numbers use double precision.
 
@@ -368,11 +368,11 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | numeric cell or rectangular range | U | Sample values in the data unit; at least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `y` | numeric cell or rectangular range | U | Sample values in the data unit; finite, same length as x. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `scratch` | numeric cell or rectangular range | none | Workspace, unitless; at least 3 * n cells. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit; at least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit; finite, same length as x. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least 3 * n cells. |
 
 **Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. All numbers use double precision.
 
@@ -398,10 +398,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Finite values in the data unit; at least one value, corrected four. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `bias` | numeric cell or scalar | none | Unitless code: 0 biased, 1 corrected. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Finite values in the data unit; at least one value, corrected four. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `bias` | numeric cell or scalar | none | Population adjustment choice | Unitless code: 0 biased, 1 corrected. |
 
 **Result:** Unit-free excess kurtosis; a normal distribution has reference value zero. Inputs stay unchanged. All numbers use double precision.
 
@@ -427,10 +427,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `scratch` | numeric cell or rectangular range | none | Workspace, unitless; at least n cells. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least n cells. |
 
 **Result:** A nonnegative spread in U. All numbers use double precision.
 
@@ -456,10 +456,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `scratch` | numeric cell or rectangular range | none | Workspace, unitless; at least n cells. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least n cells. |
 
 **Result:** A nonnegative spread in U. All numbers use double precision.
 
@@ -485,14 +485,14 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | numeric cell or rectangular range | U | Sample values in the data unit; nonempty and finite. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `y` | numeric cell or rectangular range | U | Sample values in the data unit; nonempty and finite. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `alternative` | numeric cell or scalar | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
-| `method` | numeric cell or scalar | none | Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic. |
-| `continuity` | numeric cell or scalar | none | Unitless flag: 0 false, 1 true; ignored for exact probabilities. |
-| `scratch` | numeric cell or rectangular range | none | Workspace, unitless; at least m+n cells, exact also floor(m*n/2)+1. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit; nonempty and finite. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit; nonempty and finite. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `alternative` | numeric cell or scalar | none | Direction to test | Unitless code: 0 two-sided, 1 less, 2 greater. |
+| `method` | numeric cell or scalar | none | Rank or test rule | Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic. |
+| `continuity` | numeric cell or scalar | none | Half-step adjustment for an approximation | Unitless flag: 0 false, 1 true; ignored for exact probabilities. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least m+n cells, exact also floor(m*n/2)+1. |
 
 **Result:** One row: statistic, then p-value. Unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged. All numbers use double precision.
 
@@ -518,9 +518,9 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
 
 **Result:** The arithmetic mean in U; data stay unchanged. All numbers use double precision.
 
@@ -546,9 +546,9 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
 
 **Result:** The median in U. All numbers use double precision.
 
@@ -574,10 +574,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | numeric cell or rectangular range | U | Sample values in the data unit. At least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `y` | numeric cell or rectangular range | U | Sample values in the data unit. Equal length to x. At least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit. At least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit. Equal length to x. At least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
 
 **Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. All numbers use double precision.
 
@@ -603,11 +603,11 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | numeric cell or rectangular range | U | Sample values in the data unit. At least three finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `y` | numeric cell or rectangular range | U | Sample values in the data unit. Equal length to x. At least three finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `alternative` | numeric cell or scalar | none | Alternative, unitless: 0 two-sided, 1 less, 2 greater. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit. At least three finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit. Equal length to x. At least three finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `alternative` | numeric cell or scalar | none | Direction to test | Alternative, unitless: 0 two-sided, 1 less, 2 greater. |
 
 **Result:** One row: statistic, then p-value. a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. All numbers use double precision.
 
@@ -633,10 +633,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | At least two finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `scratch` | numeric cell or rectangular range | none | Workspace, unitless; at least n * (n - 1) / 2 cells, n = n. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | At least two finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least n * (n - 1) / 2 cells, n = n. |
 
 **Result:** A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied. All numbers use double precision.
 
@@ -662,11 +662,11 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `p` | numeric cell or scalar | none | Unitless finite probability in [0, 1]. |
-| `kind` | numeric cell or scalar | none | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `p` | numeric cell or scalar | none | Fraction of the sorted distribution | Unitless finite probability in [0, 1]. |
+| `kind` | numeric cell or scalar | none | Quantile rule | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
 
 **Result:** A quantile in U. All numbers use double precision.
 
@@ -692,11 +692,11 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `sorted` | numeric cell or rectangular range | U | Nonempty finite values in ascending order, in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `p` | numeric cell or scalar | none | Unitless finite probability in [0, 1]. |
-| `kind` | numeric cell or scalar | none | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sorted` | numeric cell or rectangular range | U | Measurements already in ascending order | Nonempty finite values in ascending order, in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `p` | numeric cell or scalar | none | Fraction of the sorted distribution | Unitless finite probability in [0, 1]. |
+| `kind` | numeric cell or scalar | none | Quantile rule | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
 
 **Result:** A quantile in U. The input stays unchanged. All numbers use double precision.
 
@@ -722,12 +722,12 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `method` | numeric cell or scalar | none | Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal. |
-| `order` | numeric cell or rectangular range | none | Workspace, unitless; at least n cells. |
-| `out` | numeric cell or rectangular range | none | Output workspace, unitless; at least n cells. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `method` | numeric cell or scalar | none | Rank or test rule | Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal. |
+| `order` | numeric cell or rectangular range | none | Workspace for sorted positions | Workspace, unitless; at least n cells. |
+| `out` | numeric cell or rectangular range | none | Workspace for result ranks | Output workspace, unitless; at least n cells. |
 
 **Result:** Ranks starting at 1, with no unit. Average shares the mean rank; Min and Max share end ranks. Dense uses consecutive group ranks. Ordinal breaks ties by input position. All numbers use double precision. Office results spill down a column; XLL results spill across one row.
 
@@ -753,10 +753,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Finite values in the data unit; at least one value, corrected three. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `bias` | numeric cell or scalar | none | Unitless code: 0 biased, 1 corrected. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Finite values in the data unit; at least one value, corrected three. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `bias` | numeric cell or scalar | none | Population adjustment choice | Unitless code: 0 biased, 1 corrected. |
 
 **Result:** Unit-free skewness; positive values indicate a longer upper side. Inputs stay unchanged. All numbers use double precision.
 
@@ -782,10 +782,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | At least two finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `scratch` | numeric cell or rectangular range | none | Workspace, unitless; at least 2 * n cells. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | At least two finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least 2 * n cells. |
 
 **Result:** A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied. All numbers use double precision.
 
@@ -811,9 +811,9 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Zero or more finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Zero or more finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
 
 **Result:** Sorted values in U; negative zero precedes positive zero. Inputs stay unchanged. All numbers use double precision. Office results spill down a column; XLL results spill across one row.
 
@@ -839,11 +839,11 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | numeric cell or rectangular range | U | Sample values in the data unit. At least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `y` | numeric cell or rectangular range | U | Sample values in the data unit. Equal length to x. At least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `scratch` | numeric cell or rectangular range | none | Workspace, unitless, at least 3 * n cells. Inputs stay unchanged. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit. At least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit. Equal length to x. At least two finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless, at least 3 * n cells. Inputs stay unchanged. |
 
 **Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. All numbers use double precision.
 
@@ -869,12 +869,12 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | numeric cell or rectangular range | U | Sample values in the data unit. At least three finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `y` | numeric cell or rectangular range | U | Sample values in the data unit. Equal length to x. At least three finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `alternative` | numeric cell or scalar | none | Alternative, unitless: 0 two-sided, 1 less, 2 greater. |
-| `scratch` | numeric cell or rectangular range | none | Workspace, unitless, at least 3 * n cells. Inputs stay unchanged. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | First sample | Sample values in the data unit. At least three finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `y` | numeric cell or rectangular range | U | Second sample | Sample values in the data unit. Equal length to x. At least three finite values. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `alternative` | numeric cell or scalar | none | Direction to test | Alternative, unitless: 0 two-sided, 1 less, 2 greater. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless, at least 3 * n cells. Inputs stay unchanged. |
 
 **Result:** One row: statistic, then p-value. a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. All numbers use double precision.
 
@@ -900,10 +900,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `proportion` | numeric cell or scalar | none | Unitless finite cut proportion in [0, 0.5). |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `proportion` | numeric cell or scalar | none | Fraction cut at each tail | Unitless finite cut proportion in [0, 0.5). |
 
 **Result:** A mean in U. All numbers use double precision.
 
@@ -929,10 +929,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Finite values in the data unit; at least one value, corrected two. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `bias` | numeric cell or scalar | none | Unitless code: 0 biased, 1 corrected. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Finite values in the data unit; at least one value, corrected two. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `bias` | numeric cell or scalar | none | Population adjustment choice | Unitless code: 0 biased, 1 corrected. |
 
 **Result:** The variance in U squared; constant data give zero. Inputs stay unchanged. All numbers use double precision.
 
@@ -958,10 +958,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `weights` | numeric cell or rectangular range | none | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
 
 **Result:** The weighted mean in U. Inputs stay unchanged. All numbers use double precision.
 
@@ -987,10 +987,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `weights` | numeric cell or rectangular range | none | Unitless finite nonnegative weights, matching data length; positive finite sum. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, matching data length; positive finite sum. |
 
 **Result:** A selected data value in U; zero-weight values are never selected. All numbers use double precision.
 
@@ -1016,11 +1016,11 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `weights` | numeric cell or rectangular range | none | Unitless finite nonnegative weights, matching data length; positive finite sum. |
-| `p` | numeric cell or scalar | none | Unitless finite probability in [0, 1]. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, matching data length; positive finite sum. |
+| `p` | numeric cell or scalar | none | Fraction of the sorted distribution | Unitless finite probability in [0, 1]. |
 
 **Result:** A selected data value in U; zero-weight values are never selected. All numbers use double precision.
 
@@ -1046,11 +1046,11 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `sorted` | numeric cell or rectangular range | U | Nonempty finite values in ascending order, in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `weights` | numeric cell or rectangular range | none | Unitless finite nonnegative weights, matching sorted length; positive finite sum. |
-| `p` | numeric cell or scalar | none | Unitless finite probability in [0, 1]. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sorted` | numeric cell or rectangular range | U | Measurements already in ascending order | Nonempty finite values in ascending order, in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, matching sorted length; positive finite sum. |
+| `p` | numeric cell or scalar | none | Fraction of the sorted distribution | Unitless finite probability in [0, 1]. |
 
 **Result:** A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged. All numbers use double precision.
 
@@ -1076,10 +1076,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `weights` | numeric cell or rectangular range | none | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
 
 **Result:** The weighted variance in U squared. Inputs stay unchanged. All numbers use double precision.
 
@@ -1105,10 +1105,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Total weight must exceed one. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `weights` | numeric cell or rectangular range | none | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Total weight must exceed one. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
 
 **Result:** The weighted variance in U squared. Inputs stay unchanged. All numbers use double precision.
 
@@ -1134,10 +1134,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. The corrected denominator must be positive and finite. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `weights` | numeric cell or rectangular range | none | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. The corrected denominator must be positive and finite. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `weights` | numeric cell or rectangular range | none | Contribution of each matching observation | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
 
 **Result:** The weighted variance in U squared. Inputs stay unchanged. All numbers use double precision.
 
@@ -1163,14 +1163,14 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite paired differences in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `zero` | numeric cell or scalar | none | Unitless code: 0 wilcox, 1 pratt, 2 zsplit. |
-| `alternative` | numeric cell or scalar | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
-| `method` | numeric cell or scalar | none | Unitless code: 0 exact (no ranked zeros or tied magnitudes, r < 53), 1 asymptotic. |
-| `continuity` | numeric cell or scalar | none | Unitless code: 0 false, 1 true; applies to the approximation. |
-| `scratch` | numeric cell or rectangular range | none | Workspace, unitless; at least n cells, exact also floor(r * (r + 1) / 4) + 1; r excludes zeros only for wilcox. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite paired differences in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `zero` | numeric cell or scalar | none | Treatment of zero differences | Unitless code: 0 wilcox, 1 pratt, 2 zsplit. |
+| `alternative` | numeric cell or scalar | none | Direction to test | Unitless code: 0 two-sided, 1 less, 2 greater. |
+| `method` | numeric cell or scalar | none | Rank or test rule | Unitless code: 0 exact (no ranked zeros or tied magnitudes, r < 53), 1 asymptotic. |
+| `continuity` | numeric cell or scalar | none | Half-step adjustment for an approximation | Unitless code: 0 false, 1 true; applies to the approximation. |
+| `scratch` | numeric cell or rectangular range | none | Workspace capacity | Workspace, unitless; at least n cells, exact also floor(r * (r + 1) / 4) + 1; r excludes zeros only for wilcox. |
 
 **Result:** One row: statistic, then p-value. the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Inputs stay unchanged. All numbers use double precision.
 
@@ -1196,10 +1196,10 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | numeric cell or rectangular range | U | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
-| `proportion` | numeric cell or scalar | none | Unitless finite cut proportion in [0, 0.5). |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `proportion` | numeric cell or scalar | none | Fraction cut at each tail | Unitless finite cut proportion in [0, 0.5). |
 
 **Result:** A mean in U. All numbers use double precision.
 

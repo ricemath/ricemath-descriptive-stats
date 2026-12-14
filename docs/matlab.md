@@ -60,7 +60,8 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
 ```
 
 These linker options are for Linux. Other platforms need their own library names and linker options.
-Use MATLAB R2018a or newer with a configured C compiler. MATLAB builds have not been tested here.
+The MATLAB build uses the R2018a MEX API and needs a configured C compiler.
+MATLAB builds have not been tested here.
 The package archive and its installer need Octave. Rebuild the MEX file for each host architecture and Octave ABI.
 
 ## Quick start
@@ -234,9 +235,9 @@ Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `table` | real numeric 2-by-2 matrix | none | 2 by 2 nonnegative integer counts; total below 2^53. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | real numeric 2-by-2 matrix | none | Event and no-event counts for two groups | 2 by 2 nonnegative integer counts; total below 2^53. |
 
 **Result:** A unit-free odds ratio; endpoint tables give zero or infinity, and a zero margin gives NaN. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -263,10 +264,10 @@ disp(mat2str(ricemath.stats.fisher_conditional_odds_ratio([8 2; 3 7]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `table` | real numeric 2-by-2 matrix | none | 2 by 2 nonnegative integer counts; total below 2^53. |
-| `alternative` | real numeric scalar or matching option array | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | real numeric 2-by-2 matrix | none | Event and no-event counts for two groups | 2 by 2 nonnegative integer counts; total below 2^53. |
+| `alternative` | real numeric scalar or matching option array | none | Direction to test | Unitless code: 0 two-sided, 1 less, 2 greater. |
 
 **Result:** A struct with `statistic` and `p_value` fields. unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -294,11 +295,11 @@ disp(mat2str([r.statistic r.p_value], 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `table` | real numeric 2-by-2 matrix | none | 2 by 2 nonnegative integer counts; total below 2^53. |
-| `confidence` | real numeric scalar or matching option array | none | Unitless confidence, finite and strictly between zero and one. |
-| `alternative` | real numeric scalar or matching option array | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | real numeric 2-by-2 matrix | none | Event and no-event counts for two groups | 2 by 2 nonnegative integer counts; total below 2^53. |
+| `confidence` | real numeric scalar or matching option array | none | Requested coverage rate | Unitless confidence, finite and strictly between zero and one. |
+| `alternative` | real numeric scalar or matching option array | none | Direction to test | Unitless code: 0 two-sided, 1 less, 2 greater. |
 
 **Result:** A struct with `lower` and `upper` fields. Lower and upper unit-free bounds; Less starts at zero, Greater ends at infinity, and a zero margin gives (0, infinity). Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -326,9 +327,9 @@ disp(mat2str([r.lower r.upper], 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** The median of all pair midpoints in U, including each value paired with itself; data stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -355,10 +356,10 @@ disp(mat2str(ricemath.stats.hodges_lehmann([12 14 15 19]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `y` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real double or single, row or column vector | U | First sample | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Second sample | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -385,10 +386,10 @@ disp(mat2str(ricemath.stats.hodges_lehmann_shift([12 14 15 19], [10 13 16 18]), 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `kind` | real numeric scalar or matching option array | none | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `kind` | real numeric scalar or matching option array | none | Quantile rule | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
 
 **Result:** The interquartile range in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -415,10 +416,10 @@ disp(mat2str(ricemath.stats.iqr([12 14 15 19], 6), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | real double or single, row or column vector | U | Sample values in the data unit; at least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
-| `y` | real double or single, row or column vector | U | Sample values in the data unit; finite, same length as x. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real double or single, row or column vector | U | First sample | Sample values in the data unit; at least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Second sample | Sample values in the data unit; finite, same length as x. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -445,10 +446,10 @@ disp(mat2str(ricemath.stats.kendall_tau_b([12 14 15 19], [10 13 16 18]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | real double or single, row or column vector | U | Sample values in the data unit; at least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
-| `y` | real double or single, row or column vector | U | Sample values in the data unit; finite, same length as x. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real double or single, row or column vector | U | First sample | Sample values in the data unit; at least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Second sample | Sample values in the data unit; finite, same length as x. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -475,10 +476,10 @@ disp(mat2str(ricemath.stats.kendall_tau_b_merge([12 14 15 19], [10 13 16 18]), 1
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Finite values in the data unit; at least one value, corrected four. Fewer than 2^24 values for single or 2^53 for double. |
-| `bias` | real numeric scalar or matching option array | none | Unitless code: 0 biased, 1 corrected. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Finite values in the data unit; at least one value, corrected four. Fewer than 2^24 values for single or 2^53 for double. |
+| `bias` | real numeric scalar or matching option array | none | Population adjustment choice | Unitless code: 0 biased, 1 corrected. |
 
 **Result:** Unit-free excess kurtosis; a normal distribution has reference value zero. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -505,9 +506,9 @@ disp(mat2str(ricemath.stats.kurtosis([12 14 15 19], 1), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** A nonnegative spread in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -534,9 +535,9 @@ disp(mat2str(ricemath.stats.mad([12 14 15 19]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** A nonnegative spread in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -563,13 +564,13 @@ disp(mat2str(ricemath.stats.mad_normal([12 14 15 19]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | real double or single, row or column vector | U | Sample values in the data unit; nonempty and finite. Fewer than 2^24 values for single or 2^53 for double. |
-| `y` | real double or single, row or column vector | U | Sample values in the data unit; nonempty and finite. Fewer than 2^24 values for single or 2^53 for double. |
-| `alternative` | real numeric scalar or matching option array | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
-| `method` | real numeric scalar or matching option array | none | Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic. |
-| `continuity` | real numeric scalar or matching option array | none | Unitless flag: 0 false, 1 true; ignored for exact probabilities. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real double or single, row or column vector | U | First sample | Sample values in the data unit; nonempty and finite. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Second sample | Sample values in the data unit; nonempty and finite. Fewer than 2^24 values for single or 2^53 for double. |
+| `alternative` | real numeric scalar or matching option array | none | Direction to test | Unitless code: 0 two-sided, 1 less, 2 greater. |
+| `method` | real numeric scalar or matching option array | none | Rank or test rule | Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic. |
+| `continuity` | real numeric scalar or matching option array | none | Half-step adjustment for an approximation | Unitless flag: 0 false, 1 true; ignored for exact probabilities. |
 
 **Result:** A struct with `statistic` and `p_value` fields. unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -597,9 +598,9 @@ disp(mat2str([r.statistic r.p_value], 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Finite values in the data unit; nonempty. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Finite values in the data unit; nonempty. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** The arithmetic mean in U; data stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -626,9 +627,9 @@ disp(mat2str(ricemath.stats.mean([12 14 15 19]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** The median in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -655,10 +656,10 @@ disp(mat2str(ricemath.stats.median([12 14 15 19]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | real double or single, row or column vector | U | Sample values in the data unit. At least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
-| `y` | real double or single, row or column vector | U | Sample values in the data unit. Equal length to x. At least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real double or single, row or column vector | U | First sample | Sample values in the data unit. At least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Second sample | Sample values in the data unit. Equal length to x. At least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -685,11 +686,11 @@ disp(mat2str(ricemath.stats.pearson([12 14 15 19], [10 13 16 18]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | real double or single, row or column vector | U | Sample values in the data unit. At least three finite values. Fewer than 2^24 values for single or 2^53 for double. |
-| `y` | real double or single, row or column vector | U | Sample values in the data unit. Equal length to x. At least three finite values. Fewer than 2^24 values for single or 2^53 for double. |
-| `alternative` | real numeric scalar or matching option array | none | Alternative, unitless: 0 two-sided, 1 less, 2 greater. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real double or single, row or column vector | U | First sample | Sample values in the data unit. At least three finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Second sample | Sample values in the data unit. Equal length to x. At least three finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `alternative` | real numeric scalar or matching option array | none | Direction to test | Alternative, unitless: 0 two-sided, 1 less, 2 greater. |
 
 **Result:** A struct with `statistic` and `p_value` fields. a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -717,9 +718,9 @@ disp(mat2str([r.statistic r.p_value], 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | At least two finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | At least two finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -746,11 +747,11 @@ disp(mat2str(ricemath.stats.qn([12 14 15 19]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `p` | real numeric scalar or matching option array | none | Unitless finite probability in [0, 1]. |
-| `kind` | real numeric scalar or matching option array | none | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `p` | real numeric scalar or matching option array | none | Fraction of the sorted distribution | Unitless finite probability in [0, 1]. |
+| `kind` | real numeric scalar or matching option array | none | Quantile rule | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
 
 **Result:** A quantile in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -777,11 +778,11 @@ disp(mat2str(ricemath.stats.quantile([12 14 15 19], 0.75, 6), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `sorted` | real double or single, row or column vector | U | Nonempty finite values in ascending order, in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `p` | real numeric scalar or matching option array | none | Unitless finite probability in [0, 1]. |
-| `kind` | real numeric scalar or matching option array | none | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sorted` | real double or single, row or column vector | U | Measurements already in ascending order | Nonempty finite values in ascending order, in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `p` | real numeric scalar or matching option array | none | Fraction of the sorted distribution | Unitless finite probability in [0, 1]. |
+| `kind` | real numeric scalar or matching option array | none | Quantile rule | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
 
 **Result:** A quantile in U. The input stays unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -808,10 +809,10 @@ disp(mat2str(ricemath.stats.quantile_sorted([12 14 15 19], 0.75, 6), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `method` | real numeric scalar or matching option array | none | Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `method` | real numeric scalar or matching option array | none | Rank or test rule | Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal. |
 
 **Result:** Ranks starting at 1, with no unit. Average shares the mean rank; Min and Max share end ranks. Dense uses consecutive group ranks. Ordinal breaks ties by input position. Each numeric field or value is double, or single if any input is single. The result is an n-by-1 column for scalar options.
 
@@ -838,10 +839,10 @@ disp(mat2str(ricemath.stats.rank([12 14 15 19], 0), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Finite values in the data unit; at least one value, corrected three. Fewer than 2^24 values for single or 2^53 for double. |
-| `bias` | real numeric scalar or matching option array | none | Unitless code: 0 biased, 1 corrected. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Finite values in the data unit; at least one value, corrected three. Fewer than 2^24 values for single or 2^53 for double. |
+| `bias` | real numeric scalar or matching option array | none | Population adjustment choice | Unitless code: 0 biased, 1 corrected. |
 
 **Result:** Unit-free skewness; positive values indicate a longer upper side. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -868,9 +869,9 @@ disp(mat2str(ricemath.stats.skewness([12 14 15 19], 1), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | At least two finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | At least two finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -897,9 +898,9 @@ disp(mat2str(ricemath.stats.sn([12 14 15 19]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Zero or more finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Zero or more finite values. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** Sorted values in U; negative zero precedes positive zero. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. The result is an n-by-1 column for scalar options.
 
@@ -926,10 +927,10 @@ disp(mat2str(ricemath.stats.sort_values([12 14 15 19]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | real double or single, row or column vector | U | Sample values in the data unit. At least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
-| `y` | real double or single, row or column vector | U | Sample values in the data unit. Equal length to x. At least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real double or single, row or column vector | U | First sample | Sample values in the data unit. At least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Second sample | Sample values in the data unit. Equal length to x. At least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
 
 **Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -956,11 +957,11 @@ disp(mat2str(ricemath.stats.spearman([12 14 15 19], [10 13 16 18]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `x` | real double or single, row or column vector | U | Sample values in the data unit. At least three finite values. Fewer than 2^24 values for single or 2^53 for double. |
-| `y` | real double or single, row or column vector | U | Sample values in the data unit. Equal length to x. At least three finite values. Fewer than 2^24 values for single or 2^53 for double. |
-| `alternative` | real numeric scalar or matching option array | none | Alternative, unitless: 0 two-sided, 1 less, 2 greater. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real double or single, row or column vector | U | First sample | Sample values in the data unit. At least three finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Second sample | Sample values in the data unit. Equal length to x. At least three finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `alternative` | real numeric scalar or matching option array | none | Direction to test | Alternative, unitless: 0 two-sided, 1 less, 2 greater. |
 
 **Result:** A struct with `statistic` and `p_value` fields. a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -988,10 +989,10 @@ disp(mat2str([r.statistic r.p_value], 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `proportion` | real numeric scalar or matching option array | none | Unitless finite cut proportion in [0, 0.5). |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `proportion` | real numeric scalar or matching option array | none | Fraction cut at each tail | Unitless finite cut proportion in [0, 0.5). |
 
 **Result:** A mean in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -1018,10 +1019,10 @@ disp(mat2str(ricemath.stats.trimmed_mean([12 14 15 19], 0.25), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Finite values in the data unit; at least one value, corrected two. Fewer than 2^24 values for single or 2^53 for double. |
-| `bias` | real numeric scalar or matching option array | none | Unitless code: 0 biased, 1 corrected. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Finite values in the data unit; at least one value, corrected two. Fewer than 2^24 values for single or 2^53 for double. |
+| `bias` | real numeric scalar or matching option array | none | Population adjustment choice | Unitless code: 0 biased, 1 corrected. |
 
 **Result:** The variance in U squared; constant data give zero. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -1048,10 +1049,10 @@ disp(mat2str(ricemath.stats.variance([12 14 15 19], 1), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Contribution of each matching observation | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
 
 **Result:** The weighted mean in U. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -1078,10 +1079,10 @@ disp(mat2str(ricemath.stats.weighted_mean([12 14 15 19], [1 2 1 2]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, matching data length; positive finite sum. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Contribution of each matching observation | Unitless finite nonnegative weights, matching data length; positive finite sum. |
 
 **Result:** A selected data value in U; zero-weight values are never selected. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -1108,11 +1109,11 @@ disp(mat2str(ricemath.stats.weighted_median([12 14 15 19], [1 2 1 2]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, matching data length; positive finite sum. |
-| `p` | real numeric scalar or matching option array | none | Unitless finite probability in [0, 1]. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Contribution of each matching observation | Unitless finite nonnegative weights, matching data length; positive finite sum. |
+| `p` | real numeric scalar or matching option array | none | Fraction of the sorted distribution | Unitless finite probability in [0, 1]. |
 
 **Result:** A selected data value in U; zero-weight values are never selected. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -1139,11 +1140,11 @@ disp(mat2str(ricemath.stats.weighted_quantile([12 14 15 19], [1 2 1 2], 0.75), 1
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `sorted` | real double or single, row or column vector | U | Nonempty finite values in ascending order, in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, matching sorted length; positive finite sum. |
-| `p` | real numeric scalar or matching option array | none | Unitless finite probability in [0, 1]. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sorted` | real double or single, row or column vector | U | Measurements already in ascending order | Nonempty finite values in ascending order, in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Contribution of each matching observation | Unitless finite nonnegative weights, matching sorted length; positive finite sum. |
+| `p` | real numeric scalar or matching option array | none | Fraction of the sorted distribution | Unitless finite probability in [0, 1]. |
 
 **Result:** A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -1170,10 +1171,10 @@ disp(mat2str(ricemath.stats.weighted_quantile_sorted([12 14 15 19], [1 2 1 2], 0
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Contribution of each matching observation | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
 
 **Result:** The weighted variance in U squared. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -1200,10 +1201,10 @@ disp(mat2str(ricemath.stats.weighted_variance([12 14 15 19], [1 2 1 2]), 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Total weight must exceed one. Fewer than 2^24 values for single or 2^53 for double. |
-| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Total weight must exceed one. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Contribution of each matching observation | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
 
 **Result:** The weighted variance in U squared. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -1230,10 +1231,10 @@ disp(mat2str(ricemath.stats.weighted_variance_frequency([12 14 15 19], [1 2 1 2]
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. The corrected denominator must be positive and finite. Fewer than 2^24 values for single or 2^53 for double. |
-| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. The corrected denominator must be positive and finite. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Contribution of each matching observation | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
 
 **Result:** The weighted variance in U squared. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -1260,13 +1261,13 @@ disp(mat2str(ricemath.stats.weighted_variance_reliability([12 14 15 19], [1 2 1 
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite paired differences in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `zero` | real numeric scalar or matching option array | none | Unitless code: 0 wilcox, 1 pratt, 2 zsplit. |
-| `alternative` | real numeric scalar or matching option array | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
-| `method` | real numeric scalar or matching option array | none | Unitless code: 0 exact (no ranked zeros or tied magnitudes; r below 24 for single or 53 for double), 1 asymptotic. |
-| `continuity` | real numeric scalar or matching option array | none | Unitless code: 0 false, 1 true; applies to the approximation. |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite paired differences in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `zero` | real numeric scalar or matching option array | none | Treatment of zero differences | Unitless code: 0 wilcox, 1 pratt, 2 zsplit. |
+| `alternative` | real numeric scalar or matching option array | none | Direction to test | Unitless code: 0 two-sided, 1 less, 2 greater. |
+| `method` | real numeric scalar or matching option array | none | Rank or test rule | Unitless code: 0 exact (no ranked zeros or tied magnitudes; r below 24 for single or 53 for double), 1 asymptotic. |
+| `continuity` | real numeric scalar or matching option array | none | Half-step adjustment for an approximation | Unitless code: 0 false, 1 true; applies to the approximation. |
 
 **Result:** A struct with `statistic` and `p_value` fields. The unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
@@ -1294,10 +1295,10 @@ disp(mat2str([r.statistic r.p_value], 12));
 
 **Inputs:**
 
-| Name | Type and size | Unit | Meaning and limits |
-|---|---|---|---|
-| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
-| `proportion` | real numeric scalar or matching option array | none | Unitless finite cut proportion in [0, 0.5). |
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Measurements or paired differences | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `proportion` | real numeric scalar or matching option array | none | Fraction cut at each tail | Unitless finite cut proportion in [0, 0.5). |
 
 **Result:** A mean in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
 
