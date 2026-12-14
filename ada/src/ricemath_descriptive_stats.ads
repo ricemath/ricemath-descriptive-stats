@@ -78,6 +78,14 @@ is
    package Generic_Types with
        SPARK_Mode => Off  --  Real arithmetic: the proof tools do not model it.
    is
+      --  Convert the generated binary64 values before using Real arithmetic.
+      Mad_Normal_C64 : constant Long_Float := 1.482_602_218_505_601_8;
+      Mad_Normal     : constant Real := Real (Mad_Normal_C64);
+      Sn_Normal_C64  : constant Long_Float := 1.192_598_553_123_208_4;
+      Sn_Normal      : constant Real := Real (Sn_Normal_C64);
+      Qn_Normal_C64  : constant Long_Float := 2.219_144_465_985_076;
+      Qn_Normal      : constant Real := Real (Qn_Normal_C64);
+
       type Test_Result is record
          Statistic : Real;
          P_Value   : Real;
