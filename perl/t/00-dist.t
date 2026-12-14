@@ -20,12 +20,10 @@ close $manifest or croak "Cannot close $manifest_path: $!";
 my @files;
 find(
     {   wanted => sub {
-            return
-                if $File::Find::name
-                =~ m{/(?:META[.](?:yml|json)|MYMETA[.][^/]+|Makefile|pm_to_blib)\z}xms;
-            return
-                if $File::Find::name
-                =~ m{/(?:blib|Math-RiceMath-Stats-v[^/]+)(?:/|[.]tar[.]gz\z)}xms;
+            my $metadata = qr/(?:META[.](?:yml|json)|MYMETA[.][^\/]+)/xms;
+            return if $File::Find::name =~ m{/(?:$metadata|Makefile|pm_to_blib)\z}xms;
+            my $build = qr{/(?:blib|Math-RiceMath-Stats-v[^/]+)}xms;
+            return if $File::Find::name =~ m{$build (?:/|[.]tar[.]gz\z)}xms;
             return if !-f $File::Find::name;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
         },

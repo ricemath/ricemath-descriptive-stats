@@ -41,6 +41,7 @@ for my $file (@files) {
 }
 my $original = getcwd();
 chdir $temporary or croak "Cannot enter temporary distribution: $!";
+my $metadata;
 for my $command (
     [ $^X,   'Makefile.PL' ],
     [ $make, 'distcheck' ],
@@ -52,6 +53,8 @@ for my $command (
     my $output = do { local $/ = undef; <$process> };
     ok( close($process), "Given a temporary distribution, @{$command} succeeds" )
         or diag $output;
+    $metadata = CPAN::Meta->load_file('Math-RiceMath-Stats-v0.1.1/META.json')
+        if $command->[1] && $command->[1] eq 'distmeta';
     for my $missing (
         qr/No \s+ such \s+ file/xms,
         qr/not \s+ found/xms,
@@ -64,8 +67,7 @@ for my $command (
 }
 
 # Given distribution metadata, when validated, then meta-spec 2 and CPAN resources agree.
-my $metadata = CPAN::Meta->load_file('Math-RiceMath-Stats-v0.1.1/META.json');
-my $data     = $metadata->as_struct;
+my $data = $metadata->as_struct;
 is( $data->{'meta-spec'}{version}, 2, 'metadata schema version' );
 is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
 is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
