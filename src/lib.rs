@@ -46,6 +46,7 @@ mod generated {
     pub(crate) mod consts;
 }
 
+pub mod batch;
 pub mod correlation;
 pub mod fisher;
 pub mod location;
