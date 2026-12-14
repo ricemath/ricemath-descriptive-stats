@@ -47,6 +47,23 @@ cc -std=c99 -I capi/include my_program.c \
 
 Set the runtime search path to your installed library directory when you give an application to other people.
 
+## Prebuilt archives
+
+Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-descriptive-stats/releases).
+A release is made for each tag that starts with `v` or `c-v`.
+
+- Archive name: `ricemath-descriptive-stats-capi-<version>-<target>.tar.gz`.
+- On Windows the archive is `ricemath-descriptive-stats-capi-<version>-<target>.zip`.
+- Each archive holds `include/ricemath_descriptive_stats.h`, the libraries in `lib/`, and the licence files.
+- Targets: `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`,
+  `aarch64-apple-darwin` and `x86_64-pc-windows-msvc`.
+
+Each release has a file `SHA256SUMS.txt`. Download it with the archives. Then check the archives:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Quick start
 
 This program gets a result. Build it as the Install section shows.

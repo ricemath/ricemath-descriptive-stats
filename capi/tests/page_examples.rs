@@ -196,6 +196,7 @@ fn page_has_the_required_sections_in_order() -> Check<()> {
         [
             "# ricemath-descriptive-stats, for C",
             "## Install",
+            "## Prebuilt archives",
             "## Quick start",
             "## Functions",
             "## Errors",
