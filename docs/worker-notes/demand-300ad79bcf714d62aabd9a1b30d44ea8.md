@@ -21,3 +21,4 @@ The final gate invocation uses the TypeScript-capable Node, system Git and works
 Go, C and WebAssembly checks passed on the corrected environment. Python package and wheel checks are running before the MATLAB and Excel validation resumes.
 Wheel validation passed and Perl checks are progressing. I am continuing the complete gate through the remaining MATLAB/Octave and Excel XLL checks; no test or lint requirement has changed.
 Perl and MATLAB generated-file/lint checks passed. The complete Octave suite is running again with the TypeScript-capable Node restored; I am waiting for its final result.
+The complete Octave suite finished with zero failures, including the Excel documentation checks it invokes. XLL cross compilation passed; clang-tidy/cppcheck and the final harness remain.
