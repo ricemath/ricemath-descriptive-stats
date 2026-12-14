@@ -14,3 +14,4 @@ Documentation and the microcontroller target build passed. The full gate is in t
 The gate stopped in staticcheck because its default cache is read-only. Rerun the unchanged gate with XDG_CACHE_HOME under target/ so tools use a writable cache; this needs no repository configuration change.
 The gate rerun is using the writable target/cache directory. Prior build products are retained, so the repeat should reuse completed Rust builds.
 The rerun has passed the early gate checks and is replaying the cached Rust tests successfully. Continue through the Go cache check and remaining bindings.
+The rerun reached Go staticcheck again after all repeated Rust checks passed. Waiting to confirm the writable-cache workaround and finish the remaining gate stages.
