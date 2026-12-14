@@ -42,3 +42,4 @@ The system-find workaround succeeded: Perl syntax, POD, and perlcritic checks pa
 All 15,580 Perl assertions passed. MATLAB generated-file and style/lint/metric checks passed, MEX lint passed, and Octave documentation and API tests are running.
 Octave documentation, error handling, API, and package checks progressed successfully to fixture replay. Awaiting the replay and final XLL gate stages.
 MATLAB/Octave passed with zero failures; fixture replay checked 6,629 rows and 820 expected errors with zero differences. XLL release and cross builds passed, and XLL static checks are running.
+XLL clang-tidy is progressing through the harness and documentation test sources. No new failure; wait for static analysis and the final harness run.
