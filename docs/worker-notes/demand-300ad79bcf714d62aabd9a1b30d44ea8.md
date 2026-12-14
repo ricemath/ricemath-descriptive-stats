@@ -12,3 +12,4 @@ System Git fixed archive extraction; C smoke tests and WebAssembly fixture repla
 The complete rerun is progressing with writable Go and npm caches and system Git. Rust checks remain green; I am retaining the existing README because its required Excel link already appears exactly once.
 The npm cache setting fixed the package test; all WebAssembly guide checks now pass, along with C smoke tests and Go standalone checks. Python binding tests are running next.
 Python source tests passed (143 passed, 2 skipped), and built-wheel replay passed (15 tests). Perl syntax and lint checks passed; remaining gate steps continue without repository edits.
+MATLAB generated-file checks and all three MISS_HIT checks passed. MEX and Octave documentation, error, package, and replay tests are progressing; no change to task files has been necessary.
