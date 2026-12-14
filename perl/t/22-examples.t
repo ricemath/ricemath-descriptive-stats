@@ -19,9 +19,19 @@ sub read_text {
     return $text;
 }
 
+sub run_script {
+    my ( $root, $script ) = @_;
+    open my $process, '-|', "$^X -I$root/perl/lib $script 2>&1" or croak "Cannot run $script: $!";
+    my $text = do { local $/ = undef; <$process> };
+    close $process;
+    return $text;
+}
+
 my $root     = File::Spec->catdir( $RealBin, '..', '..' );
 my $document = read_text( File::Spec->catfile( $root, 'docs', 'perl.md' ) );
-my @pairs    = $document =~ / ^ ```perl \n (.*?) ^ ``` \n\n (?: <!-- [^\n]* --> \n\n )? ```text \n (.*?) ^ ``` $ /xmsg;
+my $pair_pattern = qr/ ^ ```perl \n (.*?) ^ ``` \n\n /xms;
+my $text_pattern = qr/ (?: <!-- [^\n]* --> \n\n )? ```text \n (.*?) ^ ``` $ /xms;
+my @pairs        = $document =~ / $pair_pattern $text_pattern /xmsg;
 ok( @pairs >= 76, 'Given the page, it has two programs and one example for each function' );
 
 SKIP: {
@@ -34,7 +44,7 @@ SKIP: {
         open my $out, '>', $script or croak "Cannot write $script: $!";
         print {$out} $code or croak "Cannot print: $!";
         close $out or croak "Cannot close $script: $!";
-        my $got = qx{$^X -I$root/perl/lib $script 2>&1};
+        my $got = run_script( $root, $script );
         is( $got, $want, "Example $index prints the shown result" );
     }
 }
