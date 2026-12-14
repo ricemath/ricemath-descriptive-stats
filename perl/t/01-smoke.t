@@ -30,11 +30,8 @@ for my $case (
     my $error = dies { Math::RiceMath::Stats::library_path() };
     isa_ok( $error, ['Math::RiceMath::Stats::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_STATS_LIB/xms, 'override is named' );
-    like(
-        "$error",
-        qr{\Qhttps://github.com/ricemath/ricemath-descriptive-stats/releases\E}xms,
-        'prebuilt archive location is named'
-    );
+    my $releases = 'https://github.com/ricemath/ricemath-descriptive-stats/releases';
+    ok( index( "$error", $releases ) >= 0, 'prebuilt archive location is named' );
 }
 
 # Given a real override, when discovery runs, then that file wins.
