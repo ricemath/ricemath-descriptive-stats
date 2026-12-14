@@ -224,13 +224,13 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; zero or more finite values, subject to the common count limit. The function may reorder it. |
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; zero or more finite values, subject to the count limit in the rules for all functions. The function may reorder it. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. No value; it sorts `data` in place, with negative zero before positive zero.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -264,14 +264,14 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. The function may reorder it. |
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The median in U; it sorts `data` in place.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -303,9 +303,9 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
-  | `method` | `int32_t` | none | How equal values share ranks. 0 is average, 1 is min, 2 is max, 3 is dense, 4 is ordinal. | unit-free `TieMethod::Average`, `Min`, `Max`, `Dense` or `Ordinal`. |
+  | `method` | `int32_t` | none | How equal values share ranks. 0 is average, 1 is min, 2 is max, 3 is dense, 4 is ordinal. | A number code. See Meaning. |
   | `order` | `size_t *` | none | Work space for the sorted positions. | Not null. The caller owns it. writable index storage, at least n elements; no unit. |
   | `order_len` | `size_t` | count | The number of elements that `order` holds. | Counts elements, not bytes. |
   | `out_len` | `size_t` | count | The number of elements that `out` holds. | At least the number of data values. |
@@ -314,7 +314,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. No return value; `out[..n]` holds unit-free ranks starting at 1, and `order[..n]` holds sorted input positions. Data stay unchanged. Average shares the mean rank; Min and Max share the end ranks; Dense uses consecutive group ranks; Ordinal breaks ties by input position.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. Either output buffer is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Either output buffer is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -350,16 +350,16 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. The function may reorder it. |
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `p` | `double` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
-  | `kind` | `int32_t` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | a unit-free quantile rule, `Type1` through `Type9`. |
+  | `kind` | `int32_t` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | A number code. See Meaning. |
   | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A quantile in U. It sorts `data` in place.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The probability is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The probability is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -391,16 +391,16 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `sorted` | `const double *` | unit of the data | The values, already in ascending order. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. Values must be in increasing order. |
+  | `sorted` | `const double *` | unit of the data | The values, already in ascending order. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. Values must be in increasing order. |
   | `sorted_len` | `size_t` | count | The number of elements that `sorted` holds. | Counts elements, not bytes. |
   | `p` | `double` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
-  | `kind` | `int32_t` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | a unit-free quantile rule, `Type1` through `Type9`. |
+  | `kind` | `int32_t` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | A number code. See Meaning. |
   | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A quantile in U. The input stays unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The probability is invalid. The input is not in increasing order. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The probability is invalid. The input is not in increasing order. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -432,15 +432,15 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. The function may reorder it. |
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
-  | `kind` | `int32_t` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | a unit-free quantile rule, `Type1` through `Type9`. |
+  | `kind` | `int32_t` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | A number code. See Meaning. |
   | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The interquartile range in U; it sorts `data` in place.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -472,7 +472,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. The function may reorder it. |
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `weights` | `double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. The function may reorder it. |
   | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
@@ -482,7 +482,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. A weight rule is broken. The probability is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. A weight rule is broken. The probability is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -515,7 +515,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `sorted` | `const double *` | unit of the data | The values, already in ascending order. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. Values must be in increasing order. |
+  | `sorted` | `const double *` | unit of the data | The values, already in ascending order. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. Values must be in increasing order. |
   | `sorted_len` | `size_t` | count | The number of elements that `sorted` holds. | Counts elements, not bytes. |
   | `weights` | `const double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
   | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
@@ -525,7 +525,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. A weight rule is broken. The probability is invalid. Values are not sorted. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. A weight rule is broken. The probability is invalid. Values are not sorted. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -558,7 +558,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. The function may reorder it. |
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `weights` | `double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. The function may reorder it. |
   | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
@@ -567,7 +567,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. A weight rule is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. A weight rule is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -600,14 +600,14 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The arithmetic mean in U; data stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -639,15 +639,15 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. With `Corrected`, at least 2 values are required. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. With `Corrected`, at least 2 values are required. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
-  | `bias` | `int32_t` | none | 0 gives the biased form. 1 gives the corrected form. | the unit-free choice `Biased` or `Corrected`. |
+  | `bias` | `int32_t` | none | 0 gives the biased form. 1 gives the corrected form. | A number code. See Meaning. |
   | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The variance in U squared; constant data give zero. Data stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -679,15 +679,15 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. With `Corrected`, at least 3 values are required. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. With `Corrected`, at least 3 values are required. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
-  | `bias` | `int32_t` | none | 0 gives the biased form. 1 gives the corrected form. | the unit-free choice `Biased` or `Corrected`. |
+  | `bias` | `int32_t` | none | 0 gives the biased form. 1 gives the corrected form. | A number code. See Meaning. |
   | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. Unit-free skewness; positive values indicate a longer upper side. Data stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. Zero spread prevents this result. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. Zero spread prevents this result. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -719,15 +719,15 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. With `Corrected`, at least 4 values are required. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. With `Corrected`, at least 4 values are required. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
-  | `bias` | `int32_t` | none | 0 gives the biased form. 1 gives the corrected form. | the unit-free choice `Biased` or `Corrected`. |
+  | `bias` | `int32_t` | none | 0 gives the biased form. 1 gives the corrected form. | A number code. See Meaning. |
   | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. Unit-free excess kurtosis; a normal distribution has reference value zero. Data stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. Zero spread prevents this result. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. Zero spread prevents this result. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -759,7 +759,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `weights` | `const double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
   | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
@@ -768,7 +768,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The weighted mean in U. Data stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. A weight rule is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -801,7 +801,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `weights` | `const double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
   | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
@@ -810,7 +810,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The weighted variance in U squared. Data stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. A weight rule is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -843,7 +843,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `weights` | `const double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. Real, noninteger weights are also accepted. |
   | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
@@ -852,7 +852,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The weighted variance in U squared. Data stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. A weight rule is broken. The total weight is at most one. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. The total weight is at most one. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -885,7 +885,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `weights` | `const double *` | none | One weight for each value. | Not null, even for a zero length. The caller owns it. unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
   | `weights_len` | `size_t` | count | The number of elements that `weights` holds. | Counts elements, not bytes. |
@@ -894,7 +894,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The weighted variance in U squared. Data stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. A weight rule is broken. The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -927,7 +927,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. The function may reorder it. |
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `proportion` | `double` | none | The share of values to treat at each end. | unit-free fraction to cut from each end; finite, at least 0 and below 0.5. |
   | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
@@ -935,7 +935,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A mean in U; it sorts `data` in place.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. The cut proportion is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The cut proportion is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -967,7 +967,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. The function may reorder it. |
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `proportion` | `double` | none | The share of values to treat at each end. | unit-free fraction to cut from each end; finite, at least 0 and below 0.5. |
   | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
@@ -975,7 +975,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A mean in U; it sorts `data` in place.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. The cut proportion is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The cut proportion is invalid. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1007,7 +1007,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable storage in U; at least n * (n + 1) / 2 elements. |
   | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
@@ -1016,7 +1016,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The median of all pair midpoints in U, including each value paired with itself; data stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The pair count overflows or reaches the common count limit, or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The pair count overflows or reaches the count limit in the rules for all functions, or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1049,9 +1049,9 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. nonempty finite samples in the same unit U, under the common count limit. |
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. nonempty finite samples in the same unit U, under the count limit in the rules for all functions. |
   | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
-  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. nonempty finite samples in the same unit U, under the common count limit. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. nonempty finite samples in the same unit U, under the count limit in the rules for all functions. |
   | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
   | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable storage in U; at least x.len() * y.len() elements. |
   | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
@@ -1060,7 +1060,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. The difference count overflows or reaches the common count limit, a difference is nonfinite, or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The difference count overflows or reaches the count limit in the rules for all functions, a difference is nonfinite, or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1094,7 +1094,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. The function may reorder it. |
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable storage in U; at least n elements. |
   | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
@@ -1103,7 +1103,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A nonnegative spread in U. It sorts `data` in place.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1136,7 +1136,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the common count limit. The function may reorder it. |
+  | `data` | `double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least one finite value, subject to the count limit in the rules for all functions. The function may reorder it. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable storage in U; at least n elements. |
   | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
@@ -1145,7 +1145,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A nonnegative spread in U. It sorts `data` in place.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1178,7 +1178,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least two finite value, subject to the common count limit. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least two finite value, subject to the count limit in the rules for all functions. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable storage in U; at least 2 * n elements. |
   | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
@@ -1187,7 +1187,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1220,7 +1220,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least two finite value, subject to the common count limit. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. values in U; at least two finite value, subject to the count limit in the rules for all functions. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
   | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable storage in U; at least n * (n - 1) / 2 elements. |
   | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
@@ -1229,7 +1229,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1262,13 +1262,13 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. nonempty finite independent samples in the same unit U, under the common count limit. |
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. nonempty finite independent samples in the same unit U, under the count limit in the rules for all functions. |
   | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
-  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. nonempty finite independent samples in the same unit U, under the common count limit. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. nonempty finite independent samples in the same unit U, under the count limit in the rules for all functions. |
   | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
-  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | a unit-free choice, `TwoSided`, `Less` or `Greater`. |
-  | `method` | `int32_t` | none | 0 uses the exact method. 1 uses the normal approximation. | the unit-free choice `Exact` or `Asymptotic`. |
-  | `continuity` | `int32_t` | none | The half-step correction for an approximation. | a unit-free boolean, `true` or `false`, for the half-step correction. |
+  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+  | `method` | `int32_t` | none | 0 uses the exact method. 1 uses the normal approximation. | A number code. See Meaning. |
+  | `continuity` | `int32_t` | none | The half-step correction for an approximation. | A number code. See Meaning. |
   | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable work space for pooled values in U and unit-free counts; at least m + n elements, where m and n are the two sample lengths; Exact also needs floor(m * n / 2) + 1 elements. |
   | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
   | `out` | `RmStatsTestResult *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
@@ -1276,7 +1276,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A `TestResult`: unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged. Fields of `RmStatsTestResult`: `statistic` (`double`, the test statistic) and `p_value` (`double`, from 0 to 1, no unit).
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. The pooled count is not exact, storage sizes overflow, or scratch is too short. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for f32 and 53 for f64. The approximation fails if rank variance is zero. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. The pooled count is not exact, storage sizes overflow, or scratch is too short. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for f32 and 53 for f64. The approximation fails if rank variance is zero. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1310,12 +1310,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. finite paired differences in U, at least one, under the common count limit. |
+  | `data` | `const double *` | unit of the data | The values to describe. | Not null, even for a zero length. The caller owns it. finite paired differences in U, at least one, under the count limit in the rules for all functions. |
   | `data_len` | `size_t` | count | The number of elements that `data` holds. | Counts elements, not bytes. |
-  | `zero` | `int32_t` | none | How to treat zero differences. 0 is Wilcox, 1 is Pratt, 2 is Zsplit. | unit-free `Wilcox` drops zero differences, `Pratt` ranks then omits zeros, and `Zsplit` shares zero ranks equally between signs. |
-  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | a unit-free choice, `TwoSided`, `Less` or `Greater`. |
-  | `method` | `int32_t` | none | 0 uses the exact method. 1 uses the normal approximation. | the unit-free choice `Exact` or `Asymptotic`. |
-  | `continuity` | `int32_t` | none | The half-step correction for an approximation. | a unit-free boolean, `true` or `false`, for the half-step correction. |
+  | `zero` | `int32_t` | none | How to treat zero differences. 0 is Wilcox, 1 is Pratt, 2 is Zsplit. | A number code. See Meaning. |
+  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+  | `method` | `int32_t` | none | 0 uses the exact method. 1 uses the normal approximation. | A number code. See Meaning. |
+  | `continuity` | `int32_t` | none | The half-step correction for an approximation. | A number code. See Meaning. |
   | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable work space for magnitudes in U and unit-free counts; at least n elements; Exact also needs floor(r * (r + 1) / 4) + 1, where r excludes zeros for Wilcox only. |
   | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
   | `out` | `RmStatsTestResult *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
@@ -1323,7 +1323,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A `TestResult`: the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Data stay unchanged. Fields of `RmStatsTestResult`: `statistic` (`double`, the test statistic) and `p_value` (`double`, from 0 to 1, no unit).
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. Scratch is too short or its size overflows. Exact rejects ranked zeros, equal absolute differences, or r at least 24 for f32 or 53 for f64. Wilcox fails if all differences are zero; the approximation fails if its variance is zero. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Scratch is too short or its size overflows. Exact rejects ranked zeros, equal absolute differences, or r at least 24 for f32 or 53 for f64. Wilcox fails if all differences are zero; the approximation fails if its variance is zero. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1357,7 +1357,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `table` | `const uint64_t *` | none | A 2 by 2 table of counts, in row order. | Not null, even for a zero length. The caller owns it. [[a, b], [c, d]], four nonnegative u64 counts; total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow. |
-  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | a unit-free choice, `TwoSided`, `Less` or `Greater`. |
+  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
   | `out` | `RmStatsTestResult *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
@@ -1435,7 +1435,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
   |---|---|---|---|---|
   | `table` | `const uint64_t *` | none | A 2 by 2 table of counts, in row order. | Not null, even for a zero length. The caller owns it. [[a, b], [c, d]], four nonnegative u64 counts; total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow. |
   | `confidence` | `double` | none | The confidence level of the interval. | unit-free confidence level; finite and strictly between 0 and 1. |
-  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | a unit-free choice, `TwoSided`, `Less` or `Greater`. |
+  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
   | `out` | `RmStatsInterval *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
@@ -1473,16 +1473,16 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
   | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
-  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
   | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
   | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1515,9 +1515,9 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
   | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
-  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
   | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
   | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable work space, at least 3 * n elements; it holds copies in the input units and unit-free ranks or counts. |
   | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
@@ -1526,7 +1526,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1560,16 +1560,16 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
   | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
-  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
   | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
   | `out` | `double *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the common count limit. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit in the rules for all functions. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1602,9 +1602,9 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
   | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
-  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
   | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
   | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable work space, at least 3 * n elements; it holds copies in the input units and unit-free ranks or counts. |
   | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
@@ -1613,7 +1613,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the common count limit. Scratch is too short or its size overflows. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit in the rules for all functions. Scratch is too short or its size overflows. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1647,17 +1647,17 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least three values each, under the common count limit. |
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
   | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
-  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least three values each, under the common count limit. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
   | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
-  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | a unit-free choice, `TwoSided`, `Less` or `Greater`. |
+  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
   | `out` | `RmStatsTestResult *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
   | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Fields of `RmStatsTestResult`: `statistic` (`double`, the test statistic) and `p_value` (`double`, from 0 to 1, no unit).
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 
@@ -1690,11 +1690,11 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least three values each, under the common count limit. |
+  | `x` | `const double *` | unit of the data | The first sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
   | `x_len` | `size_t` | count | The number of elements that `x` holds. | Counts elements, not bytes. |
-  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least three values each, under the common count limit. |
+  | `y` | `const double *` | unit of the data | The second sample. | Not null, even for a zero length. The caller owns it. paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
   | `y_len` | `size_t` | count | The number of elements that `y` holds. | Counts elements, not bytes. |
-  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | a unit-free choice, `TwoSided`, `Less` or `Greater`. |
+  | `alternative` | `int32_t` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
   | `scratch` | `double *` | unit of the data | Work space that the function may overwrite. | Not null. The caller owns it. The start values do not matter. writable work space, at least 3 * n elements; it holds copies in the input units and unit-free ranks or counts. |
   | `scratch_len` | `size_t` | count | The number of elements that `scratch` holds. | Counts elements, not bytes. |
   | `out` | `RmStatsTestResult *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
@@ -1702,7 +1702,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Fields of `RmStatsTestResult`: `statistic` (`double`, the test statistic) and `p_value` (`double`, from 0 to 1, no unit).
 
-- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
 
 - **Example:**
 

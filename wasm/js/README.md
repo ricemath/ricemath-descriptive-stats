@@ -165,11 +165,11 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; zero or more finite values, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; zero or more finite values, subject to the count limit in the rules for all functions. |
 
 - **Result:** `number[]`. No value; it sorts `data` in place, with negative zero before positive zero.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -190,11 +190,11 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
 
 - **Result:** `number`. The median in U; it sorts `data` in place.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -215,12 +215,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
-  | `method` | `number` | none | How equal values share ranks. 0 is average, 1 is min, 2 is max, 3 is dense, 4 is ordinal. | unit-free `TieMethod::Average`, `Min`, `Max`, `Dense` or `Ordinal`. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `method` | `number` | none | How equal values share ranks. 0 is average, 1 is min, 2 is max, 3 is dense, 4 is ordinal. | A number code. See Meaning. |
 
 - **Result:** `number[]`. No return value; `out[..n]` holds unit-free ranks starting at 1, and `order[..n]` holds sorted input positions. Data stay unchanged. Average shares the mean rank; Min and Max share the end ranks; Dense uses consecutive group ranks; Ordinal breaks ties by input position.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. Either output buffer is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Either output buffer is too short. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -241,13 +241,13 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `p` | `number` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
-  | `kind` | `number` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | a unit-free quantile rule, `Type1` through `Type9`. |
+  | `kind` | `number` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | A number code. See Meaning. |
 
 - **Result:** `number`. A quantile in U. It sorts `data` in place.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The probability is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The probability is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -268,13 +268,13 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `sorted` | `Slice` | unit of the data | The values, already in ascending order. | values in U; at least one finite value, subject to the common count limit. Values must be in increasing order. |
+  | `sorted` | `Slice` | unit of the data | The values, already in ascending order. | values in U; at least one finite value, subject to the count limit in the rules for all functions. Values must be in increasing order. |
   | `p` | `number` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
-  | `kind` | `number` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | a unit-free quantile rule, `Type1` through `Type9`. |
+  | `kind` | `number` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | A number code. See Meaning. |
 
 - **Result:** `number`. A quantile in U. The input stays unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The probability is invalid. The input is not in increasing order. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The probability is invalid. The input is not in increasing order. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -295,12 +295,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
-  | `kind` | `number` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | a unit-free quantile rule, `Type1` through `Type9`. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
+  | `kind` | `number` | none | The quantile rule. 0 through 8 select Hyndman-Fan types 1 through 9. | A number code. See Meaning. |
 
 - **Result:** `number`. The interquartile range in U; it sorts `data` in place.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -321,13 +321,13 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
   | `p` | `number` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
 
 - **Result:** `number`. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. A weight rule is broken. The probability is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. A weight rule is broken. The probability is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -348,13 +348,13 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `sorted` | `Slice` | unit of the data | The values, already in ascending order. | values in U; at least one finite value, subject to the common count limit. Values must be in increasing order. |
+  | `sorted` | `Slice` | unit of the data | The values, already in ascending order. | values in U; at least one finite value, subject to the count limit in the rules for all functions. Values must be in increasing order. |
   | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
   | `p` | `number` | none | The probability of the quantile. | a unit-free fraction; finite and in [0, 1]. |
 
 - **Result:** `number`. A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. A weight rule is broken. The probability is invalid. Values are not sorted. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. A weight rule is broken. The probability is invalid. Values are not sorted. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -375,12 +375,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
 
 - **Result:** `number`. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. A weight rule is broken. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. A weight rule is broken. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -401,11 +401,11 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
 
 - **Result:** `number`. The arithmetic mean in U; data stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -426,12 +426,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. With `Corrected`, at least 2 values are required. |
-  | `bias` | `number` | none | 0 gives the biased form. 1 gives the corrected form. | the unit-free choice `Biased` or `Corrected`. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. With `Corrected`, at least 2 values are required. |
+  | `bias` | `number` | none | 0 gives the biased form. 1 gives the corrected form. | A number code. See Meaning. |
 
 - **Result:** `number`. The variance in U squared; constant data give zero. Data stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -452,12 +452,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. With `Corrected`, at least 3 values are required. |
-  | `bias` | `number` | none | 0 gives the biased form. 1 gives the corrected form. | the unit-free choice `Biased` or `Corrected`. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. With `Corrected`, at least 3 values are required. |
+  | `bias` | `number` | none | 0 gives the biased form. 1 gives the corrected form. | A number code. See Meaning. |
 
 - **Result:** `number`. Unit-free skewness; positive values indicate a longer upper side. Data stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. Zero spread prevents this result. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. Zero spread prevents this result. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -478,12 +478,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. With `Corrected`, at least 4 values are required. |
-  | `bias` | `number` | none | 0 gives the biased form. 1 gives the corrected form. | the unit-free choice `Biased` or `Corrected`. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. With `Corrected`, at least 4 values are required. |
+  | `bias` | `number` | none | 0 gives the biased form. 1 gives the corrected form. | A number code. See Meaning. |
 
 - **Result:** `number`. Unit-free excess kurtosis; a normal distribution has reference value zero. Data stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. Zero spread prevents this result. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. Zero spread prevents this result. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -504,12 +504,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
 
 - **Result:** `number`. The weighted mean in U. Data stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. A weight rule is broken. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -530,12 +530,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
 
 - **Result:** `number`. The weighted variance in U squared. Data stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. A weight rule is broken. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -556,12 +556,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. Real, noninteger weights are also accepted. |
 
 - **Result:** `number`. The weighted variance in U squared. Data stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. A weight rule is broken. The total weight is at most one. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. The total weight is at most one. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -582,12 +582,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `weights` | `Slice` | none | One weight for each value. | unit-free contributions, one per data value; finite and nonnegative, with a positive finite sum. |
 
 - **Result:** `number`. The weighted variance in U squared. Data stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. A weight rule is broken. The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. A weight rule is broken. The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -608,12 +608,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `proportion` | `number` | none | The share of values to treat at each end. | unit-free fraction to cut from each end; finite, at least 0 and below 0.5. |
 
 - **Result:** `number`. A mean in U; it sorts `data` in place.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. The cut proportion is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The cut proportion is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -634,12 +634,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
   | `proportion` | `number` | none | The share of values to treat at each end. | unit-free fraction to cut from each end; finite, at least 0 and below 0.5. |
 
 - **Result:** `number`. A mean in U; it sorts `data` in place.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. The cut proportion is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The cut proportion is invalid. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -660,11 +660,11 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
 
 - **Result:** `number`. The median of all pair midpoints in U, including each value paired with itself; data stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The pair count overflows or reaches the common count limit, or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The pair count overflows or reaches the count limit in the rules for all functions, or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -685,12 +685,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `Slice` | unit of the data | The first sample. | nonempty finite samples in the same unit U, under the common count limit. |
-  | `y` | `Slice` | unit of the data | The second sample. | nonempty finite samples in the same unit U, under the common count limit. |
+  | `x` | `Slice` | unit of the data | The first sample. | nonempty finite samples in the same unit U, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | nonempty finite samples in the same unit U, under the count limit in the rules for all functions. |
 
 - **Result:** `number`. The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. The difference count overflows or reaches the common count limit, a difference is nonfinite, or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The difference count overflows or reaches the count limit in the rules for all functions, a difference is nonfinite, or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -711,11 +711,11 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
 
 - **Result:** `number`. A nonnegative spread in U. It sorts `data` in place.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -736,11 +736,11 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least one finite value, subject to the count limit in the rules for all functions. |
 
 - **Result:** `number`. A nonnegative spread in U. It sorts `data` in place.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -761,11 +761,11 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least two finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least two finite value, subject to the count limit in the rules for all functions. |
 
 - **Result:** `number`. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -786,11 +786,11 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least two finite value, subject to the common count limit. |
+  | `data` | `Slice` | unit of the data | The values to describe. | values in U; at least two finite value, subject to the count limit in the rules for all functions. |
 
 - **Result:** `number`. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The calculated result is not finite. The scratch size overflows or scratch is too short. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -811,15 +811,15 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `Slice` | unit of the data | The first sample. | nonempty finite independent samples in the same unit U, under the common count limit. |
-  | `y` | `Slice` | unit of the data | The second sample. | nonempty finite independent samples in the same unit U, under the common count limit. |
-  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | a unit-free choice, `TwoSided`, `Less` or `Greater`. |
-  | `method` | `number` | none | 0 uses the exact method. 1 uses the normal approximation. | the unit-free choice `Exact` or `Asymptotic`. |
-  | `continuity` | `boolean / number` | none | The half-step correction for an approximation. | a unit-free boolean, `true` or `false`, for the half-step correction. |
+  | `x` | `Slice` | unit of the data | The first sample. | nonempty finite independent samples in the same unit U, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | nonempty finite independent samples in the same unit U, under the count limit in the rules for all functions. |
+  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+  | `method` | `number` | none | 0 uses the exact method. 1 uses the normal approximation. | A number code. See Meaning. |
+  | `continuity` | `boolean / number` | none | The half-step correction for an approximation. | A number code. See Meaning. |
 
 - **Result:** `TestResult`. A `TestResult`: unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged. Fields: `statistic` (number, the test statistic) and `p_value` (number from 0 to 1, no unit).
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. The pooled count is not exact, storage sizes overflow, or scratch is too short. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for f32 and 53 for f64. The approximation fails if rank variance is zero. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. The pooled count is not exact, storage sizes overflow, or scratch is too short. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for f32 and 53 for f64. The approximation fails if rank variance is zero. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -840,15 +840,15 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `data` | `Slice` | unit of the data | The values to describe. | finite paired differences in U, at least one, under the common count limit. |
-  | `zero` | `number` | none | How to treat zero differences. 0 is Wilcox, 1 is Pratt, 2 is Zsplit. | unit-free `Wilcox` drops zero differences, `Pratt` ranks then omits zeros, and `Zsplit` shares zero ranks equally between signs. |
-  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | a unit-free choice, `TwoSided`, `Less` or `Greater`. |
-  | `method` | `number` | none | 0 uses the exact method. 1 uses the normal approximation. | the unit-free choice `Exact` or `Asymptotic`. |
-  | `continuity` | `boolean / number` | none | The half-step correction for an approximation. | a unit-free boolean, `true` or `false`, for the half-step correction. |
+  | `data` | `Slice` | unit of the data | The values to describe. | finite paired differences in U, at least one, under the count limit in the rules for all functions. |
+  | `zero` | `number` | none | How to treat zero differences. 0 is Wilcox, 1 is Pratt, 2 is Zsplit. | A number code. See Meaning. |
+  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
+  | `method` | `number` | none | 0 uses the exact method. 1 uses the normal approximation. | A number code. See Meaning. |
+  | `continuity` | `boolean / number` | none | The half-step correction for an approximation. | A number code. See Meaning. |
 
 - **Result:** `TestResult`. A `TestResult`: the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Data stay unchanged. Fields: `statistic` (number, the test statistic) and `p_value` (number from 0 to 1, no unit).
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. Scratch is too short or its size overflows. Exact rejects ranked zeros, equal absolute differences, or r at least 24 for f32 or 53 for f64. Wilcox fails if all differences are zero; the approximation fails if its variance is zero. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Scratch is too short or its size overflows. Exact rejects ranked zeros, equal absolute differences, or r at least 24 for f32 or 53 for f64. Wilcox fails if all differences are zero; the approximation fails if its variance is zero. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -870,7 +870,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
   | `table` | `Table` | none | A 2 by 2 table of counts, in row order. | [[a, b], [c, d]], four nonnegative u64 counts; total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow. |
-  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | a unit-free choice, `TwoSided`, `Less` or `Greater`. |
+  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
 
 - **Result:** `TestResult`. A TestResult with unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero. Fields: `statistic` (number, the test statistic) and `p_value` (number from 0 to 1, no unit).
 
@@ -922,7 +922,7 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
   |---|---|---|---|---|
   | `table` | `Table` | none | A 2 by 2 table of counts, in row order. | [[a, b], [c, d]], four nonnegative u64 counts; total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow. |
   | `confidence` | `number` | none | The confidence level of the interval. | unit-free confidence level; finite and strictly between 0 and 1. |
-  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | a unit-free choice, `TwoSided`, `Less` or `Greater`. |
+  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
 
 - **Result:** `Interval`. Lower and upper unit-free bounds; Less starts at zero, Greater ends at infinity, and a zero margin gives (0, infinity). Fields: `lower` (number, the lower end) and `upper` (number, the upper end), both without a unit.
 
@@ -947,12 +947,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
-  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
+  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
 
 - **Result:** `number`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -973,12 +973,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
-  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
+  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
 
 - **Result:** `number`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -999,12 +999,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
-  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
+  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
 
 - **Result:** `number`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the common count limit. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit in the rules for all functions. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -1025,12 +1025,12 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
-  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit. |
+  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least two values each, under the count limit in the rules for all functions. |
 
 - **Result:** `number`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the common count limit. Scratch is too short or its size overflows. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit in the rules for all functions. Scratch is too short or its size overflows. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -1051,13 +1051,13 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least three values each, under the common count limit. |
-  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least three values each, under the common count limit. |
-  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | a unit-free choice, `TwoSided`, `Less` or `Greater`. |
+  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
+  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
 
 - **Result:** `TestResult`. A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Fields: `statistic` (number, the test statistic) and `p_value` (number from 0 to 1, no unit).
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
@@ -1078,13 +1078,13 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least three values each, under the common count limit. |
-  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least three values each, under the common count limit. |
-  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | a unit-free choice, `TwoSided`, `Less` or `Greater`. |
+  | `x` | `Slice` | unit of the data | The first sample. | paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
+  | `y` | `Slice` | unit of the data | The second sample. | paired finite values, each in its own unit; equal lengths, at least three values each, under the count limit in the rules for all functions. |
+  | `alternative` | `number` | none | The direction of the check. 0 is two-sided, 1 is less, 2 is greater. | A number code. See Meaning. |
 
 - **Result:** `TestResult`. A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Fields: `statistic` (number, the test statistic) and `p_value` (number from 0 to 1, no unit).
 
-- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. To correct it, read `e.input` and `e.reason`, then change that input.
+- **Errors:** The call throws a `StatsError`. Its `code` is `invalid_input` or `no_value`. Cause: A rule for all functions is broken. Lengths differ, an input is constant, or the result is nonfinite. Scratch is too short or its size overflows. To correct it, read `e.input` and `e.reason`, then change that input.
 
 - **Example:**
 
