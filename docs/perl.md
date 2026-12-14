@@ -1039,7 +1039,7 @@ printf "%.6g %.6g\n", $result->{statistic}, $result->{p_value};
 ```
 
 ```text
-error: invalid input method: exact requires distinct nonzero ranks and an exact count
+18 0.15625
 ```
 
 
