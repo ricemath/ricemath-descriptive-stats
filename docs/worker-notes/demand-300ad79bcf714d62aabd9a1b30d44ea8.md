@@ -36,3 +36,4 @@ Python wheel build and all 15 installed-wheel tests passed. The gate's Perl stag
 Also route grep, sed, and cat to their system binaries for the gate, since their supplied command shims can decorate machine-readable output. These overrides live only in ignored target/gate-bin and do not change project scripts.
 The gate rerun is progressing with undecorated system command output and writable caches. The implementation remains complete and all Excel documentation tests pass.
 The gate with system text tools has passed lint and is finishing std/no_std test replay. All failures encountered so far were read-only-cache or decorated-command-output problems in this runner, with no source changes needed beyond the original assertion fix.
+Go, C, and WebAssembly checks passed in the system-tools gate rerun. It is rebuilding the Python extension before reaching the previously blocked Perl file-list stage.
