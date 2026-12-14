@@ -1,6 +1,5 @@
 //! Batch functions: each lane has the bits or the error of the scalar function.
 mod common;
-use common::Row;
 use ricemath_descriptive_stats::batch::{
     BatchError, batch_kernel, mean_batch, pearson_batch, weighted_mean_batch,
 };
@@ -15,52 +14,34 @@ fn same<T: Float>(a: &Lane<T>, b: &Lane<T>) -> bool {
     }
 }
 
-/// The samples of a fixture row, in the type `T`.
-fn pair<T: Float>(
-    r: &Row,
-    samples: &std::collections::HashMap<String, Vec<f64>>,
-) -> (Vec<T>, Vec<T>) {
-    let get = |i: usize| -> Vec<T> {
-        r.samples
-            .get(i)
-            .and_then(|n| samples.get(n))
-            .map(|d| d.iter().map(|&v| T::from_f64(v)).collect())
-            .unwrap_or_default()
-    };
-    (get(0), get(1))
-}
-
-/// Runs the three batch functions on `lanes` copies of a row and compares with the scalar ones.
+/// Checks fixture bounds and scalar equivalence for every representable batch row.
 fn check_rows<T: Float>(lanes: usize) {
-    let samples = common::samples();
-    for r in common::load::<T>() {
-        let (x, y) = pair::<T>(&r, &samples);
-        if x.is_empty() || (r.function != "mean" && y.len() != x.len()) {
-            continue;
-        }
-        let rep = |v: &[T]| v.repeat(lanes);
-        let mut out = vec![Ok(T::ZERO); lanes];
-        let (want, got): (Lane<T>, Option<Result<(), BatchError>>) = match r.function.as_str() {
-            "mean" => (mean(&x), Some(mean_batch(&rep(&x), x.len(), &mut out))),
-            "weighted_mean" => (
-                weighted_mean(&x, &y),
-                Some(weighted_mean_batch(&rep(&x), &rep(&y), x.len(), &mut out)),
-            ),
-            "pearson" => (
-                pearson(&x, &y),
-                Some(pearson_batch(&rep(&x), &rep(&y), x.len(), &mut out)),
-            ),
-            _ => continue,
-        };
-        assert_eq!(got, Some(Ok(())));
-        for lane in &out {
-            assert!(
-                same(lane, &want),
-                "{} {}: {lane:?} vs {want:?}",
-                r.function,
-                r.variant
-            );
-        }
+    for name in ["mean", "weighted_mean", "pearson"] {
+        common::replay::<T, _>(name, |x, y, _| {
+            let want = match name {
+                "mean" => mean(x),
+                "weighted_mean" => weighted_mean(x, y),
+                _ => pearson(x, y),
+            };
+            // Empty or unequal samples are scalar input errors; batch shape errors are
+            // checked separately because a batch has one common, positive row length.
+            if x.is_empty() || (name != "mean" && y.len() != x.len()) {
+                return want.map(common::Out::Value);
+            }
+            let mut out = vec![Ok(T::ZERO); lanes];
+            let data = x.repeat(lanes);
+            let other = y.repeat(lanes);
+            let got = match name {
+                "mean" => mean_batch(&data, x.len(), &mut out),
+                "weighted_mean" => weighted_mean_batch(&data, &other, x.len(), &mut out),
+                _ => pearson_batch(&data, &other, x.len(), &mut out),
+            };
+            assert_eq!(got, Ok(()));
+            for lane in &out {
+                assert!(same(lane, &want), "{name}: {lane:?} vs {want:?}");
+            }
+            out.first().copied().unwrap_or(want).map(common::Out::Value)
+        });
     }
 }
 
