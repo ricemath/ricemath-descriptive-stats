@@ -1,18 +1,25 @@
 # ricemath-descriptive-stats
 
-This crate calculates descriptive statistics for engineers and scientists who write Rust.
-It gives Hyndman-Fan sample quantiles, moments, robust location and robust scale.
-It also gives Mann-Whitney U, Wilcoxon signed-rank and Fisher exact tests, and Pearson, Spearman and Kendall correlations.
-The formulas come from the mathematical definitions, and exact or high-precision reference values check them.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#vb)
+
+This library helps programs describe a set of numbers and compare two sets.
+It finds a typical value and shows how far values differ from one another.
+It can also check whether two measurements tend to rise together.
+Engineers, scientists and other people who work with measured numbers can use it.
+For example, a workshop can compare delivery times from two suppliers and find a typical wait.
+You give the numbers to a function, which is a named operation in your program.
+The function gives a result or tells you why it cannot give one.
 
 - `no_std`: the crate works without the standard library when you disable the `std` feature.
-- No allocation: you give the scratch buffers.
+- No allocation: you give the scratch buffers. A scratch buffer is work space that a function can overwrite.
 - No unsafe code (`#![forbid(unsafe_code)]`).
 - `f32` and `f64`: each function accepts the two float types.
-- Same bits on every platform: all transcendental math goes through `libm`.
+- Same bits on every platform: all transcendental math (logarithm, exponential and similar) goes through `libm`.
 - One dependency: `libm`.
 
 ## Install
+
+Run this command in your project:
 
 ```sh
 cargo add ricemath-descriptive-stats
@@ -25,130 +32,2747 @@ ricemath-descriptive-stats = "0.1"
 ```
 
 For `no_std`, use `ricemath-descriptive-stats = { version = "0.1", default-features = false }`.
-The import name is `ricemath_descriptive_stats`.
 
-## Example
+Supported versions and platforms:
 
-This example calculates a mean, a sample variance, a median and an upper quartile.
+- The crate needs Rust 1.85 or newer. It uses the 2024 edition.
+- The crate has no code that depends on the platform. It gives the same bits on every platform that Rust supports.
+- The crate also builds for targets that have no standard library (`no_std`).
+
+Add this line to your Rust file to use the functions. The import name is `ricemath_descriptive_stats`:
+
+```rust
+use ricemath_descriptive_stats::{mean, median};
+```
+
+## Quick start
+
+The first program gets a result. It calculates a mean, a sample variance, a median and an upper quartile.
 It returns `Result<(), ricemath_descriptive_stats::Error>`, and the `?` operator passes input errors to the caller.
 `median` and `quantile` sort the slice of the caller in place.
 
 ```rust
 use ricemath_descriptive_stats::{Bias, QuantileType, mean, median, quantile, variance};
-let mut data = [4.0_f64, 1.0, 3.0, 2.0];
-let average = mean(&data)?;
-let sample_variance = variance(&data, Bias::Corrected)?;
-let center = median(&mut data)?;
-let upper_quartile = quantile(&mut data, 0.75, QuantileType::Type7)?;
-assert_eq!(average, 2.5);
-assert_eq!(center, 2.5);
-assert!(sample_variance > 0.0 && upper_quartile >= center);
-Ok(())
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut data = [4.0_f64, 1.0, 3.0, 2.0];
+    let average = mean(&data)?;
+    let sample_variance = variance(&data, Bias::Corrected)?;
+    let center = median(&mut data)?;
+    let upper_quartile = quantile(&mut data, 0.75, QuantileType::Type7)?;
+    println!("mean = {average}");
+    println!("variance = {sample_variance}");
+    println!("median = {center}");
+    println!("upper quartile = {upper_quartile}");
+    Ok(())
+}
 ```
 
-The test `readme_quick_start_block_1` in [tests/doc_examples.rs](tests/doc_examples.rs) runs this block.
+Printed result:
 
-## What you can calculate
+```text
+mean = 2.5
+variance = 1.6666666666666667
+median = 2.5
+upper quartile = 3.25
+```
 
-- [Sort samples, find medians and rank ties](docs/guide/sort-median-and-rank-ties.md).
-- [Calculate percentiles and interquartile ranges with Hyndman-Fan quantiles](docs/guide/hyndman-fan-quantiles.md).
-- [Calculate means, variances, skewness and excess kurtosis](docs/guide/mean-variance-and-moments.md), also weighted means and variances.
-- [Estimate robust location with trimmed means, winsorized means and Hodges-Lehmann](docs/guide/robust-location-estimators.md).
-- [Estimate robust scale with MAD and Rousseeuw-Croux Sn and Qn](docs/guide/median-absolute-deviation-sn-qn.md).
-- [Compare samples with Mann-Whitney U and Wilcoxon signed-rank tests](docs/guide/mann-whitney-and-wilcoxon-tests.md).
-- [Test contingency tables with Fisher's exact test](docs/guide/fisher-exact-test.md).
-- [Calculate Pearson, Spearman and Kendall tau-b correlations](docs/guide/pearson-spearman-kendall-correlations.md).
+The second program shows an error. The data hold a NaN (not a number), so `mean` returns an `Error`.
 
-The [guide index](docs/guide/index.md) shows the page for each question.
-For API details, see the function index below and the [specifications](spec/).
+```rust
+use ricemath_descriptive_stats::mean;
 
-## Validated ranges and errors
+fn main() {
+    let data = [1.0_f64, f64::NAN, 3.0];
+    match mean(&data) {
+        Ok(value) => println!("mean = {value}"),
+        Err(error) => println!("error: {error}"),
+    }
+}
+```
 
-The largest error is in units of `eps * scale` (`docs/validation-report.json`), f64 / f32.
+Printed result:
 
-| Function | Gives | Stated range | Largest error f64 / f32 |
-|---|---|---|---|
-| `sort_values` | sorts the slice in place in IEEE total order | finite values; NaN or infinity: InvalidInput | 0 / 0 |
-| `median` | median (sorts in place) | 1 or more finite values | 0 / 0 |
-| `rank` | ranks with 5 tie rules (average, min, max, dense, ordinal) | finite values; order and out at least n long | 0 / 0 |
-| `quantile` | sample quantile, Hyndman-Fan types 1 to 9, on unsorted data | 1 or more finite values; p in [0, 1] | 0.671 / 0.517 |
-| `quantile_sorted` | the same quantile on sorted data | sorted ascending; p in [0, 1] | 0.429 / 0.363 |
-| `iqr` | interquartile range of any type | 1 or more finite values | 0.336 / 0.216 |
-| `mean` | corrected two-pass mean | 1 or more finite values | 0.0659 / 0.109 |
-| `variance` | variance, biased or corrected | 2 or more values when corrected; result in type range | 0.283 / 0.145 |
-| `skewness` | skewness, biased or corrected | 3 or more values when corrected; constant data: NoValue | 0.295 / 0.844 |
-| `kurtosis` | excess kurtosis, biased or corrected | 4 or more values when corrected; constant data: NoValue | 1.12 / 0.563 |
-| `weighted_mean` | weighted mean | same length weights, finite, >= 0, positive sum | 0 / 0.12 |
-| `weighted_variance` | weighted variance (biased form) | same length weights, finite, >= 0, positive sum | 0 / 0.0749 |
-| `trimmed_mean` | trimmed mean | 1 or more values; proportion in [0, 1/2); scratch n (n + 1) / 2 | 0.4 / 0.475 |
-| `winsorized_mean` | winsorized mean | 1 or more values; proportion in [0, 1/2); scratch n (n + 1) / 2 | 0.4 / 0.475 |
-| `hodges_lehmann` | Hodges-Lehmann location estimator | 1 or more values; scratch n (n + 1) / 2 | 0 / 0 |
-| `mad` | median absolute deviation (raw) | 1 or more values; scratch n | 0.336 / 0.0812 |
-| `mad_normal` | MAD scaled to the normal standard deviation | 1 or more values; scratch n | 0.336 / 0.254 |
-| `sn` | Sn robust scale (asymptotic constant, no small-sample factor) | 2 or more values; scratch 2 n | 0.419 / 0.149 |
-| `qn` | Qn robust scale (asymptotic constant, no small-sample factor) | 2 or more values; scratch n (n - 1) / 2 | 0.0923 / 0.106 |
-| `mann_whitney` | Mann-Whitney U and p-value, exact or normal approximation | 1 or more values per sample; exact: no ties, C(N, m) <= 2^(digits - 2) | 0.985 / 0.609 |
-| `wilcoxon` | Wilcoxon signed-rank T+ and p-value, exact or normal; zero rules | 1 or more values; exact: no ties or ranked zeros, r < digits | 0.736 / 0.83 |
-| `fisher_exact` | Fisher exact test of a 2x2 table: odds ratio and p-value | u64 counts, total below 2^digits | 0.00985 / 0.375 |
-| `pearson` | Pearson correlation | 2 or more pairs; constant input: NoValue; in [-1, 1] | 1 / 0.184 |
-| `spearman` | Spearman correlation | 2 or more pairs; scratch 3 n; in [-1, 1] | 0 / 0.784 |
-| `kendall_tau_b` | Kendall tau-b | 2 or more pairs; pair count exact in the type; in [-1, 1] | 0.588 / 0.206 |
+```text
+error: invalid input data: every value must be finite (no NaN, no infinity)
+```
 
-## Function index
+## Functions
 
-The [crate root](src/lib.rs) re-exports all the functions below.
+Each function has its own section below. Click a name in the index to jump to it.
+
+### Words to know
+
+- **Sample:** a set of measured or observed values.
+- **Unit:** the measure attached to a value, such as seconds or metres.
+- **Slice:** a view of a sequence of values stored by your program.
+- **Finite:** a number that is neither infinity nor NaN, the marker for an undefined number.
+- **Float:** a number stored with limited precision, using Rust's `f32` or `f64` type.
+- **Precision:** the amount of detail a stored number can keep.
+- **Mean:** the sum of values divided by their count.
+- **Median:** the middle sorted value, or the average of the two middle values.
+- **Rank:** a value's position when the sample is put in increasing order.
+- **Tie:** two or more equal values, including negative and positive zero.
+- **Quantile:** a value at a chosen fraction of the sorted sample.
+- **Percentile:** a quantile whose fraction is written as a percentage.
+- **Quartile:** a quantile at one quarter, one half or three quarters of the sample.
+- **Interpolation:** choosing a value between two known values.
+- **Weight:** a number that sets how much an observation contributes.
+- **Variance:** a measure of spread in the square of the data unit.
+- **Standard deviation:** the square root of variance, in the data unit.
+- **Bias correction:** an adjustment for estimating a population from a sample.
+- **Moment:** a summary based on powers of distances from the mean.
+- **Skewness:** a measure of how uneven the two sides of a distribution are.
+- **Excess kurtosis:** a measure of tail weight relative to a normal distribution.
+- **Distribution:** a description of how values or probabilities are spread.
+- **Normal distribution:** the symmetric bell-shaped distribution used by some methods.
+- **Outlier:** a value far from most of the other values.
+- **Robust:** less sensitive to a few outliers.
+- **Location:** a typical value of a sample.
+- **Scale:** a measure of how far values spread.
+- **Correlation:** a measure of how two measurements vary together.
+- **Coefficient:** the number that describes the strength and direction of a relation.
+- **Statistic:** a number calculated from observations for a test.
+- **Null assumption:** the no-change or no-association assumption used by a test.
+- **P-value:** the probability, under the null assumption, of results at least as extreme as those observed.
+- **Alternative:** the direction of difference or association that a test checks.
+- **Exact test:** a test that counts possible results under the null assumption.
+- **Approximation:** a calculation that replaces a more detailed probability model.
+- **Continuity correction:** a half-step adjustment when a smooth model represents discrete ranks.
+- **Odds:** the chance of an event divided by the chance of its absence.
+- **Odds ratio:** the odds in one group divided by the odds in another group.
+- **Margin:** a row or column total of a table.
+- **Conditional:** calculated with the table margins held fixed.
+- **Confidence interval:** bounds made by a method that covers the true value at the stated rate in repeated use.
+- **Scratch:** caller-owned space that a function can overwrite while it works.
+- **Overflow:** a number or storage size that is too large for its type.
+- **Population:** the larger set of values that a sample is used to describe.
+- **Student-t distribution:** a symmetric probability model used here to test correlation coefficients.
+- **Degrees of freedom:** the independent information count used to choose a test distribution.
+- **Gamma function:** an extension of factorials to noninteger inputs.
+- **Complementary error function:** a function used to calculate normal tail probabilities.
+- **Logarithm:** the power needed to obtain a number from a given base.
+
+### Common input rules
+
+Unless a section says otherwise, data values must be finite.
+A data slice must have fewer than `2^24` values for `f32` or `2^53` values for `f64`.
+Each section gives its minimum length.
+The symbol `n` means the number of data values.
+The symbol `U` means the unit of your data.
+All option inputs have no unit.
+Scratch lengths count elements, not bytes; the initial contents do not matter.
+Storage sizes must fit Rust's `usize` type.
+A function returns `InvalidInput` for a broken input rule.
+It returns `NoValue` when valid inputs cannot give the required finite result.
+The Fisher functions explicitly permit infinity or NaN in their odds results.
+
+Option choices:
+
+- `kind`: `QuantileType::Type1` through `Type9` choose the nine Hyndman-Fan quantile rules.
+- `bias`: `Bias::Biased` describes the supplied sample; `Bias::Corrected` adjusts for estimating a population.
+- `alternative`: `TwoSided` checks either direction, `Less` checks a lower first sample or negative association, and `Greater` checks a higher first sample or positive association.
+- `method`: `Method::Exact` counts possible rank outcomes; `Method::Asymptotic` uses a normal approximation with tie adjustment.
+- `continuity`: `true` applies the half-step correction to an approximation; `false` omits it, and exact tests ignore it.
+
+### Guides
+
+These guides show which function answers which question:
+
+- [Sort samples, find medians and rank ties](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/sort-median-and-rank-ties.md).
+- [Calculate percentiles and interquartile ranges with Hyndman-Fan quantiles](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/hyndman-fan-quantiles.md).
+- [Calculate means, variances, skewness and excess kurtosis](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/mean-variance-and-moments.md), also weighted means and variances.
+- [Estimate robust location with trimmed means, winsorized means and Hodges-Lehmann](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/robust-location-estimators.md).
+- [Estimate robust scale with MAD and Rousseeuw-Croux Sn and Qn](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/median-absolute-deviation-sn-qn.md).
+- [Compare samples with Mann-Whitney U and Wilcoxon signed-rank tests](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/mann-whitney-and-wilcoxon-tests.md).
+- [Test contingency tables with Fisher's exact test](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/fisher-exact-test.md).
+- [Calculate Pearson, Spearman and Kendall tau-b correlations](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/pearson-spearman-kendall-correlations.md).
+
+The [guide index](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/guide/index.md) shows the page for each question. For details of every function, see the [specifications](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/spec/).
+
+### Function index
+
+The crate root re-exports all the functions below.
 The crate has no units: `U` is the physical unit of your data, for example seconds, and `U²` is its square.
 Ranks, probabilities, proportions, weights and correlations have no dimension. `n` is the sample length.
 All functions return `Result<_, Error>`. `()` means that the function returns no quantity.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
-| `sort_values` | `()`; sorted data (U) | mutable data (U) | IEEE total order; empty input is allowed. |
-| `median` | Median (U) | mutable data (U) | Sorts in place; midpoint for an even length. |
-| `rank` | `()`; writes ranks (dimensionless) | data (U), tie rule, index buffer, rank buffer | Average, min, max, dense or ordinal ties; each buffer needs n elements. |
-| `quantile` | Sample quantile (U) | mutable data (U), p (dimensionless), type | Hyndman-Fan types 1–9; sorts in place. |
-| `quantile_sorted` | Sample quantile (U) | ascending data (U), p (dimensionless), type | Checks the sorted input; does not sort. |
-| `iqr` | Interquartile range (U) | mutable data (U), quantile type | Q(3/4) − Q(1/4); sorts in place. |
-| `mean` | Arithmetic mean (U) | data (U) | Corrected two-pass mean with compensated sums. |
-| `variance` | Variance (U²) | data (U), bias rule | Denominator n for Biased, n − 1 for Corrected. |
-| `skewness` | Skewness (dimensionless) | data (U), bias rule | Biased g1 or corrected G1; zero spread gives NoValue. |
-| `kurtosis` | Excess kurtosis (dimensionless) | data (U), bias rule | Biased g2 or corrected G2; normal reference is zero. |
-| `weighted_mean` | Weighted mean (U) | data (U), weights (dimensionless) | Nonnegative weights with positive sum. |
-| `weighted_variance` | Weighted variance (U²) | data (U), weights (dimensionless) | Biased form, divided by the sum of weights. |
-| `trimmed_mean` | Trimmed mean (U) | mutable data (U), cut proportion (dimensionless) | Removes floor(n × proportion) values per tail; sorts in place. |
-| `winsorized_mean` | Winsorized mean (U) | mutable data (U), cut proportion (dimensionless) | Replaces tail values for the calculation; sorts input in place. |
-| `hodges_lehmann` | Hodges-Lehmann location (U) | data (U), scratch (U) | Median of Walsh averages; scratch needs n(n + 1)/2 elements. |
-| `mad` | Raw median absolute deviation (U) | mutable data (U), scratch (U) | Sorts data; scratch needs n elements. |
-| `mad_normal` | Normal-consistent MAD (U) | mutable data (U), scratch (U) | MAD × MAD_NORMAL; sorts data; scratch needs n elements. |
-| `sn` | Rousseeuw-Croux Sn scale (U) | data (U), scratch (U) | Asymptotic normal constant; scratch needs 2n elements. |
-| `qn` | Rousseeuw-Croux Qn scale (U) | data (U), scratch (U) | Asymptotic normal constant; scratch needs n(n − 1)/2 elements. |
-| `mann_whitney` | TestResult: U of first sample, p-value (both dimensionless) | x, y (same U), alternative, method, continuity, scratch (U) | Independent samples; exact or tie-corrected normal approximation. |
-| `wilcoxon` | TestResult: T+, p-value (both dimensionless) | differences (U), zero rule, alternative, method, continuity, scratch (U) | Paired differences; Wilcox, Pratt or Zsplit zeros; T+ for every alternative. |
-| `fisher_exact` | TestResult: sample odds ratio, p-value (both dimensionless) | 2×2 u64 counts (dimensionless), alternative | Fixed margins; zero cells can give an infinite or NaN odds ratio. |
-| `pearson` | Pearson r (dimensionless) | paired x, y (each in its own U) | Coefficient only; see `pearson_test` for a p-value. |
-| `spearman` | Spearman rho (dimensionless) | paired x, y (each in its own U), scratch | Pearson of tie-averaged ranks; scratch needs 3n elements. |
-| `kendall_tau_b` | Kendall tau-b (dimensionless) | paired x, y (each in its own U) | Tie-adjusted coefficient; quadratic pair counting; no scratch. |
-| `kendall_tau_b_merge` | Kendall tau-b (dimensionless) | paired x, y (each in its own U), scratch | Same coefficient in O(n log n); scratch needs 3n elements. |
-| `pearson_test` | TestResult: Pearson r, p-value (both dimensionless) | paired x, y (each in its own U), alternative | Student-t p-value with n − 2 degrees of freedom; n ≥ 3. |
-| `spearman_test` | TestResult: Spearman rho, p-value (both dimensionless) | paired x, y (each in its own U), alternative, scratch | Asymptotic Student-t p-value; scratch needs 3n elements. |
-| `fisher_conditional_odds_ratio` | Conditional maximum-likelihood odds ratio (dimensionless) | 2×2 u64 counts (dimensionless) | Zero or infinity at the support ends; NaN for a zero margin. |
-| `fisher_odds_ratio_interval` | (lower, upper) odds-ratio bounds (dimensionless) | 2×2 u64 counts, confidence (dimensionless), alternative | Exact conditional interval; one-sided bounds for Less or Greater. |
-| `hodges_lehmann_shift` | Two-sample Hodges-Lehmann shift (U) | x, y (same U), scratch (U) | Median of all x[i] − y[j]; scratch needs mn elements. |
-| `weighted_variance_frequency` | Weighted variance (U²) | data (U), frequency weights (dimensionless) | Divides by the sum of weights minus one. |
-| `weighted_variance_reliability` | Weighted variance (U²) | data (U), reliability weights (dimensionless) | Divides by W − Σw²/W. |
-| `weighted_quantile` | Weighted quantile (U) | mutable data (U), mutable weights, p (dimensionless) | Inverted weighted CDF; sorts both slices in place. |
-| `weighted_quantile_sorted` | Weighted quantile (U) | ascending data (U), weights, p (dimensionless) | Checks the sorted input; does not sort. |
-| `weighted_median` | Weighted median (U) | mutable data (U), mutable weights | Weighted quantile at p = 1/2; sorts both slices in place. |
+| [`sort_values`](#sort_values) | `()`; sorted data (U) | mutable data (U) | IEEE total order; empty input is allowed. |
+| [`median`](#median) | Median (U) | mutable data (U) | Sorts in place; midpoint for an even length. |
+| [`rank`](#rank) | `()`; writes ranks (dimensionless) | data (U), tie rule, index buffer, rank buffer | Average, min, max, dense or ordinal ties; each buffer needs n elements. |
+| [`quantile`](#quantile) | Sample quantile (U) | mutable data (U), p (dimensionless), type | Hyndman-Fan types 1–9; sorts in place. |
+| [`quantile_sorted`](#quantile_sorted) | Sample quantile (U) | ascending data (U), p (dimensionless), type | Checks the sorted input; does not sort. |
+| [`iqr`](#iqr) | Interquartile range (U) | mutable data (U), quantile type | Q(3/4) − Q(1/4); sorts in place. |
+| [`mean`](#mean) | Arithmetic mean (U) | data (U) | Corrected two-pass mean with compensated sums. |
+| [`variance`](#variance) | Variance (U²) | data (U), bias rule | Denominator n for Biased, n − 1 for Corrected. |
+| [`skewness`](#skewness) | Skewness (dimensionless) | data (U), bias rule | Biased g1 or corrected G1; zero spread gives NoValue. |
+| [`kurtosis`](#kurtosis) | Excess kurtosis (dimensionless) | data (U), bias rule | Biased g2 or corrected G2; normal reference is zero. |
+| [`weighted_mean`](#weighted_mean) | Weighted mean (U) | data (U), weights (dimensionless) | Nonnegative weights with positive sum. |
+| [`weighted_variance`](#weighted_variance) | Weighted variance (U²) | data (U), weights (dimensionless) | Biased form, divided by the sum of weights. |
+| [`trimmed_mean`](#trimmed_mean) | Trimmed mean (U) | mutable data (U), cut proportion (dimensionless) | Removes floor(n × proportion) values per tail; sorts in place. |
+| [`winsorized_mean`](#winsorized_mean) | Winsorized mean (U) | mutable data (U), cut proportion (dimensionless) | Replaces tail values for the calculation; sorts input in place. |
+| [`hodges_lehmann`](#hodges_lehmann) | Hodges-Lehmann location (U) | data (U), scratch (U) | Median of Walsh averages; scratch needs n(n + 1)/2 elements. |
+| [`mad`](#mad) | Raw median absolute deviation (U) | mutable data (U), scratch (U) | Sorts data; scratch needs n elements. |
+| [`mad_normal`](#mad_normal) | Normal-consistent MAD (U) | mutable data (U), scratch (U) | MAD × MAD_NORMAL; sorts data; scratch needs n elements. |
+| [`sn`](#sn) | Rousseeuw-Croux Sn scale (U) | data (U), scratch (U) | Asymptotic normal constant; scratch needs 2n elements. |
+| [`qn`](#qn) | Rousseeuw-Croux Qn scale (U) | data (U), scratch (U) | Asymptotic normal constant; scratch needs n(n − 1)/2 elements. |
+| [`mann_whitney`](#mann_whitney) | TestResult: U of first sample, p-value (both dimensionless) | x, y (same U), alternative, method, continuity, scratch (U) | Independent samples; exact or tie-corrected normal approximation. |
+| [`wilcoxon`](#wilcoxon) | TestResult: T+, p-value (both dimensionless) | differences (U), zero rule, alternative, method, continuity, scratch (U) | Paired differences; Wilcox, Pratt or Zsplit zeros; T+ for every alternative. |
+| [`fisher_exact`](#fisher_exact) | TestResult: sample odds ratio, p-value (both dimensionless) | 2×2 u64 counts (dimensionless), alternative | Fixed margins; zero cells can give an infinite or NaN odds ratio. |
+| [`pearson`](#pearson) | Pearson r (dimensionless) | paired x, y (each in its own U) | Coefficient only; see `pearson_test` for a p-value. |
+| [`spearman`](#spearman) | Spearman rho (dimensionless) | paired x, y (each in its own U), scratch | Pearson of tie-averaged ranks; scratch needs 3n elements. |
+| [`kendall_tau_b`](#kendall_tau_b) | Kendall tau-b (dimensionless) | paired x, y (each in its own U) | Tie-adjusted coefficient; quadratic pair counting; no scratch. |
+| [`kendall_tau_b_merge`](#kendall_tau_b_merge) | Kendall tau-b (dimensionless) | paired x, y (each in its own U), scratch | Same coefficient in O(n log n); scratch needs 3n elements. |
+| [`pearson_test`](#pearson_test) | TestResult: Pearson r, p-value (both dimensionless) | paired x, y (each in its own U), alternative | Student-t p-value with n − 2 degrees of freedom; n ≥ 3. |
+| [`spearman_test`](#spearman_test) | TestResult: Spearman rho, p-value (both dimensionless) | paired x, y (each in its own U), alternative, scratch | Asymptotic Student-t p-value; scratch needs 3n elements. |
+| [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio) | Conditional maximum-likelihood odds ratio (dimensionless) | 2×2 u64 counts (dimensionless) | Zero or infinity at the support ends; NaN for a zero margin. |
+| [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval) | (lower, upper) odds-ratio bounds (dimensionless) | 2×2 u64 counts, confidence (dimensionless), alternative | Exact conditional interval; one-sided bounds for Less or Greater. |
+| [`hodges_lehmann_shift`](#hodges_lehmann_shift) | Two-sample Hodges-Lehmann shift (U) | x, y (same U), scratch (U) | Median of all x[i] − y[j]; scratch needs mn elements. |
+| [`weighted_variance_frequency`](#weighted_variance_frequency) | Weighted variance (U²) | data (U), frequency weights (dimensionless) | Divides by the sum of weights minus one. |
+| [`weighted_variance_reliability`](#weighted_variance_reliability) | Weighted variance (U²) | data (U), reliability weights (dimensionless) | Divides by W − Σw²/W. |
+| [`weighted_quantile`](#weighted_quantile) | Weighted quantile (U) | mutable data (U), mutable weights, p (dimensionless) | Inverted weighted CDF; sorts both slices in place. |
+| [`weighted_quantile_sorted`](#weighted_quantile_sorted) | Weighted quantile (U) | ascending data (U), weights, p (dimensionless) | Checks the sorted input; does not sort. |
+| [`weighted_median`](#weighted_median) | Weighted median (U) | mutable data (U), mutable weights | Weighted quantile at p = 1/2; sorts both slices in place. |
 
-The root also exports `Float`, `Error`, the option enums `QuantileType`, `Bias`, `TieMethod`, `Alternative`, `Method`, `ZeroMethod`, and `TestResult<T> { statistic, p_value }`.
-`QuantileType::from_number` changes a number 1–9 to an option, and `number` gives the type number.
-`MAD_NORMAL`, `SN_NORMAL` and `QN_NORMAL` are generated consistency constants. `VERSION` is the package version. See [src/types.rs](src/types.rs).
+Two more groups have sections below:
 
-## Handle errors and choose a float type
+- Choose a quantile rule by number: [`from_number`](#from_number) and [`number`](#number).
+- Methods of the `Float` trait: [`from_f64`](#from_f64), [`to_f64`](#to_f64), [`abs`](#abs), [`min`](#min), [`max`](#max), [`floor`](#floor), [`mul_add`](#mul_add), [`sqrt`](#sqrt), [`exp`](#exp), [`ln`](#ln), [`ln_gamma`](#ln_gamma), [`erfc`](#erfc), [`total_cmp`](#total_cmp), [`is_nan`](#is_nan), [`is_finite`](#is_finite).
 
-`Error` is a non-exhaustive enum. It implements Display and core::error::Error.
+#### Order and ranks
+
+### `sort_values`
+
+**In plain words:** Put measurements in order from smallest to largest. Use this before you inspect a list or call a function that needs sorted values.
+
+**Call:**
+
+```rust
+pub fn sort_values<T: Float>(data: &mut [T]) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&mut [T]` | U | values in U | zero or more finite values, subject to the common count limit |
+
+**Result:** type `Result<(), Error>`. No value; it sorts `data` in place, with negative zero before positive zero.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Types:** `Error` has two variants. `Error::InvalidInput { name, reason }` names the bad argument (`name`) and says what is wrong (`reason`). `Error::NoValue { reason }` says that the inputs are valid but the result has no finite value. `Error` is `#[non_exhaustive]`, implements `Display` and `core::error::Error`, and is `Copy`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::sort_values;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut data = [3.0_f64, 1.0, 2.0];
+    sort_values(&mut data)?;
+    println!("{data:?}");
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+[1.0, 2.0, 3.0]
+```
+
+**Method:** Check the input, then sort by the total order of floating-point values.
+
+### `median`
+
+**In plain words:** Find a typical middle value. Use this when a few very large or small measurements could distort an average.
+
+**Call:**
+
+```rust
+pub fn median<T: Float>(data: &mut [T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
+
+**Result:** type `Result<T, Error>`. The median in U; it sorts `data` in place.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::median;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut data = [4.0_f64, 1.0, 3.0, 2.0];
+    println!("{}", median(&mut data)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2.5
+```
+
+**Method:** Sort the data and select the middle value or the midpoint of the two middle values.
+
+### `rank`
+
+**In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
+
+**Call:**
+
+```rust
+pub fn rank<T: Float>(
+    data: &[T],
+    method: TieMethod,
+    order: &mut [usize],
+    out: &mut [T],
+) -> Result<(), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `method` | `TieMethod` | none | unit-free `TieMethod::Average`, `Min`, `Max`, `Dense` or `Ordinal` | none beyond the common input rules |
+| `order` | `&mut [usize]` | none | writable index storage, at least n elements | no unit |
+| `out` | `&mut [T]` | none | writable rank storage, at least n elements | no unit |
+
+**Result:** type `Result<(), Error>`. No return value; `out[..n]` holds unit-free ranks starting at 1, and `order[..n]` holds sorted input positions. Data stay unchanged. Average shares the mean rank; Min and Max share the end ranks; Dense uses consecutive group ranks; Ordinal breaks ties by input position.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- Either output buffer is too short.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Types:** `TieMethod` chooses the rank of equal values: `Average` (mean of the tie group), `Min` (lowest rank), `Max` (highest rank), `Dense` (consecutive ranks for distinct values) or `Ordinal` (distinct ranks in input order).
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{TieMethod, rank};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let data = [10.0_f64, 20.0, 10.0, 30.0];
+    let mut order = [0_usize; 4];
+    let mut out = [0.0_f64; 4];
+    rank(&data, TieMethod::Average, &mut order, &mut out)?;
+    println!("{out:?}");
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+[1.5, 3.0, 1.5, 4.0]
+```
+
+**Method:** Sort input positions and assign ranks to each group of equal values.
+
+#### Quantiles and middle spread
+
+### `quantile`
+
+**In plain words:** Find a value at a chosen point in a sorted sample. Use this for a delivery-time percentile or a lower or upper quartile.
+
+**Call:**
+
+```rust
+pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
+| `kind` | `QuantileType` | none | a unit-free quantile rule, `Type1` through `Type9` | none beyond the common input rules |
+
+**Result:** type `Result<T, Error>`. A quantile in U. It sorts `data` in place.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The probability is invalid.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Types:** `QuantileType` has nine variants, `Type1` to `Type9`, the sample quantile rules of Hyndman and Fan. `Type7` is the default of numpy and of many spreadsheets. `QuantileType::from_number` and `QuantileType::number` change between a variant and its number.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{QuantileType, quantile};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut data = [4.0_f64, 1.0, 3.0, 2.0];
+    println!("{}", quantile(&mut data, 0.75, QuantileType::Type7)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+3.25
+```
+
+**Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### `quantile_sorted`
+
+**In plain words:** Find a percentile when your measurements are already in order. This avoids sorting them again.
+
+**Call:**
+
+```rust
+pub fn quantile_sorted<T: Float>(
+    sorted: &[T],
+    p: T,
+    kind: QuantileType,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sorted` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit. Values must be in increasing order |
+| `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
+| `kind` | `QuantileType` | none | a unit-free quantile rule, `Type1` through `Type9` | none beyond the common input rules |
+
+**Result:** type `Result<T, Error>`. A quantile in U. The input stays unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The probability is invalid.
+- The input is not in increasing order.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{QuantileType, quantile_sorted};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let sorted = [1.0_f64, 2.0, 3.0, 4.0];
+    println!("{}", quantile_sorted(&sorted, 0.25, QuantileType::Type7)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+1.75
+```
+
+**Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### `iqr`
+
+**In plain words:** Measure the width of the middle half of your measurements. Use this to describe spread when extreme values are a concern.
+
+**Call:**
+
+```rust
+pub fn iqr<T: Float>(data: &mut [T], kind: QuantileType) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `kind` | `QuantileType` | none | a unit-free quantile rule, `Type1` through `Type9` | none beyond the common input rules |
+
+**Result:** type `Result<T, Error>`. The interquartile range in U; it sorts `data` in place.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{QuantileType, iqr};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut data = [4.0_f64, 1.0, 3.0, 2.0];
+    println!("{}", iqr(&mut data, QuantileType::Type7)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+1.5
+```
+
+**Method:** Subtract the lower quartile from the upper quartile using the chosen rule.
+
+### `weighted_quantile`
+
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**Call:**
+
+```rust
+pub fn weighted_quantile<T: Float>(
+    data: &mut [T],
+    weights: &mut [T],
+    p: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | `&mut [T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+| `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
+
+**Result:** type `Result<T, Error>`. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- A weight rule is broken.
+- The probability is invalid.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::weighted_quantile;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut data = [1.0_f64, 2.0, 3.0, 4.0];
+    let mut weights = [1.0_f64, 1.0, 1.0, 5.0];
+    println!("{}", weighted_quantile(&mut data, &mut weights, 0.5)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+4
+```
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### `weighted_quantile_sorted`
+
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**Call:**
+
+```rust
+pub fn weighted_quantile_sorted<T: Float>(
+    sorted: &[T],
+    weights: &[T],
+    p: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sorted` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit. Values must be in increasing order |
+| `weights` | `&[T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+| `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
+
+**Result:** type `Result<T, Error>`. A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- A weight rule is broken.
+- The probability is invalid.
+- Values are not sorted.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::weighted_quantile_sorted;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let sorted = [1.0_f64, 2.0, 3.0, 4.0];
+    let weights = [1.0_f64, 1.0, 1.0, 5.0];
+    println!("{}", weighted_quantile_sorted(&sorted, &weights, 0.5)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+4
+```
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### `weighted_median`
+
+**In plain words:** Find a middle value when observations have different weights. Use this when some observations must count more than others.
+
+**Call:**
+
+```rust
+pub fn weighted_median<T: Float>(data: &mut [T], weights: &mut [T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | `&mut [T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+
+**Result:** type `Result<T, Error>`. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- A weight rule is broken.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::weighted_median;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut data = [1.0_f64, 2.0, 3.0, 4.0];
+    let mut weights = [1.0_f64, 1.0, 1.0, 5.0];
+    println!("{}", weighted_median(&mut data, &mut weights)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+4
+```
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction of one half.
+
+#### Means and moments
+
+### `mean`
+
+**In plain words:** Find the average measurement. Use this to describe the overall level when all observations should count equally.
+
+**Call:**
+
+```rust
+pub fn mean<T: Float>(data: &[T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
+
+**Result:** type `Result<T, Error>`. The arithmetic mean in U; data stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::mean;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let data = [4.0_f64, 1.0, 3.0, 2.0];
+    println!("{}", mean(&data)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2.5
+```
+
+**Method:** Sum with rounding compensation and correct the mean in a second pass.
+
+### `variance`
+
+**In plain words:** Measure how widely your measurements vary around their average. Use the corrected choice to estimate spread in a larger population.
+
+**Call:**
+
+```rust
+pub fn variance<T: Float>(data: &[T], bias: Bias) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 2 values are required |
+| `bias` | `Bias` | none | the unit-free choice `Biased` or `Corrected` | none beyond the common input rules |
+
+**Result:** type `Result<T, Error>`. The variance in U squared; constant data give zero. Data stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Types:** `Bias` has two variants. `Biased` divides by `n`. `Corrected` uses the bias-corrected estimator: variance divided by `n - 1`, and the adjusted skewness and excess kurtosis.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Bias, variance};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let data = [4.0_f64, 1.0, 3.0, 2.0];
+    println!("{}", variance(&data, Bias::Corrected)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+1.6666666666666667
+```
+
+**Method:** Use corrected two-pass squared distances from the mean.
+
+### `skewness`
+
+**In plain words:** Check whether one side of your measurements stretches farther than the other. Use this to describe an uneven distribution.
+
+**Call:**
+
+```rust
+pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 3 values are required |
+| `bias` | `Bias` | none | the unit-free choice `Biased` or `Corrected` | none beyond the common input rules |
+
+**Result:** type `Result<T, Error>`. Unit-free skewness; positive values indicate a longer upper side. Data stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- Zero spread prevents this result.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Bias, skewness};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let data = [1.0_f64, 2.0, 3.0, 10.0];
+    println!("{}", skewness(&data, Bias::Biased)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+1.0182337649086286
+```
+
+**Method:** Use scaled third and second moments, with the selected bias adjustment.
+
+### `kurtosis`
+
+**In plain words:** Measure how strongly the tails of your measurements differ from a bell-shaped distribution. Use this to describe the influence of unusually distant values.
+
+**Call:**
+
+```rust
+pub fn kurtosis<T: Float>(data: &[T], bias: Bias) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 4 values are required |
+| `bias` | `Bias` | none | the unit-free choice `Biased` or `Corrected` | none beyond the common input rules |
+
+**Result:** type `Result<T, Error>`. Unit-free excess kurtosis; a normal distribution has reference value zero. Data stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- Zero spread prevents this result.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Bias, kurtosis};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let data = [1.0_f64, 2.0, 3.0, 4.0, 10.0];
+    println!("{}", kurtosis(&data, Bias::Biased)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+-0.2120000000000002
+```
+
+**Method:** Use scaled fourth and second moments, with the selected bias adjustment.
+
+### `weighted_mean`
+
+**In plain words:** Find an average when observations have different weights. Use this when some measurements must contribute more than others.
+
+**Call:**
+
+```rust
+pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | `&[T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+
+**Result:** type `Result<T, Error>`. The weighted mean in U. Data stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- A weight rule is broken.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::weighted_mean;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let data = [4.0_f64, 1.0, 3.0, 2.0];
+    let weights = [1.0_f64, 1.0, 1.0, 5.0];
+    println!("{}", weighted_mean(&data, &weights)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2.25
+```
+
+**Method:** Use compensated weighted sums and a second correction pass.
+
+### `weighted_variance`
+
+**In plain words:** Measure spread when observations have different weights. Use this to describe the supplied weighted data without a sample correction.
+
+**Call:**
+
+```rust
+pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | `&[T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+
+**Result:** type `Result<T, Error>`. The weighted variance in U squared. Data stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- A weight rule is broken.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::weighted_variance;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let data = [4.0_f64, 1.0, 3.0, 2.0];
+    let weights = [1.0_f64, 1.0, 1.0, 5.0];
+    println!("{}", weighted_variance(&data, &weights)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+0.6875
+```
+
+**Method:** Divide the weighted squared distances from the weighted mean by the total weight.
+
+### `weighted_variance_frequency`
+
+**In plain words:** Estimate spread when weights describe how often observations occur. Use this for data collected as values and counts.
+
+**Call:**
+
+```rust
+pub fn weighted_variance_frequency<T: Float>(
+    data: &[T],
+    weights: &[T],
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | `&[T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum. Real, noninteger weights are also accepted |
+
+**Result:** type `Result<T, Error>`. The weighted variance in U squared. Data stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- A weight rule is broken.
+- The total weight is at most one.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::weighted_variance_frequency;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let data = [4.0_f64, 1.0, 3.0, 2.0];
+    let weights = [1.0_f64, 2.0, 2.0, 3.0];
+    println!("{}", weighted_variance_frequency(&data, &weights)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+1.0714285714285714
+```
+
+**Method:** Divide weighted squared distances by the total weight minus one.
+
+### `weighted_variance_reliability`
+
+**In plain words:** Estimate spread when weights describe the relative reliability of measurements. Use this when more reliable measurements have more influence.
+
+**Call:**
+
+```rust
+pub fn weighted_variance_reliability<T: Float>(
+    data: &[T],
+    weights: &[T],
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `weights` | `&[T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+
+**Result:** type `Result<T, Error>`. The weighted variance in U squared. Data stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- A weight rule is broken.
+- The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::weighted_variance_reliability;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let data = [4.0_f64, 1.0, 3.0, 2.0];
+    let weights = [1.0_f64, 2.0, 2.0, 3.0];
+    println!("{}", weighted_variance_reliability(&data, &weights)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+1.3043478260869565
+```
+
+**Method:** Adjust the weighted variance denominator using the sum of squared weights.
+
+#### Typical values with less influence from extremes
+
+### `trimmed_mean`
+
+**In plain words:** Find an average after removing the smallest and largest observations. Use this to reduce the effect of extreme values.
+
+**Call:**
+
+```rust
+pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `proportion` | `T` | none | unit-free fraction to cut from each end | finite, at least 0 and below 0.5 |
+
+**Result:** type `Result<T, Error>`. A mean in U; it sorts `data` in place.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- The cut proportion is invalid.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::trimmed_mean;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut data = [1.0_f64, 2.0, 3.0, 4.0, 100.0];
+    println!("{}", trimmed_mean(&mut data, 0.2)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+3
+```
+
+**Method:** Sort and remove the chosen count at each end before averaging.
+
+### `winsorized_mean`
+
+**In plain words:** Find an average after limiting the effect of the smallest and largest observations. Use this when you want to keep the observation count.
+
+**Call:**
+
+```rust
+pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `proportion` | `T` | none | unit-free fraction to cut from each end | finite, at least 0 and below 0.5 |
+
+**Result:** type `Result<T, Error>`. A mean in U; it sorts `data` in place.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- The cut proportion is invalid.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::winsorized_mean;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut data = [1.0_f64, 2.0, 3.0, 4.0, 100.0];
+    println!("{}", winsorized_mean(&mut data, 0.2)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+3
+```
+
+**Method:** Sort and replace each tail value by the nearest retained value before averaging.
+
+### `hodges_lehmann`
+
+**In plain words:** Find a typical value from the centres of pairs of observations. Use this as an alternative to the mean when extremes are a concern.
+
+**Call:**
+
+```rust
+pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `scratch` | `&mut [T]` | U | writable storage in U | at least n * (n + 1) / 2 elements |
+
+**Result:** type `Result<T, Error>`. The median of all pair midpoints in U, including each value paired with itself; data stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The pair count overflows or reaches the common count limit, or scratch is too short.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::hodges_lehmann;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let data = [4.0_f64, 1.0, 3.0, 2.0];
+    let mut scratch = [0.0_f64; 10];
+    println!("{}", hodges_lehmann(&data, &mut scratch)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2.5
+```
+
+**Method:** Build all pair midpoints in scratch and take their median.
+
+### `hodges_lehmann_shift`
+
+**In plain words:** Estimate how far one group lies above another. Use this to describe a difference in typical values with less influence from extremes.
+
+**Call:**
+
+```rust
+pub fn hodges_lehmann_shift<T: Float>(
+    x: &[T],
+    y: &[T],
+    scratch: &mut [T],
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[T]` | U | nonempty finite samples in the same unit U, under the common count limit | none beyond the common input rules |
+| `y` | `&[T]` | U | nonempty finite samples in the same unit U, under the common count limit | none beyond the common input rules |
+| `scratch` | `&mut [T]` | U | writable storage in U | at least x.len() * y.len() elements |
+
+**Result:** type `Result<T, Error>`. The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- The difference count overflows or reaches the common count limit, a difference is nonfinite, or scratch is too short.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::hodges_lehmann_shift;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [5.0_f64, 6.0, 7.0];
+    let y = [1.0_f64, 2.0, 4.0];
+    let mut scratch = [0.0_f64; 9];
+    println!("{}", hodges_lehmann_shift(&x, &y, &mut scratch)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+4
+```
+
+**Method:** Form all cross-sample differences and take their median.
+
+#### Spread with less influence from extremes
+
+### `mad`
+
+**In plain words:** Measure a typical distance from the middle of your observations. Use this for spread when a few extreme values could dominate variance.
+
+**Call:**
+
+```rust
+pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `scratch` | `&mut [T]` | U | writable storage in U | at least n elements |
+
+**Result:** type `Result<T, Error>`. A nonnegative spread in U. It sorts `data` in place.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- The scratch size overflows or scratch is too short.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::mad;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut data = [1.0_f64, 2.0, 3.0, 4.0, 100.0];
+    let mut scratch = [0.0_f64; 5];
+    println!("{}", mad(&mut data, &mut scratch)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+1
+```
+
+**Method:** Take the median of absolute distances from the sample median.
+
+### `mad_normal`
+
+**In plain words:** Measure spread with less influence from extremes, on the standard-deviation scale of bell-shaped data. Use this when you want to compare that spread with a standard deviation.
+
+**Call:**
+
+```rust
+pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
+| `scratch` | `&mut [T]` | U | writable storage in U | at least n elements |
+
+**Result:** type `Result<T, Error>`. A nonnegative spread in U. It sorts `data` in place.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- The scratch size overflows or scratch is too short.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::mad_normal;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut data = [1.0_f64, 2.0, 3.0, 4.0, 100.0];
+    let mut scratch = [0.0_f64; 5];
+    println!("{}", mad_normal(&mut data, &mut scratch)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+1.4826022185056018
+```
+
+**Method:** Multiply the median absolute deviation by MAD_NORMAL.
+
+### `sn`
+
+**In plain words:** Measure spread from typical distances between observations. Use this when extreme values and an uneven distribution make distance from one centre less useful.
+
+**Call:**
+
+```rust
+pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | values in U | at least two finite value, subject to the common count limit |
+| `scratch` | `&mut [T]` | U | writable storage in U | at least 2 * n elements |
+
+**Result:** type `Result<T, Error>`. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- The scratch size overflows or scratch is too short.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::sn;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let data = [1.0_f64, 2.0, 3.0, 4.0, 100.0];
+    let mut scratch = [0.0_f64; 10];
+    println!("{}", sn(&data, &mut scratch)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2.385197106246417
+```
+
+**Method:** Take the lower median of the upper medians of pair distances and multiply by SN_NORMAL.
+
+### `qn`
+
+**In plain words:** Measure spread from the smaller distances between pairs of observations. Use this as another spread measure that resists extreme values.
+
+**Call:**
+
+```rust
+pub fn qn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | values in U | at least two finite value, subject to the common count limit |
+| `scratch` | `&mut [T]` | U | writable storage in U | at least n * (n - 1) / 2 elements |
+
+**Result:** type `Result<T, Error>`. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The calculated result is not finite.
+- The scratch size overflows or scratch is too short.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::qn;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let data = [1.0_f64, 2.0, 3.0, 4.0, 100.0];
+    let mut scratch = [0.0_f64; 10];
+    println!("{}", qn(&data, &mut scratch)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2.219144465985076
+```
+
+**Method:** Select pair distance number h * (h - 1) / 2, with h = floor(n / 2) + 1, and multiply by QN_NORMAL.
+
+#### Compare groups and paired changes
+
+### `mann_whitney`
+
+**In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
+
+**Call:**
+
+```rust
+pub fn mann_whitney<T: Float>(
+    x: &[T],
+    y: &[T],
+    alternative: Alternative,
+    method: Method,
+    continuity: bool,
+    scratch: &mut [T],
+) -> Result<TestResult<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[T]` | U | nonempty finite independent samples in the same unit U, under the common count limit | none beyond the common input rules |
+| `y` | `&[T]` | U | nonempty finite independent samples in the same unit U, under the common count limit | none beyond the common input rules |
+| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
+| `method` | `Method` | none | the unit-free choice `Exact` or `Asymptotic` | none beyond the common input rules |
+| `continuity` | `bool` | none | a unit-free boolean, `true` or `false`, for the half-step correction | none beyond the common input rules |
+| `scratch` | `&mut [T]` | U and none | writable work space for pooled values in U and unit-free counts | at least m + n elements, where m and n are the two sample lengths; Exact also needs floor(m * n / 2) + 1 elements |
+
+**Result:** type `Result<TestResult<T>, Error>`. A `TestResult`: unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- The pooled count is not exact, storage sizes overflow, or scratch is too short.
+- Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for f32 and 53 for f64.
+- The approximation fails if rank variance is zero.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Types:** `Alternative` has three variants: `TwoSided` (the two samples differ), `Less` (the first sample tends to be smaller) and `Greater` (the first sample tends to be larger). `Method` has two variants: `Exact` (counts the possible outcomes, no ties allowed) and `Asymptotic` (a normal approximation with a tie correction); `Method` is `#[non_exhaustive]`. `TestResult<T>` has two public fields: `statistic: T`, the test statistic, and `p_value: T`, the p-value in [0, 1].
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Alternative, Method, mann_whitney};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [1.1_f64, 2.3, 3.2];
+    let y = [4.5_f64, 5.1, 6.7, 7.2];
+    let mut scratch = [0.0_f64; 12];
+    let result = mann_whitney(
+        &x,
+        &y,
+        Alternative::TwoSided,
+        Method::Exact,
+        false,
+        &mut scratch,
+    )?;
+    println!("U = {}", result.statistic);
+    println!("p-value = {}", result.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+U = 0
+p-value = 0.05714285714285714
+```
+
+**Method:** Sum pooled ranks of x, then use exact outcome counts or a tie-adjusted normal approximation.
+
+### `wilcoxon`
+
+**In plain words:** Check whether paired measurements tend to increase or decrease. Use this for before-and-after differences from the same subjects.
+
+**Call:**
+
+```rust
+pub fn wilcoxon<T: Float>(
+    data: &[T],
+    zero: ZeroMethod,
+    alternative: Alternative,
+    method: Method,
+    continuity: bool,
+    scratch: &mut [T],
+) -> Result<TestResult<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | `&[T]` | U | finite paired differences in U, at least one, under the common count limit | none beyond the common input rules |
+| `zero` | `ZeroMethod` | none | unit-free `Wilcox` drops zero differences, `Pratt` ranks then omits zeros, and `Zsplit` shares zero ranks equally between signs | none beyond the common input rules |
+| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
+| `method` | `Method` | none | the unit-free choice `Exact` or `Asymptotic` | none beyond the common input rules |
+| `continuity` | `bool` | none | a unit-free boolean, `true` or `false`, for the half-step correction | none beyond the common input rules |
+| `scratch` | `&mut [T]` | U and none | writable work space for magnitudes in U and unit-free counts | at least n elements; Exact also needs floor(r * (r + 1) / 4) + 1, where r excludes zeros for Wilcox only |
+
+**Result:** type `Result<TestResult<T>, Error>`. A `TestResult`: the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Data stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- Scratch is too short or its size overflows.
+- Exact rejects ranked zeros, equal absolute differences, or r at least 24 for f32 or 53 for f64.
+- Wilcox fails if all differences are zero; the approximation fails if its variance is zero.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Types:** `ZeroMethod` chooses how zero differences are treated: `Wilcox` drops the zeros before ranking, `Pratt` ranks with the zeros and then drops their ranks, and `Zsplit` ranks with the zeros and gives half of each zero rank to each sign.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Alternative, Method, ZeroMethod, wilcoxon};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let differences = [1.5_f64, -0.5, 2.5, 3.0, -1.0, 4.0];
+    let mut scratch = [0.0_f64; 16];
+    let result = wilcoxon(
+        &differences,
+        ZeroMethod::Wilcox,
+        Alternative::TwoSided,
+        Method::Exact,
+        false,
+        &mut scratch,
+    )?;
+    println!("T+ = {}", result.statistic);
+    println!("p-value = {}", result.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+T+ = 18
+p-value = 0.15625
+```
+
+**Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
+
+#### Tables of counts and odds
+
+### `fisher_exact`
+
+**In plain words:** Check whether two categories are associated in a table of counts. Use this to compare event rates in two groups, including small groups.
+
+**Call:**
+
+```rust
+pub fn fisher_exact<T: Float>(
+    table: [[u64; 2]; 2],
+    alternative: Alternative,
+) -> Result<TestResult<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | `[[u64; 2]; 2]` | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
+| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
+
+**Result:** type `Result<TestResult<T>, Error>`. A TestResult with unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero.
+
+**Errors:**
+
+- The table total overflows or exceeds its permitted range.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Alternative, fisher_exact};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let table = [[3_u64, 1], [1, 3]];
+    let result = fisher_exact::<f64>(table, Alternative::TwoSided)?;
+    println!("odds ratio = {}", result.statistic);
+    println!("p-value = {}", result.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+odds ratio = 9
+p-value = 0.4857142857142857
+```
+
+**Method:** Sum fixed-margin table probabilities in the requested tail; the two-sided test includes probabilities at most the observed probability times (1 + 1e-7).
+
+### `fisher_conditional_odds_ratio`
+
+**In plain words:** Estimate how much the odds differ between two groups while keeping the table totals fixed. Use this when you need the estimate that matches a conditional table analysis.
+
+**Call:**
+
+```rust
+pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | `[[u64; 2]; 2]` | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
+
+**Result:** type `Result<T, Error>`. A unit-free odds ratio; endpoint tables give zero or infinity, and a zero margin gives NaN.
+
+**Errors:**
+
+- The table total overflows or exceeds its permitted range.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::fisher_conditional_odds_ratio;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let table = [[3_u64, 1], [1, 3]];
+    println!("{}", fisher_conditional_odds_ratio::<f64>(table)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+6.408319658199673
+```
+
+**Method:** Search log odds until the conditional expected count equals the observed count.
+
+### `fisher_odds_ratio_interval`
+
+**In plain words:** Find bounds for the odds ratio between two groups. Use these bounds to show uncertainty in a table-based comparison.
+
+**Call:**
+
+```rust
+pub fn fisher_odds_ratio_interval<T: Float>(
+    table: [[u64; 2]; 2],
+    confidence: T,
+    alternative: Alternative,
+) -> Result<(T, T), Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | `[[u64; 2]; 2]` | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
+| `confidence` | `T` | none | unit-free confidence level | finite and strictly between 0 and 1 |
+| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
+
+**Result:** type `Result<(T, T), Error>`. Lower and upper unit-free bounds; Less starts at zero, Greater ends at infinity, and a zero margin gives (0, infinity).
+
+**Errors:**
+
+- The table total overflows or exceeds its permitted range.
+- Confidence is invalid.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Alternative, fisher_odds_ratio_interval};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let table = [[3_u64, 1], [1, 3]];
+    let (lower, upper) = fisher_odds_ratio_interval::<f64>(table, 0.95, Alternative::TwoSided)?;
+    println!("lower = {lower}");
+    println!("upper = {upper}");
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+lower = 0.21173559544657863
+upper = 626.2435305888133
+```
+
+**Method:** Invert inclusive fixed-margin probability tails by searching log odds.
+
+#### Association between paired measurements
+
+### `pearson`
+
+**In plain words:** Measure how closely two measurements follow a straight-line relation. Use this for paired values such as temperature and length.
+
+**Call:**
+
+```rust
+pub fn pearson<T: Float>(x: &[T], y: &[T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `y` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+
+**Result:** type `Result<T, Error>`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- Lengths differ, an input is constant, or the result is nonfinite.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::pearson;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
+    let y = [2.0_f64, 1.0, 4.0, 3.0, 7.0];
+    println!("{}", pearson(&x, &y)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+0.8241633836921342
+```
+
+**Method:** Use corrected sums of distances from the two means.
+
+### `spearman`
+
+**In plain words:** Measure whether larger values of one measurement tend to go with larger values of another. Use this when the relation can bend but keeps the same direction.
+
+**Call:**
+
+```rust
+pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `y` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `scratch` | `&mut [T]` | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
+
+**Result:** type `Result<T, Error>`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- Lengths differ, an input is constant, or the result is nonfinite.
+- Scratch is too short or its size overflows.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::spearman;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
+    let y = [2.0_f64, 1.0, 4.0, 3.0, 7.0];
+    let mut scratch = [0.0_f64; 15];
+    println!("{}", spearman(&x, &y, &mut scratch)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+0.8
+```
+
+**Method:** Compute Pearson correlation of tie-averaged ranks.
+
+### `kendall_tau_b`
+
+**In plain words:** Measure whether pairs agree about the ordering of two measurements. Use this when ties must be included in a rank comparison.
+
+**Call:**
+
+```rust
+pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `y` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+
+**Result:** type `Result<T, Error>`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- Lengths differ, an input is constant, or the result is nonfinite.
+- The pair count n * (n - 1) / 2 is not below the common count limit.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::kendall_tau_b;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
+    let y = [2.0_f64, 1.0, 4.0, 3.0, 7.0];
+    println!("{}", kendall_tau_b(&x, &y)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+0.6
+```
+
+**Method:** Compare every pair and adjust agreement counts for ties.
+
+### `kendall_tau_b_merge`
+
+**In plain words:** Measure agreement in the ordering of two measurements for a larger sample. Use this when comparing every pair would take too long.
+
+**Call:**
+
+```rust
+pub fn kendall_tau_b_merge<T: Float>(
+    x: &[T],
+    y: &[T],
+    scratch: &mut [T],
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `y` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+| `scratch` | `&mut [T]` | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
+
+**Result:** type `Result<T, Error>`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- Lengths differ, an input is constant, or the result is nonfinite.
+- The pair count n * (n - 1) / 2 is not below the common count limit.
+- Scratch is too short or its size overflows.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::kendall_tau_b_merge;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
+    let y = [2.0_f64, 1.0, 4.0, 3.0, 7.0];
+    let mut scratch = [0.0_f64; 15];
+    println!("{}", kendall_tau_b_merge(&x, &y, &mut scratch)?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+0.6
+```
+
+**Method:** Sort paired values and count reversed pairs with merge sorting.
+
+### `pearson_test`
+
+**In plain words:** Check for evidence of a straight-line association between two measurements. Use this when you need a p-value as well as the strength of the relation.
+
+**Call:**
+
+```rust
+pub fn pearson_test<T: Float>(
+    x: &[T],
+    y: &[T],
+    alternative: Alternative,
+) -> Result<TestResult<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
+| `y` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
+| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
+
+**Result:** type `Result<TestResult<T>, Error>`. A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- Lengths differ, an input is constant, or the result is nonfinite.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Alternative, pearson_test};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
+    let y = [2.0_f64, 1.0, 4.0, 3.0, 7.0];
+    let result = pearson_test(&x, &y, Alternative::TwoSided)?;
+    println!("r = {}", result.statistic);
+    println!("p-value = {}", result.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+r = 0.8241633836921342
+p-value = 0.08613863131395942
+```
+
+**Method:** Compute Pearson correlation and a Student-t tail probability with n - 2 degrees of freedom.
+
+### `spearman_test`
+
+**In plain words:** Check for evidence that two measurements tend to move in the same direction. Use this when you need a p-value for a rank-based relation.
+
+**Call:**
+
+```rust
+pub fn spearman_test<T: Float>(
+    x: &[T],
+    y: &[T],
+    alternative: Alternative,
+    scratch: &mut [T],
+) -> Result<TestResult<T>, Error>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
+| `y` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
+| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
+| `scratch` | `&mut [T]` | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
+
+**Result:** type `Result<TestResult<T>, Error>`. A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)).
+- Lengths differ, an input is constant, or the result is nonfinite.
+- Scratch is too short or its size overflows.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Alternative, spearman_test};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
+    let y = [2.0_f64, 1.0, 4.0, 3.0, 7.0];
+    let mut scratch = [0.0_f64; 15];
+    let result = spearman_test(&x, &y, Alternative::TwoSided, &mut scratch)?;
+    println!("rho = {}", result.statistic);
+    println!("p-value = {}", result.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+rho = 0.8
+p-value = 0.10408803866182781
+```
+
+**Method:** Compute Spearman correlation and an approximate Student-t tail probability with n - 2 degrees of freedom.
+
+#### Choose a quantile rule
+
+### `from_number`
+
+**In plain words:** Choose a quantile rule from its number. Use this when a setting or user input gives the rule as a number.
+
+**Call:**
+
+```rust
+// A method of `QuantileType`.
+pub const fn from_number(n: u32) -> Option<Self>
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `u32` | none | unit-free u32 rule number | 1 through 9 select a rule |
+
+**Result:** type `Option<Self>`. Some(QuantileType) for 1 through 9; None for all other u32 values.
+
+**Errors:**
+
+None. It does not return an error; an unknown number gives None.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::QuantileType;
+
+fn main() {
+    println!("{:?}", QuantileType::from_number(7));
+    println!("{:?}", QuantileType::from_number(10));
+}
+```
+
+Printed result:
+
+```text
+Some(Type7)
+None
+```
+
+**Method:** Match the number to its named quantile rule.
+
+### `number`
+
+**In plain words:** Read the number of a quantile rule. Use this to display or save the choice made by a user.
+
+**Call:**
+
+```rust
+// A method of `QuantileType`.
+pub const fn number(self) -> u32
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` | none | any QuantileType value | no unit |
+
+**Result:** type `u32`. A unit-free u32 number from 1 through 9.
+
+**Errors:**
+
+None. It cannot fail.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::QuantileType;
+
+fn main() {
+    println!("{}", QuantileType::Type7.number());
+}
+```
+
+Printed result:
+
+```text
+7
+```
+
+**Method:** Match the named rule to its number.
+
+#### Float methods
+
+### `from_f64`
+
+**In plain words:** Convert a stored f64 number to the chosen number type. Use this when you need f32 input from an f64 value.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn from_f64(v: f64) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `v` | `f64` | U | any f64 value in U, including NaN and infinity | none beyond the common input rules |
+
+**Result:** type `Self`. The nearest value in U; conversion to f32 can round or overflow.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", <f32 as Float>::from_f64(0.1));
+}
+```
+
+Printed result:
+
+```text
+0.1
+```
+
+**Method:** Use the built-in numeric conversion.
+
+### `to_f64`
+
+**In plain words:** Convert a stored number to f64. Use this when another calculation needs that type.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn to_f64(self) -> f64
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | U | any f32 or f64 value in U | none beyond the common input rules |
+
+**Result:** type `f64`. The same value as f64, exactly for finite inputs.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::to_f64(0.5_f32));
+}
+```
+
+Printed result:
+
+```text
+0.5
+```
+
+**Method:** Use an exact widening conversion.
+
+### `abs`
+
+**In plain words:** Find the size of a number without its sign. Use this to describe a distance from zero.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn abs(self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | U | any float in U | none beyond the common input rules |
+
+**Result:** type `Self`. The absolute value in U; NaN stays NaN.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::abs(-2.5_f64));
+}
+```
+
+Printed result:
+
+```text
+2.5
+```
+
+**Method:** Clear the sign bit.
+
+### `min`
+
+**In plain words:** Choose the smaller of two numbers. Use this to keep the lower of two limits.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn min(self, other: Self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | U | any floats in the same unit U | none beyond the common input rules |
+| `other` | `Self` | U | any floats in the same unit U | none beyond the common input rules |
+
+**Result:** type `Self`. The smaller value in U; it returns other when comparison is false, including NaN comparisons.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::min(2.0_f64, 3.0));
+}
+```
+
+Printed result:
+
+```text
+2
+```
+
+**Method:** Compare the values and select one.
+
+### `max`
+
+**In plain words:** Choose the larger of two numbers. Use this to keep the higher of two limits.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn max(self, other: Self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | U | any floats in the same unit U | none beyond the common input rules |
+| `other` | `Self` | U | any floats in the same unit U | none beyond the common input rules |
+
+**Result:** type `Self`. The larger value in U; it returns other when comparison is false, including NaN comparisons.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::max(2.0_f64, 3.0));
+}
+```
+
+Printed result:
+
+```text
+3
+```
+
+**Method:** Compare the values and select one.
+
+### `floor`
+
+**In plain words:** Round a number down to a whole number. Use this when a fractional count must not be rounded up.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn floor(self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | U | any float in U | none beyond the common input rules |
+
+**Result:** type `Self`. The largest integer not above the input, in U; infinity and NaN propagate.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::floor(2.7_f64));
+}
+```
+
+Printed result:
+
+```text
+2
+```
+
+**Method:** Call the libm floor operation.
+
+### `mul_add`
+
+**In plain words:** Multiply two numbers and add a third with one rounding. Use this when separate operations would lose useful detail.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn mul_add(self, a: Self, b: Self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | none | any floats | their units multiply |
+| `a` | `Self` | none | any floats | their units multiply |
+| `b` | `Self` | none | any float with the unit of self times a | none beyond the common input rules |
+
+**Result:** type `Self`. The product plus b, in the product unit; special values follow floating-point rules.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::mul_add(2.0_f64, 3.0, 4.0));
+}
+```
+
+Printed result:
+
+```text
+10
+```
+
+**Method:** Call the libm fused multiply-add operation.
+
+### `sqrt`
+
+**In plain words:** Find the square root of a number. Use this to turn variance into a standard deviation.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn sqrt(self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | U | a float in U squared | nonnegative values have a real root |
+
+**Result:** type `Self`. The square root in U; a negative input gives NaN.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::sqrt(9.0_f64));
+}
+```
+
+Printed result:
+
+```text
+3
+```
+
+**Method:** Call the libm square root operation.
+
+### `exp`
+
+**In plain words:** Raise the natural base e to a chosen power. Use this to undo a natural logarithm.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn exp(self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | none | any unit-free float | none beyond the common input rules |
+
+**Result:** type `Self`. A unit-free exponential; it can underflow to zero or overflow to infinity.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::exp(1.0_f64));
+}
+```
+
+Printed result:
+
+```text
+2.7182818284590455
+```
+
+**Method:** Call the libm exponential operation.
+
+### `ln`
+
+**In plain words:** Find a natural logarithm. Use this to work with ratios that span a wide range.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn ln(self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | none | a unit-free float | positive values have a finite logarithm |
+
+**Result:** type `Self`. A unit-free logarithm; zero gives negative infinity and negative inputs give NaN.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::ln(10.0_f64));
+}
+```
+
+Printed result:
+
+```text
+2.302585092994046
+```
+
+**Method:** Call the libm natural logarithm operation.
+
+### `ln_gamma`
+
+**In plain words:** Find the logarithm of the size of the gamma function. Use this for probability calculations with very large intermediate values.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn ln_gamma(self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | none | any unit-free float | positive inputs avoid gamma poles |
+
+**Result:** type `Self`. The unit-free logarithm of the absolute gamma value; poles give infinity and NaN propagates.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::ln_gamma(5.0_f64));
+}
+```
+
+Printed result:
+
+```text
+3.1780538303479458
+```
+
+**Method:** Call the libm log-gamma operation and discard its sign result.
+
+### `erfc`
+
+**In plain words:** Find a complementary error-function value. Use this when you calculate probabilities in a normal tail.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn erfc(self) -> Self
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | none | any unit-free float | none beyond the common input rules |
+
+**Result:** type `Self`. A unit-free value from 0 to 2 for real inputs; NaN propagates.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::erfc(1.0_f64));
+}
+```
+
+Printed result:
+
+```text
+0.15729920705028513
+```
+
+**Method:** Call the libm complementary error function.
+
+### `total_cmp`
+
+**In plain words:** Compare any two stored numbers in a fixed order. Use this when a sort must also handle signed zeros and NaN values.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn total_cmp(&self, other: &Self) -> Ordering
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | U | references to any floats in the same unit U | none beyond the common input rules |
+| `other` | `&Self` | U | references to any floats in the same unit U | none beyond the common input rules |
+
+**Result:** type `Ordering`. Unit-free Less, Equal or Greater; negative zero precedes positive zero and NaN values have ordered positions.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{:?}", Float::total_cmp(&1.0_f64, &2.0));
+}
+```
+
+Printed result:
+
+```text
+Less
+```
+
+**Method:** Use the IEEE 754 total order.
+
+### `is_nan`
+
+**In plain words:** Check whether a number marks an undefined result. Use this before you accept a value from another calculation.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn is_nan(self) -> bool
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | none | any float in any unit | none beyond the common input rules |
+
+**Result:** type `bool`. A unit-free boolean, true only for NaN.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::is_nan(f64::NAN));
+}
+```
+
+Printed result:
+
+```text
+true
+```
+
+**Method:** Inspect the floating-point value class.
+
+### `is_finite`
+
+**In plain words:** Check whether a number is finite. Use this to reject infinity and undefined results.
+
+**Call:**
+
+```rust
+// A method of the trait `Float`; `f32` and `f64` implement it.
+fn is_finite(self) -> bool
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `self` | `Self` (`f32` or `f64`) | none | any float in any unit | none beyond the common input rules |
+
+**Result:** type `bool`. A unit-free boolean, false for infinity and NaN.
+
+**Errors:**
+
+None. It does not return an error; the result can contain the special values described above.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::Float;
+
+fn main() {
+    println!("{}", Float::is_finite(f64::INFINITY));
+}
+```
+
+Printed result:
+
+```text
+false
+```
+
+**Method:** Inspect the floating-point value class.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+## Errors
+
+`Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`.
 `InvalidInput { name, reason }` names the bad argument. `NoValue { reason }` means that valid inputs have no finite result.
-The functions check the inputs in signature order. Add a wildcard match arm for new enum variants.
+The functions check the inputs in the order of the signature. Add a wildcard match arm for new enum variants.
 
 - Each data value must be finite. NaN and infinity give InvalidInput named data, x, y or weights. Lengths must be exactly countable in the float type. Most functions need nonempty data; sort_values accepts empty input.
 - Corrected variance, skewness and kurtosis need at least 2, 3 and 4 values. Sn, Qn and correlations need at least 2. Correlation pairs and data/weights must have the same lengths.
@@ -157,77 +2781,108 @@ The functions check the inputs in signature order. Add a wildcard match arm for 
 - Exact Mann-Whitney rejects pooled ties and counts C(m + n, m) above 2^(MANTISSA_DIGITS − 2). Exact Wilcoxon rejects ranked zeros, tied magnitudes and r >= MANTISSA_DIGITS. These errors are InvalidInput named method. The crate does not select a method automatically. Fisher rejects totals that overflow or are >= 2^MANTISSA_DIGITS, named table.
 - Zero spread gives NoValue for skewness, kurtosis and correlations. A zero normal-approximation variance gives NoValue. Wilcox gives NoValue when it discards all values. A result outside the finite type range gives NoValue. Exception: the Fisher odds ratio can be infinite or NaN, but its p-value is defined.
 
-Use f32 or f64 literals to select the sealed Float implementation. The example above selects f64.
-The same API supports f32, with different count and precision limits.
-For no_std, set `default-features = false` in the dependency. The crate uses libm for transcendental math and buffers of the caller for storage.
+## Number types
+
+Use `f32` or `f64` literals to select the sealed `Float` implementation. The examples above select `f64`.
+In the signatures, `T` means `f32` or `f64`. The same API supports both types, with different count and precision limits.
+For `no_std`, set `default-features = false` in the dependency. The crate uses `libm` for transcendental math and buffers of the caller for storage.
+
+The root also exports `Float`, `Error`, the option enums `QuantileType`, `Bias`, `TieMethod`, `Alternative`, `Method`, `ZeroMethod`, and `TestResult<T> { statistic, p_value }`.
+`QuantileType::from_number` changes a number 1–9 to an option, and `number` gives the type number.
+`MAD_NORMAL`, `SN_NORMAL` and `QN_NORMAL` are generated consistency constants. `VERSION` is the package version. See [src/types.rs](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/src/types.rs).
 
 Hyndman-Fan types 1–3 and the trimmed/winsorized cut counts use the exact product of the binary p and n. Thus results can be different from numpy/scipy at jumps.
-Sn and Qn use asymptotic normal constants without small-sample corrections. [PLAN.md](PLAN.md) explains these method choices.
+Sn and Qn use asymptotic normal constants without small-sample corrections.
 
-## Accuracy and validation
+## Accuracy
 
-[docs/validation-report.json](docs/validation-report.json) records 2,670 f32 and 2,849 f64 value rows. All 396 f32 and 228 f64 expected-error rows matched.
-Route O uses exact rationals or mpmath at 60 digits. An independent route S checks route O.
-Route X gives 2,598 f32 and 2,715 f64 comparison rows from numpy/scipy float64 values. Sn and Qn have no route X reference, and the reports omit incompatible jump comparisons.
-Route P checks properties in Rust tests, for example permutation, shift, scale and test symmetries.
-The largest recorded |result − oracle|/(epsilon × scale) is 0.844 for f32 and 1.12 for f64.
-Scale and tolerance are specific to each fixture. Thus these numbers are measured fixture agreements, not universal error bounds.
-The gate replays the fixtures, compares the report, and runs the tests with default features and with no_std on the host. [PLAN.md](PLAN.md) defines the routes.
+The crate was compared with reference values that come from exact fractions or from the mpmath library at 60 digits.
+[The validation report](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/validation-report.json) records 2,670 `f32` and 2,849 `f64` value rows. All 396 `f32` and 228 `f64` rows that expect an error matched.
+A second, independent method checked the reference values.
+The crate was also compared with numpy and scipy (`float64` values): 2,598 `f32` and 2,715 `f64` rows. Sn and Qn have no such reference, and the reports leave out jump cases where the rules differ.
+Rust tests check properties too, for example that the result does not change when you permute the data, and that a shift or a scale changes the result as expected.
+The largest error is 0.844 for `f32` and 1.12 for `f64`. The error is measured as |result − reference| / (epsilon × scale), where epsilon is the smallest step of the float type.
+Scale and tolerance are specific to each comparison. Thus these numbers are measured agreements, not universal error bounds.
+The checks run with default features and with `no_std` on the host.
 
-## Other languages
+The largest error of each function, `f64` / `f32`, in the same units:
 
-### Python
+| Function | Largest error f64 / f32 |
+|---|---|
+| `sort_values` | 0 / 0 |
+| `median` | 0 / 0 |
+| `rank` | 0 / 0 |
+| `quantile` | 0.671 / 0.517 |
+| `quantile_sorted` | 0.429 / 0.363 |
+| `iqr` | 0.336 / 0.216 |
+| `mean` | 0.0659 / 0.109 |
+| `variance` | 0.283 / 0.145 |
+| `skewness` | 0.295 / 0.844 |
+| `kurtosis` | 1.12 / 0.563 |
+| `weighted_mean` | 0 / 0.12 |
+| `weighted_variance` | 0 / 0.0749 |
+| `trimmed_mean` | 0.4 / 0.475 |
+| `winsorized_mean` | 0.4 / 0.475 |
+| `hodges_lehmann` | 0 / 0 |
+| `mad` | 0.336 / 0.0812 |
+| `mad_normal` | 0.336 / 0.254 |
+| `sn` | 0.419 / 0.149 |
+| `qn` | 0.0923 / 0.106 |
+| `mann_whitney` | 0.985 / 0.609 |
+| `wilcoxon` | 0.736 / 0.83 |
+| `fisher_exact` | 0.00985 / 0.375 |
+| `pearson` | 1 / 0.184 |
+| `spearman` | 0 / 0.784 |
+| `kendall_tau_b` | 0.588 / 0.206 |
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmathstats`). It uses standard-library `ctypes` to call all 36 functions of the C library in both precisions. Its PyPI package is `pyrmathstats` (platform wheels with the C library inside). Status: complete, not yet published. Setup, API details, threads and a checked example are in [docs/python.md](docs/python.md).
+## Sources
 
-### C
+The formulas come from the mathematical definitions. Nobody read the papers below to write them.
+The methods are these:
 
-The repository of this crate also contains a binding over the C library for C: 36 functions in `double` and `float` (75 exported functions). Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+- Sample quantiles: the nine rules of Hyndman and Fan (1996).
+- Robust scale: the Sn and Qn estimators of Rousseeuw and Croux (1993).
+- Robust location: the estimator of Hodges and Lehmann (1963).
+- Tests: Mann and Whitney (1947), Wilcoxon (1945) with the zero rules of Pratt (1959), Fisher (1922), and the tie rule of Kendall (1945).
 
-### WebAssembly and JavaScript
+The tools mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 gave reference values only. Nobody read their source code.
+See [PROVENANCE.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/PROVENANCE.md) for the citation table, with the "Read" column, and [NOTICE](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/NOTICE).
 
-The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript, in `f64` and `f32`. Status: complete. See [docs/wasm.md](docs/wasm.md).
+## Release notes
 
-The npm package for JavaScript is `@ricemath/stats`. To install it from npm, use this command:
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
 
-```sh
-npm install @ricemath/stats
-```
+### 0.1.1 — 2026-12-08
 
-### Go
+- Released `ricemath-descriptive-stats` 0.1.1 on crates.io.
+- This release provides 36 statistics functions at the crate root and in their modules.
+- The API includes weighted percentiles and a weighted median, two corrected weighted variances,
+  a two-sample Hodges-Lehmann shift, and correlation tests with p-values.
+- It also includes a faster Kendall correlation, a conditional odds ratio and an exact
+  confidence interval for the odds ratio.
 
-The repository of this crate also contains a complete port for Go (package `stats`, standard library only, `float32` and `float64`). Status: complete. Install with `go get ricemath.com/descriptive-stats@latest`. See https://pkg.go.dev/ricemath.com/descriptive-stats and [docs/go.md](docs/go.md).
+### 0.1.0 — 2026-12-08
 
-### Perl
+- Released `ricemath-descriptive-stats` 0.1.0 on crates.io.
+- Sort values, find a median and assign ranks with five rules for equal values.
+- Find percentiles with any of nine quantile rules and measure the middle-half spread.
+- Calculate means, variances, skewness and excess kurtosis, with bias choices and weighted forms.
+- Estimate typical values with trimmed and winsorized means and the Hodges-Lehmann method.
+- Measure spread with median absolute deviation, Sn and Qn, which reduce the effect of extremes.
+- Compare groups with Mann-Whitney U, paired changes with Wilcoxon signed-rank, and tables of
+  counts with Fisher's exact test.
+- Measure association with Pearson, Spearman and Kendall correlations.
+- Use `f32` or `f64`, caller-owned work space and typed input errors.
+- Build without the Rust standard library by disabling the default `std` feature.
+- Use the library under the MIT licence or the Apache Licence 2.0.
 
-The repository of this crate also contains a binding over the C library for Perl (Math::RiceMath::Stats, with FFI::Platypus). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+## Help
 
-### Excel (Office add-in)
+Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
 
-The repository of this crate also contains a binding over the C library for Excel as an Office.js add-in. Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-### Excel (XLL add-in)
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
 
-The repository of this crate also contains a binding over the C library for Excel as an XLL add-in (64-bit Excel for Windows desktop). Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
-
-### MATLAB and Octave
-
-The repository of this crate also contains a binding over the C library for MATLAB and Octave (one MEX gateway). Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
-
-## Citations and licence
-
-The [specifications](spec/) record the sources below. Each paper has `read: none` and `locator: missing`.
-The formulas come from the mathematical definitions. Nobody read these source texts to write them.
-
-- Hyndman and Fan (1996), *Sample quantiles in statistical packages*.
-- Rousseeuw and Croux (1993), *Alternatives to the median absolute deviation*.
-- Hodges and Lehmann (1963), *Estimates of location based on rank tests*.
-- Mann and Whitney (1947), *On a test of whether one of two random variables is stochastically larger than the other*.
-- Wilcoxon (1945), *Individual comparisons by ranking methods*; Pratt (1959), *Remarks on zeros and ties in the Wilcoxon signed rank procedures*.
-- Fisher (1922), *On the interpretation of chi-squared from contingency tables, and the calculation of P*.
-- Kendall (1945), *The treatment of ties in ranking problems*.
-
-mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 gave reference values only. Nobody read their source code.
-The specs record the numpy/scipy citations as `read: none`, with locator `route X values only; source not read`. See [PROVENANCE.md](PROVENANCE.md) and [NOTICE](NOTICE).
-
-Licence: `MIT OR Apache-2.0`, as Cargo.toml states. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).
+<!-- user-page -->
