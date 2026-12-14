@@ -108,7 +108,14 @@ await test("Given functions.json, when indexed, then every Excel id appears once
 
 await test("Given the README, when read, then the Excel binding link appears once", async (): Promise<void> => {
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
-  assert.equal([...readme.matchAll(/\]\(docs\/excel\.md\)/g)].length, 1);
+  assert.equal(
+    [
+      ...readme.matchAll(
+        /\]\(https:\/\/github\.com\/ricemath\/ricemath-descriptive-stats\/blob\/main\/docs\/excel\.md\)/g,
+      ),
+    ].length,
+    1,
+  );
 });
 
 await test("Given the language pages, when read, then user sections are ordered and links are absolute", async (): Promise<void> => {
