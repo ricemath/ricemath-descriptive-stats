@@ -14,3 +14,4 @@ The npm cache setting fixed the package test; all WebAssembly guide checks now p
 Python source tests passed (143 passed, 2 skipped), and built-wheel replay passed (15 tests). Perl syntax and lint checks passed; remaining gate steps continue without repository edits.
 MATLAB generated-file checks and all three MISS_HIT checks passed. MEX and Octave documentation, error, package, and replay tests are progressing; no change to task files has been necessary.
 Octave replay passed 6629 rows with zero differences, but the suite reported one failure elsewhere. I am running concise per-file results to locate the failure before making any correction.
+Focused Octave results pass docs (2/2), errors (6/6), page examples (2/2), API part1 (9/9), and package tests (2/2). I am checking the remaining shapes file to identify the suite discrepancy.
