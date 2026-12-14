@@ -18,3 +18,4 @@ The gate is still running the existing Octave checks. The focused README and com
 The gate found one Octave test failure. I am rerunning the unchanged Octave suite with detailed output to identify its assertion before considering a scoped correction.
 Detailed Octave output identified an environment mistake: putting /usr/bin first selected Node without TypeScript support. I restored /usr/local/bin before /usr/bin, retaining system Git and writable caches. The README regression passes with this corrected PATH; I will rerun the full gate.
 The final gate invocation uses the TypeScript-capable Node, system Git and workspace caches. Its Rust tests pass and it has reached Go checks. Repository implementation files and tests remain unchanged because the merged content already satisfies the named regression.
+Go, C and WebAssembly checks passed on the corrected environment. Python package and wheel checks are running before the MATLAB and Excel validation resumes.
