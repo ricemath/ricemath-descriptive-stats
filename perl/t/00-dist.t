@@ -101,11 +101,7 @@ SKIP: {
         qr/cpan-upload\s+-u\s+"\$PAUSE_USER"/xms,
         q{Workflow uploads with cpan-upload}
     );
-    like(
-        $yaml,
-        qr/if:\s*github[.]event_name\s*==\s*'push'.*?cpan-upload/xms,
-        q{Workflow gates cpan-upload on tag pushes only}
-    );
+    like( $yaml, qr/if:\s*github[.]event_name\s*==\s*'push'.*?cpan-upload/xms, q{Workflow gates cpan-upload on tag pushes only} );
 }
 done_testing;
 
