@@ -47,8 +47,12 @@ close $out or croak "Cannot close $file: $!";
 
 # Given an installed share file, when no override is set, then discovery finds it.
 {
-    local $ENV{RICEMATH_STATS_LIB} = '';
-    local @INC = ( $dir, @INC );
+    local $ENV{RICEMATH_STATS_LIB}       = '';
+    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { return; };
+    local *FFI::CheckLib::find_lib       = sub { croak 'CheckLib must not precede share'; };
+    local @INC                           = ( $dir, @INC );
     my $share = File::Spec->catdir( $dir, qw(auto share dist Math-RiceMath-Stats) );
     make_path($share);
     my $path = File::Spec->catfile( $share, $name );

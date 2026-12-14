@@ -68,7 +68,10 @@ for my $command (
 }
 
 # Given distribution metadata, when validated, then meta-spec 2 and CPAN resources agree.
-my $data = $metadata->as_struct;
+my $data      = $metadata->as_struct;
+my $validator = CPAN::Meta::Validator->new($data);
+ok( $validator->is_valid, 'metadata validates against meta-spec 2' )
+    or diag join '; ', $validator->errors;
 is( $data->{'meta-spec'}{version},             2, 'metadata schema version' );
 is( $data->{author},                           ['Kevin J. Rice <info@ricemath.com>'], 'author' );
 is( { map { $_ => 1 } @{ $data->{license} } }, { mit => 1, apache_2_0 => 1 }, 'dual license' );
