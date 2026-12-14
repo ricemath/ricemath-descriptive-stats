@@ -1,14 +1,25 @@
-# MATLAB and Octave functions
+# ricemath.stats, for MATLAB and Octave
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#vb)
 
-`ricemath.stats` calls the C library through one MEX gateway. It is not published: no File Exchange upload and no package
-repository entry. The Octave package contains a host-specific MEX file; rebuild it for another platform, architecture or Octave ABI.
+This library helps programs describe a set of numbers and compare two sets.
+It finds a typical value and shows how far values differ from one another.
+It can also check whether two measurements tend to rise together.
+Engineers, scientists and other people who work with measured numbers can use it.
+For example, a workshop can compare delivery times from two suppliers and find a typical wait.
+You give the numbers to a function, which is a named operation in your program.
+The function gives a result or tells you why it cannot give one.
 
-## Build with Octave
 
-Run from the repository root with Rust, Python 3, Octave 8 or newer and its `mkoctfile` development tools installed. These are the
-gate's host build commands:
+## Install
+
+Build from this checkout. There is no package-registry release.
+The tested host is Linux with Octave 8 or newer. A MEX file is a native extension loaded by MATLAB or Octave.
+MATLAB and Octave use the same function calls. They need different host builds of the extension.
+
+### Octave
+
+Run from the repository root with Rust, Python 3, Octave 8 or newer and its `mkoctfile` development tools installed. Build the library and gateway:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-descriptive-stats-capi
@@ -34,7 +45,7 @@ written from `tools/matlab/gen_mex.py --list`, and both licence files. The stagi
 stays in `out_dir`, and nothing is written into the checkout. Building needs Python 3; using the package does not. In later sessions
 run `pkg load ricemath-descriptive-stats`; remove it with `pkg uninstall ricemath-descriptive-stats`.
 
-## Build with MATLAB
+### MATLAB
 
 Build the same Rust static library first. On a Linux host with a configured MATLAB C compiler, run this at the MATLAB prompt from the
 repository root:
@@ -48,120 +59,13 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-Adjust library names and linker options for other platforms. The gate runs Octave only; no MATLAB licence is available, so the `mex`
-line is not run by the gate. MATLAB compilation and `checkcode` are owner steps (D54). The package builder and the `%!test` runner
-need Octave.
+These linker options are for Linux. Other platforms need their own library names and linker options.
+Use MATLAB R2018a or newer with a configured C compiler. MATLAB builds have not been tested here.
+The package archive and its installer need Octave. Rebuild the MEX file for each host architecture and Octave ABI.
 
-## API
+## Quick start
 
-Calls use the prefix `ricemath.stats.`. Data arguments are real numeric vectors (rows or columns); they are copied, so the caller's
-vectors never change even where the C function sorts or reorders its buffer. A 2 by 2 table is a numeric matrix of non-negative
-integer counts. Scratch, order and output buffers are sized by the gateway; see [the C API](c-api.md) for the capacities.
-
-Real arguments are `double`; any `single` argument selects the `_f32` C export and a `single` result. Option arguments (such as
-`alternative` or `p`) may be arrays: they broadcast to a common shape and the result keeps that shape. Options are zero-based C codes:
-
-| Argument | Codes |
-|---|---|
-| `alternative` | 0 two-sided, 1 less, 2 greater |
-| `bias` | 0 biased, 1 corrected |
-| test `method` | 0 exact, 1 asymptotic |
-| rank `method` | 0 average, 1 min, 2 max, 3 dense, 4 ordinal |
-| quantile `kind` | 0 through 8 for Hyndman-Fan types 1 through 9 |
-| `continuity` | 0 false, 1 true |
-| Wilcoxon `zero` | 0 Wilcox, 1 Pratt, 2 Zsplit |
-
-In the table, `/ _f32` marks that both precisions exist. A struct result holds one array per field.
-
-| Function | C export | MATLAB arguments | Results |
-|---|---|---|---|
-| `fisher_conditional_odds_ratio` | `rm_stats_fisher_conditional_odds_ratio` / `rm_stats_fisher_conditional_odds_ratio_f32` | `table` | value |
-| `fisher_exact` | `rm_stats_fisher_exact` / `rm_stats_fisher_exact_f32` | `table, alternative` | struct: `statistic`, `p_value` |
-| `fisher_odds_ratio_interval` | `rm_stats_fisher_odds_ratio_interval` / `rm_stats_fisher_odds_ratio_interval_f32` | `table, confidence, alternative` | struct: `lower`, `upper` |
-| `hodges_lehmann` | `rm_stats_hodges_lehmann` / `rm_stats_hodges_lehmann_f32` | `data` | value |
-| `hodges_lehmann_shift` | `rm_stats_hodges_lehmann_shift` / `rm_stats_hodges_lehmann_shift_f32` | `x, y` | value |
-| `iqr` | `rm_stats_iqr` / `rm_stats_iqr_f32` | `data, kind` | value |
-| `kendall_tau_b` | `rm_stats_kendall_tau_b` / `rm_stats_kendall_tau_b_f32` | `x, y` | value |
-| `kendall_tau_b_merge` | `rm_stats_kendall_tau_b_merge` / `rm_stats_kendall_tau_b_merge_f32` | `x, y` | value |
-| `kurtosis` | `rm_stats_kurtosis` / `rm_stats_kurtosis_f32` | `data, bias` | value |
-| `mad` | `rm_stats_mad` / `rm_stats_mad_f32` | `data` | value |
-| `mad_normal` | `rm_stats_mad_normal` / `rm_stats_mad_normal_f32` | `data` | value |
-| `mann_whitney` | `rm_stats_mann_whitney` / `rm_stats_mann_whitney_f32` | `x, y, alternative, method, continuity` | struct: `statistic`, `p_value` |
-| `mean` | `rm_stats_mean` / `rm_stats_mean_f32` | `data` | value |
-| `median` | `rm_stats_median` / `rm_stats_median_f32` | `data` | value |
-| `pearson` | `rm_stats_pearson` / `rm_stats_pearson_f32` | `x, y` | value |
-| `pearson_test` | `rm_stats_pearson_test` / `rm_stats_pearson_test_f32` | `x, y, alternative` | struct: `statistic`, `p_value` |
-| `qn` | `rm_stats_qn` / `rm_stats_qn_f32` | `data` | value |
-| `quantile` | `rm_stats_quantile` / `rm_stats_quantile_f32` | `data, p, kind` | value |
-| `quantile_sorted` | `rm_stats_quantile_sorted` / `rm_stats_quantile_sorted_f32` | `sorted, p, kind` | value |
-| `rank` | `rm_stats_rank` / `rm_stats_rank_f32` | `data, method` | column vector |
-| `skewness` | `rm_stats_skewness` / `rm_stats_skewness_f32` | `data, bias` | value |
-| `sn` | `rm_stats_sn` / `rm_stats_sn_f32` | `data` | value |
-| `sort_values` | `rm_stats_sort_values` / `rm_stats_sort_values_f32` | `data` | column vector |
-| `spearman` | `rm_stats_spearman` / `rm_stats_spearman_f32` | `x, y` | value |
-| `spearman_test` | `rm_stats_spearman_test` / `rm_stats_spearman_test_f32` | `x, y, alternative` | struct: `statistic`, `p_value` |
-| `trimmed_mean` | `rm_stats_trimmed_mean` / `rm_stats_trimmed_mean_f32` | `data, proportion` | value |
-| `variance` | `rm_stats_variance` / `rm_stats_variance_f32` | `data, bias` | value |
-| `version` | `rm_stats_version` | `none` | text (char) |
-| `weighted_mean` | `rm_stats_weighted_mean` / `rm_stats_weighted_mean_f32` | `data, weights` | value |
-| `weighted_median` | `rm_stats_weighted_median` / `rm_stats_weighted_median_f32` | `data, weights` | value |
-| `weighted_quantile` | `rm_stats_weighted_quantile` / `rm_stats_weighted_quantile_f32` | `data, weights, p` | value |
-| `weighted_quantile_sorted` | `rm_stats_weighted_quantile_sorted` / `rm_stats_weighted_quantile_sorted_f32` | `sorted, weights, p` | value |
-| `weighted_variance` | `rm_stats_weighted_variance` / `rm_stats_weighted_variance_f32` | `data, weights` | value |
-| `weighted_variance_frequency` | `rm_stats_weighted_variance_frequency` / `rm_stats_weighted_variance_frequency_f32` | `data, weights` | value |
-| `weighted_variance_reliability` | `rm_stats_weighted_variance_reliability` / `rm_stats_weighted_variance_reliability_f32` | `data, weights` | value |
-| `wilcoxon` | `rm_stats_wilcoxon` / `rm_stats_wilcoxon_f32` | `data, zero, alternative, method, continuity` | struct: `statistic`, `p_value` |
-| `winsorized_mean` | `rm_stats_winsorized_mean` / `rm_stats_winsorized_mean_f32` | `data, proportion` | value |
-
-`sort_values` and `rank` return one column per broadcast option value. `version()` takes no arguments and returns the crate version.
-
-### Error forms
-
-`out = ricemath.stats.quantile(data, p, kind)` throws on a C failure. `[out, err] = ricemath.stats.quantile(data, p, kind)` returns
-`out = []` and an error struct instead; on success `err` is `[]`. `version()` has no error output.
-
-C error identifiers share the prefix `ricemath:stats:`: `invalid_input`, `no_value`, `null_pointer`, `panic`, `unknown_error`.
-Gateway checks (a non-numeric argument, a table that is not 2 by 2, sizes that do not broadcast) throw
-`ricemath:stats:invalid_input` even when `err` is requested.
-
-| Error field | Meaning |
-|---|---|
-| `status` | Complete C status code |
-| `kind_name` | C kind name, such as `invalid_input` |
-| `code` | The same C status code as a number |
-| `set` | Mask of the numeric details present |
-| `field` | Core parameter name, possibly empty |
-| `reason` | Text copied from the C detail |
-| `message` | Text built from kind, field and reason (set by the helper) |
-| `expected`, `found`, `index` | `uint64` fields, present only when their mask bits are set |
-| `expected_value`, `found_value` | `double` fields, present only when their mask bits are set |
-
-Each call owns its buffers and its detail; no error state is kept between calls.
-
-## Bits
-
-The same input precision, argument bits and data give the same result bits as the Rust core: the MEX file calls the C library, and
-transcendental math goes through `libm`. A `single` input selects the binary32 path, which can differ from the binary64 result. See
-[the C API](c-api.md) for the bit contract.
-
-## Lint and tests
-
-Run `nice -n 10 tools/gate.sh` from the repository root. Its MATLAB steps are:
-
-- Generated wrappers: `python3 -I tools/matlab/gen_mex.py --check`.
-- `mh_style`, `mh_lint` and `mh_metric --ci` over `matlab/`.
-- The gateway C lint: GCC warnings and analyzer, clang-tidy and cppcheck over `matlab/src/mex_core.c`.
-- The MEX build and every `matlab/tests/test_*.m` through `run_tests()`.
-- The replay of the fixture rows (bits, codes and details) from `RICEMATH_STATS_RESULTS`.
-- `test_docs.m`: the script, its output, rejection of a changed output line, and every name of `--list`.
-- `test_pkg.m`: build, install, load, call and uninstall in a fresh Octave process with a temporary package prefix.
-
-Lint exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`; both need a reason.
-The Octave tests finish in under one minute.
-
-## Example
-
-The complete script is [matlab/examples/example.m](../matlab/examples/example.m). `test_docs.m` keeps the block below equal to the
+The complete script is [matlab/examples/example.m](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/matlab/examples/example.m). `test_docs.m` keeps the block below equal to the
 file, and the output equal to what the script prints.
 
 ```matlab
@@ -188,3 +92,1336 @@ pearson single: 0.949458003044
 mann-whitney: 23 0.901515151515
 error: invalid_input (kind), empty=1
 ```
+
+This complete program catches an invalid probability:
+
+<!-- checked-example -->
+```matlab
+try
+    ricemath.stats.quantile([12 14 15 19], 2, 6);
+catch err
+    disp(err.identifier);
+end
+```
+
+```text
+PENDING
+```
+
+## Functions
+
+Calls use the prefix `ricemath.stats.`. Data arguments are real numeric vectors (rows or columns); they are copied, so the caller's
+vectors never change even where the C function sorts or reorders its buffer. A 2 by 2 table is a numeric matrix of non-negative
+integer counts. The gateway supplies work space; you do not pass storage arrays.
+
+Real arguments are `double`; any `single` argument selects the `_f32` C export and a `single` result. Option arguments (such as
+`alternative` or `p`) may be arrays: they broadcast to a common shape and the result keeps that shape. Options are zero-based C codes:
+
+| Argument | Codes |
+|---|---|
+| `alternative` | 0 two-sided, 1 less, 2 greater |
+| `bias` | 0 biased, 1 corrected |
+| test `method` | 0 exact, 1 asymptotic |
+| rank `method` | 0 average, 1 min, 2 max, 3 dense, 4 ordinal |
+| quantile `kind` | 0 through 8 for Hyndman-Fan types 1 through 9 |
+| `continuity` | 0 false, 1 true |
+| Wilcoxon `zero` | 0 Wilcox, 1 Pratt, 2 Zsplit |
+
+U is the data unit, such as days. A finite value is neither infinity nor NaN (undefined).
+An option array can replace a scalar option. All nonscalar options must have the same size; scalar options repeat to that size.
+Inputs stay unchanged. Use fewer than 2^24 values with single or 2^53 with double.
+
+<details>
+<summary>Words used in this guide</summary>
+
+- **Sample:** a set of measured or observed values.
+- **Unit:** the measure attached to a value, such as seconds or metres.
+- **Slice:** a view of a sequence of values stored by your program.
+- **Finite:** a number that is neither infinity nor NaN, the marker for an undefined number.
+- **Float:** a number stored with limited precision, using Rust's `f32` or `f64` type.
+- **Precision:** the amount of detail a stored number can keep.
+- **Mean:** the sum of values divided by their count.
+- **Median:** the middle sorted value, or the average of the two middle values.
+- **Rank:** a value's position when the sample is put in increasing order.
+- **Tie:** two or more equal values, including negative and positive zero.
+- **Quantile:** a value at a chosen fraction of the sorted sample.
+- **Percentile:** a quantile whose fraction is written as a percentage.
+- **Quartile:** a quantile at one quarter, one half or three quarters of the sample.
+- **Interpolation:** choosing a value between two known values.
+- **Weight:** a number that sets how much an observation contributes.
+- **Variance:** a measure of spread in the square of the data unit.
+- **Standard deviation:** the square root of variance, in the data unit.
+- **Bias correction:** an adjustment for estimating a population from a sample.
+- **Moment:** a summary based on powers of distances from the mean.
+- **Skewness:** a measure of how uneven the two sides of a distribution are.
+- **Excess kurtosis:** a measure of tail weight relative to a normal distribution.
+- **Distribution:** a description of how values or probabilities are spread.
+- **Normal distribution:** the symmetric bell-shaped distribution used by some methods.
+- **Outlier:** a value far from most of the other values.
+- **Robust:** less sensitive to a few outliers.
+- **Location:** a typical value of a sample.
+- **Scale:** a measure of how far values spread.
+- **Correlation:** a measure of how two measurements vary together.
+- **Coefficient:** the number that describes the strength and direction of a relation.
+- **Statistic:** a number calculated from observations for a test.
+- **Null assumption:** the no-change or no-association assumption used by a test.
+- **P-value:** the probability, under the null assumption, of results at least as extreme as those observed.
+- **Alternative:** the direction of difference or association that a test checks.
+- **Exact test:** a test that counts possible results under the null assumption.
+- **Approximation:** a calculation that replaces a more detailed probability model.
+- **Continuity correction:** a half-step adjustment when a smooth model represents discrete ranks.
+- **Odds:** the chance of an event divided by the chance of its absence.
+- **Odds ratio:** the odds in one group divided by the odds in another group.
+- **Margin:** a row or column total of a table.
+- **Conditional:** calculated with the table margins held fixed.
+- **Confidence interval:** bounds made by a method that covers the true value at the stated rate in repeated use.
+- **Scratch:** caller-owned space that a function can overwrite while it works.
+- **Overflow:** a number or storage size that is too large for its type.
+- **Population:** the larger set of values that a sample is used to describe.
+- **Student-t distribution:** a symmetric probability model used here to test correlation coefficients.
+- **Degrees of freedom:** the independent information count used to choose a test distribution.
+- **Gamma function:** an extension of factorials to noninteger inputs.
+- **Complementary error function:** a function used to calculate normal tail probabilities.
+- **Logarithm:** the power needed to obtain a number from a given base.
+
+</details>
+
+Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min
+
+- [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio)
+- [`fisher_exact`](#fisher_exact)
+- [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval)
+- [`hodges_lehmann`](#hodges_lehmann)
+- [`hodges_lehmann_shift`](#hodges_lehmann_shift)
+- [`iqr`](#iqr)
+- [`kendall_tau_b`](#kendall_tau_b)
+- [`kendall_tau_b_merge`](#kendall_tau_b_merge)
+- [`kurtosis`](#kurtosis)
+- [`mad`](#mad)
+- [`mad_normal`](#mad_normal)
+- [`mann_whitney`](#mann_whitney)
+- [`mean`](#mean)
+- [`median`](#median)
+- [`pearson`](#pearson)
+- [`pearson_test`](#pearson_test)
+- [`qn`](#qn)
+- [`quantile`](#quantile)
+- [`quantile_sorted`](#quantile_sorted)
+- [`rank`](#rank)
+- [`skewness`](#skewness)
+- [`sn`](#sn)
+- [`sort_values`](#sort_values)
+- [`spearman`](#spearman)
+- [`spearman_test`](#spearman_test)
+- [`trimmed_mean`](#trimmed_mean)
+- [`variance`](#variance)
+- [`weighted_mean`](#weighted_mean)
+- [`weighted_median`](#weighted_median)
+- [`weighted_quantile`](#weighted_quantile)
+- [`weighted_quantile_sorted`](#weighted_quantile_sorted)
+- [`weighted_variance`](#weighted_variance)
+- [`weighted_variance_frequency`](#weighted_variance_frequency)
+- [`weighted_variance_reliability`](#weighted_variance_reliability)
+- [`wilcoxon`](#wilcoxon)
+- [`winsorized_mean`](#winsorized_mean)
+- [`version`](#version)
+
+### fisher_conditional_odds_ratio
+
+**In plain words:** Estimate how much the odds differ between two groups while keeping the table totals fixed. Use this when you need the estimate that matches a conditional table analysis.
+
+**Call:** `ricemath.stats.fisher_conditional_odds_ratio(table)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `table` | real numeric 2-by-2 matrix | none | 2 by 2 nonnegative integer counts; total below 2^53. |
+
+**Result:** A unit-free odds ratio; endpoint tables give zero or infinity, and a zero margin gives NaN. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The table total overflows or exceeds its permitted range. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.fisher_conditional_odds_ratio([8 2; 3 7]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Search log odds until the conditional expected count equals the observed count.
+
+### fisher_exact
+
+**In plain words:** Check whether two categories are associated in a table of counts. Use this to compare event rates in two groups, including small groups.
+
+**Call:** `ricemath.stats.fisher_exact(table, alternative)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `table` | real numeric 2-by-2 matrix | none | 2 by 2 nonnegative integer counts; total below 2^53. |
+| `alternative` | real numeric scalar or matching option array | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
+
+**Result:** A struct with `statistic` and `p_value` fields. unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The table total overflows or exceeds its permitted range. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.fisher_exact([8 2; 3 7], 0);
+disp(mat2str([r.statistic r.p_value], 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Sum fixed-margin table probabilities in the requested tail; the two-sided test includes probabilities at most the observed probability times (1 + 1e-7).
+
+### fisher_odds_ratio_interval
+
+**In plain words:** Find bounds for the odds ratio between two groups. Use these bounds to show uncertainty in a table-based comparison.
+
+**Call:** `ricemath.stats.fisher_odds_ratio_interval(table, confidence, alternative)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `table` | real numeric 2-by-2 matrix | none | 2 by 2 nonnegative integer counts; total below 2^53. |
+| `confidence` | real numeric scalar or matching option array | none | Unitless confidence, finite and strictly between zero and one. |
+| `alternative` | real numeric scalar or matching option array | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
+
+**Result:** A struct with `lower` and `upper` fields. Lower and upper unit-free bounds; Less starts at zero, Greater ends at infinity, and a zero margin gives (0, infinity). Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The table total overflows or exceeds its permitted range. Confidence is invalid. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.fisher_odds_ratio_interval([8 2; 3 7], 0.95, 0);
+disp(mat2str([r.lower r.upper], 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Invert inclusive fixed-margin probability tails by searching log odds.
+
+### hodges_lehmann
+
+**In plain words:** Find a typical value from the centres of pairs of observations. Use this as an alternative to the mean when extremes are a concern.
+
+**Call:** `ricemath.stats.hodges_lehmann(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** The median of all pair midpoints in U, including each value paired with itself; data stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The pair count overflows or reaches the count limit above, or internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.hodges_lehmann([12 14 15 19]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Build all pair midpoints in scratch and take their median.
+
+### hodges_lehmann_shift
+
+**In plain words:** Estimate how far one group lies above another. Use this to describe a difference in typical values with less influence from extremes.
+
+**Call:** `ricemath.stats.hodges_lehmann_shift(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The difference count overflows or reaches the count limit above, a difference is nonfinite, or internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.hodges_lehmann_shift([12 14 15 19], [10 13 16 18]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Form all cross-sample differences and take their median.
+
+### iqr
+
+**In plain words:** Measure the width of the middle half of your measurements. Use this to describe spread when extreme values are a concern.
+
+**Call:** `ricemath.stats.iqr(data, kind)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `kind` | real numeric scalar or matching option array | none | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
+
+**Result:** The interquartile range in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.iqr([12 14 15 19], 6), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Subtract the lower quartile from the upper quartile using the chosen rule.
+
+### kendall_tau_b
+
+**In plain words:** Measure whether pairs agree about the ordering of two measurements. Use this when ties must be included in a rank comparison.
+
+**Call:** `ricemath.stats.kendall_tau_b(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | real double or single, row or column vector | U | Sample values in the data unit; at least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Sample values in the data unit; finite, same length as x. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit above. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.kendall_tau_b([12 14 15 19], [10 13 16 18]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Compare every pair and adjust agreement counts for ties.
+
+### kendall_tau_b_merge
+
+**In plain words:** Measure agreement in the ordering of two measurements for a larger sample. Use this when comparing every pair would take too long.
+
+**Call:** `ricemath.stats.kendall_tau_b_merge(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | real double or single, row or column vector | U | Sample values in the data unit; at least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Sample values in the data unit; finite, same length as x. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. The pair count n * (n - 1) / 2 is not below the count limit above. Internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.kendall_tau_b_merge([12 14 15 19], [10 13 16 18]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Sort paired values and count reversed pairs with merge sorting.
+
+### kurtosis
+
+**In plain words:** Measure how strongly the tails of your measurements differ from a bell-shaped distribution. Use this to describe the influence of unusually distant values.
+
+**Call:** `ricemath.stats.kurtosis(data, bias)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Finite values in the data unit; at least one value, corrected four. Fewer than 2^24 values for single or 2^53 for double. |
+| `bias` | real numeric scalar or matching option array | none | Unitless code: 0 biased, 1 corrected. |
+
+**Result:** Unit-free excess kurtosis; a normal distribution has reference value zero. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Zero spread prevents this result. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.kurtosis([12 14 15 19], 1), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Use scaled fourth and second moments, with the selected bias adjustment.
+
+### mad
+
+**In plain words:** Measure a typical distance from the middle of your observations. Use this for spread when a few extreme values could dominate variance.
+
+**Call:** `ricemath.stats.mad(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** A nonnegative spread in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.mad([12 14 15 19]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Take the median of absolute distances from the sample median.
+
+### mad_normal
+
+**In plain words:** Measure spread with less influence from extremes, on the standard-deviation scale of bell-shaped data. Use this when you want to compare that spread with a standard deviation.
+
+**Call:** `ricemath.stats.mad_normal(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** A nonnegative spread in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.mad_normal([12 14 15 19]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Multiply the median absolute deviation by MAD_NORMAL.
+
+### mann_whitney
+
+**In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
+
+**Call:** `ricemath.stats.mann_whitney(x, y, alternative, method, continuity)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | real double or single, row or column vector | U | Sample values in the data unit; nonempty and finite. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Sample values in the data unit; nonempty and finite. Fewer than 2^24 values for single or 2^53 for double. |
+| `alternative` | real numeric scalar or matching option array | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
+| `method` | real numeric scalar or matching option array | none | Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic. |
+| `continuity` | real numeric scalar or matching option array | none | Unitless flag: 0 false, 1 true; ignored for exact probabilities. |
+
+**Result:** A struct with `statistic` and `p_value` fields. unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The pooled count is not exact, storage sizes overflow, or internal work space cannot fit in memory. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for single and 53 for double. The approximation fails if rank variance is zero. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.mann_whitney([12 14 15 19], [10 13 16 18], 0, 0, 0);
+disp(mat2str([r.statistic r.p_value], 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Sum pooled ranks of x, then use exact outcome counts or a tie-adjusted normal approximation.
+
+### mean
+
+**In plain words:** Find the average measurement. Use this to describe the overall level when all observations should count equally.
+
+**Call:** `ricemath.stats.mean(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Finite values in the data unit; nonempty. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** The arithmetic mean in U; data stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.mean([12 14 15 19]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Sum with rounding compensation and correct the mean in a second pass.
+
+### median
+
+**In plain words:** Find a typical middle value. Use this when a few very large or small measurements could distort an average.
+
+**Call:** `ricemath.stats.median(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** The median in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.median([12 14 15 19]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Sort the data and select the middle value or the midpoint of the two middle values.
+
+### pearson
+
+**In plain words:** Measure how closely two measurements follow a straight-line relation. Use this for paired values such as temperature and length.
+
+**Call:** `ricemath.stats.pearson(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | real double or single, row or column vector | U | Sample values in the data unit. At least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Sample values in the data unit. Equal length to x. At least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.pearson([12 14 15 19], [10 13 16 18]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Use corrected sums of distances from the two means.
+
+### pearson_test
+
+**In plain words:** Check for evidence of a straight-line association between two measurements. Use this when you need a p-value as well as the strength of the relation.
+
+**Call:** `ricemath.stats.pearson_test(x, y, alternative)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | real double or single, row or column vector | U | Sample values in the data unit. At least three finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Sample values in the data unit. Equal length to x. At least three finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `alternative` | real numeric scalar or matching option array | none | Alternative, unitless: 0 two-sided, 1 less, 2 greater. |
+
+**Result:** A struct with `statistic` and `p_value` fields. a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.pearson_test([12 14 15 19], [10 13 16 18], 0);
+disp(mat2str([r.statistic r.p_value], 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Compute Pearson correlation and a Student-t tail probability with n - 2 degrees of freedom.
+
+### qn
+
+**In plain words:** Measure spread from the smaller distances between pairs of observations. Use this as another spread measure that resists extreme values.
+
+**Call:** `ricemath.stats.qn(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | At least two finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.qn([12 14 15 19]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Select pair distance number h * (h - 1) / 2, with h = floor(n / 2) + 1, and multiply by QN_NORMAL.
+
+### quantile
+
+**In plain words:** Find a value at a chosen point in a sorted sample. Use this for a delivery-time percentile or a lower or upper quartile.
+
+**Call:** `ricemath.stats.quantile(data, p, kind)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `p` | real numeric scalar or matching option array | none | Unitless finite probability in [0, 1]. |
+| `kind` | real numeric scalar or matching option array | none | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
+
+**Result:** A quantile in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The probability is invalid. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.quantile([12 14 15 19], 0.75, 6), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### quantile_sorted
+
+**In plain words:** Find a percentile when your measurements are already in order. This avoids sorting them again.
+
+**Call:** `ricemath.stats.quantile_sorted(sorted, p, kind)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `sorted` | real double or single, row or column vector | U | Nonempty finite values in ascending order, in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `p` | real numeric scalar or matching option array | none | Unitless finite probability in [0, 1]. |
+| `kind` | real numeric scalar or matching option array | none | Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). |
+
+**Result:** A quantile in U. The input stays unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The probability is invalid. The input is not in increasing order. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.quantile_sorted([12 14 15 19], 0.75, 6), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Select or interpolate sorted values using the chosen Hyndman-Fan rule.
+
+### rank
+
+**In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
+
+**Call:** `ricemath.stats.rank(data, method)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `method` | real numeric scalar or matching option array | none | Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal. |
+
+**Result:** Ranks starting at 1, with no unit. Average shares the mean rank; Min and Max share end ranks. Dense uses consecutive group ranks. Ordinal breaks ties by input position. Each numeric field or value is double, or single if any input is single. The result is an n-by-1 column for scalar options.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Either output buffer is too short. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.rank([12 14 15 19], 0), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Sort input positions and assign ranks to each group of equal values.
+
+### skewness
+
+**In plain words:** Check whether one side of your measurements stretches farther than the other. Use this to describe an uneven distribution.
+
+**Call:** `ricemath.stats.skewness(data, bias)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Finite values in the data unit; at least one value, corrected three. Fewer than 2^24 values for single or 2^53 for double. |
+| `bias` | real numeric scalar or matching option array | none | Unitless code: 0 biased, 1 corrected. |
+
+**Result:** Unit-free skewness; positive values indicate a longer upper side. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Zero spread prevents this result. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.skewness([12 14 15 19], 1), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Use scaled third and second moments, with the selected bias adjustment.
+
+### sn
+
+**In plain words:** Measure spread from typical distances between observations. Use this when extreme values and an uneven distribution make distance from one centre less useful.
+
+**Call:** `ricemath.stats.sn(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | At least two finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The scratch size overflows or internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.sn([12 14 15 19]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Take the lower median of the upper medians of pair distances and multiply by SN_NORMAL.
+
+### sort_values
+
+**In plain words:** Put measurements in order from smallest to largest. Use this before you inspect a list or call a function that needs sorted values.
+
+**Call:** `ricemath.stats.sort_values(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Zero or more finite values. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** Sorted values in U; negative zero precedes positive zero. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. The result is an n-by-1 column for scalar options.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.sort_values([12 14 15 19]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Check the input, then sort by the total order of floating-point values.
+
+### spearman
+
+**In plain words:** Measure whether larger values of one measurement tend to go with larger values of another. Use this when the relation can bend but keeps the same direction.
+
+**Call:** `ricemath.stats.spearman(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | real double or single, row or column vector | U | Sample values in the data unit. At least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Sample values in the data unit. Equal length to x. At least two finite values. Fewer than 2^24 values for single or 2^53 for double. |
+
+**Result:** A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. Internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.spearman([12 14 15 19], [10 13 16 18]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Compute Pearson correlation of tie-averaged ranks.
+
+### spearman_test
+
+**In plain words:** Check for evidence that two measurements tend to move in the same direction. Use this when you need a p-value for a rank-based relation.
+
+**Call:** `ricemath.stats.spearman_test(x, y, alternative)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | real double or single, row or column vector | U | Sample values in the data unit. At least three finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `y` | real double or single, row or column vector | U | Sample values in the data unit. Equal length to x. At least three finite values. Fewer than 2^24 values for single or 2^53 for double. |
+| `alternative` | real numeric scalar or matching option array | none | Alternative, unitless: 0 two-sided, 1 less, 2 greater. |
+
+**Result:** A struct with `statistic` and `p_value` fields. a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Lengths differ, an input is constant, or the result is nonfinite. Internal work space cannot fit in memory. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.spearman_test([12 14 15 19], [10 13 16 18], 0);
+disp(mat2str([r.statistic r.p_value], 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Compute Spearman correlation and an approximate Student-t tail probability with n - 2 degrees of freedom.
+
+### trimmed_mean
+
+**In plain words:** Find an average after removing the smallest and largest observations. Use this to reduce the effect of extreme values.
+
+**Call:** `ricemath.stats.trimmed_mean(data, proportion)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `proportion` | real numeric scalar or matching option array | none | Unitless finite cut proportion in [0, 0.5). |
+
+**Result:** A mean in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The cut proportion is invalid. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.trimmed_mean([12 14 15 19], 0.25), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Sort and remove the chosen count at each end before averaging.
+
+### variance
+
+**In plain words:** Measure how widely your measurements vary around their average. Use the corrected choice to estimate spread in a larger population.
+
+**Call:** `ricemath.stats.variance(data, bias)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Finite values in the data unit; at least one value, corrected two. Fewer than 2^24 values for single or 2^53 for double. |
+| `bias` | real numeric scalar or matching option array | none | Unitless code: 0 biased, 1 corrected. |
+
+**Result:** The variance in U squared; constant data give zero. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.variance([12 14 15 19], 1), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Use corrected two-pass squared distances from the mean.
+
+### weighted_mean
+
+**In plain words:** Find an average when observations have different weights. Use this when some measurements must contribute more than others.
+
+**Call:** `ricemath.stats.weighted_mean(data, weights)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+
+**Result:** The weighted mean in U. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.weighted_mean([12 14 15 19], [1 2 1 2]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Use compensated weighted sums and a second correction pass.
+
+### weighted_median
+
+**In plain words:** Find a middle value when observations have different weights. Use this when some observations must count more than others.
+
+**Call:** `ricemath.stats.weighted_median(data, weights)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, matching data length; positive finite sum. |
+
+**Result:** A selected data value in U; zero-weight values are never selected. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.weighted_median([12 14 15 19], [1 2 1 2]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction of one half.
+
+### weighted_quantile
+
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**Call:** `ricemath.stats.weighted_quantile(data, weights, p)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, matching data length; positive finite sum. |
+| `p` | real numeric scalar or matching option array | none | Unitless finite probability in [0, 1]. |
+
+**Result:** A selected data value in U; zero-weight values are never selected. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The probability is invalid. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.weighted_quantile([12 14 15 19], [1 2 1 2], 0.75), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### weighted_quantile_sorted
+
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**Call:** `ricemath.stats.weighted_quantile_sorted(sorted, weights, p)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `sorted` | real double or single, row or column vector | U | Nonempty finite values in ascending order, in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, matching sorted length; positive finite sum. |
+| `p` | real numeric scalar or matching option array | none | Unitless finite probability in [0, 1]. |
+
+**Result:** A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The probability is invalid. Values are not sorted. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.weighted_quantile_sorted([12 14 15 19], [1 2 1 2], 0.75), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Select the first positive-weight value whose accumulated weight reaches the requested fraction.
+
+### weighted_variance
+
+**In plain words:** Measure spread when observations have different weights. Use this to describe the supplied weighted data without a sample correction.
+
+**Call:** `ricemath.stats.weighted_variance(data, weights)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+
+**Result:** The weighted variance in U squared. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.weighted_variance([12 14 15 19], [1 2 1 2]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Divide the weighted squared distances from the weighted mean by the total weight.
+
+### weighted_variance_frequency
+
+**In plain words:** Estimate spread when weights describe how often observations occur. Use this for data collected as values and counts.
+
+**Call:** `ricemath.stats.weighted_variance_frequency(data, weights)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Total weight must exceed one. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+
+**Result:** The weighted variance in U squared. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The total weight is at most one. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.weighted_variance_frequency([12 14 15 19], [1 2 1 2]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Divide weighted squared distances by the total weight minus one.
+
+### weighted_variance_reliability
+
+**In plain words:** Estimate spread when weights describe the relative reliability of measurements. Use this when more reliable measurements have more influence.
+
+**Call:** `ricemath.stats.weighted_variance_reliability(data, weights)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. The corrected denominator must be positive and finite. Fewer than 2^24 values for single or 2^53 for double. |
+| `weights` | real double or single, row or column vector | none | Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. |
+
+**Result:** The weighted variance in U squared. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. Weights must match the data count, be finite and nonnegative, and have a positive finite sum. The corrected denominator is nonpositive or nonfinite, including when only one weight is nonzero. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.weighted_variance_reliability([12 14 15 19], [1 2 1 2]), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Adjust the weighted variance denominator using the sum of squared weights.
+
+### wilcoxon
+
+**In plain words:** Check whether paired measurements tend to increase or decrease. Use this for before-and-after differences from the same subjects.
+
+**Call:** `ricemath.stats.wilcoxon(data, zero, alternative, method, continuity)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite paired differences in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `zero` | real numeric scalar or matching option array | none | Unitless code: 0 wilcox, 1 pratt, 2 zsplit. |
+| `alternative` | real numeric scalar or matching option array | none | Unitless code: 0 two-sided, 1 less, 2 greater. |
+| `method` | real numeric scalar or matching option array | none | Unitless code: 0 exact (no ranked zeros or tied magnitudes, r < 53), 1 asymptotic. |
+| `continuity` | real numeric scalar or matching option array | none | Unitless code: 0 false, 1 true; applies to the approximation. |
+
+**Result:** A struct with `statistic` and `p_value` fields. the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Inputs stay unchanged. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. Internal work space cannot fit in memory. Exact rejects ranked zeros, equal absolute differences, or r at least 24 for single or 53 for double. Wilcox fails if all differences are zero; the approximation fails if its variance is zero. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.wilcoxon([12 14 15 19], 0, 0, 0, 0);
+disp(mat2str([r.statistic r.p_value], 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
+
+### winsorized_mean
+
+**In plain words:** Find an average after limiting the effect of the smallest and largest observations. Use this when you want to keep the observation count.
+
+**Call:** `ricemath.stats.winsorized_mean(data, proportion)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning and limits |
+|---|---|---|---|
+| `data` | real double or single, row or column vector | U | Nonempty finite values in the data unit. Fewer than 2^24 values for single or 2^53 for double. |
+| `proportion` | real numeric scalar or matching option array | none | Unitless finite cut proportion in [0, 0.5). |
+
+**Result:** A mean in U. Each numeric field or value is double, or single if any input is single. Scalar options give a 1-by-1 value in each field; option arrays give that same shape.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. The sample contains a nonfinite value or has an invalid count. The calculated result is not finite. The cut proportion is invalid. `ricemath:stats:no_value`: rescale large values or supply data with the required spread and a positive denominator. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:** Delivery times are in days. For a count table, rows are two groups and columns are event and no event.
+
+<!-- checked-example -->
+```matlab
+disp(mat2str(ricemath.stats.winsorized_mean([12 14 15 19], 0.25), 12));
+```
+
+```text
+PENDING
+```
+
+**Method:** Sort and replace each tail value by the nearest retained value before averaging.
+
+### version
+
+**In plain words:** Read the version of the loaded library.
+
+**Call:** `ricemath.stats.version()`
+
+**Inputs:** None.
+
+**Result:** A character vector, with no unit.
+
+**Errors:** No statistical error; the MEX extension must be on the search path.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+disp(ricemath.stats.version());
+```
+
+```text
+PENDING
+```
+
+**Method:** Read the version from the loaded library.
+
+## Errors
+
+`out = ricemath.stats.quantile(data, p, kind)` throws on a C failure. `[out, err] = ricemath.stats.quantile(data, p, kind)` returns
+`out = []` and an error struct instead; on success `err` is `[]`. `version()` has no error output.
+
+C error identifiers share the prefix `ricemath:stats:`: `invalid_input`, `no_value`, `null_pointer`, `panic`, `unknown_error`.
+Gateway checks (a non-numeric argument, a table that is not 2 by 2, sizes that do not broadcast) throw
+`ricemath:stats:invalid_input` even when `err` is requested.
+
+| Error field | Meaning |
+|---|---|
+| `status` | Complete C status code |
+| `kind_name` | C kind name, such as `invalid_input` |
+| `code` | The same C status code as a number |
+| `set` | Mask of the numeric details present |
+| `field` | Core parameter name, possibly empty |
+| `reason` | Text copied from the C detail |
+| `message` | Text built from kind, field and reason (set by the helper) |
+| `expected`, `found`, `index` | `uint64` fields, present only when their mask bits are set |
+| `expected_value`, `found_value` | `double` fields, present only when their mask bits are set |
+
+Each call owns its buffers and its detail; no error state is kept between calls.
+
+## Number types
+
+Real results use double (binary64) unless any numeric input is single (binary32).
+Single keeps about 7 decimal digits; double keeps about 16.
+Use `single(...)` to select single precision in any function section above.
+Table counts are nonnegative whole numbers. Their total must be below 2^24 for single or 2^53 for double.
+
+## Accuracy
+
+The core results were compared with exact rational calculations, 60-digit mpmath
+calculations and a second independent method. NumPy and SciPy double-precision
+results were also compared where their definitions agree.
+The [accuracy report](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/validation-report.json) covers the original 25 functions.
+Its largest error is 1.12 times epsilon times the problem scale, for double-precision kurtosis.
+Epsilon is the spacing of stored numbers near one; scale uses the size and sensitivity of the inputs.
+The largest single-precision error in that report is 0.844 on this scale.
+The report is a measured comparison, not a bound for every possible input.
+The binding replay compares results with the core at the same precision, bit for bit.
+
+The same input precision, argument bits and data give the same result bits as the Rust core: the MEX file calls the C library, and
+transcendental math goes through `libm`. A `single` input selects the binary32 path, which can differ from the binary64 result. See
+[the C API](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) for the bit contract.
+
+## Release notes
+
+### Checkout version 0.1.1
+
+Build this integration from a checkout. It has no package-registry release.
+All 36 statistics functions are available. They include weighted percentiles,
+corrected weighted variances, correlation tests and odds-ratio bounds.
+
+See the [full release notes](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
+
+## Technical notes
+
+### Checks
+
+Run `nice -n 10 tools/gate.sh` from the repository root. Its MATLAB steps are:
+
+- Generated wrappers: `python3 -I tools/matlab/gen_mex.py --check`.
+- `mh_style`, `mh_lint` and `mh_metric --ci` over `matlab/`.
+- The gateway C lint: GCC warnings and analyzer, clang-tidy and cppcheck over `matlab/src/mex_core.c`.
+- The MEX build and every `matlab/tests/test_*.m` through `run_tests()`.
+- The replay of the fixture rows (bits, codes and details) from `RICEMATH_STATS_RESULTS`.
+- `test_docs.m`: the script, its output, rejection of a changed output line, and every name of `--list`.
+- `test_pkg.m`: build, install, load, call and uninstall in a fresh Octave process with a temporary package prefix.
+
+Lint exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`; both need a reason.
+The Octave tests finish in under one minute.
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
