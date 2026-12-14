@@ -15,6 +15,9 @@ use FindBin    qw($RealBin);
 use Test2::V0;
 use Math::RiceMath::Stats ();
 
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' );
+
 my $make   = $Config{make} || 'make';
 my @search = File::Spec->path;
 plan skip_all => 'make is not installed'
@@ -52,7 +55,7 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
         unlike( $output, $missing, "@{$command} reports no missing files" );
     }
 }
-my $archive = 'Math-RiceMath-Stats-' . $Math::RiceMath::Stats::VERSION . '.tar.gz';
+my $archive = 'Math-RiceMath-Stats-v0.1.1.tar.gz';
 ok( -s $archive, 'make dist produces a nonempty distribution tarball outside the tree' );
 chdir $original or croak "Cannot restore working directory: $!";
 done_testing;

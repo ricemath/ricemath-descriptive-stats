@@ -2,9 +2,7 @@ package Math::RiceMath::Stats::FFI;
 use 5.020;
 use strict;
 use warnings;
-use Carp           qw(croak);
-use File::Basename qw(dirname);
-use File::Spec;
+use Carp qw(croak);
 use FFI::Platypus 2.00;
 use Math::RiceMath::Stats::Error;
 
@@ -40,18 +38,7 @@ my $ffi;
 
 sub library {
     return $ffi if $ffi;
-    my $root = dirname( File::Spec->rel2abs(__FILE__) );
-    $root = dirname($root) for 1 .. 5;
-    my $fallback = File::Spec->catfile( $root, 'target', 'release',
-        'libricemath_descriptive_stats_capi.' . ( $^O eq 'darwin' ? 'dylib' : 'so' ) );
-    my $path = $ENV{RICEMATH_STATS_LIB} // $fallback;
-    if ( !-f $path ) {
-        (   bless {
-                message => "LibraryNotFound: RICEMATH_STATS_LIB=$path; repository library=$fallback"
-            },
-            'Math::RiceMath::Stats::Error::LibraryNotFound'
-        )->throw;
-    }
+    my $path = Math::RiceMath::Stats::_library_path();
     $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib($path);
     return $ffi;

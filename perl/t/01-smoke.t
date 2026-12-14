@@ -2,12 +2,12 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp       qw(croak);
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use Test2::V0;
-use version ();
+use version               ();
 use Math::RiceMath::Stats ();
 
 # Given a distribution version, when parsed strictly, then it identifies v0.1.1.
@@ -16,11 +16,12 @@ ok( version::is_strict($Math::RiceMath::Stats::VERSION), 'CPAN strict version' )
 
 # Given a platform, when names are selected, then its native suffix is used.
 for my $case (
-    [ 'linux', ['libricemath_descriptive_stats_capi.so'] ],
-    [ 'darwin', ['libricemath_descriptive_stats_capi.dylib'] ],
+    [ 'linux',   ['libricemath_descriptive_stats_capi.so'] ],
+    [ 'darwin',  ['libricemath_descriptive_stats_capi.dylib'] ],
     [ 'MSWin32', [qw(ricemath_descriptive_stats_capi.dll libricemath_descriptive_stats_capi.dll)] ]
-) {
-    is( [ Math::RiceMath::Stats::_library_names($case->[0]) ], $case->[1], "$case->[0] names" );
+    )
+{
+    is( [ Math::RiceMath::Stats::_library_names( $case->[0] ) ], $case->[1], "$case->[0] names" );
 }
 
 # Given a missing override, when discovery runs, then it fails before fallback.
@@ -29,14 +30,17 @@ for my $case (
     my $error = dies { Math::RiceMath::Stats::_library_path() };
     isa_ok( $error, ['Math::RiceMath::Stats::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_STATS_LIB/xms, 'override is named' );
-    like( "$error", qr{https://github[.]com/ricemath/ricemath-descriptive-stats/releases}xms,
-        'prebuilt archive location is named' );
+    like(
+        "$error",
+        qr{https://github[.]com/ricemath/ricemath-descriptive-stats/releases}xms,
+        'prebuilt archive location is named'
+    );
 }
 
 # Given a real override, when discovery runs, then that file wins.
-my $dir = tempdir( CLEANUP => 1 );
+my $dir    = tempdir( CLEANUP => 1 );
 my ($name) = Math::RiceMath::Stats::_library_names($^O);
-my $file = File::Spec->catfile( $dir, $name );
+my $file   = File::Spec->catfile( $dir, $name );
 open my $out, '>', $file or croak "Cannot create $file: $!";
 close $out or croak "Cannot close $file: $!";
 {
@@ -63,9 +67,9 @@ SKIP: {
         diag "$@";
         skip 'native library is not installed', 3;
     }
-    is( Math::RiceMath::Stats::mean([1, 2, 3]), 2, 'mean' );
-    is( Math::RiceMath::Stats::median([3, 1, 2]), 2, 'median' );
-    is( Math::RiceMath::Stats::variance([1, 2, 3], 1), 1, 'sample variance' );
+    is( Math::RiceMath::Stats::mean( [ 1, 2, 3 ] ),        2, 'mean' );
+    is( Math::RiceMath::Stats::median( [ 3, 1, 2 ] ),      2, 'median' );
+    is( Math::RiceMath::Stats::variance( [ 1, 2, 3 ], 1 ), 1, 'sample variance' );
 }
 done_testing;
 1;

@@ -9,6 +9,7 @@ use File::Find qw(find);
 use File::Spec;
 use FindBin qw($RealBin);
 use Test2::V0;
+use version ();
 
 my $dist          = File::Spec->catdir( $RealBin, q{..} );
 my $manifest_path = File::Spec->catfile( $dist, q{MANIFEST} );
@@ -19,6 +20,12 @@ close $manifest or croak "Cannot close $manifest_path: $!";
 my @files;
 find(
     {   wanted => sub {
+            return
+                if $File::Find::name
+                =~ m{/(?:META[.](?:yml|json)|MYMETA[.][^/]+|Makefile|pm_to_blib)\z}xms;
+            return
+                if $File::Find::name
+                =~ m{/(?:blib|Math-RiceMath-Stats-v[^/]+)(?:/|[.]tar[.]gz\z)}xms;
             return if !-f $File::Find::name;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
         },
@@ -33,11 +40,16 @@ for my $file (@listed) {
 
 ok( lives { require Math::RiceMath::Stats; }, q{Module loads} );
 my $cargo_path = File::Spec->catfile( $dist, q{..}, q{Cargo.toml} );
-open my $cargo, q{<}, $cargo_path or croak "Cannot open $cargo_path: $!";
-my ($version) = map {/^version \s* = \s* " ([^"]+) " /xms} <$cargo>;
-close $cargo or croak "Cannot close $cargo_path: $!";
-ok( defined $version, q{Cargo package has a version} );
-is( $Math::RiceMath::Stats::VERSION, $version, q{Perl version matches Cargo package} );
+ok( version::is_strict($Math::RiceMath::Stats::VERSION), 'Strict CPAN version' );
+if ( -f $cargo_path ) {
+    open my $cargo, q{<}, $cargo_path or croak "Cannot open $cargo_path: $!";
+    my ($version) = map {/^version \s* = \s* " ([^"]+) " /xms} <$cargo>;
+    close $cargo or croak "Cannot close $cargo_path: $!";
+    ok( defined $version, q{Cargo package has a version} );
+    my $perl_version = $Math::RiceMath::Stats::VERSION;
+    $perl_version =~ s/\Av//xms;
+    is( $perl_version, $version, q{Perl version matches Cargo package} );
+}
 done_testing;
 
 1;
