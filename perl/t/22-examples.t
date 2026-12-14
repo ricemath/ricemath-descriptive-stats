@@ -7,7 +7,7 @@ use warnings;
 use Carp qw(croak);
 use File::Spec;
 use File::Temp qw(tempdir);
-use FindBin qw($RealBin);
+use FindBin    qw($RealBin);
 use Test2::V0;
 
 # Run each perl block of docs/perl.md and compare its output with the text block after it.
