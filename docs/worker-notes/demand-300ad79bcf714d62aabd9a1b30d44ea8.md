@@ -20,3 +20,4 @@ Detailed Octave output identified an environment mistake: putting /usr/bin first
 The final gate invocation uses the TypeScript-capable Node, system Git and workspace caches. Its Rust tests pass and it has reached Go checks. Repository implementation files and tests remain unchanged because the merged content already satisfies the named regression.
 Go, C and WebAssembly checks passed on the corrected environment. Python package and wheel checks are running before the MATLAB and Excel validation resumes.
 Wheel validation passed and Perl checks are progressing. I am continuing the complete gate through the remaining MATLAB/Octave and Excel XLL checks; no test or lint requirement has changed.
+Perl and MATLAB generated-file/lint checks passed. The complete Octave suite is running again with the TypeScript-capable Node restored; I am waiting for its final result.
