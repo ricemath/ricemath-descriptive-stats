@@ -43,3 +43,4 @@ All 15,580 Perl assertions passed. MATLAB generated-file and style/lint/metric c
 Octave documentation, error handling, API, and package checks progressed successfully to fixture replay. Awaiting the replay and final XLL gate stages.
 MATLAB/Octave passed with zero failures; fixture replay checked 6,629 rows and 820 expected errors with zero differences. XLL release and cross builds passed, and XLL static checks are running.
 XLL clang-tidy is progressing through the harness and documentation test sources. No new failure; wait for static analysis and the final harness run.
+XLL build and static analysis passed. The last Wine harness step hit a read-only /run/user runtime directory. Supply XDG_RUNTIME_DIR=target/runtime with mode 700 for the gate rerun; the code and tests remain unchanged.
