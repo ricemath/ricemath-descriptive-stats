@@ -38,7 +38,7 @@ my $ffi;
 
 sub library {
     return $ffi if $ffi;
-    my $path = Math::RiceMath::Stats::_library_path();
+    my $path = Math::RiceMath::Stats::library_path();
     $ffi = FFI::Platypus->new( api => 2 );
     $ffi->lib($path);
     return $ffi;

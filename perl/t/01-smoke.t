@@ -21,31 +21,31 @@ for my $case (
     [ 'MSWin32', [qw(ricemath_descriptive_stats_capi.dll libricemath_descriptive_stats_capi.dll)] ]
     )
 {
-    is( [ Math::RiceMath::Stats::_library_names( $case->[0] ) ], $case->[1], "$case->[0] names" );
+    is( [ Math::RiceMath::Stats::library_names( $case->[0] ) ], $case->[1], "$case->[0] names" );
 }
 
 # Given a missing override, when discovery runs, then it fails before fallback.
 {
     local $ENV{RICEMATH_STATS_LIB} = File::Spec->catfile( tempdir( CLEANUP => 1 ), 'absent' );
-    my $error = dies { Math::RiceMath::Stats::_library_path() };
+    my $error = dies { Math::RiceMath::Stats::library_path() };
     isa_ok( $error, ['Math::RiceMath::Stats::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_STATS_LIB/xms, 'override is named' );
     like(
         "$error",
-        qr{https://github[.]com/ricemath/ricemath-descriptive-stats/releases}xms,
+        qr{\Qhttps://github.com/ricemath/ricemath-descriptive-stats/releases\E}xms,
         'prebuilt archive location is named'
     );
 }
 
 # Given a real override, when discovery runs, then that file wins.
 my $dir    = tempdir( CLEANUP => 1 );
-my ($name) = Math::RiceMath::Stats::_library_names($^O);
+my ($name) = Math::RiceMath::Stats::library_names($^O);
 my $file   = File::Spec->catfile( $dir, $name );
 open my $out, '>', $file or croak "Cannot create $file: $!";
 close $out or croak "Cannot close $file: $!";
 {
     local $ENV{RICEMATH_STATS_LIB} = $file;
-    is( Math::RiceMath::Stats::_library_path(), $file, 'explicit file wins' );
+    is( Math::RiceMath::Stats::library_path(), $file, 'explicit file wins' );
 }
 
 # Given an installed share file, when no override is set, then discovery finds it.
@@ -57,12 +57,47 @@ close $out or croak "Cannot close $file: $!";
     my $path = File::Spec->catfile( $share, $name );
     open my $shared, '>', $path or croak "Cannot create $path: $!";
     close $shared or croak "Cannot close $path: $!";
-    is( Math::RiceMath::Stats::_library_path(), $path, 'installed share file' );
+    is( Math::RiceMath::Stats::library_path(), $path, 'installed share file' );
+}
+
+# Given optional providers, when discovery runs, then Alien precedes share and CheckLib.
+{
+    local $ENV{RICEMATH_STATS_LIB}       = undef;
+    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { return $file; };
+    local *FFI::CheckLib::find_lib       = sub { croak 'CheckLib must not precede Alien'; };
+    is( Math::RiceMath::Stats::library_path(), $file, 'Alien library wins' );
+}
+
+# Given no Alien library, when CheckLib finds a file, then discovery uses that file.
+{
+    local $ENV{RICEMATH_STATS_LIB}       = undef;
+    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { croak 'Alien unavailable'; };
+    local *FFI::CheckLib::find_lib       = sub { return $file; };
+    is( Math::RiceMath::Stats::library_path(), $file, 'optional CheckLib result' );
+}
+
+# Given failed optional providers, when the system path contains a file, then it is used.
+{
+    local $ENV{RICEMATH_STATS_LIB}       = undef;
+    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
+    local $INC{'FFI/CheckLib.pm'}        = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { return; };
+    local *FFI::CheckLib::find_lib       = sub { return; };
+    my $variable
+        = $^O eq 'MSWin32' ? 'PATH' : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
+    local $ENV{$variable} = $dir;
+    is( Math::RiceMath::Stats::library_path(), $file, 'system search path' );
+    is( Math::RiceMath::Stats::in_directories( [$name], undef, '', {}, $dir ),
+        $file, 'directory scan ignores invalid entries' );
 }
 
 # Given a native library, when public functions run, then their results are correct.
 SKIP: {
-    my $path = eval { Math::RiceMath::Stats::_library_path() };
+    my $path = eval { Math::RiceMath::Stats::library_path() };
     if ( !$path ) {
         diag "$@";
         skip 'native library is not installed', 3;

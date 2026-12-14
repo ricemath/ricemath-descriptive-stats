@@ -6,6 +6,7 @@ use warnings;
 
 use Carp qw(croak);
 use Config;
+use CPAN::Meta;
 use Cwd        qw(getcwd);
 use File::Copy qw(copy);
 use File::Path qw(make_path);
@@ -40,7 +41,13 @@ for my $file (@files) {
 }
 my $original = getcwd();
 chdir $temporary or croak "Cannot enter temporary distribution: $!";
-for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] ) {
+for my $command (
+    [ $^X,   'Makefile.PL' ],
+    [ $make, 'distcheck' ],
+    [ $make, 'distmeta' ],
+    [ $make, 'dist' ]
+    )
+{
     open my $process, '-|', @{$command} or croak "Cannot run @{$command}: $!";
     my $output = do { local $/ = undef; <$process> };
     ok( close($process), "Given a temporary distribution, @{$command} succeeds" )
@@ -55,6 +62,19 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
         unlike( $output, $missing, "@{$command} reports no missing files" );
     }
 }
+
+# Given distribution metadata, when validated, then meta-spec 2 and CPAN resources agree.
+my $metadata = CPAN::Meta->load_file('Math-RiceMath-Stats-v0.1.1/META.json');
+my $data     = $metadata->as_struct;
+is( $data->{'meta-spec'}{version}, 2, 'metadata schema version' );
+is( $data->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+is( $data->{license},              [qw(mit apache_2_0)],                  'dual license' );
+my $web = 'https://github.com/ricemath/ricemath-descriptive-stats';
+is( $data->{resources}{homepage}, "$web/blob/HEAD/docs/perl.md", 'homepage' );
+is( $data->{resources}{repository},
+    { type => 'git', url => "$web.git", web => $web }, 'repository' );
+is( $data->{resources}{bugtracker}{web}, "$web/issues", 'bug tracker' );
+
 my $archive = 'Math-RiceMath-Stats-v0.1.1.tar.gz';
 ok( -s $archive, 'make dist produces a nonempty distribution tarball outside the tree' );
 chdir $original or croak "Cannot restore working directory: $!";
