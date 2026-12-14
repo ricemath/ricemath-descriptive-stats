@@ -5,3 +5,4 @@ The focused README link test passes and the real manifests agree; the version er
 The gate has passed prerequisites, page checks, fixture integrity, version consistency, and initial lint checks; Rust tests are running. No product change is justified by the reproduced results so far.
 The full gate stopped at Go staticcheck because its default cache is read-only in this sandbox; all preceding checks passed. I will rerun with XDG_CACHE_HOME pointing to a writable temporary directory, without changing the gate.
 The cache-adjusted gate has again passed Rust tests, doctests, and the no_std target, and is now at Go lint. The reported README failure remains unreproducible on the merged checkout.
+Go lint, race tests, benchmarks, and cross builds passed. The gate next failed while extracting git archive output; I am checking whether the sandbox archive command is producing a valid stream before considering another run.
