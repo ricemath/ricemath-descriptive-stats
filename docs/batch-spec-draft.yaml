@@ -1,0 +1,28 @@
+name: batch
+module: batch
+status: implemented
+row: STATS-SIMD-1-BATCH-API-SCALAR-KERNELS
+functions: [mean_batch, weighted_mean_batch, pearson_batch]
+signatures: |
+  pub fn mean_batch<T: Float>(data: &[T], row_len: usize, out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn weighted_mean_batch<T: Float>(data: &[T], weights: &[T], row_len: usize, out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn pearson_batch<T: Float>(x: &[T], y: &[T], row_len: usize, out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+summary: "Batch form of mean, weighted_mean and pearson: lane i is the scalar function of row i, with the same bits or error"
+fixture: ../data/odds_ratio.tsv mean
+formula: "out[i] = f(row i of each input); the scalar function is the definition"
+range_note: "row_len at least 1; each input holds row_len times out.len() values; a wrong length gives BatchError and writes nothing"
+citations:
+  - source: "Mathematical definitions; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Fixture rows of the scalar functions, run as lanes; each lane has the bits of the scalar call, f64 and f32"
+    test: tests/batch.rs
+  - route: X
+    what: "Scalar function of the same row, compared with to_bits, lane counts 0, 1, 63, 64, 65 and 200"
+    test: tests/batch.rs
+  - route: P
+    what: "A NaN, an infinity or a constant input in one lane changes that lane only; each length error writes nothing"
+    test: tests/batch.rs
+types: [f32, f64]
