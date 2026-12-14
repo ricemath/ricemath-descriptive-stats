@@ -4,9 +4,11 @@ use 5.020;
 use strict;
 use warnings;
 
-use Exporter qw(import);
+use Exporter       qw(import);
+use File::Basename qw(dirname);
+use File::Spec;
 
-our $VERSION = q{0.1.1};
+our $VERSION = 'v0.1.1';
 our @EXPORT_OK;
 use Math::RiceMath::Stats::FFI;
 my @table = (
@@ -61,6 +63,70 @@ for my $row (@table) {
             return $bound->(@_);
         };
     }
+}
+
+sub library_names {
+    my ($os) = @_;
+    return qw(ricemath_descriptive_stats_capi.dll libricemath_descriptive_stats_capi.dll)
+        if $os eq 'MSWin32';
+    return ('libricemath_descriptive_stats_capi.dylib') if $os eq 'darwin';
+    return ('libricemath_descriptive_stats_capi.so');
+}
+
+sub in_directories {
+    my ( $names, @directories ) = @_;
+    for my $directory (@directories) {
+        next if !defined $directory || ref $directory || !length $directory;
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $directory, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub library_path {
+    my @names = library_names($^O);
+    my $root  = dirname( File::Spec->rel2abs(__FILE__) );
+    $root = dirname($root) for 1 .. 4;
+    my $release  = File::Spec->catdir( $root, 'target', 'release' );
+    my $override = $ENV{RICEMATH_STATS_LIB};
+    if ( defined $override && length $override ) {
+        return $override if -f $override;
+    }
+    else {
+        my @alien = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs(); };
+        for my $path (@alien) { return $path if defined $path && -f $path; }
+        my $path = in_directories( \@names,
+            map { ref $_ ? () : File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Stats) ) }
+                @INC );
+        return $path if defined $path;
+        $path = eval {
+            require FFI::CheckLib;
+            FFI::CheckLib::find_lib( lib => 'ricemath_descriptive_stats_capi' );
+        };
+        return $path if defined $path && -f $path;
+        my $variable
+            = $^O eq 'MSWin32' ? 'PATH' : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
+        my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+        $path = in_directories(
+            \@names,
+            split( $separator, $ENV{$variable} // '' ),
+            qw(/usr/local/lib /usr/lib /opt/homebrew/lib), $release
+        );
+        return $path if defined $path;
+    }
+    (   bless {
+                  message => 'LibraryNotFound: RICEMATH_STATS_LIB='
+                . ( $override // '' )
+                . '; platform library='
+                . join( ', ', @names )
+                . "; repository library=$release; get prebuilt archives: "
+                . 'https://github.com/ricemath/ricemath-descriptive-stats/releases'
+        },
+        'Math::RiceMath::Stats::Error::LibraryNotFound'
+    )->throw;
+    return;
 }
 
 1;
@@ -130,6 +196,17 @@ the original order. Wilcoxon returns statistic and p_value.
     sn / sn_f32 (data, scratch): Sn scale; scratch: n.
     qn / qn_f32 (data, scratch): Qn scale; scratch: n*(n-1)/2.
     wilcoxon / wilcoxon_f32 (data, zero, alternative, method, continuity, scratch): Signed-rank statistic and p-value; scratch: n for asymptotic, more for exact.
+
+=head1 NATIVE LIBRARY
+
+Set RICEMATH_STATS_LIB to a shared library file to select it directly.
+A missing override raises LibraryNotFound without a fallback search.
+Otherwise, the loader checks Alien::RiceMath, installed distribution share
+folders, FFI::CheckLib, system library paths, and the repository release folder.
+The Alien and CheckLib modules are optional.
+Linux uses .so files. macOS uses .dylib files. Windows uses .dll files.
+Get prebuilt archives from
+L<https://github.com/ricemath/ricemath-descriptive-stats/releases>.
 
 =head1 ERRORS
 

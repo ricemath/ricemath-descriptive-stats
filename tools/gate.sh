@@ -457,6 +457,37 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball smoke test"
+python3 - <<'PYTHON'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+root = Path.cwd()
+names = ("libricemath_descriptive_stats_capi.so", "libricemath_descriptive_stats_capi.dylib",
+         "ricemath_descriptive_stats_capi.dll", "libricemath_descriptive_stats_capi.dll")
+library = next(path for name in names if (path := root / "target/release" / name).is_file())
+env = dict(os.environ, RICEMATH_STATS_LIB=str(library))
+for key in list(env):
+    if key.startswith("RICEMATH_") and key.endswith("_RESULTS"):
+        del env[key]
+with tempfile.TemporaryDirectory(prefix="stats-cpan-", dir="/tmp") as build_dir, \
+        tempfile.TemporaryDirectory(prefix="stats-cpan-test-", dir="/tmp") as test_dir:
+    build = Path(build_dir) / "perl"
+    shutil.copytree(root / "perl", build)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=build, env=env, check=True, timeout=55)
+    archive = build / "Math-RiceMath-Stats-v0.1.1.tar.gz"
+    with tarfile.open(archive) as package:
+        package.extractall(test_dir, filter="data")
+    unpacked = Path(test_dir) / "Math-RiceMath-Stats-v0.1.1"
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=unpacked, env=env, check=True, timeout=55)
+PYTHON
+
 matlab_start=$SECONDS
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

@@ -11,6 +11,9 @@ use FindBin    qw($RealBin);
 use Test2::V0;
 
 # Run each perl block of docs/perl.md and compare its output with the text block after it.
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' );
+
 sub read_text {
     my ($path) = @_;
     open my $file, '<', $path or croak "Cannot open $path: $!";
