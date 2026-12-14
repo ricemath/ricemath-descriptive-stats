@@ -1,3 +1,5 @@
 I will inspect the retained CPAN workflow test failure and the repository gate instructions.
 The reported finding appears to be Perl formatting in `perl/t/00-dist.t`.
 I will verify the exact source, apply only the scoped formatting correction, and run Perl checks plus the gate.
+The focused `perl/t/00-dist.t` test passed all 36 assertions, including tag-only upload gating.
+The first perltidy diff showed the entire test file had formatting drift; I applied configured perltidy to that file and will validate the Perl lint/test steps next.
