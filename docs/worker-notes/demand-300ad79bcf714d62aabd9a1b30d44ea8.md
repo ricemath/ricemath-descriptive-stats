@@ -15,3 +15,4 @@ The gate stopped in staticcheck because its default cache is read-only. Rerun th
 The gate rerun is using the writable target/cache directory. Prior build products are retained, so the repeat should reuse completed Rust builds.
 The rerun has passed the early gate checks and is replaying the cached Rust tests successfully. Continue through the Go cache check and remaining bindings.
 The rerun reached Go staticcheck again after all repeated Rust checks passed. Waiting to confirm the writable-cache workaround and finish the remaining gate stages.
+The writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. The gate is running Go race tests and benchmarks next.
