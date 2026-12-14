@@ -25,3 +25,4 @@ Python binding lint/build passed; package tests passed (144 passed, 2 skipped), 
 Wheel checks passed (15 tests); Perl discovery failed because the find wrapper altered NUL-separated output. Use system find for read-only file enumeration, alongside the archive and cache adjustments, and rerun gate.
 Gate rerun with intact archive and NUL streams remains green through Rust, Go, C, WebAssembly, and npm; finishing Python before Perl checks.
 Perl lint, 15,653 tests, and standalone package smoke tests passed; MATLAB generation, style, lint, and metrics passed. Gate is checking its gateway.
+MATLAB/Octave tests completed with zero failures; gate has reached the Excel XLL cross-build checks.
