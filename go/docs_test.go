@@ -97,16 +97,6 @@ func docsExampleParts(t *testing.T) (code, output string) {
 	return code, strings.TrimSuffix(output, "\n")
 }
 
-// docsFenced returns the body of the first fenced block with the given tag.
-func docsFenced(doc, tag string) (string, bool) {
-	_, after, ok := strings.Cut(doc, "```"+tag+"\n")
-	if !ok {
-		return "", false
-	}
-	body, _, closed := strings.Cut(after, "```\n")
-	return body, closed
-}
-
 // docsLineDiff names the first line where got and want differ.
 func docsLineDiff(file, got, want string) string {
 	gotLines, wantLines := strings.Split(got, "\n"), strings.Split(want, "\n")
