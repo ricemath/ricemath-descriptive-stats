@@ -24,20 +24,22 @@ function sameLines(actual: string, expected: string, label: string): void {
   }
 }
 
-await test("Given the guide, when read, then required sections and owner steps exist", async (): Promise<void> => {
+await test("Given the guide, when read, then required user sections and installation steps exist", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), section);
   }
-  assert.match(document, /Owner steps/);
+  assert.match(document, /CustomFunctionsRuntime 1.1/);
   assert.ok(!document.includes("TODO"));
 });
 
@@ -78,7 +80,7 @@ await test("Given functions.json, when indexed, then every Excel id appears once
     functions: { id: string }[];
   };
   const document = await readFile(documentUrl, "utf8");
-  const ids = [...document.matchAll(/^\| `STATS\.([A-Z_]+)` \|/gm)].map(
+  const ids = [...document.matchAll(/^\| `STATS\.([A-Z_]+)` \[details\]\(#[a-z_]+\) \|/gm)].map(
     (match: RegExpExecArray): string => match[1] ?? "",
   );
   assert.deepEqual(
@@ -89,5 +91,5 @@ await test("Given functions.json, when indexed, then every Excel id appears once
 
 await test("Given the README, when read, then the Excel binding link appears once", async (): Promise<void> => {
   const readme = await readFile(new URL("../../README.md", import.meta.url), "utf8");
-  assert.equal(readme.split("- [Excel add-in](docs/excel.md)\n").length, 2);
+  assert.equal([...readme.matchAll(/\]\(docs\/excel\.md\)/g)].length, 1);
 });
