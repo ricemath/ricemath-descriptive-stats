@@ -27,3 +27,5 @@ Gate rerun with intact archive and NUL streams remains green through Rust, Go, C
 Perl lint, 15,653 tests, and standalone package smoke tests passed; MATLAB generation, style, lint, and metrics passed. Gate is checking its gateway.
 MATLAB/Octave tests completed with zero failures; gate has reached the Excel XLL cross-build checks.
 - 2026-12-14T21:25:34Z launcher: no commit for 60 s; 1158 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-4cf27e5c4b474dd1b9dcebae8db3ce7a.md, perl/Changes, perl/LICENSE, perl/MANIFEST, perl/Makefile.PL, perl/README.md, perl/lib/Math/RiceMath/Stats.pm, perl/lib/Math/RiceMath/Stats/FFI.pm, perl/t/00-dist.t, perl/t/01-smoke.t.
+Excel XLL cross-build passed; static analysis is still running. The code change remains limited to the batch test replay helper.
+XLL static analysis passed; the final Wine harness failed because /run/user/1000 is read-only. Verify the harness with XDG_RUNTIME_DIR under /tmp before the final full gate.
