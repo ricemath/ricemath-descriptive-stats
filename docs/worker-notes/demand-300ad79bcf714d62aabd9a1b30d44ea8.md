@@ -5,3 +5,4 @@ Reproduced the failure: the assertion counted zero relative links; README has on
 The focused Node assertion now passes and git diff --check is clean. The full gate has passed prerequisite, package, page, fixture, and spec checks and is building the Rust checks.
 Excel TypeScript checking passes. The gate has passed Rust clippy and lint standard v1 and is progressing through C checks; no further source changes are needed so far.
 C, JavaScript, Python, and shell lint checks pass. The gate is now compiling and running the Rust tests; the change remains limited to the URL assertion and this required work record.
+The gate is still compiling the Rust integration tests with two build jobs; no failures have appeared. Waiting for the build before running the complete Excel documentation suite against its WebAssembly artifact.
