@@ -62,7 +62,7 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
                  when Less => Greater, when Greater => Less, when Two_Sided => Two_Sided);
                C : constant Result := Fisher_Exact ([1, 5, 8, 2], Opposite);
                Empty : constant Result := Fisher_Exact ([0, 0, 0, 0], Alt);
-               Equal : constant Result := Fisher_Exact ([3, 3, 3, 3], Alt);
+               Equal : constant Result := Fisher_Exact ([3, 3, 3, 3], Two_Sided);
             begin
                pragma Assert (A.Fault.Kind = Ok and B.Fault.Kind = Ok and C.Fault.Kind = Ok);
                Near (A.Statistic, B.Statistic); Near (A.P_Value, B.P_Value);

@@ -16,6 +16,7 @@ is
    is (if Up
        then ((H.R1 - T) * (H.C1 - T)) / ((T + 1.0) * (H.R2 - (H.C1 - T) + 1.0))
        else (T * (H.R2 - (H.C1 - T))) / ((H.R1 - T + 1.0) * (H.C1 - T + 1.0)));
+   function Check_Table (Cells : Table) return Error;
    function Check_Table (Cells : Table) return Error is
       Total : Interfaces.Unsigned_64 := 0;
    begin
@@ -31,16 +32,17 @@ is
          else (Kind => Ok));
    end Check_Table;
    function Fisher_Exact (Cells : Table; Alt : Alternative) return Result is
-      E                                                           :
-        constant Error := Check_Table (Cells);
-      A, B, C, D, N, Low, High, Mode, Observed, T, Weight, Cutoff : Real;
-      H                                                           :
-        Hypergeometric;
-      Total, Selected                                             : Sum;
-      Cutoff_C64                                                  :
-        constant Long_Float := 1.0 + 1.0E-7;
-      Minimum                                                     :
-        constant Real := Real'Scaling (1.0, Real'Machine_Emin - 1);
+      E                                            : constant Error :=
+        Check_Table (Cells);
+      A, B, C, D, N                                : Real;
+      Low, High, Mode, Observed, T, Weight, Cutoff : Real;
+      H                                            : Hypergeometric;
+      Total, Selected                              : Sum;
+      Cutoff_C64                                   : constant Long_Float :=
+        1.0 + 1.0E-7;
+      Minimum                                      : constant Real :=
+        Real'Scaling (1.0, Real'Machine_Emin - 1);
+      procedure Accumulate (Position, W : Real);
       procedure Accumulate (Position, W : Real) is
       begin
          Add (Total, W);
