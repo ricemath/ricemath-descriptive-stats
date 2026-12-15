@@ -3,3 +3,4 @@ I will inspect the repository guidance and retained formatting failure first.
 I will correct the POD test formatting and run focused Perl checks.
 I will run tools/gate.sh and record the final result without changing executable library code.
 Confirmed the retained failure: perltidy changes alignment and wrapping in t/22-pod.t. Applied the configured formatter and started focused lint and POD tests.
+Focused t/22-pod.t passed all 85 assertions (native execution initially skipped before the C build); perlcritic and perltidy checks passed. Full gate has passed prerequisite checks and Rust lint and is building the C library.
