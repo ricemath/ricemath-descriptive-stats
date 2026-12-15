@@ -11,3 +11,4 @@ Focused document tests and all nine existing README checks passed. The gate comp
 AVX2 and emulated ARM64 NEON lint and batch tests passed. The gate is compiling no_std tests; I will repeat timings without concurrent builds after it ends.
 Gate no_std tests are passing, including the new documentation tests. Waiting for the remaining cross-language gate checks before the final timing run.
 Gate reached Go lint after passing Rust, SIMD, NEON, no_std and microcontroller checks, then staticcheck failed on a read-only cache. Will rerun with XDG_CACHE_HOME under target; no gate change is needed.
+Repeated the benchmark without concurrent builds and replaced all table values with that run. Documented the modest f32 Pearson gain and f64 Pearson slowdown; focused tests passed again. Gate rerun uses a writable XDG cache.

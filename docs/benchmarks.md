@@ -32,27 +32,28 @@ These are elapsed times on a shared processor. Scheduling and clock speed affect
 
 | Function | Type | Rows | Scalar loop (ms) | Scalar batch (ms) | SIMD batch (ms) |
 |---|---|---:|---:|---:|---:|
-| `mean_batch` | f32 | 64 | 0.014716 | 0.014569 | 0.005668 |
-| `weighted_mean_batch` | f32 | 64 | 0.026181 | 0.029803 | 0.017055 |
-| `pearson_batch` | f32 | 64 | 0.040804 | 0.037244 | 0.032849 |
-| `mean_batch` | f32 | 1000 | 0.215364 | 0.224398 | 0.075971 |
-| `weighted_mean_batch` | f32 | 1000 | 0.395292 | 0.358709 | 0.243496 |
-| `pearson_batch` | f32 | 1000 | 0.514492 | 0.542087 | 0.392914 |
-| `mean_batch` | f32 | 100000 | 12.873206 | 15.291777 | 6.924587 |
-| `weighted_mean_batch` | f32 | 100000 | 33.211255 | 34.169389 | 20.373740 |
-| `pearson_batch` | f32 | 100000 | 57.435880 | 45.536299 | 46.192745 |
-| `mean_batch` | f64 | 64 | 0.016341 | 0.011383 | 0.005270 |
-| `weighted_mean_batch` | f64 | 64 | 0.015237 | 0.016797 | 0.010380 |
-| `pearson_batch` | f64 | 64 | 0.027936 | 0.042769 | 0.031082 |
-| `mean_batch` | f64 | 1000 | 0.135853 | 0.171322 | 0.096293 |
-| `weighted_mean_batch` | f64 | 1000 | 0.262834 | 0.284015 | 0.200873 |
-| `pearson_batch` | f64 | 1000 | 0.535373 | 0.552777 | 0.460711 |
-| `mean_batch` | f64 | 100000 | 18.924427 | 18.116470 | 9.840545 |
-| `weighted_mean_batch` | f64 | 100000 | 32.456384 | 35.020436 | 22.889779 |
-| `pearson_batch` | f64 | 100000 | 50.316426 | 53.936403 | 44.832067 |
+| `mean_batch` | f32 | 64 | 0.012105 | 0.010184 | 0.003543 |
+| `weighted_mean_batch` | f32 | 64 | 0.018311 | 0.017687 | 0.012677 |
+| `pearson_batch` | f32 | 64 | 0.031760 | 0.026625 | 0.019170 |
+| `mean_batch` | f32 | 1000 | 0.163806 | 0.139621 | 0.066891 |
+| `weighted_mean_batch` | f32 | 1000 | 0.257902 | 0.333800 | 0.203428 |
+| `pearson_batch` | f32 | 1000 | 0.505084 | 0.512488 | 0.411224 |
+| `mean_batch` | f32 | 100000 | 18.504262 | 17.558664 | 7.498495 |
+| `weighted_mean_batch` | f32 | 100000 | 32.992780 | 33.600581 | 23.525068 |
+| `pearson_batch` | f32 | 100000 | 51.901282 | 52.002131 | 49.050653 |
+| `mean_batch` | f64 | 64 | 0.011456 | 0.011187 | 0.006146 |
+| `weighted_mean_batch` | f64 | 64 | 0.021015 | 0.021322 | 0.013721 |
+| `pearson_batch` | f64 | 64 | 0.033627 | 0.034281 | 0.028898 |
+| `mean_batch` | f64 | 1000 | 0.177432 | 0.172207 | 0.095251 |
+| `weighted_mean_batch` | f64 | 1000 | 0.333503 | 0.341420 | 0.216104 |
+| `pearson_batch` | f64 | 1000 | 0.561416 | 0.568153 | 0.457177 |
+| `mean_batch` | f64 | 100000 | 18.531740 | 17.789886 | 9.774645 |
+| `weighted_mean_batch` | f64 | 100000 | 33.694591 | 34.684002 | 22.610607 |
+| `pearson_batch` | f64 | 100000 | 45.854308 | 50.136810 | 47.742050 |
 
 SIMD does not give the same gain for every function or size.
-Here, f32 Pearson at 100,000 rows is slightly slower than the scalar batch.
-At 64 rows, f64 Pearson is slower than the scalar loop.
-The mean gains are larger. Do not assume the vector width is the speed gain.
+The mean gains are larger than the Pearson gains in this run.
+At 100,000 rows, f32 Pearson gains only about 6% over the scalar loop.
+At that size, f64 Pearson is about 4% slower than the scalar loop.
+Do not assume the vector width is the speed gain.
 Measure your own row lengths and data. These inputs do not cover error fallbacks.
