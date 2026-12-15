@@ -1,3 +1,4 @@
+with Ada.Containers.Generic_Sort;
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Descriptive_Stats.Float_Ops;
@@ -12,23 +13,6 @@ is
    type Sum is record
       S, C : Real := 0.0;
    end record;
-   procedure Add (S : in out Sum; X : Real);
-   function Bounded (R : Real) return Result;
-   function Check_Data
-     (Name : String; X : Vector; Minimum : Positive) return Error;
-   function Check_Pair (X, Y : Vector) return Error;
-   function Center (X : Vector) return Real;
-   function Check_Scratch (N, Room : Natural) return Error;
-   procedure Pair_Sort (X, Y : in out Vector);
-   function Rank_Of (Sorted : Vector; V : Real) return Real;
-   function Pair_Count (N : Natural) return Result;
-   function Ratio (Numerator, FX, FY : Real) return Result;
-   function Tied (X, Y : Vector; Joint : Boolean) return Real;
-   function Inversions (X, Buffer : in out Vector) return Real;
-   function Log_Gamma (Z : Long_Float) return Long_Float;
-   function Beta_Lower (A, B, X : Long_Float) return Long_Float;
-   function Test_Tail
-     (R : Result; N : Natural; Alt : Alternative) return Result;
    procedure Add (S : in out Sum; X : Real) is
       T : constant Real := S.S + X;
    begin
@@ -135,8 +119,6 @@ is
       is (X (X'First + I) < X (X'First + J)
           or else (X (X'First + I) = X (X'First + J)
                    and then Y (Y'First + I) < Y (Y'First + J)));
-      procedure Swap (I, J : Natural);
-      procedure Sift (Start, Last : Natural);
       procedure Swap (I, J : Natural) is
          A : constant Real := X (X'First + I);
          B : constant Real := Y (Y'First + I);
@@ -146,31 +128,12 @@ is
          Y (Y'First + I) := Y (Y'First + J);
          Y (Y'First + J) := B;
       end Swap;
-      procedure Sift (Start, Last : Natural) is
-         Root  : Natural := Start;
-         Child : Natural;
-      begin
-         while Root < Last / 2 loop
-            Child := 2 * Root + 1;
-            if Child + 1 < Last and then Less_At (Child, Child + 1) then
-               Child := Child + 1;
-            end if;
-            exit when not Less_At (Root, Child);
-            Swap (Root, Child);
-            Root := Child;
-         end loop;
-      end Sift;
+      procedure Sort is new Ada.Containers.Generic_Sort
+        (Natural, Less_At, Swap);
    begin
-      for Root in reverse 0 .. N / 2 - 1 loop
-         Sift (Root, N);
-      end loop;
-      for Last in reverse 1 .. N - 1 loop
-         Swap (0, Last);
-         Sift (0, Last);
-      end loop;
+      Sort (0, N - 1);
    end Pair_Sort;
    function Rank_Of (Sorted : Vector; V : Real) return Real is
-      function Partition (Upper : Boolean) return Natural;
       function Partition (Upper : Boolean) return Natural is
          L : Natural := 0;
          H : Natural := Sorted'Length;
