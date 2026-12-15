@@ -8,3 +8,5 @@ The C library is now built. Re-ran t/22-pod.t with RICEMATH_STATS_LIB set: all 8
 The full gate passed workspace tests and is running the no_std test suite. No additional source changes are needed for the retained formatting finding.
 The gate stopped in Go staticcheck because its default cache is read-only. Rust tests, no_std checks and documentation passed. Re-running the unchanged gate with XDG_CACHE_HOME under /tmp.
 The gate rerun continues with a writable cache; waiting for completion and the Perl tarball checks.
+The gate rerun continues with a writable cache; waiting for completion and the Perl tarball checks.
+The writable-cache rerun passed Go lint, race tests and cross builds, then stopped at the standalone Go copy: tar reported an invalid archive. Inspecting the gate command and tool resolution before retrying.
