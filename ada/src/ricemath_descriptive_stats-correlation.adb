@@ -13,6 +13,20 @@ is
    type Sum is record
       S, C : Real := 0.0;
    end record;
+   procedure Add (S : in out Sum; X : Real);
+   function Center (X : Vector) return Real;
+   procedure Pair_Sort (X, Y : in out Vector);
+   function Rank_Of (Sorted : Vector; V : Real) return Real;
+   procedure Ranks (Data : Vector; Sorted, Output : in out Vector);
+   function Tied (X, Y : Vector; Joint : Boolean) return Real;
+   function Inversions (X, Buffer : in out Vector) return Real;
+   function Log_Gamma (Z : Long_Float) return Long_Float;
+   function Beta_Lower (A, B, X : Long_Float) return Long_Float;
+   function Test_Tail
+     (R : Result; N : Natural; Alt : Alternative) return Result;
+   function Check_Pair
+     (X, Y : Vector; Room : Natural := Natural'Last; Pairs : Boolean := False)
+      return Result;
    procedure Add (S : in out Sum; X : Real) is
       T : constant Real := S.S + X;
    begin
@@ -114,6 +128,7 @@ is
       is (X (X'First + I) < X (X'First + J)
           or else (X (X'First + I) = X (X'First + J)
                    and then Y (Y'First + I) < Y (Y'First + J)));
+      procedure Swap (I, J : Natural);
       procedure Swap (I, J : Natural) is
          A : constant Real := X (X'First + I);
          B : constant Real := Y (Y'First + I);
@@ -129,6 +144,7 @@ is
       Sort (0, N - 1);
    end Pair_Sort;
    function Rank_Of (Sorted : Vector; V : Real) return Real is
+      function Partition (Upper : Boolean) return Natural;
       function Partition (Upper : Boolean) return Natural is
          L : Natural := 0;
          H : Natural := Sorted'Length;
@@ -307,76 +323,4 @@ is
       type Numerators is array (1 .. 2) of Long_Float;
    begin
       for K in 1 .. 10_000 loop
-         M := Long_Float (K);
-         Twice := 2.0 * M;
-         Even := M * (B - M) * X / ((A + Twice - 1.0) * (A + Twice));
-         Odd := -(A + M) * (A + B + M) * X / ((A + Twice) * (A + Twice + 1.0));
-         for V of Numerators'[Even, Odd] loop
-            D := 1.0 / Protect (1.0 + V * D);
-            C := Protect (1.0 + V / C);
-            H := H * (D * C);
-         end loop;
-         if abs (D * C - 1.0) <= 4.0 * Long_Float'Model_Epsilon then
-            L :=
-              Log_Gamma (A + B)
-              - Log_Gamma (A)
-              - Log_Gamma (B)
-              + A * Math64.Log (X)
-              + B * Math64.Log (1.0 - X);
-            return Math64.Exp (L) * H / A;
-         end if;
-      end loop;
-      return Long_Float (Ops.NaN);
-   end Beta_Lower;
-   function Test_Tail
-     (R : Result; N : Natural; Alt : Alternative) return Result
-   is
-      R64    : constant Long_Float := Long_Float (R.Statistic);
-      A      : constant Long_Float := (Long_Float (N) - 2.0) * 0.5;
-      W      : constant Long_Float := (1.0 - R64) * (1.0 + R64);
-      Two, P : Long_Float;
-   begin
-      if R.Fault.Kind /= Ok then
-         return R;
-      end if;
-      Two :=
-        (if W = 0.0
-         then 0.0
-         elsif R64 = 0.0
-         then 1.0
-         elsif W > A / (A + 0.5)
-         then 1.0 - Beta_Lower (0.5, A, R64 * R64)
-         else Beta_Lower (A, 0.5, W));
-      if Two /= Two then
-         return Fail (No_Value_Error ("incomplete beta did not converge"));
-      end if;
-      P :=
-        (if Alt = Two_Sided
-         then Two
-         elsif (Alt = Greater and R64 < 0.0) or (Alt = Less and R64 > 0.0)
-         then 1.0 - Two * 0.5
-         else Two * 0.5);
-      return
-        (Fault     => R.Fault,
-         Statistic => R.Statistic,
-         P_Value   => Real (Long_Float'Min (1.0, Long_Float'Max (0.0, P))));
-   end Test_Tail;
-   function Pearson_Test (X, Y : Vector; Alt : Alternative) return Result is
-      E : constant Error := Check_Data ("x", X, 3);
-   begin
-      if E.Kind /= Ok then
-         return Fail (E);
-      end if;
-      return Test_Tail (Pearson (X, Y), X'Length, Alt);
-   end Pearson_Test;
-   function Spearman_Test
-     (X, Y : Vector; Alt : Alternative; Scratch : in out Vector) return Result
-   is
-      E : constant Error := Check_Data ("x", X, 3);
-   begin
-      if E.Kind /= Ok then
-         return Fail (E);
-      end if;
-      return Test_Tail (Spearman (X, Y, Scratch), X'Length, Alt);
-   end Spearman_Test;
-end Ricemath_Descriptive_Stats.Correlation;
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 2512 bytes)
