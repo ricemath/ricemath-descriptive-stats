@@ -3,12 +3,7 @@
 //! that is short, not finite, or has an odd result runs the scalar function lane by lane.
 //! Each kernel is one `target_feature` function: the caller checks the processor.
 
-use core::arch::x86_64::{
-    __m256, __m256d, _CMP_GE_OQ, _mm256_add_pd, _mm256_add_ps, _mm256_andnot_pd, _mm256_andnot_ps,
-    _mm256_blendv_pd, _mm256_blendv_ps, _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd, _mm256_div_ps,
-    _mm256_loadu_pd, _mm256_loadu_ps, _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps,
-    _mm256_storeu_pd, _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
-};
+use core::arch::x86_64 as a;
 
 use crate::error::Error;
 use crate::float::Float;
@@ -16,8 +11,8 @@ use crate::support::count_of;
 use crate::{correlation, moments};
 
 macro_rules! avx2_kernels {
-    ($t:ident, $v:ty, $n:literal, $add:ident, $sub:ident, $mul:ident, $div:ident,
-     $set1:ident, $load:ident, $store:ident, $andnot:ident, $cmp:ident, $blend:ident) => {
+    ($t:ident, $v:ty, $n:literal, $add:path, $sub:path, $mul:path, $div:path,
+     $set1:path, $load:path, $store:path, $andnot:path, $cmp:expr, $blend:path) => {
         use super::*;
 
         /// Value `j` of each of the `$n` rows.
@@ -57,7 +52,7 @@ macro_rules! avx2_kernels {
             fn add(&mut self, x: $v) {
                 let t = $add(self.s, x);
                 let sign = $set1(-0.0);
-                let ge = $cmp::<_CMP_GE_OQ>($andnot(sign, self.s), $andnot(sign, x));
+                let ge = ($cmp)($andnot(sign, self.s), $andnot(sign, x));
                 let big = $add(self.c, $add($sub(self.s, t), x));
                 let small = $add(self.c, $add($sub(x, t), self.s));
                 self.c = $blend(small, big, ge);
@@ -215,16 +210,16 @@ macro_rules! avx2_kernels {
 
 pub(super) mod f64k {
     avx2_kernels! {
-        f64, __m256d, 4, _mm256_add_pd, _mm256_sub_pd, _mm256_mul_pd, _mm256_div_pd,
-        _mm256_set1_pd, _mm256_loadu_pd, _mm256_storeu_pd, _mm256_andnot_pd, _mm256_cmp_pd,
-        _mm256_blendv_pd
+        f64, a::__m256d, 4, a::_mm256_add_pd, a::_mm256_sub_pd, a::_mm256_mul_pd, a::_mm256_div_pd,
+        a::_mm256_set1_pd, a::_mm256_loadu_pd, a::_mm256_storeu_pd, a::_mm256_andnot_pd,
+        a::_mm256_cmp_pd::<{ a::_CMP_GE_OQ }>, a::_mm256_blendv_pd
     }
 }
 
 pub(super) mod f32k {
     avx2_kernels! {
-        f32, __m256, 8, _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps,
-        _mm256_set1_ps, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_andnot_ps, _mm256_cmp_ps,
-        _mm256_blendv_ps
+        f32, a::__m256, 8, a::_mm256_add_ps, a::_mm256_sub_ps, a::_mm256_mul_ps, a::_mm256_div_ps,
+        a::_mm256_set1_ps, a::_mm256_loadu_ps, a::_mm256_storeu_ps, a::_mm256_andnot_ps,
+        a::_mm256_cmp_ps::<{ a::_CMP_GE_OQ }>, a::_mm256_blendv_ps
     }
 }
