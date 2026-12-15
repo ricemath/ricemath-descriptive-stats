@@ -19,3 +19,4 @@ The writable cache resolved staticcheck: Go lint reports zero issues. The gate i
 Go race tests and benchmark checks passed. Waiting for the platform cross builds and remaining binding checks; the final document tests are already green.
 The second gate passed Go lint, race tests and cross builds, then failed extracting git archive for the standalone Go check. Diagnosing the read-only Git archive stream without changing project files or Git metadata.
 Confirmed the injected Git wrapper corrupts git archive output; /usr/bin/git makes a valid archive. Rerunning the unchanged gate with read-only system Git selected through a shell function, plus the writable cache.
+Final gate rerun is active with the two environment fixes. Benchmark code, measured table, README instructions, and regression tests are complete.
