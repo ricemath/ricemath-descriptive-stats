@@ -6,7 +6,7 @@ with Fixture_Reader; use Fixture_Reader;
 with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
 with Ricemath_Descriptive_Stats.Correlation;
 
-procedure Check_Correlation is
+procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and file input.
    generic
       type Real is digits <>;
    procedure Check (Suffix : String);
