@@ -1,13 +1,14 @@
---  Float helpers of the Rust Float trait, built on the Ada elementary functions.
---  No libm source is ported. Erfc and ln_gamma are not here: Ada has no such function.
+--  Float helpers of the Rust Float trait.
+--  They use the Ada elementary functions. No libm source is ported.
+--  Erfc and ln_gamma are not here: Ada has no such function.
 
 generic
    type Real is digits <>;
 package Ricemath_Descriptive_Stats.Float_Ops
   with SPARK_Mode => Off  --  Real arithmetic: the proof tools do not model it.
 is
-   NaN      : constant Real := Real'Base'Last * 0.0 / 0.0 with Warnings => Off;
-   Infinity : constant Real := Real'Last * 2.0 with Warnings => Off;
+   function NaN return Real;
+   function Infinity return Real;
 
    function From_F64 (V : Long_Float) return Real
    is (Real (V));

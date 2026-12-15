@@ -211,7 +211,7 @@ procedure Run_Tests is
       use Ops;
    begin
       Assert (Abs_Of (-2.5) = 2.5, "abs");
-      Assert (Min (Ops.NaN, 3.0) = 3.0, "min with NaN");
+      Assert (Min (NaN, 3.0) = 3.0, "min with NaN");
       Assert (Max (1.0, 2.0) = 2.0, "max");
       Assert (Floor (-1.5) = -2.0, "floor");
       Assert (Mul_Add (2.0, 3.0, 1.0) = 7.0, "mul_add");
@@ -220,7 +220,7 @@ procedure Run_Tests is
       Assert (abs (Ln (10.0) - 2.302_585_092_994_046) < 1.0e-15, "ln");
       Assert (Ln (0.0) < 0.0 and then not Is_Finite (Ln (0.0)), "ln 0");
       Assert (Total_Cmp (-0.0, 0.0) = -1, "total order zeros");
-      Assert (Total_Cmp (1.0, Ops.NaN) = -1, "total order NaN");
+      Assert (Total_Cmp (1.0, NaN) = -1, "total order NaN");
       Assert (Ops32.Floor (2.5) = 2.0 and then Ops32.Sqrt (4.0) = 2.0, "Float");
    end Run_Test;
 

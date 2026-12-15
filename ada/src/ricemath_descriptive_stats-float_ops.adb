@@ -5,6 +5,11 @@ package body Ricemath_Descriptive_Stats.Float_Ops
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
+   Zero : Real := 0.0 with Volatile;  --  keeps the division at run time
+
+   function NaN return Real is (Zero / Zero);
+   function Infinity return Real is (1.0 / Zero);
+
    function Abs_Of (X : Real) return Real is
    begin
       if X < 0.0 or else (X = 0.0 and then Real'Copy_Sign (1.0, X) < 0.0) then
