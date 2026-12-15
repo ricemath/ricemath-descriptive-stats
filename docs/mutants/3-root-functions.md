@@ -64,11 +64,22 @@ Extra test: `tests/mutants_3_root_functions.rs` checks the tie correction of `y`
 (`pairs - n2`, line 308). The run caught the mutant 308:39 `-` to `/` already; the test pins it with a
 small case derived from the definition and fails on that mutant (applied by hand).
 
+## State of the four modules of the continuation
+
+The counts are from the run at commit 290b214. No newer mutant run is recorded here.
+
+| Module | Caught | Missed | Timeout | Unviable | Not tested |
+|---|---|---|---|---|---|
+| src/correlation.rs | 200 | 11 | 0 | 22 | 96 of 329 (the end of the file, in file order) |
+| src/fisher.rs | 0 | 0 | 0 | 0 | all |
+| src/mann_whitney.rs | 0 | 0 | 0 | 0 | all |
+| src/wilcoxon.rs | 0 | 0 | 0 | 0 | all |
+
 ## Remaining work
 
-Continuation (2026-12-15): no new mutant has been tested yet. The source has changed since commit 290b214,
-so src/correlation.rs is run again in full. Requests to the keeper (`cargo-mutants`): first
-src/correlation.rs, src/mann_whitney.rs and src/wilcoxon.rs (576 mutants), then src/fisher.rs (477).
+Continuation (2026-12-15): the source has changed since commit 290b214, so src/correlation.rs is run
+again in full. The keeper (`cargo-mutants`) gets one request at a time: src/correlation.rs first, then
+src/fisher.rs, src/mann_whitney.rs and src/wilcoxon.rs.
 
 Run the command above with `--re` or `--shard` over the 1236 untested mutants (the rest of
 src/correlation.rs and the other eight modules), and give each missed mutant a reason or a killing test.
