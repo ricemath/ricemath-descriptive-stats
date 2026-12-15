@@ -5,6 +5,7 @@ with Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Check_Correlation;
 with Check_Fisher;
+with Check_Order;
 with Ricemath_Descriptive_Stats.Float_Ops;
 
 procedure Check_Helpers is
@@ -114,5 +115,6 @@ begin
    Check_Floats;
    Check_Correlation;
    Check_Fisher;
+   Check_Order;
    Ada.Text_IO.Put_Line ("Ada reader, replay, and float checks passed");
 end Check_Helpers;

@@ -83,14 +83,15 @@ procedure Check_Order is
          X : constant Vector := [4.5, -2.0, 7.25, 0.5, 3.0, 3.0];
          D : Vector := X;
          M : constant Result := Median (D);
-         Moved : Vector := [for V of X => 10.0 + 4.0 * V];
+         Moved : constant Vector := [for V of X => 10.0 + 4.0 * V];
          Reversed : Vector := [for I in X'Range => X (X'Last - I + 1)];
          A, B : Vector (1 .. 6);
          Work : Positions (1 .. 6);
          E : Error;
          Total : Real := 0.0;
       begin
-         pragma Assert (Median (Moved).Value = 10.0 + 4.0 * M.Value);
+         D := Moved;
+         pragma Assert (Median (D).Value = 10.0 + 4.0 * M.Value);
          pragma Assert (Median (Reversed).Value = M.Value);
          Rank (X, Average, Work, A, E); pragma Assert (E.Kind = Ok);
          Rank (Moved, Average, Work, B, E); pragma Assert (E.Kind = Ok and A = B);
@@ -140,6 +141,20 @@ procedure Check_Order is
       end Edges;
    begin
       Replay; Properties; Edges;
+      pragma Assert (Support.Center ([1.0, 3.0]) = 2.0);
+      pragma Assert (Support.Center ([1.0E8, 1.0, -1.0E8]) = Real (1.0 / 3.0));
+      pragma Assert (Support.Finite_Value (Real (Parse ("inf").Value)).Fault.Kind = No_Value);
+      pragma Assert (Support.Finite_Value (3.0).Value = 3.0);
+      declare
+         Data : Vector (Positive'Last - 1 .. Positive'Last) := [2.0, 1.0];
+         Work : Positions (Positive'Last - 1 .. Positive'Last);
+         Output : Vector (Positive'Last - 1 .. Positive'Last);
+         E : Error;
+      begin
+         Rank (Data, Ordinal, Work, Output, E);
+         pragma Assert (E.Kind = Ok and Work = [1, 0] and Output = [2.0, 1.0]);
+         pragma Assert (Median (Data).Value = 1.5);
+      end;
    end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);

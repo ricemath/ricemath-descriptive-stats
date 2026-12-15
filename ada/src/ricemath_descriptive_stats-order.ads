@@ -1,4 +1,5 @@
 with Ricemath_Descriptive_Stats.Numerics;
+
 generic
    type Real is digits <>;
 package Ricemath_Descriptive_Stats.Order with
@@ -18,7 +19,10 @@ is
    --  Equal values tie, in input order. Work holds zero-based positions.
    --  Checks data (nonempty), Work ("order"), then Out_Data ("out").
    --  Short buffers are invalid. Only the first n slots are written.
-   procedure Rank (Data : Vector; Method : Tie_Method;
-                   Work : in out Positions; Out_Data : in out Vector;
-                   Fault : out Error);
+   procedure Rank
+     (Data     : Vector;
+      Method   : Tie_Method;
+      Work     : in out Positions;
+      Out_Data : in out Vector;
+      Fault    : out Error);
 end Ricemath_Descriptive_Stats.Order;

@@ -1,4 +1,5 @@
 --  Shared data checks and numerical parts for order and moments.
+
 generic
    type Real is digits <>;
 package Ricemath_Descriptive_Stats.Numerics with
