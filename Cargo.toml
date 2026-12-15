@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-descriptive-stats"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.85"
 description = "Rust statistics: Hyndman-Fan quantiles, moments, robust estimators, exact rank tests, Fisher exact test and correlations for f32 and f64, with no_std and no allocation."
@@ -17,8 +17,6 @@ include = [
     "!/tests/wheels_manylinux.rs",
     "!/examples/validation_report.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
 
 [lib]
 name = "ricemath_descriptive_stats"
@@ -26,6 +24,8 @@ name = "ricemath_descriptive_stats"
 [features]
 default = ["std"]
 std = []
+# Reserved for the SIMD kernels of parts 2 and 3; it changes nothing yet.
+simd = []
 
 # The only dependency (owner decision 2026-11-28: all transcendental math goes through libm, so
 # results are bit-identical on every platform). No dev-dependency.

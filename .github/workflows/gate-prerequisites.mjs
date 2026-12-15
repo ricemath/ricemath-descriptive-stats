@@ -93,6 +93,28 @@ test('the gate requires the same tools and Rust targets', () => {
   assert.deepEqual(targetLine[1].trim().split(/\s+/), targets);
 });
 
+test('the setup installs every tool that the gate needs and the runner image lacks', () => {
+  const setup = readFileSync(join(repo, '.github/workflows/gate-setup.sh'), 'utf8');
+  // tool -> text that the setup must hold. Tools of the runner image are not listed.
+  const providers = {
+    'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', gofumpt: 'mvdan.cc/gofumpt@v',
+    goimports: 'x/tools/cmd/goimports@v', 'golangci-lint': 'golangci-lint/v2/cmd/golangci-lint@v',
+    mh_lint: 'miss_hit==', mh_metric: 'miss_hit==', mh_style: 'miss_hit==',
+    mkoctfile: 'liboctave-dev', octave: ' octave', perlcritic: 'libperl-critic-perl',
+    perltidy: 'perltidy', ruff: 'ruff==', staticcheck: 'staticcheck@v', tsc: 'typescript@',
+    maturin: 'maturin==',
+  };
+  for (const [tool, text] of Object.entries(providers)) {
+    assert.ok(setup.includes(text), `the setup does not install ${tool}`);
+  }
+  assert.ok(setup.includes('pytest=='), 'the setup does not install pytest');
+  for (const target of targets) {
+    assert.ok(setup.includes(target), `the setup does not add Rust target ${target}`);
+  }
+  assert.match(setup, /cargo fetch --locked\n/);
+  assert.match(setup, /cargo fetch --locked --manifest-path capi\/Cargo\.toml/);
+});
+
 test('named steps do not skip a missing tool or Rust target', () => {
   const source = readFileSync(gate, 'utf8');
   assert.doesNotMatch(source, /\bhave_go\b/);
@@ -100,7 +122,7 @@ test('named steps do not skip a missing tool or Rust target', () => {
   const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.ok(skipped.length > 0);
   for (const line of skipped) {
-    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|\$xll_why/);
+    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|\$xll_why|SKIPPED: (gprbuild|gnatformat|gnatcheck|gnatprove|aunit)"$/);
   }
   const race = source.slice(
     source.indexOf('step "Go: tests with the race detector'),
@@ -334,26 +356,25 @@ test('a failing cargo package fails the package step', () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test('the release workflow runs on v tags, gates first and publishes by trusted publishing', () => {
+test('the release workflow runs on v tags, gates first and publishes with the organization token', () => {
   const source = readFileSync(join(repo, '.github/workflows/release.yml'), 'utf8');
   assert.match(source, /^name: release$/m);
   assert.match(source, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
   assert.doesNotMatch(source, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.doesNotMatch(source, /secrets\./);
-  assert.equal(source.match(/id-token: write/g).length, 1);
+  assert.deepEqual(source.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.doesNotMatch(source, /id-token|crates-io-auth-action|has never run/);
   const publish = source.slice(source.indexOf('\n  publish-crate:\n'));
   const check = source.slice(source.indexOf('\n  check:\n'), source.indexOf('\n  publish-crate:\n'));
   assert.ok(check.length > 0 && publish.length > 0, 'jobs check and publish-crate must exist');
-  assert.match(publish, /id-token: write/);
+  assert.doesNotMatch(check, /secrets\./);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
   assert.match(check, /run: nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /run: cargo publish --dry-run --locked/);
   assert.match(publish, /id: exists/);
-  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
   assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   for (const line of source.split('\n').filter((text) => /^\s*-?\s*uses:/.test(text))) {
     assert.match(line, /@[0-9a-f]{40} # v\S+$/, line);
   }

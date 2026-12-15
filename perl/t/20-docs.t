@@ -10,6 +10,9 @@ use FindBin qw($RealBin);
 use Test2::V0;
 use Math::RiceMath::Stats ();
 
+plan skip_all => 'repository checkout required'
+    if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' );
+
 sub read_text {
     my ($path) = @_;
     open my $file, '<', $path or croak "Cannot open $path: $!";

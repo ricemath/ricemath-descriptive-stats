@@ -4,28 +4,70 @@ import contextlib
 import io
 import re
 import runpy
+import textwrap
 import tomllib
 from pathlib import Path
+
+import pyrmathstats
 
 PYTHON_DIR = Path(__file__).resolve().parents[1]
 MAX_DESCRIPTION = 120
 README = (PYTHON_DIR / "README.md").read_text(encoding="utf-8")
-FENCE = re.compile(r"```(\w+)\n(.*?)```", re.DOTALL)
+FENCE = re.compile(r"^[ ]*```(\w+)\n(.*?)^[ ]*```", re.DOTALL | re.MULTILINE)
+HEADINGS = [
+    "Install",
+    "Quick start",
+    "Functions",
+    "Errors",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+]
+FIELDS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 
 
-def test_example_runs_and_prints_the_documented_output(tmp_path: Path) -> None:
-    """Given the first python block, when run, then it prints the text block after it."""
-    blocks = FENCE.findall(README)
-    kinds = [kind for kind, _ in blocks]
-    first = kinds.index("python")
-    assert kinds[first + 1] == "text"
-    code, expected = blocks[first][1], blocks[first + 1][1]
+def blocks() -> list[tuple[str, str]]:
+    """Return each fenced block of the page as (language, dedented text)."""
+    return [(kind, textwrap.dedent(body)) for kind, body in FENCE.findall(README)]
+
+
+def run_block(code: str, tmp_path: Path) -> str:
+    """Run a python block and return what it prints."""
     script = tmp_path / "readme_example.py"
     script.write_text(code, encoding="utf-8")
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         runpy.run_path(str(script))
-    assert out.getvalue() == expected
+    return out.getvalue()
+
+
+def test_every_example_runs_and_prints_the_text_block_after_it(tmp_path: Path) -> None:
+    """Given each python block with a text block after it, when run, then it prints that text."""
+    found = blocks()
+    compared = 0
+    for index, (kind, code) in enumerate(found):
+        if kind != "python":
+            continue
+        printed = run_block(code, tmp_path)
+        if index + 1 < len(found) and found[index + 1][0] == "text":
+            assert printed == found[index + 1][1], code
+            compared += 1
+    assert compared >= 2 + 36 + 1
+
+
+def test_every_function_has_a_complete_section() -> None:
+    """Given the public functions, when the page is read, then each has a full section."""
+    public = [n for n in pyrmathstats.__all__ if callable(getattr(pyrmathstats, n))]
+    functions = sorted(n for n in public if not n.endswith("_f32") and n[0].islower())
+    assert len(functions) == 36
+    for name in functions:
+        match = re.search(rf"^### `{name}`\n(.*?)(?=^#{{1,3}} )", README, re.DOTALL | re.MULTILINE)
+        assert match, name
+        for field in FIELDS:
+            assert f"**{field}:**" in match[1], (name, field)
+        assert f"`stats.{name}_f32`" in match[1], name
+        assert f"[`{name}`](#{name})" in README, name
 
 
 def test_pyproject_uses_the_readme_file_and_has_the_urls() -> None:
@@ -40,25 +82,19 @@ def test_pyproject_uses_the_readme_file_and_has_the_urls() -> None:
 
 
 def test_every_link_is_absolute() -> None:
-    """Given the readme, when its links are read, then every target starts with https."""
+    """Given the readme, when its links are read, then each target is absolute or in-page."""
     targets = re.findall(r"\]\(([^)]*)\)", README)
     assert targets
-    assert all(target.startswith("https://") for target in targets)
+    anchors = set(re.findall(r"^### `(\w+)`", README, re.MULTILINE))
+    assert all(t[1:] in anchors for t in targets if t.startswith("#"))
+    assert all(target.startswith(("https://", "#")) for target in targets)
 
 
 def test_first_line_sections_and_install_command() -> None:
     """Given the readme, when read, then the title, the sections and the install text match."""
     assert README.splitlines()[0] == "# pyrmathstats"
     headings = re.findall(r"^## (.*)$", README, re.MULTILINE)
-    assert headings == [
-        "Install",
-        "Example",
-        "What you can calculate",
-        "Errors and number types",
-        "Accuracy",
-        "Rust core",
-        "Licence",
-    ]
+    assert headings == HEADINGS
     assert "pip install pyrmathstats" in README
 
 

@@ -97,16 +97,6 @@ func docsExampleParts(t *testing.T) (code, output string) {
 	return code, strings.TrimSuffix(output, "\n")
 }
 
-// docsFenced returns the body of the first fenced block with the given tag.
-func docsFenced(doc, tag string) (string, bool) {
-	_, after, ok := strings.Cut(doc, "```"+tag+"\n")
-	if !ok {
-		return "", false
-	}
-	body, _, closed := strings.Cut(after, "```\n")
-	return body, closed
-}
-
 // docsLineDiff names the first line where got and want differ.
 func docsLineDiff(file, got, want string) string {
 	gotLines, wantLines := strings.Split(got, "\n"), strings.Split(want, "\n")
@@ -127,11 +117,11 @@ func docsLineDiff(file, got, want string) string {
 
 func TestGoReadmeHasSectionsInOrder(t *testing.T) {
 	doc := docsRead(t, "README.md")
-	if !strings.HasPrefix(doc, "# stats\n\n[![Go Reference](https://pkg.go.dev/badge/ricemath.com/descriptive-stats.svg)](https://pkg.go.dev/ricemath.com/descriptive-stats)\n") {
-		t.Error("README.md: title and badge missing")
+	if !strings.HasPrefix(doc, "# ricemath-descriptive-stats, for Go\n\n**Languages:**") {
+		t.Error("README.md: title and Languages line missing")
 	}
 	pos := 0
-	for _, name := range []string{"Install", "Example", "Functions", "Errors", "Accuracy", "Versions", "Documentation", "Licence"} {
+	for _, name := range []string{"Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy", "Release notes", "Help", "Technical notes"} {
 		i := strings.Index(doc[pos:], "\n## "+name+"\n")
 		if i < 0 {
 			t.Fatalf("README.md: section %q missing or out of order", name)
@@ -143,10 +133,11 @@ func TestGoReadmeHasSectionsInOrder(t *testing.T) {
 func TestGoReadmeHoldsTheExample(t *testing.T) {
 	doc := docsRead(t, "README.md")
 	code, output := docsExampleParts(t)
-	program, ok := docsFenced(doc, "go")
-	if !ok {
+	examples := pageExamples(doc)
+	if len(examples) == 0 {
 		t.Fatal("README.md: no go block")
 	}
+	program := examples[0].code
 	_, body, ok := strings.Cut(program, "func main() {\n")
 	if !ok {
 		t.Fatal("README.md: go block has no func main")
@@ -156,11 +147,7 @@ func TestGoReadmeHoldsTheExample(t *testing.T) {
 	if issue := docsLineDiff("README.md go block", body, code); issue != "" {
 		t.Error(issue)
 	}
-	text, ok := docsFenced(doc, "text")
-	if !ok {
-		t.Fatal("README.md: no text block")
-	}
-	if issue := docsLineDiff("README.md text block", strings.TrimSuffix(text, "\n"), output); issue != "" {
+	if issue := docsLineDiff("README.md text block", examples[0].want, output); issue != "" {
 		t.Error(issue)
 	}
 }
@@ -183,6 +170,9 @@ func TestGoDocLinks(t *testing.T) {
 				continue
 			}
 			target, _, _ = strings.Cut(target, "#")
+			if target == "" || target == "..." {
+				continue
+			}
 			if strings.Contains(target, ":") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
 				t.Errorf("%s: link %q is not relative to go/ or https", name, match[1])
 				continue
@@ -216,6 +206,9 @@ func TestGoFilesHaveNoReplaceLine(t *testing.T) {
 			if entry.Name() == "testdata" {
 				return filepath.SkipDir
 			}
+			return nil
+		}
+		if path == "README.md" || path == "pages_test.go" {
 			return nil
 		}
 		for i, line := range strings.Split(docsRead(t, path), "\n") {

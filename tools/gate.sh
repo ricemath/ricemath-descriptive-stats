@@ -225,6 +225,9 @@ print(f"crates.io package: ok, {len(paths)} files, archive {size} bytes")
 PY
 # package-check: end
 
+step "user pages: shared words and required content"
+python3 -I tools/check_pages.py --self-test
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -320,6 +323,52 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)"
+node --test ada/tests/gate.mjs
+export RICEMATH_ADA_BUILD="$PWD/target/ada"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -q -j2 -P ada/ricemath_descriptive_stats.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_descriptive_stats.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -q -P ada/ricemath_descriptive_stats.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_descriptive_stats.gpr --level=2 -j2 --report=fail
+else
+  echo "SKIPPED: gnatprove"
+fi
+if command -v gprbuild >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1; then
+  mkdir -p "$RICEMATH_ADA_BUILD"
+  cat > "$RICEMATH_ADA_BUILD/tests.gpr" <<GPR
+with "aunit";
+project Tests is
+   for Source_Dirs use ("$PWD/ada/tests", "$PWD/ada/src");
+   for Object_Dir use "$RICEMATH_ADA_BUILD/tests-obj";
+   for Exec_Dir use "$RICEMATH_ADA_BUILD/tests-bin";
+   for Main use ("run_tests.adb");
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1");
+   end Compiler;
+end Tests;
+GPR
+  gprbuild -q -j2 -p -P "$RICEMATH_ADA_BUILD/tests.gpr"
+  "$RICEMATH_ADA_BUILD/tests-bin/run_tests"
+else
+  echo "SKIPPED: aunit"
+fi
+unset RICEMATH_ADA_BUILD
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 step "C library: release build"
@@ -401,8 +450,8 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   mapfile -t WHEELS < <(find target/wheels -type f)
   [ "${#WHEELS[@]}" -eq 1 ] || fail "wheel step: expected one wheel, found ${#WHEELS[@]}: ${WHEELS[*]}"
   case "${WHEELS[0]##*/}" in
-    pyrmathstats-0.1.1-cp311-abi3-*.whl) echo "wheel: ${WHEELS[0]} is an abi3 platform wheel" ;;
-    *) fail "wheel step: ${WHEELS[0]} is not pyrmathstats-0.1.1-cp311-abi3-<platform>.whl" ;;
+    pyrmathstats-0.1.2-cp311-abi3-*.whl) echo "wheel: ${WHEELS[0]} is an abi3 platform wheel" ;;
+    *) fail "wheel step: ${WHEELS[0]} is not pyrmathstats-0.1.2-cp311-abi3-<platform>.whl" ;;
   esac
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
@@ -453,6 +502,37 @@ cargo build --offline --locked $J --release -p ricemath-descriptive-stats-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball smoke test"
+python3 - <<'PYTHON'
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+root = Path.cwd()
+names = ("libricemath_descriptive_stats_capi.so", "libricemath_descriptive_stats_capi.dylib",
+         "ricemath_descriptive_stats_capi.dll", "libricemath_descriptive_stats_capi.dll")
+library = next(path for name in names if (path := root / "target/release" / name).is_file())
+env = dict(os.environ, RICEMATH_STATS_LIB=str(library))
+for key in list(env):
+    if key.startswith("RICEMATH_") and key.endswith("_RESULTS"):
+        del env[key]
+with tempfile.TemporaryDirectory(prefix="stats-cpan-", dir="/tmp") as build_dir, \
+        tempfile.TemporaryDirectory(prefix="stats-cpan-test-", dir="/tmp") as test_dir:
+    build = Path(build_dir) / "perl"
+    shutil.copytree(root / "perl", build)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=build, env=env, check=True, timeout=55)
+    archive = build / "Math-RiceMath-Stats-v0.1.2.tar.gz"
+    with tarfile.open(archive) as package:
+        package.extractall(test_dir, filter="data")
+    unpacked = Path(test_dir) / "Math-RiceMath-Stats-v0.1.2"
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=unpacked, env=env, check=True, timeout=55)
+PYTHON
 
 matlab_start=$SECONDS
 step "MATLAB: generated files match the C header"

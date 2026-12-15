@@ -1,5 +1,8 @@
 # Excel XLL
 
+Use the [main Excel guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) for every function, worked formula, units and input limits.
+This companion page gives the XLL installation and technical details.
+
 ## Status
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not signed
@@ -7,7 +10,7 @@ and not published. Owner decision D55: the add-in is never code-signed.
 
 ## Which route
 
-Use the [Office.js add-in](excel.md) where supported on Excel web, Mac and
+Use the [Office.js add-in](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) where supported on Excel web, Mac and
 Windows. Use this XLL on Windows desktop when a native add-in without a web
 server is preferred. Native calls can be faster on large sheets; no speed
 benchmark is claimed here. Both routes register the same `STATS.<ID>` names:
@@ -31,7 +34,7 @@ Leave enough empty cells to receive array results.
 Arguments below are in worksheet formula order. `n` and `m` count flattened
 cells, not worksheet rows. The C function column identifies the underlying
 entry point; pointer lengths, result pointers and error detail are supplied by
-the XLL, not by worksheet formulas. See the [C API](c-api.md) for C signatures.
+the XLL, not by worksheet formulas. See the [C API](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) for C signatures.
 
 | Excel name | Arguments, units and ranges | C function (`double`) |
 |---|---|---|

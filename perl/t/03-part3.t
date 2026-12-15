@@ -7,6 +7,12 @@ use Test2::V0;
 use Math::RiceMath::Stats ();
 
 # Function numbers 18 to 35 follow the C export order, as in the replay of the Rust core.
+use File::Spec;
+use FindBin qw($RealBin);
+plan skip_all => 'repository replay results required'
+    if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' )
+    && !$ENV{RICEMATH_STATS_RESULTS};
+
 my @names
     = qw(sort_values median rank trimmed_mean winsorized_mean hodges_lehmann hodges_lehmann_shift quantile quantile_sorted iqr weighted_quantile weighted_quantile_sorted weighted_median mad mad_normal sn qn wilcoxon);
 my @counts = ( 0, 0, 1, 1, 1, 0, 0, 2, 2, 1, 1, 1, 0, 0, 0, 0, 0, 4 );
@@ -113,7 +119,8 @@ sub replay {
     return;
 }
 replay();
-open my $pod, '<', 'perl/lib/Math/RiceMath/Stats.pm' or croak "POD: $!";
+open my $pod, '<', File::Spec->catfile( $RealBin, '..', 'lib', qw(Math RiceMath Stats.pm) )
+    or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "POD close: $!";
 for my $name (@Math::RiceMath::Stats::EXPORT_OK) {

@@ -5,6 +5,12 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use Math::RiceMath::Stats ();
+use File::Spec;
+use FindBin qw($RealBin);
+plan skip_all => 'repository replay results required'
+    if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' )
+    && !$ENV{RICEMATH_STATS_RESULTS};
+
 my @names
     = qw(pearson_test spearman_test pearson spearman kendall_tau_b kendall_tau_b_merge fisher_exact fisher_conditional_odds_ratio fisher_odds_ratio_interval mann_whitney mean variance skewness kurtosis weighted_mean weighted_variance weighted_variance_frequency weighted_variance_reliability);
 
@@ -84,7 +90,8 @@ sub replay {
     return;
 }
 replay();
-open my $pod, '<', 'perl/lib/Math/RiceMath/Stats.pm' or croak "POD: $!";
+open my $pod, '<', File::Spec->catfile( $RealBin, '..', 'lib', qw(Math RiceMath Stats.pm) )
+    or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "POD close: $!";
 for my $name (@Math::RiceMath::Stats::EXPORT_OK) {
@@ -95,7 +102,7 @@ is( scalar @Math::RiceMath::Stats::EXPORT_OK, 72, 'all functions exportable' );
     local $ENV{RICEMATH_STATS_LIB} = '/absent/ricemath-descriptive-stats-library.so';
     is( system(
             $^X,
-            '-Iperl/lib',
+            '-I' . File::Spec->catdir( $RealBin, '..', 'lib' ),
             '-e',
             q{eval { require Math::RiceMath::Stats; Math::RiceMath::Stats::mean([1]) }; my $e = $@; exit(ref($e) eq 'Math::RiceMath::Stats::Error::LibraryNotFound' && "$e" =~ /absent/ && "$e" =~ /target.*release/ ? 0 : 1)}
         ),

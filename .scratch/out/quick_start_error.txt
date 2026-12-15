@@ -1,0 +1,1 @@
+error: invalid input data: every value must be finite (no NaN, no infinity)
