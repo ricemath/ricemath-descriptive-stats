@@ -23,47 +23,29 @@ is
    is (S.S + S.C);
    function Fail (E : Error) return Result
    is (Fault => E, others => <>);
-   function Bounded (R : Real) return Result is
-   begin
-      if not Ops.Is_Finite (R) then
-         return
-           Fail
-             (No_Value_Error ("the result is not a finite value of the type"));
-      end if;
-      return
-        (Fault     => (Kind => Ok),
-         Statistic => Real'Min (1.0, Real'Max (-1.0, R)),
-         P_Value   => 0.0);
-   end Bounded;
+   function Bounded (R : Real) return Result
+   is (if not Ops.Is_Finite (R)
+       then
+         Fail (No_Value_Error ("the result is not a finite value of the type"))
+       else
+         (Fault     => (Kind => Ok),
+          Statistic => Real'Min (1.0, Real'Max (-1.0, R)),
+          others    => <>));
    function Check_Data
-     (Name : String; X : Vector; Minimum : Positive) return Error is
-   begin
-      if X'Length < Minimum then
-         return Invalid (Name, "has too few values");
-      end if;
-      for V of X loop
-         if not Ops.Is_Finite (V) then
-            return
-              Invalid
-                (Name, "every value must be finite (no NaN, no infinity)");
-         end if;
-      end loop;
-      if Long_Long_Integer (X'Length) >= 2**Real'Machine_Mantissa then
-         return Invalid (Name, "has too many values for this type");
-      end if;
-      return (Kind => Ok);
-   end Check_Data;
-   function Check_Pair (X, Y : Vector) return Error is
-      E : constant Error := Check_Data ("x", X, 2);
-   begin
-      if E.Kind /= Ok then
-         return E;
-      end if;
-      if X'Length /= Y'Length then
-         return Invalid ("y", "must have the same length as x");
-      end if;
-      return Check_Data ("y", Y, 2);
-   end Check_Pair;
+     (Name : String; X : Vector; Minimum : Positive) return Error
+   is (if X'Length < Minimum
+       then Invalid (Name, "has too few values")
+       elsif (for some V of X => not Ops.Is_Finite (V))
+       then Invalid (Name, "every value must be finite (no NaN, no infinity)")
+       elsif Long_Long_Integer (X'Length) >= 2**Real'Machine_Mantissa
+       then Invalid (Name, "has too many values for this type")
+       else (Kind => Ok));
+   function Check_Pair (X, Y : Vector) return Error
+   is (if Check_Data ("x", X, 2).Kind /= Ok
+       then Check_Data ("x", X, 2)
+       elsif X'Length /= Y'Length
+       then Invalid ("y", "must have the same length as x")
+       else Check_Data ("y", Y, 2));
    function Center (X : Vector) return Real is
       S, Correction : Sum;
       Mean          : Real;
@@ -103,15 +85,12 @@ is
          else Ops.Sqrt (Value (XX)) * Ops.Sqrt (Value (YY)));
       return Bounded (Value (Cross) / Den);
    end Pearson;
-   function Check_Scratch (N, Room : Natural) return Error is
-   begin
-      if N > Natural'Last / 3 then
-         return Invalid ("scratch", "length overflow");
-      elsif Room < 3 * N then
-         return Invalid ("scratch", "is too short");
-      end if;
-      return (Kind => Ok);
-   end Check_Scratch;
+   function Check_Scratch (N, Room : Natural) return Error
+   is (if N > Natural'Last / 3
+       then Invalid ("scratch", "length overflow")
+       elsif Room < 3 * N
+       then Invalid ("scratch", "is too short")
+       else (Kind => Ok));
    --  Sort paired arrays lexicographically. Equal signed zeros are ties.
    procedure Pair_Sort (X, Y : in out Vector) is
       N : constant Natural := X'Length;
@@ -128,8 +107,8 @@ is
          Y (Y'First + I) := Y (Y'First + J);
          Y (Y'First + J) := B;
       end Swap;
-      procedure Sort is new Ada.Containers.Generic_Sort
-        (Natural, Less_At, Swap);
+      procedure Sort is new
+        Ada.Containers.Generic_Sort (Natural, Less_At, Swap);
    begin
       Sort (0, N - 1);
    end Pair_Sort;
@@ -224,18 +203,11 @@ is
                YI : constant Real := Y (Y'First + I);
                YJ : constant Real := Y (Y'First + J);
             begin
-               if XI = XJ then
-                  N1 := N1 + 1.0;
-               end if;
-               if YI = YJ then
-                  N2 := N2 + 1.0;
-               end if;
+               N1 := N1 + (if XI = XJ then 1.0 else 0.0);
+               N2 := N2 + (if YI = YJ then 1.0 else 0.0);
                if XI /= XJ and YI /= YJ then
-                  if (XI < XJ) = (YI < YJ) then
-                     NC := NC + 1.0;
-                  else
-                     ND := ND + 1.0;
-                  end if;
+                  NC := NC + (if (XI < XJ) = (YI < YJ) then 1.0 else 0.0);
+                  ND := ND + (if (XI < XJ) /= (YI < YJ) then 1.0 else 0.0);
                end if;
             end;
          end loop;
