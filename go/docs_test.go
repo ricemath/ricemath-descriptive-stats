@@ -49,7 +49,7 @@ func docsMismatch(doc, want string) string {
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	doc := string(repoFile(t, "docs/go.md"))
 	source := docsRead(t, "example_test.go")
-	pattern := regexp.MustCompile(`(?ms)^func (Example\w*)\(\) \{\n\t// docs:start\n(.*?)\t// docs:end\n\n\t// Output:\n(.*?)^\}`)
+	pattern := regexp.MustCompile(`(?ms)\Afunc (Example\w*)\(\) \{\n\t// docs:start\n(.*?)\t// docs:end\n\n\t// Output:\n(.*?)^\}`)
 	matches := pattern.FindAllStringSubmatch(source, -1)
 	if len(matches) != 2 {
 		t.Fatalf("got %d marked examples with Output blocks, want 2", len(matches))
@@ -87,7 +87,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 func docsExampleParts(t *testing.T) (code, output string) {
 	t.Helper()
 	source := docsRead(t, "example_test.go")
-	pattern := regexp.MustCompile(`(?ms)^func Example\w*\(\) \{\n\t// docs:start\n(.*?)\t// docs:end\n\n\t// Output:\n(.*?)^\}`)
+	pattern := regexp.MustCompile(`(?ms)\Afunc Example\w*\(\) \{\n\t// docs:start\n(.*?)\t// docs:end\n\n\t// Output:\n(.*?)^\}`)
 	match := pattern.FindStringSubmatch(source)
 	if match == nil {
 		t.Fatal("no marked example in example_test.go")
@@ -187,7 +187,7 @@ func TestGoDocLinks(t *testing.T) {
 func TestGoChangelogTopVersion(t *testing.T) {
 	doc := docsRead(t, "CHANGELOG.md")
 	match := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(doc)
-	if match == nil || match[1] != Version {
+	if len(match) < 2 || match[1] != Version {
 		t.Errorf("CHANGELOG.md top version %v, want %q", match, Version)
 	}
 	if !strings.Contains(doc, "`go/v<version>`") {

@@ -12,7 +12,7 @@ func (h hypergeometric[T]) ratio(t T, up bool) T {
 }
 
 // conditionalTable checks counts before constructing exactly representable margins.
-func conditionalTable[T Float](table [2][2]uint64) (hypergeometric[float64], float64, float64, float64, error) {
+func conditionalTable[T Float](table [2][2]uint64) (dist hypergeometric[float64], a, b, c float64, err error) {
 	var total uint64
 	var err error
 	for _, cell := range [4]uint64{table[0][0], table[0][1], table[1][0], table[1][1]} {
@@ -87,7 +87,7 @@ func FisherConditionalOddsRatio[T Float](table [2][2]uint64) (T, error) {
 // FisherOddsRatioInterval inverts inclusive tails at (1-confidence)/2 or
 // 1-confidence for unitless conditional odds bounds. InvalidInputError names
 // table for invalid counts, then confidence unless finite in (0,1).
-func FisherOddsRatioInterval[T Float](table [2][2]uint64, confidence T, alternative Alternative) (T, T, error) {
+func FisherOddsRatioInterval[T Float](table [2][2]uint64, confidence T, alternative Alternative) (lo, hi T, err error) {
 	h, a, low, high, err := conditionalTable[T](table)
 	if err != nil {
 		return 0, 0, err

@@ -39,7 +39,7 @@ func trimWin[T Float](data []T, proportion T, winsor bool) (T, error) {
 // HodgesLehmann returns the median of the Walsh averages (x_i+x_j)/2, i<=j, in
 // data units. It overwrites the first n(n+1)/2 elements of scratch. InvalidInputError
 // names "data" (invalid, or a count that overflows), then "scratch" (too short).
-func HodgesLehmann[T Float](data []T, scratch []T) (T, error) {
+func HodgesLehmann[T Float](data, scratch []T) (T, error) {
 	if _, err := checkData("data", data, 1); err != nil {
 		return 0, err
 	}
@@ -67,7 +67,7 @@ func HodgesLehmann[T Float](data []T, scratch []T) (T, error) {
 // when x lies above y. It overwrites the first len(x)*len(y) elements of scratch.
 // InvalidInputError names "x" or "y" (invalid, or a count that overflows or is
 // inexact in T), then "scratch". NoValueError means an overflowing difference.
-func HodgesLehmannShift[T Float](x []T, y []T, scratch []T) (T, error) {
+func HodgesLehmannShift[T Float](x, y, scratch []T) (T, error) {
 	_, ex := checkData("x", x, 1)
 	_, ey := checkData("y", y, 1)
 	if err := cmp.Or(ex, ey); err != nil {
@@ -95,7 +95,7 @@ func HodgesLehmannShift[T Float](x []T, y []T, scratch []T) (T, error) {
 
 // locationMean is a corrected two-pass mean, in units of the largest magnitude,
 // of lower (cut times), inner and upper (cut times); n is the value count.
-func locationMean[T Float](cut int, lower T, inner []T, upper T, n T) T {
+func locationMean[T Float](cut int, lower T, inner []T, upper, n T) T {
 	each := func(f func(T)) {
 		for range cut {
 			f(lower)
