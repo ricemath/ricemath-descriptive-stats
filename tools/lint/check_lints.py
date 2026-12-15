@@ -211,8 +211,44 @@ def check_cargo(root: Path) -> list[str]:
                 name = path.relative_to(root).as_posix()
                 faults.append(f"check_lints: {name}: expected only [lints] workspace = true")
     lib = (root / "src/lib.rs").read_text(encoding="utf-8")
-    if not re.search(r"^#!\[forbid\(unsafe_code\)\]$", lib, re.MULTILINE):
-        faults.append("check_lints: src/lib.rs: missing forbid(unsafe_code)")
+    faults.extend(check_unsafe_policy(root, lib))
+    return faults
+
+
+UNSAFE_LINES = (
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+)
+SIMD_MODULE = (
+    '#[cfg(feature = "simd")]\n'
+    '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+    'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+    'scalar kernels are the reference"))]\n'
+    "mod simd;"
+)
+
+
+def squeeze(text: str) -> str:
+    """Drop white space and trailing commas."""
+    return re.sub(r"\s+|,(?=\))", "", text)
+
+
+def check_unsafe_policy(root: Path, lib: str) -> list[str]:
+    """Check the unsafe_code lines and the one expect."""
+    faults = [
+        f"check_lints: src/lib.rs: missing line {line}"
+        for line in UNSAFE_LINES
+        if lib.splitlines().count(line) != 1
+    ]
+    if squeeze(lib).count(squeeze(SIMD_MODULE)) != 1:
+        faults.append("check_lints: src/lib.rs: mod simd; needs the cfg and the one expect")
+    found = sum(
+        len(re.findall(r"expect\s*\(\s*unsafe_code\b", path.read_text(encoding="utf-8")))
+        for path in files(root)
+        if path.relative_to(root).as_posix().startswith("src/") and path.suffix == ".rs"
+    )
+    if found != 1:
+        faults.append(f"check_lints: src: {found} expect(unsafe_code), need 1 on mod simd;")
     return faults
 
 
@@ -364,7 +400,11 @@ def self_test() -> list[str]:
                     "src/lint_probe.rs",
                     lambda text: text + '#[expect(dead_code, unused_imports, reason = "x")]\n',
                 ),
-                ("src/lib.rs", lambda text: text.replace("#![forbid(unsafe_code)]", "")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[0], "")),
+                ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1], "")),
+                ("src/lib.rs", lambda t: t.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]")),
+                ("src/lib.rs", lambda text: text.replace('#[cfg(feature = "simd")]\n', "", 1)),
+                ("src/lint_probe.rs", lambda t: t + '#[expect(unsafe_code, reason = "x")]\n'),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),

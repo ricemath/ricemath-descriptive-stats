@@ -12,7 +12,7 @@ The function gives a result or tells you why it cannot give one.
 
 - `no_std`: the crate works without the standard library when you disable the `std` feature.
 - No allocation: you give the scratch buffers. A scratch buffer is work space that a function can overwrite.
-- No unsafe code (`#![forbid(unsafe_code)]`).
+- No unsafe code with the default features (`#![forbid(unsafe_code)]`).
 - `f32` and `f64`: each function accepts the two float types.
 - Same bits on every platform: all transcendental math (logarithm, exponential and similar) goes through `libm`.
 - One dependency: `libm`.
@@ -38,7 +38,7 @@ For `no_std`, use `ricemath-descriptive-stats = { version = "0.1", default-featu
 Supported versions and platforms:
 
 - The crate needs Rust 1.85 or newer. It uses the 2024 edition.
-- The crate has no code that depends on the platform. It gives the same bits on every platform that Rust supports.
+- The crate gives the same bits on every platform that Rust supports.
 - The crate also builds for targets that have no standard library (`no_std`).
 
 Add this line to your Rust file to use the functions. The import name is `ricemath_descriptive_stats`:
@@ -46,6 +46,22 @@ Add this line to your Rust file to use the functions. The import name is `ricema
 ```rust
 use ricemath_descriptive_stats::{mean, median};
 ```
+
+### Optional SIMD batches
+
+The `simd` feature is off by default. Enable it in your dependency:
+
+```toml
+ricemath-descriptive-stats = { version = "0.1", features = ["simd"] }
+```
+
+It can speed up `batch::mean_batch`, `batch::weighted_mean_batch`, and
+`batch::pearson_batch` for `f32` and `f64` rows. It uses AVX2 on x86-64 with
+`std` and a processor that supports AVX2. It uses NEON on ARM64, also without `std`.
+Other targets use the scalar kernel. Each result has the same bits as the scalar functions.
+The SIMD kernels contain unsafe code. They keep each row's order of operations.
+Gains depend on the function and input size. See the
+[measured batch benchmarks](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/benchmarks.md).
 
 ## Quick start
 
