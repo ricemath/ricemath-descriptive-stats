@@ -25,8 +25,8 @@ async def run(*args: str, cwd: Path | None = None) -> tuple[int, str, str]:
     return proc.returncode or 0, out.decode(), err.decode()
 
 
-async def main() -> None:
-    """Write the programs, format and build them, run each and store the output."""
+async def main() -> list[tuple[str, str]]:
+    """Write the programs, format and build them, and run each one."""
     for n in EX:
         (BIN_DIR / f"{n}.rs").write_text(stage_a.prog(n))
     rustfmt = shutil.which("rustfmt") or "rustfmt"
@@ -37,12 +37,15 @@ async def main() -> None:
         raise SystemExit(err)
     _, _, err = await run(cargo, "build", "--offline", "-q", cwd=RUNNER)
     print(err[-3000:])
+    results: list[tuple[str, str]] = []
     for n in EX:
         code, out, err = await run(str(RUNNER / "target" / "debug" / n))
         if code != 0:
             print("FAIL", n, err)
-        Path(f".scratch/out/{n}.txt").write_text(out)
+        results.append((n, out))
         print(n, repr(out))
+    return results
 
 
-asyncio.run(main())
+for name, output in asyncio.run(main()):
+    Path(f".scratch/out/{name}.txt").write_text(output)
