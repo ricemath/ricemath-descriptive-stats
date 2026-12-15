@@ -83,3 +83,33 @@ src/fisher.rs, src/mann_whitney.rs and src/wilcoxon.rs.
 
 Run the command above with `--re` or `--shard` over the 1236 untested mutants (the rest of
 src/correlation.rs and the other eight modules), and give each missed mutant a reason or a killing test.
+
+## Run of src/moments.rs and src/location.rs (finding F6, D7.8)
+
+Output: `docs/sources/mutants-moments-location/mutants.out/outcomes.json` (made by the keeper, commit 24cd3111).
+Command (the keeper form; `--shard` is not available, and the run was not split):
+
+```
+cargo mutants --package=ricemath-descriptive-stats --file=src/moments.rs --file=src/location.rs --timeout=120 \
+  --output=docs/sources/mutants-moments-location
+```
+
+| | src/moments.rs | src/location.rs | Total |
+|---|---|---|---|
+| Mutants found | 150 | 47 | 197 |
+| Caught | 118 | 36 | 154 |
+| Missed | 1 | 0 | 1 |
+| Timeout | 0 | 2 | 2 |
+| Unviable | 31 | 9 | 40 |
+| Not tested | 0 | 0 | 0 |
+
+Both modules are tested in full: the not-tested count is 0.
+
+| Location | Mutation | Reason or killing test |
+|---|---|---|
+| moments.rs 161:19 weighted_center | `*` to `+` in `w * x` | Equivalent in exact arithmetic: the first mean `m0` is only a start value. The second pass adds `sum w (x - m0) / total`, so `m0 + correction` equals `sum w x / total` for any `m0`. Only the last bits can differ, and no test can pin them without a fixture of a hand-typed value. |
+| location.rs 213:23 cut_index | `+` to `-` | Timeout: `count` falls, so `count < k` stays true and the loop never ends. The run counts a timeout as a detection. |
+| location.rs 213:23 cut_index | `+` to `*` | Timeout: `count` stays 0 (0 * 1), so the loop never ends. Detected in the same way. |
+
+The mutants of the two modules no longer appear under "Not tested". The earlier PARTIAL status of the first
+run still holds for the other seven modules.
