@@ -137,14 +137,18 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
             declare
                Name : constant String := To_String (F);
                R : constant Result := Call (Name, X, Y, 18);
+               Symmetry_Bound : constant Real :=
+                 (if Name = "pearson" then 2.0 * Real'Model_Epsilon else 0.0);
+               Perfect_Bound : constant Real :=
+                 (if Name = "pearson" then 4.0 * Real'Model_Epsilon else 0.0);
             begin
                Error_Is (R, "-");
                pragma Assert (abs (R.Statistic) <= 1.0);
-               pragma Assert (abs (R.Statistic - Call (Name, Y, X, 18).Statistic) <= 2.0 * Real'Model_Epsilon);
+               pragma Assert (abs (R.Statistic - Call (Name, Y, X, 18).Statistic) <= Symmetry_Bound);
                pragma Assert (abs (R.Statistic - Call (Name, X, Shifted, 18).Statistic) <= 4.0 * Real'Model_Epsilon);
                pragma Assert (abs (R.Statistic + Call (Name, X, Negative, 18).Statistic) <= 4.0 * Real'Model_Epsilon);
-               pragma Assert (abs (R.Statistic - Call (Name, PX, PY, 18).Statistic) <= 2.0 * Real'Model_Epsilon);
-               pragma Assert (abs (Call (Name, X, Perfect, 18).Statistic - 1.0) <= 4.0 * Real'Model_Epsilon);
+               pragma Assert (abs (R.Statistic - Call (Name, PX, PY, 18).Statistic) <= Symmetry_Bound);
+               pragma Assert (abs (Call (Name, X, Perfect, 18).Statistic - 1.0) <= Perfect_Bound);
                Error_Is (Call (Name, X, [1 .. 6 => 1.0], 18), "NoValue");
                Error_Is (Call (Name, [1 .. 6 => 1.0], X, 18), "NoValue");
             end;

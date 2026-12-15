@@ -5,6 +5,10 @@ generic
 package Ricemath_Descriptive_Stats.Correlation with
     SPARK_Mode => Off  --  Floating arithmetic is not modeled by proof tools.
 is
+   --  Inputs keep their order and may have any positive lower bound.
+   --  Coefficients use Real arithmetic; test tails use Long_Float arithmetic.
+   --  All calls require equal lengths and finite data with exact counts.
+   --  Coefficients require two values; significance tests require three.
    type Vector is array (Positive range <>) of Real;
    type Result is record
       Fault     : Error;
