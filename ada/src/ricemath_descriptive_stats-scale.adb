@@ -21,7 +21,7 @@ is
    function Pair_Count (N : Natural) return Long_Long_Integer;
    function Pair_Count (N : Natural) return Long_Long_Integer is
       P : constant Long_Long_Integer :=
-        Long_Long_Integer (N) * Long_Long_Integer (N - 1) / 2;
+        Long_Long_Integer (N) * (Long_Long_Integer (N) - 1) / 2;
    begin
       return (if P > Long_Long_Integer (Natural'Last) then -1 else P);
    end Pair_Count;
