@@ -21,3 +21,4 @@ The second gate passed Go lint, race tests and cross builds, then failed extract
 Confirmed the injected Git wrapper corrupts git archive output; /usr/bin/git makes a valid archive. Rerunning the unchanged gate with read-only system Git selected through a shell function, plus the writable cache.
 Final gate rerun is active with the two environment fixes. Benchmark code, measured table, README instructions, and regression tests are complete.
 The third gate run has passed SIMD and is continuing with no_std and binding checks. Both environment fixes remain process-local; no project gate or configuration file was edited.
+Standalone Go, Ada proof, C checks and WASM fixture replay passed. Node package checks then hit a read-only npm cache; rerunning with npm_config_cache under target as well, without source or gate changes.
