@@ -122,6 +122,35 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
          end loop;
          Ada.Text_IO.Close (File); pragma Assert (Count = Expected);
       end Replay;
+      procedure Near (A, B : Real; K : Real := 64.0) is
+      begin
+         pragma Assert (abs (A - B) <= K * Real'Model_Epsilon);
+      end Near;
+      procedure Tail_Properties (F : String; X, V : Vector) is
+      begin
+      declare
+         L : constant Result := Call (F, X, V, 18, Less);
+         G : constant Result := Call (F, X, V, 18, Greater);
+         T : constant Result := Call (F, X, V, 18);
+         Negated : Vector (V'Range);
+      begin
+         Near (L.P_Value + G.P_Value, 1.0);
+         Near (T.P_Value, 2.0 * Real'Min (L.P_Value, G.P_Value));
+         for A in Alternative loop
+            declare
+               P : constant Result := Call (F, X, V, 18, A);
+               S : constant Result := Call (F, V, X, 18, A);
+            begin
+               Error_Is (P, "-"); Error_Is (S, "-");
+               Near (P.P_Value, S.P_Value); Near (P.Statistic, S.Statistic);
+               pragma Assert (P.Statistic = Call (F (1 .. F'Last - 5), X, V, 18).Statistic);
+               pragma Assert (P.P_Value >= 0.0 and P.P_Value <= 1.0);
+            end;
+         end loop;
+         for I in V'Range loop Negated (I) := -V (I); end loop;
+         Near (G.P_Value, Call (F, X, Negated, 18, Less).P_Value);
+      end;
+      end Tail_Properties;
       --  Given paired samples, transformations and all tails retain Rust properties.
       procedure Properties is
          X : constant Vector := [1.0, 4.0, 2.5, 8.0, 5.0, 3.0];
@@ -131,10 +160,6 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
                                       [1.0, -1.0, 0.0, 0.0, -1.0, 1.0]];
          Perm : constant array (1 .. 6) of Positive := [4, 1, 6, 2, 5, 3];
          PX, PY, Shifted, Negative, Perfect : Vector (1 .. 6);
-         procedure Near (A, B : Real; K : Real := 64.0) is
-         begin
-            pragma Assert (abs (A - B) <= K * Real'Model_Epsilon);
-         end Near;
       begin
          for I in X'Range loop
             PX (I) := X (Perm (I)); PY (I) := Y (Perm (I));
@@ -167,30 +192,7 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
                   end;
                end loop;
                if Test then
-                  for V of Samples loop
-                     declare
-                        L : constant Result := Call (F, X, V, 18, Less);
-                        G : constant Result := Call (F, X, V, 18, Greater);
-                        T : constant Result := Call (F, X, V, 18);
-                        Negated : Vector (V'Range);
-                     begin
-                        Near (L.P_Value + G.P_Value, 1.0);
-                        Near (T.P_Value, 2.0 * Real'Min (L.P_Value, G.P_Value));
-                        for A in Alternative loop
-                           declare
-                              P : constant Result := Call (F, X, V, 18, A);
-                              S : constant Result := Call (F, V, X, 18, A);
-                           begin
-                              Error_Is (P, "-"); Error_Is (S, "-");
-                              Near (P.P_Value, S.P_Value); Near (P.Statistic, S.Statistic);
-                              pragma Assert (P.Statistic = Call (F (1 .. F'Last - 5), X, V, 18).Statistic);
-                              pragma Assert (P.P_Value >= 0.0 and P.P_Value <= 1.0);
-                           end;
-                        end loop;
-                        for I in V'Range loop Negated (I) := -V (I); end loop;
-                        Near (G.P_Value, Call (F, X, Negated, 18, Less).P_Value);
-                     end;
-                  end loop;
+                  for V of Samples loop Tail_Properties (F, X, V); end loop;
                end if;
             end;
          end loop;
