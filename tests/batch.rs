@@ -135,7 +135,7 @@ fn has_avx2() -> bool {
 }
 
 /// Rows from a small generator: mixed signs and sizes, so sums need their compensation.
-fn rows<T: Float>(seed: u64, count: usize) -> Vec<T> {
+fn rows<T: Float>(seed: u64, count: usize, positive: bool) -> Vec<T> {
     let mut state = seed;
     (0..count)
         .map(|_| {
@@ -144,43 +144,42 @@ fn rows<T: Float>(seed: u64, count: usize) -> Vec<T> {
                 .wrapping_add(1_442_695_040_888_963_407);
             let unit = f64::from(u32::try_from(state >> 40).unwrap()) / 16_777_216.0;
             let scale = [1.0, 1e-6, 1e6, 1e3][usize::try_from((state >> 20) & 3).unwrap()];
-            T::from_f64((unit - 0.5) * scale)
+            T::from_f64(if positive {
+                unit * scale
+            } else {
+                (unit - 0.5) * scale
+            })
         })
         .collect()
 }
 
 fn generated_rows_match_scalar<T: Float>() {
-    for (lanes, row_len) in [(1, 5), (4, 9), (8, 1), (9, 33), (67, 2), (130, 17)] {
+    for (lanes, n) in [(1, 5), (4, 9), (8, 1), (9, 33), (67, 2), (130, 17)] {
         let (x, y, w) = (
-            rows::<T>(1, lanes * row_len),
-            rows::<T>(2, lanes * row_len),
-            rows::<T>(3, lanes * row_len),
+            rows::<T>(1, lanes * n, false),
+            rows::<T>(2, lanes * n, false),
+            rows::<T>(3, lanes * n, true),
         );
-        let w: Vec<T> = w.iter().map(|v| v.abs()).collect();
         let mut out = vec![Ok(T::ZERO); lanes];
-        mean_batch(&x, row_len, &mut out).unwrap();
-        for (i, lane) in out.iter().enumerate() {
-            assert!(same(
-                lane,
-                &mean(x.get(i * row_len..(i + 1) * row_len).unwrap())
-            ));
-        }
-        weighted_mean_batch(&x, &w, row_len, &mut out).unwrap();
-        for (i, lane) in out.iter().enumerate() {
-            let r = i * row_len..(i + 1) * row_len;
-            assert!(same(
-                lane,
-                &weighted_mean(x.get(r.clone()).unwrap(), w.get(r).unwrap())
-            ));
-        }
-        pearson_batch(&x, &y, row_len, &mut out).unwrap();
-        for (i, lane) in out.iter().enumerate() {
-            let r = i * row_len..(i + 1) * row_len;
-            assert!(same(
-                lane,
-                &pearson(x.get(r.clone()).unwrap(), y.get(r).unwrap())
-            ));
-        }
+        let at = |v: &[T], i: usize| v.get(i * n..(i + 1) * n).unwrap().to_vec();
+        mean_batch(&x, n, &mut out).unwrap();
+        assert!(
+            out.iter()
+                .enumerate()
+                .all(|(i, l)| same(l, &mean(&at(&x, i))))
+        );
+        weighted_mean_batch(&x, &w, n, &mut out).unwrap();
+        assert!(
+            out.iter()
+                .enumerate()
+                .all(|(i, l)| same(l, &weighted_mean(&at(&x, i), &at(&w, i))))
+        );
+        pearson_batch(&x, &y, n, &mut out).unwrap();
+        assert!(
+            out.iter()
+                .enumerate()
+                .all(|(i, l)| same(l, &pearson(&at(&x, i), &at(&y, i))))
+        );
     }
 }
 
