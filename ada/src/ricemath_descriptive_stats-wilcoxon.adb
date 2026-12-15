@@ -128,7 +128,7 @@ is
               when Two_Sided =>
                 Ops.Min (2.0 * Ops.Min (Low_P, High_P), 1.0));
       end;
-   end Exact;
+   end Exact_P;
    procedure Approximate
      (Stat, R, N0, Ties : Real;
       Alt               : Alternative;
