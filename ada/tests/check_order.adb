@@ -45,9 +45,7 @@ procedure Check_Order with SPARK_Mode => Off is  --  Test arithmetic and file in
                      Data : Vector (11 .. 10 + X'Length) := X;
                      Work : Positions (21 .. 21 + X'Length) := [others => 99];
                      Out_Data : Vector (31 .. 31 + X'Length) := [others => 99.0];
-                     R : Result;
-                     E : Error;
-                     Got : Real := 0.0;
+                     R : Result; E : Error; Got : Real := 0.0;
                   begin
                      Counts (Which) := Counts (Which) + 1;
                      if Which = 1 then Sort_Values (Data, E);
@@ -85,8 +83,7 @@ procedure Check_Order with SPARK_Mode => Off is  --  Test arithmetic and file in
          Moved : constant Vector := [for V of X => 10.0 + 4.0 * V];
          Reversed : Vector := [for I in X'Range => X (X'Last - I + 1)];
          A, B : Vector (1 .. 6); Work : Positions (1 .. 6);
-         E : Error;
-         Total : Real := 0.0;
+         E : Error; Total : Real := 0.0;
       begin
          D := Moved;
          pragma Assert (Median (D).Value = 10.0 + 4.0 * M.Value);
