@@ -95,7 +95,8 @@ is
          Add (S, F);
          K := K + 1.0;
       end loop;
-      return (if Complement then 1.0 - Value (S) / Total else Value (S) / Total);
+      return
+        (if Complement then 1.0 - Value (S) / Total else Value (S) / Total);
    end Cdf;
    function Exact_P
      (Stat : Real; R : Natural; Alt : Alternative; Freq : in out Vector)
@@ -219,7 +220,8 @@ is
               Failed
                 (Invalid
                    ("method",
-                    "exact requires distinct nonzero ranks and an exact count"));
+                    "exact requires distinct nonzero ranks"
+                    & " and an exact count"));
          end if;
          for V of Data loop
             if V > 0.0 then
