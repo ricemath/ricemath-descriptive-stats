@@ -40,12 +40,32 @@ is
        elsif Long_Long_Integer (X'Length) >= 2**Real'Machine_Mantissa
        then Invalid (Name, "has too many values for this type")
        else (Kind => Ok));
-   function Check_Pair (X, Y : Vector) return Error
-   is (if Check_Data ("x", X, 2).Kind /= Ok
-       then Check_Data ("x", X, 2)
-       elsif X'Length /= Y'Length
-       then Invalid ("y", "must have the same length as x")
-       else Check_Data ("y", Y, 2));
+   --  Preserve input, pair-count, and workspace error precedence in one place.
+   function Check_Pair
+     (X, Y : Vector; Room : Natural := Natural'Last; Pairs : Boolean := False)
+      return Result
+   is
+      E : Error := Check_Data ("x", X, 2);
+      N : constant Long_Long_Integer := Long_Long_Integer (X'Length);
+      P : constant Long_Long_Integer := (if Pairs then N * (N - 1) / 2 else 0);
+   begin
+      if E.Kind = Ok then
+         E :=
+           (if X'Length /= Y'Length
+            then Invalid ("y", "must have the same length as x")
+            else Check_Data ("y", Y, 2));
+      end if;
+      if E.Kind /= Ok then
+         return Fail (E);
+      elsif P >= 2**Real'Machine_Mantissa then
+         return Fail (Invalid ("x", "pair count is not exact in this type"));
+      elsif X'Length > Natural'Last / 3 then
+         return Fail (Invalid ("scratch", "length overflow"));
+      elsif Room < 3 * X'Length then
+         return Fail (Invalid ("scratch", "is too short"));
+      end if;
+      return (Fault => (Kind => Ok), Statistic => Real (P), others => <>);
+   end Check_Pair;
    function Center (X : Vector) return Real is
       S, Correction : Sum;
       Mean          : Real;
@@ -60,12 +80,12 @@ is
       return Mean + Value (Correction) / Real (X'Length);
    end Center;
    function Pearson (X, Y : Vector) return Result is
-      E                   : constant Error := Check_Pair (X, Y);
+      E                   : constant Result := Check_Pair (X, Y);
       Cross, XX, YY       : Sum;
       MX, MY, DX, DY, Den : Real;
    begin
-      if E.Kind /= Ok then
-         return Fail (E);
+      if E.Fault.Kind /= Ok then
+         return E;
       end if;
       MX := Center (X);
       MY := Center (Y);
@@ -85,12 +105,6 @@ is
          else Ops.Sqrt (Value (XX)) * Ops.Sqrt (Value (YY)));
       return Bounded (Value (Cross) / Den);
    end Pearson;
-   function Check_Scratch (N, Room : Natural) return Error
-   is (if N > Natural'Last / 3
-       then Invalid ("scratch", "length overflow")
-       elsif Room < 3 * N
-       then Invalid ("scratch", "is too short")
-       else (Kind => Ok));
    --  Sort paired arrays lexicographically. Equal signed zeros are ties.
    procedure Pair_Sort (X, Y : in out Vector) is
       N : constant Natural := X'Length;
@@ -143,16 +157,12 @@ is
       end loop;
    end Ranks;
    function Spearman (X, Y : Vector; Scratch : in out Vector) return Result is
-      E : Error := Check_Pair (X, Y);
+      E : constant Result := Check_Pair (X, Y, Scratch'Length);
       N : constant Natural := X'Length;
       B : constant Positive := Scratch'First;
    begin
-      if E.Kind /= Ok then
-         return Fail (E);
-      end if;
-      E := Check_Scratch (N, Scratch'Length);
-      if E.Kind /= Ok then
-         return Fail (E);
+      if E.Fault.Kind /= Ok then
+         return E;
       end if;
       Ranks (X, Scratch (B .. B + N - 1), Scratch (B + N .. B + 2 * N - 1));
       Ranks
@@ -162,15 +172,6 @@ is
           (Scratch (B + N .. B + 2 * N - 1),
            Scratch (B + 2 * N .. B + 3 * N - 1));
    end Spearman;
-   function Pair_Count (N : Natural) return Result is
-      A : constant Long_Long_Integer := Long_Long_Integer (N);
-      P : constant Long_Long_Integer := A * (A - 1) / 2;
-   begin
-      if P >= 2**Real'Machine_Mantissa then
-         return Fail (Invalid ("x", "pair count is not exact in this type"));
-      end if;
-      return (Fault => (Kind => Ok), Statistic => Real (P), P_Value => 0.0);
-   end Pair_Count;
    function Ratio (Numerator, FX, FY : Real) return Result
    is (if FX = 0.0 or FY = 0.0
        then Fail (No_Value_Error ("all pairs tied in an input"))
@@ -179,14 +180,9 @@ is
            (Numerator
             / (if FX = FY then FX else Ops.Sqrt (FX) * Ops.Sqrt (FY))));
    function Kendall_Tau_B (X, Y : Vector) return Result is
-      E              : constant Error := Check_Pair (X, Y);
-      P              : Result;
+      P              : constant Result := Check_Pair (X, Y, Pairs => True);
       NC, ND, N1, N2 : Real := 0.0;
    begin
-      if E.Kind /= Ok then
-         return Fail (E);
-      end if;
-      P := Pair_Count (X'Length);
       if P.Fault.Kind /= Ok then
          return P;
       end if;
@@ -260,22 +256,14 @@ is
    function Kendall_Tau_B_Merge
      (X, Y : Vector; Scratch : in out Vector) return Result
    is
-      E              : Error := Check_Pair (X, Y);
-      P              : Result;
+      P              : constant Result :=
+        Check_Pair (X, Y, Scratch'Length, Pairs => True);
       N              : constant Natural := X'Length;
       B              : constant Positive := Scratch'First;
       N1, N2, N3, ND : Real;
    begin
-      if E.Kind /= Ok then
-         return Fail (E);
-      end if;
-      P := Pair_Count (N);
       if P.Fault.Kind /= Ok then
          return P;
-      end if;
-      E := Check_Scratch (N, Scratch'Length);
-      if E.Kind /= Ok then
-         return Fail (E);
       end if;
       declare
          SX     : Vector renames Scratch (B .. B + N - 1);
