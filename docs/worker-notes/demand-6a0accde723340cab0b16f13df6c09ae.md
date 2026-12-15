@@ -44,3 +44,4 @@ Python and installed-wheel tests passed again. The gate is now proceeding throug
 All 15,750 Perl checks and the standalone Perl package test passed again. MATLAB/Octave gateway tests are in progress before the final Wine stage.
 MATLAB/Octave passed again with zero failures. XLL lint is running before the Wine test using the new private runtime directory.
 Wine still selected read-only /run/user/1000 despite the XDG override. Testing the same XLL harness directly with XDG_RUNTIME_DIR unset before spending another full gate run.
+Unsetting XDG_RUNTIME_DIR and setting WINE_SERVER_DIR did not move Wine away from /run/user/1000. Testing the packaged Wine executables directly with a short private temporary runtime path.
