@@ -75,6 +75,19 @@ The counts are from the run at commit 290b214. No newer mutant run is recorded h
 | src/mann_whitney.rs | 0 | 0 | 0 | 0 | all |
 | src/wilcoxon.rs | 0 | 0 | 0 | 0 | all |
 
+`cargo mutants --list` on the current source (2026-12-15) gives these mutant numbers. The command lists the
+mutants and tests none of them.
+
+| Module | Mutants listed |
+|---|---|
+| src/correlation.rs | 329 |
+| src/fisher.rs | 477 |
+| src/mann_whitney.rs | 120 |
+| src/wilcoxon.rs | 127 |
+
+The counts of src/correlation.rs in the table above are for the old source. On the current source, all 329
+mutants of src/correlation.rs are still to be tested.
+
 ## Remaining work
 
 Continuation (2026-12-15): the source has changed since commit 290b214, so src/correlation.rs is run
