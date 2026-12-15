@@ -12,7 +12,10 @@ runner = Path(".scratch/runner")
 for n in EX:
     (runner / "src" / "bin" / f"{n}.rs").write_text(stage_a.prog(n))
 bins = sorted(str(f) for f in (runner / "src" / "bin").glob("*.rs"))
-subprocess.run(["rustfmt", "--edition", "2024", *bins], check=True)
+subprocess.run(  # noqa: S603
+    ["rustfmt", "--edition", "2024", *bins],  # noqa: S607
+    check=True,
+)
 r = subprocess.run(
     ["cargo", "build", "--offline", "-q"],  # noqa: S607
     cwd=runner,

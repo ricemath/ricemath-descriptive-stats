@@ -191,7 +191,10 @@ EX = {
             "let x = [1.1_f64, 2.3, 3.2];",
             "let y = [4.5_f64, 5.1, 6.7, 7.2];",
             "let mut scratch = [0.0_f64; 12];",
-            "let result = mann_whitney(\n&x, &y, Alternative::TwoSided, Method::Exact, false, &mut scratch)?;",
+            (
+                "let result = mann_whitney("
+                "&x, &y, Alternative::TwoSided, Method::Exact, false, &mut scratch)?;"
+            ),
             'println!("U = {}", result.statistic);',
             'println!("p-value = {}", result.p_value);',
         ],
@@ -202,7 +205,10 @@ EX = {
         [
             "let differences = [1.5_f64, -0.5, 2.5, 3.0, -1.0, 4.0];",
             "let mut scratch = [0.0_f64; 16];",
-            "let result = wilcoxon(\n&differences, ZeroMethod::Wilcox, Alternative::TwoSided, Method::Exact, false, &mut scratch)?;",
+            (
+                "let result = wilcoxon(&differences, ZeroMethod::Wilcox, Alternative::TwoSided, "
+                "Method::Exact, false, &mut scratch)?;"
+            ),
             'println!("T+ = {}", result.statistic);',
             'println!("p-value = {}", result.p_value);',
         ],
@@ -227,7 +233,10 @@ EX = {
         "Alternative, fisher_odds_ratio_interval",
         [
             T,
-            "let (lower, upper) =\nfisher_odds_ratio_interval::<f64>(table, 0.95, Alternative::TwoSided)?;",
+            (
+                "let (lower, upper) = "
+                "fisher_odds_ratio_interval::<f64>(table, 0.95, Alternative::TwoSided)?;"
+            ),
             'println!("lower = {lower}");',
             'println!("upper = {upper}");',
         ],
