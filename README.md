@@ -70,14 +70,25 @@ It returns `Result<(), ricemath_descriptive_stats::Error>`, and the `?` operator
 `median` and `quantile` sort the slice of the caller in place.
 
 ```rust
-use ricemath_descriptive_stats::{Bias, QuantileType, mean, median, quantile, variance};
+use ricemath_descriptive_stats::{
+    Bias,
+    QuantileType,
+    mean,
+    median,
+    quantile,
+    variance,
+};
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     let mut data = [4.0_f64, 1.0, 3.0, 2.0];
     let average = mean(&data)?;
     let sample_variance = variance(&data, Bias::Corrected)?;
     let center = median(&mut data)?;
-    let upper_quartile = quantile(&mut data, 0.75, QuantileType::Type7)?;
+    let upper_quartile = quantile(
+        &mut data,
+        0.75,
+        QuantileType::Type7,
+    )?;
     println!("mean = {average}");
     println!("variance = {sample_variance}");
     println!("median = {center}");
@@ -215,44 +226,42 @@ The crate has no units: `U` is the physical unit of your data, for example secon
 Ranks, probabilities, proportions, weights and correlations have no dimension. `n` is the sample length.
 All functions return `Result<_, Error>`. `()` means that the function returns no quantity.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`sort_values`](#sort_values) | `()`; sorted data (U) | mutable data (U) | IEEE total order; empty input is allowed. |
-| [`median`](#median) | Median (U) | mutable data (U) | Sorts in place; midpoint for an even length. |
-| [`rank`](#rank) | `()`; writes ranks (dimensionless) | data (U), tie rule, index buffer, rank buffer | Average, min, max, dense or ordinal ties; each buffer needs n elements. |
-| [`quantile`](#quantile) | Sample quantile (U) | mutable data (U), p (dimensionless), type | Hyndman-Fan types 1–9; sorts in place. |
-| [`quantile_sorted`](#quantile_sorted) | Sample quantile (U) | ascending data (U), p (dimensionless), type | Checks the sorted input; does not sort. |
-| [`iqr`](#iqr) | Interquartile range (U) | mutable data (U), quantile type | Q(3/4) − Q(1/4); sorts in place. |
-| [`mean`](#mean) | Arithmetic mean (U) | data (U) | Corrected two-pass mean with compensated sums. |
-| [`variance`](#variance) | Variance (U²) | data (U), bias rule | Denominator n for Biased, n − 1 for Corrected. |
-| [`skewness`](#skewness) | Skewness (dimensionless) | data (U), bias rule | Biased g1 or corrected G1; zero spread gives NoValue. |
-| [`kurtosis`](#kurtosis) | Excess kurtosis (dimensionless) | data (U), bias rule | Biased g2 or corrected G2; normal reference is zero. |
-| [`weighted_mean`](#weighted_mean) | Weighted mean (U) | data (U), weights (dimensionless) | Nonnegative weights with positive sum. |
-| [`weighted_variance`](#weighted_variance) | Weighted variance (U²) | data (U), weights (dimensionless) | Biased form, divided by the sum of weights. |
-| [`trimmed_mean`](#trimmed_mean) | Trimmed mean (U) | mutable data (U), cut proportion (dimensionless) | Removes floor(n × proportion) values per tail; sorts in place. |
-| [`winsorized_mean`](#winsorized_mean) | Winsorized mean (U) | mutable data (U), cut proportion (dimensionless) | Replaces tail values for the calculation; sorts input in place. |
-| [`hodges_lehmann`](#hodges_lehmann) | Hodges-Lehmann location (U) | data (U), scratch (U) | Median of Walsh averages; scratch needs n(n + 1)/2 elements. |
-| [`mad`](#mad) | Raw median absolute deviation (U) | mutable data (U), scratch (U) | Sorts data; scratch needs n elements. |
-| [`mad_normal`](#mad_normal) | Normal-consistent MAD (U) | mutable data (U), scratch (U) | MAD × MAD_NORMAL; sorts data; scratch needs n elements. |
-| [`sn`](#sn) | Rousseeuw-Croux Sn scale (U) | data (U), scratch (U) | Asymptotic normal constant; scratch needs 2n elements. |
-| [`qn`](#qn) | Rousseeuw-Croux Qn scale (U) | data (U), scratch (U) | Asymptotic normal constant; scratch needs n(n − 1)/2 elements. |
-| [`mann_whitney`](#mann_whitney) | TestResult: U of first sample, p-value (both dimensionless) | x, y (same U), alternative, method, continuity, scratch (U) | Independent samples; exact or tie-corrected normal approximation. |
-| [`wilcoxon`](#wilcoxon) | TestResult: T+, p-value (both dimensionless) | differences (U), zero rule, alternative, method, continuity, scratch (U) | Paired differences; Wilcox, Pratt or Zsplit zeros; T+ for every alternative. |
-| [`fisher_exact`](#fisher_exact) | TestResult: sample odds ratio, p-value (both dimensionless) | 2×2 u64 counts (dimensionless), alternative | Fixed margins; zero cells can give an infinite or NaN odds ratio. |
-| [`pearson`](#pearson) | Pearson r (dimensionless) | paired x, y (each in its own U) | Coefficient only; see `pearson_test` for a p-value. |
-| [`spearman`](#spearman) | Spearman rho (dimensionless) | paired x, y (each in its own U), scratch | Pearson of tie-averaged ranks; scratch needs 3n elements. |
-| [`kendall_tau_b`](#kendall_tau_b) | Kendall tau-b (dimensionless) | paired x, y (each in its own U) | Tie-adjusted coefficient; quadratic pair counting; no scratch. |
-| [`kendall_tau_b_merge`](#kendall_tau_b_merge) | Kendall tau-b (dimensionless) | paired x, y (each in its own U), scratch | Same coefficient in O(n log n); scratch needs 3n elements. |
-| [`pearson_test`](#pearson_test) | TestResult: Pearson r, p-value (both dimensionless) | paired x, y (each in its own U), alternative | Student-t p-value with n − 2 degrees of freedom; n ≥ 3. |
-| [`spearman_test`](#spearman_test) | TestResult: Spearman rho, p-value (both dimensionless) | paired x, y (each in its own U), alternative, scratch | Asymptotic Student-t p-value; scratch needs 3n elements. |
-| [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio) | Conditional maximum-likelihood odds ratio (dimensionless) | 2×2 u64 counts (dimensionless) | Zero or infinity at the support ends; NaN for a zero margin. |
-| [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval) | (lower, upper) odds-ratio bounds (dimensionless) | 2×2 u64 counts, confidence (dimensionless), alternative | Exact conditional interval; one-sided bounds for Less or Greater. |
-| [`hodges_lehmann_shift`](#hodges_lehmann_shift) | Two-sample Hodges-Lehmann shift (U) | x, y (same U), scratch (U) | Median of all x[i] − y[j]; scratch needs mn elements. |
-| [`weighted_variance_frequency`](#weighted_variance_frequency) | Weighted variance (U²) | data (U), frequency weights (dimensionless) | Divides by the sum of weights minus one. |
-| [`weighted_variance_reliability`](#weighted_variance_reliability) | Weighted variance (U²) | data (U), reliability weights (dimensionless) | Divides by W − Σw²/W. |
-| [`weighted_quantile`](#weighted_quantile) | Weighted quantile (U) | mutable data (U), mutable weights, p (dimensionless) | Inverted weighted CDF; sorts both slices in place. |
-| [`weighted_quantile_sorted`](#weighted_quantile_sorted) | Weighted quantile (U) | ascending data (U), weights, p (dimensionless) | Checks the sorted input; does not sort. |
-| [`weighted_median`](#weighted_median) | Weighted median (U) | mutable data (U), mutable weights | Weighted quantile at p = 1/2; sorts both slices in place. |
+- [`sort_values`](#sort_values): returns `()`; sorted data (U); inputs mutable data (U). IEEE total order; empty input is allowed.
+- [`median`](#median): returns Median (U); inputs mutable data (U). Sorts in place; midpoint for an even length.
+- [`rank`](#rank): returns `()`; writes ranks (dimensionless); inputs data (U), tie rule, index buffer, rank buffer. Average, min, max, dense or ordinal ties; each buffer needs n elements.
+- [`quantile`](#quantile): returns Sample quantile (U); inputs mutable data (U), p (dimensionless), type. Hyndman-Fan types 1–9; sorts in place.
+- [`quantile_sorted`](#quantile_sorted): returns Sample quantile (U); inputs ascending data (U), p (dimensionless), type. Checks the sorted input; does not sort.
+- [`iqr`](#iqr): returns Interquartile range (U); inputs mutable data (U), quantile type. Q(3/4) − Q(1/4); sorts in place.
+- [`mean`](#mean): returns Arithmetic mean (U); inputs data (U). Corrected two-pass mean with compensated sums.
+- [`variance`](#variance): returns Variance (U²); inputs data (U), bias rule. Denominator n for Biased, n − 1 for Corrected.
+- [`skewness`](#skewness): returns Skewness (dimensionless); inputs data (U), bias rule. Biased g1 or corrected G1; zero spread gives NoValue.
+- [`kurtosis`](#kurtosis): returns Excess kurtosis (dimensionless); inputs data (U), bias rule. Biased g2 or corrected G2; normal reference is zero.
+- [`weighted_mean`](#weighted_mean): returns Weighted mean (U); inputs data (U), weights (dimensionless). Nonnegative weights with positive sum.
+- [`weighted_variance`](#weighted_variance): returns Weighted variance (U²); inputs data (U), weights (dimensionless). Biased form, divided by the sum of weights.
+- [`trimmed_mean`](#trimmed_mean): returns Trimmed mean (U); inputs mutable data (U), cut proportion (dimensionless). Removes floor(n × proportion) values per tail; sorts in place.
+- [`winsorized_mean`](#winsorized_mean): returns Winsorized mean (U); inputs mutable data (U), cut proportion (dimensionless). Replaces tail values for the calculation; sorts input in place.
+- [`hodges_lehmann`](#hodges_lehmann): returns Hodges-Lehmann location (U); inputs data (U), scratch (U). Median of Walsh averages; scratch needs n(n + 1)/2 elements.
+- [`mad`](#mad): returns Raw median absolute deviation (U); inputs mutable data (U), scratch (U). Sorts data; scratch needs n elements.
+- [`mad_normal`](#mad_normal): returns Normal-consistent MAD (U); inputs mutable data (U), scratch (U). MAD × MAD_NORMAL; sorts data; scratch needs n elements.
+- [`sn`](#sn): returns Rousseeuw-Croux Sn scale (U); inputs data (U), scratch (U). Asymptotic normal constant; scratch needs 2n elements.
+- [`qn`](#qn): returns Rousseeuw-Croux Qn scale (U); inputs data (U), scratch (U). Asymptotic normal constant; scratch needs n(n − 1)/2 elements.
+- [`mann_whitney`](#mann_whitney): returns TestResult: U of first sample, p-value (both dimensionless); inputs x, y (same U), alternative, method, continuity, scratch (U). Independent samples; exact or tie-corrected normal approximation.
+- [`wilcoxon`](#wilcoxon): returns TestResult: T+, p-value (both dimensionless); inputs differences (U), zero rule, alternative, method, continuity, scratch (U). Paired differences; Wilcox, Pratt or Zsplit zeros; T+ for every alternative.
+- [`fisher_exact`](#fisher_exact): returns TestResult: sample odds ratio, p-value (both dimensionless); inputs 2×2 u64 counts (dimensionless), alternative. Fixed margins; zero cells can give an infinite or NaN odds ratio.
+- [`pearson`](#pearson): returns Pearson r (dimensionless); inputs paired x, y (each in its own U). Coefficient only; see `pearson_test` for a p-value.
+- [`spearman`](#spearman): returns Spearman rho (dimensionless); inputs paired x, y (each in its own U), scratch. Pearson of tie-averaged ranks; scratch needs 3n elements.
+- [`kendall_tau_b`](#kendall_tau_b): returns Kendall tau-b (dimensionless); inputs paired x, y (each in its own U). Tie-adjusted coefficient; quadratic pair counting; no scratch.
+- [`kendall_tau_b_merge`](#kendall_tau_b_merge): returns Kendall tau-b (dimensionless); inputs paired x, y (each in its own U), scratch. Same coefficient in O(n log n); scratch needs 3n elements.
+- [`pearson_test`](#pearson_test): returns TestResult: Pearson r, p-value (both dimensionless); inputs paired x, y (each in its own U), alternative. Student-t p-value with n − 2 degrees of freedom; n ≥ 3.
+- [`spearman_test`](#spearman_test): returns TestResult: Spearman rho, p-value (both dimensionless); inputs paired x, y (each in its own U), alternative, scratch. Asymptotic Student-t p-value; scratch needs 3n elements.
+- [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio): returns Conditional maximum-likelihood odds ratio (dimensionless); inputs 2×2 u64 counts (dimensionless). Zero or infinity at the support ends; NaN for a zero margin.
+- [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval): returns (lower, upper) odds-ratio bounds (dimensionless); inputs 2×2 u64 counts, confidence (dimensionless), alternative. Exact conditional interval; one-sided bounds for Less or Greater.
+- [`hodges_lehmann_shift`](#hodges_lehmann_shift): returns Two-sample Hodges-Lehmann shift (U); inputs x, y (same U), scratch (U). Median of all x[i] − y[j]; scratch needs mn elements.
+- [`weighted_variance_frequency`](#weighted_variance_frequency): returns Weighted variance (U²); inputs data (U), frequency weights (dimensionless). Divides by the sum of weights minus one.
+- [`weighted_variance_reliability`](#weighted_variance_reliability): returns Weighted variance (U²); inputs data (U), reliability weights (dimensionless). Divides by W − Σw²/W.
+- [`weighted_quantile`](#weighted_quantile): returns Weighted quantile (U); inputs mutable data (U), mutable weights, p (dimensionless). Inverted weighted CDF; sorts both slices in place.
+- [`weighted_quantile_sorted`](#weighted_quantile_sorted): returns Weighted quantile (U); inputs ascending data (U), weights, p (dimensionless). Checks the sorted input; does not sort.
+- [`weighted_median`](#weighted_median): returns Weighted median (U); inputs mutable data (U), mutable weights. Weighted quantile at p = 1/2; sorts both slices in place.
 
 Two more groups have sections below:
 
@@ -273,9 +282,7 @@ pub fn sort_values<T: Float>(data: &mut [T]) -> Result<(), Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&mut [T]` | U | values in U | zero or more finite values, subject to the common count limit |
+- `data`: type `&mut [T]`; unit U; meaning: values in U; limits: zero or more finite values, subject to the common count limit.
 
 **Result:** type `Result<(), Error>`. No value; it sorts `data` in place, with negative zero before positive zero.
 
@@ -319,9 +326,7 @@ pub fn median<T: Float>(data: &mut [T]) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
+- `data`: type `&mut [T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
 
 **Result:** type `Result<T, Error>`. The median in U; it sorts `data` in place.
 
@@ -367,12 +372,10 @@ pub fn rank<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `method` | `TieMethod` | none | unit-free `TieMethod::Average`, `Min`, `Max`, `Dense` or `Ordinal` | none beyond the common input rules |
-| `order` | `&mut [usize]` | none | writable index storage, at least n elements | no unit |
-| `out` | `&mut [T]` | none | writable rank storage, at least n elements | no unit |
+- `data`: type `&[T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `method`: type `TieMethod`; unit none; meaning: unit-free `TieMethod::Average`, `Min`, `Max`, `Dense` or `Ordinal`; limits: none beyond the common input rules.
+- `order`: type `&mut [usize]`; unit none; meaning: writable index storage, at least n elements; limits: no unit.
+- `out`: type `&mut [T]`; unit none; meaning: writable rank storage, at least n elements; limits: no unit.
 
 **Result:** type `Result<(), Error>`. No return value; `out[..n]` holds unit-free ranks starting at 1, and `order[..n]` holds sorted input positions. Data stay unchanged. Average shares the mean rank; Min and Max share the end ranks; Dense uses consecutive group ranks; Ordinal breaks ties by input position.
 
@@ -416,16 +419,18 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T, Error>
+pub fn quantile<T: Float>(
+    data: &mut [T],
+    p: T,
+    kind: QuantileType,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
-| `kind` | `QuantileType` | none | a unit-free quantile rule, `Type1` through `Type9` | none beyond the common input rules |
+- `data`: type `&mut [T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `p`: type `T`; unit none; meaning: a unit-free fraction; limits: finite and in [0, 1].
+- `kind`: type `QuantileType`; unit none; meaning: a unit-free quantile rule, `Type1` through `Type9`; limits: none beyond the common input rules.
 
 **Result:** type `Result<T, Error>`. A quantile in U. It sorts `data` in place.
 
@@ -473,11 +478,9 @@ pub fn quantile_sorted<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sorted` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit. Values must be in increasing order |
-| `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
-| `kind` | `QuantileType` | none | a unit-free quantile rule, `Type1` through `Type9` | none beyond the common input rules |
+- `sorted`: type `&[T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit. Values must be in increasing order.
+- `p`: type `T`; unit none; meaning: a unit-free fraction; limits: finite and in [0, 1].
+- `kind`: type `QuantileType`; unit none; meaning: a unit-free quantile rule, `Type1` through `Type9`; limits: none beyond the common input rules.
 
 **Result:** type `Result<T, Error>`. A quantile in U. The input stays unchanged.
 
@@ -495,7 +498,10 @@ use ricemath_descriptive_stats::{QuantileType, quantile_sorted};
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     let sorted = [1.0_f64, 2.0, 3.0, 4.0];
-    println!("{}", quantile_sorted(&sorted, 0.25, QuantileType::Type7)?);
+    println!(
+        "{}",
+        quantile_sorted(&sorted, 0.25, QuantileType::Type7)?
+    );
     Ok(())
 }
 ```
@@ -515,15 +521,16 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn iqr<T: Float>(data: &mut [T], kind: QuantileType) -> Result<T, Error>
+pub fn iqr<T: Float>(
+    data: &mut [T],
+    kind: QuantileType,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `kind` | `QuantileType` | none | a unit-free quantile rule, `Type1` through `Type9` | none beyond the common input rules |
+- `data`: type `&mut [T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `kind`: type `QuantileType`; unit none; meaning: a unit-free quantile rule, `Type1` through `Type9`; limits: none beyond the common input rules.
 
 **Result:** type `Result<T, Error>`. The interquartile range in U; it sorts `data` in place.
 
@@ -569,11 +576,9 @@ pub fn weighted_quantile<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `weights` | `&mut [T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
-| `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
+- `data`: type `&mut [T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `weights`: type `&mut [T]`; unit none; meaning: unit-free contributions, one per data value; limits: finite and nonnegative, with a positive finite sum.
+- `p`: type `T`; unit none; meaning: a unit-free fraction; limits: finite and in [0, 1].
 
 **Result:** type `Result<T, Error>`. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
 
@@ -621,11 +626,9 @@ pub fn weighted_quantile_sorted<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `sorted` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit. Values must be in increasing order |
-| `weights` | `&[T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
-| `p` | `T` | none | a unit-free fraction | finite and in [0, 1] |
+- `sorted`: type `&[T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit. Values must be in increasing order.
+- `weights`: type `&[T]`; unit none; meaning: unit-free contributions, one per data value; limits: finite and nonnegative, with a positive finite sum.
+- `p`: type `T`; unit none; meaning: a unit-free fraction; limits: finite and in [0, 1].
 
 **Result:** type `Result<T, Error>`. A selected data value in U; zero-weight values are never selected. Both inputs stay unchanged.
 
@@ -665,15 +668,16 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn weighted_median<T: Float>(data: &mut [T], weights: &mut [T]) -> Result<T, Error>
+pub fn weighted_median<T: Float>(
+    data: &mut [T],
+    weights: &mut [T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `weights` | `&mut [T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+- `data`: type `&mut [T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `weights`: type `&mut [T]`; unit none; meaning: unit-free contributions, one per data value; limits: finite and nonnegative, with a positive finite sum.
 
 **Result:** type `Result<T, Error>`. A selected data value in U; zero-weight values are never selected. It sorts data and matching weights in place.
 
@@ -718,9 +722,7 @@ pub fn mean<T: Float>(data: &[T]) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
+- `data`: type `&[T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
 
 **Result:** type `Result<T, Error>`. The arithmetic mean in U; data stay unchanged.
 
@@ -762,10 +764,8 @@ pub fn variance<T: Float>(data: &[T], bias: Bias) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 2 values are required |
-| `bias` | `Bias` | none | the unit-free choice `Biased` or `Corrected` | none beyond the common input rules |
+- `data`: type `&[T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit. With `Corrected`, at least 2 values are required.
+- `bias`: type `Bias`; unit none; meaning: the unit-free choice `Biased` or `Corrected`; limits: none beyond the common input rules.
 
 **Result:** type `Result<T, Error>`. The variance in U squared; constant data give zero. Data stay unchanged.
 
@@ -809,10 +809,8 @@ pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 3 values are required |
-| `bias` | `Bias` | none | the unit-free choice `Biased` or `Corrected` | none beyond the common input rules |
+- `data`: type `&[T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit. With `Corrected`, at least 3 values are required.
+- `bias`: type `Bias`; unit none; meaning: the unit-free choice `Biased` or `Corrected`; limits: none beyond the common input rules.
 
 **Result:** type `Result<T, Error>`. Unit-free skewness; positive values indicate a longer upper side. Data stay unchanged.
 
@@ -855,10 +853,8 @@ pub fn kurtosis<T: Float>(data: &[T], bias: Bias) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit. With `Corrected`, at least 4 values are required |
-| `bias` | `Bias` | none | the unit-free choice `Biased` or `Corrected` | none beyond the common input rules |
+- `data`: type `&[T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit. With `Corrected`, at least 4 values are required.
+- `bias`: type `Bias`; unit none; meaning: the unit-free choice `Biased` or `Corrected`; limits: none beyond the common input rules.
 
 **Result:** type `Result<T, Error>`. Unit-free excess kurtosis; a normal distribution has reference value zero. Data stay unchanged.
 
@@ -896,15 +892,16 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error>
+pub fn weighted_mean<T: Float>(
+    data: &[T],
+    weights: &[T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `weights` | `&[T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+- `data`: type `&[T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `weights`: type `&[T]`; unit none; meaning: unit-free contributions, one per data value; limits: finite and nonnegative, with a positive finite sum.
 
 **Result:** type `Result<T, Error>`. The weighted mean in U. Data stay unchanged.
 
@@ -943,15 +940,16 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error>
+pub fn weighted_variance<T: Float>(
+    data: &[T],
+    weights: &[T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `weights` | `&[T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+- `data`: type `&[T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `weights`: type `&[T]`; unit none; meaning: unit-free contributions, one per data value; limits: finite and nonnegative, with a positive finite sum.
 
 **Result:** type `Result<T, Error>`. The weighted variance in U squared. Data stay unchanged.
 
@@ -998,10 +996,8 @@ pub fn weighted_variance_frequency<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `weights` | `&[T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum. Real, noninteger weights are also accepted |
+- `data`: type `&[T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `weights`: type `&[T]`; unit none; meaning: unit-free contributions, one per data value; limits: finite and nonnegative, with a positive finite sum. Real, noninteger weights are also accepted.
 
 **Result:** type `Result<T, Error>`. The weighted variance in U squared. Data stay unchanged.
 
@@ -1049,10 +1045,8 @@ pub fn weighted_variance_reliability<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `weights` | `&[T]` | none | unit-free contributions, one per data value | finite and nonnegative, with a positive finite sum |
+- `data`: type `&[T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `weights`: type `&[T]`; unit none; meaning: unit-free contributions, one per data value; limits: finite and nonnegative, with a positive finite sum.
 
 **Result:** type `Result<T, Error>`. The weighted variance in U squared. Data stay unchanged.
 
@@ -1094,15 +1088,16 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
+pub fn trimmed_mean<T: Float>(
+    data: &mut [T],
+    proportion: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `proportion` | `T` | none | unit-free fraction to cut from each end | finite, at least 0 and below 0.5 |
+- `data`: type `&mut [T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `proportion`: type `T`; unit none; meaning: unit-free fraction to cut from each end; limits: finite, at least 0 and below 0.5.
 
 **Result:** type `Result<T, Error>`. A mean in U; it sorts `data` in place.
 
@@ -1140,15 +1135,16 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
+pub fn winsorized_mean<T: Float>(
+    data: &mut [T],
+    proportion: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `proportion` | `T` | none | unit-free fraction to cut from each end | finite, at least 0 and below 0.5 |
+- `data`: type `&mut [T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `proportion`: type `T`; unit none; meaning: unit-free fraction to cut from each end; limits: finite, at least 0 and below 0.5.
 
 **Result:** type `Result<T, Error>`. A mean in U; it sorts `data` in place.
 
@@ -1186,15 +1182,16 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
+pub fn hodges_lehmann<T: Float>(
+    data: &[T],
+    scratch: &mut [T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `scratch` | `&mut [T]` | U | writable storage in U | at least n * (n + 1) / 2 elements |
+- `data`: type `&[T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `scratch`: type `&mut [T]`; unit U; meaning: writable storage in U; limits: at least n * (n + 1) / 2 elements.
 
 **Result:** type `Result<T, Error>`. The median of all pair midpoints in U, including each value paired with itself; data stay unchanged.
 
@@ -1241,11 +1238,9 @@ pub fn hodges_lehmann_shift<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T]` | U | nonempty finite samples in the same unit U, under the common count limit | none beyond the common input rules |
-| `y` | `&[T]` | U | nonempty finite samples in the same unit U, under the common count limit | none beyond the common input rules |
-| `scratch` | `&mut [T]` | U | writable storage in U | at least x.len() * y.len() elements |
+- `x`: type `&[T]`; unit U; meaning: nonempty finite samples in the same unit U, under the common count limit; limits: none beyond the common input rules.
+- `y`: type `&[T]`; unit U; meaning: nonempty finite samples in the same unit U, under the common count limit; limits: none beyond the common input rules.
+- `scratch`: type `&mut [T]`; unit U; meaning: writable storage in U; limits: at least x.len() * y.len() elements.
 
 **Result:** type `Result<T, Error>`. The median difference x minus y in U; a positive value places x above y. Inputs stay unchanged.
 
@@ -1287,15 +1282,16 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error>
+pub fn mad<T: Float>(
+    data: &mut [T],
+    scratch: &mut [T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `scratch` | `&mut [T]` | U | writable storage in U | at least n elements |
+- `data`: type `&mut [T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `scratch`: type `&mut [T]`; unit U; meaning: writable storage in U; limits: at least n elements.
 
 **Result:** type `Result<T, Error>`. A nonnegative spread in U. It sorts `data` in place.
 
@@ -1334,15 +1330,16 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error>
+pub fn mad_normal<T: Float>(
+    data: &mut [T],
+    scratch: &mut [T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&mut [T]` | U | values in U | at least one finite value, subject to the common count limit |
-| `scratch` | `&mut [T]` | U | writable storage in U | at least n elements |
+- `data`: type `&mut [T]`; unit U; meaning: values in U; limits: at least one finite value, subject to the common count limit.
+- `scratch`: type `&mut [T]`; unit U; meaning: writable storage in U; limits: at least n elements.
 
 **Result:** type `Result<T, Error>`. A nonnegative spread in U. It sorts `data` in place.
 
@@ -1386,10 +1383,8 @@ pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | values in U | at least two finite value, subject to the common count limit |
-| `scratch` | `&mut [T]` | U | writable storage in U | at least 2 * n elements |
+- `data`: type `&[T]`; unit U; meaning: values in U; limits: at least two finite value, subject to the common count limit.
+- `scratch`: type `&mut [T]`; unit U; meaning: writable storage in U; limits: at least 2 * n elements.
 
 **Result:** type `Result<T, Error>`. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
 
@@ -1433,10 +1428,8 @@ pub fn qn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | values in U | at least two finite value, subject to the common count limit |
-| `scratch` | `&mut [T]` | U | writable storage in U | at least n * (n - 1) / 2 elements |
+- `data`: type `&[T]`; unit U; meaning: values in U; limits: at least two finite value, subject to the common count limit.
+- `scratch`: type `&mut [T]`; unit U; meaning: writable storage in U; limits: at least n * (n - 1) / 2 elements.
 
 **Result:** type `Result<T, Error>`. A nonnegative spread in U. Data stay unchanged; no small-sample correction is applied.
 
@@ -1489,14 +1482,12 @@ pub fn mann_whitney<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T]` | U | nonempty finite independent samples in the same unit U, under the common count limit | none beyond the common input rules |
-| `y` | `&[T]` | U | nonempty finite independent samples in the same unit U, under the common count limit | none beyond the common input rules |
-| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
-| `method` | `Method` | none | the unit-free choice `Exact` or `Asymptotic` | none beyond the common input rules |
-| `continuity` | `bool` | none | a unit-free boolean, `true` or `false`, for the half-step correction | none beyond the common input rules |
-| `scratch` | `&mut [T]` | U and none | writable work space for pooled values in U and unit-free counts | at least m + n elements, where m and n are the two sample lengths; Exact also needs floor(m * n / 2) + 1 elements |
+- `x`: type `&[T]`; unit U; meaning: nonempty finite independent samples in the same unit U, under the common count limit; limits: none beyond the common input rules.
+- `y`: type `&[T]`; unit U; meaning: nonempty finite independent samples in the same unit U, under the common count limit; limits: none beyond the common input rules.
+- `alternative`: type `Alternative`; unit none; meaning: a unit-free choice, `TwoSided`, `Less` or `Greater`; limits: none beyond the common input rules.
+- `method`: type `Method`; unit none; meaning: the unit-free choice `Exact` or `Asymptotic`; limits: none beyond the common input rules.
+- `continuity`: type `bool`; unit none; meaning: a unit-free boolean, `true` or `false`, for the half-step correction; limits: none beyond the common input rules.
+- `scratch`: type `&mut [T]`; unit U and none; meaning: writable work space for pooled values in U and unit-free counts; limits: at least m + n elements, where m and n are the two sample lengths; Exact also needs floor(m * n / 2) + 1 elements.
 
 **Result:** type `Result<TestResult<T>, Error>`. A `TestResult`: unit-free U statistic of the first sample and a p-value in [0, 1]. Inputs stay unchanged.
 
@@ -1561,14 +1552,12 @@ pub fn wilcoxon<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `data` | `&[T]` | U | finite paired differences in U, at least one, under the common count limit | none beyond the common input rules |
-| `zero` | `ZeroMethod` | none | unit-free `Wilcox` drops zero differences, `Pratt` ranks then omits zeros, and `Zsplit` shares zero ranks equally between signs | none beyond the common input rules |
-| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
-| `method` | `Method` | none | the unit-free choice `Exact` or `Asymptotic` | none beyond the common input rules |
-| `continuity` | `bool` | none | a unit-free boolean, `true` or `false`, for the half-step correction | none beyond the common input rules |
-| `scratch` | `&mut [T]` | U and none | writable work space for magnitudes in U and unit-free counts | at least n elements; Exact also needs floor(r * (r + 1) / 4) + 1, where r excludes zeros for Wilcox only |
+- `data`: type `&[T]`; unit U; meaning: finite paired differences in U, at least one, under the common count limit; limits: none beyond the common input rules.
+- `zero`: type `ZeroMethod`; unit none; meaning: unit-free `Wilcox` drops zero differences, `Pratt` ranks then omits zeros, and `Zsplit` shares zero ranks equally between signs; limits: none beyond the common input rules.
+- `alternative`: type `Alternative`; unit none; meaning: a unit-free choice, `TwoSided`, `Less` or `Greater`; limits: none beyond the common input rules.
+- `method`: type `Method`; unit none; meaning: the unit-free choice `Exact` or `Asymptotic`; limits: none beyond the common input rules.
+- `continuity`: type `bool`; unit none; meaning: a unit-free boolean, `true` or `false`, for the half-step correction; limits: none beyond the common input rules.
+- `scratch`: type `&mut [T]`; unit U and none; meaning: writable work space for magnitudes in U and unit-free counts; limits: at least n elements; Exact also needs floor(r * (r + 1) / 4) + 1, where r excludes zeros for Wilcox only.
 
 **Result:** type `Result<TestResult<T>, Error>`. A `TestResult`: the unit-free sum T+ of positive ranks for every alternative, and a p-value in [0, 1]. Data stay unchanged.
 
@@ -1585,7 +1574,12 @@ pub fn wilcoxon<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_descriptive_stats::{Alternative, Method, ZeroMethod, wilcoxon};
+use ricemath_descriptive_stats::{
+    Alternative,
+    Method,
+    ZeroMethod,
+    wilcoxon,
+};
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     let differences = [1.5_f64, -0.5, 2.5, 3.0, -1.0, 4.0];
@@ -1630,10 +1624,8 @@ pub fn fisher_exact<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `table` | `[[u64; 2]; 2]` | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
-| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
+- `table`: type `[[u64; 2]; 2]`; unit none; meaning: [[a, b], [c, d]], four nonnegative u64 counts; limits: total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow.
+- `alternative`: type `Alternative`; unit none; meaning: a unit-free choice, `TwoSided`, `Less` or `Greater`; limits: none beyond the common input rules.
 
 **Result:** type `Result<TestResult<T>, Error>`. A TestResult with unit-free sample odds ratio and p-value in [0, 1]. A zero margin gives p = 1; the ratio is infinity when only its denominator is zero and NaN when both products are zero.
 
@@ -1672,14 +1664,14 @@ p-value = 0.4857142857142857
 **Call:**
 
 ```rust
-pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T, Error>
+pub fn fisher_conditional_odds_ratio<T: Float>(
+    table: [[u64; 2]; 2],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `table` | `[[u64; 2]; 2]` | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
+- `table`: type `[[u64; 2]; 2]`; unit none; meaning: [[a, b], [c, d]], four nonnegative u64 counts; limits: total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow.
 
 **Result:** type `Result<T, Error>`. A unit-free odds ratio; endpoint tables give zero or infinity, and a zero margin gives NaN.
 
@@ -1724,11 +1716,9 @@ pub fn fisher_odds_ratio_interval<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `table` | `[[u64; 2]; 2]` | none | [[a, b], [c, d]], four nonnegative u64 counts | total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow |
-| `confidence` | `T` | none | unit-free confidence level | finite and strictly between 0 and 1 |
-| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
+- `table`: type `[[u64; 2]; 2]`; unit none; meaning: [[a, b], [c, d]], four nonnegative u64 counts; limits: total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow.
+- `confidence`: type `T`; unit none; meaning: unit-free confidence level; limits: finite and strictly between 0 and 1.
+- `alternative`: type `Alternative`; unit none; meaning: a unit-free choice, `TwoSided`, `Less` or `Greater`; limits: none beyond the common input rules.
 
 **Result:** type `Result<(T, T), Error>`. Lower and upper unit-free bounds; Less starts at zero, Greater ends at infinity, and a zero margin gives (0, infinity).
 
@@ -1741,11 +1731,18 @@ pub fn fisher_odds_ratio_interval<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_descriptive_stats::{Alternative, fisher_odds_ratio_interval};
+use ricemath_descriptive_stats::{
+    Alternative,
+    fisher_odds_ratio_interval,
+};
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     let table = [[3_u64, 1], [1, 3]];
-    let (lower, upper) = fisher_odds_ratio_interval::<f64>(table, 0.95, Alternative::TwoSided)?;
+    let (lower, upper) = fisher_odds_ratio_interval::<f64>(
+        table,
+        0.95,
+        Alternative::TwoSided,
+    )?;
     println!("lower = {lower}");
     println!("upper = {upper}");
     Ok(())
@@ -1775,10 +1772,8 @@ pub fn pearson<T: Float>(x: &[T], y: &[T]) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
-| `y` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+- `x`: type `&[T]`; unit none; meaning: paired finite values, each in its own unit; limits: equal lengths, at least two values each, under the common count limit.
+- `y`: type `&[T]`; unit none; meaning: paired finite values, each in its own unit; limits: equal lengths, at least two values each, under the common count limit.
 
 **Result:** type `Result<T, Error>`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -1816,16 +1811,18 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error>
+pub fn spearman<T: Float>(
+    x: &[T],
+    y: &[T],
+    scratch: &mut [T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
-| `y` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
-| `scratch` | `&mut [T]` | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
+- `x`: type `&[T]`; unit none; meaning: paired finite values, each in its own unit; limits: equal lengths, at least two values each, under the common count limit.
+- `y`: type `&[T]`; unit none; meaning: paired finite values, each in its own unit; limits: equal lengths, at least two values each, under the common count limit.
+- `scratch`: type `&mut [T]`; unit none; meaning: writable work space, at least 3 * n elements; limits: it holds copies in the input units and unit-free ranks or counts.
 
 **Result:** type `Result<T, Error>`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -1870,10 +1867,8 @@ pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
-| `y` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
+- `x`: type `&[T]`; unit none; meaning: paired finite values, each in its own unit; limits: equal lengths, at least two values each, under the common count limit.
+- `y`: type `&[T]`; unit none; meaning: paired finite values, each in its own unit; limits: equal lengths, at least two values each, under the common count limit.
 
 **Result:** type `Result<T, Error>`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -1921,11 +1916,9 @@ pub fn kendall_tau_b_merge<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
-| `y` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least two values each, under the common count limit |
-| `scratch` | `&mut [T]` | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
+- `x`: type `&[T]`; unit none; meaning: paired finite values, each in its own unit; limits: equal lengths, at least two values each, under the common count limit.
+- `y`: type `&[T]`; unit none; meaning: paired finite values, each in its own unit; limits: equal lengths, at least two values each, under the common count limit.
+- `scratch`: type `&mut [T]`; unit none; meaning: writable work space, at least 3 * n elements; limits: it holds copies in the input units and unit-free ranks or counts.
 
 **Result:** type `Result<T, Error>`. A unit-free coefficient in [-1, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -1975,11 +1968,9 @@ pub fn pearson_test<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
-| `y` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
-| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
+- `x`: type `&[T]`; unit none; meaning: paired finite values, each in its own unit; limits: equal lengths, at least three values each, under the common count limit.
+- `y`: type `&[T]`; unit none; meaning: paired finite values, each in its own unit; limits: equal lengths, at least three values each, under the common count limit.
+- `alternative`: type `Alternative`; unit none; meaning: a unit-free choice, `TwoSided`, `Less` or `Greater`; limits: none beyond the common input rules.
 
 **Result:** type `Result<TestResult<T>, Error>`. A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -2030,12 +2021,10 @@ pub fn spearman_test<T: Float>(
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
-| `y` | `&[T]` | none | paired finite values, each in its own unit | equal lengths, at least three values each, under the common count limit |
-| `alternative` | `Alternative` | none | a unit-free choice, `TwoSided`, `Less` or `Greater` | none beyond the common input rules |
-| `scratch` | `&mut [T]` | none | writable work space, at least 3 * n elements | it holds copies in the input units and unit-free ranks or counts |
+- `x`: type `&[T]`; unit none; meaning: paired finite values, each in its own unit; limits: equal lengths, at least three values each, under the common count limit.
+- `y`: type `&[T]`; unit none; meaning: paired finite values, each in its own unit; limits: equal lengths, at least three values each, under the common count limit.
+- `alternative`: type `Alternative`; unit none; meaning: a unit-free choice, `TwoSided`, `Less` or `Greater`; limits: none beyond the common input rules.
+- `scratch`: type `&mut [T]`; unit none; meaning: writable work space, at least 3 * n elements; limits: it holds copies in the input units and unit-free ranks or counts.
 
 **Result:** type `Result<TestResult<T>, Error>`. A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
@@ -2055,7 +2044,12 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
     let y = [2.0_f64, 1.0, 4.0, 3.0, 7.0];
     let mut scratch = [0.0_f64; 15];
-    let result = spearman_test(&x, &y, Alternative::TwoSided, &mut scratch)?;
+    let result = spearman_test(
+        &x,
+        &y,
+        Alternative::TwoSided,
+        &mut scratch,
+    )?;
     println!("rho = {}", result.statistic);
     println!("p-value = {}", result.p_value);
     Ok(())
@@ -2086,9 +2080,7 @@ pub const fn from_number(n: u32) -> Option<Self>
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `n` | `u32` | none | unit-free u32 rule number | 1 through 9 select a rule |
+- `n`: type `u32`; unit none; meaning: unit-free u32 rule number; limits: 1 through 9 select a rule.
 
 **Result:** type `Option<Self>`. Some(QuantileType) for 1 through 9; None for all other u32 values.
 
@@ -2129,9 +2121,7 @@ pub const fn number(self) -> u32
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | none | any QuantileType value | no unit |
+- `self`: type `Self`; unit none; meaning: any QuantileType value; limits: no unit.
 
 **Result:** type `u32`. A unit-free u32 number from 1 through 9.
 
@@ -2172,9 +2162,7 @@ fn from_f64(v: f64) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `v` | `f64` | U | any f64 value in U, including NaN and infinity | none beyond the common input rules |
+- `v`: type `f64`; unit U; meaning: any f64 value in U, including NaN and infinity; limits: none beyond the common input rules.
 
 **Result:** type `Self`. The nearest value in U; conversion to f32 can round or overflow.
 
@@ -2213,9 +2201,7 @@ fn to_f64(self) -> f64
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | U | any f32 or f64 value in U | none beyond the common input rules |
+- `self`: type `Self` (`f32` or `f64`); unit U; meaning: any f32 or f64 value in U; limits: none beyond the common input rules.
 
 **Result:** type `f64`. The same value as f64, exactly for finite inputs.
 
@@ -2254,9 +2240,7 @@ fn abs(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | U | any float in U | none beyond the common input rules |
+- `self`: type `Self` (`f32` or `f64`); unit U; meaning: any float in U; limits: none beyond the common input rules.
 
 **Result:** type `Self`. The absolute value in U; NaN stays NaN.
 
@@ -2295,10 +2279,8 @@ fn min(self, other: Self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | U | any floats in the same unit U | none beyond the common input rules |
-| `other` | `Self` | U | any floats in the same unit U | none beyond the common input rules |
+- `self`: type `Self` (`f32` or `f64`); unit U; meaning: any floats in the same unit U; limits: none beyond the common input rules.
+- `other`: type `Self`; unit U; meaning: any floats in the same unit U; limits: none beyond the common input rules.
 
 **Result:** type `Self`. The smaller value in U; it returns other when comparison is false, including NaN comparisons.
 
@@ -2337,10 +2319,8 @@ fn max(self, other: Self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | U | any floats in the same unit U | none beyond the common input rules |
-| `other` | `Self` | U | any floats in the same unit U | none beyond the common input rules |
+- `self`: type `Self` (`f32` or `f64`); unit U; meaning: any floats in the same unit U; limits: none beyond the common input rules.
+- `other`: type `Self`; unit U; meaning: any floats in the same unit U; limits: none beyond the common input rules.
 
 **Result:** type `Self`. The larger value in U; it returns other when comparison is false, including NaN comparisons.
 
@@ -2379,9 +2359,7 @@ fn floor(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | U | any float in U | none beyond the common input rules |
+- `self`: type `Self` (`f32` or `f64`); unit U; meaning: any float in U; limits: none beyond the common input rules.
 
 **Result:** type `Self`. The largest integer not above the input, in U; infinity and NaN propagate.
 
@@ -2420,11 +2398,9 @@ fn mul_add(self, a: Self, b: Self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | none | any floats | their units multiply |
-| `a` | `Self` | none | any floats | their units multiply |
-| `b` | `Self` | none | any float with the unit of self times a | none beyond the common input rules |
+- `self`: type `Self` (`f32` or `f64`); unit none; meaning: any floats; limits: their units multiply.
+- `a`: type `Self`; unit none; meaning: any floats; limits: their units multiply.
+- `b`: type `Self`; unit none; meaning: any float with the unit of self times a; limits: none beyond the common input rules.
 
 **Result:** type `Self`. The product plus b, in the product unit; special values follow floating-point rules.
 
@@ -2463,9 +2439,7 @@ fn sqrt(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | U | a float in U squared | nonnegative values have a real root |
+- `self`: type `Self` (`f32` or `f64`); unit U; meaning: a float in U squared; limits: nonnegative values have a real root.
 
 **Result:** type `Self`. The square root in U; a negative input gives NaN.
 
@@ -2504,9 +2478,7 @@ fn exp(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | none | any unit-free float | none beyond the common input rules |
+- `self`: type `Self` (`f32` or `f64`); unit none; meaning: any unit-free float; limits: none beyond the common input rules.
 
 **Result:** type `Self`. A unit-free exponential; it can underflow to zero or overflow to infinity.
 
@@ -2545,9 +2517,7 @@ fn ln(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | none | a unit-free float | positive values have a finite logarithm |
+- `self`: type `Self` (`f32` or `f64`); unit none; meaning: a unit-free float; limits: positive values have a finite logarithm.
 
 **Result:** type `Self`. A unit-free logarithm; zero gives negative infinity and negative inputs give NaN.
 
@@ -2586,9 +2556,7 @@ fn ln_gamma(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | none | any unit-free float | positive inputs avoid gamma poles |
+- `self`: type `Self` (`f32` or `f64`); unit none; meaning: any unit-free float; limits: positive inputs avoid gamma poles.
 
 **Result:** type `Self`. The unit-free logarithm of the absolute gamma value; poles give infinity and NaN propagates.
 
@@ -2627,9 +2595,7 @@ fn erfc(self) -> Self
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | none | any unit-free float | none beyond the common input rules |
+- `self`: type `Self` (`f32` or `f64`); unit none; meaning: any unit-free float; limits: none beyond the common input rules.
 
 **Result:** type `Self`. A unit-free value from 0 to 2 for real inputs; NaN propagates.
 
@@ -2668,10 +2634,8 @@ fn total_cmp(&self, other: &Self) -> Ordering
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | U | references to any floats in the same unit U | none beyond the common input rules |
-| `other` | `&Self` | U | references to any floats in the same unit U | none beyond the common input rules |
+- `self`: type `Self` (`f32` or `f64`); unit U; meaning: references to any floats in the same unit U; limits: none beyond the common input rules.
+- `other`: type `&Self`; unit U; meaning: references to any floats in the same unit U; limits: none beyond the common input rules.
 
 **Result:** type `Ordering`. Unit-free Less, Equal or Greater; negative zero precedes positive zero and NaN values have ordered positions.
 
@@ -2710,9 +2674,7 @@ fn is_nan(self) -> bool
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | none | any float in any unit | none beyond the common input rules |
+- `self`: type `Self` (`f32` or `f64`); unit none; meaning: any float in any unit; limits: none beyond the common input rules.
 
 **Result:** type `bool`. A unit-free boolean, true only for NaN.
 
@@ -2751,9 +2713,7 @@ fn is_finite(self) -> bool
 
 **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` (`f32` or `f64`) | none | any float in any unit | none beyond the common input rules |
+- `self`: type `Self` (`f32` or `f64`); unit none; meaning: any float in any unit; limits: none beyond the common input rules.
 
 **Result:** type `bool`. A unit-free boolean, false for infinity and NaN.
 
