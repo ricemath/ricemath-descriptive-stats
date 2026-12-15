@@ -1,6 +1,7 @@
 --  Given correlation fixtures, replay every row in both IEEE precisions.
 with Ada.Text_IO;
 with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fixture_Reader; use Fixture_Reader;
 with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
@@ -16,37 +17,23 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
       Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
       Samples : constant Read_Result := Read ("tests/fixtures/samples.tsv");
       function Sample (Name : String) return Vector is
+         Buffer : Vector (1 .. Natural (Samples.Data.Rows.Length));
          N : Natural := 0;
       begin
          for Row of Samples.Data.Rows loop
-            if To_String (Row (1)) = Name then N := N + 1; end if;
-         end loop;
-         return Result : Vector (1 .. N) do
-            N := 0;
-            for Row of Samples.Data.Rows loop
-               if To_String (Row (1)) = Name then
-                  N := N + 1;
-                  Result (N) := Real (Parse (To_String (Row (3))).Value);
-               end if;
-            end loop;
-         end return;
-      end Sample;
-      function Numbers (Text : String) return Vector is
-         Fields : Field_Vectors.Vector;
-         First : Positive := Text'First;
-      begin
-         if Text = "-" or Text = "" then return [1 .. 0 => 0.0]; end if;
-         for I in Text'Range loop
-            if Text (I) = ',' then
-               Fields.Append (To_Unbounded_String (Text (First .. I - 1)));
-               First := I + 1;
+            if To_String (Row (1)) = Name then
+               N := N + 1; Buffer (N) := Real (Parse (To_String (Row (3))).Value);
             end if;
          end loop;
-         Fields.Append (To_Unbounded_String (Text (First .. Text'Last)));
+         return Buffer (1 .. N);
+      end Sample;
+      function Numbers (Text : String) return Vector is
+         Fields : constant Field_Vectors.Vector := Split
+           (Ada.Strings.Fixed.Translate (Text, Ada.Strings.Maps.To_Mapping (",", "" & ASCII.HT)));
+      begin
+         if Text = "-" or Text = "" then return [1 .. 0 => 0.0]; end if;
          return Result : Vector (1 .. Natural (Fields.Length)) do
-            for I in Result'Range loop
-               Result (I) := Real (Parse (To_String (Fields (I))).Value);
-            end loop;
+            for I in Result'Range loop Result (I) := Real (Parse (To_String (Fields (I))).Value); end loop;
          end return;
       end Numbers;
       function Call (F : String; X, Y : Vector; Room : Natural;
