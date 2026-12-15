@@ -118,6 +118,10 @@ procedure Check_Location with SPARK_Mode => Off is --  Test arithmetic and file 
          --  Given an extreme count, the split still keeps an exact half fraction.
          Support.Floor_Product (2.0**Real'Machine_Mantissa - 1.0, 0.5, J, Hi, Lo);
          pragma Assert (J = 2.0**(Real'Machine_Mantissa - 1) - 1.0 and Hi = 0.5 and Lo = 0.0);
+         Support.Floor_Product (2.0**Real'Machine_Mantissa - 1.0,
+                                0.5 + Real'Model_Epsilon, J, Hi, Lo);
+         pragma Assert (J = 2.0**(Real'Machine_Mantissa - 1) + 1.0);
+         pragma Assert (Hi = 0.0 and Lo = 0.5 - Real'Model_Epsilon);
          D := [others => 0.0];
          R := Trimmed_Mean (D, 0.2); pragma Assert (R.Value = 0.0);
          Support.Floor_Product (7.0, 0.5, J, Hi, Lo);
