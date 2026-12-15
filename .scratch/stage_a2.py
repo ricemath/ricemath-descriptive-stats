@@ -1,17 +1,31 @@
-import subprocess, os, glob, sys
+"""Build and run the example programs and store their output."""
+
+import subprocess
+import sys
+from pathlib import Path
+
 sys.path.insert(0, ".scratch")
 import stage_a
 from examples import EX
 
-runner = ".scratch/runner"
+runner = Path(".scratch/runner")
 for n in EX:
-    open(f"{runner}/src/bin/{n}.rs", "w").write(stage_a.prog(n))
-subprocess.run(["rustfmt", "--edition", "2024"] + glob.glob(f"{runner}/src/bin/*.rs"), check=True)
-r = subprocess.run(["cargo", "build", "--offline", "-q"], cwd=runner, capture_output=True, text=True)
+    (runner / "src" / "bin" / f"{n}.rs").write_text(stage_a.prog(n))
+bins = sorted(str(f) for f in (runner / "src" / "bin").glob("*.rs"))
+subprocess.run(["rustfmt", "--edition", "2024", *bins], check=True)
+r = subprocess.run(
+    ["cargo", "build", "--offline", "-q"],  # noqa: S607
+    cwd=runner,
+    capture_output=True,
+    text=True,
+    check=False,
+)
 print(r.stderr[-3000:])
 for n in EX:
-    r = subprocess.run([f"{runner}/target/debug/{n}"], capture_output=True, text=True)
+    r = subprocess.run(  # noqa: S603
+        [str(runner / "target" / "debug" / n)], capture_output=True, text=True, check=False
+    )
     if r.returncode != 0:
         print("FAIL", n, r.stderr)
-    open(f".scratch/out/{n}.txt", "w").write(r.stdout)
+    Path(f".scratch/out/{n}.txt").write_text(r.stdout)
     print(n, repr(r.stdout))
