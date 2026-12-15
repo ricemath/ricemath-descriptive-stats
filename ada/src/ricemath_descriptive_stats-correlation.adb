@@ -1,4 +1,5 @@
 with Ada.Containers.Generic_Sort;
+with Ada.Containers.Generic_Array_Sort;
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Descriptive_Stats.Float_Ops;
@@ -166,10 +167,11 @@ is
       return (Real (Partition (False)) + Real (Partition (True)) + 1.0) * 0.5;
    end Rank_Of;
    procedure Ranks (Data : Vector; Sorted, Output : in out Vector) is
+      procedure Sort is new
+        Ada.Containers.Generic_Array_Sort (Positive, Real, Vector);
    begin
       Sorted := Data;
-      Output := Data;
-      Pair_Sort (Sorted, Output);
+      Sort (Sorted);
       for I in 0 .. Data'Length - 1 loop
          Output (Output'First + I) := Rank_Of (Sorted, Data (Data'First + I));
       end loop;
@@ -377,22 +379,13 @@ is
          Statistic => R.Statistic,
          P_Value   => Real (Long_Float'Min (1.0, Long_Float'Max (0.0, P))));
    end Test_Tail;
-   function Pearson_Test (X, Y : Vector; Alt : Alternative) return Result is
-      E : constant Error := Check_Data ("x", X, 3);
-   begin
-      if E.Kind /= Ok then
-         return Fail (E);
-      end if;
-      return Test_Tail (Pearson (X, Y), X'Length, Alt);
-   end Pearson_Test;
+   function Pearson_Test (X, Y : Vector; Alt : Alternative) return Result
+   is (if Check_Data ("x", X, 3).Kind /= Ok
+       then Fail (Check_Data ("x", X, 3))
+       else Test_Tail (Pearson (X, Y), X'Length, Alt));
    function Spearman_Test
      (X, Y : Vector; Alt : Alternative; Scratch : in out Vector) return Result
-   is
-      E : constant Error := Check_Data ("x", X, 3);
-   begin
-      if E.Kind /= Ok then
-         return Fail (E);
-      end if;
-      return Test_Tail (Spearman (X, Y, Scratch), X'Length, Alt);
-   end Spearman_Test;
+   is (if Check_Data ("x", X, 3).Kind /= Ok
+       then Fail (Check_Data ("x", X, 3))
+       else Test_Tail (Spearman (X, Y, Scratch), X'Length, Alt));
 end Ricemath_Descriptive_Stats.Correlation;
