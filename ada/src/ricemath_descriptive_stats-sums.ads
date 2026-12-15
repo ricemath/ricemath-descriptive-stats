@@ -1,4 +1,5 @@
 --  Shared compensated sums. Preserve the order of the Rust Sum helper.
+
 generic
    type Real is digits <>;
 package Ricemath_Descriptive_Stats.Sums with

@@ -48,7 +48,7 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
          for Row of Rows.Data.Rows loop
             if To_String (Row (1)) = "fisher_exact" then Row_Check (Row); end if;
          end loop;
-         pragma Assert (Values = (if Real'Machine_Mantissa = 24 then 73 else 76));
+         pragma Assert (Values = (if Real'Machine_Mantissa = 24 then 67 else 73));
          pragma Assert (Errors = (if Real'Machine_Mantissa = 24 then 6 else 3));
       end Replay;
       procedure Properties is

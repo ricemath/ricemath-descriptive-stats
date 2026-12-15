@@ -1,5 +1,6 @@
 --  Fixed-margin tests for a two by two table.
 with Interfaces;
+
 generic
    type Real is digits <>;
 package Ricemath_Descriptive_Stats.Fisher with
@@ -8,9 +9,9 @@ is
    --  Row-major cells a, b, c, d. Counts have no unit.
    type Table is array (1 .. 4) of Interfaces.Unsigned_64;
    type Result is record
-      Fault : Error;
+      Fault     : Error;
       Statistic : Real := 0.0;
-      P_Value : Real := 0.0;
+      P_Value   : Real := 0.0;
    end record;
    --  P(A=t)=C(a+b,t)C(c+d,a+c-t)/C(N,a+c); statistic ad/(bc).
    --  Both outputs are unitless. Less and Greater use inclusive tails.
