@@ -13,7 +13,7 @@ use crate::error::Error;
 use crate::float::Float;
 use crate::{correlation, moments};
 
-pub use kernel::batch_kernel;
+pub use kernel::{batch_kernel, force_scalar_kernel};
 
 /// Why a batch call did not run: a slice length does not fit `row_len` and the lane count.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -79,6 +79,10 @@ pub fn mean_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check(row_len, out, &[("data", data.len())])?;
+    #[cfg(feature = "simd")]
+    if crate::simd::mean(data, row_len, out) {
+        return Ok(());
+    }
     kernel::run(data.chunks_exact(row_len), out, moments::mean);
     Ok(())
 }
@@ -109,6 +113,10 @@ pub fn weighted_mean_batch<T: Float>(
         out,
         &[("data", data.len()), ("weights", weights.len())],
     )?;
+    #[cfg(feature = "simd")]
+    if crate::simd::weighted_mean(data, weights, row_len, out) {
+        return Ok(());
+    }
     let rows = data
         .chunks_exact(row_len)
         .zip(weights.chunks_exact(row_len));
@@ -138,6 +146,10 @@ pub fn pearson_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check(row_len, out, &[("x", x.len()), ("y", y.len())])?;
+    #[cfg(feature = "simd")]
+    if crate::simd::pearson(x, y, row_len, out) {
+        return Ok(());
+    }
     let rows = x.chunks_exact(row_len).zip(y.chunks_exact(row_len));
     kernel::run(rows, out, |(a, b)| correlation::pearson(a, b));
     Ok(())

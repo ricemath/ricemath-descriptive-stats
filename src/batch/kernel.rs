@@ -7,10 +7,23 @@ use crate::float::Float;
 /// The most lanes held on the stack at one time.
 const LANES: usize = 64;
 
-/// The name of the kernel in use: `"scalar"`.
+/// The name of the kernel in use: `"avx2"` (feature `simd` and AVX2) or `"scalar"`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::avx2_active() {
+        return "avx2";
+    }
     "scalar"
+}
+
+/// A test hook: `true` forces the scalar kernel. Without the feature `simd` it does nothing.
+#[doc(hidden)]
+pub fn force_scalar_kernel(on: bool) {
+    #[cfg(feature = "simd")]
+    crate::simd::force_scalar(on);
+    #[cfg(not(feature = "simd"))]
+    let _ = on;
 }
 
 /// Runs `lane` on each row and writes the results to `out`, 64 lanes at a time.
