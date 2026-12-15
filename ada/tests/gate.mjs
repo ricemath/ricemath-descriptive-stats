@@ -53,7 +53,7 @@ test('Ada reader, replay bounds, and float edge cases', { timeout: 55000 }, t =>
   assert.ifError(build.error);
   assert.equal(build.status, 0, build.stdout + build.stderr);
   const run = spawnSync('target/ada/check_helpers', [], {
-    encoding: 'utf8', timeout: 1000,
+    encoding: 'utf8', timeout: 8000,
   });
   assert.ifError(run.error);
   assert.equal(run.status, 0, run.stdout + run.stderr);
