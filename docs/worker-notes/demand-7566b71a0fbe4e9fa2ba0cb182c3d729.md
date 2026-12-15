@@ -17,3 +17,5 @@ The gate passed Ada proof, C checks and WebAssembly replay, then npm pack failed
 Gate rerun continues with system Git and writable Go and npm caches. The POD formatting change remains the only test-source edit.
 Writable npm cache resolved npm pack. The gate now passes WebAssembly package examples and is building the Python extension before the Perl packaging stage.
 Python extension build passed; package tests are running. No further edits were required after formatting the POD test.
+Full gate Perl syntax, POD, perlcritic, perltidy and all 15,750 checkout assertions passed. The standalone CPAN tarball was built and its make test is running outside the repository.
+Standalone CPAN tarball passed t/22-pod.t and all 135 assertions. Later MATLAB page tests selected system Node 22 without TypeScript support due to the PATH workaround; restoring the original Node while selecting only system Git for the next gate run.
