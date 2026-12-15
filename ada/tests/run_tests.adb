@@ -116,13 +116,13 @@ procedure Run_Tests is
                   Value : constant Long_Float :=
                     Long_Float'Value (Line (Equal_Pos + 3 .. Line'Last - 1));
                   F     : constant array (1 .. 3) of Float :=
-                    (Float_Types.Mad_Normal,
+                    [Float_Types.Mad_Normal,
                      Float_Types.Sn_Normal,
-                     Float_Types.Qn_Normal);
+                     Float_Types.Qn_Normal];
                   L     : constant array (1 .. 3) of Long_Float :=
-                    (Long_Float_Types.Mad_Normal,
+                    [Long_Float_Types.Mad_Normal,
                      Long_Float_Types.Sn_Normal,
-                     Long_Float_Types.Qn_Normal);
+                     Long_Float_Types.Qn_Normal];
                begin
                   Count := Count + 1;
                   Assert (F (Count) = Float (Value), "Float constant");
