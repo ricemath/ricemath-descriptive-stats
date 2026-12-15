@@ -84,8 +84,7 @@ procedure Check_Order with SPARK_Mode => Off is  --  Test arithmetic and file in
          M : constant Result := Median (D);
          Moved : constant Vector := [for V of X => 10.0 + 4.0 * V];
          Reversed : Vector := [for I in X'Range => X (X'Last - I + 1)];
-         A, B : Vector (1 .. 6);
-         Work : Positions (1 .. 6);
+         A, B : Vector (1 .. 6); Work : Positions (1 .. 6);
          E : Error;
          Total : Real := 0.0;
       begin
@@ -112,12 +111,9 @@ procedure Check_Order with SPARK_Mode => Off is  --  Test arithmetic and file in
       end Properties;
       procedure Edges is
          D : Vector := [0.0, -0.0];
-         A : Vector (1 .. 2);
-         Work : Positions (1 .. 2);
-         E : Error;
-         Empty : Vector (1 .. 0);
-         Huge : Vector := [Real'Last, Real'Last * 0.5];
-         One : Vector := [1 => 7.0];
+         A : Vector (1 .. 2); Work : Positions (1 .. 2);
+         E : Error; Empty : Vector (1 .. 0);
+         Huge : Vector := [Real'Last, Real'Last * 0.5]; One : Vector := [1 => 7.0];
       begin
          Sort_Values (D, E); pragma Assert (E.Kind = Ok);
          pragma Assert (Real'Copy_Sign (1.0, D (1)) = -1.0 and Real'Copy_Sign (1.0, D (2)) = 1.0);
@@ -160,8 +156,7 @@ procedure Check_Order with SPARK_Mode => Off is  --  Test arithmetic and file in
          pragma Assert (Median (Data).Value = 1.5);
       end;
    end Check;
-   procedure Check64 is new Check (Long_Float);
-   procedure Check32 is new Check (Float);
+   procedure Check64 is new Check (Long_Float); procedure Check32 is new Check (Float);
 begin
    Check64 (""); Check32 ("_f32");
    Ada.Text_IO.Put_Line ("Ada order replay and properties passed");
