@@ -52,7 +52,6 @@ macro_rules! avx2_kernels {
             $add(m0, $div(fix, n))
         }
 
-        /// Pearson's r of the rows, or `None` when the scalar function must decide.
         #[target_feature(enable = "avx2")]
         fn pearson_group(x: &[$t], y: &[$t], row_len: usize, n: $t) -> Option<[$t; $n]> {
             let n = $set1(n);
@@ -81,7 +80,6 @@ macro_rules! avx2_kernels {
             Some(r)
         }
 
-        /// The weighted mean of the rows, or `None` when a weight total is not positive.
         #[target_feature(enable = "avx2")]
         fn weighted_group(d: &[$t], w: &[$t], row_len: usize) -> Option<[$t; $n]> {
             let total = sum(row_len, |j| column(w, row_len, j));

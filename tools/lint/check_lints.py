@@ -229,10 +229,12 @@ SIMD_MODULE = (
 
 
 def squeeze(text: str) -> str:
+    """Drop white space and trailing commas."""
     return re.sub(r"\s+|,(?=\))", "", text)
 
 
 def check_unsafe_policy(root: Path, lib: str) -> list[str]:
+    """Check the unsafe_code lines and the one expect."""
     faults = [
         f"check_lints: src/lib.rs: missing line {line}"
         for line in UNSAFE_LINES
