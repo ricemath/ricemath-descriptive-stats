@@ -34,3 +34,4 @@ Rust and Go checks passed again with system find selected. The gate is continuin
 Ada, C, WebAssembly and Python tests passed again. The gate is reaching the final binding checks with the corrected complete Perl file list.
 - 2026-12-15T04:19:46Z launcher: no commit for 60 s; 1307 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-6a0accde723340cab0b16f13df6c09ae.md, tests/benchmarks.rs.
 Perl tests and standalone tarball checks passed. MATLAB/Octave checks are running. Final diff review found only five authorized files (including required notes), 326 added lines, and no whitespace errors; Cargo.lock is unchanged.
+MATLAB/Octave completed with zero failures and zero replay differences across 6,629 rows. The remaining gate stage is the Excel XLL build and lint checks.
