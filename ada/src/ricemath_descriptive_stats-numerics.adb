@@ -28,6 +28,27 @@ is
    is (if abs A <= Real'Last * 0.5 and abs B <= Real'Last * 0.5
        then (A + B) * 0.5
        else A * 0.5 + B * 0.5);
+   procedure Floor_Product (N, P : Real; J, Hi, Lo : out Real) is
+      Bits : constant Positive := Real'Machine_Mantissa / 2;
+      A    : constant Real := Real'Leading_Part (N, Bits);
+      B    : constant Real := Real'Leading_Part (P, Bits);
+      C    : constant Real := N - A;
+      D    : constant Real := P - B;
+      H    : constant Real := N * P;
+      F    : constant Real := Real'Floor (H);
+   begin
+      Lo := ((A * B - H) + A * D + C * B) + C * D;
+      if H > F then
+         J := F;
+         Hi := H - F;
+      elsif Lo < 0.0 then
+         J := F - 1.0;
+         Hi := 1.0;
+      else
+         J := F;
+         Hi := 0.0;
+      end if;
+   end Floor_Product;
    function Center (Data : Vector) return Real is
       Total, Correction : Sum;
       N                 : constant Real := Real (Data'Length);
