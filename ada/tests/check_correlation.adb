@@ -42,21 +42,22 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
       end Numbers;
       function Call (F : String; X, Y : Vector; Room : Natural;
                      Alt : Alternative := Two_Sided) return Result is
-         --  Every call tests unequal lower bounds and guards the workspace tail.
+         --  Every nonempty workspace ends at the last index, with a head guard.
          A : constant Vector (Positive'Last - Natural'Max (1, X'Length) + 1 ..
            Positive'Last - (if X'Length = 0 then 1 else 0)) := X;
          B : constant Vector (11 .. 10 + Y'Length) := Y;
-         Scratch : Vector (Positive'Last - Room .. Positive'Last) := [others => 42.0];
+         Upper : constant Positive := Positive'Last - (if Room = 0 then 1 else 0);
+         Scratch : Vector (Upper - Room .. Upper) := [others => 42.0];
          R : constant Result :=
            (if F = "pearson" then Pearson (A, B)
-            elsif F = "spearman" then Spearman (A, B, Scratch (Scratch'First .. Scratch'Last - 1))
+            elsif F = "spearman" then Spearman (A, B, Scratch (Scratch'First + 1 .. Scratch'Last))
             elsif F = "kendall_tau_b" then Kendall_Tau_B (A, B)
             elsif F = "kendall_tau_b_merge" then Kendall_Tau_B_Merge
-              (A, B, Scratch (Scratch'First .. Scratch'Last - 1))
+              (A, B, Scratch (Scratch'First + 1 .. Scratch'Last))
             elsif F = "pearson_test" then Pearson_Test (A, B, Alt)
-            else Spearman_Test (A, B, Alt, Scratch (Scratch'First .. Scratch'Last - 1)));
+            else Spearman_Test (A, B, Alt, Scratch (Scratch'First + 1 .. Scratch'Last)));
       begin
-         pragma Assert (Scratch (Scratch'Last) = 42.0);
+         pragma Assert (Scratch (Scratch'First) = 42.0);
          return R;
       end Call;
       procedure Error_Is (R : Result; Want : String) is
