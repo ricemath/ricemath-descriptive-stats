@@ -66,7 +66,7 @@ fn readme_indexes_every_root_function() {
         }
         for name in exports.trim_end_matches("};").split(',').map(str::trim) {
             assert_eq!(
-                index.matches(&format!("| [`{name}`](#{name}) |")).count(),
+                index.matches(&format!("- [`{name}`](#{name}): returns ")).count(),
                 1,
                 "{name}"
             );
@@ -74,7 +74,7 @@ fn readme_indexes_every_root_function() {
         }
     }
     assert!(checked >= 30);
-    assert_eq!(index.matches("\n| [`").count(), 36);
+    assert_eq!(index.matches("\n- [`").count(), 36);
 }
 
 // Given README.md, when compared with the public functions, then each has a full section.
@@ -279,7 +279,12 @@ fn mann_whitney_and_wilcoxon_tests_block_1() -> Result<(), ricemath_descriptive_
 // Given the Wilcoxon section, when its block runs, then its assertions pass.
 #[test]
 fn mann_whitney_and_wilcoxon_tests_block_2() -> Result<(), ricemath_descriptive_stats::Error> {
-    use ricemath_descriptive_stats::{Alternative, Method, ZeroMethod, wilcoxon};
+    use ricemath_descriptive_stats::{
+        Alternative,
+        Method,
+        ZeroMethod,
+        wilcoxon,
+    };
     let differences = [1.5_f64, -0.5, 2.0, 3.0, -1.0, 4.0];
     let mut scratch = [0.0_f64; 32];
     let result = wilcoxon(
@@ -411,14 +416,25 @@ fn readme_quick_start_result() {
             }
         }};
     }
-    use ricemath_descriptive_stats::{Bias, QuantileType, mean, median, quantile, variance};
+    use ricemath_descriptive_stats::{
+        Bias,
+        QuantileType,
+        mean,
+        median,
+        quantile,
+        variance,
+    };
 
     fn main() -> Result<(), ricemath_descriptive_stats::Error> {
         let mut data = [4.0_f64, 1.0, 3.0, 2.0];
         let average = mean(&data)?;
         let sample_variance = variance(&data, Bias::Corrected)?;
         let center = median(&mut data)?;
-        let upper_quartile = quantile(&mut data, 0.75, QuantileType::Type7)?;
+        let upper_quartile = quantile(
+            &mut data,
+            0.75,
+            QuantileType::Type7,
+        )?;
         println!("mean = {average}");
         println!("variance = {sample_variance}");
         println!("median = {center}");
@@ -575,7 +591,10 @@ fn readme_example_quantile_sorted() {
 
     fn main() -> Result<(), ricemath_descriptive_stats::Error> {
         let sorted = [1.0_f64, 2.0, 3.0, 4.0];
-        println!("{}", quantile_sorted(&sorted, 0.25, QuantileType::Type7)?);
+        println!(
+            "{}",
+            quantile_sorted(&sorted, 0.25, QuantileType::Type7)?
+        );
         Ok(())
     }
     assert!(main().is_ok());
@@ -1124,7 +1143,12 @@ fn readme_example_wilcoxon() {
             }
         }};
     }
-    use ricemath_descriptive_stats::{Alternative, Method, ZeroMethod, wilcoxon};
+    use ricemath_descriptive_stats::{
+        Alternative,
+        Method,
+        ZeroMethod,
+        wilcoxon,
+    };
 
     fn main() -> Result<(), ricemath_descriptive_stats::Error> {
         let differences = [1.5_f64, -0.5, 2.5, 3.0, -1.0, 4.0];
@@ -1208,11 +1232,18 @@ fn readme_example_fisher_odds_ratio_interval() {
             }
         }};
     }
-    use ricemath_descriptive_stats::{Alternative, fisher_odds_ratio_interval};
+    use ricemath_descriptive_stats::{
+        Alternative,
+        fisher_odds_ratio_interval,
+    };
 
     fn main() -> Result<(), ricemath_descriptive_stats::Error> {
         let table = [[3_u64, 1], [1, 3]];
-        let (lower, upper) = fisher_odds_ratio_interval::<f64>(table, 0.95, Alternative::TwoSided)?;
+        let (lower, upper) = fisher_odds_ratio_interval::<f64>(
+            table,
+            0.95,
+            Alternative::TwoSided,
+        )?;
         println!("lower = {lower}");
         println!("upper = {upper}");
         Ok(())
@@ -1369,7 +1400,12 @@ fn readme_example_spearman_test() {
         let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
         let y = [2.0_f64, 1.0, 4.0, 3.0, 7.0];
         let mut scratch = [0.0_f64; 15];
-        let result = spearman_test(&x, &y, Alternative::TwoSided, &mut scratch)?;
+        let result = spearman_test(
+            &x,
+            &y,
+            Alternative::TwoSided,
+            &mut scratch,
+        )?;
         println!("rho = {}", result.statistic);
         println!("p-value = {}", result.p_value);
         Ok(())

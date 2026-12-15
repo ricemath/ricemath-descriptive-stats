@@ -70,14 +70,25 @@ It returns `Result<(), ricemath_descriptive_stats::Error>`, and the `?` operator
 `median` and `quantile` sort the slice of the caller in place.
 
 ```rust
-use ricemath_descriptive_stats::{Bias, QuantileType, mean, median, quantile, variance};
+use ricemath_descriptive_stats::{
+    Bias,
+    QuantileType,
+    mean,
+    median,
+    quantile,
+    variance,
+};
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     let mut data = [4.0_f64, 1.0, 3.0, 2.0];
     let average = mean(&data)?;
     let sample_variance = variance(&data, Bias::Corrected)?;
     let center = median(&mut data)?;
-    let upper_quartile = quantile(&mut data, 0.75, QuantileType::Type7)?;
+    let upper_quartile = quantile(
+        &mut data,
+        0.75,
+        QuantileType::Type7,
+    )?;
     println!("mean = {average}");
     println!("variance = {sample_variance}");
     println!("median = {center}");
@@ -408,7 +419,11 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T, Error>
+pub fn quantile<T: Float>(
+    data: &mut [T],
+    p: T,
+    kind: QuantileType,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -483,7 +498,10 @@ use ricemath_descriptive_stats::{QuantileType, quantile_sorted};
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     let sorted = [1.0_f64, 2.0, 3.0, 4.0];
-    println!("{}", quantile_sorted(&sorted, 0.25, QuantileType::Type7)?);
+    println!(
+        "{}",
+        quantile_sorted(&sorted, 0.25, QuantileType::Type7)?
+    );
     Ok(())
 }
 ```
@@ -503,7 +521,10 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn iqr<T: Float>(data: &mut [T], kind: QuantileType) -> Result<T, Error>
+pub fn iqr<T: Float>(
+    data: &mut [T],
+    kind: QuantileType,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -647,7 +668,10 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn weighted_median<T: Float>(data: &mut [T], weights: &mut [T]) -> Result<T, Error>
+pub fn weighted_median<T: Float>(
+    data: &mut [T],
+    weights: &mut [T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -868,7 +892,10 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error>
+pub fn weighted_mean<T: Float>(
+    data: &[T],
+    weights: &[T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -913,7 +940,10 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error>
+pub fn weighted_variance<T: Float>(
+    data: &[T],
+    weights: &[T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -1058,7 +1088,10 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
+pub fn trimmed_mean<T: Float>(
+    data: &mut [T],
+    proportion: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -1102,7 +1135,10 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
+pub fn winsorized_mean<T: Float>(
+    data: &mut [T],
+    proportion: T,
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -1146,7 +1182,10 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error>
+pub fn hodges_lehmann<T: Float>(
+    data: &[T],
+    scratch: &mut [T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -1243,7 +1282,10 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error>
+pub fn mad<T: Float>(
+    data: &mut [T],
+    scratch: &mut [T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -1288,7 +1330,10 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error>
+pub fn mad_normal<T: Float>(
+    data: &mut [T],
+    scratch: &mut [T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -1529,7 +1574,12 @@ pub fn wilcoxon<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_descriptive_stats::{Alternative, Method, ZeroMethod, wilcoxon};
+use ricemath_descriptive_stats::{
+    Alternative,
+    Method,
+    ZeroMethod,
+    wilcoxon,
+};
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     let differences = [1.5_f64, -0.5, 2.5, 3.0, -1.0, 4.0];
@@ -1614,7 +1664,9 @@ p-value = 0.4857142857142857
 **Call:**
 
 ```rust
-pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T, Error>
+pub fn fisher_conditional_odds_ratio<T: Float>(
+    table: [[u64; 2]; 2],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -1679,11 +1731,18 @@ pub fn fisher_odds_ratio_interval<T: Float>(
 **Example:**
 
 ```rust
-use ricemath_descriptive_stats::{Alternative, fisher_odds_ratio_interval};
+use ricemath_descriptive_stats::{
+    Alternative,
+    fisher_odds_ratio_interval,
+};
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     let table = [[3_u64, 1], [1, 3]];
-    let (lower, upper) = fisher_odds_ratio_interval::<f64>(table, 0.95, Alternative::TwoSided)?;
+    let (lower, upper) = fisher_odds_ratio_interval::<f64>(
+        table,
+        0.95,
+        Alternative::TwoSided,
+    )?;
     println!("lower = {lower}");
     println!("upper = {upper}");
     Ok(())
@@ -1752,7 +1811,11 @@ Printed result:
 **Call:**
 
 ```rust
-pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error>
+pub fn spearman<T: Float>(
+    x: &[T],
+    y: &[T],
+    scratch: &mut [T],
+) -> Result<T, Error>
 ```
 
 **Inputs:**
@@ -1981,7 +2044,12 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     let x = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
     let y = [2.0_f64, 1.0, 4.0, 3.0, 7.0];
     let mut scratch = [0.0_f64; 15];
-    let result = spearman_test(&x, &y, Alternative::TwoSided, &mut scratch)?;
+    let result = spearman_test(
+        &x,
+        &y,
+        Alternative::TwoSided,
+        &mut scratch,
+    )?;
     println!("rho = {}", result.statistic);
     println!("p-value = {}", result.p_value);
     Ok(())
