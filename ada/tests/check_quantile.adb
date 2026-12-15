@@ -13,8 +13,9 @@ procedure Check_Quantile with SPARK_Mode => Off is --  Test arithmetic and file 
    procedure Check (Suffix : String) is
       package Q is new Ricemath_Descriptive_Stats.Quantile (Real);
       package L is new Ricemath_Descriptive_Stats.Location (Real);
-      use Q;
-      use type Q.Vector;
+      subtype Vector is Q.Vector;
+      subtype Result is Q.Result;
+      use type Vector;
       Samples : constant Read_Result := Read ("tests/fixtures/samples.tsv");
       function Sample (Name : String) return Vector is
          Buffer : Vector (1 .. Natural (Samples.Data.Rows.Length));
@@ -49,9 +50,9 @@ procedure Check_Quantile with SPARK_Mode => Off is --  Test arithmetic and file 
                      R : Result;
                   begin
                      Counts (Which) := Counts (Which) + 1;
-                     if Which = 1 then R := Quantile (X, Real (V (3)), Kind_Of (V (4)));
-                     elsif Which = 2 then R := Quantile_Sorted (X, Real (V (3)), Kind_Of (V (4)));
-                     else R := Iqr (X, Kind_Of (V (3)));
+                     if Which = 1 then R := Q.Quantile (X, Real (V (3)), Kind_Of (V (4)));
+                     elsif Which = 2 then R := Q.Quantile_Sorted (X, Real (V (3)), Kind_Of (V (4)));
+                     else R := Q.Iqr (X, Kind_Of (V (3)));
                      end if;
                      if S (8) /= "-" then
                         Errors (Which) := Errors (Which) + 1;
@@ -74,24 +75,26 @@ procedure Check_Quantile with SPARK_Mode => Off is --  Test arithmetic and file 
          Bad : Vector := [4.0, 1.0];
          Five : Vector := [5.0, 1.0, 4.0, 2.0, 3.0];
          R : Result;
-         Work : Vector (1 .. 3);
+         Work : L.Vector (1 .. 3);
+         LR : L.Result;
+         Four : constant L.Vector := [4.0, 5.0, 6.0];
       begin
-         R := Quantile (D, 0.5, Type_7);
+         R := Q.Quantile (D, 0.5, Type_7);
          pragma Assert (R.Fault.Kind = Ok and R.Value = 2.5 and D = [1.0, 2.0, 3.0, 4.0]);
-         R := Quantile_Sorted ([10.0, 20.0, 30.0], 0.5, Type_1);
+         R := Q.Quantile_Sorted ([10.0, 20.0, 30.0], 0.5, Type_1);
          pragma Assert (R.Value = 20.0);
-         R := Quantile (Bad, 1.5, Type_7);
+         R := Q.Quantile (Bad, 1.5, Type_7);
          pragma Assert (R.Fault.Kind = Invalid_Input and then Image (R.Fault.Name) = "p");
          pragma Assert (Bad = [4.0, 1.0]);
-         R := Quantile_Sorted (Bad, 0.5, Type_7);
+         R := Q.Quantile_Sorted (Bad, 0.5, Type_7);
          pragma Assert (R.Fault.Kind = Invalid_Input and then Image (R.Fault.Name) = "data");
-         R := Iqr (Five, Type_7); pragma Assert (R.Value = 2.0);
-         R := L.Hodges_Lehmann_Shift ([4.0, 5.0, 6.0], [1.0], Work);
-         pragma Assert (R.Fault.Kind = Ok and R.Value = 4.0);
-         R := L.Hodges_Lehmann_Shift ([4.0, 5.0, 6.0], [1.0, 2.0], Work);
-         pragma Assert (R.Fault.Kind = Invalid_Input and then Image (R.Fault.Name) = "scratch");
-         R := L.Hodges_Lehmann_Shift ([Real'Last], [-Real'Last], Work);
-         pragma Assert (R.Fault.Kind = No_Value);
+         R := Q.Iqr (Five, Type_7); pragma Assert (R.Value = 2.0);
+         LR := L.Hodges_Lehmann_Shift (Four, [1.0], Work);
+         pragma Assert (LR.Fault.Kind = Ok and LR.Value = 4.0);
+         LR := L.Hodges_Lehmann_Shift (Four, [1.0, 2.0], Work);
+         pragma Assert (LR.Fault.Kind = Invalid_Input and then Image (LR.Fault.Name) = "scratch");
+         LR := L.Hodges_Lehmann_Shift ([Real'Last], [-Real'Last], Work);
+         pragma Assert (LR.Fault.Kind = No_Value);
       end Examples;
    begin
       Replay; Examples;

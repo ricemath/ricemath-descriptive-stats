@@ -3,6 +3,10 @@ package body Ricemath_Descriptive_Stats.Quantile
     SPARK_Mode => Off  --  Floating arithmetic is not modeled by proof tools.
 is
    use Support;
+   procedure Jump (N, P : Real; Kind : Quantile_Type; J, Gamma : out Real);
+   procedure Position
+     (N, P : Real; Kind : Quantile_Type; J, Gamma : out Real);
+   function Check_P (P : Real) return Error;
    function Check_P (P : Real) return Error
    is (if P in 0.0 .. 1.0
        then (Kind => Ok)
@@ -89,8 +93,10 @@ is
       --  Largest index in 0 .. n whose count is at most j; x(0)=x(1).
       Index := (if J < 0.0 then 0 elsif J >= Real (N) then N else Natural (J));
       declare
-         A : constant Real := Sorted (Sorted'First + Natural'Max (Index, 1) - 1);
-         B : constant Real := Sorted (Sorted'First + Natural'Min (Index, N - 1));
+         Low  : constant Natural := Natural'Max (Index, 1) - 1;
+         High : constant Natural := Natural'Min (Index, N - 1);
+         A    : constant Real := Sorted (Sorted'First + Low);
+         B    : constant Real := Sorted (Sorted'First + High);
          Step : constant Real := B - A;
       begin
          if G = 0.0 then
