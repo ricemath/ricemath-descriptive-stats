@@ -15,3 +15,5 @@ Repeated the benchmark without concurrent builds and replaced all table values w
 - 2026-12-15T04:05:34Z launcher: no commit for 60 s; 456 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-6a0accde723340cab0b16f13df6c09ae.md, tests/benchmarks.rs.
 The rerun passed the Rust stages again with final measurements in place. No dependency, lockfile, kernel, or gate changes were needed; waiting for remaining gate output.
 - 2026-12-15T04:07:05Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-6a0accde723340cab0b16f13df6c09ae.md, tests/benchmarks.rs.
+The writable cache resolved staticcheck: Go lint reports zero issues. The gate is continuing through Go tests and the other language bindings.
+Go race tests and benchmark checks passed. Waiting for the platform cross builds and remaining binding checks; the final document tests are already green.
