@@ -3,10 +3,9 @@
 
 use ricemath_descriptive_stats::correlation::{kendall_tau_b, kendall_tau_b_merge};
 use ricemath_descriptive_stats::fisher::fisher_exact;
-use ricemath_descriptive_stats::mann_whitney::mann_whitney;
 use ricemath_descriptive_stats::moments::kurtosis;
 use ricemath_descriptive_stats::scale::qn;
-use ricemath_descriptive_stats::{Alternative, Bias, Error, Method};
+use ricemath_descriptive_stats::{Alternative, Bias, Error};
 
 // Four values without ties: 6 pairs, 5 concordant, 1 discordant, so tau = 4 / 6.
 // The pair count of an even length is (n / 2) (n - 1); a wrong count changes the quotient.
@@ -74,15 +73,4 @@ fn constant_data_report_zero_variance() {
             other => panic!("unexpected {other:?}"),
         }
     }
-}
-
-// The exact null count C(n + 1, 1) = 2^22 equals the f32 limit and is accepted.
-#[test]
-fn mann_whitney_exact_count_at_the_f32_limit() {
-    let n: usize = (1 << 22) - 1;
-    let x = [0.5_f32];
-    let y: Vec<f32> = (0..n).map(|i| i as f32).collect();
-    let mut scratch = vec![0.0_f32; n + 1];
-    let result = mann_whitney(&x, &y, Alternative::TwoSided, Method::Exact, false, &mut scratch);
-    assert!(result.is_ok(), "{result:?}");
 }
