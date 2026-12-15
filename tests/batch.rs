@@ -144,24 +144,15 @@ fn generated_rows_match_scalar<T: Float>() {
         );
         let mut out = vec![Ok(T::ZERO); lanes];
         let at = |v: &[T], i: usize| v.get(i * n..(i + 1) * n).unwrap().to_vec();
+        let all = |out: &[Result<T, Error>], f: &dyn Fn(usize) -> Result<T, Error>| {
+            out.iter().enumerate().all(|(i, l)| same(l, &f(i)))
+        };
         mean_batch(&x, n, &mut out).unwrap();
-        assert!(
-            out.iter()
-                .enumerate()
-                .all(|(i, l)| same(l, &mean(&at(&x, i))))
-        );
+        assert!(all(&out, &|i| mean(&at(&x, i))));
         weighted_mean_batch(&x, &w, n, &mut out).unwrap();
-        assert!(
-            out.iter()
-                .enumerate()
-                .all(|(i, l)| same(l, &weighted_mean(&at(&x, i), &at(&w, i))))
-        );
+        assert!(all(&out, &|i| weighted_mean(&at(&x, i), &at(&w, i))));
         pearson_batch(&x, &y, n, &mut out).unwrap();
-        assert!(
-            out.iter()
-                .enumerate()
-                .all(|(i, l)| same(l, &pearson(&at(&x, i), &at(&y, i))))
-        );
+        assert!(all(&out, &|i| pearson(&at(&x, i), &at(&y, i))));
     }
 }
 

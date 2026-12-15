@@ -93,14 +93,10 @@ macro_rules! avx2_kernels {
             if !store(total).iter().all(|&t| t > 0.0) {
                 return None;
             }
-            let wd = |j, m| $mul(column(w, row_len, j), $sub(column(d, row_len, j), m));
-            let m0 = $div(
-                sum(row_len, |j| {
-                    $mul(column(w, row_len, j), column(d, row_len, j))
-                }),
-                total,
-            );
-            Some(store($add(m0, $div(sum(row_len, |j| wd(j, m0)), total))))
+            let wj = |j| column(w, row_len, j);
+            let m0 = $div(sum(row_len, |j| $mul(wj(j), column(d, row_len, j))), total);
+            let fix = sum(row_len, |j| $mul(wj(j), $sub(column(d, row_len, j), m0)));
+            Some(store($add(m0, $div(fix, total))))
         }
 
         /// The `lanes` rows that start at row `first`.
@@ -152,12 +148,9 @@ macro_rules! avx2_kernels {
         ) {
             let counted = count_of::<$t>(row_len).is_some();
             let group = |[d, w]: [&[$t]; 2]| {
-                let ok = counted && w.iter().all(|&x| x >= 0.0);
-                if ok {
-                    weighted_group(d, w, row_len)
-                } else {
-                    None
-                }
+                (counted && w.iter().all(|&x| x >= 0.0))
+                    .then(|| weighted_group(d, w, row_len))
+                    .flatten()
             };
             drive([data, weights], row_len, out, group, |[d, w]| {
                 moments::weighted_mean(d, w)

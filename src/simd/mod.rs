@@ -39,7 +39,6 @@ fn cast<T: Float, U>(s: &[T]) -> &[U] {
     unsafe { core::slice::from_raw_parts(s.as_ptr().cast::<U>(), s.len()) }
 }
 
-/// Mutable form of [`cast`].
 #[cfg(target_arch = "x86_64")]
 fn cast_mut<T, U>(s: &mut [T]) -> &mut [U] {
     debug_assert_eq!(size_of::<T>(), size_of::<U>());
@@ -67,12 +66,10 @@ macro_rules! run {
     }};
 }
 
-/// Runs the AVX2 mean kernel; false when it is not active (nothing is written).
 pub(crate) fn mean<T: Float>(data: &[T], row_len: usize, out: &mut [Result<T, Error>]) -> bool {
     run!(mean, [data], row_len, out)
 }
 
-/// Runs the AVX2 weighted-mean kernel; false when it is not active.
 pub(crate) fn weighted_mean<T: Float>(
     data: &[T],
     weights: &[T],
@@ -82,7 +79,6 @@ pub(crate) fn weighted_mean<T: Float>(
     run!(weighted_mean, [data, weights], row_len, out)
 }
 
-/// Runs the AVX2 Pearson kernel; false when it is not active.
 pub(crate) fn pearson<T: Float>(
     x: &[T],
     y: &[T],
