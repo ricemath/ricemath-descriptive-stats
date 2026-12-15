@@ -1,5 +1,6 @@
 --  Given location fixtures, replay their bounds and Rust properties in both types.
 with Ada.Text_IO;
+with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fixture_Reader; use Fixture_Reader;
 with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
@@ -11,6 +12,7 @@ procedure Check_Location with SPARK_Mode => Off is --  Test arithmetic and file 
    procedure Check (Suffix : String) is
       package L is new Ricemath_Descriptive_Stats.Location (Real);
       use L;
+      use type L.Vector;
       Samples : constant Read_Result := Read ("tests/fixtures/samples.tsv");
       function Sample (Name : String) return Vector is
          Buffer : Vector (1 .. Natural (Samples.Data.Rows.Length));
@@ -37,7 +39,9 @@ procedure Check_Location with SPARK_Mode => Off is --  Test arithmetic and file 
             begin
                if Which /= 0 then
                   declare
-                     X : Vector := Sample (S (2));
+                     Name : constant String := S (2);
+                     Slash : constant Positive := Ada.Strings.Fixed.Index (Name, "/");
+                     X : Vector := Sample (Name (Name'First .. Slash - 1));
                      Work : Vector (11 .. 10 + X'Length * (X'Length + 1) / 2);
                      R : Result;
                   begin
