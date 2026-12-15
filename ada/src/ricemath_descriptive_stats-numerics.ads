@@ -19,8 +19,9 @@ is
    --  Exact floor of N*P and fraction Hi+Lo for an integer count N and
    --  probability P. Split operands to recover the rounded product residual.
    procedure Floor_Product (N, P : Real; J, Hi, Lo : out Real)
-   with Pre => N >= 0.0 and N < 2.0**Real'Machine_Mantissa
-     and P >= 0.0 and P <= 1.0;
+   with
+     Pre =>
+       N >= 0.0 and N < 2.0**Real'Machine_Mantissa and P >= 0.0 and P <= 1.0;
    --  Center = sum(x)/n + sum(x-sum(x)/n)/n, in data units.
    --  Caller checks finite nonempty data and exact length first.
    function Center (Data : Vector) return Real;
