@@ -133,6 +133,15 @@ is
    begin
       return (Real (Partition (False)) + Real (Partition (True)) + 1.0) * 0.5;
    end Rank_Of;
+   procedure Ranks (Data : Vector; Sorted, Output : in out Vector) is
+   begin
+      Sorted := Data;
+      Output := Data;
+      Pair_Sort (Sorted, Output);
+      for I in 0 .. Data'Length - 1 loop
+         Output (Output'First + I) := Rank_Of (Sorted, Data (Data'First + I));
+      end loop;
+   end Ranks;
    function Spearman (X, Y : Vector; Scratch : in out Vector) return Result is
       E : Error := Check_Pair (X, Y);
       N : constant Natural := X'Length;
@@ -145,21 +154,9 @@ is
       if E.Kind /= Ok then
          return Fail (E);
       end if;
-      Scratch (B .. B + N - 1) := X;
-      Scratch (B + N .. B + 2 * N - 1) := X;
-      Pair_Sort (Scratch (B .. B + N - 1), Scratch (B + N .. B + 2 * N - 1));
-      for I in 0 .. N - 1 loop
-         Scratch (B + N + I) :=
-           Rank_Of (Scratch (B .. B + N - 1), X (X'First + I));
-      end loop;
-      Scratch (B .. B + N - 1) := Y;
-      Scratch (B + 2 * N .. B + 3 * N - 1) := Y;
-      Pair_Sort
-        (Scratch (B .. B + N - 1), Scratch (B + 2 * N .. B + 3 * N - 1));
-      for I in 0 .. N - 1 loop
-         Scratch (B + 2 * N + I) :=
-           Rank_Of (Scratch (B .. B + N - 1), Y (Y'First + I));
-      end loop;
+      Ranks (X, Scratch (B .. B + N - 1), Scratch (B + N .. B + 2 * N - 1));
+      Ranks
+        (Y, Scratch (B .. B + N - 1), Scratch (B + 2 * N .. B + 3 * N - 1));
       return
         Pearson
           (Scratch (B + N .. B + 2 * N - 1),
@@ -174,15 +171,13 @@ is
       end if;
       return (Fault => (Kind => Ok), Statistic => Real (P), P_Value => 0.0);
    end Pair_Count;
-   function Ratio (Numerator, FX, FY : Real) return Result is
-      Den : Real;
-   begin
-      if FX = 0.0 or FY = 0.0 then
-         return Fail (No_Value_Error ("all pairs tied in an input"));
-      end if;
-      Den := (if FX = FY then FX else Ops.Sqrt (FX) * Ops.Sqrt (FY));
-      return Bounded (Numerator / Den);
-   end Ratio;
+   function Ratio (Numerator, FX, FY : Real) return Result
+   is (if FX = 0.0 or FY = 0.0
+       then Fail (No_Value_Error ("all pairs tied in an input"))
+       else
+         Bounded
+           (Numerator
+            / (if FX = FY then FX else Ops.Sqrt (FX) * Ops.Sqrt (FY))));
    function Kendall_Tau_B (X, Y : Vector) return Result is
       E              : constant Error := Check_Pair (X, Y);
       P              : Result;
@@ -354,31 +349,31 @@ is
       A      : constant Long_Float := (Long_Float (N) - 2.0) * 0.5;
       W      : constant Long_Float := (1.0 - R64) * (1.0 + R64);
       Two, P : Long_Float;
-      Answer : Result := R;
    begin
       if R.Fault.Kind /= Ok then
          return R;
       end if;
-      if W = 0.0 then
-         Two := 0.0;
-      elsif R64 = 0.0 then
-         Two := 1.0;
-      elsif W > A / (A + 0.5) then
-         Two := 1.0 - Beta_Lower (0.5, A, R64 * R64);
-      else
-         Two := Beta_Lower (A, 0.5, W);
-      end if;
+      Two :=
+        (if W = 0.0
+         then 0.0
+         elsif R64 = 0.0
+         then 1.0
+         elsif W > A / (A + 0.5)
+         then 1.0 - Beta_Lower (0.5, A, R64 * R64)
+         else Beta_Lower (A, 0.5, W));
       if Two /= Two then
          return Fail (No_Value_Error ("incomplete beta did not converge"));
       end if;
-      P := Two * 0.5;
-      if Alt = Two_Sided then
-         P := Two;
-      elsif (Alt = Greater and R64 < 0.0) or (Alt = Less and R64 > 0.0) then
-         P := 1.0 - P;
-      end if;
-      Answer.P_Value := Real (Long_Float'Min (1.0, Long_Float'Max (0.0, P)));
-      return Answer;
+      P :=
+        (if Alt = Two_Sided
+         then Two
+         elsif (Alt = Greater and R64 < 0.0) or (Alt = Less and R64 > 0.0)
+         then 1.0 - Two * 0.5
+         else Two * 0.5);
+      return
+        (Fault     => R.Fault,
+         Statistic => R.Statistic,
+         P_Value   => Real (Long_Float'Min (1.0, Long_Float'Max (0.0, P))));
    end Test_Tail;
    function Pearson_Test (X, Y : Vector; Alt : Alternative) return Result is
       E : constant Error := Check_Data ("x", X, 3);
