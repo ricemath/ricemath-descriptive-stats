@@ -13,6 +13,7 @@ macro_rules! neon_kernels {
      $set1:path, $load:path, $store:path, $cage:path, $bsl:path) => {
         use super::*;
 
+        #[target_feature(enable = "neon")]
         fn column(data: &[$t], row_len: usize, j: usize) -> $v {
             let a: [$t; $n] =
                 core::array::from_fn(|i| data.get(i * row_len + j).copied().unwrap_or(0.0));
@@ -20,6 +21,7 @@ macro_rules! neon_kernels {
             unsafe { $load(a.as_ptr()) }
         }
 
+        #[target_feature(enable = "neon")]
         fn store(v: $v) -> [$t; $n] {
             let mut a = [0.0; $n];
             // SAFETY: `a` has room for `$n` values, the width of the vector; the store is unaligned.
@@ -28,6 +30,7 @@ macro_rules! neon_kernels {
         }
 
         /// The compensated sum of `crate::support::Sum` of `f(j)`, per lane.
+        #[target_feature(enable = "neon")]
         fn sum(row_len: usize, f: impl Fn(usize) -> $v) -> $v {
             let (mut s, mut c) = ($set1(0.0), $set1(0.0));
             for j in 0..row_len {
@@ -42,12 +45,14 @@ macro_rules! neon_kernels {
             $add(s, c)
         }
 
+        #[target_feature(enable = "neon")]
         fn center(data: &[$t], row_len: usize, n: $v) -> $v {
             let m0 = $div(sum(row_len, |j| column(data, row_len, j)), n);
             let fix = sum(row_len, |j| $sub(column(data, row_len, j), m0));
             $add(m0, $div(fix, n))
         }
 
+        #[target_feature(enable = "neon")]
         fn pearson_group(x: &[$t], y: &[$t], row_len: usize, n: $t) -> Option<[$t; $n]> {
             let n = $set1(n);
             let (mx, my) = (center(x, row_len, n), center(y, row_len, n));
@@ -75,6 +80,7 @@ macro_rules! neon_kernels {
             Some(r)
         }
 
+        #[target_feature(enable = "neon")]
         fn weighted_group(d: &[$t], w: &[$t], row_len: usize) -> Option<[$t; $n]> {
             let total = sum(row_len, |j| column(w, row_len, j));
             if !store(total).iter().all(|&t| t > 0.0) {
@@ -86,6 +92,7 @@ macro_rules! neon_kernels {
             Some(store($add(m0, $div(fix, total))))
         }
 
+        #[target_feature(enable = "neon")]
         fn rows(data: &[$t], row_len: usize, first: usize, lanes: usize) -> &[$t] {
             data.get(first * row_len..(first + lanes) * row_len)
                 .unwrap_or(&[])
@@ -93,6 +100,7 @@ macro_rules! neon_kernels {
 
         /// Runs `group` on each full group of plain rows; a lane without a finite candidate
         /// runs `scalar` on its own row.
+        #[target_feature(enable = "neon")]
         fn drive<const K: usize>(
             src: [&[$t]; K],
             row_len: usize,
@@ -117,12 +125,14 @@ macro_rules! neon_kernels {
             }
         }
 
+        #[target_feature(enable = "neon")]
         pub(crate) fn mean(data: &[$t], row_len: usize, out: &mut [Result<$t, Error>]) {
             let count = count_of::<$t>(row_len);
             let group = |[d]: [&[$t]; 1]| count.map(|n| store(center(d, row_len, $set1(n))));
             drive([data], row_len, out, group, |[d]| moments::mean(d));
         }
 
+        #[target_feature(enable = "neon")]
         pub(crate) fn weighted_mean(
             data: &[$t],
             weights: &[$t],
@@ -140,6 +150,7 @@ macro_rules! neon_kernels {
             });
         }
 
+        #[target_feature(enable = "neon")]
         pub(crate) fn pearson(x: &[$t], y: &[$t], row_len: usize, out: &mut [Result<$t, Error>]) {
             let count = count_of::<$t>(row_len).filter(|_| row_len >= 2);
             let group = |[a, b]: [&[$t]; 2]| count.and_then(|n| pearson_group(a, b, row_len, n));

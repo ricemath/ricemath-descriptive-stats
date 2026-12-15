@@ -7,12 +7,16 @@ use crate::float::Float;
 /// The most lanes held on the stack at one time.
 const LANES: usize = 64;
 
-/// The name of the kernel in use: `"avx2"` (feature `simd` and AVX2) or `"scalar"`.
+/// The name of the kernel in use: `"avx2"` or `"neon"` (feature `simd`) or `"scalar"`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::avx2_active() {
         return "avx2";
+    }
+    #[cfg(feature = "simd")]
+    if crate::simd::neon_active() {
+        return "neon";
     }
     "scalar"
 }
