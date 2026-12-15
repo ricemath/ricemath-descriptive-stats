@@ -323,6 +323,52 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)"
+node --test ada/tests/gate.mjs
+export RICEMATH_ADA_BUILD="$PWD/target/ada"
+if command -v gprbuild >/dev/null 2>&1; then
+  gprbuild -q -j2 -P ada/ricemath_descriptive_stats.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check -P ada/ricemath_descriptive_stats.gpr
+else
+  echo "SKIPPED: gnatformat"
+fi
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  gnatcheck -q -P ada/ricemath_descriptive_stats.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  gnatprove -P ada/ricemath_descriptive_stats.gpr --level=2 -j2 --report=fail
+else
+  echo "SKIPPED: gnatprove"
+fi
+if command -v gprbuild >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1; then
+  mkdir -p "$RICEMATH_ADA_BUILD"
+  cat > "$RICEMATH_ADA_BUILD/tests.gpr" <<GPR
+with "aunit";
+project Tests is
+   for Source_Dirs use ("$PWD/ada/tests", "$PWD/ada/src");
+   for Object_Dir use "$RICEMATH_ADA_BUILD/tests-obj";
+   for Exec_Dir use "$RICEMATH_ADA_BUILD/tests-bin";
+   for Main use ("run_tests.adb");
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1");
+   end Compiler;
+end Tests;
+GPR
+  gprbuild -q -j2 -p -P "$RICEMATH_ADA_BUILD/tests.gpr"
+  "$RICEMATH_ADA_BUILD/tests-bin/run_tests"
+else
+  echo "SKIPPED: aunit"
+fi
+unset RICEMATH_ADA_BUILD
+
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 step "C library: release build"
