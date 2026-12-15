@@ -148,10 +148,101 @@ procedure Check_Correlation is
          Ada.Text_IO.Close (File);
          pragma Assert (Count = (if Merge then 24 else 55));
       end Replay_Extra;
+      --  Given paired samples, coefficients preserve the Rust invariants.
+      procedure Properties is
+         X : constant Vector := [1.0, 4.0, 2.5, 8.0, 5.0, 3.0];
+         Y : constant Vector := [2.0, 3.5, 1.0, 9.0, 4.0, 4.0];
+         Shifted, Negative, Perfect, PX, PY : Vector (1 .. 6);
+         Perm : constant array (1 .. 6) of Positive := [4, 1, 6, 2, 5, 3];
+         Functions : constant array (1 .. 4) of Unbounded_String :=
+           [To_Unbounded_String ("pearson"), To_Unbounded_String ("spearman"),
+            To_Unbounded_String ("kendall_tau_b"), To_Unbounded_String ("kendall_tau_b_merge")];
+      begin
+         for I in X'Range loop
+            Shifted (I) := 3.0 * Y (I) + 7.0; Negative (I) := -2.0 * Y (I);
+            Perfect (I) := 2.0 * X (I) + 1.0;
+            PX (I) := X (Perm (I)); PY (I) := Y (Perm (I));
+         end loop;
+         for F of Functions loop
+            declare
+               Name : constant String := To_String (F);
+               R : constant Result := Call (Name, X, Y, 18);
+            begin
+               Error_Is (R, "-");
+               pragma Assert (abs (R.Statistic) <= 1.0);
+               pragma Assert (abs (R.Statistic - Call (Name, Y, X, 18).Statistic) <= 2.0 * Real'Model_Epsilon);
+               pragma Assert (abs (R.Statistic - Call (Name, X, Shifted, 18).Statistic) <= 4.0 * Real'Model_Epsilon);
+               pragma Assert (abs (R.Statistic + Call (Name, X, Negative, 18).Statistic) <= 4.0 * Real'Model_Epsilon);
+               pragma Assert (abs (R.Statistic - Call (Name, PX, PY, 18).Statistic) <= 2.0 * Real'Model_Epsilon);
+               pragma Assert (abs (Call (Name, X, Perfect, 18).Statistic - 1.0) <= 4.0 * Real'Model_Epsilon);
+               Error_Is (Call (Name, X, [1 .. 6 => 1.0], 18), "NoValue");
+               Error_Is (Call (Name, [1 .. 6 => 1.0], X, 18), "NoValue");
+            end;
+         end loop;
+         for F of Functions (1 .. 2) loop
+            declare
+               Name : constant String := To_String (F) & "_test";
+               L : constant Result := Call (Name, X, Y, 18, Less);
+               G : constant Result := Call (Name, X, Y, 18, Greater);
+               T : constant Result := Call (Name, X, Y, 18);
+            begin
+               Error_Is (T, "-");
+               pragma Assert (abs (L.P_Value + G.P_Value - 1.0) <= 64.0 * Real'Model_Epsilon);
+               pragma Assert (abs (T.P_Value - 2.0 * Real'Min (L.P_Value, G.P_Value)) <= 64.0 * Real'Model_Epsilon);
+               pragma Assert (abs (T.P_Value - Call (Name, Y, X, 18).P_Value) <= 64.0 * Real'Model_Epsilon);
+            end;
+         end loop;
+         for N in 2 .. 12 loop
+            declare
+               A, B : Vector (1 .. N);
+            begin
+               for I in A'Range loop A (I) := Real (I - 1); B (I) := 2.0 * A (I) + 1.0; end loop;
+               for F of Functions (2 .. 4) loop
+                  pragma Assert (Call (To_String (F), A, B, 3 * N).Statistic = 1.0);
+                  for V of B loop V := -V; end loop;
+                  pragma Assert (Call (To_String (F), A, B, 3 * N).Statistic = -1.0);
+                  for V of B loop V := -V; end loop;
+               end loop;
+            end;
+         end loop;
+      end Properties;
+      --  Given ties and permutations, merge counting equals pair counting exactly.
+      procedure Merge_Properties is
+         type Word is mod 2 ** 32;
+         Seed : Word := 17;
+         Sizes : constant array (1 .. 11) of Positive := [2, 3, 7, 16, 31, 64, 127, 256, 511, 1000, 2000];
+      begin
+         for N of Sizes loop
+            declare
+               X, Y : Vector (1 .. N);
+               Scratch : Vector (3 .. 3 * N + 3) := [others => Real'Last];
+               R, Expected : Result;
+            begin
+               for V of X loop Seed := Seed * 1_664_525 + 1_013_904_223; V := Real (Seed mod 37); end loop;
+               for V of Y loop Seed := Seed * 1_664_525 + 1_013_904_223; V := Real (Seed mod 37); end loop;
+               Expected := Kendall_Tau_B (X, Y); R := Kendall_Tau_B_Merge (X, Y, Scratch);
+               Error_Is (R, "-"); pragma Assert (R.Statistic = Expected.Statistic);
+               pragma Assert (Kendall_Tau_B_Merge (X => Y, Y => X, Scratch => Scratch).Statistic = R.Statistic);
+               for V of Y loop V := -V; end loop;
+               pragma Assert (Kendall_Tau_B_Merge (X, Y, Scratch).Statistic = -R.Statistic);
+               pragma Assert (Scratch (Scratch'Last) = Real'Last);
+            end;
+         end loop;
+         if Real'Machine_Mantissa = 24 then
+            declare
+               X : constant Vector (1 .. 5794) := [others => 1.0];
+            begin
+               Error_Is (Call ("kendall_tau_b", X, X, 0), "x");
+               Error_Is (Call ("kendall_tau_b_merge", X, X, 0), "x");
+            end;
+         end if;
+      end Merge_Properties;
    begin
       Replay_Coefficients;
       Replay_Extra (False);
       Replay_Extra (True);
+      Properties;
+      Merge_Properties;
    end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);

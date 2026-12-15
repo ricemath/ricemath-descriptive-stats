@@ -9,6 +9,7 @@ with Ada.Text_IO;
 with Ada.Strings.Fixed;
 with Fixture_Reader;
 with Check_Helpers;
+with Check_Correlation;
 with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
 
 procedure Run_Tests is
@@ -199,6 +200,7 @@ procedure Run_Tests is
       pragma Unreferenced (T);
    begin
       Check_Helpers;
+      Check_Correlation;
    end Run_Test;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
