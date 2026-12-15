@@ -111,7 +111,10 @@ procedure Run_Tests is
             Equal_Pos : constant Natural :=
               Ada.Strings.Fixed.Index (Line, " = ");
          begin
-            if Equal_Pos > 0 then
+            if Equal_Pos > 0
+              and then Line'Length >= 10
+              and then Line (1 .. 10) = "pub const "
+            then
                declare
                   Value : constant Long_Float :=
                     Long_Float'Value (Line (Equal_Pos + 3 .. Line'Last - 1));
