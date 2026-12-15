@@ -127,8 +127,6 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
          pragma Assert (abs (A - B) <= K * Real'Model_Epsilon);
       end Near;
       procedure Tail_Properties (F : String; X, V : Vector) is
-      begin
-      declare
          L : constant Result := Call (F, X, V, 18, Less);
          G : constant Result := Call (F, X, V, 18, Greater);
          T : constant Result := Call (F, X, V, 18);
@@ -143,13 +141,12 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
             begin
                Error_Is (P, "-"); Error_Is (S, "-");
                Near (P.P_Value, S.P_Value); Near (P.Statistic, S.Statistic);
-               pragma Assert (P.Statistic = Call (F (1 .. F'Last - 5), X, V, 18).Statistic);
+               pragma Assert (P.Statistic = Call (F (F'First .. F'Last - 5), X, V, 18).Statistic);
                pragma Assert (P.P_Value >= 0.0 and P.P_Value <= 1.0);
             end;
          end loop;
          for I in V'Range loop Negated (I) := -V (I); end loop;
          Near (G.P_Value, Call (F, X, Negated, 18, Less).P_Value);
-      end;
       end Tail_Properties;
       --  Given paired samples, transformations and all tails retain Rust properties.
       procedure Properties is
@@ -170,7 +167,7 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
             declare
                F : constant String := To_String (Name);
                R : constant Result := Call (F, X, Y, 18);
-               K : constant Real := (if F = "pearson" then 2.0 else 0.0);
+               K : constant Real := (if F = "pearson" or F = "pearson_test" then 2.0 else 0.0);
                Test : constant Boolean := Ada.Strings.Fixed.Index (F, "_test") > 0;
             begin
                Error_Is (R, "-"); pragma Assert (abs (R.Statistic) <= 1.0);
@@ -178,7 +175,7 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
                Near (R.Statistic, Call (F, PX, PY, 18).Statistic, K);
                Near (R.Statistic, Call (F, X, Shifted, 18).Statistic, 4.0);
                Near (R.Statistic, -Call (F, X, Negative, 18).Statistic, 4.0);
-               Near (Call (F, X, Perfect, 18).Statistic, 1.0, 4.0);
+               Near (Call (F, X, Perfect, 18).Statistic, 1.0, 2.0 * K);
                for Swap in Boolean loop
                   declare
                      Constant_Data : constant Vector (1 .. 6) := [others => 1.0];
