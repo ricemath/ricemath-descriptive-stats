@@ -228,9 +228,13 @@ SIMD_MODULE = (
 )
 
 
+def squeeze(text: str) -> str:
+    """Drop white space and trailing commas, so a formatter cannot change the match."""
+    return re.sub(r"\s+|,(?=\))", "", text)
+
+
 def check_unsafe_policy(root: Path, lib: str) -> list[str]:
     """Require the two unsafe_code lines and the one expect on `mod simd;` in src/lib.rs."""
-    squeeze = lambda text: re.sub(r"\s+|,(?=\))", "", text)  # noqa: E731
     faults = [
         f"check_lints: src/lib.rs: missing line {line}"
         for line in UNSAFE_LINES
