@@ -2,3 +2,4 @@ I will inspect the plan and existing batch API before changing the benchmark and
 I will measure scalar loops, scalar batches, and SIMD batches without adding dependencies.
 I will add a document format check and report measured gains without overstating them.
 I will run focused checks and the declared project gate, and record any limits here.
+Found three batch functions and scalar forcing hooks; added document checks first and ran them before implementation.
