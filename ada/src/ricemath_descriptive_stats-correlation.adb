@@ -12,6 +12,23 @@ is
    type Sum is record
       S, C : Real := 0.0;
    end record;
+   procedure Add (S : in out Sum; X : Real);
+   function Bounded (R : Real) return Result;
+   function Check_Data
+     (Name : String; X : Vector; Minimum : Positive) return Error;
+   function Check_Pair (X, Y : Vector) return Error;
+   function Center (X : Vector) return Real;
+   function Check_Scratch (N, Room : Natural) return Error;
+   procedure Pair_Sort (X, Y : in out Vector);
+   function Rank_Of (Sorted : Vector; V : Real) return Real;
+   function Pair_Count (N : Natural) return Result;
+   function Ratio (Numerator, FX, FY : Real) return Result;
+   function Tied (X, Y : Vector; Joint : Boolean) return Real;
+   function Inversions (X, Buffer : in out Vector) return Real;
+   function Log_Gamma (Z : Long_Float) return Long_Float;
+   function Beta_Lower (A, B, X : Long_Float) return Long_Float;
+   function Test_Tail
+     (R : Result; N : Natural; Alt : Alternative) return Result;
    procedure Add (S : in out Sum; X : Real) is
       T : constant Real := S.S + X;
    begin
@@ -118,6 +135,8 @@ is
       is (X (X'First + I) < X (X'First + J)
           or else (X (X'First + I) = X (X'First + J)
                    and then Y (Y'First + I) < Y (Y'First + J)));
+      procedure Swap (I, J : Natural);
+      procedure Sift (Start, Last : Natural);
       procedure Swap (I, J : Natural) is
          A : constant Real := X (X'First + I);
          B : constant Real := Y (Y'First + I);
@@ -151,6 +170,7 @@ is
       end loop;
    end Pair_Sort;
    function Rank_Of (Sorted : Vector; V : Real) return Real is
+      function Partition (Upper : Boolean) return Natural;
       function Partition (Upper : Boolean) return Natural is
          L : Natural := 0;
          H : Natural := Sorted'Length;
