@@ -9,3 +9,5 @@ Final-source benchmark and SIMD clippy passed. Wrote the measured AVX2 table, me
 The gate passed prerequisites, fixture integrity, specs, formatting, Rust lint, and other lint stages. Workspace test compilation is still running; the focused docs command is waiting for its build lock.
 Focused document tests and all nine existing README checks passed. The gate completed workspace tests and doctests and is checking the validation report before SIMD and no_std stages.
 AVX2 and emulated ARM64 NEON lint and batch tests passed. The gate is compiling no_std tests; I will repeat timings without concurrent builds after it ends.
+Gate no_std tests are passing, including the new documentation tests. Waiting for the remaining cross-language gate checks before the final timing run.
+Gate reached Go lint after passing Rust, SIMD, NEON, no_std and microcontroller checks, then staticcheck failed on a read-only cache. Will rerun with XDG_CACHE_HOME under target; no gate change is needed.
