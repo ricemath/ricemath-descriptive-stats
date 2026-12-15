@@ -72,95 +72,66 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
                            or Want = "InvalidInput:" & Image (R.Fault.Name));
          end if;
       end Error_Is;
-      procedure Replay_Coefficients is
-         T : constant Read_Result := Read ("tests/fixtures/values" & Suffix & ".tsv");
-         Count : Natural := 0;
-      begin
-         for Row of T.Data.Rows loop
-            declare
-               F : constant String := To_String (Row (1));
-            begin
-               if F = "pearson" or F = "spearman" or F = "kendall_tau_b" then
-                  declare
-                     Variant : constant String := To_String (Row (2));
-                     Plus : constant Natural := Ada.Strings.Fixed.Index (Variant, "+");
-                     Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
-                     X : constant Vector := Sample (Variant (Variant'First .. Plus - 1));
-                     Y : constant Vector := Sample (Variant (Plus + 1 .. Slash - 1));
-                     R : constant Result := Call (F, X, Y, 3 * X'Length);
-                  begin
-                     Count := Count + 1;
-                     Error_Is (R, To_String (Row (8)));
-                     if R.Fault.Kind = Ok then
-                        pragma Assert (Replay_Value (Long_Float (R.Statistic),
-                          Parse (To_String (Row (9))).Value,
-                          Parse (To_String (Row (11))).Value,
-                          Parse (To_String (Row (12))).Value, Eps,
-                          Parse (To_String (Row (13)))));
-                     end if;
-                  end;
-               end if;
-            end;
-         end loop;
-         pragma Assert (Count = 30);
-      end Replay_Coefficients;
-      procedure Replay_Extra (Merge : Boolean) is
+      --  All fixture formats use the same stream, dispatch, and error checks.
+      procedure Replay (Format : Positive; Expected : Natural) is
          File : Ada.Text_IO.File_Type;
          Count : Natural := 0;
+         Path : constant String := (case Format is
+           when 1 => "tests/fixtures/values" & Suffix & ".tsv",
+           when 2 => "tests/data/correlation_tests" & Suffix & ".tsv",
+           when 3 => "tests/data/kendall_merge" & Suffix & ".tsv",
+           when others => "tests/fixtures/buffers.tsv");
+         procedure Check_Row (Row : Field_Vectors.Vector) is
+            function S (I : Positive) return String is (To_String (Row (I)));
+            function V (I : Positive) return Long_Float is (Parse (S (I)).Value);
+            F : constant String := S (1);
+            Variant : constant String := S (2);
+            Plus : constant Natural := Ada.Strings.Fixed.Index (Variant, "+");
+            Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
+            X : constant Vector := (case Format is
+              when 1 => Sample (Variant (Variant'First .. Plus - 1)),
+              when 4 => Sample (S (2)), when others => Numbers (S (if Format = 2 then 3 else 2)));
+            Y : constant Vector := (case Format is
+              when 1 => Sample (Variant (Plus + 1 .. Slash - 1)),
+              when 4 => Sample (S (3)), when others => Numbers (S (if Format = 2 then 4 else 3)));
+            Room : constant Natural := (if Format = 1 then 3 * X'Length
+              else Natural'Value (S (if Format = 3 then 4 else 5)));
+            Alt : constant Alternative := (if Format /= 2 then Two_Sided
+              elsif S (2) = "less" then Less elsif S (2) = "greater" then Greater else Two_Sided);
+            R : constant Result := Call (F, X, Y, Room, Alt);
+            E : constant Positive := (if Format = 1 then 8 elsif Format = 3 then 5 else 6);
+         begin
+            Count := Count + 1; Error_Is (R, S (E));
+            if R.Fault.Kind = Ok then
+               if Format = 1 or Format = 3 then
+                  pragma Assert (Replay_Value (Long_Float (R.Statistic),
+                    V (E + 1), V (E + 3 - Boolean'Pos (Format = 3)),
+                    V (E + 4 - Boolean'Pos (Format = 3)), Eps,
+                    Parse (S (E + 5 - Boolean'Pos (Format = 3))))));
+               elsif Format = 2 then
+                  pragma Assert (Within (Long_Float (R.P_Value), Long_Float (Real (V (8))), V (9), V (10), Eps));
+                  pragma Assert (abs (Long_Float (R.P_Value) - V (11))
+                    <= 1.0E-6 * (1.0 + V (9)) + V (10) * Eps * V (9));
+                  pragma Assert (Within (Long_Float (R.Statistic), V (7), 1.0, 64.0, Eps));
+               end if;
+            end if;
+         end Check_Row;
       begin
-         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/" &
-           (if Merge then "kendall_merge" else "correlation_tests") & Suffix & ".tsv");
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
          while not Ada.Text_IO.End_Of_File (File) loop
             declare
                Line : constant String := Ada.Text_IO.Get_Line (File);
+               Row : constant Field_Vectors.Vector := Split (Line);
+               F : constant String := To_String (Row (1));
             begin
-               if Line'Length > 0 and then Line (Line'First) /= '#' then
-                  declare
-                     Row : constant Field_Vectors.Vector := Split (Line);
-                     function S (I : Positive) return String is (To_String (Row (I)));
-                     function V (I : Positive) return Long_Float is (Parse (S (I)).Value);
-                     X : constant Vector := Numbers (S (if Merge then 2 else 3));
-                     Y : constant Vector := Numbers (S (if Merge then 3 else 4));
-                     Alt : constant Alternative := (if Merge then Two_Sided
-                       elsif S (2) = "less" then Less
-                       elsif S (2) = "greater" then Greater else Two_Sided);
-                     R : constant Result := Call (S (1), X, Y,
-                       Natural'Value (S (if Merge then 4 else 5)), Alt);
-                  begin
-                     Count := Count + 1;
-                     Error_Is (R, S (if Merge then 5 else 6));
-                     if R.Fault.Kind = Ok then
-                        if Merge then
-                           pragma Assert (Replay_Value (Long_Float (R.Statistic),
-                             V (6), V (7), V (8), Eps, Parse (S (9))));
-                        else
-                           pragma Assert (Within (Long_Float (R.P_Value),
-                             Long_Float (Real (V (8))), V (9), V (10), Eps));
-                           pragma Assert (abs (Long_Float (R.P_Value) - V (11))
-                             <= 1.0E-6 * (1.0 + V (9)) + V (10) * Eps * V (9));
-                           pragma Assert (Within (Long_Float (R.Statistic), V (7), 1.0, 64.0, Eps));
-                        end if;
-                     end if;
-                  end;
-               end if;
+               if Line'Length > 0 and then Line (Line'First) /= '#'
+                 and then (F = "pearson" or F = "spearman" or F = "kendall_tau_b"
+                   or F = "kendall_tau_b_merge" or F = "pearson_test" or F = "spearman_test")
+               then Check_Row (Row); end if;
             end;
          end loop;
-         Ada.Text_IO.Close (File);
-         pragma Assert (Count = (if Merge then 24 else 55));
-      end Replay_Extra;
-      procedure Replay_Buffers is
-         T : constant Read_Result := Read ("tests/fixtures/buffers.tsv");
-         Count : Natural := 0;
-      begin
-         for Row of T.Data.Rows loop
-            if To_String (Row (1)) = "spearman" or To_String (Row (1)) = "kendall_tau_b_merge" then
-               Error_Is (Call (To_String (Row (1)), Sample (To_String (Row (2))),
-                 Sample (To_String (Row (3))), Natural'Value (To_String (Row (5)))), To_String (Row (6)));
-               Count := Count + 1;
-            end if;
-         end loop;
-         pragma Assert (Count = 6);
-      end Replay_Buffers;
+         Ada.Text_IO.Close (File); pragma Assert (Count = Expected);
+      end Replay;
       --  Given paired samples, coefficients preserve the Rust invariants.
       procedure Properties is
          X : constant Vector := [1.0, 4.0, 2.5, 8.0, 5.0, 3.0];
@@ -251,8 +222,8 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
          end if;
       end Merge_Properties;
    begin
-      Replay_Coefficients; Replay_Extra (False); Replay_Extra (True);
-      Replay_Buffers; Properties; Merge_Properties;
+      Replay (1, 30); Replay (2, 55); Replay (3, 24); Replay (4, 6);
+      Properties; Merge_Properties;
    end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);
