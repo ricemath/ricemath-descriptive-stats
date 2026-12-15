@@ -147,38 +147,38 @@ macro_rules! avx2_kernels {
                 .unwrap_or(&[])
         }
 
-        fn plain(v: &[$t]) -> bool {
-            v.iter().all(|x| x.is_finite())
-        }
-
-        /// Writes the candidate results; a lane without a finite candidate runs `scalar`.
-        fn fill(
-            lanes: &mut [Result<$t, Error>],
-            g: usize,
-            got: Option<[$t; $n]>,
-            scalar: impl Fn(usize) -> Result<$t, Error>,
+        /// Runs `group` on each full group of plain rows; a lane without a finite candidate
+        /// runs `scalar` on its own row.
+        #[target_feature(enable = "avx2")]
+        fn drive<const K: usize>(
+            src: [&[$t]; K],
+            row_len: usize,
+            out: &mut [Result<$t, Error>],
+            group: impl Fn([&[$t]; K]) -> Option<[$t; $n]>,
+            scalar: impl Fn([&[$t]; K]) -> Result<$t, Error>,
         ) {
-            for (i, slot) in lanes.iter_mut().enumerate() {
-                *slot = match got.and_then(|r| r.get(i).copied()) {
-                    Some(v) if v.is_finite() => Ok(v),
-                    _ => scalar(g * $n + i),
+            for (g, lanes) in out.chunks_mut($n).enumerate() {
+                let r = src.map(|s| rows(s, row_len, g * $n, lanes.len()));
+                let plain = r.iter().all(|v| v.iter().all(|x| x.is_finite()));
+                let got = if lanes.len() == $n && plain {
+                    group(r)
+                } else {
+                    None
                 };
+                for (i, slot) in lanes.iter_mut().enumerate() {
+                    *slot = match got.and_then(|a| a.get(i).copied()) {
+                        Some(v) if v.is_finite() => Ok(v),
+                        _ => scalar(src.map(|s| rows(s, row_len, g * $n + i, 1))),
+                    };
+                }
             }
         }
 
         #[target_feature(enable = "avx2")]
         pub(crate) fn mean(data: &[$t], row_len: usize, out: &mut [Result<$t, Error>]) {
             let count = count_of::<$t>(row_len);
-            for (g, lanes) in out.chunks_mut($n).enumerate() {
-                let d = rows(data, row_len, g * $n, lanes.len());
-                let got = match count {
-                    Some(n) if lanes.len() == $n && plain(d) => {
-                        Some(store(center(d, row_len, $set1(n))))
-                    }
-                    _ => None,
-                };
-                fill(lanes, g, got, |k| moments::mean(rows(data, row_len, k, 1)));
-            }
+            let group = |[d]: [&[$t]; 1]| count.map(|n| store(center(d, row_len, $set1(n))));
+            drive([data], row_len, out, group, |[d]| moments::mean(d));
         }
 
         #[target_feature(enable = "avx2")]
@@ -189,37 +189,26 @@ macro_rules! avx2_kernels {
             out: &mut [Result<$t, Error>],
         ) {
             let counted = count_of::<$t>(row_len).is_some();
-            for (g, lanes) in out.chunks_mut($n).enumerate() {
-                let d = rows(data, row_len, g * $n, lanes.len());
-                let w = rows(weights, row_len, g * $n, lanes.len());
-                let ok = counted && lanes.len() == $n && plain(d) && plain(w);
-                let got = if ok && w.iter().all(|&x| x >= 0.0) {
+            let group = |[d, w]: [&[$t]; 2]| {
+                let ok = counted && w.iter().all(|&x| x >= 0.0);
+                if ok {
                     weighted_group(d, w, row_len)
                 } else {
                     None
-                };
-                fill(lanes, g, got, |k| {
-                    moments::weighted_mean(rows(data, row_len, k, 1), rows(weights, row_len, k, 1))
-                });
-            }
+                }
+            };
+            drive([data, weights], row_len, out, group, |[d, w]| {
+                moments::weighted_mean(d, w)
+            });
         }
 
         #[target_feature(enable = "avx2")]
         pub(crate) fn pearson(x: &[$t], y: &[$t], row_len: usize, out: &mut [Result<$t, Error>]) {
-            let count = count_of::<$t>(row_len);
-            for (g, lanes) in out.chunks_mut($n).enumerate() {
-                let a = rows(x, row_len, g * $n, lanes.len());
-                let b = rows(y, row_len, g * $n, lanes.len());
-                let got = match count {
-                    Some(n) if lanes.len() == $n && row_len >= 2 && plain(a) && plain(b) => {
-                        pearson_group(a, b, row_len, n)
-                    }
-                    _ => None,
-                };
-                fill(lanes, g, got, |k| {
-                    correlation::pearson(rows(x, row_len, k, 1), rows(y, row_len, k, 1))
-                });
-            }
+            let count = count_of::<$t>(row_len).filter(|_| row_len >= 2);
+            let group = |[a, b]: [&[$t]; 2]| count.and_then(|n| pearson_group(a, b, row_len, n));
+            drive([x, y], row_len, out, group, |[a, b]| {
+                correlation::pearson(a, b)
+            });
         }
     };
 }
