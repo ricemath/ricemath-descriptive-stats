@@ -79,10 +79,19 @@ is
       end loop;
       return Mean + Value (Correction) / Real (X'Length);
    end Center;
+   function Ratio
+     (Numerator, FX, FY : Real;
+      Reason            : String := "all pairs tied in an input") return Result
+   is (if FX = 0.0 or FY = 0.0
+       then Fail (No_Value_Error (Reason))
+       else
+         Bounded
+           (Numerator
+            / (if FX = FY then FX else Ops.Sqrt (FX) * Ops.Sqrt (FY))));
    function Pearson (X, Y : Vector) return Result is
-      E                   : constant Result := Check_Pair (X, Y);
-      Cross, XX, YY       : Sum;
-      MX, MY, DX, DY, Den : Real;
+      E              : constant Result := Check_Pair (X, Y);
+      Cross, XX, YY  : Sum;
+      MX, MY, DX, DY : Real;
    begin
       if E.Fault.Kind /= Ok then
          return E;
@@ -96,14 +105,7 @@ is
          Add (XX, DX * DX);
          Add (YY, DY * DY);
       end loop;
-      if Value (XX) = 0.0 or Value (YY) = 0.0 then
-         return Fail (No_Value_Error ("zero variance"));
-      end if;
-      Den :=
-        (if Value (XX) = Value (YY)
-         then Value (XX)
-         else Ops.Sqrt (Value (XX)) * Ops.Sqrt (Value (YY)));
-      return Bounded (Value (Cross) / Den);
+      return Ratio (Value (Cross), Value (XX), Value (YY), "zero variance");
    end Pearson;
    --  Sort paired arrays lexicographically. Equal signed zeros are ties.
    procedure Pair_Sort (X, Y : in out Vector) is
@@ -172,13 +174,6 @@ is
           (Scratch (B + N .. B + 2 * N - 1),
            Scratch (B + 2 * N .. B + 3 * N - 1));
    end Spearman;
-   function Ratio (Numerator, FX, FY : Real) return Result
-   is (if FX = 0.0 or FY = 0.0
-       then Fail (No_Value_Error ("all pairs tied in an input"))
-       else
-         Bounded
-           (Numerator
-            / (if FX = FY then FX else Ops.Sqrt (FX) * Ops.Sqrt (FY))));
    function Kendall_Tau_B (X, Y : Vector) return Result is
       P              : constant Result := Check_Pair (X, Y, Pairs => True);
       NC, ND, N1, N2 : Real := 0.0;

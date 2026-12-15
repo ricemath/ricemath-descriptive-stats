@@ -3,6 +3,7 @@ with Ada.Containers;
 with Ada.Text_IO;
 with Ada.Strings.Unbounded;
 with Fixture_Reader;
+with Check_Correlation;
 with Ricemath_Descriptive_Stats.Float_Ops;
 
 procedure Check_Helpers is
@@ -110,5 +111,6 @@ begin
    Check_Values ("values_f32.tsv", 2.0**(-23));
    Check_Bad_Row;
    Check_Floats;
+   Check_Correlation;
    Ada.Text_IO.Put_Line ("Ada reader, replay, and float checks passed");
 end Check_Helpers;

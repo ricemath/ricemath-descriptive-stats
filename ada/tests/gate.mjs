@@ -35,11 +35,8 @@ test('without gprbuild every Ada step skips even if other tools exist', () => {
   }
 });
 
-// Run both fixture suites even when the optional AUnit dependency is absent.
-for (const [name, message] of [
-  ['check_helpers', 'Ada reader, replay, and float checks passed'],
-  ['check_correlation', 'Ada correlation checks passed'],
-]) test(`Ada ${name}`, { timeout: 55000 }, t => {
+// Run the helper checks even when the optional AUnit dependency is absent.
+test('Ada reader, replay bounds, and float edge cases', { timeout: 55000 }, t => {
   const probe = spawnSync('gnatmake', ['--version'], { encoding: 'utf8' });
   if (probe.error?.code === 'ENOENT') {
     t.skip('gnatmake is unavailable');
@@ -47,18 +44,18 @@ for (const [name, message] of [
   }
   assert.ifError(probe.error);
   assert.equal(probe.status, 0, probe.stderr);
-  mkdirSync(`target/ada/focused-${name}`, { recursive: true });
+  mkdirSync('target/ada/focused', { recursive: true });
   const build = spawnSync('nice', ['-n', '10', 'gnatmake', '-q', '-j2',
     '-gnat2022', '-gnatwa', '-gnatwe', '-gnata', '-gnatVa', '-gnatVF',
     '-ffp-contract=off', '-O1', '-Iada/src', '-Iada/tests',
-    '-D', `target/ada/focused-${name}`, '-o', `target/ada/focused-${name}/run`,
-    `ada/tests/${name}.adb`], { encoding: 'utf8', timeout: 45000 });
+    '-D', 'target/ada/focused', '-o', 'target/ada/check_helpers',
+    'ada/tests/check_helpers.adb'], { encoding: 'utf8', timeout: 45000 });
   assert.ifError(build.error);
   assert.equal(build.status, 0, build.stdout + build.stderr);
-  const run = spawnSync(`target/ada/focused-${name}/run`, [], {
-    encoding: 'utf8', timeout: 5000,
+  const run = spawnSync('target/ada/check_helpers', [], {
+    encoding: 'utf8', timeout: 1000,
   });
   assert.ifError(run.error);
   assert.equal(run.status, 0, run.stdout + run.stderr);
-  assert.ok(run.stdout.includes(message), run.stdout);
+  assert.match(run.stdout, /Ada reader, replay, and float checks passed/);
 });
