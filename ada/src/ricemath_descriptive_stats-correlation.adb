@@ -1,0 +1,384 @@
+with Ada.Containers.Generic_Sort;
+with Ada.Containers.Generic_Array_Sort;
+with Ada.Numerics;
+with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Descriptive_Stats.Float_Ops;
+
+package body Ricemath_Descriptive_Stats.Correlation
+  with
+    SPARK_Mode => Off  --  Floating arithmetic is not modeled by proof tools.
+is
+   package Ops is new Ricemath_Descriptive_Stats.Float_Ops (Real);
+   package Math64 is new
+     Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+   type Sum is record
+      S, C : Real := 0.0;
+   end record;
+   procedure Add (S : in out Sum; X : Real);
+   function Center (X : Vector) return Real;
+   procedure Pair_Sort (X, Y : in out Vector);
+   function Rank_Of (Sorted : Vector; V : Real) return Real;
+   procedure Ranks (Data : Vector; Sorted, Output : in out Vector);
+   function Tied (X, Y : Vector; Joint : Boolean) return Real;
+   function Inversions (X, Buffer : in out Vector) return Real;
+   function Log_Gamma (Z : Long_Float) return Long_Float;
+   function Beta_Lower (A, B, X : Long_Float) return Long_Float;
+   function Test_Tail
+     (R : Result; N : Natural; Alt : Alternative) return Result;
+   function Check_Pair
+     (X, Y : Vector; Room : Natural := Natural'Last; Pairs : Boolean := False)
+      return Result;
+   procedure Add (S : in out Sum; X : Real) is
+      T : constant Real := S.S + X;
+   begin
+      S.C := S.C + (if abs S.S >= abs X then (S.S - T) + X else (X - T) + S.S);
+      S.S := T;
+   end Add;
+   function Value (S : Sum) return Real
+   is (S.S + S.C);
+   function Fail (E : Error) return Result
+   is (Fault => E, others => <>);
+   function Bounded (R : Real) return Result
+   is (if not Ops.Is_Finite (R)
+       then
+         Fail (No_Value_Error ("the result is not a finite value of the type"))
+       else
+         (Fault     => (Kind => Ok),
+          Statistic => Real'Min (1.0, Real'Max (-1.0, R)),
+          others    => <>));
+   function Check_Data
+     (Name : String; X : Vector; Minimum : Positive) return Error
+   is (if X'Length < Minimum
+       then Invalid (Name, "has too few values")
+       elsif (for some V of X => not Ops.Is_Finite (V))
+       then Invalid (Name, "every value must be finite (no NaN, no infinity)")
+       elsif Long_Long_Integer (X'Length) >= 2**Real'Machine_Mantissa
+       then Invalid (Name, "has too many values for this type")
+       else (Kind => Ok));
+   --  Preserve input, pair-count, and workspace error precedence in one place.
+   function Check_Pair
+     (X, Y : Vector; Room : Natural := Natural'Last; Pairs : Boolean := False)
+      return Result
+   is
+      E : Error := Check_Data ("x", X, 2);
+      N : constant Long_Long_Integer := Long_Long_Integer (X'Length);
+      P : constant Long_Long_Integer := (if Pairs then N * (N - 1) / 2 else 0);
+   begin
+      if E.Kind = Ok then
+         E :=
+           (if X'Length /= Y'Length
+            then Invalid ("y", "must have the same length as x")
+            else Check_Data ("y", Y, 2));
+      end if;
+      if E.Kind /= Ok then
+         return Fail (E);
+      elsif P >= 2**Real'Machine_Mantissa then
+         return Fail (Invalid ("x", "pair count is not exact in this type"));
+      elsif Room /= Natural'Last and then X'Length > Natural'Last / 3 then
+         return Fail (Invalid ("scratch", "length overflow"));
+      elsif Room /= Natural'Last and then Room < 3 * X'Length then
+         return Fail (Invalid ("scratch", "is too short"));
+      end if;
+      return (Fault => (Kind => Ok), Statistic => Real (P), others => <>);
+   end Check_Pair;
+   function Center (X : Vector) return Real is
+      S, Correction : Sum;
+      Mean          : Real;
+   begin
+      for V of X loop
+         Add (S, V);
+      end loop;
+      Mean := Value (S) / Real (X'Length);
+      for V of X loop
+         Add (Correction, V - Mean);
+      end loop;
+      return Mean + Value (Correction) / Real (X'Length);
+   end Center;
+   function Ratio
+     (Numerator, FX, FY : Real;
+      Reason            : String := "all pairs tied in an input") return Result
+   is (if FX = 0.0 or FY = 0.0
+       then Fail (No_Value_Error (Reason))
+       else
+         Bounded
+           (Numerator
+            / (if FX = FY then FX else Ops.Sqrt (FX) * Ops.Sqrt (FY))));
+   function Pearson (X, Y : Vector) return Result is
+      E              : constant Result := Check_Pair (X, Y);
+      Cross, XX, YY  : Sum;
+      MX, MY, DX, DY : Real;
+   begin
+      if E.Fault.Kind /= Ok then
+         return E;
+      end if;
+      MX := Center (X);
+      MY := Center (Y);
+      for I in 0 .. X'Length - 1 loop
+         DX := X (X'First + I) - MX;
+         DY := Y (Y'First + I) - MY;
+         Add (Cross, DX * DY);
+         Add (XX, DX * DX);
+         Add (YY, DY * DY);
+      end loop;
+      return Ratio (Value (Cross), Value (XX), Value (YY), "zero variance");
+   end Pearson;
+   --  Sort paired arrays lexicographically. Equal signed zeros are ties.
+   procedure Pair_Sort (X, Y : in out Vector) is
+      N : constant Natural := X'Length;
+      function Less_At (I, J : Natural) return Boolean
+      is (X (X'First + I) < X (X'First + J)
+          or else (X (X'First + I) = X (X'First + J)
+                   and then Y (Y'First + I) < Y (Y'First + J)));
+      procedure Swap (I, J : Natural);
+      procedure Swap (I, J : Natural) is
+         A : constant Real := X (X'First + I);
+         B : constant Real := Y (Y'First + I);
+      begin
+         X (X'First + I) := X (X'First + J);
+         X (X'First + J) := A;
+         Y (Y'First + I) := Y (Y'First + J);
+         Y (Y'First + J) := B;
+      end Swap;
+      procedure Sort is new
+        Ada.Containers.Generic_Sort (Natural, Less_At, Swap);
+   begin
+      Sort (0, N - 1);
+   end Pair_Sort;
+   function Rank_Of (Sorted : Vector; V : Real) return Real is
+      function Partition (Upper : Boolean) return Natural;
+      function Partition (Upper : Boolean) return Natural is
+         L : Natural := 0;
+         H : Natural := Sorted'Length;
+         M : Natural;
+      begin
+         while L < H loop
+            M := L + (H - L) / 2;
+            if Sorted (Sorted'First + M) < V
+              or else (Upper and then Sorted (Sorted'First + M) = V)
+            then
+               L := M + 1;
+            else
+               H := M;
+            end if;
+         end loop;
+         return L;
+      end Partition;
+   begin
+      return (Real (Partition (False)) + Real (Partition (True)) + 1.0) * 0.5;
+   end Rank_Of;
+   procedure Ranks (Data : Vector; Sorted, Output : in out Vector) is
+      procedure Sort is new
+        Ada.Containers.Generic_Array_Sort (Positive, Real, Vector);
+   begin
+      Sorted := Data;
+      Sort (Sorted);
+      for I in 0 .. Data'Length - 1 loop
+         Output (Output'First + I) := Rank_Of (Sorted, Data (Data'First + I));
+      end loop;
+   end Ranks;
+   function Kendall_Tau_B (X, Y : Vector) return Result is
+      P              : constant Result := Check_Pair (X, Y, Pairs => True);
+      NC, ND, N1, N2 : Real := 0.0;
+   begin
+      if P.Fault.Kind /= Ok then
+         return P;
+      end if;
+      for I in 0 .. X'Length - 1 loop
+         for J in I + 1 .. X'Length - 1 loop
+            declare
+               XI : constant Real := X (X'First + I);
+               XJ : constant Real := X (X'First + J);
+               YI : constant Real := Y (Y'First + I);
+               YJ : constant Real := Y (Y'First + J);
+            begin
+               N1 := N1 + (if XI = XJ then 1.0 else 0.0);
+               N2 := N2 + (if YI = YJ then 1.0 else 0.0);
+               if XI /= XJ and YI /= YJ then
+                  NC := NC + (if (XI < XJ) = (YI < YJ) then 1.0 else 0.0);
+                  ND := ND + (if (XI < XJ) /= (YI < YJ) then 1.0 else 0.0);
+               end if;
+            end;
+         end loop;
+      end loop;
+      return Ratio (NC - ND, P.Statistic - N1, P.Statistic - N2);
+   end Kendall_Tau_B;
+   function Tied (X, Y : Vector; Joint : Boolean) return Real is
+      Run, Total : Real := 0.0;
+   begin
+      for I in 0 .. X'Length - 1 loop
+         if I > 0
+           and then X (X'First + I) = X (X'First + I - 1)
+           and then (not Joint or else Y (Y'First + I) = Y (Y'First + I - 1))
+         then
+            Total := Total + Run;
+            Run := Run + 1.0;
+         else
+            Run := 1.0;
+         end if;
+      end loop;
+      return Total;
+   end Tied;
+   function Inversions (X, Buffer : in out Vector) return Real is
+      N                      : constant Natural := X'Length;
+      Width                  : Positive := 1;
+      Start, Last, Mid, I, J : Natural;
+      Total                  : Real := 0.0;
+   begin
+      while Width < N loop
+         Start := 0;
+         while Start < N loop
+            Last := Natural'Min (Start + 2 * Width, N);
+            Mid := Natural'Min (Start + Width, Last);
+            I := Start;
+            J := Mid;
+            for K in Start .. Last - 1 loop
+               if J < Last
+                 and then (I >= Mid or else X (X'First + J) < X (X'First + I))
+               then
+                  Total := Total + Real (Mid - I);
+                  Buffer (Buffer'First + K) := X (X'First + J);
+                  J := J + 1;
+               else
+                  Buffer (Buffer'First + K) := X (X'First + I);
+                  I := I + 1;
+               end if;
+            end loop;
+            Start := Start + 2 * Width;
+         end loop;
+         X := Buffer;
+         Width := Width * 2;
+      end loop;
+      return Total;
+   end Inversions;
+   function Rank_Correlation
+     (X, Y : Vector; Scratch : in out Vector; Merge : Boolean) return Result;
+   function Rank_Correlation
+     (X, Y : Vector; Scratch : in out Vector; Merge : Boolean) return Result
+   is
+      P              : constant Result :=
+        Check_Pair (X, Y, Scratch'Length, Merge);
+      N              : constant Natural := X'Length;
+      B              : constant Positive := Scratch'First;
+      N1, N2, N3, ND : Real;
+   begin
+      if P.Fault.Kind /= Ok then
+         return P;
+      end if;
+      declare
+         SX     : Vector renames Scratch (B .. B + (N - 1));
+         SY     : Vector renames Scratch (B + N .. B + (2 * N - 1));
+         Buffer : Vector renames Scratch (B + 2 * N .. B + (3 * N - 1));
+      begin
+         if not Merge then
+            Ranks (X, SX, SY);
+            Ranks (Y, SX, Buffer);
+            return Pearson (SY, Buffer);
+         end if;
+         SX := X;
+         SY := Y;
+         Pair_Sort (SX, SY);
+         N1 := Tied (SX, SY, False);
+         N3 := Tied (SX, SY, True);
+         ND := Inversions (SY, Buffer);
+         N2 := Tied (SY, SY, False);
+      end;
+      return
+        Ratio
+          (P.Statistic - N1 - N2 + N3 - 2.0 * ND,
+           P.Statistic - N1,
+           P.Statistic - N2);
+   end Rank_Correlation;
+   function Spearman (X, Y : Vector; Scratch : in out Vector) return Result
+   is (Rank_Correlation (X, Y, Scratch, False));
+   function Kendall_Tau_B_Merge
+     (X, Y : Vector; Scratch : in out Vector) return Result
+   is (Rank_Correlation (X, Y, Scratch, True));
+   --  All gamma arguments are positive integers or half integers.
+   --  Gamma(z+1)=z Gamma(z), Gamma(1)=1, Gamma(1/2)=sqrt(pi).
+   function Log_Gamma (Z : Long_Float) return Long_Float is
+      X : Long_Float := Z;
+      S : Long_Float := 0.0;
+   begin
+      while X > 1.0 loop
+         X := X - 1.0;
+         S := S + Math64.Log (X);
+      end loop;
+      return S + (if X = 0.5 then 0.5 * Math64.Log (Ada.Numerics.Pi) else 0.0);
+   end Log_Gamma;
+   function Beta_Lower (A, B, X : Long_Float) return Long_Float is
+      Tiny                   : constant Long_Float :=
+        2.0**(-1022) / Long_Float'Model_Epsilon;
+      function Protect (V : Long_Float) return Long_Float
+      is (if abs V < Tiny then (if V < 0.0 then -Tiny else Tiny) else V);
+      C                      : Long_Float := 1.0;
+      D                      : Long_Float :=
+        1.0 / Protect (1.0 - (A + B) * X / (A + 1.0));
+      H                      : Long_Float := D;
+      M, Twice, Even, Odd, L : Long_Float;
+      type Numerators is array (1 .. 2) of Long_Float;
+   begin
+      for K in 1 .. 10_000 loop
+         M := Long_Float (K);
+         Twice := 2.0 * M;
+         Even := M * (B - M) * X / ((A + Twice - 1.0) * (A + Twice));
+         Odd := -(A + M) * (A + B + M) * X / ((A + Twice) * (A + Twice + 1.0));
+         for V of Numerators'[Even, Odd] loop
+            D := 1.0 / Protect (1.0 + V * D);
+            C := Protect (1.0 + V / C);
+            H := H * (D * C);
+         end loop;
+         if abs (D * C - 1.0) <= 4.0 * Long_Float'Model_Epsilon then
+            L :=
+              Log_Gamma (A + B)
+              - Log_Gamma (A)
+              - Log_Gamma (B)
+              + A * Math64.Log (X)
+              + B * Math64.Log (1.0 - X);
+            return Math64.Exp (L) * H / A;
+         end if;
+      end loop;
+      return Long_Float (Ops.NaN);
+   end Beta_Lower;
+   function Test_Tail
+     (R : Result; N : Natural; Alt : Alternative) return Result
+   is
+      R64    : constant Long_Float := Long_Float (R.Statistic);
+      A      : constant Long_Float := (Long_Float (N) - 2.0) * 0.5;
+      W      : constant Long_Float := (1.0 - R64) * (1.0 + R64);
+      Two, P : Long_Float;
+   begin
+      if R.Fault.Kind /= Ok then
+         return R;
+      end if;
+      Two :=
+        (if W = 0.0
+         then 0.0
+         elsif R64 = 0.0
+         then 1.0
+         elsif W > A / (A + 0.5)
+         then 1.0 - Beta_Lower (0.5, A, R64 * R64)
+         else Beta_Lower (A, 0.5, W));
+      if Two /= Two then
+         return Fail (No_Value_Error ("incomplete beta did not converge"));
+      end if;
+      P :=
+        (if Alt = Two_Sided
+         then Two
+         elsif (Alt = Greater and R64 < 0.0) or (Alt = Less and R64 > 0.0)
+         then 1.0 - Two * 0.5
+         else Two * 0.5);
+      return
+        (Fault     => R.Fault,
+         Statistic => R.Statistic,
+         P_Value   => Real (Long_Float'Min (1.0, Long_Float'Max (0.0, P))));
+   end Test_Tail;
+   function Pearson_Test (X, Y : Vector; Alt : Alternative) return Result
+   is (if Check_Data ("x", X, 3).Kind /= Ok
+       then Fail (Check_Data ("x", X, 3))
+       else Test_Tail (Pearson (X, Y), X'Length, Alt));
+   function Spearman_Test
+     (X, Y : Vector; Alt : Alternative; Scratch : in out Vector) return Result
+   is (if Check_Data ("x", X, 3).Kind /= Ok
+       then Fail (Check_Data ("x", X, 3))
+       else Test_Tail (Spearman (X, Y, Scratch), X'Length, Alt));
+end Ricemath_Descriptive_Stats.Correlation;
