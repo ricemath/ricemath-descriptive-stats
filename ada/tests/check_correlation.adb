@@ -149,19 +149,6 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
                Error_Is (Call (Name, [1 .. 6 => 1.0], X, 18), "NoValue");
             end;
          end loop;
-         for F of Functions (1 .. 2) loop
-            declare
-               Name : constant String := To_String (F) & "_test";
-               L : constant Result := Call (Name, X, Y, 18, Less);
-               G : constant Result := Call (Name, X, Y, 18, Greater);
-               T : constant Result := Call (Name, X, Y, 18);
-            begin
-               Error_Is (T, "-");
-               pragma Assert (abs (L.P_Value + G.P_Value - 1.0) <= 64.0 * Real'Model_Epsilon);
-               pragma Assert (abs (T.P_Value - 2.0 * Real'Min (L.P_Value, G.P_Value)) <= 64.0 * Real'Model_Epsilon);
-               pragma Assert (abs (T.P_Value - Call (Name, Y, X, 18).P_Value) <= 64.0 * Real'Model_Epsilon);
-            end;
-         end loop;
          for N in 2 .. 12 loop
             declare
                A, B : Vector (1 .. N);
@@ -176,6 +163,83 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
             end;
          end loop;
       end Properties;
+      --  Given all alternatives, tails obey symmetry and complement rules.
+      procedure Tail_Properties is
+         X : constant Vector := [1.0, 4.0, 2.5, 8.0, 5.0, 3.0];
+         type Cases is array (1 .. 4) of Vector (1 .. 6);
+         Samples : constant Cases :=
+           [[2.0, 3.5, 1.0, 9.0, 4.0, 4.0], X,
+            [-X (1), -X (2), -X (3), -X (4), -X (5), -X (6)],
+            [1.0, -1.0, 0.0, 0.0, -1.0, 1.0]];
+         Bound : constant Real := 64.0 * Real'Model_Epsilon;
+         Names : constant array (1 .. 2) of Unbounded_String :=
+           [To_Unbounded_String ("pearson_test"),
+            To_Unbounded_String ("spearman_test")];
+      begin
+         for Name of Names loop
+            for Y of Samples loop
+               declare
+                  F : constant String := To_String (Name);
+                  L : constant Result := Call (F, X, Y, 18, Less);
+                  G : constant Result := Call (F, X, Y, 18, Greater);
+                  T : constant Result := Call (F, X, Y, 18);
+                  Negative : Vector (Y'Range);
+               begin
+                  Error_Is (L, "-"); Error_Is (G, "-"); Error_Is (T, "-");
+                  pragma Assert (abs (L.P_Value + G.P_Value - 1.0) <= Bound);
+                  pragma Assert (abs (T.P_Value -
+                    2.0 * Real'Min (L.P_Value, G.P_Value)) <= Bound);
+                  for A in Alternative loop
+                     declare
+                        R : constant Result := Call (F, X, Y, 18, A);
+                        S : constant Result := Call (F, Y, X, 18, A);
+                        Coefficient : constant Result :=
+                          Call (F (F'First .. F'Last - 5), X, Y, 18);
+                     begin
+                        Error_Is (R, "-"); Error_Is (S, "-");
+                        pragma Assert (abs (R.P_Value - S.P_Value) <= Bound);
+                        pragma Assert (abs (R.Statistic - S.Statistic) <= Bound);
+                        pragma Assert (R.Statistic = Coefficient.Statistic);
+                        pragma Assert (R.P_Value >= 0.0 and R.P_Value <= 1.0);
+                     end;
+                  end loop;
+                  for I in Y'Range loop Negative (I) := -Y (I); end loop;
+                  pragma Assert (abs (G.P_Value -
+                    Call (F, X, Negative, 18, Less).P_Value) <= Bound);
+               end;
+            end loop;
+         end loop;
+      end Tail_Properties;
+      --  Given invalid arguments, checks return the Rust error text in order.
+      procedure Validation is
+         X : constant Vector := [1.0, 2.0, 3.0];
+         Bad : constant Vector := Numbers ("nan,inf,-inf");
+         Names : constant array (1 .. 6) of Unbounded_String :=
+           [To_Unbounded_String ("pearson"), To_Unbounded_String ("spearman"),
+            To_Unbounded_String ("kendall_tau_b"),
+            To_Unbounded_String ("kendall_tau_b_merge"),
+            To_Unbounded_String ("pearson_test"),
+            To_Unbounded_String ("spearman_test")];
+      begin
+         for Name of Names loop
+            declare
+               F : constant String := To_String (Name);
+            begin
+               pragma Assert (Display (Call (F, Bad, X (1 .. 2), 0).Fault) =
+                 "invalid input x: every value must be finite (no NaN, no infinity)");
+               pragma Assert (Display (Call (F, X, Bad (1 .. 2), 0).Fault) =
+                 "invalid input y: must have the same length as x");
+               pragma Assert (Display (Call (F, X, Bad, 0).Fault) =
+                 "invalid input y: every value must be finite (no NaN, no infinity)");
+               Error_Is (Call (F, X (1 .. 1), X (1 .. 1), 0), "x");
+               if F = "spearman" or F = "spearman_test" or
+                 F = "kendall_tau_b_merge" then
+                  pragma Assert (Display (Call (F, X, X, 8).Fault) =
+                    "invalid input scratch: is too short");
+               end if;
+            end;
+         end loop;
+      end Validation;
       --  Given valid slices at the last index, workspace bounds must not overflow.
       procedure Boundary_Slices is
          X : constant Vector (Positive'Last - 2 .. Positive'Last) :=
@@ -230,7 +294,7 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
       end Merge_Properties;
    begin
       Replay (1, 30); Replay (2, 55); Replay (3, 24); Replay (4, 6);
-      Properties; Merge_Properties; Boundary_Slices;
+      Properties; Tail_Properties; Validation; Merge_Properties; Boundary_Slices;
    end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);
