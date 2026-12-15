@@ -7,3 +7,4 @@ Focused t/22-pod.t passed all 85 assertions (native execution initially skipped 
 The C library is now built. Re-ran t/22-pod.t with RICEMATH_STATS_LIB set: all 85 assertions passed, including synopsis execution. The full gate continues through Rust tests.
 The full gate passed workspace tests and is running the no_std test suite. No additional source changes are needed for the retained formatting finding.
 The gate stopped in Go staticcheck because its default cache is read-only. Rust tests, no_std checks and documentation passed. Re-running the unchanged gate with XDG_CACHE_HOME under /tmp.
+The gate rerun continues with a writable cache; waiting for completion and the Perl tarball checks.
