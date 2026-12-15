@@ -7,6 +7,7 @@ with Fixture_Reader; use Fixture_Reader;
 with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
 with Ricemath_Descriptive_Stats.Fisher;
 with Ricemath_Descriptive_Stats.Float_Ops;
+with Ricemath_Descriptive_Stats.Sums;
 
 procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
    generic
@@ -15,6 +16,7 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
    procedure Check (Suffix : String) is
       package F is new Ricemath_Descriptive_Stats.Fisher (Real);
       package Ops is new Ricemath_Descriptive_Stats.Float_Ops (Real);
+      package Sums is new Ricemath_Descriptive_Stats.Sums (Real);
       use F;
       use type Interfaces.Unsigned_64;
       procedure Near (X, Y : Real) is
@@ -77,6 +79,15 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
          pragma Assert (T.P_Value >= Real'Min (L.P_Value, G.P_Value));
          pragma Assert (Fisher_Exact ([3, 0, 0, 3], Two_Sided).Statistic = Ops.Infinity);
       end Properties;
+      --  Given cancellation, compensation retains the small term in either order.
+      procedure Sum_Properties is
+         S, Reverse_Sum : Sums.Sum;
+         Large : constant Real := 2.0**Real'Machine_Mantissa;
+      begin
+         Sums.Add (S, Large); Sums.Add (S, 1.0); Sums.Add (S, -Large);
+         Sums.Add (Reverse_Sum, -Large); Sums.Add (Reverse_Sum, 1.0); Sums.Add (Reverse_Sum, Large);
+         pragma Assert (Sums.Value (S) = 1.0 and Sums.Value (Reverse_Sum) = 1.0);
+      end Sum_Properties;
       procedure Limits is
          type Table_Array is array (Positive range <>) of F.Table;
          Limit : constant Interfaces.Unsigned_64 := 2**Real'Machine_Mantissa;
@@ -86,12 +97,14 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
                                [Interfaces.Unsigned_64'Last, 1, 0, 0]) loop
             R := Fisher_Exact (T, Less);
             pragma Assert (R.Fault.Kind = Invalid_Input and then Image (R.Fault.Name) = "table");
+            pragma Assert (Image (R.Fault.Reason) = (if T (1) = Interfaces.Unsigned_64'Last
+              then "the total overflows u64" else "the total must be below 2^MANTISSA_DIGITS"));
          end loop;
          R := Fisher_Exact ([Limit - 1, 0, 0, 0], Less);
          pragma Assert (R.Fault.Kind = Ok and then R.P_Value = 1.0);
       end Limits;
    begin
-      Replay; Properties; Limits;
+      Replay; Properties; Limits; Sum_Properties;
    end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);
