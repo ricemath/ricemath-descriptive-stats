@@ -151,6 +151,14 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
                pragma Assert (abs (Call (Name, X, Perfect, 18).Statistic - 1.0) <= Perfect_Bound);
                Error_Is (Call (Name, X, [1 .. 6 => 1.0], 18), "NoValue");
                Error_Is (Call (Name, [1 .. 6 => 1.0], X, 18), "NoValue");
+               pragma Assert (Display
+                 (Call (Name, X, [1 .. 6 => 1.0], 18).Fault) =
+                 "no value: " & (if Name = "pearson" or Name = "spearman"
+                   then "zero variance" else "all pairs tied in an input"));
+               pragma Assert (Display
+                 (Call (Name, [1 .. 6 => 1.0], X, 18).Fault) =
+                 "no value: " & (if Name = "pearson" or Name = "spearman"
+                   then "zero variance" else "all pairs tied in an input"));
             end;
          end loop;
          for N in 2 .. 12 loop
