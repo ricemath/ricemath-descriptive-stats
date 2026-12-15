@@ -176,25 +176,6 @@ is
          Output (Output'First + I) := Rank_Of (Sorted, Data (Data'First + I));
       end loop;
    end Ranks;
-   function Spearman (X, Y : Vector; Scratch : in out Vector) return Result is
-      E : constant Result := Check_Pair (X, Y, Scratch'Length);
-      N : constant Natural := X'Length;
-      B : constant Positive := Scratch'First;
-   begin
-      if E.Fault.Kind /= Ok then
-         return E;
-      end if;
-      Ranks
-        (X, Scratch (B .. B + (N - 1)), Scratch (B + N .. B + (2 * N - 1)));
-      Ranks
-        (Y,
-         Scratch (B .. B + (N - 1)),
-         Scratch (B + 2 * N .. B + (3 * N - 1)));
-      return
-        Pearson
-          (Scratch (B + N .. B + (2 * N - 1)),
-           Scratch (B + 2 * N .. B + (3 * N - 1)));
-   end Spearman;
    function Kendall_Tau_B (X, Y : Vector) return Result is
       P              : constant Result := Check_Pair (X, Y, Pairs => True);
       NC, ND, N1, N2 : Real := 0.0;
@@ -269,11 +250,13 @@ is
       end loop;
       return Total;
    end Inversions;
-   function Kendall_Tau_B_Merge
-     (X, Y : Vector; Scratch : in out Vector) return Result
+   function Rank_Correlation
+     (X, Y : Vector; Scratch : in out Vector; Merge : Boolean) return Result;
+   function Rank_Correlation
+     (X, Y : Vector; Scratch : in out Vector; Merge : Boolean) return Result
    is
       P              : constant Result :=
-        Check_Pair (X, Y, Scratch'Length, Pairs => True);
+        Check_Pair (X, Y, Scratch'Length, Merge);
       N              : constant Natural := X'Length;
       B              : constant Positive := Scratch'First;
       N1, N2, N3, ND : Real;
@@ -286,6 +269,11 @@ is
          SY     : Vector renames Scratch (B + N .. B + (2 * N - 1));
          Buffer : Vector renames Scratch (B + 2 * N .. B + (3 * N - 1));
       begin
+         if not Merge then
+            Ranks (X, SX, SY);
+            Ranks (Y, SX, Buffer);
+            return Pearson (SY, Buffer);
+         end if;
          SX := X;
          SY := Y;
          Pair_Sort (SX, SY);
@@ -299,7 +287,12 @@ is
           (P.Statistic - N1 - N2 + N3 - 2.0 * ND,
            P.Statistic - N1,
            P.Statistic - N2);
-   end Kendall_Tau_B_Merge;
+   end Rank_Correlation;
+   function Spearman (X, Y : Vector; Scratch : in out Vector) return Result
+   is (Rank_Correlation (X, Y, Scratch, False));
+   function Kendall_Tau_B_Merge
+     (X, Y : Vector; Scratch : in out Vector) return Result
+   is (Rank_Correlation (X, Y, Scratch, True));
    --  All gamma arguments are positive integers or half integers.
    --  Gamma(z+1)=z Gamma(z), Gamma(1)=1, Gamma(1/2)=sqrt(pi).
    function Log_Gamma (Z : Long_Float) return Long_Float is
