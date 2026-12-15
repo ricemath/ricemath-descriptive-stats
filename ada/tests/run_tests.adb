@@ -12,8 +12,9 @@ with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
 
 procedure Run_Tests is
    use AUnit.Assertions;
+   use AUnit.Simple_Test_Cases;
 
-   --  Reads the version line of Cargo.toml (the gate runs in the repository root).
+   --  Reads the version line of Cargo.toml (run from the root).
    function Cargo_Version return String is
       File : Ada.Text_IO.File_Type;
    begin
@@ -183,8 +184,8 @@ procedure Run_Tests is
       Assert (Fixture_Reader.Parse ("-").Present = False, "dash is absent");
       Assert (Fixture_Reader.Parse ("-inf").Value < 0.0, "-inf");
       Assert
-        (Fixture_Reader.Parse ("nan").Value /= Fixture_Reader.Parse ("nan").Value,
-         "nan");
+        (Fixture_Reader.Parse ("nan").Value
+         /= Fixture_Reader.Parse ("nan").Value, "nan");
       Assert (not Fixture_Reader.Parse ("x").Valid, "bad number");
    end Run_Test;
 
@@ -209,20 +210,20 @@ procedure Run_Tests is
       Assert (Ln (0.0) < 0.0 and then not Is_Finite (Ln (0.0)), "ln 0");
       Assert (Total_Cmp (-0.0, 0.0) = -1, "total order zeros");
       Assert (Total_Cmp (1.0, NaN) = -1, "total order NaN");
-      Assert (Ops32.Floor (2.5) = 2.0 and then Ops32.Sqrt (4.0) = 2.0, "Float");
+      Assert (Ops32.Floor (2.5) = 2.0 and Ops32.Sqrt (4.0) = 2.0, "Float");
    end Run_Test;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Version_Case));
-      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Error_Case));
-      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Result_Case));
-      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Constant_Case));
-      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Reader_Case));
-      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Bad_Row_Case));
-      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Float_Case));
+      S.Add_Test (Test_Case_Access'(new Version_Case));
+      S.Add_Test (Test_Case_Access'(new Error_Case));
+      S.Add_Test (Test_Case_Access'(new Result_Case));
+      S.Add_Test (Test_Case_Access'(new Constant_Case));
+      S.Add_Test (Test_Case_Access'(new Reader_Case));
+      S.Add_Test (Test_Case_Access'(new Bad_Row_Case));
+      S.Add_Test (Test_Case_Access'(new Float_Case));
       return S;
    end Suite;
 

@@ -12,24 +12,13 @@ is
    function NaN return Real is (Zero / Zero);
    function Infinity return Real is (1.0 / Zero);
 
-   function Abs_Of (X : Real) return Real is
-   begin
-      if X < 0.0 or else (X = 0.0 and then Real'Copy_Sign (1.0, X) < 0.0) then
-         return -X;
-      end if;
-      return X;
-   end Abs_Of;
+   function Abs_Of (X : Real) return Real is (abs X);
 
    function Min (X, Y : Real) return Real is (if X < Y then X else Y);
    function Max (X, Y : Real) return Real is (if X > Y then X else Y);
 
-   function Floor (X : Real) return Real is
-   begin
-      if not Is_Finite (X) then
-         return X;
-      end if;
-      return Real'Floor (X);
-   end Floor;
+   function Floor (X : Real) return Real
+   is (if Is_Finite (X) then Real'Floor (X) else X);
 
    function Mul_Add (X, A, B : Real) return Real is
       P : constant Real := X * A;
