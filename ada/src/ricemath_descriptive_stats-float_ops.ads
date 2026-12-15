@@ -4,8 +4,8 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Descriptive_Stats.Float_Ops
-  with SPARK_Mode => Off  --  Real arithmetic: the proof tools do not model it.
+package Ricemath_Descriptive_Stats.Float_Ops with
+    SPARK_Mode => Off  --  Real arithmetic: the proof tools do not model it.
 is
    function NaN return Real;
    function Infinity return Real;

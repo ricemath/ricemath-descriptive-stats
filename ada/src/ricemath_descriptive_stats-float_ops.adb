@@ -6,16 +6,22 @@ is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
    pragma Warnings (Off, "is not modified");
-   Zero : Real := 0.0 with Volatile;  --  keeps the division at run time
+   Zero : Real := 0.0
+   with Volatile;  --  keeps the division at run time
    pragma Warnings (On, "is not modified");
 
-   function NaN return Real is (Zero / Zero);
-   function Infinity return Real is (1.0 / Zero);
+   function NaN return Real
+   is (Zero / Zero);
+   function Infinity return Real
+   is (1.0 / Zero);
 
-   function Abs_Of (X : Real) return Real is (abs X);
+   function Abs_Of (X : Real) return Real
+   is (abs X);
 
-   function Min (X, Y : Real) return Real is (if X < Y then X else Y);
-   function Max (X, Y : Real) return Real is (if X > Y then X else Y);
+   function Min (X, Y : Real) return Real
+   is (if X < Y then X else Y);
+   function Max (X, Y : Real) return Real
+   is (if X > Y then X else Y);
 
    function Floor (X : Real) return Real
    is (if Is_Finite (X) then Real'Floor (X) else X);
@@ -63,10 +69,10 @@ is
    end Ln;
 
    function Total_Cmp (X, Y : Real) return Integer is
-      function Key (V : Real) return Integer is
-        (if Is_NaN (V) then
-           (if Real'Copy_Sign (1.0, V) < 0.0 then -2 else 2)
-         else 0);
+      function Key (V : Real) return Integer
+      is (if Is_NaN (V)
+          then (if Real'Copy_Sign (1.0, V) < 0.0 then -2 else 2)
+          else 0);
       KX : constant Integer := Key (X);
       KY : constant Integer := Key (Y);
    begin
