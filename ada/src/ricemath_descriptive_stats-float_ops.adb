@@ -5,7 +5,9 @@ package body Ricemath_Descriptive_Stats.Float_Ops
 is
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
+   pragma Warnings (Off, "is not modified");
    Zero : Real := 0.0 with Volatile;  --  keeps the division at run time
+   pragma Warnings (On, "is not modified");
 
    function NaN return Real is (Zero / Zero);
    function Infinity return Real is (1.0 / Zero);
