@@ -25,7 +25,10 @@ fn kendall_merge_agrees_with_quadratic_on_ties() {
     let cases: [(&[f64], &[f64]); 3] = [
         (&[1.0, 2.0, 3.0, 4.0, 5.0], &[1.0, 1.0, 2.0, 2.0, 3.0]),
         (&[1.0, 2.0, 3.0, 4.0], &[2.0, 2.0, 1.0, 1.0]),
-        (&[1.0, 2.0, 3.0, 4.0, 5.0, 6.0], &[3.0, 1.0, 3.0, 1.0, 3.0, 2.0]),
+        (
+            &[1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+            &[3.0, 1.0, 3.0, 1.0, 3.0, 2.0],
+        ),
     ];
     for (x, y) in cases {
         let mut scratch = [0.0_f64; 18];
@@ -48,7 +51,10 @@ fn qn_even_length_needs_exactly_the_pair_count() {
     let mut short = [0.0_f64; 5];
     assert!(matches!(
         qn(&data, &mut short),
-        Err(Error::InvalidInput { name: "scratch", .. })
+        Err(Error::InvalidInput {
+            name: "scratch",
+            ..
+        })
     ));
 }
 
