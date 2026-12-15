@@ -1,5 +1,6 @@
 --  Given correlation fixtures, replay every row in both IEEE precisions.
 with Ada.Text_IO;
+with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fixture_Reader; use Fixture_Reader;
 with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
@@ -81,8 +82,11 @@ procedure Check_Correlation is
             begin
                if F = "pearson" or F = "spearman" or F = "kendall_tau_b" then
                   declare
-                     X : constant Vector := Sample (To_String (Row (2)) & ".x");
-                     Y : constant Vector := Sample (To_String (Row (2)) & ".y");
+                     Variant : constant String := To_String (Row (2));
+                     Plus : constant Natural := Ada.Strings.Fixed.Index (Variant, "+");
+                     Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
+                     X : constant Vector := Sample (Variant (Variant'First .. Plus - 1));
+                     Y : constant Vector := Sample (Variant (Plus + 1 .. Slash - 1));
                      R : constant Result := Call (F, X, Y, 3 * X'Length);
                   begin
                      Count := Count + 1;
