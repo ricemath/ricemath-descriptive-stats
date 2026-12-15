@@ -130,6 +130,11 @@ procedure Check_Order is
             D := [2.0, Real (Parse (To_String (Text)).Value)];
             Sort_Values (D, E);
             pragma Assert (E.Kind = Invalid_Input and D (1) = 2.0);
+            pragma Assert (Same_Or_Within (Long_Float (D (2)), Parse (To_String (Text)).Value, 0.0, 0.0, 0.0));
+            pragma Assert (Display (E) = "invalid input data: every value must be finite (no NaN, no infinity)");
+            Work := [others => 99]; A := [others => 99.0];
+            Rank (D, Min, Work (1 .. 1), A (1 .. 1), E);
+            pragma Assert (Image (E.Name) = "data" and Work = [99, 99] and A = [99.0, 99.0]);
             pragma Assert (Median (D).Fault.Kind = Invalid_Input and D (1) = 2.0);
          end loop;
          D := [1.0, 2.0]; Work := [others => 99]; A := [others => 99.0];
