@@ -251,17 +251,12 @@ procedure Check_Correlation is
          end if;
       end Merge_Properties;
    begin
-      Replay_Coefficients;
-      Replay_Extra (False);
-      Replay_Extra (True);
-      Replay_Buffers;
-      Properties;
-      Merge_Properties;
+      Replay_Coefficients; Replay_Extra (False); Replay_Extra (True);
+      Replay_Buffers; Properties; Merge_Properties;
    end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);
 begin
-   Check64 ("");
-   Check32 ("_f32");
+   Check64 (""); Check32 ("_f32");
    Ada.Text_IO.Put_Line ("Ada correlation checks passed");
 end Check_Correlation;

@@ -73,7 +73,6 @@ test('Ada correlation fixtures and Rust properties', { timeout: 55000 }, t => {
     'ada/tests/check_correlation.adb'], { encoding: 'utf8', timeout: 45000 });
   assert.ifError(build.error); assert.equal(build.status, 0, build.stdout + build.stderr);
   const run = spawnSync('target/ada/check_correlation', [], { encoding: 'utf8', timeout: 5000 });
-  assert.ifError(run.error);
-  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.ifError(run.error); assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout, /Ada correlation checks passed/);
 });
