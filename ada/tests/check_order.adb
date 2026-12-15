@@ -13,7 +13,7 @@ procedure Check_Order is
    procedure Check (Suffix : String) is
       package O is new Ricemath_Descriptive_Stats.Order (Real);
       use O;
-      use Support;
+      use type O.Vector;
       Samples : constant Read_Result := Read ("tests/fixtures/samples.tsv");
       function Sample (Name : String) return Vector is
          Buffer : Vector (1 .. Natural (Samples.Data.Rows.Length));

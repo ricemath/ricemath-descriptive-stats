@@ -27,9 +27,9 @@ is
                    Work : in out Positions; Out_Data : in out Vector;
                    Fault : out Error) is
       N : constant Natural := Data'Length;
-      function At (I : Natural) return Real is (Data (Data'First + I));
+      function Item (I : Natural) return Real is (Data (Data'First + I));
       function Before (I, J : Natural) return Boolean
-      is (At (I) < At (J) or else (At (I) = At (J) and then I < J));
+      is (Item (I) < Item (J) or else (Item (I) = Item (J) and then I < J));
       procedure Sort_Positions is new Ada.Containers.Generic_Array_Sort
         (Positive, Natural, Positions, Before);
       Start, Stop : Natural := 0;
@@ -44,7 +44,7 @@ is
       Sort_Positions (Work (Work'First .. Work'First + N - 1));
       while Start < N loop
          Stop := Start + 1;
-         while Stop < N and then At (Work (Work'First + Stop)) <= At (Work (Work'First + Start)) loop
+         while Stop < N and then Item (Work (Work'First + Stop)) <= Item (Work (Work'First + Start)) loop
             Stop := Stop + 1;
          end loop;
          Dense_Rank := Dense_Rank + 1.0;
