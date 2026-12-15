@@ -4,14 +4,12 @@ package body Ricemath_Descriptive_Stats.Quantile
 is
    use Support;
    procedure Jump (N, P : Real; Kind : Quantile_Type; J, Gamma : out Real);
-   procedure Position
-     (N, P : Real; Kind : Quantile_Type; J, Gamma : out Real);
+   procedure Position (N, P : Real; Kind : Quantile_Type; J, Gamma : out Real);
    function Check_P (P : Real) return Error;
    function Check_P (P : Real) return Error
    is (if P in 0.0 .. 1.0
        then (Kind => Ok)
-       else
-         Invalid ("p", "must be finite, at least 0 and at most 1"));
+       else Invalid ("p", "must be finite, at least 0 and at most 1"));
    --  Position (j, gamma) of the types 1 to 3, from the exact product n p.
    procedure Jump (N, P : Real; Kind : Quantile_Type; J, Gamma : out Real) is
       J0, Hi, Lo : Real;
@@ -33,7 +31,8 @@ is
                   J := J0 - 1.0;
                end if;
                Gamma :=
-                 (if Hi = 0.5 and then Lo = 0.0
+                 (if Hi = 0.5
+                    and then Lo = 0.0
                     and then Real'Floor (J * 0.5) = J * 0.5
                   then 0.0
                   else 1.0);
@@ -49,22 +48,22 @@ is
             Jump (N, P, Kind, J, Gamma);
             return;
 
-         when Type_4 =>
+         when Type_4           =>
             H := N * P;
 
-         when Type_5 =>
+         when Type_5           =>
             H := N * P + 0.5;
 
-         when Type_6 =>
+         when Type_6           =>
             H := (N + 1.0) * P;
 
-         when Type_7 =>
+         when Type_7           =>
             H := (N - 1.0) * P + 1.0;
 
-         when Type_8 =>
+         when Type_8           =>
             H := (N + 1.0 / 3.0) * P + 1.0 / 3.0;
 
-         when Type_9 =>
+         when Type_9           =>
             H := (N + 0.25) * P + 0.375;
       end case;
       J := Real'Floor (H);
