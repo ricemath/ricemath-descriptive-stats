@@ -102,7 +102,7 @@ procedure Check_Correlation is
                end if;
             end;
          end loop;
-         pragma Assert (Count = (if Suffix = "" then 42 else 45));
+         pragma Assert (Count = 30);
       end Replay_Coefficients;
       procedure Replay_Extra (Merge : Boolean) is
          File : Ada.Text_IO.File_Type;

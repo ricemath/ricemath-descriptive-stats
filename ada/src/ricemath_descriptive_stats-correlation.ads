@@ -1,4 +1,5 @@
 --  Correlation coefficients and Student-t significance tests.
+
 generic
    type Real is digits <>;
 package Ricemath_Descriptive_Stats.Correlation with
@@ -6,9 +7,9 @@ package Ricemath_Descriptive_Stats.Correlation with
 is
    type Vector is array (Positive range <>) of Real;
    type Result is record
-      Fault : Error;
+      Fault     : Error;
       Statistic : Real := 0.0;
-      P_Value : Real := 0.0;
+      P_Value   : Real := 0.0;
    end record;
    --  r = sum(dx dy)/(sqrt(sum dx**2) sqrt(sum dy**2)), unitless.
    --  Invalid x, then y; No_Value for zero variance or a nonfinite result.
