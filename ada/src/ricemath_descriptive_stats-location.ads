@@ -23,4 +23,9 @@ is
    --  n(n+1)/2 scratch slots. Surplus scratch and data stay unchanged.
    function Hodges_Lehmann
      (Data : Vector; Scratch : in out Vector) return Result;
+   --  Median of all differences x(i)-y(j), in data units; positive when x
+   --  lies above y. Checks x, y, count overflow and exactness, then scratch.
+   --  Writes and sorts x*y scratch slots. No_Value for an overflow.
+   function Hodges_Lehmann_Shift
+     (X, Y : Vector; Scratch : in out Vector) return Result;
 end Ricemath_Descriptive_Stats.Location;

@@ -104,4 +104,47 @@ is
         Order_Ops.Median
           (Scratch (Scratch'First .. Scratch'First + (Need - 1)));
    end Hodges_Lehmann;
+   function Hodges_Lehmann_Shift
+     (X, Y : Vector; Scratch : in out Vector) return Result
+   is
+      EX   : constant Error := Check_Data (X, 1);
+      EY   : constant Error := Check_Data (Y, 1);
+      Need : Natural;
+      Slot : Natural := 0;
+      Diff : Real;
+   begin
+      if EX.Kind /= Ok then
+         return (Fault => (EX), others => <>);
+      elsif EY.Kind /= Ok then
+         return (Fault => (EY), others => <>);
+      elsif X'Length > Natural'Last / Y'Length then
+         return
+           (Fault  => Invalid ("x", "difference count overflows"),
+            others => <>);
+      end if;
+      Need := X'Length * Y'Length;
+      if Long_Long_Integer (Need) >= 2**Real'Machine_Mantissa then
+         return
+           (Fault  =>
+              Invalid ("x", "difference count is not exact in this type"),
+            others => <>);
+      elsif Scratch'Length < Need then
+         return (Fault => Invalid ("scratch", "is too short"), others => <>);
+      end if;
+      for A of X loop
+         for B of Y loop
+            Diff := A - B;
+            if not Ops.Is_Finite (Diff) then
+               return
+                 (Fault  => No_Value_Error ("difference above the type range"),
+                  others => <>);
+            end if;
+            Scratch (Scratch'First + Slot) := Diff;
+            Slot := Slot + 1;
+         end loop;
+      end loop;
+      return
+        Order_Ops.Median
+          (Scratch (Scratch'First .. Scratch'First + (Need - 1)));
+   end Hodges_Lehmann_Shift;
 end Ricemath_Descriptive_Stats.Location;
