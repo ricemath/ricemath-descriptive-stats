@@ -1,10 +1,14 @@
 with Ada.Characters.Latin_1;
 with Ada.IO_Exceptions;
 with Ada.Text_IO;
+with Ricemath_Descriptive_Stats.Float_Ops;
 
 package body Fixture_Reader
   with SPARK_Mode => Off  --  Test code: containers and file input.
 is
+   use type Ada.Containers.Count_Type;
+   package Ops is new Ricemath_Descriptive_Stats.Float_Ops (Long_Float);
+
    Tab : constant Character := Ada.Characters.Latin_1.HT;
 
    function Split (Line : String) return Field_Vectors.Vector is
@@ -93,16 +97,15 @@ is
    end Column;
 
    function Parse (Field : String) return Number_Result is
-      Big : constant Long_Float := Long_Float'Last;
    begin
       if Field = "-" then
          return (Present => False, Valid => True);
       elsif Field = "nan" then
-         return (Present => True, Valid => True, Value => (Big * 2.0) - (Big * 2.0));
+         return (Present => True, Valid => True, Value => Ops.NaN);
       elsif Field = "inf" then
-         return (Present => True, Valid => True, Value => Big * 2.0);
+         return (Present => True, Valid => True, Value => Ops.Infinity);
       elsif Field = "-inf" then
-         return (Present => True, Valid => True, Value => -(Big * 2.0));
+         return (Present => True, Valid => True, Value => -Ops.Infinity);
       end if;
       return (Present => True, Valid => True, Value => Long_Float'Value (Field));
    exception
@@ -113,7 +116,7 @@ is
    function Within (Got, Want, Scale, K, Eps : Long_Float) return Boolean is
       Err : constant Long_Float := abs (Got - Want);
    begin
-      return Err <= K * Eps * Scale;
+      return Err <= K * (Eps * Scale);
    end Within;
 
    function Same_Or_Within

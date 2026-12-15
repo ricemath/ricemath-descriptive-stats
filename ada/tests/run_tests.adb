@@ -8,6 +8,7 @@ with Ada.Containers;
 with Ada.Text_IO;
 with Ada.Strings.Fixed;
 with Fixture_Reader;
+with Check_Helpers;
 with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
 
 procedure Run_Tests is
@@ -195,22 +196,9 @@ procedure Run_Tests is
    is (AUnit.Format ("Float helpers agree with the Go helpers"));
    overriding
    procedure Run_Test (T : in out Float_Case) is
-      package Ops is new Ricemath_Descriptive_Stats.Float_Ops (Long_Float);
-      package Ops32 is new Ricemath_Descriptive_Stats.Float_Ops (Float);
-      use Ops;
+      pragma Unreferenced (T);
    begin
-      Assert (Abs_Of (-2.5) = 2.5, "abs");
-      Assert (Min (NaN, 3.0) = 3.0, "min with NaN");
-      Assert (Max (1.0, 2.0) = 2.0, "max");
-      Assert (Floor (-1.5) = -2.0, "floor");
-      Assert (Mul_Add (2.0, 3.0, 1.0) = 7.0, "mul_add");
-      Assert (Sqrt (9.0) = 3.0 and then Is_NaN (Sqrt (-1.0)), "sqrt");
-      Assert (abs (Exp (1.0) - 2.718_281_828_459_045) < 1.0e-15, "exp");
-      Assert (abs (Ln (10.0) - 2.302_585_092_994_046) < 1.0e-15, "ln");
-      Assert (Ln (0.0) < 0.0 and then not Is_Finite (Ln (0.0)), "ln 0");
-      Assert (Total_Cmp (-0.0, 0.0) = -1, "total order zeros");
-      Assert (Total_Cmp (1.0, NaN) = -1, "total order NaN");
-      Assert (Ops32.Floor (2.5) = 2.0 and Ops32.Sqrt (4.0) = 2.0, "Float");
+      Check_Helpers;
    end Run_Test;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
