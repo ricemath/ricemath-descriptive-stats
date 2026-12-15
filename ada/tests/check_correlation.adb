@@ -148,6 +148,19 @@ procedure Check_Correlation is
          Ada.Text_IO.Close (File);
          pragma Assert (Count = (if Merge then 24 else 55));
       end Replay_Extra;
+      procedure Replay_Buffers is
+         T : constant Read_Result := Read ("tests/fixtures/buffers.tsv");
+         Count : Natural := 0;
+      begin
+         for Row of T.Data.Rows loop
+            if To_String (Row (1)) = "spearman" or To_String (Row (1)) = "kendall_tau_b_merge" then
+               Error_Is (Call (To_String (Row (1)), Sample (To_String (Row (2))),
+                 Sample (To_String (Row (3))), Natural'Value (To_String (Row (5)))), To_String (Row (6)));
+               Count := Count + 1;
+            end if;
+         end loop;
+         pragma Assert (Count = 6);
+      end Replay_Buffers;
       --  Given paired samples, coefficients preserve the Rust invariants.
       procedure Properties is
          X : constant Vector := [1.0, 4.0, 2.5, 8.0, 5.0, 3.0];
@@ -241,6 +254,7 @@ procedure Check_Correlation is
       Replay_Coefficients;
       Replay_Extra (False);
       Replay_Extra (True);
+      Replay_Buffers;
       Properties;
       Merge_Properties;
    end Check;
