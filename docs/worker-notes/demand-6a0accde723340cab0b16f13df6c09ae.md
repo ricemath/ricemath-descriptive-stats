@@ -17,3 +17,5 @@ The rerun passed the Rust stages again with final measurements in place. No depe
 - 2026-12-15T04:07:05Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-6a0accde723340cab0b16f13df6c09ae.md, tests/benchmarks.rs.
 The writable cache resolved staticcheck: Go lint reports zero issues. The gate is continuing through Go tests and the other language bindings.
 Go race tests and benchmark checks passed. Waiting for the platform cross builds and remaining binding checks; the final document tests are already green.
+The second gate passed Go lint, race tests and cross builds, then failed extracting git archive for the standalone Go check. Diagnosing the read-only Git archive stream without changing project files or Git metadata.
+Confirmed the injected Git wrapper corrupts git archive output; /usr/bin/git makes a valid archive. Rerunning the unchanged gate with read-only system Git selected through a shell function, plus the writable cache.
