@@ -243,3 +243,17 @@ fn approximate<T: Float>(
         Alternative::TwoSided => (T::TWO * normal_sf((delta.abs() - c) / sigma)).min(T::ONE),
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::cdf;
+
+    #[test]
+    fn cdf_at_the_middle_limit_sums_from_below() {
+        // limit equals half the rank sum: the direct sum is used, not the complement.
+        let frequencies = [1.0_f64, 2.0, 5.0];
+        assert_eq!(cdf(1.0, 2.0, 8.0, &frequencies), 3.0 / 8.0);
+        // above the middle the complement is used.
+        assert_eq!(cdf(2.0, 2.0, 8.0, &frequencies), 1.0);
+    }
+}
