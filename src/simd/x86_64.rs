@@ -148,9 +148,9 @@ macro_rules! avx2_kernels {
             if (-1.0..=1.0).contains(&r) { r } else { $t::NAN }
         }
 
-        /// The `lanes` rows that start at row `g * $n`.
-        fn rows(data: &[$t], row_len: usize, g: usize, lanes: usize) -> &[$t] {
-            data.get(g * $n * row_len..(g * $n + lanes) * row_len)
+        /// The `lanes` rows that start at row `first`.
+        fn rows(data: &[$t], row_len: usize, first: usize, lanes: usize) -> &[$t] {
+            data.get(first * row_len..(first + lanes) * row_len)
                 .unwrap_or(&[])
         }
 
@@ -176,7 +176,7 @@ macro_rules! avx2_kernels {
         pub(crate) fn mean(data: &[$t], row_len: usize, out: &mut [Result<$t, Error>]) {
             let count = count_of::<$t>(row_len);
             for (g, lanes) in out.chunks_mut($n).enumerate() {
-                let d = rows(data, row_len, g, lanes.len());
+                let d = rows(data, row_len, g * $n, lanes.len());
                 let got = match count {
                     Some(n) if lanes.len() == $n && plain(d) => {
                         // SAFETY: the dispatcher checked that the processor has AVX2.
@@ -196,8 +196,8 @@ macro_rules! avx2_kernels {
         ) {
             for (g, lanes) in out.chunks_mut($n).enumerate() {
                 let (d, w) = (
-                    rows(data, row_len, g, lanes.len()),
-                    rows(weights, row_len, g, lanes.len()),
+                    rows(data, row_len, g * $n, lanes.len()),
+                    rows(weights, row_len, g * $n, lanes.len()),
                 );
                 let ok = lanes.len() == $n
                     && count_of::<$t>(row_len).is_some()
@@ -226,8 +226,8 @@ macro_rules! avx2_kernels {
             let count = count_of::<$t>(row_len);
             for (g, lanes) in out.chunks_mut($n).enumerate() {
                 let (a, b) = (
-                    rows(x, row_len, g, lanes.len()),
-                    rows(y, row_len, g, lanes.len()),
+                    rows(x, row_len, g * $n, lanes.len()),
+                    rows(y, row_len, g * $n, lanes.len()),
                 );
                 let got = match count {
                     Some(n) if lanes.len() == $n && row_len >= 2 && plain(a) && plain(b) => {
