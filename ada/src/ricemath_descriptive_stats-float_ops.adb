@@ -46,11 +46,9 @@ is
    begin
       if Is_NaN (X) then
          return X;
-      elsif X > Real (709.0) and then Real'Digits > 7 then
-         return Infinity;
-      elsif X > Real (88.0) and then Real'Digits <= 7 then
-         return Infinity;
-      elsif X < Real (-745.0) then
+      elsif X = Infinity then
+         return X;
+      elsif X = -Infinity then
          return 0.0;
       end if;
       return Fn.Exp (X);
