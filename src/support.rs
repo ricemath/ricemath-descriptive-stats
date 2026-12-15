@@ -136,6 +136,14 @@ mod tests {
     use crate::float::Float;
 
     #[test]
+    fn midpoint_of_tiny_values_keeps_the_last_bit() {
+        // The sum is taken first for small inputs, so no bit is lost in the halves.
+        let tiny = f64::from_bits(1);
+        assert_eq!(midpoint(tiny, tiny).to_bits(), 1);
+        assert_eq!(midpoint(-tiny, -tiny).to_bits(), (-tiny).to_bits());
+    }
+
+    #[test]
     fn counts_are_exact_or_none() {
         assert_eq!(count_of::<f64>(0), Some(0.0));
         assert_eq!(count_of::<f64>(123_456_789), Some(123_456_789.0));
