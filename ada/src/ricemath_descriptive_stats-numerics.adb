@@ -29,7 +29,7 @@ is
        then (A + B) * 0.5
        else A * 0.5 + B * 0.5);
    procedure Floor_Product (N, P : Real; J, Hi, Lo : out Real) is
-      Bits : constant Positive := (Real'Machine_Mantissa + 1) / 2;
+      Bits : constant Positive := Real'Machine_Mantissa / 2;
       A    : constant Real := Real'Leading_Part (N, Bits);
       B    : constant Real := Real'Leading_Part (P, Bits);
       C    : constant Real := N - A;

@@ -10,6 +10,8 @@ is
    package Sums is new Ricemath_Descriptive_Stats.Sums (Real);
    use Sums;
    function Estimate
+     (Data : in out Vector; P : Real; Winsor : Boolean) return Result;
+   function Estimate
      (Data : in out Vector; P : Real; Winsor : Boolean) return Result
    is
       E                      : Error := Check_Data (Data, 1);
