@@ -8,6 +8,8 @@ with Check_Fisher;
 with Check_Order;
 with Check_Location;
 with Check_Quantile;
+with Check_Scale;
+with Check_Wilcoxon;
 with Ricemath_Descriptive_Stats.Float_Ops;
 
 procedure Check_Helpers is
@@ -120,5 +122,7 @@ begin
    Check_Order;
    Check_Location;
    Check_Quantile;
+   Check_Scale;
+   Check_Wilcoxon;
    Ada.Text_IO.Put_Line ("Ada reader, replay, and float checks passed");
 end Check_Helpers;
