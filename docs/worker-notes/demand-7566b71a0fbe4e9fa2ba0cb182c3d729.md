@@ -14,3 +14,4 @@ All Perl files pass perlcritic and all three modules pass podchecker. The standa
 All nine Perl test files passed (15,750 assertions) with the native library. Full gate rerun continues using system Git and a writable cache.
 System Git resolved the standalone Go archive failure. The gate passed Go checks and reached Ada proof checks; waiting for the remaining native, Perl and packaging stages.
 The gate passed Ada proof, C checks and WebAssembly replay, then npm pack failed because ~/.npm is read-only. Retrying with npm_config_cache under /tmp as well; no repository checks are changed.
+Gate rerun continues with system Git and writable Go and npm caches. The POD formatting change remains the only test-source edit.
