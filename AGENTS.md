@@ -60,6 +60,11 @@
     `#[expect(lint, reason = "...")]` on the smallest item, never `#[allow]`, and it adds its count to
     `tools/lint/baseline.txt` in the same change (the baseline only shrinks). A test file starts with a
     `//!` doc line (`missing_docs`).
+11. Ada rows (`ada/`, the crate `ricemath_descriptive_stats`) edit only files under `ada/` and add no
+    step to `tools/gate.sh`: part 1 added every Ada step. Code follows `ada/gnatcheck.rules` and the
+    switches of `ada/ricemath_descriptive_stats.gpr`. A lint exception is a `pragma Annotate (GNATcheck, Exempt_On, "rule", "reason")`
+    and `Exempt_Off` around the smallest block, with a one-line reason. A proof exception is a
+    `SPARK_Mode => Off` with a one-line reason. Never weaken the rules file or the switches.
 
 ## 4. Citation rule
 
