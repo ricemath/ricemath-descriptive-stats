@@ -5,12 +5,14 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fixture_Reader; use Fixture_Reader;
 with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
 with Ricemath_Descriptive_Stats.Location;
+with Ricemath_Descriptive_Stats.Float_Ops;
 procedure Check_Location with SPARK_Mode => Off is --  Test arithmetic and file input.
    generic
       type Real is digits <>;
    procedure Check (Suffix : String);
    procedure Check (Suffix : String) is
       package L is new Ricemath_Descriptive_Stats.Location (Real);
+      package Ops is new Ricemath_Descriptive_Stats.Float_Ops (Real);
       use L;
       use type L.Vector;
       Samples : constant Read_Result := Read ("tests/fixtures/samples.tsv");
@@ -105,14 +107,53 @@ procedure Check_Location with SPARK_Mode => Off is --  Test arithmetic and file 
                pragma Assert (abs (Estimate (Reverse_Data) - Base) <= 32.0 * Real'Model_Epsilon);
             end;
          end loop;
+         --  Given dyadic inputs, exact integer arithmetic independently proves each fraction.
+         for N in 0 .. 63 loop
+            for Numerator in 0 .. 128 loop
+               Support.Floor_Product (Real (N), Real (Numerator) / 128.0, J, Hi, Lo);
+               pragma Assert (J = Real ((N * Numerator) / 128));
+               pragma Assert (Hi = Real ((N * Numerator) mod 128) / 128.0 and Lo = 0.0);
+            end loop;
+         end loop;
+         --  Given an extreme count, the split still keeps an exact half fraction.
+         Support.Floor_Product (2.0**Real'Machine_Mantissa - 1.0, 0.5, J, Hi, Lo);
+         pragma Assert (J = 2.0**(Real'Machine_Mantissa - 1) - 1.0 and Hi = 0.5 and Lo = 0.0);
          D := [others => 0.0];
          R := Trimmed_Mean (D, 0.2); pragma Assert (R.Value = 0.0);
          Support.Floor_Product (7.0, 0.5, J, Hi, Lo);
          pragma Assert (J = 3.0 and Hi = 0.5 and Lo = 0.0);
          Order_Ops.Sort_Values (D, E); pragma Assert (E.Kind = Ok);
       end Properties;
+      procedure Edges is
+         Symmetric : Vector := [1.0, 2.0, 3.0, 4.0, 5.0];
+         Original : Vector := [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0];
+         Moved : Vector := Original;
+         Cut_Data : Vector := [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 20.0, 100.0];
+         Work : Vector (1 .. 55);
+         R : Result;
+         Empty : Vector (1 .. 0);
+         Bad : Vector := [1 => Ops.NaN];
+      begin
+         R := Trimmed_Mean (Symmetric, 0.2); pragma Assert (R.Value = 3.0);
+         R := Winsorized_Mean (Symmetric, 0.2); pragma Assert (R.Value = 3.0);
+         R := Hodges_Lehmann (Symmetric, Work); pragma Assert (R.Value = 3.0);
+         Moved (10) := 1.0e6;
+         pragma Assert (Trimmed_Mean (Original, 0.2).Value = Trimmed_Mean (Moved, 0.2).Value);
+         pragma Assert (abs (Hodges_Lehmann (Moved, Work).Value -
+                            Hodges_Lehmann (Original, Work).Value) <= 0.5);
+         if Real'Machine_Mantissa = 53 then
+            R := Trimmed_Mean (Cut_Data, 0.3); pragma Assert (R.Value = 4.5);
+            R := Winsorized_Mean (Cut_Data, 0.3); pragma Assert (R.Value = 4.5);
+         end if;
+         R := Trimmed_Mean (Bad, 0.5);
+         pragma Assert (R.Fault.Kind = Invalid_Input and then Image (R.Fault.Name) = "data");
+         R := Winsorized_Mean (Empty, 0.5);
+         pragma Assert (R.Fault.Kind = Invalid_Input and then Image (R.Fault.Name) = "data");
+         R := Hodges_Lehmann (Bad, Empty);
+         pragma Assert (R.Fault.Kind = Invalid_Input and then Image (R.Fault.Name) = "data");
+      end Edges;
    begin
-      Replay; Properties;
+      Replay; Properties; Edges;
    end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);
