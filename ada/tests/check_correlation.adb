@@ -42,26 +42,29 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
       end Numbers;
       function Call (F : String; X, Y : Vector; Room : Natural;
                      Alt : Alternative := Two_Sided) return Result is
-         Scratch : Vector (7 .. 6 + Room) := [others => 42.0];
+         --  Every call tests unequal lower bounds and guards the workspace tail.
+         A : constant Vector (Positive'Last - Natural'Max (1, X'Length) + 1 ..
+           Positive'Last - (if X'Length = 0 then 1 else 0)) := X;
+         B : constant Vector (11 .. 10 + Y'Length) := Y;
+         Scratch : Vector (Positive'Last - Room .. Positive'Last) := [others => 42.0];
+         R : constant Result :=
+           (if F = "pearson" then Pearson (A, B)
+            elsif F = "spearman" then Spearman (A, B, Scratch (Scratch'First .. Scratch'Last - 1))
+            elsif F = "kendall_tau_b" then Kendall_Tau_B (A, B)
+            elsif F = "kendall_tau_b_merge" then Kendall_Tau_B_Merge
+              (A, B, Scratch (Scratch'First .. Scratch'Last - 1))
+            elsif F = "pearson_test" then Pearson_Test (A, B, Alt)
+            else Spearman_Test (A, B, Alt, Scratch (Scratch'First .. Scratch'Last - 1)));
       begin
-         if F = "pearson" then return Pearson (X, Y);
-         elsif F = "spearman" then return Spearman (X, Y, Scratch);
-         elsif F = "kendall_tau_b" then return Kendall_Tau_B (X, Y);
-         elsif F = "kendall_tau_b_merge" then
-            return Kendall_Tau_B_Merge (X, Y, Scratch);
-         elsif F = "pearson_test" then return Pearson_Test (X, Y, Alt);
-         else return Spearman_Test (X, Y, Alt, Scratch);
-         end if;
+         pragma Assert (Scratch (Scratch'Last) = 42.0);
+         return R;
       end Call;
       procedure Error_Is (R : Result; Want : String) is
       begin
-         if Want = "-" then pragma Assert (R.Fault.Kind = Ok);
-         elsif Want = "NoValue" then pragma Assert (R.Fault.Kind = No_Value);
-         else
-            pragma Assert (R.Fault.Kind = Invalid_Input);
-            pragma Assert (Want = Image (R.Fault.Name)
-                           or Want = "InvalidInput:" & Image (R.Fault.Name));
-         end if;
+         pragma Assert ((if Want = "-" then R.Fault.Kind = Ok
+           elsif Want = "NoValue" then R.Fault.Kind = No_Value
+           else R.Fault.Kind = Invalid_Input and then
+             (Want = Image (R.Fault.Name) or Want = "InvalidInput:" & Image (R.Fault.Name))));
       end Error_Is;
       --  All fixture formats use the same stream, dispatch, and error checks.
       procedure Replay (Format : Positive; Expected : Natural) is
@@ -209,45 +212,26 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
       procedure Validation is
          X : constant Vector := [1.0, 2.0, 3.0];
          Bad : constant Vector := Numbers ("nan,inf,-inf");
+         type Results is array (Positive range <>) of Result;
       begin
          for Name of Names loop
             declare
                F : constant String := To_String (Name);
+               Got : constant Results := [Call (F, Bad, X (1 .. 2), 0),
+                 Call (F, X, Bad (1 .. 2), 0), Call (F, X, Bad, 0),
+                 Call (F, X (1 .. 1), X (1 .. 1), 0)];
+               Finite : constant String := ": every value must be finite (no NaN, no infinity)";
             begin
-               pragma Assert (Display (Call (F, Bad, X (1 .. 2), 0).Fault) =
-                 "invalid input x: every value must be finite (no NaN, no infinity)");
-               pragma Assert (Display (Call (F, X, Bad (1 .. 2), 0).Fault) =
-                 "invalid input y: must have the same length as x");
-               pragma Assert (Display (Call (F, X, Bad, 0).Fault) =
-                 "invalid input y: every value must be finite (no NaN, no infinity)");
-               Error_Is (Call (F, X (1 .. 1), X (1 .. 1), 0), "x");
+               pragma Assert (Display (Got (1).Fault) = "invalid input x" & Finite);
+               pragma Assert (Display (Got (2).Fault) = "invalid input y: must have the same length as x");
+               pragma Assert (Display (Got (3).Fault) = "invalid input y" & Finite);
+               Error_Is (Got (4), "x");
                if F = "spearman" or F = "spearman_test" or F = "kendall_tau_b_merge" then
                   pragma Assert (Display (Call (F, X, X, 8).Fault) = "invalid input scratch: is too short");
                end if;
             end;
          end loop;
       end Validation;
-      --  Given valid slices at the last index, workspace bounds must not overflow.
-      procedure Boundary_Slices is
-         X : constant Vector (Positive'Last - 2 .. Positive'Last) :=
-           [1.0, 2.0, 3.0];
-         Y : constant Vector (11 .. 13) := [3.0, 2.0, 1.0];
-         Scratch : Vector (Positive'Last - 9 .. Positive'Last) :=
-           [others => 42.0];
-         R : Result;
-      begin
-         R := Pearson (X, Y);
-         Error_Is (R, "-");
-         pragma Assert (R.Statistic = -1.0);
-         R := Spearman (X, Y, Scratch (Scratch'First + 1 .. Scratch'Last));
-         Error_Is (R, "-");
-         pragma Assert (R.Statistic = -1.0);
-         R := Kendall_Tau_B_Merge
-           (X, Y, Scratch (Scratch'First + 1 .. Scratch'Last));
-         Error_Is (R, "-");
-         pragma Assert (R.Statistic = -1.0);
-         pragma Assert (Scratch (Scratch'First) = 42.0);
-      end Boundary_Slices;
       --  Given ties and permutations, merge counting equals pair counting exactly.
       procedure Merge_Properties is
          type Word is mod 2 ** 32;
@@ -281,7 +265,7 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
       end Merge_Properties;
    begin
       Replay (1, 30); Replay (2, 55); Replay (3, 24); Replay (4, 6);
-      Properties; Validation; Merge_Properties; Boundary_Slices;
+      Properties; Validation; Merge_Properties;
    end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);
