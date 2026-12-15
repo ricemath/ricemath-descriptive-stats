@@ -5,3 +5,5 @@ I will run focused checks and the declared project gate, and record any limits h
 Found three batch functions and scalar forcing hooks; added document checks first and ran them before implementation.
 Both new documentation tests failed as expected. Added the benchmark with explicit kernel checks, bit comparisons, five timing samples, and README feature instructions; checking lint next.
 Initial AVX2 measurements completed in under ten seconds and verified bits for every case. Fixed benchmark lint findings without exceptions; rerunning the final source before publishing measurements.
+Final-source benchmark and SIMD clippy passed. Wrote the measured AVX2 table, method, compiler, processor family, repeat command, and observed Pearson slowdowns; full gate is running.
+The gate passed prerequisites, fixture integrity, specs, formatting, Rust lint, and other lint stages. Workspace test compilation is still running; the focused docs command is waiting for its build lock.
