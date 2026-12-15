@@ -61,6 +61,12 @@ is
    --  Replay rule of tests/common: error <= K * Eps * Scale, false for NaN.
    function Within (Got, Want, Scale, K, Eps : Long_Float) return Boolean;
 
+   --  Check routes O and X with the row bound and the reference discrepancy.
+   function Replay_Value
+     (Got, Want, Scale, K, Eps : Long_Float;
+      Reference : Number_Result := (Present => False, Valid => True))
+      return Boolean;
+
    --  Equal values (two NaN values are equal), or the bound of Within.
    function Same_Or_Within
      (Got, Want, Scale, K, Eps : Long_Float) return Boolean;

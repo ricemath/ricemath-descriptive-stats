@@ -119,6 +119,21 @@ is
       return Err <= K * (Eps * Scale);
    end Within;
 
+   function Replay_Value
+     (Got, Want, Scale, K, Eps : Long_Float;
+      Reference : Number_Result := (Present => False, Valid => True))
+      return Boolean
+   is
+      Bound : constant Long_Float := K * (Eps * Scale);
+   begin
+      if not Within (Got, Want, Scale, K, Eps) or else not Reference.Valid then
+         return False;
+      end if;
+      return not Reference.Present
+        or else abs (Got - Reference.Value)
+          <= Bound + abs (Reference.Value - Want);
+   end Replay_Value;
+
    function Same_Or_Within
      (Got, Want, Scale, K, Eps : Long_Float) return Boolean is
    begin
