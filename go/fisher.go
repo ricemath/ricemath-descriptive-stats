@@ -12,9 +12,8 @@ func (h hypergeometric[T]) ratio(t T, up bool) T {
 }
 
 // conditionalTable checks counts before constructing exactly representable margins.
-func conditionalTable[T Float](table [2][2]uint64) (dist hypergeometric[float64], a, b, c float64, err error) {
+func conditionalTable[T Float](table [2][2]uint64) (h hypergeometric[float64], observed, low, high float64, err error) {
 	var total uint64
-	var err error
 	for _, cell := range [4]uint64{table[0][0], table[0][1], table[1][0], table[1][1]} {
 		if cell > math.MaxUint64-total {
 			return hypergeometric[float64]{}, 0, 0, 0, invalid("table", "the total overflows u64")
@@ -25,7 +24,7 @@ func conditionalTable[T Float](table [2][2]uint64) (dist hypergeometric[float64]
 		err = invalid("table", "the total must be below 2^MANTISSA_DIGITS")
 	}
 	a, b, c, d := table[0][0], table[0][1], table[1][0], table[1][1]
-	h := hypergeometric[float64]{float64(a + b), float64(c + d), float64(a + c)}
+	h = hypergeometric[float64]{float64(a + b), float64(c + d), float64(a + c)}
 	return h, float64(a), max(h.c1-h.r2, 0), min(h.r1, h.c1), err
 }
 
