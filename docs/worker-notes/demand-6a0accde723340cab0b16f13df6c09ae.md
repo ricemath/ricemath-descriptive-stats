@@ -23,3 +23,4 @@ Final gate rerun is active with the two environment fixes. Benchmark code, measu
 The third gate run has passed SIMD and is continuing with no_std and binding checks. Both environment fixes remain process-local; no project gate or configuration file was edited.
 Standalone Go, Ada proof, C checks and WASM fixture replay passed. Node package checks then hit a read-only npm cache; rerunning with npm_config_cache under target as well, without source or gate changes.
 The gate is running with writable Go and npm caches and valid system Git archives. All authored work is complete; only full-gate verification remains.
+The final rerun continues to pass all reached stages. Waiting for binding checks after the cached Rust stages; the benchmark itself completed in under ten seconds.
