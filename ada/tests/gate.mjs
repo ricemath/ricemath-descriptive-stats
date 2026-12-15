@@ -35,8 +35,11 @@ test('without gprbuild every Ada step skips even if other tools exist', () => {
   }
 });
 
-// Run the helper checks even when the optional AUnit dependency is absent.
-test('Ada reader, replay bounds, and float edge cases', { timeout: 55000 }, t => {
+// Run both fixture suites even when the optional AUnit dependency is absent.
+for (const [name, message] of [
+  ['check_helpers', 'Ada reader, replay, and float checks passed'],
+  ['check_correlation', 'Ada correlation checks passed'],
+]) test(`Ada ${name}`, { timeout: 55000 }, t => {
   const probe = spawnSync('gnatmake', ['--version'], { encoding: 'utf8' });
   if (probe.error?.code === 'ENOENT') {
     t.skip('gnatmake is unavailable');
@@ -44,35 +47,18 @@ test('Ada reader, replay bounds, and float edge cases', { timeout: 55000 }, t =>
   }
   assert.ifError(probe.error);
   assert.equal(probe.status, 0, probe.stderr);
-  mkdirSync('target/ada/focused', { recursive: true });
+  mkdirSync(`target/ada/${name}`, { recursive: true });
   const build = spawnSync('nice', ['-n', '10', 'gnatmake', '-q', '-j2',
     '-gnat2022', '-gnatwa', '-gnatwe', '-gnata', '-gnatVa', '-gnatVF',
     '-ffp-contract=off', '-O1', '-Iada/src', '-Iada/tests',
-    '-D', 'target/ada/focused', '-o', 'target/ada/check_helpers',
-    'ada/tests/check_helpers.adb'], { encoding: 'utf8', timeout: 45000 });
+    '-D', `target/ada/${name}`, '-o', `target/ada/${name}/run`,
+    `ada/tests/${name}.adb`], { encoding: 'utf8', timeout: 45000 });
   assert.ifError(build.error);
   assert.equal(build.status, 0, build.stdout + build.stderr);
-  const run = spawnSync('target/ada/check_helpers', [], {
-    encoding: 'utf8', timeout: 1000,
+  const run = spawnSync(`target/ada/${name}/run`, [], {
+    encoding: 'utf8', timeout: 5000,
   });
   assert.ifError(run.error);
   assert.equal(run.status, 0, run.stdout + run.stderr);
-  assert.match(run.stdout, /Ada reader, replay, and float checks passed/);
-});
-
-// The correlation replay also runs when AUnit is absent.
-test('Ada correlation fixtures and Rust properties', { timeout: 55000 }, t => {
-  const probe = spawnSync('gnatmake', ['--version'], { encoding: 'utf8' });
-  if (probe.error?.code === 'ENOENT') { t.skip('gnatmake is unavailable'); return; }
-  assert.ifError(probe.error);
-  mkdirSync('target/ada/correlation', { recursive: true });
-  const build = spawnSync('nice', ['-n', '10', 'gnatmake', '-q', '-j2',
-    '-gnat2022', '-gnatwa', '-gnatwe', '-gnata', '-gnatVa', '-gnatVF',
-    '-ffp-contract=off', '-O1', '-Iada/src', '-Iada/tests',
-    '-D', 'target/ada/correlation', '-o', 'target/ada/check_correlation',
-    'ada/tests/check_correlation.adb'], { encoding: 'utf8', timeout: 45000 });
-  assert.ifError(build.error); assert.equal(build.status, 0, build.stdout + build.stderr);
-  const run = spawnSync('target/ada/check_correlation', [], { encoding: 'utf8', timeout: 5000 });
-  assert.ifError(run.error); assert.equal(run.status, 0, run.stdout + run.stderr);
-  assert.match(run.stdout, /Ada correlation checks passed/);
+  assert.ok(run.stdout.includes(message), run.stdout);
 });

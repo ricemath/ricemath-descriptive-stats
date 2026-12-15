@@ -59,9 +59,9 @@ is
          return Fail (E);
       elsif P >= 2**Real'Machine_Mantissa then
          return Fail (Invalid ("x", "pair count is not exact in this type"));
-      elsif X'Length > Natural'Last / 3 then
+      elsif Room /= Natural'Last and then X'Length > Natural'Last / 3 then
          return Fail (Invalid ("scratch", "length overflow"));
-      elsif Room < 3 * X'Length then
+      elsif Room /= Natural'Last and then Room < 3 * X'Length then
          return Fail (Invalid ("scratch", "is too short"));
       end if;
       return (Fault => (Kind => Ok), Statistic => Real (P), others => <>);
