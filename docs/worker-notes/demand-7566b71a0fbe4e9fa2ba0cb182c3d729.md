@@ -16,3 +16,4 @@ System Git resolved the standalone Go archive failure. The gate passed Go checks
 The gate passed Ada proof, C checks and WebAssembly replay, then npm pack failed because ~/.npm is read-only. Retrying with npm_config_cache under /tmp as well; no repository checks are changed.
 Gate rerun continues with system Git and writable Go and npm caches. The POD formatting change remains the only test-source edit.
 Writable npm cache resolved npm pack. The gate now passes WebAssembly package examples and is building the Python extension before the Perl packaging stage.
+Python extension build passed; package tests are running. No further edits were required after formatting the POD test.
