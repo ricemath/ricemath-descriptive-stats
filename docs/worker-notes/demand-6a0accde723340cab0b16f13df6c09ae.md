@@ -4,3 +4,4 @@ I will add a document format check and report measured gains without overstating
 I will run focused checks and the declared project gate, and record any limits here.
 Found three batch functions and scalar forcing hooks; added document checks first and ran them before implementation.
 Both new documentation tests failed as expected. Added the benchmark with explicit kernel checks, bit comparisons, five timing samples, and README feature instructions; checking lint next.
+Initial AVX2 measurements completed in under ten seconds and verified bits for every case. Fixed benchmark lint findings without exceptions; rerunning the final source before publishing measurements.

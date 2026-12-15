@@ -1,8 +1,9 @@
 //! Dependency-free batch timings. Run the ignored test in release mode with SIMD enabled.
 
 use core::hint::black_box;
+use core::time::Duration;
 use std::io::{self, Write};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use ricemath_descriptive_stats::batch::{
     batch_kernel, force_scalar_kernel, mean_batch, pearson_batch, weighted_mean_batch,
@@ -89,11 +90,15 @@ fn same_bits<T: Float>(left: &[Lane<T>], right: &[Lane<T>]) {
 fn measure<T: Float>(kind: &str, report: &mut impl Write) -> io::Result<()> {
     for rows in [64, 1000, 100_000] {
         // Small integers are exact in both types. Each row has nonconstant positive data.
-        let x: Vec<_> = (0..rows * ROW_LEN)
-            .map(|i| T::from_f64(f64::from(u32::try_from(i % 29).unwrap()) + 1.0))
+        let x: Vec<_> = (0..29_u32)
+            .cycle()
+            .take(rows * ROW_LEN)
+            .map(|i| T::from_f64(f64::from(i) + 1.0))
             .collect();
-        let y: Vec<_> = (0..x.len())
-            .map(|i| T::from_f64(f64::from(u32::try_from((i * 7) % 31).unwrap()) + 1.0))
+        let y: Vec<_> = (0..31_u32)
+            .map(|i| T::from_f64(f64::from((i * 7) % 31) + 1.0))
+            .cycle()
+            .take(x.len())
             .collect();
         let mut out = vec![Ok(T::ZERO); rows];
         for function in [Function::Mean, Function::WeightedMean, Function::Pearson] {
@@ -134,7 +139,9 @@ fn measure<T: Float>(kind: &str, report: &mut impl Write) -> io::Result<()> {
 #[test]
 #[ignore = "manual release benchmark; requires feature simd and a supported processor"]
 fn batch_timings() -> io::Result<()> {
-    assert!(!cfg!(debug_assertions), "use --release");
+    if cfg!(debug_assertions) {
+        return Err(io::Error::other("use --release"));
+    }
     force_scalar_kernel(false);
     assert_ne!(
         batch_kernel(),
