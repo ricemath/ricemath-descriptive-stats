@@ -38,8 +38,6 @@ procedure Run_Tests is
    function Name (T : Version_Case) return AUnit.Message_String
    is (AUnit.Format ("Version equals Cargo.toml"));
    overriding
-   procedure Run_Test (T : in out Version_Case);
-   overriding
    procedure Run_Test (T : in out Version_Case) is
       pragma Unreferenced (T);
    begin
@@ -50,8 +48,6 @@ procedure Run_Tests is
    overriding
    function Name (T : Error_Case) return AUnit.Message_String
    is (AUnit.Format ("Error texts equal the Rust Display texts"));
-   overriding
-   procedure Run_Test (T : in out Error_Case);
    overriding
    procedure Run_Test (T : in out Error_Case) is
       pragma Unreferenced (T);
@@ -79,8 +75,6 @@ procedure Run_Tests is
    function Name (T : Result_Case) return AUnit.Message_String
    is (AUnit.Format ("Test_Result holds its values for Float and Long_Float"));
    overriding
-   procedure Run_Test (T : in out Result_Case);
-   overriding
    procedure Run_Test (T : in out Result_Case) is
       pragma Unreferenced (T);
       F : constant Float_Types.Test_Result :=
@@ -98,8 +92,6 @@ procedure Run_Tests is
    overriding
    function Name (T : Constant_Case) return AUnit.Message_String
    is (AUnit.Format ("Constants equal Rust for Float and Long_Float"));
-   overriding
-   procedure Run_Test (T : in out Constant_Case);
    overriding
    procedure Run_Test (T : in out Constant_Case) is
       pragma Unreferenced (T);
@@ -145,8 +137,6 @@ procedure Run_Tests is
    function Name (T : Reader_Case) return AUnit.Message_String
    is (AUnit.Format ("Reader gives the row counts of the Go reader"));
    overriding
-   procedure Run_Test (T : in out Reader_Case);
-   overriding
    procedure Run_Test (T : in out Reader_Case) is
       pragma Unreferenced (T);
       use type Ada.Containers.Count_Type;
@@ -171,8 +161,6 @@ procedure Run_Tests is
    overriding
    function Name (T : Bad_Row_Case) return AUnit.Message_String
    is (AUnit.Format ("A bad row gives an error that names the line"));
-   overriding
-   procedure Run_Test (T : in out Bad_Row_Case);
    overriding
    procedure Run_Test (T : in out Bad_Row_Case) is
       pragma Unreferenced (T);
@@ -231,14 +219,10 @@ procedure Run_Tests is
       S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Version_Case));
       S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Error_Case));
       S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Result_Case));
-      S.Add_Test
-        (AUnit.Simple_Test_Cases.Test_Case_Access'(new Constant_Case));
-      S.Add_Test
-        (AUnit.Simple_Test_Cases.Test_Case_Access'(new Reader_Case));
-      S.Add_Test
-        (AUnit.Simple_Test_Cases.Test_Case_Access'(new Bad_Row_Case));
-      S.Add_Test
-        (AUnit.Simple_Test_Cases.Test_Case_Access'(new Float_Case));
+      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Constant_Case));
+      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Reader_Case));
+      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Bad_Row_Case));
+      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Float_Case));
       return S;
    end Suite;
 
