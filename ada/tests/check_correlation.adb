@@ -115,8 +115,7 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
                F : constant String := To_String (Row (1));
             begin
                if Line'Length > 0 and then Line (Line'First) /= '#'
-                 and then (F = "pearson" or F = "spearman" or F = "kendall_tau_b"
-                   or F = "kendall_tau_b_merge" or F = "pearson_test" or F = "spearman_test")
+                 and then (for some Name of Names => F = To_String (Name))
                then Check_Row (Row); end if;
             end;
          end loop;
@@ -156,13 +155,12 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
          Samples : constant Cases := [Y, X, [-1.0, -4.0, -2.5, -8.0, -5.0, -3.0],
                                       [1.0, -1.0, 0.0, 0.0, -1.0, 1.0]];
          Perm : constant array (1 .. 6) of Positive := [4, 1, 6, 2, 5, 3];
-         PX, PY, Shifted, Negative, Perfect : Vector (1 .. 6);
+         PX : constant Vector := [for I of Perm => X (I)];
+         PY : constant Vector := [for I of Perm => Y (I)];
+         Shifted : constant Vector := [for V of Y => 3.0 * V + 7.0];
+         Negative : constant Vector := [for V of Y => -2.0 * V];
+         Perfect : constant Vector := [for V of X => 2.0 * V + 1.0];
       begin
-         for I in X'Range loop
-            PX (I) := X (Perm (I)); PY (I) := Y (Perm (I));
-            Shifted (I) := 3.0 * Y (I) + 7.0; Negative (I) := -2.0 * Y (I);
-            Perfect (I) := 2.0 * X (I) + 1.0;
-         end loop;
          for Name of Names loop
             declare
                F : constant String := To_String (Name);
