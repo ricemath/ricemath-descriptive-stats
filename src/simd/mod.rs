@@ -10,6 +10,9 @@ use crate::float::Float;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
+
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
 /// Forces the scalar kernel (a test hook).
@@ -29,8 +32,13 @@ pub(crate) fn avx2_active() -> bool {
     }
 }
 
+/// True when the NEON kernel runs: ARM64 and no force. NEON is always present there.
+pub(crate) fn neon_active() -> bool {
+    cfg!(target_arch = "aarch64") && !FORCE_SCALAR.load(Ordering::Relaxed)
+}
+
 /// Views a slice of `f32` or `f64` as the slice of the same type under another name.
-#[cfg(target_arch = "x86_64")]
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 fn cast<T: Float, U>(s: &[T]) -> &[U] {
     debug_assert_eq!(size_of::<T>(), size_of::<U>());
     // SAFETY: `Float` is sealed to `f32` and `f64`; the caller picks `U` from `size_of::<T>()`,
@@ -38,7 +46,7 @@ fn cast<T: Float, U>(s: &[T]) -> &[U] {
     unsafe { core::slice::from_raw_parts(s.as_ptr().cast::<U>(), s.len()) }
 }
 
-#[cfg(target_arch = "x86_64")]
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 fn cast_mut<T, U>(s: &mut [T]) -> &mut [U] {
     debug_assert_eq!(size_of::<T>(), size_of::<U>());
     // SAFETY: as for `cast`; `Result<T, Error>` and `Result<U, Error>` are one type.
@@ -58,7 +66,18 @@ macro_rules! run {
             }
             return true;
         }
-        #[cfg(not(target_arch = "x86_64"))]
+        #[cfg(target_arch = "aarch64")]
+        if neon_active() {
+            // SAFETY: NEON is part of ARM64; the casts keep the type, see `cast`.
+            unsafe {
+                match size_of::<T>() {
+                    8 => aarch64::f64k::$f($(cast($s),)* $row, cast_mut($out)),
+                    _ => aarch64::f32k::$f($(cast($s),)* $row, cast_mut($out)),
+                }
+            }
+            return true;
+        }
+        #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
         let _ = ($($s,)* $row, $out);
         false
     }};
