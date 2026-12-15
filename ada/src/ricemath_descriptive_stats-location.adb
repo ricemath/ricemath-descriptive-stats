@@ -93,10 +93,10 @@ is
       if Scratch'Length < Need then
          return (Fault => Invalid ("scratch", "is too short"), others => <>);
       end if;
-      Slot := Scratch'First;
+      Slot := 0;
       for I in Data'Range loop
          for K in I .. Data'Last loop
-            Scratch (Slot) := Midpoint (Data (I), Data (K));
+            Scratch (Scratch'First + Slot) := Midpoint (Data (I), Data (K));
             Slot := Slot + 1;
          end loop;
       end loop;

@@ -135,6 +135,7 @@ procedure Check_Location with SPARK_Mode => Off is --  Test arithmetic and file 
          Cut_Data : Vector := [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 20.0, 100.0];
          Work : Vector (1 .. 55);
          R : Result;
+         Edge_Work : Vector (Positive'Last - 5 .. Positive'Last);
          Empty : Vector (1 .. 0);
          Bad : Vector := [1 => Ops.NaN];
       begin
@@ -153,6 +154,8 @@ procedure Check_Location with SPARK_Mode => Off is --  Test arithmetic and file 
          pragma Assert (R.Fault.Kind = Invalid_Input and then Image (R.Fault.Name) = "data");
          R := Winsorized_Mean (Empty, 0.5);
          pragma Assert (R.Fault.Kind = Invalid_Input and then Image (R.Fault.Name) = "data");
+         R := Hodges_Lehmann (Vector'[3.0, 1.0, 2.0], Edge_Work);
+         pragma Assert (R.Fault.Kind = Ok and R.Value = 2.0);
          R := Hodges_Lehmann (Bad, Empty);
          pragma Assert (R.Fault.Kind = Invalid_Input and then Image (R.Fault.Name) = "data");
       end Edges;
