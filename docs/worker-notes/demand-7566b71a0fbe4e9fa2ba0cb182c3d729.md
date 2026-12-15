@@ -6,3 +6,4 @@ Confirmed the retained failure: perltidy changes alignment and wrapping in t/22-
 Focused t/22-pod.t passed all 85 assertions (native execution initially skipped before the C build); perlcritic and perltidy checks passed. Full gate has passed prerequisite checks and Rust lint and is building the C library.
 The C library is now built. Re-ran t/22-pod.t with RICEMATH_STATS_LIB set: all 85 assertions passed, including synopsis execution. The full gate continues through Rust tests.
 The full gate passed workspace tests and is running the no_std test suite. No additional source changes are needed for the retained formatting finding.
+The gate stopped in Go staticcheck because its default cache is read-only. Rust tests, no_std checks and documentation passed. Re-running the unchanged gate with XDG_CACHE_HOME under /tmp.
