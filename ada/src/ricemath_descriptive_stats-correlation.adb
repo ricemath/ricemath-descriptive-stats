@@ -182,13 +182,13 @@ is
       if E.Fault.Kind /= Ok then
          return E;
       end if;
-      Ranks (X, Scratch (B .. B + N - 1), Scratch (B + N .. B + 2 * N - 1));
+      Ranks (X, Scratch (B .. B + (N - 1)), Scratch (B + N .. B + (2 * N - 1)));
       Ranks
-        (Y, Scratch (B .. B + N - 1), Scratch (B + 2 * N .. B + 3 * N - 1));
+        (Y, Scratch (B .. B + (N - 1)), Scratch (B + 2 * N .. B + (3 * N - 1)));
       return
         Pearson
-          (Scratch (B + N .. B + 2 * N - 1),
-           Scratch (B + 2 * N .. B + 3 * N - 1));
+          (Scratch (B + N .. B + (2 * N - 1)),
+           Scratch (B + 2 * N .. B + (3 * N - 1)));
    end Spearman;
    function Kendall_Tau_B (X, Y : Vector) return Result is
       P              : constant Result := Check_Pair (X, Y, Pairs => True);
@@ -277,9 +277,9 @@ is
          return P;
       end if;
       declare
-         SX     : Vector renames Scratch (B .. B + N - 1);
-         SY     : Vector renames Scratch (B + N .. B + 2 * N - 1);
-         Buffer : Vector renames Scratch (B + 2 * N .. B + 3 * N - 1);
+         SX     : Vector renames Scratch (B .. B + (N - 1));
+         SY     : Vector renames Scratch (B + N .. B + (2 * N - 1));
+         Buffer : Vector renames Scratch (B + 2 * N .. B + (3 * N - 1));
       begin
          SX := X;
          SY := Y;

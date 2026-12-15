@@ -176,6 +176,27 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
             end;
          end loop;
       end Properties;
+      --  Given valid slices at the last index, workspace bounds must not overflow.
+      procedure Boundary_Slices is
+         X : constant Vector (Positive'Last - 2 .. Positive'Last) :=
+           [1.0, 2.0, 3.0];
+         Y : constant Vector (11 .. 13) := [3.0, 2.0, 1.0];
+         Scratch : Vector (Positive'Last - 9 .. Positive'Last) :=
+           [others => 42.0];
+         R : Result;
+      begin
+         R := Pearson (X, Y);
+         Error_Is (R, "-");
+         pragma Assert (R.Statistic = -1.0);
+         R := Spearman (X, Y, Scratch (Scratch'First + 1 .. Scratch'Last));
+         Error_Is (R, "-");
+         pragma Assert (R.Statistic = -1.0);
+         R := Kendall_Tau_B_Merge
+           (X, Y, Scratch (Scratch'First + 1 .. Scratch'Last));
+         Error_Is (R, "-");
+         pragma Assert (R.Statistic = -1.0);
+         pragma Assert (Scratch (Scratch'First) = 42.0);
+      end Boundary_Slices;
       --  Given ties and permutations, merge counting equals pair counting exactly.
       procedure Merge_Properties is
          type Word is mod 2 ** 32;
@@ -209,7 +230,7 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
       end Merge_Properties;
    begin
       Replay (1, 30); Replay (2, 55); Replay (3, 24); Replay (4, 6);
-      Properties; Merge_Properties;
+      Properties; Merge_Properties; Boundary_Slices;
    end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);
