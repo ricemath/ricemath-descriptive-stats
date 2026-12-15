@@ -107,7 +107,7 @@ procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and f
                   pragma Assert (Replay_Value (Long_Float (R.Statistic),
                     V (E + 1), V (E + 3 - Boolean'Pos (Format = 3)),
                     V (E + 4 - Boolean'Pos (Format = 3)), Eps,
-                    Parse (S (E + 5 - Boolean'Pos (Format = 3))))));
+                    Parse (S (E + 5 - Boolean'Pos (Format = 3)))));
                elsif Format = 2 then
                   pragma Assert (Within (Long_Float (R.P_Value), Long_Float (Real (V (8))), V (9), V (10), Eps));
                   pragma Assert (abs (Long_Float (R.P_Value) - V (11))
