@@ -73,7 +73,7 @@ func MannWhitney[T Float](x, y []T, alternative Alternative, method Method, cont
 	return TestResult[T]{Statistic: statistic, PValue: p}, nil
 }
 
-func mwSizes[T Float](m, n, room int, method Method) (int, int, error) {
+func mwSizes[T Float](m, n, room int, method Method) (rows, cols int, err error) {
 	maxInt := int(^uint(0) >> 1)
 	size, half := m+n, 0
 	if _, exact := countOf[T](size); m > maxInt-n || !exact {

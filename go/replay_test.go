@@ -196,7 +196,7 @@ func errorOK(want string, got error) bool {
 
 // checkValue checks one value row and returns the failure text, if any; worst
 // gets the error in units of eps*scale.
-func checkValue[T Float](r row, o out[T], err error, worst *float64) string {
+func checkValue[T Float](r *row, o out[T], err error, worst *float64) string {
 	if err != nil {
 		return fmt.Sprintf("expected %e, got the error %v", r.o, err)
 	}
@@ -238,7 +238,7 @@ func sampleSlice[T Float](samples map[string][]float64, names []string, i int) [
 	return s
 }
 
-func rowArgs[T Float](r row) [5]T {
+func rowArgs[T Float](r *row) [5]T {
 	var args [5]T
 	for i := range args {
 		args[i] = T(math.NaN())
@@ -255,7 +255,9 @@ func replayRows[T Float](t *testing.T, function string, f replayFunc[T]) (rows, 
 	t.Helper()
 	codesCheck[T](t)
 	samples := readSamples(t)
-	for _, r := range loadRows[T](t) {
+	all := loadRows[T](t)
+	for i := range all {
+		r := &all[i]
 		if r.function != function {
 			continue
 		}

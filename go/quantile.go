@@ -99,18 +99,18 @@ func interpolate[T Float](a, b, gamma T) T {
 // first x whose cumulative weight reaches p*W, W=sum(weights); unit of data.
 // InvalidInputError names "data", then "weights" (same length, finite, nonnegative,
 // positive finite sum), then "p".
-func WeightedQuantile[T Float](data []T, weights []T, p T) (T, error) {
+func WeightedQuantile[T Float](data, weights []T, p T) (T, error) {
 	return weightedOf(data, weights, p, false)
 }
 
 // WeightedQuantileSorted is WeightedQuantile for ascending data, left unchanged.
 // InvalidInputError names "data" (invalid or not sorted), "weights", then "p".
-func WeightedQuantileSorted[T Float](sorted []T, weights []T, p T) (T, error) {
+func WeightedQuantileSorted[T Float](sorted, weights []T, p T) (T, error) {
 	return weightedOf(sorted, weights, p, true)
 }
 
 // WeightedMedian is WeightedQuantile at p=1/2; same errors.
-func WeightedMedian[T Float](data []T, weights []T) (T, error) {
+func WeightedMedian[T Float](data, weights []T) (T, error) {
 	return WeightedQuantile(data, weights, 0.5)
 }
 
