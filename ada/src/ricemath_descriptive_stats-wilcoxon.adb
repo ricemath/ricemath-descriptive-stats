@@ -46,10 +46,10 @@ is
    function Normal_Sf (Z : Real) return Real
    is (0.5 * Real (Erfc (Long_Float (Z * Real (Ops64.Sqrt (2.0) / 2.0)))));
    --  Count of values of the sorted slice below V (or at most V).
-   function Count_Of (Sorted : Vector; V : Real; Equal : Boolean)
-      return Natural;
-   function Count_Of (Sorted : Vector; V : Real; Equal : Boolean)
-      return Natural
+   function Count_Of
+     (Sorted : Vector; V : Real; Equal : Boolean) return Natural;
+   function Count_Of
+     (Sorted : Vector; V : Real; Equal : Boolean) return Natural
    is
       Count : Natural := 0;
    begin
@@ -62,8 +62,10 @@ is
    end Count_Of;
    --  Average rank (from 1) of V in the sorted slice.
    function Sorted_Rank (Sorted : Vector; V : Real) return Real
-   is ((Real (Count_Of (Sorted, V, False)) + Real (Count_Of (Sorted, V, True))
-        + 1.0) * 0.5);
+   is ((Real (Count_Of (Sorted, V, False))
+        + Real (Count_Of (Sorted, V, True))
+        + 1.0)
+       * 0.5);
    --  Tie sum of t^3 - t over the groups of equal sorted values.
    function Tie_Sum (Sorted : Vector) return Real;
    function Tie_Sum (Sorted : Vector) return Real is
@@ -117,17 +119,16 @@ is
          Total := Total * 2.0;
       end loop;
       declare
-         Count : constant Real := Real (R);
-         Sum_R : constant Real := Count * (Count + 1.0) * 0.5;
+         Count  : constant Real := Real (R);
+         Sum_R  : constant Real := Count * (Count + 1.0) * 0.5;
          Low_P  : constant Real := Cdf (Stat, Sum_R, Total, Freq);
          High_P : constant Real := Cdf (Sum_R - Stat, Sum_R, Total, Freq);
       begin
          return
            (case Alt is
-              when Less => Low_P,
-              when Greater => High_P,
-              when Two_Sided =>
-                Ops.Min (2.0 * Ops.Min (Low_P, High_P), 1.0));
+              when Less      => Low_P,
+              when Greater   => High_P,
+              when Two_Sided => Ops.Min (2.0 * Ops.Min (Low_P, High_P), 1.0));
       end;
    end Exact_P;
    procedure Approximate
@@ -159,21 +160,20 @@ is
          begin
             P :=
               (case Alt is
-                 when Less => Normal_Sf (-(Diff + C) / Sigma),
-                 when Greater => Normal_Sf ((Diff - C) / Sigma),
+                 when Less      => Normal_Sf (-(Diff + C) / Sigma),
+                 when Greater   => Normal_Sf ((Diff - C) / Sigma),
                  when Two_Sided =>
-                   Ops.Min
-                     (2.0 * Normal_Sf ((abs Diff - C) / Sigma), 1.0));
+                   Ops.Min (2.0 * Normal_Sf ((abs Diff - C) / Sigma), 1.0));
          end;
       end if;
    end Approximate;
    function Wilcoxon
-     (Data        : Vector;
-      Zero        : Zero_Method;
-      Alt         : Alternative;
-      How         : Method;
-      Continuity  : Boolean;
-      Scratch     : in out Vector) return Outcome
+     (Data       : Vector;
+      Zero       : Zero_Method;
+      Alt        : Alternative;
+      How        : Method;
+      Continuity : Boolean;
+      Scratch    : in out Vector) return Outcome
    is
       E     : constant Error := Check_Data (Data, 1);
       Zeros : constant Natural :=
@@ -210,11 +210,10 @@ is
          end loop;
          Sort (Ranks);
          if How = Exact
-           and then
-             (R >= Real'Machine_Mantissa
-              or else Ranks (F) = 0.0
-              or else (for some I in F + 1 .. F + (R - 1) =>
-                         Ranks (I - 1) = Ranks (I)))
+           and then (R >= Real'Machine_Mantissa
+                     or else Ranks (F) = 0.0
+                     or else (for some I in F + 1 .. F + (R - 1) =>
+                                Ranks (I - 1) = Ranks (I)))
          then
             return
               Failed
@@ -239,12 +238,17 @@ is
                    (Stat, R, Alt, Scratch (F .. F + (Natural (Need) - 1)));
             else
                Approximate
-                 (Stat, Real (R), (if Zero = Pratt then Real (Zeros) else 0.0),
+                 (Stat,
+                  Real (R),
+                  (if Zero = Pratt then Real (Zeros) else 0.0),
                   Tie_Sum
                     (if Zero = Pratt
                      then Ranks (F + Zeros .. F + (R - 1))
                      else Ranks),
-                  Alt, Continuity, P, Good);
+                  Alt,
+                  Continuity,
+                  P,
+                  Good);
                if not Good then
                   return Failed (No_Value_Error ("normal variance is zero"));
                end if;

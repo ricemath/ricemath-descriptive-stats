@@ -83,8 +83,7 @@ is
          end loop;
          Sort (Meds);
          return
-           Scaled
-             (Meds (F + N + (N - 1) / 2), Long_Float_Types.Sn_Normal_C64);
+           Scaled (Meds (F + N + (N - 1) / 2), Long_Float_Types.Sn_Normal_C64);
       end;
    end Sn;
    function Qn (Data : Vector; Scratch : in out Vector) return Result is

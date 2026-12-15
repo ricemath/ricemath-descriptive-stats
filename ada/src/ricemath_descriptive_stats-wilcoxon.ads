@@ -20,10 +20,10 @@ is
    --  (name method), then No_Value for no ranked value or zero variance.
    --  Scratch is overwritten. Continuity has no effect on Exact.
    function Wilcoxon
-     (Data        : Vector;
-      Zero        : Zero_Method;
-      Alt         : Alternative;
-      How         : Method;
-      Continuity  : Boolean;
-      Scratch     : in out Vector) return Outcome;
+     (Data       : Vector;
+      Zero       : Zero_Method;
+      Alt        : Alternative;
+      How        : Method;
+      Continuity : Boolean;
+      Scratch    : in out Vector) return Outcome;
 end Ricemath_Descriptive_Stats.Wilcoxon;
