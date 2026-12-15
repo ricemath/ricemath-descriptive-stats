@@ -118,14 +118,15 @@ is
       declare
          Count : constant Real := Real (R);
          Sum_R : constant Real := Count * (Count + 1.0) * 0.5;
-         Less  : constant Real := Cdf (Stat, Sum_R, Total, Freq);
-         Great : constant Real := Cdf (Sum_R - Stat, Sum_R, Total, Freq);
+         Low_P  : constant Real := Cdf (Stat, Sum_R, Total, Freq);
+         High_P : constant Real := Cdf (Sum_R - Stat, Sum_R, Total, Freq);
       begin
          return
            (case Alt is
-              when Less => Less,
-              when Greater => Great,
-              when Two_Sided => Ops.Min (2.0 * Ops.Min (Less, Great), 1.0));
+              when Less => Low_P,
+              when Greater => High_P,
+              when Two_Sided =>
+                Ops.Min (2.0 * Ops.Min (Low_P, High_P), 1.0));
       end;
    end Exact;
    procedure Approximate
@@ -133,13 +134,13 @@ is
       Alt               : Alternative;
       Continuity        : Boolean;
       P                 : out Real;
-      Ok                : out Boolean);
+      Good              : out Boolean);
    procedure Approximate
      (Stat, R, N0, Ties : Real;
       Alt               : Alternative;
       Continuity        : Boolean;
       P                 : out Real;
-      Ok                : out Boolean)
+      Good              : out Boolean)
    is
       Mean     : constant Real := (R * (R + 1.0) - N0 * (N0 + 1.0)) / 4.0;
       Variance : constant Real :=
@@ -148,8 +149,8 @@ is
         - Ties / 48.0;
    begin
       P := 0.0;
-      Ok := Variance > 0.0;
-      if Ok then
+      Good := Variance > 0.0;
+      if Good then
          declare
             Sigma : constant Real := Ops.Sqrt (Variance);
             C     : constant Real := (if Continuity then 0.5 else 0.0);
@@ -174,7 +175,8 @@ is
       Scratch     : in out Vector) return Outcome
    is
       E     : constant Error := Check_Data (Data, 1);
-      Zeros : constant Natural := [for V of Data when V = 0.0 => 1]'Length;
+      Zeros : constant Natural :=
+        Count_Of (Data, 0.0, True) - Count_Of (Data, 0.0, False);
       R     : constant Natural :=
         (if Zero = Wilcox then Data'Length - Zeros else Data'Length);
       Need  : constant Long_Long_Integer :=
@@ -185,7 +187,7 @@ is
       Slot  : Natural := 0;
       Pos   : Sum;
       P     : Real;
-      Ok    : Boolean := True;
+      Good  : Boolean := True;
    begin
       if E.Kind /= Ok then
          return Failed (E);
@@ -230,7 +232,9 @@ is
             Stat : constant Real := Value (Pos);
          begin
             if How = Exact then
-               P := Exact (Stat, R, Alt, Scratch (F .. F + (Natural (Need) - 1)));
+               P :=
+                 Exact_P
+                   (Stat, R, Alt, Scratch (F .. F + (Natural (Need) - 1)));
             else
                Approximate
                  (Stat, Real (R), (if Zero = Pratt then Real (Zeros) else 0.0),
@@ -238,8 +242,8 @@ is
                     (if Zero = Pratt
                      then Ranks (F + Zeros .. F + (R - 1))
                      else Ranks),
-                  Alt, Continuity, P, Ok);
-               if not Ok then
+                  Alt, Continuity, P, Good);
+               if not Good then
                   return Failed (No_Value_Error ("normal variance is zero"));
                end if;
             end if;
