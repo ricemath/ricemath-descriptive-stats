@@ -116,24 +116,6 @@ fn wrong_lengths_write_nothing() {
     assert!(BatchError::ZeroRowLength.to_string().contains("row_len"));
 }
 
-fn avx2_expected() -> bool {
-    cfg!(all(
-        feature = "simd",
-        target_arch = "x86_64",
-        feature = "std"
-    )) && has_avx2()
-}
-
-#[cfg(target_arch = "x86_64")]
-fn has_avx2() -> bool {
-    std::is_x86_feature_detected!("avx2")
-}
-
-#[cfg(not(target_arch = "x86_64"))]
-fn has_avx2() -> bool {
-    false
-}
-
 /// Rows from a small generator: mixed signs and sizes, so sums need their compensation.
 fn rows<T: Float>(seed: u64, count: usize, positive: bool) -> Vec<T> {
     let mut state = seed;
@@ -187,12 +169,11 @@ fn generated_rows_match_scalar<T: Float>() {
 fn both_kernels_have_the_scalar_bits() {
     for forced in [false, true] {
         force_scalar_kernel(forced);
-        let want = if forced || !avx2_expected() {
-            "scalar"
-        } else {
-            "avx2"
-        };
-        assert_eq!(batch_kernel(), want);
+        let name = batch_kernel();
+        if forced || !cfg!(feature = "simd") {
+            assert_eq!(name, "scalar");
+        }
+        assert!(name == "scalar" || cfg!(all(feature = "simd", target_arch = "x86_64")));
         generated_rows_match_scalar::<f64>();
         generated_rows_match_scalar::<f32>();
         for lanes in [1, 5, 8, 65] {

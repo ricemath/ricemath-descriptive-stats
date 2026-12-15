@@ -32,52 +32,29 @@ macro_rules! avx2_kernels {
             a
         }
 
-        /// The compensated (Neumaier) sum of `crate::support::Sum`, in each lane.
-        #[derive(Clone, Copy)]
-        struct Acc {
-            s: $v,
-            c: $v,
-        }
-
-        impl Acc {
-            #[target_feature(enable = "avx2")]
-            fn new() -> Self {
-                Self {
-                    s: $set1(0.0),
-                    c: $set1(0.0),
-                }
-            }
-
-            #[target_feature(enable = "avx2")]
-            fn add(&mut self, x: $v) {
-                let t = $add(self.s, x);
+        /// The compensated (Neumaier) sum of `crate::support::Sum` of `f(j)`, in each lane.
+        #[target_feature(enable = "avx2")]
+        fn sum(row_len: usize, f: impl Fn(usize) -> $v) -> $v {
+            let (mut s, mut c) = ($set1(0.0), $set1(0.0));
+            for j in 0..row_len {
+                let x = f(j);
+                let t = $add(s, x);
                 let sign = $set1(-0.0);
-                let ge = ($cmp)($andnot(sign, self.s), $andnot(sign, x));
-                let big = $add(self.c, $add($sub(self.s, t), x));
-                let small = $add(self.c, $add($sub(x, t), self.s));
-                self.c = $blend(small, big, ge);
-                self.s = t;
+                let ge = ($cmp)($andnot(sign, s), $andnot(sign, x));
+                let big = $add(c, $add($sub(s, t), x));
+                let small = $add(c, $add($sub(x, t), s));
+                c = $blend(small, big, ge);
+                s = t;
             }
-
-            #[target_feature(enable = "avx2")]
-            fn value(self) -> $v {
-                $add(self.s, self.c)
-            }
+            $add(s, c)
         }
 
         /// The corrected two-pass mean of each row; `n` is the count in each lane.
         #[target_feature(enable = "avx2")]
         fn center(data: &[$t], row_len: usize, n: $v) -> $v {
-            let mut sum = Acc::new();
-            for j in 0..row_len {
-                sum.add(column(data, row_len, j));
-            }
-            let m0 = $div(sum.value(), n);
-            let mut fix = Acc::new();
-            for j in 0..row_len {
-                fix.add($sub(column(data, row_len, j), m0));
-            }
-            $add(m0, $div(fix.value(), n))
+            let m0 = $div(sum(row_len, |j| column(data, row_len, j)), n);
+            let fix = sum(row_len, |j| $sub(column(data, row_len, j), m0));
+            $add(m0, $div(fix, n))
         }
 
         /// Pearson's r of the rows, or `None` when the scalar function must decide.
@@ -85,27 +62,23 @@ macro_rules! avx2_kernels {
         fn pearson_group(x: &[$t], y: &[$t], row_len: usize, n: $t) -> Option<[$t; $n]> {
             let n = $set1(n);
             let (mx, my) = (center(x, row_len, n), center(y, row_len, n));
-            let (mut cross, mut xx, mut yy) = (Acc::new(), Acc::new(), Acc::new());
-            for j in 0..row_len {
-                let dx = $sub(column(x, row_len, j), mx);
-                let dy = $sub(column(y, row_len, j), my);
-                cross.add($mul(dx, dy));
-                xx.add($mul(dx, dx));
-                yy.add($mul(dy, dy));
-            }
-            let (sxy, sxx, syy) = (store(cross.value()), store(xx.value()), store(yy.value()));
+            let dx = |j| $sub(column(x, row_len, j), mx);
+            let dy = |j| $sub(column(y, row_len, j), my);
+            let sxy = store(sum(row_len, |j| $mul(dx(j), dy(j))));
+            let sxx = store(sum(row_len, |j| $mul(dx(j), dx(j))));
+            let syy = store(sum(row_len, |j| $mul(dy(j), dy(j))));
             let mut r = [0.0; $n];
             for (i, slot) in r.iter_mut().enumerate() {
                 let (a, b, c) = (sxy.get(i)?, sxx.get(i)?, syy.get(i)?);
                 if !(*b > 0.0 && *c > 0.0) {
                     return None;
                 }
-                let den = if b.to_bits() == c.to_bits() {
+                let same = b.to_bits() == c.to_bits();
+                *slot = a / if same {
                     *b
                 } else {
                     Float::sqrt(*b) * Float::sqrt(*c)
                 };
-                *slot = a / den;
                 if !(-1.0..=1.0).contains(slot) {
                     return None;
                 }
@@ -116,24 +89,18 @@ macro_rules! avx2_kernels {
         /// The weighted mean of the rows, or `None` when a weight total is not positive.
         #[target_feature(enable = "avx2")]
         fn weighted_group(d: &[$t], w: &[$t], row_len: usize) -> Option<[$t; $n]> {
-            let mut ws = Acc::new();
-            for j in 0..row_len {
-                ws.add(column(w, row_len, j));
-            }
-            let total = ws.value();
+            let total = sum(row_len, |j| column(w, row_len, j));
             if !store(total).iter().all(|&t| t > 0.0) {
                 return None;
             }
-            let mut sum = Acc::new();
-            for j in 0..row_len {
-                sum.add($mul(column(w, row_len, j), column(d, row_len, j)));
-            }
-            let m0 = $div(sum.value(), total);
-            let mut fix = Acc::new();
-            for j in 0..row_len {
-                fix.add($mul(column(w, row_len, j), $sub(column(d, row_len, j), m0)));
-            }
-            Some(store($add(m0, $div(fix.value(), total))))
+            let wd = |j, m| $mul(column(w, row_len, j), $sub(column(d, row_len, j), m));
+            let m0 = $div(
+                sum(row_len, |j| {
+                    $mul(column(w, row_len, j), column(d, row_len, j))
+                }),
+                total,
+            );
+            Some(store($add(m0, $div(sum(row_len, |j| wd(j, m0)), total))))
         }
 
         /// The `lanes` rows that start at row `first`.

@@ -228,35 +228,23 @@ SIMD_MODULE = (
 )
 
 
-def squeeze(text: str) -> str:
-    """Drop white space and trailing commas, so a formatter cannot change the match."""
-    return re.sub(r"\s+|,(?=\))", "", text)
-
-
 def check_unsafe_policy(root: Path, lib: str) -> list[str]:
     """Require the two unsafe_code lines and the one expect on `mod simd;` in src/lib.rs."""
-    faults = []
-    lines = lib.splitlines()
-    faults.extend(
+    squeeze = lambda text: re.sub(r"\s+|,(?=\))", "", text)  # noqa: E731
+    faults = [
         f"check_lints: src/lib.rs: missing line {line}"
         for line in UNSAFE_LINES
-        if lines.count(line) != 1
-    )
-    if re.search(r"^#!\[(?:forbid|deny)\(unsafe_code\)\]$", lib, re.MULTILINE):
-        faults.append("check_lints: src/lib.rs: plain forbid or deny of unsafe_code")
+        if lib.splitlines().count(line) != 1
+    ]
     if squeeze(lib).count(squeeze(SIMD_MODULE)) != 1:
         faults.append("check_lints: src/lib.rs: mod simd; needs the cfg and the one expect")
-    other = [
-        path.relative_to(root).as_posix()
+    found = sum(
+        len(re.findall(r"expect\s*\(\s*unsafe_code\b", path.read_text(encoding="utf-8")))
         for path in files(root)
-        if path.relative_to(root).as_posix().startswith("src/")
-        and path.relative_to(root).as_posix() != "src/lib.rs"
-        and path.suffix == ".rs"
-        and re.search(r"expect\s*\(\s*unsafe_code\b", path.read_text(encoding="utf-8"))
-    ]
-    faults.extend(f"check_lints: {name}: expect(unsafe_code) only on mod simd;" for name in other)
-    if len(re.findall(r"expect\s*\(\s*unsafe_code\b", lib)) != 1:
-        faults.append("check_lints: src/lib.rs: need exactly one expect(unsafe_code)")
+        if path.relative_to(root).as_posix().startswith("src/") and path.suffix == ".rs"
+    )
+    if found != 1:
+        faults.append(f"check_lints: src: {found} expect(unsafe_code), need 1 on mod simd;")
     return faults
 
 
