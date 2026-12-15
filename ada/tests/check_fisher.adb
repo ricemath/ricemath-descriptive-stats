@@ -27,7 +27,7 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
          procedure Row_Check (Row : Field_Vectors.Vector) is
             function S (I : Positive) return String is (To_String (Row (I)));
             function V (I : Positive) return Long_Float is (Parse (S (I)).Value);
-            T : constant Table := [Interfaces.Unsigned_64 (V (3)), Interfaces.Unsigned_64 (V (4)),
+            T : constant F.Table := [Interfaces.Unsigned_64 (V (3)), Interfaces.Unsigned_64 (V (4)),
                                    Interfaces.Unsigned_64 (V (5)), Interfaces.Unsigned_64 (V (6))];
             R : constant Result := Fisher_Exact (T, Alternative'Val (Integer (V (7))));
          begin
@@ -78,6 +78,7 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
          pragma Assert (Fisher_Exact ([3, 0, 0, 3], Two_Sided).Statistic = Ops.Infinity);
       end Properties;
       procedure Limits is
+         type Table_Array is array (Positive range <>) of F.Table;
          Limit : constant Interfaces.Unsigned_64 := 2**Real'Machine_Mantissa;
          R : Result;
       begin
