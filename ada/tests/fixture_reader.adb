@@ -107,7 +107,8 @@ is
       elsif Field = "-inf" then
          return (Present => True, Valid => True, Value => -Ops.Infinity);
       end if;
-      return (Present => True, Valid => True, Value => Long_Float'Value (Field));
+      return
+        (Present => True, Valid => True, Value => Long_Float'Value (Field));
    exception
       when Constraint_Error =>
          return (Present => False, Valid => False);
@@ -121,17 +122,18 @@ is
 
    function Replay_Value
      (Got, Want, Scale, K, Eps : Long_Float;
-      Reference : Number_Result := (Present => False, Valid => True))
-      return Boolean
+      Reference                : Number_Result :=
+        (Present => False, Valid => True)) return Boolean
    is
       Bound : constant Long_Float := K * (Eps * Scale);
    begin
       if not Within (Got, Want, Scale, K, Eps) or else not Reference.Valid then
          return False;
       end if;
-      return not Reference.Present
+      return
+        not Reference.Present
         or else abs (Got - Reference.Value)
-          <= Bound + abs (Reference.Value - Want);
+                <= Bound + abs (Reference.Value - Want);
    end Replay_Value;
 
    function Same_Or_Within

@@ -14,7 +14,10 @@ is
    package Field_Vectors is new
      Ada.Containers.Vectors (Positive, Unbounded_String);
    package Row_Vectors is new
-     Ada.Containers.Vectors (Positive, Field_Vectors.Vector, Field_Vectors."=");
+     Ada.Containers.Vectors
+       (Positive,
+        Field_Vectors.Vector,
+        Field_Vectors."=");
 
    type Table is record
       Columns : Field_Vectors.Vector;
@@ -43,8 +46,10 @@ is
    --  The index of the column, or 0 when the name is absent.
    function Column (T : Table; Name : String) return Natural;
 
-   type Number_Result (Present : Boolean := False; Valid : Boolean := True) is
-   record
+   type Number_Result
+     (Present : Boolean := False;
+      Valid   : Boolean := True)
+   is record
       case Present is
          when True =>
             Value : Long_Float;
@@ -64,8 +69,8 @@ is
    --  Check routes O and X with the row bound and the reference discrepancy.
    function Replay_Value
      (Got, Want, Scale, K, Eps : Long_Float;
-      Reference : Number_Result := (Present => False, Valid => True))
-      return Boolean;
+      Reference                : Number_Result :=
+        (Present => False, Valid => True)) return Boolean;
 
    --  Equal values (two NaN values are equal), or the bound of Within.
    function Same_Or_Within

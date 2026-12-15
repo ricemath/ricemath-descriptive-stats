@@ -158,8 +158,7 @@ procedure Run_Tests is
       Check ("values_f32.tsv", 3_066);
    end Run_Test;
 
-   type Bad_Row_Case is new AUnit.Simple_Test_Cases.Test_Case
-   with null record;
+   type Bad_Row_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
    overriding
    function Name (T : Bad_Row_Case) return AUnit.Message_String
    is (AUnit.Format ("A bad row gives an error that names the line"));
@@ -186,7 +185,8 @@ procedure Run_Tests is
       Assert (Fixture_Reader.Parse ("-inf").Value < 0.0, "-inf");
       Assert
         (Fixture_Reader.Parse ("nan").Value
-         /= Fixture_Reader.Parse ("nan").Value, "nan");
+         /= Fixture_Reader.Parse ("nan").Value,
+         "nan");
       Assert (not Fixture_Reader.Parse ("x").Valid, "bad number");
    end Run_Test;
 

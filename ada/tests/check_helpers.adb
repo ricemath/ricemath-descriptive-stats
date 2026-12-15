@@ -21,7 +21,7 @@ procedure Check_Helpers is
 
    procedure Check_Replay is
       use Fixture_Reader;
-      Eps : constant Long_Float := 2.0 ** (-52);
+      Eps : constant Long_Float := 2.0**(-52);
    begin
       pragma Assert (Within (1.0 + Eps, 1.0, 1.0, 1.0, Eps));
       pragma Assert (not Within (1.0 + 2.0 * Eps, 1.0, 1.0, 1.0, Eps));
@@ -39,25 +39,25 @@ procedure Check_Helpers is
    procedure Check_Values (Name : String; Eps : Long_Float) is
       use Fixture_Reader;
       use Ada.Strings.Unbounded;
-      R : constant Read_Result := Read ("tests/fixtures/" & Name);
+      R      : constant Read_Result := Read ("tests/fixtures/" & Name);
       Checks : Natural := 0;
    begin
       pragma Assert (R.Status = Read_Ok);
       for Row of R.Data.Rows loop
          if To_String (Row (Column (R.Data, "error"))) = "-" then
             declare
-               Want : constant Long_Float :=
+               Want  : constant Long_Float :=
                  Parse (To_String (Row (Column (R.Data, "o")))).Value;
                Scale : constant Long_Float :=
                  Parse (To_String (Row (Column (R.Data, "scale")))).Value;
-               K : constant Long_Float :=
+               K     : constant Long_Float :=
                  Parse (To_String (Row (Column (R.Data, "k")))).Value;
-               X : constant Number_Result :=
+               X     : constant Number_Result :=
                  Parse (To_String (Row (Column (R.Data, "x"))));
             begin
                pragma Assert (Replay_Value (Want, Want, Scale, K, Eps, X));
-               pragma Assert
-                 (not Replay_Value (Ops.NaN, Want, Scale, K, Eps, X));
+               pragma
+                 Assert (not Replay_Value (Ops.NaN, Want, Scale, K, Eps, X));
                Checks := Checks + 1;
             end;
          end if;
@@ -106,8 +106,8 @@ begin
    Check_Rows ("values.tsv", 3_077);
    Check_Rows ("values_f32.tsv", 3_066);
    Check_Replay;
-   Check_Values ("values.tsv", 2.0 ** (-52));
-   Check_Values ("values_f32.tsv", 2.0 ** (-23));
+   Check_Values ("values.tsv", 2.0**(-52));
+   Check_Values ("values_f32.tsv", 2.0**(-23));
    Check_Bad_Row;
    Check_Floats;
    Ada.Text_IO.Put_Line ("Ada reader, replay, and float checks passed");
