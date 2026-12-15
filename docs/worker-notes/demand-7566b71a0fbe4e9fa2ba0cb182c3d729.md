@@ -10,3 +10,4 @@ The gate stopped in Go staticcheck because its default cache is read-only. Rust 
 The gate rerun continues with a writable cache; waiting for completion and the Perl tarball checks.
 The gate rerun continues with a writable cache; waiting for completion and the Perl tarball checks.
 The writable-cache rerun passed Go lint, race tests and cross builds, then stopped at the standalone Go copy: tar reported an invalid archive. Inspecting the gate command and tool resolution before retrying.
+All Perl files pass perlcritic and all three modules pass podchecker. The standalone Go archive failed through the launcher Git shim; a direct /usr/bin/git archive is valid. Retrying the full gate with system Git first in PATH and the writable cache.
