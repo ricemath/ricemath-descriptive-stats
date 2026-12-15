@@ -47,6 +47,7 @@ fn check_example(marker: &str, nth: usize, printed: &str) {
 }
 
 // Given crate-root re-exports, when reading the function index, then every function appears once.
+#[rustfmt::skip]
 #[test]
 fn readme_indexes_every_root_function() {
     let readme = include_str!("../README.md");
@@ -66,7 +67,9 @@ fn readme_indexes_every_root_function() {
         }
         for name in exports.trim_end_matches("};").split(',').map(str::trim) {
             assert_eq!(
-                index.matches(&format!("- [`{name}`](#{name}): returns ")).count(),
+                index
+                    .matches(&format!("- [`{name}`](#{name}): returns "))
+                    .count(),
                 1,
                 "{name}"
             );
@@ -279,12 +282,7 @@ fn mann_whitney_and_wilcoxon_tests_block_1() -> Result<(), ricemath_descriptive_
 // Given the Wilcoxon section, when its block runs, then its assertions pass.
 #[test]
 fn mann_whitney_and_wilcoxon_tests_block_2() -> Result<(), ricemath_descriptive_stats::Error> {
-    use ricemath_descriptive_stats::{
-        Alternative,
-        Method,
-        ZeroMethod,
-        wilcoxon,
-    };
+    use ricemath_descriptive_stats::{Alternative, Method, ZeroMethod, wilcoxon};
     let differences = [1.5_f64, -0.5, 2.0, 3.0, -1.0, 4.0];
     let mut scratch = [0.0_f64; 32];
     let result = wilcoxon(
@@ -405,6 +403,7 @@ fn string_field<'a>(text: &'a str, key: &str) -> &'a str {
 // ---- generated README example tests
 
 // Given the README example quick_start_result, when it runs, then it prints the README result.
+#[rustfmt::skip]
 #[test]
 fn readme_quick_start_result() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
@@ -576,6 +575,7 @@ fn readme_example_quantile() {
 }
 
 // Given the README example quantile_sorted, when it runs, then it prints the README result.
+#[rustfmt::skip]
 #[test]
 fn readme_example_quantile_sorted() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
@@ -1132,6 +1132,7 @@ fn readme_example_mann_whitney() {
 }
 
 // Given the README example wilcoxon, when it runs, then it prints the README result.
+#[rustfmt::skip]
 #[test]
 fn readme_example_wilcoxon() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
@@ -1221,6 +1222,7 @@ fn readme_example_fisher_conditional_odds_ratio() {
 }
 
 // Given the README example fisher_odds_ratio_interval, when it runs, then it prints the README result.
+#[rustfmt::skip]
 #[test]
 fn readme_example_fisher_odds_ratio_interval() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
@@ -1383,6 +1385,7 @@ fn readme_example_pearson_test() {
 }
 
 // Given the README example spearman_test, when it runs, then it prints the README result.
+#[rustfmt::skip]
 #[test]
 fn readme_example_spearman_test() {
     static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
