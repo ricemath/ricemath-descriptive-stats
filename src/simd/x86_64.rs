@@ -1,7 +1,5 @@
-//! AVX2 kernels: one row in each lane (4 lanes of `f64`, 8 of `f32`). Every lane does the
-//! operations of the scalar code in the same order. No fused multiply-add is used. A group
-//! that is short, not finite, or has an odd result runs the scalar function lane by lane.
-//! Each kernel is one `target_feature` function: the caller checks the processor.
+//! AVX2 kernels: one row per lane (4 of `f64`, 8 of `f32`), the scalar operations in the same
+//! order, no fused multiply-add. An odd group runs the scalar function. The caller checks AVX2.
 
 use core::arch::x86_64 as a;
 
@@ -15,7 +13,6 @@ macro_rules! avx2_kernels {
      $set1:path, $load:path, $store:path, $andnot:path, $cmp:expr, $blend:path) => {
         use super::*;
 
-        /// Value `j` of each of the `$n` rows.
         #[target_feature(enable = "avx2")]
         fn column(data: &[$t], row_len: usize, j: usize) -> $v {
             let a: [$t; $n] =
@@ -32,14 +29,13 @@ macro_rules! avx2_kernels {
             a
         }
 
-        /// The compensated (Neumaier) sum of `crate::support::Sum` of `f(j)`, in each lane.
+        /// The compensated sum of `crate::support::Sum` of `f(j)`, per lane.
         #[target_feature(enable = "avx2")]
         fn sum(row_len: usize, f: impl Fn(usize) -> $v) -> $v {
-            let (mut s, mut c) = ($set1(0.0), $set1(0.0));
+            let (mut s, mut c, sign) = ($set1(0.0), $set1(0.0), $set1(-0.0));
             for j in 0..row_len {
                 let x = f(j);
                 let t = $add(s, x);
-                let sign = $set1(-0.0);
                 let ge = ($cmp)($andnot(sign, s), $andnot(sign, x));
                 let big = $add(c, $add($sub(s, t), x));
                 let small = $add(c, $add($sub(x, t), s));
@@ -49,7 +45,6 @@ macro_rules! avx2_kernels {
             $add(s, c)
         }
 
-        /// The corrected two-pass mean of each row; `n` is the count in each lane.
         #[target_feature(enable = "avx2")]
         fn center(data: &[$t], row_len: usize, n: $v) -> $v {
             let m0 = $div(sum(row_len, |j| column(data, row_len, j)), n);
@@ -99,7 +94,6 @@ macro_rules! avx2_kernels {
             Some(store($add(m0, $div(fix, total))))
         }
 
-        /// The `lanes` rows that start at row `first`.
         fn rows(data: &[$t], row_len: usize, first: usize, lanes: usize) -> &[$t] {
             data.get(first * row_len..(first + lanes) * row_len)
                 .unwrap_or(&[])

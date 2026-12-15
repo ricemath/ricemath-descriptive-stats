@@ -126,22 +126,18 @@ fn rows<T: Float>(seed: u64, count: usize, positive: bool) -> Vec<T> {
                 .wrapping_add(1_442_695_040_888_963_407);
             let unit = f64::from(u32::try_from(state >> 40).unwrap()) / 16_777_216.0;
             let scale = [1.0, 1e-6, 1e6, 1e3][usize::try_from((state >> 20) & 3).unwrap()];
-            T::from_f64(if positive {
-                unit * scale
-            } else {
-                (unit - 0.5) * scale
-            })
+            T::from_f64((unit - if positive { 0.0 } else { 0.5 }) * scale)
         })
         .collect()
 }
 
 fn generated_rows_match_scalar<T: Float>() {
     for (lanes, n) in [(1, 5), (4, 9), (8, 1), (9, 33), (67, 2), (130, 17)] {
-        let (x, y, w) = (
+        let (x, y) = (
             rows::<T>(1, lanes * n, false),
             rows::<T>(2, lanes * n, false),
-            rows::<T>(3, lanes * n, true),
         );
+        let w = rows::<T>(3, lanes * n, true);
         let mut out = vec![Ok(T::ZERO); lanes];
         let at = |v: &[T], i: usize| v.get(i * n..(i + 1) * n).unwrap().to_vec();
         let all = |out: &[Result<T, Error>], f: &dyn Fn(usize) -> Result<T, Error>| {
@@ -160,11 +156,7 @@ fn generated_rows_match_scalar<T: Float>() {
 fn both_kernels_have_the_scalar_bits() {
     for forced in [false, true] {
         force_scalar_kernel(forced);
-        let name = batch_kernel();
-        if forced || !cfg!(feature = "simd") {
-            assert_eq!(name, "scalar");
-        }
-        assert!(name == "scalar" || cfg!(all(feature = "simd", target_arch = "x86_64")));
+        assert!(batch_kernel() == "scalar" || !forced && cfg!(feature = "simd"));
         generated_rows_match_scalar::<f64>();
         generated_rows_match_scalar::<f32>();
         for lanes in [1, 5, 8, 65] {

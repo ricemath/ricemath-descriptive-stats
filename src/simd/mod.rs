@@ -1,6 +1,5 @@
 //! SIMD kernels of the batch functions. The scalar function is the definition: a lane has
-//! its bits, so a kernel does the scalar operations of each lane in the same order, with no
-//! fused multiply-add. A lane that is not plain runs the scalar function, which gives the error.
+//! its bits. A lane that is not plain runs the scalar function, which gives the error.
 
 use core::mem::size_of;
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -18,7 +17,7 @@ pub(crate) fn force_scalar(on: bool) {
     FORCE_SCALAR.store(on, Ordering::Relaxed);
 }
 
-/// True when the AVX2 kernel runs: x86-64, `std`, a processor with AVX2, and no force.
+/// True when the AVX2 kernel runs: x86-64, `std`, AVX2, and no force.
 pub(crate) fn avx2_active() -> bool {
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     {
@@ -46,7 +45,6 @@ fn cast_mut<T, U>(s: &mut [T]) -> &mut [U] {
     unsafe { core::slice::from_raw_parts_mut(s.as_mut_ptr().cast::<U>(), s.len()) }
 }
 
-/// Runs the AVX2 kernel `$f` and gives true; gives false when it is not active.
 macro_rules! run {
     ($f:ident, [$($s:expr),*], $row:expr, $out:expr) => {{
         #[cfg(target_arch = "x86_64")]

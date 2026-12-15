@@ -7,8 +7,7 @@ use crate::float::Float;
 /// The most lanes held on the stack at one time.
 const LANES: usize = 64;
 
-/// The name of the kernel in use: `"avx2"` (feature `simd`, x86-64 with `std`, a processor
-/// with AVX2) or `"scalar"`.
+/// The name of the kernel in use: `"avx2"` (feature `simd` and AVX2) or `"scalar"`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -18,8 +17,7 @@ pub fn batch_kernel() -> &'static str {
     "scalar"
 }
 
-/// A test hook: `true` forces the scalar kernel, `false` lets the processor choose.
-/// Without the feature `simd` it does nothing.
+/// A test hook: `true` forces the scalar kernel. Without the feature `simd` it does nothing.
 #[doc(hidden)]
 pub fn force_scalar_kernel(on: bool) {
     #[cfg(feature = "simd")]

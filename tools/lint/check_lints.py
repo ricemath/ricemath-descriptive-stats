@@ -229,12 +229,10 @@ SIMD_MODULE = (
 
 
 def squeeze(text: str) -> str:
-    """Drop white space and trailing commas, so a formatter cannot change the match."""
     return re.sub(r"\s+|,(?=\))", "", text)
 
 
 def check_unsafe_policy(root: Path, lib: str) -> list[str]:
-    """Require the two unsafe_code lines and the one expect on `mod simd;` in src/lib.rs."""
     faults = [
         f"check_lints: src/lib.rs: missing line {line}"
         for line in UNSAFE_LINES
@@ -402,17 +400,9 @@ def self_test() -> list[str]:
                 ),
                 ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[0], "")),
                 ("src/lib.rs", lambda text: text.replace(UNSAFE_LINES[1], "")),
-                (
-                    "src/lib.rs",
-                    lambda text: text.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]"),
-                ),
+                ("src/lib.rs", lambda t: t.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]")),
                 ("src/lib.rs", lambda text: text.replace('#[cfg(feature = "simd")]\n', "", 1)),
-                (
-                    "src/lint_probe.rs",
-                    lambda text: (
-                        text + '#[expect(unsafe_code, reason = "x")]\nfn lint_probe() {}\n'
-                    ),
-                ),
+                ("src/lint_probe.rs", lambda t: t + '#[expect(unsafe_code, reason = "x")]\n'),
                 (
                     "tools/lint/clippy.toml",
                     lambda text: text.replace("threshold = 20", "threshold = 21"),
