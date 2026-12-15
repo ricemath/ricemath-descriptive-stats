@@ -12,3 +12,4 @@ Raised run timeout 1s->8s in ada/tests/gate.mjs (binary takes 1.3s). Running gat
 - 2026-12-15T11:03:47Z launcher: no commit for 60 s; 645 s elapsed. Files changed so far: ada/tests/gate.mjs, docs/worker-notes/demand-b0508e0d8b3e4fa9b7ac1f6d3e279aa5.md.
 - 2026-12-15T11:04:50Z launcher: no commit for 61 s; 707 s elapsed. Files changed so far: ada/tests/gate.mjs, docs/worker-notes/demand-b0508e0d8b3e4fa9b7ac1f6d3e279aa5.md.
 - 2026-12-15T11:05:51Z launcher: no commit for 60 s; 768 s elapsed. Files changed so far: ada/tests/gate.mjs, docs/worker-notes/demand-b0508e0d8b3e4fa9b7ac1f6d3e279aa5.md.
+- 2026-12-15T11:07:23Z launcher: no commit for 60 s; 860 s elapsed. Files changed so far: ada/src/ricemath_descriptive_stats-quantile.adb, ada/tests/gate.mjs, docs/worker-notes/demand-b0508e0d8b3e4fa9b7ac1f6d3e279aa5.md.
