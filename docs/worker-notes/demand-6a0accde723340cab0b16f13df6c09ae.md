@@ -25,3 +25,5 @@ Standalone Go, Ada proof, C checks and WASM fixture replay passed. Node package 
 The gate is running with writable Go and npm caches and valid system Git archives. All authored work is complete; only full-gate verification remains.
 The final rerun continues to pass all reached stages. Waiting for binding checks after the cached Rust stages; the benchmark itself completed in under ten seconds.
 - 2026-12-15T04:13:40Z launcher: no commit for 60 s; 941 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-6a0accde723340cab0b16f13df6c09ae.md, tests/benchmarks.rs.
+Node packaging now passes with the writable npm cache. The gate passed Ada proof, C and WebAssembly checks and is building Python bindings; no more environment failures have appeared.
+Python binding tests passed (144 passed, two skipped). The gate is now building and replaying the Python wheel; all benchmark and documentation checks remain green.
