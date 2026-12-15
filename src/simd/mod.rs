@@ -1,7 +1,6 @@
 //! SIMD kernels of the batch functions. The scalar function is the definition: a lane has
 //! its bits, so a kernel does the scalar operations of each lane in the same order, with no
-//! fused multiply-add. A lane that is not plain (bad input, a result that is not finite) runs
-//! the scalar function, which gives the exact error.
+//! fused multiply-add. A lane that is not plain runs the scalar function, which gives the error.
 
 use core::mem::size_of;
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -48,18 +47,29 @@ fn cast_mut<T, U>(s: &mut [T]) -> &mut [U] {
     unsafe { core::slice::from_raw_parts_mut(s.as_mut_ptr().cast::<U>(), s.len()) }
 }
 
+/// Runs the AVX2 kernel `$f` and gives true; gives false when it is not active.
+macro_rules! run {
+    ($f:ident, [$($s:expr),*], $row:expr, $out:expr) => {{
+        #[cfg(target_arch = "x86_64")]
+        if avx2_active() {
+            // SAFETY: `avx2_active` checked that the processor has AVX2.
+            unsafe {
+                match size_of::<T>() {
+                    8 => x86_64::f64k::$f($(cast($s),)* $row, cast_mut($out)),
+                    _ => x86_64::f32k::$f($(cast($s),)* $row, cast_mut($out)),
+                }
+            }
+            return true;
+        }
+        #[cfg(not(target_arch = "x86_64"))]
+        let _ = ($($s,)* $row, $out);
+        false
+    }};
+}
+
 /// Runs the AVX2 mean kernel; false when it is not active (nothing is written).
 pub(crate) fn mean<T: Float>(data: &[T], row_len: usize, out: &mut [Result<T, Error>]) -> bool {
-    #[cfg(target_arch = "x86_64")]
-    if avx2_active() {
-        match size_of::<T>() {
-            8 => x86_64::f64k::mean(cast(data), row_len, cast_mut(out)),
-            _ => x86_64::f32k::mean(cast(data), row_len, cast_mut(out)),
-        }
-        return true;
-    }
-    let _ = (data, row_len, out);
-    false
+    run!(mean, [data], row_len, out)
 }
 
 /// Runs the AVX2 weighted-mean kernel; false when it is not active.
@@ -69,16 +79,7 @@ pub(crate) fn weighted_mean<T: Float>(
     row_len: usize,
     out: &mut [Result<T, Error>],
 ) -> bool {
-    #[cfg(target_arch = "x86_64")]
-    if avx2_active() {
-        match size_of::<T>() {
-            8 => x86_64::f64k::weighted_mean(cast(data), cast(weights), row_len, cast_mut(out)),
-            _ => x86_64::f32k::weighted_mean(cast(data), cast(weights), row_len, cast_mut(out)),
-        }
-        return true;
-    }
-    let _ = (data, weights, row_len, out);
-    false
+    run!(weighted_mean, [data, weights], row_len, out)
 }
 
 /// Runs the AVX2 Pearson kernel; false when it is not active.
@@ -88,14 +89,5 @@ pub(crate) fn pearson<T: Float>(
     row_len: usize,
     out: &mut [Result<T, Error>],
 ) -> bool {
-    #[cfg(target_arch = "x86_64")]
-    if avx2_active() {
-        match size_of::<T>() {
-            8 => x86_64::f64k::pearson(cast(x), cast(y), row_len, cast_mut(out)),
-            _ => x86_64::f32k::pearson(cast(x), cast(y), row_len, cast_mut(out)),
-        }
-        return true;
-    }
-    let _ = (x, y, row_len, out);
-    false
+    run!(pearson, [x, y], row_len, out)
 }
