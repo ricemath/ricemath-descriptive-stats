@@ -182,9 +182,12 @@ is
       if E.Fault.Kind /= Ok then
          return E;
       end if;
-      Ranks (X, Scratch (B .. B + (N - 1)), Scratch (B + N .. B + (2 * N - 1)));
       Ranks
-        (Y, Scratch (B .. B + (N - 1)), Scratch (B + 2 * N .. B + (3 * N - 1)));
+        (X, Scratch (B .. B + (N - 1)), Scratch (B + N .. B + (2 * N - 1)));
+      Ranks
+        (Y,
+         Scratch (B .. B + (N - 1)),
+         Scratch (B + 2 * N .. B + (3 * N - 1)));
       return
         Pearson
           (Scratch (B + N .. B + (2 * N - 1)),
