@@ -22,3 +22,4 @@ Confirmed the injected Git wrapper corrupts git archive output; /usr/bin/git mak
 Final gate rerun is active with the two environment fixes. Benchmark code, measured table, README instructions, and regression tests are complete.
 The third gate run has passed SIMD and is continuing with no_std and binding checks. Both environment fixes remain process-local; no project gate or configuration file was edited.
 Standalone Go, Ada proof, C checks and WASM fixture replay passed. Node package checks then hit a read-only npm cache; rerunning with npm_config_cache under target as well, without source or gate changes.
+The gate is running with writable Go and npm caches and valid system Git archives. All authored work is complete; only full-gate verification remains.
