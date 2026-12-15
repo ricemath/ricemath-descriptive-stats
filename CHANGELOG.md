@@ -12,6 +12,12 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
   results and failure causes.
 - Added language pages for planned packages and a check that keeps user-page text consistent.
 
+## Unreleased
+
+- Added AVX2 kernels for the batch functions, behind the feature `simd` (off by default).
+- A batch result has the same bits as the scalar function for that element.
+- `batch_kernel()` returns `"avx2"` when the processor has AVX2, else `"scalar"`.
+
 ## JavaScript 0.1.1 — 2026-12-12
 
 - Released `@ricemath/stats` on npm for JavaScript and TypeScript programs.
