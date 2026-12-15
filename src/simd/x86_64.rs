@@ -3,11 +3,10 @@
 //! that is short, not finite, or has an odd result runs the scalar function lane by lane.
 
 use core::arch::x86_64::{
-    __m256, __m256d, _CMP_GE_OQ, _mm256_add_pd, _mm256_add_ps, _mm256_andnot_pd,
-    _mm256_andnot_ps, _mm256_blendv_pd, _mm256_blendv_ps, _mm256_cmp_pd, _mm256_cmp_ps,
-    _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_mul_pd,
-    _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd, _mm256_storeu_ps,
-    _mm256_sub_pd, _mm256_sub_ps,
+    __m256, __m256d, _CMP_GE_OQ, _mm256_add_pd, _mm256_add_ps, _mm256_andnot_pd, _mm256_andnot_ps,
+    _mm256_blendv_pd, _mm256_blendv_ps, _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd, _mm256_div_ps,
+    _mm256_loadu_pd, _mm256_loadu_ps, _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps,
+    _mm256_storeu_pd, _mm256_storeu_ps, _mm256_sub_pd, _mm256_sub_ps,
 };
 
 use crate::error::Error;
@@ -145,7 +144,11 @@ macro_rules! avx2_kernels {
                 Float::sqrt(sxx) * Float::sqrt(syy)
             };
             let r = sxy / den;
-            if (-1.0..=1.0).contains(&r) { r } else { $t::NAN }
+            if (-1.0..=1.0).contains(&r) {
+                r
+            } else {
+                $t::NAN
+            }
         }
 
         /// The `lanes` rows that start at row `first`.
@@ -250,16 +253,36 @@ macro_rules! avx2_kernels {
 
 pub(super) mod f64k {
     avx2_kernels!(
-        f64, __m256d, 4, _mm256_add_pd, _mm256_sub_pd, _mm256_mul_pd, _mm256_div_pd,
-        _mm256_set1_pd, _mm256_loadu_pd, _mm256_storeu_pd, _mm256_andnot_pd, _mm256_cmp_pd,
+        f64,
+        __m256d,
+        4,
+        _mm256_add_pd,
+        _mm256_sub_pd,
+        _mm256_mul_pd,
+        _mm256_div_pd,
+        _mm256_set1_pd,
+        _mm256_loadu_pd,
+        _mm256_storeu_pd,
+        _mm256_andnot_pd,
+        _mm256_cmp_pd,
         _mm256_blendv_pd
     );
 }
 
 pub(super) mod f32k {
     avx2_kernels!(
-        f32, __m256, 8, _mm256_add_ps, _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps,
-        _mm256_set1_ps, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_andnot_ps, _mm256_cmp_ps,
+        f32,
+        __m256,
+        8,
+        _mm256_add_ps,
+        _mm256_sub_ps,
+        _mm256_mul_ps,
+        _mm256_div_ps,
+        _mm256_set1_ps,
+        _mm256_loadu_ps,
+        _mm256_storeu_ps,
+        _mm256_andnot_ps,
+        _mm256_cmp_ps,
         _mm256_blendv_ps
     );
 }

@@ -117,7 +117,11 @@ fn wrong_lengths_write_nothing() {
 }
 
 fn avx2_expected() -> bool {
-    cfg!(all(feature = "simd", target_arch = "x86_64", feature = "std")) && has_avx2()
+    cfg!(all(
+        feature = "simd",
+        target_arch = "x86_64",
+        feature = "std"
+    )) && has_avx2()
 }
 
 #[cfg(target_arch = "x86_64")]
@@ -135,7 +139,9 @@ fn rows<T: Float>(seed: u64, count: usize) -> Vec<T> {
     let mut state = seed;
     (0..count)
         .map(|_| {
-            state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
             let unit = f64::from(u32::try_from(state >> 40).unwrap()) / 16_777_216.0;
             let scale = [1.0, 1e-6, 1e6, 1e3][usize::try_from((state >> 20) & 3).unwrap()];
             T::from_f64((unit - 0.5) * scale)
@@ -145,22 +151,35 @@ fn rows<T: Float>(seed: u64, count: usize) -> Vec<T> {
 
 fn generated_rows_match_scalar<T: Float>() {
     for (lanes, row_len) in [(1, 5), (4, 9), (8, 1), (9, 33), (67, 2), (130, 17)] {
-        let (x, y, w) = (rows::<T>(1, lanes * row_len), rows::<T>(2, lanes * row_len), rows::<T>(3, lanes * row_len));
+        let (x, y, w) = (
+            rows::<T>(1, lanes * row_len),
+            rows::<T>(2, lanes * row_len),
+            rows::<T>(3, lanes * row_len),
+        );
         let w: Vec<T> = w.iter().map(|v| v.abs()).collect();
         let mut out = vec![Ok(T::ZERO); lanes];
         mean_batch(&x, row_len, &mut out).unwrap();
         for (i, lane) in out.iter().enumerate() {
-            assert!(same(lane, &mean(x.get(i * row_len..(i + 1) * row_len).unwrap())));
+            assert!(same(
+                lane,
+                &mean(x.get(i * row_len..(i + 1) * row_len).unwrap())
+            ));
         }
         weighted_mean_batch(&x, &w, row_len, &mut out).unwrap();
         for (i, lane) in out.iter().enumerate() {
             let r = i * row_len..(i + 1) * row_len;
-            assert!(same(lane, &weighted_mean(x.get(r.clone()).unwrap(), w.get(r).unwrap())));
+            assert!(same(
+                lane,
+                &weighted_mean(x.get(r.clone()).unwrap(), w.get(r).unwrap())
+            ));
         }
         pearson_batch(&x, &y, row_len, &mut out).unwrap();
         for (i, lane) in out.iter().enumerate() {
             let r = i * row_len..(i + 1) * row_len;
-            assert!(same(lane, &pearson(x.get(r.clone()).unwrap(), y.get(r).unwrap())));
+            assert!(same(
+                lane,
+                &pearson(x.get(r.clone()).unwrap(), y.get(r).unwrap())
+            ));
         }
     }
 }
@@ -169,7 +188,11 @@ fn generated_rows_match_scalar<T: Float>() {
 fn both_kernels_have_the_scalar_bits() {
     for forced in [false, true] {
         force_scalar_kernel(forced);
-        let want = if forced || !avx2_expected() { "scalar" } else { "avx2" };
+        let want = if forced || !avx2_expected() {
+            "scalar"
+        } else {
+            "avx2"
+        };
         assert_eq!(batch_kernel(), want);
         generated_rows_match_scalar::<f64>();
         generated_rows_match_scalar::<f32>();
