@@ -38,3 +38,4 @@ MATLAB/Octave completed with zero failures and zero replay differences across 6,
 XLL build and lint passed. Wine could not create its runtime server directory in read-only /run/user/1000; added a private mode-700 XDG_RUNTIME_DIR under target and reran the unchanged full gate.
 - 2026-12-15T04:22:48Z launcher: no commit for 60 s; 1489 s elapsed. Files changed so far: README.md, benches/batch.rs, docs/benchmarks.md, docs/worker-notes/demand-6a0accde723340cab0b16f13df6c09ae.md, tests/benchmarks.rs.
 Full gate rerun is active with private writable runtime/cache directories and binary-safe Git/find. The benchmark, documentation, regression tests and final diff checks are complete.
+The rerun passed Rust, Go, Ada proof, C and WASM again. It is completing Python and other binding stages before the Wine check with the private runtime directory.
