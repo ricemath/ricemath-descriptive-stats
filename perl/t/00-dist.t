@@ -36,15 +36,24 @@ for my $file (@listed) {
     ok( -f File::Spec->catfile( $dist, $file ), "Manifest entry exists: $file" );
 }
 
-ok( lives { require Math::RiceMath::Stats; }, q{Module loads} );
+my $has_platypus = eval { require FFI::Platypus; 1 };
+SKIP: {
+    skip 'FFI::Platypus is not installed', 2 if !$has_platypus;
+    ok( lives { require Math::RiceMath::Stats; }, q{Module loads} );
+    ok( version::is_strict($Math::RiceMath::Stats::VERSION), 'Strict CPAN version' );
+}
 my $cargo_path = File::Spec->catfile( $dist, q{..}, q{Cargo.toml} );
-ok( version::is_strict($Math::RiceMath::Stats::VERSION), 'Strict CPAN version' );
 if ( -f $cargo_path ) {
     open my $cargo, q{<}, $cargo_path or croak "Cannot open $cargo_path: $!";
     my ($version) = map {/^version \s* = \s* " ([^"]+) " /xms} <$cargo>;
     close $cargo or croak "Cannot close $cargo_path: $!";
     ok( defined $version, q{Cargo package has a version} );
-    my $perl_version = $Math::RiceMath::Stats::VERSION;
+    # Read the version from the module text so this check needs no FFI::Platypus.
+    my $pm_path = File::Spec->catfile( $dist, qw(lib Math RiceMath Stats.pm) );
+    open my $pm, q{<}, $pm_path or croak "Cannot open $pm_path: $!";
+    my ($perl_version) = map {/^our \s+ \$VERSION \s* = \s* '([^']+)'/xms} <$pm>;
+    close $pm or croak "Cannot close $pm_path: $!";
+    $perl_version //= q{};
     $perl_version =~ s/\Av//xms;
     is( $perl_version, $version, q{Perl version matches Cargo package} );
 }

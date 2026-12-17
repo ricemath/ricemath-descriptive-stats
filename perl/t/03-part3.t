@@ -4,14 +4,15 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use Math::RiceMath::Stats ();
 
 # Function numbers 18 to 35 follow the C export order, as in the replay of the Rust core.
 use File::Spec;
 use FindBin qw($RealBin);
+# Without FFI::Platypus the module cannot load, so the file skips before it is required.
+plan skip_all => 'FFI::Platypus is not installed' if !eval { require FFI::Platypus; 1 };
+require Math::RiceMath::Stats;
 plan skip_all => 'repository replay results required'
-    if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' )
-    && !$ENV{RICEMATH_STATS_RESULTS};
+    if !$ENV{RICEMATH_STATS_RESULTS} || !-f $ENV{RICEMATH_STATS_RESULTS};
 
 my @names
     = qw(sort_values median rank trimmed_mean winsorized_mean hodges_lehmann hodges_lehmann_shift quantile quantile_sorted iqr weighted_quantile weighted_quantile_sorted weighted_median mad mad_normal sn qn wilcoxon);

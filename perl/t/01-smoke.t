@@ -7,7 +7,11 @@ use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use Test2::V0;
-use Math::RiceMath::Stats ();
+use Test2::V0 ();
+
+# Without FFI::Platypus the module cannot load, so the whole file skips with the reason.
+plan skip_all => 'FFI::Platypus is not installed' if !eval { require FFI::Platypus; 1 };
+require Math::RiceMath::Stats;
 
 # Given a platform, when names are selected, then its native suffix is used.
 for my $case (
