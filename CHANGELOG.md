@@ -18,6 +18,12 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 - Rust: a new feature `simd` is reserved for faster batch kernels. Today it changes nothing.
 - No change to the other functions or their results.
 
+## Unreleased
+
+- Added AVX2 kernels for the batch functions, behind the feature `simd` (off by default).
+- `batch_kernel()` returns `"avx2"` when the processor has AVX2, else `"scalar"`.
+- Added NEON kernels for ARM64 (feature `simd`); `batch_kernel()` returns `"neon"` there. The gate tests them under qemu-aarch64, or prints one SKIPPED line.
+
 ## JavaScript 0.1.1 — 2026-12-12
 
 - Released `@ricemath/stats` on npm for JavaScript and TypeScript programs.

@@ -122,7 +122,7 @@ test('named steps do not skip a missing tool or Rust target', () => {
   const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.ok(skipped.length > 0);
   for (const line of skipped) {
-    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|\$xll_why|SKIPPED: (gprbuild|gnatformat|gnatcheck|gnatprove|aunit)"$/);
+    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|\$xll_why|SKIPPED: (gprbuild|gnatformat|gnatcheck|gnatprove|aunit|qemu-aarch64)"$/);
   }
   const race = source.slice(
     source.indexOf('step "Go: tests with the race detector'),
@@ -356,26 +356,41 @@ test('a failing cargo package fails the package step', () => {
   assert.match(result.stderr, /cargo package --list failed/);
 });
 
-test('the release workflow runs on v tags, gates first and publishes with the organization token', () => {
-  const source = readFileSync(join(repo, '.github/workflows/release.yml'), 'utf8');
+function checkReleaseWorkflow(source) {
   assert.match(source, /^name: release$/m);
   assert.match(source, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
   assert.doesNotMatch(source, /pull_request|workflow_dispatch|schedule|branches/);
-  assert.deepEqual(source.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
-  assert.doesNotMatch(source, /id-token|crates-io-auth-action|has never run/);
+  assert.doesNotMatch(source, /id-token|crates-io-auth-action/);
+  assert.equal((source.match(/secrets\./g) ?? []).length, 1);
   const publish = source.slice(source.indexOf('\n  publish-crate:\n'));
   const check = source.slice(source.indexOf('\n  check:\n'), source.indexOf('\n  publish-crate:\n'));
   assert.ok(check.length > 0 && publish.length > 0, 'jobs check and publish-crate must exist');
-  assert.doesNotMatch(check, /secrets\./);
+  assert.match(publish, /^    permissions:\n      contents: read$/m);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
   assert.match(check, /run: nice -n 10 tools\/gate\.sh/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   assert.match(check, /run: cargo publish --dry-run --locked/);
   assert.match(publish, /id: exists/);
-  assert.match(publish, /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+  assert.match(publish, /^      - run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}$/m);
   for (const line of source.split('\n').filter((text) => /^\s*-?\s*uses:/.test(text))) {
     assert.match(line, /@[0-9a-f]{40} # v\S+$/, line);
+  }
+}
+
+test('the release workflow runs on v tags, gates first and publishes with the organisation token', () => {
+  checkReleaseWorkflow(readFileSync(join(repo, '.github/workflows/release.yml'), 'utf8'));
+});
+
+test('the release workflow rejects the organisation token at job level or in a second step', () => {
+  const source = readFileSync(join(repo, '.github/workflows/release.yml'), 'utf8');
+  const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+  const withoutToken = source.replace(tokenEnv, '');
+  assert.notEqual(withoutToken, source, 'the publish step must have the token environment');
+  const jobToken = withoutToken.replace('    environment: crates-io\n',
+    '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
+  const secondStepToken = `${withoutToken}      - run: echo second step\n${tokenEnv}`;
+  for (const invalid of [jobToken, secondStepToken]) {
+    assert.throws(() => checkReleaseWorkflow(invalid), assert.AssertionError);
   }
 });

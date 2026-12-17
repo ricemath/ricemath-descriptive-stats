@@ -4,12 +4,14 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use Math::RiceMath::Stats ();
 use File::Spec;
 use FindBin qw($RealBin);
+
+# Without FFI::Platypus the module cannot load, so the file skips before it is required.
+plan skip_all => 'FFI::Platypus is not installed' if !eval { require FFI::Platypus; 1 };
+require Math::RiceMath::Stats;
 plan skip_all => 'repository replay results required'
-    if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' )
-    && !$ENV{RICEMATH_STATS_RESULTS};
+    if !$ENV{RICEMATH_STATS_RESULTS} || !-f $ENV{RICEMATH_STATS_RESULTS};
 
 my @names
     = qw(pearson_test spearman_test pearson spearman kendall_tau_b kendall_tau_b_merge fisher_exact fisher_conditional_odds_ratio fisher_odds_ratio_interval mann_whitney mean variance skewness kurtosis weighted_mean weighted_variance weighted_variance_frequency weighted_variance_reliability);

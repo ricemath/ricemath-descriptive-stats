@@ -15,10 +15,11 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($RealBin);
 use Test2::V0;
-use Math::RiceMath::Stats ();
 
 plan skip_all => 'repository checkout required'
     if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' );
+plan skip_all => 'FFI::Platypus is not installed' if !eval { require FFI::Platypus; 1 };
+require Math::RiceMath::Stats;
 
 my $make   = $Config{make} || 'make';
 my @search = File::Spec->path;

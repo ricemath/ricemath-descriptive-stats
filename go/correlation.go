@@ -168,7 +168,7 @@ func bounded[T Float](r T) (T, error) {
 // Spearman returns Spearman's rho (unitless): Pearson's r of tie-averaged ranks.
 // Needs 3*len(x) scratch elements; the inputs stay unchanged. Errors:
 // InvalidInput for x, y, then scratch; NoValue for constant ranks.
-func Spearman[T Float](x, y []T, scratch []T) (T, error) {
+func Spearman[T Float](x, y, scratch []T) (T, error) {
 	if _, err := checkPair(x, y); err != nil {
 		return 0, err
 	}
@@ -250,7 +250,7 @@ func kendallRatio[T Float](numerator, fx, fy T) (T, error) {
 // and merge-sort inversion counting. Signed zeros are ties. Uses the first
 // 3*len(x) scratch elements. Errors: InvalidInput for x, y, an inexact pair
 // count (x), then scratch; NoValue when all pairs are tied in an input.
-func KendallTauBMerge[T Float](x, y []T, scratch []T) (T, error) {
+func KendallTauBMerge[T Float](x, y, scratch []T) (T, error) {
 	if _, err := checkPair(x, y); err != nil {
 		return 0, err
 	}
@@ -259,7 +259,7 @@ func KendallTauBMerge[T Float](x, y []T, scratch []T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err = checkLen("scratch", len(scratch), 3*n); err != nil {
+	if err := checkLen("scratch", len(scratch), 3*n); err != nil {
 		return 0, err
 	}
 	sx, sy, buffer := scratch[:n], scratch[n:2*n], scratch[2*n:3*n]
@@ -277,7 +277,7 @@ func KendallTauBMerge[T Float](x, y []T, scratch []T) (T, error) {
 func tiedPairs[T Float](a, b []T) T {
 	var run, total T
 	for i := range a {
-		if i > 0 && a[i] == a[i-1] && (b == nil || b[i] == b[i-1]) {
+		if i > 0 && a[i] == a[i-1] && (len(b) == 0 || b[i] == b[i-1]) {
 			total += run
 			run++
 		} else {

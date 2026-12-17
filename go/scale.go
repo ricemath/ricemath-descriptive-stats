@@ -5,7 +5,7 @@ import "math"
 // Mad returns median |x_i-median(x)| in data units, sorting data in place.
 // Errors: InvalidInputError checks finite nonempty countable data then n scratch
 // slots; NoValueError means a nonfinite result.
-func Mad[T Float](data []T, scratch []T) (T, error) {
+func Mad[T Float](data, scratch []T) (T, error) {
 	if _, err := checkData("data", data, 1); err != nil {
 		return 0, err
 	}
@@ -33,7 +33,7 @@ func Mad[T Float](data []T, scratch []T) (T, error) {
 
 // MadNormal returns Mad * MadNormalConstant in data units, sorting data.
 // InvalidInputError checks data then scratch as Mad; NoValueError means overflow.
-func MadNormal[T Float](data []T, scratch []T) (T, error) {
+func MadNormal[T Float](data, scratch []T) (T, error) {
 	v, err := Mad(data, scratch)
 	if err != nil {
 		return 0, err
@@ -44,7 +44,7 @@ func MadNormal[T Float](data []T, scratch []T) (T, error) {
 // Sn returns SnNormalConstant * lomed_i himed_j |x_i-x_j| in data units,
 // including j=i, without small-sample correction; data is unchanged.
 // InvalidInputError checks finite countable data (n>=2), 2*n size, then scratch; NoValueError means overflow.
-func Sn[T Float](data []T, scratch []T) (T, error) {
+func Sn[T Float](data, scratch []T) (T, error) {
 	if _, err := checkData("data", data, 2); err != nil {
 		return 0, err
 	}
@@ -68,7 +68,7 @@ func Sn[T Float](data []T, scratch []T) (T, error) {
 // Qn returns QnNormalConstant times the k-th |x_i-x_j|, i<j, in data units:
 // h=floor(n/2)+1, k=h*(h-1)/2; no small-sample correction. Data is unchanged.
 // InvalidInputError checks finite countable data (n>=2), pair count, then scratch (n*(n-1)/2 slots); NoValueError means overflow.
-func Qn[T Float](data []T, scratch []T) (T, error) {
+func Qn[T Float](data, scratch []T) (T, error) {
 	if _, err := checkData("data", data, 2); err != nil {
 		return 0, err
 	}
@@ -76,8 +76,8 @@ func Qn[T Float](data []T, scratch []T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err = checkLen("scratch", len(scratch), need); err != nil {
-		return 0, err
+	if short := checkLen("scratch", len(scratch), need); short != nil {
+		return 0, short
 	}
 	distances := scratch[:need]
 	k := 0

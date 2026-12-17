@@ -1,0 +1,529 @@
+# Ada package ricemath_descriptive_stats
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#vb)
+
+## What it does
+
+This library describes measurements, compares groups and measures how values vary together. It is a native Ada 2022 port. It has no other dependency. An error is a value in the result, not an exception.
+
+## Install
+
+With Alire:
+
+```sh
+alr with ricemath_descriptive_stats
+```
+
+From a clone, build the project file `ada/ricemath_descriptive_stats.gpr` with `gprbuild`:
+
+```sh
+gprbuild -P ada/ricemath_descriptive_stats.gpr
+```
+
+Add `with Ricemath_Descriptive_Stats.Order;` and the other child packages that you need.
+
+## Use
+
+Each child package is generic over the float type. Make one instance for each type, for example `package Ord is new Ricemath_Descriptive_Stats.Order (Long_Float);`. The names `Error`, `Alternative`, `Method`, `Zero_Method`, `Tie_Method` and `Quantile_Type` are in the root package. `Display (Fault)` gives the text of an error.
+
+Every call that needs space takes it from you: pass a `Scratch` vector of the size that the section names. Slices may have any positive lower bound.
+
+Units: U is the unit of the data. A correlation or a test p value has no unit. Counts and ranks have no unit.
+
+## Errors
+
+A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Value`. `Invalid_Input` names the argument and the reason. `No_Value` means that the input is valid but no finite answer exists. `Display (Fault)` gives, for example, `invalid input data: has too few values`.
+
+## Functions
+
+### Sort_Values
+
+**In plain words:** Put measurements in order from smallest to largest. Use this before you inspect a list or call a function that needs sorted values.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Order`: `procedure Sort_Values (Data : in out Vector; Fault : out Error)`
+
+**Inputs:** `Data`: the values, sorted in place.
+
+**Units:** Data unit. Empty data is allowed.
+
+**Result:** `Data` in ascending order; `Fault.Kind` is `Ok`.
+
+**It fails when:** A value is NaN or infinite, or the length is not exact in the type.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `Sort_Values (Data, Fault);`
+
+### Median
+
+**In plain words:** Find a typical middle value. Use this when a few very large or small measurements could distort an average.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Order`: `function Median (Data : in out Vector) return Result`
+
+**Inputs:** `Data`: at least one finite value; sorted in place.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`, the middle value.
+
+**It fails when:** Data is empty, or a value is not finite.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Median (Data);`
+
+### Rank
+
+**In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Order`: `procedure Rank (Data : Vector; Method : Tie_Method; Work : in out Positions; Out_Data : in out Vector; Fault : out Error)`
+
+**Inputs:** `Data`: values. `Method`: `Average`, `Min`, `Max`, `Dense` or `Ordinal`. `Work`: n positions. `Out_Data`: n slots.
+
+**Units:** Ranks have no unit.
+
+**Result:** The ranks in the first n slots of `Out_Data`.
+
+**It fails when:** Data is empty or not finite, or `Work` or `Out_Data` is too short.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `Rank (Data, Average, Work, Ranks, Fault);`
+
+### Quantile
+
+**In plain words:** Find a value at a chosen point in a sorted sample. Use this for a delivery-time percentile or a lower or upper quartile.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Quantile`: `function Quantile (Data : in out Vector; P : Real; Kind : Quantile_Type) return Result`
+
+**Inputs:** `Data`: values, sorted in place. `P`: a probability in [0, 1]. `Kind`: `Type_1` to `Type_9`.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`.
+
+**It fails when:** Data is not valid, or `P` is outside [0, 1].
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Quantile (Data, 0.25, Type_7);`
+
+### Quantile_Sorted
+
+**In plain words:** Find a percentile when your measurements are already in order. This avoids sorting them again.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Quantile`: `function Quantile_Sorted (Sorted : Vector; P : Real; Kind : Quantile_Type) return Result`
+
+**Inputs:** `Sorted`: ascending values. `P` and `Kind` as for `Quantile`.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; the slice is not changed.
+
+**It fails when:** Data is not valid or not ascending, or `P` is outside [0, 1].
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Quantile_Sorted (Sorted, 0.5, Type_7);`
+
+### Iqr
+
+**In plain words:** Measure the width of the middle half of your measurements. Use this to describe spread when extreme values are a concern.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Quantile`: `function Iqr (Data : in out Vector; Kind : Quantile_Type) return Result`
+
+**Inputs:** `Data`: values, sorted in place. `Kind`: the quantile type.
+
+**Units:** Data unit.
+
+**Result:** The third quartile minus the first quartile.
+
+**It fails when:** Data is not valid, or the range is too large for the type.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Iqr (Data, Type_7);`
+
+### Trimmed_Mean
+
+**In plain words:** Find an average after removing the smallest and largest observations. Use this to reduce the effect of extreme values.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Location`: `function Trimmed_Mean (Data : in out Vector; Proportion : Real) return Result`
+
+**Inputs:** `Data`: values, sorted in place. `Proportion`: the cut at each end, in [0, 1/2).
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`.
+
+**It fails when:** Data is not valid, or `Proportion` is out of range.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Trimmed_Mean (Data, 0.1);`
+
+### Winsorized_Mean
+
+**In plain words:** Find an average after limiting the effect of the smallest and largest observations. Use this when you want to keep the observation count.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Location`: `function Winsorized_Mean (Data : in out Vector; Proportion : Real) return Result`
+
+**Inputs:** As for `Trimmed_Mean`.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`.
+
+**It fails when:** Data is not valid, or `Proportion` is out of range.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Winsorized_Mean (Data, 0.1);`
+
+### Hodges_Lehmann
+
+**In plain words:** Find a typical value from the centres of pairs of observations. Use this as an alternative to the mean when extremes are a concern.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Location`: `function Hodges_Lehmann (Data : Vector; Scratch : in out Vector) return Result`
+
+**Inputs:** `Data`: values. `Scratch`: n(n+1)/2 slots.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`.
+
+**It fails when:** Data is not valid, or `Scratch` is too short.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Hodges_Lehmann (Data, Scratch);`
+
+### Hodges_Lehmann_Shift
+
+**In plain words:** Estimate how far one group lies above another. Use this to describe a difference in typical values with less influence from extremes.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Location`: `function Hodges_Lehmann_Shift (X, Y : Vector; Scratch : in out Vector) return Result`
+
+**Inputs:** `X`, `Y`: the two groups. `Scratch`: one slot for each pair.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; positive when X lies above Y.
+
+**It fails when:** A group is not valid, or `Scratch` is too short.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Hodges_Lehmann_Shift (X, Y, Scratch);`
+
+### Mad
+
+**In plain words:** Measure a typical distance from the middle of your observations. Use this for spread when a few extreme values could dominate variance.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Scale`: `function Mad (Data : in out Vector; Scratch : in out Vector) return Result`
+
+**Inputs:** `Data`: at least one value. `Scratch`: n slots.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`.
+
+**It fails when:** Data is not valid, or `Scratch` is shorter than n.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Mad (Data, Scratch);`
+
+### Mad_Normal
+
+**In plain words:** Measure spread with less influence from extremes, on the standard-deviation scale of bell-shaped data. Use this when you want to compare that spread with a standard deviation.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Scale`: `function Mad_Normal (Data : in out Vector; Scratch : in out Vector) return Result`
+
+**Inputs:** As for `Mad`.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`, scaled to match a standard deviation.
+
+**It fails when:** As for `Mad`, or the result is not finite.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Mad_Normal (Data, Scratch);`
+
+### Sn
+
+**In plain words:** Measure spread from typical distances between observations. Use this when extreme values and an uneven distribution make distance from one centre less useful.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Scale`: `function Sn (Data : Vector; Scratch : in out Vector) return Result`
+
+**Inputs:** `Data`: at least two values. `Scratch`: 2n slots.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`.
+
+**It fails when:** Data is not valid, or `Scratch` is shorter than 2n.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Sn (Data, Scratch);`
+
+### Qn
+
+**In plain words:** Measure spread from the smaller distances between pairs of observations. Use this as another spread measure that resists extreme values.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Scale`: `function Qn (Data : Vector; Scratch : in out Vector) return Result`
+
+**Inputs:** `Data`: at least two values. `Scratch`: n(n-1)/2 slots.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`.
+
+**It fails when:** Data is not valid, or `Scratch` is too short.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Qn (Data, Scratch);`
+
+### Pearson
+
+**In plain words:** Measure how closely two measurements follow a straight-line relation. Use this for paired values such as temperature and length.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Correlation`: `function Pearson (X, Y : Vector) return Result`
+
+**Inputs:** `X`, `Y`: two values or more, equal length.
+
+**Units:** No unit; X and Y may differ in unit.
+
+**Result:** `Result.Statistic` is r.
+
+**It fails when:** A length differs or a value is not finite; no value if a variance is zero.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Pearson (X, Y);`
+
+### Spearman
+
+**In plain words:** Measure whether larger values of one measurement tend to go with larger values of another. Use this when the relation can bend but keeps the same direction.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Correlation`: `function Spearman (X, Y : Vector; Scratch : in out Vector) return Result`
+
+**Inputs:** `X`, `Y`: as for `Pearson`. `Scratch`: 3n slots.
+
+**Units:** No unit.
+
+**Result:** `Result.Statistic` is rho.
+
+**It fails when:** As for `Pearson`, or `Scratch` is too short.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Spearman (X, Y, Scratch);`
+
+### Kendall_Tau_B
+
+**In plain words:** Measure whether pairs agree about the ordering of two measurements. Use this when ties must be included in a rank comparison.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Correlation`: `function Kendall_Tau_B (X, Y : Vector) return Result`
+
+**Inputs:** `X`, `Y`: as for `Pearson`. The work grows with n squared.
+
+**Units:** No unit.
+
+**Result:** `Result.Statistic` is tau-b.
+
+**It fails when:** As for `Pearson`; no value if all values tie.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kendall_Tau_B (X, Y);`
+
+### Kendall_Tau_B_Merge
+
+**In plain words:** Measure agreement in the ordering of two measurements for a larger sample. Use this when comparing every pair would take too long.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Correlation`: `function Kendall_Tau_B_Merge (X, Y : Vector; Scratch : in out Vector) return Result`
+
+**Inputs:** As for `Kendall_Tau_B`. `Scratch`: 3n slots.
+
+**Units:** No unit.
+
+**Result:** `Result.Statistic` is tau-b, the same value in n log n time.
+
+**It fails when:** As for `Kendall_Tau_B`, or `Scratch` is too short.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kendall_Tau_B_Merge (X, Y, Scratch);`
+
+### Pearson_Test
+
+**In plain words:** Check for evidence of a straight-line association between two measurements. Use this when you need a p-value as well as the strength of the relation.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Correlation`: `function Pearson_Test (X, Y : Vector; Alt : Alternative) return Result`
+
+**Inputs:** `X`, `Y`: three values or more. `Alt`: `Two_Sided`, `Less` or `Greater`.
+
+**Units:** No unit.
+
+**Result:** `Result.Statistic` is r; `Result.P_Value` is in [0, 1].
+
+**It fails when:** As for `Pearson`, or there are fewer than three values.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Pearson_Test (X, Y, Two_Sided);`
+
+### Spearman_Test
+
+**In plain words:** Check for evidence that two measurements tend to move in the same direction. Use this when you need a p-value for a rank-based relation.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Correlation`: `function Spearman_Test (X, Y : Vector; Alt : Alternative; Scratch : in out Vector) return Result`
+
+**Inputs:** As for `Pearson_Test`. `Scratch`: 3n slots.
+
+**Units:** No unit.
+
+**Result:** `Result.Statistic` is rho; `Result.P_Value` is in [0, 1].
+
+**It fails when:** As for `Spearman`, or there are fewer than three values.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Spearman_Test (X, Y, Greater, Scratch);`
+
+### Fisher_Exact
+
+**In plain words:** Check whether two categories are associated in a table of counts. Use this to compare event rates in two groups, including small groups.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Fisher`: `function Fisher_Exact (Cells : Table; Alt : Alternative) return Result`
+
+**Inputs:** `Cells`: the counts a, b, c, d of a two by two table, row by row.
+
+**Units:** Counts have no unit.
+
+**Result:** `Result.Statistic` is the odds ratio; `Result.P_Value` is in [0, 1].
+
+**It fails when:** The total of the counts overflows or is too large for the type.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Fisher_Exact ([12, 5, 3, 10], Two_Sided);`
+
+### Wilcoxon
+
+**In plain words:** Check whether paired measurements tend to increase or decrease. Use this for before-and-after differences from the same subjects.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Wilcoxon`: `function Wilcoxon (Data : Vector; Zero : Zero_Method; Alt : Alternative; How : Method; Continuity : Boolean; Scratch : in out Vector) return Outcome`
+
+**Inputs:** `Data`: paired differences. `Zero`: `Wilcox`, `Pratt` or `Zsplit`. `How`: `Exact` or `Asymptotic`. `Scratch`: space for the exact count.
+
+**Units:** Data unit for the input; the statistic is a sum of ranks.
+
+**Result:** `Outcome.Value.Statistic` and `Outcome.Value.P_Value`.
+
+**It fails when:** Data or `Scratch` is not valid, the exact rules fail, or no value remains.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `O := Wilcoxon (D, Wilcox, Two_Sided, Exact, False, Scratch);`
+
+### Normal_Sf
+
+**In plain words:** Find the chance that a standard normal value is larger than Z. Use this to turn a z score into a p value.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Wilcoxon`: `function Normal_Sf (Z : Real) return Real`
+
+**Inputs:** `Z`: a number.
+
+**Units:** No unit.
+
+**Result:** The upper tail of the normal curve beyond Z.
+
+**It fails when:** It does not fail.
+
+**Example:** `P := Normal_Sf (1.96);`
+
+## Not in this language
+
+Not in this language: abs, erfc, exp, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, mann_whitney, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_median, weighted_quantile, weighted_quantile_sorted, weighted_variance, weighted_variance_frequency, weighted_variance_reliability
+
+## Example
+
+The program is `ada/examples/doc_example.adb`. A test keeps this code and this output equal to the files.
+
+<!-- source of ada/examples/doc_example.adb -->
+```ada
+with Ricemath_Descriptive_Stats;
+with Ricemath_Descriptive_Stats.Correlation;
+with Ricemath_Descriptive_Stats.Order;
+
+package body Doc_Example is
+   use Ricemath_Descriptive_Stats;
+   package Corr is new Ricemath_Descriptive_Stats.Correlation (Long_Float);
+   package Ord is new Ricemath_Descriptive_Stats.Order (Long_Float);
+
+   LF : constant Character := Character'Val (10);
+
+   --  Four decimals of a value in [0, 10), without an exponent.
+   function Fixed (V : Long_Float) return String is
+      Scaled      : constant Natural :=
+        Natural (Long_Float'Rounding (V * 1.0E4));
+      Digits_Text : constant String := Natural'Image (Scaled + 100_000);
+   begin
+      return
+        Digits_Text (Digits_Text'Last - 4)
+        & "."
+        & Digits_Text (Digits_Text'Last - 3 .. Digits_Text'Last);
+   end Fixed;
+
+   function Output return String is
+      X     : constant Corr.Vector := [1.0, 2.0, 3.0, 4.0, 5.0, 6.0];
+      Y     : constant Corr.Vector := [2.0, 1.0, 4.0, 3.0, 7.0, 5.0];
+      Data  : Ord.Vector := [9.0, 1.0, 5.0, 3.0, 7.0];
+      Empty : Ord.Vector (1 .. 0);
+      Test  : constant Corr.Result := Corr.Pearson_Test (X, Y, Two_Sided);
+      Mid   : constant Ord.Result := Ord.Median (Data);
+      Bad   : constant Ord.Result := Ord.Median (Empty);
+   begin
+      return
+        "median="
+        & Fixed (Mid.Value)
+        & LF
+        & "r="
+        & Fixed (Test.Statistic)
+        & " p="
+        & Fixed (Test.P_Value)
+        & LF
+        & "error: "
+        & Display (Bad.Fault)
+        & LF;
+   end Output;
+end Doc_Example;
+```
+
+<!-- expected output of ada/examples/doc_example.adb -->
+```text
+median=5.0000
+r=0.7918 p=0.0605
+error: invalid input data: has too few values
+```
+
+## Release notes
+
+- 0.1.1: the first Ada release. It has the order, quantile, location, scale, correlation, Fisher and Wilcoxon functions.
+
+## Licence
+
+MIT or Apache-2.0, at your option.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

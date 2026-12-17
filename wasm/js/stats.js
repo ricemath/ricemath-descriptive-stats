@@ -85,7 +85,9 @@ async function packagedBytes() {
 export async function load(source) {
   if (source === undefined) source = await packagedBytes();
   const instance = source instanceof WebAssembly.Module
-    ? await WebAssembly.instantiate(source) : (await WebAssembly.instantiate(source)).instance;
+    ? await WebAssembly.instantiate(source)
+    : /** @type {WebAssembly.WebAssemblyInstantiatedSource} */ (
+      /** @type {unknown} */ (await WebAssembly.instantiate(/** @type {BufferSource} */ (source)))).instance;
   /** @type {{memory: WebAssembly.Memory, rm_stats_wasm_args(n: number): number,
    * rm_stats_wasm_call(n: number): number, rm_stats_wasm_call_f32(n: number): number,
    * rm_stats_wasm_result_ptr(): number, rm_stats_wasm_result_len(): number,

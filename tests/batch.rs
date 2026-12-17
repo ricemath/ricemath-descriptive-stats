@@ -1,7 +1,7 @@
 //! Batch functions: each lane has the bits or the error of the scalar function.
 mod common;
 use ricemath_descriptive_stats::batch::{
-    BatchError, batch_kernel, mean_batch, pearson_batch, weighted_mean_batch,
+    BatchError, batch_kernel, force_scalar_kernel, mean_batch, pearson_batch, weighted_mean_batch,
 };
 use ricemath_descriptive_stats::{Error, Float, mean, pearson, weighted_mean};
 
@@ -116,7 +116,53 @@ fn wrong_lengths_write_nothing() {
     assert!(BatchError::ZeroRowLength.to_string().contains("row_len"));
 }
 
+/// Rows from a small generator: mixed signs and sizes, so sums need their compensation.
+fn rows<T: Float>(seed: u64, count: usize, positive: bool) -> Vec<T> {
+    let mut state = seed;
+    (0..count)
+        .map(|_| {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            let unit = f64::from(u32::try_from(state >> 40).unwrap()) / 16_777_216.0;
+            let scale = [1.0, 1e-6, 1e6, 1e3][usize::try_from((state >> 20) & 3).unwrap()];
+            T::from_f64((unit - if positive { 0.0 } else { 0.5 }) * scale)
+        })
+        .collect()
+}
+
+fn generated_rows_match_scalar<T: Float>() {
+    for (lanes, n) in [(1, 5), (4, 9), (8, 1), (9, 33), (67, 2), (130, 17)] {
+        let (x, y) = (
+            rows::<T>(1, lanes * n, false),
+            rows::<T>(2, lanes * n, false),
+        );
+        let w = rows::<T>(3, lanes * n, true);
+        let mut out = vec![Ok(T::ZERO); lanes];
+        let at = |v: &[T], i: usize| v.get(i * n..(i + 1) * n).unwrap().to_vec();
+        let all = |out: &[Result<T, Error>], f: &dyn Fn(usize) -> Result<T, Error>| {
+            out.iter().enumerate().all(|(i, l)| same(l, &f(i)))
+        };
+        mean_batch(&x, n, &mut out).unwrap();
+        assert!(all(&out, &|i| mean(&at(&x, i))));
+        weighted_mean_batch(&x, &w, n, &mut out).unwrap();
+        assert!(all(&out, &|i| weighted_mean(&at(&x, i), &at(&w, i))));
+        pearson_batch(&x, &y, n, &mut out).unwrap();
+        assert!(all(&out, &|i| pearson(&at(&x, i), &at(&y, i))));
+    }
+}
+
 #[test]
-fn kernel_is_scalar() {
-    assert_eq!(batch_kernel(), "scalar");
+fn both_kernels_have_the_scalar_bits() {
+    for forced in [false, true] {
+        force_scalar_kernel(forced);
+        assert!(batch_kernel() == "scalar" || !forced && cfg!(feature = "simd"));
+        generated_rows_match_scalar::<f64>();
+        generated_rows_match_scalar::<f32>();
+        for lanes in [1, 5, 8, 65] {
+            check_rows::<f64>(lanes);
+            check_rows::<f32>(lanes);
+        }
+    }
+    force_scalar_kernel(false);
 }

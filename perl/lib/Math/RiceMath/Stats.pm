@@ -135,9 +135,31 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::Stats - Statistics through the RiceMath C library
+Math::RiceMath::Stats - Descriptive statistics, rank tests and robust scale estimates from the verified RiceMath Rust core
+
+=head1 VERSION
+
+This document describes version v0.1.1.
+
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Stats qw(mean quantile pearson);
+
+    my $data = [ 9, 1, 5, 3, 7 ];
+    printf "mean: %.2f\n",          mean($data);
+    printf "type 7 median: %.2f\n", quantile( $data, 0.5, 6 );
+    printf "Pearson r: %.2f\n",     pearson( [ 1, 2, 3 ], [ 2, 4, 6 ] );
 
 =head1 DESCRIPTION
+
+This module calculates descriptive statistics, correlations, rank tests,
+quantiles and robust scale estimates. It calls the verified Rust core
+through the C<ricemath-descriptive-stats-capi> C shared library with
+L<FFI::Platypus>. Get prebuilt binaries at
+L<https://github.com/ricemath/ricemath-descriptive-stats/releases>, or set
+C<RICEMATH_STATS_LIB> to the library file.
 
 This distribution provides the foundation for Perl bindings to the RiceMath
 statistics C library through FFI::Platypus 2.x. Functions accept positional
@@ -158,66 +180,1616 @@ through 8 selects Hyndman-Fan types 1 through 9. Wilcoxon zero is 0 Wilcox,
 iqr, weighted quantile, weighted median and mad is copied, so the caller keeps
 the original order. Wilcoxon returns statistic and p_value.
 
+=head1 INSTALLATION
+
+Install the prebuilt C<ricemath-descriptive-stats-capi> shared library from
+L<https://github.com/ricemath/ricemath-descriptive-stats/releases>, or set
+C<RICEMATH_STATS_LIB>. Then run:
+
+    cpanm Math::RiceMath::Stats
+
+This needs Perl 5.20 or later and C<FFI::Platypus> 2.00 or later.
+
+=head1 EXPORTS
+
+Nothing is exported by default. Name each function in the import list:
+
+    use Math::RiceMath::Stats qw(mean median);
+
+All functions are in C<@EXPORT_OK>.
+
 =head1 FUNCTIONS
 
-    pearson_test / pearson_test_f32 (x, y, alternative): Pearson coefficient and p-value.
-    spearman_test / spearman_test_f32 (x, y, alternative, scratch): Spearman coefficient and p-value; scratch: 3*n.
-    pearson / pearson_f32 (x, y): Pearson coefficient.
-    spearman / spearman_f32 (x, y, scratch): Spearman coefficient; scratch: 3*n.
-    kendall_tau_b / kendall_tau_b_f32 (x, y): Kendall tau-b.
-    kendall_tau_b_merge / kendall_tau_b_merge_f32 (x, y, scratch): Merge tau-b; scratch: 3*n.
-    fisher_exact / fisher_exact_f32 (table, alternative): Sample odds ratio and exact p-value.
-    fisher_conditional_odds_ratio / fisher_conditional_odds_ratio_f32 (table): Conditional odds ratio.
-    fisher_odds_ratio_interval / fisher_odds_ratio_interval_f32 (table, confidence, alternative): Odds ratio interval.
-    mann_whitney / mann_whitney_f32 (x, y, alternative, method, continuity, scratch): U of x and p-value.
-    mean / mean_f32 (data): Arithmetic mean.
-    variance / variance_f32 (data, bias): Variance.
-    skewness / skewness_f32 (data, bias): Skewness.
-    kurtosis / kurtosis_f32 (data, bias): Excess kurtosis.
-    weighted_mean / weighted_mean_f32 (data, weights): Weighted mean.
-    weighted_variance / weighted_variance_f32 (data, weights): Biased weighted variance.
-    weighted_variance_frequency / weighted_variance_frequency_f32 (data, weights): Frequency-weight corrected variance.
-    weighted_variance_reliability / weighted_variance_reliability_f32 (data, weights): Reliability-weight corrected variance.
-    sort_values / sort_values_f32 (data): Sorted copy of the values, ascending; the input is unchanged.
-    median / median_f32 (data): Median.
-    rank / rank_f32 (data, method, order, out): Ranks; order and out are filled in place, each with length(data); returns out.
-    trimmed_mean / trimmed_mean_f32 (data, proportion): Trimmed mean.
-    winsorized_mean / winsorized_mean_f32 (data, proportion): Winsorized mean.
-    hodges_lehmann / hodges_lehmann_f32 (data, scratch): Hodges-Lehmann location; scratch: n*(n+1)/2.
-    hodges_lehmann_shift / hodges_lehmann_shift_f32 (x, y, scratch): Hodges-Lehmann shift; scratch: m*n.
-    quantile / quantile_f32 (data, p, kind): Quantile of type kind.
-    quantile_sorted / quantile_sorted_f32 (sorted, p, kind): Quantile of sorted data.
-    iqr / iqr_f32 (data, kind): Interquartile range.
-    weighted_quantile / weighted_quantile_f32 (data, weights, p): Weighted quantile.
-    weighted_quantile_sorted / weighted_quantile_sorted_f32 (sorted, weights, p): Weighted quantile of sorted data.
-    weighted_median / weighted_median_f32 (data, weights): Weighted median.
-    mad / mad_f32 (data, scratch): Median absolute deviation; scratch: n.
-    mad_normal / mad_normal_f32 (data, scratch): Normal-consistent MAD; scratch: n.
-    sn / sn_f32 (data, scratch): Sn scale; scratch: n.
-    qn / qn_f32 (data, scratch): Qn scale; scratch: n*(n-1)/2.
-    wilcoxon / wilcoxon_f32 (data, zero, alternative, method, continuity, scratch): Signed-rank statistic and p-value; scratch: n for asymptotic, more for exact.
+=head2 pearson_test
+
+Pearson coefficient and p-value.
+
+The L</pearson_test_f32> form is the single-precision variant.
+
+Call form:
+
+    pearson_test($x, $y, $alternative)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. C<$alternative> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a hash reference with the keys C<statistic> and C<p_value>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(pearson_test);
+    my $result = pearson_test($x, $y, $alternative);
+
+=head2 pearson_test_f32
+
+Pearson coefficient and p-value.
+
+This is the single-precision form of L</pearson_test>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    pearson_test_f32($x, $y, $alternative)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. C<$alternative> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a hash reference with the keys C<statistic> and C<p_value>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(pearson_test_f32);
+    my $result = pearson_test_f32($x, $y, $alternative);
+
+=head2 spearman_test
+
+Spearman coefficient and p-value; scratch: 3*n.
+
+The L</spearman_test_f32> form is the single-precision variant.
+
+Call form:
+
+    spearman_test($x, $y, $alternative, $scratch)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. C<$alternative> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a hash reference with the keys C<statistic> and C<p_value>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(spearman_test);
+    my $result = spearman_test($x, $y, $alternative, $scratch);
+
+=head2 spearman_test_f32
+
+Spearman coefficient and p-value; scratch: 3*n.
+
+This is the single-precision form of L</spearman_test>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    spearman_test_f32($x, $y, $alternative, $scratch)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. C<$alternative> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a hash reference with the keys C<statistic> and C<p_value>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(spearman_test_f32);
+    my $result = spearman_test_f32($x, $y, $alternative, $scratch);
+
+=head2 pearson
+
+Pearson coefficient.
+
+The L</pearson_f32> form is the single-precision variant.
+
+Call form:
+
+    pearson($x, $y)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(pearson);
+    my $result = pearson($x, $y);
+
+=head2 pearson_f32
+
+Pearson coefficient.
+
+This is the single-precision form of L</pearson>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    pearson_f32($x, $y)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(pearson_f32);
+    my $result = pearson_f32($x, $y);
+
+=head2 spearman
+
+Spearman coefficient; scratch: 3*n.
+
+The L</spearman_f32> form is the single-precision variant.
+
+Call form:
+
+    spearman($x, $y, $scratch)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(spearman);
+    my $result = spearman($x, $y, $scratch);
+
+=head2 spearman_f32
+
+Spearman coefficient; scratch: 3*n.
+
+This is the single-precision form of L</spearman>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    spearman_f32($x, $y, $scratch)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(spearman_f32);
+    my $result = spearman_f32($x, $y, $scratch);
+
+=head2 kendall_tau_b
+
+Kendall tau-b.
+
+The L</kendall_tau_b_f32> form is the single-precision variant.
+
+Call form:
+
+    kendall_tau_b($x, $y)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(kendall_tau_b);
+    my $result = kendall_tau_b($x, $y);
+
+=head2 kendall_tau_b_f32
+
+Kendall tau-b.
+
+This is the single-precision form of L</kendall_tau_b>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    kendall_tau_b_f32($x, $y)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(kendall_tau_b_f32);
+    my $result = kendall_tau_b_f32($x, $y);
+
+=head2 kendall_tau_b_merge
+
+Merge tau-b; scratch: 3*n.
+
+The L</kendall_tau_b_merge_f32> form is the single-precision variant.
+
+Call form:
+
+    kendall_tau_b_merge($x, $y, $scratch)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(kendall_tau_b_merge);
+    my $result = kendall_tau_b_merge($x, $y, $scratch);
+
+=head2 kendall_tau_b_merge_f32
+
+Merge tau-b; scratch: 3*n.
+
+This is the single-precision form of L</kendall_tau_b_merge>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    kendall_tau_b_merge_f32($x, $y, $scratch)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(kendall_tau_b_merge_f32);
+    my $result = kendall_tau_b_merge_f32($x, $y, $scratch);
+
+=head2 fisher_exact
+
+Sample odds ratio and exact p-value.
+
+The L</fisher_exact_f32> form is the single-precision variant.
+
+Call form:
+
+    fisher_exact($table, $alternative)
+
+Inputs: C<$table> is an array reference of four row-major unsigned counts. C<$alternative> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a hash reference with the keys C<statistic> and C<p_value>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(fisher_exact);
+    my $result = fisher_exact($table, $alternative);
+
+=head2 fisher_exact_f32
+
+Sample odds ratio and exact p-value.
+
+This is the single-precision form of L</fisher_exact>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    fisher_exact_f32($table, $alternative)
+
+Inputs: C<$table> is an array reference of four row-major unsigned counts. C<$alternative> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a hash reference with the keys C<statistic> and C<p_value>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(fisher_exact_f32);
+    my $result = fisher_exact_f32($table, $alternative);
+
+=head2 fisher_conditional_odds_ratio
+
+Conditional odds ratio.
+
+The L</fisher_conditional_odds_ratio_f32> form is the single-precision variant.
+
+Call form:
+
+    fisher_conditional_odds_ratio($table)
+
+Inputs: C<$table> is an array reference of four row-major unsigned counts. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(fisher_conditional_odds_ratio);
+    my $result = fisher_conditional_odds_ratio($table);
+
+=head2 fisher_conditional_odds_ratio_f32
+
+Conditional odds ratio.
+
+This is the single-precision form of L</fisher_conditional_odds_ratio>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    fisher_conditional_odds_ratio_f32($table)
+
+Inputs: C<$table> is an array reference of four row-major unsigned counts. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(fisher_conditional_odds_ratio_f32);
+    my $result = fisher_conditional_odds_ratio_f32($table);
+
+=head2 fisher_odds_ratio_interval
+
+Odds ratio interval.
+
+The L</fisher_odds_ratio_interval_f32> form is the single-precision variant.
+
+Call form:
+
+    fisher_odds_ratio_interval($table, $confidence, $alternative)
+
+Inputs: C<$table> is an array reference of four row-major unsigned counts. C<$confidence> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$alternative> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a hash reference with the keys C<lower> and C<upper>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(fisher_odds_ratio_interval);
+    my $result = fisher_odds_ratio_interval($table, $confidence, $alternative);
+
+=head2 fisher_odds_ratio_interval_f32
+
+Odds ratio interval.
+
+This is the single-precision form of L</fisher_odds_ratio_interval>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    fisher_odds_ratio_interval_f32($table, $confidence, $alternative)
+
+Inputs: C<$table> is an array reference of four row-major unsigned counts. C<$confidence> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$alternative> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a hash reference with the keys C<lower> and C<upper>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(fisher_odds_ratio_interval_f32);
+    my $result = fisher_odds_ratio_interval_f32($table, $confidence, $alternative);
+
+=head2 mann_whitney
+
+U of x and p-value.
+
+The L</mann_whitney_f32> form is the single-precision variant.
+
+Call form:
+
+    mann_whitney($x, $y, $alternative, $method, $continuity, $scratch)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. C<$alternative> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$method> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$continuity> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a hash reference with the keys C<statistic> and C<p_value>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(mann_whitney);
+    my $result = mann_whitney($x, $y, $alternative, $method, $continuity, $scratch);
+
+=head2 mann_whitney_f32
+
+U of x and p-value.
+
+This is the single-precision form of L</mann_whitney>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    mann_whitney_f32($x, $y, $alternative, $method, $continuity, $scratch)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. C<$alternative> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$method> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$continuity> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a hash reference with the keys C<statistic> and C<p_value>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(mann_whitney_f32);
+    my $result = mann_whitney_f32($x, $y, $alternative, $method, $continuity, $scratch);
+
+=head2 mean
+
+Arithmetic mean.
+
+The L</mean_f32> form is the single-precision variant.
+
+Call form:
+
+    mean($data)
+
+Inputs: C<$data> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(mean);
+    my $result = mean($data);
+
+=head2 mean_f32
+
+Arithmetic mean.
+
+This is the single-precision form of L</mean>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    mean_f32($data)
+
+Inputs: C<$data> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(mean_f32);
+    my $result = mean_f32($data);
+
+=head2 variance
+
+Variance.
+
+The L</variance_f32> form is the single-precision variant.
+
+Call form:
+
+    variance($data, $bias)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$bias> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(variance);
+    my $result = variance($data, $bias);
+
+=head2 variance_f32
+
+Variance.
+
+This is the single-precision form of L</variance>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    variance_f32($data, $bias)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$bias> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(variance_f32);
+    my $result = variance_f32($data, $bias);
+
+=head2 skewness
+
+Skewness.
+
+The L</skewness_f32> form is the single-precision variant.
+
+Call form:
+
+    skewness($data, $bias)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$bias> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(skewness);
+    my $result = skewness($data, $bias);
+
+=head2 skewness_f32
+
+Skewness.
+
+This is the single-precision form of L</skewness>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    skewness_f32($data, $bias)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$bias> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(skewness_f32);
+    my $result = skewness_f32($data, $bias);
+
+=head2 kurtosis
+
+Excess kurtosis.
+
+The L</kurtosis_f32> form is the single-precision variant.
+
+Call form:
+
+    kurtosis($data, $bias)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$bias> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(kurtosis);
+    my $result = kurtosis($data, $bias);
+
+=head2 kurtosis_f32
+
+Excess kurtosis.
+
+This is the single-precision form of L</kurtosis>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    kurtosis_f32($data, $bias)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$bias> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(kurtosis_f32);
+    my $result = kurtosis_f32($data, $bias);
+
+=head2 weighted_mean
+
+Weighted mean.
+
+The L</weighted_mean_f32> form is the single-precision variant.
+
+Call form:
+
+    weighted_mean($data, $weights)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_mean);
+    my $result = weighted_mean($data, $weights);
+
+=head2 weighted_mean_f32
+
+Weighted mean.
+
+This is the single-precision form of L</weighted_mean>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    weighted_mean_f32($data, $weights)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_mean_f32);
+    my $result = weighted_mean_f32($data, $weights);
+
+=head2 weighted_variance
+
+Biased weighted variance.
+
+The L</weighted_variance_f32> form is the single-precision variant.
+
+Call form:
+
+    weighted_variance($data, $weights)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_variance);
+    my $result = weighted_variance($data, $weights);
+
+=head2 weighted_variance_f32
+
+Biased weighted variance.
+
+This is the single-precision form of L</weighted_variance>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    weighted_variance_f32($data, $weights)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_variance_f32);
+    my $result = weighted_variance_f32($data, $weights);
+
+=head2 weighted_variance_frequency
+
+Frequency-weight corrected variance.
+
+The L</weighted_variance_frequency_f32> form is the single-precision variant.
+
+Call form:
+
+    weighted_variance_frequency($data, $weights)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_variance_frequency);
+    my $result = weighted_variance_frequency($data, $weights);
+
+=head2 weighted_variance_frequency_f32
+
+Frequency-weight corrected variance.
+
+This is the single-precision form of L</weighted_variance_frequency>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    weighted_variance_frequency_f32($data, $weights)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_variance_frequency_f32);
+    my $result = weighted_variance_frequency_f32($data, $weights);
+
+=head2 weighted_variance_reliability
+
+Reliability-weight corrected variance.
+
+The L</weighted_variance_reliability_f32> form is the single-precision variant.
+
+Call form:
+
+    weighted_variance_reliability($data, $weights)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_variance_reliability);
+    my $result = weighted_variance_reliability($data, $weights);
+
+=head2 weighted_variance_reliability_f32
+
+Reliability-weight corrected variance.
+
+This is the single-precision form of L</weighted_variance_reliability>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    weighted_variance_reliability_f32($data, $weights)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_variance_reliability_f32);
+    my $result = weighted_variance_reliability_f32($data, $weights);
+
+=head2 sort_values
+
+Sorted copy of the values, ascending; the input is unchanged.
+
+The L</sort_values_f32> form is the single-precision variant.
+
+Call form:
+
+    sort_values($data)
+
+Inputs: C<$data> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns the sorted copy of the values.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(sort_values);
+    my $result = sort_values($data);
+
+=head2 sort_values_f32
+
+Sorted copy of the values, ascending; the input is unchanged.
+
+This is the single-precision form of L</sort_values>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    sort_values_f32($data)
+
+Inputs: C<$data> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns the sorted copy of the values.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(sort_values_f32);
+    my $result = sort_values_f32($data);
+
+=head2 median
+
+Median.
+
+The L</median_f32> form is the single-precision variant.
+
+Call form:
+
+    median($data)
+
+Inputs: C<$data> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(median);
+    my $result = median($data);
+
+=head2 median_f32
+
+Median.
+
+This is the single-precision form of L</median>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    median_f32($data)
+
+Inputs: C<$data> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(median_f32);
+    my $result = median_f32($data);
+
+=head2 rank
+
+Ranks; order and out are filled in place, each with length(data); returns out.
+
+The L</rank_f32> form is the single-precision variant.
+
+Call form:
+
+    rank($data, $method, $order, $out)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$method> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$order> is an array reference that the call fills in place. C<$out> is an array reference that the call fills in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns the C<out> array reference.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(rank);
+    my $result = rank($data, $method, $order, $out);
+
+=head2 rank_f32
+
+Ranks; order and out are filled in place, each with length(data); returns out.
+
+This is the single-precision form of L</rank>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    rank_f32($data, $method, $order, $out)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$method> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$order> is an array reference that the call fills in place. C<$out> is an array reference that the call fills in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns the C<out> array reference.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(rank_f32);
+    my $result = rank_f32($data, $method, $order, $out);
+
+=head2 trimmed_mean
+
+Trimmed mean.
+
+The L</trimmed_mean_f32> form is the single-precision variant.
+
+Call form:
+
+    trimmed_mean($data, $proportion)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$proportion> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(trimmed_mean);
+    my $result = trimmed_mean($data, $proportion);
+
+=head2 trimmed_mean_f32
+
+Trimmed mean.
+
+This is the single-precision form of L</trimmed_mean>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    trimmed_mean_f32($data, $proportion)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$proportion> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(trimmed_mean_f32);
+    my $result = trimmed_mean_f32($data, $proportion);
+
+=head2 winsorized_mean
+
+Winsorized mean.
+
+The L</winsorized_mean_f32> form is the single-precision variant.
+
+Call form:
+
+    winsorized_mean($data, $proportion)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$proportion> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(winsorized_mean);
+    my $result = winsorized_mean($data, $proportion);
+
+=head2 winsorized_mean_f32
+
+Winsorized mean.
+
+This is the single-precision form of L</winsorized_mean>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    winsorized_mean_f32($data, $proportion)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$proportion> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(winsorized_mean_f32);
+    my $result = winsorized_mean_f32($data, $proportion);
+
+=head2 hodges_lehmann
+
+Hodges-Lehmann location; scratch: n*(n+1)/2.
+
+The L</hodges_lehmann_f32> form is the single-precision variant.
+
+Call form:
+
+    hodges_lehmann($data, $scratch)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(hodges_lehmann);
+    my $result = hodges_lehmann($data, $scratch);
+
+=head2 hodges_lehmann_f32
+
+Hodges-Lehmann location; scratch: n*(n+1)/2.
+
+This is the single-precision form of L</hodges_lehmann>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    hodges_lehmann_f32($data, $scratch)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(hodges_lehmann_f32);
+    my $result = hodges_lehmann_f32($data, $scratch);
+
+=head2 hodges_lehmann_shift
+
+Hodges-Lehmann shift; scratch: m*n.
+
+The L</hodges_lehmann_shift_f32> form is the single-precision variant.
+
+Call form:
+
+    hodges_lehmann_shift($x, $y, $scratch)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(hodges_lehmann_shift);
+    my $result = hodges_lehmann_shift($x, $y, $scratch);
+
+=head2 hodges_lehmann_shift_f32
+
+Hodges-Lehmann shift; scratch: m*n.
+
+This is the single-precision form of L</hodges_lehmann_shift>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    hodges_lehmann_shift_f32($x, $y, $scratch)
+
+Inputs: C<$x> is an array reference of finite numbers. C<$y> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(hodges_lehmann_shift_f32);
+    my $result = hodges_lehmann_shift_f32($x, $y, $scratch);
+
+=head2 quantile
+
+Quantile of type kind.
+
+The L</quantile_f32> form is the single-precision variant.
+
+Call form:
+
+    quantile($data, $p, $kind)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$p> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$kind> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(quantile);
+    my $result = quantile($data, $p, $kind);
+
+=head2 quantile_f32
+
+Quantile of type kind.
+
+This is the single-precision form of L</quantile>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    quantile_f32($data, $p, $kind)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$p> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$kind> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(quantile_f32);
+    my $result = quantile_f32($data, $p, $kind);
+
+=head2 quantile_sorted
+
+Quantile of sorted data.
+
+The L</quantile_sorted_f32> form is the single-precision variant.
+
+Call form:
+
+    quantile_sorted($sorted, $p, $kind)
+
+Inputs: C<$sorted> is an array reference of finite numbers. C<$p> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$kind> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(quantile_sorted);
+    my $result = quantile_sorted($sorted, $p, $kind);
+
+=head2 quantile_sorted_f32
+
+Quantile of sorted data.
+
+This is the single-precision form of L</quantile_sorted>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    quantile_sorted_f32($sorted, $p, $kind)
+
+Inputs: C<$sorted> is an array reference of finite numbers. C<$p> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$kind> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(quantile_sorted_f32);
+    my $result = quantile_sorted_f32($sorted, $p, $kind);
+
+=head2 iqr
+
+Interquartile range.
+
+The L</iqr_f32> form is the single-precision variant.
+
+Call form:
+
+    iqr($data, $kind)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$kind> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(iqr);
+    my $result = iqr($data, $kind);
+
+=head2 iqr_f32
+
+Interquartile range.
+
+This is the single-precision form of L</iqr>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    iqr_f32($data, $kind)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$kind> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(iqr_f32);
+    my $result = iqr_f32($data, $kind);
+
+=head2 weighted_quantile
+
+Weighted quantile.
+
+The L</weighted_quantile_f32> form is the single-precision variant.
+
+Call form:
+
+    weighted_quantile($data, $weights, $p)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. C<$p> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_quantile);
+    my $result = weighted_quantile($data, $weights, $p);
+
+=head2 weighted_quantile_f32
+
+Weighted quantile.
+
+This is the single-precision form of L</weighted_quantile>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    weighted_quantile_f32($data, $weights, $p)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. C<$p> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_quantile_f32);
+    my $result = weighted_quantile_f32($data, $weights, $p);
+
+=head2 weighted_quantile_sorted
+
+Weighted quantile of sorted data.
+
+The L</weighted_quantile_sorted_f32> form is the single-precision variant.
+
+Call form:
+
+    weighted_quantile_sorted($sorted, $weights, $p)
+
+Inputs: C<$sorted> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. C<$p> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_quantile_sorted);
+    my $result = weighted_quantile_sorted($sorted, $weights, $p);
+
+=head2 weighted_quantile_sorted_f32
+
+Weighted quantile of sorted data.
+
+This is the single-precision form of L</weighted_quantile_sorted>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    weighted_quantile_sorted_f32($sorted, $weights, $p)
+
+Inputs: C<$sorted> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. C<$p> is a plain option or number; see L</DESCRIPTION> for the option codes. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_quantile_sorted_f32);
+    my $result = weighted_quantile_sorted_f32($sorted, $weights, $p);
+
+=head2 weighted_median
+
+Weighted median.
+
+The L</weighted_median_f32> form is the single-precision variant.
+
+Call form:
+
+    weighted_median($data, $weights)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_median);
+    my $result = weighted_median($data, $weights);
+
+=head2 weighted_median_f32
+
+Weighted median.
+
+This is the single-precision form of L</weighted_median>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    weighted_median_f32($data, $weights)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$weights> is an array reference of finite numbers. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(weighted_median_f32);
+    my $result = weighted_median_f32($data, $weights);
+
+=head2 mad
+
+Median absolute deviation; scratch: n.
+
+The L</mad_f32> form is the single-precision variant.
+
+Call form:
+
+    mad($data, $scratch)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(mad);
+    my $result = mad($data, $scratch);
+
+=head2 mad_f32
+
+Median absolute deviation; scratch: n.
+
+This is the single-precision form of L</mad>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    mad_f32($data, $scratch)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(mad_f32);
+    my $result = mad_f32($data, $scratch);
+
+=head2 mad_normal
+
+Normal-consistent MAD; scratch: n.
+
+The L</mad_normal_f32> form is the single-precision variant.
+
+Call form:
+
+    mad_normal($data, $scratch)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(mad_normal);
+    my $result = mad_normal($data, $scratch);
+
+=head2 mad_normal_f32
+
+Normal-consistent MAD; scratch: n.
+
+This is the single-precision form of L</mad_normal>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    mad_normal_f32($data, $scratch)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(mad_normal_f32);
+    my $result = mad_normal_f32($data, $scratch);
+
+=head2 sn
+
+Sn scale; scratch: n.
+
+The L</sn_f32> form is the single-precision variant.
+
+Call form:
+
+    sn($data, $scratch)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(sn);
+    my $result = sn($data, $scratch);
+
+=head2 sn_f32
+
+Sn scale; scratch: n.
+
+This is the single-precision form of L</sn>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    sn_f32($data, $scratch)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(sn_f32);
+    my $result = sn_f32($data, $scratch);
+
+=head2 qn
+
+Qn scale; scratch: n*(n-1)/2.
+
+The L</qn_f32> form is the single-precision variant.
+
+Call form:
+
+    qn($data, $scratch)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(qn);
+    my $result = qn($data, $scratch);
+
+=head2 qn_f32
+
+Qn scale; scratch: n*(n-1)/2.
+
+This is the single-precision form of L</qn>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    qn_f32($data, $scratch)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(qn_f32);
+    my $result = qn_f32($data, $scratch);
+
+=head2 wilcoxon
+
+Signed-rank statistic and p-value; scratch: n for asymptotic, more for exact.
+
+The L</wilcoxon_f32> form is the single-precision variant.
+
+Call form:
+
+    wilcoxon($data, $zero, $alternative, $method, $continuity, $scratch)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$zero> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$alternative> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$method> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$continuity> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a hash reference with the keys C<statistic> and C<p_value>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(wilcoxon);
+    my $result = wilcoxon($data, $zero, $alternative, $method, $continuity, $scratch);
+
+=head2 wilcoxon_f32
+
+Signed-rank statistic and p-value; scratch: n for asymptotic, more for exact.
+
+This is the single-precision form of L</wilcoxon>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    wilcoxon_f32($data, $zero, $alternative, $method, $continuity, $scratch)
+
+Inputs: C<$data> is an array reference of finite numbers. C<$zero> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$alternative> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$method> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$continuity> is a plain option or number; see L</DESCRIPTION> for the option codes. C<$scratch> is an array reference that the call updates in place. Inputs must be finite. See L</NUMBER TYPES AND ACCURACY>.
+
+Returns a hash reference with the keys C<statistic> and C<p_value>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(wilcoxon_f32);
+    my $result = wilcoxon_f32($data, $zero, $alternative, $method, $continuity, $scratch);
 
 =head1 NATIVE LIBRARY
 
-Set RICEMATH_STATS_LIB to a shared library file to select it directly.
-A missing override raises LibraryNotFound without a fallback search.
-Otherwise, the loader checks Alien::RiceMath, installed distribution share
-folders, FFI::CheckLib, system library paths, and the repository release folder.
+Set C<RICEMATH_STATS_LIB> to a shared library file to select it directly.
+A missing override raises C<LibraryNotFound> without a fallback search.
+Otherwise, the loader checks C<Alien::RiceMath>, installed distribution share
+folders, C<FFI::CheckLib>, system library paths, and the repository release folder.
 The Alien and CheckLib modules are optional.
-Linux uses .so files. macOS uses .dylib files. Windows uses .dll files.
-Get prebuilt archives from
-L<https://github.com/ricemath/ricemath-descriptive-stats/releases>.
+Linux uses F<.so> files. macOS uses F<.dylib> files. Windows uses F<.dll> files.
 
 =head1 ERRORS
 
-Nonzero C codes throw a L<Math::RiceMath::Stats::Error> subclass with that
-call's detail. Inspect kind or class to branch, rather than reason text.
-LibraryNotFound names the override and repository locations when loading fails.
+Nonzero C codes throw an object of a subclass of
+L<Math::RiceMath::Stats::Error>. Each object stringifies to its message.
+Inspect C<kind> or the class to branch, not the reason text.
 
-=head1 LICENSE
+=over 4
 
-MIT OR Apache-2.0
+=item C<Math::RiceMath::Stats::Error::InvalidInput>
 
-Copyright Kevin J. Rice.
+An input breaks a rule, for example an empty or non-finite input.
+
+=item C<Math::RiceMath::Stats::Error::NoValue>
+
+The call has no value to return.
+
+=item C<Math::RiceMath::Stats::Error::NullPointer>
+
+The C call received a null pointer.
+
+=item C<Math::RiceMath::Stats::Error::Panic>
+
+The Rust core reports an internal panic.
+
+=item C<Math::RiceMath::Stats::Error::UnknownError>
+
+The C call returns a code that has no named class.
+
+=item C<Math::RiceMath::Stats::Error::LibraryNotFound>
+
+The loader cannot find the shared library. The message names the override
+and the repository location.
+
+=back
+
+Accessors on every error object: C<status>, C<kind>, C<kind_name>, C<field>,
+C<reason>, C<position>, C<expected>, C<found>, C<index>, C<expected_value>
+and C<found_value>. Unset numeric fields return C<undef>. The C<throw>
+method dies with the object.
+
+=head1 NUMBER TYPES AND ACCURACY
+
+Inputs are Perl numbers and must be finite. Counts in a table are unsigned
+integers. The C<_f32> variants round inputs and outputs to single precision.
+All other variants use double precision. The Rust core does the
+calculation, so results do not depend on the Perl build.
+
+=head1 SEE ALSO
+
+L<Math::RiceMath::Stats::Error>, L<Math::RiceMath::Stats::FFI>,
+L<Math::RiceMath>,
+L<https://github.com/ricemath/ricemath-descriptive-stats/blob/HEAD/docs/perl.md>,
+L<https://ricemath.com/>
+
+=head1 SUPPORT
+
+Report problems at
+L<https://github.com/ricemath/ricemath-descriptive-stats/issues>.
+Read this documentation at L<https://metacpan.org/pod/Math::RiceMath::Stats>.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright Kevin J. Rice. See L<https://justanyone.com>.
+
+This library is free software. You may use it under the terms of
+MIT OR Apache-2.0.
 
 =cut
