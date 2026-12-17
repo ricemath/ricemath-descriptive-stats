@@ -1,7 +1,456 @@
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. IDENTITY.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 FAILURES BINARY-LONG.
-       PROCEDURE DIVISION USING FAILURES.
-           GOBACK.
+*> Calls the functions that the fixture rows of replay.cob do not reach. Each result must
+*> agree with a result of another function of the V-C library on the same data (the
+*> identity is named at each check), and each single-precision twin must agree with its
+*> double-precision function.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. IDENTITY.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY RMSTATS-CODES.
+COPY RMSTATS-DETAIL.
+COPY RMSTATS-RESULTS.
+01 D-TBL.
+   05 D-V                       COMP-2 OCCURS 5.
+01 S-TBL.
+   05 S-V                       COMP-2 OCCURS 5.
+01 Y-TBL.
+   05 Y-V                       COMP-2 OCCURS 5.
+01 W-TBL.
+   05 W-V                       COMP-2 OCCURS 5.
+01 ONE-TBL.
+   05 ONE-V                     COMP-2 OCCURS 5.
+01 RANK-TBL.
+   05 RANK-V                    COMP-2 OCCURS 5.
+01 RANK-Y-TBL.
+   05 RANK-Y-V                  COMP-2 OCCURS 5.
+01 ORDER-TBL.
+   05 ORDER-V                   BINARY-DOUBLE UNSIGNED OCCURS 5.
+01 SC-TBL.
+   05 SC-V                      COMP-2 OCCURS 100.
+01 TABLE-4.
+   05 CELL                      BINARY-DOUBLE UNSIGNED OCCURS 4.
+01 F-D-TBL.
+   05 F-D-V                     COMP-1 OCCURS 5.
+01 F-W-TBL.
+   05 F-W-V                     COMP-1 OCCURS 5.
+01 F-X-TBL.
+   05 F-X-V                     COMP-1 OCCURS 5.
+01 F-Y-TBL.
+   05 F-Y-V                     COMP-1 OCCURS 5.
+01 F-SC-TBL.
+   05 F-SC-V                    COMP-1 OCCURS 100.
+01 LEN5                        BINARY-DOUBLE UNSIGNED VALUE 5.
+01 LEN100                      BINARY-DOUBLE UNSIGNED VALUE 100.
+01 V-A                           COMP-2.
+01 V-B                           COMP-2.
+01 V-C                           COMP-2.
+01 P                           COMP-2.
+01 P-ZERO                      COMP-2 VALUE 0.
+01 F-P                         COMP-1.
+01 F-OUT                       COMP-1.
+01 F-CONF                      COMP-1.
+01 CONF                        COMP-2.
+01 ZERO-I                      BINARY-LONG VALUE 0.
+01 ONE-I                       BINARY-LONG VALUE 1.
+01 KIND-6                      BINARY-LONG VALUE 6.
+01 RC                          BINARY-LONG.
+01 I                           BINARY-LONG.
+01 LBL                         PIC X(40).
+01 DIFF                        COMP-2.
+01 TOLER                       COMP-2.
+LINKAGE SECTION.
+01 FAILURES                    BINARY-LONG.
+PROCEDURE DIVISION USING FAILURES.
+MAIN-PARA.
+    MOVE 4.0 TO D-V(1)  MOVE 1.0 TO D-V(2)  MOVE 3.0 TO D-V(3)
+    MOVE 5.0 TO D-V(4)  MOVE 2.0 TO D-V(5)
+    MOVE 2.0 TO Y-V(1)  MOVE 1.0 TO Y-V(2)  MOVE 5.0 TO Y-V(3)
+    MOVE 3.0 TO Y-V(4)  MOVE 4.0 TO Y-V(5)
+    PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
+        MOVE 1.0 TO ONE-V(I)
+        MOVE D-V(I) TO S-V(I) W-V(I)
+        MOVE D-V(I) TO F-D-V(I)
+        MOVE D-V(I) TO F-X-V(I)
+        MOVE Y-V(I) TO F-Y-V(I)
+        MOVE 1.0 TO F-W-V(I)
+    END-PERFORM
+
+    MOVE "sort_values" TO LBL
+    CALL STATIC "rm_stats_sort_values" USING
+        BY REFERENCE S-TBL BY VALUE LEN5 BY REFERENCE RM-ERROR-DETAIL
+        RETURNING RC
+    PERFORM CHK
+    PERFORM VARYING I FROM 1 BY 1 UNTIL I > 4
+        IF S-V(I) > S-V(I + 1)
+            MOVE "sort_values is ascending" TO LBL
+            PERFORM FAIL-IT
+        END-IF
+    END-PERFORM
+
+    MOVE "mean" TO LBL
+    CALL STATIC "rm_stats_mean" USING BY REFERENCE D-TBL BY VALUE LEN5
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "weighted_mean" TO LBL
+    CALL STATIC "rm_stats_weighted_mean" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE ONE-TBL BY VALUE LEN5
+        BY REFERENCE V-B RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "weighted_mean equals mean for equal weights" TO LBL
+    MOVE V-A TO V-C  PERFORM NEAR-B
+
+    MOVE "variance" TO LBL
+    CALL STATIC "rm_stats_variance" USING BY REFERENCE D-TBL BY VALUE LEN5
+        ONE-I BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "weighted_variance_frequency" TO LBL
+    CALL STATIC "rm_stats_weighted_variance_frequency" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE ONE-TBL BY VALUE LEN5
+        BY REFERENCE V-B RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "weighted_variance_reliability" TO LBL
+    CALL STATIC "rm_stats_weighted_variance_reliability" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE ONE-TBL BY VALUE LEN5
+        BY REFERENCE V-C RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "weighted_variance with equal weights equals frequency and reliability" TO LBL
+    PERFORM NEAR-B-C
+    MOVE "weighted_variance" TO LBL
+    CALL STATIC "rm_stats_weighted_variance" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE ONE-TBL BY VALUE LEN5
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+
+    MOVE "median" TO LBL
+    MOVE D-TBL TO W-TBL
+    CALL STATIC "rm_stats_median" USING BY REFERENCE W-TBL BY VALUE LEN5
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "weighted_median" TO LBL
+    MOVE D-TBL TO W-TBL
+    CALL STATIC "rm_stats_weighted_median" USING
+        BY REFERENCE W-TBL BY VALUE LEN5 BY REFERENCE ONE-TBL BY VALUE LEN5
+        BY REFERENCE V-B RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "weighted_median equals median for equal weights" TO LBL
+    MOVE V-A TO V-C  PERFORM NEAR-B
+
+    MOVE 0.3 TO P
+    MOVE "quantile" TO LBL
+    MOVE D-TBL TO W-TBL
+    CALL STATIC "rm_stats_quantile" USING
+        BY REFERENCE W-TBL BY VALUE LEN5 P KIND-6
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "quantile_sorted" TO LBL
+    CALL STATIC "rm_stats_quantile_sorted" USING
+        BY REFERENCE S-TBL BY VALUE LEN5 P KIND-6
+        BY REFERENCE V-B RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "quantile equals quantile_sorted" TO LBL
+    MOVE V-A TO V-C  PERFORM NEAR-B
+    MOVE "weighted_quantile_sorted" TO LBL
+    CALL STATIC "rm_stats_weighted_quantile_sorted" USING
+        BY REFERENCE S-TBL BY VALUE LEN5 BY REFERENCE ONE-TBL BY VALUE LEN5
+        P BY REFERENCE V-B RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "weighted_quantile" TO LBL
+    MOVE D-TBL TO W-TBL
+    CALL STATIC "rm_stats_weighted_quantile" USING
+        BY REFERENCE W-TBL BY VALUE LEN5 BY REFERENCE ONE-TBL BY VALUE LEN5
+        P BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "weighted_quantile equals weighted_quantile_sorted" TO LBL
+    MOVE V-A TO V-C  PERFORM NEAR-B
+    MOVE "iqr" TO LBL
+    MOVE D-TBL TO W-TBL
+    CALL STATIC "rm_stats_iqr" USING
+        BY REFERENCE W-TBL BY VALUE LEN5 KIND-6
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+
+    MOVE "trimmed_mean" TO LBL
+    MOVE D-TBL TO W-TBL
+    CALL STATIC "rm_stats_trimmed_mean" USING
+        BY REFERENCE W-TBL BY VALUE LEN5 P-ZERO
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "winsorized_mean" TO LBL
+    MOVE D-TBL TO W-TBL
+    CALL STATIC "rm_stats_winsorized_mean" USING
+        BY REFERENCE W-TBL BY VALUE LEN5 P-ZERO
+        BY REFERENCE V-B RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "trimmed_mean and winsorized_mean of proportion 0 equal mean" TO LBL
+    CALL STATIC "rm_stats_mean" USING BY REFERENCE D-TBL BY VALUE LEN5
+        BY REFERENCE V-C RM-ERROR-DETAIL RETURNING RC
+    PERFORM NEAR-A-B-C
+
+    MOVE "hodges_lehmann" TO LBL
+    CALL STATIC "rm_stats_hodges_lehmann" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE SC-TBL BY VALUE LEN100
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "hodges_lehmann_shift" TO LBL
+    CALL STATIC "rm_stats_hodges_lehmann_shift" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE ONE-TBL BY VALUE LEN5
+        BY REFERENCE SC-TBL BY VALUE LEN100
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "hodges_lehmann_shift of a sample against itself is 0" TO LBL
+    MOVE 0 TO V-C  PERFORM NEAR-A
+
+    MOVE "mad" TO LBL
+    MOVE D-TBL TO W-TBL
+    CALL STATIC "rm_stats_mad" USING
+        BY REFERENCE W-TBL BY VALUE LEN5 BY REFERENCE SC-TBL BY VALUE LEN100
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "mad_normal" TO LBL
+    MOVE D-TBL TO W-TBL
+    CALL STATIC "rm_stats_mad_normal" USING
+        BY REFERENCE W-TBL BY VALUE LEN5 BY REFERENCE SC-TBL BY VALUE LEN100
+        BY REFERENCE V-B RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    IF V-B <= V-A
+        MOVE "mad_normal is larger than mad" TO LBL
+        PERFORM FAIL-IT
+    END-IF
+    MOVE "sn" TO LBL
+    CALL STATIC "rm_stats_sn" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE SC-TBL BY VALUE LEN100
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "qn" TO LBL
+    CALL STATIC "rm_stats_qn" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE SC-TBL BY VALUE LEN100
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+
+    MOVE "rank" TO LBL
+    CALL STATIC "rm_stats_rank" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 ZERO-I
+        BY REFERENCE ORDER-TBL BY VALUE LEN5 LEN5
+        BY REFERENCE RANK-TBL RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    CALL STATIC "rm_stats_rank" USING
+        BY REFERENCE Y-TBL BY VALUE LEN5 ZERO-I
+        BY REFERENCE ORDER-TBL BY VALUE LEN5 LEN5
+        BY REFERENCE RANK-Y-TBL RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "spearman" TO LBL
+    CALL STATIC "rm_stats_spearman" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE Y-TBL BY VALUE LEN5
+        BY REFERENCE SC-TBL BY VALUE LEN100
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    CALL STATIC "rm_stats_pearson" USING
+        BY REFERENCE RANK-TBL BY VALUE LEN5
+        BY REFERENCE RANK-Y-TBL BY VALUE LEN5
+        BY REFERENCE V-C RM-ERROR-DETAIL RETURNING RC
+    MOVE "spearman equals pearson of the ranks" TO LBL
+    PERFORM NEAR-A-C
+    MOVE "spearman_test" TO LBL
+    CALL STATIC "rm_stats_spearman_test" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE Y-TBL BY VALUE LEN5
+        ZERO-I BY REFERENCE SC-TBL BY VALUE LEN100
+        BY REFERENCE RM-TEST-RESULT RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "spearman_test statistic equals spearman" TO LBL
+    MOVE RM-STATISTIC TO V-B  PERFORM NEAR-A-B
+    MOVE "pearson_test" TO LBL
+    CALL STATIC "rm_stats_pearson_test" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE Y-TBL BY VALUE LEN5
+        ZERO-I BY REFERENCE RM-TEST-RESULT RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    CALL STATIC "rm_stats_pearson" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE Y-TBL BY VALUE LEN5
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    MOVE "pearson_test statistic equals pearson" TO LBL
+    MOVE RM-STATISTIC TO V-B  PERFORM NEAR-A-B
+    PERFORM CHECK-P
+    MOVE "kendall_tau_b_merge" TO LBL
+    CALL STATIC "rm_stats_kendall_tau_b_merge" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE Y-TBL BY VALUE LEN5
+        BY REFERENCE SC-TBL BY VALUE LEN100
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    CALL STATIC "rm_stats_kendall_tau_b" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE Y-TBL BY VALUE LEN5
+        BY REFERENCE V-B RM-ERROR-DETAIL RETURNING RC
+    MOVE "kendall_tau_b_merge equals kendall_tau_b" TO LBL
+    PERFORM NEAR-A-B
+
+    MOVE "wilcoxon" TO LBL
+    CALL STATIC "rm_stats_wilcoxon" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 ZERO-I ZERO-I ZERO-I ZERO-I
+        BY REFERENCE SC-TBL BY VALUE LEN100
+        BY REFERENCE RM-TEST-RESULT RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    PERFORM CHECK-P
+    MOVE "mann_whitney" TO LBL
+    CALL STATIC "rm_stats_mann_whitney" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE Y-TBL BY VALUE LEN5
+        ZERO-I ZERO-I ZERO-I BY REFERENCE SC-TBL BY VALUE LEN100
+        BY REFERENCE RM-TEST-RESULT RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    PERFORM CHECK-P
+
+    MOVE 3 TO CELL(1)  MOVE 1 TO CELL(2)
+    MOVE 1 TO CELL(3)  MOVE 3 TO CELL(4)
+    MOVE "fisher_exact" TO LBL
+    CALL STATIC "rm_stats_fisher_exact" USING
+        BY REFERENCE TABLE-4 BY VALUE ZERO-I
+        BY REFERENCE RM-TEST-RESULT RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    PERFORM CHECK-P
+    MOVE RM-STATISTIC TO V-A
+    MOVE "fisher_conditional_odds_ratio" TO LBL
+    CALL STATIC "rm_stats_fisher_conditional_odds_ratio" USING
+        BY REFERENCE TABLE-4 V-B RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE "fisher_odds_ratio_interval" TO LBL
+    MOVE 0.95 TO CONF
+    CALL STATIC "rm_stats_fisher_odds_ratio_interval" USING
+        BY REFERENCE TABLE-4 BY VALUE CONF ZERO-I
+        BY REFERENCE RM-INTERVAL RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    IF NOT (RM-LOWER <= V-B AND V-B <= RM-UPPER)
+        MOVE "odds ratio lies inside its interval" TO LBL
+        PERFORM FAIL-IT
+    END-IF
+
+    PERFORM SINGLE-PRECISION
+    GOBACK.
+
+*> Each single-precision twin agrees with its double-precision function.
+SINGLE-PRECISION.
+    MOVE "mean_f32" TO LBL
+    CALL STATIC "rm_stats_mean_f32" USING
+        BY REFERENCE F-D-TBL BY VALUE LEN5
+        BY REFERENCE F-OUT RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    CALL STATIC "rm_stats_mean" USING BY REFERENCE D-TBL BY VALUE LEN5
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    MOVE F-OUT TO V-B  MOVE V-A TO V-C  PERFORM NEAR-F32
+    MOVE "variance_f32" TO LBL
+    CALL STATIC "rm_stats_variance_f32" USING
+        BY REFERENCE F-D-TBL BY VALUE LEN5 ONE-I
+        BY REFERENCE F-OUT RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    CALL STATIC "rm_stats_variance" USING BY REFERENCE D-TBL BY VALUE LEN5
+        ONE-I BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    MOVE F-OUT TO V-B  MOVE V-A TO V-C  PERFORM NEAR-F32
+    MOVE "pearson_f32" TO LBL
+    CALL STATIC "rm_stats_pearson_f32" USING
+        BY REFERENCE F-X-TBL BY VALUE LEN5 BY REFERENCE F-Y-TBL BY VALUE LEN5
+        BY REFERENCE F-OUT RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    CALL STATIC "rm_stats_pearson" USING
+        BY REFERENCE D-TBL BY VALUE LEN5 BY REFERENCE Y-TBL BY VALUE LEN5
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    MOVE F-OUT TO V-B  MOVE V-A TO V-C  PERFORM NEAR-F32
+    MOVE "median_f32" TO LBL
+    CALL STATIC "rm_stats_median_f32" USING
+        BY REFERENCE F-D-TBL BY VALUE LEN5
+        BY REFERENCE F-OUT RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE D-TBL TO W-TBL
+    CALL STATIC "rm_stats_median" USING BY REFERENCE W-TBL BY VALUE LEN5
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    MOVE F-OUT TO V-B  MOVE V-A TO V-C  PERFORM NEAR-F32
+    MOVE "quantile_f32" TO LBL
+    MOVE 0.3 TO F-P
+    PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
+        MOVE D-V(I) TO F-D-V(I)
+    END-PERFORM
+    CALL STATIC "rm_stats_quantile_f32" USING
+        BY REFERENCE F-D-TBL BY VALUE LEN5 F-P KIND-6
+        BY REFERENCE F-OUT RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE D-TBL TO W-TBL
+    MOVE 0.3 TO P
+    CALL STATIC "rm_stats_quantile" USING
+        BY REFERENCE W-TBL BY VALUE LEN5 P KIND-6
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    MOVE F-OUT TO V-B  MOVE V-A TO V-C  PERFORM NEAR-F32
+    MOVE "mad_f32" TO LBL
+    PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
+        MOVE D-V(I) TO F-D-V(I)
+    END-PERFORM
+    CALL STATIC "rm_stats_mad_f32" USING
+        BY REFERENCE F-D-TBL BY VALUE LEN5
+        BY REFERENCE F-SC-TBL BY VALUE LEN100
+        BY REFERENCE F-OUT RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    MOVE D-TBL TO W-TBL
+    CALL STATIC "rm_stats_mad" USING
+        BY REFERENCE W-TBL BY VALUE LEN5 BY REFERENCE SC-TBL BY VALUE LEN100
+        BY REFERENCE V-A RM-ERROR-DETAIL RETURNING RC
+    MOVE F-OUT TO V-B  MOVE V-A TO V-C  PERFORM NEAR-F32
+    MOVE "fisher_exact_f32" TO LBL
+    CALL STATIC "rm_stats_fisher_exact_f32" USING
+        BY REFERENCE TABLE-4 BY VALUE ZERO-I
+        BY REFERENCE RM-TEST-RESULT-F32 RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK
+    CALL STATIC "rm_stats_fisher_exact" USING
+        BY REFERENCE TABLE-4 BY VALUE ZERO-I
+        BY REFERENCE RM-TEST-RESULT RM-ERROR-DETAIL RETURNING RC
+    MOVE RM-P-VALUE-F32 TO V-B  MOVE RM-P-VALUE TO V-C  PERFORM NEAR-F32
+    MOVE "fisher_odds_ratio_interval_f32" TO LBL
+    MOVE 0.95 TO F-CONF
+    CALL STATIC "rm_stats_fisher_odds_ratio_interval_f32" USING
+        BY REFERENCE TABLE-4 BY VALUE F-CONF ZERO-I
+        BY REFERENCE RM-INTERVAL-F32 RM-ERROR-DETAIL RETURNING RC
+    PERFORM CHK.
+
+*> V-A p-value lies between 0 and 1.
+CHECK-P.
+    IF RM-P-VALUE < 0 OR RM-P-VALUE > 1
+        MOVE "p-value is between 0 and 1" TO LBL
+        PERFORM FAIL-IT
+    END-IF.
+
+CHK.
+    IF RC NOT = RM-STATS-OK
+        DISPLAY "FAIL: " FUNCTION TRIM(LBL) " status " RC
+        ADD 1 TO FAILURES
+    END-IF.
+
+FAIL-IT.
+    DISPLAY "FAIL: " FUNCTION TRIM(LBL)
+    ADD 1 TO FAILURES.
+
+*> Compare two doubles within 1e-12 of their size.
+NEAR-B.
+    MOVE V-B TO V-A
+    PERFORM NEAR-A.
+NEAR-B-C.
+    MOVE V-B TO V-A
+    PERFORM NEAR-A-C.
+NEAR-A-C.
+    MOVE V-C TO V-B
+    PERFORM NEAR-A-B.
+NEAR-A-B-C.
+    PERFORM NEAR-A-B
+    MOVE V-C TO V-B
+    PERFORM NEAR-A-B.
+NEAR-A.
+    COMPUTE DIFF = FUNCTION ABS(V-A - V-C)
+    COMPUTE TOLER = 1.0E-12 * (1 + FUNCTION ABS(V-C))
+    IF DIFF > TOLER
+        PERFORM FAIL-IT
+    END-IF.
+NEAR-A-B.
+    COMPUTE DIFF = FUNCTION ABS(V-A - V-B)
+    COMPUTE TOLER = 1.0E-12 * (1 + FUNCTION ABS(V-A))
+    IF DIFF > TOLER
+        PERFORM FAIL-IT
+    END-IF.
+*> V-B is the single-precision result, V-C the double-precision one.
+NEAR-F32.
+    COMPUTE DIFF = FUNCTION ABS(V-B - V-C)
+    COMPUTE TOLER = 1.0E-5 * (1 + FUNCTION ABS(V-C))
+    IF DIFF > TOLER
+        PERFORM FAIL-IT
+    END-IF.
