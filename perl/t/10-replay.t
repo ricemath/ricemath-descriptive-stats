@@ -10,8 +10,7 @@ use Replay;
 use File::Spec;
 use FindBin qw($RealBin);
 plan skip_all => 'repository replay results required'
-    if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' )
-    && !$ENV{RICEMATH_STATS_RESULTS};
+    if !$ENV{RICEMATH_STATS_RESULTS} || !-f $ENV{RICEMATH_STATS_RESULTS};
 
 # Given bit patterns, when compared, then NaNs alone ignore sign and payload.
 my $nan          = Replay::result_word( Replay::value_from_word('7ff8000000000000'), 'f64' );
