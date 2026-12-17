@@ -10,3 +10,4 @@
 - 2026-12-17T15:19:59Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-74a4a7f0a3b54ea29f7c05cf269cdecc.md.
 - 2026-12-17T15:21:00Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-74a4a7f0a3b54ea29f7c05cf269cdecc.md.
 - 2026-12-17T15:22:00Z launcher: no commit for 60 s; 634 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-74a4a7f0a3b54ea29f7c05cf269cdecc.md.
+- Gate ran: GATE GREEN (exit 0). Work done; final message next.
