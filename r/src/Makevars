@@ -1,0 +1,4 @@
+# The C library of capi/. Set RICEMATH_STATS_ROOT to the repository folder.
+RICEMATH_STATS_ROOT ?= ../..
+PKG_CPPFLAGS = -I"$(RICEMATH_STATS_ROOT)/capi/include"
+PKG_LIBS = "$(RICEMATH_STATS_ROOT)/target/release/libricemath_descriptive_stats_capi.a" -lpthread -ldl -lm
