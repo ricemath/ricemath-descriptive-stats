@@ -1,0 +1,262 @@
+with Ada.Containers.Generic_Array_Sort;
+with Ada.Numerics;
+with Ricemath_Descriptive_Stats.Float_Ops;
+with Ricemath_Descriptive_Stats.Sums;
+
+package body Ricemath_Descriptive_Stats.Wilcoxon
+  with
+    SPARK_Mode => Off  --  Floating arithmetic is not modeled by proof tools.
+is
+   use Support;
+   package Ops is new Ricemath_Descriptive_Stats.Float_Ops (Real);
+   package Ops64 is new Ricemath_Descriptive_Stats.Float_Ops (Long_Float);
+   package Sums is new Ricemath_Descriptive_Stats.Sums (Real);
+   use Sums;
+   function Before (A, B : Real) return Boolean
+   is (Ops.Total_Cmp (A, B) < 0);
+   procedure Sort is new
+     Ada.Containers.Generic_Array_Sort (Positive, Real, Vector, Before);
+   function Failed (E : Error) return Outcome
+   is (Fault => E, others => <>);
+   --  erfc(x) in Long_Float: a series below 1/2, else a continued fraction.
+   function Erfc (X : Long_Float) return Long_Float;
+   function Erfc (X : Long_Float) return Long_Float is
+      Root_Pi : constant Long_Float := Ops64.Sqrt (Ada.Numerics.Pi);
+      X2      : constant Long_Float := X * X;
+      Term    : Long_Float := X;
+      Total   : Long_Float := X;
+      T       : Long_Float := X;
+   begin
+      if X < 0.0 then
+         return 2.0 - Erfc (-X);
+      elsif X > 40.0 then
+         return 0.0;
+      elsif X < 0.5 then
+         for N in 0 .. 60 loop
+            Term := Term * (2.0 * X2) / Long_Float (2 * N + 3);
+            Total := Total + Term;
+         end loop;
+         return 1.0 - 2.0 / Root_Pi * Ops64.Exp (-X2) * Total;
+      end if;
+      for K in reverse 1 .. 1_000 loop
+         T := X + (Long_Float (K) / 2.0) / T;
+      end loop;
+      return Ops64.Exp (-X2) / Root_Pi / T;
+   end Erfc;
+   function Normal_Sf (Z : Real) return Real
+   is (0.5 * Real (Erfc (Long_Float (Z * Real (Ops64.Sqrt (2.0) / 2.0)))));
+   --  Count of values of the sorted slice below V (or at most V).
+   function Count_Of
+     (Sorted : Vector; V : Real; Equal : Boolean) return Natural;
+   function Count_Of
+     (Sorted : Vector; V : Real; Equal : Boolean) return Natural
+   is
+      Count : Natural := 0;
+   begin
+      for S of Sorted loop
+         if S < V or else (Equal and then S = V) then
+            Count := Count + 1;
+         end if;
+      end loop;
+      return Count;
+   end Count_Of;
+   --  Average rank (from 1) of V in the sorted slice.
+   function Sorted_Rank (Sorted : Vector; V : Real) return Real
+   is ((Real (Count_Of (Sorted, V, False))
+        + Real (Count_Of (Sorted, V, True))
+        + 1.0)
+       * 0.5);
+   --  Tie sum of t^3 - t over the groups of equal sorted values.
+   function Tie_Sum (Sorted : Vector) return Real;
+   function Tie_Sum (Sorted : Vector) return Real is
+      Total : Sum;
+      T     : Real := 0.0;
+   begin
+      for I in Sorted'Range loop
+         if I > Sorted'First and then Sorted (I - 1) >= Sorted (I) then
+            T := T + 1.0;
+         else
+            Add (Total, T * T * T - T);
+            T := 1.0;
+         end if;
+      end loop;
+      Add (Total, T * T * T - T);
+      return Value (Total);
+   end Tie_Sum;
+   --  P(T <= Limit), or by symmetry 1 - P(T <= Rank_Sum - Limit - 1).
+   function Cdf (Limit, Rank_Sum, Total : Real; Freq : Vector) return Real;
+   function Cdf (Limit, Rank_Sum, Total : Real; Freq : Vector) return Real is
+      Complement : constant Boolean := Limit > Rank_Sum * 0.5;
+      Cutoff     : constant Real :=
+        (if Complement then Rank_Sum - Limit - 1.0 else Limit);
+      S          : Sum;
+      K          : Real := 0.0;
+   begin
+      for F of Freq loop
+         exit when K > Cutoff;
+         Add (S, F);
+         K := K + 1.0;
+      end loop;
+      return
+        (if Complement then 1.0 - Value (S) / Total else Value (S) / Total);
+   end Cdf;
+   function Exact_P
+     (Stat : Real; R : Natural; Alt : Alternative; Freq : in out Vector)
+      return Real;
+   function Exact_P
+     (Stat : Real; R : Natural; Alt : Alternative; Freq : in out Vector)
+      return Real
+   is
+      F     : constant Positive := Freq'First;
+      Total : Real := 1.0;
+   begin
+      Freq := [others => 0.0];
+      Freq (F) := 1.0;
+      for I in 1 .. R loop
+         for K in reverse F + I .. Freq'Last loop
+            Freq (K) := Freq (K) + Freq (K - I);
+         end loop;
+         Total := Total * 2.0;
+      end loop;
+      declare
+         Count  : constant Real := Real (R);
+         Sum_R  : constant Real := Count * (Count + 1.0) * 0.5;
+         Low_P  : constant Real := Cdf (Stat, Sum_R, Total, Freq);
+         High_P : constant Real := Cdf (Sum_R - Stat, Sum_R, Total, Freq);
+      begin
+         return
+           (case Alt is
+              when Less      => Low_P,
+              when Greater   => High_P,
+              when Two_Sided => Ops.Min (2.0 * Ops.Min (Low_P, High_P), 1.0));
+      end;
+   end Exact_P;
+   procedure Approximate
+     (Stat, R, N0, Ties : Real;
+      Alt               : Alternative;
+      Continuity        : Boolean;
+      P                 : out Real;
+      Good              : out Boolean);
+   procedure Approximate
+     (Stat, R, N0, Ties : Real;
+      Alt               : Alternative;
+      Continuity        : Boolean;
+      P                 : out Real;
+      Good              : out Boolean)
+   is
+      Mean     : constant Real := (R * (R + 1.0) - N0 * (N0 + 1.0)) / 4.0;
+      Variance : constant Real :=
+        (R * (R + 1.0) * (2.0 * R + 1.0) - N0 * (N0 + 1.0) * (2.0 * N0 + 1.0))
+        / 24.0
+        - Ties / 48.0;
+   begin
+      P := 0.0;
+      Good := Variance > 0.0;
+      if Good then
+         declare
+            Sigma : constant Real := Ops.Sqrt (Variance);
+            C     : constant Real := (if Continuity then 0.5 else 0.0);
+            Diff  : constant Real := Stat - Mean;
+         begin
+            P :=
+              (case Alt is
+                 when Less      => Normal_Sf (-(Diff + C) / Sigma),
+                 when Greater   => Normal_Sf ((Diff - C) / Sigma),
+                 when Two_Sided =>
+                   Ops.Min (2.0 * Normal_Sf ((abs Diff - C) / Sigma), 1.0));
+         end;
+      end if;
+   end Approximate;
+   function Wilcoxon
+     (Data       : Vector;
+      Zero       : Zero_Method;
+      Alt        : Alternative;
+      How        : Method;
+      Continuity : Boolean;
+      Scratch    : in out Vector) return Outcome
+   is
+      E     : constant Error := Check_Data (Data, 1);
+      Zeros : constant Natural :=
+        Count_Of (Data, 0.0, True) - Count_Of (Data, 0.0, False);
+      R     : constant Natural :=
+        (if Zero = Wilcox then Data'Length - Zeros else Data'Length);
+      Need  : constant Long_Long_Integer :=
+        (if How = Exact
+         then Long_Long_Integer (R) * (Long_Long_Integer (R) + 1) / 4 + 1
+         else Long_Long_Integer (R));
+      F     : constant Positive := Scratch'First;
+      Slot  : Natural := 0;
+      Pos   : Sum;
+      P     : Real;
+      Good  : Boolean := True;
+   begin
+      if E.Kind /= Ok then
+         return Failed (E);
+      elsif Scratch'Length < Data'Length
+        or else Long_Long_Integer (Scratch'Length) < Need
+      then
+         return Failed (Invalid ("scratch", "is too short"));
+      elsif R = 0 then
+         return Failed (No_Value_Error ("no nonzero differences"));
+      end if;
+      declare
+         Ranks : Vector renames Scratch (F .. F + (R - 1));
+      begin
+         for V of Data loop
+            if Zero /= Wilcox or else V /= 0.0 then
+               Ranks (F + Slot) := abs V;
+               Slot := Slot + 1;
+            end if;
+         end loop;
+         Sort (Ranks);
+         if How = Exact
+           and then (R >= Real'Machine_Mantissa
+                     or else Ranks (F) = 0.0
+                     or else (for some I in F + 1 .. F + (R - 1) =>
+                                Ranks (I - 1) = Ranks (I)))
+         then
+            return
+              Failed
+                (Invalid
+                   ("method",
+                    "exact requires distinct nonzero ranks"
+                    & " and an exact count"));
+         end if;
+         for V of Data loop
+            if V > 0.0 then
+               Add (Pos, Sorted_Rank (Ranks, abs V));
+            elsif V = 0.0 and then Zero = Zsplit then
+               Add (Pos, Sorted_Rank (Ranks, 0.0) * 0.5);
+            end if;
+         end loop;
+         declare
+            Stat : constant Real := Value (Pos);
+         begin
+            if How = Exact then
+               P :=
+                 Exact_P
+                   (Stat, R, Alt, Scratch (F .. F + (Natural (Need) - 1)));
+            else
+               Approximate
+                 (Stat,
+                  Real (R),
+                  (if Zero = Pratt then Real (Zeros) else 0.0),
+                  Tie_Sum
+                    (if Zero = Pratt
+                     then Ranks (F + Zeros .. F + (R - 1))
+                     else Ranks),
+                  Alt,
+                  Continuity,
+                  P,
+                  Good);
+               if not Good then
+                  return Failed (No_Value_Error ("normal variance is zero"));
+               end if;
+            end if;
+            return
+              (Fault => (Kind => Ok),
+               Value => (Statistic => Stat, P_Value => P));
+         end;
+      end;
+   end Wilcoxon;
+end Ricemath_Descriptive_Stats.Wilcoxon;

@@ -4,14 +4,18 @@ with AUnit.Run;
 with AUnit.Simple_Test_Cases;
 with AUnit.Test_Suites;
 with Ada.Command_Line;
+with Ada.Containers;
 with Ada.Text_IO;
 with Ada.Strings.Fixed;
+with Fixture_Reader;
+with Check_Helpers;
 with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
 
 procedure Run_Tests is
    use AUnit.Assertions;
+   use AUnit.Simple_Test_Cases;
 
-   --  Reads the version line of Cargo.toml (the gate runs in the repository root).
+   --  Reads the version line of Cargo.toml (run from the root).
    function Cargo_Version return String is
       File : Ada.Text_IO.File_Type;
    begin
@@ -36,8 +40,6 @@ procedure Run_Tests is
    function Name (T : Version_Case) return AUnit.Message_String
    is (AUnit.Format ("Version equals Cargo.toml"));
    overriding
-   procedure Run_Test (T : in out Version_Case);
-   overriding
    procedure Run_Test (T : in out Version_Case) is
       pragma Unreferenced (T);
    begin
@@ -48,8 +50,6 @@ procedure Run_Tests is
    overriding
    function Name (T : Error_Case) return AUnit.Message_String
    is (AUnit.Format ("Error texts equal the Rust Display texts"));
-   overriding
-   procedure Run_Test (T : in out Error_Case);
    overriding
    procedure Run_Test (T : in out Error_Case) is
       pragma Unreferenced (T);
@@ -77,8 +77,6 @@ procedure Run_Tests is
    function Name (T : Result_Case) return AUnit.Message_String
    is (AUnit.Format ("Test_Result holds its values for Float and Long_Float"));
    overriding
-   procedure Run_Test (T : in out Result_Case);
-   overriding
    procedure Run_Test (T : in out Result_Case) is
       pragma Unreferenced (T);
       F : constant Float_Types.Test_Result :=
@@ -96,8 +94,6 @@ procedure Run_Tests is
    overriding
    function Name (T : Constant_Case) return AUnit.Message_String
    is (AUnit.Format ("Constants equal Rust for Float and Long_Float"));
-   overriding
-   procedure Run_Test (T : in out Constant_Case);
    overriding
    procedure Run_Test (T : in out Constant_Case) is
       pragma Unreferenced (T);
@@ -138,15 +134,84 @@ procedure Run_Tests is
       Assert (Count = 3, "all generated constants checked");
    end Run_Test;
 
+   type Reader_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
+   overriding
+   function Name (T : Reader_Case) return AUnit.Message_String
+   is (AUnit.Format ("Reader gives the row counts of the Go reader"));
+   overriding
+   procedure Run_Test (T : in out Reader_Case) is
+      pragma Unreferenced (T);
+      use type Ada.Containers.Count_Type;
+
+      procedure Check (Name : String; Rows : Ada.Containers.Count_Type) is
+         R : constant Fixture_Reader.Read_Result :=
+           Fixture_Reader.Read ("tests/fixtures/" & Name);
+         use type Fixture_Reader.Read_Status;
+      begin
+         Assert (R.Status = Fixture_Reader.Read_Ok, Name & ": read failed");
+         Assert (R.Data.Rows.Length = Rows, Name & ": row count");
+      end Check;
+   begin
+      Check ("buffers.tsv", 36);
+      Check ("samples.tsv", 1_320);
+      Check ("values.tsv", 3_077);
+      Check ("values_f32.tsv", 3_066);
+   end Run_Test;
+
+   type Bad_Row_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
+   overriding
+   function Name (T : Bad_Row_Case) return AUnit.Message_String
+   is (AUnit.Format ("A bad row gives an error that names the line"));
+   overriding
+   procedure Run_Test (T : in out Bad_Row_Case) is
+      pragma Unreferenced (T);
+      use type Fixture_Reader.Read_Status;
+      Path : constant String := "target/ada/bad_row.tsv";
+      File : Ada.Text_IO.File_Type;
+   begin
+      Ada.Text_IO.Create (File, Ada.Text_IO.Out_File, Path);
+      Ada.Text_IO.Put_Line (File, "# comment");
+      Ada.Text_IO.Put_Line (File, "a" & ASCII.HT & "b");
+      Ada.Text_IO.Put_Line (File, "1" & ASCII.HT & "2");
+      Ada.Text_IO.Put_Line (File, "3");
+      Ada.Text_IO.Close (File);
+      declare
+         R : constant Fixture_Reader.Read_Result := Fixture_Reader.Read (Path);
+      begin
+         Assert (R.Status = Fixture_Reader.Read_Failed, "bad row accepted");
+         Assert (R.Line = 4, "error names line 4");
+      end;
+      Assert (Fixture_Reader.Parse ("-").Present = False, "dash is absent");
+      Assert (Fixture_Reader.Parse ("-inf").Value < 0.0, "-inf");
+      Assert
+        (Fixture_Reader.Parse ("nan").Value
+         /= Fixture_Reader.Parse ("nan").Value,
+         "nan");
+      Assert (not Fixture_Reader.Parse ("x").Valid, "bad number");
+   end Run_Test;
+
+   type Float_Case is new AUnit.Simple_Test_Cases.Test_Case with null record;
+   overriding
+   function Name (T : Float_Case) return AUnit.Message_String
+   is (AUnit.Format ("Float helpers agree with the Go helpers"));
+   overriding
+   procedure Run_Test (T : in out Float_Case) is
+      pragma Unreferenced (T);
+   begin
+      Check_Helpers;
+   end Run_Test;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Version_Case));
-      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Error_Case));
-      S.Add_Test (AUnit.Simple_Test_Cases.Test_Case_Access'(new Result_Case));
-      S.Add_Test
-        (AUnit.Simple_Test_Cases.Test_Case_Access'(new Constant_Case));
+      S.Add_Test (Test_Case_Access'(new Version_Case));
+      S.Add_Test (Test_Case_Access'(new Error_Case));
+      S.Add_Test (Test_Case_Access'(new Result_Case));
+      S.Add_Test (Test_Case_Access'(new Constant_Case));
+      S.Add_Test (Test_Case_Access'(new Reader_Case));
+      S.Add_Test (Test_Case_Access'(new Bad_Row_Case));
+      S.Add_Test (Test_Case_Access'(new Float_Case));
       return S;
    end Suite;
 

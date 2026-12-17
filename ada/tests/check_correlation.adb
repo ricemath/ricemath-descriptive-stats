@@ -1,0 +1,276 @@
+--  Given correlation fixtures, replay every row in both IEEE precisions.
+with Ada.Text_IO;
+with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
+with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Fixture_Reader; use Fixture_Reader;
+with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
+with Ricemath_Descriptive_Stats.Correlation;
+
+procedure Check_Correlation with SPARK_Mode => Off is  --  Test arithmetic and file input.
+   generic
+      type Real is digits <>;
+   procedure Check (Suffix : String);
+   procedure Check (Suffix : String) is
+      package C is new Ricemath_Descriptive_Stats.Correlation (Real);
+      use C;
+      Names : constant array (1 .. 6) of Unbounded_String :=
+        [To_Unbounded_String ("pearson"), To_Unbounded_String ("spearman"),
+         To_Unbounded_String ("kendall_tau_b"), To_Unbounded_String ("kendall_tau_b_merge"),
+         To_Unbounded_String ("pearson_test"), To_Unbounded_String ("spearman_test")];
+      Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
+      Samples : constant Read_Result := Read ("tests/fixtures/samples.tsv");
+      function Sample (Name : String) return Vector is
+         Buffer : Vector (1 .. Natural (Samples.Data.Rows.Length));
+         N : Natural := 0;
+      begin
+         for Row of Samples.Data.Rows loop
+            if To_String (Row (1)) = Name then
+               N := N + 1; Buffer (N) := Real (Parse (To_String (Row (3))).Value);
+            end if;
+         end loop;
+         return Buffer (1 .. N);
+      end Sample;
+      function Numbers (Text : String) return Vector is
+         Fields : constant Field_Vectors.Vector := Split
+           (Ada.Strings.Fixed.Translate (Text, Ada.Strings.Maps.To_Mapping (",", "" & ASCII.HT)));
+      begin
+         if Text = "-" or Text = "" then return [1 .. 0 => 0.0]; end if;
+         return Result : Vector (1 .. Natural (Fields.Length)) do
+            for I in Result'Range loop Result (I) := Real (Parse (To_String (Fields (I))).Value); end loop;
+         end return;
+      end Numbers;
+      function Call (F : String; X, Y : Vector; Room : Natural;
+                     Alt : Alternative := Two_Sided) return Result is
+         --  Every nonempty workspace ends at the last index, with a head guard.
+         A : constant Vector (Positive'Last - Natural'Max (1, X'Length) + 1 ..
+           Positive'Last - (if X'Length = 0 then 1 else 0)) := X;
+         B : constant Vector (11 .. 10 + Y'Length) := Y;
+         Upper : constant Positive := Positive'Last - (if Room = 0 then 1 else 0);
+         Scratch : Vector (Upper - Room .. Upper) := [others => 42.0];
+         R : constant Result :=
+           (if F = "pearson" then Pearson (A, B)
+            elsif F = "spearman" then Spearman (A, B, Scratch (Scratch'First + 1 .. Scratch'Last))
+            elsif F = "kendall_tau_b" then Kendall_Tau_B (A, B)
+            elsif F = "kendall_tau_b_merge" then Kendall_Tau_B_Merge
+              (A, B, Scratch (Scratch'First + 1 .. Scratch'Last))
+            elsif F = "pearson_test" then Pearson_Test (A, B, Alt)
+            else Spearman_Test (A, B, Alt, Scratch (Scratch'First + 1 .. Scratch'Last)));
+      begin
+         pragma Assert (Scratch (Scratch'First) = 42.0);
+         return R;
+      end Call;
+      procedure Error_Is (R : Result; Want : String) is
+      begin
+         pragma Assert ((if Want = "-" then R.Fault.Kind = Ok
+           elsif Want = "NoValue" then R.Fault.Kind = No_Value
+           else R.Fault.Kind = Invalid_Input and then
+             (Want = Image (R.Fault.Name) or Want = "InvalidInput:" & Image (R.Fault.Name))));
+      end Error_Is;
+      --  All fixture formats use the same stream, dispatch, and error checks.
+      procedure Replay (Format : Positive; Expected : Natural) is
+         File : Ada.Text_IO.File_Type;
+         Count : Natural := 0;
+         Path : constant String := (case Format is
+           when 1 => "tests/fixtures/values" & Suffix & ".tsv",
+           when 2 => "tests/data/correlation_tests" & Suffix & ".tsv",
+           when 3 => "tests/data/kendall_merge" & Suffix & ".tsv",
+           when others => "tests/fixtures/buffers.tsv");
+         procedure Check_Row (Row : Field_Vectors.Vector) is
+            function S (I : Positive) return String is (To_String (Row (I)));
+            function V (I : Positive) return Long_Float is (Parse (S (I)).Value);
+            F : constant String := S (1);
+            Variant : constant String := S (2);
+            Plus : constant Natural := Ada.Strings.Fixed.Index (Variant, "+");
+            Slash : constant Natural := Ada.Strings.Fixed.Index (Variant, "/");
+            X : constant Vector := (case Format is
+              when 1 => Sample (Variant (Variant'First .. Plus - 1)),
+              when 4 => Sample (S (2)), when others => Numbers (S (if Format = 2 then 3 else 2)));
+            Y : constant Vector := (case Format is
+              when 1 => Sample (Variant (Plus + 1 .. Slash - 1)),
+              when 4 => Sample (S (3)), when others => Numbers (S (if Format = 2 then 4 else 3)));
+            Room : constant Natural := (if Format = 1 then 3 * X'Length
+              else Natural'Value (S (if Format = 3 then 4 else 5)));
+            Alt : constant Alternative := (if Format /= 2 then Two_Sided
+              elsif S (2) = "less" then Less elsif S (2) = "greater" then Greater else Two_Sided);
+            R : constant Result := Call (F, X, Y, Room, Alt);
+            E : constant Positive := (if Format = 1 then 8 elsif Format = 3 then 5 else 6);
+            Scale : constant Positive := (if Format = 1 then 11 else 7);
+         begin
+            Count := Count + 1; Error_Is (R, S (E));
+            if R.Fault.Kind = Ok then
+               if Format = 1 or Format = 3 then
+                  pragma Assert (Replay_Value (Long_Float (R.Statistic),
+                    V (E + 1), V (Scale), V (Scale + 1), Eps, Parse (S (Scale + 2))));
+               elsif Format = 2 then
+                  pragma Assert (Within (Long_Float (R.P_Value), Long_Float (Real (V (8))), V (9), V (10), Eps));
+                  pragma Assert (abs (Long_Float (R.P_Value) - V (11))
+                    <= 1.0E-6 * (1.0 + V (9)) + V (10) * Eps * V (9));
+                  pragma Assert (Within (Long_Float (R.Statistic), V (7), 1.0, 64.0, Eps));
+               end if;
+            end if;
+         end Check_Row;
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+         while not Ada.Text_IO.End_Of_File (File) loop
+            declare
+               Line : constant String := Ada.Text_IO.Get_Line (File);
+               Row : constant Field_Vectors.Vector := Split (Line);
+               F : constant String := To_String (Row (1));
+            begin
+               if Line'Length > 0 and then Line (Line'First) /= '#'
+                 and then (for some Name of Names => F = To_String (Name))
+               then Check_Row (Row); end if;
+            end;
+         end loop;
+         Ada.Text_IO.Close (File); pragma Assert (Count = Expected);
+      end Replay;
+      procedure Near (A, B : Real; K : Real := 64.0) is
+      begin
+         pragma Assert (abs (A - B) <= K * Real'Model_Epsilon);
+      end Near;
+      procedure Tail_Properties (F : String; X, V : Vector) is
+         L : constant Result := Call (F, X, V, 18, Less);
+         G : constant Result := Call (F, X, V, 18, Greater);
+         T : constant Result := Call (F, X, V, 18);
+         Negated : Vector (V'Range);
+      begin
+         Near (L.P_Value + G.P_Value, 1.0);
+         Near (T.P_Value, 2.0 * Real'Min (L.P_Value, G.P_Value));
+         for A in Alternative loop
+            declare
+               P : constant Result := Call (F, X, V, 18, A);
+               S : constant Result := Call (F, V, X, 18, A);
+            begin
+               Error_Is (P, "-"); Error_Is (S, "-");
+               Near (P.P_Value, S.P_Value); Near (P.Statistic, S.Statistic);
+               pragma Assert (P.Statistic = Call (F (F'First .. F'Last - 5), X, V, 18).Statistic);
+               pragma Assert (P.P_Value >= 0.0 and P.P_Value <= 1.0);
+            end;
+         end loop;
+         for I in V'Range loop Negated (I) := -V (I); end loop;
+         Near (G.P_Value, Call (F, X, Negated, 18, Less).P_Value);
+      end Tail_Properties;
+      --  Given paired samples, transformations and all tails retain Rust properties.
+      procedure Properties is
+         X : constant Vector := [1.0, 4.0, 2.5, 8.0, 5.0, 3.0];
+         Y : constant Vector := [2.0, 3.5, 1.0, 9.0, 4.0, 4.0];
+         type Cases is array (Positive range <>) of Vector (1 .. 6);
+         Samples : constant Cases := [Y, X, [-1.0, -4.0, -2.5, -8.0, -5.0, -3.0],
+                                      [1.0, -1.0, 0.0, 0.0, -1.0, 1.0]];
+         Perm : constant array (1 .. 6) of Positive := [4, 1, 6, 2, 5, 3];
+         PX : constant Vector := [for I of Perm => X (I)];
+         PY : constant Vector := [for I of Perm => Y (I)];
+         Shifted : constant Vector := [for V of Y => 3.0 * V + 7.0];
+         Negative : constant Vector := [for V of Y => -2.0 * V];
+         Perfect : constant Vector := [for V of X => 2.0 * V + 1.0];
+      begin
+         for Name of Names loop
+            declare
+               F : constant String := To_String (Name);
+               R : constant Result := Call (F, X, Y, 18);
+               K : constant Real := (if F = "pearson" or F = "pearson_test" then 2.0 else 0.0);
+               Test : constant Boolean := Ada.Strings.Fixed.Index (F, "_test") > 0;
+            begin
+               Error_Is (R, "-"); pragma Assert (abs (R.Statistic) <= 1.0);
+               Near (R.Statistic, Call (F, Y, X, 18).Statistic, K);
+               Near (R.Statistic, Call (F, PX, PY, 18).Statistic, K);
+               Near (R.Statistic, Call (F, X, Shifted, 18).Statistic, 4.0);
+               Near (R.Statistic, -Call (F, X, Negative, 18).Statistic, 4.0);
+               Near (Call (F, X, Perfect, 18).Statistic, 1.0, 2.0 * K);
+               for Swap in Boolean loop
+                  declare
+                     Constant_Data : constant Vector (1 .. 6) := [others => 1.0];
+                     E : constant Result := (if Swap then Call (F, Constant_Data, X, 18)
+                                             else Call (F, X, Constant_Data, 18));
+                  begin
+                     Error_Is (E, "NoValue");
+                     pragma Assert (Display (E.Fault) = "no value: " &
+                       (if Ada.Strings.Fixed.Index (F, "kendall") = 1
+                        then "all pairs tied in an input" else "zero variance"));
+                  end;
+               end loop;
+               if Test then
+                  for V of Samples loop Tail_Properties (F, X, V); end loop;
+               end if;
+            end;
+         end loop;
+         for N in 2 .. 12 loop
+            declare
+               A, B : Vector (1 .. N);
+            begin
+               for I in A'Range loop A (I) := Real (I - 1); B (I) := 2.0 * A (I) + 1.0; end loop;
+               for F of Names (2 .. 4) loop
+                  pragma Assert (Call (To_String (F), A, B, 3 * N).Statistic = 1.0);
+                  for V of B loop V := -V; end loop;
+                  pragma Assert (Call (To_String (F), A, B, 3 * N).Statistic = -1.0);
+                  for V of B loop V := -V; end loop;
+               end loop;
+            end;
+         end loop;
+      end Properties;
+      --  Given invalid arguments, checks return the Rust error text in order.
+      procedure Validation is
+         X : constant Vector := [1.0, 2.0, 3.0];
+         Bad : constant Vector := Numbers ("nan,inf,-inf");
+         type Results is array (Positive range <>) of Result;
+      begin
+         for Name of Names loop
+            declare
+               F : constant String := To_String (Name);
+               Got : constant Results := [Call (F, Bad, X (1 .. 2), 0),
+                 Call (F, X, Bad (1 .. 2), 0), Call (F, X, Bad, 0),
+                 Call (F, X (1 .. 1), X (1 .. 1), 0)];
+               Finite : constant String := ": every value must be finite (no NaN, no infinity)";
+            begin
+               pragma Assert (Display (Got (1).Fault) = "invalid input x" & Finite);
+               pragma Assert (Display (Got (2).Fault) = "invalid input y: must have the same length as x");
+               pragma Assert (Display (Got (3).Fault) = "invalid input y" & Finite);
+               Error_Is (Got (4), "x");
+               if F = "spearman" or F = "spearman_test" or F = "kendall_tau_b_merge" then
+                  pragma Assert (Display (Call (F, X, X, 8).Fault) = "invalid input scratch: is too short");
+               end if;
+            end;
+         end loop;
+      end Validation;
+      --  Given ties and permutations, merge counting equals pair counting exactly.
+      procedure Merge_Properties is
+         type Word is mod 2 ** 32;
+         Seed : Word := 17;
+         Sizes : constant array (1 .. 11) of Positive := [2, 3, 7, 16, 31, 64, 127, 256, 511, 1000, 2000];
+      begin
+         for N of Sizes loop
+            declare
+               X, Y : Vector (1 .. N);
+               Scratch : Vector (3 .. 3 * N + 3) := [others => Real'Last];
+               R, Expected : Result;
+            begin
+               for V of X loop Seed := Seed * 1_664_525 + 1_013_904_223; V := Real (Seed mod 37); end loop;
+               for V of Y loop Seed := Seed * 1_664_525 + 1_013_904_223; V := Real (Seed mod 37); end loop;
+               Expected := Kendall_Tau_B (X, Y); R := Kendall_Tau_B_Merge (X, Y, Scratch);
+               Error_Is (R, "-"); pragma Assert (R.Statistic = Expected.Statistic);
+               pragma Assert (Kendall_Tau_B_Merge (X => Y, Y => X, Scratch => Scratch).Statistic = R.Statistic);
+               for V of Y loop V := -V; end loop;
+               pragma Assert (Kendall_Tau_B_Merge (X, Y, Scratch).Statistic = -R.Statistic);
+               pragma Assert (Scratch (Scratch'Last) = Real'Last);
+            end;
+         end loop;
+         if Real'Machine_Mantissa = 24 then
+            declare
+               X : constant Vector (1 .. 5794) := [others => 1.0];
+            begin
+               Error_Is (Call ("kendall_tau_b", X, X, 0), "x");
+               Error_Is (Call ("kendall_tau_b_merge", X, X, 0), "x");
+            end;
+         end if;
+      end Merge_Properties;
+   begin
+      Replay (1, 30); Replay (2, 55); Replay (3, 24); Replay (4, 6);
+      Properties; Validation; Merge_Properties;
+   end Check;
+   procedure Check64 is new Check (Long_Float);
+   procedure Check32 is new Check (Float);
+begin
+   Check64 (""); Check32 ("_f32");
+   Ada.Text_IO.Put_Line ("Ada correlation checks passed");
+end Check_Correlation;
