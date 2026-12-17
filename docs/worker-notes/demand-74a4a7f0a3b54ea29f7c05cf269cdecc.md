@@ -2,3 +2,4 @@
 - Plan: read AGENTS.md 1.2 and PROVENANCE.md, make minimal edits, run tools/gate.sh.
 - 2026-12-17T15:12:56Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-74a4a7f0a3b54ea29f7c05cf269cdecc.md.
 - 2026-12-17T15:13:57Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-74a4a7f0a3b54ea29f7c05cf269cdecc.md.
+- 2026-12-17T15:14:57Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: AGENTS.md, PROVENANCE.md, docs/worker-notes/demand-74a4a7f0a3b54ea29f7c05cf269cdecc.md.
