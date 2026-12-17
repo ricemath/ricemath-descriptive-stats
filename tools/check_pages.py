@@ -12,7 +12,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Rust", "README.md"), ("Go", "go/README.md"), ("Python", "python/README.md"),
         ("JavaScript and TypeScript", "wasm/js/README.md"),
         ("C", "docs/c-api.md"),
-        ("R (under construction)", "docs/pages/under-construction.md#r"),
+        ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
         ("Java (under construction)", "docs/pages/under-construction.md#java"),
         ("Ada", "docs/ada.md"),
@@ -177,7 +177,7 @@ def main() -> None:
     canonical = {normalize(n): plain(bodies.get(normalize(n), [""])[0]) for n in public_names(ROOT)}
     faults = check_page("docs/pages/functions.md", text, canonical, reference=True)
     paths = {
-        ROOT / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")
+        ROOT / p for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
     }
     paths.update((ROOT / "docs").glob("*.md"))
     paths.update((ROOT / "docs/pages").glob("*.md"))
