@@ -29,8 +29,8 @@ func Wilcoxon[T Float](data []T, zero ZeroMethod, alternative Alternative, metho
 	if err != nil {
 		return TestResult[T]{}, err
 	}
-	if err := checkLen("scratch", len(scratch), needed); err != nil {
-		return TestResult[T]{}, err
+	if short := checkLen("scratch", len(scratch), needed); short != nil {
+		return TestResult[T]{}, short
 	}
 	if r == 0 {
 		return TestResult[T]{}, noValue("no nonzero differences")

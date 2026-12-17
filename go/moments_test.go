@@ -117,7 +117,7 @@ func momentProperties[T Float](t *testing.T) {
 	}
 }
 
-func momentClose[T Float](t *testing.T, got T, err error, want T, k T) {
+func momentClose[T Float](t *testing.T, got T, err error, want, k T) {
 	t.Helper()
 	if err != nil {
 		t.Fatal(err)

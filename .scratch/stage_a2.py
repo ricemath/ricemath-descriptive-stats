@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, ".scratch")
 import stage_a
+
 from examples import EX
 
 RUNNER = Path(".scratch/runner")
