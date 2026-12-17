@@ -1,0 +1,18 @@
+name = "ricemath_stats"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+description = "Descriptive statistics for Fortran, through the C library of Ricemath"
+
+[library]
+source-dir = "src"
+
+[build]
+auto-executables = false
+auto-tests = false
+link = ["ricemath_descriptive_stats_capi"]
+
+[[test]]
+name = "test_replay"
+source-dir = "test"
+main = "test_replay.f90"
