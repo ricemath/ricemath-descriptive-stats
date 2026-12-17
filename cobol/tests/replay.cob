@@ -276,7 +276,9 @@
                PERFORM PARSE-NUM
                COMPUTE TOL = TOL * (PARSE-OUT * EPS)
                COMPUTE DIFF = FUNCTION ABS(RES - EXPECT)
-               IF RC = RM-STATS-OK AND DIFF <= TOL
+*> A scale beyond the double range (the text is inf) allows any finite difference.
+               IF RC = RM-STATS-OK AND (DIFF <= TOL
+                   OR F(11)(1:3) = "inf")
                    MOVE 1 TO OK
                END-IF
            ELSE
