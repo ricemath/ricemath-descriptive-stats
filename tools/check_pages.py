@@ -178,7 +178,7 @@ def main() -> None:
     faults = check_page("docs/pages/functions.md", text, canonical, reference=True)
     paths = {
         ROOT / p
-        for p in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
+        for p in "README.md python/README.md wasm/js/README.md go/README.md r/README.md".split()
     }
     paths.update((ROOT / "docs").glob("*.md"))
     paths.update((ROOT / "docs/pages").glob("*.md"))
