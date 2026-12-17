@@ -5,8 +5,8 @@ use warnings;
 use ExtUtils::MakeMaker;
 
 WriteMakefile(
-    NAME             => q{Math::RiceMath::Stats},
-    VERSION_FROM     => q{lib/Math/RiceMath/Stats.pm},
+    NAME             => 'Math::RiceMath::Stats',
+    VERSION_FROM     => 'lib/Math/RiceMath/Stats.pm',
     ABSTRACT_FROM    => q{lib/Math/RiceMath/Stats.pm},
     AUTHOR           => 'Kevin J. Rice <info@ricemath.com>',
     MIN_PERL_VERSION => q{5.020},
