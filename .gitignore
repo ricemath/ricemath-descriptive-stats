@@ -7,6 +7,8 @@ __pycache__/
 .DS_Store
 *.swp
 .codegraph/
+# Local scratch work; never committed.
+/.scratch/
 # Built and copied by wasm/build-npm.sh; never committed.
 /wasm/js/stats.wasm
 /wasm/js/LICENSE-MIT

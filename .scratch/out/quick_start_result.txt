@@ -1,4 +1,0 @@
-mean = 2.5
-variance = 1.6666666666666667
-median = 2.5
-upper quartile = 3.25
