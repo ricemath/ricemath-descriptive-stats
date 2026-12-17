@@ -1,4 +1,4 @@
-      * RmStatsErrorDetail (208 bytes). Pass it BY REFERENCE as the last argument.
+*> RmStatsErrorDetail (208 bytes). Pass it BY REFERENCE as the last argument.
        01 RM-ERROR-DETAIL.
           05 RM-DETAIL-CODE           BINARY-LONG.
           05 RM-DETAIL-SET            BINARY-LONG UNSIGNED.

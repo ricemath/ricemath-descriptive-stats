@@ -1,5 +1,5 @@
-      * Replays tests/fixtures/values.tsv for the functions of the binding, then checks
-      * rejected input and calls the other functions. Argument 1: the fixture folder.
+*> Replays tests/fixtures/values.tsv for the functions of the binding, then checks
+*> rejected input and calls the other functions. Argument 1: the fixture folder.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REPLAY.
        ENVIRONMENT DIVISION.
@@ -130,7 +130,7 @@
            END-PERFORM
            CLOSE TSV.
 
-      * NAME-1 or NAME-2 into X-TBL or Y-TBL; the sample "empty" has no values.
+*> NAME-1 or NAME-2 into X-TBL or Y-TBL; the sample "empty" has no values.
        GET-X.
            MOVE 0 TO FOUND-1 X-LEN
            IF NAME-1 = "empty"

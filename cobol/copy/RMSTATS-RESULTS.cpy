@@ -1,4 +1,4 @@
-      * RmStatsTestResult, RmStatsInterval and their single-precision twins.
+*> RmStatsTestResult, RmStatsInterval and their single-precision twins.
        01 RM-TEST-RESULT.
           05 RM-STATISTIC             COMP-2.
           05 RM-P-VALUE               COMP-2.
