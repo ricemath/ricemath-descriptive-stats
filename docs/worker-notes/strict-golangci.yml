@@ -1,0 +1,13 @@
+version: "2"
+linters:
+  default: none
+  enable: [govet, gocritic]
+  settings:
+    govet:
+      enable-all: true
+      disable: [fieldalignment]
+    gocritic:
+      enabled-tags: [diagnostic, style, performance]
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
