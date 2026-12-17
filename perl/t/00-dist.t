@@ -39,7 +39,7 @@ for my $file (@listed) {
 my $has_platypus = eval { require FFI::Platypus; 1 };
 SKIP: {
     skip 'FFI::Platypus is not installed', 2 if !$has_platypus;
-    ok( lives { require Math::RiceMath::Stats; }, q{Module loads} );
+    ok( lives { require Math::RiceMath::Stats; },            q{Module loads} );
     ok( version::is_strict($Math::RiceMath::Stats::VERSION), 'Strict CPAN version' );
 }
 my $cargo_path = File::Spec->catfile( $dist, q{..}, q{Cargo.toml} );
@@ -48,6 +48,7 @@ if ( -f $cargo_path ) {
     my ($version) = map {/^version \s* = \s* " ([^"]+) " /xms} <$cargo>;
     close $cargo or croak "Cannot close $cargo_path: $!";
     ok( defined $version, q{Cargo package has a version} );
+
     # Read the version from the module text so this check needs no FFI::Platypus.
     my $pm_path = File::Spec->catfile( $dist, qw(lib Math RiceMath Stats.pm) );
     open my $pm, q{<}, $pm_path or croak "Cannot open $pm_path: $!";

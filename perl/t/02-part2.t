@@ -6,6 +6,7 @@ use Carp qw(croak);
 use Test2::V0;
 use File::Spec;
 use FindBin qw($RealBin);
+
 # Without FFI::Platypus the module cannot load, so the file skips before it is required.
 plan skip_all => 'FFI::Platypus is not installed' if !eval { require FFI::Platypus; 1 };
 require Math::RiceMath::Stats;
