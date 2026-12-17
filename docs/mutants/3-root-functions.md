@@ -97,6 +97,9 @@ src/fisher.rs, src/mann_whitney.rs and src/wilcoxon.rs.
 Run the command above with `--re` or `--shard` over the 1236 untested mutants (the rest of
 src/correlation.rs and the other eight modules), and give each missed mutant a reason or a killing test.
 
+Note: the `mutants.out/` folders named below are local run output. Git does not track them; the
+tables and reasons in this document are the kept record.
+
 ## Run of src/moments.rs and src/location.rs (finding F6, D7.8)
 
 Output: `docs/sources/mutants-moments-location/mutants.out/outcomes.json` (made by the keeper, commit 24cd3111).
