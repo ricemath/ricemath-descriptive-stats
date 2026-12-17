@@ -9,5 +9,5 @@ repo_root <- function() {
 
 read_tsv <- function(name) {
   utils::read.delim(file.path(repo_root(), "tests/fixtures", name), comment.char = "#",
-                    colClasses = "character", quote = "")
+                    colClasses = "character", quote = "", check.names = FALSE)
 }

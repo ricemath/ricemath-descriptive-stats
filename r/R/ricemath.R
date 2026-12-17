@@ -166,12 +166,15 @@ rm_weighted_quantile_sorted <- function(sorted, weights, p, single = FALSE) {
 rm_weighted_median <- function(x, weights, single = FALSE) {
   .run("weighted_median", x, weights, single = single)
 }
-# Scratch room for the scale estimates; the largest need of the four.
-.scale <- function(name, x, single) .run(name, x, scratch = 4 * length(x), single = single)
-rm_mad <- function(x, single = FALSE) .scale("mad", x, single)
-rm_mad_normal <- function(x, single = FALSE) .scale("mad_normal", x, single)
-rm_sn <- function(x, single = FALSE) .scale("sn", x, single)
-rm_qn <- function(x, single = FALSE) .scale("qn", x, single)
+rm_mad <- function(x, single = FALSE) .run("mad", x, scratch = length(x), single = single)
+rm_mad_normal <- function(x, single = FALSE) {
+  .run("mad_normal", x, scratch = length(x), single = single)
+}
+rm_sn <- function(x, single = FALSE) .run("sn", x, scratch = 2 * length(x), single = single)
+rm_qn <- function(x, single = FALSE) {
+  n <- length(x)
+  .run("qn", x, scratch = n * (n - 1) / 2, single = single)
+}
 
 rm_version <- function() .Call(rm_version_call)
 rm_error_kind <- function(code) .Call(rm_kind_call, as.integer(code))
