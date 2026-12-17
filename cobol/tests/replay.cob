@@ -50,6 +50,10 @@
        01 ARG-A                        COMP-2.
        01 ARG-B                        BINARY-LONG.
        01 RC                           BINARY-LONG.
+       01 PARSE-IN                     PIC X(65).
+       01 PARSE-OUT                    COMP-2.
+       01 PARSE-FMT                    PIC X(4) VALUE "%lf" & X"00".
+       01 PARSE-RC                     BINARY-LONG.
        01 KIND                         BINARY-LONG.
        01 FOUND-1                      PIC 9.
        01 FOUND-2                      PIC 9.
@@ -124,7 +128,9 @@
                        MOVE 0 TO S-COUNT(N-SAMPLES)
                    END-IF
                    ADD 1 TO N-POOL
-                   COMPUTE POOL-V(N-POOL) = FUNCTION NUMVAL-F(F(3))
+                   MOVE F(3) TO PARSE-IN
+                   PERFORM PARSE-NUM
+                   MOVE PARSE-OUT TO POOL-V(N-POOL)
                    ADD 1 TO S-COUNT(N-SAMPLES)
                END-IF
            END-PERFORM
@@ -226,8 +232,12 @@
                    BY REFERENCE W-TBL BY VALUE X-LEN
                    BY REFERENCE RES RM-ERROR-DETAIL RETURNING RC
            WHEN "quantile"
-               COMPUTE ARG-A = FUNCTION NUMVAL-F(F(3))
-               COMPUTE ARG-B = FUNCTION NUMVAL-F(F(4)) - 1
+               MOVE F(3) TO PARSE-IN
+               PERFORM PARSE-NUM
+               MOVE PARSE-OUT TO ARG-A
+               MOVE F(4) TO PARSE-IN
+               PERFORM PARSE-NUM
+               COMPUTE ARG-B = PARSE-OUT - 1
                CALL STATIC "rm_stats_quantile" USING
                    BY REFERENCE W-TBL BY VALUE X-LEN ARG-A ARG-B
                    BY REFERENCE RES RM-ERROR-DETAIL RETURNING RC
@@ -256,9 +266,15 @@
            COMPUTE KIND = FUNCTION MOD(RC, 256)
            MOVE 0 TO OK
            IF F(8)(1:1) = "-"
-               COMPUTE EXPECT = FUNCTION NUMVAL-F(F(9))
-               COMPUTE TOL = FUNCTION NUMVAL-F(F(12)) * EPS
-                   * FUNCTION NUMVAL-F(F(11))
+               MOVE F(9) TO PARSE-IN
+               PERFORM PARSE-NUM
+               MOVE PARSE-OUT TO EXPECT
+               MOVE F(11) TO PARSE-IN
+               PERFORM PARSE-NUM
+               MOVE PARSE-OUT TO TOL
+               MOVE F(12) TO PARSE-IN
+               PERFORM PARSE-NUM
+               COMPUTE TOL = TOL * (PARSE-OUT * EPS)
                COMPUTE DIFF = FUNCTION ABS(RES - EXPECT)
                IF RC = RM-STATS-OK AND DIFF <= TOL
                    MOVE 1 TO OK
@@ -274,8 +290,17 @@
                ADD 1 TO FAILURES
                DISPLAY "FAIL: " FUNCTION TRIM(F(1)) " "
                    FUNCTION TRIM(F(2)) " " FUNCTION TRIM(F(3)) " "
-                   FUNCTION TRIM(F(8)) " got " RES " status " RC
+                   FUNCTION TRIM(F(8)) " got " RES " exp " EXPECT " tol " TOL " diff " DIFF " status " RC
            END-IF.
 
        INT-ARG.
-           COMPUTE ARG-B = FUNCTION NUMVAL-F(F(3)).
+           MOVE F(3) TO PARSE-IN
+           PERFORM PARSE-NUM
+           MOVE PARSE-OUT TO ARG-B.
+
+*> Exact text to double through the C library (sscanf), so nan and inf also work.
+       PARSE-NUM.
+           MOVE LOW-VALUES TO PARSE-IN(65:1)
+           INSPECT PARSE-IN REPLACING FIRST SPACE BY X"00"
+           CALL "sscanf" USING BY REFERENCE PARSE-IN PARSE-FMT
+               BY REFERENCE PARSE-OUT RETURNING PARSE-RC.
