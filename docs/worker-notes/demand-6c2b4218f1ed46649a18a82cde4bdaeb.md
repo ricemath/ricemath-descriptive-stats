@@ -1,2 +1,3 @@
 - Plan: fix the listed Go lint sites in code (no arithmetic change), fix ruff I001 in .scratch/stage_a2.py, shrink tools/lint baselines, run Go and lint checks, then the gate. Behaviour unchanged.
 - Fixed Go sites (distinct names instead of shadow/reassign), ruff I001; go vet/lint/test pass. Baselines hold no entries for these files. Next: gate.
+- 2026-12-17T04:47:39Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: .scratch/stage_a2.py, docs/worker-notes/demand-6c2b4218f1ed46649a18a82cde4bdaeb.md, go/moments_test.go, go/pages_test.go, go/scale.go, go/wilcoxon.go.
