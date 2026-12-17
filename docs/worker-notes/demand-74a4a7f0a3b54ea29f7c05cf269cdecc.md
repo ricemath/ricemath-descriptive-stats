@@ -1,0 +1,2 @@
+- Task: allow R/Rscript/testthat as build+test tools only. Edit AGENTS.md section 1.2 and add a row in PROVENANCE.md. No other rule changes.
+- Plan: read AGENTS.md 1.2 and PROVENANCE.md, make minimal edits, run tools/gate.sh.

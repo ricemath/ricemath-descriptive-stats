@@ -10,6 +10,9 @@
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
    text), GSL, R and its packages (GPL), the Perl modules `Statistics::*` (GPL or Artistic; owner decision
    D9), and any other GPL or LGPL code. Papers, reports and books may be read.
+   **Exception (owner decision 2026-12-17): R, `Rscript` and `testthat` may be run as build and test tools
+   for the R package in `r/`.** Their source and the source of GPL packages are still not read, downloaded
+   for reading, or copied, and R is not a reference source for formulas or values.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    mpmath, numpy and scipy are reference value sources only: their functions may be called for values,
    their source is not read, and a row does not write their code from memory.
