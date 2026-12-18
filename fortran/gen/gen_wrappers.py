@@ -119,13 +119,20 @@ def main() -> None:
         "  interface",
     ]
     for cname, params in funcs:
-        out.append(
-            f"    function c_{cname}({', '.join(n for _, n in params)}) bind(c, name='{cname}')"
+        args = ", ".join(n for _, n in params)
+        out.extend(
+            (
+                f"    function c_{cname}({args}) bind(c, name='{cname}')",
+                "      import",
+            )
         )
-        out.append("      import")
         out += ["      " + raw_decl(t, n) for t, n in params]
-        out.append(f"      integer(c_int32_t) :: c_{cname}")
-        out.append(f"    end function c_{cname}")
+        out.extend(
+            (
+                f"      integer(c_int32_t) :: c_{cname}",
+                f"    end function c_{cname}",
+            )
+        )
     out.append("  end interface")
     names, bodies = [], []
     for cname, params in funcs:
