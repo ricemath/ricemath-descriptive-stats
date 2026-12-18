@@ -49,7 +49,7 @@ def raw_decl(ctype: str, name: str) -> str:
 def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
     """Write the Fortran subroutine that calls one C function."""
     wp = "c_float" if cname.endswith("_f32") else "c_double"
-    name = "rm_" + cname[len("rm_stats_"):]
+    name = "rm_" + cname[len("rm_stats_") :]
     has_out_len = any(n == "out_len" for _, n in params)
     args, decls, call = [], [], []
     i = 0
