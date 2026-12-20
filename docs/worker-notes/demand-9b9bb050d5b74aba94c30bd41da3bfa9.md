@@ -5,3 +5,4 @@ Run the version tests and the repository gate without publishing or changing git
 The existing lock_files_state_the_crate_version test failed on the two stale 0.1.1 lock entries. Updated python/pyo3/Cargo.lock:103,120 and the wheel filename assertion in python/tests/test_pyo3_wheel.py:46; all 12 focused Rust tests now pass. Full gate started.
 - 2026-12-20T18:10:30Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-9b9bb050d5b74aba94c30bd41da3bfa9.md, python/pyo3/Cargo.lock, python/tests/test_pyo3_wheel.py.
 Gate release/version checks and clippy passed; manifest check confirms root version 0.1.2, no root publish guard, and all three subcrate guards preserved. Waiting for remaining gate checks.
+C, JavaScript, Python and shell lint steps passed. Gate is compiling and running the full Rust test suite; no further source changes needed so far.
