@@ -8,3 +8,5 @@ Gate release/version checks and clippy passed; manifest check confirms root vers
 C, JavaScript, Python and shell lint steps passed. Gate is compiling and running the full Rust test suite; no further source changes needed so far.
 Default Rust suite, doctests, validation-report comparison and AVX2 batch checks passed. Gate continues through ARM64 SIMD and language integrations.
 ARM64 NEON batch tests passed; gate is running no_std checks and remaining bindings. No new failures or source edits.
+No_std suite continues successfully, including release notes and Python fixture replay. Waiting for the gate's final integration steps; source diff remains limited to the authorized version corrections.
+Gate stopped at staticcheck because /home/kevin/.cache/staticcheck is read-only. Rust default/no_std tests, docs and microcontroller build passed. Rerun with XDG_CACHE_HOME and Go lint cache under target; no source fix is needed for this sandbox restriction.
