@@ -46,7 +46,7 @@ def test_wheel_holds_both_layers() -> None:
     assert re.fullmatch(r"pyrmathstats-0\.1\.1-cp311-abi3-[^-]+\.whl", path.name), path.name
     with zipfile.ZipFile(path) as archive:
         names = set(archive.namelist())
-        tags = archive.read("pyrmathstats-0.1.1.dist-info/WHEEL").decode()
+        tags = archive.read("pyrmathstats-0.1.2.dist-info/WHEEL").decode()
     assert "pyrmathstats/_native_pyo3.abi3.so" in names, sorted(names)
     for layer in (
         "_functions.py",

@@ -8,7 +8,7 @@ use Exporter       qw(import);
 use File::Basename qw(dirname);
 use File::Spec;
 
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 use Math::RiceMath::Stats::FFI;
 my @table = (

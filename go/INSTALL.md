@@ -11,7 +11,7 @@
 go get ricemath.com/descriptive-stats@latest
 ```
 
-To use a fixed version, write `@v<version>`. For example: `go get ricemath.com/descriptive-stats@v0.1.1`.
+To use a fixed version, write `@v<version>`. For example: `go get ricemath.com/descriptive-stats@v0.1.2`.
 
 Import the package:
 
