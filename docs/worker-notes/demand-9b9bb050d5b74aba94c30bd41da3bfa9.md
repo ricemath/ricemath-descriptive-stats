@@ -10,3 +10,4 @@ Default Rust suite, doctests, validation-report comparison and AVX2 batch checks
 ARM64 NEON batch tests passed; gate is running no_std checks and remaining bindings. No new failures or source edits.
 No_std suite continues successfully, including release notes and Python fixture replay. Waiting for the gate's final integration steps; source diff remains limited to the authorized version corrections.
 Gate stopped at staticcheck because /home/kevin/.cache/staticcheck is read-only. Rust default/no_std tests, docs and microcontroller build passed. Rerun with XDG_CACHE_HOME and Go lint cache under target; no source fix is needed for this sandbox restriction.
+Gate rerun uses writable task-local caches and is rechecking the repository. No additional version mismatches found; waiting for Go lint and integration results.
