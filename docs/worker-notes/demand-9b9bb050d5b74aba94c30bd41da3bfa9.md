@@ -7,3 +7,4 @@ The existing lock_files_state_the_crate_version test failed on the two stale 0.1
 Gate release/version checks and clippy passed; manifest check confirms root version 0.1.2, no root publish guard, and all three subcrate guards preserved. Waiting for remaining gate checks.
 C, JavaScript, Python and shell lint steps passed. Gate is compiling and running the full Rust test suite; no further source changes needed so far.
 Default Rust suite, doctests, validation-report comparison and AVX2 batch checks passed. Gate continues through ARM64 SIMD and language integrations.
+ARM64 NEON batch tests passed; gate is running no_std checks and remaining bindings. No new failures or source edits.
