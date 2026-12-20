@@ -1304,7 +1304,7 @@ The binding replay compares results with the core at the same precision, bit for
 
 ## Release notes
 
-### Checkout version 0.1.1
+### Checkout version 0.1.2
 
 Build this integration from a checkout. It has no package-registry release.
 All 36 statistics functions are available. They include weighted percentiles,
