@@ -4,3 +4,4 @@ I will first demonstrate the new README assertion failing, then run the focused 
 No publishing or Git writes will be performed.
 Completed the release edits; preserved the unrelated historical Perl version mention. The initial gate caught the unfinished version edits; rerunning now.
 Focused README tests passed (9/9); reviewed the base diff and confirmed the requested release edits, with required worker notes as the only extra file. The full gate is running.
+Rust lint and release consistency checks passed; the full gate has reached the Rust tests. Diff review found an existing wheel filename regex outside the enumerated edits; waiting for the actual gate outcome before deciding whether it blocks completion.
