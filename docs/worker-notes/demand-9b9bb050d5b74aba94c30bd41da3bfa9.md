@@ -24,3 +24,4 @@ System Git fixed standalone Go; Ada checks, C smoke (197 checks), R (47 checks) 
 Complete gate rerun is using system Git plus writable Go/npm/pip caches. Release source changes remain the same three lines; waiting for full packaging and binding validation.
 Latest full run passed standalone Go and Ada checks again and reached the C/binding steps. Waiting for npm packaging and Python wheel validation with writable caches.
 WASM packaging/readme checks passed with the npm cache fix. Python lint and PyO3 clippy passed at version 0.1.2; gate is building the binding and preparing package/wheel tests.
+Python package tests passed (144 passed, 2 wheel-only skips); the built 0.1.2 wheel passed all 15 installed-wheel tests, including the changed filename assertion. Gate next failed because find/sort shim output corrupted the null-separated Perl file list with a KIT truncation note. Select system find/sort in target/gate-bin and rerun without repository changes.
