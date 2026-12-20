@@ -14,3 +14,6 @@ Gate rerun uses writable task-local caches and is rechecking the repository. No 
 Continuing the full gate rerun with writable caches. Earlier Rust and metadata checks remain green; source edits are complete and awaiting final integration validation.
 Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. Gate continues through Go race tests, benchmarks and other language integrations.
 Go race tests and benchmark run passed. Cross-platform Go builds are in progress; no additional repository edits have been needed.
+Second gate run passed Go lint, race tests and cross builds, then stopped because git archive output was not a tar archive in the standalone Go check. Investigating command resolution before another run; no gate or source changes made.
+Direct retry produced a valid 819200-byte tar archive, and the same git archive pipeline now passes. The failure appears transient; rerunning the unchanged gate with writable caches.
+Correction: the pipe retry also failed; only redirecting to a regular file passed. The launcher's Git shim truncates piped archive output to 12288 bytes, while /usr/bin/git archive pipes correctly. Prepared a target/gate-bin symlink to system Git for read-only gate commands; no git writes will be run.
