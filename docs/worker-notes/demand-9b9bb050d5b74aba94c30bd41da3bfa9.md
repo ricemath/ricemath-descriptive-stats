@@ -21,3 +21,4 @@ Awaiting completion of the already-started rerun before starting the gate with s
 Started the complete unchanged gate with target/gate-bin selecting /usr/bin/git and writable lint caches. This avoids the launcher's broken piped archive output while retaining every repository check.
 System-Git gate rerun again passed core checks and Go lint/race tests; continuing into standalone packaging and bindings. No further source modifications.
 System Git fixed standalone Go; Ada checks, C smoke (197 checks), R (47 checks) and WASM replay (6629 rows) passed. npm packaging then failed on its read-only default cache. Add npm_config_cache under target for the next complete gate run; no test or source weakening.
+Complete gate rerun is using system Git plus writable Go/npm/pip caches. Release source changes remain the same three lines; waiting for full packaging and binding validation.
