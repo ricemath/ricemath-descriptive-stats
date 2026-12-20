@@ -12,3 +12,4 @@ No_std suite continues successfully, including release notes and Python fixture 
 Gate stopped at staticcheck because /home/kevin/.cache/staticcheck is read-only. Rust default/no_std tests, docs and microcontroller build passed. Rerun with XDG_CACHE_HOME and Go lint cache under target; no source fix is needed for this sandbox restriction.
 Gate rerun uses writable task-local caches and is rechecking the repository. No additional version mismatches found; waiting for Go lint and integration results.
 Continuing the full gate rerun with writable caches. Earlier Rust and metadata checks remain green; source edits are complete and awaiting final integration validation.
+Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues. Gate continues through Go race tests, benchmarks and other language integrations.
