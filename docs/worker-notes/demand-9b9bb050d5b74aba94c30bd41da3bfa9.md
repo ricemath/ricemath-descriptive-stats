@@ -23,3 +23,4 @@ System-Git gate rerun again passed core checks and Go lint/race tests; continuin
 System Git fixed standalone Go; Ada checks, C smoke (197 checks), R (47 checks) and WASM replay (6629 rows) passed. npm packaging then failed on its read-only default cache. Add npm_config_cache under target for the next complete gate run; no test or source weakening.
 Complete gate rerun is using system Git plus writable Go/npm/pip caches. Release source changes remain the same three lines; waiting for full packaging and binding validation.
 Latest full run passed standalone Go and Ada checks again and reached the C/binding steps. Waiting for npm packaging and Python wheel validation with writable caches.
+WASM packaging/readme checks passed with the npm cache fix. Python lint and PyO3 clippy passed at version 0.1.2; gate is building the binding and preparing package/wheel tests.
