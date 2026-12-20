@@ -103,8 +103,10 @@ fn release_notes_have_dates() {
     let start = heading("## Release notes").unwrap_or_default();
     let end = heading("## Help").unwrap_or_default();
     let section = README.get(start..end).unwrap_or_default();
+    assert!(section.contains("### 0.1.2 — 2026-12-14"));
     assert!(section.contains("### 0.1.1 — 2026-12-08"));
     assert!(section.contains("### 0.1.0 — 2026-12-08"));
+    assert!(section.find("### 0.1.2") < section.find("### 0.1.1"));
     assert!(section.find("### 0.1.1") < section.find("### 0.1.0"));
     assert!(section.contains("/blob/main/CHANGELOG.md"));
 }

@@ -473,8 +473,8 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
   mapfile -t WHEELS < <(find target/wheels -type f)
   [ "${#WHEELS[@]}" -eq 1 ] || fail "wheel step: expected one wheel, found ${#WHEELS[@]}: ${WHEELS[*]}"
   case "${WHEELS[0]##*/}" in
-    pyrmathstats-0.1.1-cp311-abi3-*.whl) echo "wheel: ${WHEELS[0]} is an abi3 platform wheel" ;;
-    *) fail "wheel step: ${WHEELS[0]} is not pyrmathstats-0.1.1-cp311-abi3-<platform>.whl" ;;
+    pyrmathstats-0.1.2-cp311-abi3-*.whl) echo "wheel: ${WHEELS[0]} is an abi3 platform wheel" ;;
+    *) fail "wheel step: ${WHEELS[0]} is not pyrmathstats-0.1.2-cp311-abi3-<platform>.whl" ;;
   esac
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "${WHEELS[0]}"
@@ -549,10 +549,10 @@ with tempfile.TemporaryDirectory(prefix="stats-cpan-", dir="/tmp") as build_dir,
     shutil.copytree(root / "perl", build)
     for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
         subprocess.run(command, cwd=build, env=env, check=True, timeout=55)
-    archive = build / "Math-RiceMath-Stats-v0.1.1.tar.gz"
+    archive = build / "Math-RiceMath-Stats-v0.1.2.tar.gz"
     with tarfile.open(archive) as package:
         package.extractall(test_dir, filter="data")
-    unpacked = Path(test_dir) / "Math-RiceMath-Stats-v0.1.1"
+    unpacked = Path(test_dir) / "Math-RiceMath-Stats-v0.1.2"
     for command in (["perl", "Makefile.PL"], ["make", "test"]):
         subprocess.run(command, cwd=unpacked, env=env, check=True, timeout=55)
 PYTHON

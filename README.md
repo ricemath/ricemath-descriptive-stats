@@ -2830,6 +2830,13 @@ See [PROVENANCE.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
 
+### 0.1.2 — 2026-12-14
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch` with `mean_batch`, `weighted_mean_batch` and `pearson_batch`. Each one runs its function on many rows of equal length in one call. Each result has the same bits as one call of the function. `batch_kernel` tells you which kernel runs.
+- A new feature `simd` is reserved for faster batch kernels. Today it changes nothing.
+- No change to the other functions or their results.
+
 ### 0.1.1 — 2026-12-08
 
 - Released `ricemath-descriptive-stats` 0.1.1 on crates.io.

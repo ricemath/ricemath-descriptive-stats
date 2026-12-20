@@ -4,7 +4,7 @@ All notable changes to this module are in this file. The form is that of [Keep a
 
 Each release is the git tag `go/v<version>`.
 
-## [0.1.1]
+## [0.1.2]
 
 - First Go release.
 - Order statistics: `SortValues`, `Median`, `Rank`, `Quantile`, `QuantileSorted`, `Iqr`, `WeightedQuantile`, `WeightedQuantileSorted`, `WeightedMedian`.

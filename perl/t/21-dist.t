@@ -55,7 +55,7 @@ for my $command (
     my $output = do { local $/ = undef; <$process> };
     ok( close($process), "Given a temporary distribution, @{$command} succeeds" )
         or diag $output;
-    $metadata = CPAN::Meta->load_file('Math-RiceMath-Stats-v0.1.1/META.json')
+    $metadata = CPAN::Meta->load_file('Math-RiceMath-Stats-v0.1.2/META.json')
         if $command->[1] && $command->[1] eq 'distmeta';
     for my $missing (
         qr/No \s+ such \s+ file/xms,
@@ -82,7 +82,7 @@ is( $data->{resources}{repository},
     { type => 'git', url => "$web.git", web => $web }, 'repository' );
 is( $data->{resources}{bugtracker}{web}, "$web/issues", 'bug tracker' );
 
-my $archive = 'Math-RiceMath-Stats-v0.1.1.tar.gz';
+my $archive = 'Math-RiceMath-Stats-v0.1.2.tar.gz';
 ok( -s $archive, 'make dist produces a nonempty distribution tarball outside the tree' );
 chdir $original or croak "Cannot restore working directory: $!";
 done_testing;

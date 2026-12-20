@@ -5,7 +5,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathstats"
-version = "0.1.1"
+version = "0.1.2"
 description = "Find typical values, spread, percentiles, rank tests and correlations of your numbers in Python."
 keywords = ["statistics", "descriptive statistics", "quantile", "percentile", "median", "variance", "correlation", "rank test", "mann-whitney", "wilcoxon", "fisher exact", "robust statistics"]
 license = "MIT OR Apache-2.0"

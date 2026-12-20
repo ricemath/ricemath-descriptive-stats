@@ -39,7 +39,7 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-descriptive-stats');
 ```
 
-`build_pkg` returns the absolute path of `ricemath-descriptive-stats-0.1.1.tar.gz`.
+`build_pkg` returns the absolute path of `ricemath-descriptive-stats-0.1.2.tar.gz`.
 Building the archive needs Python 3. Using the installed package does not.
 In later Octave sessions, run `pkg load ricemath-descriptive-stats`.
 Remove it with `pkg uninstall ricemath-descriptive-stats`.
@@ -1337,7 +1337,7 @@ disp(ricemath.stats.version());
 ```
 
 ```text
-0.1.1
+0.1.2
 ```
 
 **Method:** Read the version from the loaded library.
@@ -1390,7 +1390,7 @@ transcendental math goes through `libm`. A `single` input selects the binary32 p
 
 ## Release notes
 
-### Checkout version 0.1.1
+### Checkout version 0.1.2
 
 Build this integration from a checkout. It has no package-registry release.
 All 36 statistics functions are available. They include weighted percentiles,
@@ -1406,7 +1406,7 @@ Report a problem on the [issues page](https://github.com/ricemath/ricemath-descr
 
 ### Package archive
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-descriptive-stats-0.1.1.tar.gz` as an absolute path outside the checkout. It checks that the
+`build_pkg(out_dir, mex_file)` returns `ricemath-descriptive-stats-0.1.2.tar.gz` as an absolute path outside the checkout. It checks that the
 package version equals the Cargo version and stages the helper, the `+ricemath` namespace, the MEX file, `DESCRIPTION`, an `INDEX`
 written from `tools/matlab/gen_mex.py --list`, and both licence files. The staging folder is removed on return or failure; the archive
 stays in `out_dir`, and nothing is written into the checkout. Building needs Python 3; using the package does not. In later sessions
