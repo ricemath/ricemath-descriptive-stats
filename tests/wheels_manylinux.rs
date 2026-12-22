@@ -79,7 +79,7 @@ fn linux_builds_run_in_manylinux_and_musllinux_images() -> TestResult {
 #[test]
 fn c_library_goes_into_the_wheel_before_maturin_runs() -> TestResult {
     let text = workflow()?;
-    assert_eq!(text.matches("mkdir -p python/pyrmathstats/_lib").count(), 2);
+    assert_eq!(text.matches(r#"mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib""#).count(), 2);
     assert_eq!(text.matches("maturin build --release --locked").count(), 2);
     Ok(())
 }
@@ -144,5 +144,30 @@ fn check_and_its_self_test_pass_on_the_real_workflow() -> TestResult {
     let output = gate_check(Path::new(ROOT), &["--self-test"])?;
     let message = String::from_utf8_lossy(&output.stderr);
     assert!(output.status.success(), "{message}");
+    Ok(())
+}
+
+// Given the template workflows, when adapted, then each library name comes from env.
+#[test]
+fn workflow_library_names_come_from_env() -> TestResult {
+    let text = workflow()?;
+    assert!(text.contains("  LIB_CAPI_FILE: ricemath_descriptive_stats_capi\n"));
+    let build = text.split("\njobs:\n").nth(1).ok_or("no jobs")?;
+    let build = build.split("\n  publish:\n").next().ok_or("no build")?;
+    assert!(!build.contains("python/pyrmathstats/"));
+    for file in ["release-ci.yml", "c-release.yml"] {
+        let source = fs::read_to_string(Path::new(ROOT).join("docs/sources/ci-template").join(file))?;
+        let expected = source
+            .replace("ricemath_roots", "ricemath_descriptive_stats")
+            .replace("ricemath-roots", "ricemath-descriptive-stats")
+            .replace("pyrmathroots", "pyrmathstats")
+            .replace("catalog_results", "fixture_results");
+        let actual = fs::read_to_string(Path::new(ROOT).join(".github/workflows").join(file))?;
+        assert_eq!(actual, expected, "{file}");
+    }
+    let doc = fs::read_to_string(Path::new(ROOT).join("docs/ci-template.md"))?;
+    for value in ["ricemath-descriptive-stats", "ricemath_descriptive_stats_capi", "ricemath_descriptive_stats.h", "pyrmathstats"] {
+        assert!(doc.contains(value), "missing document value {value}");
+    }
     Ok(())
 }
