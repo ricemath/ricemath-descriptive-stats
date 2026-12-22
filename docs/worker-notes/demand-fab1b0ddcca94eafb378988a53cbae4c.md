@@ -20,3 +20,4 @@ Wasm fresh replay passed 351 callable rows with equal Rust bits. The gate then h
 The final gate retry is running with all cache folders inside target; report evidence records the launcher archive and npm cache issues explicitly. No source or gate changes were needed.
 The cache-adjusted gate remains in progress; final report and R4 follow-up are written. Waiting for final binding and package checks before closing the verification row.
 The final gate passed wasm replay and npm package examples with the local cache; Python binding build/replay and remaining packaging checks are running.
+Python package tests passed (144 passed, two skipped); the abi3 wheel built successfully. The gate is checking installed-wheel replay and the remaining bindings.
