@@ -52,3 +52,5 @@ Direct git archive produced a valid 51-entry archive; reproducing the exact pipe
 The git shim emits a valid archive to a file but a corrupt archive through a pipe. Running the unchanged gate with /usr/bin first in PATH so its read-only git archive uses system Git.
 
 Final gate is rerunning with writable cache and system Git; test code and scope are unchanged.
+
+Gate continues with environment-only cache/Git workarounds. All 354 rows remain covered; awaiting the standalone module and remaining bindings.
