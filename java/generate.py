@@ -22,76 +22,114 @@ def prototypes():
         params = []
         for arg in args.split(', '):
             m = re.fullmatch(r'(.+?)(\w+)', arg)
+            if m is None:
+                raise ValueError(f'Unsupported C argument: {arg}')
             params.append((m[1].strip(), m[2]))
         yield name, params, doc
 
 
-def generate():
-    """Write typed methods; native buffers and output structs never escape."""
-    lines = ['package com.ricemath.descriptivestats;', '',
-             'import java.lang.foreign.MemoryLayout;',
-             'import java.lang.foreign.MemorySegment;',
-             'import static com.ricemath.descriptivestats.Native.*;', '',
-             '/** Statistics with native precision and caller-owned Java arrays. */',
-             'public final class Stats {', '    private Stats() { }']
-    for name, fields, typ in [('TestResult', ['statistic', 'pValue'], 'double'),
+
+def java_type(t):
+    if '*' in t:
+        return ('long' if 'size_t' in t or 'uint64_t' in t else
+                'float' if 'float' in t else 'double') + '[]'
+    return {'int32_t': 'int', 'float': 'float', 'double': 'double'}[t]
+
+
+def result_records():
+    """Render the corresponding part of a Java downcall."""
+    lines = []
+    for name, fields, typ in (('TestResult', ['statistic', 'pValue'], 'double'),
                                ('TestResultF32', ['statistic', 'pValue'], 'float'),
                                ('Interval', ['lower', 'upper'], 'double'),
-                               ('IntervalF32', ['lower', 'upper'], 'float')]:
+                               ('IntervalF32', ['lower', 'upper'], 'float')):
         lines += ['    /** Immutable native result.']
         lines += [f'     * @param {f} {f} component' for f in fields]
         lines += ['     */', f'    public record {name}({", ".join(typ + " " + f for f in fields)}) {{ }}']
-    for name, params, doc in prototypes():
-        f32 = name.endswith('_f32')
-        base = name.removesuffix('_f32')
-        method = camel(base)
-        if f32 and base in ('fisher_exact', 'fisher_conditional_odds_ratio'):
-            method += 'F32'
-        vector = any(n == 'out_len' for _, n in params)
-        outtype = next((t for t, n in params if n == 'out'), None)
-        result = 'void' if vector or outtype is None else outtype.replace('*', '').strip()
-        result = result.replace('RmStats', '')
-        inputs = [(t, n) for t, n in params if not n.endswith('_len')
-                  and n != 'detail' and (n != 'out' or vector)]
-        def java_type(t):
-            if '*' in t:
-                return ('long' if 'size_t' in t or 'uint64_t' in t else
-                        'float' if 'float' in t else 'double') + '[]'
-            return {'int32_t': 'int', 'float': 'float', 'double': 'double'}[t]
-        lines += [f'    /** {doc}']
-        for t, n in inputs:
-            lines += [f'     * @param {n} {"caller array; mutable native buffers are copied back on success" if "*" in t else "option code or value, as described in the user page"}']
-        if result != 'void':
-            lines += [f'     * @return {doc}']
-        lines += ['     * @throws StatsException if the native library rejects the call', '     */',
-                  f'    public static {result} {method}({", ".join(java_type(t) + " " + n for t, n in inputs)}) {{',
-                  '        try (Call c = new Call()) {']
-        for t, n in inputs:
-            if '*' in t:
-                if n == 'table':
-                    lines += ['            if (table.length != 4) { throw new IllegalArgumentException("table must have four counts"); }']
-                expression = f'c.indices({n}, data.length)' if 'size_t' in t else f'c.buffer({n}, {str(not t.startswith("const")).lower()})'
-                lines += [f'            MemorySegment {n}Buffer = {expression};']
-        if result != 'void':
-            lines += ['            MemorySegment outBuffer = c.arena.allocate(16, 8);']
-        layouts, values = [], []
-        for t, n in params:
-            layouts.append('P' if '*' in t else 'SIZE' if t == 'size_t' else
-                           {'int32_t': 'I', 'float': 'F', 'double': 'D'}[t])
-            values.append('c.detail' if n == 'detail' else
-                          f'Native.size({n[:-4]}.length)' if n.endswith('_len') else
-                          n + 'Buffer' if '*' in t else n)
-        lines += [f'            c.finish((int) Native.invoke("rm_stats_{name}", I,',
-                  '                new MemoryLayout[] {' + ', '.join(layouts) + '},',
-                  '                ' + ', '.join(values) + '));']
-        if result != 'void':
-            layout = 'F' if f32 else 'D'
-            if result in ('double', 'float'):
-                expression = f'outBuffer.get({layout}, 0)'
-            else:
-                expression = f'new {result}(outBuffer.get({layout}, 0), outBuffer.get({layout}, {4 if f32 else 8}))'
-            lines += ['            return ' + expression + ';']
-        lines += ['        }', '    }']
+    return lines
+
+
+def method_docs(doc, result, method, inputs):
+    """Render the corresponding part of a Java downcall."""
+    lines = []
+    lines += [f'    /** {doc}']
+    for t, n in inputs:
+        lines += [f'     * @param {n} {"caller array; mutable native buffers are copied back on success" if "*" in t else "option code or value, as described in the user page"}']
+    if result != 'void':
+        lines += [f'     * @return {doc}']
+    lines += ['     * @throws StatsException if the native library rejects the call', '     */',
+              f'    public static {result} {method}({", ".join(java_type(t) + " " + n for t, n in inputs)}) {{',
+              '        try (Call c = new Call()) {']
+    return lines
+
+
+def buffer_lines(inputs, result):
+    """Render the corresponding part of a Java downcall."""
+    lines = []
+    for t, n in inputs:
+        if '*' in t:
+            if n == 'table':
+                lines += ['            if (table.length != 4) { throw new IllegalArgumentException("table must have four counts"); }']
+            expression = f'c.indices({n}, data.length)' if 'size_t' in t else f'c.buffer({n}, {str(not t.startswith("const")).lower()})'
+            lines += [f'            MemorySegment {n}Buffer = {expression};']
+    if result != 'void':
+        lines += ['            MemorySegment outBuffer = c.arena.allocate(16, 8);']
+    return lines
+
+
+def call_lines(name, params):
+    """Render the corresponding part of a Java downcall."""
+    lines = []
+    layouts, values = [], []
+    for t, n in params:
+        layouts.append('P' if '*' in t else 'SIZE' if t == 'size_t' else
+                       {'int32_t': 'I', 'float': 'F', 'double': 'D'}[t])
+        values.append('c.detail' if n == 'detail' else
+                      f'Native.size({n[:-4]}.length)' if n.endswith('_len') else
+                      n + 'Buffer' if '*' in t else n)
+    lines += [f'            c.finish((int) Native.invoke("rm_stats_{name}", I,',
+              '                new MemoryLayout[] {' + ', '.join(layouts) + '},',
+              '                ' + ', '.join(values) + '));']
+    return lines
+
+
+def return_lines(result, f32):
+    """Render the corresponding part of a Java downcall."""
+    lines = []
+    if result != 'void':
+        layout = 'F' if f32 else 'D'
+        if result in ('double', 'float'):
+            expression = f'outBuffer.get({layout}, 0)'
+        else:
+            expression = f'new {result}(outBuffer.get({layout}, 0), outBuffer.get({layout}, {4 if f32 else 8}))'
+        lines += ['            return ' + expression + ';']
+    return lines
+
+
+def method_lines(name, params, doc):
+    """Render one typed method from a C declaration."""
+    f32 = name.endswith('_f32')
+    base = name.removesuffix('_f32')
+    method = camel(base)
+    if f32 and base in ('fisher_exact', 'fisher_conditional_odds_ratio'):
+        method += 'F32'
+    vector = any(n == 'out_len' for _, n in params)
+    outtype = next((t for t, n in params if n == 'out'), None)
+    result = 'void' if vector or outtype is None else outtype.replace('*', '').strip()
+    result = result.replace('RmStats', '')
+    inputs = [(t, n) for t, n in params if not n.endswith('_len')
+              and n != 'detail' and (n != 'out' or vector)]
+    lines = method_docs(doc, result, method, inputs)
+    lines += buffer_lines(inputs, result)
+    lines += call_lines(name, params)
+    lines += return_lines(result, f32)
+    lines += ['        }', '    }']
+    return lines
+
+
+def metadata_methods():
+    """Render the corresponding part of a Java downcall."""
+    lines = []
     lines += ['    /** Classify an encoded C error.', '     * @param code encoded C error',
               '     * @return its category', '     */',
               '    public static StatsException.Kind errorKind(int code) {',
@@ -103,6 +141,21 @@ def generate():
               '    /** Native library version.', '     * @return version string', '     */',
               '    public static String version() {',
               '        return Native.text("rm_stats_version", new MemoryLayout[0]);', '    }', '}']
+    return lines
+
+
+def generate():
+    """Write typed methods; native buffers and output structs never escape."""
+    lines = ['package com.ricemath.descriptivestats;', '',
+             'import java.lang.foreign.MemoryLayout;',
+             'import java.lang.foreign.MemorySegment;',
+             'import static com.ricemath.descriptivestats.Native.*;', '',
+             '/** Statistics with native precision and caller-owned Java arrays. */',
+             'public final class Stats {', '    private Stats() { }']
+    lines += result_records()
+    for name, params, doc in prototypes():
+        lines += method_lines(name, params, doc)
+    lines += metadata_methods()
     (PACKAGE / 'Stats.java').write_text('\n'.join(lines) + '\n')
 
 
