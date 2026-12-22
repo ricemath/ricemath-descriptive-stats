@@ -5,3 +5,5 @@ Will run focused replay tests, measure runtimes, and run tools/gate.sh.
 
 Inspected existing Rust fixture_results example: it already emits fresh-point f64 result bits; will reuse it as the binding reference without changing fixtures or production code.
 The Python Rust harness expects four collected tests, so fresh replay will run inside the existing f64 replay test. The Go module has an existing repository-only test helper for source data unavailable in standalone distributions.
+
+Added replay dispatch and per-row Rust comparisons in both assigned files. Focused Go test and release C-library build are running; Python lint required resolving the executable path, now fixed.

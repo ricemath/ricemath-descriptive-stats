@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os/exec"
 	"strconv"
 	"strings"
 	"testing"
@@ -323,4 +324,205 @@ func TestReplayGuard(t *testing.T) {
 	if rows, _, _, _ := replayRows(t, "no_such_function", wrong); rows != 0 {
 		t.Fatal("a missing function must have no rows")
 	}
+}
+
+// freshCall evaluates every function and selects the field named by a fresh row.
+func freshCall(t *testing.T, f []string) (float64, error) {
+	t.Helper()
+	lists := make([][]float64, 3)
+	for i := range lists {
+		v, err := fixture.Floats(f[i+1], ",")
+		if err != nil {
+			t.Fatal(err)
+		}
+		lists[i] = v
+	}
+	x, y, a := lists[0], lists[1], lists[2]
+	n := len(x) + len(y)
+	s := make([]float64, n*n+4*n+8)
+	pick := func(r TestResult[float64], err error) (float64, error) {
+		if f[4] == "statistic" {
+			return r.Statistic, err
+		}
+		return r.PValue, err
+	}
+	switch f[0] {
+	case "sort_values":
+		err := SortValues(x)
+		i, e := strconv.Atoi(f[4])
+		if e != nil {
+			t.Fatal(e)
+		}
+		return x[i], err
+	case "rank":
+		v := make([]float64, len(x))
+		err := Rank(x, tie(t, a[0]), make([]int, len(x)), v)
+		i, e := strconv.Atoi(f[4])
+		if e != nil {
+			t.Fatal(e)
+		}
+		return v[i], err
+	case "median":
+		return Median(x)
+	case "mean":
+		return Mean(x)
+	case "variance":
+		return Variance(x, bias(t, a[0]))
+	case "skewness":
+		return Skewness(x, bias(t, a[0]))
+	case "kurtosis":
+		return Kurtosis(x, bias(t, a[0]))
+	case "quantile":
+		return Quantile(x, a[0], quantileType(t, a[1]))
+	case "quantile_sorted":
+		return QuantileSorted(x, a[0], quantileType(t, a[1]))
+	case "iqr":
+		return Iqr(x, quantileType(t, a[0]))
+	case "weighted_mean":
+		return WeightedMean(x, y)
+	case "weighted_variance":
+		return WeightedVariance(x, y)
+	case "weighted_variance_frequency":
+		return WeightedVarianceFrequency(x, y)
+	case "weighted_variance_reliability":
+		return WeightedVarianceReliability(x, y)
+	case "weighted_quantile":
+		return WeightedQuantile(x, y, a[0])
+	case "weighted_quantile_sorted":
+		return WeightedQuantileSorted(x, y, a[0])
+	case "weighted_median":
+		return WeightedMedian(x, y)
+	case "trimmed_mean":
+		return TrimmedMean(x, a[0])
+	case "winsorized_mean":
+		return WinsorizedMean(x, a[0])
+	case "hodges_lehmann":
+		return HodgesLehmann(x, s)
+	case "hodges_lehmann_shift":
+		return HodgesLehmannShift(x, y, s)
+	case "mad":
+		return Mad(x, s)
+	case "mad_normal":
+		return MadNormal(x, s)
+	case "sn":
+		return Sn(x, s)
+	case "qn":
+		return Qn(x, s)
+	case "pearson":
+		return Pearson(x, y)
+	case "spearman":
+		return Spearman(x, y, s)
+	case "kendall_tau_b":
+		return KendallTauB(x, y)
+	case "kendall_tau_b_merge":
+		return KendallTauBMerge(x, y, s)
+	case "pearson_test":
+		return pick(PearsonTest(x, y, alternative(t, a[0])))
+	case "spearman_test":
+		return pick(SpearmanTest(x, y, alternative(t, a[0]), s))
+	case "mann_whitney":
+		return pick(MannWhitney(x, y, alternative(t, a[0]), method(t, a[1]), flag(t, a[2]), s))
+	case "wilcoxon":
+		return pick(Wilcoxon(x, zero(t, a[0]), alternative(t, a[1]), method(t, a[2]), flag(t, a[3]), s))
+	case "fisher_exact", "fisher_conditional_odds_ratio", "fisher_odds_ratio_interval":
+		table := [2][2]uint64{{count(t, a[0]), count(t, a[1])}, {count(t, a[2]), count(t, a[3])}}
+		if f[0] == "fisher_exact" {
+			return pick(FisherExact[float64](table, alternative(t, a[4])))
+		}
+		if f[0] == "fisher_conditional_odds_ratio" {
+			return FisherConditionalOddsRatio[float64](table)
+		}
+		lo, hi, err := FisherOddsRatioInterval(table, a[4], alternative(t, a[5]))
+		if f[4] == "lo" {
+			return lo, err
+		}
+		return hi, err
+	case "MAD_NORMAL":
+		return MadNormalConstant, nil
+	case "SN_NORMAL":
+		return SnNormalConstant, nil
+	case "QN_NORMAL":
+		return QnNormalConstant, nil
+	default:
+		t.Fatalf("unknown fresh function %s", f[0])
+		return 0, nil
+	}
+}
+
+// Given fresh f64 rows, Go agrees with the native Rust result within one ulp.
+func TestFreshPointsRustReplay(t *testing.T) {
+	text := repoFile(t, "tests/sverif/generated/fresh_points.tsv")
+	root, _ := repoRoot()
+	cmd := exec.Command("nice", "-n", "10", "cargo", "run", "--offline", "--locked", "-j", "2", "--quiet", "-p", "ricemath-descriptive-stats-wasm", "--example", "fixture_results")
+	cmd.Dir = root
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+	output, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("Rust reference: %v\n%s", err, stderr.String())
+	}
+	rust := map[string][]string{}
+	for _, line := range strings.Split(string(output), "\n") {
+		f := strings.Split(line, "\t")
+		if len(f) == 8 && f[1] == "f64" && strings.HasPrefix(f[3], "fresh_points:") {
+			if f[6] != "0" {
+				t.Fatalf("Rust fresh error: %s", line)
+			}
+			if _, ok := rust[f[3]]; ok {
+				t.Fatalf("duplicate Rust row %s", f[3])
+			}
+			rust[f[3]] = strings.Split(f[5], ",")
+		}
+	}
+	constants := string(repoFile(t, "src/generated/consts.rs"))
+	rows := 0
+	for _, line := range strings.Split(string(text), "\n") {
+		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function\t") {
+			continue
+		}
+		f := strings.Split(line, "\t")
+		if len(f) != 9 {
+			t.Fatalf("bad fresh row: %s", line)
+		}
+		key := fmt.Sprintf("fresh_points:%d", rows)
+		var want float64
+		if strings.HasSuffix(f[0], "_NORMAL") {
+			_, after, ok := strings.Cut(constants, "pub const "+f[0]+": f64 = ")
+			if !ok {
+				t.Fatalf("unknown Rust constant %s", f[0])
+			}
+			value, _, _ := strings.Cut(after, ";")
+			want, err = strconv.ParseFloat(strings.ReplaceAll(value, "_", ""), 64)
+		} else {
+			bits, ok := rust[key]
+			if !ok {
+				t.Fatalf("missing Rust row %s", key)
+			}
+			i := 0
+			if f[4] == "p_value" || f[4] == "hi" {
+				i = 1
+			} else if f[4] != "-" && f[4] != "statistic" && f[4] != "lo" {
+				i, err = strconv.Atoi(f[4])
+			}
+			if err != nil || i < 0 || i >= len(bits) {
+				t.Fatalf("bad field %s", line)
+			}
+			var word uint64
+			word, err = strconv.ParseUint(bits[i], 16, 64)
+			want = math.Float64frombits(word)
+			delete(rust, key)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, callErr := freshCall(t, f)
+		if callErr != nil || math.IsNaN(got) || got < math.Nextafter(want, math.Inf(-1)) || got > math.Nextafter(want, math.Inf(1)) {
+			t.Errorf("%s %s: Go %.17g, Rust %.17g, error %v", key, f[0], got, want, callErr)
+		}
+		rows++
+	}
+	if rows < 300 || len(rust) != 0 {
+		t.Fatalf("fresh coverage: %d rows, %d unmatched Rust rows", rows, len(rust))
+	}
+	t.Logf("fresh_points.tsv: %d f64 rows within 1 ulp of Rust", rows)
 }
