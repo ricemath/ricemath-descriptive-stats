@@ -42,3 +42,9 @@ Go golangci-lint reports 0 issues; full go test ./... passes in 3.178 s. Restart
 Final gate rerun is active; focused Go lint/tests and Python replay are passing with all 354 fresh rows.
 
 Final gate passed the repeated Rust/platform stages and continues toward binding checks. No further changes are pending.
+
+Gate passed Go lint and race tests; now cross-building the Go module and continuing through other bindings.
+
+Gate passed Go race tests and cross builds but failed at the pre-existing standalone-module git archive pipe: tar rejected the archive. Investigating the local archive command without changing gate code.
+
+Direct git archive produced a valid 51-entry archive; reproducing the exact pipe before rerunning the unchanged gate.
