@@ -30,3 +30,5 @@ Rerun is using a writable cache; monitoring Go analysis and the remaining langua
 Staticcheck passes with the writable cache. Full gate rerun continues; no code changes were needed for the cache issue.
 
 Gate rerun reached Go validation after passing Rust and no_std checks; awaiting later binding checks.
+
+Gate found Go complexity lint failures in two new helpers. Refactored dispatch into closures and split Rust parsing and field selection; running focused lint and replay again.
