@@ -92,3 +92,7 @@ Unchanged gate rerun continues after the tool-output fixes; no further implement
 Gate reached Python again; all focused checks and prior requested binding replay checks remain green.
 
 Python passed again; Perl file enumeration and lint now pass with system utilities, and the gate has advanced to the remaining integrations.
+
+Gate passed Perl and is replaying MATLAB/Octave fixtures; no new failures with the final tool environment.
+
+MATLAB/Octave passed with original Node support; gate reached final XLL checks.
