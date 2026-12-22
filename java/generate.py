@@ -28,8 +28,8 @@ def prototypes():
         yield name, params, doc
 
 
-
 def java_type(t):
+    """Map a C input type to a Java scalar or caller array."""
     if '*' in t:
         return ('long' if 'size_t' in t or 'uint64_t' in t else
                 'float' if 'float' in t else 'double') + '[]'
@@ -37,12 +37,12 @@ def java_type(t):
 
 
 def result_records():
-    """Render the corresponding part of a Java downcall."""
+    """Render immutable records for the C result structs."""
     lines = []
     for name, fields, typ in (('TestResult', ['statistic', 'pValue'], 'double'),
-                               ('TestResultF32', ['statistic', 'pValue'], 'float'),
-                               ('Interval', ['lower', 'upper'], 'double'),
-                               ('IntervalF32', ['lower', 'upper'], 'float')):
+                             ('TestResultF32', ['statistic', 'pValue'], 'float'),
+                             ('Interval', ['lower', 'upper'], 'double'),
+                             ('IntervalF32', ['lower', 'upper'], 'float')):
         lines += ['    /** Immutable native result.']
         lines += [f'     * @param {f} {f} component' for f in fields]
         lines += ['     */', f'    public record {name}({", ".join(typ + " " + f for f in fields)}) {{ }}']
@@ -50,7 +50,7 @@ def result_records():
 
 
 def method_docs(doc, result, method, inputs):
-    """Render the corresponding part of a Java downcall."""
+    """Render parameter documentation, signature and confined call scope."""
     lines = []
     lines += [f'    /** {doc}']
     for t, n in inputs:
@@ -64,7 +64,7 @@ def method_docs(doc, result, method, inputs):
 
 
 def buffer_lines(inputs, result):
-    """Render the corresponding part of a Java downcall."""
+    """Render native input buffers and result storage."""
     lines = []
     for t, n in inputs:
         if '*' in t:
@@ -78,7 +78,7 @@ def buffer_lines(inputs, result):
 
 
 def call_lines(name, params):
-    """Render the corresponding part of a Java downcall."""
+    """Render native layouts, arguments and checked invocation."""
     lines = []
     layouts, values = [], []
     for t, n in params:
@@ -94,7 +94,7 @@ def call_lines(name, params):
 
 
 def return_lines(result, f32):
-    """Render the corresponding part of a Java downcall."""
+    """Read a scalar or result record before the call arena closes."""
     lines = []
     if result != 'void':
         layout = 'F' if f32 else 'D'
@@ -128,7 +128,7 @@ def method_lines(name, params, doc):
 
 
 def metadata_methods():
-    """Render the corresponding part of a Java downcall."""
+    """Render fixed error classification and version methods."""
     lines = []
     lines += ['    /** Classify an encoded C error.', '     * @param code encoded C error',
               '     * @return its category', '     */',

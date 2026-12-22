@@ -2,3 +2,5 @@ The Java binding is present; this attempt addresses the reported generator lint 
 Refactor header parsing and method generation into small helpers while preserving generated output.
 Run the reported lint tools, strict Java checks, replay tests, and the project gate.
 Keep changes within the Java generator and this required work record unless validation finds a related issue.
+Reproduced the optional-match and list-membership failures; extracted small rendering helpers and guarded malformed arguments. Ruff C901, Pyright and Refurb now pass, and regeneration leaves Stats.java unchanged. The full gate is running.
+Strict Java compilation and Javadoc passed. BindingTest covered 75 declarations, 6,143 fixture rows, error recovery and four threads; AdditionalTest passed 22 C comparisons, page example/error output and loader cases. Generator complexity is now 2, with every helper at most 5; complexipy is unavailable locally.
