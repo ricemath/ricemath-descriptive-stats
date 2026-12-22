@@ -72,3 +72,5 @@ Gate reached Python/PyO3 compilation after WebAssembly checks; waiting for Pytho
 Python binding checks passed in the gate; remaining Perl/MATLAB/Excel validation is in progress.
 
 Gate passed Perl and is finishing MATLAB/Octave plus Excel checks. Requested Go/Python replay and timing criteria are already verified.
+
+Gate passed requested Python tests and reached MATLAB page checks. Prepending all of /usr/bin selected a Node binary without TypeScript support; switched to a private PATH directory containing only a system-Git symlink, preserving the original Node tool.
