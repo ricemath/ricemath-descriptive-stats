@@ -13,3 +13,5 @@ Go fresh replay passed all 354 rows in 0.68 s. Python first run found the interv
 Corrected Python lo/hi to lower/upper field aliases. The focused rerun is waiting for the gate workspace build lock; no data or production files have changed.
 
 Gate remains in the initial workspace compilation; focused Python rerun waits for its build lock. Go replay and both language format checks have passed.
+
+Python now passes all 354 fresh rows and all four existing tests. Its first passing run included 40 s waiting for compilation; warm timing will verify the under-5-second criterion. The gate passed workspace tests.
