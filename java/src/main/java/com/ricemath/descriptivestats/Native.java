@@ -28,6 +28,8 @@ final class Native {
 
     private Native() { }
 
+    // FFM native access is intentional; the descriptors follow the repository C header.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String file = System.mapLibraryName("ricemath_descriptive_stats_capi");
         List<Throwable> failures = new ArrayList<>();
@@ -58,6 +60,8 @@ final class Native {
         throw error;
     }
 
+    // FFM native access is intentional; the descriptors follow the repository C header.
+    @SuppressWarnings("restricted")
     static Object invoke(String name, MemoryLayout result, MemoryLayout[] params, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> Linker.nativeLinker()
             .downcallHandle(LIB.find(key).orElseThrow(() -> new UnsatisfiedLinkError(key)),
@@ -67,6 +71,8 @@ final class Native {
         catch (Throwable e) { throw new IllegalStateException("Native call " + name, e); }
     }
 
+    // FFM native access is intentional; the descriptors follow the repository C header.
+    @SuppressWarnings("restricted")
     static String text(String name, MemoryLayout[] params, Object... args) {
         MemorySegment result = (MemorySegment) invoke(name, P, params, args);
         return result.reinterpret(1024).getString(0);
