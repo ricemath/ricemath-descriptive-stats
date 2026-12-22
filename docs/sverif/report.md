@@ -67,10 +67,14 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
   `git archive` from the system Git executable validates. The final gate run selects that
   executable only for `git archive`; tools/gate.sh and all project code are unchanged.
   npm's default cache was read-only, so `npm_config_cache` also points into the run-local
-  target/sverif-cache folder. Both adjustments affect only this verification process.
+  target/sverif-cache folder. The launcher's `find` wrapper also inserted display-truncation
+  text into Perl filenames, so the final run uses system `find`. These adjustments affect
+  only this verification process; no project file or test is bypassed.
 - The gate's WebAssembly replay prints `fresh_points.tsv: 351 f64 rows replayed` and
   `wasm replay: 6980 fixture rows with equal bits`. The three constants have no wasm
   function number; the shared stream checks every callable fresh row against native Rust.
+- The gate's Python binding replay prints `354 f64 rows replayed with identical Rust bits`.
+  Python package tests: `144 passed, 2 skipped`; installed-wheel tests: `15 passed`.
 - F6 remains closed: docs/mutants/3-root-functions.md records all 1469 terminal outcomes,
   with 1005 caught, 34 explained misses, 37 timeouts, 393 unviable and 0 not tested.
 - All four binding harnesses now read tests/sverif/generated/fresh_points.tsv. The binding
