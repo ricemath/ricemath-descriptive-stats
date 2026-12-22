@@ -213,8 +213,12 @@ No new test: every missed mutant is equivalent.
 
 ## Run of src/order.rs, src/quantile.rs and src/scale.rs (finding F6, D7.8)
 
-Output: `docs/sources/mutants-order-quantile-scale/mutants.out/outcomes.json`, supplied by the keeper
-in commit a50f43a023cd4e6e07d2122fdaa6896794720c1a. The output identifies cargo-mutants 27.1.0 and a
+Input artifact: `docs/sources/mutants-order-quantile-scale/mutants.out/outcomes.json` in keeper
+commit a50f43a023cd4e6e07d2122fdaa6896794720c1a (SHA-256
+`39e7947803bf9b463bf4aecc8a67ce9400887fad65c843a568a3458505fbe840`).
+The artifact remains available in that commit; it is not retained in this task tree because
+`docs/sources/` is outside the task scope. The counts and reasons below are the retained record.
+The output identifies cargo-mutants 27.1.0 and a
 run from 2026-12-22 17:28:01 to 17:59:25 UTC. The unmutated baseline succeeded (22.79 s build,
 9.27 s test). No log files were needed to count or classify the results.
 
