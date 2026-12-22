@@ -273,10 +273,7 @@ def replay_fresh_points() -> int:
             )
             function = getattr(stats, name)
             result = function(**call_arguments(function, row, samples, ""))
-            if field in {"lo", "hi"}:
-                actual = result[0 if field == "lo" else 1]
-            else:
-                actual = result_field(result, field)
+            actual = result_field(result, {"lo": "lower", "hi": "upper"}.get(field, field))
             assert actual is not None, line
             offset = int(field) if field.isdigit() else int(field in {"p_value", "hi"})
             expected = rust.pop(index)[offset]
