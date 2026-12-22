@@ -4,3 +4,4 @@ Will compare Python output bits and Go output within one ulp against Rust result
 Will run focused replay tests, measure runtimes, and run tools/gate.sh.
 
 Inspected existing Rust fixture_results example: it already emits fresh-point f64 result bits; will reuse it as the binding reference without changing fixtures or production code.
+The Python Rust harness expects four collected tests, so fresh replay will run inside the existing f64 replay test. The Go module has an existing repository-only test helper for source data unavailable in standalone distributions.
