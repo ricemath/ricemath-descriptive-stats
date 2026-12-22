@@ -80,3 +80,5 @@ Rerun now preserves Node TypeScript support while using system Git for archive o
 Final gate rerun passed repeated Rust suites and continues with the corrected tool environment. All task test changes remain stable.
 
 Gate has passed Go/WebAssembly again and reached Python with the corrected Node/Git environment. Awaiting downstream integration completion.
+
+Python wheel checks passed (15 tests). Gate then stopped in Perl file enumeration with a truncated-tool-output marker being treated as a filename; checking Git resolution before another unchanged gate run.
