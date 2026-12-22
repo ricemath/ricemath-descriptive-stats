@@ -23,3 +23,4 @@ The final gate passed wasm replay and npm package examples with the local cache;
 Python package tests passed (144 passed, two skipped); the abi3 wheel built successfully. The gate is checking installed-wheel replay and the remaining bindings.
 Installed-wheel tests passed (15 passed). The launcher find wrapper inserted truncation-marker text into Perl filenames; final retry selects system find as well as system git archive, without changing or skipping any project gate step.
 All four fresh-point binding comparisons now have passing evidence; the last retry is checking the entire gate with only the documented local-cache and read-only tool-wrapper adjustments.
+Final gate retry has passed Rust/no_std and Go checks again; waiting for downstream binding/package checks. The only open report finding is the ten-input coverage gap, backed by its ignored regression.
