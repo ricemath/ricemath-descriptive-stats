@@ -32,3 +32,7 @@ Staticcheck passes with the writable cache. Full gate rerun continues; no code c
 Gate rerun reached Go validation after passing Rust and no_std checks; awaiting later binding checks.
 
 Gate found Go complexity lint failures in two new helpers. Refactored dispatch into closures and split Rust parsing and field selection; running focused lint and replay again.
+
+Split helper field diagnostics now use the row passed to the helper. Focused Go lint/replay rerun is in progress after correcting that refactor compile error.
+
+Go replay passes again (354 rows, 0.80 s). Addressed the remaining function-length lint by extracting result-field selection; rerunning full Go checks before the full gate.

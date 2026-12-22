@@ -340,12 +340,7 @@ func freshCall(t *testing.T, f []string) (float64, error) {
 	x, y, a := lists[0], lists[1], lists[2]
 	n := len(x) + len(y)
 	s := make([]float64, n*n+4*n+8)
-	pick := func(r TestResult[float64], err error) (float64, error) {
-		if f[4] == "statistic" {
-			return r.Statistic, err
-		}
-		return r.PValue, err
-	}
+	pick := func(r TestResult[float64], err error) (float64, error) { return freshPick(f[4], r, err) }
 	calls := map[string]func() (float64, error){
 		"sort_values": func() (float64, error) {
 			err := SortValues(x)
@@ -524,4 +519,11 @@ func freshExpected(t *testing.T, f []string, key string, rust map[string][]strin
 		t.Fatal(err)
 	}
 	return want
+}
+
+func freshPick(field string, r TestResult[float64], err error) (float64, error) {
+	if field == "statistic" {
+		return r.Statistic, err
+	}
+	return r.PValue, err
 }
