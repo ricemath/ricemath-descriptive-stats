@@ -36,3 +36,5 @@ Gate found Go complexity lint failures in two new helpers. Refactored dispatch i
 Split helper field diagnostics now use the row passed to the helper. Focused Go lint/replay rerun is in progress after correcting that refactor compile error.
 
 Go replay passes again (354 rows, 0.80 s). Addressed the remaining function-length lint by extracting result-field selection; rerunning full Go checks before the full gate.
+
+Go golangci-lint reports 0 issues; full go test ./... passes in 3.178 s. Restarted full gate for final implementation with writable cache.
