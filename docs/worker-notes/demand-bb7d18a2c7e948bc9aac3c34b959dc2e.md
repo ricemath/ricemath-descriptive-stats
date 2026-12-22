@@ -9,3 +9,5 @@ The Python Rust harness expects four collected tests, so fresh replay will run i
 Added replay dispatch and per-row Rust comparisons in both assigned files. Focused Go test and release C-library build are running; Python lint required resolving the executable path, now fixed.
 
 Go fresh replay passed all 354 rows in 0.68 s. Python first run found the interval result is a dataclass, corrected selection to the existing result_field helper and reran. Full gate is running.
+
+Corrected Python lo/hi to lower/upper field aliases. The focused rerun is waiting for the gate workspace build lock; no data or production files have changed.
