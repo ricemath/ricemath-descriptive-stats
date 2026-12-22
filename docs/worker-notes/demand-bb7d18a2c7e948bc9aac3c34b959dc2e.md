@@ -88,3 +88,5 @@ Perl enumeration uses find -print0, so the remaining failure came from the find 
 Gate is progressing with system utilities, original Node, and writable caches; focused requested tests remain passing.
 
 Unchanged gate rerun continues after the tool-output fixes; no further implementation work is outstanding.
+
+Gate reached Python again; all focused checks and prior requested binding replay checks remain green.
