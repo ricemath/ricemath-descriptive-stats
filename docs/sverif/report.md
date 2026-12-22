@@ -54,6 +54,11 @@ verification documents, the fresh-point generated file and its worker notes.
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test mutants_3_root_functions`:
   SVERIF `42 passed; 0 failed; 0 ignored` in 0.12 s; mutation regression `1 passed; 0 failed;
   0 ignored` in 0.00 s. No test carried `#[ignore]`, so none needed to be turned on.
+- Final focused run: `cargo test --offline --locked -j 2 --test sverif`: `42 passed;
+  0 failed; 1 ignored` in 0.11 s. The ignore is the sample-coverage finding F8 below.
+- `cargo test --offline --locked -j 2 -p ricemath-descriptive-stats-capi --test replay
+  fresh_points_replay -- --exact --nocapture`: `replayed 351 of 354 rows`, `1 passed` in
+  0.04 s. The three constants have no C entry point; all 36 callable functions are covered.
 - F6 remains closed: docs/mutants/3-root-functions.md records all 1469 terminal outcomes,
   with 1005 caught, 34 explained misses, 37 timeouts, 393 unviable and 0 not tested.
 - All four binding harnesses now read tests/sverif/generated/fresh_points.tsv. The binding
