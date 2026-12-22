@@ -94,12 +94,33 @@ public final class AdditionalTest {
         require(success ? output.contains("loader: ok") : output.contains("ricemath.descriptive-stats.lib")
             && output.contains(System.mapLibraryName("ricemath_descriptive_stats_capi")), output);
     }
+    private static void userExample() throws Exception {
+        String readme = java.nio.file.Files.readString(Path.of("java/README.md"));
+        String source = readme.split("```java\\n", 2)[1].split("```", 2)[0];
+        String expected = readme.split("```text\\n", 2)[1].split("```", 2)[0];
+        Path example = Path.of("target/java/Example.java");
+        java.nio.file.Files.writeString(example, source);
+        String javac = Path.of(System.getProperty("java.home"), "bin", "javac").toString();
+        Process compiler = new ProcessBuilder(javac, "--release", "22", "-Xlint:all", "-Werror",
+            "-cp", System.getProperty("java.class.path"), "-d", "target/java/classes", example.toString())
+            .inheritIO().start();
+        require(compiler.waitFor() == 0, "User example compile");
+        String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        Process process = new ProcessBuilder(java, "--enable-native-access=ALL-UNNAMED",
+            "-Dricemath.descriptive-stats.lib=" + System.getProperty("ricemath.descriptive-stats.lib"),
+            "-cp", System.getProperty("java.class.path"), "Example").redirectErrorStream(true).start();
+        String actual = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        require(process.waitFor() == 0 && actual.replace("\r\n", "\n").equals(expected),
+            "User example output: " + actual);
+        System.out.println("User page complete example and error output: ok");
+    }
     /** Run the additional comparisons and loader subprocess tests.
      * @param args unused
      * @throws Exception on failure
      */
     public static void main(String[] args) throws Exception {
         comparisons();
+        userExample();
         String library = System.getProperty("ricemath.descriptive-stats.lib");
         probe(library, "/invalid-env-library", true);
         probe(null, library, true);

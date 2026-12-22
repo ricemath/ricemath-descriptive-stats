@@ -39,7 +39,7 @@ public class Example {
     public static void main(String[] args) {
         double[] data = {4, 1, 3, 2};
         System.out.println("mean: " + Stats.mean(data));
-        System.out.println("quantile: " + Stats.quantile(data, 0.75, 5));
+        System.out.println("quantile: " + Stats.quantile(data, 0.75, 6));
         try {
             Stats.mean(new double[0]);
         } catch (StatsException error) {
@@ -852,7 +852,7 @@ All other precision pairs use overloads with the same lowerCamelCase name.
 
 ## Release notes
 
-Version 0.1.0 provides all 36 statistical operations in double and float precision,
+Version 0.1.2 provides all 36 statistical operations in double and float precision,
 with records for test and interval results and caller-owned error details.
 
 ---
