@@ -82,3 +82,5 @@ Final gate rerun passed repeated Rust suites and continues with the corrected to
 Gate has passed Go/WebAssembly again and reached Python with the corrected Node/Git environment. Awaiting downstream integration completion.
 
 Python wheel checks passed (15 tests). Gate then stopped in Perl file enumeration with a truncated-tool-output marker being treated as a filename; checking Git resolution before another unchanged gate run.
+
+Perl enumeration uses find -print0, so the remaining failure came from the find display shim, not Git. Final environment uses system utilities plus the original Node binary via task-bin; source files remain unchanged.
