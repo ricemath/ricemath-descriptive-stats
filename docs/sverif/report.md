@@ -62,6 +62,10 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 - In go/, `RICEMATH_REPO_TESTS=1 go test -p 2 -parallel 2 -count=1
   -run '^TestFreshPointsRustReplay$' -v ./...`: `354 f64 rows within 1 ulp of Rust`,
   `PASS` in 1.49 s. Constants are checked through their unit-scale multipliers.
+- Gate environment: the launcher's Git wrapper truncated the binary archive pipe in the
+  standalone Go step on two runs (`tar: This does not look like a tar archive`). A read-only
+  `git archive` from the system Git executable validates. The final gate run selects that
+  executable only for `git archive`; tools/gate.sh and all project code are unchanged.
 - F6 remains closed: docs/mutants/3-root-functions.md records all 1469 terminal outcomes,
   with 1005 caught, 34 explained misses, 37 timeouts, 393 unviable and 0 not tested.
 - All four binding harnesses now read tests/sverif/generated/fresh_points.tsv. The binding
