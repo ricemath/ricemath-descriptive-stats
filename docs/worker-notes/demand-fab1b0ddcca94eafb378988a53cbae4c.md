@@ -11,3 +11,4 @@ Final focused SVERIF run passed 42 tests with the single documented F8 ignore; C
 Go fresh replay passed all 354 rows within one ulp in 1.49 s. Compared the final task diff with the original base: only the five permitted verification files/notes changed; all protected paths have an empty diff.
 The gate passed Rust tests, docs, no_std, Go lint and Go race tests; it is completing cross builds and binding checks. The final report retains grade B solely for F8 sampling.
 The first gate stopped at the standalone-Go archive pipe with a tar-format error. A direct git archive retry produced a valid tar; retrying the unchanged full gate to test whether the streaming failure was transient.
+- 2026-12-22T21:08:01Z launcher: no commit for 60 s; 374 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-fab1b0ddcca94eafb378988a53cbae4c.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv.
