@@ -22,3 +22,4 @@ The gate passed Java, R, and WebAssembly replay, then npm pack failed because it
 The complete gate is running again with both tool caches in target/cache and the read-only archive workaround. Implementation remains unchanged; the previous run already passed every new Java check.
 The final gate rerun continues; source files are stable. The environment-only cache and archive fixes avoid changing unrelated project checks.
 The full gate has again passed Go, Ada proofs, C smoke tests, and the final Java binding/replay checks. Waiting for the remaining package and platform checks.
+The npm cache workaround succeeded: all WebAssembly README/package checks pass. The gate is building and testing the Python extension before the remaining bindings. All Java acceptance checks remain green.
