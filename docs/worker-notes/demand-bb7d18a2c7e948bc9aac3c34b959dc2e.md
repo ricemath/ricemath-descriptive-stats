@@ -64,3 +64,5 @@ Gate reached WebAssembly package tests, then npm failed writing its default read
 Npm cache workaround is in place; gate rerun is active with no source changes after final Go lint/test pass.
 
 WebAssembly package test now passes (6/6) with the writable npm cache. Full gate continues through bindings.
+
+Gate passed the repeated Go validation and is processing the remaining language builds; no new failures observed.
