@@ -58,3 +58,5 @@ Gate continues with environment-only cache/Git workarounds. All 354 rows remain 
 Gate passed standalone Go module validation using system Git and has reached the later binding checks.
 
 Gate passed WebAssembly fresh-point replay and is progressing through Python and remaining package checks.
+
+Gate reached WebAssembly package tests, then npm failed writing its default read-only cache. Set npm_config_cache in target alongside the existing cache/Git environment fixes; running package check and full gate again.
