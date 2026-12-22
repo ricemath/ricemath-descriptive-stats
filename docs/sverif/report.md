@@ -131,7 +131,7 @@ row changes no line outside tests/sverif.rs and docs/sverif/ (and its worker not
 | D7.6 | yes | `cut -f1 tests/fixtures/values.tsv`: the 25 functions of D1.1 have rows; variant combinations not counted one by one |
 | D7.7 | yes | recheck 2: the error column of tests/fixtures/buffers.tsv (FIX-R2-2, place chosen by the owner) has 20 `InvalidInput:scratch`, 2 `InvalidInput:order` and 2 `InvalidInput:out` rows, replayed by tests/buffers.rs in the gate; F5 closed. Before: |
 | D7.7 (before) | no | `cut -f8 tests/fixtures/values.tsv \| sort \| uniq -c`: data, method, p, x, y, weights, proportion, table and NoValue have rows; scratch, order and out have none (F5) |
-| D7.8 | no | recheck 2: docs/mutants/3-root-functions.md (FIX-R2-3) is a PARTIAL run: 233 of 1469 mutants (part of src/correlation.rs), 200 caught, 11 missed (each with a reason), 22 unviable, 1236 not tested; the other 8 modules have no record (F6 open). Before: docs/mutants/ holds partial records (1-correlation, 2-fisher-moments, capi-1-text); no record of a run over the 25 root functions (F6) |
+| D7.8 | yes | docs/mutants/3-root-functions.md is complete: continuation runs cover all 1469 mutants across nine modules; 1005 caught, 34 missed (each with a reason), 37 timeout, 393 unviable, 0 not tested. The order/quantile/scale run contributes 219 outcomes from the supplied keeper output. F6 closed. |
 | D7.9 | yes | gate run of this row: last line `GATE GREEN` |
 
 ## Findings
@@ -153,8 +153,10 @@ row changes no line outside tests/sverif.rs and docs/sverif/ (and its worker not
 - F5 (D7.7), grade B: closed by FIX-R2-2. Evidence: `grep -oE 'InvalidInput:(scratch|order|out)'
   tests/fixtures/buffers.tsv | sort | uniq -c` prints 2 order, 2 out, 20 scratch; tests/buffers.rs
   replays the file in the gate. values.tsv still has none (the owner chose buffers.tsv).
-- F6 (D7.8), grade B: open. Recheck 2: docs/mutants/3-root-functions.md says `Status: PARTIAL run`;
-  233 of 1469 mutants tested (only part of src/correlation.rs), 1236 not tested.
+- F6 (D7.8), grade B: closed by the three continuation rows. docs/mutants/3-root-functions.md
+  records terminal outcomes for all 1469 mutants in nine modules, with reasons for all 34 misses
+  and zero not tested. The final order/quantile/scale run supplies 219 outcomes (191 caught,
+  2 equivalent misses, 9 timeout, 17 unviable). The initial partial run is retained as history.
 - F7 (D6.4), grade B: closed by FIX-R2-1. Evidence: `cargo test --offline --doc` gives `38 passed;
   0 failed`. Recheck 1 proof: `cargo test --offline --doc` gives `31 passed`; the docs of
   kendall_tau_b_merge, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, hodges_lehmann_shift,
@@ -168,6 +170,7 @@ test is ignored.
 
 Recheck 1: the lowest grade of the open findings (F5, F6, F7, F8) was B (SVERIF: B 2026-12-07 fd64cbe).
 
-Recheck 2: F5 and F7 are closed; F6 and F8 are open with grade B. The crate grade is B.
+Recheck 2: F5 and F7 are closed. The mutation continuations also close F6; F8 remains open with
+grade B. The crate grade is B.
 
 SVERIF: B 2026-12-07 675a1bb
