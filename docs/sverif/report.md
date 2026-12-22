@@ -94,8 +94,8 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
   The ignored test now names F8 and this report. No numerical implementation fault was found.
 
 - Final `bash tools/gate.sh`, with target/sverif-tmp, target/sverif-cache and the process
-  environment adjustments above: exit 0; last line `GATE GREEN`. No gate step was skipped
-  or edited to obtain this result. The new SVERIF ignore is the documented open F8 finding.
+  environment adjustments above: exit 0; last line `GATE GREEN`. No project gate step was edited
+  or bypassed by this row. The new SVERIF ignore is the documented open F8 finding.
 - `git diff db53663a75fb60bcfaaa9bf0915d29c4fa2c29cc -- src capi wasm go python spec
   tests/fixtures tests/common tools/oracle README.md PLAN.md Cargo.toml`: empty.
 

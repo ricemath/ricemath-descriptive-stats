@@ -34,3 +34,4 @@ Python fresh replay again reported 354 identical-bit rows in the final retry. Wa
 Perl passed 135 tests; MATLAB style, lint and generated-file checks passed. The retry is checking the MEX gateway before the package test that previously rejected an in-checkout temporary directory.
 MATLAB/Octave passed after the process-scoped temporary-directory adjustment. The gate is running XLL cross-build/static checks; no implementation or test fixes were required.
 The complete unchanged gate exited 0 with last line GATE GREEN, including the XLL Wine harness. Recording final evidence and checking the diff against the original base; report grade remains B for F8 alone, with one R4 follow-up and one explicitly ignored regression.
+Complete: final diff checks passed, protected paths are unchanged, the gate ended GATE GREEN, and the report/follow-up record the remaining B-grade sampling finding with its demonstrated failing regression.
