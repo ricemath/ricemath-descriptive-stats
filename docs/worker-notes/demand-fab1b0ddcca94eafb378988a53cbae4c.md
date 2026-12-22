@@ -4,3 +4,4 @@ Update only the authorized verification documents or tests when the evidence req
 Run the focused SVERIF tests and the configured gate; record unresolved checks without inventing evidence.
 Found the completed mutation record and fresh-point readers in all four bindings; started focused SVERIF/mutation tests and the configured gate before changing the report.
 Focused tests passed: 42 SVERIF tests and the mutation regression, with zero ignored. Regenerating the allowed fresh-point file and retrying formerly missing tools; the full gate is still running.
+Fresh regeneration changed only the date header: 354 rows, 276 route-X values. Found F8 still lacks the ten distinct inputs per function required by D5.15 (33 functions below ten); added a focused coverage regression before recording it as an ignored open finding.
