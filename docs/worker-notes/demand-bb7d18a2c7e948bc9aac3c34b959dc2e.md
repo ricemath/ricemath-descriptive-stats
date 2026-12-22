@@ -1,0 +1,4 @@
+Will inspect the plan and existing Go/Python fixture replay paths.
+Will add f64 fresh-point replay tests within the two assigned test files.
+Will compare Python output bits and Go output within one ulp against Rust results.
+Will run focused replay tests, measure runtimes, and run tools/gate.sh.
