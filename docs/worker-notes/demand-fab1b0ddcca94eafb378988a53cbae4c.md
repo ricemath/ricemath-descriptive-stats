@@ -19,3 +19,4 @@ The archive-only workaround passed the standalone Go check; the unchanged gate i
 Wasm fresh replay passed 351 callable rows with equal Rust bits. The gate then hit a read-only default npm cache; rerunning with npm_config_cache under target/sverif-cache, retaining the archive-only system-Git workaround and the unchanged gate.
 The final gate retry is running with all cache folders inside target; report evidence records the launcher archive and npm cache issues explicitly. No source or gate changes were needed.
 The cache-adjusted gate remains in progress; final report and R4 follow-up are written. Waiting for final binding and package checks before closing the verification row.
+The final gate passed wasm replay and npm package examples with the local cache; Python binding build/replay and remaining packaging checks are running.
