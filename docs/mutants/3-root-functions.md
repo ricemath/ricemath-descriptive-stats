@@ -1,7 +1,10 @@
 # Mutation record 3: the root functions of D1.1 (finding F6, D7.8)
 
-Status: PARTIAL run. The run was stopped after 233 of 1469 mutants because the session had a 40-minute
-limit and 2 CPU cores (about 5 mutants a minute). A continuation must run the rest.
+Status: complete. The continuation runs below cover all 1469 mutants in the nine root-function
+modules: 1005 caught, 34 missed (each with a reason), 37 timeout, 393 unviable, 0 not tested.
+
+The initial run stopped after 233 mutants because of the session limit. Its counts below are
+historical and are superseded by the complete continuation runs; they are not added to the totals.
 
 ## Command
 
@@ -88,7 +91,7 @@ mutants and tests none of them.
 The counts of src/correlation.rs in the table above are for the old source. On the current source, all 329
 mutants of src/correlation.rs are still to be tested.
 
-## Remaining work
+## Historical continuation plan
 
 Continuation (2026-12-15): the source has changed since commit 290b214, so src/correlation.rs is run
 again in full. The keeper (`cargo-mutants`) gets one request at a time: src/correlation.rs first, then
@@ -127,8 +130,8 @@ Both modules are tested in full: the not-tested count is 0.
 | location.rs 213:23 cut_index | `+` to `-` | Timeout: `count` falls, so `count < k` stays true and the loop never ends. The run counts a timeout as a detection. |
 | location.rs 213:23 cut_index | `+` to `*` | Timeout: `count` stays 0 (0 * 1), so the loop never ends. Detected in the same way. |
 
-The mutants of the two modules no longer appear under "Not tested". The earlier PARTIAL status of the first
-run still holds for the other seven modules.
+These two modules have no untested mutants. At this stage the other seven modules still needed
+continuation runs; those results follow below.
 
 ## Run of the four modules (finding F6, D7.8; continuation of 2026-12-15)
 
@@ -154,8 +157,8 @@ All four modules are tested in full.
 | src/wilcoxon.rs | 127 | 113 | 0 | 0 | 14 | 0 |
 | Total | 1053 | 660 | 31 | 26 | 336 | 0 |
 
-Not tested in these four modules: none. Still not tested in the whole record: src/order.rs, src/quantile.rs and
-src/scale.rs. A timeout counts as a detection: the mutant makes a loop run for ever.
+Not tested in these four modules: none. At this stage src/order.rs, src/quantile.rs and src/scale.rs
+still needed a run; its results follow below. A timeout counts as a detection.
 
 ### Missed mutants of src/correlation.rs
 
@@ -206,3 +209,55 @@ mutant keeps a loop from ending.
 None (0 missed, 0 timeout).
 
 No new test: every missed mutant is equivalent.
+
+
+## Run of src/order.rs, src/quantile.rs and src/scale.rs (finding F6, D7.8)
+
+Input artifact: `docs/sources/mutants-order-quantile-scale/mutants.out/outcomes.json` in keeper
+commit a50f43a023cd4e6e07d2122fdaa6896794720c1a (SHA-256
+`39e7947803bf9b463bf4aecc8a67ce9400887fad65c843a568a3458505fbe840`).
+The artifact remains available in that commit; it is not retained in this task tree because
+`docs/sources/` is outside the task scope. The counts and reasons below are the retained record.
+The output identifies cargo-mutants 27.1.0 and a
+run from 2026-12-22 17:28:01 to 17:59:25 UTC. The unmutated baseline succeeded (22.79 s build,
+9.27 s test). No log files were needed to count or classify the results.
+
+Reproduction command: the original command above restricted to these three files. The supplied
+outcomes retain the cargo test arguments, but not the invoking cargo-mutants command, so this is
+not a claim about the keeper's exact invocation. No shard is needed for the supplied complete run.
+
+```sh
+CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=1 nice -n 10 cargo mutants -p ricemath-descriptive-stats -j 2 --timeout 60 \
+  --output /tmp/mut-f6-order-quantile-scale \
+  -f src/order.rs -f src/quantile.rs -f src/scale.rs -- --lib --tests
+```
+
+Counts come from the mutant scenarios' `summary` fields, excluding the baseline. There are 219
+mutant outcomes, matching `total_mutants`; every mutant has a terminal outcome.
+
+| Module | Mutants found | Caught | Missed | Timeout | Unviable | Not tested |
+|---|---|---|---|---|---|---|
+| src/order.rs | 28 | 24 | 0 | 3 | 1 | 0 |
+| src/quantile.rs | 148 | 129 | 1 | 6 | 12 | 0 |
+| src/scale.rs | 43 | 38 | 1 | 0 | 4 | 0 |
+| Total | 219 | 191 | 2 | 9 | 17 | 0 |
+
+### Missed mutants of these three modules
+
+Locations are the line and column recorded in the supplied outcomes. Both misses are equivalent;
+no killing test is claimed. src/order.rs has no missed mutant.
+
+| Location | Mutation | Reason or killing test |
+|---|---|---|
+| quantile.rs 250:32 weighted_quantile | `/` to `*` in `data.len() / 2` | Equivalent: the reverse heap-build range grows from `0..n/2` to `0..2n`. For every extra root, `sift_pairs` immediately returns because its loop requires `root < end / 2`. The original roots then run in the same order on unchanged data and weights. Valid f32/f64 slices bound `n` so `2n` cannot overflow `usize`. Only the number of empty calls changes. |
+| scale.rs 197:16 pair_count | `-` to `/` in `(n - 1) / 2` | Equivalent: this branch is reached only for odd `n`. Writing `n = 2k + 1`, integer division gives `(n / 1) / 2 = k = (n - 1) / 2`. Both factors of the checked multiplication, its result and any error are unchanged. |
+
+The nine timeouts are recorded as detections, separately from caught mutants: order.rs 122:17
+(`<` to `<=`), 128:37 (`<=` to `>`) and 130:25 (`+` to `*`); quantile.rs 194:15 (`<` to `<=`),
+195:24 (`-` to `/`), 195:39 (`/` to `%`), 195:32 (`-` to `+`), and 199:24 (`-` to `+` or `/`).
+Unviable mutants are retained as their own category, not counted as caught.
+
+No new test is needed for these equivalent misses. The existing focused test remains
+`cargo test --offline --test mutants_3_root_functions`; it has no ignored tests. Together with the
+197 moments/location and 1053 correlation/Fisher/Mann-Whitney/Wilcoxon outcomes above, this run
+leaves zero untested mutants in the record.
