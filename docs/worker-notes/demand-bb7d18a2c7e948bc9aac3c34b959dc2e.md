@@ -11,3 +11,5 @@ Added replay dispatch and per-row Rust comparisons in both assigned files. Focus
 Go fresh replay passed all 354 rows in 0.68 s. Python first run found the interval result is a dataclass, corrected selection to the existing result_field helper and reran. Full gate is running.
 
 Corrected Python lo/hi to lower/upper field aliases. The focused rerun is waiting for the gate workspace build lock; no data or production files have changed.
+
+Gate remains in the initial workspace compilation; focused Python rerun waits for its build lock. Go replay and both language format checks have passed.
