@@ -90,3 +90,5 @@ Gate is progressing with system utilities, original Node, and writable caches; f
 Unchanged gate rerun continues after the tool-output fixes; no further implementation work is outstanding.
 
 Gate reached Python again; all focused checks and prior requested binding replay checks remain green.
+
+Python passed again; Perl file enumeration and lint now pass with system utilities, and the gate has advanced to the remaining integrations.
