@@ -764,6 +764,25 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
 
 
+### errorKind
+
+**Inputs:** An encoded C error code (`int`), with no unit.
+
+**Result:** The matching `StatsException.Kind` enum, including `OK` for zero.
+This helper is useful when you also call the C interface directly.
+
+### errorKindName
+
+**Inputs:** An encoded C error code (`int`), with no unit.
+
+**Result:** The static C category name, copied to a Java `String`.
+
+### version
+
+**Inputs:** None.
+
+**Result:** The native library version as a Java `String`.
+
 ## C function coverage
 
 Every header function is callable. There are no omitted C functions and no callbacks in this header.

@@ -80,11 +80,15 @@ public final class AdditionalTest {
         System.out.println("Additional operations: 22 direct C comparisons, identical bits");
     }
     private static void probe(String property, String environment, boolean success) throws Exception {
+        probe(property, environment, success, System.getProperty("java.class.path"), "/no-such-ricemath-library");
+    }
+    private static void probe(String property, String environment, boolean success,
+            String classpath, String libraryPath) throws Exception {
         String executable = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         List<String> command = new ArrayList<>(List.of(executable, "--enable-native-access=ALL-UNNAMED"));
-        command.add("-Djava.library.path=/no-such-ricemath-library");
+        command.add("-Djava.library.path=" + libraryPath);
         if (property != null) { command.add("-Dricemath.descriptive-stats.lib=" + property); }
-        command.addAll(List.of("-cp", System.getProperty("java.class.path"), LoaderProbe.class.getName()));
+        command.addAll(List.of("-cp", classpath, LoaderProbe.class.getName()));
         ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true);
         builder.environment().remove("RICEMATH_DESCRIPTIVE_STATS_LIB");
         if (environment != null) { builder.environment().put("RICEMATH_DESCRIPTIVE_STATS_LIB", environment); }
@@ -93,6 +97,24 @@ public final class AdditionalTest {
         require((process.waitFor() == 0) == success, output);
         require(success ? output.contains("loader: ok") : output.contains("ricemath.descriptive-stats.lib")
             && output.contains(System.mapLibraryName("ricemath_descriptive_stats_capi")), output);
+    }
+    private static void packagedLoader(String library) throws Exception {
+        Path jar = Path.of("target/java/loader-test.jar");
+        Path classes = Path.of("target/java/classes");
+        try (var output = new java.util.jar.JarOutputStream(java.nio.file.Files.newOutputStream(jar));
+             var paths = java.nio.file.Files.walk(classes)) {
+            for (Path file : paths.filter(p -> p.toString().endsWith(".class")).toList()) {
+                output.putNextEntry(new java.util.jar.JarEntry(classes.relativize(file).toString().replace('\\', '/')));
+                java.nio.file.Files.copy(file, output);
+                output.closeEntry();
+            }
+            output.putNextEntry(new java.util.jar.JarEntry("native/" + System.mapLibraryName("ricemath_descriptive_stats_capi")));
+            java.nio.file.Files.copy(Path.of(library), output);
+            output.closeEntry();
+        }
+        probe(null, null, true, jar.toString(), "/no-such-ricemath-library");
+        probe(null, null, true, System.getProperty("java.class.path"), Path.of(library).getParent().toString());
+        System.out.println("Jar resource and system library path loaders: ok");
     }
     private static void userExample() throws Exception {
         String readme = java.nio.file.Files.readString(Path.of("java/README.md"));
@@ -122,6 +144,7 @@ public final class AdditionalTest {
         comparisons();
         userExample();
         String library = System.getProperty("ricemath.descriptive-stats.lib");
+        packagedLoader(library);
         probe(library, "/invalid-env-library", true);
         probe(null, library, true);
         probe("/invalid-property-library", library, true);
