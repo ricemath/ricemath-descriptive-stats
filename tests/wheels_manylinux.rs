@@ -108,7 +108,9 @@ fn workflows_name_no_other_repository_and_no_retired_or_native_flags() -> TestRe
         }
         let text = fs::read_to_string(&path)?;
         for line in text.lines() {
-            assert!(!line.contains("uses: ricemath/"), "{path:?}: {line}");
+            if let Some((_, action)) = line.split_once("uses:") {
+                assert!(!action.contains("/.github/workflows/"), "{path:?}: {line}");
+            }
             assert!(
                 !line.contains("macos-13") && !line.contains("macos-14"),
                 "{path:?}: {line}"
