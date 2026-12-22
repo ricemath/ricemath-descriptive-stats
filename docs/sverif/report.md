@@ -93,6 +93,12 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
   Only quantile, quantile_sorted and iqr reach ten. Multiple output fields count as one input.
   The ignored test now names F8 and this report. No numerical implementation fault was found.
 
+- Final `bash tools/gate.sh`, with target/sverif-tmp, target/sverif-cache and the process
+  environment adjustments above: exit 0; last line `GATE GREEN`. No gate step was skipped
+  or edited to obtain this result. The new SVERIF ignore is the documented open F8 finding.
+- `git diff db53663a75fb60bcfaaa9bf0915d29c4fa2c29cc -- src capi wasm go python spec
+  tests/fixtures tests/common tools/oracle README.md PLAN.md Cargo.toml`: empty.
+
 ## Tools that were missing (with recheck 3 results)
 
 - Original run: upstream packages were missing. Recheck 3: oracle generation and route X run
@@ -185,7 +191,7 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
 | D7.7 | yes | recheck 2: the error column of tests/fixtures/buffers.tsv (FIX-R2-2, place chosen by the owner) has 20 `InvalidInput:scratch`, 2 `InvalidInput:order` and 2 `InvalidInput:out` rows, replayed by tests/buffers.rs in the gate; F5 closed. Before: |
 | D7.7 (historical, superseded) | no | `cut -f8 tests/fixtures/values.tsv \| sort \| uniq -c`: data, method, p, x, y, weights, proportion, table and NoValue have rows; scratch, order and out have none (F5) |
 | D7.8 | yes | docs/mutants/3-root-functions.md is complete: continuation runs cover all 1469 mutants across nine modules; 1005 caught, 34 missed (each with a reason), 37 timeout, 393 unviable, 0 not tested. The order/quantile/scale run contributes 219 outcomes from the supplied keeper output. F6 closed. |
-| D7.9 | yes | gate run of this row: last line `GATE GREEN` |
+| D7.9 | yes | recheck 3: the unchanged `bash tools/gate.sh` exits 0, last line `GATE GREEN`, with the process-local environment adjustments recorded above. |
 
 ## Findings
 

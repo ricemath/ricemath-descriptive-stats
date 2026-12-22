@@ -32,3 +32,5 @@ The final retry is progressing with the documented environment adjustments. Keep
 - 2026-12-22T21:23:11Z launcher: no commit for 60 s; 1284 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-fab1b0ddcca94eafb378988a53cbae4c.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv.
 Python fresh replay again reported 354 identical-bit rows in the final retry. Waiting for Octave and the final gate steps with its separate temporary directory.
 Perl passed 135 tests; MATLAB style, lint and generated-file checks passed. The retry is checking the MEX gateway before the package test that previously rejected an in-checkout temporary directory.
+MATLAB/Octave passed after the process-scoped temporary-directory adjustment. The gate is running XLL cross-build/static checks; no implementation or test fixes were required.
+The complete unchanged gate exited 0 with last line GATE GREEN, including the XLL Wine harness. Recording final evidence and checking the diff against the original base; report grade remains B for F8 alone, with one R4 follow-up and one explicitly ignored regression.
