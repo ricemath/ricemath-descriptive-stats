@@ -49,7 +49,7 @@ row changes no line outside tests/sverif.rs and docs/sverif/ (and its worker not
 ## Recheck 3 (STATS-SVERIF-4-RECHECK-3)
 
 Base commit db53663a75fb60bcfaaa9bf0915d29c4fa2c29cc, 2026-12-22. This row changes only
-verification documents, the fresh-point generated file and its worker notes.
+verification documents, tests/sverif.rs, the fresh-point generated file and its worker notes.
 
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test mutants_3_root_functions`:
   SVERIF `42 passed; 0 failed; 0 ignored` in 0.12 s; mutation regression `1 passed; 0 failed;
@@ -59,6 +59,9 @@ verification documents, the fresh-point generated file and its worker notes.
 - `cargo test --offline --locked -j 2 -p ricemath-descriptive-stats-capi --test replay
   fresh_points_replay -- --exact --nocapture`: `replayed 351 of 354 rows`, `1 passed` in
   0.04 s. The three constants have no C entry point; all 36 callable functions are covered.
+- In go/, `RICEMATH_REPO_TESTS=1 go test -p 2 -parallel 2 -count=1
+  -run '^TestFreshPointsRustReplay$' -v ./...`: `354 f64 rows within 1 ulp of Rust`,
+  `PASS` in 1.49 s. Constants are checked through their unit-scale multipliers.
 - F6 remains closed: docs/mutants/3-root-functions.md records all 1469 terminal outcomes,
   with 1005 caught, 34 explained misses, 37 timeouts, 393 unviable and 0 not tested.
 - All four binding harnesses now read tests/sverif/generated/fresh_points.tsv. The binding
@@ -75,19 +78,20 @@ verification documents, the fresh-point generated file and its worker notes.
   Only quantile, quantile_sorted and iqr reach ten. Multiple output fields count as one input.
   The ignored test now names F8 and this report. No numerical implementation fault was found.
 
-## Tools that were missing (historical; recheck 3 results below)
+## Tools that were missing (with recheck 3 results)
 
 - Original run: upstream packages were missing. Recheck 3: oracle generation and route X run
   successfully with the versions above; no upstream source code was read or downloaded.
-- The local mpmath is 1.3.0; PROVENANCE.md names 1.4.1. Route O uses exact fractions (formulas.py), so
-  the version does not change the values; the header states 1.3.0.
+- The local mpmath is 1.3.0; PROVENANCE.md names 1.4.1. Recheck 3 regeneration reproduced
+  every numeric row of the existing fresh file; its header records the actual package versions.
 - Recheck 3: `cargo public-api --version` reports `no such command: public-api`. SKIPPED;
   the existing `pub use` inspection remains the API evidence.
 - Recheck 3: `cargo llvm-cov --version`: `cargo-llvm-cov 0.9.1`. With a separate target
   folder, `cargo llvm-cov --offline --locked -j 2 --test sverif --summary-only` exits 0:
   `42 passed; 0 failed; 1 ignored`; total region coverage 91.35%, line coverage 93.71%.
   This is coverage of SVERIF alone, not a correctness or full-suite coverage claim.
-- No Python test runner was used (no pytest rule in this repository).
+- The original run used no Python test runner. The current gate invokes the existing Python
+  binding replay under pytest; this row adds no Python tests.
 
 ## Statement table
 
