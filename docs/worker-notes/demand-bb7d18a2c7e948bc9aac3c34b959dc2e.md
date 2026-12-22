@@ -25,3 +25,4 @@ Gate continues in no_std/platform validation. No further implementation changes;
 Gate stopped at staticcheck: shared cache is read-only and reports paths from another checkout. Rerunning the unchanged gate with XDG_CACHE_HOME in the writable target directory.
 
 Rerun is using a writable cache; monitoring Go analysis and the remaining language gates. Focused Go and Python replay results are unchanged.
+- 2026-12-22T19:06:28Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: docs/worker-notes/demand-bb7d18a2c7e948bc9aac3c34b959dc2e.md, go/replay_test.go, python/tests/test_fixture_replay.py.
