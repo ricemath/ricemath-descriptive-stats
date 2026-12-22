@@ -15,3 +15,4 @@ The first gate stopped at the standalone-Go archive pipe with a tar-format error
 Isolated the gate archive problem: the launcher git wrapper truncates binary output when piped, while the system git archive pipe validates. The project gate is unchanged; the next run will use the system executable only for its read-only archive command.
 - 2026-12-22T21:09:32Z launcher: no commit for 60 s; 464 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-fab1b0ddcca94eafb378988a53cbae4c.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv.
 The retry reproduced the launcher archive-pipe fault. Running the unchanged gate with an archive-only shell function selecting system Git; all other commands keep the normal environment.
+The archive-only workaround passed the standalone Go check; the unchanged gate is now checking Ada and the remaining bindings. No protected implementation file has changed.
