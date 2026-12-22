@@ -19,3 +19,5 @@ Python now passes all 354 fresh rows and all four existing tests. Its first pass
 Warm Python replay passed in 3.72 s total (f64 case 3.03 s), and complete go test ./... passed in 3.445 s. Verified the Python fresh replay rejects an injected one-ulp mean error.
 
 Gate is progressing through platform builds; focused runtime and mutation checks pass. Awaiting final gate outcome before handoff.
+
+Gate continues in no_std/platform validation. No further implementation changes; all fresh rows and timing checks remain passing.
