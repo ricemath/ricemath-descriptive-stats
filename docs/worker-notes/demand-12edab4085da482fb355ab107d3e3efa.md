@@ -21,3 +21,4 @@ The full gate's Java step passes with the final sources: 75 functions, 6143 orac
 The gate passed Java, R, and WebAssembly replay, then npm pack failed because its home cache is read-only. Added npm_config_cache=target/cache/npm to the execution environment, alongside the existing cache/archive workarounds, and restarted the full gate without source changes.
 The complete gate is running again with both tool caches in target/cache and the read-only archive workaround. Implementation remains unchanged; the previous run already passed every new Java check.
 The final gate rerun continues; source files are stable. The environment-only cache and archive fixes avoid changing unrelated project checks.
+The full gate has again passed Go, Ada proofs, C smoke tests, and the final Java binding/replay checks. Waiting for the remaining package and platform checks.
