@@ -356,7 +356,7 @@ fn fresh_codes(function: &str, a: &[f64]) -> ([f64; 5], [[u64; 2]; 2]) {
     (args, table)
 }
 /// The f64 rows of the fresh points file, as replay rows.
-fn fresh_rows() -> Check<Vec<Row>> {
+fn fresh_rows() -> Vec<Row> {
     let text = include_str!("../../tests/sverif/generated/fresh_points.tsv");
     let mut out = Vec::new();
     for (i, line) in text
@@ -375,11 +375,11 @@ fn fresh_rows() -> Check<Vec<Row>> {
         r.room = Some(n * n + 4 * n + 8);
         out.push(r);
     }
-    Ok(out)
+    out
 }
 #[test]
 fn fresh_points_replay() -> Check<()> {
-    let rows = fresh_rows()?;
+    let rows = fresh_rows();
     let mut used = 0_usize;
     for row in &rows {
         if run(row)
