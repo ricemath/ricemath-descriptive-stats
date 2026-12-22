@@ -46,14 +46,73 @@ row changes no line outside tests/sverif.rs and docs/sverif/ (and its worker not
   2 order, 2 out.
 - docs/mutants/3-root-functions.md: `Status: PARTIAL run`, 233 of 1469 mutants tested.
 
-## Tools that were missing
+## Recheck 3 (STATS-SVERIF-4-RECHECK-3)
 
-- Upstream sources (scipy, numpy) and route X: no local copy and no download in this run. SKIPPED.
-- The local mpmath is 1.3.0; PROVENANCE.md names 1.4.1. Route O uses exact fractions (formulas.py), so
-  the version does not change the values; the header states 1.3.0.
-- `cargo public-api`: not installed; the `pub use` lines of src/lib.rs were read instead.
-- `cargo llvm-cov`: not installed. SKIPPED (coverage is not correctness evidence).
-- No Python test runner was used (no pytest rule in this repository).
+Base commit db53663a75fb60bcfaaa9bf0915d29c4fa2c29cc, 2026-12-22. This row changes only
+verification documents, tests/sverif.rs, the fresh-point generated file and its worker notes.
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test mutants_3_root_functions`:
+  SVERIF `42 passed; 0 failed; 0 ignored` in 0.12 s; mutation regression `1 passed; 0 failed;
+  0 ignored` in 0.00 s. No test carried `#[ignore]`, so none needed to be turned on.
+- Final focused run: `cargo test --offline --locked -j 2 --test sverif`: `42 passed;
+  0 failed; 1 ignored` in 0.11 s. The ignore is the sample-coverage finding F8 below.
+- `cargo test --offline --locked -j 2 -p ricemath-descriptive-stats-capi --test replay
+  fresh_points_replay -- --exact --nocapture`: `replayed 351 of 354 rows`, `1 passed` in
+  0.04 s. The three constants have no C entry point; all 36 callable functions are covered.
+- In go/, `RICEMATH_REPO_TESTS=1 go test -p 2 -parallel 2 -count=1
+  -run '^TestFreshPointsRustReplay$' -v ./...`: `354 f64 rows within 1 ulp of Rust`,
+  `PASS` in 1.49 s. Constants are checked through their unit-scale multipliers.
+- Gate environment: the launcher's Git wrapper truncated the binary archive pipe in the
+  standalone Go step on two runs (`tar: This does not look like a tar archive`). A read-only
+  `git archive` from the system Git executable validates. The final gate run selects that
+  executable only for `git archive`; tools/gate.sh and all project code are unchanged.
+  npm's default cache was read-only, so `npm_config_cache` also points into the run-local
+  target/sverif-cache folder. The launcher's `find` wrapper also inserted display-truncation
+  text into Perl filenames, so the final run uses system `find`. These adjustments affect
+  only this verification process; no project file or test is bypassed. The Octave package
+  test requires output outside the checkout, so only the Octave process uses a separate
+  run-local temporary directory outside it; the gate retains target/sverif-tmp elsewhere.
+- The gate's WebAssembly replay prints `fresh_points.tsv: 351 f64 rows replayed` and
+  `wasm replay: 6980 fixture rows with equal bits`. The three constants have no wasm
+  function number; the shared stream checks every callable fresh row against native Rust.
+- The gate's Python binding replay prints `354 f64 rows replayed with identical Rust bits`.
+  Python package tests: `144 passed, 2 skipped`; installed-wheel tests: `15 passed`.
+- F6 remains closed: docs/mutants/3-root-functions.md records all 1469 terminal outcomes,
+  with 1005 caught, 34 explained misses, 37 timeouts, 393 unviable and 0 not tested.
+- All four binding harnesses now read tests/sverif/generated/fresh_points.tsv. The binding
+  replay results below check the repaired harnesses. F8 remains open for sample coverage:
+  D5.15 requires ten distinct inputs per function, while 33 of the 36 functions have fewer.
+- `python3 -I tools/sverif/fresh_points.py`: 354 rows, 276 upstream values across 23 functions;
+  only the date header changed. `python3 -I -c 'import mpmath, numpy, scipy;
+  print(mpmath.__version__, numpy.__version__, scipy.__version__)'`: `1.3.0 2.3.5 1.16.3`.
+  The oracle modules ran successfully; upstream packages were called for values, not read.
+- Before ignoring the new regression, `cargo test --offline --locked -j 2 --test sverif
+  fresh_binding_inputs_cover_ten_per_function -- --exact`: `0 passed; 1 failed` in 0.01 s.
+  Its output lists the 33 functions below ten distinct `(x, y, args)` inputs: most have four,
+  variance/skewness/Mann-Whitney/Wilcoxon eight, kurtosis seven, and the Fisher functions six.
+  Only quantile, quantile_sorted and iqr reach ten. Multiple output fields count as one input.
+  The ignored test now names F8 and this report. No numerical implementation fault was found.
+
+- Final `bash tools/gate.sh`, with target/sverif-tmp, target/sverif-cache and the process
+  environment adjustments above: exit 0; last line `GATE GREEN`. No project gate step was edited
+  or bypassed by this row. The new SVERIF ignore is the documented open F8 finding.
+- `git diff db53663a75fb60bcfaaa9bf0915d29c4fa2c29cc -- src capi wasm go python spec
+  tests/fixtures tests/common tools/oracle README.md PLAN.md Cargo.toml`: empty.
+
+## Tools that were missing (with recheck 3 results)
+
+- Original run: upstream packages were missing. Recheck 3: oracle generation and route X run
+  successfully with the versions above; no upstream source code was read or downloaded.
+- The local mpmath is 1.3.0; PROVENANCE.md names 1.4.1. Recheck 3 regeneration reproduced
+  every numeric row of the existing fresh file; its header records the actual package versions.
+- Recheck 3: `cargo public-api --version` reports `no such command: public-api`. SKIPPED;
+  the existing `pub use` inspection remains the API evidence.
+- Recheck 3: `cargo llvm-cov --version`: `cargo-llvm-cov 0.9.1`. With a separate target
+  folder, `cargo llvm-cov --offline --locked -j 2 --test sverif --summary-only` exits 0:
+  `42 passed; 0 failed; 1 ignored`; total region coverage 91.35%, line coverage 93.71%.
+  This is coverage of SVERIF alone, not a correctness or full-suite coverage claim.
+- The original run used no Python test runner. The current gate invokes the existing Python
+  binding replay under pytest; this row adds no Python tests.
 
 ## Statement table
 
@@ -114,25 +173,25 @@ row changes no line outside tests/sverif.rs and docs/sverif/ (and its worker not
 | D5.11 | yes | python/ricemath_descriptive_stats/_functions.py builds `__all__ = list(FUNCTIONS)` from the `rm_stats_*` names |
 | D5.12, D5.13 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_error_classes_of_errors_module` (NaN input gives `InvalidInputError`, constant input gives `NoValueError`, f64 and `_f32`); `test_stub_names_equal_all` (`__init__.pyi` names equal `__all__`) |
 | D5.14 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_values_rows_within_bound` replays every row of values.tsv and values_f32.tsv within its route O and route X bound and prints the row count; tests/python_replay.rs runs it in `cargo test` when python3 with pytest is present (F3 fixed) |
-| D5.15 | no | recheck 2: unchanged; no fix row of round 2 changed the replay harnesses (F8 open). FIX-R2-4: the replay harnesses capi/tests/replay.rs (`include_str!` of tests/fixtures/values.tsv), wasm/examples/fixture_results.rs (`include_str!` of tests/ fixture files), python/tests/test_fixture_replay.py (`FILES` = values.tsv, values_f32.tsv) and go/replay_test.go (`name := "values.tsv"`) read only tests/fixtures/; none reads tests/sverif/generated/fresh_points.tsv, and those files are outside the file set of FIX-R2-4 (F8) |
-| D5.16 | yes | no pyo3 folder on the base: absent, not checked |
+| D5.15 | no | recheck 3: the four harnesses now replay the fresh file (F8 harness repair). The ten-input minimum still fails: `fresh_binding_inputs_cover_ten_per_function` lists 33 functions below ten and is ignored with reason F8. Numerical replay results are recorded in recheck 3; F8 remains grade B for sample coverage. |
+| D5.16 | yes | recheck 3: python/pyo3 is now present; the gate builds it and runs the Python package tests with its native library. The historical absence claim is superseded. |
 | D6.1 | yes | Cargo.toml line 35 `missing_docs = "deny"`; the gate builds |
 | D6.2 | yes | recheck 1: `grep -c '^/// Number type:' src/*.rs` gives 36 lines, equal to the `pub fn` count per file (correlation 6, fisher 3, location 4, mann_whitney 1, moments 8, order 3, quantile 6, scale 4, wilcoxon 1); F2 closed |
 | D6.3 | yes | recheck 1: src/scale.rs lines 87, 114, 157: "computes in `f64` and rounds once to `T` (decision D45)" for mad_normal, sn, qn; line 54 and the other files: "computes in the caller's type `T`"; F2 closed |
 | D6.4 | yes | recheck 2: `cargo test --offline --doc`: `38 passed; 0 failed` (FIX-R2-1), at least one per public function; F7 closed. Recheck 1 was: |
-| D6.4 (recheck 1) | no | recheck 1: `cargo test --offline --doc`: `31 passed`, fewer than 36; no doc example before `pub fn` of kendall_tau_b_merge, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, hodges_lehmann_shift, weighted_quantile, weighted_quantile_sorted, weighted_median (F7) |
+| D6.4 (historical recheck 1, superseded) | no | recheck 1: `cargo test --offline --doc`: `31 passed`, fewer than 36; no doc example before `pub fn` of kendall_tau_b_merge, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, hodges_lehmann_shift, weighted_quantile, weighted_quantile_sorted, weighted_median (F7) |
 | D6.5 | yes | `grep -n 'read:' spec/*.yaml \| grep -v 'read: none'`: empty |
 | D6.6 | yes | recheck 1: PLAN.md decision 10 names the 36 functions of release 0.1; F1 closed |
 | D6.7 | yes | `grep -rlE '/home/\|/data/' src docs spec README.md`: hits are only relative `../data/` fixture paths and the text of dod.md |
 | D7.1, D7.2 | yes | recheck 1: `grep -rnE 'ricemath\|subprocess\|cargo' tools/oracle/*.py`: only the docstrings of formulas.py and gen_fixtures.py (no import, no call); `python3 -I tools/check_fixtures.py`: `6 files match tests/fixtures/MANIFEST`, exit 0 |
 | D7.3 | yes | tests/common/mod.rs `check_value`: bound = `r.k * eps * r.scale` from the row |
-| D7.4 | yes | `grep -rn '#\[ignore' tests src capi wasm \| grep -vc '= "'`: 0 |
+| D7.4 | yes | recheck 3: the only ignored SVERIF test is `fresh_binding_inputs_cover_ten_per_function`, with an explicit F8 (D5.15) reason naming this report; it failed before being ignored. |
 | D7.5 | yes | tests/common/mod.rs `check_value` reads `r.k` and `r.scale` |
 | D7.6 | yes | `cut -f1 tests/fixtures/values.tsv`: the 25 functions of D1.1 have rows; variant combinations not counted one by one |
 | D7.7 | yes | recheck 2: the error column of tests/fixtures/buffers.tsv (FIX-R2-2, place chosen by the owner) has 20 `InvalidInput:scratch`, 2 `InvalidInput:order` and 2 `InvalidInput:out` rows, replayed by tests/buffers.rs in the gate; F5 closed. Before: |
-| D7.7 (before) | no | `cut -f8 tests/fixtures/values.tsv \| sort \| uniq -c`: data, method, p, x, y, weights, proportion, table and NoValue have rows; scratch, order and out have none (F5) |
+| D7.7 (historical, superseded) | no | `cut -f8 tests/fixtures/values.tsv \| sort \| uniq -c`: data, method, p, x, y, weights, proportion, table and NoValue have rows; scratch, order and out have none (F5) |
 | D7.8 | yes | docs/mutants/3-root-functions.md is complete: continuation runs cover all 1469 mutants across nine modules; 1005 caught, 34 missed (each with a reason), 37 timeout, 393 unviable, 0 not tested. The order/quantile/scale run contributes 219 outcomes from the supplied keeper output. F6 closed. |
-| D7.9 | yes | gate run of this row: last line `GATE GREEN` |
+| D7.9 | yes | recheck 3: the unchanged `bash tools/gate.sh` exits 0, last line `GATE GREEN`, with the process-local environment adjustments recorded above. |
 
 ## Findings
 
@@ -146,10 +205,11 @@ row changes no line outside tests/sverif.rs and docs/sverif/ (and its worker not
 - F4 (the remaining SKIPPED rows), grade B: closed by FIX-R2-4. Evidence: the route X parts of D2.1 to
   D2.22 are yes (276 upstream rows, `fresh_points_f64_route_x`) or no with reason (D2.20 to D2.22 have no
   route X); D5.15 is now no, with its open part moved to F8.
-- F8 (D5.15), grade B: open (recheck 2: no round 2 fix row changed the harnesses). The C, wasm, Go and Python replay harnesses read only tests/fixtures/;
-  a fix row must let them read tests/sverif/generated/fresh_points.tsv (C, wasm and Python: equal f64
-  bits with Rust; Go: within 1 ulp). Its files (capi/tests, wasm/examples, python/tests, go/) are outside
-  the file set of FIX-R2-4.
+- F8 (D5.15), grade B: open, narrowed by FIX-R3-4 and FIX-R3-5. All four harnesses read
+  the fresh file; the remaining gap is its sample count. D5.15 requires ten fresh inputs per
+  function, but 33 functions have fewer (four to eight). Evidence: the failing test
+  `fresh_binding_inputs_cover_ten_per_function` in tests/sverif.rs, now ignored with reason F8.
+  Follow-up SVERIF-FIX-R4-1-TEN-FRESH-INPUTS expands the generator and turns this test on.
 - F5 (D7.7), grade B: closed by FIX-R2-2. Evidence: `grep -oE 'InvalidInput:(scratch|order|out)'
   tests/fixtures/buffers.tsv | sort | uniq -c` prints 2 order, 2 out, 20 scratch; tests/buffers.rs
   replays the file in the gate. values.tsv still has none (the owner chose buffers.tsv).
@@ -163,8 +223,8 @@ row changes no line outside tests/sverif.rs and docs/sverif/ (and its worker not
   weighted_quantile, weighted_quantile_sorted and weighted_median have no example. A document finding;
   the code is not changed in this row.
 
-No finding has grade C, D or F: every fresh point agrees with route O in f64, f32 agrees with f64, and no
-test is ignored.
+No finding has grade C, D or F: the checked fresh points agree with route O in f64 and f32 agrees
+with f64. The single ignored test records F8 sample coverage, not a numerical disagreement.
 
 ## Grade
 
@@ -173,4 +233,7 @@ Recheck 1: the lowest grade of the open findings (F5, F6, F7, F8) was B (SVERIF:
 Recheck 2: F5 and F7 are closed. The mutation continuations also close F6; F8 remains open with
 grade B. The crate grade is B.
 
-SVERIF: B 2026-12-07 675a1bb
+Recheck 3: F1 to F7 remain closed. F8 remains grade B because the repaired binding harnesses
+have fewer than ten fresh inputs for 33 functions. One tests-only follow-up remains.
+
+SVERIF: B 2026-12-22 db53663a75fb60bcfaaa9bf0915d29c4fa2c29cc
