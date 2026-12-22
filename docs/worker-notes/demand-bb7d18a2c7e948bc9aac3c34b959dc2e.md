@@ -68,3 +68,5 @@ WebAssembly package test now passes (6/6) with the writable npm cache. Full gate
 Gate passed the repeated Go validation and is processing the remaining language builds; no new failures observed.
 
 Gate reached Python/PyO3 compilation after WebAssembly checks; waiting for Python replay and final packaging checks.
+
+Python binding checks passed in the gate; remaining Perl/MATLAB/Excel validation is in progress.
