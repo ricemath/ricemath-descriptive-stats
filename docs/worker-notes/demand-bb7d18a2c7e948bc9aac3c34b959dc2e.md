@@ -62,3 +62,5 @@ Gate passed WebAssembly fresh-point replay and is progressing through Python and
 Gate reached WebAssembly package tests, then npm failed writing its default read-only cache. Set npm_config_cache in target alongside the existing cache/Git environment fixes; running package check and full gate again.
 
 Npm cache workaround is in place; gate rerun is active with no source changes after final Go lint/test pass.
+
+WebAssembly package test now passes (6/6) with the writable npm cache. Full gate continues through bindings.
