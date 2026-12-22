@@ -1,0 +1,110 @@
+package com.ricemath.descriptivestats;
+
+import java.lang.reflect.Method;
+import java.lang.reflect.Parameter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** Direct C comparisons for operations without original oracle rows, and loader tests. */
+public final class AdditionalTest {
+    private AdditionalTest() { }
+    private static void require(boolean condition, String message) {
+        if (!condition) { throw new AssertionError(message); }
+    }
+    private static String camel(String name) {
+        StringBuilder out = new StringBuilder();
+        boolean upper = false;
+        for (char ch : name.toCharArray()) {
+            if (ch == '_') { upper = true; }
+            else { out.append(upper ? Character.toUpperCase(ch) : ch); upper = false; }
+        }
+        return out.toString();
+    }
+    private static Object data(boolean f32, double... values) {
+        if (!f32) { return values; }
+        float[] result = new float[values.length];
+        for (int i = 0; i < values.length; i++) { result[i] = (float) values[i]; }
+        return result;
+    }
+    private static void comparisons() throws Exception {
+        Process process = new ProcessBuilder("target/java/reference").redirectError(ProcessBuilder.Redirect.INHERIT).start();
+        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        require(process.waitFor() == 0, "C reference failed");
+        int count = 0;
+        for (String row : output.lines().toList()) {
+            String[] fields = row.split(" ");
+            boolean f32 = fields[0].endsWith("_f32");
+            String name = fields[0].replaceFirst("_f32$", "");
+            String javaName = camel(name) + (f32 && name.equals("fisher_conditional_odds_ratio") ? "F32" : "");
+            Method method = Arrays.stream(Stats.class.getDeclaredMethods()).filter(m -> {
+                if (!m.getName().equals(javaName)) { return false; }
+                return (m.getReturnType() == float.class || m.getReturnType() == Stats.TestResultF32.class
+                    || m.getReturnType() == Stats.IntervalF32.class) == f32;
+            }).findFirst().orElseThrow();
+            List<Object> arguments = new ArrayList<>();
+            for (Parameter parameter : method.getParameters()) {
+                switch (parameter.getName()) {
+                    case "x", "data", "sorted" -> arguments.add(data(f32, 1, 2, 3, 4));
+                    case "y" -> arguments.add(data(f32, 6, 4, 3, 1));
+                    case "weights" -> arguments.add(data(f32, 1, 2, 3, 4));
+                    case "scratch" -> arguments.add(data(f32, new double[128]));
+                    case "table" -> arguments.add(new long[] {1, 9, 11, 3});
+                    case "alternative" -> arguments.add(0);
+                    case "confidence", "p" -> {
+                        double value = parameter.getName().equals("p") ? 0.5 : 0.95;
+                        if (f32) { arguments.add((float) value); } else { arguments.add(value); }
+                    }
+                    default -> throw new AssertionError(parameter);
+                }
+            }
+            Object result = method.invoke(null, arguments.toArray());
+            double[] actual;
+            if (result instanceof Number n) { actual = new double[] {n.doubleValue()}; }
+            else {
+                var components = result.getClass().getRecordComponents();
+                actual = new double[components.length];
+                for (int i = 0; i < actual.length; i++) {
+                    actual[i] = ((Number) components[i].getAccessor().invoke(result)).doubleValue();
+                }
+            }
+            require(actual.length == fields.length - 1, "C field count");
+            for (int i = 0; i < actual.length; i++) {
+                require(Double.doubleToLongBits(actual[i]) == Double.doubleToLongBits(Double.parseDouble(fields[i + 1])), row);
+            }
+            count++;
+        }
+        require(count == 22, "Expected 11 precision pairs");
+        System.out.println("Additional operations: 22 direct C comparisons, identical bits");
+    }
+    private static void probe(String property, String environment, boolean success) throws Exception {
+        String executable = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        List<String> command = new ArrayList<>(List.of(executable, "--enable-native-access=ALL-UNNAMED"));
+        command.add("-Djava.library.path=/no-such-ricemath-library");
+        if (property != null) { command.add("-Dricemath.descriptive-stats.lib=" + property); }
+        command.addAll(List.of("-cp", System.getProperty("java.class.path"), LoaderProbe.class.getName()));
+        ProcessBuilder builder = new ProcessBuilder(command).redirectErrorStream(true);
+        builder.environment().remove("RICEMATH_DESCRIPTIVE_STATS_LIB");
+        if (environment != null) { builder.environment().put("RICEMATH_DESCRIPTIVE_STATS_LIB", environment); }
+        Process process = builder.start();
+        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        require((process.waitFor() == 0) == success, output);
+        require(success ? output.contains("loader: ok") : output.contains("ricemath.descriptive-stats.lib")
+            && output.contains(System.mapLibraryName("ricemath_descriptive_stats_capi")), output);
+    }
+    /** Run the additional comparisons and loader subprocess tests.
+     * @param args unused
+     * @throws Exception on failure
+     */
+    public static void main(String[] args) throws Exception {
+        comparisons();
+        String library = System.getProperty("ricemath.descriptive-stats.lib");
+        probe(library, "/invalid-env-library", true);
+        probe(null, library, true);
+        probe("/invalid-property-library", library, true);
+        probe("/invalid-property-library", null, false);
+        System.out.println("Loader precedence, environment fallback and failure diagnostic: ok");
+    }
+}
