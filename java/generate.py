@@ -70,7 +70,7 @@ def generate():
             if '*' in t:
                 if n == 'table':
                     lines += ['            if (table.length != 4) { throw new IllegalArgumentException("table must have four counts"); }']
-                expression = f'c.indices({n})' if 'size_t' in t else f'c.buffer({n}, {str(not t.startswith("const")).lower()})'
+                expression = f'c.indices({n}, data.length)' if 'size_t' in t else f'c.buffer({n}, {str(not t.startswith("const")).lower()})'
                 lines += [f'            MemorySegment {n}Buffer = {expression};']
         if result != 'void':
             lines += ['            MemorySegment outBuffer = c.arena.allocate(16, 8);']

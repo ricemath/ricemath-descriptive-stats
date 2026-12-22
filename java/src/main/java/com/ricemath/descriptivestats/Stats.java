@@ -719,7 +719,7 @@ public final class Stats {
     public static void rank(double[] data, int method, long[] order, double[] out) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment orderBuffer = c.indices(order);
+            MemorySegment orderBuffer = c.indices(order, data.length);
             MemorySegment outBuffer = c.buffer(out, true);
             c.finish((int) Native.invoke("rm_stats_rank", I,
                 new MemoryLayout[] {P, SIZE, I, P, SIZE, SIZE, P, P},
@@ -736,7 +736,7 @@ public final class Stats {
     public static void rank(float[] data, int method, long[] order, float[] out) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment orderBuffer = c.indices(order);
+            MemorySegment orderBuffer = c.indices(order, data.length);
             MemorySegment outBuffer = c.buffer(out, true);
             c.finish((int) Native.invoke("rm_stats_rank_f32", I,
                 new MemoryLayout[] {P, SIZE, I, P, SIZE, SIZE, P, P},

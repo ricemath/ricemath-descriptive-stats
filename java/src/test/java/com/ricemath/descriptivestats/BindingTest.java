@@ -182,10 +182,10 @@ public final class BindingTest {
         double[] data = {3, 1, 2};
         Stats.sortValues(data);
         require(Arrays.equals(data, new double[] {1, 2, 3}), "sort copyback");
-        long[] order = new long[3];
-        double[] ranks = new double[3];
+        long[] order = {0, 0, 0, 99};
+        double[] ranks = {0, 0, 0, 99};
         Stats.rank(new double[] {3, 1, 2}, 0, order, ranks);
-        require(Arrays.equals(order, new long[] {1, 2, 0}) && Arrays.equals(ranks, new double[] {3, 1, 2}), "rank copyback");
+        require(Arrays.equals(order, new long[] {1, 2, 0, 99}) && Arrays.equals(ranks, new double[] {3, 1, 2, 99}), "rank copyback");
         require(Stats.mean(new double[] {1, 2, 3}) == 2, "Process continues after errors");
         require(Stats.errorKind(1) == StatsException.Kind.INVALID_INPUT && !Stats.errorKindName(1).isBlank()
             && !Stats.version().isBlank(), "Fixed helpers");

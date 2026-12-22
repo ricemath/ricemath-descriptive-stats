@@ -102,10 +102,10 @@ final class Native {
             return nativeBuffer;
         }
 
-        MemorySegment indices(long[] values) {
+        MemorySegment indices(long[] values, int count) {
             MemorySegment result = arena.allocate(Math.max(1, values.length) * SIZE.byteSize(), SIZE.byteAlignment());
             copies.add(() -> {
-                for (int i = 0; i < values.length; i++) {
+                for (int i = 0; i < Math.min(count, values.length); i++) {
                     values[i] = SIZE.byteSize() == 8 ? result.getAtIndex(L, i)
                         : Integer.toUnsignedLong(result.getAtIndex(I, i));
                 }
