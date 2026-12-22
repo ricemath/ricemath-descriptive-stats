@@ -11,13 +11,17 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "wheels.yml"
-# The platforms of the cibuildwheel workflow before this change: maturin-action keeps them.
+# The template builds Linux wheels in images and other wheels on native runners.
 PLATFORMS = {
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "aarch64"),
-    ("windows-2022", "x64"),
+    "linux-x86_64": "ubuntu-24.04",
+    "linux-aarch64": "ubuntu-24.04-arm",
+    "linux-i686": "ubuntu-24.04",
+    "musllinux-x86_64": "ubuntu-24.04",
+    "musllinux-aarch64": "ubuntu-24.04-arm",
+    "macos-x86_64": "macos-15-intel",
+    "macos-arm64": "macos-15",
+    "windows-x64": "windows-2025",
+    "windows-arm64": "windows-11-arm",
 }
 
 
@@ -61,9 +65,9 @@ def test_wheel_holds_both_layers() -> None:
 def test_wheel_workflow_builds_and_publishes_on_py_tag() -> None:
     """Given wheels.yml, when it is read, then it builds every platform and publishes on py-v*."""
     text = WORKFLOW.read_text()
-    assert "PyO3/maturin-action@" in text
+    assert text.count("-m maturin build --release --locked") == 2
     assert "cibuildwheel" not in text
-    assert set(re.findall(r"- os: (\S+)\n\s+target: (\S+)", text)) == PLATFORMS
+    assert dict(re.findall(r"- \{ name: ([^,]+), os: ([^,]+),", text)) == PLATFORMS
     assert 'tags: ["py-v*"]' in text
     assert "  publish:\n" in text
     assert "url: https://pypi.org/p/pyrmathstats" in text

@@ -79,7 +79,11 @@ fn linux_builds_run_in_manylinux_and_musllinux_images() -> TestResult {
 #[test]
 fn c_library_goes_into_the_wheel_before_maturin_runs() -> TestResult {
     let text = workflow()?;
-    assert_eq!(text.matches(r#"mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib""#).count(), 2);
+    assert_eq!(
+        text.matches(r#"mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib""#)
+            .count(),
+        2
+    );
     assert_eq!(text.matches("maturin build --release --locked").count(), 2);
     Ok(())
 }
@@ -156,7 +160,8 @@ fn workflow_library_names_come_from_env() -> TestResult {
     let build = build.split("\n  publish:\n").next().ok_or("no build")?;
     assert!(!build.contains("python/pyrmathstats/"));
     for file in ["release-ci.yml", "c-release.yml"] {
-        let source = fs::read_to_string(Path::new(ROOT).join("docs/sources/ci-template").join(file))?;
+        let source =
+            fs::read_to_string(Path::new(ROOT).join("docs/sources/ci-template").join(file))?;
         let expected = source
             .replace("ricemath_roots", "ricemath_descriptive_stats")
             .replace("ricemath-roots", "ricemath-descriptive-stats")
@@ -166,7 +171,12 @@ fn workflow_library_names_come_from_env() -> TestResult {
         assert_eq!(actual, expected, "{file}");
     }
     let doc = fs::read_to_string(Path::new(ROOT).join("docs/ci-template.md"))?;
-    for value in ["ricemath-descriptive-stats", "ricemath_descriptive_stats_capi", "ricemath_descriptive_stats.h", "pyrmathstats"] {
+    for value in [
+        "ricemath-descriptive-stats",
+        "ricemath_descriptive_stats_capi",
+        "ricemath_descriptive_stats.h",
+        "pyrmathstats",
+    ] {
         assert!(doc.contains(value), "missing document value {value}");
     }
     Ok(())
