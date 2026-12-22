@@ -8,7 +8,9 @@ error row needs the exception class of _errors.py (and the argument name for Inv
 import ast
 import inspect
 import math
+import re
 import struct
+import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import astuple, dataclass, is_dataclass
@@ -189,9 +191,106 @@ def replay(name: str) -> tuple[int, list[str]]:
     return len(rows), failures
 
 
+def replay_fresh_points() -> int:
+    """Given fresh f64 inputs, Python returns exactly the Rust result bits."""
+    reference = subprocess.run(
+        [
+            "/usr/bin/nice",
+            "-n",
+            "10",
+            "cargo",
+            "run",
+            "--offline",
+            "--locked",
+            "-j",
+            "2",
+            "--quiet",
+            "-p",
+            "ricemath-descriptive-stats-wasm",
+            "--example",
+            "fixture_results",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    rust = {}
+    for line in reference.stdout.splitlines():
+        columns = line.split("\t")
+        if len(columns) == 8 and columns[1] == "f64" and columns[3].startswith("fresh_points:"):
+            assert columns[6] == "0", line
+            index = int(columns[3].split(":")[1])
+            assert index not in rust, line
+            rust[index] = columns[5].split(",")
+    constants = dict(
+        re.findall(
+            r"pub const (\w+): f64 = ([^;]+);",
+            (ROOT / "src/generated/consts.rs").read_text(),
+        )
+    )
+    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    lines = [line for line in path.read_text().splitlines() if line and not line.startswith("#")]
+    assert lines[0].split("\t") == [
+        "function",
+        "x",
+        "y",
+        "args",
+        "field",
+        "oracle",
+        "scale",
+        "k",
+        "upstream",
+    ]
+    count = 0
+    for index, line in enumerate(lines[1:]):
+        name, x, y, args, field, *_ = line.split("\t")
+        if name in constants:
+            # These constants have no binding entry point; unit raw scales expose their multipliers.
+            function = {
+                "MAD_NORMAL": stats.mad_normal,
+                "SN_NORMAL": stats.sn,
+                "QN_NORMAL": stats.qn,
+            }[name]
+            actual = function([0.0, 1.0, 2.0], [0.0] * 16)
+            expected = struct.pack(">d", float(constants[name].replace("_", ""))).hex()
+        else:
+            samples = {
+                key: [] if value == "-" else list(map(float, value.split(",")))
+                for key, value in (("x", x), ("y", y))
+            }
+            row = Row(
+                name,
+                str(index),
+                tuple(key for key in samples if samples[key]),
+                field,
+                () if args == "-" else tuple(map(float, args.split(","))),
+                "-",
+                0,
+                0,
+                0,
+                None,
+            )
+            function = getattr(stats, name)
+            result = function(**call_arguments(function, row, samples, ""))
+            actual = result_field(result, {"lo": "lower", "hi": "upper"}.get(field, field))
+            assert actual is not None, line
+            offset = int(field) if field.isdigit() else int(field in {"p_value", "hi"})
+            expected = rust.pop(index)[offset]
+        assert struct.pack(">d", actual).hex() == expected, f"fresh_points:{index} {line}"
+        count += 1
+    assert not rust, "Rust fresh rows missing from Python replay"
+    assert count > 300, f"only {count} fresh rows"
+    return count
+
+
 @pytest.mark.parametrize("name", sorted(FILES))
 def test_values_rows_within_bound(name: str, capsys: pytest.CaptureFixture[str]) -> None:
     """Given the C library, when Python replays a values file, then each row is in its bound."""
+    if name == "values.tsv":
+        fresh_count = replay_fresh_points()
+        with capsys.disabled():
+            print(f"\nfresh_points.tsv: {fresh_count} f64 rows replayed with identical Rust bits")
     count, failures = replay(name)
     assert count > 3000, f"{name}: only {count} rows"
     assert not failures, "\n".join(failures[:20]) + f"\n{len(failures)} of {count} rows failed"
