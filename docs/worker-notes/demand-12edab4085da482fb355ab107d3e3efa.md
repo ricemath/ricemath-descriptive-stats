@@ -11,3 +11,4 @@ The gate passed Java, R and WebAssembly replay, then npm pack hit another read-o
 The final gate rerun is in progress with both writable caches and the installed Git binary. Focused validation remains green; no further code edits were necessary.
 Java checks passed again in the full gate. Waiting for the remaining bindings and package checks; source and generated-output checks are complete.
 The writable npm cache resolved the packaging failure. The gate has passed WebAssembly examples, Python checks and Perl replay; the remaining packaging and native bindings are still running.
+Finished: the full gate exited 0 with last line GATE GREEN, using writable XDG/npm caches and the installed Git binary for read-only archive checks. All five task criteria passed; the Java generator refactor preserves Stats.java byte for byte and passes Ruff complexity, Pyright and Refurb.
