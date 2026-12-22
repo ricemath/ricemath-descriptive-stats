@@ -9,3 +9,4 @@ With a writable cache, Go linting and tests pass. The gate then fails extracting
 The gate now passes standalone Go validation, Ada checks and C checks, and has reached the Java binding checks. The generated Java source remains unchanged; only the generator refactor and this work record were modified.
 The gate passed Java, R and WebAssembly replay, then npm pack hit another read-only default cache. Rerunning with npm_config_cache under target/cache as well; the failure is environmental and no source or test changes are needed.
 The final gate rerun is in progress with both writable caches and the installed Git binary. Focused validation remains green; no further code edits were necessary.
+Java checks passed again in the full gate. Waiting for the remaining bindings and package checks; source and generated-output checks are complete.
