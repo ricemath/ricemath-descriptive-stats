@@ -2,3 +2,4 @@ I will inspect the plan, header, existing language bindings, and Java tooling.
 I will implement the Java FFM binding, plain Java tests, and user page within the task scope.
 I will run focused Java checks and the repository gate, recording results and blockers here.
 The initial Java contract test fails because Stats is absent; Java 25 can target release 22. The header has no callbacks. Implemented the loader and per-call memory/error support next.
+Generated all typed statistical downcalls from the repository header. The first strict compile exposed restricted-FFM warnings on Java 25; checking the compiler native-access flag before choosing the portable gate command.
