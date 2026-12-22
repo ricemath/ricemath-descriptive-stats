@@ -333,6 +333,73 @@ fn verify(rows: &[Row]) -> Check<()> {
         Err(failures.into_iter().take(20).collect::<Vec<_>>().join("\n"))
     }
 }
+fn fresh_codes(function: &str, a: &[f64]) -> ([f64; 5], [[u64; 2]; 2]) {
+    let mut args = [0.0; 5];
+    let mut table = [[0_u64; 2]; 2];
+    let cell = |v: f64| integer::<u64>(v).unwrap_or(0);
+    match function {
+        "fisher_exact" | "fisher_conditional_odds_ratio" | "fisher_odds_ratio_interval" => {
+            table = [[cell(a[0]), cell(a[1])], [cell(a[2]), cell(a[3])]];
+            if function == "fisher_exact" {
+                args[0] = a[4];
+            } else if function == "fisher_odds_ratio_interval" {
+                args[0] = a[4];
+                args[1] = a[5];
+            }
+        }
+        _ => {
+            for (slot, v) in args.iter_mut().zip(a) {
+                *slot = *v;
+            }
+        }
+    }
+    (args, table)
+}
+/// The f64 rows of the fresh points file, as replay rows.
+fn fresh_rows() -> Vec<Row> {
+    let text = include_str!("../../tests/sverif/generated/fresh_points.tsv");
+    let mut out = Vec::new();
+    for (i, line) in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+        .enumerate()
+    {
+        let f: Vec<_> = line.split('\t').collect();
+        let mut r = Row::new(at(&f, 0), format!("fresh_points f64 row {}", i + 1), false);
+        r.x = numbers(at(&f, 1));
+        r.y = numbers(at(&f, 2));
+        let (args, table) = fresh_codes(at(&f, 0), &numbers(at(&f, 3)));
+        r.args = args;
+        r.table = table;
+        let n = r.x.len() + r.y.len();
+        r.room = Some(n * n + 4 * n + 8);
+        out.push(r);
+    }
+    out
+}
+#[test]
+fn fresh_points_replay() -> Check<()> {
+    let rows = fresh_rows();
+    let mut used = 0_usize;
+    for row in &rows {
+        if run(row)
+            .map_err(|e| format!("{} {}: {e}", row.function, row.label))?
+            .is_some()
+        {
+            used += 1;
+        }
+    }
+    writeln!(
+        std::io::stdout().lock(),
+        "fresh_points.tsv: replayed {used} of {} rows",
+        rows.len()
+    )
+    .map_err(|e| e.to_string())?;
+    if used < 300 {
+        return Err(format!("only {used} fresh rows replayed"));
+    }
+    Ok(())
+}
 #[test]
 fn fixture_replay() -> Check<()> {
     verify(&rows()?)

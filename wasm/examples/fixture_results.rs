@@ -177,6 +177,29 @@ fn data_spec(kind: Kind, f: &[&str], case: String) -> Option<Spec> {
     })
 }
 
+/// A row of `tests/sverif/generated/fresh_points.tsv`; its error is not known, so it is not checked.
+fn fresh_spec(f: &[&str], case: String) -> Option<Spec> {
+    let at = |i: usize| f.get(i).copied().unwrap_or("-");
+    let function = number_of(at(0))?;
+    let options: Vec<f64> = list(at(3))
+        .into_iter()
+        .enumerate()
+        .map(|(i, v)| {
+            if (matches!(function, 25 | 26) && i == 1) || (function == 27 && i == 0) {
+                v - 1.0
+            } else {
+                v
+            }
+        })
+        .collect();
+    Some(Spec {
+        function,
+        args: pack(function, &list(at(1)), &list(at(2)), &options),
+        error: "?".to_string(),
+        case,
+    })
+}
+
 fn hex(v: &[f64]) -> String {
     if v.is_empty() {
         return "-".to_string();
@@ -200,6 +223,7 @@ fn field_text(field: &[core::ffi::c_char]) -> String {
 }
 fn matches_error(error: &str, status: i32, field: &str) -> bool {
     match error {
+        "?" => true,
         "-" => status == 0,
         "NoValue" => status & 0xff == 2,
         e => status & 0xff == 1 && field == e.strip_prefix("InvalidInput:").unwrap_or(e),
@@ -270,6 +294,27 @@ fn main() -> ExitCode {
             lines += 1;
         }
     }
+    let mut fresh = 0_usize;
+    for (index, f) in rows(include_str!(
+        "../../tests/sverif/generated/fresh_points.tsv"
+    ))
+    .enumerate()
+    {
+        // The constants (MAD_NORMAL, SN_NORMAL, QN_NORMAL) have no function number.
+        let Some(spec) = fresh_spec(&f, format!("fresh_points:{index}")) else {
+            continue;
+        };
+        run::<f64>("f64", &spec, &mut out, &mut failures);
+        lines += 1;
+        fresh += 1;
+    }
+    if fresh < 300 {
+        failures.push(format!("fresh_points: only {fresh} rows replayed"));
+    }
+    let _ = writeln!(
+        std::io::stderr().lock(),
+        "fresh_points.tsv: {fresh} f64 rows replayed"
+    );
     let _ = writeln!(out, "END {lines}");
     if !failures.is_empty() {
         let mut err = std::io::stderr().lock();
