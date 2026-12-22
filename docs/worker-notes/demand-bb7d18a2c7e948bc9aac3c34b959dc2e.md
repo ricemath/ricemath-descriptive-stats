@@ -15,3 +15,7 @@ Corrected Python lo/hi to lower/upper field aliases. The focused rerun is waitin
 Gate remains in the initial workspace compilation; focused Python rerun waits for its build lock. Go replay and both language format checks have passed.
 
 Python now passes all 354 fresh rows and all four existing tests. Its first passing run included 40 s waiting for compilation; warm timing will verify the under-5-second criterion. The gate passed workspace tests.
+
+Warm Python replay passed in 3.72 s total (f64 case 3.03 s), and complete go test ./... passed in 3.445 s. Verified the Python fresh replay rejects an injected one-ulp mean error.
+
+Gate is progressing through platform builds; focused runtime and mutation checks pass. Awaiting final gate outcome before handoff.
