@@ -10,3 +10,4 @@ The gate now passes standalone Go validation, Ada checks and C checks, and has r
 The gate passed Java, R and WebAssembly replay, then npm pack hit another read-only default cache. Rerunning with npm_config_cache under target/cache as well; the failure is environmental and no source or test changes are needed.
 The final gate rerun is in progress with both writable caches and the installed Git binary. Focused validation remains green; no further code edits were necessary.
 Java checks passed again in the full gate. Waiting for the remaining bindings and package checks; source and generated-output checks are complete.
+The writable npm cache resolved the packaging failure. The gate has passed WebAssembly examples, Python checks and Perl replay; the remaining packaging and native bindings are still running.
