@@ -31,3 +31,4 @@ The Octave-scoped temporary-directory retry is running. All four fresh binding r
 The final retry is progressing with the documented environment adjustments. Keeping the report at B and retaining the ignored F8 sampling regression; waiting for the complete gate result.
 - 2026-12-22T21:23:11Z launcher: no commit for 60 s; 1284 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-fab1b0ddcca94eafb378988a53cbae4c.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv.
 Python fresh replay again reported 354 identical-bit rows in the final retry. Waiting for Octave and the final gate steps with its separate temporary directory.
+Perl passed 135 tests; MATLAB style, lint and generated-file checks passed. The retry is checking the MEX gateway before the package test that previously rejected an in-checkout temporary directory.
