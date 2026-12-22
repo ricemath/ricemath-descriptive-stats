@@ -26,3 +26,4 @@ All four fresh-point binding comparisons now have passing evidence; the last ret
 Final gate retry has passed Rust/no_std and Go checks again; waiting for downstream binding/package checks. The only open report finding is the ten-input coverage gap, backed by its ignored regression.
 Python package tests passed again in the final retry; continuing installed-wheel, Perl and remaining gate checks with unmodified project files.
 The final gate passed installed-wheel and Perl checks and reached MATLAB/Octave; the system-find adjustment resolved the malformed filename stream.
+The gate reached Octave and exposed its package test requirement for output outside the checkout, conflicting with the global target TMPDIR. Retrying with only Octave given a separate run-local external temporary directory; the gate, tests and implementation remain unchanged.

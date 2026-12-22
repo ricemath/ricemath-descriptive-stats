@@ -69,7 +69,9 @@ verification documents, tests/sverif.rs, the fresh-point generated file and its 
   npm's default cache was read-only, so `npm_config_cache` also points into the run-local
   target/sverif-cache folder. The launcher's `find` wrapper also inserted display-truncation
   text into Perl filenames, so the final run uses system `find`. These adjustments affect
-  only this verification process; no project file or test is bypassed.
+  only this verification process; no project file or test is bypassed. The Octave package
+  test requires output outside the checkout, so only the Octave process uses a separate
+  run-local temporary directory outside it; the gate retains target/sverif-tmp elsewhere.
 - The gate's WebAssembly replay prints `fresh_points.tsv: 351 f64 rows replayed` and
   `wasm replay: 6980 fixture rows with equal bits`. The three constants have no wasm
   function number; the shared stream checks every callable fresh row against native Rust.
