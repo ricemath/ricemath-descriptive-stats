@@ -8,3 +8,4 @@ The full gate reached Go linting, then staticcheck failed because its default ca
 With a writable cache, Go linting and tests pass. The gate then fails extracting git archive output from the launcher's Git shim; the installed /usr/bin/git produces a valid archive. Rerunning with the shim directory removed from PATH for this read-only gate operation.
 The gate now passes standalone Go validation, Ada checks and C checks, and has reached the Java binding checks. The generated Java source remains unchanged; only the generator refactor and this work record were modified.
 The gate passed Java, R and WebAssembly replay, then npm pack hit another read-only default cache. Rerunning with npm_config_cache under target/cache as well; the failure is environmental and no source or test changes are needed.
+The final gate rerun is in progress with both writable caches and the installed Git binary. Focused validation remains green; no further code edits were necessary.
