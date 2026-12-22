@@ -26,3 +26,7 @@ Gate stopped at staticcheck: shared cache is read-only and reports paths from an
 
 Rerun is using a writable cache; monitoring Go analysis and the remaining language gates. Focused Go and Python replay results are unchanged.
 - 2026-12-22T19:06:28Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: docs/worker-notes/demand-bb7d18a2c7e948bc9aac3c34b959dc2e.md, go/replay_test.go, python/tests/test_fixture_replay.py.
+
+Staticcheck passes with the writable cache. Full gate rerun continues; no code changes were needed for the cache issue.
+
+Gate rerun reached Go validation after passing Rust and no_std checks; awaiting later binding checks.
