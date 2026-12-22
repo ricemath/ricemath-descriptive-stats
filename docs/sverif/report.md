@@ -46,7 +46,20 @@ row changes no line outside tests/sverif.rs and docs/sverif/ (and its worker not
   2 order, 2 out.
 - docs/mutants/3-root-functions.md: `Status: PARTIAL run`, 233 of 1469 mutants tested.
 
-## Tools that were missing
+## Recheck 3 (STATS-SVERIF-4-RECHECK-3)
+
+Base commit db53663a75fb60bcfaaa9bf0915d29c4fa2c29cc, 2026-12-22. This row changes only
+verification documents, the fresh-point generated file and its worker notes.
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test mutants_3_root_functions`:
+  SVERIF `42 passed; 0 failed; 0 ignored` in 0.12 s; mutation regression `1 passed; 0 failed;
+  0 ignored` in 0.00 s. No test carried `#[ignore]`, so none needed to be turned on.
+- F6 remains closed: docs/mutants/3-root-functions.md records all 1469 terminal outcomes,
+  with 1005 caught, 34 explained misses, 37 timeouts, 393 unviable and 0 not tested.
+- All four binding harnesses now read tests/sverif/generated/fresh_points.tsv. The binding
+  replay results below determine whether F8 can close.
+
+## Tools that were missing (historical; recheck 3 results below)
 
 - Upstream sources (scipy, numpy) and route X: no local copy and no download in this run. SKIPPED.
 - The local mpmath is 1.3.0; PROVENANCE.md names 1.4.1. Route O uses exact fractions (formulas.py), so
