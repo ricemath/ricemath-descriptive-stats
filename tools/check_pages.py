@@ -14,7 +14,7 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("C", "docs/c-api.md"),
         ("R", "r/README.md"),
         ("Perl", "docs/perl.md"),
-        ("Java (under construction)", "docs/pages/under-construction.md#java"),
+        ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
         ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
@@ -181,6 +181,7 @@ def main() -> None:
         for p in (
             "README.md",
             "python/README.md",
+            "java/README.md",
             "wasm/js/README.md",
             "go/README.md",
             "r/README.md",
