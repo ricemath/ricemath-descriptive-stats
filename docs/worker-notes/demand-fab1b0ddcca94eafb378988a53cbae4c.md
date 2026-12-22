@@ -9,3 +9,5 @@ The new D5.15 regression failed as expected in 0.01 s, listing 33 undersampled f
 Updated the report and replaced five stale R3 rows with one R4 tests-only follow-up. Coverage retry succeeded (42 passed, one F8 ignore; 93.71% line coverage for SVERIF alone). Waiting for the broad gate and collecting final binding replay counts.
 Final focused SVERIF run passed 42 tests with the single documented F8 ignore; C replay passed 351 callable rows in 0.04 s. Formatting/diff checks pass; collecting the Go count while the gate continues.
 Go fresh replay passed all 354 rows within one ulp in 1.49 s. Compared the final task diff with the original base: only the five permitted verification files/notes changed; all protected paths have an empty diff.
+The gate passed Rust tests, docs, no_std, Go lint and Go race tests; it is completing cross builds and binding checks. The final report retains grade B solely for F8 sampling.
+The first gate stopped at the standalone-Go archive pipe with a tar-format error. A direct git archive retry produced a valid tar; retrying the unchanged full gate to test whether the streaming failure was transient.
