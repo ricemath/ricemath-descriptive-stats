@@ -9,7 +9,6 @@ import ast
 import inspect
 import math
 import re
-import shutil
 import struct
 import subprocess
 import sys
@@ -194,11 +193,9 @@ def replay(name: str) -> tuple[int, list[str]]:
 
 def replay_fresh_points() -> int:
     """Given fresh f64 inputs, Python returns exactly the Rust result bits."""
-    nice = shutil.which("nice")
-    assert nice, "nice is required for CPU-limited reference runs"
     reference = subprocess.run(
         [
-            nice,
+            "/usr/bin/nice",
             "-n",
             "10",
             "cargo",
