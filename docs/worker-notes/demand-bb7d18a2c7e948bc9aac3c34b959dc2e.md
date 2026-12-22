@@ -70,3 +70,5 @@ Gate passed the repeated Go validation and is processing the remaining language 
 Gate reached Python/PyO3 compilation after WebAssembly checks; waiting for Python replay and final packaging checks.
 
 Python binding checks passed in the gate; remaining Perl/MATLAB/Excel validation is in progress.
+
+Gate passed Perl and is finishing MATLAB/Octave plus Excel checks. Requested Go/Python replay and timing criteria are already verified.
