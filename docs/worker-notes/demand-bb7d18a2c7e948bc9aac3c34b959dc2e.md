@@ -54,3 +54,7 @@ The git shim emits a valid archive to a file but a corrupt archive through a pip
 Final gate is rerunning with writable cache and system Git; test code and scope are unchanged.
 
 Gate continues with environment-only cache/Git workarounds. All 354 rows remain covered; awaiting the standalone module and remaining bindings.
+
+Gate passed standalone Go module validation using system Git and has reached the later binding checks.
+
+Gate passed WebAssembly fresh-point replay and is progressing through Python and remaining package checks.
