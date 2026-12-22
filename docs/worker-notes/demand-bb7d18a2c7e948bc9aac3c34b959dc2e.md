@@ -48,3 +48,5 @@ Gate passed Go lint and race tests; now cross-building the Go module and continu
 Gate passed Go race tests and cross builds but failed at the pre-existing standalone-module git archive pipe: tar rejected the archive. Investigating the local archive command without changing gate code.
 
 Direct git archive produced a valid 51-entry archive; reproducing the exact pipe before rerunning the unchanged gate.
+
+The git shim emits a valid archive to a file but a corrupt archive through a pipe. Running the unchanged gate with /usr/bin first in PATH so its read-only git archive uses system Git.
