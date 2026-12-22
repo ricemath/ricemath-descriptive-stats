@@ -24,3 +24,4 @@ The final gate rerun continues; source files are stable. The environment-only ca
 The full gate has again passed Go, Ada proofs, C smoke tests, and the final Java binding/replay checks. Waiting for the remaining package and platform checks.
 The npm cache workaround succeeded: all WebAssembly README/package checks pass. The gate is building and testing the Python extension before the remaining bindings. All Java acceptance checks remain green.
 Python fixture replay has passed both precision files during the full gate. Continuing to wait for package validation and the final binding/platform checks; source remains stable.
+The gate passed 144 Python tests and 15 wheel tests, then the Perl filename loop received truncated text (including a KIT NOTE) from the launcher Git shim. Extending the environment workaround to the gate's read-only file-list query; no source or test behavior is changed.
