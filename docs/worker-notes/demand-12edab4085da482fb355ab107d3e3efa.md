@@ -4,3 +4,4 @@ Run the reported lint tools, strict Java checks, replay tests, and the project g
 Keep changes within the Java generator and this required work record unless validation finds a related issue.
 Reproduced the optional-match and list-membership failures; extracted small rendering helpers and guarded malformed arguments. Ruff C901, Pyright and Refurb now pass, and regeneration leaves Stats.java unchanged. The full gate is running.
 Strict Java compilation and Javadoc passed. BindingTest covered 75 declarations, 6,143 fixture rows, error recovery and four threads; AdditionalTest passed 22 C comparisons, page example/error output and loader cases. Generator complexity is now 2, with every helper at most 5; complexipy is unavailable locally.
+The full gate reached Go linting, then staticcheck failed because its default cache is read-only. Rerunning the same gate with XDG_CACHE_HOME under writable target/cache; no gate or application code change is needed.
