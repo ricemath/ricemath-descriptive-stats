@@ -263,6 +263,24 @@ fn fresh_file_covers_the_36_functions() {
     }
 }
 
+/// D5.15: each binding comparison needs ten distinct fresh inputs per function.
+#[test]
+fn fresh_binding_inputs_cover_ten_per_function() {
+    let rows = fresh();
+    let mut short = Vec::new();
+    for name in FUNCTIONS {
+        let inputs: std::collections::BTreeSet<_> = rows
+            .iter()
+            .filter(|r| r.function == name)
+            .map(|r| format!("{:?}|{:?}|{:?}", r.x, r.y, r.a))
+            .collect();
+        if inputs.len() < 10 {
+            short.push(format!("{name}: {} inputs", inputs.len()));
+        }
+    }
+    assert!(short.is_empty(), "F8 (D5.15): {}", short.join(", "));
+}
+
 /// D2.1 to D2.18, D2.20 to D2.22 (route O part), D2.11 (constants): every fresh row in f64.
 #[test]
 fn fresh_points_f64_route_o() {
