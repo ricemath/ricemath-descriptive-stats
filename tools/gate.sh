@@ -416,6 +416,16 @@ target/capi/example-shared > target/capi/example-shared.txt
 diff -u target/capi/example-expected.txt target/capi/example-static.txt
 diff -u target/capi/example-expected.txt target/capi/example-shared.txt
 
+
+step "Java: required JDK, strict compilation, replay and documentation"
+require_tool javac
+require_tool java
+require_tool javadoc
+mkdir -p target/java/classes target/java/doc
+javac --release 22 -Xlint:all -Werror -parameters -d target/java/classes $(find java/src -name '*.java' | sort)
+java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.BindingTest
+javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
+
 step "R: package r/ builds, installs and passes testthat"
 # Named steps never skip a missing tool.
 require_tool R
