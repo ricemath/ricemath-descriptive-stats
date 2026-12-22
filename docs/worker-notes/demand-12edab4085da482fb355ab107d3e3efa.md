@@ -23,3 +23,4 @@ The complete gate is running again with both tool caches in target/cache and the
 The final gate rerun continues; source files are stable. The environment-only cache and archive fixes avoid changing unrelated project checks.
 The full gate has again passed Go, Ada proofs, C smoke tests, and the final Java binding/replay checks. Waiting for the remaining package and platform checks.
 The npm cache workaround succeeded: all WebAssembly README/package checks pass. The gate is building and testing the Python extension before the remaining bindings. All Java acceptance checks remain green.
+Python fixture replay has passed both precision files during the full gate. Continuing to wait for package validation and the final binding/platform checks; source remains stable.
