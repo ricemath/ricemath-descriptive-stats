@@ -66,3 +66,5 @@ Npm cache workaround is in place; gate rerun is active with no source changes af
 WebAssembly package test now passes (6/6) with the writable npm cache. Full gate continues through bindings.
 
 Gate passed the repeated Go validation and is processing the remaining language builds; no new failures observed.
+
+Gate reached Python/PyO3 compilation after WebAssembly checks; waiting for Python replay and final packaging checks.
