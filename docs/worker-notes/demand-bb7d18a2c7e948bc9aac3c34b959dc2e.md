@@ -21,3 +21,7 @@ Warm Python replay passed in 3.72 s total (f64 case 3.03 s), and complete go tes
 Gate is progressing through platform builds; focused runtime and mutation checks pass. Awaiting final gate outcome before handoff.
 
 Gate continues in no_std/platform validation. No further implementation changes; all fresh rows and timing checks remain passing.
+
+Gate stopped at staticcheck: shared cache is read-only and reports paths from another checkout. Rerunning the unchanged gate with XDG_CACHE_HOME in the writable target directory.
+
+Rerun is using a writable cache; monitoring Go analysis and the remaining language gates. Focused Go and Python replay results are unchanged.
