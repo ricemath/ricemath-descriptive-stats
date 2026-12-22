@@ -78,7 +78,10 @@ verification documents, the fresh-point generated file and its worker notes.
   the version does not change the values; the header states 1.3.0.
 - Recheck 3: `cargo public-api --version` reports `no such command: public-api`. SKIPPED;
   the existing `pub use` inspection remains the API evidence.
-- `cargo llvm-cov`: not installed. SKIPPED (coverage is not correctness evidence).
+- Recheck 3: `cargo llvm-cov --version`: `cargo-llvm-cov 0.9.1`. With a separate target
+  folder, `cargo llvm-cov --offline --locked -j 2 --test sverif --summary-only` exits 0:
+  `42 passed; 0 failed; 1 ignored`; total region coverage 91.35%, line coverage 93.71%.
+  This is coverage of SVERIF alone, not a correctness or full-suite coverage claim.
 - No Python test runner was used (no pytest rule in this repository).
 
 ## Statement table
@@ -141,7 +144,7 @@ verification documents, the fresh-point generated file and its worker notes.
 | D5.12, D5.13 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_error_classes_of_errors_module` (NaN input gives `InvalidInputError`, constant input gives `NoValueError`, f64 and `_f32`); `test_stub_names_equal_all` (`__init__.pyi` names equal `__all__`) |
 | D5.14 | yes | python/tests/test_fixture_replay.py (FIX-3): `test_values_rows_within_bound` replays every row of values.tsv and values_f32.tsv within its route O and route X bound and prints the row count; tests/python_replay.rs runs it in `cargo test` when python3 with pytest is present (F3 fixed) |
 | D5.15 | no | recheck 3: the four harnesses now replay the fresh file (F8 harness repair). The ten-input minimum still fails: `fresh_binding_inputs_cover_ten_per_function` lists 33 functions below ten and is ignored with reason F8. Numerical replay results are recorded in recheck 3; F8 remains grade B for sample coverage. |
-| D5.16 | yes | no pyo3 folder on the base: absent, not checked |
+| D5.16 | yes | recheck 3: python/pyo3 is now present; the gate builds it and runs the Python package tests with its native library. The historical absence claim is superseded. |
 | D6.1 | yes | Cargo.toml line 35 `missing_docs = "deny"`; the gate builds |
 | D6.2 | yes | recheck 1: `grep -c '^/// Number type:' src/*.rs` gives 36 lines, equal to the `pub fn` count per file (correlation 6, fisher 3, location 4, mann_whitney 1, moments 8, order 3, quantile 6, scale 4, wilcoxon 1); F2 closed |
 | D6.3 | yes | recheck 1: src/scale.rs lines 87, 114, 157: "computes in `f64` and rounds once to `T` (decision D45)" for mad_normal, sn, qn; line 54 and the other files: "computes in the caller's type `T`"; F2 closed |
