@@ -43,6 +43,7 @@ use crate::error::invalid;
 use crate::support::{Sum, count_of};
 use crate::{Alternative, Error, Float, TestResult};
 
+/// Tests association in a table of counts with two rows and two columns. Use it when an exact test with fixed totals suits the question.
 /// Fisher's exact test, with sample odds ratio `a d / (b c)` for `[[a, b], [c, d]]`.
 ///
 /// With fixed margins, `P(A = t) = C(a+b, t) C(c+d, a+c-t) / C(N, a+c)`.
@@ -73,6 +74,9 @@ use crate::{Alternative, Error, Float, TestResult};
 /// # Ok(())
 /// # }
 /// ```
+///
+/// # See also
+/// [`crate::fisher_conditional_odds_ratio()`]; reading: [Fisher's exact test](https://en.wikipedia.org/wiki/Fisher%27s_exact_test).
 pub fn fisher_exact<T: Float>(
     table: [[u64; 2]; 2],
     alternative: Alternative,
@@ -168,6 +172,7 @@ fn table_count<T: Float>(n: u64) -> Option<T> {
     Some(count_of::<T>(hi)? * T::from_f64(4_294_967_296.0) + count_of::<T>(lo)?)
 }
 
+/// Estimates the odds ratio with table totals held fixed. Use it to describe an association alongside Fisher's test.
 /// Conditional maximum likelihood odds ratio for `[[a, b], [c, d]]`.
 ///
 /// Fixed-margin weights are `C(a+b,t) C(c+d,a+c-t) psi^t`; log-odds bisection solves
@@ -190,6 +195,9 @@ fn table_count<T: Float>(n: u64) -> Option<T> {
 /// assert!(fisher_conditional_odds_ratio::<f64>([[0, 0], [1, 1]])?.is_nan());
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # See also
+/// [`crate::fisher_odds_ratio_interval()`]; reading: [Odds ratio](https://en.wikipedia.org/wiki/Odds_ratio).
 pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T, Error> {
     let (distribution, a, low, high) = conditional_table::<T>(table)?;
     let result = if low >= high {
@@ -204,6 +212,7 @@ pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T
     Ok(T::from_f64(result))
 }
 
+/// Finds lower and upper confidence bounds for an odds ratio with fixed table totals. Use it to describe uncertainty in the association.
 /// Exact conditional confidence interval for the odds ratio of a 2x2 table.
 ///
 /// Log-odds bisection inverts inclusive tails at `(1-confidence)/2` for `TwoSided`.
@@ -230,6 +239,9 @@ pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T
 /// assert_eq!(upper, f64::INFINITY);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # See also
+/// [`crate::fisher_conditional_odds_ratio()`]; reading: [Odds ratio](https://en.wikipedia.org/wiki/Odds_ratio).
 pub fn fisher_odds_ratio_interval<T: Float>(
     table: [[u64; 2]; 2],
     confidence: T,

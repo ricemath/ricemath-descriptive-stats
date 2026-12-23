@@ -37,6 +37,7 @@ pub enum QuantileType {
 }
 
 impl QuantileType {
+    /// Converts a quantile rule number to its named option. Use it when a rule comes from numerical input.
     /// The type with the number `n` of Hyndman and Fan (1 to 9), or `None`.
     ///
     /// ```
@@ -44,6 +45,9 @@ impl QuantileType {
     /// assert_eq!(QuantileType::from_number(7), Some(QuantileType::Type7));
     /// assert_eq!(QuantileType::from_number(10), None);
     /// ```
+    ///
+    /// # See also
+    /// [`Self::number()`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
     #[must_use]
     pub const fn from_number(n: u32) -> Option<Self> {
         match n {
@@ -60,7 +64,11 @@ impl QuantileType {
         }
     }
 
+    /// Returns the number identifying a quantile rule. Use it to report the chosen rule.
     /// The number of the type (1 to 9).
+    ///
+    /// # See also
+    /// [`Self::from_number()`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
     #[must_use]
     pub const fn number(self) -> u32 {
         match self {

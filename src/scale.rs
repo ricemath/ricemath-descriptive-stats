@@ -46,6 +46,7 @@ use crate::error::{Error, check_data, check_len, invalid, value};
 use crate::float::Float;
 use crate::order::median;
 
+/// Finds the typical absolute distance from the median. Use it to measure spread with less influence from outliers.
 /// The median absolute deviation: `median |x_i - median(x)|`.
 ///
 /// Sorts `data` in place. Requires at least one finite value, a length exactly
@@ -64,6 +65,9 @@ use crate::order::median;
 /// use ricemath_descriptive_stats::scale::mad;
 /// assert_eq!(mad(&mut [1.0_f64, 3.0, 5.0], &mut [0.0; 3]).unwrap(), 2.0);
 /// ```
+///
+/// # See also
+/// [`crate::mad_normal()`]; reading: [Median absolute deviation](https://en.wikipedia.org/wiki/Median_absolute_deviation).
 pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 1)?;
     let n = data.len();
@@ -79,6 +83,7 @@ pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
     value(median(deviations)?)
 }
 
+/// Scales the median absolute deviation to match normal-distribution spread. Use it to compare robust spread with standard deviation.
 /// The normal-consistent MAD: [`mad`] times [`crate::MAD_NORMAL`].
 ///
 /// Sorts `data` in place. Requires at least one finite value, a length exactly
@@ -99,11 +104,15 @@ pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
 /// let result = mad_normal(&mut [1.0_f64, 3.0, 5.0], &mut [0.0; 3]).unwrap();
 /// assert!((result - 2.0 * ricemath_descriptive_stats::MAD_NORMAL).abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+/// [`crate::mad()`]; reading: [Median absolute deviation](https://en.wikipedia.org/wiki/Median_absolute_deviation).
 pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
     let raw = mad(data, scratch)?;
     value(T::from_f64(raw.to_f64() * crate::MAD_NORMAL))
 }
 
+/// Estimates spread from typical distances between observations. Use it for a robust measure when outliers may distort variance.
 /// `Sn = SN_NORMAL * lomed_i himed_j |x_i - x_j|`, including `j = i`.
 ///
 /// The lower median selects the lower middle value for even lengths; the higher
@@ -127,6 +136,9 @@ pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Erro
 /// use ricemath_descriptive_stats::scale::sn;
 /// assert_eq!(sn(&[3.0_f64, 3.0], &mut [0.0; 4]).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+/// [`crate::qn()`]; reading: [Robust measures of scale](https://en.wikipedia.org/wiki/Robust_measures_of_scale).
 pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 2)?;
     let n = data.len();
@@ -147,6 +159,7 @@ pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     value(T::from_f64(selected.to_f64() * crate::SN_NORMAL))
 }
 
+/// Estimates spread from a lower portion of pairwise distances. Use it for a robust alternative to median absolute deviation.
 /// `Qn = QN_NORMAL` times the `k`-th smallest pairwise distance `|x_i - x_j|`
 /// for `i < j`, where `h = floor(n / 2) + 1` and `k = h * (h - 1) / 2`.
 ///
@@ -170,6 +183,9 @@ pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
 /// use ricemath_descriptive_stats::scale::qn;
 /// assert_eq!(qn(&[3.0_f64, 3.0], &mut [0.0; 1]).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+/// [`crate::sn()`]; reading: [Robust measures of scale](https://en.wikipedia.org/wiki/Robust_measures_of_scale).
 pub fn qn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 2)?;
     let n = data.len();

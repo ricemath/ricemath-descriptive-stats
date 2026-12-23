@@ -49,6 +49,7 @@ use crate::float::Float;
 use crate::support::{Sum, count_of, normal_sf, sorted_rank, tie_sum};
 use crate::types::{Alternative, Method, TestResult, ZeroMethod};
 
+/// Compares positive and negative paired changes using their ranks. Use it to test whether paired measurements tend to change in one direction.
 /// Tests differences using the sum `T+` of positive tie-averaged absolute ranks.
 ///
 /// `Wilcox` drops zeros, `Pratt` ranks them but omits their ranks, and `Zsplit`
@@ -79,6 +80,9 @@ use crate::types::{Alternative, Method, TestResult, ZeroMethod};
 /// assert_eq!(r.statistic, 6.0);
 /// assert_eq!(r.p_value, 0.125); // Exactly one of eight sign assignments.
 /// ```
+///
+/// # See also
+/// [`crate::mann_whitney()`]; reading: [Wilcoxon signed-rank test](https://en.wikipedia.org/wiki/Wilcoxon_signed-rank_test).
 pub fn wilcoxon<T: Float>(
     data: &[T],
     zero: ZeroMethod,

@@ -7,7 +7,11 @@ use crate::float::Float;
 /// The most lanes held on the stack at one time.
 const LANES: usize = 64;
 
+/// Reports the calculation kernel currently selected. Use it to identify whether batch calls can use vector instructions.
 /// The name of the kernel in use: `"avx2"` or `"neon"` (feature `simd`) or `"scalar"`.
+///
+/// # See also
+/// [`crate::batch::mean_batch()`]; reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -21,7 +25,11 @@ pub fn batch_kernel() -> &'static str {
     "scalar"
 }
 
+/// Controls the scalar calculation test hook. Use it to compare batch results with the scalar path in tests.
 /// A test hook: `true` forces the scalar kernel. Without the feature `simd` it does nothing.
+///
+/// # See also
+/// [`crate::batch::batch_kernel()`]; reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 #[doc(hidden)]
 pub fn force_scalar_kernel(on: bool) {
     #[cfg(feature = "simd")]

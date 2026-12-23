@@ -47,6 +47,7 @@ use crate::float::Float;
 use crate::support::{Sum, count_of, normal_sf, sorted_rank, tie_sum};
 use crate::types::{Alternative, Method, TestResult};
 
+/// Compares the ranks of two independent groups. Use it to test for a difference in their relative ordering.
 /// Tests two independent samples, reporting `U = R_x - m (m + 1) / 2`.
 ///
 /// Exact probabilities use the Gaussian binomial frequencies without ties. The
@@ -78,6 +79,9 @@ use crate::types::{Alternative, Method, TestResult};
 /// assert_eq!(r.statistic, 0.0);
 /// assert!((r.p_value - 1.0 / 3.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`crate::hodges_lehmann_shift()`]; reading: [Mann–Whitney U test](https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test).
 pub fn mann_whitney<T: Float>(
     x: &[T],
     y: &[T],

@@ -41,6 +41,7 @@ use crate::float::Float;
 use crate::support::{Sum, count_of, sorted_rank};
 use crate::types::{Alternative, TestResult};
 
+/// Returns straight-line correlation and a probability under the no-correlation assumption. Use it to assess evidence for linear association.
 /// Pearson's coefficient and its Student-t p-value with `n - 2` degrees of freedom.
 /// Requires equal lengths and at least three finite values per input.
 /// `Greater` tests positive association; `Less` tests negative association.
@@ -56,6 +57,9 @@ use crate::types::{Alternative, TestResult};
 /// assert_eq!(result.p_value, 0.0);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # See also
+/// [`crate::pearson()`]; reading: [Pearson correlation coefficient](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient).
 pub fn pearson_test<T: Float>(
     x: &[T],
     y: &[T],
@@ -65,6 +69,7 @@ pub fn pearson_test<T: Float>(
     correlation_test(pearson(x, y)?, n, alternative)
 }
 
+/// Returns rank correlation and an approximate probability under the no-association assumption. Use it to assess evidence for ordered association.
 /// Spearman's coefficient and its asymptotic Student-t p-value with `n - 2` degrees of freedom.
 /// Uses tie-averaged ranks, equal lengths, and at least three finite values per input.
 /// Requires `3 * x.len()` scratch elements, as in [`spearman`]; inputs remain unchanged.
@@ -82,6 +87,9 @@ pub fn pearson_test<T: Float>(
 /// assert_eq!(result.p_value, 0.0);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # See also
+/// [`crate::spearman()`]; reading: [Spearman's rank correlation coefficient](https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient).
 pub fn spearman_test<T: Float>(
     x: &[T],
     y: &[T],
@@ -156,6 +164,7 @@ fn beta_lower(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     Err(no_value("incomplete beta did not converge"))
 }
 
+/// Measures the strength and direction of a straight-line relationship. Use it for paired numerical measurements.
 /// Pearson's `r = sum(dx dy) / (sqrt(sum(dx²)) sqrt(sum(dy²)))`,
 /// using corrected two-pass means and clamping to `[-1, 1]`.
 /// Requires at least two finite values in each slice, equal lengths and exact counts.
@@ -170,6 +179,9 @@ fn beta_lower(a: f64, b: f64, x: f64) -> Result<f64, Error> {
 /// assert!((r - 1.0).abs() <= 4.0 * f64::EPSILON);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # See also
+/// [`crate::pearson_test()`]; reading: [Pearson correlation coefficient](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient).
 pub fn pearson<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     let n = check_pair(x, y)?;
     let mx = center(x, n);
@@ -223,6 +235,7 @@ fn bounded<T: Float>(r: T) -> Result<T, Error> {
     value(r.max(-T::ONE).min(T::ONE))
 }
 
+/// Measures whether paired values rise or fall together by rank. Use it when order matters more than straight-line distance.
 /// Spearman's rho: Pearson's correlation of tie-averaged ranks.
 /// Requires equal slice lengths, at least two finite values and exact counts.
 /// Uses at least `3 * x.len()` scratch elements; sorts a copy in the first
@@ -238,6 +251,9 @@ fn bounded<T: Float>(r: T) -> Result<T, Error> {
 /// assert_eq!(r, 1.0);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # See also
+/// [`crate::spearman_test()`]; reading: [Spearman's rank correlation coefficient](https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient).
 pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_pair(x, y)?;
     let n = x.len();
@@ -261,6 +277,7 @@ pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Erro
     pearson(rx, ry)
 }
 
+/// Measures agreement between pairs of rankings while accounting for ties. Use it for association based on relative order.
 /// Kendall's `tau_b = (nc - nd) / (sqrt(n0 - n1) sqrt(n0 - n2))`.
 /// Here `nc`, `nd` count concordant/discordant pairs; `n1`, `n2` count ties
 /// in each input and `n0 = n (n - 1) / 2`. Runs in quadratic time.
@@ -275,6 +292,9 @@ pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Erro
 /// assert_eq!(ricemath_descriptive_stats::correlation::kendall_tau_b(
 ///     &[1.0_f64, 2.0], &[4.0, 3.0]), Ok(-1.0));
 /// ```
+///
+/// # See also
+/// [`crate::kendall_tau_b_merge()`]; reading: [Kendall rank correlation coefficient](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient).
 pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     check_pair(x, y)?;
     let n = x.len();
@@ -312,6 +332,7 @@ pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     let denominator = if fx == fy { fx } else { fx.sqrt() * fy.sqrt() };
     bounded((nc - nd) / denominator)
 }
+/// Measures rank agreement with a faster counting method for large samples. Use it when caller-owned working space is available.
 /// Kendall's tau-b using pair heapsort and merge-sort inversion counting, in `O(n log n)`.
 /// Requires equal lengths, at least two finite values, and exact pair counts as in
 /// [`kendall_tau_b`]. Signed zeros are ties. Neither input is modified.
@@ -327,6 +348,9 @@ pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
 ///     &[1.0, 2.0, 3.0], &[3.0, 2.0, 1.0], &mut scratch);
 /// assert_eq!(tau, Ok(-1.0));
 /// ```
+///
+/// # See also
+/// [`crate::kendall_tau_b()`]; reading: [Kendall rank correlation coefficient](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient).
 pub fn kendall_tau_b_merge<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_pair(x, y)?;
     let n = x.len();
