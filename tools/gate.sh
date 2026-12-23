@@ -464,8 +464,8 @@ case "$(uname -s)-$(uname -m)" in
   *) fail "C#: this platform has no package runtime id" ;;
 esac
 rm -rf target/csharp/stage target/csharp/pkg target/csharp/packages
-mkdir -p "target/csharp/stage/$cs_rid" target/csharp/pkg
-cp "target/release/$cs_lib" "target/csharp/stage/$cs_rid/"
+mkdir -p "target/csharp/stage/$cs_rid/native" target/csharp/pkg
+cp "target/release/$cs_lib" "target/csharp/stage/$cs_rid/native/"
 dotnet pack csharp/src/RiceMath.DescriptiveStats.csproj -c Release -warnaserror -p:NativeStage="$PWD/target/csharp/stage" -o target/csharp/pkg
 cs_package="target/csharp/pkg/RiceMath.DescriptiveStats.$cs_version.nupkg"
 test -f "$cs_package" || fail "C#: the package version must equal the version of Cargo.toml ($cs_version)"

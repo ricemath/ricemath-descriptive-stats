@@ -94,8 +94,8 @@ jobs:
           mkdir -p stage dist
           for dir in stage-in/lib-*; do
             rid="${dir#stage-in/lib-}"
-            mkdir -p "stage/$rid"
-            cp "$dir"/* "stage/$rid/"
+            mkdir -p "stage/$rid/native"
+            cp "$dir"/* "stage/$rid/native/"
           done
           test "$(ls stage | wc -l)" -eq 5
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
