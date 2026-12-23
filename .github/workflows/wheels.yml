@@ -1,7 +1,6 @@
-# Builds the platform wheels of the Python package pyrmathstats (python/), built with maturin: one
-# abi3 wheel (cp311-abi3) per platform holds the pyo3 module pyrmathstats._native_pyo3 and the ctypes
-# layer with the C library in pyrmathstats/_lib/. It builds the wheels and publishes them on a
-# py-v* tag, to PyPI by trusted publishing (no token, no secret). Wheels are kept as workflow artifacts.
+# Builds the pyrmathstats wheels and publishes them on a py-v* tag (PyPI trusted publishing).
+# The publish job needs no token and no secret: PyPI trusts this workflow, environment pypi.
+# Library-specific names: only the env block below (the publish job keeps its fixed text).
 name: wheels
 
 on:
@@ -12,75 +11,108 @@ on:
 permissions:
   contents: read
 
+env:
+  LIB_CAPI_PACKAGE: ricemath-descriptive-stats-capi
+  LIB_CAPI_FILE: ricemath_descriptive_stats_capi
+  LIB_WASM_PACKAGE: ricemath-descriptive-stats-wasm
+  LIB_PYTHON_PACKAGE: pyrmathstats
+  LIB_REPLAY_EXAMPLE: fixture_results
+  # LF line ends on every runner: git reads these before the checkout step.
+  GIT_CONFIG_COUNT: "2"
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: "false"
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
 jobs:
   wheels:
-    name: wheels ${{ matrix.os }} ${{ matrix.target }}
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-24.04
-            target: x86_64
-            library: libricemath_descriptive_stats_capi.so
-          - os: ubuntu-24.04-arm
-            target: aarch64
-            library: libricemath_descriptive_stats_capi.so
-          - os: macos-15-intel
-            target: x86_64
-            library: libricemath_descriptive_stats_capi.dylib
-          - os: macos-15
-            target: aarch64
-            library: libricemath_descriptive_stats_capi.dylib
-          - os: windows-2022
-            target: x64
-            library: ricemath_descriptive_stats_capi.dll
-    env:
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
+          - { name: linux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_x86_64", pre: "" }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/manylinux2014_aarch64", pre: "" }
+          - { name: linux-i686, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_i686", pre: "linux32" }
+          - { name: musllinux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/musllinux_1_2_x86_64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: musllinux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/musllinux_1_2_aarch64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: macos-x86_64, os: macos-15-intel, arch: x64, deployment: "10.12" }
+          - { name: macos-arm64, os: macos-15, arch: arm64, deployment: "11.0" }
+          - { name: windows-x64, os: windows-2025, arch: x64 }
+          - { name: windows-arm64, os: windows-11-arm, arch: arm64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Linux: build and test inside the manylinux or musllinux image, so the wheel tag is true.
+      - name: Build and test the wheel in the image
+        if: matrix.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ matrix.image }}
+          PRE: ${{ matrix.pre }}
+          IMAGE_RUSTFLAGS: ${{ matrix.rustflags }}
+        run: |
+          script="$RUNNER_TEMP/wheel-in-image.sh"
+          cat > "$script" <<'SH'
+          set -euxo pipefail
+          py=/opt/python/cp312-cp312/bin
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          . "$HOME/.cargo/env"
+          export RUSTUP_TOOLCHAIN=stable
+          export RUSTFLAGS="$IMAGE_RUSTFLAGS"
+          "$py/python" -m pip install "maturin>=1.7,<2" pytest
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE" --target-dir /tmp/capi-target
+          mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
+          cp "/tmp/capi-target/release/lib${LIB_CAPI_FILE}.so" "python/$LIB_PYTHON_PACKAGE/_lib"/
+          cd python
+          "$py/python" -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          cargo run --locked --quiet --release -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+          RICEMATH_STATS_RESULTS="$PWD/fixture_results.tsv" "$py/python" -m pytest -q -p no:cacheprovider python/tests/test_replay.py
+          SH
+          docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
+            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_CAPI_FILE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
+            "$IMAGE" $PRE bash /wheel-in-image.sh
+      # macOS and Windows: build on the runner with the maturin module, no maturin-action.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: matrix.image == ''
         with:
           python-version: "3.12"
-      - name: Licence files into python/
-        shell: bash
-        run: cp LICENSE-MIT LICENSE-APACHE python/
-      # The ctypes layer: the C library of capi/ goes into pyrmathstats/_lib/ before maturin runs.
-      # On Linux, before-script-linux of the maturin step builds it instead.
-      - name: C library into pyrmathstats/_lib
-        if: runner.os != 'Linux'
-        shell: bash
-        run: |
-          cargo build --release --locked -p ricemath-descriptive-stats-capi
-          mkdir -p python/pyrmathstats/_lib
-          cp "target/release/${{ matrix.library }}" python/pyrmathstats/_lib/
-      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+          architecture: ${{ matrix.arch }}
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        if: matrix.image == ''
         with:
-          working-directory: python
-          target: ${{ matrix.target }}
-          manylinux: auto
-          # Linux only, in the manylinux container: the C library links against the same old glibc
-          # as the pyo3 module. The target folder is outside the checkout, so that the container
-          # leaves no files of its own in target/, which the host cargo of the next step writes.
-          before-script-linux: |
-            cargo build --release --locked -p ricemath-descriptive-stats-capi --manifest-path ../Cargo.toml --target-dir /tmp/capi-target
-            mkdir -p pyrmathstats/_lib
-            cp "/tmp/capi-target/release/${{ matrix.library }}" pyrmathstats/_lib/
-          # In the manylinux container, plain `python` may be an old Python: name the version there.
-          args: --release --locked --interpreter ${{ runner.os == 'Linux' && 'python3.11' || 'python' }} --out ../wheelhouse
-      # The replay compares the wheel's bits with the Rust core output of this checkout.
-      - name: Install the wheel and replay the fixtures
+          toolchain: stable
+      - name: Build the wheel
+        if: matrix.image == ''
         shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
         run: |
-          cargo run --release --locked --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > fixture_results.tsv
-          python -m venv wheel-venv
-          if [ -x wheel-venv/Scripts/python ]; then py=wheel-venv/Scripts/python; else py=wheel-venv/bin/python; fi
-          "$py" -m pip install pytest
-          "$py" -m pip install --no-deps --no-index wheelhouse/*.whl
-          RICEMATH_STATS_RESULTS="$PWD/fixture_results.tsv" "$py" -m pytest -q -p no:cacheprovider python/tests/test_replay.py
+          python -m pip install "maturin>=1.7,<2" pytest
+          cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
+          mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
+          case "$RUNNER_OS" in
+            macOS) cp "target/release/lib${LIB_CAPI_FILE}.dylib" "python/$LIB_PYTHON_PACKAGE/_lib"/ ;;
+            *) cp "target/release/${LIB_CAPI_FILE}.dll" "python/$LIB_PYTHON_PACKAGE/_lib"/ ;;
+          esac
+          cd python
+          python -m maturin build --release --locked --out ../wheelhouse
+      - name: Test the wheel with the fixture replay
+        if: matrix.image == ''
+        shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          cargo run --locked --quiet --release -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+          RICEMATH_STATS_RESULTS="$PWD/fixture_results.tsv" python -m pytest -q -p no:cacheprovider python/tests/test_replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wheels-${{ matrix.os }}-${{ matrix.target }}
+          name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
 
   # Publishes the wheels of a py-v* tag to PyPI by trusted publishing (the OIDC permission is set here only).

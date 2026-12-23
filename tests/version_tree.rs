@@ -83,6 +83,16 @@ fn gate_check_fails_on_a_different_python_version() -> Outcome {
     };
     let gate = fs::read_to_string(root.join("tools/gate.sh"))?;
     assert!(gate.contains("\npython3 -I tools/check_versions.py\n"));
+    if Command::new("python3")
+        .arg("-I")
+        .arg("-c")
+        .arg("pass")
+        .output()
+        .is_err()
+    {
+        println!("SKIP gate_check_fails_on_a_different_python_version: python3 cannot start");
+        return Ok(());
+    }
 
     let tree = Path::new(env!("CARGO_TARGET_TMPDIR")).join("version_tree");
     fs::create_dir_all(tree.join("python"))?;

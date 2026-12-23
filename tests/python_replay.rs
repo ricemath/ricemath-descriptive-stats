@@ -18,7 +18,7 @@ fn python_replays_values_files_error_classes_and_stub_names() {
     let library = root.join("target/release/libricemath_descriptive_stats_capi.so");
     if !python_runs("import pytest") || !library.is_file() {
         println!(
-            "skipped: python3 with pytest or {} is missing",
+            "SKIP python_replays_values_files_error_classes_and_stub_names: python3 with pytest or {} is missing",
             library.display()
         );
         return;
