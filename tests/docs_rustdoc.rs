@@ -63,3 +63,36 @@ fn public_function_guidance() {
     count += inspect(Path::new("src/batch/kernel.rs"));
     assert_eq!(count, 58, "complete public function inventory");
 }
+
+#[test]
+#[ignore = "requires live Wikipedia access; run explicitly on a connected verifier"]
+fn live_wikipedia_articles() {
+    let script = r#"
+import fs from 'node:fs';
+const paths = ['docs/pages/functions.md', ...fs.readdirSync('src', {recursive:true})
+    .filter(p => p.endsWith('.rs')).map(p => `src/${p}`)];
+const pattern = /https:\/\/en\.wikipedia\.org\/wiki\/(?:[^\s<>()]|\([^()]*\))+/g;
+const urls = [...new Set(paths.flatMap(p => fs.readFileSync(p, 'utf8').match(pattern) ?? []))];
+const signal = AbortSignal.timeout(45000);
+let next = 0;
+await Promise.all(Array.from({length:8}, async () => {
+    while (next < urls.length) {
+        const url = urls[next++];
+        const response = await fetch(url, {signal, redirect:'follow'});
+        const title = (await response.text()).match(/<title>([^<]+)<\/title>/)?.[1];
+        if (response.status !== 200 || new URL(response.url).hostname !== 'en.wikipedia.org'
+            || !new URL(response.url).pathname.startsWith('/wiki/')
+            || !title?.endsWith(' - Wikipedia') || /not found|error/i.test(title)) {
+            throw new Error(`${url}: ${response.status}, ${title}`);
+        }
+        console.log(`${url} -> HTTP 200, ${title}`);
+    }
+}));
+console.log(`${urls.length} distinct English Wikipedia articles verified`);
+"#;
+    let status = std::process::Command::new("node")
+        .args(["--input-type=module", "-e", script])
+        .status()
+        .expect("Node is a project gate prerequisite");
+    assert!(status.success(), "live article verification failed");
+}
