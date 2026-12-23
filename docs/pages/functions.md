@@ -141,6 +141,10 @@ Option choices:
 
 **In plain words:** Put measurements in order from smallest to largest. Use this before you inspect a list or call a function that needs sorted values.
 
+**More detail:** The function puts the values in increasing order and changes your slice. It uses a [sorting algorithm](https://en.wikipedia.org/wiki/Sorting_algorithm) on the IEEE total order, so negative zero comes before positive zero. The result has the same values in a new order.
+
+**How it fits:** Call it before [`quantile_sorted`](#quantile_sorted) or [`weighted_quantile_sorted`](#weighted_quantile_sorted), which need sorted input. Functions such as [`median`](#median) sort the data for you.
+
 **Inputs:**
 
 - `data`: values in U; zero or more finite values, subject to the common count limit.
@@ -155,6 +159,10 @@ Option choices:
 
 **In plain words:** Find a typical middle value. Use this when a few very large or small measurements could distort an average.
 
+**More detail:** The result is the middle value of the sorted data, or the midpoint of the two middle values when the count is even. The method follows the [median](https://en.wikipedia.org/wiki/Median) definition. Because it ignores how far the extreme values lie, the result changes little when one value is very large.
+
+**How it fits:** Use [`mean`](#mean) when you want every value to count, and [`weighted_median`](#weighted_median) when values carry weights. [`mad`](#mad) measures spread around this median.
+
 **Inputs:**
 
 - `data`: values in U; at least one finite value, subject to the common count limit.
@@ -168,6 +176,10 @@ Option choices:
 ### rank
 
 **In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
+
+**More detail:** The result gives each value its position in the sorted order. Equal values share positions as the chosen tie method says. The method follows [ranking](https://en.wikipedia.org/wiki/Ranking), and the ranks start at 1.
+
+**How it fits:** The ranks feed rank-based tools such as [`spearman`](#spearman) and [`mann_whitney`](#mann_whitney). Use [`sort_values`](#sort_values) when you need the sorted values and not the positions.
 
 **Inputs:**
 
@@ -188,6 +200,10 @@ Option choices:
 
 **In plain words:** Find a value at a chosen point in a sorted sample. Use this for a delivery-time percentile or a lower or upper quartile.
 
+**More detail:** The result is the value below which the chosen fraction of the data falls. When the fraction lies between two sorted values, the rule picks one or blends them by [linear interpolation](https://en.wikipedia.org/wiki/Linear_interpolation). The nine rules of [Hyndman and Fan](https://en.wikipedia.org/wiki/Quantile#Estimating_quantiles_from_a_sample) differ only in how they place that fraction.
+
+**How it fits:** This function sorts your data first. If the data are already sorted, call [`quantile_sorted`](#quantile_sorted); for weighted data, call [`weighted_quantile`](#weighted_quantile). Choose a rule with [`from_number`](#from_number).
+
 **Inputs:**
 
 - `data`: values in U; at least one finite value, subject to the common count limit.
@@ -203,6 +219,10 @@ Option choices:
 ### quantile_sorted
 
 **In plain words:** Find a percentile when your measurements are already in order. This avoids sorting them again.
+
+**More detail:** The result is the same quantile as [`quantile`](#quantile), but the function trusts that the data are already sorted and leaves them unchanged. It applies a [Hyndman and Fan](https://en.wikipedia.org/wiki/Quantile#Estimating_quantiles_from_a_sample) rule with [interpolation](https://en.wikipedia.org/wiki/Linear_interpolation) between neighbours.
+
+**How it fits:** Use it when you ask for many quantiles of one sample, after one call to [`sort_values`](#sort_values). Use [`quantile`](#quantile) when the data are not sorted.
 
 **Inputs:**
 
@@ -220,6 +240,10 @@ Option choices:
 
 **In plain words:** Measure the width of the middle half of your measurements. Use this to describe spread when extreme values are a concern.
 
+**More detail:** The result is the distance between the upper and lower [quartiles](https://en.wikipedia.org/wiki/Quartile). It describes the width of the middle half of the data. A few extreme values do not change it much.
+
+**How it fits:** It uses the same rules as [`quantile`](#quantile). For another robust spread, see [`mad`](#mad), and for the usual spread see [`variance`](#variance).
+
 **Inputs:**
 
 - `data`: values in U; at least one finite value, subject to the common count limit.
@@ -234,6 +258,10 @@ Option choices:
 ### weighted_quantile
 
 **In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**More detail:** The result is a data value, not an interpolated number. The function adds weights in sorted order and picks the first value with positive weight where the total reaches the requested fraction. The idea is the [weighted median](https://en.wikipedia.org/wiki/Weighted_median) extended to any fraction.
+
+**How it fits:** Use it when values carry weights. For equal weights, [`quantile`](#quantile) can interpolate. For presorted data, call [`weighted_quantile_sorted`](#weighted_quantile_sorted); for the 0.5 fraction, call [`weighted_median`](#weighted_median).
 
 **Inputs:**
 
@@ -251,6 +279,10 @@ Option choices:
 
 **In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
 
+**More detail:** The result is the same data value as [`weighted_quantile`](#weighted_quantile). The function expects data sorted with matching weights and leaves both slices unchanged. It follows the [weighted median](https://en.wikipedia.org/wiki/Weighted_median) idea of adding weights until the fraction is reached.
+
+**How it fits:** Use it to take many quantiles from one weighted sample without sorting each time. Use [`weighted_quantile`](#weighted_quantile) when the data are not sorted.
+
 **Inputs:**
 
 - `sorted`: values in U; at least one finite value, subject to the common count limit. Values must be in increasing order.
@@ -266,6 +298,10 @@ Option choices:
 ### weighted_median
 
 **In plain words:** Find a middle value when observations have different weights. Use this when some observations must count more than others.
+
+**More detail:** The result is the data value where the added weight first reaches half of the total. It is the [weighted median](https://en.wikipedia.org/wiki/Weighted_median). Values with zero weight are never chosen.
+
+**How it fits:** It is [`weighted_quantile`](#weighted_quantile) with fraction one half. With equal weights, compare [`median`](#median); for the weighted average, see [`weighted_mean`](#weighted_mean).
 
 **Inputs:**
 
@@ -284,6 +320,10 @@ Option choices:
 
 **In plain words:** Find the average measurement. Use this to describe the overall level when all observations should count equally.
 
+**More detail:** The result is the sum of the values divided by their count, the [arithmetic mean](https://en.wikipedia.org/wiki/Arithmetic_mean). The sum uses [compensated summation](https://en.wikipedia.org/wiki/Kahan_summation_algorithm) and a second pass that corrects the mean. Every value counts, so one extreme value can move the result a lot.
+
+**How it fits:** Use [`median`](#median) or [`trimmed_mean`](#trimmed_mean) when extremes may mislead. Use [`weighted_mean`](#weighted_mean) when values have weights. [`variance`](#variance) then measures spread about this mean.
+
 **Inputs:**
 
 - `data`: values in U; at least one finite value, subject to the common count limit.
@@ -297,6 +337,10 @@ Option choices:
 ### variance
 
 **In plain words:** Measure how widely your measurements vary around their average. Use the corrected choice to estimate spread in a larger population.
+
+**More detail:** The result is the average squared distance from the mean, with the divisor set by the function's bias choice. It follows the [variance](https://en.wikipedia.org/wiki/Variance) definition and its unit is the data unit squared. The two-pass method with correction keeps rounding error small.
+
+**How it fits:** It uses [`mean`](#mean) inside. Take its square root with [`sqrt`](#sqrt) to get the [standard deviation](https://en.wikipedia.org/wiki/Standard_deviation). For a spread that resists outliers, see [`mad`](#mad) or [`iqr`](#iqr).
 
 **Inputs:**
 
@@ -313,6 +357,10 @@ Option choices:
 
 **In plain words:** Check whether one side of your measurements stretches farther than the other. Use this to describe an uneven distribution.
 
+**More detail:** The result is a unit-free number that says which side of the data has the longer tail. It is built from the third central moment divided by the second moment to the power 1.5, as in [skewness](https://en.wikipedia.org/wiki/Skewness). Zero means a balanced shape; the bias setting adjusts small samples.
+
+**How it fits:** It builds on the same moments as [`variance`](#variance) and pairs with [`kurtosis`](#kurtosis), which describes tail weight.
+
 **Inputs:**
 
 - `data`: values in U; at least one finite value, subject to the common count limit. With `Corrected`, at least 3 values are required.
@@ -327,6 +375,10 @@ Option choices:
 ### kurtosis
 
 **In plain words:** Measure how strongly the tails of your measurements differ from a bell-shaped distribution. Use this to describe the influence of unusually distant values.
+
+**More detail:** The result is the excess [kurtosis](https://en.wikipedia.org/wiki/Kurtosis), a unit-free number for tail weight. It divides the fourth central moment by the square of the second moment and subtracts a reference of three, so a normal distribution gives zero. The bias setting adjusts for small samples.
+
+**How it fits:** Read it with [`skewness`](#skewness) for the shape of the data and [`variance`](#variance) for the spread.
 
 **Inputs:**
 
@@ -343,6 +395,10 @@ Option choices:
 
 **In plain words:** Find an average when observations have different weights. Use this when some measurements must contribute more than others.
 
+**More detail:** The result is the sum of each value times its weight, divided by the total weight. This is the [weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean). The sums use [compensated summation](https://en.wikipedia.org/wiki/Kahan_summation_algorithm) and a correction pass.
+
+**How it fits:** With equal weights it matches [`mean`](#mean). For the weighted spread, use [`weighted_variance`](#weighted_variance); for a weighted middle value that resists extremes, use [`weighted_median`](#weighted_median).
+
 **Inputs:**
 
 - `data`: values in U; at least one finite value, subject to the common count limit.
@@ -357,6 +413,10 @@ Option choices:
 ### weighted_variance
 
 **In plain words:** Measure spread when observations have different weights. Use this to describe the supplied weighted data without a sample correction.
+
+**More detail:** The result is the weighted average of squared distances from the weighted mean, divided by the total weight. This is the population form of the [weighted variance](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean#Weighted_sample_variance), with no small-sample correction. Its unit is the data unit squared.
+
+**How it fits:** It uses [`weighted_mean`](#weighted_mean). For frequency weights that count repeats, use [`weighted_variance_frequency`](#weighted_variance_frequency); for reliability weights, use [`weighted_variance_reliability`](#weighted_variance_reliability).
 
 **Inputs:**
 
@@ -373,6 +433,10 @@ Option choices:
 
 **In plain words:** Estimate spread when weights describe how often observations occur. Use this for data collected as values and counts.
 
+**More detail:** The result is the weighted sum of squared distances from the weighted mean, divided by the total weight minus one. It treats each weight as a count of repeated observations, as in the [weighted variance](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean#Weighted_sample_variance) for frequency weights. The unit is the data unit squared.
+
+**How it fits:** Choose it when the weights count copies. Choose [`weighted_variance`](#weighted_variance) for the population form and [`weighted_variance_reliability`](#weighted_variance_reliability) when weights show trust in each value.
+
 **Inputs:**
 
 - `data`: values in U; at least one finite value, subject to the common count limit.
@@ -387,6 +451,10 @@ Option choices:
 ### weighted_variance_reliability
 
 **In plain words:** Estimate spread when weights describe the relative reliability of measurements. Use this when more reliable measurements have more influence.
+
+**More detail:** The result changes the divisor of the weighted sum of squared distances by using the sum of squared weights, the form for [reliability weights](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean#Reliability_weights). This removes the bias that unequal weights cause. The unit is the data unit squared.
+
+**How it fits:** Choose it when weights show how much to trust each value. Choose [`weighted_variance_frequency`](#weighted_variance_frequency) when weights count repeats, or [`weighted_variance`](#weighted_variance) for the population form.
 
 **Inputs:**
 
@@ -405,6 +473,10 @@ Option choices:
 
 **In plain words:** Find an average after removing the smallest and largest observations. Use this to reduce the effect of extreme values.
 
+**More detail:** The result is the mean after the chosen number of smallest and largest values are removed. This is the [truncated mean](https://en.wikipedia.org/wiki/Truncated_mean). Dropping the tails makes the result less sensitive to outliers.
+
+**How it fits:** It sits between [`mean`](#mean), which keeps every value, and [`median`](#median), which keeps one. [`winsorized_mean`](#winsorized_mean) replaces the tails and keeps the count.
+
 **Inputs:**
 
 - `data`: values in U; at least one finite value, subject to the common count limit.
@@ -419,6 +491,10 @@ Option choices:
 ### winsorized_mean
 
 **In plain words:** Find an average after limiting the effect of the smallest and largest observations. Use this when you want to keep the observation count.
+
+**More detail:** The result is the mean after each tail value is replaced by the nearest value that stays. This is [winsorizing](https://en.wikipedia.org/wiki/Winsorizing). The count of values does not change, so extremes still count, but only at the tail edge.
+
+**How it fits:** Compare [`trimmed_mean`](#trimmed_mean), which removes the tails, and [`mean`](#mean), which keeps them unchanged.
 
 **Inputs:**
 
@@ -435,6 +511,10 @@ Option choices:
 
 **In plain words:** Find a typical value from the centres of pairs of observations. Use this as an alternative to the mean when extremes are a concern.
 
+**More detail:** The result is the median of the midpoints of all pairs of values, including each value paired with itself. This is the [Hodges-Lehmann estimator](https://en.wikipedia.org/wiki/Hodges%E2%80%93Lehmann_estimator) of location. It resists outliers yet uses more of the data than the plain median.
+
+**How it fits:** It is an alternative to [`median`](#median) and [`trimmed_mean`](#trimmed_mean). For the gap between two samples, use [`hodges_lehmann_shift`](#hodges_lehmann_shift).
+
 **Inputs:**
 
 - `data`: values in U; at least one finite value, subject to the common count limit.
@@ -449,6 +529,10 @@ Option choices:
 ### hodges_lehmann_shift
 
 **In plain words:** Estimate how far one group lies above another. Use this to describe a difference in typical values with less influence from extremes.
+
+**More detail:** The result is the median of all differences between a value of x and a value of y. This is the [Hodges-Lehmann estimator](https://en.wikipedia.org/wiki/Hodges%E2%80%93Lehmann_estimator) of the shift between two samples. A positive result places x above y.
+
+**How it fits:** It pairs with [`mann_whitney`](#mann_whitney), which tests the same kind of shift. For one sample, use [`hodges_lehmann`](#hodges_lehmann).
 
 **Inputs:**
 
@@ -467,6 +551,10 @@ Option choices:
 
 **In plain words:** Measure a typical distance from the middle of your observations. Use this for spread when a few extreme values could dominate variance.
 
+**More detail:** The result is the median of the absolute distances between each value and the sample median. This is the [median absolute deviation](https://en.wikipedia.org/wiki/Median_absolute_deviation). It is a spread measure that resists outliers.
+
+**How it fits:** It builds on [`median`](#median). To compare it with a standard deviation, use [`mad_normal`](#mad_normal). For other robust spreads, see [`iqr`](#iqr), [`sn`](#sn) and [`qn`](#qn).
+
 **Inputs:**
 
 - `data`: values in U; at least one finite value, subject to the common count limit.
@@ -481,6 +569,10 @@ Option choices:
 ### mad_normal
 
 **In plain words:** Measure spread with less influence from extremes, on the standard-deviation scale of bell-shaped data. Use this when you want to compare that spread with a standard deviation.
+
+**More detail:** The result is the [median absolute deviation](https://en.wikipedia.org/wiki/Median_absolute_deviation) multiplied by a constant. The constant makes the result match the standard deviation when the data follow a normal distribution. Its unit is the data unit.
+
+**How it fits:** It scales [`mad`](#mad). Compare it with the square root of [`variance`](#variance) (see [`sqrt`](#sqrt)) to see whether outliers are present.
 
 **Inputs:**
 
@@ -497,6 +589,10 @@ Option choices:
 
 **In plain words:** Measure spread from typical distances between observations. Use this when extreme values and an uneven distribution make distance from one centre less useful.
 
+**More detail:** The result is a robust spread built from pair distances: for each value, take the median distance to all values, then take a median of those medians. This is the Sn estimator of Rousseeuw and Croux, a [robust measure of scale](https://en.wikipedia.org/wiki/Robust_measures_of_scale). A constant scales it to match the standard deviation for normal data.
+
+**How it fits:** It is an alternative to [`mad_normal`](#mad_normal) that does not centre on the median. See [`qn`](#qn) for a related estimator.
+
 **Inputs:**
 
 - `data`: values in U; at least two finite value, subject to the common count limit.
@@ -511,6 +607,10 @@ Option choices:
 ### qn
 
 **In plain words:** Measure spread from the smaller distances between pairs of observations. Use this as another spread measure that resists extreme values.
+
+**More detail:** The result is a robust spread: the chosen order statistic of all pair distances, scaled by a constant. This is the Qn estimator of Rousseeuw and Croux, a [robust measure of scale](https://en.wikipedia.org/wiki/Robust_measures_of_scale). It resists outliers and needs no centre value.
+
+**How it fits:** Use it as an alternative to [`sn`](#sn) and [`mad_normal`](#mad_normal). For a simple spread, see [`iqr`](#iqr).
 
 **Inputs:**
 
@@ -529,6 +629,10 @@ Option choices:
 
 **In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
 
+**More detail:** The result is the U statistic from the ranks of the first sample and a p-value for the chosen alternative. The test is the [Mann-Whitney U test](https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test). It uses exact counts or a tie-adjusted normal approximation.
+
+**How it fits:** It compares two independent groups. For paired measurements, use [`wilcoxon`](#wilcoxon). It uses the ranking idea of [`rank`](#rank), and [`hodges_lehmann_shift`](#hodges_lehmann_shift) estimates the size of the shift.
+
 **Inputs:**
 
 - `x`, `y`: nonempty finite independent samples in the same unit U, under the common count limit.
@@ -546,6 +650,10 @@ Option choices:
 ### wilcoxon
 
 **In plain words:** Check whether paired measurements tend to increase or decrease. Use this for before-and-after differences from the same subjects.
+
+**More detail:** The result is the sum of the ranks of positive differences and a p-value. The test is the [Wilcoxon signed-rank test](https://en.wikipedia.org/wiki/Wilcoxon_signed-rank_test). It ranks absolute differences, then uses exact counts or a normal approximation with tie adjustment.
+
+**How it fits:** It compares paired measurements. For two independent groups, use [`mann_whitney`](#mann_whitney). See [`rank`](#rank) for how ranks form.
 
 **Inputs:**
 
@@ -568,6 +676,10 @@ Option choices:
 
 **In plain words:** Check whether two categories are associated in a table of counts. Use this to compare event rates in two groups, including small groups.
 
+**More detail:** The result is the sample odds ratio and a p-value from [Fisher's exact test](https://en.wikipedia.org/wiki/Fisher%27s_exact_test) on a two-by-two table. The p-value adds the probabilities of tables with the same margins that are as extreme as the observed one. No large-sample approximation is used.
+
+**How it fits:** It tests a table of counts. For an estimate of the odds ratio, use [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio), and for its range use [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval).
+
 **Inputs:**
 
 - `table`: [[a, b], [c, d]], four nonnegative u64 counts; total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow.
@@ -583,6 +695,10 @@ Option choices:
 
 **In plain words:** Estimate how much the odds differ between two groups while keeping the table totals fixed. Use this when you need the estimate that matches a conditional table analysis.
 
+**More detail:** The result is the odds ratio that makes the expected count in one cell equal the observed count, given the table margins. This is the conditional [odds ratio](https://en.wikipedia.org/wiki/Odds_ratio) estimate. The method searches on the log scale.
+
+**How it fits:** It differs from the sample ratio returned by [`fisher_exact`](#fisher_exact). Add [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval) to see how uncertain the estimate is.
+
 **Inputs:**
 
 - `table`: [[a, b], [c, d]], four nonnegative u64 counts; total strictly below 2^24 for f32 or 2^53 for f64, with no u64 overflow.
@@ -596,6 +712,10 @@ Option choices:
 ### fisher_odds_ratio_interval
 
 **In plain words:** Find bounds for the odds ratio between two groups. Use these bounds to show uncertainty in a table-based comparison.
+
+**More detail:** The result is a lower and an upper bound for the odds ratio. The bounds come from inverting the tails of Fisher's [noncentral hypergeometric distribution](https://en.wikipedia.org/wiki/Fisher%27s_noncentral_hypergeometric_distribution) by searching on the log scale. The result is a confidence interval.
+
+**How it fits:** It surrounds the point estimate of [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio) and matches the tests of [`fisher_exact`](#fisher_exact).
 
 **Inputs:**
 
@@ -615,6 +735,10 @@ Option choices:
 
 **In plain words:** Measure how closely two measurements follow a straight-line relation. Use this for paired values such as temperature and length.
 
+**More detail:** The result is the [Pearson correlation coefficient](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient) of two measurements: the shared movement of the two sets divided by their separate spreads. It lies from -1 to 1 and measures straight-line association. Outliers can change it a lot.
+
+**How it fits:** For a rank-based alternative that follows any rising trend, use [`spearman`](#spearman) or [`kendall_tau_b`](#kendall_tau_b). For a p-value, use [`pearson_test`](#pearson_test).
+
 **Inputs:**
 
 - `x`, `y`: paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit.
@@ -628,6 +752,10 @@ Option choices:
 ### spearman
 
 **In plain words:** Measure whether larger values of one measurement tend to go with larger values of another. Use this when the relation can bend but keeps the same direction.
+
+**More detail:** The result is the [Spearman correlation](https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient): the Pearson correlation of the ranks, where tied values share an average rank. It lies from -1 to 1 and detects any steadily rising or falling pattern.
+
+**How it fits:** It uses [`rank`](#rank) and [`pearson`](#pearson). Add a p-value with [`spearman_test`](#spearman_test). [`kendall_tau_b`](#kendall_tau_b) is another rank-based choice.
 
 **Inputs:**
 
@@ -644,6 +772,10 @@ Option choices:
 
 **In plain words:** Measure whether pairs agree about the ordering of two measurements. Use this when ties must be included in a rank comparison.
 
+**More detail:** The result is [Kendall's tau-b](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient), found by comparing every pair of observations and counting pairs that agree and disagree. The tau-b form adjusts for ties. It lies from -1 to 1.
+
+**How it fits:** Use [`kendall_tau_b_merge`](#kendall_tau_b_merge) for the same answer on large data. Compare [`spearman`](#spearman) and [`pearson`](#pearson).
+
 **Inputs:**
 
 - `x`, `y`: paired finite values, each in its own unit; equal lengths, at least two values each, under the common count limit.
@@ -657,6 +789,10 @@ Option choices:
 ### kendall_tau_b_merge
 
 **In plain words:** Measure agreement in the ordering of two measurements for a larger sample. Use this when comparing every pair would take too long.
+
+**More detail:** The result is the same coefficient as [`kendall_tau_b`](#kendall_tau_b), but it counts reversed pairs with a [merge sort](https://en.wikipedia.org/wiki/Merge_sort). This takes about n log n steps, not n squared. The coefficient is [Kendall's tau-b](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient).
+
+**How it fits:** Prefer it to [`kendall_tau_b`](#kendall_tau_b) when the sample is large. It needs working storage for the sort.
 
 **Inputs:**
 
@@ -673,6 +809,10 @@ Option choices:
 
 **In plain words:** Check for evidence of a straight-line association between two measurements. Use this when you need a p-value as well as the strength of the relation.
 
+**More detail:** The result is the Pearson coefficient and a p-value. The p-value comes from a [Student's t-distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution) with n - 2 degrees of freedom, as in the usual correlation test.
+
+**How it fits:** It adds a p-value to [`pearson`](#pearson). For rank data, see [`spearman_test`](#spearman_test).
+
 **Inputs:**
 
 - `x`, `y`: paired finite values, each in its own unit; equal lengths, at least three values each, under the common count limit.
@@ -687,6 +827,10 @@ Option choices:
 ### spearman_test
 
 **In plain words:** Check for evidence that two measurements tend to move in the same direction. Use this when you need a p-value for a rank-based relation.
+
+**More detail:** The result is the Spearman coefficient and an approximate p-value. The p-value uses a [Student's t-distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution) with n - 2 degrees of freedom, so it is an approximation.
+
+**How it fits:** It adds a p-value to [`spearman`](#spearman). For linear association, see [`pearson_test`](#pearson_test).
 
 **Inputs:**
 
@@ -706,6 +850,10 @@ Option choices:
 
 **In plain words:** Choose a quantile rule from its number. Use this when a setting or user input gives the rule as a number.
 
+**More detail:** The function turns a number from 1 to 9 into the named [quantile](https://en.wikipedia.org/wiki/Quantile) rule. Other numbers give no rule. The numbering follows the nine rules of Hyndman and Fan.
+
+**How it fits:** Use it to pick the rule for [`quantile`](#quantile), [`quantile_sorted`](#quantile_sorted) or [`iqr`](#iqr). [`number`](#number) goes the other way.
+
 **Inputs:**
 
 - `n`: unit-free u32 rule number; 1 through 9 select a rule.
@@ -719,6 +867,10 @@ Option choices:
 ### number
 
 **In plain words:** Read the number of a quantile rule. Use this to display or save the choice made by a user.
+
+**More detail:** The function gives the number, 1 to 9, of a named [quantile](https://en.wikipedia.org/wiki/Quantile) rule. Every rule has exactly one number. The numbers follow the nine rules of Hyndman and Fan.
+
+**How it fits:** It reverses [`from_number`](#from_number). Use it to print or store a chosen rule.
 
 **Inputs:**
 
@@ -740,6 +892,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Convert a stored f64 number to the chosen number type. Use this when you need f32 input from an f64 value.
 
+**More detail:** The function converts an f64 value to the chosen [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) type with the built-in cast. For f64 the value stays the same. For f32 it can round or overflow.
+
+**How it fits:** Use it with [`to_f64`](#to_f64), which converts back. Statistics functions such as [`mean`](#mean) use these conversions inside.
+
 **Inputs:**
 
 - `v`: any f64 value in U, including NaN and infinity.
@@ -753,6 +909,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 ### to_f64
 
 **In plain words:** Convert a stored number to f64. Use this when another calculation needs that type.
+
+**More detail:** The function widens the value to f64. The conversion is exact for finite inputs, as a [double-precision](https://en.wikipedia.org/wiki/Double-precision_floating-point_format) value holds every f32 value.
+
+**How it fits:** It reverses [`from_f64`](#from_f64) for f64 and loses nothing for f32 input.
 
 **Inputs:**
 
@@ -768,6 +928,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Find the size of a number without its sign. Use this to describe a distance from zero.
 
+**More detail:** The result is the [absolute value](https://en.wikipedia.org/wiki/Absolute_value) of the input. The method clears the sign bit, so negative zero becomes positive zero and NaN stays NaN.
+
+**How it fits:** It helps in distance work such as [`mad`](#mad). Compare [`min`](#min) and [`max`](#max).
+
 **Inputs:**
 
 - `self`: any float in U.
@@ -781,6 +945,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 ### min
 
 **In plain words:** Choose the smaller of two numbers. Use this to keep the lower of two limits.
+
+**More detail:** The result is the smaller of two values. The comparison is a plain [less-than test](https://en.wikipedia.org/wiki/Floating-point_arithmetic), so if it is false, including with NaN, the function returns the other value.
+
+**How it fits:** Pair it with [`max`](#max). For a total order that handles NaN, use [`total_cmp`](#total_cmp).
 
 **Inputs:**
 
@@ -796,6 +964,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Choose the larger of two numbers. Use this to keep the higher of two limits.
 
+**More detail:** The result is the larger of two values. The comparison is a plain [greater-than test](https://en.wikipedia.org/wiki/Floating-point_arithmetic), so if it is false, including with NaN, the function returns the other value.
+
+**How it fits:** Pair it with [`min`](#min). For a total order that handles NaN, use [`total_cmp`](#total_cmp).
+
 **Inputs:**
 
 - `self`, `other`: any floats in the same unit U.
@@ -810,6 +982,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Round a number down to a whole number. Use this when a fractional count must not be rounded up.
 
+**More detail:** The result is the largest whole number not above the input, the [floor function](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions). Infinity and NaN pass through unchanged.
+
+**How it fits:** It helps with index work, as in [`quantile`](#quantile). Compare [`abs`](#abs) for sign handling.
+
 **Inputs:**
 
 - `self`: any float in U.
@@ -823,6 +999,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 ### mul_add
 
 **In plain words:** Multiply two numbers and add a third with one rounding. Use this when separate operations would lose useful detail.
+
+**More detail:** The result is a times b plus c with one rounding, the [fused multiply-add](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation#Fused_multiply%E2%80%93add) operation. One rounding keeps more accuracy than a separate multiply and add.
+
+**How it fits:** It supports accurate sums such as those in [`mean`](#mean) and [`variance`](#variance).
 
 **Inputs:**
 
@@ -839,6 +1019,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Find the square root of a number. Use this to turn variance into a standard deviation.
 
+**More detail:** The result is the [square root](https://en.wikipedia.org/wiki/Square_root) of the input. A negative input gives NaN.
+
+**How it fits:** Use it to turn [`variance`](#variance) into a standard deviation. See [`exp`](#exp) and [`ln`](#ln) for other basic maths.
+
 **Inputs:**
 
 - `self`: a float in U squared; nonnegative values have a real root.
@@ -852,6 +1036,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 ### exp
 
 **In plain words:** Raise the natural base e to a chosen power. Use this to undo a natural logarithm.
+
+**More detail:** The result is e raised to the input, the [exponential function](https://en.wikipedia.org/wiki/Exponential_function). It can underflow to zero for very negative input or overflow to infinity for large input.
+
+**How it fits:** It reverses [`ln`](#ln). See [`sqrt`](#sqrt) for roots.
 
 **Inputs:**
 
@@ -867,6 +1055,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Find a natural logarithm. Use this to work with ratios that span a wide range.
 
+**More detail:** The result is the [natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm) of the input. Zero gives negative infinity and a negative input gives NaN.
+
+**How it fits:** It reverses [`exp`](#exp). [`ln_gamma`](#ln_gamma) is a related function for factorial-like values.
+
 **Inputs:**
 
 - `self`: a unit-free float; positive values have a finite logarithm.
@@ -880,6 +1072,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 ### ln_gamma
 
 **In plain words:** Find the logarithm of the size of the gamma function. Use this for probability calculations with very large intermediate values.
+
+**More detail:** The result is the logarithm of the absolute value of the [gamma function](https://en.wikipedia.org/wiki/Gamma_function). Working with the logarithm avoids overflow for large inputs. Poles give infinity.
+
+**How it fits:** It helps in exact tests such as [`fisher_exact`](#fisher_exact). See [`ln`](#ln) and [`exp`](#exp).
 
 **Inputs:**
 
@@ -895,6 +1091,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Find a complementary error-function value. Use this when you calculate probabilities in a normal tail.
 
+**More detail:** The result is the [complementary error function](https://en.wikipedia.org/wiki/Error_function#Complementary_error_function), one minus the error function. It lies from 0 to 2 and keeps accuracy in the tail where one minus a value near one would lose digits.
+
+**How it fits:** It supports normal-approximation p-values such as those of [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon).
+
 **Inputs:**
 
 - `self`: any unit-free float.
@@ -908,6 +1108,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 ### total_cmp
 
 **In plain words:** Compare any two stored numbers in a fixed order. Use this when a sort must also handle signed zeros and NaN values.
+
+**More detail:** The function orders two values by the [IEEE 754 total order](https://en.wikipedia.org/wiki/IEEE_754#Total-ordering_predicate). Unlike a plain comparison, it gives every value a place, with negative zero before positive zero and NaN values at the ends.
+
+**How it fits:** [`sort_values`](#sort_values) uses this order. For a plain smaller or larger value, see [`min`](#min) and [`max`](#max).
 
 **Inputs:**
 
@@ -923,6 +1127,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Check whether a number marks an undefined result. Use this before you accept a value from another calculation.
 
+**More detail:** The function returns true only for [NaN](https://en.wikipedia.org/wiki/NaN), the marker for an undefined number. It does so by checking the class of the stored value.
+
+**How it fits:** Use it with [`is_finite`](#is_finite) to check data before you call a statistics function.
+
 **Inputs:**
 
 - `self`: any float in any unit.
@@ -936,6 +1144,10 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 ### is_finite
 
 **In plain words:** Check whether a number is finite. Use this to reject infinity and undefined results.
+
+**More detail:** The function returns false for infinity and [NaN](https://en.wikipedia.org/wiki/NaN), and true for every other value. It checks the class of the stored value.
+
+**How it fits:** It is the wider check next to [`is_nan`](#is_nan). Statistics functions use it to apply the common input rules.
 
 **Inputs:**
 
