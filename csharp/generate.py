@@ -52,10 +52,11 @@ class Fn:
         self.vector = any(n == 'out_len' for _, n in params)
         self.params = params
         out = next((t for t, n in params if n == 'out'), None)
-        self.result = 'void' if self.vector else out.replace('*', '').strip()
+        self.result = 'void' if self.vector or out is None else out.replace('*', '').strip()
         self.result = STRUCTS.get(self.result, self.result)
         self.args = [(t, n) for t, n in params if not n.endswith('_len') and n != 'detail'
                      and (n != 'out' or self.vector)]
+        self.has_out = out is not None and not self.vector
 
     def cs_type(self, t):
         """C# type of one public parameter."""
@@ -80,7 +81,7 @@ class Fn:
         for t, n in self.params:
             if n == 'detail':
                 ps.append('ref ErrorDetail detail')
-            elif n == 'out' and not self.vector:
+            elif n == 'out' and self.has_out:
                 ps.append(f'out {self.result} result')
             elif n.endswith('_len'):
                 ps.append(f'nuint {n}')
@@ -99,7 +100,7 @@ class Fn:
         for t, n in self.params:
             if n == 'detail':
                 call.append('ref detail')
-            elif n == 'out' and not self.vector:
+            elif n == 'out' and self.has_out:
                 call.append('out ' + self.result + ' result')
             elif n == 'out_len':
                 call.append('(nuint)output.Length')
@@ -224,7 +225,9 @@ def write_readme(fns):
             continue
         head, rest = part.split('\n', 1)
         key = head[4:].strip().lower()
-        f = by_name[key]
+        f = by_name.get(key)
+        if f is None:
+            continue
         sig = re.sub(r'(?m)^`.*`$', lambda _m: f'`{f.signature()}`', rest, count=1)
         out.append(f'### {f.method}\n{sig.rstrip()}\n')
     assert len(out) == len(by_name), (len(out), len(by_name))

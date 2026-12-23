@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <RootNamespace>RiceMath.DescriptiveStats</RootNamespace>
+    <AssemblyName>RiceMath.DescriptiveStats</AssemblyName>
+    <Version>0.1.2</Version>
+    <Description>Descriptive statistics over the ricemath C library.</Description>
+  </PropertyGroup>
+</Project>
