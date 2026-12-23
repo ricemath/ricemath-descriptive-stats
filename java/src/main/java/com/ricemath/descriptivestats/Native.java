@@ -23,10 +23,14 @@ final class Native {
     static final ValueLayout.OfFloat F = ValueLayout.JAVA_FLOAT;
     static final MemoryLayout P = ValueLayout.ADDRESS;
     static final MemoryLayout SIZE = Linker.nativeLinker().canonicalLayouts().get("size_t");
-    private static final SymbolLookup LIB = load();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
 
     private Native() { }
+
+    // Platform helpers can run before a library is available; load on the first native call.
+    private static final class Library {
+        private static final SymbolLookup LOOKUP = load();
+    }
 
     // FFM native access is intentional; the descriptors follow the repository C header.
     @SuppressWarnings("restricted")
@@ -90,7 +94,7 @@ final class Native {
     @SuppressWarnings("restricted")
     static Object invoke(String name, MemoryLayout result, MemoryLayout[] params, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> Linker.nativeLinker()
-            .downcallHandle(LIB.find(key).orElseThrow(() -> new UnsatisfiedLinkError(key)),
+            .downcallHandle(Library.LOOKUP.find(key).orElseThrow(() -> new UnsatisfiedLinkError(key)),
                 FunctionDescriptor.of(result, params)));
         try { return handle.invokeWithArguments(args); }
         catch (RuntimeException | Error e) { throw e; }
