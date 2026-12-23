@@ -98,7 +98,7 @@ One late delivery of 9 days pulls the mean up but leaves the median at 4.
 
 ## How the parts fit together
 
-![Flow from data through checks to summaries, comparisons and tests](../images/function-flow.svg)
+![Routes from measurements to summaries, tests and sorted quantiles; counts feed Fisher functions](../images/function-flow.svg)
 
 - Start with the common input rules: finite values and enough of them. Choose the question you want to answer before choosing a function.
 - Order and ranks: `sort_values` and `median` sort the data in place. `rank` leaves the data unchanged and fills `order` and `out`.

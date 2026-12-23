@@ -4,3 +4,4 @@ Correct only demonstrated gaps in the authorized documentation and tests.
 Run the focused Rust checks and tools/gate.sh, and record concrete criterion evidence.
 Retained tests miss first-use hover terms and the drawing implies an incorrect pipeline; correct these with stricter tests, preserving all function descriptions. Wikipedia verification remains unavailable offline.
 Stricter tests first failed on the opening, hover terms and result flows, then all seven passed after fixes. Corrected the branched diagram and day-axis positions. The first gate overlapped the intentional failing-test stage; rerun after formatting.
+Shared-page validation and both SVG XML parses pass. The full gate is running on the corrected page and formatted tests; all article targets will need the offline source-fetch route before Wikipedia verification can be claimed.
