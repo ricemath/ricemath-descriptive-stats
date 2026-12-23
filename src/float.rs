@@ -55,21 +55,18 @@ pub trait Float:
     ///
     /// # See also
     /// [`Self::to_f64()`]; reading: [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
-    ///
     fn from_f64(v: f64) -> Self;
     /// Converts a number to the wider floating-point type. Use it to report a generic calculation as a concrete value.
     /// The value as `f64` (exact).
     ///
     /// # See also
     /// [`Self::from_f64()`]; reading: [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
-    ///
     fn to_f64(self) -> f64;
     /// Returns a number's distance from zero. Use it when only magnitude matters.
     /// The absolute value.
     ///
     /// # See also
     /// [`Self::max()`]; reading: [Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
-    ///
     #[must_use]
     fn abs(self) -> Self;
     /// Chooses the smaller of two values. Use it to apply an upper bound.
@@ -77,7 +74,6 @@ pub trait Float:
     ///
     /// # See also
     /// [`Self::max()`]; reading: [Maximum and minimum](https://en.wikipedia.org/wiki/Maximum_and_minimum).
-    ///
     #[must_use]
     fn min(self, other: Self) -> Self;
     /// Chooses the larger of two values. Use it to apply a lower bound.
@@ -85,7 +81,6 @@ pub trait Float:
     ///
     /// # See also
     /// [`Self::min()`]; reading: [Maximum and minimum](https://en.wikipedia.org/wiki/Maximum_and_minimum).
-    ///
     #[must_use]
     fn max(self, other: Self) -> Self;
     /// Rounds down to an integer-valued number. Use it to count complete units.
@@ -93,7 +88,6 @@ pub trait Float:
     ///
     /// # See also
     /// [`Self::from_f64()`]; reading: [Floor and ceiling functions](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions).
-    ///
     #[must_use]
     fn floor(self) -> Self;
     /// Multiplies and adds with a single rounding. Use it when rounding the intermediate product would lose useful precision.
@@ -101,7 +95,6 @@ pub trait Float:
     ///
     /// # See also
     /// [`Self::abs()`]; reading: [Multiply–accumulate operation](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation).
-    ///
     #[must_use]
     fn mul_add(self, a: Self, b: Self) -> Self;
     /// Finds the nonnegative number whose square is the input. Use it to convert variance to standard deviation.
@@ -109,7 +102,6 @@ pub trait Float:
     ///
     /// # See also
     /// [`crate::variance()`]; reading: [Square root](https://en.wikipedia.org/wiki/Square_root).
-    ///
     #[must_use]
     fn sqrt(self) -> Self;
     /// Raises the natural exponential base to a power. Use it to return from logarithms to the original scale.
@@ -117,7 +109,6 @@ pub trait Float:
     ///
     /// # See also
     /// [`Self::ln()`]; reading: [Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
-    ///
     #[must_use]
     fn exp(self) -> Self;
     /// Finds the natural logarithm. Use it to work with products on an additive scale.
@@ -125,7 +116,6 @@ pub trait Float:
     ///
     /// # See also
     /// [`Self::exp()`]; reading: [Natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm).
-    ///
     #[must_use]
     fn ln(self) -> Self;
     /// Finds the logarithm of the magnitude of the gamma function. Use it for factorial-related calculations without forming large products.
@@ -133,7 +123,6 @@ pub trait Float:
     ///
     /// # See also
     /// [`Self::exp()`]; reading: [Gamma function](https://en.wikipedia.org/wiki/Gamma_function).
-    ///
     #[must_use]
     fn ln_gamma(self) -> Self;
     /// Evaluates the complementary error function. Use it to calculate normal tail probabilities.
@@ -141,7 +130,6 @@ pub trait Float:
     ///
     /// # See also
     /// [`Self::sqrt()`]; reading: [Error function](https://en.wikipedia.org/wiki/Error_function).
-    ///
     #[must_use]
     fn erfc(self) -> Self;
     /// Compares floating-point values with a consistent total order. Use it when sorting must distinguish signed zeros.
@@ -149,21 +137,18 @@ pub trait Float:
     ///
     /// # See also
     /// [`crate::sort_values()`]; reading: [IEEE 754](https://en.wikipedia.org/wiki/IEEE_754).
-    ///
     fn total_cmp(&self, other: &Self) -> Ordering;
     /// Checks whether a value marks an undefined number. Use it to detect NaN results.
     /// True for NaN.
     ///
     /// # See also
     /// [`Self::is_finite()`]; reading: [NaN](https://en.wikipedia.org/wiki/NaN).
-    ///
     fn is_nan(self) -> bool;
     /// Checks whether a value is an ordinary finite number. Use it to reject infinities and undefined results.
     /// True when the value is neither infinite nor NaN.
     ///
     /// # See also
     /// [`Self::is_nan()`]; reading: [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
-    ///
     fn is_finite(self) -> bool;
 }
 

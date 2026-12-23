@@ -77,7 +77,6 @@ use crate::{Alternative, Error, Float, TestResult};
 ///
 /// # See also
 /// [`crate::fisher_conditional_odds_ratio()`]; reading: [Fisher's exact test](https://en.wikipedia.org/wiki/Fisher%27s_exact_test).
-///
 pub fn fisher_exact<T: Float>(
     table: [[u64; 2]; 2],
     alternative: Alternative,
@@ -199,7 +198,6 @@ fn table_count<T: Float>(n: u64) -> Option<T> {
 ///
 /// # See also
 /// [`crate::fisher_odds_ratio_interval()`]; reading: [Odds ratio](https://en.wikipedia.org/wiki/Odds_ratio).
-///
 pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T, Error> {
     let (distribution, a, low, high) = conditional_table::<T>(table)?;
     let result = if low >= high {
@@ -244,7 +242,6 @@ pub fn fisher_conditional_odds_ratio<T: Float>(table: [[u64; 2]; 2]) -> Result<T
 ///
 /// # See also
 /// [`crate::fisher_conditional_odds_ratio()`]; reading: [Odds ratio](https://en.wikipedia.org/wiki/Odds_ratio).
-///
 pub fn fisher_odds_ratio_interval<T: Float>(
     table: [[u64; 2]; 2],
     confidence: T,

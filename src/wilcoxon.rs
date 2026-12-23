@@ -83,7 +83,6 @@ use crate::types::{Alternative, Method, TestResult, ZeroMethod};
 ///
 /// # See also
 /// [`crate::mann_whitney()`]; reading: [Wilcoxon signed-rank test](https://en.wikipedia.org/wiki/Wilcoxon_signed-rank_test).
-///
 pub fn wilcoxon<T: Float>(
     data: &[T],
     zero: ZeroMethod,
