@@ -19,8 +19,8 @@
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" Link="README.md" />
   </ItemGroup>
-  <!-- NativeStage holds one folder per runtime id, for example linux-x64/libricemath_descriptive_stats_capi.so. -->
+  <!-- NativeStage holds one folder per runtime id, for example linux-x64/native/libricemath_descriptive_stats_capi.so. -->
   <ItemGroup Condition="'$(NativeStage)' != ''">
-    <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/" Visible="false" />
+    <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/" Visible="false" />
   </ItemGroup>
 </Project>
