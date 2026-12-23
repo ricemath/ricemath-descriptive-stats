@@ -6,36 +6,36 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HEADER = (ROOT / 'capi/include/ricemath_descriptive_stats.h').read_text()
-SRC = ROOT / 'csharp/src'
-TESTS = ROOT / 'csharp/tests'
-SCALARS = {'int32_t': 'int', 'float': 'float', 'double': 'double'}
-STRUCTS = {'RmStatsTestResult': 'TestResult', 'RmStatsTestResultF32': 'TestResultF32',
-           'RmStatsInterval': 'Interval', 'RmStatsIntervalF32': 'IntervalF32'}
-F32_SUFFIX = ('fisher_exact', 'fisher_conditional_odds_ratio')
+HEADER = (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text()
+SRC = ROOT / "csharp/src"
+TESTS = ROOT / "csharp/tests"
+SCALARS = {"int32_t": "int", "float": "float", "double": "double"}
+STRUCTS = {"RmStatsTestResult": "TestResult", "RmStatsTestResultF32": "TestResultF32",
+           "RmStatsInterval": "Interval", "RmStatsIntervalF32": "IntervalF32"}
+F32_SUFFIX = ("fisher_exact", "fisher_conditional_odds_ratio")
 
 
-def pascal(name):
+def pascal(name: str) -> str:
     """Use the C# spelling of a C base name."""
-    return ''.join(s.title() for s in name.split('_'))
+    return "".join(s.title() for s in name.split("_"))
 
 
-def camel(name):
+def camel(name: str) -> str:
     """Use the C# spelling of a parameter name."""
     p = pascal(name)
     return p[0].lower() + p[1:]
 
 
-def prototypes():
+def prototypes() -> list[tuple[str, list[tuple[str, str]], str]]:
     """Read the declarations of the header: name, parameters, doc."""
     found = []
-    for m in re.finditer(r'int32_t rm_stats_(\w+)\(([^;]+)\); /\* (.*?) \*/', HEADER):
+    for m in re.finditer(r"int32_t rm_stats_(\w+)\(([^;]+)\); /\* (.*?) \*/", HEADER):
         name, args, doc = m.groups()
-        if name == 'error_kind':
+        if name == "error_kind":
             continue
         params = []
-        for arg in args.split(', '):
-            pm = re.fullmatch(r'(.+?)(\w+)', arg)
+        for arg in args.split(", "):
+            pm = re.fullmatch(r"(.+?)(\w+)", arg)
             params.append((pm[1].strip(), pm[2]))
         found.append((name, params, doc))
     return found
@@ -44,224 +44,225 @@ def prototypes():
 class Fn:
     """One header function seen as a C# method."""
 
-    def __init__(self, name, params, doc):
+    def __init__(self, name: str, params: list[tuple[str, str]], doc: str) -> None:
+        """Read the C name, the parameters and the doc of one declaration."""
         self.c_name, self.doc = name, doc
-        self.f32 = name.endswith('_f32')
-        base = name.removesuffix('_f32')
-        self.method = pascal(base) + ('F32' if self.f32 and base in F32_SUFFIX else '')
-        self.vector = any(n == 'out_len' for _, n in params)
+        self.f32 = name.endswith("_f32")
+        base = name.removesuffix("_f32")
+        self.method = pascal(base) + ("F32" if self.f32 and base in F32_SUFFIX else "")
+        self.vector = any(n == "out_len" for _, n in params)
         self.params = params
-        out = next((t for t, n in params if n == 'out'), None)
-        self.result = 'void' if self.vector or out is None else out.replace('*', '').strip()
+        out = next((t for t, n in params if n == "out"), None)
+        self.result = "void" if self.vector or out is None else out.replace("*", "").strip()
         self.result = STRUCTS.get(self.result, self.result)
-        self.args = [(t, n) for t, n in params if not n.endswith('_len') and n != 'detail'
-                     and (n != 'out' or self.vector)]
+        self.args = [(t, n) for t, n in params if not n.endswith("_len") and n != "detail"
+                     and (n != "out" or self.vector)]
         self.has_out = out is not None and not self.vector
 
-    def cs_type(self, t):
+    def cs_type(self, t: str) -> str:
         """C# type of one public parameter."""
-        if '*' not in t:
+        if "*" not in t:
             return SCALARS[t]
-        elem = 'ulong' if 'uint64_t' in t else 'nuint' if 'size_t' in t else \
-            'float' if 'float' in t else 'double'
-        return ('ReadOnlySpan<' if t.startswith('const') else 'Span<') + elem + '>'
+        elem = "ulong" if "uint64_t" in t else "nuint" if "size_t" in t else \
+            "float" if "float" in t else "double"
+        return ("ReadOnlySpan<" if t.startswith("const") else "Span<") + elem + ">"
 
-    def pname(self, n):
+    def pname(self, n: str) -> str:
         """C# name of one public parameter."""
-        return 'output' if n == 'out' else camel(n)
+        return "output" if n == "out" else camel(n)
 
-    def signature(self):
+    def signature(self) -> str:
         """Public signature."""
-        ps = ', '.join(f'{self.cs_type(t)} {self.pname(n)}' for t, n in self.args)
-        return f'{self.result} {self.method}({ps})'
+        ps = ", ".join(f"{self.cs_type(t)} {self.pname(n)}" for t, n in self.args)
+        return f"{self.result} {self.method}({ps})"
 
-    def native(self):
+    def native(self) -> str:
         """Native import line."""
         ps = []
         for t, n in self.params:
-            if n == 'detail':
-                ps.append('ref ErrorDetail detail')
-            elif n == 'out' and self.has_out:
-                ps.append(f'out {self.result} result')
-            elif n.endswith('_len'):
-                ps.append(f'nuint {n}')
-            elif n == 'out':
-                ps.append(f'{self.cs_type(t)} output')
+            if n == "detail":
+                ps.append("ref ErrorDetail detail")
+            elif n == "out" and self.has_out:
+                ps.append(f"out {self.result} result")
+            elif n.endswith("_len"):
+                ps.append(f"nuint {n}")
+            elif n == "out":
+                ps.append(f"{self.cs_type(t)} output")
             else:
-                ps.append(f'{self.cs_type(t)} {self.pname(n)}')
+                ps.append(f"{self.cs_type(t)} {self.pname(n)}")
         return (f'    [LibraryImport(Lib, EntryPoint = "rm_stats_{self.c_name}")]\n'
                 f'    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]\n'
                 f'    internal static partial int {self.method}({", ".join(ps)});\n')
 
-    def wrapper(self):
+    def wrapper(self) -> list[str]:
         """Public method."""
         call = []
-        spans = {n: t for t, n in self.args if '*' in t}
+        spans = {n: t for t, n in self.args if "*" in t}
         for t, n in self.params:
-            if n == 'detail':
-                call.append('ref detail')
-            elif n == 'out' and self.has_out:
-                call.append('out ' + self.result + ' result')
-            elif n == 'out_len':
-                call.append('(nuint)output.Length')
-            elif n.endswith('_len'):
-                call.append(f'(nuint){self.pname(n[:-4])}.Length')
-            elif '*' in t:
-                helper = 'Nn' if t.startswith('const') else 'NnW'
-                call.append(f'{helper}({self.pname(n)})')
+            if n == "detail":
+                call.append("ref detail")
+            elif n == "out" and self.has_out:
+                call.append("out " + self.result + " result")
+            elif n == "out_len":
+                call.append("(nuint)output.Length")
+            elif n.endswith("_len"):
+                call.append(f"(nuint){self.pname(n[:-4])}.Length")
+            elif "*" in t:
+                helper = "Nn" if t.startswith("const") else "NnW"
+                call.append(f"{helper}({self.pname(n)})")
             else:
                 call.append(self.pname(n))
-        lines = [f'    /// <summary>{self.doc}</summary>',
+        lines = [f"    /// <summary>{self.doc}</summary>",
                  '    /// <exception cref="StatsException">The library rejects the call.</exception>',
-                 f'    public static {self.signature()}', '    {']
-        if 'table' in spans:
-            lines += ['        RequireTable(table);']
-        lines += ['        var detail = default(ErrorDetail);',
+                 f"    public static {self.signature()}", "    {"]
+        if "table" in spans:
+            lines += ["        RequireTable(table);"]
+        lines += ["        var detail = default(ErrorDetail);",
                   f'        Check(Native.{self.method}({", ".join(call)}), ref detail);']
-        if self.result != 'void':
-            lines += ['        return result;']
-        lines += ['    }', '']
+        if self.result != "void":
+            lines += ["        return result;"]
+        lines += ["    }", ""]
         if spans:
-            arr = re.sub(r'(?:ReadOnlySpan|Span)<(\w+)>', r'\1[]', self.signature())
-            names = ', '.join(f'({self.cs_type(t)}){self.pname(n)}' if '*' in t else self.pname(n)
+            arr = re.sub(r"(?:ReadOnlySpan|Span)<(\w+)>", r"\1[]", self.signature())
+            names = ", ".join(f"({self.cs_type(t)}){self.pname(n)}" if "*" in t else self.pname(n)
                               for t, n in self.args)
-            lines[-1:] = [f'    /// <summary>{self.doc} This form takes arrays.</summary>',
+            lines[-1:] = [f"    /// <summary>{self.doc} This form takes arrays.</summary>",
                           '    /// <exception cref="StatsException">The library rejects the call.</exception>',
-                          f'    public static {arr} => {self.method}({names});', '']
+                          f"    public static {arr} => {self.method}({names});", ""]
         return lines
 
-    def replay(self):
+    def replay(self) -> list[str]:
         """Replay table entry."""
-        e = 'F' if self.f32 else 'D'
-        ty = 'float' if self.f32 else 'double'
-        lines = [f'            case "{self.c_name}":', '            {']
+        e = "F" if self.f32 else "D"
+        ty = "float" if self.f32 else "double"
+        lines = [f'            case "{self.c_name}":', "            {"]
         names = []
         for t, n in self.args:
             v = self.pname(n)
             names.append(v)
-            if n == 'table':
-                lines.append(f'                var {v} = c.Table();')
-            elif n == 'order':
-                lines.append(f'                var {v} = new nuint[c.Size];')
-            elif n == 'scratch':
-                lines.append(f'                var {v} = new {ty}[c.Size * c.Size + 3 * c.Size + 8];')
-            elif n == 'out':
-                lines.append(f'                var {v} = new {ty}[c.Size];')
-            elif '*' in t:
-                lines.append(f'                var {v} = c.{e}();')
-            elif t == 'int32_t':
+            if n == "table":
+                lines.append(f"                var {v} = c.Table();")
+            elif n == "order":
+                lines.append(f"                var {v} = new nuint[c.Size];")
+            elif n == "scratch":
+                lines.append(f"                var {v} = new {ty}[c.Size * c.Size + 3 * c.Size + 8];")
+            elif n == "out":
+                lines.append(f"                var {v} = new {ty}[c.Size];")
+            elif "*" in t:
+                lines.append(f"                var {v} = c.{e}();")
+            elif t == "int32_t":
                 lines.append(f'                var {v} = c.Int({"true" if n == "kind" else "false"});')
-            elif t == 'float':
-                lines.append(f'                var {v} = (float)c.Opt();')
+            elif t == "float":
+                lines.append(f"                var {v} = (float)c.Opt();")
             else:
-                lines.append(f'                var {v} = c.Opt();')
+                lines.append(f"                var {v} = c.Opt();")
         call = f'Stats.{self.method}({", ".join(names)})'
         if self.vector:
-            lines += [f'                {call};', '                return f => output[int.Parse(f, CultureInfo.InvariantCulture)];']
-        elif self.result == 'void':
-            lines += [f'                {call};', '                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];']
-        elif self.result in ('double', 'float'):
-            lines += [f'                var r = {call};', '                return _ => r;']
+            lines += [f"                {call};", "                return f => output[int.Parse(f, CultureInfo.InvariantCulture)];"]
+        elif self.result == "void":
+            lines += [f"                {call};", "                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];"]
+        elif self.result in ("double", "float"):
+            lines += [f"                var r = {call};", "                return _ => r;"]
         else:
-            a, b, A, B = (('statistic', 'p_value', 'Statistic', 'PValue') if 'Test' in self.result
-                    else ('lower', 'upper', 'Lower', 'Upper'))
-            lines += [f'                var r = {call};',
+            a, b, A, B = (("statistic", "p_value", "Statistic", "PValue") if "Test" in self.result
+                    else ("lower", "upper", "Lower", "Upper"))
+            lines += [f"                var r = {call};",
                       f'                return f => f == "{a}" ? r.{A} : r.{B};']
-        lines += ['            }']
+        lines += ["            }"]
         return lines
 
 
-def write_stats(fns):
+def write_stats(fns: list[Fn]) -> None:
     """Write Native.g.cs and Stats.g.cs."""
-    nat = ['// <auto-generated>csharp/generate.py</auto-generated>', '#nullable enable',
-           'using System;', 'using System.Runtime.CompilerServices;',
-           'using System.Runtime.InteropServices;', '',
-           'namespace RiceMath.DescriptiveStats;', '',
-           'internal static partial class Native', '{',
-           '    internal const string Lib = "ricemath_descriptive_stats_capi";', '']
+    nat = ["// <auto-generated>csharp/generate.py</auto-generated>", "#nullable enable",
+           "using System;", "using System.Runtime.CompilerServices;",
+           "using System.Runtime.InteropServices;", "",
+           "namespace RiceMath.DescriptiveStats;", "",
+           "internal static partial class Native", "{",
+           '    internal const string Lib = "ricemath_descriptive_stats_capi";', ""]
     nat += [f.native() for f in fns]
     nat += ['    [LibraryImport(Lib, EntryPoint = "rm_stats_error_kind")]',
-            '    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]',
-            '    internal static partial int ErrorKind(int code);', '',
+            "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
+            "    internal static partial int ErrorKind(int code);", "",
             '    [LibraryImport(Lib, EntryPoint = "rm_stats_error_kind_name")]',
-            '    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]',
-            '    internal static partial nint ErrorKindName(int code);', '',
+            "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
+            "    internal static partial nint ErrorKindName(int code);", "",
             '    [LibraryImport(Lib, EntryPoint = "rm_stats_version")]',
-            '    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]',
-            '    internal static partial nint Version();', '}']
-    (SRC / 'Native.g.cs').write_text('\n'.join(nat) + '\n')
-    st = ['// <auto-generated>csharp/generate.py</auto-generated>', '#nullable enable',
-          'using System;', '', 'namespace RiceMath.DescriptiveStats;', '',
-          '/// <summary>Descriptive statistics over spans of double or float values.</summary>',
-          'public static partial class Stats', '{']
+            "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
+            "    internal static partial nint Version();", "}"]
+    (SRC / "Native.g.cs").write_text("\n".join(nat) + "\n")
+    st = ["// <auto-generated>csharp/generate.py</auto-generated>", "#nullable enable",
+          "using System;", "", "namespace RiceMath.DescriptiveStats;", "",
+          "/// <summary>Descriptive statistics over spans of double or float values.</summary>",
+          "public static partial class Stats", "{"]
     for f in fns:
         st += f.wrapper()
-    st += ['}']
-    (SRC / 'Stats.g.cs').write_text('\n'.join(st) + '\n')
+    st += ["}"]
+    (SRC / "Stats.g.cs").write_text("\n".join(st) + "\n")
 
 
-def write_replay(fns):
+def write_replay(fns: list[Fn]) -> None:
     """Write the replay table of the tests."""
-    lines = ['// <auto-generated>csharp/generate.py</auto-generated>', '#nullable enable',
-             'using System;', 'using System.Globalization;', 'using RiceMath.DescriptiveStats;', '',
-             'namespace RiceMath.DescriptiveStats.Tests;', '', 'internal static partial class Replay', '{',
-             '    internal static Func<string, double> Run(string function, Context c)', '    {',
-             '        switch (function)', '        {']
+    lines = ["// <auto-generated>csharp/generate.py</auto-generated>", "#nullable enable",
+             "using System;", "using System.Globalization;", "using RiceMath.DescriptiveStats;", "",
+             "namespace RiceMath.DescriptiveStats.Tests;", "", "internal static partial class Replay", "{",
+             "    internal static Func<string, double> Run(string function, Context c)", "    {",
+             "        switch (function)", "        {"]
     for f in fns:
         lines += f.replay()
-    lines += ['            default:', '                throw new InvalidOperationException("No replay entry for " + function);',
-              '        }', '    }', '',
-              '    internal static readonly string[] Names =', '    [']
+    lines += ["            default:", '                throw new InvalidOperationException("No replay entry for " + function);',
+              "        }", "    }", "",
+              "    internal static readonly string[] Names =", "    ["]
     lines += [f'        "{f.c_name}",' for f in fns]
-    lines += ['    ];', '', '    internal static readonly string[] Methods =', '    [']
+    lines += ["    ];", "", "    internal static readonly string[] Methods =", "    ["]
     lines += [f'        "{f.method}",' for f in fns]
-    lines += ['    ];', '}']
-    (TESTS / 'Replay.g.cs').write_text('\n'.join(lines) + '\n')
+    lines += ["    ];", "}"]
+    (TESTS / "Replay.g.cs").write_text("\n".join(lines) + "\n")
 
 
-def write_readme(fns):
+def write_readme(fns: list[Fn]) -> None:
     """Write the function sections and the mapping table to two fragments."""
-    java = (ROOT / 'java/README.md').read_text()
-    start = java.index('### pearsonTest')
-    end = java.index('\n## ', start)
+    java = (ROOT / "java/README.md").read_text()
+    start = java.index("### pearsonTest")
+    end = java.index("\n## ", start)
     body = java[start:end]
-    by_name = {pascal(f.c_name.removesuffix('_f32')).lower(): f for f in fns if not f.f32}
+    by_name = {pascal(f.c_name.removesuffix("_f32")).lower(): f for f in fns if not f.f32}
     out = []
-    for part in re.split(r'(?m)^(?=### )', body):
+    for part in re.split(r"(?m)^(?=### )", body):
         if not part.strip():
             continue
-        head, rest = part.split('\n', 1)
+        head, rest = part.split("\n", 1)
         key = head[4:].strip().lower()
         f = by_name.get(key)
         if f is None:
             continue
-        sig = re.sub(r'(?m)^`.*`$', lambda _m: f'`{f.signature()}`', rest, count=1)
-        out.append(f'### {f.method}\n{sig.rstrip()}\n')
+        sig = re.sub(r"(?m)^`.*`$", lambda _m: f"`{f.signature()}`", rest, count=1)
+        out.append(f"### {f.method}\n{sig.rstrip()}\n")
     assert len(out) == len(by_name), (len(out), len(by_name))
-    table = ['| C function | C# |', '| --- | --- |']
+    table = ["| C function | C# |", "| --- | --- |"]
     for f in fns:
-        table.append(f'| `rm_stats_{f.c_name}` | `{f.method}` |')
-    table += ['| `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |',
-              '| `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |',
-              '| `rm_stats_version` | `Stats.Version()` |']
-    tpl = ROOT / 'csharp/templates'
-    head = (tpl / 'head.md').read_text().replace('@@LANGUAGES@@', (tpl / 'languages.txt').read_text().strip())
-    footer = (ROOT / 'java/README.md').read_text()
-    footer = footer[footer.rindex('\n---\n') + 1:]
-    page = (head + '\n'.join(out) + '\n## C function coverage\n\n'
-            'Each function of the C header and its C# method. Every function has a method.\n\n'
-            + '\n'.join(table) + '\n' + (tpl / 'tail.md').read_text() + footer)
-    (ROOT / 'csharp/README.md').write_text(page)
+        table.append(f"| `rm_stats_{f.c_name}` | `{f.method}` |")
+    table += ["| `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |",
+              "| `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |",
+              "| `rm_stats_version` | `Stats.Version()` |"]
+    tpl = ROOT / "csharp/templates"
+    head = (tpl / "head.md").read_text().replace("@@LANGUAGES@@", (tpl / "languages.txt").read_text().strip())
+    footer = (ROOT / "java/README.md").read_text()
+    footer = footer[footer.rindex("\n---\n") + 1:]
+    page = (head + "\n".join(out) + "\n## C function coverage\n\n"
+            "Each function of the C header and its C# method. Every function has a method.\n\n"
+            + "\n".join(table) + "\n" + (tpl / "tail.md").read_text() + footer)
+    (ROOT / "csharp/README.md").write_text(page)
 
 
-def main():
+def main() -> None:
     """Generate everything."""
     fns = [Fn(*p) for p in prototypes()]
     write_stats(fns)
     write_replay(fns)
     write_readme(fns)
-    print(len(fns), 'functions')
+    print(len(fns), "functions")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
