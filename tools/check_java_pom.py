@@ -24,7 +24,8 @@ def main(pom, cargo):
         sys.exit("pom.xml needs both licences")
     if root.find("m:dependencies", NS) is not None:
         sys.exit("pom.xml must have no dependency")
-    found = re.search(r'^version = "([^"]*)"', open(cargo, encoding="utf-8").read(), re.M)
+    with open(cargo, encoding="utf-8") as handle:
+        found = re.search(r'^version = "([^"]*)"', handle.read(), re.MULTILINE)
     if not found or found.group(1) != text("m:version"):
         sys.exit("pom.xml version differs from Cargo.toml")
     print("pom.xml: ok")
