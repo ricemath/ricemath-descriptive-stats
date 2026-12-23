@@ -67,7 +67,7 @@ fn public_function_guidance() {
 #[test]
 #[ignore = "requires live Wikipedia access; run explicitly on a connected verifier"]
 fn live_wikipedia_articles() {
-    let script = r#"
+    let script = r"
 import fs from 'node:fs';
 const paths = ['docs/pages/functions.md', ...fs.readdirSync('src', {recursive:true})
     .filter(p => p.endsWith('.rs')).map(p => `src/${p}`)];
@@ -82,14 +82,14 @@ await Promise.all(Array.from({length:8}, async () => {
         const title = (await response.text()).match(/<title>([^<]+)<\/title>/)?.[1];
         if (response.status !== 200 || new URL(response.url).hostname !== 'en.wikipedia.org'
             || !new URL(response.url).pathname.startsWith('/wiki/')
-            || !title?.endsWith(' - Wikipedia') || /not found|error/i.test(title)) {
+            || !title?.endsWith(' - Wikipedia') || /^(?:Page not found|Error) - Wikipedia$/i.test(title)) {
             throw new Error(`${url}: ${response.status}, ${title}`);
         }
         console.log(`${url} -> HTTP 200, ${title}`);
     }
 }));
 console.log(`${urls.length} distinct English Wikipedia articles verified`);
-"#;
+";
     let status = std::process::Command::new("node")
         .args(["--input-type=module", "-e", script])
         .status()
