@@ -427,6 +427,15 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/t
 cc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include java/src/test/c/reference.c -L target/release -lricemath_descriptive_stats_capi -Wl,-rpath,"$PWD/target/release" -o target/java/reference
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.AdditionalTest
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
+java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.descriptivestats.LoaderTest
+case "$(uname -s)" in Linux) java_os=linux ;; Darwin) java_os=macos ;; *) java_os=windows ;; esac
+case "$(uname -m)" in x86_64|amd64) java_arch=x86_64 ;; *) java_arch=aarch64 ;; esac
+rm -f target/java/ricemath.jar
+bash java/build-jar.sh target/java/ricemath.jar target/java/classes "$java_os-$java_arch=$PWD/target/release/libricemath_descriptive_stats_capi.so"
+jar tf target/java/ricemath.jar | grep -q "^native/$java_os-$java_arch/libricemath_descriptive_stats_capi.so$"
+env -u RICEMATH_DESCRIPTIVE_STATS_LIB java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath.jar com.ricemath.descriptivestats.BindingTest
+env -u RICEMATH_DESCRIPTIVE_STATS_LIB java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath.jar com.ricemath.descriptivestats.AdditionalTest
+python3 -I tools/check_java_pom.py java/pom.xml Cargo.toml
 
 step "R: package r/ builds, installs and passes testthat"
 # Named steps never skip a missing tool.

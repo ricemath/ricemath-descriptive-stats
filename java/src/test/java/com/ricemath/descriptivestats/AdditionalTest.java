@@ -108,7 +108,7 @@ public final class AdditionalTest {
                 java.nio.file.Files.copy(file, output);
                 output.closeEntry();
             }
-            output.putNextEntry(new java.util.jar.JarEntry("native/" + System.mapLibraryName("ricemath_descriptive_stats_capi")));
+            output.putNextEntry(new java.util.jar.JarEntry("native/" + Native.platform(System.getProperty("os.name"), System.getProperty("os.arch")) + "/" + System.mapLibraryName("ricemath_descriptive_stats_capi")));
             java.nio.file.Files.copy(Path.of(library), output);
             output.closeEntry();
         }
