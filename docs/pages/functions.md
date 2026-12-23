@@ -32,7 +32,7 @@ Terms such as <abbr title="the middle value of a sorted list">median</abbr> and 
 
 - Order and ranks: [Ranking](https://en.wikipedia.org/wiki/Ranking) puts values in sequence.
 - Quantiles: a [quantile](https://en.wikipedia.org/wiki/Quantile) marks a value at a chosen fraction of the data.
-- Means and shape: [<abbr title="summaries based on powers of distances from the mean">moments</abbr>](https://en.wikipedia.org/wiki/Moment_(mathematics)) summarise the centre and shape.
+- Means and shape: the mean and [<abbr title="summaries based on powers of distances from the mean">moments</abbr>](https://en.wikipedia.org/wiki/Moment_(mathematics)) summarise the centre and shape.
 - <abbr title="less sensitive to a few outliers">Robust</abbr> summaries: [robust statistics](https://en.wikipedia.org/wiki/Robust_statistics) resist a few extreme values.
 - Group comparison: the [Mann-Whitney U test](https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test) compares two groups.
 - Counts and odds: [Fisher's exact test](https://en.wikipedia.org/wiki/Fisher%27s_exact_test) tests a table of counts.
