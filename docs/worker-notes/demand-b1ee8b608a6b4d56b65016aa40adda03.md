@@ -25,3 +25,4 @@ Python package tests (144 passed, 2 skipped) and wheel tests (15 passed) passed.
 The full gate is rerunning with both binary-safe file enumeration and writable caches. The documentation and all seven acceptance checks remain unchanged; waiting for binding checks and the final gate result.
 Java, R and WebAssembly checks pass with the full environment adjustments. Python tests passed again and wheel validation is running; the gate will next enumerate Perl files through system find.
 - 2026-12-23T05:06:50Z launcher: no commit for 60 s; 1087 s elapsed. Files changed so far: docs/images/function-flow.svg, docs/images/mean-median.svg, docs/pages/functions.md, docs/worker-notes/demand-b1ee8b608a6b4d56b65016aa40adda03.md, tests/docs_overview.rs.
+Perl and MATLAB checks now pass in the full run. The gate has reached Windows XLL cross-build checks; awaiting final GATE GREEN before requesting the offline reading-aid metadata.
