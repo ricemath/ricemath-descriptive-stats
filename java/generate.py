@@ -79,8 +79,8 @@ def buffer_lines(inputs: list[tuple[str, str]], result: str) -> list[str]:
         if "*" in t:
             if n == "table":
                 lines += [
-                    "            if (table.length != 4) { throw new IllegalArgumentException("
-                    '"table must have four counts"); }'
+                    ("            if (table.length != 4) { throw new IllegalArgumentException("
+                     '"table must have four counts"); }')
                 ]
             writable = str(not t.startswith("const")).lower()
             expression = (
@@ -151,13 +151,13 @@ def metadata_methods() -> list[str]:
     lines += ["    /** Classify an encoded C error.", "     * @param code encoded C error",
               "     * @return its category", "     */",
               "    public static StatsException.Kind errorKind(int code) {",
-              '        return StatsException.classify((int) Native.invoke('
-              '"rm_stats_error_kind", I, new MemoryLayout[] {I}, code));', "    }",
+              ('        return StatsException.classify((int) Native.invoke('
+               '"rm_stats_error_kind", I, new MemoryLayout[] {I}, code));'), "    }",
               "    /** Name an encoded C error.", "     * @param code encoded C error",
               "     * @return native category name", "     */",
               "    public static String errorKindName(int code) {",
-              '        return Native.text("rm_stats_error_kind_name", '
-              'new MemoryLayout[] {I}, code);', "    }",
+              ('        return Native.text("rm_stats_error_kind_name", '
+               'new MemoryLayout[] {I}, code);'), "    }",
               "    /** Native library version.", "     * @return version string", "     */",
               "    public static String version() {",
               '        return Native.text("rm_stats_version", new MemoryLayout[0]);', "    }", "}"]

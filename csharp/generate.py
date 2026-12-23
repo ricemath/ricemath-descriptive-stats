@@ -12,6 +12,9 @@ TESTS = ROOT / "csharp/tests"
 SCALARS = {"int32_t": "int", "float": "float", "double": "double"}
 STRUCTS = {"RmStatsTestResult": "TestResult", "RmStatsTestResultF32": "TestResultF32",
            "RmStatsInterval": "Interval", "RmStatsIntervalF32": "IntervalF32"}
+EXC_DOC = '    /// <exception cref="StatsException">The library rejects the call.</exception>'
+READ_OUT = "                return f => output[int.Parse(f, CultureInfo.InvariantCulture)];"
+READ_DATA = "                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];"
 F32_SUFFIX = ("fisher_exact", "fisher_conditional_odds_ratio")
 
 
@@ -113,7 +116,7 @@ class Fn:
             else:
                 call.append(self.pname(n))
         lines = [f"    /// <summary>{self.doc}</summary>",
-                 '    /// <exception cref="StatsException">The library rejects the call.</exception>',
+                 EXC_DOC,
                  f"    public static {self.signature()}", "    {"]
         if "table" in spans:
             lines += ["        RequireTable(table);"]
@@ -127,47 +130,54 @@ class Fn:
             names = ", ".join(f"({self.cs_type(t)}){self.pname(n)}" if "*" in t else self.pname(n)
                               for t, n in self.args)
             lines[-1:] = [f"    /// <summary>{self.doc} This form takes arrays.</summary>",
-                          '    /// <exception cref="StatsException">The library rejects the call.</exception>',
+                          EXC_DOC,
                           f"    public static {arr} => {self.method}({names});", ""]
         return lines
 
-    def replay(self) -> list[str]:
-        """Replay table entry."""
+    def replay_declaration(self, t: str, n: str) -> str:
+        """Replay line that declares one argument."""
         e = "F" if self.f32 else "D"
         ty = "float" if self.f32 else "double"
-        lines = [f'            case "{self.c_name}":', "            {"]
-        names = []
-        for t, n in self.args:
-            v = self.pname(n)
-            names.append(v)
-            if n == "table":
-                lines.append(f"                var {v} = c.Table();")
-            elif n == "order":
-                lines.append(f"                var {v} = new nuint[c.Size];")
-            elif n == "scratch":
-                lines.append(f"                var {v} = new {ty}[c.Size * c.Size + 3 * c.Size + 8];")
-            elif n == "out":
-                lines.append(f"                var {v} = new {ty}[c.Size];")
-            elif "*" in t:
-                lines.append(f"                var {v} = c.{e}();")
-            elif t == "int32_t":
-                lines.append(f'                var {v} = c.Int({"true" if n == "kind" else "false"});')
-            elif t == "float":
-                lines.append(f"                var {v} = (float)c.Opt();")
-            else:
-                lines.append(f"                var {v} = c.Opt();")
-        call = f'Stats.{self.method}({", ".join(names)})'
-        if self.vector:
-            lines += [f"                {call};", "                return f => output[int.Parse(f, CultureInfo.InvariantCulture)];"]
-        elif self.result == "void":
-            lines += [f"                {call};", "                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];"]
-        elif self.result in ("double", "float"):
-            lines += [f"                var r = {call};", "                return _ => r;"]
+        v = self.pname(n)
+        named = {
+            "table": "c.Table()",
+            "order": "new nuint[c.Size]",
+            "scratch": f"new {ty}[c.Size * c.Size + 3 * c.Size + 8]",
+            "out": f"new {ty}[c.Size]",
+        }
+        if n in named:
+            init = named[n]
+        elif "*" in t:
+            init = f"c.{e}()"
+        elif t == "int32_t":
+            init = f'c.Int({"true" if n == "kind" else "false"})'
+        elif t == "float":
+            init = "(float)c.Opt()"
         else:
-            a, b, A, B = (("statistic", "p_value", "Statistic", "PValue") if "Test" in self.result
-                    else ("lower", "upper", "Lower", "Upper"))
-            lines += [f"                var r = {call};",
-                      f'                return f => f == "{a}" ? r.{A} : r.{B};']
+            init = "c.Opt()"
+        return f"                var {v} = {init};"
+
+    def replay_return(self, call: str) -> list[str]:
+        """Replay lines that make the call and return the reader."""
+        if self.vector:
+            return [f"                {call};", READ_OUT]
+        if self.result == "void":
+            return [f"                {call};", READ_DATA]
+        if self.result in ("double", "float"):
+            return [f"                var r = {call};", "                return _ => r;"]
+        a, _b, upper_a, upper_b = (("statistic", "p_value", "Statistic", "PValue")
+                                   if "Test" in self.result
+                                   else ("lower", "upper", "Lower", "Upper"))
+        return [f"                var r = {call};",
+                f'                return f => f == "{a}" ? r.{upper_a} : r.{upper_b};']
+
+    def replay(self) -> list[str]:
+        """Replay table entry."""
+        lines = [f'            case "{self.c_name}":', "            {"]
+        lines += [self.replay_declaration(t, n) for t, n in self.args]
+        names = [self.pname(n) for _, n in self.args]
+        call = f'Stats.{self.method}({", ".join(names)})'
+        lines += self.replay_return(call)
         lines += ["            }"]
         return lines
 
@@ -205,12 +215,15 @@ def write_replay(fns: list[Fn]) -> None:
     """Write the replay table of the tests."""
     lines = ["// <auto-generated>csharp/generate.py</auto-generated>", "#nullable enable",
              "using System;", "using System.Globalization;", "using RiceMath.DescriptiveStats;", "",
-             "namespace RiceMath.DescriptiveStats.Tests;", "", "internal static partial class Replay", "{",
+             "namespace RiceMath.DescriptiveStats.Tests;", "",
+             "internal static partial class Replay", "{",
              "    internal static Func<string, double> Run(string function, Context c)", "    {",
              "        switch (function)", "        {"]
     for f in fns:
         lines += f.replay()
-    lines += ["            default:", '                throw new InvalidOperationException("No replay entry for " + function);',
+    lines += ["            default:",
+              ('                throw new InvalidOperationException('
+               '"No replay entry for " + function);'),
               "        }", "    }", "",
               "    internal static readonly string[] Names =", "    ["]
     lines += [f'        "{f.c_name}",' for f in fns]
@@ -236,17 +249,18 @@ def write_readme(fns: list[Fn]) -> None:
         f = by_name.get(key)
         if f is None:
             continue
-        sig = re.sub(r"(?m)^`.*`$", lambda _m: f"`{f.signature()}`", rest, count=1)
+        signature = f.signature()
+        sig = re.sub(r"(?m)^`.*`$", lambda _m, text=signature: f"`{text}`", rest, count=1)
         out.append(f"### {f.method}\n{sig.rstrip()}\n")
     assert len(out) == len(by_name), (len(out), len(by_name))
     table = ["| C function | C# |", "| --- | --- |"]
-    for f in fns:
-        table.append(f"| `rm_stats_{f.c_name}` | `{f.method}` |")
+    table.extend(f"| `rm_stats_{f.c_name}` | `{f.method}` |" for f in fns)
     table += ["| `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |",
               "| `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |",
               "| `rm_stats_version` | `Stats.Version()` |"]
     tpl = ROOT / "csharp/templates"
-    head = (tpl / "head.md").read_text().replace("@@LANGUAGES@@", (tpl / "languages.txt").read_text().strip())
+    languages = (tpl / "languages.txt").read_text().strip()
+    head = (tpl / "head.md").read_text().replace("@@LANGUAGES@@", languages)
     footer = (ROOT / "java/README.md").read_text()
     footer = footer[footer.rindex("\n---\n") + 1:]
     page = (head + "\n".join(out) + "\n## C function coverage\n\n"
