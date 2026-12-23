@@ -52,6 +52,18 @@ fn verified_worked_example() {
     let text = page();
     assert!(text.contains("3, 5, 4, 9 and 4"));
     assert!(text.contains("The `mean` is 5 days. The `median` is 4 days."));
+    let picture = fs::read_to_string("docs/images/mean-median.svg").unwrap();
+    for label in [
+        ">3</text>",
+        ">4</text>",
+        ">5</text>",
+        ">9</text>",
+        ">median 4</text>",
+        ">mean 5</text>",
+    ] {
+        assert!(picture.contains(label), "{label}");
+    }
+    assert_eq!(picture.matches("<circle ").count(), d.len());
 }
 
 #[test]
@@ -59,7 +71,15 @@ fn explained_terminology() {
     let text = page();
     let open = section(&text, "\n## In plain words");
     assert!(open.contains("<abbr title=\"the middle value of a sorted list\">median</abbr>"));
-    for term in ["mean", "rank", "quantile", "variance", "Robust", "moments", "correlation"] {
+    for term in [
+        "mean",
+        "rank",
+        "quantile",
+        "variance",
+        "Robust",
+        "moments",
+        "correlation",
+    ] {
         let end = format!("\">{term}</abbr>");
         assert!(open.contains(&end), "first-use hover: {term}");
     }
