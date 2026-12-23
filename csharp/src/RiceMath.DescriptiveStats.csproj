@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>RiceMath.DescriptiveStats</RootNamespace>
     <AssemblyName>RiceMath.DescriptiveStats</AssemblyName>
     <Version>0.1.2</Version>
