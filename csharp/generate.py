@@ -123,7 +123,8 @@ class Fn:
         lines += ['    }', '']
         if spans:
             arr = re.sub(r'(?:ReadOnlySpan|Span)<(\w+)>', r'\1[]', self.signature())
-            names = ', '.join(self.pname(n) for _, n in self.args)
+            names = ', '.join(f'({self.cs_type(t)}){self.pname(n)}' if '*' in t else self.pname(n)
+                              for t, n in self.args)
             lines[-1:] = [f'    /// <summary>{self.doc} This form takes arrays.</summary>',
                           '    /// <exception cref="StatsException">The library rejects the call.</exception>',
                           f'    public static {arr} => {self.method}({names});', '']

@@ -17,7 +17,7 @@ public static partial class Stats
     }
     /// <summary>Pearson correlation and p-value, both unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static TestResult PearsonTest(double[] x, double[] y, int alternative) => PearsonTest(x, y, alternative);
+    public static TestResult PearsonTest(double[] x, double[] y, int alternative) => PearsonTest((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, alternative);
 
     /// <summary>Pearson correlation and p-value, both unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -29,7 +29,7 @@ public static partial class Stats
     }
     /// <summary>Pearson correlation and p-value, both unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static TestResultF32 PearsonTest(float[] x, float[] y, int alternative) => PearsonTest(x, y, alternative);
+    public static TestResultF32 PearsonTest(float[] x, float[] y, int alternative) => PearsonTest((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, alternative);
 
     /// <summary>Spearman correlation and p-value, both unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -41,7 +41,7 @@ public static partial class Stats
     }
     /// <summary>Spearman correlation and p-value, both unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static TestResult SpearmanTest(double[] x, double[] y, int alternative, double[] scratch) => SpearmanTest(x, y, alternative, scratch);
+    public static TestResult SpearmanTest(double[] x, double[] y, int alternative, double[] scratch) => SpearmanTest((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, alternative, (Span<double>)scratch);
 
     /// <summary>Spearman correlation and p-value, both unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -53,7 +53,7 @@ public static partial class Stats
     }
     /// <summary>Spearman correlation and p-value, both unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static TestResultF32 SpearmanTest(float[] x, float[] y, int alternative, float[] scratch) => SpearmanTest(x, y, alternative, scratch);
+    public static TestResultF32 SpearmanTest(float[] x, float[] y, int alternative, float[] scratch) => SpearmanTest((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, alternative, (Span<float>)scratch);
 
     /// <summary>Pearson correlation, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -65,7 +65,7 @@ public static partial class Stats
     }
     /// <summary>Pearson correlation, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double Pearson(double[] x, double[] y) => Pearson(x, y);
+    public static double Pearson(double[] x, double[] y) => Pearson((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y);
 
     /// <summary>Pearson correlation, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -77,7 +77,7 @@ public static partial class Stats
     }
     /// <summary>Pearson correlation, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float Pearson(float[] x, float[] y) => Pearson(x, y);
+    public static float Pearson(float[] x, float[] y) => Pearson((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y);
 
     /// <summary>Spearman rank correlation, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -89,7 +89,7 @@ public static partial class Stats
     }
     /// <summary>Spearman rank correlation, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double Spearman(double[] x, double[] y, double[] scratch) => Spearman(x, y, scratch);
+    public static double Spearman(double[] x, double[] y, double[] scratch) => Spearman((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, (Span<double>)scratch);
 
     /// <summary>Spearman rank correlation, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -101,7 +101,7 @@ public static partial class Stats
     }
     /// <summary>Spearman rank correlation, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float Spearman(float[] x, float[] y, float[] scratch) => Spearman(x, y, scratch);
+    public static float Spearman(float[] x, float[] y, float[] scratch) => Spearman((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, (Span<float>)scratch);
 
     /// <summary>Kendall tau-b, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -113,7 +113,7 @@ public static partial class Stats
     }
     /// <summary>Kendall tau-b, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double KendallTauB(double[] x, double[] y) => KendallTauB(x, y);
+    public static double KendallTauB(double[] x, double[] y) => KendallTauB((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y);
 
     /// <summary>Kendall tau-b, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -125,7 +125,7 @@ public static partial class Stats
     }
     /// <summary>Kendall tau-b, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float KendallTauB(float[] x, float[] y) => KendallTauB(x, y);
+    public static float KendallTauB(float[] x, float[] y) => KendallTauB((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y);
 
     /// <summary>Kendall tau-b by merge counting, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -137,7 +137,7 @@ public static partial class Stats
     }
     /// <summary>Kendall tau-b by merge counting, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double KendallTauBMerge(double[] x, double[] y, double[] scratch) => KendallTauBMerge(x, y, scratch);
+    public static double KendallTauBMerge(double[] x, double[] y, double[] scratch) => KendallTauBMerge((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, (Span<double>)scratch);
 
     /// <summary>Kendall tau-b by merge counting, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -149,7 +149,7 @@ public static partial class Stats
     }
     /// <summary>Kendall tau-b by merge counting, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float KendallTauBMerge(float[] x, float[] y, float[] scratch) => KendallTauBMerge(x, y, scratch);
+    public static float KendallTauBMerge(float[] x, float[] y, float[] scratch) => KendallTauBMerge((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, (Span<float>)scratch);
 
     /// <summary>Fisher exact test of a 2 by 2 table: odds ratio and p-value.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -162,7 +162,7 @@ public static partial class Stats
     }
     /// <summary>Fisher exact test of a 2 by 2 table: odds ratio and p-value. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static TestResult FisherExact(ulong[] table, int alternative) => FisherExact(table, alternative);
+    public static TestResult FisherExact(ulong[] table, int alternative) => FisherExact((ReadOnlySpan<ulong>)table, alternative);
 
     /// <summary>Fisher exact test of a 2 by 2 table: odds ratio and p-value.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -175,7 +175,7 @@ public static partial class Stats
     }
     /// <summary>Fisher exact test of a 2 by 2 table: odds ratio and p-value. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static TestResultF32 FisherExactF32(ulong[] table, int alternative) => FisherExactF32(table, alternative);
+    public static TestResultF32 FisherExactF32(ulong[] table, int alternative) => FisherExactF32((ReadOnlySpan<ulong>)table, alternative);
 
     /// <summary>Conditional odds ratio of a 2 by 2 table, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -188,7 +188,7 @@ public static partial class Stats
     }
     /// <summary>Conditional odds ratio of a 2 by 2 table, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double FisherConditionalOddsRatio(ulong[] table) => FisherConditionalOddsRatio(table);
+    public static double FisherConditionalOddsRatio(ulong[] table) => FisherConditionalOddsRatio((ReadOnlySpan<ulong>)table);
 
     /// <summary>Conditional odds ratio of a 2 by 2 table, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -201,7 +201,7 @@ public static partial class Stats
     }
     /// <summary>Conditional odds ratio of a 2 by 2 table, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float FisherConditionalOddsRatioF32(ulong[] table) => FisherConditionalOddsRatioF32(table);
+    public static float FisherConditionalOddsRatioF32(ulong[] table) => FisherConditionalOddsRatioF32((ReadOnlySpan<ulong>)table);
 
     /// <summary>Odds ratio interval of a 2 by 2 table, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -214,7 +214,7 @@ public static partial class Stats
     }
     /// <summary>Odds ratio interval of a 2 by 2 table, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static Interval FisherOddsRatioInterval(ulong[] table, double confidence, int alternative) => FisherOddsRatioInterval(table, confidence, alternative);
+    public static Interval FisherOddsRatioInterval(ulong[] table, double confidence, int alternative) => FisherOddsRatioInterval((ReadOnlySpan<ulong>)table, confidence, alternative);
 
     /// <summary>Odds ratio interval of a 2 by 2 table, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -227,7 +227,7 @@ public static partial class Stats
     }
     /// <summary>Odds ratio interval of a 2 by 2 table, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static IntervalF32 FisherOddsRatioInterval(ulong[] table, float confidence, int alternative) => FisherOddsRatioInterval(table, confidence, alternative);
+    public static IntervalF32 FisherOddsRatioInterval(ulong[] table, float confidence, int alternative) => FisherOddsRatioInterval((ReadOnlySpan<ulong>)table, confidence, alternative);
 
     /// <summary>Mann-Whitney U statistic and p-value.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -239,7 +239,7 @@ public static partial class Stats
     }
     /// <summary>Mann-Whitney U statistic and p-value. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static TestResult MannWhitney(double[] x, double[] y, int alternative, int method, int continuity, double[] scratch) => MannWhitney(x, y, alternative, method, continuity, scratch);
+    public static TestResult MannWhitney(double[] x, double[] y, int alternative, int method, int continuity, double[] scratch) => MannWhitney((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, alternative, method, continuity, (Span<double>)scratch);
 
     /// <summary>Mann-Whitney U statistic and p-value.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -251,7 +251,7 @@ public static partial class Stats
     }
     /// <summary>Mann-Whitney U statistic and p-value. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static TestResultF32 MannWhitney(float[] x, float[] y, int alternative, int method, int continuity, float[] scratch) => MannWhitney(x, y, alternative, method, continuity, scratch);
+    public static TestResultF32 MannWhitney(float[] x, float[] y, int alternative, int method, int continuity, float[] scratch) => MannWhitney((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, alternative, method, continuity, (Span<float>)scratch);
 
     /// <summary>Arithmetic mean, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -263,7 +263,7 @@ public static partial class Stats
     }
     /// <summary>Arithmetic mean, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double Mean(double[] data) => Mean(data);
+    public static double Mean(double[] data) => Mean((ReadOnlySpan<double>)data);
 
     /// <summary>Arithmetic mean, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -275,7 +275,7 @@ public static partial class Stats
     }
     /// <summary>Arithmetic mean, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float Mean(float[] data) => Mean(data);
+    public static float Mean(float[] data) => Mean((ReadOnlySpan<float>)data);
 
     /// <summary>Variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -287,7 +287,7 @@ public static partial class Stats
     }
     /// <summary>Variance, in the squared unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double Variance(double[] data, int bias) => Variance(data, bias);
+    public static double Variance(double[] data, int bias) => Variance((ReadOnlySpan<double>)data, bias);
 
     /// <summary>Variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -299,7 +299,7 @@ public static partial class Stats
     }
     /// <summary>Variance, in the squared unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float Variance(float[] data, int bias) => Variance(data, bias);
+    public static float Variance(float[] data, int bias) => Variance((ReadOnlySpan<float>)data, bias);
 
     /// <summary>Skewness, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -311,7 +311,7 @@ public static partial class Stats
     }
     /// <summary>Skewness, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double Skewness(double[] data, int bias) => Skewness(data, bias);
+    public static double Skewness(double[] data, int bias) => Skewness((ReadOnlySpan<double>)data, bias);
 
     /// <summary>Skewness, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -323,7 +323,7 @@ public static partial class Stats
     }
     /// <summary>Skewness, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float Skewness(float[] data, int bias) => Skewness(data, bias);
+    public static float Skewness(float[] data, int bias) => Skewness((ReadOnlySpan<float>)data, bias);
 
     /// <summary>Excess kurtosis, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -335,7 +335,7 @@ public static partial class Stats
     }
     /// <summary>Excess kurtosis, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double Kurtosis(double[] data, int bias) => Kurtosis(data, bias);
+    public static double Kurtosis(double[] data, int bias) => Kurtosis((ReadOnlySpan<double>)data, bias);
 
     /// <summary>Excess kurtosis, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -347,7 +347,7 @@ public static partial class Stats
     }
     /// <summary>Excess kurtosis, unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float Kurtosis(float[] data, int bias) => Kurtosis(data, bias);
+    public static float Kurtosis(float[] data, int bias) => Kurtosis((ReadOnlySpan<float>)data, bias);
 
     /// <summary>Weighted mean, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -359,7 +359,7 @@ public static partial class Stats
     }
     /// <summary>Weighted mean, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double WeightedMean(double[] data, double[] weights) => WeightedMean(data, weights);
+    public static double WeightedMean(double[] data, double[] weights) => WeightedMean((ReadOnlySpan<double>)data, (ReadOnlySpan<double>)weights);
 
     /// <summary>Weighted mean, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -371,7 +371,7 @@ public static partial class Stats
     }
     /// <summary>Weighted mean, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float WeightedMean(float[] data, float[] weights) => WeightedMean(data, weights);
+    public static float WeightedMean(float[] data, float[] weights) => WeightedMean((ReadOnlySpan<float>)data, (ReadOnlySpan<float>)weights);
 
     /// <summary>Weighted variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -383,7 +383,7 @@ public static partial class Stats
     }
     /// <summary>Weighted variance, in the squared unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double WeightedVariance(double[] data, double[] weights) => WeightedVariance(data, weights);
+    public static double WeightedVariance(double[] data, double[] weights) => WeightedVariance((ReadOnlySpan<double>)data, (ReadOnlySpan<double>)weights);
 
     /// <summary>Weighted variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -395,7 +395,7 @@ public static partial class Stats
     }
     /// <summary>Weighted variance, in the squared unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float WeightedVariance(float[] data, float[] weights) => WeightedVariance(data, weights);
+    public static float WeightedVariance(float[] data, float[] weights) => WeightedVariance((ReadOnlySpan<float>)data, (ReadOnlySpan<float>)weights);
 
     /// <summary>Frequency-weighted variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -407,7 +407,7 @@ public static partial class Stats
     }
     /// <summary>Frequency-weighted variance, in the squared unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double WeightedVarianceFrequency(double[] data, double[] weights) => WeightedVarianceFrequency(data, weights);
+    public static double WeightedVarianceFrequency(double[] data, double[] weights) => WeightedVarianceFrequency((ReadOnlySpan<double>)data, (ReadOnlySpan<double>)weights);
 
     /// <summary>Frequency-weighted variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -419,7 +419,7 @@ public static partial class Stats
     }
     /// <summary>Frequency-weighted variance, in the squared unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float WeightedVarianceFrequency(float[] data, float[] weights) => WeightedVarianceFrequency(data, weights);
+    public static float WeightedVarianceFrequency(float[] data, float[] weights) => WeightedVarianceFrequency((ReadOnlySpan<float>)data, (ReadOnlySpan<float>)weights);
 
     /// <summary>Reliability-weighted variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -431,7 +431,7 @@ public static partial class Stats
     }
     /// <summary>Reliability-weighted variance, in the squared unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double WeightedVarianceReliability(double[] data, double[] weights) => WeightedVarianceReliability(data, weights);
+    public static double WeightedVarianceReliability(double[] data, double[] weights) => WeightedVarianceReliability((ReadOnlySpan<double>)data, (ReadOnlySpan<double>)weights);
 
     /// <summary>Reliability-weighted variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -443,7 +443,7 @@ public static partial class Stats
     }
     /// <summary>Reliability-weighted variance, in the squared unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float WeightedVarianceReliability(float[] data, float[] weights) => WeightedVarianceReliability(data, weights);
+    public static float WeightedVarianceReliability(float[] data, float[] weights) => WeightedVarianceReliability((ReadOnlySpan<float>)data, (ReadOnlySpan<float>)weights);
 
     /// <summary>Sort the values in place, ascending.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -454,7 +454,7 @@ public static partial class Stats
     }
     /// <summary>Sort the values in place, ascending. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static void SortValues(double[] data) => SortValues(data);
+    public static void SortValues(double[] data) => SortValues((Span<double>)data);
 
     /// <summary>Sort the values in place, ascending.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -465,7 +465,7 @@ public static partial class Stats
     }
     /// <summary>Sort the values in place, ascending. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static void SortValues(float[] data) => SortValues(data);
+    public static void SortValues(float[] data) => SortValues((Span<float>)data);
 
     /// <summary>Median, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -477,7 +477,7 @@ public static partial class Stats
     }
     /// <summary>Median, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double Median(double[] data) => Median(data);
+    public static double Median(double[] data) => Median((Span<double>)data);
 
     /// <summary>Median, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -489,7 +489,7 @@ public static partial class Stats
     }
     /// <summary>Median, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float Median(float[] data) => Median(data);
+    public static float Median(float[] data) => Median((Span<float>)data);
 
     /// <summary>Ranks of the data; the order buffer and the output both hold one value per datum.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -500,7 +500,7 @@ public static partial class Stats
     }
     /// <summary>Ranks of the data; the order buffer and the output both hold one value per datum. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static void Rank(double[] data, int method, nuint[] order, double[] output) => Rank(data, method, order, output);
+    public static void Rank(double[] data, int method, nuint[] order, double[] output) => Rank((ReadOnlySpan<double>)data, method, (Span<nuint>)order, (Span<double>)output);
 
     /// <summary>Ranks of the data; the order buffer and the output both hold one value per datum.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -511,7 +511,7 @@ public static partial class Stats
     }
     /// <summary>Ranks of the data; the order buffer and the output both hold one value per datum. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static void Rank(float[] data, int method, nuint[] order, float[] output) => Rank(data, method, order, output);
+    public static void Rank(float[] data, int method, nuint[] order, float[] output) => Rank((ReadOnlySpan<float>)data, method, (Span<nuint>)order, (Span<float>)output);
 
     /// <summary>Trimmed mean, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -523,7 +523,7 @@ public static partial class Stats
     }
     /// <summary>Trimmed mean, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double TrimmedMean(double[] data, double proportion) => TrimmedMean(data, proportion);
+    public static double TrimmedMean(double[] data, double proportion) => TrimmedMean((Span<double>)data, proportion);
 
     /// <summary>Trimmed mean, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -535,7 +535,7 @@ public static partial class Stats
     }
     /// <summary>Trimmed mean, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float TrimmedMean(float[] data, float proportion) => TrimmedMean(data, proportion);
+    public static float TrimmedMean(float[] data, float proportion) => TrimmedMean((Span<float>)data, proportion);
 
     /// <summary>Winsorized mean, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -547,7 +547,7 @@ public static partial class Stats
     }
     /// <summary>Winsorized mean, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double WinsorizedMean(double[] data, double proportion) => WinsorizedMean(data, proportion);
+    public static double WinsorizedMean(double[] data, double proportion) => WinsorizedMean((Span<double>)data, proportion);
 
     /// <summary>Winsorized mean, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -559,7 +559,7 @@ public static partial class Stats
     }
     /// <summary>Winsorized mean, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float WinsorizedMean(float[] data, float proportion) => WinsorizedMean(data, proportion);
+    public static float WinsorizedMean(float[] data, float proportion) => WinsorizedMean((Span<float>)data, proportion);
 
     /// <summary>Hodges-Lehmann location, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -571,7 +571,7 @@ public static partial class Stats
     }
     /// <summary>Hodges-Lehmann location, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double HodgesLehmann(double[] data, double[] scratch) => HodgesLehmann(data, scratch);
+    public static double HodgesLehmann(double[] data, double[] scratch) => HodgesLehmann((ReadOnlySpan<double>)data, (Span<double>)scratch);
 
     /// <summary>Hodges-Lehmann location, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -583,7 +583,7 @@ public static partial class Stats
     }
     /// <summary>Hodges-Lehmann location, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float HodgesLehmann(float[] data, float[] scratch) => HodgesLehmann(data, scratch);
+    public static float HodgesLehmann(float[] data, float[] scratch) => HodgesLehmann((ReadOnlySpan<float>)data, (Span<float>)scratch);
 
     /// <summary>Hodges-Lehmann shift of two samples, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -595,7 +595,7 @@ public static partial class Stats
     }
     /// <summary>Hodges-Lehmann shift of two samples, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double HodgesLehmannShift(double[] x, double[] y, double[] scratch) => HodgesLehmannShift(x, y, scratch);
+    public static double HodgesLehmannShift(double[] x, double[] y, double[] scratch) => HodgesLehmannShift((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, (Span<double>)scratch);
 
     /// <summary>Hodges-Lehmann shift of two samples, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -607,7 +607,7 @@ public static partial class Stats
     }
     /// <summary>Hodges-Lehmann shift of two samples, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float HodgesLehmannShift(float[] x, float[] y, float[] scratch) => HodgesLehmannShift(x, y, scratch);
+    public static float HodgesLehmannShift(float[] x, float[] y, float[] scratch) => HodgesLehmannShift((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, (Span<float>)scratch);
 
     /// <summary>Quantile, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -619,7 +619,7 @@ public static partial class Stats
     }
     /// <summary>Quantile, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double Quantile(double[] data, double p, int kind) => Quantile(data, p, kind);
+    public static double Quantile(double[] data, double p, int kind) => Quantile((Span<double>)data, p, kind);
 
     /// <summary>Quantile, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -631,7 +631,7 @@ public static partial class Stats
     }
     /// <summary>Quantile, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float Quantile(float[] data, float p, int kind) => Quantile(data, p, kind);
+    public static float Quantile(float[] data, float p, int kind) => Quantile((Span<float>)data, p, kind);
 
     /// <summary>Quantile of sorted data, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -643,7 +643,7 @@ public static partial class Stats
     }
     /// <summary>Quantile of sorted data, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double QuantileSorted(double[] sorted, double p, int kind) => QuantileSorted(sorted, p, kind);
+    public static double QuantileSorted(double[] sorted, double p, int kind) => QuantileSorted((ReadOnlySpan<double>)sorted, p, kind);
 
     /// <summary>Quantile of sorted data, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -655,7 +655,7 @@ public static partial class Stats
     }
     /// <summary>Quantile of sorted data, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float QuantileSorted(float[] sorted, float p, int kind) => QuantileSorted(sorted, p, kind);
+    public static float QuantileSorted(float[] sorted, float p, int kind) => QuantileSorted((ReadOnlySpan<float>)sorted, p, kind);
 
     /// <summary>Interquartile range, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -667,7 +667,7 @@ public static partial class Stats
     }
     /// <summary>Interquartile range, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double Iqr(double[] data, int kind) => Iqr(data, kind);
+    public static double Iqr(double[] data, int kind) => Iqr((Span<double>)data, kind);
 
     /// <summary>Interquartile range, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -679,7 +679,7 @@ public static partial class Stats
     }
     /// <summary>Interquartile range, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float Iqr(float[] data, int kind) => Iqr(data, kind);
+    public static float Iqr(float[] data, int kind) => Iqr((Span<float>)data, kind);
 
     /// <summary>Weighted quantile, in the unit of the data; reorders both inputs.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -691,7 +691,7 @@ public static partial class Stats
     }
     /// <summary>Weighted quantile, in the unit of the data; reorders both inputs. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double WeightedQuantile(double[] data, double[] weights, double p) => WeightedQuantile(data, weights, p);
+    public static double WeightedQuantile(double[] data, double[] weights, double p) => WeightedQuantile((Span<double>)data, (Span<double>)weights, p);
 
     /// <summary>Weighted quantile, in the unit of the data; reorders both inputs.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -703,7 +703,7 @@ public static partial class Stats
     }
     /// <summary>Weighted quantile, in the unit of the data; reorders both inputs. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float WeightedQuantile(float[] data, float[] weights, float p) => WeightedQuantile(data, weights, p);
+    public static float WeightedQuantile(float[] data, float[] weights, float p) => WeightedQuantile((Span<float>)data, (Span<float>)weights, p);
 
     /// <summary>Weighted quantile of sorted data, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -715,7 +715,7 @@ public static partial class Stats
     }
     /// <summary>Weighted quantile of sorted data, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double WeightedQuantileSorted(double[] sorted, double[] weights, double p) => WeightedQuantileSorted(sorted, weights, p);
+    public static double WeightedQuantileSorted(double[] sorted, double[] weights, double p) => WeightedQuantileSorted((ReadOnlySpan<double>)sorted, (ReadOnlySpan<double>)weights, p);
 
     /// <summary>Weighted quantile of sorted data, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -727,7 +727,7 @@ public static partial class Stats
     }
     /// <summary>Weighted quantile of sorted data, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float WeightedQuantileSorted(float[] sorted, float[] weights, float p) => WeightedQuantileSorted(sorted, weights, p);
+    public static float WeightedQuantileSorted(float[] sorted, float[] weights, float p) => WeightedQuantileSorted((ReadOnlySpan<float>)sorted, (ReadOnlySpan<float>)weights, p);
 
     /// <summary>Weighted median, in the unit of the data; reorders both inputs.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -739,7 +739,7 @@ public static partial class Stats
     }
     /// <summary>Weighted median, in the unit of the data; reorders both inputs. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double WeightedMedian(double[] data, double[] weights) => WeightedMedian(data, weights);
+    public static double WeightedMedian(double[] data, double[] weights) => WeightedMedian((Span<double>)data, (Span<double>)weights);
 
     /// <summary>Weighted median, in the unit of the data; reorders both inputs.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -751,7 +751,7 @@ public static partial class Stats
     }
     /// <summary>Weighted median, in the unit of the data; reorders both inputs. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float WeightedMedian(float[] data, float[] weights) => WeightedMedian(data, weights);
+    public static float WeightedMedian(float[] data, float[] weights) => WeightedMedian((Span<float>)data, (Span<float>)weights);
 
     /// <summary>Median absolute deviation, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -763,7 +763,7 @@ public static partial class Stats
     }
     /// <summary>Median absolute deviation, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double Mad(double[] data, double[] scratch) => Mad(data, scratch);
+    public static double Mad(double[] data, double[] scratch) => Mad((Span<double>)data, (Span<double>)scratch);
 
     /// <summary>Median absolute deviation, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -775,7 +775,7 @@ public static partial class Stats
     }
     /// <summary>Median absolute deviation, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float Mad(float[] data, float[] scratch) => Mad(data, scratch);
+    public static float Mad(float[] data, float[] scratch) => Mad((Span<float>)data, (Span<float>)scratch);
 
     /// <summary>Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -787,7 +787,7 @@ public static partial class Stats
     }
     /// <summary>Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double MadNormal(double[] data, double[] scratch) => MadNormal(data, scratch);
+    public static double MadNormal(double[] data, double[] scratch) => MadNormal((Span<double>)data, (Span<double>)scratch);
 
     /// <summary>Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -799,7 +799,7 @@ public static partial class Stats
     }
     /// <summary>Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float MadNormal(float[] data, float[] scratch) => MadNormal(data, scratch);
+    public static float MadNormal(float[] data, float[] scratch) => MadNormal((Span<float>)data, (Span<float>)scratch);
 
     /// <summary>Sn scale, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -811,7 +811,7 @@ public static partial class Stats
     }
     /// <summary>Sn scale, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double Sn(double[] data, double[] scratch) => Sn(data, scratch);
+    public static double Sn(double[] data, double[] scratch) => Sn((ReadOnlySpan<double>)data, (Span<double>)scratch);
 
     /// <summary>Sn scale, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -823,7 +823,7 @@ public static partial class Stats
     }
     /// <summary>Sn scale, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float Sn(float[] data, float[] scratch) => Sn(data, scratch);
+    public static float Sn(float[] data, float[] scratch) => Sn((ReadOnlySpan<float>)data, (Span<float>)scratch);
 
     /// <summary>Qn scale, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -835,7 +835,7 @@ public static partial class Stats
     }
     /// <summary>Qn scale, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static double Qn(double[] data, double[] scratch) => Qn(data, scratch);
+    public static double Qn(double[] data, double[] scratch) => Qn((ReadOnlySpan<double>)data, (Span<double>)scratch);
 
     /// <summary>Qn scale, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -847,7 +847,7 @@ public static partial class Stats
     }
     /// <summary>Qn scale, in the unit of the data. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static float Qn(float[] data, float[] scratch) => Qn(data, scratch);
+    public static float Qn(float[] data, float[] scratch) => Qn((ReadOnlySpan<float>)data, (Span<float>)scratch);
 
     /// <summary>Wilcoxon signed-rank statistic and p-value.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -859,7 +859,7 @@ public static partial class Stats
     }
     /// <summary>Wilcoxon signed-rank statistic and p-value. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static TestResult Wilcoxon(double[] data, int zero, int alternative, int method, int continuity, double[] scratch) => Wilcoxon(data, zero, alternative, method, continuity, scratch);
+    public static TestResult Wilcoxon(double[] data, int zero, int alternative, int method, int continuity, double[] scratch) => Wilcoxon((ReadOnlySpan<double>)data, zero, alternative, method, continuity, (Span<double>)scratch);
 
     /// <summary>Wilcoxon signed-rank statistic and p-value.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -871,6 +871,6 @@ public static partial class Stats
     }
     /// <summary>Wilcoxon signed-rank statistic and p-value. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static TestResultF32 Wilcoxon(float[] data, int zero, int alternative, int method, int continuity, float[] scratch) => Wilcoxon(data, zero, alternative, method, continuity, scratch);
+    public static TestResultF32 Wilcoxon(float[] data, int zero, int alternative, int method, int continuity, float[] scratch) => Wilcoxon((ReadOnlySpan<float>)data, zero, alternative, method, continuity, (Span<float>)scratch);
 
 }
