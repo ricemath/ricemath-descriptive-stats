@@ -5,5 +5,22 @@
     <AssemblyName>RiceMath.DescriptiveStats</AssemblyName>
     <Version>0.1.2</Version>
     <Description>Descriptive statistics over the ricemath C library.</Description>
+    <PackageId>RiceMath.DescriptiveStats</PackageId>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>statistics;descriptive-statistics;native</PackageTags>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-descriptive-stats</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" Link="README.md" />
+  </ItemGroup>
+  <!-- NativeStage holds one folder per runtime id, for example linux-x64/libricemath_descriptive_stats_capi.so. -->
+  <ItemGroup Condition="'$(NativeStage)' != ''">
+    <None Include="$(NativeStage)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/" Visible="false" />
+  </ItemGroup>
 </Project>
