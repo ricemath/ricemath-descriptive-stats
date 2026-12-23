@@ -1,0 +1,5 @@
+Inspect the retained overview, glossary, SVGs and Rust acceptance tests under packet revision 5.
+Keep the existing implementation and tests; the revised scope permits the previously flagged paths.
+Correct only demonstrated gaps in the authorized documentation and tests.
+Run the focused Rust checks and tools/gate.sh, and record concrete criterion evidence.
+Retained tests miss first-use hover terms and the drawing implies an incorrect pipeline; correct these with stricter tests, preserving all function descriptions. Wikipedia verification remains unavailable offline.
