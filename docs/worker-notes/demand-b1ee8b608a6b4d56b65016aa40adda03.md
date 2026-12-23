@@ -12,3 +12,4 @@ Full gate stopped at Go staticcheck because its default cache is read-only. Reru
 The cache-adjusted gate is rerunning unchanged checks. Documentation and SVG fixes are complete; external article verification is the only content item still pending.
 - 2026-12-23T04:55:15Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/images/function-flow.svg, docs/images/mean-median.svg, docs/pages/functions.md, docs/worker-notes/demand-b1ee8b608a6b4d56b65016aa40adda03.md, tests/docs_overview.rs.
 Writable tool caches resolved the staticcheck failure. The gate has passed Go lint and reached race-detector tests after all Rust, SIMD, no_std and documentation checks.
+Go lint, race tests and cross-builds passed. The launcher Git wrapper corrupts binary archive stdout, blocking the standalone Go check; use system Git for that read-only archive command. System Git also confirms all text below the overview is byte-identical to retained baseline 41279cc7.
