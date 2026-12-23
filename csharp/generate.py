@@ -3,6 +3,7 @@
 Standard library only. Reads capi/include/ricemath_descriptive_stats.h and java/README.md.
 """
 import re
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -174,7 +175,7 @@ class Fn:
     def replay(self) -> list[str]:
         """Replay table entry."""
         lines = [f'            case "{self.c_name}":', "            {"]
-        lines += [self.replay_declaration(t, n) for t, n in self.args]
+        lines += list(starmap(self.replay_declaration, self.args))
         names = [self.pname(n) for _, n in self.args]
         call = f'Stats.{self.method}({", ".join(names)})'
         lines += self.replay_return(call)
