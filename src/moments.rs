@@ -6,6 +6,7 @@ use crate::float::Float;
 use crate::support::Sum;
 use crate::types::Bias;
 
+/// Finds the arithmetic average. Use it to summarise the centre when every observation should contribute.
 /// Arithmetic mean: `m0 = sum x / n`, corrected by `sum (x - m0) / n`.
 /// Data must be finite and nonempty, with an exactly representable length.
 /// Does not sort or require scratch storage.
@@ -16,6 +17,10 @@ use crate::types::Bias;
 /// ```
 /// assert_eq!(ricemath_descriptive_stats::moments::mean(&[1.0_f64, 3.0]), Ok(2.0));
 /// ```
+///
+/// # See also
+/// [`crate::median`]; reading: [background](https://en.wikipedia.org/wiki/Arithmetic_mean).
+///
 pub fn mean<T: Float>(data: &[T]) -> Result<T, Error> {
     let n = check_data("data", data, 1)?;
     value(center(data, n))
@@ -39,6 +44,7 @@ fn constant<T: Float>(data: &[T]) -> bool {
         .is_some_and(|first| data.iter().all(|x| x == first))
 }
 
+/// Measures squared distances from the average. Use it to describe spread and choose whether to correct for sample estimation.
 /// Variance: `(sum d² - (sum d)² / n) / denominator`, with `d = x - mean`.
 /// The denominator is `n` (biased) or `n - 1` (corrected).
 /// Requires finite data, an exact length, and at least one value (corrected: two).
@@ -51,6 +57,10 @@ fn constant<T: Float>(data: &[T]) -> bool {
 /// use ricemath_descriptive_stats::{Bias, moments::variance};
 /// assert_eq!(variance(&[1.0_f64, 3.0], Bias::Biased), Ok(1.0));
 /// ```
+///
+/// # See also
+/// [`crate::mean`]; reading: [background](https://en.wikipedia.org/wiki/Variance).
+///
 pub fn variance<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
     let n = check_data("data", data, if bias == Bias::Corrected { 2 } else { 1 })?;
     if constant(data) {
@@ -89,6 +99,7 @@ fn scaled_moments<T: Float>(data: &[T], n: T) -> Result<(T, T, T), Error> {
     Ok((second.value() / n, third.value() / n, fourth.value() / n))
 }
 
+/// Measures how unevenly values spread on either side of the mean. Use it to describe asymmetry.
 /// Skewness `g1 = m3 / m2^(3/2)` from deviations scaled by their maximum magnitude.
 /// Corrected: `g1 sqrt(n (n - 1)) / (n - 2)`.
 /// Requires finite data, an exact length, and one value (corrected: three).
@@ -101,6 +112,10 @@ fn scaled_moments<T: Float>(data: &[T], n: T) -> Result<(T, T, T), Error> {
 /// use ricemath_descriptive_stats::{Bias, moments::skewness};
 /// assert_eq!(skewness(&[1.0_f64, 2.0, 3.0], Bias::Biased), Ok(0.0));
 /// ```
+///
+/// # See also
+/// [`crate::kurtosis`]; reading: [background](https://en.wikipedia.org/wiki/Skewness).
+///
 pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
     let n = check_data("data", data, if bias == Bias::Corrected { 3 } else { 1 })?;
     let (m2, m3, _) = scaled_moments(data, n)?;
@@ -112,6 +127,7 @@ pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
     })
 }
 
+/// Measures tail weight relative to a normal distribution. Use it to describe how strongly extreme values affect sample shape.
 /// Excess kurtosis `g2 = m4 / m2² - 3`, using scaled deviations.
 /// Corrected: `((n + 1) g2 + 6) (n - 1) / ((n - 2) (n - 3))`.
 /// Requires finite data, an exact length, and one value (corrected: four).
@@ -124,6 +140,10 @@ pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
 /// use ricemath_descriptive_stats::{Bias, moments::kurtosis};
 /// assert_eq!(kurtosis(&[1.0_f64, 3.0], Bias::Biased), Ok(-2.0));
 /// ```
+///
+/// # See also
+/// [`crate::skewness`]; reading: [background](https://en.wikipedia.org/wiki/Kurtosis).
+///
 pub fn kurtosis<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
     let n = check_data("data", data, if bias == Bias::Corrected { 4 } else { 1 })?;
     let (m2, _, m4) = scaled_moments(data, n)?;
@@ -168,6 +188,7 @@ fn weighted_center<T: Float>(data: &[T], weights: &[T], total: T) -> T {
     m0 + correction.value() / total
 }
 
+/// Finds an average with a chosen contribution for each observation. Use it when observations carry unequal weights.
 /// Weighted mean `sum w x / sum w`, with a second pass correcting the center.
 /// Requires nonempty finite data with an exact length; weights must have the same length,
 /// be finite and nonnegative, and have a positive sum. Zero weights are permitted.
@@ -179,11 +200,16 @@ fn weighted_center<T: Float>(data: &[T], weights: &[T], total: T) -> T {
 /// ```
 /// assert_eq!(ricemath_descriptive_stats::moments::weighted_mean(&[1.0_f64, 3.0], &[1.0, 3.0]), Ok(2.5));
 /// ```
+///
+/// # See also
+/// [`crate::weighted_variance`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+///
 pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
     value(weighted_center(data, weights, total))
 }
 
+/// Measures weighted squared distances from the weighted average. Use it to describe spread without a sample correction.
 /// Biased weighted variance `sum w (x - mean)² / sum w`.
 /// Requires nonempty finite data with an exact length; weights must have the same length,
 /// be finite and nonnegative, and have a positive sum. Zero weights are permitted.
@@ -195,6 +221,10 @@ pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
 /// ```
 /// assert_eq!(ricemath_descriptive_stats::moments::weighted_variance(&[1.0_f64, 3.0], &[1.0, 1.0]), Ok(1.0));
 /// ```
+///
+/// # See also
+/// [`crate::weighted_mean`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+///
 pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
     if constant(data) {
@@ -209,6 +239,7 @@ pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error
     value(sum.value() / total)
 }
 
+/// Estimates variance when weights count repeated observations. Use it to correct spread estimates for frequency weights.
 /// Frequency-weight corrected variance `sum w (x - mean)² / (sum w - 1)`.
 /// Requires nonempty finite data with an exact length; weights must have the same length,
 /// be finite and nonnegative, and have a positive sum. Real weights are permitted.
@@ -222,11 +253,16 @@ pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error
 /// use ricemath_descriptive_stats::moments::weighted_variance_frequency;
 /// assert_eq!(weighted_variance_frequency(&[1.0_f64, 3.0], &[1.0, 1.0]), Ok(2.0));
 /// ```
+///
+/// # See also
+/// [`crate::weighted_variance_reliability`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+///
 pub fn weighted_variance_frequency<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
     corrected_weighted_variance(data, weights, total, total - T::ONE)
 }
 
+/// Estimates variance when weights express relative reliability. Use it to correct spread estimates for reliability weights.
 /// Reliability-weight corrected variance `sum w (x - mean)² / (W - sum w² / W)`.
 /// Here `W = sum w`. Requires nonempty finite data with an exact length; weights must
 /// have the same length, be finite and nonnegative, and have a positive sum.
@@ -240,6 +276,10 @@ pub fn weighted_variance_frequency<T: Float>(data: &[T], weights: &[T]) -> Resul
 /// use ricemath_descriptive_stats::moments::weighted_variance_reliability;
 /// assert_eq!(weighted_variance_reliability(&[1.0_f64, 3.0], &[1.0, 3.0]), Ok(2.0));
 /// ```
+///
+/// # See also
+/// [`crate::weighted_variance_frequency`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+///
 pub fn weighted_variance_reliability<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
     let mut squares = Sum::new();

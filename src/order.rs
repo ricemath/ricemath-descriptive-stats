@@ -15,6 +15,7 @@ use crate::float::Float;
 use crate::support::{count_of, midpoint};
 use crate::types::TieMethod;
 
+/// Orders values from smallest to largest. Use it before repeated sorted quantile calls.
 /// Sorts `data` ascending in place, in the IEEE total order (`-0` before `+0`).
 ///
 /// Number type: computes in the caller's type `T`; an `f32` call stays in `f32`.
@@ -33,12 +34,17 @@ use crate::types::TieMethod;
 /// assert_eq!(v, [-1.0, 2.0, 3.0]);
 /// assert!(sort_values(&mut [1.0_f64, f64::NAN]).is_err());
 /// ```
+///
+/// # See also
+/// [`crate::quantile_sorted`]; reading: [background](https://en.wikipedia.org/wiki/Sorting_algorithm).
+///
 pub fn sort_values<T: Float>(data: &mut [T]) -> Result<(), Error> {
     check_data("data", data, 0)?;
     data.sort_unstable_by(Float::total_cmp);
     Ok(())
 }
 
+/// Finds the middle of the ordered values. Use it for a typical value that resists extreme observations.
 /// The median of `data`: the middle value of the sorted data, or the midpoint of the two
 /// middle values when the length is even (quantile type 2 and type 7 at `p = 1/2`).
 ///
@@ -58,6 +64,10 @@ pub fn sort_values<T: Float>(data: &mut [T]) -> Result<(), Error> {
 /// assert_eq!(median(&mut [5.0_f64, 1.0, 3.0]).unwrap(), 3.0);
 /// assert_eq!(median(&mut [4.0_f32, 1.0, 3.0, 2.0]).unwrap(), 2.5);
 /// ```
+///
+/// # See also
+/// [`crate::quantile`]; reading: [background](https://en.wikipedia.org/wiki/Median).
+///
 pub fn median<T: Float>(data: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 1)?;
     data.sort_unstable_by(Float::total_cmp);
@@ -70,6 +80,7 @@ pub fn median<T: Float>(data: &mut [T]) -> Result<T, Error> {
     Ok(midpoint(lower, upper))
 }
 
+/// Assigns positions to values and handles equal values by a chosen rule. Use it to compare relative order.
 /// The ranks (from 1) of `data` with the tie rule `method`, written to `out[..n]`.
 ///
 /// Values that compare equal (`-0` and `+0` too) form a tie group. `order[..n]` is room for
@@ -96,6 +107,10 @@ pub fn median<T: Float>(data: &mut [T]) -> Result<T, Error> {
 /// rank(&data, TieMethod::Dense, &mut order, &mut out).unwrap();
 /// assert_eq!(out, [2.0, 1.0, 2.0, 3.0]);
 /// ```
+///
+/// # See also
+/// [`crate::spearman`]; reading: [background](https://en.wikipedia.org/wiki/Ranking).
+///
 pub fn rank<T: Float>(
     data: &[T],
     method: TieMethod,

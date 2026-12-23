@@ -21,18 +21,28 @@ fn inspect(path: &Path) -> usize {
             docs.push('\n');
             continue;
         }
-        let function = line.starts_with("pub fn ") || line.starts_with("pub const fn ")
+        let function = line.starts_with("pub fn ")
+            || line.starts_with("pub const fn ")
             || (float_trait && line.starts_with("fn "));
         if function {
             count += 1;
             let first = docs.split("\n\n").next().unwrap_or_default();
             assert!(first.contains("Use "), "{}: {line}: usage", path.display());
-            let related = docs.split("# See also").nth(1)
+            let related = docs
+                .split("# See also")
+                .nth(1)
                 .or_else(|| docs.split("# How it fits").nth(1))
                 .unwrap_or_else(|| panic!("{}: {line}: related guidance", path.display()));
-            assert!(related.contains("[`"), "{}: {line}: intra-doc link", path.display());
-            assert!(related.contains("https://en.wikipedia.org/wiki/"),
-                "{}: {line}: reading link", path.display());
+            assert!(
+                related.contains("[`"),
+                "{}: {line}: intra-doc link",
+                path.display()
+            );
+            assert!(
+                related.contains("https://en.wikipedia.org/wiki/"),
+                "{}: {line}: reading link",
+                path.display()
+            );
         }
         if !line.starts_with("#[") {
             docs.clear();

@@ -52,6 +52,7 @@ use crate::order::sort_values;
 use crate::support::{Sum, count_of, floor_product};
 use crate::types::QuantileType;
 
+/// Finds a value at a chosen fraction of the sample. Use it for percentiles when data need sorting.
 /// The sample quantile `Q(p)` of the type `kind`; sorts `data` ascending in place.
 ///
 /// `Q(p) = (1 - gamma) x(j) + gamma x(j + 1)` with `j = floor(n p + m)`, `g = n p + m - j`
@@ -76,6 +77,10 @@ use crate::types::QuantileType;
 /// assert_eq!(q, Ok(2.5));
 /// assert_eq!(v, [1.0, 2.0, 3.0, 4.0]);
 /// ```
+///
+/// # See also
+/// [`crate::quantile_sorted`]; reading: [background](https://en.wikipedia.org/wiki/Quantile).
+///
 pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T, Error> {
     check_data("data", data, 1)?;
     check_probability("p", p)?;
@@ -83,6 +88,7 @@ pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T,
     quantile_sorted(data, p, kind)
 }
 
+/// Finds a value at a chosen fraction of ordered data. Use it for repeated percentile queries after sorting once.
 /// The sample quantile `Q(p)` of the type `kind` of data that are already sorted.
 ///
 /// `Q(p) = (1 - gamma) x(j) + gamma x(j + 1)` as for [`quantile`]. `sorted` needs at least
@@ -105,6 +111,10 @@ pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T,
 /// let q = ricemath_descriptive_stats::quantile::quantile_sorted(&v, 0.5, QuantileType::Type1);
 /// assert_eq!(q, Ok(20.0));
 /// ```
+///
+/// # See also
+/// [`crate::sort_values`]; reading: [background](https://en.wikipedia.org/wiki/Quantile).
+///
 pub fn quantile_sorted<T: Float>(sorted: &[T], p: T, kind: QuantileType) -> Result<T, Error> {
     let n = check_data("data", sorted, 1)?;
     check_sorted("data", sorted)?;
@@ -118,6 +128,7 @@ pub fn quantile_sorted<T: Float>(sorted: &[T], p: T, kind: QuantileType) -> Resu
     Ok(interpolate(lower, upper, gamma))
 }
 
+/// Measures the gap between the upper and lower quartiles. Use it to describe the spread of the middle half of the data.
 /// The interquartile range `Q(3/4) - Q(1/4)` of the type `kind`; sorts `data` ascending in
 /// place (once).
 ///
@@ -140,6 +151,10 @@ pub fn quantile_sorted<T: Float>(sorted: &[T], p: T, kind: QuantileType) -> Resu
 /// let r = ricemath_descriptive_stats::quantile::iqr(&mut v, QuantileType::Type7);
 /// assert_eq!(r, Ok(2.0));
 /// ```
+///
+/// # See also
+/// [`crate::mad`]; reading: [background](https://en.wikipedia.org/wiki/Interquartile_range).
+///
 pub fn iqr<T: Float>(data: &mut [T], kind: QuantileType) -> Result<T, Error> {
     check_data("data", data, 1)?;
     sort_values(data)?;
@@ -218,6 +233,7 @@ fn interpolate<T: Float>(a: T, b: T, gamma: T) -> T {
     }
 }
 
+/// Finds a cutoff using each observation's weight. Use it when observations contribute unequally and need sorting.
 /// The inverted weighted CDF quantile; sorts `data` and matching `weights` in place.
 ///
 /// Returns the first positive-weight value with cumulative weight at least `p W`.
@@ -243,6 +259,10 @@ fn interpolate<T: Float>(a: T, b: T, gamma: T) -> T {
 /// assert_eq!(q, Ok(2.0));
 /// assert_eq!((data, weights), ([1.0, 2.0, 3.0], [1.0, 2.0, 1.0]));
 /// ```
+///
+/// # See also
+/// [`crate::weighted_quantile_sorted`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_median).
+///
 pub fn weighted_quantile<T: Float>(data: &mut [T], weights: &mut [T], p: T) -> Result<T, Error> {
     check_data("data", data, 1)?;
     check_weights(data, weights)?;
@@ -258,6 +278,7 @@ pub fn weighted_quantile<T: Float>(data: &mut [T], weights: &mut [T], p: T) -> R
     weighted_quantile_sorted(data, weights, p)
 }
 
+/// Finds a weighted cutoff in ordered data. Use it for repeated cutoff queries without sorting again.
 /// The inverted weighted CDF quantile of ascending data, without changing the slices.
 ///
 /// With total weight `W`, selects the smallest index `k` with positive weight and
@@ -282,6 +303,10 @@ pub fn weighted_quantile<T: Float>(data: &mut [T], weights: &mut [T], p: T) -> R
 /// // A zero weight is never selected, also at `p = 1`.
 /// assert_eq!(weighted_quantile_sorted(&[1.0_f64, 2.0, 3.0], &[1.0, 1.0, 0.0], 1.0), Ok(2.0));
 /// ```
+///
+/// # See also
+/// [`crate::weighted_quantile`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_median).
+///
 pub fn weighted_quantile_sorted<T: Float>(sorted: &[T], weights: &[T], p: T) -> Result<T, Error> {
     check_data("data", sorted, 1)?;
     check_sorted("data", sorted)?;
@@ -304,6 +329,7 @@ pub fn weighted_quantile_sorted<T: Float>(sorted: &[T], weights: &[T], p: T) -> 
     Ok(last)
 }
 
+/// Finds the middle value by cumulative weight. Use it for a typical value when observations contribute unequally.
 /// The weighted median by the inverted CDF (`p = 1/2`); sorts both slices in place.
 ///
 /// Uses [`weighted_quantile`], including its zero-weight rule, without averaging.
@@ -322,6 +348,10 @@ pub fn weighted_quantile_sorted<T: Float>(sorted: &[T], weights: &[T], p: T) -> 
 /// let m = ricemath_descriptive_stats::quantile::weighted_median(&mut data, &mut weights);
 /// assert_eq!(m, Ok(2.0));
 /// ```
+///
+/// # See also
+/// [`crate::weighted_quantile`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_median).
+///
 pub fn weighted_median<T: Float>(data: &mut [T], weights: &mut [T]) -> Result<T, Error> {
     weighted_quantile(data, weights, T::HALF)
 }

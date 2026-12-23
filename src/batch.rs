@@ -58,6 +58,7 @@ fn check<T>(
     Ok(())
 }
 
+/// Finds the average of each row of measurements. Use it to summarise many samples in one call.
 /// [`moments::mean`] of each row of `data`.
 ///
 /// Lane `i` of `out` is the mean of `data[i * row_len..(i + 1) * row_len]`.
@@ -73,6 +74,10 @@ fn check<T>(
 /// assert_eq!(out, [Ok(2.0), Ok(4.0)]);
 /// # Ok::<(), ricemath_descriptive_stats::batch::BatchError>(())
 /// ```
+///
+/// # See also
+/// [`crate::moments::mean`]; reading: [background](https://en.wikipedia.org/wiki/Arithmetic_mean).
+///
 pub fn mean_batch<T: Float>(
     data: &[T],
     row_len: usize,
@@ -87,6 +92,7 @@ pub fn mean_batch<T: Float>(
     Ok(())
 }
 
+/// Finds a weighted average for each row. Use it when many samples have matching rows of observation weights.
 /// [`moments::weighted_mean`] of each row of `data` with the same row of `weights`.
 ///
 /// Number type: computes in the caller's type `T`.
@@ -102,6 +108,10 @@ pub fn mean_batch<T: Float>(
 /// assert_eq!(out, [Ok(2.5)]);
 /// # Ok::<(), ricemath_descriptive_stats::batch::BatchError>(())
 /// ```
+///
+/// # See also
+/// [`crate::moments::weighted_mean`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+///
 pub fn weighted_mean_batch<T: Float>(
     data: &[T],
     weights: &[T],
@@ -124,6 +134,7 @@ pub fn weighted_mean_batch<T: Float>(
     Ok(())
 }
 
+/// Finds straight-line correlation for each pair of rows. Use it to compare many paired samples in one call.
 /// [`correlation::pearson`] of each row of `x` with the same row of `y`.
 ///
 /// Number type: computes in the caller's type `T`.
@@ -139,6 +150,10 @@ pub fn weighted_mean_batch<T: Float>(
 /// assert!(out[0].is_ok());
 /// # Ok::<(), ricemath_descriptive_stats::batch::BatchError>(())
 /// ```
+///
+/// # See also
+/// [`crate::correlation::pearson`]; reading: [background](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient).
+///
 pub fn pearson_batch<T: Float>(
     x: &[T],
     y: &[T],

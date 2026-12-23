@@ -41,6 +41,7 @@ use crate::float::Float;
 use crate::order::{median, sort_values};
 use crate::support::{Sum, floor_product, midpoint};
 
+/// Averages the values left after removing both ends of the ordered sample. Use it to reduce the influence of extreme observations.
 /// The mean after removing `k = floor(n * proportion)` observations from each end.
 /// The product is exact for the binary value of `proportion`.
 ///
@@ -62,6 +63,10 @@ use crate::support::{Sum, floor_product, midpoint};
 /// let result = ricemath_descriptive_stats::location::trimmed_mean(&mut data, 0.25).unwrap();
 /// assert!((result - 2.5).abs() < 1e-14);
 /// ```
+///
+/// # See also
+/// [`crate::winsorized_mean`]; reading: [background](https://en.wikipedia.org/wiki/Truncated_mean).
+///
 pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error> {
     let n = check_data("data", data, 1)?;
     check_proportion("proportion", proportion)?;
@@ -72,6 +77,7 @@ pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
     value(location_mean(inner.iter().copied(), n - T::TWO * k))
 }
 
+/// Averages values after replacing both extremes with nearer values. Use it to limit outlier influence while keeping every observation.
 /// The mean with the `k = floor(n * proportion)` values at each end replaced by the
 /// nearest retained value. The cut count uses the exact binary product.
 ///
@@ -93,6 +99,10 @@ pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
 /// let result = ricemath_descriptive_stats::location::winsorized_mean(&mut data, 0.25).unwrap();
 /// assert!((result - 2.5).abs() < 1e-14);
 /// ```
+///
+/// # See also
+/// [`crate::trimmed_mean`]; reading: [background](https://en.wikipedia.org/wiki/Winsorized_mean).
+///
 pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error> {
     let n = check_data("data", data, 1)?;
     check_proportion("proportion", proportion)?;
@@ -108,6 +118,7 @@ pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Err
     value(location_mean(values, n))
 }
 
+/// Finds a typical value from the middle of pairwise averages. Use it for a centre estimate that resists outliers.
 /// The median of the `n * (n + 1) / 2` Walsh averages `(data[i] + data[j]) / 2`,
 /// for `i <= j`, using midpoints that avoid overflow.
 ///
@@ -130,6 +141,10 @@ pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Err
 /// let result = ricemath_descriptive_stats::location::hodges_lehmann(&[1.0, 2.0, 3.0], &mut scratch);
 /// assert_eq!(result.unwrap(), 2.0);
 /// ```
+///
+/// # See also
+/// [`crate::median`]; reading: [background](https://en.wikipedia.org/wiki/Hodges%E2%80%93Lehmann_estimator).
+///
 pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 1)?;
     let n = data.len();
@@ -156,6 +171,7 @@ pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Erro
     median(work)
 }
 
+/// Finds the middle of all differences between two samples. Use it to estimate how far one group's values shift from the other's.
 /// The median of all pairwise differences `x[i] - y[j]`.
 ///
 /// Requires nonempty finite samples with exactly countable lengths. Writes and sorts the
@@ -178,6 +194,10 @@ pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Erro
 /// let shift = ricemath_descriptive_stats::location::hodges_lehmann_shift(&[4.0, 5.0, 6.0], &[1.0], &mut scratch);
 /// assert_eq!(shift, Ok(4.0));
 /// ```
+///
+/// # See also
+/// [`crate::mann_whitney`]; reading: [background](https://en.wikipedia.org/wiki/Hodges%E2%80%93Lehmann_estimator).
+///
 pub fn hodges_lehmann_shift<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("x", x, 1)?;
     check_data("y", y, 1)?;
