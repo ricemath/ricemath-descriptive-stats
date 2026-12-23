@@ -86,15 +86,14 @@ jobs:
         with:
           pattern: lib-*
           path: libs
-      - name: Check the version against Cargo.toml
-        run: python3 -I tools/check_java_pom.py java/pom.xml Cargo.toml
-      - name: Compile and pack one jar with every platform
+      - name: Compile, check the pom and pack one jar with every platform
         run: |
           # The runner JDK 25 compiles for release 22.
           export JAVA_HOME="${JAVA_HOME_25_X64:?JDK 25 is missing on the runner}"
           export PATH="$JAVA_HOME/bin:$PATH"
           mkdir -p target/java/classes dist
           javac --release 22 -Xlint:all -Werror -parameters -d target/java/classes $(find java/src -name '*.java' | sort)
+          java -cp target/java/classes com.ricemath.descriptivestats.PomCheck java/pom.xml Cargo.toml
           pairs=()
           for dir in libs/lib-*; do
             platform="${dir#libs/lib-}"
@@ -165,7 +164,6 @@ jobs:
               exit 1
             fi
           done
-          python3 -I tools/check_java_pom.py java/pom.xml Cargo.toml
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
           test "${GITHUB_REF_NAME#v}" = "$version"
           echo "VERSION=$version" >> "$GITHUB_ENV"

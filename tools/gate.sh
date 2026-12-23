@@ -435,7 +435,7 @@ bash java/build-jar.sh target/java/ricemath.jar target/java/classes "$java_os-$j
 jar tf target/java/ricemath.jar | grep -q "^native/$java_os-$java_arch/libricemath_descriptive_stats_capi.so$"
 env -u RICEMATH_DESCRIPTIVE_STATS_LIB java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath.jar com.ricemath.descriptivestats.BindingTest
 env -u RICEMATH_DESCRIPTIVE_STATS_LIB java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath.jar com.ricemath.descriptivestats.AdditionalTest
-python3 -I tools/check_java_pom.py java/pom.xml Cargo.toml
+java -cp target/java/classes com.ricemath.descriptivestats.PomCheck java/pom.xml Cargo.toml
 # maven.yml: only a v* tag publishes, the publish job has its environment, no uses: line names another repository's workflow
 grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/maven.yml
 grep -q 'environment: maven-central' .github/workflows/maven.yml
