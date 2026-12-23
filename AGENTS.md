@@ -99,6 +99,9 @@
 
 11. Java rows edit `java/`, the Java steps of `tools/gate.sh`, and shared user-page links.
     Use Java 22 FFM, no JNI or third-party packages; plain Java tests and strict javac/javadoc run in the gate.
+12. C# rows edit `csharp/`, the C# step of `tools/gate.sh`, and shared user-page links.
+    Use .NET 10 `LibraryImport`, no third-party packages; a console test program replays the fixtures in the gate.
+    `csharp/generate.py` writes the `*.g.cs` files and the function part of `csharp/README.md`.
 
 ## 6. Where things are
 
