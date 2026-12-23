@@ -65,7 +65,7 @@ use crate::support::{Sum, floor_product, midpoint};
 /// ```
 ///
 /// # See also
-/// [`crate::winsorized_mean`]; reading: [background](https://en.wikipedia.org/wiki/Truncated_mean).
+/// [`crate::winsorized_mean()`]; reading: [Truncated mean](https://en.wikipedia.org/wiki/Truncated_mean).
 ///
 pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error> {
     let n = check_data("data", data, 1)?;
@@ -101,7 +101,7 @@ pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
 /// ```
 ///
 /// # See also
-/// [`crate::trimmed_mean`]; reading: [background](https://en.wikipedia.org/wiki/Winsorized_mean).
+/// [`crate::trimmed_mean()`]; reading: [Winsorized mean](https://en.wikipedia.org/wiki/Winsorized_mean).
 ///
 pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error> {
     let n = check_data("data", data, 1)?;
@@ -143,7 +143,7 @@ pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Err
 /// ```
 ///
 /// # See also
-/// [`crate::median`]; reading: [background](https://en.wikipedia.org/wiki/Hodges%E2%80%93Lehmann_estimator).
+/// [`crate::median()`]; reading: [Hodges–Lehmann estimator](https://en.wikipedia.org/wiki/Hodges%E2%80%93Lehmann_estimator).
 ///
 pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 1)?;
@@ -196,7 +196,7 @@ pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Erro
 /// ```
 ///
 /// # See also
-/// [`crate::mann_whitney`]; reading: [background](https://en.wikipedia.org/wiki/Hodges%E2%80%93Lehmann_estimator).
+/// [`crate::mann_whitney()`]; reading: [Hodges–Lehmann estimator](https://en.wikipedia.org/wiki/Hodges%E2%80%93Lehmann_estimator).
 ///
 pub fn hodges_lehmann_shift<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("x", x, 1)?;

@@ -81,7 +81,7 @@ use crate::types::{Alternative, Method, TestResult};
 /// ```
 ///
 /// # See also
-/// [`crate::hodges_lehmann_shift`]; reading: [background](https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test).
+/// [`crate::hodges_lehmann_shift()`]; reading: [Mann–Whitney U test](https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test).
 ///
 pub fn mann_whitney<T: Float>(
     x: &[T],

@@ -47,7 +47,7 @@ impl QuantileType {
     /// ```
     ///
     /// # See also
-    /// [`Self::number`]; reading: [background](https://en.wikipedia.org/wiki/Quantile).
+    /// [`Self::number()`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
     ///
     #[must_use]
     pub const fn from_number(n: u32) -> Option<Self> {
@@ -69,7 +69,7 @@ impl QuantileType {
     /// The number of the type (1 to 9).
     ///
     /// # See also
-    /// [`Self::from_number`]; reading: [background](https://en.wikipedia.org/wiki/Quantile).
+    /// [`Self::from_number()`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
     ///
     #[must_use]
     pub const fn number(self) -> u32 {

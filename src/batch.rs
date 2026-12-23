@@ -76,7 +76,7 @@ fn check<T>(
 /// ```
 ///
 /// # See also
-/// [`crate::moments::mean`]; reading: [background](https://en.wikipedia.org/wiki/Arithmetic_mean).
+/// [`crate::moments::mean()`]; reading: [Arithmetic mean](https://en.wikipedia.org/wiki/Arithmetic_mean).
 ///
 pub fn mean_batch<T: Float>(
     data: &[T],
@@ -110,7 +110,7 @@ pub fn mean_batch<T: Float>(
 /// ```
 ///
 /// # See also
-/// [`crate::moments::weighted_mean`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+/// [`crate::moments::weighted_mean()`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
 ///
 pub fn weighted_mean_batch<T: Float>(
     data: &[T],
@@ -152,7 +152,7 @@ pub fn weighted_mean_batch<T: Float>(
 /// ```
 ///
 /// # See also
-/// [`crate::correlation::pearson`]; reading: [background](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient).
+/// [`crate::correlation::pearson()`]; reading: [Pearson correlation coefficient](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient).
 ///
 pub fn pearson_batch<T: Float>(
     x: &[T],

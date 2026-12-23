@@ -54,21 +54,21 @@ pub trait Float:
     /// The value nearest to `v`.
     ///
     /// # See also
-    /// [`Self::to_f64`]; reading: [background](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+    /// [`Self::to_f64()`]; reading: [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     ///
     fn from_f64(v: f64) -> Self;
     /// Converts a number to the wider floating-point type. Use it to report a generic calculation as a concrete value.
     /// The value as `f64` (exact).
     ///
     /// # See also
-    /// [`Self::from_f64`]; reading: [background](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+    /// [`Self::from_f64()`]; reading: [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     ///
     fn to_f64(self) -> f64;
     /// Returns a number's distance from zero. Use it when only magnitude matters.
     /// The absolute value.
     ///
     /// # See also
-    /// [`Self::max`]; reading: [background](https://en.wikipedia.org/wiki/Absolute_value).
+    /// [`Self::max()`]; reading: [Absolute value](https://en.wikipedia.org/wiki/Absolute_value).
     ///
     #[must_use]
     fn abs(self) -> Self;
@@ -76,7 +76,7 @@ pub trait Float:
     /// The smaller of two values (`other` when `self` is NaN).
     ///
     /// # See also
-    /// [`Self::max`]; reading: [background](https://en.wikipedia.org/wiki/Maximum_and_minimum).
+    /// [`Self::max()`]; reading: [Maximum and minimum](https://en.wikipedia.org/wiki/Maximum_and_minimum).
     ///
     #[must_use]
     fn min(self, other: Self) -> Self;
@@ -84,7 +84,7 @@ pub trait Float:
     /// The larger of two values (`other` when `self` is NaN).
     ///
     /// # See also
-    /// [`Self::min`]; reading: [background](https://en.wikipedia.org/wiki/Maximum_and_minimum).
+    /// [`Self::min()`]; reading: [Maximum and minimum](https://en.wikipedia.org/wiki/Maximum_and_minimum).
     ///
     #[must_use]
     fn max(self, other: Self) -> Self;
@@ -92,7 +92,7 @@ pub trait Float:
     /// The largest integer value not above `self` (libm).
     ///
     /// # See also
-    /// [`Self::from_f64`]; reading: [background](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions).
+    /// [`Self::from_f64()`]; reading: [Floor and ceiling functions](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions).
     ///
     #[must_use]
     fn floor(self) -> Self;
@@ -100,7 +100,7 @@ pub trait Float:
     /// `self * a + b` with one rounding (libm `fma`).
     ///
     /// # See also
-    /// [`Self::abs`]; reading: [background](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation).
+    /// [`Self::abs()`]; reading: [Multiply–accumulate operation](https://en.wikipedia.org/wiki/Multiply%E2%80%93accumulate_operation).
     ///
     #[must_use]
     fn mul_add(self, a: Self, b: Self) -> Self;
@@ -108,7 +108,7 @@ pub trait Float:
     /// The square root (libm).
     ///
     /// # See also
-    /// [`crate::variance`]; reading: [background](https://en.wikipedia.org/wiki/Square_root).
+    /// [`crate::variance()`]; reading: [Square root](https://en.wikipedia.org/wiki/Square_root).
     ///
     #[must_use]
     fn sqrt(self) -> Self;
@@ -116,7 +116,7 @@ pub trait Float:
     /// `e` raised to the power `self` (libm).
     ///
     /// # See also
-    /// [`Self::ln`]; reading: [background](https://en.wikipedia.org/wiki/Exponential_function).
+    /// [`Self::ln()`]; reading: [Exponential function](https://en.wikipedia.org/wiki/Exponential_function).
     ///
     #[must_use]
     fn exp(self) -> Self;
@@ -124,7 +124,7 @@ pub trait Float:
     /// The natural logarithm (libm).
     ///
     /// # See also
-    /// [`Self::exp`]; reading: [background](https://en.wikipedia.org/wiki/Natural_logarithm).
+    /// [`Self::exp()`]; reading: [Natural logarithm](https://en.wikipedia.org/wiki/Natural_logarithm).
     ///
     #[must_use]
     fn ln(self) -> Self;
@@ -132,7 +132,7 @@ pub trait Float:
     /// `ln |Gamma(self)|` (libm `lgamma_r`).
     ///
     /// # See also
-    /// [`Self::exp`]; reading: [background](https://en.wikipedia.org/wiki/Gamma_function).
+    /// [`Self::exp()`]; reading: [Gamma function](https://en.wikipedia.org/wiki/Gamma_function).
     ///
     #[must_use]
     fn ln_gamma(self) -> Self;
@@ -140,7 +140,7 @@ pub trait Float:
     /// The complementary error function `erfc(self)` (libm).
     ///
     /// # See also
-    /// [`Self::sqrt`]; reading: [background](https://en.wikipedia.org/wiki/Error_function).
+    /// [`Self::sqrt()`]; reading: [Error function](https://en.wikipedia.org/wiki/Error_function).
     ///
     #[must_use]
     fn erfc(self) -> Self;
@@ -148,21 +148,21 @@ pub trait Float:
     /// The IEEE 754 total order (`-0` before `+0`, NaN at the ends).
     ///
     /// # See also
-    /// [`crate::sort_values`]; reading: [background](https://en.wikipedia.org/wiki/IEEE_754).
+    /// [`crate::sort_values()`]; reading: [IEEE 754](https://en.wikipedia.org/wiki/IEEE_754).
     ///
     fn total_cmp(&self, other: &Self) -> Ordering;
     /// Checks whether a value marks an undefined number. Use it to detect NaN results.
     /// True for NaN.
     ///
     /// # See also
-    /// [`Self::is_finite`]; reading: [background](https://en.wikipedia.org/wiki/NaN).
+    /// [`Self::is_finite()`]; reading: [NaN](https://en.wikipedia.org/wiki/NaN).
     ///
     fn is_nan(self) -> bool;
     /// Checks whether a value is an ordinary finite number. Use it to reject infinities and undefined results.
     /// True when the value is neither infinite nor NaN.
     ///
     /// # See also
-    /// [`Self::is_nan`]; reading: [background](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
+    /// [`Self::is_nan()`]; reading: [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic).
     ///
     fn is_finite(self) -> bool;
 }

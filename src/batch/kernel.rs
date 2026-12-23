@@ -11,7 +11,7 @@ const LANES: usize = 64;
 /// The name of the kernel in use: `"avx2"` or `"neon"` (feature `simd`) or `"scalar"`.
 ///
 /// # See also
-/// [`crate::batch::mean_batch`]; reading: [background](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+/// [`crate::batch::mean_batch()`]; reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 ///
 #[must_use]
 pub fn batch_kernel() -> &'static str {
@@ -30,7 +30,7 @@ pub fn batch_kernel() -> &'static str {
 /// A test hook: `true` forces the scalar kernel. Without the feature `simd` it does nothing.
 ///
 /// # See also
-/// [`crate::batch::batch_kernel`]; reading: [background](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+/// [`crate::batch::batch_kernel()`]; reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 ///
 #[doc(hidden)]
 pub fn force_scalar_kernel(on: bool) {

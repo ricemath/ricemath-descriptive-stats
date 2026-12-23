@@ -79,7 +79,7 @@ use crate::types::QuantileType;
 /// ```
 ///
 /// # See also
-/// [`crate::quantile_sorted`]; reading: [background](https://en.wikipedia.org/wiki/Quantile).
+/// [`crate::quantile_sorted()`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
 ///
 pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T, Error> {
     check_data("data", data, 1)?;
@@ -113,7 +113,7 @@ pub fn quantile<T: Float>(data: &mut [T], p: T, kind: QuantileType) -> Result<T,
 /// ```
 ///
 /// # See also
-/// [`crate::sort_values`]; reading: [background](https://en.wikipedia.org/wiki/Quantile).
+/// [`crate::sort_values()`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
 ///
 pub fn quantile_sorted<T: Float>(sorted: &[T], p: T, kind: QuantileType) -> Result<T, Error> {
     let n = check_data("data", sorted, 1)?;
@@ -153,7 +153,7 @@ pub fn quantile_sorted<T: Float>(sorted: &[T], p: T, kind: QuantileType) -> Resu
 /// ```
 ///
 /// # See also
-/// [`crate::mad`]; reading: [background](https://en.wikipedia.org/wiki/Interquartile_range).
+/// [`crate::mad()`]; reading: [Interquartile range](https://en.wikipedia.org/wiki/Interquartile_range).
 ///
 pub fn iqr<T: Float>(data: &mut [T], kind: QuantileType) -> Result<T, Error> {
     check_data("data", data, 1)?;
@@ -261,7 +261,7 @@ fn interpolate<T: Float>(a: T, b: T, gamma: T) -> T {
 /// ```
 ///
 /// # See also
-/// [`crate::weighted_quantile_sorted`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_median).
+/// [`crate::weighted_quantile_sorted()`]; reading: [Weighted median](https://en.wikipedia.org/wiki/Weighted_median).
 ///
 pub fn weighted_quantile<T: Float>(data: &mut [T], weights: &mut [T], p: T) -> Result<T, Error> {
     check_data("data", data, 1)?;
@@ -305,7 +305,7 @@ pub fn weighted_quantile<T: Float>(data: &mut [T], weights: &mut [T], p: T) -> R
 /// ```
 ///
 /// # See also
-/// [`crate::weighted_quantile`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_median).
+/// [`crate::weighted_quantile()`]; reading: [Weighted median](https://en.wikipedia.org/wiki/Weighted_median).
 ///
 pub fn weighted_quantile_sorted<T: Float>(sorted: &[T], weights: &[T], p: T) -> Result<T, Error> {
     check_data("data", sorted, 1)?;
@@ -350,7 +350,7 @@ pub fn weighted_quantile_sorted<T: Float>(sorted: &[T], weights: &[T], p: T) -> 
 /// ```
 ///
 /// # See also
-/// [`crate::weighted_quantile`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_median).
+/// [`crate::weighted_quantile()`]; reading: [Weighted median](https://en.wikipedia.org/wiki/Weighted_median).
 ///
 pub fn weighted_median<T: Float>(data: &mut [T], weights: &mut [T]) -> Result<T, Error> {
     weighted_quantile(data, weights, T::HALF)

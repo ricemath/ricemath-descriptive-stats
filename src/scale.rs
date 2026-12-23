@@ -67,7 +67,7 @@ use crate::order::median;
 /// ```
 ///
 /// # See also
-/// [`crate::mad_normal`]; reading: [background](https://en.wikipedia.org/wiki/Median_absolute_deviation).
+/// [`crate::mad_normal()`]; reading: [Median absolute deviation](https://en.wikipedia.org/wiki/Median_absolute_deviation).
 ///
 pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 1)?;
@@ -107,7 +107,7 @@ pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
 /// ```
 ///
 /// # See also
-/// [`crate::mad`]; reading: [background](https://en.wikipedia.org/wiki/Median_absolute_deviation).
+/// [`crate::mad()`]; reading: [Median absolute deviation](https://en.wikipedia.org/wiki/Median_absolute_deviation).
 ///
 pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
     let raw = mad(data, scratch)?;
@@ -140,7 +140,7 @@ pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Erro
 /// ```
 ///
 /// # See also
-/// [`crate::qn`]; reading: [background](https://en.wikipedia.org/wiki/Robust_measures_of_scale).
+/// [`crate::qn()`]; reading: [Robust measures of scale](https://en.wikipedia.org/wiki/Robust_measures_of_scale).
 ///
 pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 2)?;
@@ -188,7 +188,7 @@ pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
 /// ```
 ///
 /// # See also
-/// [`crate::sn`]; reading: [background](https://en.wikipedia.org/wiki/Robust_measures_of_scale).
+/// [`crate::sn()`]; reading: [Robust measures of scale](https://en.wikipedia.org/wiki/Robust_measures_of_scale).
 ///
 pub fn qn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 2)?;

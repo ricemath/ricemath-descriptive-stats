@@ -59,7 +59,7 @@ use crate::types::{Alternative, TestResult};
 /// ```
 ///
 /// # See also
-/// [`crate::pearson`]; reading: [background](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient).
+/// [`crate::pearson()`]; reading: [Pearson correlation coefficient](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient).
 ///
 pub fn pearson_test<T: Float>(
     x: &[T],
@@ -90,7 +90,7 @@ pub fn pearson_test<T: Float>(
 /// ```
 ///
 /// # See also
-/// [`crate::spearman`]; reading: [background](https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient).
+/// [`crate::spearman()`]; reading: [Spearman's rank correlation coefficient](https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient).
 ///
 pub fn spearman_test<T: Float>(
     x: &[T],
@@ -183,7 +183,7 @@ fn beta_lower(a: f64, b: f64, x: f64) -> Result<f64, Error> {
 /// ```
 ///
 /// # See also
-/// [`crate::pearson_test`]; reading: [background](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient).
+/// [`crate::pearson_test()`]; reading: [Pearson correlation coefficient](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient).
 ///
 pub fn pearson<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     let n = check_pair(x, y)?;
@@ -256,7 +256,7 @@ fn bounded<T: Float>(r: T) -> Result<T, Error> {
 /// ```
 ///
 /// # See also
-/// [`crate::spearman_test`]; reading: [background](https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient).
+/// [`crate::spearman_test()`]; reading: [Spearman's rank correlation coefficient](https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient).
 ///
 pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_pair(x, y)?;
@@ -298,7 +298,7 @@ pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Erro
 /// ```
 ///
 /// # See also
-/// [`crate::kendall_tau_b_merge`]; reading: [background](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient).
+/// [`crate::kendall_tau_b_merge()`]; reading: [Kendall rank correlation coefficient](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient).
 ///
 pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     check_pair(x, y)?;
@@ -355,7 +355,7 @@ pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
 /// ```
 ///
 /// # See also
-/// [`crate::kendall_tau_b`]; reading: [background](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient).
+/// [`crate::kendall_tau_b()`]; reading: [Kendall rank correlation coefficient](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient).
 ///
 pub fn kendall_tau_b_merge<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_pair(x, y)?;

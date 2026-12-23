@@ -36,7 +36,7 @@ use crate::types::TieMethod;
 /// ```
 ///
 /// # See also
-/// [`crate::quantile_sorted`]; reading: [background](https://en.wikipedia.org/wiki/Sorting_algorithm).
+/// [`crate::quantile_sorted()`]; reading: [Sorting algorithm](https://en.wikipedia.org/wiki/Sorting_algorithm).
 ///
 pub fn sort_values<T: Float>(data: &mut [T]) -> Result<(), Error> {
     check_data("data", data, 0)?;
@@ -66,7 +66,7 @@ pub fn sort_values<T: Float>(data: &mut [T]) -> Result<(), Error> {
 /// ```
 ///
 /// # See also
-/// [`crate::quantile`]; reading: [background](https://en.wikipedia.org/wiki/Median).
+/// [`crate::quantile()`]; reading: [Median](https://en.wikipedia.org/wiki/Median).
 ///
 pub fn median<T: Float>(data: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 1)?;
@@ -109,7 +109,7 @@ pub fn median<T: Float>(data: &mut [T]) -> Result<T, Error> {
 /// ```
 ///
 /// # See also
-/// [`crate::spearman`]; reading: [background](https://en.wikipedia.org/wiki/Ranking).
+/// [`crate::spearman()`]; reading: [Ranking](https://en.wikipedia.org/wiki/Ranking).
 ///
 pub fn rank<T: Float>(
     data: &[T],

@@ -19,7 +19,7 @@ use crate::types::Bias;
 /// ```
 ///
 /// # See also
-/// [`crate::median`]; reading: [background](https://en.wikipedia.org/wiki/Arithmetic_mean).
+/// [`crate::median()`]; reading: [Arithmetic mean](https://en.wikipedia.org/wiki/Arithmetic_mean).
 ///
 pub fn mean<T: Float>(data: &[T]) -> Result<T, Error> {
     let n = check_data("data", data, 1)?;
@@ -59,7 +59,7 @@ fn constant<T: Float>(data: &[T]) -> bool {
 /// ```
 ///
 /// # See also
-/// [`crate::mean`]; reading: [background](https://en.wikipedia.org/wiki/Variance).
+/// [`crate::mean()`]; reading: [Variance](https://en.wikipedia.org/wiki/Variance).
 ///
 pub fn variance<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
     let n = check_data("data", data, if bias == Bias::Corrected { 2 } else { 1 })?;
@@ -114,7 +114,7 @@ fn scaled_moments<T: Float>(data: &[T], n: T) -> Result<(T, T, T), Error> {
 /// ```
 ///
 /// # See also
-/// [`crate::kurtosis`]; reading: [background](https://en.wikipedia.org/wiki/Skewness).
+/// [`crate::kurtosis()`]; reading: [Skewness](https://en.wikipedia.org/wiki/Skewness).
 ///
 pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
     let n = check_data("data", data, if bias == Bias::Corrected { 3 } else { 1 })?;
@@ -142,7 +142,7 @@ pub fn skewness<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
 /// ```
 ///
 /// # See also
-/// [`crate::skewness`]; reading: [background](https://en.wikipedia.org/wiki/Kurtosis).
+/// [`crate::skewness()`]; reading: [Kurtosis](https://en.wikipedia.org/wiki/Kurtosis).
 ///
 pub fn kurtosis<T: Float>(data: &[T], bias: Bias) -> Result<T, Error> {
     let n = check_data("data", data, if bias == Bias::Corrected { 4 } else { 1 })?;
@@ -202,7 +202,7 @@ fn weighted_center<T: Float>(data: &[T], weights: &[T], total: T) -> T {
 /// ```
 ///
 /// # See also
-/// [`crate::weighted_variance`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+/// [`crate::weighted_variance()`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
 ///
 pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
@@ -223,7 +223,7 @@ pub fn weighted_mean<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
 /// ```
 ///
 /// # See also
-/// [`crate::weighted_mean`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+/// [`crate::weighted_mean()`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
 ///
 pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
@@ -255,7 +255,7 @@ pub fn weighted_variance<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error
 /// ```
 ///
 /// # See also
-/// [`crate::weighted_variance_reliability`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+/// [`crate::weighted_variance_reliability()`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
 ///
 pub fn weighted_variance_frequency<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
@@ -278,7 +278,7 @@ pub fn weighted_variance_frequency<T: Float>(data: &[T], weights: &[T]) -> Resul
 /// ```
 ///
 /// # See also
-/// [`crate::weighted_variance_frequency`]; reading: [background](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+/// [`crate::weighted_variance_frequency()`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
 ///
 pub fn weighted_variance_reliability<T: Float>(data: &[T], weights: &[T]) -> Result<T, Error> {
     let total = weight_sum(data, weights)?;
