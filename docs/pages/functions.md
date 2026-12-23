@@ -5,16 +5,17 @@
 ## In plain words
 
 Numbers from the real world are messy. This library helps you make sense of them.
+
 It finds a typical value. It shows how far the values spread. It checks whether two things move together.
 You give it your numbers. It gives back one answer, or tells you why it cannot.
 Terms such as <abbr title="the middle value of a sorted list">median</abbr> and <abbr title="a value far from most of the other values">outlier</abbr> are explained in Words to know below.
 
 ### What you can do with it
 
-- Find a typical wait or price with [`mean`](#mean) or [`median`](#median).
-- Put values in order and give each a position with [`sort_values`](#sort_values) and [`rank`](#rank).
-- Find the value below which a chosen share of your data falls with [`quantile`](#quantile).
-- Measure how spread out values are with [`variance`](#variance) or [`mad`](#mad).
+- Find a typical wait or price with [<abbr title="the sum of values divided by their count">mean</abbr>](#mean) or [`median`](#median).
+- Put values in order and give each a position with [`sort_values`](#sort_values) and [<abbr title="a value’s position when the data are put in increasing order">rank</abbr>](#rank).
+- Find the value below which a chosen share of your data falls with [<abbr title="a value at a chosen fraction of the sorted data">quantile</abbr>](#quantile).
+- Measure how spread out values are with [<abbr title="a measure of spread in the square of the data unit">variance</abbr>](#variance) or [`mad`](#mad).
 - Ignore a few extreme values with [`trimmed_mean`](#trimmed_mean).
 - Ask whether two groups differ with [`mann_whitney`](#mann_whitney).
 - Ask whether two measurements rise together with [`pearson`](#pearson) or [`spearman`](#spearman).
@@ -31,11 +32,11 @@ Terms such as <abbr title="the middle value of a sorted list">median</abbr> and 
 
 - Order and ranks: [Ranking](https://en.wikipedia.org/wiki/Ranking) puts values in sequence.
 - Quantiles: a [quantile](https://en.wikipedia.org/wiki/Quantile) marks a value at a chosen fraction of the data.
-- Means and moments: the [mean](https://en.wikipedia.org/wiki/Mean) and [moments](https://en.wikipedia.org/wiki/Moment_(mathematics)) summarise the centre and shape.
-- Robust summaries: [robust statistics](https://en.wikipedia.org/wiki/Robust_statistics) resist a few extreme values.
+- Means and shape: [<abbr title="summaries based on powers of distances from the mean">moments</abbr>](https://en.wikipedia.org/wiki/Moment_(mathematics)) summarise the centre and shape.
+- <abbr title="less sensitive to a few outliers">Robust</abbr> summaries: [robust statistics](https://en.wikipedia.org/wiki/Robust_statistics) resist a few extreme values.
 - Group comparison: the [Mann-Whitney U test](https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test) compares two groups.
 - Counts and odds: [Fisher's exact test](https://en.wikipedia.org/wiki/Fisher%27s_exact_test) tests a table of counts.
-- Association: [correlation](https://en.wikipedia.org/wiki/Correlation) measures how two things vary together.
+- Association: [<abbr title="a measure of how two measurements vary together">correlation</abbr>](https://en.wikipedia.org/wiki/Correlation) measures how two things vary together.
 
 ### Worked example
 
@@ -46,9 +47,9 @@ One late delivery of 9 days pulls the mean up but leaves the median at 4.
 ## Words to know
 
 - **[Sample](https://en.wikipedia.org/wiki/Sample_(statistics)):** a set of measured or observed values.
-- **Unit:** the measure attached to a value, such as seconds or metres.
-- **Slice:** a view of a sequence of values stored by your program.
-- **[Finite](https://en.wikipedia.org/wiki/Finite_set):** a number that is neither infinity nor NaN, the marker for an undefined number.
+- **[Unit](https://en.wikipedia.org/wiki/Unit_of_measurement):** the measure attached to a value, such as seconds or metres.
+- **[Slice](https://en.wikipedia.org/wiki/Array_slicing):** a view of a sequence of values stored by your program.
+- **[Finite](https://en.wikipedia.org/wiki/IEEE_754):** a number that is neither infinity nor NaN, the marker for an undefined number.
 - **[Float](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** a number stored with limited precision, using Rust's `f32` or `f64` type.
 - **[Precision](https://en.wikipedia.org/wiki/Floating-point_arithmetic):** the amount of detail a stored number can keep.
 - **[Mean](https://en.wikipedia.org/wiki/Mean):** the sum of values divided by their count.
@@ -62,7 +63,7 @@ One late delivery of 9 days pulls the mean up but leaves the median at 4.
 - **[Weight](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean):** a number that sets how much an observation contributes.
 - **[Variance](https://en.wikipedia.org/wiki/Variance):** a measure of spread in the square of the data unit.
 - **[Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation):** the square root of variance, in the data unit.
-- **Bias correction:** an adjustment for estimating a population from a sample.
+- **[Bias correction](https://en.wikipedia.org/wiki/Bias_of_an_estimator):** an adjustment for estimating a population from a sample.
 - **[Moment](https://en.wikipedia.org/wiki/Moment_(mathematics)):** a summary based on powers of distances from the mean.
 - **[Skewness](https://en.wikipedia.org/wiki/Skewness):** a measure of how uneven the two sides of a distribution are.
 - **[Excess kurtosis](https://en.wikipedia.org/wiki/Kurtosis):** a measure of tail weight relative to a normal distribution.
@@ -70,24 +71,24 @@ One late delivery of 9 days pulls the mean up but leaves the median at 4.
 - **[Normal distribution](https://en.wikipedia.org/wiki/Normal_distribution):** the symmetric bell-shaped distribution used by some methods.
 - **[Outlier](https://en.wikipedia.org/wiki/Outlier):** a value far from most of the other values.
 - **[Robust](https://en.wikipedia.org/wiki/Robust_statistics):** less sensitive to a few outliers.
-- **Location:** a typical value of a sample.
-- **Scale:** a measure of how far values spread.
+- **[Location](https://en.wikipedia.org/wiki/Location_parameter):** a typical value of a sample.
+- **[Scale](https://en.wikipedia.org/wiki/Statistical_dispersion):** a measure of how far values spread.
 - **[Correlation](https://en.wikipedia.org/wiki/Correlation):** a measure of how two measurements vary together.
-- **Coefficient:** the number that describes the strength and direction of a relation.
+- **[Coefficient](https://en.wikipedia.org/wiki/Correlation_coefficient):** the number that describes the strength and direction of a relation.
 - **[Statistic](https://en.wikipedia.org/wiki/Statistic):** a number calculated from observations for a test.
 - **[Null assumption](https://en.wikipedia.org/wiki/Null_hypothesis):** the no-change or no-association assumption used by a test.
 - **[P-value](https://en.wikipedia.org/wiki/P-value):** the probability, under the null assumption, of results at least as extreme as those observed.
-- **Alternative:** the direction of difference or association that a test checks.
+- **[Alternative](https://en.wikipedia.org/wiki/Alternative_hypothesis):** the direction of difference or association that a test checks.
 - **[Exact test](https://en.wikipedia.org/wiki/Exact_test):** a test that counts possible results under the null assumption.
-- **Approximation:** a calculation that replaces a more detailed probability model.
+- **[Approximation](https://en.wikipedia.org/wiki/Approximation):** a calculation that replaces a more detailed probability model.
 - **[Continuity correction](https://en.wikipedia.org/wiki/Continuity_correction):** a half-step adjustment when a smooth model represents discrete ranks.
 - **[Odds](https://en.wikipedia.org/wiki/Odds):** the chance of an event divided by the chance of its absence.
 - **[Odds ratio](https://en.wikipedia.org/wiki/Odds_ratio):** the odds in one group divided by the odds in another group.
-- **Margin:** a row or column total of a table.
-- **Conditional:** calculated with the table margins held fixed.
+- **[Margin](https://en.wikipedia.org/wiki/Contingency_table):** a row or column total of a table.
+- **[Conditional](https://en.wikipedia.org/wiki/Conditional_probability):** calculated with the table margins held fixed.
 - **[Confidence interval](https://en.wikipedia.org/wiki/Confidence_interval):** bounds made by a method that covers the true value at the stated rate in repeated use.
-- **Scratch:** caller-owned space that a function can overwrite while it works.
-- **[Overflow](https://en.wikipedia.org/wiki/Integer_overflow):** a number or storage size that is too large for its type.
+- **[Scratch](https://en.wikipedia.org/wiki/Scratch_space):** caller-owned space that a function can overwrite while it works.
+- **[Overflow](https://en.wikipedia.org/wiki/Arithmetic_overflow):** a number or storage size that is too large for its type.
 - **[Population](https://en.wikipedia.org/wiki/Statistical_population):** the larger set of values that a sample is used to describe.
 - **[Student-t distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution):** a symmetric probability model used here to test correlation coefficients.
 - **[Degrees of freedom](https://en.wikipedia.org/wiki/Degrees_of_freedom_(statistics)):** the independent information count used to choose a test distribution.
@@ -99,14 +100,15 @@ One late delivery of 9 days pulls the mean up but leaves the median at 4.
 
 ![Flow from data through checks to summaries, comparisons and tests](../images/function-flow.svg)
 
-- Start with the common input rules: finite values and enough of them.
+- Start with the common input rules: finite values and enough of them. Choose the question you want to answer before choosing a function.
 - Order and ranks: `sort_values` and `median` sort the data in place. `rank` leaves the data unchanged and fills `order` and `out`.
-- Quantiles: use `quantile` on unsorted data. Use `quantile_sorted` when the data are already sorted. Use the weighted forms when each value has a weight.
+- Quantiles: use `quantile` on unsorted data. For several fractions, call `sort_values` once, then pass the sorted slice to `quantile_sorted` for each fraction. Use the weighted forms when each value has a weight.
 - Means and moments: `mean`, `variance`, `skewness` and `kurtosis` describe the centre, spread and shape.
 - Choose a robust form when outliers worry you: `trimmed_mean`, `winsorized_mean` or `hodges_lehmann` for the centre, and `mad`, `sn` or `qn` for spread.
-- Compare groups: `mann_whitney` for two separate groups and `wilcoxon` for paired changes.
+- Compare groups: `mann_whitney` for two separate groups and `wilcoxon` for paired changes. These take observations or differences and do not need summary results. They calculate ranks internally. Choose the exact method for eligible data without ties; otherwise choose the normal approximation with tie adjustment.
 - Tables of counts: `fisher_exact` gives a p-value. `fisher_conditional_odds_ratio` and `fisher_odds_ratio_interval` describe the effect size.
-- Association: `pearson` for straight-line links, `spearman` and `kendall_tau_b` for rank links. `pearson_test` and `spearman_test` turn a coefficient into a p-value.
+- Association: `pearson` for straight-line links, `spearman` and `kendall_tau_b` for rank links. `pearson_test` and `spearman_test` take the original paired measurements and return both a coefficient and a p-value. They do not take a precomputed coefficient. Spearman functions calculate ranks internally, so pass measurements rather than the output of `rank`.
+- Result flows: summaries describe your data; group tests and table tests take the original observations or counts. There is no required pipeline through all groups. A positive `variance` can feed `sqrt` to express spread in the original unit.
 - Quantile rules: `from_number` and `number` convert between a rule and its number; pass the rule to the quantile functions.
 
 ![Mean and median of five delivery times; the late value pulls the mean up](../images/mean-median.svg)
