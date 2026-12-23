@@ -14,3 +14,4 @@ The cache-adjusted gate is rerunning unchanged checks. Documentation and SVG fix
 Writable tool caches resolved the staticcheck failure. The gate has passed Go lint and reached race-detector tests after all Rust, SIMD, no_std and documentation checks.
 Go lint, race tests and cross-builds passed. The launcher Git wrapper corrupts binary archive stdout, blocking the standalone Go check; use system Git for that read-only archive command. System Git also confirms all text below the overview is byte-identical to retained baseline 41279cc7.
 The third gate run uses writable caches and system Git only for binary archive output. Its Rust, lint and SIMD stages are passing again; all acceptance tests remain intact and no source or gate file was changed.
+System Git resolved the standalone Go archive check. The full gate has passed Ada and C library checks and is running Java validation; the remaining content follow-up is offline Wikipedia metadata verification.
