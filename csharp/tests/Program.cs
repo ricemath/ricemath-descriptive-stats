@@ -177,7 +177,7 @@ internal static class Program
             && e.Message.Contains(e.Reason, StringComparison.Ordinal) && e.Index is null, "input detail");
         var empty = Assert<StatsException>(() => Stats.Mean(ReadOnlySpan<double>.Empty));
         Require(empty.Field == "data", "empty input detail");
-        var buffer = Assert<StatsException>(() => Stats.Rank(new double[] { 2, 1 }, 0, [], new double[2]));
+        var buffer = Assert<StatsException>(() => Stats.Rank(new double[] { 2, 1 }, 0, Array.Empty<nuint>(), new double[2]));
         Require(buffer.Field == "order", "buffer detail");
         Assert<ArgumentException>(() => Stats.FisherExact(new ulong[] { 1, 2 }, 0));
         double[] data = [3, 1, 2];
