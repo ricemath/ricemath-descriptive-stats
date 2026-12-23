@@ -1,0 +1,196 @@
+name: Maven jar
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LIB_CAPI_PACKAGE: ricemath-descriptive-stats-capi
+  LIB_CAPI_FILE: ricemath_descriptive_stats_capi
+  CARGO_BUILD_JOBS: '2'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+  CARGO_TERM_COLOR: never
+
+concurrency:
+  group: maven-${{ github.ref }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            shared: libricemath_descriptive_stats_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            shared: libricemath_descriptive_stats_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            shared: libricemath_descriptive_stats_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            shared: libricemath_descriptive_stats_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            shared: ricemath_descriptive_stats_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "$TARGET"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
+      - name: Stage the library under its platform name
+        run: |
+          mkdir -p "stage/${{ matrix.platform }}"
+          cp "target/$TARGET/release/${{ matrix.shared }}" "stage/${{ matrix.platform }}/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lib-${{ matrix.platform }}
+          path: stage/${{ matrix.platform }}/*
+          if-no-files-found: error
+
+  jar:
+    needs: build
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: lib-*
+          path: libs
+      - name: Compile, check the pom and pack one jar with every platform
+        run: |
+          # The runner JDK 25 compiles for release 22.
+          export JAVA_HOME="${JAVA_HOME_25_X64:?JDK 25 is missing on the runner}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          mkdir -p target/java/classes dist
+          javac --release 22 -Xlint:all -Werror -parameters -d target/java/classes $(find java/src -name '*.java' | sort)
+          java -cp target/java/classes com.ricemath.descriptivestats.PomCheck java/pom.xml Cargo.toml
+          pairs=()
+          for dir in libs/lib-*; do
+            platform="${dir#libs/lib-}"
+            pairs+=("$platform=$(ls "$dir"/*)")
+          done
+          test "${#pairs[@]}" -eq 5
+          bash java/build-jar.sh dist/ricemath-replay.jar target/java/classes "${pairs[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: replay-jar
+          path: dist/ricemath-replay.jar
+          if-no-files-found: error
+
+  test:
+    needs: jar
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            java_home: JAVA_HOME_25_X64
+          - os: ubuntu-24.04-arm
+            java_home: JAVA_HOME_25_arm64
+          - os: macos-15-intel
+            java_home: JAVA_HOME_25_X64
+          - os: macos-15
+            java_home: JAVA_HOME_25_arm64
+          - os: windows-2025
+            java_home: JAVA_HOME_25_X64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: replay-jar
+          path: dist
+      - name: Run the Java replay from the jar, with no library property and no library path
+        run: |
+          java_home="${{ matrix.java_home }}"
+          export JAVA_HOME="${!java_home:?JDK 25 is missing on the runner}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          unset RICEMATH_DESCRIPTIVE_STATS_LIB
+          java --enable-native-access=ALL-UNNAMED -cp dist/ricemath-replay.jar com.ricemath.descriptivestats.LoaderTest
+          java --enable-native-access=ALL-UNNAMED -cp dist/ricemath-replay.jar com.ricemath.descriptivestats.BindingTest
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: maven-central
+    defaults:
+      run:
+        shell: bash
+    env:
+      MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+      MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the secrets and the tag
+        run: |
+          for name in MAVEN_CENTRAL_USERNAME MAVEN_CENTRAL_PASSWORD MAVEN_GPG_PRIVATE_KEY MAVEN_GPG_PASSPHRASE; do
+            if [ -z "${!name}" ]; then
+              echo "ERROR: the secret $name is not set in the environment maven-central. Nothing is published." >&2
+              exit 1
+            fi
+          done
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          test "${GITHUB_REF_NAME#v}" = "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Stop when this version is already on Maven Central
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://repo1.maven.org/maven2/com/ricemath/ricemath-descriptive-stats/$VERSION/ricemath-descriptive-stats-$VERSION.pom" || true)
+          if [ "$code" = 200 ]; then
+            echo "Version $VERSION is already on Maven Central. Nothing to do."
+            echo "SKIP=true" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.SKIP != 'true'
+        with:
+          pattern: lib-*
+          path: libs
+      - name: Build, sign and publish
+        if: env.SKIP != 'true'
+        run: |
+          export JAVA_HOME="${JAVA_HOME_25_X64:?JDK 25 is missing on the runner}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          for dir in libs/lib-*; do
+            platform="${dir#libs/lib-}"
+            mkdir -p "java/src/main/resources/native/$platform"
+            cp "$dir"/* "java/src/main/resources/native/$platform/"
+          done
+          echo "$MAVEN_GPG_PRIVATE_KEY" | gpg --batch --import
+          mkdir -p "$HOME/.m2"
+          printf '<settings><servers><server><id>central</id><username>%s</username><password>%s</password></server></servers></settings>\n' \
+            "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" > "$HOME/.m2/settings.xml"
+          mvn -B -f java/pom.xml -Prelease -Dgpg.passphrase="$MAVEN_GPG_PASSPHRASE" deploy

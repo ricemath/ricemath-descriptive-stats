@@ -23,10 +23,14 @@ final class Native {
     static final ValueLayout.OfFloat F = ValueLayout.JAVA_FLOAT;
     static final MemoryLayout P = ValueLayout.ADDRESS;
     static final MemoryLayout SIZE = Linker.nativeLinker().canonicalLayouts().get("size_t");
-    private static final SymbolLookup LIB = load();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
 
     private Native() { }
+
+    // Platform helpers can run before a library is available; load on the first native call.
+    private static final class Library {
+        private static final SymbolLookup LOOKUP = load();
+    }
 
     // FFM native access is intentional; the descriptors follow the repository C header.
     @SuppressWarnings("restricted")
@@ -40,31 +44,57 @@ final class Native {
             try { return SymbolLookup.libraryLookup(Path.of(candidate), Arena.global()); }
             catch (IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
         }
-        // A jar can supply /native/<mapped filename>; packaging adds that resource.
-        try (InputStream input = Native.class.getResourceAsStream("/native/" + file)) {
-            if (input != null) {
-                Path extracted = Files.createTempFile("ricemath-stats-", "-" + file);
-                extracted.toFile().deleteOnExit();
-                Files.copy(input, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                return SymbolLookup.libraryLookup(extracted, Arena.global());
-            }
+        String platform = platform(System.getProperty("os.name"), System.getProperty("os.arch"));
+        try {
+            SymbolLookup bundled = bundled(platform, file);
+            if (bundled != null) { return bundled; }
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) { failures.add(e); }
         try {
             System.loadLibrary("ricemath_descriptive_stats_capi");
             return SymbolLookup.loaderLookup();
         } catch (UnsatisfiedLinkError e) { failures.add(e); }
-        UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + file
-            + "; set -Dricemath.descriptive-stats.lib=/path/to/" + file
-            + " or RICEMATH_DESCRIPTIVE_STATS_LIB");
+        UnsatisfiedLinkError error = new UnsatisfiedLinkError(missingMessage(platform, file));
         failures.forEach(error::addSuppressed);
         throw error;
+    }
+
+    /** Platform name used in the jar folder, for example linux-x86_64. */
+    static String platform(String osName, String osArch) {
+        String name = osName == null ? "" : osName.toLowerCase(java.util.Locale.ROOT);
+        String os = name.contains("win") ? "windows" : name.contains("mac") || name.contains("darwin")
+            ? "macos" : name.contains("linux") ? "linux" : name.replace(' ', '_');
+        String machine = osArch == null ? "" : osArch.toLowerCase(java.util.Locale.ROOT);
+        String arch = machine.equals("amd64") || machine.equals("x86_64") ? "x86_64"
+            : machine.equals("arm64") || machine.equals("aarch64") ? "aarch64" : machine;
+        return os + "-" + arch;
+    }
+
+    /** Error text for a platform that the jar does not hold. */
+    static String missingMessage(String platform, String file) {
+        return "This jar holds no native library for platform " + platform + " (native/" + platform + "/"
+            + file + "); set -Dricemath.descriptive-stats.lib=/path/to/" + file
+            + " or RICEMATH_DESCRIPTIVE_STATS_LIB";
+    }
+
+    // Read native/<platform>/<file> from the jar into a private temporary folder, load it, remove it at exit.
+    @SuppressWarnings("restricted")
+    private static SymbolLookup bundled(String platform, String file) throws IOException {
+        try (InputStream input = Native.class.getResourceAsStream("/native/" + platform + "/" + file)) {
+            if (input == null) { return null; }
+            Path folder = Files.createTempDirectory("ricemath-stats-");
+            folder.toFile().deleteOnExit();
+            Path extracted = folder.resolve(file);
+            extracted.toFile().deleteOnExit();
+            Files.copy(input, extracted);
+            return SymbolLookup.libraryLookup(extracted, Arena.global());
+        }
     }
 
     // FFM native access is intentional; the descriptors follow the repository C header.
     @SuppressWarnings("restricted")
     static Object invoke(String name, MemoryLayout result, MemoryLayout[] params, Object... args) {
         MethodHandle handle = HANDLES.computeIfAbsent(name, key -> Linker.nativeLinker()
-            .downcallHandle(LIB.find(key).orElseThrow(() -> new UnsatisfiedLinkError(key)),
+            .downcallHandle(Library.LOOKUP.find(key).orElseThrow(() -> new UnsatisfiedLinkError(key)),
                 FunctionDescriptor.of(result, params)));
         try { return handle.invokeWithArguments(args); }
         catch (RuntimeException | Error e) { throw e; }

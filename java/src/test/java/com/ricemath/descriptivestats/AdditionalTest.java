@@ -108,7 +108,7 @@ public final class AdditionalTest {
                 java.nio.file.Files.copy(file, output);
                 output.closeEntry();
             }
-            output.putNextEntry(new java.util.jar.JarEntry("native/" + System.mapLibraryName("ricemath_descriptive_stats_capi")));
+            output.putNextEntry(new java.util.jar.JarEntry("native/" + Native.platform(System.getProperty("os.name"), System.getProperty("os.arch")) + "/" + System.mapLibraryName("ricemath_descriptive_stats_capi")));
             java.nio.file.Files.copy(Path.of(library), output);
             output.closeEntry();
         }
@@ -128,9 +128,11 @@ public final class AdditionalTest {
             .inheritIO().start();
         require(compiler.waitFor() == 0, "User example compile");
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
-        Process process = new ProcessBuilder(java, "--enable-native-access=ALL-UNNAMED",
-            "-Dricemath.descriptive-stats.lib=" + System.getProperty("ricemath.descriptive-stats.lib"),
-            "-cp", System.getProperty("java.class.path"), "Example").redirectErrorStream(true).start();
+        List<String> command = new ArrayList<>(List.of(java, "--enable-native-access=ALL-UNNAMED"));
+        String library = System.getProperty("ricemath.descriptive-stats.lib");
+        if (library != null) { command.add("-Dricemath.descriptive-stats.lib=" + library); }
+        command.addAll(List.of("-cp", System.getProperty("java.class.path"), "Example"));
+        Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
         String actual = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         require(process.waitFor() == 0 && actual.replace("\r\n", "\n").equals(expected),
             "User example output: " + actual);
@@ -144,6 +146,11 @@ public final class AdditionalTest {
         comparisons();
         userExample();
         String library = System.getProperty("ricemath.descriptive-stats.lib");
+        if (library == null) {
+            probe(null, null, true);
+            System.out.println("Bundled jar loader: ok");
+            return;
+        }
         packagedLoader(library);
         probe(library, "/invalid-env-library", true);
         probe(null, library, true);

@@ -9,6 +9,29 @@ The package is `com.ricemath.descriptivestats`.
 ## Install
 
 Use JDK 22 or later. No Java dependency is needed.
+
+### From Maven Central
+
+The jar holds the C library for each platform, so you install nothing else.
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-descriptive-stats</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+```groovy
+implementation 'com.ricemath:ricemath-descriptive-stats:0.1.2'
+```
+
+Platforms in the jar: linux-x86_64, linux-aarch64, macos-x86_64, macos-aarch64 and windows-x86_64.
+On another platform the loader throws an error that names the platform and the property
+`ricemath.descriptive-stats.lib`.
+
+### From the sources
+
 Get the [Java sources](https://github.com/ricemath/ricemath-descriptive-stats/tree/main/java)
 and the C library for your platform. Build the C library with
 `cargo build --release -p ricemath-descriptive-stats-capi` if you use a source checkout.
@@ -24,7 +47,7 @@ The native file is `libricemath_descriptive_stats_capi.so` on Linux,
 `ricemath_descriptive_stats_capi.dll` on Windows.
 Set `-Dricemath.descriptive-stats.lib=/absolute/path/to/file` when you run Java.
 The loader tries that property, `RICEMATH_DESCRIPTIVE_STATS_LIB`, a jar resource at
-`/native/<native filename>`, then the system library path, in that order.
+`/native/<os>-<arch>/<native filename>` (copied to a private temporary folder and removed at exit), then the system library path, in that order.
 Use `--enable-native-access=ALL-UNNAMED` when running on the class path.
 
 ## Complete example
