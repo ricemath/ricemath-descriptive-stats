@@ -36,7 +36,12 @@ fn approachable_library_overview() {
             .count()
             >= 6
     );
-    assert!(open.contains("](#mean)") && text.contains("\n### mean"));
+    let first = open.trim().split("\n\n").next().unwrap();
+    assert!((1..=2).contains(&first.matches('.').count()));
+    for link in open.split("](#").skip(1) {
+        let anchor = link.split(')').next().unwrap();
+        assert!(text.contains(&format!("\n### {anchor}\n")), "{anchor}");
+    }
 }
 
 #[test]
@@ -54,6 +59,10 @@ fn explained_terminology() {
     let text = page();
     let open = section(&text, "\n## In plain words");
     assert!(open.contains("<abbr title=\"the middle value of a sorted list\">median</abbr>"));
+    for term in ["mean", "rank", "quantile", "variance", "Robust", "moments", "correlation"] {
+        let end = format!("\">{term}</abbr>");
+        assert!(open.contains(&end), "first-use hover: {term}");
+    }
     let gl = section(&text, "\n## Words to know");
     for t in [
         "Mean",
@@ -77,7 +86,16 @@ fn function_group_map() {
     let f = text.find("\n## How the parts fit together").unwrap();
     let c = text.find("\n## Common input rules").unwrap();
     assert!(w < f && f < c);
+    assert_eq!(text[w + 1..].find("\n## ").unwrap() + w + 1, f);
     let fit = &text[f..c];
+    for flow in [
+        "pass the sorted slice to `quantile_sorted`",
+        "take the original paired measurements",
+        "do not take a precomputed coefficient",
+        "do not need summary results",
+    ] {
+        assert!(fit.contains(flow), "{flow}");
+    }
     for name in [
         "rank",
         "quantile_sorted",
@@ -121,6 +139,14 @@ fn safe_embedded_drawings() {
             "url(",
         ] {
             assert!(!s.contains(bad), "{path}: {bad}");
+        }
+        for tag in s.split('<').skip(1) {
+            for attribute in tag.split('>').next().unwrap().split_whitespace() {
+                assert!(
+                    !(attribute.to_ascii_lowercase().starts_with("on") && attribute.contains('=')),
+                    "{path}: event attribute {attribute}"
+                );
+            }
         }
         let name = path.rsplit('/').next().unwrap();
         let at = text.find(&format!("](../images/{name})")).expect("link");
