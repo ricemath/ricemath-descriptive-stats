@@ -24,7 +24,8 @@ def prototypes() -> Iterator[tuple[str, list[tuple[str, str]], str]]:
         for arg in args.split(", "):
             m = re.fullmatch(r"(.+?)(\w+)", arg)
             if m is None:
-                raise ValueError(f"Unsupported C argument: {arg}")
+                message = f"Unsupported C argument: {arg}"
+                raise ValueError(message)
             params.append((m[1].strip(), m[2]))
         yield name, params, doc
 
@@ -46,7 +47,8 @@ def result_records() -> list[str]:
                              ("IntervalF32", ["lower", "upper"], "float")):
         lines += ["    /** Immutable native result."]
         lines += [f"     * @param {f} {f} component" for f in fields]
-        lines += ["     */", f'    public record {name}({", ".join(typ + " " + f for f in fields)}) {{ }}']
+        components = ", ".join(typ + " " + f for f in fields)
+        lines += ["     */", f"    public record {name}({components}) {{ }}"]
     return lines
 
 
@@ -55,11 +57,17 @@ def method_docs(doc: str, result: str, method: str, inputs: list[tuple[str, str]
     lines = []
     lines += [f"    /** {doc}"]
     for t, n in inputs:
-        lines += [f'     * @param {n} {"caller array; mutable native buffers are copied back on success" if "*" in t else "option code or value, as described in the user page"}']
+        text = (
+            "caller array; mutable native buffers are copied back on success"
+            if "*" in t
+            else "option code or value, as described in the user page"
+        )
+        lines += [f"     * @param {n} {text}"]
     if result != "void":
         lines += [f"     * @return {doc}"]
+    params = ", ".join(java_type(t) + " " + n for t, n in inputs)
     lines += ["     * @throws StatsException if the native library rejects the call", "     */",
-              f'    public static {result} {method}({", ".join(java_type(t) + " " + n for t, n in inputs)}) {{',
+              f"    public static {result} {method}({params}) {{",
               "        try (Call c = new Call()) {"]
     return lines
 
@@ -70,8 +78,14 @@ def buffer_lines(inputs: list[tuple[str, str]], result: str) -> list[str]:
     for t, n in inputs:
         if "*" in t:
             if n == "table":
-                lines += ['            if (table.length != 4) { throw new IllegalArgumentException("table must have four counts"); }']
-            expression = f"c.indices({n}, data.length)" if "size_t" in t else f'c.buffer({n}, {str(not t.startswith("const")).lower()})'
+                lines += [
+                    "            if (table.length != 4) { throw new IllegalArgumentException("
+                    '"table must have four counts"); }'
+                ]
+            writable = str(not t.startswith("const")).lower()
+            expression = (
+                f"c.indices({n}, data.length)" if "size_t" in t else f"c.buffer({n}, {writable})"
+            )
             lines += [f"            MemorySegment {n}Buffer = {expression};"]
     if result != "void":
         lines += ["            MemorySegment outBuffer = c.arena.allocate(16, 8);"]
@@ -94,7 +108,7 @@ def call_lines(name: str, params: list[tuple[str, str]]) -> list[str]:
     return lines
 
 
-def return_lines(result: str, f32: bool) -> list[str]:
+def return_lines(result: str, *, f32: bool) -> list[str]:
     """Read a scalar or result record before the call arena closes."""
     lines = []
     if result != "void":
@@ -102,7 +116,10 @@ def return_lines(result: str, f32: bool) -> list[str]:
         if result in ("double", "float"):
             expression = f"outBuffer.get({layout}, 0)"
         else:
-            expression = f"new {result}(outBuffer.get({layout}, 0), outBuffer.get({layout}, {4 if f32 else 8}))"
+            offset = 4 if f32 else 8
+            expression = (
+                f"new {result}(outBuffer.get({layout}, 0), outBuffer.get({layout}, {offset}))"
+            )
         lines += ["            return " + expression + ";"]
     return lines
 
@@ -123,7 +140,7 @@ def method_lines(name: str, params: list[tuple[str, str]], doc: str) -> list[str
     lines = method_docs(doc, result, method, inputs)
     lines += buffer_lines(inputs, result)
     lines += call_lines(name, params)
-    lines += return_lines(result, f32)
+    lines += return_lines(result, f32=f32)
     lines += ["        }", "    }"]
     return lines
 
@@ -134,11 +151,13 @@ def metadata_methods() -> list[str]:
     lines += ["    /** Classify an encoded C error.", "     * @param code encoded C error",
               "     * @return its category", "     */",
               "    public static StatsException.Kind errorKind(int code) {",
-              '        return StatsException.classify((int) Native.invoke("rm_stats_error_kind", I, new MemoryLayout[] {I}, code));', "    }",
+              '        return StatsException.classify((int) Native.invoke('
+              '"rm_stats_error_kind", I, new MemoryLayout[] {I}, code));', "    }",
               "    /** Name an encoded C error.", "     * @param code encoded C error",
               "     * @return native category name", "     */",
               "    public static String errorKindName(int code) {",
-              '        return Native.text("rm_stats_error_kind_name", new MemoryLayout[] {I}, code);', "    }",
+              '        return Native.text("rm_stats_error_kind_name", '
+              'new MemoryLayout[] {I}, code);', "    }",
               "    /** Native library version.", "     * @return version string", "     */",
               "    public static String version() {",
               '        return Native.text("rm_stats_version", new MemoryLayout[0]);', "    }", "}"]
