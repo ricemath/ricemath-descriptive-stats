@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same replay as ../tests, but against the packed NuGet package from a local folder. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>RiceMath.DescriptiveStats.Tests</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/Program.cs" />
+    <Compile Include="../tests/Replay.g.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="RiceMath.DescriptiveStats" Version="$(RiceMathVersion)" />
+  </ItemGroup>
+</Project>

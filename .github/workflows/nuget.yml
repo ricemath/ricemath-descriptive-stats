@@ -1,0 +1,175 @@
+name: NuGet package
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LIB_CAPI_PACKAGE: ricemath-descriptive-stats-capi
+  CARGO_BUILD_JOBS: '2'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+  CARGO_TERM_COLOR: never
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            rid: linux-x64
+            shared: libricemath_descriptive_stats_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            rid: linux-arm64
+            shared: libricemath_descriptive_stats_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            rid: osx-x64
+            shared: libricemath_descriptive_stats_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            rid: osx-arm64
+            shared: libricemath_descriptive_stats_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            rid: win-x64
+            shared: ricemath_descriptive_stats_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "$TARGET"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
+      - name: Stage the library under its runtime id
+        run: |
+          mkdir -p "stage/${{ matrix.rid }}"
+          cp "target/$TARGET/release/${{ matrix.shared }}" "stage/${{ matrix.rid }}/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lib-${{ matrix.rid }}
+          path: stage/${{ matrix.rid }}
+          if-no-files-found: error
+
+  pack:
+    needs: build
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: lib-*
+          path: stage-in
+      - name: Put every platform library in one package
+        run: |
+          dotnet_major=$(dotnet --version | cut -d. -f1)
+          test "$dotnet_major" -ge 10 || { echo "ERROR: the runner needs the .NET SDK 10 or later." >&2; exit 1; }
+          mkdir -p stage dist
+          for dir in stage-in/lib-*; do
+            rid="${dir#stage-in/lib-}"
+            mkdir -p "stage/$rid/native"
+            cp "$dir"/* "stage/$rid/native/"
+          done
+          test "$(ls stage | wc -l)" -eq 5
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          dotnet pack csharp/src/RiceMath.DescriptiveStats.csproj -c Release -warnaserror -p:NativeStage="$PWD/stage" -o dist
+          test -s "dist/RiceMath.DescriptiveStats.$version.nupkg"
+          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64; do
+            unzip -l "dist/RiceMath.DescriptiveStats.$version.nupkg" | grep -q "runtimes/$rid/native/"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-package
+          path: dist/*.nupkg
+          if-no-files-found: error
+
+  test:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-package
+          path: dist
+      - name: Run the C# replay from the package, with no library variable
+        run: |
+          dotnet_major=$(dotnet --version | cut -d. -f1)
+          test "$dotnet_major" -ge 10 || { echo "ERROR: the runner needs the .NET SDK 10 or later." >&2; exit 1; }
+          unset RICEMATH_DESCRIPTIVE_STATS_LIB
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          project=csharp/package-tests/RiceMath.DescriptiveStats.PackageTests.csproj
+          dotnet restore "$project" --configfile csharp/nuget.config -p:RiceMathVersion="$version" -p:RestoreSources="$PWD/dist" -p:RestorePackagesPath="$PWD/packages"
+          dotnet build "$project" --no-restore -warnaserror -p:RiceMathVersion="$version"
+          dotnet target/csharp/bin/RiceMath.DescriptiveStats.PackageTests/Debug/net10.0/RiceMath.DescriptiveStats.PackageTests.dll
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: nuget
+    defaults:
+      run:
+        shell: bash
+    env:
+      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the secret and the tag
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "ERROR: the secret NUGET_API_KEY is not set in the environment nuget. Nothing is published." >&2
+            exit 1
+          fi
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          test "${GITHUB_REF_NAME#v}" = "$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Stop when this version is already on NuGet
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/ricemath.descriptivestats/$VERSION/ricemath.descriptivestats.nuspec" || true)
+          if [ "$code" = 200 ]; then
+            echo "Version $VERSION is already on NuGet. Nothing to do."
+            echo "SKIP=true" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: env.SKIP != 'true'
+        with:
+          name: nuget-package
+          path: dist
+      - name: Push the package
+        if: env.SKIP != 'true'
+        run: dotnet nuget push "dist/RiceMath.DescriptiveStats.$VERSION.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

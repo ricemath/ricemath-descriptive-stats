@@ -453,6 +453,50 @@ RICEMATH_DESCRIPTIVE_STATS_LIB="$PWD/target/release/libricemath_descriptive_stat
 missing_out=$(env -u RICEMATH_DESCRIPTIVE_STATS_LIB dotnet target/csharp/bin/RiceMath.DescriptiveStats.Tests/Debug/net10.0/RiceMath.DescriptiveStats.Tests.dll 2>&1 || true)
 case "$missing_out" in *RICEMATH_DESCRIPTIVE_STATS_LIB*) ;; *) fail "C#: a missing library must name the variable" ;; esac
 
+step "C#: NuGet package for this platform, metadata, and the replay run against the package"
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+test -n "$cs_version" || fail "C#: no version in Cargo.toml"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) cs_rid=linux-x64; cs_lib=libricemath_descriptive_stats_capi.so ;;
+  Linux-aarch64|Linux-arm64) cs_rid=linux-arm64; cs_lib=libricemath_descriptive_stats_capi.so ;;
+  Darwin-x86_64) cs_rid=osx-x64; cs_lib=libricemath_descriptive_stats_capi.dylib ;;
+  Darwin-arm64) cs_rid=osx-arm64; cs_lib=libricemath_descriptive_stats_capi.dylib ;;
+  *) fail "C#: this platform has no package runtime id" ;;
+esac
+rm -rf target/csharp/stage target/csharp/pkg target/csharp/packages
+mkdir -p "target/csharp/stage/$cs_rid/native" target/csharp/pkg
+cp "target/release/$cs_lib" "target/csharp/stage/$cs_rid/native/"
+dotnet pack csharp/src/RiceMath.DescriptiveStats.csproj -c Release -warnaserror -p:NativeStage="$PWD/target/csharp/stage" -o target/csharp/pkg
+cs_package="target/csharp/pkg/RiceMath.DescriptiveStats.$cs_version.nupkg"
+test -f "$cs_package" || fail "C#: the package version must equal the version of Cargo.toml ($cs_version)"
+python3 -I - "$cs_package" "$cs_version" "$cs_rid" "$cs_lib" <<'PY'
+import re, sys, zipfile
+path, version, rid, lib = sys.argv[1:5]
+z = zipfile.ZipFile(path)
+names = z.namelist()
+nuspec = z.read(next(n for n in names if n.endswith('.nuspec'))).decode()
+def one(tag):
+    m = re.search(r'<%s[^>]*>([^<]*)</%s>' % (tag, tag), nuspec)
+    return m.group(1) if m else None
+assert one('id') == 'RiceMath.DescriptiveStats', 'package id'
+assert one('version') == version, 'package version %r is not %r' % (one('version'), version)
+assert one('license') == 'MIT OR Apache-2.0', 'licence expression'
+assert one('readme') == 'README.md' and 'README.md' in names, 'readme'
+assert 'https://ricemath.com' in nuspec, 'project url'
+assert re.search(r'<repository[^>]*url="https://github.com/ricemath/', nuspec), 'repository url'
+assert 'runtimes/%s/native/%s' % (rid, lib) in names, 'native library in the package'
+assert '<dependency ' not in nuspec, 'the package has a dependency'
+assert any(n.endswith('.xml') and n.startswith('lib/') for n in names), 'XML documentation'
+PY
+dotnet restore csharp/package-tests/RiceMath.DescriptiveStats.PackageTests.csproj --configfile csharp/nuget.config -p:RiceMathVersion="$cs_version" -p:RestoreSources="$PWD/target/csharp/pkg" -p:RestorePackagesPath="$PWD/target/csharp/packages"
+dotnet build csharp/package-tests/RiceMath.DescriptiveStats.PackageTests.csproj --no-restore -warnaserror -p:RiceMathVersion="$cs_version"
+env -u RICEMATH_DESCRIPTIVE_STATS_LIB dotnet target/csharp/bin/RiceMath.DescriptiveStats.PackageTests/Debug/net10.0/RiceMath.DescriptiveStats.PackageTests.dll
+# nuget.yml: only a v* tag publishes, the publish job has its environment, no uses: line names another repository's workflow, each action has a full commit id
+grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/nuget.yml
+grep -q 'environment: nuget' .github/workflows/nuget.yml
+! grep -E 'uses: *ricemath/' .github/workflows/nuget.yml
+! grep -E '^ *- *uses:|^ *uses:' .github/workflows/nuget.yml | grep -vE '@[0-9a-f]{40}( |$)'
+
 step "R: package r/ builds, installs and passes testthat"
 # Named steps never skip a missing tool.
 require_tool R

@@ -9,7 +9,16 @@ All calculations are in the static class `Stats`.
 
 ## Install
 
-Use .NET 10 or later. No NuGet package is needed.
+Use .NET 10 or later. Add the package. It has no other package dependency and no library to install:
+
+```sh
+dotnet add package RiceMath.DescriptiveStats
+```
+
+The package holds the C library for these platforms, in `runtimes/<rid>/native/`:
+linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+The platform win-arm64 is not built, so the package has no library for it.
+On win-arm64, build the native library yourself and name it with the environment variable below.
 
 The assembly calls the native library `ricemath_descriptive_stats_capi`.
 The loader looks for it in this order:
