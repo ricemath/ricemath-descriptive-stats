@@ -441,6 +441,18 @@ grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/maven.yml
 grep -q 'environment: maven-central' .github/workflows/maven.yml
 ! grep -E 'uses: *ricemath/' .github/workflows/maven.yml
 
+step "C#: required .NET SDK, strict build, format, replay tests (csharp/)"
+# Named steps never skip a missing tool.
+require_tool dotnet
+dotnet restore csharp/src/RiceMath.DescriptiveStats.csproj --configfile csharp/nuget.config
+dotnet restore csharp/tests/RiceMath.DescriptiveStats.Tests.csproj --configfile csharp/nuget.config
+dotnet build csharp/tests/RiceMath.DescriptiveStats.Tests.csproj --no-restore -warnaserror
+dotnet format csharp/src/RiceMath.DescriptiveStats.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.DescriptiveStats.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_DESCRIPTIVE_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" dotnet target/csharp/bin/RiceMath.DescriptiveStats.Tests/Debug/net10.0/RiceMath.DescriptiveStats.Tests.dll
+missing_out=$(env -u RICEMATH_DESCRIPTIVE_STATS_LIB dotnet target/csharp/bin/RiceMath.DescriptiveStats.Tests/Debug/net10.0/RiceMath.DescriptiveStats.Tests.dll 2>&1 || true)
+case "$missing_out" in *RICEMATH_DESCRIPTIVE_STATS_LIB*) ;; *) fail "C#: a missing library must name the variable" ;; esac
+
 step "R: package r/ builds, installs and passes testthat"
 # Named steps never skip a missing tool.
 require_tool R
