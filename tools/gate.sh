@@ -436,6 +436,10 @@ jar tf target/java/ricemath.jar | grep -q "^native/$java_os-$java_arch/libricema
 env -u RICEMATH_DESCRIPTIVE_STATS_LIB java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath.jar com.ricemath.descriptivestats.BindingTest
 env -u RICEMATH_DESCRIPTIVE_STATS_LIB java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath.jar com.ricemath.descriptivestats.AdditionalTest
 python3 -I tools/check_java_pom.py java/pom.xml Cargo.toml
+# maven.yml: only a v* tag publishes, the publish job has its environment, no uses: line names another repository's workflow
+grep -q "startsWith(github.ref, 'refs/tags/v')" .github/workflows/maven.yml
+grep -q 'environment: maven-central' .github/workflows/maven.yml
+! grep -E 'uses: *ricemath/' .github/workflows/maven.yml
 
 step "R: package r/ builds, installs and passes testthat"
 # Named steps never skip a missing tool.
