@@ -190,6 +190,10 @@ internal static class Program
         Require(Stats.Mean(new double[] { 1, 2, 3 }) == 2, "process continues after errors");
         Require(Stats.ErrorKind(1) == StatsErrorKind.InvalidInput && Stats.ErrorKindName(1).Length > 0
             && Stats.Version().Length > 0, "fixed helpers");
+        double[] sample = [4, 1, 3, 2];
+        var failure = Assert<StatsException>(() => Stats.Mean(Array.Empty<double>()));
+        string shown = $"mean: {Stats.Mean(sample)}\nquantile: {Stats.Quantile(sample, 0.75, 6)}\n{failure.Kind}: {failure.Field}: {failure.Reason}";
+        Require(File.ReadAllText("csharp/README.md").Replace("\r", string.Empty, StringComparison.Ordinal).Contains(shown, StringComparison.Ordinal), "README example output: " + shown);
         Console.WriteLine("Errors: ok");
     }
 

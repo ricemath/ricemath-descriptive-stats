@@ -1,4 +1,3 @@
-<!-- user-page -->
 # C# and .NET descriptive statistics
 
 @@LANGUAGES@@
@@ -64,7 +63,7 @@ InvalidInput: data: has too few values
 open RiceMath.DescriptiveStats
 
 let data = [| 4.0; 1.0; 3.0; 2.0 |]
-printfn "mean: %g" (Stats.Mean(System.ReadOnlySpan<float>(data)))
+printfn "mean: %g" (Stats.Mean(data))
 ```
 
 Output: `mean: 2.5`

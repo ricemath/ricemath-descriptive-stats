@@ -121,6 +121,12 @@ class Fn:
         if self.result != 'void':
             lines += ['        return result;']
         lines += ['    }', '']
+        if spans:
+            arr = re.sub(r'(?:ReadOnlySpan|Span)<(\w+)>', r'\1[]', self.signature())
+            names = ', '.join(self.pname(n) for _, n in self.args)
+            lines[-1:] = [f'    /// <summary>{self.doc} This form takes arrays.</summary>',
+                          '    /// <exception cref="StatsException">The library rejects the call.</exception>',
+                          f'    public static {arr} => {self.method}({names});', '']
         return lines
 
     def replay(self):
@@ -237,8 +243,14 @@ def write_readme(fns):
     table += ['| `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |',
               '| `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |',
               '| `rm_stats_version` | `Stats.Version()` |']
-    (ROOT / 'csharp/functions.part.md').write_text('\n'.join(out) + '\n')
-    (ROOT / 'csharp/mapping.part.md').write_text('\n'.join(table) + '\n')
+    tpl = ROOT / 'csharp/templates'
+    head = (tpl / 'head.md').read_text().replace('@@LANGUAGES@@', (tpl / 'languages.txt').read_text().strip())
+    footer = (ROOT / 'java/README.md').read_text()
+    footer = footer[footer.rindex('\n---\n') + 1:]
+    page = (head + '\n'.join(out) + '\n## C function coverage\n\n'
+            'Each function of the C header and its C# method. Every function has a method.\n\n'
+            + '\n'.join(table) + '\n' + (tpl / 'tail.md').read_text() + footer)
+    (ROOT / 'csharp/README.md').write_text(page)
 
 
 def main():

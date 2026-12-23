@@ -15,6 +15,9 @@ public static partial class Stats
         Check(Native.PearsonTest(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, alternative, out TestResult result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Pearson correlation and p-value, both unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult PearsonTest(double[] x, double[] y, int alternative) => PearsonTest(x, y, alternative);
 
     /// <summary>Pearson correlation and p-value, both unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -24,6 +27,9 @@ public static partial class Stats
         Check(Native.PearsonTest(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, alternative, out TestResultF32 result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Pearson correlation and p-value, both unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 PearsonTest(float[] x, float[] y, int alternative) => PearsonTest(x, y, alternative);
 
     /// <summary>Spearman correlation and p-value, both unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -33,6 +39,9 @@ public static partial class Stats
         Check(Native.SpearmanTest(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, alternative, NnW(scratch), (nuint)scratch.Length, out TestResult result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Spearman correlation and p-value, both unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult SpearmanTest(double[] x, double[] y, int alternative, double[] scratch) => SpearmanTest(x, y, alternative, scratch);
 
     /// <summary>Spearman correlation and p-value, both unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -42,6 +51,9 @@ public static partial class Stats
         Check(Native.SpearmanTest(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, alternative, NnW(scratch), (nuint)scratch.Length, out TestResultF32 result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Spearman correlation and p-value, both unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 SpearmanTest(float[] x, float[] y, int alternative, float[] scratch) => SpearmanTest(x, y, alternative, scratch);
 
     /// <summary>Pearson correlation, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -51,6 +63,9 @@ public static partial class Stats
         Check(Native.Pearson(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Pearson correlation, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double Pearson(double[] x, double[] y) => Pearson(x, y);
 
     /// <summary>Pearson correlation, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -60,6 +75,9 @@ public static partial class Stats
         Check(Native.Pearson(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Pearson correlation, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float Pearson(float[] x, float[] y) => Pearson(x, y);
 
     /// <summary>Spearman rank correlation, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -69,6 +87,9 @@ public static partial class Stats
         Check(Native.Spearman(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, NnW(scratch), (nuint)scratch.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Spearman rank correlation, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double Spearman(double[] x, double[] y, double[] scratch) => Spearman(x, y, scratch);
 
     /// <summary>Spearman rank correlation, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -78,6 +99,9 @@ public static partial class Stats
         Check(Native.Spearman(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, NnW(scratch), (nuint)scratch.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Spearman rank correlation, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float Spearman(float[] x, float[] y, float[] scratch) => Spearman(x, y, scratch);
 
     /// <summary>Kendall tau-b, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -87,6 +111,9 @@ public static partial class Stats
         Check(Native.KendallTauB(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Kendall tau-b, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KendallTauB(double[] x, double[] y) => KendallTauB(x, y);
 
     /// <summary>Kendall tau-b, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -96,6 +123,9 @@ public static partial class Stats
         Check(Native.KendallTauB(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Kendall tau-b, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KendallTauB(float[] x, float[] y) => KendallTauB(x, y);
 
     /// <summary>Kendall tau-b by merge counting, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -105,6 +135,9 @@ public static partial class Stats
         Check(Native.KendallTauBMerge(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, NnW(scratch), (nuint)scratch.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Kendall tau-b by merge counting, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KendallTauBMerge(double[] x, double[] y, double[] scratch) => KendallTauBMerge(x, y, scratch);
 
     /// <summary>Kendall tau-b by merge counting, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -114,6 +147,9 @@ public static partial class Stats
         Check(Native.KendallTauBMerge(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, NnW(scratch), (nuint)scratch.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Kendall tau-b by merge counting, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KendallTauBMerge(float[] x, float[] y, float[] scratch) => KendallTauBMerge(x, y, scratch);
 
     /// <summary>Fisher exact test of a 2 by 2 table: odds ratio and p-value.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -124,6 +160,9 @@ public static partial class Stats
         Check(Native.FisherExact(Nn(table), alternative, out TestResult result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Fisher exact test of a 2 by 2 table: odds ratio and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult FisherExact(ulong[] table, int alternative) => FisherExact(table, alternative);
 
     /// <summary>Fisher exact test of a 2 by 2 table: odds ratio and p-value.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -134,6 +173,9 @@ public static partial class Stats
         Check(Native.FisherExactF32(Nn(table), alternative, out TestResultF32 result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Fisher exact test of a 2 by 2 table: odds ratio and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 FisherExactF32(ulong[] table, int alternative) => FisherExactF32(table, alternative);
 
     /// <summary>Conditional odds ratio of a 2 by 2 table, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -144,6 +186,9 @@ public static partial class Stats
         Check(Native.FisherConditionalOddsRatio(Nn(table), out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Conditional odds ratio of a 2 by 2 table, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double FisherConditionalOddsRatio(ulong[] table) => FisherConditionalOddsRatio(table);
 
     /// <summary>Conditional odds ratio of a 2 by 2 table, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -154,6 +199,9 @@ public static partial class Stats
         Check(Native.FisherConditionalOddsRatioF32(Nn(table), out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Conditional odds ratio of a 2 by 2 table, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float FisherConditionalOddsRatioF32(ulong[] table) => FisherConditionalOddsRatioF32(table);
 
     /// <summary>Odds ratio interval of a 2 by 2 table, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -164,6 +212,9 @@ public static partial class Stats
         Check(Native.FisherOddsRatioInterval(Nn(table), confidence, alternative, out Interval result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Odds ratio interval of a 2 by 2 table, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static Interval FisherOddsRatioInterval(ulong[] table, double confidence, int alternative) => FisherOddsRatioInterval(table, confidence, alternative);
 
     /// <summary>Odds ratio interval of a 2 by 2 table, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -174,6 +225,9 @@ public static partial class Stats
         Check(Native.FisherOddsRatioInterval(Nn(table), confidence, alternative, out IntervalF32 result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Odds ratio interval of a 2 by 2 table, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static IntervalF32 FisherOddsRatioInterval(ulong[] table, float confidence, int alternative) => FisherOddsRatioInterval(table, confidence, alternative);
 
     /// <summary>Mann-Whitney U statistic and p-value.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -183,6 +237,9 @@ public static partial class Stats
         Check(Native.MannWhitney(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, alternative, method, continuity, NnW(scratch), (nuint)scratch.Length, out TestResult result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Mann-Whitney U statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult MannWhitney(double[] x, double[] y, int alternative, int method, int continuity, double[] scratch) => MannWhitney(x, y, alternative, method, continuity, scratch);
 
     /// <summary>Mann-Whitney U statistic and p-value.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -192,6 +249,9 @@ public static partial class Stats
         Check(Native.MannWhitney(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, alternative, method, continuity, NnW(scratch), (nuint)scratch.Length, out TestResultF32 result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Mann-Whitney U statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 MannWhitney(float[] x, float[] y, int alternative, int method, int continuity, float[] scratch) => MannWhitney(x, y, alternative, method, continuity, scratch);
 
     /// <summary>Arithmetic mean, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -201,6 +261,9 @@ public static partial class Stats
         Check(Native.Mean(Nn(data), (nuint)data.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Arithmetic mean, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double Mean(double[] data) => Mean(data);
 
     /// <summary>Arithmetic mean, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -210,6 +273,9 @@ public static partial class Stats
         Check(Native.Mean(Nn(data), (nuint)data.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Arithmetic mean, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float Mean(float[] data) => Mean(data);
 
     /// <summary>Variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -219,6 +285,9 @@ public static partial class Stats
         Check(Native.Variance(Nn(data), (nuint)data.Length, bias, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Variance, in the squared unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double Variance(double[] data, int bias) => Variance(data, bias);
 
     /// <summary>Variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -228,6 +297,9 @@ public static partial class Stats
         Check(Native.Variance(Nn(data), (nuint)data.Length, bias, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Variance, in the squared unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float Variance(float[] data, int bias) => Variance(data, bias);
 
     /// <summary>Skewness, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -237,6 +309,9 @@ public static partial class Stats
         Check(Native.Skewness(Nn(data), (nuint)data.Length, bias, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Skewness, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double Skewness(double[] data, int bias) => Skewness(data, bias);
 
     /// <summary>Skewness, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -246,6 +321,9 @@ public static partial class Stats
         Check(Native.Skewness(Nn(data), (nuint)data.Length, bias, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Skewness, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float Skewness(float[] data, int bias) => Skewness(data, bias);
 
     /// <summary>Excess kurtosis, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -255,6 +333,9 @@ public static partial class Stats
         Check(Native.Kurtosis(Nn(data), (nuint)data.Length, bias, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Excess kurtosis, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double Kurtosis(double[] data, int bias) => Kurtosis(data, bias);
 
     /// <summary>Excess kurtosis, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -264,6 +345,9 @@ public static partial class Stats
         Check(Native.Kurtosis(Nn(data), (nuint)data.Length, bias, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Excess kurtosis, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float Kurtosis(float[] data, int bias) => Kurtosis(data, bias);
 
     /// <summary>Weighted mean, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -273,6 +357,9 @@ public static partial class Stats
         Check(Native.WeightedMean(Nn(data), (nuint)data.Length, Nn(weights), (nuint)weights.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Weighted mean, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double WeightedMean(double[] data, double[] weights) => WeightedMean(data, weights);
 
     /// <summary>Weighted mean, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -282,6 +369,9 @@ public static partial class Stats
         Check(Native.WeightedMean(Nn(data), (nuint)data.Length, Nn(weights), (nuint)weights.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Weighted mean, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float WeightedMean(float[] data, float[] weights) => WeightedMean(data, weights);
 
     /// <summary>Weighted variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -291,6 +381,9 @@ public static partial class Stats
         Check(Native.WeightedVariance(Nn(data), (nuint)data.Length, Nn(weights), (nuint)weights.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Weighted variance, in the squared unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double WeightedVariance(double[] data, double[] weights) => WeightedVariance(data, weights);
 
     /// <summary>Weighted variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -300,6 +393,9 @@ public static partial class Stats
         Check(Native.WeightedVariance(Nn(data), (nuint)data.Length, Nn(weights), (nuint)weights.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Weighted variance, in the squared unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float WeightedVariance(float[] data, float[] weights) => WeightedVariance(data, weights);
 
     /// <summary>Frequency-weighted variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -309,6 +405,9 @@ public static partial class Stats
         Check(Native.WeightedVarianceFrequency(Nn(data), (nuint)data.Length, Nn(weights), (nuint)weights.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Frequency-weighted variance, in the squared unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double WeightedVarianceFrequency(double[] data, double[] weights) => WeightedVarianceFrequency(data, weights);
 
     /// <summary>Frequency-weighted variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -318,6 +417,9 @@ public static partial class Stats
         Check(Native.WeightedVarianceFrequency(Nn(data), (nuint)data.Length, Nn(weights), (nuint)weights.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Frequency-weighted variance, in the squared unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float WeightedVarianceFrequency(float[] data, float[] weights) => WeightedVarianceFrequency(data, weights);
 
     /// <summary>Reliability-weighted variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -327,6 +429,9 @@ public static partial class Stats
         Check(Native.WeightedVarianceReliability(Nn(data), (nuint)data.Length, Nn(weights), (nuint)weights.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Reliability-weighted variance, in the squared unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double WeightedVarianceReliability(double[] data, double[] weights) => WeightedVarianceReliability(data, weights);
 
     /// <summary>Reliability-weighted variance, in the squared unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -336,6 +441,9 @@ public static partial class Stats
         Check(Native.WeightedVarianceReliability(Nn(data), (nuint)data.Length, Nn(weights), (nuint)weights.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Reliability-weighted variance, in the squared unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float WeightedVarianceReliability(float[] data, float[] weights) => WeightedVarianceReliability(data, weights);
 
     /// <summary>Sort the values in place, ascending.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -344,6 +452,9 @@ public static partial class Stats
         var detail = default(ErrorDetail);
         Check(Native.SortValues(NnW(data), (nuint)data.Length, ref detail), ref detail);
     }
+    /// <summary>Sort the values in place, ascending. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void SortValues(double[] data) => SortValues(data);
 
     /// <summary>Sort the values in place, ascending.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -352,6 +463,9 @@ public static partial class Stats
         var detail = default(ErrorDetail);
         Check(Native.SortValues(NnW(data), (nuint)data.Length, ref detail), ref detail);
     }
+    /// <summary>Sort the values in place, ascending. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void SortValues(float[] data) => SortValues(data);
 
     /// <summary>Median, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -361,6 +475,9 @@ public static partial class Stats
         Check(Native.Median(NnW(data), (nuint)data.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Median, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double Median(double[] data) => Median(data);
 
     /// <summary>Median, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -370,6 +487,9 @@ public static partial class Stats
         Check(Native.Median(NnW(data), (nuint)data.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Median, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float Median(float[] data) => Median(data);
 
     /// <summary>Ranks of the data; the order buffer and the output both hold one value per datum.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -378,6 +498,9 @@ public static partial class Stats
         var detail = default(ErrorDetail);
         Check(Native.Rank(Nn(data), (nuint)data.Length, method, NnW(order), (nuint)order.Length, (nuint)output.Length, NnW(output), ref detail), ref detail);
     }
+    /// <summary>Ranks of the data; the order buffer and the output both hold one value per datum. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void Rank(double[] data, int method, nuint[] order, double[] output) => Rank(data, method, order, output);
 
     /// <summary>Ranks of the data; the order buffer and the output both hold one value per datum.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -386,6 +509,9 @@ public static partial class Stats
         var detail = default(ErrorDetail);
         Check(Native.Rank(Nn(data), (nuint)data.Length, method, NnW(order), (nuint)order.Length, (nuint)output.Length, NnW(output), ref detail), ref detail);
     }
+    /// <summary>Ranks of the data; the order buffer and the output both hold one value per datum. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void Rank(float[] data, int method, nuint[] order, float[] output) => Rank(data, method, order, output);
 
     /// <summary>Trimmed mean, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -395,6 +521,9 @@ public static partial class Stats
         Check(Native.TrimmedMean(NnW(data), (nuint)data.Length, proportion, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Trimmed mean, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double TrimmedMean(double[] data, double proportion) => TrimmedMean(data, proportion);
 
     /// <summary>Trimmed mean, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -404,6 +533,9 @@ public static partial class Stats
         Check(Native.TrimmedMean(NnW(data), (nuint)data.Length, proportion, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Trimmed mean, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float TrimmedMean(float[] data, float proportion) => TrimmedMean(data, proportion);
 
     /// <summary>Winsorized mean, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -413,6 +545,9 @@ public static partial class Stats
         Check(Native.WinsorizedMean(NnW(data), (nuint)data.Length, proportion, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Winsorized mean, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double WinsorizedMean(double[] data, double proportion) => WinsorizedMean(data, proportion);
 
     /// <summary>Winsorized mean, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -422,6 +557,9 @@ public static partial class Stats
         Check(Native.WinsorizedMean(NnW(data), (nuint)data.Length, proportion, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Winsorized mean, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float WinsorizedMean(float[] data, float proportion) => WinsorizedMean(data, proportion);
 
     /// <summary>Hodges-Lehmann location, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -431,6 +569,9 @@ public static partial class Stats
         Check(Native.HodgesLehmann(Nn(data), (nuint)data.Length, NnW(scratch), (nuint)scratch.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Hodges-Lehmann location, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double HodgesLehmann(double[] data, double[] scratch) => HodgesLehmann(data, scratch);
 
     /// <summary>Hodges-Lehmann location, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -440,6 +581,9 @@ public static partial class Stats
         Check(Native.HodgesLehmann(Nn(data), (nuint)data.Length, NnW(scratch), (nuint)scratch.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Hodges-Lehmann location, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float HodgesLehmann(float[] data, float[] scratch) => HodgesLehmann(data, scratch);
 
     /// <summary>Hodges-Lehmann shift of two samples, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -449,6 +593,9 @@ public static partial class Stats
         Check(Native.HodgesLehmannShift(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, NnW(scratch), (nuint)scratch.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Hodges-Lehmann shift of two samples, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double HodgesLehmannShift(double[] x, double[] y, double[] scratch) => HodgesLehmannShift(x, y, scratch);
 
     /// <summary>Hodges-Lehmann shift of two samples, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -458,6 +605,9 @@ public static partial class Stats
         Check(Native.HodgesLehmannShift(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, NnW(scratch), (nuint)scratch.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Hodges-Lehmann shift of two samples, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float HodgesLehmannShift(float[] x, float[] y, float[] scratch) => HodgesLehmannShift(x, y, scratch);
 
     /// <summary>Quantile, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -467,6 +617,9 @@ public static partial class Stats
         Check(Native.Quantile(NnW(data), (nuint)data.Length, p, kind, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Quantile, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double Quantile(double[] data, double p, int kind) => Quantile(data, p, kind);
 
     /// <summary>Quantile, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -476,6 +629,9 @@ public static partial class Stats
         Check(Native.Quantile(NnW(data), (nuint)data.Length, p, kind, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Quantile, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float Quantile(float[] data, float p, int kind) => Quantile(data, p, kind);
 
     /// <summary>Quantile of sorted data, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -485,6 +641,9 @@ public static partial class Stats
         Check(Native.QuantileSorted(Nn(sorted), (nuint)sorted.Length, p, kind, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Quantile of sorted data, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double QuantileSorted(double[] sorted, double p, int kind) => QuantileSorted(sorted, p, kind);
 
     /// <summary>Quantile of sorted data, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -494,6 +653,9 @@ public static partial class Stats
         Check(Native.QuantileSorted(Nn(sorted), (nuint)sorted.Length, p, kind, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Quantile of sorted data, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float QuantileSorted(float[] sorted, float p, int kind) => QuantileSorted(sorted, p, kind);
 
     /// <summary>Interquartile range, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -503,6 +665,9 @@ public static partial class Stats
         Check(Native.Iqr(NnW(data), (nuint)data.Length, kind, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Interquartile range, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double Iqr(double[] data, int kind) => Iqr(data, kind);
 
     /// <summary>Interquartile range, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -512,6 +677,9 @@ public static partial class Stats
         Check(Native.Iqr(NnW(data), (nuint)data.Length, kind, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Interquartile range, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float Iqr(float[] data, int kind) => Iqr(data, kind);
 
     /// <summary>Weighted quantile, in the unit of the data; reorders both inputs.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -521,6 +689,9 @@ public static partial class Stats
         Check(Native.WeightedQuantile(NnW(data), (nuint)data.Length, NnW(weights), (nuint)weights.Length, p, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Weighted quantile, in the unit of the data; reorders both inputs. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double WeightedQuantile(double[] data, double[] weights, double p) => WeightedQuantile(data, weights, p);
 
     /// <summary>Weighted quantile, in the unit of the data; reorders both inputs.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -530,6 +701,9 @@ public static partial class Stats
         Check(Native.WeightedQuantile(NnW(data), (nuint)data.Length, NnW(weights), (nuint)weights.Length, p, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Weighted quantile, in the unit of the data; reorders both inputs. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float WeightedQuantile(float[] data, float[] weights, float p) => WeightedQuantile(data, weights, p);
 
     /// <summary>Weighted quantile of sorted data, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -539,6 +713,9 @@ public static partial class Stats
         Check(Native.WeightedQuantileSorted(Nn(sorted), (nuint)sorted.Length, Nn(weights), (nuint)weights.Length, p, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Weighted quantile of sorted data, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double WeightedQuantileSorted(double[] sorted, double[] weights, double p) => WeightedQuantileSorted(sorted, weights, p);
 
     /// <summary>Weighted quantile of sorted data, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -548,6 +725,9 @@ public static partial class Stats
         Check(Native.WeightedQuantileSorted(Nn(sorted), (nuint)sorted.Length, Nn(weights), (nuint)weights.Length, p, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Weighted quantile of sorted data, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float WeightedQuantileSorted(float[] sorted, float[] weights, float p) => WeightedQuantileSorted(sorted, weights, p);
 
     /// <summary>Weighted median, in the unit of the data; reorders both inputs.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -557,6 +737,9 @@ public static partial class Stats
         Check(Native.WeightedMedian(NnW(data), (nuint)data.Length, NnW(weights), (nuint)weights.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Weighted median, in the unit of the data; reorders both inputs. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double WeightedMedian(double[] data, double[] weights) => WeightedMedian(data, weights);
 
     /// <summary>Weighted median, in the unit of the data; reorders both inputs.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -566,6 +749,9 @@ public static partial class Stats
         Check(Native.WeightedMedian(NnW(data), (nuint)data.Length, NnW(weights), (nuint)weights.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Weighted median, in the unit of the data; reorders both inputs. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float WeightedMedian(float[] data, float[] weights) => WeightedMedian(data, weights);
 
     /// <summary>Median absolute deviation, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -575,6 +761,9 @@ public static partial class Stats
         Check(Native.Mad(NnW(data), (nuint)data.Length, NnW(scratch), (nuint)scratch.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Median absolute deviation, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double Mad(double[] data, double[] scratch) => Mad(data, scratch);
 
     /// <summary>Median absolute deviation, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -584,6 +773,9 @@ public static partial class Stats
         Check(Native.Mad(NnW(data), (nuint)data.Length, NnW(scratch), (nuint)scratch.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Median absolute deviation, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float Mad(float[] data, float[] scratch) => Mad(data, scratch);
 
     /// <summary>Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -593,6 +785,9 @@ public static partial class Stats
         Check(Native.MadNormal(NnW(data), (nuint)data.Length, NnW(scratch), (nuint)scratch.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double MadNormal(double[] data, double[] scratch) => MadNormal(data, scratch);
 
     /// <summary>Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -602,6 +797,9 @@ public static partial class Stats
         Check(Native.MadNormal(NnW(data), (nuint)data.Length, NnW(scratch), (nuint)scratch.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float MadNormal(float[] data, float[] scratch) => MadNormal(data, scratch);
 
     /// <summary>Sn scale, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -611,6 +809,9 @@ public static partial class Stats
         Check(Native.Sn(Nn(data), (nuint)data.Length, NnW(scratch), (nuint)scratch.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Sn scale, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double Sn(double[] data, double[] scratch) => Sn(data, scratch);
 
     /// <summary>Sn scale, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -620,6 +821,9 @@ public static partial class Stats
         Check(Native.Sn(Nn(data), (nuint)data.Length, NnW(scratch), (nuint)scratch.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Sn scale, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float Sn(float[] data, float[] scratch) => Sn(data, scratch);
 
     /// <summary>Qn scale, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -629,6 +833,9 @@ public static partial class Stats
         Check(Native.Qn(Nn(data), (nuint)data.Length, NnW(scratch), (nuint)scratch.Length, out double result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Qn scale, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double Qn(double[] data, double[] scratch) => Qn(data, scratch);
 
     /// <summary>Qn scale, in the unit of the data.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -638,6 +845,9 @@ public static partial class Stats
         Check(Native.Qn(Nn(data), (nuint)data.Length, NnW(scratch), (nuint)scratch.Length, out float result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Qn scale, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float Qn(float[] data, float[] scratch) => Qn(data, scratch);
 
     /// <summary>Wilcoxon signed-rank statistic and p-value.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -647,6 +857,9 @@ public static partial class Stats
         Check(Native.Wilcoxon(Nn(data), (nuint)data.Length, zero, alternative, method, continuity, NnW(scratch), (nuint)scratch.Length, out TestResult result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Wilcoxon signed-rank statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult Wilcoxon(double[] data, int zero, int alternative, int method, int continuity, double[] scratch) => Wilcoxon(data, zero, alternative, method, continuity, scratch);
 
     /// <summary>Wilcoxon signed-rank statistic and p-value.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
@@ -656,5 +869,8 @@ public static partial class Stats
         Check(Native.Wilcoxon(Nn(data), (nuint)data.Length, zero, alternative, method, continuity, NnW(scratch), (nuint)scratch.Length, out TestResultF32 result, ref detail), ref detail);
         return result;
     }
+    /// <summary>Wilcoxon signed-rank statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 Wilcoxon(float[] data, int zero, int alternative, int method, int continuity, float[] scratch) => Wilcoxon(data, zero, alternative, method, continuity, scratch);
 
 }
