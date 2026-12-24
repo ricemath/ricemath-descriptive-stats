@@ -7,8 +7,6 @@ import importlib
 from types import ModuleType
 
 _types = {"TestResult", "Interval", "Alternative", "Bias", "Method"}
-_records = ["LineFit", "OriginFit", "Band", "TheilSen", "PolyFit", "HistogramCounts"]
-_records += ["HistogramDensity", "WeightedHistogram"]
 
 
 def _pyo3() -> ModuleType | None:
@@ -25,10 +23,14 @@ if _native_pyo3 is not None:
     _names = [n for n in _public if n not in _types and not n.endswith("Error")]
     globals().update({n: getattr(_native_pyo3, n) for n in _public}, __all__=_names)
     __version__ = _native_pyo3.__version__
-    from . import _analysis as _extra
-
-    _missing = {n: f for n, f in _extra.ANALYSIS.items() if n not in globals()}
-    globals().update(_missing, __all__=[*_names, *_missing])
+    try:
+        from . import _analysis as _extra
+    except OSError:  # the C library is absent: only the native functions exist
+        pass
+    else:
+        _missing = {n: f for n, f in _extra.ANALYSIS.items() if n not in globals()}
+        globals().update(_missing, **_extra.RECORDS)
+        __all__ = [*_names, *_missing]
 else:
     from . import _errors, _functions, _native
 
@@ -38,6 +40,6 @@ else:
         )
     from . import _analysis as _extra
 
-    globals().update(_functions.FUNCTIONS, **_extra.ANALYSIS)
-    __all__ = [*_functions.__all__, *_extra.ANALYSIS]
+    globals().update(_functions.FUNCTIONS, **_extra.ANALYSIS, **_extra.RECORDS)
+    __all__ = [*_functions.__all__, *_extra.ANALYSIS]  # noqa: PLE0604
     __version__ = _native.LIB.rm_stats_version().decode()
