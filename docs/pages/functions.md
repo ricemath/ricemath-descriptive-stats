@@ -1925,6 +1925,236 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **Method:** Inspect the floating-point value class.
 
+## Tests of distribution functions
+
+### kolmogorov_sf
+
+**In plain words:** Find the tail probability of the Kolmogorov limit law.
+
+**More detail:** The result is P(K > x) from a convergent series; it is the p-value of a Kolmogorov-Smirnov statistic scaled by the square root of the sample size.
+
+**How it fits:** It feeds [`ks_one_sample`](#ks_one_sample) and [`ks_two_sample`](#ks_two_sample). [`kuiper_sf`](#kuiper_sf) is the circular version.
+
+**Inputs:**
+
+- `x`: a unit-free finite number, 0 or more.
+
+**Result:** A unit-free probability in [0, 1]; accuracy near the type epsilon.
+
+**It fails when:** `x` is negative, NaN or infinite.
+
+**Method:** Sum an alternating series for x of 1 or more and the equal complementary series below 1.
+
+### kuiper_sf
+
+**In plain words:** Find the tail probability of the Kuiper limit law.
+
+**More detail:** The result is P(V > x) for the Kuiper statistic scaled by the square root of the sample size.
+
+**How it fits:** It feeds [`kuiper_one_sample`](#kuiper_one_sample) and [`kuiper_two_sample`](#kuiper_two_sample).
+
+**Inputs:**
+
+- `x`: a unit-free finite number, 0 or more.
+
+**Result:** A unit-free probability in [0, 1]; accuracy near the type epsilon.
+
+**It fails when:** `x` is negative, NaN or infinite.
+
+**Method:** Sum two equal series, one for x of 1 or more and one below 1.
+
+### kolmogorov_exact_sf
+
+**In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
+
+**More detail:** The result is P(D_n >= d) from a matrix power. It has a small absolute error, not a small relative error. A model fitted to the same data makes the value too large.
+
+**How it fits:** It is the exact method of [`ks_one_sample`](#ks_one_sample).
+
+**Inputs:**
+
+- `n`: the number of values, 1 or more.
+- `d`: a unit-free statistic from 0 up; 1 or more gives 0.
+- `scratch`: writable work space; 3 (2k - 1)^2 elements with k = floor(n d) + 1, at most `ks_one_sample_work_len(n)`.
+
+**Result:** A unit-free probability in [0, 1].
+
+**It fails when:** `n` is 0, `d` is not finite or is negative, or scratch is too short.
+
+**Method:** Raise a matrix of size 2k - 1 to the power n by repeated squaring with power-of-2 rescaling.
+
+### ks_one_sample_work_len
+
+**In plain words:** Find the scratch length that the exact one-sample Kolmogorov-Smirnov test needs for every statistic.
+
+**More detail:** The result is 3 (2n - 1)^2. A shorter slice works when the actual statistic needs less.
+
+**How it fits:** Use it to size the scratch of [`ks_one_sample`](#ks_one_sample).
+
+**Inputs:**
+
+- `n`: the number of values.
+
+**Result:** A count of elements (saturating, no unit).
+
+**It fails when:** It does not fail.
+
+**Method:** Square the size of the largest matrix and multiply by three.
+
+### ks_one_sample
+
+**In plain words:** Test one sample against a fixed model with the Kolmogorov-Smirnov test.
+
+**More detail:** The input holds the model distribution function at each data value. D is the largest gap between the empirical and model functions. Fitting the model to the same data makes the p-values too large.
+
+**How it fits:** [`ks_two_sample`](#ks_two_sample) compares two samples; [`kuiper_one_sample`](#kuiper_one_sample) is the circular version.
+
+**Inputs:**
+
+- `cdf_values`: model distribution function values from 0 to 1 (unit-free), any order; sorted in place.
+- `method`: `Exact` or `Asymptotic`.
+- `scratch`: writable work space, used by `Exact` only; see `ks_one_sample_work_len`.
+
+**Result:** A `TestResult`: unit-free D and a p-value in [0, 1].
+
+**It fails when:** A value is outside 0 to 1 or not finite, the slice is empty, or scratch is too short. The exact p-value has a small absolute error.
+
+**Method:** Find D+ and D-, then use the limit law or the exact matrix power.
+
+### ks_two_sample
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
+
+**More detail:** D is the largest gap between the two empirical distribution functions, taken after all equal values are counted. The statistic is computed in exact whole numbers.
+
+**How it fits:** [`mann_whitney`](#mann_whitney) tests a shift of ranks; [`kuiper_two_sample`](#kuiper_two_sample) is the circular version.
+
+**Inputs:**
+
+- `x`, `y`: nonempty finite samples in the same unit.
+- `method`: `Exact` or `Asymptotic`.
+- `scratch`: m + n elements; `Exact` also n + 1.
+
+**Result:** A `TestResult`: unit-free D and a p-value in [0, 1]. Inputs stay unchanged.
+
+**It fails when:** A data rule is broken or scratch is too short. `Exact` rejects pooled ties and C(m + n, m) above 2^(precision bits - 2).
+
+**Method:** Walk the pooled order and compare counts; the exact method counts the paths that stay inside the band.
+
+### kuiper_one_sample
+
+**In plain words:** Test one sample against a fixed model with the Kuiper test.
+
+**More detail:** V is the sum of the largest gap above and below the model. The test does not change when the data are shifted around a circle. Fitting the model to the same data makes the p-value too large.
+
+**How it fits:** [`ks_one_sample`](#ks_one_sample) uses only the largest gap.
+
+**Inputs:**
+
+- `cdf_values`: model distribution function values from 0 to 1 (unit-free); sorted in place.
+
+**Result:** A `TestResult`: unit-free V and a p-value in [0, 1].
+
+**It fails when:** The slice is empty or has a value outside 0 to 1.
+
+**Method:** Find D+ and D-, add them and use the Kuiper limit law.
+
+### kuiper_two_sample
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
+
+**More detail:** V is the largest gap of one empirical function above the other plus the largest gap of the other above the first.
+
+**How it fits:** [`ks_two_sample`](#ks_two_sample) uses only the largest absolute gap.
+
+**Inputs:**
+
+- `x`, `y`: nonempty finite samples in the same unit.
+- `scratch`: m + n elements.
+
+**Result:** A `TestResult`: unit-free V and a p-value in [0, 1]. Inputs stay unchanged.
+
+**It fails when:** A data rule is broken or scratch is too short.
+
+**Method:** Walk the pooled order in exact whole numbers and use the Kuiper limit law.
+
+### anderson_darling_sf
+
+**In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
+
+**More detail:** The law is the sum of independent chi-square variables, each divided by j (j + 1). The value is found by inverting its transform on a vertical line with the trapezoidal rule.
+
+**How it fits:** It feeds [`anderson_darling_one_sample`](#anderson_darling_one_sample) (copies = 1) and [`anderson_darling_k_sample`](#anderson_darling_k_sample).
+
+**Inputs:**
+
+- `x`: a unit-free finite number; 0 or less gives 1, above 700 gives 0.
+- `copies`: a whole number from 1 to 1000.
+
+**Result:** A unit-free probability in [0, 1]; the checks in `tests/ecdf_tests.rs` agree with an independent mpmath integral to 1e-8.
+
+**It fails when:** `x` is NaN or infinite, or `copies` is outside 1 to 1000.
+
+**Method:** Integrate Re[exp(-s x) M(s)/s] along s = c + i y with a continuous phase for odd copies.
+
+### anderson_darling_sf_at
+
+**In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
+
+**More detail:** The same integral as [`anderson_darling_sf`](#anderson_darling_sf) with the line at c; two values of c must agree.
+
+**How it fits:** Use it to check [`anderson_darling_sf`](#anderson_darling_sf).
+
+**Inputs:**
+
+- `x`: above 0 and at most 700.
+- `copies`: from 1 to 1000.
+- `c`: above 0 and below 1.
+
+**Result:** A unit-free number near a probability (not clamped).
+
+**It fails when:** An argument is outside its range.
+
+**Method:** Same as `anderson_darling_sf`.
+
+### anderson_darling_one_sample
+
+**In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
+
+**More detail:** The statistic weighs the tails of the distribution more than the Kolmogorov-Smirnov test. Fitting the model to the same data makes the p-value too large.
+
+**How it fits:** [`ks_one_sample`](#ks_one_sample) is the simpler gap test.
+
+**Inputs:**
+
+- `cdf_values`: model distribution function values above 0 and below 1 (unit-free); sorted in place.
+
+**Result:** A `TestResult`: unit-free A2 and a limit-law p-value in [0, 1].
+
+**It fails when:** The slice is empty or has a value that is not above 0 and below 1.
+
+**Method:** Sum logarithms of the sorted values and use the limit law with copies = 1.
+
+### anderson_darling_k_sample
+
+**In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
+
+**More detail:** The result holds the statistic, its mean and variance without ties, and an approximate p-value that matches the mean and the variance of the limit law. With ties, the mean, the variance and the p-value are approximations.
+
+**How it fits:** [`anderson_darling_one_sample`](#anderson_darling_one_sample) tests one sample against a model.
+
+**Inputs:**
+
+- `data`: the samples one after the other, finite, in the same unit.
+- `sizes`: the length of each sample, k of 2 or more, each 1 or more, adding up to the length of `data`, at least 4.
+- `scratch`: 2 N elements.
+
+**Result:** An `AdKSampleResult` with unit-free `statistic`, `mean`, `variance` and `p_value`. Inputs stay unchanged.
+
+**It fails when:** A data rule is broken, `sizes` is wrong or scratch is too short. `NoValue` means all values are equal.
+
+**Method:** Compare each sample count with the pooled count at every distinct value.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

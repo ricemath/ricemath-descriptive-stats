@@ -86,6 +86,8 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
     `docs/expansion/linear-regression-rs.md`. Other languages follow in later rows.
     Histograms, density estimates and autocorrelation (Rust, modules `histogram` and `autocorr`) were
     taken out of the later list; see `docs/expansion/histogram-density-autocorrelation-rs.md`.
+    Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests (Rust, module `ecdf_tests`) were taken out
+    of the later list; see `docs/expansion/two-sample-tests-rs.md`.
 
 ## Design points
 

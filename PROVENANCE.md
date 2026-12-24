@@ -38,3 +38,5 @@ downloaded.
 The regression row (`STATS-LINEAR-REGRESSION-RS`) derived least squares, the QR solve, the Student t tail (incomplete beta continued fraction) and the Theil-Sen range from their definitions; no source text was read. mpmath was called for the oracle values only.
 
 The histogram row (`STATS-HISTOGRAM-DENSITY-AUTOCORRELATION-RS`) derived histograms, the bin-width and bandwidth rules, the Gaussian kernel density estimate, the autocovariance and the Ljung-Box statistic from their definitions; no source text was read. mpmath was called for the oracle values only.
+
+The ECDF tests row (`STATS-TWO-SAMPLE-TESTS-RS`) derived the Kolmogorov-Smirnov, Kuiper and Anderson-Darling functions from the definitions in the task text. Methods cited by name: source `read: none`, locator `missing`. mpmath and exact rational arithmetic were used for the oracle values only (`tools/oracle/gen_ecdf_tests.py`).
