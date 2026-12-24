@@ -72,6 +72,26 @@ func ExampleTrimmedMean() {
 	// trimmed mean=3.5
 }
 
+// ExampleLinearFit fits a line to eight points. The docs2 markers are the text of docs/go.md.
+func ExampleLinearFit() {
+	// docs2:start
+	x := []float64{1, 2, 3, 4, 5, 6, 7, 8}
+	y := []float64{1.4375, 4.6875, 6.5625, 9.6875, 12.625, 16.125, 16.5, 20.1875}
+	fit, err := stats.LinearFit(x, y)
+	if err != nil {
+		fmt.Printf("error: %v\n", err)
+		return
+	}
+	fmt.Printf("slope=%.8g intercept=%.8g p=%.4g\n", fit.Slope, fit.Intercept, fit.PSlope)
+	_, err = stats.LinearFit(x[:2], y[:2])
+	fmt.Printf("two points: %v\n", err)
+	// docs2:end
+
+	// Output:
+	// slope=2.6421131 intercept=-0.91294643 p=3.502e-07
+	// two points: invalid input x: has too few values
+}
+
 func Example_errors() {
 	// docs:start
 	err := stats.SortValues([]float64{1.0, math.NaN(), 2.0})
