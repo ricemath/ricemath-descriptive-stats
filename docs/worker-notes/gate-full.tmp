@@ -1919,3 +1919,29 @@ All checks passed!
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
    Compiling pyrmathstats-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 13.06s
+
+== Python: package tests under pytest (ctypes over the C library)
+fresh_points.tsv: 351 f64 rows replayed
+..................
+fresh_points.tsv: 354 f64 rows replayed with identical Rust bits
+
+values.tsv: 3077 rows replayed through Python within their bounds
+.
+values_f32.tsv: 3066 rows replayed through Python within their bounds
+..................................................... [ 49%]
+.......................................ss............................... [ 98%]
+..                                                                       [100%]
+=============================== warnings summary ===============================
+tests/test_bdd_pyo3_api.py::test_buffer_protocol_inputs_and_edge_cases
+  /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/python/tests/test_bdd_pyo3_api.py:161: DeprecationWarning: The 'u' type code is deprecated and will be removed in Python 3.16
+    array.array("u", "ab"),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+144 passed, 2 skipped, 1 warning in 11.47s
+
+== Python: wheel build with maturin (pyo3 abi3), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
