@@ -116,7 +116,7 @@
        PARSE-LIST.
            MOVE 0 TO LN
            MOVE 1 TO PTR
-           IF LIST-IN(1:1) = "-" OR LIST-IN = SPACES
+           IF LIST-IN(1:2) = "- " OR LIST-IN = SPACES
                EXIT PARAGRAPH
            END-IF
            PERFORM UNTIL PTR > 60000 OR LIST-IN(PTR:) = SPACES
@@ -343,6 +343,8 @@
        COMPARE-ROW.
            IF RC NOT = 0
                DISPLAY "FAIL: " FUNCTION TRIM(F(1)) " status " RC
+               DISPLAY "  " FUNCTION TRIM(RM-DETAIL-FIELD) " "
+                   FUNCTION TRIM(RM-DETAIL-REASON) " n=" D-LEN
                ADD 1 TO FAILURES
            ELSE
                IF OUT-N NOT = WANT-N
