@@ -432,7 +432,8 @@ case "$(uname -s)" in Linux) java_os=linux ;; Darwin) java_os=macos ;; *) java_o
 case "$(uname -m)" in x86_64|amd64) java_arch=x86_64 ;; *) java_arch=aarch64 ;; esac
 rm -f target/java/ricemath.jar
 bash java/build-jar.sh target/java/ricemath.jar target/java/classes "$java_os-$java_arch=$PWD/target/release/libricemath_descriptive_stats_capi.so"
-jar tf target/java/ricemath.jar | grep -q "^native/$java_os-$java_arch/libricemath_descriptive_stats_capi.so$"
+jar tf target/java/ricemath.jar > target/java/ricemath-jar-list.txt
+grep -q "^native/$java_os-$java_arch/libricemath_descriptive_stats_capi.so$" target/java/ricemath-jar-list.txt
 env -u RICEMATH_DESCRIPTIVE_STATS_LIB java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath.jar com.ricemath.descriptivestats.BindingTest
 env -u RICEMATH_DESCRIPTIVE_STATS_LIB java --enable-native-access=ALL-UNNAMED -cp target/java/ricemath.jar com.ricemath.descriptivestats.AdditionalTest
 java -cp target/java/classes com.ricemath.descriptivestats.PomCheck java/pom.xml Cargo.toml
