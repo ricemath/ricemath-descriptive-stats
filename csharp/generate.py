@@ -271,9 +271,8 @@ def write_readme(fns: list[Fn]) -> None:
     for f in fns:
         if f.f32 or f.method.lower() in done:
             continue
-        out.append(f"### {f.method}\n\n`{f.signature()}`\n\n**In plain words:** {f.doc}\n\n"
-                   "**It fails when:** The library rejects the call; the method throws "
-                   "`StatsException`.\n\nThe `float` overload gives the single precision result.\n")
+        out.append(f"### {f.method}\n\n`{f.signature()}` {f.doc} Throws `StatsException` when "
+                   "the library rejects the call; the `float` overload gives single precision.\n")
     assert len(out) == len(by_name), (len(out), len(by_name))
     table = ["| C function | C# |", "| --- | --- |"]
     table.extend(f"| `rm_stats_{f.c_name}` | `{f.method}` |" for f in fns)

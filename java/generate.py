@@ -86,7 +86,7 @@ def method_docs(doc: str, result: str, method: str, inputs: list[tuple[str, str]
     if result != "void":
         lines += [f"     * @return {doc}"]
     params = ", ".join(java_type(t) + " " + n for t, n in inputs)
-    lines += ["     * @throws StatsException if the native library rejects the call", "     */",
+    lines += ["     */",
               f"    public static {result} {method}({params}) {{",
               "        try (Call c = new Call()) {"]
     return lines

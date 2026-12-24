@@ -120,7 +120,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param alternative option code or value, as described in the user page
      * @return Pearson correlation and p-value, both unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResult pearsonTest(double[] x, double[] y, int alternative) {
         try (Call c = new Call()) {
@@ -138,7 +137,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param alternative option code or value, as described in the user page
      * @return Pearson correlation and p-value, both unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResultF32 pearsonTest(float[] x, float[] y, int alternative) {
         try (Call c = new Call()) {
@@ -157,7 +155,6 @@ public final class Stats {
      * @param alternative option code or value, as described in the user page
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Spearman correlation and p-value, both unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResult spearmanTest(double[] x, double[] y, int alternative, double[] scratch) {
         try (Call c = new Call()) {
@@ -177,7 +174,6 @@ public final class Stats {
      * @param alternative option code or value, as described in the user page
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Spearman correlation and p-value, both unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResultF32 spearmanTest(float[] x, float[] y, int alternative, float[] scratch) {
         try (Call c = new Call()) {
@@ -195,7 +191,6 @@ public final class Stats {
      * @param x caller array; mutable native buffers are copied back on success
      * @param y caller array; mutable native buffers are copied back on success
      * @return Pearson correlation, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double pearson(double[] x, double[] y) {
         try (Call c = new Call()) {
@@ -212,7 +207,6 @@ public final class Stats {
      * @param x caller array; mutable native buffers are copied back on success
      * @param y caller array; mutable native buffers are copied back on success
      * @return Pearson correlation, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float pearson(float[] x, float[] y) {
         try (Call c = new Call()) {
@@ -230,7 +224,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Spearman rank correlation, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double spearman(double[] x, double[] y, double[] scratch) {
         try (Call c = new Call()) {
@@ -249,7 +242,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Spearman rank correlation, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float spearman(float[] x, float[] y, float[] scratch) {
         try (Call c = new Call()) {
@@ -267,7 +259,6 @@ public final class Stats {
      * @param x caller array; mutable native buffers are copied back on success
      * @param y caller array; mutable native buffers are copied back on success
      * @return Kendall tau-b, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double kendallTauB(double[] x, double[] y) {
         try (Call c = new Call()) {
@@ -284,7 +275,6 @@ public final class Stats {
      * @param x caller array; mutable native buffers are copied back on success
      * @param y caller array; mutable native buffers are copied back on success
      * @return Kendall tau-b, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float kendallTauB(float[] x, float[] y) {
         try (Call c = new Call()) {
@@ -302,7 +292,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Kendall tau-b by merge counting, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double kendallTauBMerge(double[] x, double[] y, double[] scratch) {
         try (Call c = new Call()) {
@@ -321,7 +310,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Kendall tau-b by merge counting, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float kendallTauBMerge(float[] x, float[] y, float[] scratch) {
         try (Call c = new Call()) {
@@ -339,7 +327,6 @@ public final class Stats {
      * @param table caller array; mutable native buffers are copied back on success
      * @param alternative option code or value, as described in the user page
      * @return Fisher exact test of a 2 by 2 table: odds ratio and p-value.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResult fisherExact(long[] table, int alternative) {
         try (Call c = new Call()) {
@@ -356,7 +343,6 @@ public final class Stats {
      * @param table caller array; mutable native buffers are copied back on success
      * @param alternative option code or value, as described in the user page
      * @return Fisher exact test of a 2 by 2 table: odds ratio and p-value.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResultF32 fisherExactF32(long[] table, int alternative) {
         try (Call c = new Call()) {
@@ -372,7 +358,6 @@ public final class Stats {
     /** Conditional odds ratio of a 2 by 2 table, unitless.
      * @param table caller array; mutable native buffers are copied back on success
      * @return Conditional odds ratio of a 2 by 2 table, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double fisherConditionalOddsRatio(long[] table) {
         try (Call c = new Call()) {
@@ -388,7 +373,6 @@ public final class Stats {
     /** Conditional odds ratio of a 2 by 2 table, unitless.
      * @param table caller array; mutable native buffers are copied back on success
      * @return Conditional odds ratio of a 2 by 2 table, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float fisherConditionalOddsRatioF32(long[] table) {
         try (Call c = new Call()) {
@@ -406,7 +390,6 @@ public final class Stats {
      * @param confidence option code or value, as described in the user page
      * @param alternative option code or value, as described in the user page
      * @return Odds ratio interval of a 2 by 2 table, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static Interval fisherOddsRatioInterval(long[] table, double confidence, int alternative) {
         try (Call c = new Call()) {
@@ -424,7 +407,6 @@ public final class Stats {
      * @param confidence option code or value, as described in the user page
      * @param alternative option code or value, as described in the user page
      * @return Odds ratio interval of a 2 by 2 table, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static IntervalF32 fisherOddsRatioInterval(long[] table, float confidence, int alternative) {
         try (Call c = new Call()) {
@@ -445,7 +427,6 @@ public final class Stats {
      * @param continuity option code or value, as described in the user page
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Mann-Whitney U statistic and p-value.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResult mannWhitney(double[] x, double[] y, int alternative, int method, int continuity, double[] scratch) {
         try (Call c = new Call()) {
@@ -467,7 +448,6 @@ public final class Stats {
      * @param continuity option code or value, as described in the user page
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Mann-Whitney U statistic and p-value.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResultF32 mannWhitney(float[] x, float[] y, int alternative, int method, int continuity, float[] scratch) {
         try (Call c = new Call()) {
@@ -484,7 +464,6 @@ public final class Stats {
     /** Arithmetic mean, in the unit of the data.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Arithmetic mean, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double mean(double[] data) {
         try (Call c = new Call()) {
@@ -499,7 +478,6 @@ public final class Stats {
     /** Arithmetic mean, in the unit of the data.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Arithmetic mean, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float mean(float[] data) {
         try (Call c = new Call()) {
@@ -515,7 +493,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param bias option code or value, as described in the user page
      * @return Variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double variance(double[] data, int bias) {
         try (Call c = new Call()) {
@@ -531,7 +508,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param bias option code or value, as described in the user page
      * @return Variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float variance(float[] data, int bias) {
         try (Call c = new Call()) {
@@ -547,7 +523,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param bias option code or value, as described in the user page
      * @return Skewness, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double skewness(double[] data, int bias) {
         try (Call c = new Call()) {
@@ -563,7 +538,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param bias option code or value, as described in the user page
      * @return Skewness, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float skewness(float[] data, int bias) {
         try (Call c = new Call()) {
@@ -579,7 +553,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param bias option code or value, as described in the user page
      * @return Excess kurtosis, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double kurtosis(double[] data, int bias) {
         try (Call c = new Call()) {
@@ -595,7 +568,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param bias option code or value, as described in the user page
      * @return Excess kurtosis, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float kurtosis(float[] data, int bias) {
         try (Call c = new Call()) {
@@ -611,7 +583,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted mean, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedMean(double[] data, double[] weights) {
         try (Call c = new Call()) {
@@ -628,7 +599,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted mean, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedMean(float[] data, float[] weights) {
         try (Call c = new Call()) {
@@ -645,7 +615,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedVariance(double[] data, double[] weights) {
         try (Call c = new Call()) {
@@ -662,7 +631,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedVariance(float[] data, float[] weights) {
         try (Call c = new Call()) {
@@ -679,7 +647,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Frequency-weighted variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedVarianceFrequency(double[] data, double[] weights) {
         try (Call c = new Call()) {
@@ -696,7 +663,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Frequency-weighted variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedVarianceFrequency(float[] data, float[] weights) {
         try (Call c = new Call()) {
@@ -713,7 +679,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Reliability-weighted variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedVarianceReliability(double[] data, double[] weights) {
         try (Call c = new Call()) {
@@ -730,7 +695,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Reliability-weighted variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedVarianceReliability(float[] data, float[] weights) {
         try (Call c = new Call()) {
@@ -745,7 +709,6 @@ public final class Stats {
     }
     /** Sort the values in place, ascending.
      * @param data caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void sortValues(double[] data) {
         try (Call c = new Call()) {
@@ -757,7 +720,6 @@ public final class Stats {
     }
     /** Sort the values in place, ascending.
      * @param data caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void sortValues(float[] data) {
         try (Call c = new Call()) {
@@ -770,7 +732,6 @@ public final class Stats {
     /** Median, in the unit of the data; sorts the data in place.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Median, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double median(double[] data) {
         try (Call c = new Call()) {
@@ -785,7 +746,6 @@ public final class Stats {
     /** Median, in the unit of the data; sorts the data in place.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Median, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float median(float[] data) {
         try (Call c = new Call()) {
@@ -802,7 +762,6 @@ public final class Stats {
      * @param method option code or value, as described in the user page
      * @param order caller array; mutable native buffers are copied back on success
      * @param out caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void rank(double[] data, int method, long[] order, double[] out) {
         try (Call c = new Call()) {
@@ -819,7 +778,6 @@ public final class Stats {
      * @param method option code or value, as described in the user page
      * @param order caller array; mutable native buffers are copied back on success
      * @param out caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void rank(float[] data, int method, long[] order, float[] out) {
         try (Call c = new Call()) {
@@ -835,7 +793,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param proportion option code or value, as described in the user page
      * @return Trimmed mean, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double trimmedMean(double[] data, double proportion) {
         try (Call c = new Call()) {
@@ -851,7 +808,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param proportion option code or value, as described in the user page
      * @return Trimmed mean, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float trimmedMean(float[] data, float proportion) {
         try (Call c = new Call()) {
@@ -867,7 +823,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param proportion option code or value, as described in the user page
      * @return Winsorized mean, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double winsorizedMean(double[] data, double proportion) {
         try (Call c = new Call()) {
@@ -883,7 +838,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param proportion option code or value, as described in the user page
      * @return Winsorized mean, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float winsorizedMean(float[] data, float proportion) {
         try (Call c = new Call()) {
@@ -899,7 +853,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Hodges-Lehmann location, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double hodgesLehmann(double[] data, double[] scratch) {
         try (Call c = new Call()) {
@@ -916,7 +869,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Hodges-Lehmann location, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float hodgesLehmann(float[] data, float[] scratch) {
         try (Call c = new Call()) {
@@ -934,7 +886,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Hodges-Lehmann shift of two samples, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double hodgesLehmannShift(double[] x, double[] y, double[] scratch) {
         try (Call c = new Call()) {
@@ -953,7 +904,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Hodges-Lehmann shift of two samples, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float hodgesLehmannShift(float[] x, float[] y, float[] scratch) {
         try (Call c = new Call()) {
@@ -972,7 +922,6 @@ public final class Stats {
      * @param p option code or value, as described in the user page
      * @param kind option code or value, as described in the user page
      * @return Quantile, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double quantile(double[] data, double p, int kind) {
         try (Call c = new Call()) {
@@ -989,7 +938,6 @@ public final class Stats {
      * @param p option code or value, as described in the user page
      * @param kind option code or value, as described in the user page
      * @return Quantile, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float quantile(float[] data, float p, int kind) {
         try (Call c = new Call()) {
@@ -1006,7 +954,6 @@ public final class Stats {
      * @param p option code or value, as described in the user page
      * @param kind option code or value, as described in the user page
      * @return Quantile of sorted data, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double quantileSorted(double[] sorted, double p, int kind) {
         try (Call c = new Call()) {
@@ -1023,7 +970,6 @@ public final class Stats {
      * @param p option code or value, as described in the user page
      * @param kind option code or value, as described in the user page
      * @return Quantile of sorted data, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float quantileSorted(float[] sorted, float p, int kind) {
         try (Call c = new Call()) {
@@ -1039,7 +985,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param kind option code or value, as described in the user page
      * @return Interquartile range, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double iqr(double[] data, int kind) {
         try (Call c = new Call()) {
@@ -1055,7 +1000,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param kind option code or value, as described in the user page
      * @return Interquartile range, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float iqr(float[] data, int kind) {
         try (Call c = new Call()) {
@@ -1072,7 +1016,6 @@ public final class Stats {
      * @param weights caller array; mutable native buffers are copied back on success
      * @param p option code or value, as described in the user page
      * @return Weighted quantile, in the unit of the data; reorders both inputs.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedQuantile(double[] data, double[] weights, double p) {
         try (Call c = new Call()) {
@@ -1090,7 +1033,6 @@ public final class Stats {
      * @param weights caller array; mutable native buffers are copied back on success
      * @param p option code or value, as described in the user page
      * @return Weighted quantile, in the unit of the data; reorders both inputs.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedQuantile(float[] data, float[] weights, float p) {
         try (Call c = new Call()) {
@@ -1108,7 +1050,6 @@ public final class Stats {
      * @param weights caller array; mutable native buffers are copied back on success
      * @param p option code or value, as described in the user page
      * @return Weighted quantile of sorted data, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedQuantileSorted(double[] sorted, double[] weights, double p) {
         try (Call c = new Call()) {
@@ -1126,7 +1067,6 @@ public final class Stats {
      * @param weights caller array; mutable native buffers are copied back on success
      * @param p option code or value, as described in the user page
      * @return Weighted quantile of sorted data, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedQuantileSorted(float[] sorted, float[] weights, float p) {
         try (Call c = new Call()) {
@@ -1143,7 +1083,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted median, in the unit of the data; reorders both inputs.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedMedian(double[] data, double[] weights) {
         try (Call c = new Call()) {
@@ -1160,7 +1099,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted median, in the unit of the data; reorders both inputs.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedMedian(float[] data, float[] weights) {
         try (Call c = new Call()) {
@@ -1177,7 +1115,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Median absolute deviation, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double mad(double[] data, double[] scratch) {
         try (Call c = new Call()) {
@@ -1194,7 +1131,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Median absolute deviation, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float mad(float[] data, float[] scratch) {
         try (Call c = new Call()) {
@@ -1211,7 +1147,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double madNormal(double[] data, double[] scratch) {
         try (Call c = new Call()) {
@@ -1228,7 +1163,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float madNormal(float[] data, float[] scratch) {
         try (Call c = new Call()) {
@@ -1245,7 +1179,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Sn scale, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double sn(double[] data, double[] scratch) {
         try (Call c = new Call()) {
@@ -1262,7 +1195,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Sn scale, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float sn(float[] data, float[] scratch) {
         try (Call c = new Call()) {
@@ -1279,7 +1211,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Qn scale, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double qn(double[] data, double[] scratch) {
         try (Call c = new Call()) {
@@ -1296,7 +1227,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Qn scale, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float qn(float[] data, float[] scratch) {
         try (Call c = new Call()) {
@@ -1317,7 +1247,6 @@ public final class Stats {
      * @param continuity option code or value, as described in the user page
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Wilcoxon signed-rank statistic and p-value.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResult wilcoxon(double[] data, int zero, int alternative, int method, int continuity, double[] scratch) {
         try (Call c = new Call()) {
@@ -1338,7 +1267,6 @@ public final class Stats {
      * @param continuity option code or value, as described in the user page
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Wilcoxon signed-rank statistic and p-value.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResultF32 wilcoxon(float[] data, int zero, int alternative, int method, int continuity, float[] scratch) {
         try (Call c = new Call()) {
@@ -1355,7 +1283,6 @@ public final class Stats {
      * @param x caller array; mutable native buffers are copied back on success
      * @param y caller array; mutable native buffers are copied back on success
      * @return Straight-line fit of y on x: slope, intercept, errors, r squared and slope test.
-     * @throws StatsException if the native library rejects the call
      */
     public static LineFit linearFit(double[] x, double[] y) {
         try (Call c = new Call()) {
@@ -1372,7 +1299,6 @@ public final class Stats {
      * @param x caller array; mutable native buffers are copied back on success
      * @param y caller array; mutable native buffers are copied back on success
      * @return Straight-line fit of y on x: slope, intercept, errors, r squared and slope test.
-     * @throws StatsException if the native library rejects the call
      */
     public static LineFitF32 linearFit(float[] x, float[] y) {
         try (Call c = new Call()) {
@@ -1390,7 +1316,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted straight-line fit of y on x; the weights are not negative.
-     * @throws StatsException if the native library rejects the call
      */
     public static LineFit linearFitWeighted(double[] x, double[] y, double[] weights) {
         try (Call c = new Call()) {
@@ -1409,7 +1334,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted straight-line fit of y on x; the weights are not negative.
-     * @throws StatsException if the native library rejects the call
      */
     public static LineFitF32 linearFitWeighted(float[] x, float[] y, float[] weights) {
         try (Call c = new Call()) {
@@ -1427,7 +1351,6 @@ public final class Stats {
      * @param x caller array; mutable native buffers are copied back on success
      * @param y caller array; mutable native buffers are copied back on success
      * @return Fit of a line through the origin: slope, error, r squared and slope test.
-     * @throws StatsException if the native library rejects the call
      */
     public static OriginFit linearFitOrigin(double[] x, double[] y) {
         try (Call c = new Call()) {
@@ -1444,7 +1367,6 @@ public final class Stats {
      * @param x caller array; mutable native buffers are copied back on success
      * @param y caller array; mutable native buffers are copied back on success
      * @return Fit of a line through the origin: slope, error, r squared and slope test.
-     * @throws StatsException if the native library rejects the call
      */
     public static OriginFitF32 linearFitOrigin(float[] x, float[] y) {
         try (Call c = new Call()) {
@@ -1463,7 +1385,6 @@ public final class Stats {
      * @param at option code or value, as described in the user page
      * @param level option code or value, as described in the user page
      * @return Fitted value at one x with confidence and prediction limits, in the unit of y.
-     * @throws StatsException if the native library rejects the call
      */
     public static Band linearBand(double[] x, double[] y, double at, double level) {
         try (Call c = new Call()) {
@@ -1482,7 +1403,6 @@ public final class Stats {
      * @param at option code or value, as described in the user page
      * @param level option code or value, as described in the user page
      * @return Fitted value at one x with confidence and prediction limits, in the unit of y.
-     * @throws StatsException if the native library rejects the call
      */
     public static BandF32 linearBand(float[] x, float[] y, float at, float level) {
         try (Call c = new Call()) {
@@ -1504,7 +1424,6 @@ public final class Stats {
      * @param coef caller array; mutable native buffers are copied back on success
      * @param se caller array; mutable native buffers are copied back on success
      * @return Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.
-     * @throws StatsException if the native library rejects the call
      */
     public static FitSummary polyFit(double[] x, double[] y, long degree, double center, double[] work, double[] coef, double[] se) {
         try (Call c = new Call()) {
@@ -1529,7 +1448,6 @@ public final class Stats {
      * @param coef caller array; mutable native buffers are copied back on success
      * @param se caller array; mutable native buffers are copied back on success
      * @return Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.
-     * @throws StatsException if the native library rejects the call
      */
     public static FitSummaryF32 polyFit(float[] x, float[] y, long degree, float center, float[] work, float[] coef, float[] se) {
         try (Call c = new Call()) {
@@ -1553,7 +1471,6 @@ public final class Stats {
      * @param coef caller array; mutable native buffers are copied back on success
      * @param se caller array; mutable native buffers are copied back on success
      * @return Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.
-     * @throws StatsException if the native library rejects the call
      */
     public static FitSummary multiFit(double[] design, long columns, double[] y, double[] work, double[] coef, double[] se) {
         try (Call c = new Call()) {
@@ -1577,7 +1494,6 @@ public final class Stats {
      * @param coef caller array; mutable native buffers are copied back on success
      * @param se caller array; mutable native buffers are copied back on success
      * @return Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.
-     * @throws StatsException if the native library rejects the call
      */
     public static FitSummaryF32 multiFit(float[] design, long columns, float[] y, float[] work, float[] coef, float[] se) {
         try (Call c = new Call()) {
@@ -1599,7 +1515,6 @@ public final class Stats {
      * @param level option code or value, as described in the user page
      * @param work caller array; mutable native buffers are copied back on success
      * @return Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten.
-     * @throws StatsException if the native library rejects the call
      */
     public static TheilSen theilSen(double[] x, double[] y, double level, double[] work) {
         try (Call c = new Call()) {
@@ -1619,7 +1534,6 @@ public final class Stats {
      * @param level option code or value, as described in the user page
      * @param work caller array; mutable native buffers are copied back on success
      * @return Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten.
-     * @throws StatsException if the native library rejects the call
      */
     public static TheilSenF32 theilSen(float[] x, float[] y, float level, float[] work) {
         try (Call c = new Call()) {
@@ -1638,7 +1552,6 @@ public final class Stats {
      * @param edges caller array; mutable native buffers are copied back on success
      * @param counts caller array; mutable native buffers are copied back on success
      * @param inside caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void histogramCounts(double[] data, double[] edges, long[] counts, long[] inside) {
         try (Call c = new Call()) {
@@ -1656,7 +1569,6 @@ public final class Stats {
      * @param edges caller array; mutable native buffers are copied back on success
      * @param counts caller array; mutable native buffers are copied back on success
      * @param inside caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void histogramCounts(float[] data, float[] edges, long[] counts, long[] inside) {
         try (Call c = new Call()) {
@@ -1674,7 +1586,6 @@ public final class Stats {
      * @param edges caller array; mutable native buffers are copied back on success
      * @param counts caller array; mutable native buffers are copied back on success
      * @param density caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void histogramDensity(double[] data, double[] edges, long[] counts, double[] density) {
         try (Call c = new Call()) {
@@ -1692,7 +1603,6 @@ public final class Stats {
      * @param edges caller array; mutable native buffers are copied back on success
      * @param counts caller array; mutable native buffers are copied back on success
      * @param density caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void histogramDensity(float[] data, float[] edges, long[] counts, float[] density) {
         try (Call c = new Call()) {
@@ -1712,7 +1622,6 @@ public final class Stats {
      * @param bins option code or value, as described in the user page
      * @param counts caller array; mutable native buffers are copied back on success
      * @param inside caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void histogramEqualCounts(double[] data, double lo, double hi, long bins, long[] counts, long[] inside) {
         try (Call c = new Call()) {
@@ -1731,7 +1640,6 @@ public final class Stats {
      * @param bins option code or value, as described in the user page
      * @param counts caller array; mutable native buffers are copied back on success
      * @param inside caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void histogramEqualCounts(float[] data, float lo, float hi, long bins, long[] counts, long[] inside) {
         try (Call c = new Call()) {
@@ -1750,7 +1658,6 @@ public final class Stats {
      * @param bins option code or value, as described in the user page
      * @param counts caller array; mutable native buffers are copied back on success
      * @param density caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void histogramEqualDensity(double[] data, double lo, double hi, long bins, long[] counts, double[] density) {
         try (Call c = new Call()) {
@@ -1769,7 +1676,6 @@ public final class Stats {
      * @param bins option code or value, as described in the user page
      * @param counts caller array; mutable native buffers are copied back on success
      * @param density caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void histogramEqualDensity(float[] data, float lo, float hi, long bins, long[] counts, float[] density) {
         try (Call c = new Call()) {
@@ -1787,7 +1693,6 @@ public final class Stats {
      * @param edges caller array; mutable native buffers are copied back on success
      * @param sums caller array; mutable native buffers are copied back on success
      * @return Weighted histogram sums; the result is the total weight inside the edges.
-     * @throws StatsException if the native library rejects the call
      */
     public static double histogramWeighted(double[] data, double[] weights, double[] edges, double[] sums) {
         try (Call c = new Call()) {
@@ -1808,7 +1713,6 @@ public final class Stats {
      * @param edges caller array; mutable native buffers are copied back on success
      * @param sums caller array; mutable native buffers are copied back on success
      * @return Weighted histogram sums; the result is the total weight inside the edges.
-     * @throws StatsException if the native library rejects the call
      */
     public static float histogramWeighted(float[] data, float[] weights, float[] edges, float[] sums) {
         try (Call c = new Call()) {
@@ -1828,7 +1732,6 @@ public final class Stats {
      * @param weights caller array; mutable native buffers are copied back on success
      * @param edges caller array; mutable native buffers are copied back on success
      * @param density caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void histogramWeightedDensity(double[] data, double[] weights, double[] edges, double[] density) {
         try (Call c = new Call()) {
@@ -1846,7 +1749,6 @@ public final class Stats {
      * @param weights caller array; mutable native buffers are copied back on success
      * @param edges caller array; mutable native buffers are copied back on success
      * @param density caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void histogramWeightedDensity(float[] data, float[] weights, float[] edges, float[] density) {
         try (Call c = new Call()) {
@@ -1862,7 +1764,6 @@ public final class Stats {
     /** Sturges bin width, in the unit of the data.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Sturges bin width, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double binWidthSturges(double[] data) {
         try (Call c = new Call()) {
@@ -1877,7 +1778,6 @@ public final class Stats {
     /** Sturges bin width, in the unit of the data.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Sturges bin width, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float binWidthSturges(float[] data) {
         try (Call c = new Call()) {
@@ -1892,7 +1792,6 @@ public final class Stats {
     /** Scott bin width, in the unit of the data.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Scott bin width, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double binWidthScott(double[] data) {
         try (Call c = new Call()) {
@@ -1907,7 +1806,6 @@ public final class Stats {
     /** Scott bin width, in the unit of the data.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Scott bin width, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float binWidthScott(float[] data) {
         try (Call c = new Call()) {
@@ -1922,7 +1820,6 @@ public final class Stats {
     /** Freedman-Diaconis bin width, in the unit of the data; sorts the data in place.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Freedman-Diaconis bin width, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double binWidthFreedmanDiaconis(double[] data) {
         try (Call c = new Call()) {
@@ -1937,7 +1834,6 @@ public final class Stats {
     /** Freedman-Diaconis bin width, in the unit of the data; sorts the data in place.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Freedman-Diaconis bin width, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float binWidthFreedmanDiaconis(float[] data) {
         try (Call c = new Call()) {
@@ -1952,7 +1848,6 @@ public final class Stats {
     /** Scott kernel bandwidth, in the unit of the data.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Scott kernel bandwidth, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double bandwidthScott(double[] data) {
         try (Call c = new Call()) {
@@ -1967,7 +1862,6 @@ public final class Stats {
     /** Scott kernel bandwidth, in the unit of the data.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Scott kernel bandwidth, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float bandwidthScott(float[] data) {
         try (Call c = new Call()) {
@@ -1982,7 +1876,6 @@ public final class Stats {
     /** Silverman kernel bandwidth, in the unit of the data.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Silverman kernel bandwidth, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double bandwidthSilverman(double[] data) {
         try (Call c = new Call()) {
@@ -1997,7 +1890,6 @@ public final class Stats {
     /** Silverman kernel bandwidth, in the unit of the data.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Silverman kernel bandwidth, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float bandwidthSilverman(float[] data) {
         try (Call c = new Call()) {
@@ -2014,7 +1906,6 @@ public final class Stats {
      * @param bandwidth option code or value, as described in the user page
      * @param at option code or value, as described in the user page
      * @return Gaussian kernel density at one point, in 1 per unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double kdeGaussian(double[] data, double bandwidth, double at) {
         try (Call c = new Call()) {
@@ -2031,7 +1922,6 @@ public final class Stats {
      * @param bandwidth option code or value, as described in the user page
      * @param at option code or value, as described in the user page
      * @return Gaussian kernel density at one point, in 1 per unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float kdeGaussian(float[] data, float bandwidth, float at) {
         try (Call c = new Call()) {
@@ -2048,7 +1938,6 @@ public final class Stats {
      * @param bandwidth option code or value, as described in the user page
      * @param at option code or value, as described in the user page
      * @return Gaussian kernel cumulative distribution at one point, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double kdeGaussianCdf(double[] data, double bandwidth, double at) {
         try (Call c = new Call()) {
@@ -2065,7 +1954,6 @@ public final class Stats {
      * @param bandwidth option code or value, as described in the user page
      * @param at option code or value, as described in the user page
      * @return Gaussian kernel cumulative distribution at one point, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float kdeGaussianCdf(float[] data, float bandwidth, float at) {
         try (Call c = new Call()) {
@@ -2081,7 +1969,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param max_lag option code or value, as described in the user page
      * @param out caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void autocovarianceBiased(double[] data, long max_lag, double[] out) {
         try (Call c = new Call()) {
@@ -2096,7 +1983,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param max_lag option code or value, as described in the user page
      * @param out caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void autocovarianceBiased(float[] data, long max_lag, float[] out) {
         try (Call c = new Call()) {
@@ -2111,7 +1997,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param max_lag option code or value, as described in the user page
      * @param out caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void autocovarianceUnbiased(double[] data, long max_lag, double[] out) {
         try (Call c = new Call()) {
@@ -2126,7 +2011,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param max_lag option code or value, as described in the user page
      * @param out caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void autocovarianceUnbiased(float[] data, long max_lag, float[] out) {
         try (Call c = new Call()) {
@@ -2141,7 +2025,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param max_lag option code or value, as described in the user page
      * @param out caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void autocorrelationBiased(double[] data, long max_lag, double[] out) {
         try (Call c = new Call()) {
@@ -2156,7 +2039,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param max_lag option code or value, as described in the user page
      * @param out caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void autocorrelationBiased(float[] data, long max_lag, float[] out) {
         try (Call c = new Call()) {
@@ -2171,7 +2053,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param max_lag option code or value, as described in the user page
      * @param out caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void autocorrelationUnbiased(double[] data, long max_lag, double[] out) {
         try (Call c = new Call()) {
@@ -2186,7 +2067,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param max_lag option code or value, as described in the user page
      * @param out caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void autocorrelationUnbiased(float[] data, long max_lag, float[] out) {
         try (Call c = new Call()) {
@@ -2201,7 +2081,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param max_lag option code or value, as described in the user page
      * @return Ljung-Box statistic for lags 1 to `max_lag`, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double ljungBox(double[] data, long max_lag) {
         try (Call c = new Call()) {
@@ -2217,7 +2096,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param max_lag option code or value, as described in the user page
      * @return Ljung-Box statistic for lags 1 to `max_lag`, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float ljungBox(float[] data, long max_lag) {
         try (Call c = new Call()) {

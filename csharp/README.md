@@ -756,253 +756,103 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### LinearFit
 
-`LineFit LinearFit(ReadOnlySpan<double> x, ReadOnlySpan<double> y)`
-
-**In plain words:** Straight-line fit of y on x: slope, intercept, errors, r squared and slope test.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`LineFit LinearFit(ReadOnlySpan<double> x, ReadOnlySpan<double> y)` Straight-line fit of y on x: slope, intercept, errors, r squared and slope test. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### LinearFitWeighted
 
-`LineFit LinearFitWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> weights)`
-
-**In plain words:** Weighted straight-line fit of y on x; the weights are not negative.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`LineFit LinearFitWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> weights)` Weighted straight-line fit of y on x; the weights are not negative. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### LinearFitOrigin
 
-`OriginFit LinearFitOrigin(ReadOnlySpan<double> x, ReadOnlySpan<double> y)`
-
-**In plain words:** Fit of a line through the origin: slope, error, r squared and slope test.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`OriginFit LinearFitOrigin(ReadOnlySpan<double> x, ReadOnlySpan<double> y)` Fit of a line through the origin: slope, error, r squared and slope test. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### LinearBand
 
-`Band LinearBand(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double at, double level)`
-
-**In plain words:** Fitted value at one x with confidence and prediction limits, in the unit of y.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`Band LinearBand(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double at, double level)` Fitted value at one x with confidence and prediction limits, in the unit of y. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### PolyFit
 
-`FitSummary PolyFit(ReadOnlySpan<double> x, ReadOnlySpan<double> y, nuint degree, double center, Span<double> work, Span<double> coef, Span<double> se)`
-
-**In plain words:** Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`FitSummary PolyFit(ReadOnlySpan<double> x, ReadOnlySpan<double> y, nuint degree, double center, Span<double> work, Span<double> coef, Span<double> se)` Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### MultiFit
 
-`FitSummary MultiFit(ReadOnlySpan<double> design, nuint columns, ReadOnlySpan<double> y, Span<double> work, Span<double> coef, Span<double> se)`
-
-**In plain words:** Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`FitSummary MultiFit(ReadOnlySpan<double> design, nuint columns, ReadOnlySpan<double> y, Span<double> work, Span<double> coef, Span<double> se)` Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### TheilSen
 
-`TheilSen TheilSen(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double level, Span<double> work)`
-
-**In plain words:** Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`TheilSen TheilSen(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double level, Span<double> work)` Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### HistogramCounts
 
-`nuint HistogramCounts(ReadOnlySpan<double> data, ReadOnlySpan<double> edges, Span<nuint> counts)`
-
-**In plain words:** Histogram counts for the bin edges; inside is the number of values inside the edges.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`nuint HistogramCounts(ReadOnlySpan<double> data, ReadOnlySpan<double> edges, Span<nuint> counts)` Histogram counts for the bin edges; inside is the number of values inside the edges. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### HistogramDensity
 
-`void HistogramDensity(ReadOnlySpan<double> data, ReadOnlySpan<double> edges, Span<nuint> counts, Span<double> density)`
-
-**In plain words:** Histogram density for the bin edges, in 1 per unit of the data.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`void HistogramDensity(ReadOnlySpan<double> data, ReadOnlySpan<double> edges, Span<nuint> counts, Span<double> density)` Histogram density for the bin edges, in 1 per unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### HistogramEqualCounts
 
-`nuint HistogramEqualCounts(ReadOnlySpan<double> data, double lo, double hi, nuint bins, Span<nuint> counts)`
-
-**In plain words:** Histogram counts for equal bins from lo to hi; inside is the number of values inside.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`nuint HistogramEqualCounts(ReadOnlySpan<double> data, double lo, double hi, nuint bins, Span<nuint> counts)` Histogram counts for equal bins from lo to hi; inside is the number of values inside. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### HistogramEqualDensity
 
-`void HistogramEqualDensity(ReadOnlySpan<double> data, double lo, double hi, nuint bins, Span<nuint> counts, Span<double> density)`
-
-**In plain words:** Histogram density for equal bins from lo to hi, in 1 per unit of the data.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`void HistogramEqualDensity(ReadOnlySpan<double> data, double lo, double hi, nuint bins, Span<nuint> counts, Span<double> density)` Histogram density for equal bins from lo to hi, in 1 per unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### HistogramWeighted
 
-`double HistogramWeighted(ReadOnlySpan<double> data, ReadOnlySpan<double> weights, ReadOnlySpan<double> edges, Span<double> sums)`
-
-**In plain words:** Weighted histogram sums; the result is the total weight inside the edges.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`double HistogramWeighted(ReadOnlySpan<double> data, ReadOnlySpan<double> weights, ReadOnlySpan<double> edges, Span<double> sums)` Weighted histogram sums; the result is the total weight inside the edges. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### HistogramWeightedDensity
 
-`void HistogramWeightedDensity(ReadOnlySpan<double> data, ReadOnlySpan<double> weights, ReadOnlySpan<double> edges, Span<double> density)`
-
-**In plain words:** Weighted histogram density for the bin edges, in 1 per unit of the data.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`void HistogramWeightedDensity(ReadOnlySpan<double> data, ReadOnlySpan<double> weights, ReadOnlySpan<double> edges, Span<double> density)` Weighted histogram density for the bin edges, in 1 per unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### BinWidthSturges
 
-`double BinWidthSturges(ReadOnlySpan<double> data)`
-
-**In plain words:** Sturges bin width, in the unit of the data.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`double BinWidthSturges(ReadOnlySpan<double> data)` Sturges bin width, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### BinWidthScott
 
-`double BinWidthScott(ReadOnlySpan<double> data)`
-
-**In plain words:** Scott bin width, in the unit of the data.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`double BinWidthScott(ReadOnlySpan<double> data)` Scott bin width, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### BinWidthFreedmanDiaconis
 
-`double BinWidthFreedmanDiaconis(Span<double> data)`
-
-**In plain words:** Freedman-Diaconis bin width, in the unit of the data; sorts the data in place.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`double BinWidthFreedmanDiaconis(Span<double> data)` Freedman-Diaconis bin width, in the unit of the data; sorts the data in place. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### BandwidthScott
 
-`double BandwidthScott(ReadOnlySpan<double> data)`
-
-**In plain words:** Scott kernel bandwidth, in the unit of the data.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`double BandwidthScott(ReadOnlySpan<double> data)` Scott kernel bandwidth, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### BandwidthSilverman
 
-`double BandwidthSilverman(ReadOnlySpan<double> data)`
-
-**In plain words:** Silverman kernel bandwidth, in the unit of the data.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`double BandwidthSilverman(ReadOnlySpan<double> data)` Silverman kernel bandwidth, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### KdeGaussian
 
-`double KdeGaussian(ReadOnlySpan<double> data, double bandwidth, double at)`
-
-**In plain words:** Gaussian kernel density at one point, in 1 per unit of the data.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`double KdeGaussian(ReadOnlySpan<double> data, double bandwidth, double at)` Gaussian kernel density at one point, in 1 per unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### KdeGaussianCdf
 
-`double KdeGaussianCdf(ReadOnlySpan<double> data, double bandwidth, double at)`
-
-**In plain words:** Gaussian kernel cumulative distribution at one point, unitless.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`double KdeGaussianCdf(ReadOnlySpan<double> data, double bandwidth, double at)` Gaussian kernel cumulative distribution at one point, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### AutocovarianceBiased
 
-`void AutocovarianceBiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)`
-
-**In plain words:** Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`void AutocovarianceBiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)` Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### AutocovarianceUnbiased
 
-`void AutocovarianceUnbiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)`
-
-**In plain words:** Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`void AutocovarianceUnbiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)` Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### AutocorrelationBiased
 
-`void AutocorrelationBiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)`
-
-**In plain words:** Biased autocorrelation for lags 0 to `max_lag`, unitless.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`void AutocorrelationBiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)` Biased autocorrelation for lags 0 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### AutocorrelationUnbiased
 
-`void AutocorrelationUnbiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)`
-
-**In plain words:** Unbiased autocorrelation for lags 0 to `max_lag`, unitless.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`void AutocorrelationUnbiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)` Unbiased autocorrelation for lags 0 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### LjungBox
 
-`double LjungBox(ReadOnlySpan<double> data, nuint maxLag)`
-
-**In plain words:** Ljung-Box statistic for lags 1 to `max_lag`, unitless.
-
-**It fails when:** The library rejects the call; the method throws `StatsException`.
-
-The `float` overload gives the single precision result.
+`double LjungBox(ReadOnlySpan<double> data, nuint maxLag)` Ljung-Box statistic for lags 1 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ## C function coverage
 
