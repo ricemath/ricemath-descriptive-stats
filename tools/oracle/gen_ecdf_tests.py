@@ -12,6 +12,7 @@ import hashlib
 import importlib
 import itertools
 import math
+import multiprocessing
 from fractions import Fraction as Fr
 from pathlib import Path
 
@@ -87,7 +88,7 @@ def ad_sf(copies: int, x: float, terms: int = 300) -> object:
             m = mp.exp(-mp.mpf(copies) / 2 * lp)
             return mp.re(mp.exp(-s * x) * m / s)
 
-        return mp.quad(f, [0, 1, 10, 100, 600], maxdegree=5) / mp.pi
+        return mp.quad(f, [0, 1, 10, 100, 600], maxdegree=7) / mp.pi
 
 
 def main() -> None:
@@ -100,11 +101,10 @@ def main() -> None:
                 v = ks_volume(n, d)
                 label = f"{d.numerator}/{d.denominator}"
                 rows.append(("ks_volume", str(n), label, f"{float(v):.17g}"))
-    for copies in (1, 3):
-        rows.extend(
-            ("ad_sf", str(copies), repr(x), mp.nstr(ad_sf(copies, x), 17))
-            for x in (0.3, 0.8, 1.5, 3.0, 6.0)
-        )
+    jobs = [(c, x) for c in (1, 3) for x in (0.3, 0.8, 1.5, 3.0, 6.0)]
+    with multiprocessing.Pool() as pool:
+        vals = pool.starmap(ad_sf, jobs)
+    rows.extend(("ad_sf", str(c), repr(x), mp.nstr(v, 17)) for (c, x), v in zip(jobs, vals))
     out = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "ecdf_tests.tsv"
     head = [
         "# generator: tools/oracle/gen_ecdf_tests.py 1.0; date 2026-12-24",
@@ -125,4 +125,5 @@ def main() -> None:
     manifest.write_text("\n".join(keep) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()
