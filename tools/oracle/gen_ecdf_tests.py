@@ -1,101 +1,110 @@
 """Reference values for src/ecdf_tests.rs. Shares no code with the crate.
 
-Writes tests/fixtures/ecdf_tests.tsv with rows: kind, arg1, arg2, value.
-  ks_volume n d value: P(D_n < d), exact rational volume of the ordered values with
-      i/n - d < u_i < (i-1)/n + d (n = 2 to 6), d a rational.
-  ad_sf copies x value: P(X > x) by a Bromwich integral over a long finite product
-      (J terms) with a bound for the rest, mpmath.
-Run: python3 tools/oracle/gen_ecdf_tests.py
+Writes tests/fixtures/ecdf_tests.tsv with rows: kind, argument 1, argument 2, value.
+
+- ks_volume n d value: P(D_n < d), the exact rational volume of the ordered values with
+  i/n - d < u_i < (i-1)/n + d (n = 2 to 6, d rational).
+- ad_sf copies x value: P(X > x) by a Bromwich integral over a long finite product
+  (J terms) with a two-term bound for the rest, in mpmath.
 """
+
+import importlib
+import itertools
 import math
-import pathlib
 from fractions import Fraction as Fr
+from pathlib import Path
 
-import mpmath as mp
+# The oracle package is a runtime-only dependency, absent from the gate environment.
+mp = importlib.import_module("mpmath")
 
-
-def padd(p, q):
-    n = max(len(p), len(q))
-    return [(p[i] if i < len(p) else 0) + (q[i] if i < len(q) else 0) for i in range(n)]
-
-
-def pint(p):  # antiderivative with zero constant
-    return [Fr(0)] + [c / (i + 1) for i, c in enumerate(p)]
+Poly = list[Fr]
 
 
-def pev(p, x):
+def pint(p: Poly) -> Poly:
+    """Antiderivative with a zero constant term."""
+    return [Fr(0), *[c / (i + 1) for i, c in enumerate(p)]]
+
+
+def pev(p: Poly, x: Fr) -> Fr:
+    """Value of a polynomial at x."""
     r = Fr(0)
     for c in reversed(p):
         r = r * x + c
     return r
 
 
-def ks_volume(n, d):
+def ks_volume(n: int, d: Fr) -> Fr:
+    """P(D_n < d) as an exact rational, by integrating piecewise polynomials."""
     lo = [max(Fr(0), Fr(i, n) - d) for i in range(1, n + 1)]
     hi = [min(Fr(1), Fr(i - 1, n) + d) for i in range(1, n + 1)]
     grid = sorted({Fr(0), Fr(1), *lo, *hi})
-    cells = list(zip(grid[:-1], grid[1:]))
-    # F: list of polynomials per cell (function of u on that cell); F_{n+1} = 1.
-    F = [[Fr(1)] for _ in cells]
+    cells = list(itertools.pairwise(grid))
+    funcs: list[Poly] = [[Fr(1)] for _ in cells]
 
-    def antider(F):
-        A, acc = [], Fr(0)
-        for (a, b), p in zip(cells, F):
+    def antider(fs: list[Poly]) -> list[tuple[Fr, Poly]]:
+        out: list[tuple[Fr, Poly]] = []
+        acc = Fr(0)
+        for (a, b), p in zip(cells, fs, strict=True):
             q = pint(p)
-            A.append((acc, q, a))
+            out.append((acc, q))
             acc += pev(q, b) - pev(q, a)
-        return A, acc
+        return out
 
-    def A_at(A, x):  # value of the antiderivative from 0 at x
-        for (acc, q, a), (ca, cb) in zip(A, cells):
+    def value_at(anti: list[tuple[Fr, Poly]], x: Fr) -> Fr:
+        for (acc, q), (ca, cb) in zip(anti, cells, strict=True):
             if ca <= x <= cb:
                 return acc + pev(q, x) - pev(q, ca)
-        raise ValueError
+        raise ValueError(x)
 
     for i in range(n - 1, -1, -1):
-        A, _ = antider(F)
-        top = A_at(A, hi[i]) if hi[i] > 0 else Fr(0)
-        newF = []
-        for (ca, cb), (acc, q, a) in zip(cells, A):
+        anti = antider(funcs)
+        top = value_at(anti, hi[i]) if hi[i] > 0 else Fr(0)
+        new: list[Poly] = []
+        for (ca, cb), (acc, q) in zip(cells, anti, strict=True):
             if cb <= lo[i]:
-                newF.append([top - A_at(A, lo[i])])
+                new.append([top - value_at(anti, lo[i])])
             elif ca >= hi[i]:
-                newF.append([Fr(0)])
-            else:  # lo[i] <= ca and cb <= hi[i]: top - A(u)
+                new.append([Fr(0)])
+            else:
                 base = acc - pev(q, ca)
-                poly = [top - base - q[0]] + [-c for c in q[1:]]
-                newF.append(poly)
-        F = newF
-    return pev(F[0], Fr(0)) * math.factorial(n)
+                new.append([top - base - q[0], *[-c for c in q[1:]]])
+        funcs = new
+    return pev(funcs[0], Fr(0)) * math.factorial(n)
 
 
-def ad_sf(copies, x, J=300, c=mp.mpf("0.5")):
+def ad_sf(copies: int, x: float, terms: int = 300) -> object:
+    """P(X > x) from the transform with a finite product, Bromwich line at 1/2."""
     mp.mp.dps = 20
+    c = mp.mpf("0.5")
 
-    def f(y):
+    def f(y: object) -> object:
         s = mp.mpc(c, y)
         lp = mp.mpf(0)
-        for j in range(1, J + 1):
+        for j in range(1, terms + 1):
             lp += mp.log(1 - 2 * s / (j * (j + 1)))
-        lp += -2 * s / (J + 1) - 2 * s * s / (3 * (J + mp.mpf(1) / 2) ** 3)
+        lp += -2 * s / (terms + 1) - 2 * s * s / (3 * (terms + mp.mpf(1) / 2) ** 3)
         m = mp.exp(-mp.mpf(copies) / 2 * lp)
         return mp.re(mp.exp(-s * x) * m / s)
 
-    return mp.quad(f, [0, 1, 10, 100, 600]) / mp.pi
+    return mp.quad(f, [0, 1, 10, 100, 600], maxdegree=5) / mp.pi
 
 
-def main():
-    rows = []
+def main() -> None:
+    """Write the fixture file."""
+    rows: list[tuple[str, str, str, str]] = []
     for n in range(2, 7):
-        for d in (Fr(1, 3 * n) * 2 + Fr(1, n), Fr(1, 2), Fr(7, 10)):
-            d = Fr(d)
+        for d0 in (Fr(2, 3 * n) + Fr(1, n), Fr(1, 2), Fr(7, 10)):
+            d = Fr(d0)
             if Fr(1, 2 * n) < d < 1:
                 v = ks_volume(n, d)
-                rows.append(("ks_volume", str(n), "%d/%d" % (d.numerator, d.denominator), "%.17g" % float(v)))
+                label = f"{d.numerator}/{d.denominator}"
+                rows.append(("ks_volume", str(n), label, f"{float(v):.17g}"))
     for copies in (1, 3):
-        for x in (0.3, 0.8, 1.5, 3.0, 6.0):
-            rows.append(("ad_sf", str(copies), repr(x), mp.nstr(ad_sf(copies, x), 17)))
-    out = pathlib.Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "ecdf_tests.tsv"
+        rows.extend(
+            ("ad_sf", str(copies), repr(x), mp.nstr(ad_sf(copies, x), 17))
+            for x in (0.3, 0.8, 1.5, 3.0, 6.0)
+        )
+    out = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "ecdf_tests.tsv"
     out.write_text("".join("\t".join(r) + "\n" for r in rows))
 
 
