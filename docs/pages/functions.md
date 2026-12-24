@@ -1935,6 +1935,10 @@ The Python package `pyrmathstats` and the Perl module `Math::RiceMath::Stats` ha
 | `multi_fit` | `design, y` | `PolyFit` | Y |
 | `theil_sen` | `x, y, level` | `TheilSen` | Y per X |
 
+## Fortran and COBOL forms of the histogram, autocorrelation and regression functions
+
+The [Fortran page](fortran/README.md) and the [COBOL page](cobol/README.md) now have the autocorrelation, autocovariance and Ljung-Box functions, the histogram, bin width, bandwidth and kernel functions, and the line, polynomial, multiple and Theil-Sen fits. A result with several values is a record in Fortran: for example `rm_linear_fit(x, y, fit, status)` fills `fit%slope`, `fit%intercept` and the other fields. A call with a bad input does not stop the program. It returns a status: `histogram_counts` with edges that do not rise gives kind `invalid_input`, field `edges`, reason "must increase strictly". Units are as on the function sections above. The Fortran package has a function for each C function except the Rust-only helpers named on its page, and the COBOL page shows how to call the same C functions.
+
 ## Float methods
 
 These methods belong to `Float`, which only `f32` and `f64` implement.

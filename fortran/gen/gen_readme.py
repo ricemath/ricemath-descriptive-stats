@@ -4,13 +4,14 @@ Run from the repository root: python3 -I fortran/gen/gen_readme.py
 The example output files come from running the example of each language.
 """
 
+import importlib
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path.cwd()
 sys.path.insert(0, str(ROOT / "tools"))
-import check_pages as cp  # noqa: E402
+cp = importlib.import_module("check_pages")
 
 HEADER = ROOT / "capi/include/ricemath_descriptive_stats.h"
 PROTO = re.compile(r"^int32_t rm_stats_(\w+)\((.*?)\); /\*", re.MULTILINE)
@@ -98,7 +99,13 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         "",
         "## Not in this language",
         "",
-        "Not in this language: " + ", ".join(sorted(set(missing))) if missing else "Every function is here.",
+        (
+            "Not in this language: " + ", ".join(sorted(set(missing)))
+            + "\n\nThe reason: the C library does not export these. They are Rust helpers or "
+            "need a Rust type, so a program in this language cannot call them."
+        )
+        if missing
+        else "Every function is here.",
         "",
         "## Release notes",
         "",
