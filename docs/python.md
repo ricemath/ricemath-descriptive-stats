@@ -6,7 +6,7 @@ The `pyrmathstats` package is in [python/](../python/). The PyPI
 name is `pyrmathstats`. The wheel uses the compiled module `pyrmathstats._native_pyo3`
 (pyo3, built by maturin as one abi3 wheel for CPython 3.11 and later per platform);
 it also holds the `ctypes` layer and the C library in `pyrmathstats/_lib/`, which
-`import pyrmathstats` uses only when the compiled module is absent. It exposes all 36 statistical functions, with
+`import pyrmathstats` uses only when the compiled module is absent. It exposes all 61 statistical functions, with
 an unsuffixed binary64 function and a binary32 `_f32` twin: 72 public functions.
 The package and its example use the Python standard library only. The test suite
 uses pytest; the gate also checks Python code with ruff when available.
@@ -143,6 +143,31 @@ suffix as its Python function.
 | `sn` / `sn_f32` | `rm_stats_sn` / `rm_stats_sn_f32` | `float` |
 | `qn` / `qn_f32` | `rm_stats_qn` / `rm_stats_qn_f32` | `float` |
 | `wilcoxon` / `wilcoxon_f32` | `rm_stats_wilcoxon` / `rm_stats_wilcoxon_f32` | `TestResult` |
+| `autocovariance_biased` / `autocovariance_biased_f32` | `rm_stats_autocovariance_biased` / `rm_stats_autocovariance_biased_f32` | `list[float]` |
+| `autocovariance_unbiased` / `autocovariance_unbiased_f32` | `rm_stats_autocovariance_unbiased` / `rm_stats_autocovariance_unbiased_f32` | `list[float]` |
+| `autocorrelation_biased` / `autocorrelation_biased_f32` | `rm_stats_autocorrelation_biased` / `rm_stats_autocorrelation_biased_f32` | `list[float]` |
+| `autocorrelation_unbiased` / `autocorrelation_unbiased_f32` | `rm_stats_autocorrelation_unbiased` / `rm_stats_autocorrelation_unbiased_f32` | `list[float]` |
+| `ljung_box` / `ljung_box_f32` | `rm_stats_ljung_box` / `rm_stats_ljung_box_f32` | `float` |
+| `bin_width_sturges` / `bin_width_sturges_f32` | `rm_stats_bin_width_sturges` / `rm_stats_bin_width_sturges_f32` | `float` |
+| `bin_width_scott` / `bin_width_scott_f32` | `rm_stats_bin_width_scott` / `rm_stats_bin_width_scott_f32` | `float` |
+| `bin_width_freedman_diaconis` / `bin_width_freedman_diaconis_f32` | `rm_stats_bin_width_freedman_diaconis` / `rm_stats_bin_width_freedman_diaconis_f32` | `float` |
+| `bandwidth_scott` / `bandwidth_scott_f32` | `rm_stats_bandwidth_scott` / `rm_stats_bandwidth_scott_f32` | `float` |
+| `bandwidth_silverman` / `bandwidth_silverman_f32` | `rm_stats_bandwidth_silverman` / `rm_stats_bandwidth_silverman_f32` | `float` |
+| `kde_gaussian` / `kde_gaussian_f32` | `rm_stats_kde_gaussian` / `rm_stats_kde_gaussian_f32` | `float` |
+| `kde_gaussian_cdf` / `kde_gaussian_cdf_f32` | `rm_stats_kde_gaussian_cdf` / `rm_stats_kde_gaussian_cdf_f32` | `float` |
+| `histogram_counts` / `histogram_counts_f32` | `rm_stats_histogram_counts` / `rm_stats_histogram_counts_f32` | `HistogramCounts` |
+| `histogram_density` / `histogram_density_f32` | `rm_stats_histogram_density` / `rm_stats_histogram_density_f32` | `HistogramDensity` |
+| `histogram_equal_counts` / `histogram_equal_counts_f32` | `rm_stats_histogram_equal_counts` / `rm_stats_histogram_equal_counts_f32` | `HistogramCounts` |
+| `histogram_equal_density` / `histogram_equal_density_f32` | `rm_stats_histogram_equal_density` / `rm_stats_histogram_equal_density_f32` | `HistogramDensity` |
+| `histogram_weighted` / `histogram_weighted_f32` | `rm_stats_histogram_weighted` / `rm_stats_histogram_weighted_f32` | `WeightedHistogram` |
+| `histogram_weighted_density` / `histogram_weighted_density_f32` | `rm_stats_histogram_weighted_density` / `rm_stats_histogram_weighted_density_f32` | `list[float]` |
+| `linear_fit` / `linear_fit_f32` | `rm_stats_linear_fit` / `rm_stats_linear_fit_f32` | `LineFit` |
+| `linear_fit_origin` / `linear_fit_origin_f32` | `rm_stats_linear_fit_origin` / `rm_stats_linear_fit_origin_f32` | `OriginFit` |
+| `linear_fit_weighted` / `linear_fit_weighted_f32` | `rm_stats_linear_fit_weighted` / `rm_stats_linear_fit_weighted_f32` | `LineFit` |
+| `linear_band` / `linear_band_f32` | `rm_stats_linear_band` / `rm_stats_linear_band_f32` | `Band` |
+| `poly_fit` / `poly_fit_f32` | `rm_stats_poly_fit` / `rm_stats_poly_fit_f32` | `PolyFit` |
+| `multi_fit` / `multi_fit_f32` | `rm_stats_multi_fit` / `rm_stats_multi_fit_f32` | `PolyFit` |
+| `theil_sen` / `theil_sen_f32` | `rm_stats_theil_sen` / `rm_stats_theil_sen_f32` | `TheilSen` |
 
 Options use zero-based C codes:
 
