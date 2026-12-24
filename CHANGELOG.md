@@ -6,7 +6,7 @@ For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
 Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
 
-- Added `regression`: linear, weighted, origin, band, polynomial, multiple (QR) and Theil-Sen fits (Rust only, not yet in other languages).
+- Added `regression`: linear, weighted, origin, band, polynomial, multiple (QR) and Theil-Sen fits (Rust and Go; Ada, WebAssembly and Excel not yet).
 
 ## Rust and Python 0.1.2 — 2026-12-14
 
@@ -57,4 +57,4 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 - Use `f32` or `f64`, caller-owned work space and typed input errors.
 - Build without the Rust standard library by disabling the default `std` feature.
 - Use the library under the MIT licence or the Apache Licence 2.0.
-- Added `histogram` and `autocorr`: histograms, bin-width rules, Gaussian kernel density, autocovariance, autocorrelation and Ljung-Box (Rust only, not yet in other languages).
+- Added `histogram` and `autocorr`: histograms, bin-width rules, Gaussian kernel density, autocovariance, autocorrelation and Ljung-Box (Rust and Go; Ada, WebAssembly and Excel not yet).
