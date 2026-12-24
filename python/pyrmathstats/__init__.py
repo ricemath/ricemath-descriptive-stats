@@ -30,7 +30,7 @@ if _native_pyo3 is not None:
     else:
         _missing = {n: f for n, f in _extra.ANALYSIS.items() if n not in globals()}
         globals().update(_missing, **_extra.RECORDS)
-        __all__ = [*_names, *_missing]
+        __all__ = [*_names, *_missing]  # noqa: PLE0604
 else:
     from . import _errors, _functions, _native
 

@@ -44,7 +44,7 @@ PolyFit = make_dataclass(
 
 
 def _structs(scalar: type) -> dict[str, type]:
-    """The C result records of one float type."""
+    """Return the C result records of one float type."""
     return {
         name: type(name, (ct.Structure,), {"_fields_": [(f, scalar) for f in fields.split()]})
         for name, fields in _RECORDS.items()
@@ -52,7 +52,7 @@ def _structs(scalar: type) -> dict[str, type]:
 
 
 def _array(kind: type, values: Sequence[float]) -> ct.Array:
-    """A per-call C copy of a sequence; an empty sequence still gives a valid pointer."""
+    """Return a per-call C copy of a sequence; an empty one still gives a valid pointer."""
     return (kind * max(len(values), 1))(*values)
 
 
@@ -64,201 +64,340 @@ def _call(name: str, signature: list[type], arguments: list[object]) -> None:
     check(function(*arguments, ct.byref(detail)), detail)
 
 
-def _make(base: str, suffix: str, scalar: type) -> Callable[..., object]:
-    """The public function `base` with `suffix` ("" or "_f32") over the C float type `scalar`."""
-    pointer, size, records = ct.POINTER(scalar), ct.c_size_t, _structs(scalar)
-    name = f"rm_stats_{base}{suffix}"
+class _Binding:
+    """One C function family over one float type; each method is one public function."""
 
-    def run(signature: list[type], arguments: list[object]) -> None:
-        _call(name, signature, arguments)
+    def __init__(self, base: str, suffix: str, scalar: type) -> None:
+        """Remember the C name, the float type and its result records."""
+        self.name = f"rm_stats_{base}{suffix}"
+        self.scalar, self.pointer, self.records = scalar, ct.POINTER(scalar), _structs(scalar)
 
-    def lagged(data: Sequence[float], max_lag: int) -> list[float]:
-        out = _array(scalar, [0.0] * (max_lag + 1))
-        run(
-            [pointer, size, size, pointer, size],
-            [_array(scalar, data), len(data), max_lag, out, max_lag + 1],
+    def run(self, signature: list[type], arguments: list[object]) -> None:
+        """Call the C function; a failure raises the package error."""
+        _call(self.name, signature, arguments)
+
+    def lagged(self, data: Sequence[float], max_lag: int) -> list[float]:
+        out = _array(self.scalar, [0.0] * (max_lag + 1))
+        self.run(
+            [self.pointer, ct.c_size_t, ct.c_size_t, self.pointer, ct.c_size_t],
+            [_array(self.scalar, data), len(data), max_lag, out, max_lag + 1],
         )
         return list(out)[: max_lag + 1]
 
-    def one(data: Sequence[float]) -> float:
-        out = scalar()
-        run([pointer, size, pointer], [_array(scalar, data), len(data), ct.byref(out)])
-        return out.value
-
-    def ljung(data: Sequence[float], max_lag: int) -> float:
-        out = scalar()
-        run(
-            [pointer, size, size, pointer],
-            [_array(scalar, data), len(data), max_lag, ct.byref(out)],
+    def one(self, data: Sequence[float]) -> float:
+        out = self.scalar()
+        self.run(
+            [self.pointer, ct.c_size_t, self.pointer],
+            [_array(self.scalar, data), len(data), ct.byref(out)],
         )
         return out.value
 
-    def kde(data: Sequence[float], bandwidth: float, at: float) -> float:
-        out = scalar()
-        args = [_array(scalar, data), len(data), bandwidth, at, ct.byref(out)]
-        run([pointer, size, scalar, scalar, pointer], args)
+    def ljung(self, data: Sequence[float], max_lag: int) -> float:
+        out = self.scalar()
+        self.run(
+            [self.pointer, ct.c_size_t, ct.c_size_t, self.pointer],
+            [_array(self.scalar, data), len(data), max_lag, ct.byref(out)],
+        )
         return out.value
 
-    def counts(data: Sequence[float], edges: Sequence[float]) -> object:
+    def kde(self, data: Sequence[float], bandwidth: float, at: float) -> float:
+        out = self.scalar()
+        args = [_array(self.scalar, data), len(data), bandwidth, at, ct.byref(out)]
+        self.run([self.pointer, ct.c_size_t, self.scalar, self.scalar, self.pointer], args)
+        return out.value
+
+    def counts(self, data: Sequence[float], edges: Sequence[float]) -> object:
         out, inside = (ct.c_size_t * max(len(edges) - 1, 1))(), ct.c_size_t()
-        args = [_array(scalar, data), len(data), _array(scalar, edges), len(edges)]
-        run(
-            [pointer, size, pointer, size, ct.POINTER(size), size, ct.POINTER(size)],
+        args = [_array(self.scalar, data), len(data), _array(self.scalar, edges), len(edges)]
+        self.run(
+            [
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                ct.POINTER(ct.c_size_t),
+                ct.c_size_t,
+                ct.POINTER(ct.c_size_t),
+            ],
             [*args, out, max(len(edges) - 1, 0), ct.byref(inside)],
         )
         return HistogramCounts(list(out)[: max(len(edges) - 1, 0)], inside.value)
 
-    def density(data: Sequence[float], edges: Sequence[float]) -> object:
+    def density(self, data: Sequence[float], edges: Sequence[float]) -> object:
         bins = max(len(edges) - 1, 0)
-        out, dens = (ct.c_size_t * max(bins, 1))(), _array(scalar, [0.0] * bins)
+        out, dens = (ct.c_size_t * max(bins, 1))(), _array(self.scalar, [0.0] * bins)
         args = [
-            _array(scalar, data),
+            _array(self.scalar, data),
             len(data),
-            _array(scalar, edges),
+            _array(self.scalar, edges),
             len(edges),
             out,
             bins,
             dens,
             bins,
         ]
-        run([pointer, size, pointer, size, ct.POINTER(size), size, pointer, size], args)
+        self.run(
+            [
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                ct.POINTER(ct.c_size_t),
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+            ],
+            args,
+        )
         return HistogramDensity(list(out)[:bins], list(dens)[:bins])
 
-    def equal_counts(data: Sequence[float], lo: float, hi: float, bins: int) -> object:
+    def equal_counts(self, data: Sequence[float], lo: float, hi: float, bins: int) -> object:
         out, inside = (ct.c_size_t * max(bins, 1))(), ct.c_size_t()
-        args = [_array(scalar, data), len(data), lo, hi, bins, out, bins, ct.byref(inside)]
-        run([pointer, size, scalar, scalar, size, ct.POINTER(size), size, ct.POINTER(size)], args)
+        args = [_array(self.scalar, data), len(data), lo, hi, bins, out, bins, ct.byref(inside)]
+        self.run(
+            [
+                self.pointer,
+                ct.c_size_t,
+                self.scalar,
+                self.scalar,
+                ct.c_size_t,
+                ct.POINTER(ct.c_size_t),
+                ct.c_size_t,
+                ct.POINTER(ct.c_size_t),
+            ],
+            args,
+        )
         return HistogramCounts(list(out)[:bins], inside.value)
 
-    def equal_density(data: Sequence[float], lo: float, hi: float, bins: int) -> object:
-        out, dens = (ct.c_size_t * max(bins, 1))(), _array(scalar, [0.0] * bins)
-        args = [_array(scalar, data), len(data), lo, hi, bins, out, bins, dens, bins]
-        run([pointer, size, scalar, scalar, size, ct.POINTER(size), size, pointer, size], args)
+    def equal_density(self, data: Sequence[float], lo: float, hi: float, bins: int) -> object:
+        out, dens = (ct.c_size_t * max(bins, 1))(), _array(self.scalar, [0.0] * bins)
+        args = [_array(self.scalar, data), len(data), lo, hi, bins, out, bins, dens, bins]
+        self.run(
+            [
+                self.pointer,
+                ct.c_size_t,
+                self.scalar,
+                self.scalar,
+                ct.c_size_t,
+                ct.POINTER(ct.c_size_t),
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+            ],
+            args,
+        )
         return HistogramDensity(list(out)[:bins], list(dens)[:bins])
 
-    def weighted(data: Sequence[float], weights: Sequence[float], edges: Sequence[float]) -> object:
-        bins, total = max(len(edges) - 1, 0), scalar()
-        sums = _array(scalar, [0.0] * bins)
-        args = [_array(scalar, data), len(data), _array(scalar, weights), len(weights)]
-        args += [_array(scalar, edges), len(edges), sums, bins, ct.byref(total)]
-        run([pointer, size, pointer, size, pointer, size, pointer, size, pointer], args)
+    def weighted(
+        self, data: Sequence[float], weights: Sequence[float], edges: Sequence[float]
+    ) -> object:
+        bins, total = max(len(edges) - 1, 0), self.scalar()
+        sums = _array(self.scalar, [0.0] * bins)
+        args = [_array(self.scalar, data), len(data), _array(self.scalar, weights), len(weights)]
+        args += [_array(self.scalar, edges), len(edges), sums, bins, ct.byref(total)]
+        self.run(
+            [
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+            ],
+            args,
+        )
         return WeightedHistogram(list(sums)[:bins], total.value)
 
     def weighted_density(
-        data: Sequence[float], weights: Sequence[float], edges: Sequence[float]
+        self, data: Sequence[float], weights: Sequence[float], edges: Sequence[float]
     ) -> list[float]:
         bins = max(len(edges) - 1, 0)
-        dens = _array(scalar, [0.0] * bins)
-        args = [_array(scalar, data), len(data), _array(scalar, weights), len(weights)]
-        args += [_array(scalar, edges), len(edges), dens, bins]
-        run([pointer, size, pointer, size, pointer, size, pointer, size], args)
+        dens = _array(self.scalar, [0.0] * bins)
+        args = [_array(self.scalar, data), len(data), _array(self.scalar, weights), len(weights)]
+        args += [_array(self.scalar, edges), len(edges), dens, bins]
+        self.run(
+            [
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+            ],
+            args,
+        )
         return list(dens)[:bins]
 
-    def pair(x: Sequence[float], y: Sequence[float], record: str) -> object:
-        out = records[record]()
-        run(
-            [pointer, size, pointer, size, pointer],
-            [_array(scalar, x), len(x), _array(scalar, y), len(y), ct.byref(out)],
+    def pair(self, x: Sequence[float], y: Sequence[float], record: str) -> object:
+        out = self.records[record]()
+        self.run(
+            [self.pointer, ct.c_size_t, self.pointer, ct.c_size_t, self.pointer],
+            [_array(self.scalar, x), len(x), _array(self.scalar, y), len(y), ct.byref(out)],
         )
         return _RESULTS[record](*(getattr(out, f) for f in _RECORDS[record].split()))
 
-    def linear_fit(x: Sequence[float], y: Sequence[float]) -> object:
-        return pair(x, y, "LineFit")
+    def linear_fit(self, x: Sequence[float], y: Sequence[float]) -> object:
+        return self.pair(x, y, "LineFit")
 
-    def linear_fit_origin(x: Sequence[float], y: Sequence[float]) -> object:
-        return pair(x, y, "OriginFit")
+    def linear_fit_origin(self, x: Sequence[float], y: Sequence[float]) -> object:
+        return self.pair(x, y, "OriginFit")
 
     def linear_fit_weighted(
-        x: Sequence[float], y: Sequence[float], weights: Sequence[float]
+        self, x: Sequence[float], y: Sequence[float], weights: Sequence[float]
     ) -> object:
-        out = records["LineFit"]()
-        args = [_array(scalar, x), len(x), _array(scalar, y), len(y)]
-        run(
-            [pointer, size, pointer, size, pointer, size, pointer],
-            [*args, _array(scalar, weights), len(weights), ct.byref(out)],
+        out = self.records["LineFit"]()
+        args = [_array(self.scalar, x), len(x), _array(self.scalar, y), len(y)]
+        self.run(
+            [
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+            ],
+            [*args, _array(self.scalar, weights), len(weights), ct.byref(out)],
         )
         return LineFit(*(getattr(out, f) for f in _RECORDS["LineFit"].split()))
 
-    def linear_band(x: Sequence[float], y: Sequence[float], at: float, level: float) -> object:
-        out = records["Band"]()
-        args = [_array(scalar, x), len(x), _array(scalar, y), len(y), at, level, ct.byref(out)]
-        run([pointer, size, pointer, size, scalar, scalar, pointer], args)
+    def linear_band(
+        self, x: Sequence[float], y: Sequence[float], at: float, level: float
+    ) -> object:
+        out = self.records["Band"]()
+        args = [
+            _array(self.scalar, x),
+            len(x),
+            _array(self.scalar, y),
+            len(y),
+            at,
+            level,
+            ct.byref(out),
+        ]
+        self.run(
+            [
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                self.scalar,
+                self.scalar,
+                self.pointer,
+            ],
+            args,
+        )
         return Band(*(getattr(out, f) for f in _RECORDS["Band"].split()))
 
-    def fitted(inputs: list[object], types: list[type], p: int, n: int) -> object:
+    def fitted(self, inputs: list[object], types: list[type], p: int, n: int) -> object:
         work_len = n * p + n + 3 * p
         work, coef, se, out = (
-            _array(scalar, [0.0] * work_len),
-            _array(scalar, [0.0] * p),
-            _array(scalar, [0.0] * p),
-            records["FitSummary"](),
+            _array(self.scalar, [0.0] * work_len),
+            _array(self.scalar, [0.0] * p),
+            _array(self.scalar, [0.0] * p),
+            self.records["FitSummary"](),
         )
         args = [*inputs, work, work_len, coef, p, se, p, ct.byref(out)]
-        run([*types, pointer, size, pointer, size, pointer, size, pointer], args)
+        self.run(
+            [
+                *types,
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+            ],
+            args,
+        )
         return PolyFit(list(coef)[:p], list(se)[:p], out.r_squared, out.residual_sd, out.df)
 
-    def poly_fit(x: Sequence[float], y: Sequence[float], degree: int, center: float) -> object:
-        inputs = [_array(scalar, x), len(x), _array(scalar, y), len(y), degree, center]
-        return fitted(inputs, [pointer, size, pointer, size, size, scalar], degree + 1, len(x))
+    def poly_fit(
+        self, x: Sequence[float], y: Sequence[float], degree: int, center: float
+    ) -> object:
+        inputs = [_array(self.scalar, x), len(x), _array(self.scalar, y), len(y), degree, center]
+        return self.fitted(
+            inputs,
+            [self.pointer, ct.c_size_t, self.pointer, ct.c_size_t, ct.c_size_t, self.scalar],
+            degree + 1,
+            len(x),
+        )
 
-    def multi_fit(design: Sequence[Sequence[float]], y: Sequence[float]) -> object:
+    def multi_fit(self, design: Sequence[Sequence[float]], y: Sequence[float]) -> object:
         columns = len(design[0]) if design else 0
         flat = [v for row in design for v in row]
-        inputs = [_array(scalar, flat), len(flat), columns, _array(scalar, y), len(y)]
-        return fitted(inputs, [pointer, size, size, pointer, size], columns, len(y))
+        inputs = [_array(self.scalar, flat), len(flat), columns, _array(self.scalar, y), len(y)]
+        return self.fitted(
+            inputs,
+            [self.pointer, ct.c_size_t, ct.c_size_t, self.pointer, ct.c_size_t],
+            columns,
+            len(y),
+        )
 
-    def theil_sen(x: Sequence[float], y: Sequence[float], level: float) -> object:
+    def theil_sen(self, x: Sequence[float], y: Sequence[float], level: float) -> object:
         n = len(x)
         work_len = max(n * max(n - 1, 0) // 2, n)
-        out, work = records["TheilSen"](), _array(scalar, [0.0] * work_len)
+        out, work = self.records["TheilSen"](), _array(self.scalar, [0.0] * work_len)
         args = [
-            _array(scalar, x),
+            _array(self.scalar, x),
             n,
-            _array(scalar, y),
+            _array(self.scalar, y),
             len(y),
             level,
             work,
             work_len,
             ct.byref(out),
         ]
-        run([pointer, size, pointer, size, scalar, pointer, size, pointer], args)
+        self.run(
+            [
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                self.scalar,
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+            ],
+            args,
+        )
         return TheilSen(*(getattr(out, f) for f in _RECORDS["TheilSen"].split()))
 
-    def sorted_copy(data: Sequence[float]) -> float:
-        return one(data)
 
-    table = {
-        "autocorrelation_biased": lagged,
-        "autocorrelation_unbiased": lagged,
-        "autocovariance_biased": lagged,
-        "autocovariance_unbiased": lagged,
-        "ljung_box": ljung,
-        "bandwidth_scott": one,
-        "bandwidth_silverman": one,
-        "bin_width_freedman_diaconis": sorted_copy,
-        "bin_width_scott": one,
-        "bin_width_sturges": one,
-        "kde_gaussian": kde,
-        "kde_gaussian_cdf": kde,
-        "histogram_counts": counts,
-        "histogram_density": density,
-        "histogram_equal_counts": equal_counts,
-        "histogram_equal_density": equal_density,
-        "histogram_weighted": weighted,
-        "histogram_weighted_density": weighted_density,
-        "linear_fit": linear_fit,
-        "linear_fit_origin": linear_fit_origin,
-        "linear_fit_weighted": linear_fit_weighted,
-        "linear_band": linear_band,
-        "poly_fit": poly_fit,
-        "multi_fit": multi_fit,
-        "theil_sen": theil_sen,
-    }
-    function = table[base]
-    function.__name__ = base + suffix
-    function.__qualname__ = function.__name__
-    function.__doc__ = f"Call {name}; inputs are copied and a failure raises the package error."
-    return function
+_METHODS = {
+    "autocorrelation_biased": "lagged",
+    "autocorrelation_unbiased": "lagged",
+    "autocovariance_biased": "lagged",
+    "autocovariance_unbiased": "lagged",
+    "ljung_box": "ljung",
+    "bandwidth_scott": "one",
+    "bandwidth_silverman": "one",
+    "bin_width_freedman_diaconis": "one",
+    "bin_width_scott": "one",
+    "bin_width_sturges": "one",
+    "kde_gaussian": "kde",
+    "kde_gaussian_cdf": "kde",
+}
+
+
+def _make(base: str, suffix: str, scalar: type) -> Callable[..., object]:
+    """Return the public function `base` with `suffix` ("" or "_f32") over `scalar`."""
+    binding = _Binding(base, suffix, scalar)
+    function = getattr(binding, _METHODS.get(base, base))
+
+    def public(*args: object) -> object:
+        return function(*args)
+
+    public.__name__ = public.__qualname__ = base + suffix
+    public.__doc__ = (
+        f"Call {binding.name}; inputs are copied and a failure raises the package error."
+    )
+    return public
 
 
 RECORDS = {
@@ -271,14 +410,12 @@ RECORDS = {
     "HistogramDensity": HistogramDensity,
     "WeightedHistogram": WeightedHistogram,
 }
-NAMES = (
-    "autocorrelation_biased autocorrelation_unbiased autocovariance_biased "
-    "autocovariance_unbiased bandwidth_scott bandwidth_silverman bin_width_freedman_diaconis "
-    "bin_width_scott bin_width_sturges histogram_counts histogram_density "
-    "histogram_equal_counts histogram_equal_density histogram_weighted "
-    "histogram_weighted_density kde_gaussian kde_gaussian_cdf linear_band linear_fit "
-    "linear_fit_origin linear_fit_weighted ljung_box multi_fit poly_fit theil_sen"
-).split()
+NAMES = [
+    *_METHODS,
+    *"histogram_counts histogram_density histogram_equal_counts histogram_equal_density".split(),
+    *"histogram_weighted histogram_weighted_density linear_band linear_fit".split(),
+    *"linear_fit_origin linear_fit_weighted multi_fit poly_fit theil_sen".split(),
+]
 ANALYSIS = {
     base + suffix: _make(base, suffix, scalar)
     for base in NAMES
