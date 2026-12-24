@@ -127,3 +127,4 @@ Write outputs only on success, then write detail (zero on success).
 Only number fields present in a core error set their corresponding presence bits.
 Text fields contain the argument name and reason, truncated at a character boundary.
 No error state is stored.
+In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal. A task that adds a source file with new functions adds its path to tools/exact_scope.txt.

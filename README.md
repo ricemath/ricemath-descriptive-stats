@@ -254,6 +254,13 @@ All functions return `Result<_, Error>`. `()` means that the function returns no
 - [`kendall_tau_b_merge`](#kendall_tau_b_merge): returns Kendall tau-b (dimensionless); inputs paired x, y (each in its own U), scratch. Same coefficient in O(n log n); scratch needs 3n elements.
 - [`pearson_test`](#pearson_test): returns TestResult: Pearson r, p-value (both dimensionless); inputs paired x, y (each in its own U), alternative. Student-t p-value with n − 2 degrees of freedom; n ≥ 3.
 - [`spearman_test`](#spearman_test): returns TestResult: Spearman rho, p-value (both dimensionless); inputs paired x, y (each in its own U), alternative, scratch. Asymptotic Student-t p-value; scratch needs 3n elements.
+- [`kaplan_meier`](#kaplan_meier): returns KaplanMeier: count of steps, estimate below the first value and its variance (dimensionless); inputs values (U), detected flags, censoring, order, three output slices. Writes the steps in the outputs; no value measured is NoValue.
+- [`kaplan_meier_at`](#kaplan_meier_at): returns the estimate at a point (dimensionless); inputs t (U), the step values (U), the step estimates, the estimate below the first value.
+- [`kaplan_meier_quantile`](#kaplan_meier_quantile): returns a quantile (U); inputs p in (0, 1), the step values (U), the step estimates, the estimate below the first value. NoValue among the limits.
+- [`kaplan_meier_mean`](#kaplan_meier_mean): returns KaplanMeierMean: mean (U), variance (U²), restricted flag; inputs values (U), detected flags, censoring, order. The mean is a bound when restricted.
+- [`kaplan_meier_interval`](#kaplan_meier_interval): returns CensoredInterval: low and high (dimensionless); inputs estimate, variance, censoring, level. The interval stays inside 0 and 1.
+- [`logrank_test`](#logrank_test): returns LogrankResult: score, variance, statistic, p-value (dimensionless); inputs two samples (U) with flags, censoring, weight, alternative, order. Normal tail; zero variance is NoValue.
+- [`generalized_kendall`](#generalized_kendall): returns CensoredKendall: tau, score, variance, statistic, p-value (dimensionless); inputs paired x, y (each in its own U) with flags and censoring, alternative. Time n², no work memory.
 - [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio): returns Conditional maximum-likelihood odds ratio (dimensionless); inputs 2×2 u64 counts (dimensionless). Zero or infinity at the support ends; NaN for a zero margin.
 - [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval): returns (lower, upper) odds-ratio bounds (dimensionless); inputs 2×2 u64 counts, confidence (dimensionless), alternative. Exact conditional interval; one-sided bounds for Less or Greater.
 - [`hodges_lehmann_shift`](#hodges_lehmann_shift): returns Two-sample Hodges-Lehmann shift (U); inputs x, y (same U), scratch (U). Median of all x[i] − y[j]; scratch needs mn elements.
@@ -2064,6 +2071,345 @@ p-value = 0.10408803866182781
 ```
 
 **Method:** Compute Spearman correlation and an approximate Student-t tail probability with n - 2 degrees of freedom.
+
+#### Data with limits
+
+### `kaplan_meier`
+
+**In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
+
+**Call:**
+
+```rust
+pub fn kaplan_meier<T: Float>(
+    values: &[T],
+    detected: &[bool],
+    censoring: Censoring,
+    order: &mut [usize],
+    out_values: &mut [T],
+    out_cdf: &mut [T],
+    out_variance: &mut [T],
+) -> Result<KaplanMeier<T>, Error>
+```
+
+**Inputs:**
+
+- `values`: type `&[T]`; unit U; meaning: nonempty finite values; each limit is given by its value; limits: none beyond the common input rules.
+- `detected`: type `&[bool]`; unit none; meaning: `true` for a measured value, `false` for a limit; same length as `values`; limits: none beyond the common input rules.
+- `censoring`: type `Censoring`; unit none; meaning: `Right`: each limit is a lower limit; `Left`: each limit is an upper limit; limits: none beyond the common input rules.
+- `order`: type `&mut [usize]`; unit none; meaning: work space; at least as long as `values`; limits: none beyond the common input rules.
+- `out_values`: type `&mut [T]`; unit U; meaning: receives the distinct measured values in increasing order; room for each of them; limits: none beyond the common input rules.
+- `out_cdf`: type `&mut [T]`; unit none; meaning: receives the estimate of P(X <= y) at each of them, in [0, 1]; limits: none beyond the common input rules.
+- `out_variance`: type `&mut [T]`; unit none; meaning: receives the variance of that estimate; limits: none beyond the common input rules.
+
+**Result:** type `Result<_, Error>`. A `KaplanMeier`: `steps` (the count of distinct measured values), `below_first` (the estimate of P(X < first value): 0 for `Right`) and its variance. `values` and `detected` stay unchanged.
+
+**Errors:**
+
+- A common data rule is broken (see [Common input rules](#common-input-rules)), `detected` has another length, or an output or `order` is too short.
+- No value is measured (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Censoring, kaplan_meier};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let values = [1.0_f64, 2.0, 2.0, 3.0, 4.0];
+    let detected = [true, true, false, true, false];
+    let (mut order, mut ys, mut cdf, mut var) = ([0_usize; 5], [0.0; 5], [0.0; 5], [0.0; 5]);
+    let r = kaplan_meier(&values, &detected, Censoring::Right, &mut order, &mut ys, &mut cdf, &mut var)?;
+    assert_eq!(r.steps, 3);
+    assert!((cdf[1] - 0.4).abs() < 1e-12);
+    Ok(())
+}
+```
+
+**Method:** Take the risk set at each measured value, then the product of 1 - d/n and the sum of d/(n (n - d)). `Left` is the reflection of the `Right` case.
+
+### `kaplan_meier_at`
+
+**In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
+
+**Call:**
+
+```rust
+pub fn kaplan_meier_at<T: Float>(
+    t: T,
+    steps_values: &[T],
+    steps_cdf: &[T],
+    below_first: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+- `t`: type `T`; unit U; meaning: a finite point; limits: none beyond the common input rules.
+- `steps_values`: type `&[T]`; unit U; meaning: the increasing measured values from `kaplan_meier`, at least one; limits: none beyond the common input rules.
+- `steps_cdf`: type `&[T]`; unit none; meaning: the estimates at them; same length; limits: none beyond the common input rules.
+- `below_first`: type `T`; unit none; meaning: the estimate below the first value; finite; limits: none beyond the common input rules.
+
+**Result:** type `Result<_, Error>`. The estimate at `t`, a unit-free number in [0, 1].
+
+**Errors:**
+
+- `t`, an input slice or `below_first` is empty, not finite or of another length.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::kaplan_meier_at;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let f = kaplan_meier_at(2.5_f64, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0)?;
+    assert_eq!(f, 0.4);
+    Ok(())
+}
+```
+
+**Method:** Find the last step at or below `t` by a binary search.
+
+### `kaplan_meier_quantile`
+
+**In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
+
+**Call:**
+
+```rust
+pub fn kaplan_meier_quantile<T: Float>(
+    p: T,
+    steps_values: &[T],
+    steps_cdf: &[T],
+    below_first: T,
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+- `p`: type `T`; unit none; meaning: above 0 and below 1; limits: none beyond the common input rules.
+- `steps_values`: type `&[T]`; unit U; meaning: as for `kaplan_meier_at`; limits: none beyond the common input rules.
+- `steps_cdf`: type `&[T]`; unit none; meaning: as for `kaplan_meier_at`; limits: none beyond the common input rules.
+- `below_first`: type `T`; unit none; meaning: as for `kaplan_meier_at`; limits: none beyond the common input rules.
+
+**Result:** type `Result<_, Error>`. A value of the data in unit U.
+
+**Errors:**
+
+- `p` is not above 0 and below 1, or a slice or `below_first` is not valid.
+- `p` is at or below `below_first`, or no estimate reaches `p` (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::kaplan_meier_quantile;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let median = kaplan_meier_quantile(0.5_f64, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0)?;
+    assert_eq!(median, 3.0);
+    Ok(())
+}
+```
+
+**Method:** Take the first step whose estimate is at least `p`.
+
+### `kaplan_meier_mean`
+
+**In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
+
+**Call:**
+
+```rust
+pub fn kaplan_meier_mean<T: Float>(
+    values: &[T],
+    detected: &[bool],
+    censoring: Censoring,
+    order: &mut [usize],
+) -> Result<KaplanMeierMean<T>, Error>
+```
+
+**Inputs:**
+
+- `values`: type `&[T]`; unit U; meaning: as for `kaplan_meier`; limits: none beyond the common input rules.
+- `detected`: type `&[bool]`; unit none; meaning: as for `kaplan_meier`; limits: none beyond the common input rules.
+- `censoring`: type `Censoring`; unit none; meaning: as for `kaplan_meier`; limits: none beyond the common input rules.
+- `order`: type `&mut [usize]`; unit none; meaning: work space; at least as long as `values`; limits: none beyond the common input rules.
+
+**Result:** type `Result<_, Error>`. A `KaplanMeierMean`: `mean` in unit U, `variance` in unit U squared and `restricted`.
+
+**Errors:**
+
+- A common data rule is broken, `detected` has another length, or `order` is too short.
+- No value is measured, or the result is not finite (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Censoring, kaplan_meier_mean};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = kaplan_meier_mean(&[1.0_f64, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3])?;
+    assert!((r.mean - 2.0).abs() < 1e-12 && !r.restricted);
+    Ok(())
+}
+```
+
+**Method:** Sum the survival estimate times the width of each step from the first measured value to the largest value, and the squared tail sums times the Greenwood terms for the variance.
+
+### `kaplan_meier_interval`
+
+**In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
+
+**Call:**
+
+```rust
+pub fn kaplan_meier_interval<T: Float>(
+    cdf: T,
+    variance: T,
+    censoring: Censoring,
+    level: T,
+) -> Result<CensoredInterval<T>, Error>
+```
+
+**Inputs:**
+
+- `cdf`: type `T`; unit none; meaning: one estimate, in [0, 1]; limits: none beyond the common input rules.
+- `variance`: type `T`; unit none; meaning: its variance, finite and not negative; limits: none beyond the common input rules.
+- `censoring`: type `Censoring`; unit none; meaning: the kind of limits of the data; limits: none beyond the common input rules.
+- `level`: type `T`; unit none; meaning: above 0 and below 1; no default; limits: none beyond the common input rules.
+
+**Result:** type `Result<_, Error>`. A `CensoredInterval` with `low` and `high`, unit-free numbers with 0 < low < cdf < high < 1 when the variance is positive.
+
+**Errors:**
+
+- `cdf`, `variance` or `level` is out of range.
+- The estimate is 0 or 1 for the product (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Censoring, kaplan_meier_interval};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let i = kaplan_meier_interval(0.4_f64, 0.02, Censoring::Right, 0.95)?;
+    assert!(0.0 < i.low && i.low < 0.4 && 0.4 < i.high && i.high < 1.0);
+    Ok(())
+}
+```
+
+**Method:** Compute u = z sqrt(variance) / (P |ln P|) and the ends P^exp(u) and P^exp(-u).
+
+### `logrank_test`
+
+**In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
+
+**Call:**
+
+```rust
+pub fn logrank_test<T: Float>(
+    x: &[T],
+    x_detected: &[bool],
+    y: &[T],
+    y_detected: &[bool],
+    censoring: Censoring,
+    weight: CensoredWeight,
+    alternative: Alternative,
+    order: &mut [usize],
+) -> Result<LogrankResult<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; meaning: nonempty finite first sample; limits: none beyond the common input rules.
+- `x_detected`: type `&[bool]`; unit none; meaning: flags of `x`; same length; limits: none beyond the common input rules.
+- `y`: type `&[T]`; unit U; meaning: nonempty finite second sample; limits: none beyond the common input rules.
+- `y_detected`: type `&[bool]`; unit none; meaning: flags of `y`; same length; limits: none beyond the common input rules.
+- `censoring`: type `Censoring`; unit none; meaning: the kind of limits of both samples; limits: none beyond the common input rules.
+- `weight`: type `CensoredWeight`; unit none; meaning: `Logrank` or `Gehan`; limits: none beyond the common input rules.
+- `alternative`: type `Alternative`; unit none; meaning: `TwoSided`, `Less` or `Greater`; limits: none beyond the common input rules.
+- `order`: type `&mut [usize]`; unit none; meaning: work space; at least the two lengths together; limits: none beyond the common input rules.
+
+**Result:** type `Result<_, Error>`. A `LogrankResult`: `score`, `variance`, `statistic` (positive when the first sample has larger values) and `p_value` in [0, 1].
+
+**Errors:**
+
+- A common data rule is broken, a flag slice has another length, or `order` is too short.
+- No value is measured, or the variance is 0 (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Alternative, CensoredWeight, Censoring, logrank_test};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [1.0_f64, 2.0, 3.0];
+    let y = [4.0_f64, 5.0, 6.0];
+    let r = logrank_test(&x, &[true; 3], &y, &[true; 3], Censoring::Right,
+        CensoredWeight::Logrank, Alternative::TwoSided, &mut [0; 6])?;
+    assert!(r.statistic < 0.0 && r.p_value < 0.1);
+    Ok(())
+}
+```
+
+**Method:** Sum the weighted differences and the hypergeometric variances over the measured values of the pooled data, then use the normal tail.
+
+### `generalized_kendall`
+
+**In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
+
+**Call:**
+
+```rust
+pub fn generalized_kendall<T: Float>(
+    x: &[T],
+    x_detected: &[bool],
+    x_censoring: Censoring,
+    y: &[T],
+    y_detected: &[bool],
+    y_censoring: Censoring,
+    alternative: Alternative,
+) -> Result<CensoredKendall<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; meaning: at least three finite values; limits: none beyond the common input rules.
+- `x_detected`: type `&[bool]`; unit none; meaning: flags of `x`; same length; limits: none beyond the common input rules.
+- `x_censoring`: type `Censoring`; unit none; meaning: the kind of limits of `x`; limits: none beyond the common input rules.
+- `y`: type `&[T]`; unit V; meaning: as many finite values as `x`; limits: none beyond the common input rules.
+- `y_detected`: type `&[bool]`; unit none; meaning: flags of `y`; limits: none beyond the common input rules.
+- `y_censoring`: type `Censoring`; unit none; meaning: the kind of limits of `y`; limits: none beyond the common input rules.
+- `alternative`: type `Alternative`; unit none; meaning: `TwoSided`, `Less` or `Greater`; limits: none beyond the common input rules.
+
+**Result:** type `Result<_, Error>`. A `CensoredKendall`: `tau` in [-1, 1], `score`, `variance`, `statistic` and `p_value` in [0, 1].
+
+**Errors:**
+
+- A common data rule is broken, a length differs, or fewer than three pairs are given.
+- No pair has a known order in `x` or in `y`, or the variance is 0 (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Alternative, Censoring, generalized_kendall};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [1.0_f64, 2.0, 3.0, 4.0];
+    let y = [1.0_f64, 3.0, 2.0, 4.0];
+    let r = generalized_kendall(&x, &[true; 4], Censoring::Right, &y, &[true; 4],
+        Censoring::Right, Alternative::TwoSided)?;
+    assert!((r.tau - 2.0 / 3.0).abs() < 1e-12);
+    Ok(())
+}
+```
+
+**Method:** Sum the products of the pair orders over all ordered pairs, with the exact variance over all pairings and the normal tail. Time N squared, no work memory.
 
 #### Choose a quantile rule
 
