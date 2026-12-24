@@ -214,8 +214,8 @@ def wrapper(e: Entry) -> str:
     ]
     doc = textwrap.wrap(e["doc"], 90)
     head = f"function result = {e['name']}({', '.join(args)})"
-    text = [head, f"% {e['name'].upper()} {doc[0]}", *[f"%   {d}" for d in doc[1:]], "%"]
-    text += [f"%   result = ricemath.stats.{head[18:]}", "%", "% Inputs:"]
+    text = [head, f"% {e['name'].upper()} {doc[0]}", *[f"%   {d}" for d in doc[1:]]]
+    text += [f"%   result = ricemath.stats.{head[18:]}", "% Inputs:"]
     text += ["%   table: 2 by 2 matrix of counts (unitless), non-negative integers."] * e["table"]
     for p in e.get("vectors", []):
         text.append(f"%   {p['name']}: real numeric vector; copied before the call.")
@@ -225,8 +225,8 @@ def wrapper(e: Entry) -> str:
     out = "struct with the fields " + ", ".join(e["fields"]) if e["fields"] else "the value"
     if e.get("vector_out"):
         out = "column vector (one column per broadcast option)"
-    text += ["%", "% Outputs:", f"%   result: {out}; a single input gives a single result.", "%"]
-    text += ["% Errors:", "%   ricemath:stats:<kind name> with the field and reason.", "%"]
+    text += ["%", "% Outputs:", f"%   result: {out}; a single input gives a single result."]
+    text += ["% Errors:", "%   ricemath:stats:<kind name> with the field and reason."]
     text += ["% Copyright (c) 2026 Kevin J. Rice"]
     if e["name"] == "version":
         call = "    result = ricemath_descriptive_stats_mex('version');"
