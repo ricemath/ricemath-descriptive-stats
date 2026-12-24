@@ -14,6 +14,16 @@ RESULT_TYPES = {
     "RmStatsTestResultF32*": "rm_test_result_f32",
     "RmStatsInterval*": "rm_interval",
     "RmStatsIntervalF32*": "rm_interval_f32",
+    "RmStatsLineFit*": "rm_line_fit",
+    "RmStatsLineFitF32*": "rm_line_fit_f32",
+    "RmStatsOriginFit*": "rm_origin_fit",
+    "RmStatsOriginFitF32*": "rm_origin_fit_f32",
+    "RmStatsBand*": "rm_band",
+    "RmStatsBandF32*": "rm_band_f32",
+    "RmStatsFitSummary*": "rm_fit_summary",
+    "RmStatsFitSummaryF32*": "rm_fit_summary_f32",
+    "RmStatsTheilSen*": "rm_theil_sen",
+    "RmStatsTheilSenF32*": "rm_theil_sen_f32",
 }
 RAW = {
     "const double*": "real(c_double), intent(in) :: {n}(*)",
@@ -50,7 +60,8 @@ def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
     """Write the Fortran subroutine that calls one C function."""
     wp = "c_float" if cname.endswith("_f32") else "c_double"
     name = "rm_" + cname[len("rm_stats_") :]
-    has_out_len = any(n == "out_len" for _, n in params)
+    has_out_len = any(n == "out_len" for _, n in params) and "rank" in cname
+    has_ranks = has_out_len
     args, decls, call = [], [], []
     i = 0
     while i < len(params):
@@ -58,7 +69,7 @@ def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
         nxt = params[i + 1][1] if i + 1 < len(params) else ""
         if n == "detail":
             call.append("local")
-        elif n == "out_len":
+        elif n == "out_len" and has_ranks:
             call.append("int(size(ranks), c_size_t)")
         elif nxt == n + "_len":
             intent = "in" if t.startswith("const") else "inout"
