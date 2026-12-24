@@ -79,3 +79,32 @@ fn docs_have_prebuilt_section() {
     assert!(d.contains("ricemath-descriptive-stats-capi-<version>-<target>"));
     assert!(d.contains("sha256sum -c SHA256SUMS.txt"));
 }
+
+#[test]
+fn workflow_has_ten_matrix_entries_and_level_rules() {
+    let w = read(".github/workflows/c-release.yml");
+    let matrix = w.split("    runs-on:").next().unwrap();
+    assert_eq!(matrix.matches("          - target:").count(), 10);
+    assert_eq!(matrix.matches("level: baseline").count(), 6);
+    assert_eq!(matrix.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(matrix.matches("level: x86-64-v4").count(), 2);
+    assert!(matrix.contains("target: aarch64-pc-windows-msvc"));
+    assert!(matrix.contains("os: windows-11-arm"));
+    assert!(w.contains("-C target-cpu={0} -C target-feature=-fma"));
+    assert!(!w.contains("target-cpu=native"));
+    assert!(w.contains("-arch=$arch -host_arch=$arch"));
+    assert!(w.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(w.contains("-eq 10"));
+    assert!(!w.contains("-eq 5"));
+    assert!(w.contains("RICEMATH_STATS_LIB"));
+    assert!(w.contains("built and not run"));
+}
+
+#[test]
+fn docs_have_archive_table_with_normal_first() {
+    let d = read("docs/c-api.md");
+    let normal = d.find("| `ricemath-descriptive-stats-capi-<version>-<target>` |").unwrap();
+    let v3 = d.find("-x86-64-v3` |").unwrap();
+    assert!(normal < v3);
+    assert!(d.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+}

@@ -58,6 +58,26 @@ A release is made for each tag that starts with `v` or `c-v`.
 - Targets: `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`, `x86_64-apple-darwin`,
   `aarch64-apple-darwin` and `x86_64-pc-windows-msvc`.
 
+### Which archive to use
+
+The normal archive is the baseline one. It is the first row and the one we recommend. It runs on every
+processor of its target. The `x86-64-v3` and `x86-64-v4` archives are built for a fixed processor level.
+They are built with `-C target-feature=-fma`, so that no fused multiply-add changes a result bit.
+
+| Archive | Target | Level | Use |
+| --- | --- | --- | --- |
+| `ricemath-descriptive-stats-capi-<version>-<target>` | all 6 targets, with `aarch64-pc-windows-msvc` | baseline | Normal and recommended |
+| `ricemath-descriptive-stats-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | Linux x86-64 | x86-64-v3 | Processors with AVX2 |
+| `ricemath-descriptive-stats-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | Linux x86-64 | x86-64-v4 | Processors with AVX-512 |
+| `ricemath-descriptive-stats-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | Windows x86-64 | x86-64-v3 | Processors with AVX2 |
+| `ricemath-descriptive-stats-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | Windows x86-64 | x86-64-v4 | Processors with AVX-512 |
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. It lists the levels
+that the processor supports (for example `x86-64-v3 (supported, searched)`).
+A program stops on a processor that is below the level of its archive. A v4 archive that was built on a
+runner without AVX-512 is not run before release. The release text then has the line
+`<target> <level>: built and not run`.
+
 Each release has a file `SHA256SUMS.txt`. Download it with the archives. Then check the archives:
 
 ```sh
