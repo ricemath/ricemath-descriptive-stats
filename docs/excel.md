@@ -1267,6 +1267,13 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Method:** Sort and replace each tail value by the nearest retained value before averaging.
 
+## Functions the add-in does not have
+
+The add-in has no function for autocorrelation, Ljung-Box, histograms, bin widths,
+kernel density estimates, kernel bandwidths and regression fits (25 functions of the
+C library). The add-in calls the WebAssembly module, and this module has no export for
+them yet. The [Excel XLL](excel-xll.md) has all 25.
+
 ## Errors
 
 | Condition | Cell | Message |
