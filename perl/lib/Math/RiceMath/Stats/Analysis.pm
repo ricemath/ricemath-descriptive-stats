@@ -46,7 +46,9 @@ my @table = (
     [ theil_sen                   => 'theil_sen' ],
 );
 
-sub names { return map { ( $_->[0], $_->[0] . '_f32' ) } @table }
+sub names {
+    return map { ( $_->[0], $_->[0] . '_f32' ) } @table;
+}
 
 # A copy of an input array and its length; an empty array still gives a valid pointer.
 sub slice {
