@@ -186,6 +186,9 @@ macro_rules! abi {
     ($t:ty, input) => { *const $t }; ($t:ty, len) => { usize }; ($t:ty, option) => { i32 };
     ($t:ty, scalar) => { $t }; ($t:ty, out) => { *mut $t }; ($t:ty, scratch) => { *mut $t };
     ($t:ty, index) => { *mut usize };
+    ($t:ty, line) => { *mut RmStatsLineFit<$t> }; ($t:ty, origin) => { *mut RmStatsOriginFit<$t> };
+    ($t:ty, band) => { *mut RmStatsBand<$t> }; ($t:ty, summary) => { *mut RmStatsFitSummary<$t> };
+    ($t:ty, sen) => { *mut RmStatsTheilSen<$t> };
     ($t:ty, table) => { *const u64 }; ($t:ty, pair) => { *mut RmStatsInterval<$t> };
     (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
 }
@@ -205,9 +208,17 @@ macro_rules! names {
 /// The bodies of more than eight C arguments take them as one tuple (see `packed!`);
 /// the other bodies take them one by one.
 macro_rules! call {
+    (hist_weighted_density; $($rest:tt)*) => { call!(@tuple hist_weighted_density; $($rest)*) };
+    (hist_equal_counts; $($rest:tt)*) => { call!(@tuple hist_equal_counts; $($rest)*) };
+    (hist_density; $($rest:tt)*) => { call!(@tuple hist_density; $($rest)*) };
+    (theil_sen_h; $($rest:tt)*) => { call!(@tuple theil_sen_h; $($rest)*) };
     (spearman_p; $($rest:tt)*) => { call!(@tuple spearman_p; $($rest)*) };
     (rank_sum; $($rest:tt)*) => { call!(@tuple rank_sum; $($rest)*) };
     (signed_rank; $($rest:tt)*) => { call!(@tuple signed_rank; $($rest)*) };
+    (poly_fit_h; $($rest:tt)*) => { call!(@tuple poly_fit_h; $($rest)*) };
+    (multi_fit_h; $($rest:tt)*) => { call!(@tuple multi_fit_h; $($rest)*) };
+    (hist_equal_density; $($rest:tt)*) => { call!(@tuple hist_equal_density; $($rest)*) };
+    (hist_weighted; $($rest:tt)*) => { call!(@tuple hist_weighted; $($rest)*) };
     (@tuple $body:ident; $($a:ident),*; $names:expr) => { $body(($($a,)*), $names) };
     ($body:ident; $($a:ident),*; $names:expr) => { $body($($a,)* $names) };
 }
@@ -646,6 +657,336 @@ export!("Sn scale, in the unit of the data.", rm_stats_sn, rm_stats_sn_f32, (dat
 export!("Qn scale, in the unit of the data.", rm_stats_qn, rm_stats_qn_f32, (data: input, data_len: len, scratch: scratch, scratch_len: len, out: out), qn_h);
 packed!(tuple signed_rank, signed_rank_in, (d: *const T, n: usize, z: i32, a: i32, m: i32, c: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>), (In { p: d, n }, [z, a, m, c], Scratch { p: s, n: sn }, out));
 export!("Wilcoxon signed-rank statistic and p-value.", rm_stats_wilcoxon, rm_stats_wilcoxon_f32, (data: input, data_len: len, zero: option, alternative: option, method: option, continuity: option, scratch: scratch, scratch_len: len, out: output), signed_rank);
+use ricemath_descriptive_stats::{autocorr as ac, histogram as hg, regression as rg};
+/// Straight-line fit: slope, intercept, their standard errors, covariance, fit quality and slope test.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsLineFit<T = f64> {
+    /// Slope, in y per x.
+    pub slope: T,
+    /// Intercept, in the unit of y.
+    pub intercept: T,
+    /// Standard error of the slope, in y per x.
+    pub slope_se: T,
+    /// Standard error of the intercept, in the unit of y.
+    pub intercept_se: T,
+    /// Covariance of slope and intercept.
+    pub covariance: T,
+    /// Coefficient of determination, unitless.
+    pub r_squared: T,
+    /// Residual standard deviation, in the unit of y.
+    pub residual_sd: T,
+    /// Slope divided by its standard error, unitless.
+    pub t_slope: T,
+    /// Two-sided p-value of the slope, unitless.
+    pub p_slope: T,
+    /// Residual degrees of freedom.
+    pub df: T,
+}
+/// Single-precision line fit.
+pub type RmStatsLineFitF32 = RmStatsLineFit<f32>;
+/// Fit of a line through the origin: slope, its error, fit quality and slope test.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsOriginFit<T = f64> {
+    /// Slope, in y per x.
+    pub slope: T,
+    /// Standard error of the slope, in y per x.
+    pub slope_se: T,
+    /// Coefficient of determination, unitless.
+    pub r_squared: T,
+    /// Residual standard deviation, in the unit of y.
+    pub residual_sd: T,
+    /// Slope divided by its standard error, unitless.
+    pub t_slope: T,
+    /// Two-sided p-value of the slope, unitless.
+    pub p_slope: T,
+    /// Residual degrees of freedom.
+    pub df: T,
+}
+/// Single-precision origin fit.
+pub type RmStatsOriginFitF32 = RmStatsOriginFit<f32>;
+/// Fitted value with confidence and prediction limits, in the unit of y.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsBand<T = f64> {
+    /// Fitted value.
+    pub estimate: T,
+    /// Lower confidence limit of the line.
+    pub conf_lower: T,
+    /// Upper confidence limit of the line.
+    pub conf_upper: T,
+    /// Lower prediction limit of a new value.
+    pub pred_lower: T,
+    /// Upper prediction limit of a new value.
+    pub pred_upper: T,
+}
+/// Single-precision band.
+pub type RmStatsBandF32 = RmStatsBand<f32>;
+/// Quality of a polynomial or multiple fit.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsFitSummary<T = f64> {
+    /// Coefficient of determination, unitless.
+    pub r_squared: T,
+    /// Residual standard deviation, in the unit of y.
+    pub residual_sd: T,
+    /// Residual degrees of freedom.
+    pub df: T,
+}
+/// Single-precision fit summary.
+pub type RmStatsFitSummaryF32 = RmStatsFitSummary<f32>;
+/// Theil-Sen line: slope, intercept and a slope range.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsTheilSen<T = f64> {
+    /// Median pair slope, in y per x.
+    pub slope: T,
+    /// Intercept, in the unit of y.
+    pub intercept: T,
+    /// Lower limit of the slope.
+    pub slope_lower: T,
+    /// Upper limit of the slope.
+    pub slope_upper: T,
+}
+/// Single-precision Theil-Sen result.
+pub type RmStatsTheilSenF32 = RmStatsTheilSen<f32>;
+impl<T> From<rg::LineFit<T>> for RmStatsLineFit<T> {
+    #[rustfmt::skip]
+    fn from(r: rg::LineFit<T>) -> Self {
+        Self { slope: r.slope, intercept: r.intercept, slope_se: r.slope_se, intercept_se: r.intercept_se,
+            covariance: r.covariance, r_squared: r.r_squared, residual_sd: r.residual_sd,
+            t_slope: r.t_slope, p_slope: r.p_slope, df: r.df }
+    }
+}
+impl<T> From<rg::OriginFit<T>> for RmStatsOriginFit<T> {
+    #[rustfmt::skip]
+    fn from(r: rg::OriginFit<T>) -> Self {
+        Self { slope: r.slope, slope_se: r.slope_se, r_squared: r.r_squared, residual_sd: r.residual_sd,
+            t_slope: r.t_slope, p_slope: r.p_slope, df: r.df }
+    }
+}
+impl<T> From<rg::Band<T>> for RmStatsBand<T> {
+    #[rustfmt::skip]
+    fn from(r: rg::Band<T>) -> Self {
+        Self { estimate: r.estimate, conf_lower: r.conf_lower, conf_upper: r.conf_upper,
+            pred_lower: r.pred_lower, pred_upper: r.pred_upper }
+    }
+}
+impl<T> From<rg::FitSummary<T>> for RmStatsFitSummary<T> {
+    #[rustfmt::skip]
+    fn from(r: rg::FitSummary<T>) -> Self {
+        Self { r_squared: r.r_squared, residual_sd: r.residual_sd, df: r.df }
+    }
+}
+impl<T> From<rg::TheilSen<T>> for RmStatsTheilSen<T> {
+    #[rustfmt::skip]
+    fn from(r: rg::TheilSen<T>) -> Self {
+        Self { slope: r.slope, intercept: r.intercept, slope_lower: r.slope_lower, slope_upper: r.slope_upper }
+    }
+}
+/// Writes a converted result value to a C output.
+#[rustfmt::skip]
+unsafe fn emit_as<R, S: From<R>>(r: Result<R, Error>, out: *mut S, params: Params) -> Result<(), Fault> {
+    let v = r.map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn xy_to<T: Float, R, S: From<R>>(x: In<T>, y: In<T>, out: *mut S, f: fn(&[T], &[T]) -> Result<R, Error>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { x.get() }, unsafe { y.get() });
+    // SAFETY: the export contract.
+    unsafe { emit_as(f(x, y), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn xyw_to<T: Float>(x: In<T>, y: In<T>, w: In<T>, out: *mut RmStatsLineFit<T>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { x.get() }, unsafe { y.get() });
+    // SAFETY: the export contract.
+    let w = unsafe { w.get() };
+    // SAFETY: the export contract.
+    unsafe { emit_as(rg::linear_fit_weighted(x, y, w), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn band_in<T: Float>(x: In<T>, y: In<T>, at: T, level: T, out: *mut RmStatsBand<T>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { x.get() }, unsafe { y.get() });
+    // SAFETY: the export contract.
+    unsafe { emit_as(rg::linear_band(x, y, at, level), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn poly_in<T: Float>(x: In<T>, y: In<T>, degree: usize, center: T, [work, coef, se]: [Scratch<T>; 3], out: *mut RmStatsFitSummary<T>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { x.get() }, unsafe { y.get() });
+    // SAFETY: the export contract.
+    let (work, coef) = (unsafe { work.get() }, unsafe { coef.get() });
+    // SAFETY: the export contract.
+    let se = unsafe { se.get() };
+    // SAFETY: the export contract.
+    unsafe { emit_as(rg::poly_fit(x, y, degree, center, work, coef, se), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn multi_in<T: Float>(design: In<T>, columns: usize, y: In<T>, [work, coef, se]: [Scratch<T>; 3], out: *mut RmStatsFitSummary<T>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (design, y) = (unsafe { design.get() }, unsafe { y.get() });
+    // SAFETY: the export contract.
+    let (work, coef) = (unsafe { work.get() }, unsafe { coef.get() });
+    // SAFETY: the export contract.
+    let se = unsafe { se.get() };
+    // SAFETY: the export contract.
+    unsafe { emit_as(rg::multi_fit(design, columns, y, work, coef, se), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn sen_in<T: Float>(x: In<T>, y: In<T>, level: T, work: Scratch<T>, out: *mut RmStatsTheilSen<T>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { x.get() }, unsafe { y.get() });
+    // SAFETY: the export contract.
+    let work = unsafe { work.get() };
+    // SAFETY: the export contract.
+    unsafe { emit_as(rg::theil_sen(x, y, level, work), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn counts_in<T: Float>(data: In<T>, edges: In<T>, counts: Scratch<usize>, inside: *mut usize, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (d, e) = (unsafe { data.get() }, unsafe { edges.get() });
+    // SAFETY: the export contract.
+    let c = unsafe { counts.get() };
+    // SAFETY: the export contract.
+    unsafe { emit(hg::histogram_counts(d, e, c), inside, params) }
+}
+#[rustfmt::skip]
+unsafe fn density_in<T: Float>(data: In<T>, edges: In<T>, counts: Scratch<usize>, density: Scratch<T>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (d, e) = (unsafe { data.get() }, unsafe { edges.get() });
+    // SAFETY: the export contract.
+    let (c, p) = (unsafe { counts.get() }, unsafe { density.get() });
+    hg::histogram_density(d, e, c, p).map_err(|e| fault_of(&e, params))
+}
+#[rustfmt::skip]
+unsafe fn equal_counts_in<T: Float>(data: In<T>, lo: T, hi: T, bins: usize, counts: Scratch<usize>, inside: *mut usize, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { data.get() };
+    // SAFETY: the export contract.
+    let c = unsafe { counts.get() };
+    // SAFETY: the export contract.
+    unsafe { emit(hg::histogram_equal_counts(d, lo, hi, bins, c), inside, params) }
+}
+#[rustfmt::skip]
+unsafe fn equal_density_in<T: Float>(data: In<T>, [lo, hi]: [T; 2], bins: usize, counts: Scratch<usize>, density: Scratch<T>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { data.get() };
+    // SAFETY: the export contract.
+    let (c, p) = (unsafe { counts.get() }, unsafe { density.get() });
+    hg::histogram_equal_density(d, lo, hi, bins, c, p).map_err(|e| fault_of(&e, params))
+}
+#[rustfmt::skip]
+unsafe fn weighted_in<T: Float>(data: In<T>, weights: In<T>, edges: In<T>, sums: Scratch<T>, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (d, w) = (unsafe { data.get() }, unsafe { weights.get() });
+    // SAFETY: the export contract.
+    let (e, s) = (unsafe { edges.get() }, unsafe { sums.get() });
+    // SAFETY: the export contract.
+    unsafe { emit(hg::histogram_weighted(d, w, e, s), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn weighted_density_in<T: Float>(data: In<T>, weights: In<T>, edges: In<T>, density: Scratch<T>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (d, w) = (unsafe { data.get() }, unsafe { weights.get() });
+    // SAFETY: the export contract.
+    let (e, p) = (unsafe { edges.get() }, unsafe { density.get() });
+    hg::histogram_weighted_density(d, w, e, p).map_err(|e| fault_of(&e, params))
+}
+#[rustfmt::skip]
+unsafe fn fd_h<T: Float>(d: *mut T, n: usize, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { view_mut(d, n) };
+    // SAFETY: the export contract.
+    unsafe { emit(hg::bin_width_freedman_diaconis(d), out, params) }
+}
+#[rustfmt::skip]
+unsafe fn kde_in<T: Float>(data: In<T>, bandwidth: T, at: T, out: *mut T, f: fn(&[T], T, T) -> Result<T, Error>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { data.get() };
+    // SAFETY: the export contract.
+    unsafe { emit(f(d, bandwidth, at), out, params) }
+}
+type LagFn<T> = fn(&[T], usize, &mut [T]) -> Result<(), Error>;
+#[rustfmt::skip]
+unsafe fn lags_in<T: Float>(data: In<T>, max_lag: usize, out: Scratch<T>, f: LagFn<T>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { data.get() };
+    // SAFETY: the export contract.
+    let o = unsafe { out.get() };
+    f(d, max_lag, o).map_err(|e| fault_of(&e, params))
+}
+#[rustfmt::skip]
+unsafe fn ljung_in<T: Float>(data: In<T>, max_lag: usize, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let d = unsafe { data.get() };
+    // SAFETY: the export contract.
+    unsafe { emit(ac::ljung_box(d, max_lag), out, params) }
+}
+packed!(line_fit, xy_to, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut RmStatsLineFit<T>), (In { p: x, n: xn }, In { p: y, n: yn }, out, rg::linear_fit));
+packed!(origin_fit, xy_to, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut RmStatsOriginFit<T>), (In { p: x, n: xn }, In { p: y, n: yn }, out, rg::linear_fit_origin));
+packed!(line_weighted, xyw_to, (x: *const T, xn: usize, y: *const T, yn: usize, w: *const T, wn: usize, out: *mut RmStatsLineFit<T>), (In { p: x, n: xn }, In { p: y, n: yn }, In { p: w, n: wn }, out));
+packed!(line_band, band_in, (x: *const T, xn: usize, y: *const T, yn: usize, at: T, level: T, out: *mut RmStatsBand<T>), (In { p: x, n: xn }, In { p: y, n: yn }, at, level, out));
+packed!(tuple poly_fit_h, poly_in, (x: *const T, xn: usize, y: *const T, yn: usize, degree: usize, center: T, w: *mut T, wn: usize, c: *mut T, cn: usize, s: *mut T, sn: usize, out: *mut RmStatsFitSummary<T>), (In { p: x, n: xn }, In { p: y, n: yn }, degree, center, [Scratch { p: w, n: wn }, Scratch { p: c, n: cn }, Scratch { p: s, n: sn }], out));
+packed!(tuple multi_fit_h, multi_in, (d: *const T, dn: usize, columns: usize, y: *const T, yn: usize, w: *mut T, wn: usize, c: *mut T, cn: usize, s: *mut T, sn: usize, out: *mut RmStatsFitSummary<T>), (In { p: d, n: dn }, columns, In { p: y, n: yn }, [Scratch { p: w, n: wn }, Scratch { p: c, n: cn }, Scratch { p: s, n: sn }], out));
+packed!(tuple theil_sen_h, sen_in, (x: *const T, xn: usize, y: *const T, yn: usize, level: T, w: *mut T, wn: usize, out: *mut RmStatsTheilSen<T>), (In { p: x, n: xn }, In { p: y, n: yn }, level, Scratch { p: w, n: wn }, out));
+packed!(hist_counts, counts_in, (d: *const T, dn: usize, e: *const T, en: usize, c: *mut usize, cn: usize, inside: *mut usize), (In { p: d, n: dn }, In { p: e, n: en }, Scratch { p: c, n: cn }, inside));
+packed!(tuple hist_density, density_in, (d: *const T, dn: usize, e: *const T, en: usize, c: *mut usize, cn: usize, p: *mut T, pn: usize), (In { p: d, n: dn }, In { p: e, n: en }, Scratch { p: c, n: cn }, Scratch { p, n: pn }));
+packed!(tuple hist_equal_counts, equal_counts_in, (d: *const T, dn: usize, lo: T, hi: T, bins: usize, c: *mut usize, cn: usize, inside: *mut usize), (In { p: d, n: dn }, lo, hi, bins, Scratch { p: c, n: cn }, inside));
+packed!(tuple hist_equal_density, equal_density_in, (d: *const T, dn: usize, lo: T, hi: T, bins: usize, c: *mut usize, cn: usize, p: *mut T, pn: usize), (In { p: d, n: dn }, [lo, hi], bins, Scratch { p: c, n: cn }, Scratch { p, n: pn }));
+packed!(tuple hist_weighted, weighted_in, (d: *const T, dn: usize, w: *const T, wn: usize, e: *const T, en: usize, s: *mut T, sn: usize, out: *mut T), (In { p: d, n: dn }, In { p: w, n: wn }, In { p: e, n: en }, Scratch { p: s, n: sn }, out));
+packed!(tuple hist_weighted_density, weighted_density_in, (d: *const T, dn: usize, w: *const T, wn: usize, e: *const T, en: usize, p: *mut T, pn: usize), (In { p: d, n: dn }, In { p: w, n: wn }, In { p: e, n: en }, Scratch { p, n: pn }));
+via!(sturges_h, one, hg::bin_width_sturges, (d: *const T, n: usize, out: *mut T));
+via!(scott_width_h, one, hg::bin_width_scott, (d: *const T, n: usize, out: *mut T));
+via!(scott_bw_h, one, hg::bandwidth_scott, (d: *const T, n: usize, out: *mut T));
+via!(silverman_bw_h, one, hg::bandwidth_silverman, (d: *const T, n: usize, out: *mut T));
+packed!(kde_h, kde_in, (d: *const T, dn: usize, bandwidth: T, at: T, out: *mut T), (In { p: d, n: dn }, bandwidth, at, out, hg::kde_gaussian));
+packed!(kde_cdf_h, kde_in, (d: *const T, dn: usize, bandwidth: T, at: T, out: *mut T), (In { p: d, n: dn }, bandwidth, at, out, hg::kde_gaussian_cdf));
+packed!(acov_b_h, lags_in, (d: *const T, dn: usize, max_lag: usize, o: *mut T, on: usize), (In { p: d, n: dn }, max_lag, Scratch { p: o, n: on }, ac::autocovariance_biased));
+packed!(acov_u_h, lags_in, (d: *const T, dn: usize, max_lag: usize, o: *mut T, on: usize), (In { p: d, n: dn }, max_lag, Scratch { p: o, n: on }, ac::autocovariance_unbiased));
+packed!(acor_b_h, lags_in, (d: *const T, dn: usize, max_lag: usize, o: *mut T, on: usize), (In { p: d, n: dn }, max_lag, Scratch { p: o, n: on }, ac::autocorrelation_biased));
+packed!(acor_u_h, lags_in, (d: *const T, dn: usize, max_lag: usize, o: *mut T, on: usize), (In { p: d, n: dn }, max_lag, Scratch { p: o, n: on }, ac::autocorrelation_unbiased));
+packed!(ljung_h, ljung_in, (d: *const T, dn: usize, max_lag: usize, out: *mut T), (In { p: d, n: dn }, max_lag, out));
+export!("Straight-line fit of y on x: slope, intercept, errors, r squared and slope test.", rm_stats_linear_fit, rm_stats_linear_fit_f32, (x: input, x_len: len, y: input, y_len: len, out: line), line_fit);
+export!("Weighted straight-line fit of y on x; the weights are not negative.", rm_stats_linear_fit_weighted, rm_stats_linear_fit_weighted_f32, (x: input, x_len: len, y: input, y_len: len, weights: input, weights_len: len, out: line), line_weighted);
+export!("Fit of a line through the origin: slope, error, r squared and slope test.", rm_stats_linear_fit_origin, rm_stats_linear_fit_origin_f32, (x: input, x_len: len, y: input, y_len: len, out: origin), origin_fit);
+export!("Fitted value at one x with confidence and prediction limits, in the unit of y.", rm_stats_linear_band, rm_stats_linear_band_f32, (x: input, x_len: len, y: input, y_len: len, at: scalar, level: scalar, out: band), line_band);
+export!("Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.", rm_stats_poly_fit, rm_stats_poly_fit_f32, (x: input, x_len: len, y: input, y_len: len, degree: len, center: scalar, work: scratch, work_len: len, coef: scratch, coef_len: len, se: scratch, se_len: len, out: summary), poly_fit_h);
+export!("Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.", rm_stats_multi_fit, rm_stats_multi_fit_f32, (design: input, design_len: len, columns: len, y: input, y_len: len, work: scratch, work_len: len, coef: scratch, coef_len: len, se: scratch, se_len: len, out: summary), multi_fit_h);
+export!("Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten.", rm_stats_theil_sen, rm_stats_theil_sen_f32, (x: input, x_len: len, y: input, y_len: len, level: scalar, work: scratch, work_len: len, out: sen), theil_sen_h);
+export!("Histogram counts for the bin edges; inside is the number of values inside the edges.", rm_stats_histogram_counts, rm_stats_histogram_counts_f32, (data: input, data_len: len, edges: input, edges_len: len, counts: index, counts_len: len, inside: index), hist_counts);
+export!("Histogram density for the bin edges, in 1 per unit of the data.", rm_stats_histogram_density, rm_stats_histogram_density_f32, (data: input, data_len: len, edges: input, edges_len: len, counts: index, counts_len: len, density: scratch, density_len: len), hist_density);
+export!("Histogram counts for equal bins from lo to hi; inside is the number of values inside.", rm_stats_histogram_equal_counts, rm_stats_histogram_equal_counts_f32, (data: input, data_len: len, lo: scalar, hi: scalar, bins: len, counts: index, counts_len: len, inside: index), hist_equal_counts);
+export!("Histogram density for equal bins from lo to hi, in 1 per unit of the data.", rm_stats_histogram_equal_density, rm_stats_histogram_equal_density_f32, (data: input, data_len: len, lo: scalar, hi: scalar, bins: len, counts: index, counts_len: len, density: scratch, density_len: len), hist_equal_density);
+export!("Weighted histogram sums; the result is the total weight inside the edges.", rm_stats_histogram_weighted, rm_stats_histogram_weighted_f32, (data: input, data_len: len, weights: input, weights_len: len, edges: input, edges_len: len, sums: scratch, sums_len: len, out: out), hist_weighted);
+export!("Weighted histogram density for the bin edges, in 1 per unit of the data.", rm_stats_histogram_weighted_density, rm_stats_histogram_weighted_density_f32, (data: input, data_len: len, weights: input, weights_len: len, edges: input, edges_len: len, density: scratch, density_len: len), hist_weighted_density);
+export!("Sturges bin width, in the unit of the data.", rm_stats_bin_width_sturges, rm_stats_bin_width_sturges_f32, (data: input, data_len: len, out: out), sturges_h);
+export!("Scott bin width, in the unit of the data.", rm_stats_bin_width_scott, rm_stats_bin_width_scott_f32, (data: input, data_len: len, out: out), scott_width_h);
+export!("Freedman-Diaconis bin width, in the unit of the data; sorts the data in place.", rm_stats_bin_width_freedman_diaconis, rm_stats_bin_width_freedman_diaconis_f32, (data: scratch, data_len: len, out: out), fd_h);
+export!("Scott kernel bandwidth, in the unit of the data.", rm_stats_bandwidth_scott, rm_stats_bandwidth_scott_f32, (data: input, data_len: len, out: out), scott_bw_h);
+export!("Silverman kernel bandwidth, in the unit of the data.", rm_stats_bandwidth_silverman, rm_stats_bandwidth_silverman_f32, (data: input, data_len: len, out: out), silverman_bw_h);
+export!("Gaussian kernel density at one point, in 1 per unit of the data.", rm_stats_kde_gaussian, rm_stats_kde_gaussian_f32, (data: input, data_len: len, bandwidth: scalar, at: scalar, out: out), kde_h);
+export!("Gaussian kernel cumulative distribution at one point, unitless.", rm_stats_kde_gaussian_cdf, rm_stats_kde_gaussian_cdf_f32, (data: input, data_len: len, bandwidth: scalar, at: scalar, out: out), kde_cdf_h);
+export!("Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.", rm_stats_autocovariance_biased, rm_stats_autocovariance_biased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acov_b_h);
+export!("Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.", rm_stats_autocovariance_unbiased, rm_stats_autocovariance_unbiased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acov_u_h);
+export!("Biased autocorrelation for lags 0 to `max_lag`, unitless.", rm_stats_autocorrelation_biased, rm_stats_autocorrelation_biased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acor_b_h);
+export!("Unbiased autocorrelation for lags 0 to `max_lag`, unitless.", rm_stats_autocorrelation_unbiased, rm_stats_autocorrelation_unbiased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acor_u_h);
+export!("Ljung-Box statistic for lags 1 to `max_lag`, unitless.", rm_stats_ljung_box, rm_stats_ljung_box_f32, (data: input, data_len: len, max_lag: len, out: out), ljung_h);
+/// Length in values of the work buffer of a polynomial or multiple fit of n points and p columns.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_stats_fit_work_len(n: usize, p: usize) -> usize {
+    rg::fit_work_len(n, p)
+}
+/// Length in values of the work buffer of a Theil-Sen fit of n points.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_stats_theil_sen_work_len(n: usize) -> usize {
+    rg::theil_sen_work_len(n)
+}
 /// Extract the error kind from an encoded code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_stats_error_kind(code: i32) -> i32 {

@@ -29,6 +29,46 @@ public readonly record struct Interval(double Lower, double Upper);
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct IntervalF32(float Lower, float Upper);
 
+/// <summary>Straight-line fit: slope, intercept, their standard errors, covariance, fit quality and slope test. Double precision.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct LineFit(double Slope, double Intercept, double SlopeSe, double InterceptSe, double Covariance, double RSquared, double ResidualSd, double TSlope, double PSlope, double Df);
+
+/// <summary>Straight-line fit: slope, intercept, their standard errors, covariance, fit quality and slope test. Single precision.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct LineFitF32(float Slope, float Intercept, float SlopeSe, float InterceptSe, float Covariance, float RSquared, float ResidualSd, float TSlope, float PSlope, float Df);
+
+/// <summary>Fit of a line through the origin: slope, its error, fit quality and slope test. Double precision.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct OriginFit(double Slope, double SlopeSe, double RSquared, double ResidualSd, double TSlope, double PSlope, double Df);
+
+/// <summary>Fit of a line through the origin: slope, its error, fit quality and slope test. Single precision.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct OriginFitF32(float Slope, float SlopeSe, float RSquared, float ResidualSd, float TSlope, float PSlope, float Df);
+
+/// <summary>Fitted value with confidence and prediction limits, in the unit of y. Double precision.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct Band(double Estimate, double ConfLower, double ConfUpper, double PredLower, double PredUpper);
+
+/// <summary>Fitted value with confidence and prediction limits, in the unit of y. Single precision.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct BandF32(float Estimate, float ConfLower, float ConfUpper, float PredLower, float PredUpper);
+
+/// <summary>Quality of a polynomial or multiple fit. Double precision.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct FitSummary(double RSquared, double ResidualSd, double Df);
+
+/// <summary>Quality of a polynomial or multiple fit. Single precision.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct FitSummaryF32(float RSquared, float ResidualSd, float Df);
+
+/// <summary>Theil-Sen line: slope, intercept and a slope range. Double precision.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct TheilSen(double Slope, double Intercept, double SlopeLower, double SlopeUpper);
+
+/// <summary>Theil-Sen line: slope, intercept and a slope range. Single precision.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct TheilSenF32(float Slope, float Intercept, float SlopeLower, float SlopeUpper);
+
 /// <summary>The kind of an error of the C library.</summary>
 public enum StatsErrorKind
 {
@@ -176,4 +216,15 @@ public static partial class Stats
     /// <summary>The version of the C library.</summary>
     /// <returns>The version text.</returns>
     public static string Version() => Marshal.PtrToStringUTF8(Native.Version()) ?? string.Empty;
+
+    /// <summary>The length of the work buffer of a polynomial or multiple fit.</summary>
+    /// <param name="n">The number of points.</param>
+    /// <param name="p">The number of columns.</param>
+    /// <returns>The length in values.</returns>
+    public static nuint FitWorkLen(nuint n, nuint p) => Native.FitWorkLen(n, p);
+
+    /// <summary>The length of the work buffer of a Theil-Sen fit.</summary>
+    /// <param name="n">The number of points.</param>
+    /// <returns>The length in values.</returns>
+    public static nuint TheilSenWorkLen(nuint n) => Native.TheilSenWorkLen(n);
 }

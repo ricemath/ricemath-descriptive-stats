@@ -6,7 +6,8 @@ For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
 Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
 
-- Added `regression`: linear, weighted, origin, band, polynomial, multiple (QR) and Theil-Sen fits (Rust and Go; Ada, WebAssembly and Excel not yet).
+- Added to the C library: histograms, density estimates, bin widths, kernel bandwidths, autocorrelation and the Ljung-Box statistic, each for `double` and `float`.
+- Added `regression`: linear, weighted, origin, band, polynomial, multiple (QR) and Theil-Sen fits (Rust, C and Go; Ada, WebAssembly and Excel not yet).
 
 ## Rust and Python 0.1.2 — 2026-12-14
 

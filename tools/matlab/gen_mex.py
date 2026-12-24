@@ -60,6 +60,9 @@ def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
     return funcs, structs
 
 
+BUFFERS = ("counts", "inside", "density", "sums", "work", "coef", "se")
+
+
 def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, str]:
     """Return (bound entry, "") or (None, reason)."""
     params = info["params"]
@@ -67,6 +70,11 @@ def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, 
         return None, "callback"
     if not params or params[-1]["name"] != "detail":
         return None, "no out argument"
+    if any(
+        p["name"] in BUFFERS or (p["name"] == "out_len" and params[-2]["name"] != "out")
+        for p in params
+    ):
+        return None, "caller output buffers"
     entry = {"doc": info["doc"], "table": False, "scalars": [], "vectors": []}
     inputs = params[:-2] if params[-2]["name"] == "out" else params[:-1]
     for p in inputs:
@@ -108,10 +116,7 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
         n = p["name"]
         body += [
             f"const size_t {n}_len = mxGetNumberOfElements(mxGetCell(v, {k}));",
-            f"{real} *{n} = rmx_alloc({n}_len, sizeof *{n});",
-            f"for (size_t i = 0; i < {n}_len; i++) {{",
-            f"    {n}[i] = {'(float)' if sfx else ''}mxGetPr(mxGetCell(v, {k}))[i];",
-            "}",
+            f"{real} *{n} = rmx_load_{'f' if sfx else 'd'}(mxGetCell(v, {k}), {n}_len);",
         ]
         buffers.append(n)
     if any(p["name"] == "scratch" for p in twin):
@@ -209,8 +214,8 @@ def wrapper(e: Entry) -> str:
     ]
     doc = textwrap.wrap(e["doc"], 90)
     head = f"function result = {e['name']}({', '.join(args)})"
-    text = [head, f"% {e['name'].upper()} {doc[0]}", *[f"%   {d}" for d in doc[1:]], "%"]
-    text += [f"%   result = ricemath.stats.{head[18:]}", "%", "% Inputs:"]
+    text = [head, f"% {e['name'].upper()} {doc[0]}", *[f"%   {d}" for d in doc[1:]]]
+    text += [f"%   result = ricemath.stats.{head[18:]}", "% Inputs:"]
     text += ["%   table: 2 by 2 matrix of counts (unitless), non-negative integers."] * e["table"]
     for p in e.get("vectors", []):
         text.append(f"%   {p['name']}: real numeric vector; copied before the call.")
@@ -220,8 +225,8 @@ def wrapper(e: Entry) -> str:
     out = "struct with the fields " + ", ".join(e["fields"]) if e["fields"] else "the value"
     if e.get("vector_out"):
         out = "column vector (one column per broadcast option)"
-    text += ["%", "% Outputs:", f"%   result: {out}; a single input gives a single result.", "%"]
-    text += ["% Errors:", "%   ricemath:stats:<kind name> with the field and reason.", "%"]
+    text += ["%", "% Outputs:", f"%   result: {out}; a single input gives a single result."]
+    text += ["% Errors:", "%   ricemath:stats:<kind name> with the field and reason."]
     text += ["% Copyright (c) 2026 Kevin J. Rice"]
     if e["name"] == "version":
         call = "    result = ricemath_descriptive_stats_mex('version');"

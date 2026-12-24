@@ -298,6 +298,206 @@ internal static partial class Native
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int Wilcoxon(ReadOnlySpan<float> data, nuint data_len, int zero, int alternative, int method, int continuity, Span<float> scratch, nuint scratch_len, out TestResultF32 result, ref ErrorDetail detail);
 
+    [LibraryImport(Lib, EntryPoint = "rm_stats_linear_fit")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int LinearFit(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, out LineFit result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_linear_fit_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int LinearFit(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, out LineFitF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_linear_fit_weighted")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int LinearFitWeighted(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, ReadOnlySpan<double> weights, nuint weights_len, out LineFit result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_linear_fit_weighted_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int LinearFitWeighted(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, ReadOnlySpan<float> weights, nuint weights_len, out LineFitF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_linear_fit_origin")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int LinearFitOrigin(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, out OriginFit result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_linear_fit_origin_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int LinearFitOrigin(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, out OriginFitF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_linear_band")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int LinearBand(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, double at, double level, out Band result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_linear_band_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int LinearBand(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, float at, float level, out BandF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_poly_fit")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int PolyFit(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, nuint degree, double center, Span<double> work, nuint work_len, Span<double> coef, nuint coef_len, Span<double> se, nuint se_len, out FitSummary result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_poly_fit_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int PolyFit(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, nuint degree, float center, Span<float> work, nuint work_len, Span<float> coef, nuint coef_len, Span<float> se, nuint se_len, out FitSummaryF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_multi_fit")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int MultiFit(ReadOnlySpan<double> design, nuint design_len, nuint columns, ReadOnlySpan<double> y, nuint y_len, Span<double> work, nuint work_len, Span<double> coef, nuint coef_len, Span<double> se, nuint se_len, out FitSummary result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_multi_fit_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int MultiFit(ReadOnlySpan<float> design, nuint design_len, nuint columns, ReadOnlySpan<float> y, nuint y_len, Span<float> work, nuint work_len, Span<float> coef, nuint coef_len, Span<float> se, nuint se_len, out FitSummaryF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_theil_sen")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int TheilSen(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, double level, Span<double> work, nuint work_len, out TheilSen result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_theil_sen_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int TheilSen(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, float level, Span<float> work, nuint work_len, out TheilSenF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_histogram_counts")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HistogramCounts(ReadOnlySpan<double> data, nuint data_len, ReadOnlySpan<double> edges, nuint edges_len, Span<nuint> counts, nuint counts_len, out nuint result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_histogram_counts_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HistogramCounts(ReadOnlySpan<float> data, nuint data_len, ReadOnlySpan<float> edges, nuint edges_len, Span<nuint> counts, nuint counts_len, out nuint result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_histogram_density")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HistogramDensity(ReadOnlySpan<double> data, nuint data_len, ReadOnlySpan<double> edges, nuint edges_len, Span<nuint> counts, nuint counts_len, Span<double> density, nuint density_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_histogram_density_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HistogramDensity(ReadOnlySpan<float> data, nuint data_len, ReadOnlySpan<float> edges, nuint edges_len, Span<nuint> counts, nuint counts_len, Span<float> density, nuint density_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_histogram_equal_counts")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HistogramEqualCounts(ReadOnlySpan<double> data, nuint data_len, double lo, double hi, nuint bins, Span<nuint> counts, nuint counts_len, out nuint result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_histogram_equal_counts_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HistogramEqualCounts(ReadOnlySpan<float> data, nuint data_len, float lo, float hi, nuint bins, Span<nuint> counts, nuint counts_len, out nuint result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_histogram_equal_density")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HistogramEqualDensity(ReadOnlySpan<double> data, nuint data_len, double lo, double hi, nuint bins, Span<nuint> counts, nuint counts_len, Span<double> density, nuint density_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_histogram_equal_density_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HistogramEqualDensity(ReadOnlySpan<float> data, nuint data_len, float lo, float hi, nuint bins, Span<nuint> counts, nuint counts_len, Span<float> density, nuint density_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_histogram_weighted")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HistogramWeighted(ReadOnlySpan<double> data, nuint data_len, ReadOnlySpan<double> weights, nuint weights_len, ReadOnlySpan<double> edges, nuint edges_len, Span<double> sums, nuint sums_len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_histogram_weighted_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HistogramWeighted(ReadOnlySpan<float> data, nuint data_len, ReadOnlySpan<float> weights, nuint weights_len, ReadOnlySpan<float> edges, nuint edges_len, Span<float> sums, nuint sums_len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_histogram_weighted_density")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HistogramWeightedDensity(ReadOnlySpan<double> data, nuint data_len, ReadOnlySpan<double> weights, nuint weights_len, ReadOnlySpan<double> edges, nuint edges_len, Span<double> density, nuint density_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_histogram_weighted_density_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HistogramWeightedDensity(ReadOnlySpan<float> data, nuint data_len, ReadOnlySpan<float> weights, nuint weights_len, ReadOnlySpan<float> edges, nuint edges_len, Span<float> density, nuint density_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bin_width_sturges")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BinWidthSturges(ReadOnlySpan<double> data, nuint data_len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bin_width_sturges_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BinWidthSturges(ReadOnlySpan<float> data, nuint data_len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bin_width_scott")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BinWidthScott(ReadOnlySpan<double> data, nuint data_len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bin_width_scott_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BinWidthScott(ReadOnlySpan<float> data, nuint data_len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bin_width_freedman_diaconis")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BinWidthFreedmanDiaconis(Span<double> data, nuint data_len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bin_width_freedman_diaconis_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BinWidthFreedmanDiaconis(Span<float> data, nuint data_len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bandwidth_scott")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BandwidthScott(ReadOnlySpan<double> data, nuint data_len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bandwidth_scott_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BandwidthScott(ReadOnlySpan<float> data, nuint data_len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bandwidth_silverman")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BandwidthSilverman(ReadOnlySpan<double> data, nuint data_len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bandwidth_silverman_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BandwidthSilverman(ReadOnlySpan<float> data, nuint data_len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kde_gaussian")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KdeGaussian(ReadOnlySpan<double> data, nuint data_len, double bandwidth, double at, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kde_gaussian_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KdeGaussian(ReadOnlySpan<float> data, nuint data_len, float bandwidth, float at, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kde_gaussian_cdf")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KdeGaussianCdf(ReadOnlySpan<double> data, nuint data_len, double bandwidth, double at, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kde_gaussian_cdf_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KdeGaussianCdf(ReadOnlySpan<float> data, nuint data_len, float bandwidth, float at, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_autocovariance_biased")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AutocovarianceBiased(ReadOnlySpan<double> data, nuint data_len, nuint maxLag, Span<double> output, nuint out_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_autocovariance_biased_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AutocovarianceBiased(ReadOnlySpan<float> data, nuint data_len, nuint maxLag, Span<float> output, nuint out_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_autocovariance_unbiased")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AutocovarianceUnbiased(ReadOnlySpan<double> data, nuint data_len, nuint maxLag, Span<double> output, nuint out_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_autocovariance_unbiased_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AutocovarianceUnbiased(ReadOnlySpan<float> data, nuint data_len, nuint maxLag, Span<float> output, nuint out_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_autocorrelation_biased")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AutocorrelationBiased(ReadOnlySpan<double> data, nuint data_len, nuint maxLag, Span<double> output, nuint out_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_autocorrelation_biased_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AutocorrelationBiased(ReadOnlySpan<float> data, nuint data_len, nuint maxLag, Span<float> output, nuint out_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_autocorrelation_unbiased")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AutocorrelationUnbiased(ReadOnlySpan<double> data, nuint data_len, nuint maxLag, Span<double> output, nuint out_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_autocorrelation_unbiased_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AutocorrelationUnbiased(ReadOnlySpan<float> data, nuint data_len, nuint maxLag, Span<float> output, nuint out_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ljung_box")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int LjungBox(ReadOnlySpan<double> data, nuint data_len, nuint maxLag, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ljung_box_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int LjungBox(ReadOnlySpan<float> data, nuint data_len, nuint maxLag, out float result, ref ErrorDetail detail);
+
     [LibraryImport(Lib, EntryPoint = "rm_stats_error_kind")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int ErrorKind(int code);
@@ -309,4 +509,12 @@ internal static partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_stats_version")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial nint Version();
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_fit_work_len")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial nuint FitWorkLen(nuint n, nuint p);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_theil_sen_work_len")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial nuint TheilSenWorkLen(nuint n);
 }

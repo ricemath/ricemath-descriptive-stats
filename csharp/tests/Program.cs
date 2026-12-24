@@ -51,7 +51,7 @@ internal static class Program
     private static readonly Dictionary<string, double[]> Samples = new();
     private static int failures;
 
-    private static void Require(bool ok, string message)
+    internal static void Require(bool ok, string message)
     {
         if (!ok)
         {
@@ -60,7 +60,7 @@ internal static class Program
         }
     }
 
-    private static double Number(string text) => text.ToLowerInvariant() switch
+    internal static double Number(string text) => text.ToLowerInvariant() switch
     {
         "nan" => double.NaN,
         "inf" or "+inf" => double.PositiveInfinity,
@@ -103,6 +103,8 @@ internal static class Program
             ["version"] = "Version",
             ["error_kind"] = "ErrorKind",
             ["error_kind_name"] = "ErrorKindName",
+            ["fit_work_len"] = "FitWorkLen",
+            ["theil_sen_work_len"] = "TheilSenWorkLen",
         };
         var methods = typeof(Stats).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToHashSet();
         foreach (string name in declared)
@@ -118,8 +120,8 @@ internal static class Program
             Require(readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
         }
 
-        Require(declared.Count == 75, "declaration count " + declared.Count);
-        Require(Replay.Names.Length == 72, "replay entries " + Replay.Names.Length);
+        Require(declared.Count == 127, "declaration count " + declared.Count);
+        Require(Replay.Names.Length == 122, "replay entries " + Replay.Names.Length);
         Console.WriteLine($"Header coverage: {declared.Count} functions");
     }
 
@@ -197,7 +199,7 @@ internal static class Program
         Console.WriteLine("Errors: ok");
     }
 
-    private static T Assert<T>(Action action)
+    internal static T Assert<T>(Action action)
         where T : Exception
     {
         try
@@ -238,6 +240,7 @@ internal static class Program
             Coverage();
             ReplayFile(false);
             ReplayFile(true);
+            DataReplay.Run();
             Errors();
             Threads();
         }

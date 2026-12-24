@@ -754,6 +754,106 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
 
+### LinearFit
+
+`LineFit LinearFit(ReadOnlySpan<double> x, ReadOnlySpan<double> y)` Straight-line fit of y on x: slope, intercept, errors, r squared and slope test. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### LinearFitWeighted
+
+`LineFit LinearFitWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> weights)` Weighted straight-line fit of y on x; the weights are not negative. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### LinearFitOrigin
+
+`OriginFit LinearFitOrigin(ReadOnlySpan<double> x, ReadOnlySpan<double> y)` Fit of a line through the origin: slope, error, r squared and slope test. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### LinearBand
+
+`Band LinearBand(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double at, double level)` Fitted value at one x with confidence and prediction limits, in the unit of y. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### PolyFit
+
+`FitSummary PolyFit(ReadOnlySpan<double> x, ReadOnlySpan<double> y, nuint degree, double center, Span<double> work, Span<double> coef, Span<double> se)` Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### MultiFit
+
+`FitSummary MultiFit(ReadOnlySpan<double> design, nuint columns, ReadOnlySpan<double> y, Span<double> work, Span<double> coef, Span<double> se)` Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### TheilSen
+
+`TheilSen TheilSen(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double level, Span<double> work)` Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### HistogramCounts
+
+`nuint HistogramCounts(ReadOnlySpan<double> data, ReadOnlySpan<double> edges, Span<nuint> counts)` Histogram counts for the bin edges; inside is the number of values inside the edges. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### HistogramDensity
+
+`void HistogramDensity(ReadOnlySpan<double> data, ReadOnlySpan<double> edges, Span<nuint> counts, Span<double> density)` Histogram density for the bin edges, in 1 per unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### HistogramEqualCounts
+
+`nuint HistogramEqualCounts(ReadOnlySpan<double> data, double lo, double hi, nuint bins, Span<nuint> counts)` Histogram counts for equal bins from lo to hi; inside is the number of values inside. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### HistogramEqualDensity
+
+`void HistogramEqualDensity(ReadOnlySpan<double> data, double lo, double hi, nuint bins, Span<nuint> counts, Span<double> density)` Histogram density for equal bins from lo to hi, in 1 per unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### HistogramWeighted
+
+`double HistogramWeighted(ReadOnlySpan<double> data, ReadOnlySpan<double> weights, ReadOnlySpan<double> edges, Span<double> sums)` Weighted histogram sums; the result is the total weight inside the edges. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### HistogramWeightedDensity
+
+`void HistogramWeightedDensity(ReadOnlySpan<double> data, ReadOnlySpan<double> weights, ReadOnlySpan<double> edges, Span<double> density)` Weighted histogram density for the bin edges, in 1 per unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### BinWidthSturges
+
+`double BinWidthSturges(ReadOnlySpan<double> data)` Sturges bin width, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### BinWidthScott
+
+`double BinWidthScott(ReadOnlySpan<double> data)` Scott bin width, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### BinWidthFreedmanDiaconis
+
+`double BinWidthFreedmanDiaconis(Span<double> data)` Freedman-Diaconis bin width, in the unit of the data; sorts the data in place. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### BandwidthScott
+
+`double BandwidthScott(ReadOnlySpan<double> data)` Scott kernel bandwidth, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### BandwidthSilverman
+
+`double BandwidthSilverman(ReadOnlySpan<double> data)` Silverman kernel bandwidth, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KdeGaussian
+
+`double KdeGaussian(ReadOnlySpan<double> data, double bandwidth, double at)` Gaussian kernel density at one point, in 1 per unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KdeGaussianCdf
+
+`double KdeGaussianCdf(ReadOnlySpan<double> data, double bandwidth, double at)` Gaussian kernel cumulative distribution at one point, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### AutocovarianceBiased
+
+`void AutocovarianceBiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)` Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### AutocovarianceUnbiased
+
+`void AutocovarianceUnbiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)` Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### AutocorrelationBiased
+
+`void AutocorrelationBiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)` Biased autocorrelation for lags 0 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### AutocorrelationUnbiased
+
+`void AutocorrelationUnbiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)` Unbiased autocorrelation for lags 0 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### LjungBox
+
+`double LjungBox(ReadOnlySpan<double> data, nuint maxLag)` Ljung-Box statistic for lags 1 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
 ## C function coverage
 
 Each function of the C header and its C# method. Every function has a method.
@@ -832,9 +932,61 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_qn_f32` | `Qn` |
 | `rm_stats_wilcoxon` | `Wilcoxon` |
 | `rm_stats_wilcoxon_f32` | `Wilcoxon` |
+| `rm_stats_linear_fit` | `LinearFit` |
+| `rm_stats_linear_fit_f32` | `LinearFit` |
+| `rm_stats_linear_fit_weighted` | `LinearFitWeighted` |
+| `rm_stats_linear_fit_weighted_f32` | `LinearFitWeighted` |
+| `rm_stats_linear_fit_origin` | `LinearFitOrigin` |
+| `rm_stats_linear_fit_origin_f32` | `LinearFitOrigin` |
+| `rm_stats_linear_band` | `LinearBand` |
+| `rm_stats_linear_band_f32` | `LinearBand` |
+| `rm_stats_poly_fit` | `PolyFit` |
+| `rm_stats_poly_fit_f32` | `PolyFit` |
+| `rm_stats_multi_fit` | `MultiFit` |
+| `rm_stats_multi_fit_f32` | `MultiFit` |
+| `rm_stats_theil_sen` | `TheilSen` |
+| `rm_stats_theil_sen_f32` | `TheilSen` |
+| `rm_stats_histogram_counts` | `HistogramCounts` |
+| `rm_stats_histogram_counts_f32` | `HistogramCounts` |
+| `rm_stats_histogram_density` | `HistogramDensity` |
+| `rm_stats_histogram_density_f32` | `HistogramDensity` |
+| `rm_stats_histogram_equal_counts` | `HistogramEqualCounts` |
+| `rm_stats_histogram_equal_counts_f32` | `HistogramEqualCounts` |
+| `rm_stats_histogram_equal_density` | `HistogramEqualDensity` |
+| `rm_stats_histogram_equal_density_f32` | `HistogramEqualDensity` |
+| `rm_stats_histogram_weighted` | `HistogramWeighted` |
+| `rm_stats_histogram_weighted_f32` | `HistogramWeighted` |
+| `rm_stats_histogram_weighted_density` | `HistogramWeightedDensity` |
+| `rm_stats_histogram_weighted_density_f32` | `HistogramWeightedDensity` |
+| `rm_stats_bin_width_sturges` | `BinWidthSturges` |
+| `rm_stats_bin_width_sturges_f32` | `BinWidthSturges` |
+| `rm_stats_bin_width_scott` | `BinWidthScott` |
+| `rm_stats_bin_width_scott_f32` | `BinWidthScott` |
+| `rm_stats_bin_width_freedman_diaconis` | `BinWidthFreedmanDiaconis` |
+| `rm_stats_bin_width_freedman_diaconis_f32` | `BinWidthFreedmanDiaconis` |
+| `rm_stats_bandwidth_scott` | `BandwidthScott` |
+| `rm_stats_bandwidth_scott_f32` | `BandwidthScott` |
+| `rm_stats_bandwidth_silverman` | `BandwidthSilverman` |
+| `rm_stats_bandwidth_silverman_f32` | `BandwidthSilverman` |
+| `rm_stats_kde_gaussian` | `KdeGaussian` |
+| `rm_stats_kde_gaussian_f32` | `KdeGaussian` |
+| `rm_stats_kde_gaussian_cdf` | `KdeGaussianCdf` |
+| `rm_stats_kde_gaussian_cdf_f32` | `KdeGaussianCdf` |
+| `rm_stats_autocovariance_biased` | `AutocovarianceBiased` |
+| `rm_stats_autocovariance_biased_f32` | `AutocovarianceBiased` |
+| `rm_stats_autocovariance_unbiased` | `AutocovarianceUnbiased` |
+| `rm_stats_autocovariance_unbiased_f32` | `AutocovarianceUnbiased` |
+| `rm_stats_autocorrelation_biased` | `AutocorrelationBiased` |
+| `rm_stats_autocorrelation_biased_f32` | `AutocorrelationBiased` |
+| `rm_stats_autocorrelation_unbiased` | `AutocorrelationUnbiased` |
+| `rm_stats_autocorrelation_unbiased_f32` | `AutocorrelationUnbiased` |
+| `rm_stats_ljung_box` | `LjungBox` |
+| `rm_stats_ljung_box_f32` | `LjungBox` |
 | `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |
 | `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |
 | `rm_stats_version` | `Stats.Version()` |
+| `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |
+| `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |
 
 ## Release notes
 

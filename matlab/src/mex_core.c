@@ -20,6 +20,24 @@ static void *rmx_alloc(size_t n, size_t width)
     return mxCalloc(n == 0 ? 1 : n, width);
 }
 
+static double *rmx_load_d(const mxArray *a, size_t n)
+{
+    double *r = rmx_alloc(n, sizeof *r);
+    for (size_t i = 0; i < n; i++) {
+        r[i] = mxGetPr(a)[i];
+    }
+    return r;
+}
+
+static float *rmx_load_f(const mxArray *a, size_t n)
+{
+    float *r = rmx_alloc(n, sizeof *r);
+    for (size_t i = 0; i < n; i++) {
+        r[i] = (float)mxGetPr(a)[i];
+    }
+    return r;
+}
+
 #include "ricemath_descriptive_stats_mex_table.h"
 
 static void rmx_fail(const char *text)

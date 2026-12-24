@@ -67,6 +67,12 @@ The oracle (`tools/oracle/gen_histogram.py`, exact rationals and mpmath at 60 di
 a density integral of 1, the kernel cumulative form against the integral of the kernel density, and one
 invalid input for each limited argument.
 
+## Languages
+
+C has every function above (`rm_stats_histogram_counts` and the others, `double` and `_f32`; the
+`capi/include` header lists them). C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL and
+the Excel XLL do not have them yet.
+
 ## Left out, with the reason
 
 - Versions with uncertainties (`_u`): the crate has no `_u` function, so the new functions have none.

@@ -873,4 +873,590 @@ public static partial class Stats
     /// <exception cref="StatsException">The library rejects the call.</exception>
     public static TestResultF32 Wilcoxon(float[] data, int zero, int alternative, int method, int continuity, float[] scratch) => Wilcoxon((ReadOnlySpan<float>)data, zero, alternative, method, continuity, (Span<float>)scratch);
 
+    /// <summary>Straight-line fit of y on x: slope, intercept, errors, r squared and slope test.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LineFit LinearFit(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.LinearFit(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out LineFit result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Straight-line fit of y on x: slope, intercept, errors, r squared and slope test. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LineFit LinearFit(double[] x, double[] y) => LinearFit((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y);
+
+    /// <summary>Straight-line fit of y on x: slope, intercept, errors, r squared and slope test.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LineFitF32 LinearFit(ReadOnlySpan<float> x, ReadOnlySpan<float> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.LinearFit(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out LineFitF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Straight-line fit of y on x: slope, intercept, errors, r squared and slope test. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LineFitF32 LinearFit(float[] x, float[] y) => LinearFit((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y);
+
+    /// <summary>Weighted straight-line fit of y on x; the weights are not negative.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LineFit LinearFitWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> weights)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.LinearFitWeighted(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, Nn(weights), (nuint)weights.Length, out LineFit result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Weighted straight-line fit of y on x; the weights are not negative. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LineFit LinearFitWeighted(double[] x, double[] y, double[] weights) => LinearFitWeighted((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, (ReadOnlySpan<double>)weights);
+
+    /// <summary>Weighted straight-line fit of y on x; the weights are not negative.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LineFitF32 LinearFitWeighted(ReadOnlySpan<float> x, ReadOnlySpan<float> y, ReadOnlySpan<float> weights)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.LinearFitWeighted(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, Nn(weights), (nuint)weights.Length, out LineFitF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Weighted straight-line fit of y on x; the weights are not negative. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LineFitF32 LinearFitWeighted(float[] x, float[] y, float[] weights) => LinearFitWeighted((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, (ReadOnlySpan<float>)weights);
+
+    /// <summary>Fit of a line through the origin: slope, error, r squared and slope test.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static OriginFit LinearFitOrigin(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.LinearFitOrigin(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out OriginFit result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Fit of a line through the origin: slope, error, r squared and slope test. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static OriginFit LinearFitOrigin(double[] x, double[] y) => LinearFitOrigin((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y);
+
+    /// <summary>Fit of a line through the origin: slope, error, r squared and slope test.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static OriginFitF32 LinearFitOrigin(ReadOnlySpan<float> x, ReadOnlySpan<float> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.LinearFitOrigin(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out OriginFitF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Fit of a line through the origin: slope, error, r squared and slope test. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static OriginFitF32 LinearFitOrigin(float[] x, float[] y) => LinearFitOrigin((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y);
+
+    /// <summary>Fitted value at one x with confidence and prediction limits, in the unit of y.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static Band LinearBand(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double at, double level)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.LinearBand(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, at, level, out Band result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Fitted value at one x with confidence and prediction limits, in the unit of y. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static Band LinearBand(double[] x, double[] y, double at, double level) => LinearBand((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, at, level);
+
+    /// <summary>Fitted value at one x with confidence and prediction limits, in the unit of y.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BandF32 LinearBand(ReadOnlySpan<float> x, ReadOnlySpan<float> y, float at, float level)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.LinearBand(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, at, level, out BandF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Fitted value at one x with confidence and prediction limits, in the unit of y. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BandF32 LinearBand(float[] x, float[] y, float at, float level) => LinearBand((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, at, level);
+
+    /// <summary>Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FitSummary PolyFit(ReadOnlySpan<double> x, ReadOnlySpan<double> y, nuint degree, double center, Span<double> work, Span<double> coef, Span<double> se)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.PolyFit(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, degree, center, NnW(work), (nuint)work.Length, NnW(coef), (nuint)coef.Length, NnW(se), (nuint)se.Length, out FitSummary result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FitSummary PolyFit(double[] x, double[] y, nuint degree, double center, double[] work, double[] coef, double[] se) => PolyFit((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, degree, center, (Span<double>)work, (Span<double>)coef, (Span<double>)se);
+
+    /// <summary>Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FitSummaryF32 PolyFit(ReadOnlySpan<float> x, ReadOnlySpan<float> y, nuint degree, float center, Span<float> work, Span<float> coef, Span<float> se)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.PolyFit(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, degree, center, NnW(work), (nuint)work.Length, NnW(coef), (nuint)coef.Length, NnW(se), (nuint)se.Length, out FitSummaryF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FitSummaryF32 PolyFit(float[] x, float[] y, nuint degree, float center, float[] work, float[] coef, float[] se) => PolyFit((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, degree, center, (Span<float>)work, (Span<float>)coef, (Span<float>)se);
+
+    /// <summary>Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FitSummary MultiFit(ReadOnlySpan<double> design, nuint columns, ReadOnlySpan<double> y, Span<double> work, Span<double> coef, Span<double> se)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.MultiFit(Nn(design), (nuint)design.Length, columns, Nn(y), (nuint)y.Length, NnW(work), (nuint)work.Length, NnW(coef), (nuint)coef.Length, NnW(se), (nuint)se.Length, out FitSummary result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FitSummary MultiFit(double[] design, nuint columns, double[] y, double[] work, double[] coef, double[] se) => MultiFit((ReadOnlySpan<double>)design, columns, (ReadOnlySpan<double>)y, (Span<double>)work, (Span<double>)coef, (Span<double>)se);
+
+    /// <summary>Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FitSummaryF32 MultiFit(ReadOnlySpan<float> design, nuint columns, ReadOnlySpan<float> y, Span<float> work, Span<float> coef, Span<float> se)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.MultiFit(Nn(design), (nuint)design.Length, columns, Nn(y), (nuint)y.Length, NnW(work), (nuint)work.Length, NnW(coef), (nuint)coef.Length, NnW(se), (nuint)se.Length, out FitSummaryF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FitSummaryF32 MultiFit(float[] design, nuint columns, float[] y, float[] work, float[] coef, float[] se) => MultiFit((ReadOnlySpan<float>)design, columns, (ReadOnlySpan<float>)y, (Span<float>)work, (Span<float>)coef, (Span<float>)se);
+
+    /// <summary>Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TheilSen TheilSen(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double level, Span<double> work)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TheilSen(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, level, NnW(work), (nuint)work.Length, out TheilSen result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TheilSen TheilSen(double[] x, double[] y, double level, double[] work) => TheilSen((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, level, (Span<double>)work);
+
+    /// <summary>Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TheilSenF32 TheilSen(ReadOnlySpan<float> x, ReadOnlySpan<float> y, float level, Span<float> work)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TheilSen(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, level, NnW(work), (nuint)work.Length, out TheilSenF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TheilSenF32 TheilSen(float[] x, float[] y, float level, float[] work) => TheilSen((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, level, (Span<float>)work);
+
+    /// <summary>Histogram counts for the bin edges; inside is the number of values inside the edges.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static nuint HistogramCounts(ReadOnlySpan<double> data, ReadOnlySpan<double> edges, Span<nuint> counts)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HistogramCounts(Nn(data), (nuint)data.Length, Nn(edges), (nuint)edges.Length, NnW(counts), (nuint)counts.Length, out nuint result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Histogram counts for the bin edges; inside is the number of values inside the edges. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static nuint HistogramCounts(double[] data, double[] edges, nuint[] counts) => HistogramCounts((ReadOnlySpan<double>)data, (ReadOnlySpan<double>)edges, (Span<nuint>)counts);
+
+    /// <summary>Histogram counts for the bin edges; inside is the number of values inside the edges.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static nuint HistogramCounts(ReadOnlySpan<float> data, ReadOnlySpan<float> edges, Span<nuint> counts)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HistogramCounts(Nn(data), (nuint)data.Length, Nn(edges), (nuint)edges.Length, NnW(counts), (nuint)counts.Length, out nuint result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Histogram counts for the bin edges; inside is the number of values inside the edges. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static nuint HistogramCounts(float[] data, float[] edges, nuint[] counts) => HistogramCounts((ReadOnlySpan<float>)data, (ReadOnlySpan<float>)edges, (Span<nuint>)counts);
+
+    /// <summary>Histogram density for the bin edges, in 1 per unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void HistogramDensity(ReadOnlySpan<double> data, ReadOnlySpan<double> edges, Span<nuint> counts, Span<double> density)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HistogramDensity(Nn(data), (nuint)data.Length, Nn(edges), (nuint)edges.Length, NnW(counts), (nuint)counts.Length, NnW(density), (nuint)density.Length, ref detail), ref detail);
+    }
+    /// <summary>Histogram density for the bin edges, in 1 per unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void HistogramDensity(double[] data, double[] edges, nuint[] counts, double[] density) => HistogramDensity((ReadOnlySpan<double>)data, (ReadOnlySpan<double>)edges, (Span<nuint>)counts, (Span<double>)density);
+
+    /// <summary>Histogram density for the bin edges, in 1 per unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void HistogramDensity(ReadOnlySpan<float> data, ReadOnlySpan<float> edges, Span<nuint> counts, Span<float> density)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HistogramDensity(Nn(data), (nuint)data.Length, Nn(edges), (nuint)edges.Length, NnW(counts), (nuint)counts.Length, NnW(density), (nuint)density.Length, ref detail), ref detail);
+    }
+    /// <summary>Histogram density for the bin edges, in 1 per unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void HistogramDensity(float[] data, float[] edges, nuint[] counts, float[] density) => HistogramDensity((ReadOnlySpan<float>)data, (ReadOnlySpan<float>)edges, (Span<nuint>)counts, (Span<float>)density);
+
+    /// <summary>Histogram counts for equal bins from lo to hi; inside is the number of values inside.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static nuint HistogramEqualCounts(ReadOnlySpan<double> data, double lo, double hi, nuint bins, Span<nuint> counts)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HistogramEqualCounts(Nn(data), (nuint)data.Length, lo, hi, bins, NnW(counts), (nuint)counts.Length, out nuint result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Histogram counts for equal bins from lo to hi; inside is the number of values inside. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static nuint HistogramEqualCounts(double[] data, double lo, double hi, nuint bins, nuint[] counts) => HistogramEqualCounts((ReadOnlySpan<double>)data, lo, hi, bins, (Span<nuint>)counts);
+
+    /// <summary>Histogram counts for equal bins from lo to hi; inside is the number of values inside.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static nuint HistogramEqualCounts(ReadOnlySpan<float> data, float lo, float hi, nuint bins, Span<nuint> counts)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HistogramEqualCounts(Nn(data), (nuint)data.Length, lo, hi, bins, NnW(counts), (nuint)counts.Length, out nuint result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Histogram counts for equal bins from lo to hi; inside is the number of values inside. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static nuint HistogramEqualCounts(float[] data, float lo, float hi, nuint bins, nuint[] counts) => HistogramEqualCounts((ReadOnlySpan<float>)data, lo, hi, bins, (Span<nuint>)counts);
+
+    /// <summary>Histogram density for equal bins from lo to hi, in 1 per unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void HistogramEqualDensity(ReadOnlySpan<double> data, double lo, double hi, nuint bins, Span<nuint> counts, Span<double> density)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HistogramEqualDensity(Nn(data), (nuint)data.Length, lo, hi, bins, NnW(counts), (nuint)counts.Length, NnW(density), (nuint)density.Length, ref detail), ref detail);
+    }
+    /// <summary>Histogram density for equal bins from lo to hi, in 1 per unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void HistogramEqualDensity(double[] data, double lo, double hi, nuint bins, nuint[] counts, double[] density) => HistogramEqualDensity((ReadOnlySpan<double>)data, lo, hi, bins, (Span<nuint>)counts, (Span<double>)density);
+
+    /// <summary>Histogram density for equal bins from lo to hi, in 1 per unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void HistogramEqualDensity(ReadOnlySpan<float> data, float lo, float hi, nuint bins, Span<nuint> counts, Span<float> density)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HistogramEqualDensity(Nn(data), (nuint)data.Length, lo, hi, bins, NnW(counts), (nuint)counts.Length, NnW(density), (nuint)density.Length, ref detail), ref detail);
+    }
+    /// <summary>Histogram density for equal bins from lo to hi, in 1 per unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void HistogramEqualDensity(float[] data, float lo, float hi, nuint bins, nuint[] counts, float[] density) => HistogramEqualDensity((ReadOnlySpan<float>)data, lo, hi, bins, (Span<nuint>)counts, (Span<float>)density);
+
+    /// <summary>Weighted histogram sums; the result is the total weight inside the edges.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double HistogramWeighted(ReadOnlySpan<double> data, ReadOnlySpan<double> weights, ReadOnlySpan<double> edges, Span<double> sums)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HistogramWeighted(Nn(data), (nuint)data.Length, Nn(weights), (nuint)weights.Length, Nn(edges), (nuint)edges.Length, NnW(sums), (nuint)sums.Length, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Weighted histogram sums; the result is the total weight inside the edges. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double HistogramWeighted(double[] data, double[] weights, double[] edges, double[] sums) => HistogramWeighted((ReadOnlySpan<double>)data, (ReadOnlySpan<double>)weights, (ReadOnlySpan<double>)edges, (Span<double>)sums);
+
+    /// <summary>Weighted histogram sums; the result is the total weight inside the edges.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float HistogramWeighted(ReadOnlySpan<float> data, ReadOnlySpan<float> weights, ReadOnlySpan<float> edges, Span<float> sums)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HistogramWeighted(Nn(data), (nuint)data.Length, Nn(weights), (nuint)weights.Length, Nn(edges), (nuint)edges.Length, NnW(sums), (nuint)sums.Length, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Weighted histogram sums; the result is the total weight inside the edges. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float HistogramWeighted(float[] data, float[] weights, float[] edges, float[] sums) => HistogramWeighted((ReadOnlySpan<float>)data, (ReadOnlySpan<float>)weights, (ReadOnlySpan<float>)edges, (Span<float>)sums);
+
+    /// <summary>Weighted histogram density for the bin edges, in 1 per unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void HistogramWeightedDensity(ReadOnlySpan<double> data, ReadOnlySpan<double> weights, ReadOnlySpan<double> edges, Span<double> density)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HistogramWeightedDensity(Nn(data), (nuint)data.Length, Nn(weights), (nuint)weights.Length, Nn(edges), (nuint)edges.Length, NnW(density), (nuint)density.Length, ref detail), ref detail);
+    }
+    /// <summary>Weighted histogram density for the bin edges, in 1 per unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void HistogramWeightedDensity(double[] data, double[] weights, double[] edges, double[] density) => HistogramWeightedDensity((ReadOnlySpan<double>)data, (ReadOnlySpan<double>)weights, (ReadOnlySpan<double>)edges, (Span<double>)density);
+
+    /// <summary>Weighted histogram density for the bin edges, in 1 per unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void HistogramWeightedDensity(ReadOnlySpan<float> data, ReadOnlySpan<float> weights, ReadOnlySpan<float> edges, Span<float> density)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HistogramWeightedDensity(Nn(data), (nuint)data.Length, Nn(weights), (nuint)weights.Length, Nn(edges), (nuint)edges.Length, NnW(density), (nuint)density.Length, ref detail), ref detail);
+    }
+    /// <summary>Weighted histogram density for the bin edges, in 1 per unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void HistogramWeightedDensity(float[] data, float[] weights, float[] edges, float[] density) => HistogramWeightedDensity((ReadOnlySpan<float>)data, (ReadOnlySpan<float>)weights, (ReadOnlySpan<float>)edges, (Span<float>)density);
+
+    /// <summary>Sturges bin width, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double BinWidthSturges(ReadOnlySpan<double> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BinWidthSturges(Nn(data), (nuint)data.Length, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Sturges bin width, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double BinWidthSturges(double[] data) => BinWidthSturges((ReadOnlySpan<double>)data);
+
+    /// <summary>Sturges bin width, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float BinWidthSturges(ReadOnlySpan<float> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BinWidthSturges(Nn(data), (nuint)data.Length, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Sturges bin width, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float BinWidthSturges(float[] data) => BinWidthSturges((ReadOnlySpan<float>)data);
+
+    /// <summary>Scott bin width, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double BinWidthScott(ReadOnlySpan<double> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BinWidthScott(Nn(data), (nuint)data.Length, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Scott bin width, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double BinWidthScott(double[] data) => BinWidthScott((ReadOnlySpan<double>)data);
+
+    /// <summary>Scott bin width, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float BinWidthScott(ReadOnlySpan<float> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BinWidthScott(Nn(data), (nuint)data.Length, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Scott bin width, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float BinWidthScott(float[] data) => BinWidthScott((ReadOnlySpan<float>)data);
+
+    /// <summary>Freedman-Diaconis bin width, in the unit of the data; sorts the data in place.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double BinWidthFreedmanDiaconis(Span<double> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BinWidthFreedmanDiaconis(NnW(data), (nuint)data.Length, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Freedman-Diaconis bin width, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double BinWidthFreedmanDiaconis(double[] data) => BinWidthFreedmanDiaconis((Span<double>)data);
+
+    /// <summary>Freedman-Diaconis bin width, in the unit of the data; sorts the data in place.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float BinWidthFreedmanDiaconis(Span<float> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BinWidthFreedmanDiaconis(NnW(data), (nuint)data.Length, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Freedman-Diaconis bin width, in the unit of the data; sorts the data in place. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float BinWidthFreedmanDiaconis(float[] data) => BinWidthFreedmanDiaconis((Span<float>)data);
+
+    /// <summary>Scott kernel bandwidth, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double BandwidthScott(ReadOnlySpan<double> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BandwidthScott(Nn(data), (nuint)data.Length, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Scott kernel bandwidth, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double BandwidthScott(double[] data) => BandwidthScott((ReadOnlySpan<double>)data);
+
+    /// <summary>Scott kernel bandwidth, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float BandwidthScott(ReadOnlySpan<float> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BandwidthScott(Nn(data), (nuint)data.Length, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Scott kernel bandwidth, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float BandwidthScott(float[] data) => BandwidthScott((ReadOnlySpan<float>)data);
+
+    /// <summary>Silverman kernel bandwidth, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double BandwidthSilverman(ReadOnlySpan<double> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BandwidthSilverman(Nn(data), (nuint)data.Length, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Silverman kernel bandwidth, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double BandwidthSilverman(double[] data) => BandwidthSilverman((ReadOnlySpan<double>)data);
+
+    /// <summary>Silverman kernel bandwidth, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float BandwidthSilverman(ReadOnlySpan<float> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BandwidthSilverman(Nn(data), (nuint)data.Length, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Silverman kernel bandwidth, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float BandwidthSilverman(float[] data) => BandwidthSilverman((ReadOnlySpan<float>)data);
+
+    /// <summary>Gaussian kernel density at one point, in 1 per unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KdeGaussian(ReadOnlySpan<double> data, double bandwidth, double at)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KdeGaussian(Nn(data), (nuint)data.Length, bandwidth, at, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Gaussian kernel density at one point, in 1 per unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KdeGaussian(double[] data, double bandwidth, double at) => KdeGaussian((ReadOnlySpan<double>)data, bandwidth, at);
+
+    /// <summary>Gaussian kernel density at one point, in 1 per unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KdeGaussian(ReadOnlySpan<float> data, float bandwidth, float at)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KdeGaussian(Nn(data), (nuint)data.Length, bandwidth, at, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Gaussian kernel density at one point, in 1 per unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KdeGaussian(float[] data, float bandwidth, float at) => KdeGaussian((ReadOnlySpan<float>)data, bandwidth, at);
+
+    /// <summary>Gaussian kernel cumulative distribution at one point, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KdeGaussianCdf(ReadOnlySpan<double> data, double bandwidth, double at)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KdeGaussianCdf(Nn(data), (nuint)data.Length, bandwidth, at, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Gaussian kernel cumulative distribution at one point, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KdeGaussianCdf(double[] data, double bandwidth, double at) => KdeGaussianCdf((ReadOnlySpan<double>)data, bandwidth, at);
+
+    /// <summary>Gaussian kernel cumulative distribution at one point, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KdeGaussianCdf(ReadOnlySpan<float> data, float bandwidth, float at)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KdeGaussianCdf(Nn(data), (nuint)data.Length, bandwidth, at, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Gaussian kernel cumulative distribution at one point, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KdeGaussianCdf(float[] data, float bandwidth, float at) => KdeGaussianCdf((ReadOnlySpan<float>)data, bandwidth, at);
+
+    /// <summary>Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocovarianceBiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AutocovarianceBiased(Nn(data), (nuint)data.Length, maxLag, NnW(output), (nuint)output.Length, ref detail), ref detail);
+    }
+    /// <summary>Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocovarianceBiased(double[] data, nuint maxLag, double[] output) => AutocovarianceBiased((ReadOnlySpan<double>)data, maxLag, (Span<double>)output);
+
+    /// <summary>Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocovarianceBiased(ReadOnlySpan<float> data, nuint maxLag, Span<float> output)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AutocovarianceBiased(Nn(data), (nuint)data.Length, maxLag, NnW(output), (nuint)output.Length, ref detail), ref detail);
+    }
+    /// <summary>Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocovarianceBiased(float[] data, nuint maxLag, float[] output) => AutocovarianceBiased((ReadOnlySpan<float>)data, maxLag, (Span<float>)output);
+
+    /// <summary>Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocovarianceUnbiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AutocovarianceUnbiased(Nn(data), (nuint)data.Length, maxLag, NnW(output), (nuint)output.Length, ref detail), ref detail);
+    }
+    /// <summary>Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocovarianceUnbiased(double[] data, nuint maxLag, double[] output) => AutocovarianceUnbiased((ReadOnlySpan<double>)data, maxLag, (Span<double>)output);
+
+    /// <summary>Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocovarianceUnbiased(ReadOnlySpan<float> data, nuint maxLag, Span<float> output)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AutocovarianceUnbiased(Nn(data), (nuint)data.Length, maxLag, NnW(output), (nuint)output.Length, ref detail), ref detail);
+    }
+    /// <summary>Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocovarianceUnbiased(float[] data, nuint maxLag, float[] output) => AutocovarianceUnbiased((ReadOnlySpan<float>)data, maxLag, (Span<float>)output);
+
+    /// <summary>Biased autocorrelation for lags 0 to `max_lag`, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocorrelationBiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AutocorrelationBiased(Nn(data), (nuint)data.Length, maxLag, NnW(output), (nuint)output.Length, ref detail), ref detail);
+    }
+    /// <summary>Biased autocorrelation for lags 0 to `max_lag`, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocorrelationBiased(double[] data, nuint maxLag, double[] output) => AutocorrelationBiased((ReadOnlySpan<double>)data, maxLag, (Span<double>)output);
+
+    /// <summary>Biased autocorrelation for lags 0 to `max_lag`, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocorrelationBiased(ReadOnlySpan<float> data, nuint maxLag, Span<float> output)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AutocorrelationBiased(Nn(data), (nuint)data.Length, maxLag, NnW(output), (nuint)output.Length, ref detail), ref detail);
+    }
+    /// <summary>Biased autocorrelation for lags 0 to `max_lag`, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocorrelationBiased(float[] data, nuint maxLag, float[] output) => AutocorrelationBiased((ReadOnlySpan<float>)data, maxLag, (Span<float>)output);
+
+    /// <summary>Unbiased autocorrelation for lags 0 to `max_lag`, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocorrelationUnbiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AutocorrelationUnbiased(Nn(data), (nuint)data.Length, maxLag, NnW(output), (nuint)output.Length, ref detail), ref detail);
+    }
+    /// <summary>Unbiased autocorrelation for lags 0 to `max_lag`, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocorrelationUnbiased(double[] data, nuint maxLag, double[] output) => AutocorrelationUnbiased((ReadOnlySpan<double>)data, maxLag, (Span<double>)output);
+
+    /// <summary>Unbiased autocorrelation for lags 0 to `max_lag`, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocorrelationUnbiased(ReadOnlySpan<float> data, nuint maxLag, Span<float> output)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AutocorrelationUnbiased(Nn(data), (nuint)data.Length, maxLag, NnW(output), (nuint)output.Length, ref detail), ref detail);
+    }
+    /// <summary>Unbiased autocorrelation for lags 0 to `max_lag`, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void AutocorrelationUnbiased(float[] data, nuint maxLag, float[] output) => AutocorrelationUnbiased((ReadOnlySpan<float>)data, maxLag, (Span<float>)output);
+
+    /// <summary>Ljung-Box statistic for lags 1 to `max_lag`, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double LjungBox(ReadOnlySpan<double> data, nuint maxLag)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.LjungBox(Nn(data), (nuint)data.Length, maxLag, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Ljung-Box statistic for lags 1 to `max_lag`, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double LjungBox(double[] data, nuint maxLag) => LjungBox((ReadOnlySpan<double>)data, maxLag);
+
+    /// <summary>Ljung-Box statistic for lags 1 to `max_lag`, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float LjungBox(ReadOnlySpan<float> data, nuint maxLag)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.LjungBox(Nn(data), (nuint)data.Length, maxLag, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Ljung-Box statistic for lags 1 to `max_lag`, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float LjungBox(float[] data, nuint maxLag) => LjungBox((ReadOnlySpan<float>)data, maxLag);
+
 }

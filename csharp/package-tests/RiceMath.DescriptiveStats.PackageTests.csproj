@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="../tests/Program.cs" />
     <Compile Include="../tests/Replay.g.cs" />
+    <Compile Include="../tests/DataReplay.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="RiceMath.DescriptiveStats" Version="$(RiceMathVersion)" />

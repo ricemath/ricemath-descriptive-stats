@@ -5,11 +5,14 @@ static int32_t DISPATCH(const char *f, const Args *a, double *res, size_t *res_l
     T *x = (T *)R_alloc(a->nx + 1, sizeof(T));
     T *y = (T *)R_alloc(a->ny + 1, sizeof(T));
     T *s = (T *)R_alloc(a->ns + 1, sizeof(T));
-    size_t nx = a->nx, ny = a->ny, ns = a->ns;
+    T *z = (T *)R_alloc(a->nz + 1, sizeof(T));
+    size_t nx = a->nx, ny = a->ny, ns = a->ns, nz = a->nz;
+    for (size_t i = 0; i < nz; i++) z[i] = (T)a->z[i];
     for (size_t i = 0; i < nx; i++) x[i] = (T)a->x[i];
     for (size_t i = 0; i < ny; i++) y[i] = (T)a->y[i];
     const int32_t *o = a->opt;
-    T p = (T)a->scalar, v = 0;
+    T p = (T)a->scalar, p2 = (T)a->scalar2, v = 0;
+    size_t k0 = (size_t)o[0], k1 = (size_t)o[1];
     RES t = {0, 0};
     IVL ci = {0, 0};
     int32_t code;
@@ -74,6 +77,119 @@ static int32_t DISPATCH(const char *f, const Args *a, double *res, size_t *res_l
     if (IS(mad_normal)) VALUE(N(mad_normal)(x, nx, s, ns, &v, d));
     if (IS(sn)) VALUE(N(sn)(x, nx, s, ns, &v, d));
     if (IS(qn)) VALUE(N(qn)(x, nx, s, ns, &v, d));
+    if (IS(histogram_counts) || IS(histogram_density) || IS(histogram_equal_counts) ||
+        IS(histogram_equal_density)) {
+        int equal = IS(histogram_equal_counts) || IS(histogram_equal_density);
+        int dens = IS(histogram_density) || IS(histogram_equal_density);
+        size_t nb = equal ? k0 : (ny > 0 ? ny - 1 : 0);
+        size_t *c = (size_t *)R_alloc(nb + 1, sizeof(size_t));
+        T *dn = (T *)R_alloc(nb + 1, sizeof(T));
+        size_t inside = 0;
+        if (dens) {
+            code = equal ? N(histogram_equal_density)(x, nx, p, p2, nb, c, nb, dn, nb, d)
+                         : N(histogram_density)(x, nx, y, ny, c, nb, dn, nb, d);
+            for (size_t i = 0; i < nb; i++) res[i] = (double)dn[i];
+            *res_len = nb;
+        } else {
+            code = equal ? N(histogram_equal_counts)(x, nx, p, p2, nb, c, nb, &inside, d)
+                         : N(histogram_counts)(x, nx, y, ny, c, nb, &inside, d);
+            for (size_t i = 0; i < nb; i++) res[i] = (double)c[i];
+            res[nb] = (double)inside;
+            *res_len = nb + 1;
+        }
+        return code;
+    }
+    if (IS(histogram_weighted) || IS(histogram_weighted_density)) {
+        size_t nb = nz > 0 ? nz - 1 : 0;
+        T *sm = (T *)R_alloc(nb + 1, sizeof(T));
+        if (IS(histogram_weighted)) {
+            code = N(histogram_weighted)(x, nx, y, ny, z, nz, sm, nb, &v, d);
+            res[nb] = (double)v;
+            *res_len = nb + 1;
+        } else {
+            code = N(histogram_weighted_density)(x, nx, y, ny, z, nz, sm, nb, d);
+            *res_len = nb;
+        }
+        for (size_t i = 0; i < nb; i++) res[i] = (double)sm[i];
+        return code;
+    }
+    if (IS(bin_width_sturges)) VALUE(N(bin_width_sturges)(x, nx, &v, d));
+    if (IS(bin_width_scott)) VALUE(N(bin_width_scott)(x, nx, &v, d));
+    if (IS(bin_width_freedman_diaconis)) VALUE(N(bin_width_freedman_diaconis)(x, nx, &v, d));
+    if (IS(bandwidth_scott)) VALUE(N(bandwidth_scott)(x, nx, &v, d));
+    if (IS(bandwidth_silverman)) VALUE(N(bandwidth_silverman)(x, nx, &v, d));
+    if (IS(kde_gaussian)) VALUE(N(kde_gaussian)(x, nx, p, p2, &v, d));
+    if (IS(kde_gaussian_cdf)) VALUE(N(kde_gaussian_cdf)(x, nx, p, p2, &v, d));
+    if (IS(ljung_box)) VALUE(N(ljung_box)(x, nx, k0, &v, d));
+#define AUTO(name) \
+    if (IS(name)) { \
+        T *out = (T *)R_alloc(k0 + 2, sizeof(T)); \
+        code = N(name)(x, nx, k0, out, k0 + 1, d); \
+        for (size_t i = 0; i <= k0; i++) res[i] = (double)out[i]; \
+        *res_len = k0 + 1; \
+        return code; \
+    }
+    AUTO(autocovariance_biased)
+    AUTO(autocovariance_unbiased)
+    AUTO(autocorrelation_biased)
+    AUTO(autocorrelation_unbiased)
+#undef AUTO
+    if (IS(linear_fit) || IS(linear_fit_weighted)) {
+        LFIT r;
+        memset(&r, 0, sizeof r);
+        code = IS(linear_fit) ? N(linear_fit)(x, nx, y, ny, &r, d)
+                              : N(linear_fit_weighted)(x, nx, y, ny, z, nz, &r, d);
+        res[0] = (double)r.slope; res[1] = (double)r.intercept; res[2] = (double)r.slope_se;
+        res[3] = (double)r.intercept_se; res[4] = (double)r.covariance;
+        res[5] = (double)r.r_squared; res[6] = (double)r.residual_sd; res[7] = (double)r.t_slope;
+        res[8] = (double)r.p_slope; res[9] = (double)r.df;
+        *res_len = 10;
+        return code;
+    }
+    if (IS(linear_fit_origin)) {
+        OFIT r;
+        memset(&r, 0, sizeof r);
+        code = N(linear_fit_origin)(x, nx, y, ny, &r, d);
+        res[0] = (double)r.slope; res[1] = (double)r.slope_se; res[2] = (double)r.r_squared;
+        res[3] = (double)r.residual_sd; res[4] = (double)r.t_slope; res[5] = (double)r.p_slope;
+        res[6] = (double)r.df;
+        *res_len = 7;
+        return code;
+    }
+    if (IS(linear_band)) {
+        BAND r;
+        memset(&r, 0, sizeof r);
+        code = N(linear_band)(x, nx, y, ny, p, p2, &r, d);
+        res[0] = (double)r.estimate; res[1] = (double)r.conf_lower; res[2] = (double)r.conf_upper;
+        res[3] = (double)r.pred_lower; res[4] = (double)r.pred_upper;
+        *res_len = 5;
+        return code;
+    }
+    if (IS(poly_fit) || IS(multi_fit)) {
+        size_t m = IS(poly_fit) ? k0 + 1 : k0;
+        T *coef = (T *)R_alloc(m + 1, sizeof(T));
+        T *se = (T *)R_alloc(m + 1, sizeof(T));
+        FSUM r;
+        memset(&r, 0, sizeof r);
+        code = IS(poly_fit) ? N(poly_fit)(x, nx, y, ny, k0, p, s, ns, coef, m, se, m, &r, d)
+                            : N(multi_fit)(x, nx, k0, y, ny, s, ns, coef, m, se, m, &r, d);
+        for (size_t i = 0; i < m; i++) { res[i] = (double)coef[i]; res[m + i] = (double)se[i]; }
+        res[2 * m] = (double)r.r_squared; res[2 * m + 1] = (double)r.residual_sd;
+        res[2 * m + 2] = (double)r.df;
+        *res_len = 2 * m + 3;
+        return code;
+    }
+    if (IS(theil_sen)) {
+        TSEN r;
+        memset(&r, 0, sizeof r);
+        code = N(theil_sen)(x, nx, y, ny, p, s, ns, &r, d);
+        res[0] = (double)r.slope; res[1] = (double)r.intercept;
+        res[2] = (double)r.slope_lower; res[3] = (double)r.slope_upper;
+        *res_len = 4;
+        return code;
+    }
+    if (IS(fit_work_len)) { res[0] = (double)rm_stats_fit_work_len(k0, k1); return 0; }
+    if (IS(theil_sen_work_len)) { res[0] = (double)rm_stats_theil_sen_work_len(k0); return 0; }
 #undef IS
 #undef VALUE
 #undef TEST

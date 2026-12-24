@@ -167,8 +167,54 @@ public final class BindingTest {
             require(readme.contains("`rm_stats_" + name + "`"), "Missing C mapping " + name);
             count++;
         }
-        require(count == 75, "Unexpected declaration count " + count);
+        require(count == 127, "Unexpected declaration count " + count);
         System.out.println("Header coverage: " + count + " functions");
+    }
+
+    private static double[] list(String text) {
+        return text.equals("-") ? new double[0]
+            : Arrays.stream(text.split(",")).mapToDouble(BindingTest::number).toArray();
+    }
+
+    /** Replay the line-fit rows of tests/data/regression.tsv with the tolerance of tests/regression.rs. */
+    private static void regression() throws Exception {
+        int count = 0;
+        for (String line : Files.readAllLines(Path.of("tests/data/regression.tsv"))) {
+            if (line.isBlank() || line.startsWith("#")) { continue; }
+            String[] f = line.split("\t");
+            double[] x = list(f[1]);
+            double[] y = list(f[2]);
+            Object result;
+            try {
+                result = switch (f[0]) {
+                    case "linear_fit" -> Stats.linearFit(x, y);
+                    case "linear_fit_origin" -> Stats.linearFitOrigin(x, y);
+                    case "linear_fit_weighted" -> Stats.linearFitWeighted(x, y, list(f[3]));
+                    case "linear_band" -> {
+                        double[] aux = list(f[3]);
+                        yield Stats.linearBand(x, y, aux[0], aux[1]);
+                    }
+                    default -> null;
+                };
+            } catch (StatsException error) {
+                String expected = error.kind == StatsException.Kind.INVALID_INPUT
+                    ? "InvalidInput:" + error.field : "NoValue";
+                require(f[4].equals(expected), "regression error " + f[0] + " " + error);
+                count++;
+                continue;
+            }
+            if (result == null) { continue; }
+            require(f[4].equals("-"), "regression expected error " + f[0]);
+            for (String item : f[5].split(";")) {
+                String[] q = item.split(":");
+                double actual = ((Number) result.getClass().getMethod(camel(q[0])).invoke(result)).doubleValue();
+                double bound = number(q[3]) * Math.scalb(1.0, -52) * number(q[2]);
+                require(Math.abs(actual - number(q[1])) <= bound, f[0] + " " + q[0] + " got " + actual);
+            }
+            count++;
+        }
+        require(count > 20, "Missing regression rows");
+        System.out.println("regression.tsv: " + count + " rows within bounds");
     }
 
     private static void errorsAndMutation() {
@@ -225,6 +271,7 @@ public final class BindingTest {
         samples();
         replay(false);
         replay(true);
+        regression();
         errorsAndMutation();
         threads();
         System.out.println("Java binding contract: ok");

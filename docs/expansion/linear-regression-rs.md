@@ -51,6 +51,13 @@ zero weights, level 0.5 to 0.99, points below, inside and above the `x` range, t
 The Student t tail uses the incomplete beta continued fraction; its relative error grows with
 `df ln df` (checked to `df` 198).
 
+## Languages
+
+C has every function above as `rm_stats_linear_fit`, `rm_stats_linear_fit_weighted`,
+`rm_stats_linear_fit_origin`, `rm_stats_linear_band`, `rm_stats_poly_fit`, `rm_stats_multi_fit` and
+`rm_stats_theil_sen` (`double` and `_f32`), with `rm_stats_fit_work_len` and
+`rm_stats_theil_sen_work_len` for the work buffers. The other languages do not have them yet.
+
 ## Left out, with the reason
 
 - Uncertainty versions (`_u`): this crate has no `_u` function, so there is no convention to follow.

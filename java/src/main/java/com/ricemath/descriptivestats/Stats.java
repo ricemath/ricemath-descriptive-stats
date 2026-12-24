@@ -8,6 +8,94 @@ import static com.ricemath.descriptivestats.Native.*;
 public final class Stats {
     private Stats() { }
     /** Immutable native result.
+     * @param slope slope component
+     * @param intercept intercept component
+     * @param slopeSe slopeSe component
+     * @param interceptSe interceptSe component
+     * @param covariance covariance component
+     * @param rSquared rSquared component
+     * @param residualSd residualSd component
+     * @param tSlope tSlope component
+     * @param pSlope pSlope component
+     * @param df df component
+     */
+    public record LineFit(double slope, double intercept, double slopeSe, double interceptSe, double covariance, double rSquared, double residualSd, double tSlope, double pSlope, double df) { }
+    /** Immutable native result.
+     * @param slope slope component
+     * @param intercept intercept component
+     * @param slopeSe slopeSe component
+     * @param interceptSe interceptSe component
+     * @param covariance covariance component
+     * @param rSquared rSquared component
+     * @param residualSd residualSd component
+     * @param tSlope tSlope component
+     * @param pSlope pSlope component
+     * @param df df component
+     */
+    public record LineFitF32(float slope, float intercept, float slopeSe, float interceptSe, float covariance, float rSquared, float residualSd, float tSlope, float pSlope, float df) { }
+    /** Immutable native result.
+     * @param slope slope component
+     * @param slopeSe slopeSe component
+     * @param rSquared rSquared component
+     * @param residualSd residualSd component
+     * @param tSlope tSlope component
+     * @param pSlope pSlope component
+     * @param df df component
+     */
+    public record OriginFit(double slope, double slopeSe, double rSquared, double residualSd, double tSlope, double pSlope, double df) { }
+    /** Immutable native result.
+     * @param slope slope component
+     * @param slopeSe slopeSe component
+     * @param rSquared rSquared component
+     * @param residualSd residualSd component
+     * @param tSlope tSlope component
+     * @param pSlope pSlope component
+     * @param df df component
+     */
+    public record OriginFitF32(float slope, float slopeSe, float rSquared, float residualSd, float tSlope, float pSlope, float df) { }
+    /** Immutable native result.
+     * @param estimate estimate component
+     * @param confLower confLower component
+     * @param confUpper confUpper component
+     * @param predLower predLower component
+     * @param predUpper predUpper component
+     */
+    public record Band(double estimate, double confLower, double confUpper, double predLower, double predUpper) { }
+    /** Immutable native result.
+     * @param estimate estimate component
+     * @param confLower confLower component
+     * @param confUpper confUpper component
+     * @param predLower predLower component
+     * @param predUpper predUpper component
+     */
+    public record BandF32(float estimate, float confLower, float confUpper, float predLower, float predUpper) { }
+    /** Immutable native result.
+     * @param rSquared rSquared component
+     * @param residualSd residualSd component
+     * @param df df component
+     */
+    public record FitSummary(double rSquared, double residualSd, double df) { }
+    /** Immutable native result.
+     * @param rSquared rSquared component
+     * @param residualSd residualSd component
+     * @param df df component
+     */
+    public record FitSummaryF32(float rSquared, float residualSd, float df) { }
+    /** Immutable native result.
+     * @param slope slope component
+     * @param intercept intercept component
+     * @param slopeLower slopeLower component
+     * @param slopeUpper slopeUpper component
+     */
+    public record TheilSen(double slope, double intercept, double slopeLower, double slopeUpper) { }
+    /** Immutable native result.
+     * @param slope slope component
+     * @param intercept intercept component
+     * @param slopeLower slopeLower component
+     * @param slopeUpper slopeUpper component
+     */
+    public record TheilSenF32(float slope, float intercept, float slopeLower, float slopeUpper) { }
+    /** Immutable native result.
      * @param statistic statistic component
      * @param pValue pValue component
      */
@@ -32,7 +120,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param alternative option code or value, as described in the user page
      * @return Pearson correlation and p-value, both unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResult pearsonTest(double[] x, double[] y, int alternative) {
         try (Call c = new Call()) {
@@ -50,7 +137,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param alternative option code or value, as described in the user page
      * @return Pearson correlation and p-value, both unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResultF32 pearsonTest(float[] x, float[] y, int alternative) {
         try (Call c = new Call()) {
@@ -69,7 +155,6 @@ public final class Stats {
      * @param alternative option code or value, as described in the user page
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Spearman correlation and p-value, both unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResult spearmanTest(double[] x, double[] y, int alternative, double[] scratch) {
         try (Call c = new Call()) {
@@ -89,7 +174,6 @@ public final class Stats {
      * @param alternative option code or value, as described in the user page
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Spearman correlation and p-value, both unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResultF32 spearmanTest(float[] x, float[] y, int alternative, float[] scratch) {
         try (Call c = new Call()) {
@@ -107,7 +191,6 @@ public final class Stats {
      * @param x caller array; mutable native buffers are copied back on success
      * @param y caller array; mutable native buffers are copied back on success
      * @return Pearson correlation, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double pearson(double[] x, double[] y) {
         try (Call c = new Call()) {
@@ -124,7 +207,6 @@ public final class Stats {
      * @param x caller array; mutable native buffers are copied back on success
      * @param y caller array; mutable native buffers are copied back on success
      * @return Pearson correlation, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float pearson(float[] x, float[] y) {
         try (Call c = new Call()) {
@@ -142,7 +224,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Spearman rank correlation, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double spearman(double[] x, double[] y, double[] scratch) {
         try (Call c = new Call()) {
@@ -161,7 +242,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Spearman rank correlation, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float spearman(float[] x, float[] y, float[] scratch) {
         try (Call c = new Call()) {
@@ -179,7 +259,6 @@ public final class Stats {
      * @param x caller array; mutable native buffers are copied back on success
      * @param y caller array; mutable native buffers are copied back on success
      * @return Kendall tau-b, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double kendallTauB(double[] x, double[] y) {
         try (Call c = new Call()) {
@@ -196,7 +275,6 @@ public final class Stats {
      * @param x caller array; mutable native buffers are copied back on success
      * @param y caller array; mutable native buffers are copied back on success
      * @return Kendall tau-b, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float kendallTauB(float[] x, float[] y) {
         try (Call c = new Call()) {
@@ -214,7 +292,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Kendall tau-b by merge counting, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double kendallTauBMerge(double[] x, double[] y, double[] scratch) {
         try (Call c = new Call()) {
@@ -233,7 +310,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Kendall tau-b by merge counting, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float kendallTauBMerge(float[] x, float[] y, float[] scratch) {
         try (Call c = new Call()) {
@@ -251,7 +327,6 @@ public final class Stats {
      * @param table caller array; mutable native buffers are copied back on success
      * @param alternative option code or value, as described in the user page
      * @return Fisher exact test of a 2 by 2 table: odds ratio and p-value.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResult fisherExact(long[] table, int alternative) {
         try (Call c = new Call()) {
@@ -268,7 +343,6 @@ public final class Stats {
      * @param table caller array; mutable native buffers are copied back on success
      * @param alternative option code or value, as described in the user page
      * @return Fisher exact test of a 2 by 2 table: odds ratio and p-value.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResultF32 fisherExactF32(long[] table, int alternative) {
         try (Call c = new Call()) {
@@ -284,7 +358,6 @@ public final class Stats {
     /** Conditional odds ratio of a 2 by 2 table, unitless.
      * @param table caller array; mutable native buffers are copied back on success
      * @return Conditional odds ratio of a 2 by 2 table, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double fisherConditionalOddsRatio(long[] table) {
         try (Call c = new Call()) {
@@ -300,7 +373,6 @@ public final class Stats {
     /** Conditional odds ratio of a 2 by 2 table, unitless.
      * @param table caller array; mutable native buffers are copied back on success
      * @return Conditional odds ratio of a 2 by 2 table, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float fisherConditionalOddsRatioF32(long[] table) {
         try (Call c = new Call()) {
@@ -318,7 +390,6 @@ public final class Stats {
      * @param confidence option code or value, as described in the user page
      * @param alternative option code or value, as described in the user page
      * @return Odds ratio interval of a 2 by 2 table, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static Interval fisherOddsRatioInterval(long[] table, double confidence, int alternative) {
         try (Call c = new Call()) {
@@ -336,7 +407,6 @@ public final class Stats {
      * @param confidence option code or value, as described in the user page
      * @param alternative option code or value, as described in the user page
      * @return Odds ratio interval of a 2 by 2 table, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static IntervalF32 fisherOddsRatioInterval(long[] table, float confidence, int alternative) {
         try (Call c = new Call()) {
@@ -357,7 +427,6 @@ public final class Stats {
      * @param continuity option code or value, as described in the user page
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Mann-Whitney U statistic and p-value.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResult mannWhitney(double[] x, double[] y, int alternative, int method, int continuity, double[] scratch) {
         try (Call c = new Call()) {
@@ -379,7 +448,6 @@ public final class Stats {
      * @param continuity option code or value, as described in the user page
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Mann-Whitney U statistic and p-value.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResultF32 mannWhitney(float[] x, float[] y, int alternative, int method, int continuity, float[] scratch) {
         try (Call c = new Call()) {
@@ -396,7 +464,6 @@ public final class Stats {
     /** Arithmetic mean, in the unit of the data.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Arithmetic mean, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double mean(double[] data) {
         try (Call c = new Call()) {
@@ -411,7 +478,6 @@ public final class Stats {
     /** Arithmetic mean, in the unit of the data.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Arithmetic mean, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float mean(float[] data) {
         try (Call c = new Call()) {
@@ -427,7 +493,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param bias option code or value, as described in the user page
      * @return Variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double variance(double[] data, int bias) {
         try (Call c = new Call()) {
@@ -443,7 +508,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param bias option code or value, as described in the user page
      * @return Variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float variance(float[] data, int bias) {
         try (Call c = new Call()) {
@@ -459,7 +523,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param bias option code or value, as described in the user page
      * @return Skewness, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double skewness(double[] data, int bias) {
         try (Call c = new Call()) {
@@ -475,7 +538,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param bias option code or value, as described in the user page
      * @return Skewness, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float skewness(float[] data, int bias) {
         try (Call c = new Call()) {
@@ -491,7 +553,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param bias option code or value, as described in the user page
      * @return Excess kurtosis, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static double kurtosis(double[] data, int bias) {
         try (Call c = new Call()) {
@@ -507,7 +568,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param bias option code or value, as described in the user page
      * @return Excess kurtosis, unitless.
-     * @throws StatsException if the native library rejects the call
      */
     public static float kurtosis(float[] data, int bias) {
         try (Call c = new Call()) {
@@ -523,7 +583,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted mean, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedMean(double[] data, double[] weights) {
         try (Call c = new Call()) {
@@ -540,7 +599,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted mean, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedMean(float[] data, float[] weights) {
         try (Call c = new Call()) {
@@ -557,7 +615,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedVariance(double[] data, double[] weights) {
         try (Call c = new Call()) {
@@ -574,7 +631,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedVariance(float[] data, float[] weights) {
         try (Call c = new Call()) {
@@ -591,7 +647,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Frequency-weighted variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedVarianceFrequency(double[] data, double[] weights) {
         try (Call c = new Call()) {
@@ -608,7 +663,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Frequency-weighted variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedVarianceFrequency(float[] data, float[] weights) {
         try (Call c = new Call()) {
@@ -625,7 +679,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Reliability-weighted variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedVarianceReliability(double[] data, double[] weights) {
         try (Call c = new Call()) {
@@ -642,7 +695,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Reliability-weighted variance, in the squared unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedVarianceReliability(float[] data, float[] weights) {
         try (Call c = new Call()) {
@@ -657,7 +709,6 @@ public final class Stats {
     }
     /** Sort the values in place, ascending.
      * @param data caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void sortValues(double[] data) {
         try (Call c = new Call()) {
@@ -669,7 +720,6 @@ public final class Stats {
     }
     /** Sort the values in place, ascending.
      * @param data caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void sortValues(float[] data) {
         try (Call c = new Call()) {
@@ -682,7 +732,6 @@ public final class Stats {
     /** Median, in the unit of the data; sorts the data in place.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Median, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double median(double[] data) {
         try (Call c = new Call()) {
@@ -697,7 +746,6 @@ public final class Stats {
     /** Median, in the unit of the data; sorts the data in place.
      * @param data caller array; mutable native buffers are copied back on success
      * @return Median, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float median(float[] data) {
         try (Call c = new Call()) {
@@ -714,7 +762,6 @@ public final class Stats {
      * @param method option code or value, as described in the user page
      * @param order caller array; mutable native buffers are copied back on success
      * @param out caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void rank(double[] data, int method, long[] order, double[] out) {
         try (Call c = new Call()) {
@@ -731,7 +778,6 @@ public final class Stats {
      * @param method option code or value, as described in the user page
      * @param order caller array; mutable native buffers are copied back on success
      * @param out caller array; mutable native buffers are copied back on success
-     * @throws StatsException if the native library rejects the call
      */
     public static void rank(float[] data, int method, long[] order, float[] out) {
         try (Call c = new Call()) {
@@ -747,7 +793,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param proportion option code or value, as described in the user page
      * @return Trimmed mean, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double trimmedMean(double[] data, double proportion) {
         try (Call c = new Call()) {
@@ -763,7 +808,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param proportion option code or value, as described in the user page
      * @return Trimmed mean, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float trimmedMean(float[] data, float proportion) {
         try (Call c = new Call()) {
@@ -779,7 +823,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param proportion option code or value, as described in the user page
      * @return Winsorized mean, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double winsorizedMean(double[] data, double proportion) {
         try (Call c = new Call()) {
@@ -795,7 +838,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param proportion option code or value, as described in the user page
      * @return Winsorized mean, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float winsorizedMean(float[] data, float proportion) {
         try (Call c = new Call()) {
@@ -811,7 +853,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Hodges-Lehmann location, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double hodgesLehmann(double[] data, double[] scratch) {
         try (Call c = new Call()) {
@@ -828,7 +869,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Hodges-Lehmann location, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float hodgesLehmann(float[] data, float[] scratch) {
         try (Call c = new Call()) {
@@ -846,7 +886,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Hodges-Lehmann shift of two samples, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double hodgesLehmannShift(double[] x, double[] y, double[] scratch) {
         try (Call c = new Call()) {
@@ -865,7 +904,6 @@ public final class Stats {
      * @param y caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Hodges-Lehmann shift of two samples, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float hodgesLehmannShift(float[] x, float[] y, float[] scratch) {
         try (Call c = new Call()) {
@@ -884,7 +922,6 @@ public final class Stats {
      * @param p option code or value, as described in the user page
      * @param kind option code or value, as described in the user page
      * @return Quantile, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double quantile(double[] data, double p, int kind) {
         try (Call c = new Call()) {
@@ -901,7 +938,6 @@ public final class Stats {
      * @param p option code or value, as described in the user page
      * @param kind option code or value, as described in the user page
      * @return Quantile, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float quantile(float[] data, float p, int kind) {
         try (Call c = new Call()) {
@@ -918,7 +954,6 @@ public final class Stats {
      * @param p option code or value, as described in the user page
      * @param kind option code or value, as described in the user page
      * @return Quantile of sorted data, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double quantileSorted(double[] sorted, double p, int kind) {
         try (Call c = new Call()) {
@@ -935,7 +970,6 @@ public final class Stats {
      * @param p option code or value, as described in the user page
      * @param kind option code or value, as described in the user page
      * @return Quantile of sorted data, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float quantileSorted(float[] sorted, float p, int kind) {
         try (Call c = new Call()) {
@@ -951,7 +985,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param kind option code or value, as described in the user page
      * @return Interquartile range, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double iqr(double[] data, int kind) {
         try (Call c = new Call()) {
@@ -967,7 +1000,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param kind option code or value, as described in the user page
      * @return Interquartile range, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float iqr(float[] data, int kind) {
         try (Call c = new Call()) {
@@ -984,7 +1016,6 @@ public final class Stats {
      * @param weights caller array; mutable native buffers are copied back on success
      * @param p option code or value, as described in the user page
      * @return Weighted quantile, in the unit of the data; reorders both inputs.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedQuantile(double[] data, double[] weights, double p) {
         try (Call c = new Call()) {
@@ -1002,7 +1033,6 @@ public final class Stats {
      * @param weights caller array; mutable native buffers are copied back on success
      * @param p option code or value, as described in the user page
      * @return Weighted quantile, in the unit of the data; reorders both inputs.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedQuantile(float[] data, float[] weights, float p) {
         try (Call c = new Call()) {
@@ -1020,7 +1050,6 @@ public final class Stats {
      * @param weights caller array; mutable native buffers are copied back on success
      * @param p option code or value, as described in the user page
      * @return Weighted quantile of sorted data, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedQuantileSorted(double[] sorted, double[] weights, double p) {
         try (Call c = new Call()) {
@@ -1038,7 +1067,6 @@ public final class Stats {
      * @param weights caller array; mutable native buffers are copied back on success
      * @param p option code or value, as described in the user page
      * @return Weighted quantile of sorted data, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedQuantileSorted(float[] sorted, float[] weights, float p) {
         try (Call c = new Call()) {
@@ -1055,7 +1083,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted median, in the unit of the data; reorders both inputs.
-     * @throws StatsException if the native library rejects the call
      */
     public static double weightedMedian(double[] data, double[] weights) {
         try (Call c = new Call()) {
@@ -1072,7 +1099,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param weights caller array; mutable native buffers are copied back on success
      * @return Weighted median, in the unit of the data; reorders both inputs.
-     * @throws StatsException if the native library rejects the call
      */
     public static float weightedMedian(float[] data, float[] weights) {
         try (Call c = new Call()) {
@@ -1089,7 +1115,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Median absolute deviation, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double mad(double[] data, double[] scratch) {
         try (Call c = new Call()) {
@@ -1106,7 +1131,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Median absolute deviation, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float mad(float[] data, float[] scratch) {
         try (Call c = new Call()) {
@@ -1123,7 +1147,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static double madNormal(double[] data, double[] scratch) {
         try (Call c = new Call()) {
@@ -1140,7 +1163,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Normal-consistent median absolute deviation, in the unit of the data; sorts the data in place.
-     * @throws StatsException if the native library rejects the call
      */
     public static float madNormal(float[] data, float[] scratch) {
         try (Call c = new Call()) {
@@ -1157,7 +1179,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Sn scale, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double sn(double[] data, double[] scratch) {
         try (Call c = new Call()) {
@@ -1174,7 +1195,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Sn scale, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float sn(float[] data, float[] scratch) {
         try (Call c = new Call()) {
@@ -1191,7 +1211,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Qn scale, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static double qn(double[] data, double[] scratch) {
         try (Call c = new Call()) {
@@ -1208,7 +1227,6 @@ public final class Stats {
      * @param data caller array; mutable native buffers are copied back on success
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Qn scale, in the unit of the data.
-     * @throws StatsException if the native library rejects the call
      */
     public static float qn(float[] data, float[] scratch) {
         try (Call c = new Call()) {
@@ -1229,7 +1247,6 @@ public final class Stats {
      * @param continuity option code or value, as described in the user page
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Wilcoxon signed-rank statistic and p-value.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResult wilcoxon(double[] data, int zero, int alternative, int method, int continuity, double[] scratch) {
         try (Call c = new Call()) {
@@ -1250,7 +1267,6 @@ public final class Stats {
      * @param continuity option code or value, as described in the user page
      * @param scratch caller array; mutable native buffers are copied back on success
      * @return Wilcoxon signed-rank statistic and p-value.
-     * @throws StatsException if the native library rejects the call
      */
     public static TestResultF32 wilcoxon(float[] data, int zero, int alternative, int method, int continuity, float[] scratch) {
         try (Call c = new Call()) {
@@ -1262,6 +1278,849 @@ public final class Stats {
                 dataBuffer, Native.size(data.length), zero, alternative, method, continuity, scratchBuffer, Native.size(scratch.length), outBuffer, c.detail));
             return new TestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4));
         }
+    }
+    /** Straight-line fit of y on x: slope, intercept, errors, r squared and slope test.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @return Straight-line fit of y on x: slope, intercept, errors, r squared and slope test.
+     */
+    public static LineFit linearFit(double[] x, double[] y) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(80, 8);
+            c.finish((int) Native.invoke("rm_stats_linear_fit", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), outBuffer, c.detail));
+            return new LineFit(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(D, 56), outBuffer.get(D, 64), outBuffer.get(D, 72));
+        }
+    }
+    /** Straight-line fit of y on x: slope, intercept, errors, r squared and slope test.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @return Straight-line fit of y on x: slope, intercept, errors, r squared and slope test.
+     */
+    public static LineFitF32 linearFit(float[] x, float[] y) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(80, 8);
+            c.finish((int) Native.invoke("rm_stats_linear_fit_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), outBuffer, c.detail));
+            return new LineFitF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(F, 28), outBuffer.get(F, 32), outBuffer.get(F, 36));
+        }
+    }
+    /** Weighted straight-line fit of y on x; the weights are not negative.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param weights caller array; mutable native buffers are copied back on success
+     * @return Weighted straight-line fit of y on x; the weights are not negative.
+     */
+    public static LineFit linearFitWeighted(double[] x, double[] y, double[] weights) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment weightsBuffer = c.buffer(weights, false);
+            MemorySegment outBuffer = c.arena.allocate(80, 8);
+            c.finish((int) Native.invoke("rm_stats_linear_fit_weighted", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), weightsBuffer, Native.size(weights.length), outBuffer, c.detail));
+            return new LineFit(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(D, 56), outBuffer.get(D, 64), outBuffer.get(D, 72));
+        }
+    }
+    /** Weighted straight-line fit of y on x; the weights are not negative.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param weights caller array; mutable native buffers are copied back on success
+     * @return Weighted straight-line fit of y on x; the weights are not negative.
+     */
+    public static LineFitF32 linearFitWeighted(float[] x, float[] y, float[] weights) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment weightsBuffer = c.buffer(weights, false);
+            MemorySegment outBuffer = c.arena.allocate(80, 8);
+            c.finish((int) Native.invoke("rm_stats_linear_fit_weighted_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), weightsBuffer, Native.size(weights.length), outBuffer, c.detail));
+            return new LineFitF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(F, 28), outBuffer.get(F, 32), outBuffer.get(F, 36));
+        }
+    }
+    /** Fit of a line through the origin: slope, error, r squared and slope test.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @return Fit of a line through the origin: slope, error, r squared and slope test.
+     */
+    public static OriginFit linearFitOrigin(double[] x, double[] y) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(56, 8);
+            c.finish((int) Native.invoke("rm_stats_linear_fit_origin", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), outBuffer, c.detail));
+            return new OriginFit(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48));
+        }
+    }
+    /** Fit of a line through the origin: slope, error, r squared and slope test.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @return Fit of a line through the origin: slope, error, r squared and slope test.
+     */
+    public static OriginFitF32 linearFitOrigin(float[] x, float[] y) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(56, 8);
+            c.finish((int) Native.invoke("rm_stats_linear_fit_origin_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), outBuffer, c.detail));
+            return new OriginFitF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24));
+        }
+    }
+    /** Fitted value at one x with confidence and prediction limits, in the unit of y.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param at option code or value, as described in the user page
+     * @param level option code or value, as described in the user page
+     * @return Fitted value at one x with confidence and prediction limits, in the unit of y.
+     */
+    public static Band linearBand(double[] x, double[] y, double at, double level) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(40, 8);
+            c.finish((int) Native.invoke("rm_stats_linear_band", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, D, D, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), at, level, outBuffer, c.detail));
+            return new Band(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32));
+        }
+    }
+    /** Fitted value at one x with confidence and prediction limits, in the unit of y.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param at option code or value, as described in the user page
+     * @param level option code or value, as described in the user page
+     * @return Fitted value at one x with confidence and prediction limits, in the unit of y.
+     */
+    public static BandF32 linearBand(float[] x, float[] y, float at, float level) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(40, 8);
+            c.finish((int) Native.invoke("rm_stats_linear_band_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, F, F, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), at, level, outBuffer, c.detail));
+            return new BandF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16));
+        }
+    }
+    /** Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param degree option code or value, as described in the user page
+     * @param center option code or value, as described in the user page
+     * @param work caller array; mutable native buffers are copied back on success
+     * @param coef caller array; mutable native buffers are copied back on success
+     * @param se caller array; mutable native buffers are copied back on success
+     * @return Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.
+     */
+    public static FitSummary polyFit(double[] x, double[] y, long degree, double center, double[] work, double[] coef, double[] se) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment workBuffer = c.buffer(work, true);
+            MemorySegment coefBuffer = c.buffer(coef, true);
+            MemorySegment seBuffer = c.buffer(se, true);
+            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            c.finish((int) Native.invoke("rm_stats_poly_fit", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, SIZE, D, P, SIZE, P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), Native.size(degree), center, workBuffer, Native.size(work.length), coefBuffer, Native.size(coef.length), seBuffer, Native.size(se.length), outBuffer, c.detail));
+            return new FitSummary(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16));
+        }
+    }
+    /** Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param degree option code or value, as described in the user page
+     * @param center option code or value, as described in the user page
+     * @param work caller array; mutable native buffers are copied back on success
+     * @param coef caller array; mutable native buffers are copied back on success
+     * @param se caller array; mutable native buffers are copied back on success
+     * @return Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers.
+     */
+    public static FitSummaryF32 polyFit(float[] x, float[] y, long degree, float center, float[] work, float[] coef, float[] se) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment workBuffer = c.buffer(work, true);
+            MemorySegment coefBuffer = c.buffer(coef, true);
+            MemorySegment seBuffer = c.buffer(se, true);
+            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            c.finish((int) Native.invoke("rm_stats_poly_fit_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, SIZE, F, P, SIZE, P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), Native.size(degree), center, workBuffer, Native.size(work.length), coefBuffer, Native.size(coef.length), seBuffer, Native.size(se.length), outBuffer, c.detail));
+            return new FitSummaryF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8));
+        }
+    }
+    /** Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.
+     * @param design caller array; mutable native buffers are copied back on success
+     * @param columns option code or value, as described in the user page
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param work caller array; mutable native buffers are copied back on success
+     * @param coef caller array; mutable native buffers are copied back on success
+     * @param se caller array; mutable native buffers are copied back on success
+     * @return Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.
+     */
+    public static FitSummary multiFit(double[] design, long columns, double[] y, double[] work, double[] coef, double[] se) {
+        try (Call c = new Call()) {
+            MemorySegment designBuffer = c.buffer(design, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment workBuffer = c.buffer(work, true);
+            MemorySegment coefBuffer = c.buffer(coef, true);
+            MemorySegment seBuffer = c.buffer(se, true);
+            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            c.finish((int) Native.invoke("rm_stats_multi_fit", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P, SIZE, P, SIZE, P, SIZE, P, P},
+                designBuffer, Native.size(design.length), Native.size(columns), yBuffer, Native.size(y.length), workBuffer, Native.size(work.length), coefBuffer, Native.size(coef.length), seBuffer, Native.size(se.length), outBuffer, c.detail));
+            return new FitSummary(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16));
+        }
+    }
+    /** Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.
+     * @param design caller array; mutable native buffers are copied back on success
+     * @param columns option code or value, as described in the user page
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param work caller array; mutable native buffers are copied back on success
+     * @param coef caller array; mutable native buffers are copied back on success
+     * @param se caller array; mutable native buffers are copied back on success
+     * @return Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers.
+     */
+    public static FitSummaryF32 multiFit(float[] design, long columns, float[] y, float[] work, float[] coef, float[] se) {
+        try (Call c = new Call()) {
+            MemorySegment designBuffer = c.buffer(design, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment workBuffer = c.buffer(work, true);
+            MemorySegment coefBuffer = c.buffer(coef, true);
+            MemorySegment seBuffer = c.buffer(se, true);
+            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            c.finish((int) Native.invoke("rm_stats_multi_fit_f32", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P, SIZE, P, SIZE, P, SIZE, P, P},
+                designBuffer, Native.size(design.length), Native.size(columns), yBuffer, Native.size(y.length), workBuffer, Native.size(work.length), coefBuffer, Native.size(coef.length), seBuffer, Native.size(se.length), outBuffer, c.detail));
+            return new FitSummaryF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8));
+        }
+    }
+    /** Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param level option code or value, as described in the user page
+     * @param work caller array; mutable native buffers are copied back on success
+     * @return Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten.
+     */
+    public static TheilSen theilSen(double[] x, double[] y, double level, double[] work) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment workBuffer = c.buffer(work, true);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_theil_sen", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, D, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), level, workBuffer, Native.size(work.length), outBuffer, c.detail));
+            return new TheilSen(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24));
+        }
+    }
+    /** Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param level option code or value, as described in the user page
+     * @param work caller array; mutable native buffers are copied back on success
+     * @return Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten.
+     */
+    public static TheilSenF32 theilSen(float[] x, float[] y, float level, float[] work) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment workBuffer = c.buffer(work, true);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_theil_sen_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, F, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), level, workBuffer, Native.size(work.length), outBuffer, c.detail));
+            return new TheilSenF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12));
+        }
+    }
+    /** Histogram counts for the bin edges; inside is the number of values inside the edges.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param edges caller array; mutable native buffers are copied back on success
+     * @param counts caller array; mutable native buffers are copied back on success
+     * @param inside caller array; mutable native buffers are copied back on success
+     */
+    public static void histogramCounts(double[] data, double[] edges, long[] counts, long[] inside) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment edgesBuffer = c.buffer(edges, false);
+            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment insideBuffer = c.indices(inside, inside.length);
+            c.finish((int) Native.invoke("rm_stats_histogram_counts", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), edgesBuffer, Native.size(edges.length), countsBuffer, Native.size(counts.length), insideBuffer, c.detail));
+        }
+    }
+    /** Histogram counts for the bin edges; inside is the number of values inside the edges.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param edges caller array; mutable native buffers are copied back on success
+     * @param counts caller array; mutable native buffers are copied back on success
+     * @param inside caller array; mutable native buffers are copied back on success
+     */
+    public static void histogramCounts(float[] data, float[] edges, long[] counts, long[] inside) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment edgesBuffer = c.buffer(edges, false);
+            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment insideBuffer = c.indices(inside, inside.length);
+            c.finish((int) Native.invoke("rm_stats_histogram_counts_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), edgesBuffer, Native.size(edges.length), countsBuffer, Native.size(counts.length), insideBuffer, c.detail));
+        }
+    }
+    /** Histogram density for the bin edges, in 1 per unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param edges caller array; mutable native buffers are copied back on success
+     * @param counts caller array; mutable native buffers are copied back on success
+     * @param density caller array; mutable native buffers are copied back on success
+     */
+    public static void histogramDensity(double[] data, double[] edges, long[] counts, double[] density) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment edgesBuffer = c.buffer(edges, false);
+            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment densityBuffer = c.buffer(density, true);
+            c.finish((int) Native.invoke("rm_stats_histogram_density", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), edgesBuffer, Native.size(edges.length), countsBuffer, Native.size(counts.length), densityBuffer, Native.size(density.length), c.detail));
+        }
+    }
+    /** Histogram density for the bin edges, in 1 per unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param edges caller array; mutable native buffers are copied back on success
+     * @param counts caller array; mutable native buffers are copied back on success
+     * @param density caller array; mutable native buffers are copied back on success
+     */
+    public static void histogramDensity(float[] data, float[] edges, long[] counts, float[] density) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment edgesBuffer = c.buffer(edges, false);
+            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment densityBuffer = c.buffer(density, true);
+            c.finish((int) Native.invoke("rm_stats_histogram_density_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), edgesBuffer, Native.size(edges.length), countsBuffer, Native.size(counts.length), densityBuffer, Native.size(density.length), c.detail));
+        }
+    }
+    /** Histogram counts for equal bins from lo to hi; inside is the number of values inside.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param lo option code or value, as described in the user page
+     * @param hi option code or value, as described in the user page
+     * @param bins option code or value, as described in the user page
+     * @param counts caller array; mutable native buffers are copied back on success
+     * @param inside caller array; mutable native buffers are copied back on success
+     */
+    public static void histogramEqualCounts(double[] data, double lo, double hi, long bins, long[] counts, long[] inside) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment insideBuffer = c.indices(inside, inside.length);
+            c.finish((int) Native.invoke("rm_stats_histogram_equal_counts", I,
+                new MemoryLayout[] {P, SIZE, D, D, SIZE, P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), lo, hi, Native.size(bins), countsBuffer, Native.size(counts.length), insideBuffer, c.detail));
+        }
+    }
+    /** Histogram counts for equal bins from lo to hi; inside is the number of values inside.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param lo option code or value, as described in the user page
+     * @param hi option code or value, as described in the user page
+     * @param bins option code or value, as described in the user page
+     * @param counts caller array; mutable native buffers are copied back on success
+     * @param inside caller array; mutable native buffers are copied back on success
+     */
+    public static void histogramEqualCounts(float[] data, float lo, float hi, long bins, long[] counts, long[] inside) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment insideBuffer = c.indices(inside, inside.length);
+            c.finish((int) Native.invoke("rm_stats_histogram_equal_counts_f32", I,
+                new MemoryLayout[] {P, SIZE, F, F, SIZE, P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), lo, hi, Native.size(bins), countsBuffer, Native.size(counts.length), insideBuffer, c.detail));
+        }
+    }
+    /** Histogram density for equal bins from lo to hi, in 1 per unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param lo option code or value, as described in the user page
+     * @param hi option code or value, as described in the user page
+     * @param bins option code or value, as described in the user page
+     * @param counts caller array; mutable native buffers are copied back on success
+     * @param density caller array; mutable native buffers are copied back on success
+     */
+    public static void histogramEqualDensity(double[] data, double lo, double hi, long bins, long[] counts, double[] density) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment densityBuffer = c.buffer(density, true);
+            c.finish((int) Native.invoke("rm_stats_histogram_equal_density", I,
+                new MemoryLayout[] {P, SIZE, D, D, SIZE, P, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), lo, hi, Native.size(bins), countsBuffer, Native.size(counts.length), densityBuffer, Native.size(density.length), c.detail));
+        }
+    }
+    /** Histogram density for equal bins from lo to hi, in 1 per unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param lo option code or value, as described in the user page
+     * @param hi option code or value, as described in the user page
+     * @param bins option code or value, as described in the user page
+     * @param counts caller array; mutable native buffers are copied back on success
+     * @param density caller array; mutable native buffers are copied back on success
+     */
+    public static void histogramEqualDensity(float[] data, float lo, float hi, long bins, long[] counts, float[] density) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment densityBuffer = c.buffer(density, true);
+            c.finish((int) Native.invoke("rm_stats_histogram_equal_density_f32", I,
+                new MemoryLayout[] {P, SIZE, F, F, SIZE, P, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), lo, hi, Native.size(bins), countsBuffer, Native.size(counts.length), densityBuffer, Native.size(density.length), c.detail));
+        }
+    }
+    /** Weighted histogram sums; the result is the total weight inside the edges.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param weights caller array; mutable native buffers are copied back on success
+     * @param edges caller array; mutable native buffers are copied back on success
+     * @param sums caller array; mutable native buffers are copied back on success
+     * @return Weighted histogram sums; the result is the total weight inside the edges.
+     */
+    public static double histogramWeighted(double[] data, double[] weights, double[] edges, double[] sums) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment weightsBuffer = c.buffer(weights, false);
+            MemorySegment edgesBuffer = c.buffer(edges, false);
+            MemorySegment sumsBuffer = c.buffer(sums, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_histogram_weighted", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), weightsBuffer, Native.size(weights.length), edgesBuffer, Native.size(edges.length), sumsBuffer, Native.size(sums.length), outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Weighted histogram sums; the result is the total weight inside the edges.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param weights caller array; mutable native buffers are copied back on success
+     * @param edges caller array; mutable native buffers are copied back on success
+     * @param sums caller array; mutable native buffers are copied back on success
+     * @return Weighted histogram sums; the result is the total weight inside the edges.
+     */
+    public static float histogramWeighted(float[] data, float[] weights, float[] edges, float[] sums) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment weightsBuffer = c.buffer(weights, false);
+            MemorySegment edgesBuffer = c.buffer(edges, false);
+            MemorySegment sumsBuffer = c.buffer(sums, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_histogram_weighted_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), weightsBuffer, Native.size(weights.length), edgesBuffer, Native.size(edges.length), sumsBuffer, Native.size(sums.length), outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Weighted histogram density for the bin edges, in 1 per unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param weights caller array; mutable native buffers are copied back on success
+     * @param edges caller array; mutable native buffers are copied back on success
+     * @param density caller array; mutable native buffers are copied back on success
+     */
+    public static void histogramWeightedDensity(double[] data, double[] weights, double[] edges, double[] density) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment weightsBuffer = c.buffer(weights, false);
+            MemorySegment edgesBuffer = c.buffer(edges, false);
+            MemorySegment densityBuffer = c.buffer(density, true);
+            c.finish((int) Native.invoke("rm_stats_histogram_weighted_density", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), weightsBuffer, Native.size(weights.length), edgesBuffer, Native.size(edges.length), densityBuffer, Native.size(density.length), c.detail));
+        }
+    }
+    /** Weighted histogram density for the bin edges, in 1 per unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param weights caller array; mutable native buffers are copied back on success
+     * @param edges caller array; mutable native buffers are copied back on success
+     * @param density caller array; mutable native buffers are copied back on success
+     */
+    public static void histogramWeightedDensity(float[] data, float[] weights, float[] edges, float[] density) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment weightsBuffer = c.buffer(weights, false);
+            MemorySegment edgesBuffer = c.buffer(edges, false);
+            MemorySegment densityBuffer = c.buffer(density, true);
+            c.finish((int) Native.invoke("rm_stats_histogram_weighted_density_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), weightsBuffer, Native.size(weights.length), edgesBuffer, Native.size(edges.length), densityBuffer, Native.size(density.length), c.detail));
+        }
+    }
+    /** Sturges bin width, in the unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @return Sturges bin width, in the unit of the data.
+     */
+    public static double binWidthSturges(double[] data) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_bin_width_sturges", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Sturges bin width, in the unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @return Sturges bin width, in the unit of the data.
+     */
+    public static float binWidthSturges(float[] data) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_bin_width_sturges_f32", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Scott bin width, in the unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @return Scott bin width, in the unit of the data.
+     */
+    public static double binWidthScott(double[] data) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_bin_width_scott", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Scott bin width, in the unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @return Scott bin width, in the unit of the data.
+     */
+    public static float binWidthScott(float[] data) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_bin_width_scott_f32", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Freedman-Diaconis bin width, in the unit of the data; sorts the data in place.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @return Freedman-Diaconis bin width, in the unit of the data; sorts the data in place.
+     */
+    public static double binWidthFreedmanDiaconis(double[] data) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_bin_width_freedman_diaconis", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Freedman-Diaconis bin width, in the unit of the data; sorts the data in place.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @return Freedman-Diaconis bin width, in the unit of the data; sorts the data in place.
+     */
+    public static float binWidthFreedmanDiaconis(float[] data) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_bin_width_freedman_diaconis_f32", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Scott kernel bandwidth, in the unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @return Scott kernel bandwidth, in the unit of the data.
+     */
+    public static double bandwidthScott(double[] data) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_bandwidth_scott", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Scott kernel bandwidth, in the unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @return Scott kernel bandwidth, in the unit of the data.
+     */
+    public static float bandwidthScott(float[] data) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_bandwidth_scott_f32", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Silverman kernel bandwidth, in the unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @return Silverman kernel bandwidth, in the unit of the data.
+     */
+    public static double bandwidthSilverman(double[] data) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_bandwidth_silverman", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Silverman kernel bandwidth, in the unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @return Silverman kernel bandwidth, in the unit of the data.
+     */
+    public static float bandwidthSilverman(float[] data) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_bandwidth_silverman_f32", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Gaussian kernel density at one point, in 1 per unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param bandwidth option code or value, as described in the user page
+     * @param at option code or value, as described in the user page
+     * @return Gaussian kernel density at one point, in 1 per unit of the data.
+     */
+    public static double kdeGaussian(double[] data, double bandwidth, double at) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kde_gaussian", I,
+                new MemoryLayout[] {P, SIZE, D, D, P, P},
+                dataBuffer, Native.size(data.length), bandwidth, at, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Gaussian kernel density at one point, in 1 per unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param bandwidth option code or value, as described in the user page
+     * @param at option code or value, as described in the user page
+     * @return Gaussian kernel density at one point, in 1 per unit of the data.
+     */
+    public static float kdeGaussian(float[] data, float bandwidth, float at) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kde_gaussian_f32", I,
+                new MemoryLayout[] {P, SIZE, F, F, P, P},
+                dataBuffer, Native.size(data.length), bandwidth, at, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Gaussian kernel cumulative distribution at one point, unitless.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param bandwidth option code or value, as described in the user page
+     * @param at option code or value, as described in the user page
+     * @return Gaussian kernel cumulative distribution at one point, unitless.
+     */
+    public static double kdeGaussianCdf(double[] data, double bandwidth, double at) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kde_gaussian_cdf", I,
+                new MemoryLayout[] {P, SIZE, D, D, P, P},
+                dataBuffer, Native.size(data.length), bandwidth, at, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Gaussian kernel cumulative distribution at one point, unitless.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param bandwidth option code or value, as described in the user page
+     * @param at option code or value, as described in the user page
+     * @return Gaussian kernel cumulative distribution at one point, unitless.
+     */
+    public static float kdeGaussianCdf(float[] data, float bandwidth, float at) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kde_gaussian_cdf_f32", I,
+                new MemoryLayout[] {P, SIZE, F, F, P, P},
+                dataBuffer, Native.size(data.length), bandwidth, at, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param max_lag option code or value, as described in the user page
+     * @param out caller array; mutable native buffers are copied back on success
+     */
+    public static void autocovarianceBiased(double[] data, long max_lag, double[] out) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.buffer(out, true);
+            c.finish((int) Native.invoke("rm_stats_autocovariance_biased", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), Native.size(max_lag), outBuffer, Native.size(out.length), c.detail));
+        }
+    }
+    /** Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param max_lag option code or value, as described in the user page
+     * @param out caller array; mutable native buffers are copied back on success
+     */
+    public static void autocovarianceBiased(float[] data, long max_lag, float[] out) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.buffer(out, true);
+            c.finish((int) Native.invoke("rm_stats_autocovariance_biased_f32", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), Native.size(max_lag), outBuffer, Native.size(out.length), c.detail));
+        }
+    }
+    /** Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param max_lag option code or value, as described in the user page
+     * @param out caller array; mutable native buffers are copied back on success
+     */
+    public static void autocovarianceUnbiased(double[] data, long max_lag, double[] out) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.buffer(out, true);
+            c.finish((int) Native.invoke("rm_stats_autocovariance_unbiased", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), Native.size(max_lag), outBuffer, Native.size(out.length), c.detail));
+        }
+    }
+    /** Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param max_lag option code or value, as described in the user page
+     * @param out caller array; mutable native buffers are copied back on success
+     */
+    public static void autocovarianceUnbiased(float[] data, long max_lag, float[] out) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.buffer(out, true);
+            c.finish((int) Native.invoke("rm_stats_autocovariance_unbiased_f32", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), Native.size(max_lag), outBuffer, Native.size(out.length), c.detail));
+        }
+    }
+    /** Biased autocorrelation for lags 0 to `max_lag`, unitless.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param max_lag option code or value, as described in the user page
+     * @param out caller array; mutable native buffers are copied back on success
+     */
+    public static void autocorrelationBiased(double[] data, long max_lag, double[] out) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.buffer(out, true);
+            c.finish((int) Native.invoke("rm_stats_autocorrelation_biased", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), Native.size(max_lag), outBuffer, Native.size(out.length), c.detail));
+        }
+    }
+    /** Biased autocorrelation for lags 0 to `max_lag`, unitless.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param max_lag option code or value, as described in the user page
+     * @param out caller array; mutable native buffers are copied back on success
+     */
+    public static void autocorrelationBiased(float[] data, long max_lag, float[] out) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.buffer(out, true);
+            c.finish((int) Native.invoke("rm_stats_autocorrelation_biased_f32", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), Native.size(max_lag), outBuffer, Native.size(out.length), c.detail));
+        }
+    }
+    /** Unbiased autocorrelation for lags 0 to `max_lag`, unitless.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param max_lag option code or value, as described in the user page
+     * @param out caller array; mutable native buffers are copied back on success
+     */
+    public static void autocorrelationUnbiased(double[] data, long max_lag, double[] out) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.buffer(out, true);
+            c.finish((int) Native.invoke("rm_stats_autocorrelation_unbiased", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), Native.size(max_lag), outBuffer, Native.size(out.length), c.detail));
+        }
+    }
+    /** Unbiased autocorrelation for lags 0 to `max_lag`, unitless.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param max_lag option code or value, as described in the user page
+     * @param out caller array; mutable native buffers are copied back on success
+     */
+    public static void autocorrelationUnbiased(float[] data, long max_lag, float[] out) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.buffer(out, true);
+            c.finish((int) Native.invoke("rm_stats_autocorrelation_unbiased_f32", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P},
+                dataBuffer, Native.size(data.length), Native.size(max_lag), outBuffer, Native.size(out.length), c.detail));
+        }
+    }
+    /** Ljung-Box statistic for lags 1 to `max_lag`, unitless.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param max_lag option code or value, as described in the user page
+     * @return Ljung-Box statistic for lags 1 to `max_lag`, unitless.
+     */
+    public static double ljungBox(double[] data, long max_lag) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_ljung_box", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, P},
+                dataBuffer, Native.size(data.length), Native.size(max_lag), outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Ljung-Box statistic for lags 1 to `max_lag`, unitless.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param max_lag option code or value, as described in the user page
+     * @return Ljung-Box statistic for lags 1 to `max_lag`, unitless.
+     */
+    public static float ljungBox(float[] data, long max_lag) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_ljung_box_f32", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, P},
+                dataBuffer, Native.size(data.length), Native.size(max_lag), outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Length in values of the work buffer of a polynomial or multiple fit.
+     * @param n number of points
+     * @param p number of columns
+     * @return work buffer length
+     */
+    public static long fitWorkLen(long n, long p) {
+        return ((Number) Native.invoke("rm_stats_fit_work_len", SIZE, new MemoryLayout[] {SIZE, SIZE}, Native.size(n), Native.size(p))).longValue();
+    }
+    /** Length in values of the work buffer of a Theil-Sen fit.
+     * @param n number of points
+     * @return work buffer length
+     */
+    public static long theilSenWorkLen(long n) {
+        return ((Number) Native.invoke("rm_stats_theil_sen_work_len", SIZE, new MemoryLayout[] {SIZE}, Native.size(n))).longValue();
     }
     /** Classify an encoded C error.
      * @param code encoded C error
