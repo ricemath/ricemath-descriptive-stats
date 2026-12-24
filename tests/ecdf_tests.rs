@@ -241,8 +241,8 @@ fn anderson_darling_sf_matches_oracle_and_contour_is_free() {
             (got - want).abs() < 1e-8,
             "copies={copies} x={x}: {got} vs {want}"
         );
-        let a = anderson_darling_sf_at(x, copies, 0.3).unwrap();
-        let b = anderson_darling_sf_at(x, copies, 0.7).unwrap();
+        let a = anderson_darling_sf_at(x, copies, 0.5).unwrap();
+        let b = anderson_darling_sf_at(x, copies, 0.8).unwrap();
         assert!((a - b).abs() < 1e-9, "c agreement at {x}");
     }
     assert_eq!(anderson_darling_sf(0.0_f64, 1).unwrap(), 1.0);
