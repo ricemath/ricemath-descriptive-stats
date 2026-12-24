@@ -22,9 +22,11 @@ func named(out map[string]float64, name string, v float64) { out[name] = v }
 
 func lineOut[T Float](f LineFit[T]) map[string]float64 {
 	o := map[string]float64{}
-	for n, v := range map[string]T{"slope": f.Slope, "intercept": f.Intercept, "slope_se": f.SlopeSE,
+	for n, v := range map[string]T{
+		"slope": f.Slope, "intercept": f.Intercept, "slope_se": f.SlopeSE,
 		"intercept_se": f.InterceptSE, "covariance": f.Covariance, "r_squared": f.RSquared,
-		"residual_sd": f.ResidualSD, "t_slope": f.TSlope, "p_slope": f.PSlope, "df": f.DF} {
+		"residual_sd": f.ResidualSD, "t_slope": f.TSlope, "p_slope": f.PSlope, "df": f.DF,
+	} {
 		named(o, n, float64(v))
 	}
 	return o
@@ -61,12 +63,16 @@ func regressionRun[T Float](t *testing.T, fn string, x, y []T, aux string) (map[
 		return lineOut(f), err
 	case "linear_fit_origin":
 		f, err := LinearFitOrigin(x, y)
-		return map[string]float64{"slope": float64(f.Slope), "slope_se": float64(f.SlopeSE), "r_squared": float64(f.RSquared),
-			"residual_sd": float64(f.ResidualSD), "t_slope": float64(f.TSlope), "p_slope": float64(f.PSlope), "df": float64(f.DF)}, err
+		return map[string]float64{
+			"slope": float64(f.Slope), "slope_se": float64(f.SlopeSE), "r_squared": float64(f.RSquared),
+			"residual_sd": float64(f.ResidualSD), "t_slope": float64(f.TSlope), "p_slope": float64(f.PSlope), "df": float64(f.DF),
+		}, err
 	case "linear_band":
 		b, err := LinearBand(x, y, argNum(0), argNum(1))
-		return map[string]float64{"estimate": float64(b.Estimate), "conf_lower": float64(b.ConfLower), "conf_upper": float64(b.ConfUpper),
-			"pred_lower": float64(b.PredLower), "pred_upper": float64(b.PredUpper)}, err
+		return map[string]float64{
+			"estimate": float64(b.Estimate), "conf_lower": float64(b.ConfLower), "conf_upper": float64(b.ConfUpper),
+			"pred_lower": float64(b.PredLower), "pred_upper": float64(b.PredUpper),
+		}, err
 	case "poly_fit":
 		p := argInt(0) + 1
 		c, se := make([]T, p), make([]T, p)
@@ -80,8 +86,10 @@ func regressionRun[T Float](t *testing.T, fn string, x, y []T, aux string) (map[
 		return qrOut(s, c, se), err
 	case "theil_sen":
 		f, err := TheilSen(x, y, argNum(0), make([]T, TheilSenWorkLen(len(x))))
-		return map[string]float64{"slope": float64(f.Slope), "intercept": float64(f.Intercept),
-			"slope_lower": float64(f.SlopeLower), "slope_upper": float64(f.SlopeUpper)}, err
+		return map[string]float64{
+			"slope": float64(f.Slope), "intercept": float64(f.Intercept),
+			"slope_lower": float64(f.SlopeLower), "slope_upper": float64(f.SlopeUpper),
+		}, err
 	case "fit_work_len":
 		return map[string]float64{"len": float64(FitWorkLen(argInt(0), argInt(1)))}, nil
 	case "theil_sen_work_len":
