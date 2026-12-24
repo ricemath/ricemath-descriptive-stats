@@ -18,6 +18,7 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 - `batch_kernel()` returns `"avx2"` when the processor has AVX2, else `"scalar"`.
 - Added NEON kernels for ARM64 (feature `simd`); `batch_kernel()` returns `"neon"` there. The gate tests them under qemu-aarch64, or prints one SKIPPED line.
 - Fixed `wasm/build-npm.sh`, which copied the wasm module under its old file name; the npm package build now finds the file that cargo makes. The gate checks that the file exists after the wasm build.
+- The npm workflow and its package test now name the renamed crate `ricemath-descriptive-stats-wasm` (they named `ricemath-stats-wasm`). The npm description names `ricemath-descriptive-stats`. The gate checks that each crate after `-p` in a cargo command of `.github/workflows/` is a workspace package.
 
 ## JavaScript 0.1.1 — 2026-12-12
 
