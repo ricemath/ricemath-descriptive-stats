@@ -6,6 +6,9 @@ is
 
    procedure Prepare
      (Data  : Vector; Max_Lag : Natural; Out_Length : Natural;
+      Mean  : out Long_Float; N : out Long_Float; Fault : out Error);
+   procedure Prepare
+     (Data  : Vector; Max_Lag : Natural; Out_Length : Natural;
       Mean  : out Long_Float; N : out Long_Float; Fault : out Error)
    is
       Lo    : Real;
@@ -48,6 +51,8 @@ is
    end Prepare;
 
    function Lag_Sum (Data : Vector; Mean : Long_Float; K : Natural)
+     return Long_Float;
+   function Lag_Sum (Data : Vector; Mean : Long_Float; K : Natural)
      return Long_Float
    is
       Total : Long_Float := 0.0;
@@ -66,6 +71,9 @@ is
       return Long_Float
    is (if Biased then N else Long_Float (Length - K));
 
+   procedure Covariances
+     (Data   : Vector; Max_Lag : Natural; Output : in out Vector;
+      Biased : Boolean; Scale : Boolean; Fault : out Error);
    procedure Covariances
      (Data   : Vector; Max_Lag : Natural; Output : in out Vector;
       Biased : Boolean; Scale : Boolean; Fault : out Error)
