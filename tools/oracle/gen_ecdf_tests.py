@@ -8,6 +8,7 @@ Writes tests/fixtures/ecdf_tests.tsv with rows: kind, argument 1, argument 2, va
   (J terms) with a two-term bound for the rest, in mpmath.
 """
 
+import hashlib
 import importlib
 import itertools
 import math
@@ -105,7 +106,23 @@ def main() -> None:
             for x in (0.3, 0.8, 1.5, 3.0, 6.0)
         )
     out = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "ecdf_tests.tsv"
-    out.write_text("".join("\t".join(r) + "\n" for r in rows))
+    head = [
+        "# generator: tools/oracle/gen_ecdf_tests.py 1.0; date 2026-12-24",
+        f"# file: ecdf_tests reference rows (exact rational and mpmath); {len(rows)} rows",
+        "kind\tparam\tx\tvalue",
+    ]
+    body = "".join(t + "\n" for t in head) + "".join("\t".join(r) + "\n" for r in rows)
+    out.write_text(body)
+    manifest = out.parent / "MANIFEST"
+    me = "tools/oracle/gen_ecdf_tests.py"
+    root = out.parents[2]
+    names = {"tests/fixtures/ecdf_tests.tsv", me}
+    keep = [t for t in manifest.read_text().splitlines()
+            if t.startswith("#") or t.split(None, 2)[-1] not in names]
+    for path, n in ((out, len(rows)), (root / me, 0)):
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        keep.append(f"{digest}  {n}  {path.relative_to(root).as_posix()}")
+    manifest.write_text("\n".join(keep) + "\n")
 
 
 main()
