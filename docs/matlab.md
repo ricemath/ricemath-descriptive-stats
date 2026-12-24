@@ -253,7 +253,7 @@ r = ricemath.stats.linear_fit(x, y);
 disp(r.slope);
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_linear_fit`.
+**Method:** Computed by the ricemath C library function `rm_stats_linear_fit`; the MATLAB name is `linear_fit`.
 
 ### linear_fit_weighted
 
@@ -280,7 +280,7 @@ r = ricemath.stats.linear_fit_weighted([1 2 3 4 5], [2.1 3.9 6.2 7.8 10.1], [1 1
 disp(r.slope);
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_linear_fit_weighted`.
+**Method:** Computed by the ricemath C library function `rm_stats_linear_fit_weighted`; the MATLAB name is `linear_fit_weighted`.
 
 ### linear_fit_origin
 
@@ -306,7 +306,7 @@ r = ricemath.stats.linear_fit_origin([1 2 3 4 5], [2.1 3.9 6.2 7.8 10.1]);
 disp(r.slope);
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_linear_fit_origin`.
+**Method:** Computed by the ricemath C library function `rm_stats_linear_fit_origin`; the MATLAB name is `linear_fit_origin`.
 
 ### linear_band
 
@@ -334,7 +334,7 @@ b = ricemath.stats.linear_band([1 2 3 4 5], [2.1 3.9 6.2 7.8 10.1], 3.5, 0.95);
 disp(b.estimate);
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_linear_band`.
+**Method:** Computed by the ricemath C library function `rm_stats_linear_band`; the MATLAB name is `linear_band`.
 
 ### bin_width_sturges
 
@@ -358,7 +358,7 @@ disp(b.estimate);
 w = ricemath.stats.bin_width_sturges([1 2 2 3 3 3 4 4 5 9]);
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_bin_width_sturges`.
+**Method:** Computed by the ricemath C library function `rm_stats_bin_width_sturges`; the MATLAB name is `bin_width_sturges`.
 
 ### bin_width_scott
 
@@ -382,7 +382,7 @@ w = ricemath.stats.bin_width_sturges([1 2 2 3 3 3 4 4 5 9]);
 w = ricemath.stats.bin_width_scott([1 2 2 3 3 3 4 4 5 9]);
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_bin_width_scott`.
+**Method:** Computed by the ricemath C library function `rm_stats_bin_width_scott`; the MATLAB name is `bin_width_scott`.
 
 ### bin_width_freedman_diaconis
 
@@ -406,7 +406,7 @@ w = ricemath.stats.bin_width_scott([1 2 2 3 3 3 4 4 5 9]);
 w = ricemath.stats.bin_width_freedman_diaconis([1 2 2 3 3 3 4 4 5 9]);
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_bin_width_freedman_diaconis`.
+**Method:** Computed by the ricemath C library function `rm_stats_bin_width_freedman_diaconis`; the MATLAB name is `bin_width_freedman_diaconis`.
 
 ### bandwidth_scott
 
@@ -430,7 +430,7 @@ w = ricemath.stats.bin_width_freedman_diaconis([1 2 2 3 3 3 4 4 5 9]);
 h = ricemath.stats.bandwidth_scott([1 2 2 3 3 3 4 4 5 9]);
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_bandwidth_scott`.
+**Method:** Computed by the ricemath C library function `rm_stats_bandwidth_scott`; the MATLAB name is `bandwidth_scott`.
 
 ### bandwidth_silverman
 
@@ -454,7 +454,7 @@ h = ricemath.stats.bandwidth_scott([1 2 2 3 3 3 4 4 5 9]);
 h = ricemath.stats.bandwidth_silverman([1 2 2 3 3 3 4 4 5 9]);
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_bandwidth_silverman`.
+**Method:** Computed by the ricemath C library function `rm_stats_bandwidth_silverman`; the MATLAB name is `bandwidth_silverman`.
 
 ### kde_gaussian
 
@@ -480,7 +480,7 @@ h = ricemath.stats.bandwidth_silverman([1 2 2 3 3 3 4 4 5 9]);
 f = ricemath.stats.kde_gaussian([1 2 2 3 3 3 4 4 5 9], 1.0, 3);
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_kde_gaussian`.
+**Method:** Computed by the ricemath C library function `rm_stats_kde_gaussian`; the MATLAB name is `kde_gaussian`.
 
 ### kde_gaussian_cdf
 
@@ -506,7 +506,7 @@ f = ricemath.stats.kde_gaussian([1 2 2 3 3 3 4 4 5 9], 1.0, 3);
 p = ricemath.stats.kde_gaussian_cdf([1 2 2 3 3 3 4 4 5 9], 1.0, 3);
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_kde_gaussian_cdf`.
+**Method:** Computed by the ricemath C library function `rm_stats_kde_gaussian_cdf`; the MATLAB name is `kde_gaussian_cdf`.
 
 ### ljung_box
 
@@ -531,7 +531,7 @@ p = ricemath.stats.kde_gaussian_cdf([1 2 2 3 3 3 4 4 5 9], 1.0, 3);
 q = ricemath.stats.ljung_box([1 3 2 4 3 5 4 6 5 7], 2);
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_ljung_box`.
+**Method:** Computed by the ricemath C library function `rm_stats_ljung_box`; the MATLAB name is `ljung_box`.
 
 ### fisher_conditional_odds_ratio
 
