@@ -34,3 +34,5 @@ Statement: the authors did not read, translate or run the source or tests of any
 R, of a Perl `Statistics::*` module or of Numerical Recipes while writing this repository. Nothing was
 downloaded.
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
+
+The regression row (`STATS-LINEAR-REGRESSION-RS`) derived least squares, the QR solve, the Student t tail (incomplete beta continued fraction) and the Theil-Sen range from their definitions; no source text was read. mpmath was called for the oracle values only.
