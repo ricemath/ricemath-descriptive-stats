@@ -48,7 +48,8 @@ def string_end(text: str, i: int) -> int:
 
 def raw_string_end(text: str, i: int) -> int:
     """Return the index after the raw string literal that starts at i."""
-    hashes = len(RAW.match(text, i).group(0)) - 2
+    opener = RAW.match(text, i)
+    hashes = len(opener.group(0)) - 2 if opener else 0
     end = text.find('"' + "#" * hashes, i)
     return len(text) if end < 0 else end + 1 + hashes
 
@@ -67,7 +68,7 @@ def split_code(text: str) -> tuple[str, dict[int, list[str]]]:
             comments.setdefault(line, []).append(text[i + 2 : j].strip())
         elif text.startswith("/*", i):
             j = block_comment_end(text, i)
-        elif c == "r" and RAW.match(text, i) and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
+        elif c == "r" and RAW.match(text, i) and not re.match(r"\w", text[i - 1 : i]):
             j = raw_string_end(text, i)
         elif c == '"':
             j = string_end(text, i)
@@ -147,9 +148,10 @@ def check_text(name: str, text: str) -> list[str]:
     for ln, src in enumerate(code.split("\n"), 1):
         for m in NUMBER.finditer(src):
             value = decimal_value(m.group(0))
-            if value is None or exact_in_binary(value) or is_power_of_ten(m.group(0)) or ln in allowed:
+            tok = m.group(0)
+            if value is None or exact_in_binary(value) or is_power_of_ten(tok) or ln in allowed:
                 continue
-            errors.append(f"{name}:{ln}: decimal literal {m.group(0)} is not exact; use a fraction or a mark")
+            errors.append(f"{name}:{ln}: literal {tok} is not exact; use a fraction or mark")
     return errors
 
 
@@ -211,7 +213,8 @@ def self_test() -> int:
         if not check_text("bad", text):
             failures.append(f"fail case {k} passed: {text!r}")
     named = check_text("f.rs", "fn f() {\n    let a = 0.3333333333333333;\n}")
-    if named != ["f.rs:2: decimal literal 0.3333333333333333 is not exact; use a fraction or a mark"]:
+    want = "f.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
+    if named != [want]:
         failures.append(f"message form: {named}")
     if check_text("f.rs", "fn f() {\n    let a = 1.0 / 3.0;\n}"):
         failures.append("1.0 / 3.0 refused")
