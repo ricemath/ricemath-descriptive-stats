@@ -1794,3 +1794,32 @@ checks: 197
 == C library: example of docs/c-api.md, static and shared library, output as in the document
 
 == Java: required JDK, strict compilation, replay and documentation
+Header coverage: 75 functions
+values.tsv: 3077 rows within bounds
+values_f32.tsv: 3066 rows within bounds
+Errors and mutation: ok
+Four threads: ok
+Java binding contract: ok
+Additional operations: 22 direct C comparisons, identical bits
+User page complete example and error output: ok
+Jar resource and system library path loaders: ok
+Loader precedence, environment fallback and failure diagnostic: ok
+loader test: ok
+Header coverage: 75 functions
+values.tsv: 3077 rows within bounds
+values_f32.tsv: 3066 rows within bounds
+Errors and mutation: ok
+Four threads: ok
+Java binding contract: ok
+Additional operations: 22 direct C comparisons, identical bits
+User page complete example and error output: ok
+Bundled jar loader: ok
+pom.xml: ok
+
+== C#: required .NET SDK, strict build, format, replay tests (csharp/)
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/csharp/src/RiceMath.DescriptiveStats.csproj (in 202 ms).
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/csharp/tests/RiceMath.DescriptiveStats.Tests.csproj (in 313 ms).
+  1 of 2 projects are up-to-date for restore.
+  RiceMath.DescriptiveStats -> /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/target/csharp/bin/RiceMath.DescriptiveStats/Debug/net10.0/RiceMath.DescriptiveStats.dll
