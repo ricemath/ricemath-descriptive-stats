@@ -1743,3 +1743,10 @@ ok  	ricemath.com/descriptive-stats	0.023s
 ?   	ricemath.com/descriptive-stats/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/descriptive-stats	2.015s
+?   	ricemath.com/descriptive-stats/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)
+TAP version 13
