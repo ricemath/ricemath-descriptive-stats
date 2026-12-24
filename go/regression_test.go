@@ -202,7 +202,6 @@ func to64[T Float](v []T) []float64 {
 }
 
 func histogramReplay[T Float](t *testing.T, rel float64) {
-	one := func(a, k string) T { return parseList[T](kv(a, k))[0] }
 	for _, r := range rowsOf(t, "histogram.tsv", "histogram_counts") {
 		d, e := parseList[T](r[1]), parseList[T](kv(r[2], "edges"))
 		c := make([]int, len(e)-1)
