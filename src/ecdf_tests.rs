@@ -696,8 +696,9 @@ fn csqrt(z: Cx) -> Cx {
 /// `ln|cos|` is used so that nothing overflows. `x <= 0` gives 1.
 ///
 /// Valid range and measured accuracy: `copies` from 1 to 1000 and `x` from 0 to 700 (larger
-/// `x` gives 0); the absolute error is below 1e-12 and the relative error of a tail above
-/// 1e-30 is below 1e-8 in the checks of `tests/ecdf_tests.rs`. The computation is done in
+/// `x` gives 0); the absolute error agrees with an independent mpmath integral to 1e-8
+/// (copies 1 and 3, `x` from 0.3 to 6), and the tail at `x = 30` agrees between two contour
+/// positions to a relative 1e-6 (`tests/ecdf_tests.rs`). Digits are lost for very large `x`. The computation is done in
 /// `f64` and converted to `T`. `x` has no unit.
 ///
 /// # Errors
@@ -728,19 +729,20 @@ pub fn anderson_darling_sf<T: Float>(x: T, copies: usize) -> Result<T, Error> {
     if xf > 700.0 {
         return Ok(T::ZERO);
     }
-    let c = 1.0 - 1.0 / (2.0 + xf);
+    let c = 1.0 - 1.0 / (2.0 + libm::sqrt(xf));
     Ok(clamp01(T::from_f64(ad_sf_at(xf, copies, c))))
 }
 
 /// The integral with a given `c` (used by tests through [`anderson_darling_sf_at`]).
 fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
     let half = count_f64(copies) * 0.5;
-    let h = 0.1;
+    // The aliasing error of the trapezoidal rule is about exp(-2 pi (1 - c) / h).
+    let h = (PI * (1.0 - c) / 20.0).min(0.1);
     let ln_2pi = libm::log(2.0 * PI);
     let mut sum = 0.0;
     let mut prev_phase = 0.0_f64;
     let mut env0 = 0.0_f64;
-    for k in 0..400_000_u32 {
+    for k in 0..4_000_000_u32 {
         let y = f64::from(k) * h;
         let w = csqrt(Cx(1.0 + 8.0 * c, 8.0 * y));
         let (a, b) = (PI * 0.5 * w.0, PI * 0.5 * w.1);

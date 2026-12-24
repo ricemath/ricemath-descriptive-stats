@@ -243,7 +243,7 @@ fn anderson_darling_sf_matches_oracle_and_contour_is_free() {
         );
         let a = anderson_darling_sf_at(x, copies, 0.5).unwrap();
         let b = anderson_darling_sf_at(x, copies, 0.8).unwrap();
-        assert!((a - b).abs() < 1e-9, "c agreement at {x}");
+        assert!((a - b).abs() < 1e-9, "c agreement at {x}: {a} {b}");
     }
     assert_eq!(anderson_darling_sf(0.0_f64, 1).unwrap(), 1.0);
     assert_eq!(anderson_darling_sf(-2.0_f64, 3).unwrap(), 1.0);
@@ -251,6 +251,8 @@ fn anderson_darling_sf_matches_oracle_and_contour_is_free() {
     assert!(anderson_darling_sf(f64::NAN, 1).is_err());
     let tail = anderson_darling_sf(30.0_f64, 1).unwrap();
     assert!(tail > 0.0 && tail < 1e-10);
+    let other = anderson_darling_sf_at(30.0_f64, 1, 0.6).unwrap();
+    assert!((tail / other - 1.0).abs() < 1e-6, "{tail} {other}");
 }
 
 #[test]

@@ -47,7 +47,7 @@ let r = ks_two_sample(&[1.0_f64, 2.0], &[3.0, 4.0], Method::Exact, &mut [0.0; 9]
   `tools/oracle/gen_ecdf_tests.py`, n = 2 to 6) to 1e-12 absolute. The error is absolute, not relative.
 - `ks_two_sample` exact: equals full enumeration for m, n up to 6.
 - `anderson_darling_sf`: agrees with an independent mpmath integral (long finite product with a
-  bound for the rest; copies 1 and 3) to 1e-8 absolute; two contour positions agree to 1e-9. Valid range:
+  bound for the rest; copies 1 and 3) to 1e-8 absolute; two contour positions agree to 1e-9 (and to a relative 1e-6 at x = 30). Valid range:
   `x` up to 700 (larger gives 0), `copies` 1 to 1000. The work is done in `f64`.
 - `anderson_darling_k_sample`: mean and variance equal the enumerated values to 1e-12 for sizes
   (3,3), (2,4), (2,2,3), (1,2,3). The largest difference between the approximate p and the
