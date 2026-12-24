@@ -55,6 +55,18 @@ export interface Functions {
   sn(data: Slice): number;
   qn(data: Slice): number;
   wilcoxon(data: Slice, zero: number, alternative: number, method: number, continuity: boolean | number): TestResult;
+  binWidthSturges(data: Slice): number;
+  binWidthScott(data: Slice): number;
+  binWidthFreedmanDiaconis(data: Slice): number;
+  bandwidthScott(data: Slice): number;
+  bandwidthSilverman(data: Slice): number;
+  kdeGaussian(data: Slice, bandwidth: number, at: number): number;
+  kdeGaussianCdf(data: Slice, bandwidth: number, at: number): number;
+  autocovarianceBiased(data: Slice, max_lag: number): number[];
+  autocovarianceUnbiased(data: Slice, max_lag: number): number[];
+  autocorrelationBiased(data: Slice, max_lag: number): number[];
+  autocorrelationUnbiased(data: Slice, max_lag: number): number[];
+  ljungBox(data: Slice, max_lag: number): number;
 }
 /** With no argument, loads the stats.wasm file packaged next to stats.js. */
 export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<{

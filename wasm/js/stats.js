@@ -60,6 +60,18 @@ const members = [
   ["sn", "sn", ["data"], "value"],
   ["qn", "qn", ["data"], "value"],
   ["wilcoxon", "wilcoxon", ["data", "zero", "alternative", "method", "continuity"], ["statistic", "p_value"]],
+  ["binWidthSturges", "bin_width_sturges", ["data"], "value"],
+  ["binWidthScott", "bin_width_scott", ["data"], "value"],
+  ["binWidthFreedmanDiaconis", "bin_width_freedman_diaconis", ["data"], "value"],
+  ["bandwidthScott", "bandwidth_scott", ["data"], "value"],
+  ["bandwidthSilverman", "bandwidth_silverman", ["data"], "value"],
+  ["kdeGaussian", "kde_gaussian", ["data", "bandwidth", "at"], "value"],
+  ["kdeGaussianCdf", "kde_gaussian_cdf", ["data", "bandwidth", "at"], "value"],
+  ["autocovarianceBiased", "autocovariance_biased", ["data", "max_lag"], "array"],
+  ["autocovarianceUnbiased", "autocovariance_unbiased", ["data", "max_lag"], "array"],
+  ["autocorrelationBiased", "autocorrelation_biased", ["data", "max_lag"], "array"],
+  ["autocorrelationUnbiased", "autocorrelation_unbiased", ["data", "max_lag"], "array"],
+  ["ljungBox", "ljung_box", ["data", "max_lag"], "value"],
 ];
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new StatsError(STATUS.BAD_CALL, "bad_call", "", reason); }
