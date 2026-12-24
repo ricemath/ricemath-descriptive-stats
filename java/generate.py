@@ -175,7 +175,20 @@ def method_lines(name: str, params: list[tuple[str, str]], doc: str) -> list[str
 def metadata_methods() -> list[str]:
     """Render fixed error classification and version methods."""
     lines = []
-    lines += ["    /** Classify an encoded C error.", "     * @param code encoded C error",
+    lines += ["    /** Length in values of the work buffer of a polynomial or multiple fit.",
+              "     * @param n number of points", "     * @param p number of columns",
+              "     * @return work buffer length", "     */",
+              "    public static long fitWorkLen(long n, long p) {",
+              ('        return ((Number) Native.invoke("rm_stats_fit_work_len", SIZE, '
+               'new MemoryLayout[] {SIZE, SIZE}, Native.size(n), Native.size(p))).longValue();'),
+              "    }",
+              "    /** Length in values of the work buffer of a Theil-Sen fit.",
+              "     * @param n number of points", "     * @return work buffer length", "     */",
+              "    public static long theilSenWorkLen(long n) {",
+              ('        return ((Number) Native.invoke("rm_stats_theil_sen_work_len", SIZE, '
+               'new MemoryLayout[] {SIZE}, Native.size(n))).longValue();'),
+              "    }",
+              "    /** Classify an encoded C error.", "     * @param code encoded C error",
               "     * @return its category", "     */",
               "    public static StatsException.Kind errorKind(int code) {",
               ('        return StatsException.classify((int) Native.invoke('
