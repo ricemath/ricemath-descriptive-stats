@@ -116,10 +116,7 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
         n = p["name"]
         body += [
             f"const size_t {n}_len = mxGetNumberOfElements(mxGetCell(v, {k}));",
-            f"{real} *{n} = rmx_alloc({n}_len, sizeof *{n});",
-            f"for (size_t i = 0; i < {n}_len; i++) {{",
-            f"    {n}[i] = {'(float)' if sfx else ''}mxGetPr(mxGetCell(v, {k}))[i];",
-            "}",
+            f"{real} *{n} = rmx_load_{'f' if sfx else 'd'}(mxGetCell(v, {k}), {n}_len);",
         ]
         buffers.append(n)
     if any(p["name"] == "scratch" for p in twin):
