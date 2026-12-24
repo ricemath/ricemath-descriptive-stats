@@ -10,6 +10,7 @@ from types import ModuleType
 
 import pyrmathstats as stats
 import pytest
+from pyrmathstats import _analysis
 from test_bdd_pyo3_errors import _native
 
 # Declaration order is the numbered protocol in wasm/src/lib.rs. Each entry gives
@@ -205,7 +206,7 @@ def test_every_function_covered() -> None:
         assert callable(getattr(stats, name))
         assert callable(getattr(stats, name + "_f32"))
     covered = {name + suffix for name in FUNCTIONS for suffix in ("", "_f32")}
-    assert set(stats.__all__) - covered == {n for n in stats.__all__ if n in ANALYSIS}
+    assert set(stats.__all__) - covered == set(_analysis.ANALYSIS)
     assert covered <= set(stats.__all__)
 
 
