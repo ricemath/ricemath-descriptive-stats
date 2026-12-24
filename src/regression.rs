@@ -550,10 +550,11 @@ pub fn linear_band<T: Float>(x: &[T], y: &[T], at: T, level: T) -> Result<Band<T
 // QR: polynomial and multiple regression
 // ---------------------------------------------------------------------------------------
 
-/// The work length (number of elements) that [`multi_fit()`] and [`poly_fit()`] need for
-/// `n` points and `p` coefficients: `n p + n + 3 p`.
+/// Gives the work length for a QR fit. Use it to size the work slice of [`multi_fit()`] and
+/// [`poly_fit()`].
 ///
-/// Use it to size the work slice. It returns `usize::MAX` when the size overflows.
+/// For `n` points and `p` coefficients the length is `n p + n + 3 p` elements. It returns
+/// `usize::MAX` when the size overflows.
 ///
 /// # Example
 ///
@@ -845,8 +846,10 @@ pub fn multi_fit<T: Float>(
 // Theil-Sen
 // ---------------------------------------------------------------------------------------
 
-/// The work length that [`theil_sen()`] needs for `n` points: the larger of `n (n - 1) / 2`
-/// and `n`. Returns `usize::MAX` when the size overflows.
+/// Gives the work length for the Theil-Sen line. Use it to size the work slice of [`theil_sen()`].
+///
+/// For `n` points the length is the larger of `n (n - 1) / 2` and `n`. It returns `usize::MAX`
+/// when the size overflows.
 ///
 /// # Example
 ///
