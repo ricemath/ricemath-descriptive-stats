@@ -6,6 +6,8 @@ program example
   real(c_double) :: minutes(7), res, x(5), y(5)
   type(rm_line_fit) :: fit
   type(rm_error_detail) :: detail
+  real(c_double) :: edges(3)
+  integer(c_size_t) :: counts(2), inside
   integer(c_int32_t) :: status
 
   minutes = [31.0_c_double, 28.0_c_double, 35.0_c_double, 29.0_c_double, 90.0_c_double, &
@@ -17,8 +19,8 @@ program example
   call rm_linear_fit(x, y, fit, status)
   print '(a,f9.4)', 'slope  ', fit%slope
   print '(a,f9.4)', 'r2     ', fit%r_squared
-  call rm_histogram_equal_density(minutes, 20.0_c_double, 20.0_c_double, 2_c_size_t, [0_c_size_t, 0_c_size_t], &
-                                  [0.0_c_double, 0.0_c_double], status, detail)
+  edges = [40.0_c_double, 30.0_c_double, 20.0_c_double]
+  call rm_histogram_counts(minutes, edges, counts, inside, status, detail)
   print '(a,i0,a)', 'status ', rm_error_kind(status), ' '//rm_error_kind_name(status)
   print '(a)', 'field '//rm_detail_field(detail)
   print '(a)', 'reason '//rm_detail_reason(detail)
