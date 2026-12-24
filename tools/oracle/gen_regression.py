@@ -9,15 +9,17 @@ import math
 import pathlib
 import platform
 from collections.abc import Iterable
+from typing import Any
 from fractions import Fraction as Fr
 from importlib.metadata import version
 
 import mpmath as mp
 
-mp.mp.dps = 60
+mp.mp.dps = 60  # noqa
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 STATE = [20261224]
 Num = Fr | float | int
+MP = Any
 Rats = list
 Cols = list
 
@@ -43,29 +45,29 @@ def lst(vals: Iterable[Num]) -> str:
     return ",".join(fmt(v) for v in vals) or "-"
 
 
-def mpf(q: Num | mp.mpf) -> mp.mpf:
+def mpf(q: Num | MP) -> MP:
     """Convert a rational (or number) to an mpf."""
     if isinstance(q, Fr):
         return mp.mpf(q.numerator) / q.denominator
     return mp.mpf(q)
 
 
-def msqrt(q: Fr) -> mp.mpf:
+def msqrt(q: Any) -> MP:
     """Square root of a nonnegative rational."""
     return mp.sqrt(mpf(q))
 
 
-def tail(t2: Fr, df: int) -> mp.mpf:
+def tail(t2: Any, df: Any) -> MP:
     """Two-sided Student t tail from the exact t^2: I_{df/(df+t^2)}(df/2, 1/2)."""
     x = mp.mpf(df) / (df + mpf(t2))
     return mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, x, regularized=True)
 
 
-def tquant(df: int, level: Fr) -> mp.mpf:
+def tquant(df: int, level: Fr) -> MP:
     """Find the t with two-sided tail 1 - level (root of the exact tail function)."""
     target = 1 - mpf(level)
 
-    def f(t: mp.mpf) -> mp.mpf:
+    def f(t: MP) -> MP:
         return (
             mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True)
             - target
@@ -81,12 +83,12 @@ def tquant(df: int, level: Fr) -> mp.mpf:
     return (lo + hi) / 2
 
 
-def item(name: str, o: Num | mp.mpf, scale: Num | mp.mpf, k: int) -> str:
+def item(name: str, o: Num | MP, scale: Num | MP, k: int) -> str:
     """One output: name:o:scale:k."""
     return f"{name}:{mp.nstr(mpf(o), 25)}:{mp.nstr(mpf(scale), 17)}:{k}"
 
 
-def line_stats(x: Rats, y: Rats, w: Rats) -> dict[str, Fr | int]:
+def line_stats(x: Rats, y: Rats, w: Rats) -> dict[str, Any]:
     """Exact weighted least squares line."""
     tot = sum(w, Fr(0))
     xb = sum((a * c for a, c in zip(x, w, strict=True)), Fr(0)) / tot
@@ -112,7 +114,7 @@ def line_stats(x: Rats, y: Rats, w: Rats) -> dict[str, Fr | int]:
     }
 
 
-def kfac(y: Rats, ssr: Fr) -> mp.mpf:
+def kfac(y: Rats, ssr: Any) -> MP:
     """Case factor K = 1 + |y| / |residual| (conditioning of the fit)."""
     ny = msqrt(sum((v * v for v in y), Fr(0)))
     nr = msqrt(ssr)
@@ -148,7 +150,7 @@ def line_outputs(x: Rats, y: Rats, w: Rats) -> list[str]:
     ]
 
 
-def row(fn: str, x: Rats, y: Rats, *rest: str | list[str]) -> str:
+def row(fn: str, x: Rats, y: Rats, *rest: Any) -> str:
     """One TSV row; rest is (aux, error, outputs)."""
     aux, error, outs = rest
     return "\t".join([fn, lst(x), lst(y), aux, error, ";".join(outs) or "-"])
@@ -312,7 +314,7 @@ def ls_exact(cols: Cols, y: Rats) -> tuple[Rats, Cols, Fr, Fr]:
     return beta, inv, ssr, sst
 
 
-def cond(cols: Cols) -> mp.mpf:
+def cond(cols: Cols) -> MP:
     """2-norm condition number of the column-normalised design matrix (mpmath SVD)."""
     nrm = [mp.sqrt(sum(mpf(v) ** 2 for v in c)) for c in cols]
     m = mp.matrix(len(cols[0]), len(cols))
@@ -367,13 +369,21 @@ def qr_rows() -> list[str]:
     out.append(row("multi_fit", [], y, f"4|{lst(flat)}", "-", qr_outputs(cols, y)))
     x = [Fr(i) for i in range(6)]
     y = [dy(-9, 9) for _ in x]
-    out.append(row("poly_fit", x, y, "5,0.0", "InvalidInput:x", []))
-    out.append(row("poly_fit", x, y, "2,nan", "InvalidInput:center", []))
+    out.extend(
+        (
+            row("poly_fit", x, y, "5,0.0", "InvalidInput:x", []),
+            row("poly_fit", x, y, "2,nan", "InvalidInput:center", []),
+        )
+    )
     out.append(row("poly_fit", x, y[:5], "2,0.0", "InvalidInput:y", []))
     out.append(row("poly_fit", [Fr(3)] * 6, y, "2,0.0", "NoValue", []))
     out.append(row("poly_fit", x, [Fr(2)] * 6, "2,0.0", "NoValue", []))
-    out.append(row("multi_fit", [], y, "2|1.0,2.0,3.0", "InvalidInput:design", []))
-    out.append(row("multi_fit", [], y, "0|-", "InvalidInput:design", []))
+    out.extend(
+        (
+            row("multi_fit", [], y, "2|1.0,2.0,3.0", "InvalidInput:design", []),
+            row("multi_fit", [], y, "0|-", "InvalidInput:design", []),
+        )
+    )
     dup = [v for i in range(6) for v in (Fr(1), Fr(i), Fr(2 * i))]
     out.append(row("multi_fit", [], y, f"3|{lst(dup)}", "NoValue", []))
     out.append(row("multi_fit", [], y[:2], "2|1.0,2.0,3.0,4.0", "InvalidInput:y", []))
@@ -426,8 +436,12 @@ def sen_rows() -> list[str]:
     x = [Fr(i) for i in range(5)]
     y = [dy(-9, 9) for _ in x]
     out.append(row("theil_sen", [Fr(2)] * 5, y, "0.9", "InvalidInput:x", []))
-    out.append(row("theil_sen", x, y, "1.0", "InvalidInput:level", []))
-    out.append(row("theil_sen", x, y, "0.0", "InvalidInput:level", []))
+    out.extend(
+        (
+            row("theil_sen", x, y, "1.0", "InvalidInput:level", []),
+            row("theil_sen", x, y, "0.0", "InvalidInput:level", []),
+        )
+    )
     out.append(row("theil_sen", x[:1], y[:1], "0.9", "InvalidInput:x", []))
     out.append(row("theil_sen", x, y[:4], "0.9", "InvalidInput:y", []))
     out.append(
