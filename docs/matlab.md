@@ -187,7 +187,7 @@ Inputs stay unchanged. Use fewer than 2^24 values with single or 2^53 with doubl
 
 </details>
 
-Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min
+Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
 
 - [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio)
 - [`fisher_exact`](#fisher_exact)

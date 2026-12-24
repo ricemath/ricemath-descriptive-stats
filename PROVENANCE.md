@@ -40,3 +40,5 @@ The regression row (`STATS-LINEAR-REGRESSION-RS`) derived least squares, the QR 
 The histogram row (`STATS-HISTOGRAM-DENSITY-AUTOCORRELATION-RS`) derived histograms, the bin-width and bandwidth rules, the Gaussian kernel density estimate, the autocovariance and the Ljung-Box statistic from their definitions; no source text was read. mpmath was called for the oracle values only.
 
 The ECDF tests row (`STATS-TWO-SAMPLE-TESTS-RS`) derived the Kolmogorov-Smirnov, Kuiper and Anderson-Darling functions from the definitions in the task text. Methods cited by name: source `read: none`, locator `missing`. mpmath and exact rational arithmetic were used for the oracle values only (`tools/oracle/gen_ecdf_tests.py`).
+
+The censored-data row (`STATS-CENSORED-DATA-RS`) derived the product-limit estimate, the Greenwood variance, the log-rank and Gehan sums and the generalized Kendall statistic from the definitions in the task text; no paper or library source was read. Methods cited by name: source `read: none`, locator `missing`. mpmath and exact fractions were used for the oracle values only (`tools/oracle/gen_censored.py`); variances are checked by full enumeration.
