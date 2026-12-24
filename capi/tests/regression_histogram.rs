@@ -17,7 +17,14 @@ fn line_fit_matches_core() -> Result<(), ricemath_descriptive_stats::Error> {
     let mut out = c::RmStatsLineFit::<f64>::default();
     // SAFETY: all pointers are valid for the stated lengths; detail may be null.
     let code = unsafe {
-        c::rm_stats_linear_fit(DATA.as_ptr(), 9, VALS.as_ptr(), 9, &raw mut out, core::ptr::null_mut())
+        c::rm_stats_linear_fit(
+            DATA.as_ptr(),
+            9,
+            VALS.as_ptr(),
+            9,
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert_eq!(out.slope.to_bits(), expected.slope.to_bits());
@@ -26,7 +33,14 @@ fn line_fit_matches_core() -> Result<(), ricemath_descriptive_stats::Error> {
     let mut detail = c::RmStatsErrorDetail::default();
     // SAFETY: as above; the length 1 is invalid and must give an error code.
     let bad = unsafe {
-        c::rm_stats_linear_fit(DATA.as_ptr(), 1, VALS.as_ptr(), 1, &raw mut out, &raw mut detail)
+        c::rm_stats_linear_fit(
+            DATA.as_ptr(),
+            1,
+            VALS.as_ptr(),
+            1,
+            &raw mut out,
+            &raw mut detail,
+        )
     };
     assert_eq!(bad, c::RM_STATS_INVALID_INPUT + 256);
     Ok(())
@@ -38,7 +52,16 @@ fn band_poly_and_sen_match_core() -> Result<(), ricemath_descriptive_stats::Erro
     let mut out = c::RmStatsBand::<f64>::default();
     // SAFETY: all pointers are valid for the stated lengths.
     let code = unsafe {
-        c::rm_stats_linear_band(DATA.as_ptr(), 9, VALS.as_ptr(), 9, 5.0, 0.95, &raw mut out, core::ptr::null_mut())
+        c::rm_stats_linear_band(
+            DATA.as_ptr(),
+            9,
+            VALS.as_ptr(),
+            9,
+            5.0,
+            0.95,
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(code, 0);
     assert_eq!(out.pred_upper.to_bits(), band.pred_upper.to_bits());
@@ -48,8 +71,20 @@ fn band_poly_and_sen_match_core() -> Result<(), ricemath_descriptive_stats::Erro
     // SAFETY: all pointers are valid for the stated lengths.
     let code = unsafe {
         c::rm_stats_poly_fit(
-            DATA.as_ptr(), 9, VALS.as_ptr(), 9, 2, 5.0, work.as_mut_ptr(), work.len(),
-            coef.as_mut_ptr(), 3, se.as_mut_ptr(), 3, &raw mut summary, core::ptr::null_mut(),
+            DATA.as_ptr(),
+            9,
+            VALS.as_ptr(),
+            9,
+            2,
+            5.0,
+            work.as_mut_ptr(),
+            work.len(),
+            coef.as_mut_ptr(),
+            3,
+            se.as_mut_ptr(),
+            3,
+            &raw mut summary,
+            core::ptr::null_mut(),
         )
     };
     let (mut work2, mut coef2, mut se2) = (vec![0.0; work.len()], [0.0; 3], [0.0; 3]);
@@ -62,8 +97,15 @@ fn band_poly_and_sen_match_core() -> Result<(), ricemath_descriptive_stats::Erro
     // SAFETY: all pointers are valid for the stated lengths.
     let code = unsafe {
         c::rm_stats_theil_sen(
-            DATA.as_ptr(), 9, VALS.as_ptr(), 9, 0.9, sen_work.as_mut_ptr(), sen_work.len(),
-            &raw mut sen, core::ptr::null_mut(),
+            DATA.as_ptr(),
+            9,
+            VALS.as_ptr(),
+            9,
+            0.9,
+            sen_work.as_mut_ptr(),
+            sen_work.len(),
+            &raw mut sen,
+            core::ptr::null_mut(),
         )
     };
     let mut sen_work2 = vec![0.0; sen_work.len()];
@@ -82,7 +124,14 @@ fn histogram_and_density_match_core() -> Result<(), ricemath_descriptive_stats::
     // SAFETY: all pointers are valid for the stated lengths.
     let code = unsafe {
         c::rm_stats_histogram_counts(
-            DATA.as_ptr(), 9, EDGES.as_ptr(), 4, counts.as_mut_ptr(), 3, &raw mut inside, core::ptr::null_mut(),
+            DATA.as_ptr(),
+            9,
+            EDGES.as_ptr(),
+            4,
+            counts.as_mut_ptr(),
+            3,
+            &raw mut inside,
+            core::ptr::null_mut(),
         )
     };
     assert_eq!((code, counts, inside), (0, want, inside_want));
@@ -90,7 +139,16 @@ fn histogram_and_density_match_core() -> Result<(), ricemath_descriptive_stats::
     // SAFETY: all pointers are valid for the stated lengths.
     let code = unsafe {
         c::rm_stats_histogram_equal_density(
-            DATA.as_ptr(), 9, 0.0, 10.0, 3, counts.as_mut_ptr(), 3, density.as_mut_ptr(), 3, core::ptr::null_mut(),
+            DATA.as_ptr(),
+            9,
+            0.0,
+            10.0,
+            3,
+            counts.as_mut_ptr(),
+            3,
+            density.as_mut_ptr(),
+            3,
+            core::ptr::null_mut(),
         )
     };
     let mut expected = [0.0; 3];
@@ -100,7 +158,15 @@ fn histogram_and_density_match_core() -> Result<(), ricemath_descriptive_stats::
     // SAFETY: the bin count 0 is invalid; the code must name the parameter `bins`.
     let bad = unsafe {
         c::rm_stats_histogram_equal_counts(
-            DATA.as_ptr(), 9, 0.0, 10.0, 0, counts.as_mut_ptr(), 3, &raw mut inside, core::ptr::null_mut(),
+            DATA.as_ptr(),
+            9,
+            0.0,
+            10.0,
+            0,
+            counts.as_mut_ptr(),
+            3,
+            &raw mut inside,
+            core::ptr::null_mut(),
         )
     };
     assert_eq!(bad, c::RM_STATS_INVALID_INPUT + 256 * 5);
@@ -114,7 +180,14 @@ fn kde_widths_and_lags_match_core() -> Result<(), ricemath_descriptive_stats::Er
     let codes = unsafe {
         [
             c::rm_stats_bin_width_sturges(DATA.as_ptr(), 9, &raw mut width, core::ptr::null_mut()),
-            c::rm_stats_kde_gaussian(DATA.as_ptr(), 9, 1.5, 4.0, &raw mut kde, core::ptr::null_mut()),
+            c::rm_stats_kde_gaussian(
+                DATA.as_ptr(),
+                9,
+                1.5,
+                4.0,
+                &raw mut kde,
+                core::ptr::null_mut(),
+            ),
             c::rm_stats_ljung_box(DATA.as_ptr(), 9, 3, &raw mut ljung, core::ptr::null_mut()),
         ]
     };
@@ -125,14 +198,28 @@ fn kde_widths_and_lags_match_core() -> Result<(), ricemath_descriptive_stats::Er
     let (mut out, mut want) = ([0.0; 4], [0.0; 4]);
     // SAFETY: all pointers are valid for the stated lengths.
     let code = unsafe {
-        c::rm_stats_autocorrelation_unbiased(DATA.as_ptr(), 9, 3, out.as_mut_ptr(), 4, core::ptr::null_mut())
+        c::rm_stats_autocorrelation_unbiased(
+            DATA.as_ptr(),
+            9,
+            3,
+            out.as_mut_ptr(),
+            4,
+            core::ptr::null_mut(),
+        )
     };
     ac::autocorrelation_unbiased(&DATA, 3, &mut want)?;
     assert_eq!(code, 0);
     assert!(same(&out, &want));
     // SAFETY: the output buffer is too short on purpose; the code must name `out`.
     let bad = unsafe {
-        c::rm_stats_autocorrelation_unbiased(DATA.as_ptr(), 9, 3, out.as_mut_ptr(), 2, core::ptr::null_mut())
+        c::rm_stats_autocorrelation_unbiased(
+            DATA.as_ptr(),
+            9,
+            3,
+            out.as_mut_ptr(),
+            2,
+            core::ptr::null_mut(),
+        )
     };
     assert_eq!(bad, c::RM_STATS_INVALID_INPUT + 256 * 4);
     Ok(())
