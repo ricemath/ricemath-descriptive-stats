@@ -108,6 +108,11 @@ final class Native {
         return result.reinterpret(1024).getString(0);
     }
 
+    static Number size(long length) {
+        if (SIZE.byteSize() == 8) { return Long.valueOf(length); }
+        return Integer.valueOf((int) length);
+    }
+
     static Number size(int length) {
         if (SIZE.byteSize() == 8) { return Long.valueOf(length); }
         return Integer.valueOf(length);

@@ -35,12 +35,32 @@ def java_type(t: str) -> str:
     if "*" in t:
         return ("long" if "size_t" in t or "uint64_t" in t else
                 "float" if "float" in t else "double") + "[]"
-    return {"int32_t": "int", "float": "float", "double": "double"}[t]
+    return {"int32_t": "int", "float": "float", "double": "double", "size_t": "long"}[t]
+
+
+def struct_fields() -> dict[str, list[str]]:
+    """Read the extra result structs of the header: record name to field names."""
+    found = {}
+    for match in re.finditer(r"typedef struct RmStats(\w+) \{ (.*?) \} RmStats\w+;", HEADER):
+        name, body = match.groups()
+        if name in ("TestResult", "TestResultF32", "Interval", "IntervalF32"):
+            continue
+        fields = [part.split()[-1] for part in body.split(";") if part.strip()]
+        if fields and all(re.fullmatch(r"[a-z_0-9]+", f) for f in fields) and "Error" not in name:
+            found[name] = fields
+    return found
 
 
 def result_records() -> list[str]:
     """Render immutable records for the C result structs."""
     lines = []
+    for name, fields in struct_fields().items():
+        typ = "float" if name.endswith("F32") else "double"
+        parts = [camel(f) for f in fields]
+        lines += ["    /** Immutable native result."]
+        lines += [f"     * @param {c} {c} component" for c in parts]
+        components = ", ".join(typ + " " + c for c in parts)
+        lines += ["     */", f"    public record {name}({components}) {{ }}"]
     for name, fields, typ in (("TestResult", ["statistic", "pValue"], "double"),
                              ("TestResultF32", ["statistic", "pValue"], "float"),
                              ("Interval", ["lower", "upper"], "double"),
@@ -84,11 +104,12 @@ def buffer_lines(inputs: list[tuple[str, str]], result: str) -> list[str]:
                 ]
             writable = str(not t.startswith("const")).lower()
             expression = (
-                f"c.indices({n}, data.length)" if "size_t" in t else f"c.buffer({n}, {writable})"
+                f"c.indices({n}, {'data' if n == 'order' else n}.length)" if "size_t" in t else f"c.buffer({n}, {writable})"
             )
             lines += [f"            MemorySegment {n}Buffer = {expression};"]
     if result != "void":
-        lines += ["            MemorySegment outBuffer = c.arena.allocate(16, 8);"]
+        size = max(16, 8 * len(struct_fields().get(result, [])))
+        lines += [f"            MemorySegment outBuffer = c.arena.allocate({size}, 8);"]
     return lines
 
 
@@ -100,6 +121,7 @@ def call_lines(name: str, params: list[tuple[str, str]]) -> list[str]:
         layouts.append("P" if "*" in t else "SIZE" if t == "size_t" else
                        {"int32_t": "I", "float": "F", "double": "D"}[t])
         values.append("c.detail" if n == "detail" else
+                      f"Native.size({n})" if t == "size_t" and not n.endswith("_len") else
                       f"Native.size({n[:-4]}.length)" if n.endswith("_len") else
                       n + "Buffer" if "*" in t else n)
     lines += [f'            c.finish((int) Native.invoke("rm_stats_{name}", I,',
@@ -115,6 +137,11 @@ def return_lines(result: str, *, f32: bool) -> list[str]:
         layout = "F" if f32 else "D"
         if result in ("double", "float"):
             expression = f"outBuffer.get({layout}, 0)"
+        elif result in struct_fields():
+            step = 4 if f32 else 8
+            count = len(struct_fields()[result])
+            expression = f"new {result}(" + ", ".join(
+                f"outBuffer.get({layout}, {i * step})" for i in range(count)) + ")"
         else:
             offset = 4 if f32 else 8
             expression = (
