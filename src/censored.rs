@@ -506,14 +506,14 @@ fn km_terms<T: Float>(
 fn normal_upper_point(q: f64) -> f64 {
     let (mut lo, mut hi) = (0.0_f64, 40.0_f64);
     for _ in 0..200 {
-        let mid = 0.5 * (lo + hi);
+        let mid = f64::midpoint(lo, hi);
         if normal_sf(mid) > q {
             lo = mid;
         } else {
             hi = mid;
         }
     }
-    0.5 * (lo + hi)
+    f64::midpoint(lo, hi)
 }
 
 /// An interval `[low, high]` for `F` at one point that stays between 0 and 1.
@@ -612,10 +612,6 @@ fn tail<T: Float>(z: T, alternative: Alternative) -> T {
 ///
 /// # See also
 /// [`kaplan_meier()`], [`crate::mann_whitney::mann_whitney()`].
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the signature of the work list: two samples with flags, the options and the work memory"
-)]
 pub fn logrank_test<T: Float>(
     x: &[T],
     x_detected: &[bool],
@@ -654,7 +650,7 @@ pub fn logrank_test<T: Float>(
         }
     });
     let (l, v) = (score.value(), variance.value());
-    if !any || !(v > T::ZERO) {
+    if !any || v.is_nan() || v <= T::ZERO {
         return Err(no_value("no value is detected or the variance is zero"));
     }
     let root = v.sqrt();
@@ -758,7 +754,7 @@ pub fn generalized_kendall<T: Float>(
     let n1 = n - T::ONE;
     let variance =
         T::from_f64(4.0) * a3 * b3 / (n * n1 * (n - T::TWO)) + T::TWO * a2 * b2 / (n * n1);
-    if !(variance > T::ZERO) {
+    if variance.is_nan() || variance <= T::ZERO {
         return Err(no_value("the variance of the score is zero"));
     }
     let statistic = score / variance.sqrt();
