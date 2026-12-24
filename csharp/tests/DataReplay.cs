@@ -65,7 +65,7 @@ internal static class DataReplay
             foreach (string item in f[5].Split(';'))
             {
                 string[] q = item.Split(':');
-                double actual = Convert.ToDouble(result.GetType().GetProperty(Pascal(q[0]))!.GetValue(result));
+                double actual = Convert.ToDouble(result.GetType().GetProperty(Pascal(q[0]))!.GetValue(result), System.Globalization.CultureInfo.InvariantCulture);
                 double bound = Program.Number(q[3]) * Math.ScaleB(1.0, -52) * Program.Number(q[2]);
                 Program.Require(Math.Abs(actual - Program.Number(q[1])) <= bound, f[0] + " " + q[0] + " got " + actual);
             }
