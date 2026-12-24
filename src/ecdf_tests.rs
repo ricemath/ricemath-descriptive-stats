@@ -289,7 +289,7 @@ fn exact_ks_p<T: Float>(len: usize, n: T, d: T, scratch: &mut [T]) -> Result<T, 
         e >>= 1;
         if e > 0 {
             matmul(base, base, tmp, size);
-            base_exp = 2 * base_exp + normalize(tmp);
+            base_exp = 2.0 * base_exp + normalize(tmp);
             base.copy_from_slice(tmp);
         }
     }
@@ -882,7 +882,7 @@ pub fn anderson_darling_k_sample<T: Float>(
     }
     let a2 = acc.value() / nt;
     let v = ad_null_variance(sizes, total, kf, nt);
-    let w = T::TWO * (kf - T::ONE) * (t(PI * PI / 3.0) - t(3.0));
+    let w = T::TWO * (kf - T::ONE) * (T::from_f64(PI * PI / 3.0 - 3.0));
     let mean = kf - T::ONE;
     let z = mean + (a2 - mean) * (w / v).sqrt();
     Ok(AdKSampleResult {
