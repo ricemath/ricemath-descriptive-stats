@@ -82,3 +82,9 @@ the Excel XLL do not have them yet.
   task.
 - Silverman's `0.9 min(s, IQR / 1.34)` form: it holds a fitted constant, so the exact normal-reference rule
   is used.
+
+## Languages
+
+- Rust: all functions above.
+- Go: all functions above (go/regression.go, go/histogram.go, go/autocorr.go; see docs/go.md).
+- Ada, WebAssembly and Excel: not yet.

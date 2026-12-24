@@ -67,3 +67,9 @@ C has every function above as `rm_stats_linear_fit`, `rm_stats_linear_fit_weight
 - Theil-Sen tie correction of the variance of Kendall's S: the range uses the no-ties formula.
 - Route X (scipy) values: the exact rational oracle is the reference; scipy was not needed.
 - `capi/`, `wasm/` and other language folders: the next tasks.
+
+## Languages
+
+- Rust: all functions above.
+- Go: all functions above (go/regression.go, go/histogram.go, go/autocorr.go; see docs/go.md).
+- Ada, WebAssembly and Excel: not yet.

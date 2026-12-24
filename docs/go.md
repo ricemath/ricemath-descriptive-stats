@@ -185,3 +185,33 @@ argument: data
 reason: every value must be finite (no NaN, no infinity)
 error: invalid input data: every value must be finite (no NaN, no infinity)
 ```
+
+## Regression, histograms, density estimates and autocorrelation
+
+These 27 functions have the Rust names in Go style: `LinearFit`, `LinearFitWeighted`, `LinearFitOrigin`, `LinearBand`, `PolyFit`, `MultiFit`, `TheilSen`, `FitWorkLen`, `TheilSenWorkLen`, `HistogramCounts`, `HistogramDensity`, `HistogramEqualCounts`, `HistogramEqualDensity`, `HistogramWeighted`, `HistogramWeightedDensity`, `BinWidthSturges`, `BinWidthScott`, `BinWidthFreedmanDiaconis`, `BandwidthScott`, `BandwidthSilverman`, `KDEGaussian`, `KDEGaussianCDF`, `AutocovarianceBiased`, `AutocovarianceUnbiased`, `AutocorrelationBiased`, `AutocorrelationUnbiased` and `LjungBox`. No function is left out. They take `float32` or `float64` slices.
+
+- A fit returns a struct: `LineFit` (`Slope`, `Intercept`, `SlopeSE`, `InterceptSE`, `Covariance`, `RSquared`, `ResidualSD`, `TSlope`, `PSlope`, `DF`), `OriginFit`, `Band`, `FitSummary` or `TheilSenFit`. The slope is in y per x. The intercept and the standard deviations are in y units. `RSquared`, `TSlope` and `PSlope` have no unit.
+- `LinearFit(x, y)` is the plain call. `LinearFitWeighted` adds one weight for each point. `LinearBand(x, y, at, level)` adds the point and the confidence level (above 0, below 1).
+- `PolyFit`, `MultiFit` and `TheilSen` need work memory that you give. Size it with `FitWorkLen(n, p)` or `TheilSenWorkLen(n)`.
+- The histogram functions fill `counts` (one `int` for each bin) or `density` (one value for each bin, in 1 per data unit). The last bin includes its upper edge. A value outside the edges is not counted.
+- The autocorrelation functions write the lags 0 to `maxLag` into `out`, which holds at least `maxLag+1` values. `LjungBox` returns the statistic Q. It gives no p-value.
+- Errors: `*InvalidInputError` names the argument (for example `x`, `y`, `weights`, `level`, `edges`, `counts`, `bandwidth`, `max_lag`, `out`). `*NoValueError` means constant data or a result that is not finite.
+
+```go
+x := []float64{1, 2, 3, 4, 5, 6, 7, 8}
+y := []float64{1.4375, 4.6875, 6.5625, 9.6875, 12.625, 16.125, 16.5, 20.1875}
+fit, err := stats.LinearFit(x, y)
+if err != nil {
+	fmt.Printf("error: %v\n", err)
+	return
+}
+fmt.Printf("slope=%.8g intercept=%.8g p=%.4g\n", fit.Slope, fit.Intercept, fit.PSlope)
+_, err = stats.LinearFit(x[:2], y[:2])
+fmt.Printf("two points: %v\n", err)
+```
+
+<!-- expected output of ExampleLinearFit -->
+```text
+slope=2.6421131 intercept=-0.91294643 p=3.502e-07
+two points: invalid input x: has too few values
+```

@@ -3,6 +3,7 @@ with Ada.Containers;
 with Ada.Text_IO;
 with Ada.Strings.Unbounded;
 with Fixture_Reader;
+with Check_Autocorr;
 with Check_Correlation;
 with Check_Fisher;
 with Check_Order;
@@ -117,6 +118,7 @@ begin
    Check_Values ("values_f32.tsv", 2.0**(-23));
    Check_Bad_Row;
    Check_Floats;
+   Check_Autocorr;
    Check_Correlation;
    Check_Fisher;
    Check_Order;
