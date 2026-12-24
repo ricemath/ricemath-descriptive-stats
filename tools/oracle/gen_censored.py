@@ -24,6 +24,7 @@ mp: Any = importlib.import_module("mpmath")
 mp.mp.dps = 40
 _ = mp.mp.dps
 
+MP = Any
 Rows = list[tuple[str, ...]]
 
 
@@ -96,15 +97,15 @@ def km_mean(data: list[tuple[Fr, bool]], *, left: bool) -> tuple[Fr, Fr, bool]:
     return (-mean if left else mean), var, surv[-1] > 0
 
 
-def mpq(v: Fr) -> Any:
+def mpq(v: Fr) -> MP:
     """Convert an exact fraction to an mpmath number."""
     return mp.mpf(v.numerator) / v.denominator
 
 
-def normal_p(z: Any) -> tuple[str, str, str]:
+def normal_p(z: MP) -> tuple[str, str, str]:
     """Two-sided, less and greater normal p-values."""
 
-    def sf(t: Any) -> Any:
+    def sf(t: MP) -> MP:
         """Upper normal tail."""
         return mp.erfc(t / mp.sqrt(2)) / 2
 
