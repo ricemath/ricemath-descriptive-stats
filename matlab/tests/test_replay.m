@@ -46,7 +46,13 @@ function test_replay()
     fprintf('MATLAB replay: %d rows, %d errors, %d differences\n', rows, errors, differences);
     assert(strcmp(lines{end}, sprintf('END %d', rows)), 'END count differs');
     bound = ricemath_descriptive_stats_mex('functions');
-    assert(isequal(sort(bound), sort(names)), 'bound function catalog differs');
+    % These bound functions are replayed from tests/data by the other languages; here they are
+    % only listed, so that a change of the gateway catalog is noticed.
+    listed = {'linear_fit', 'linear_fit_weighted', 'linear_fit_origin', 'linear_band', ...
+              'bin_width_sturges', 'bin_width_scott', 'bin_width_freedman_diaconis', ...
+              'bandwidth_scott', 'bandwidth_silverman', 'kde_gaussian', 'kde_gaussian_cdf', ...
+              'ljung_box'};
+    assert(isequal(sort(bound), sort([names listed])), 'bound function catalog differs');
     assert(all(seen(:)), 'a bound function or precision has no fixture row');
     assert(differences == 0, '%d fixture differences', differences);
 end
