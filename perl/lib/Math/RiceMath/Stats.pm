@@ -1718,6 +1718,506 @@ Example:
     use Math::RiceMath::Stats qw(wilcoxon_f32);
     my $result = wilcoxon_f32($data, $zero, $alternative, $method, $continuity, $scratch);
 
+=head2 autocovariance_biased
+
+Measure how a series moves together with its own past. Use this to see lagged dependence in the unit of the data squared.
+
+Call form:
+
+    autocovariance_biased($data, $max_lag)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 autocovariance_biased_f32
+
+Measure how a series moves together with its own past. Use this to see lagged dependence in the unit of the data squared. This is the single-precision form of L</autocovariance_biased>.
+
+Call form:
+
+    autocovariance_biased_f32($data, $max_lag)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 autocovariance_unbiased
+
+Measure how a series moves together with its own past, with the divisor n minus the lag.
+
+Call form:
+
+    autocovariance_unbiased($data, $max_lag)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 autocovariance_unbiased_f32
+
+Measure how a series moves together with its own past, with the divisor n minus the lag. This is the single-precision form of L</autocovariance_unbiased>.
+
+Call form:
+
+    autocovariance_unbiased_f32($data, $max_lag)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 autocorrelation_biased
+
+Scale the biased autocovariance so lag 0 is 1. Use this to compare series of different units.
+
+Call form:
+
+    autocorrelation_biased($data, $max_lag)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 autocorrelation_biased_f32
+
+Scale the biased autocovariance so lag 0 is 1. Use this to compare series of different units. This is the single-precision form of L</autocorrelation_biased>.
+
+Call form:
+
+    autocorrelation_biased_f32($data, $max_lag)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 autocorrelation_unbiased
+
+Scale the unbiased autocovariance so lag 0 is 1. Use this to compare series of different units.
+
+Call form:
+
+    autocorrelation_unbiased($data, $max_lag)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 autocorrelation_unbiased_f32
+
+Scale the unbiased autocovariance so lag 0 is 1. Use this to compare series of different units. This is the single-precision form of L</autocorrelation_unbiased>.
+
+Call form:
+
+    autocorrelation_unbiased_f32($data, $max_lag)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 ljung_box
+
+Test whether a series has serial correlation up to a lag. A large value points to dependence.
+
+Call form:
+
+    ljung_box($data, $max_lag)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 ljung_box_f32
+
+Test whether a series has serial correlation up to a lag. A large value points to dependence. This is the single-precision form of L</ljung_box>.
+
+Call form:
+
+    ljung_box_f32($data, $max_lag)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 bin_width_sturges
+
+Choose a histogram bin width from the count of values.
+
+Call form:
+
+    bin_width_sturges($data)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 bin_width_sturges_f32
+
+Choose a histogram bin width from the count of values. This is the single-precision form of L</bin_width_sturges>.
+
+Call form:
+
+    bin_width_sturges_f32($data)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 bin_width_scott
+
+Choose a histogram bin width from the spread of the data.
+
+Call form:
+
+    bin_width_scott($data)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 bin_width_scott_f32
+
+Choose a histogram bin width from the spread of the data. This is the single-precision form of L</bin_width_scott>.
+
+Call form:
+
+    bin_width_scott_f32($data)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 bin_width_freedman_diaconis
+
+Choose a histogram bin width that resists outliers. The C function sorts a copy, so your list stays unchanged.
+
+Call form:
+
+    bin_width_freedman_diaconis($data)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 bin_width_freedman_diaconis_f32
+
+Choose a histogram bin width that resists outliers. The C function sorts a copy, so your list stays unchanged. This is the single-precision form of L</bin_width_freedman_diaconis>.
+
+Call form:
+
+    bin_width_freedman_diaconis_f32($data)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 bandwidth_scott
+
+Choose a kernel bandwidth for a density estimate from the spread of the data.
+
+Call form:
+
+    bandwidth_scott($data)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 bandwidth_scott_f32
+
+Choose a kernel bandwidth for a density estimate from the spread of the data. This is the single-precision form of L</bandwidth_scott>.
+
+Call form:
+
+    bandwidth_scott_f32($data)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 bandwidth_silverman
+
+Choose a kernel bandwidth for a density estimate that resists outliers.
+
+Call form:
+
+    bandwidth_silverman($data)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 bandwidth_silverman_f32
+
+Choose a kernel bandwidth for a density estimate that resists outliers. This is the single-precision form of L</bandwidth_silverman>.
+
+Call form:
+
+    bandwidth_silverman_f32($data)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kde_gaussian
+
+Estimate the density of the data at one point with a Gaussian kernel.
+
+Call form:
+
+    kde_gaussian($data, $bandwidth, $at)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kde_gaussian_f32
+
+Estimate the density of the data at one point with a Gaussian kernel. This is the single-precision form of L</kde_gaussian>.
+
+Call form:
+
+    kde_gaussian_f32($data, $bandwidth, $at)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kde_gaussian_cdf
+
+Estimate the cumulative distribution of the data at one point with a Gaussian kernel.
+
+Call form:
+
+    kde_gaussian_cdf($data, $bandwidth, $at)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kde_gaussian_cdf_f32
+
+Estimate the cumulative distribution of the data at one point with a Gaussian kernel. This is the single-precision form of L</kde_gaussian_cdf>.
+
+Call form:
+
+    kde_gaussian_cdf_f32($data, $bandwidth, $at)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 histogram_counts
+
+Count how many values fall in each bin. Use this for a plain histogram with your own bin edges.
+
+Call form:
+
+    histogram_counts($data, $edges)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 histogram_counts_f32
+
+Count how many values fall in each bin. Use this for a plain histogram with your own bin edges. This is the single-precision form of L</histogram_counts>.
+
+Call form:
+
+    histogram_counts_f32($data, $edges)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 histogram_density
+
+Scale bin counts so the histogram has area 1. Use this to compare data sets of different sizes.
+
+Call form:
+
+    histogram_density($data, $edges)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 histogram_density_f32
+
+Scale bin counts so the histogram has area 1. Use this to compare data sets of different sizes. This is the single-precision form of L</histogram_density>.
+
+Call form:
+
+    histogram_density_f32($data, $edges)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 histogram_equal_counts
+
+Count values in equal-width bins from lo to hi.
+
+Call form:
+
+    histogram_equal_counts($data, $lo, $hi, $bins)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 histogram_equal_counts_f32
+
+Count values in equal-width bins from lo to hi. This is the single-precision form of L</histogram_equal_counts>.
+
+Call form:
+
+    histogram_equal_counts_f32($data, $lo, $hi, $bins)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 histogram_equal_density
+
+Scale counts in equal-width bins so the histogram has area 1.
+
+Call form:
+
+    histogram_equal_density($data, $lo, $hi, $bins)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 histogram_equal_density_f32
+
+Scale counts in equal-width bins so the histogram has area 1. This is the single-precision form of L</histogram_equal_density>.
+
+Call form:
+
+    histogram_equal_density_f32($data, $lo, $hi, $bins)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 histogram_weighted
+
+Add up the weights of the values in each bin.
+
+Call form:
+
+    histogram_weighted($data, $weights, $edges)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 histogram_weighted_f32
+
+Add up the weights of the values in each bin. This is the single-precision form of L</histogram_weighted>.
+
+Call form:
+
+    histogram_weighted_f32($data, $weights, $edges)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 histogram_weighted_density
+
+Scale weighted bin sums so the histogram has area 1.
+
+Call form:
+
+    histogram_weighted_density($data, $weights, $edges)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 histogram_weighted_density_f32
+
+Scale weighted bin sums so the histogram has area 1. This is the single-precision form of L</histogram_weighted_density>.
+
+Call form:
+
+    histogram_weighted_density_f32($data, $weights, $edges)
+
+Returns an array reference or a number; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 linear_fit
+
+Fit a straight line to y against x. Use this for a plain trend with error estimates and a slope test.
+
+Call form:
+
+    linear_fit($x, $y)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 linear_fit_f32
+
+Fit a straight line to y against x. Use this for a plain trend with error estimates and a slope test. This is the single-precision form of L</linear_fit>.
+
+Call form:
+
+    linear_fit_f32($x, $y)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 linear_fit_origin
+
+Fit a straight line through the origin. Use this only when y must be 0 at x = 0.
+
+Call form:
+
+    linear_fit_origin($x, $y)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 linear_fit_origin_f32
+
+Fit a straight line through the origin. Use this only when y must be 0 at x = 0. This is the single-precision form of L</linear_fit_origin>.
+
+Call form:
+
+    linear_fit_origin_f32($x, $y)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 linear_fit_weighted
+
+Fit a straight line where some points count more than others. Weights are not negative.
+
+Call form:
+
+    linear_fit_weighted($x, $y, $weights)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 linear_fit_weighted_f32
+
+Fit a straight line where some points count more than others. Weights are not negative. This is the single-precision form of L</linear_fit_weighted>.
+
+Call form:
+
+    linear_fit_weighted_f32($x, $y, $weights)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 linear_band
+
+Give the fitted value at one x with confidence and prediction limits.
+
+Call form:
+
+    linear_band($x, $y, $at, $level)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 linear_band_f32
+
+Give the fitted value at one x with confidence and prediction limits. This is the single-precision form of L</linear_band>.
+
+Call form:
+
+    linear_band_f32($x, $y, $at, $level)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 poly_fit
+
+Fit a polynomial in powers of x minus a center. Use a center near the middle of x for better numeric stability.
+
+Call form:
+
+    poly_fit($x, $y, $degree, $center)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 poly_fit_f32
+
+Fit a polynomial in powers of x minus a center. Use a center near the middle of x for better numeric stability. This is the single-precision form of L</poly_fit>.
+
+Call form:
+
+    poly_fit_f32($x, $y, $degree, $center)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 multi_fit
+
+Fit y on several columns of a design matrix. Include a column of ones for an intercept.
+
+Call form:
+
+    multi_fit($design, $y)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 multi_fit_f32
+
+Fit y on several columns of a design matrix. Include a column of ones for an intercept. This is the single-precision form of L</multi_fit>.
+
+Call form:
+
+    multi_fit_f32($design, $y)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 theil_sen
+
+Fit a line that resists outliers by taking the median of pairwise slopes, with a slope range.
+
+Call form:
+
+    theil_sen($x, $y, $level)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 theil_sen_f32
+
+Fit a line that resists outliers by taking the median of pairwise slopes, with a slope range. This is the single-precision form of L</theil_sen>.
+
+Call form:
+
+    theil_sen_f32($x, $y, $level)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
 =head1 NATIVE LIBRARY
 
 Set C<RICEMATH_STATS_LIB> to a shared library file to select it directly.
