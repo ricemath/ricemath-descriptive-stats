@@ -30,7 +30,7 @@ if _native_pyo3 is not None:
     else:
         _missing = {n: f for n, f in _extra.ANALYSIS.items() if n not in globals()}
         globals().update(_missing, **_extra.RECORDS)
-        __all__ = [*_names, *_missing]  # noqa: PLE0604
+        __all__ = [*_names, *_missing]
 else:
     from . import _errors, _functions, _native
 
@@ -41,5 +41,5 @@ else:
     from . import _analysis as _extra
 
     globals().update(_functions.FUNCTIONS, **_extra.ANALYSIS, **_extra.RECORDS)
-    __all__ = [*_functions.__all__, *_extra.ANALYSIS]  # noqa: PLE0604
+    __all__ = [*_functions.__all__, *_extra.ANALYSIS]
     __version__ = _native.LIB.rm_stats_version().decode()
