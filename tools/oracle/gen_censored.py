@@ -18,9 +18,11 @@ import importlib
 import itertools
 from fractions import Fraction as Fr
 from pathlib import Path
+from typing import Any
 
-mp = importlib.import_module("mpmath")
+mp: Any = importlib.import_module("mpmath")
 mp.mp.dps = 40
+_ = mp.mp.dps
 
 Rows = list[tuple[str, ...]]
 
@@ -94,15 +96,15 @@ def km_mean(data: list[tuple[Fr, bool]], *, left: bool) -> tuple[Fr, Fr, bool]:
     return (-mean if left else mean), var, surv[-1] > 0
 
 
-def mpq(v: Fr) -> object:
+def mpq(v: Fr) -> Any:
     """Convert an exact fraction to an mpmath number."""
     return mp.mpf(v.numerator) / v.denominator
 
 
-def normal_p(z: object) -> tuple[str, str, str]:
+def normal_p(z: Any) -> tuple[str, str, str]:
     """Two-sided, less and greater normal p-values."""
 
-    def sf(t: object) -> object:
+    def sf(t: Any) -> Any:
         """Upper normal tail."""
         return mp.erfc(t / mp.sqrt(2)) / 2
 
@@ -114,7 +116,7 @@ def comb_var(n1: int, n2: int, d: int) -> Fr:
     pop = [1] * n1 + [0] * n2
     counts = [sum(c) for c in itertools.combinations(pop, d)]
     m = Fr(sum(counts), len(counts))
-    return sum((c - m) ** 2 for c in counts) / len(counts)
+    return Fr(sum((c - m) ** 2 for c in counts)) / len(counts)
 
 
 def logrank(
@@ -162,7 +164,7 @@ def kendall(
         for p in itertools.permutations(range(n))
     ]
     mean = Fr(sum(vals), len(vals))
-    var = sum((v - mean) ** 2 for v in vals) / len(vals)
+    var = Fr(sum((v - mean) ** 2 for v in vals)) / len(vals)
     a2 = sum(v * v for r in a for v in r)
     b2 = sum(v * v for r in b for v in r)
     return score, mean, var, a2, b2
@@ -230,8 +232,12 @@ def build_iv() -> Rows:
                 ends = [p ** mp.exp(u), p ** mp.exp(-u)]
                 lo, hi = (1 - ends[1], 1 - ends[0]) if cens == "right" else (ends[0], ends[1])
                 opt = f"{cens}|{level}"
-                rows.append(("iv", cdf_s, opt, cdf_s, var_s, "low", num(lo)))
-                rows.append(("iv", cdf_s, opt, cdf_s, var_s, "high", num(hi)))
+                rows.extend(
+                    (
+                        ("iv", cdf_s, opt, cdf_s, var_s, "low", num(lo)),
+                        ("iv", cdf_s, opt, cdf_s, var_s, "high", num(hi)),
+                    )
+                )
     return rows
 
 
