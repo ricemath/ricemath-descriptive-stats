@@ -84,6 +84,8 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
     functions; none of them is published.
     Linear regression (Rust, module `regression`) was taken out of the later list; see
     `docs/expansion/linear-regression-rs.md`. Other languages follow in later rows.
+    Histograms, density estimates and autocorrelation (Rust, modules `histogram` and `autocorr`) were
+    taken out of the later list; see `docs/expansion/histogram-density-autocorrelation-rs.md`.
 
 ## Design points
 

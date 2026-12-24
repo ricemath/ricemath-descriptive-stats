@@ -36,3 +36,5 @@ downloaded.
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
 
 The regression row (`STATS-LINEAR-REGRESSION-RS`) derived least squares, the QR solve, the Student t tail (incomplete beta continued fraction) and the Theil-Sen range from their definitions; no source text was read. mpmath was called for the oracle values only.
+
+The histogram row (`STATS-HISTOGRAM-DENSITY-AUTOCORRELATION-RS`) derived histograms, the bin-width and bandwidth rules, the Gaussian kernel density estimate, the autocovariance and the Ljung-Box statistic from their definitions; no source text was read. mpmath was called for the oracle values only.

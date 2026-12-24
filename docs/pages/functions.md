@@ -1098,6 +1098,518 @@ use ricemath_descriptive_stats::regression::theil_sen_work_len;
 assert_eq!(theil_sen_work_len(5), 10);
 ```
 
+## Histograms and density estimates
+
+### histogram_counts
+
+**In plain words:** Count how many values fall in each interval you choose. Use this to see how data spread over your own bins.
+
+**More detail:** A bin `[edge_i, edge_i+1)` holds a value equal to its lower edge, and the last bin also holds its upper edge. Values outside the edges are not counted ([histogram](https://en.wikipedia.org/wiki/Histogram)). The count is exact.
+
+**How it fits:** Choose it when you know the edges. Choose [`histogram_equal_counts`](#histogram_equal_counts) for equal-width bins, or [`histogram_density`](#histogram_density) for a density.
+
+**Inputs:**
+
+- `data`: values in X; finite, not empty.
+- `edges`: bin limits in X; finite, strictly increasing, at least 2.
+- `counts`: work slice of `edges.len() - 1` whole numbers; the function overwrites it.
+
+**Result:** The number of values inside the edges. `counts` holds one whole number per bin.
+
+**It fails when:** `data` is empty or not finite. `edges` has fewer than 2 values or does not increase. `counts` is too short.
+
+**Method:** Each value goes to the bin found by bisection on the edges.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::histogram_counts;
+let mut counts = [0_usize; 2];
+let inside = histogram_counts(&[0.5_f64, 1.0, 2.0, 9.0], &[0.0, 1.0, 2.0], &mut counts).unwrap();
+assert_eq!((inside, counts), (3, [1, 2]));
+```
+
+### histogram_density
+
+**In plain words:** Turn bin counts into a density that adds up to 1. Use this to compare data with a density curve.
+
+**More detail:** The density of a bin is its count divided by the number of values inside the edges and by the bin width. The area under all bars is 1 ([histogram](https://en.wikipedia.org/wiki/Histogram)). The unit is one over the unit of `data`.
+
+**How it fits:** Choose it with your own edges. Choose [`histogram_equal_density`](#histogram_equal_density) for equal bins, or [`kde_gaussian`](#kde_gaussian) for a smooth curve.
+
+**Inputs:**
+
+- `data`: values in X; finite, not empty.
+- `edges`: bin limits in X; finite, strictly increasing.
+- `counts`: work slice of `edges.len() - 1` whole numbers.
+- `density`: output slice of `edges.len() - 1` values, in 1 per X.
+
+**Result:** `density` holds one value per bin.
+
+**It fails when:** An input rule of `histogram_counts` is broken, `density` is too short, or no value lies inside the edges.
+
+**Method:** `count_i / (m (e_i+1 - e_i))`, with `m` the number of values inside the edges.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::histogram_density;
+let (mut counts, mut density) = ([0_usize; 2], [0.0_f64; 2]);
+histogram_density(&[0.5_f64, 1.5, 1.5, 1.75], &[0.0, 1.0, 3.0], &mut counts, &mut density).unwrap();
+assert_eq!(density, [0.25, 0.375]);
+```
+
+### histogram_equal_counts
+
+**In plain words:** Count values in bins of equal width between two limits. Use this for a quick histogram of a known range.
+
+**More detail:** The edges are `lo + (hi - lo) i / bins`. The edge rule is the same as for given edges: a value on an inner edge goes to the bin on its right ([histogram](https://en.wikipedia.org/wiki/Histogram)). The last edge belongs to the last bin.
+
+**How it fits:** Choose it for equal bins. Choose [`histogram_counts`](#histogram_counts) for edges of your own.
+
+**Inputs:**
+
+- `data`: values in X; finite, not empty.
+- `lo`, `hi`: limits in X; finite, `hi` above `lo`.
+- `bins`: number of bins, at least 1.
+- `counts`: work slice of at least `bins` whole numbers.
+
+**Result:** The number of values inside `[lo, hi]`. `counts` holds one whole number per bin.
+
+**It fails when:** `data` is empty or not finite. `lo` is not finite. `hi` is not above `lo`. `bins` is 0. `counts` is too short.
+
+**Method:** Bisection on the equal edges.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::histogram_equal_counts;
+let mut counts = [0_usize; 4];
+histogram_equal_counts(&[0.0_f64, 1.0, 1.5, 3.0, 4.0], 0.0, 4.0, 4, &mut counts).unwrap();
+assert_eq!(counts, [1, 2, 0, 2]);
+```
+
+### histogram_equal_density
+
+**In plain words:** Turn counts in equal bins into a density that adds up to 1. Use this to plot a density from a known range.
+
+**More detail:** The density of a bin is its count divided by the number of values in `[lo, hi]` and by the bin width. The area under all bars is 1 ([histogram](https://en.wikipedia.org/wiki/Histogram)). The unit is one over the unit of `data`.
+
+**How it fits:** Choose it for equal bins. Choose [`histogram_density`](#histogram_density) for edges of your own.
+
+**Inputs:**
+
+- `data`: values in X; finite, not empty.
+- `lo`, `hi`: limits in X; finite, `hi` above `lo`.
+- `bins`: number of bins, at least 1.
+- `counts`: work slice of `bins` whole numbers.
+- `density`: output slice of `bins` values.
+
+**Result:** `density` holds one value per bin.
+
+**It fails when:** An input rule of `histogram_equal_counts` is broken, `density` is too short, or no value lies in `[lo, hi]`.
+
+**Method:** `count_i / (m w)`, with `w = (hi - lo) / bins`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::histogram_equal_density;
+let (mut counts, mut density) = ([0_usize; 2], [0.0_f64; 2]);
+histogram_equal_density(&[0.5_f64, 1.5, 1.75, 1.9], 0.0, 2.0, 2, &mut counts, &mut density).unwrap();
+assert_eq!(density, [0.25, 0.75]);
+```
+
+### histogram_weighted
+
+**In plain words:** Add up the weights of the values in each interval. Use this when every value stands for several observations.
+
+**More detail:** Each value adds its weight to its bin, with the same edge rule as `histogram_counts`. A weight of 0 adds nothing ([histogram](https://en.wikipedia.org/wiki/Histogram)). Values outside the edges add nothing.
+
+**How it fits:** Choose it for weighted data. Choose [`histogram_weighted_density`](#histogram_weighted_density) for a density, or [`histogram_counts`](#histogram_counts) when every weight is 1.
+
+**Inputs:**
+
+- `data`: values in X; finite, not empty.
+- `weights`: finite, not negative, same length as `data`.
+- `edges`: bin limits in X; finite, strictly increasing.
+- `sums`: output slice of `edges.len() - 1` values, in the unit of the weights.
+
+**Result:** The total weight inside the edges. `sums` holds one total per bin.
+
+**It fails when:** `data`, `weights` or `edges` break an input rule, the lengths differ, or `sums` is too short.
+
+**Method:** `sums[i]` is the sum of the weights of the values in bin `i`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::histogram_weighted;
+let mut sums = [0.0_f64; 2];
+let total = histogram_weighted(&[0.5_f64, 1.5], &[2.0, 3.0], &[0.0, 1.0, 2.0], &mut sums).unwrap();
+assert_eq!((total, sums), (5.0, [2.0, 3.0]));
+```
+
+### histogram_weighted_density
+
+**In plain words:** Turn weighted bin totals into a density that adds up to 1. Use this for weighted data and a density plot.
+
+**More detail:** The density of a bin is its weight total divided by the total weight inside the edges and by the bin width. The area under all bars is 1 ([histogram](https://en.wikipedia.org/wiki/Histogram)). The unit is one over the unit of `data`.
+
+**How it fits:** Choose it for weighted data. Choose [`histogram_density`](#histogram_density) when every weight is 1.
+
+**Inputs:**
+
+- `data`: values in X; finite, not empty.
+- `weights`: finite, not negative, same length as `data`.
+- `edges`: bin limits in X; finite, strictly increasing.
+- `density`: output slice of `edges.len() - 1` values.
+
+**Result:** `density` holds one value per bin.
+
+**It fails when:** An input rule of `histogram_weighted` is broken, or the weight inside the edges is 0.
+
+**Method:** `sums_i / (W (e_i+1 - e_i))`, with `W` the total weight inside the edges.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::histogram_weighted_density;
+let mut density = [0.0_f64; 2];
+histogram_weighted_density(&[0.5_f64, 1.5], &[1.0, 3.0], &[0.0, 1.0, 2.0], &mut density).unwrap();
+assert_eq!(density, [0.25, 0.75]);
+```
+
+### bin_width_sturges
+
+**In plain words:** Suggest a bin width from the number of values. Use this for a first look at roughly normal data.
+
+**More detail:** The rule uses `k = ceil(log2 n) + 1` bins over the range of the data ([Sturges' rule](https://en.wikipedia.org/wiki/Histogram#Sturges's_formula)). The width is the range divided by `k`. It works best for data close to normal and not too many values.
+
+**How it fits:** Choose it for a quick start. Choose [`bin_width_scott`](#bin_width_scott) when the spread matters, or [`bin_width_freedman_diaconis`](#bin_width_freedman_diaconis) with outliers.
+
+**Inputs:**
+
+- `data`: values in X; finite, not empty. The result is in X.
+
+**Result:** A bin width in X.
+
+**It fails when:** `data` is empty or not finite. All values are equal.
+
+**Method:** `(max - min) / (ceil(log2 n) + 1)`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::bin_width_sturges;
+let w = bin_width_sturges(&[0.0_f64, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]).unwrap();
+assert_eq!(w, 1.75);
+```
+
+### bin_width_scott
+
+**In plain words:** Suggest a bin width from the spread of the data. Use this for smooth, roughly normal data.
+
+**More detail:** The width `(24 sqrt(pi))^(1/3) s n^(-1/3)` minimises the integrated squared error for a normal density with standard deviation `s` ([Scott's rule](https://en.wikipedia.org/wiki/Histogram#Scott's_normal_reference_rule)). The constant is computed, not stored. `s` uses the divisor `n - 1`.
+
+**How it fits:** Choose it for smooth data. Choose [`bin_width_freedman_diaconis`](#bin_width_freedman_diaconis) when outliers may inflate `s`.
+
+**Inputs:**
+
+- `data`: values in X; finite, at least 2. The result is in X.
+
+**Result:** A bin width in X.
+
+**It fails when:** `data` has fewer than 2 values or is not finite. All values are equal.
+
+**Method:** `(24 sqrt(pi))^(1/3) s / n^(1/3)`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::bin_width_scott;
+let w = bin_width_scott(&[1.0_f64, 2.0, 3.0, 4.0, 5.0]).unwrap();
+assert!(w > 1.0 && w < 3.0);
+```
+
+### bin_width_freedman_diaconis
+
+**In plain words:** Suggest a bin width from the interquartile range. Use this when outliers may be present.
+
+**More detail:** The width is `2 IQR n^(-1/3)`, and the IQR does not move much when a few values are extreme ([Freedman-Diaconis rule](https://en.wikipedia.org/wiki/Histogram#Freedman%E2%80%93Diaconis'_rule)). The IQR is the type 7 quantile range. The function sorts `data` in place.
+
+**How it fits:** Choose it with outliers. Choose [`bin_width_scott`](#bin_width_scott) for clean, roughly normal data.
+
+**Inputs:**
+
+- `data`: values in X; finite, at least 2; sorted in place. The result is in X.
+
+**Result:** A bin width in X.
+
+**It fails when:** `data` has fewer than 2 values or is not finite. The interquartile range is 0.
+
+**Method:** `2 IQR / n^(1/3)`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::bin_width_freedman_diaconis;
+let mut d = [1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
+assert_eq!(bin_width_freedman_diaconis(&mut d).unwrap(), 3.5);
+```
+
+### bandwidth_scott
+
+**In plain words:** Choose how much to smooth a density estimate, by the rule of Scott. Use this as the default smoothing.
+
+**More detail:** The bandwidth is `s n^(-1/5)`, with `s` the sample standard deviation ([bandwidth rule](https://en.wikipedia.org/wiki/Kernel_density_estimation#A_rule-of-thumb_bandwidth_estimator)). A larger bandwidth gives a smoother curve. The value is in the unit of the data.
+
+**How it fits:** Pass the result to [`kde_gaussian`](#kde_gaussian). Choose [`bandwidth_silverman`](#bandwidth_silverman) for the normal-reference rule.
+
+**Inputs:**
+
+- `data`: values in X; finite, at least 2. The result is in X.
+
+**Result:** A bandwidth in X.
+
+**It fails when:** `data` has fewer than 2 values or is not finite. All values are equal.
+
+**Method:** `s / n^(1/5)`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::bandwidth_scott;
+let h = bandwidth_scott(&[1.0_f64, 2.0, 3.0, 4.0, 5.0]).unwrap();
+assert!(h > 0.0 && h < 2.0);
+```
+
+### bandwidth_silverman
+
+**In plain words:** Choose how much to smooth a density estimate, by the normal-reference rule. Use this for smooth, roughly normal data.
+
+**More detail:** The bandwidth is `(4/3)^(1/5) s n^(-1/5)`, the value that minimises the asymptotic error for a normal density ([bandwidth rule](https://en.wikipedia.org/wiki/Kernel_density_estimation#A_rule-of-thumb_bandwidth_estimator)). It is `(4/3)^(1/5)` times the rule of Scott. The factor is computed, not stored.
+
+**How it fits:** Pass the result to [`kde_gaussian`](#kde_gaussian). Choose [`bandwidth_scott`](#bandwidth_scott) for a smaller factor.
+
+**Inputs:**
+
+- `data`: values in X; finite, at least 2. The result is in X.
+
+**Result:** A bandwidth in X.
+
+**It fails when:** `data` has fewer than 2 values or is not finite. All values are equal.
+
+**Method:** `(4/3)^(1/5) s / n^(1/5)`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::{bandwidth_scott, bandwidth_silverman};
+let d = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
+assert!(bandwidth_silverman(&d).unwrap() > bandwidth_scott(&d).unwrap());
+```
+
+### kde_gaussian
+
+**In plain words:** Estimate the density of the data at a point with a smooth bump on every value. Use this for a smooth density curve.
+
+**More detail:** Each value adds a normal bump of width `bandwidth`, and the estimate is the average of the bumps ([kernel density estimate](https://en.wikipedia.org/wiki/Kernel_density_estimation)). It integrates to 1. The unit is one over the unit of `data`.
+
+**How it fits:** Get the bandwidth from [`bandwidth_scott`](#bandwidth_scott). Use [`kde_gaussian_cdf`](#kde_gaussian_cdf) for the cumulative form.
+
+**Inputs:**
+
+- `data`: values in X; finite, not empty.
+- `bandwidth`: in X; finite, above 0.
+- `at`: the point in X; finite.
+
+**Result:** The density at `at`, in 1 per X.
+
+**It fails when:** `data` is empty or not finite. `bandwidth` is not above 0. `at` is not finite.
+
+**Method:** `sum exp(-z^2 / 2) / (n h sqrt(2 pi))`, with `z = (at - x_i) / h`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::kde_gaussian;
+let f = kde_gaussian(&[0.0_f64], 1.0, 0.0).unwrap();
+assert!((f - 0.398_942_280_401_432_7).abs() < 1e-15);
+```
+
+### kde_gaussian_cdf
+
+**In plain words:** Estimate the share of the data below a point, smoothed. Use this for a smooth cumulative curve.
+
+**More detail:** It is the integral of the kernel density estimate up to the point ([kernel density estimate](https://en.wikipedia.org/wiki/Kernel_density_estimation)). It rises from 0 to 1. It has no unit.
+
+**How it fits:** Use it with the same bandwidth as [`kde_gaussian`](#kde_gaussian).
+
+**Inputs:**
+
+- `data`: values in X; finite, not empty.
+- `bandwidth`: in X; finite, above 0.
+- `at`: the point in X; finite.
+
+**Result:** A value in [0, 1].
+
+**It fails when:** `data` is empty or not finite. `bandwidth` is not above 0. `at` is not finite.
+
+**Method:** `mean of Phi((at - x_i) / h)`, with `Phi` the standard normal distribution function.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::histogram::kde_gaussian_cdf;
+assert_eq!(kde_gaussian_cdf(&[0.0_f64], 1.0, 0.0).unwrap(), 0.5);
+```
+
+## Autocorrelation
+
+### autocovariance_biased
+
+**In plain words:** How a series moves with its own past, dividing by `n`. Use this for the usual autocovariance function.
+
+**More detail:** At lag `k` it averages the products of centred values `k` steps apart, with divisor `n` ([autocovariance](https://en.wikipedia.org/wiki/Autocovariance)). The result is a positive semidefinite sequence. The unit is the unit of the data squared.
+
+**How it fits:** Choose it for the standard estimate. Choose [`autocovariance_unbiased`](#autocovariance_unbiased) for divisor `n - k`, or [`autocorrelation_biased`](#autocorrelation_biased) for a unit-free form.
+
+**Inputs:**
+
+- `data`: the series in X; finite, not constant.
+- `max_lag`: the largest lag; below the length of `data`.
+- `out`: output slice of at least `max_lag + 1` elements (values in X squared).
+
+**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+
+**Method:** `c_k = sum (x_t - m)(x_t+k - m) / n`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::autocorr::autocovariance_biased;
+let mut out = [0.0_f64; 2];
+autocovariance_biased(&[1.0_f64, 2.0, 3.0, 4.0], 1, &mut out).unwrap();
+assert_eq!(out, [1.25, 0.3125]);
+```
+
+### autocovariance_unbiased
+
+**In plain words:** How a series moves with its own past, dividing by `n - k`. Use this for short lags when bias matters more than a positive semidefinite result.
+
+**More detail:** At lag `k` it averages the products of centred values `k` steps apart, with divisor `n - k` ([autocovariance](https://en.wikipedia.org/wiki/Autocovariance)). The unit is the unit of the data squared. The result at large lags is noisy.
+
+**How it fits:** Choose it for small lags. Choose [`autocovariance_biased`](#autocovariance_biased) for the usual form.
+
+**Inputs:**
+
+- `data`: the series in X; finite, not constant.
+- `max_lag`: the largest lag; below the length of `data`.
+- `out`: output slice of at least `max_lag + 1` elements (values in X squared).
+
+**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+
+**Method:** `c_k = sum (x_t - m)(x_t+k - m) / (n - k)`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::autocorr::autocovariance_unbiased;
+let mut out = [0.0_f64; 2];
+autocovariance_unbiased(&[1.0_f64, 2.0, 3.0, 4.0], 1, &mut out).unwrap();
+assert_eq!(out[0], 1.25);
+```
+
+### autocorrelation_biased
+
+**In plain words:** How strongly a series follows its own past, from -1 to 1. Use this for the usual autocorrelation function.
+
+**More detail:** It is the biased autocovariance at lag `k` divided by the one at lag 0 ([autocorrelation](https://en.wikipedia.org/wiki/Autocorrelation)). The value at lag 0 is 1. It has no unit.
+
+**How it fits:** Choose it for the standard plot. Choose [`autocorrelation_unbiased`](#autocorrelation_unbiased) for divisor `n - k`, or [`ljung_box`](#ljung_box) to test many lags at once.
+
+**Inputs:**
+
+- `data`: the series in X; finite, not constant.
+- `max_lag`: the largest lag; below the length of `data`.
+- `out`: output slice of at least `max_lag + 1` elements (unit-free values).
+
+**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+
+**Method:** `r_k = c_k / c_0` with divisor `n`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::autocorr::autocorrelation_biased;
+let mut out = [0.0_f64; 2];
+autocorrelation_biased(&[1.0_f64, 2.0, 3.0, 4.0], 1, &mut out).unwrap();
+assert_eq!(out, [1.0, 0.25]);
+```
+
+### autocorrelation_unbiased
+
+**In plain words:** How strongly a series follows its own past, with divisor `n - k`. Use this when the lag is a large share of the length.
+
+**More detail:** It is the unbiased autocovariance at lag `k` divided by the one at lag 0 ([autocorrelation](https://en.wikipedia.org/wiki/Autocorrelation)). The value at lag 0 is 1, and values can pass 1 at large lags. It has no unit.
+
+**How it fits:** Choose it for small lags on short series. Choose [`autocorrelation_biased`](#autocorrelation_biased) for the usual form.
+
+**Inputs:**
+
+- `data`: the series in X; finite, not constant.
+- `max_lag`: the largest lag; below the length of `data`.
+- `out`: output slice of at least `max_lag + 1` elements (unit-free values).
+
+**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+
+**Method:** `r_k = c_k / c_0` with divisor `n - k`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::autocorr::autocorrelation_unbiased;
+let mut out = [0.0_f64; 2];
+autocorrelation_unbiased(&[1.0_f64, 2.0, 3.0, 4.0], 1, &mut out).unwrap();
+assert!((out[1] - 1.0 / 3.0).abs() < 1e-15);
+```
+
+### ljung_box
+
+**In plain words:** Test whether a series has autocorrelation at any of the first lags. Use this to check that residuals look like noise.
+
+**More detail:** The statistic adds the squared autocorrelations of lags 1 to `max_lag`, each divided by `n - k` and scaled by `n (n + 2)` ([Ljung-Box test](https://en.wikipedia.org/wiki/Ljung%E2%80%93Box_test)). A large value means autocorrelation. Under no autocorrelation it follows a chi-square distribution with `max_lag` degrees of freedom; the p-value is not computed here.
+
+**How it fits:** Use it after [`autocorrelation_biased`](#autocorrelation_biased) shows a pattern, or on the residuals of a fit.
+
+**Inputs:**
+
+- `data`: the series in X; finite, not constant.
+- `max_lag`: the number of lags; at least 1 and below the length of `data`.
+
+**Result:** The statistic `Q`; it has no unit.
+
+**It fails when:** `data` is empty, not finite or constant. `max_lag` is 0 or not below the length.
+
+**Method:** `Q = n (n + 2) sum_k r_k^2 / (n - k)` with the biased `r_k`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::autocorr::ljung_box;
+let q = ljung_box(&[1.0_f64, 2.0, 3.0, 4.0], 1).unwrap();
+assert!((q - 0.5).abs() < 1e-15);
+```
+
 ## Choose a quantile rule
 
 ### from_number

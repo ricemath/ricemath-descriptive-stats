@@ -1,0 +1,42 @@
+# Histograms, bin-width rules and Gaussian kernel density estimates.
+name: histogram
+module: histogram
+status: implemented
+row: STATS-HISTOGRAM-DENSITY-AUTOCORRELATION-RS
+functions: [histogram_counts, histogram_density, histogram_equal_counts, histogram_equal_density, histogram_weighted, histogram_weighted_density, bin_width_sturges, bin_width_scott, bin_width_freedman_diaconis, bandwidth_scott, bandwidth_silverman, kde_gaussian, kde_gaussian_cdf]
+signatures: |
+  pub fn histogram_counts<T: Float>(data: &[T], edges: &[T], counts: &mut [usize]) -> Result<usize, Error>
+  pub fn histogram_density<T: Float>(data: &[T], edges: &[T], counts: &mut [usize], density: &mut [T]) -> Result<(), Error>
+  pub fn histogram_equal_counts<T: Float>(data: &[T], lo: T, hi: T, bins: usize, counts: &mut [usize]) -> Result<usize, Error>
+  pub fn histogram_equal_density<T: Float>(data: &[T], lo: T, hi: T, bins: usize, counts: &mut [usize], density: &mut [T]) -> Result<(), Error>
+  pub fn histogram_weighted<T: Float>(data: &[T], weights: &[T], edges: &[T], sums: &mut [T]) -> Result<T, Error>
+  pub fn histogram_weighted_density<T: Float>(data: &[T], weights: &[T], edges: &[T], density: &mut [T]) -> Result<(), Error>
+  pub fn bin_width_sturges<T: Float>(data: &[T]) -> Result<T, Error>
+  pub fn bin_width_scott<T: Float>(data: &[T]) -> Result<T, Error>
+  pub fn bin_width_freedman_diaconis<T: Float>(data: &mut [T]) -> Result<T, Error>
+  pub fn bandwidth_scott<T: Float>(data: &[T]) -> Result<T, Error>
+  pub fn bandwidth_silverman<T: Float>(data: &[T]) -> Result<T, Error>
+  pub fn kde_gaussian<T: Float>(data: &[T], bandwidth: T, at: T) -> Result<T, Error>
+  pub fn kde_gaussian_cdf<T: Float>(data: &[T], bandwidth: T, at: T) -> Result<T, Error>
+summary: "histogram counts and densities for given edges and equal bins, weighted histograms, the bin-width rules of Sturges, Scott and Freedman-Diaconis, and the Gaussian kernel density estimate with its cumulative form"
+fixture: ../data/histogram.tsv histogram_counts
+formula: "bin i = [e_i, e_i+1), last bin closed; density_i = c_i / (m w_i); Sturges (max - min) / (ceil(log2 n) + 1); Scott (24 sqrt(pi))^(1/3) s n^(-1/3); Freedman-Diaconis 2 IQR n^(-1/3); f(x) = sum exp(-z^2/2) / (n h sqrt(2 pi)); F(x) = mean Phi(z)"
+range_note: "data finite and not empty (2 values for the width and bandwidth rules); edges strictly increasing; bandwidth above 0; counts, sums and density slices at least one element per bin; the density rows have no value when no data lie inside the edges"
+citations:
+  - source: "Histogram and kernel density estimate from their definitions; no source text read"
+    locator: "missing"
+    read: none
+  - source: "Rules of Sturges, Scott, Freedman and Diaconis, and the normal-reference bandwidth, derived from the stated definitions (Scott and Silverman constants from the normal reference density); papers not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "gen_histogram.py exact rationals (counts, densities, widths) and mpmath at 60 digits (rules, kernel sums); f64 replay at 1e-12 and f32 replay at 2e-6 relative; one invalid input per limited argument"
+    test: tests/histogram.rs
+  - route: X
+    what: "none: no scipy or numpy function is used; the exact and mpmath direct sums are the reference"
+    test: tests/histogram.rs
+  - route: P
+    what: "density integrates to 1; counts are exact; values on an edge go right, the last edge goes to the last bin; the cumulative form integrates the density; constant data and empty input have documented results"
+    test: tests/histogram.rs
+types: [f32, f64]
