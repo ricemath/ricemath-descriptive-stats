@@ -1830,3 +1830,55 @@ Build succeeded.
     0 Error(s)
 
 Time Elapsed 00:00:13.62
+Header coverage: 75 functions
+values.tsv: 3077 rows checked
+values_f32.tsv: 3066 rows checked
+Errors: ok
+Four threads: ok
+C# binding contract: ok
+
+== C#: NuGet package for this platform, metadata, and the replay run against the package
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/csharp/src/RiceMath.DescriptiveStats.csproj (in 212 ms).
+  RiceMath.DescriptiveStats -> /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/target/csharp/bin/RiceMath.DescriptiveStats/Release/net10.0/RiceMath.DescriptiveStats.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/target/csharp/pkg/RiceMath.DescriptiveStats.0.1.2.nupkg'.
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/csharp/package-tests/RiceMath.DescriptiveStats.PackageTests.csproj (in 562 ms).
+  RiceMath.DescriptiveStats.PackageTests -> /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/target/csharp/bin/RiceMath.DescriptiveStats.PackageTests/Debug/net10.0/RiceMath.DescriptiveStats.PackageTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.06
+Header coverage: 75 functions
+values.tsv: 3077 rows checked
+values_f32.tsv: 3066 rows checked
+Errors: ok
+Four threads: ok
+C# binding contract: ok
+
+== R: package r/ builds, installs and passes testthat
+* installing *source* package ‘ricemath’ ...
+** this is package ‘ricemath’ version ‘0.1.1’
+** using staged installation
+** libs
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+gcc -I"/usr/share/R/include" -DNDEBUG -I"/home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/capi/include"      -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c ricemath.c -o ricemath.o
+gcc -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22r-base%22%2C%22version%22:%224.5.2-1ubuntu2%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -o ricemath.so ricemath.o /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/target/release/libricemath_descriptive_stats_capi.a -lpthread -ldl -lm -L/usr/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/target/r/lib/00LOCK-pkg/00new/ricemath/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemath)
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 47 ]
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-descriptive-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work)
