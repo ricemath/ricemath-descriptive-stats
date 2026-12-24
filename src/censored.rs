@@ -182,7 +182,11 @@ impl<T: Float> Pool<'_, T> {
     /// values (`Left`: from the largest value down, `y` with the sign changed).
     fn walk(&self, ord: &[usize], left: bool, mut f: impl FnMut(Step<T>)) {
         let n = ord.len();
-        let at = |p: usize| ord.get(if left { n - 1 - p } else { p }).copied().unwrap_or(0);
+        let at = |p: usize| {
+            ord.get(if left { n - 1 - p } else { p })
+                .copied()
+                .unwrap_or(0)
+        };
         let (mut passed1, mut passed2) = (0_usize, 0_usize);
         let mut p = 0;
         while p < n {
@@ -728,7 +732,10 @@ pub fn generalized_kendall<T: Float>(
     check_data("y", y, 3)?;
     check_flags(x.len(), y.len(), "y")?;
     check_flags(y.len(), y_detected.len(), "y_detected")?;
-    let (xl, yl) = (x_censoring == Censoring::Left, y_censoring == Censoring::Left);
+    let (xl, yl) = (
+        x_censoring == Censoring::Left,
+        y_censoring == Censoring::Left,
+    );
     let (mut s, mut a2, mut b2) = (Sum::new(), Sum::new(), Sum::new());
     let (mut a3, mut b3) = (Sum::new(), Sum::new());
     for i in 0..x.len() {

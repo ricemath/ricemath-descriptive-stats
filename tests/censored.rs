@@ -4,9 +4,9 @@
 //! hand except small inputs.
 
 use ricemath_descriptive_stats::{
-    Alternative, CensoredWeight, Censoring, Error, generalized_kendall, kaplan_meier,
+    Alternative, CensoredWeight, Censoring, Error, Method, generalized_kendall, kaplan_meier,
     kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile,
-    kendall_tau_b, logrank_test, mann_whitney, Method,
+    kendall_tau_b, logrank_test, mann_whitney,
 };
 
 type Row = Vec<String>;
@@ -46,7 +46,11 @@ fn data(s: &str) -> (Vec<f64>, Vec<bool>) {
 }
 
 fn cens(s: &str) -> Censoring {
-    if s.starts_with("left") { Censoring::Left } else { Censoring::Right }
+    if s.starts_with("left") {
+        Censoring::Left
+    } else {
+        Censoring::Right
+    }
 }
 
 fn close(a: f64, b: f64, tol: f64) {
@@ -94,14 +98,21 @@ fn kaplan_meier_matches_the_reference_rows() {
             close(k.cdf[j], field(&rs, &case, &format!("cdf[{j}]")), TOL);
             close(k.var[j], field(&rs, &case, &format!("var[{j}]")), TOL);
         }
-        assert!(rs.iter().all(|r| r[1] != case || r[5] != format!("value[{}]", k.steps)));
+        assert!(
+            rs.iter()
+                .all(|r| r[1] != case || r[5] != format!("value[{}]", k.steps))
+        );
         close(k.below, field(&rs, &case, "below"), TOL);
         close(k.below_var, field(&rs, &case, "below_var"), TOL);
         let mut o = vec![0; v.len()];
         let m = kaplan_meier_mean(&v, &d, c, &mut o).unwrap();
         close(m.mean, field(&rs, &case, "mean"), TOL);
         close(m.variance, field(&rs, &case, "mean_var"), TOL);
-        assert_eq!(m.restricted, field(&rs, &case, "restricted") == 1.0, "{case}");
+        assert_eq!(
+            m.restricted,
+            field(&rs, &case, "restricted") == 1.0,
+            "{case}"
+        );
         if d.iter().all(|&f| f) {
             // No limits: a mean of the data, the variance of the mean sum (x - mean)^2 / n^2.
             close(m.mean, field(&rs, &case, "plain_mean"), TOL);
@@ -115,12 +126,30 @@ fn kaplan_meier_matches_the_reference_rows() {
 fn kaplan_meier_at_and_quantile() {
     let (v, d) = data("1:1,2:1,2:0,3:1,4:0");
     let k = run_km(&v, &d, Censoring::Right);
-    assert_eq!(kaplan_meier_at(0.5, &k.values, &k.cdf, k.below).unwrap(), 0.0);
-    assert_eq!(kaplan_meier_at(1.0, &k.values, &k.cdf, k.below).unwrap(), k.cdf[0]);
-    assert_eq!(kaplan_meier_at(2.9, &k.values, &k.cdf, k.below).unwrap(), k.cdf[1]);
-    assert_eq!(kaplan_meier_at(99.0, &k.values, &k.cdf, k.below).unwrap(), k.cdf[2]);
-    assert_eq!(kaplan_meier_quantile(0.15, &k.values, &k.cdf, k.below).unwrap(), 1.0);
-    assert_eq!(kaplan_meier_quantile(0.5, &k.values, &k.cdf, k.below).unwrap(), 3.0);
+    assert_eq!(
+        kaplan_meier_at(0.5, &k.values, &k.cdf, k.below).unwrap(),
+        0.0
+    );
+    assert_eq!(
+        kaplan_meier_at(1.0, &k.values, &k.cdf, k.below).unwrap(),
+        k.cdf[0]
+    );
+    assert_eq!(
+        kaplan_meier_at(2.9, &k.values, &k.cdf, k.below).unwrap(),
+        k.cdf[1]
+    );
+    assert_eq!(
+        kaplan_meier_at(99.0, &k.values, &k.cdf, k.below).unwrap(),
+        k.cdf[2]
+    );
+    assert_eq!(
+        kaplan_meier_quantile(0.15, &k.values, &k.cdf, k.below).unwrap(),
+        1.0
+    );
+    assert_eq!(
+        kaplan_meier_quantile(0.5, &k.values, &k.cdf, k.below).unwrap(),
+        3.0
+    );
     // F stops at 0.7: the quantile lies among the lower limits.
     assert!(matches!(
         kaplan_meier_quantile(0.9, &k.values, &k.cdf, k.below),
@@ -134,7 +163,10 @@ fn kaplan_meier_at_and_quantile() {
         kaplan_meier_quantile(k.below, &k.values, &k.cdf, k.below),
         Err(Error::NoValue { .. })
     ));
-    assert_eq!(kaplan_meier_at(k.values[0] - 1.0, &k.values, &k.cdf, k.below).unwrap(), k.below);
+    assert_eq!(
+        kaplan_meier_at(k.values[0] - 1.0, &k.values, &k.cdf, k.below).unwrap(),
+        k.below
+    );
 }
 
 #[test]
@@ -164,7 +196,11 @@ fn reflection_and_shift() {
     for j in 0..right.steps {
         let jl = right.steps - 1 - j;
         close(left.values[jl], -right.values[j], 0.0);
-        let before = if j == 0 { right.below } else { right.cdf[j - 1] };
+        let before = if j == 0 {
+            right.below
+        } else {
+            right.cdf[j - 1]
+        };
         close(left.cdf[jl], 1.0 - before, TOL);
     }
     let (mut o1, mut o2) = (vec![0; 10], vec![0; 10]);
@@ -203,7 +239,11 @@ fn intervals_match_the_reference_and_stay_inside() {
 }
 
 fn weight(s: &str) -> CensoredWeight {
-    if s.ends_with("gehan") { CensoredWeight::Gehan } else { CensoredWeight::Logrank }
+    if s.ends_with("gehan") {
+        CensoredWeight::Gehan
+    } else {
+        CensoredWeight::Logrank
+    }
 }
 
 #[test]
@@ -214,11 +254,25 @@ fn logrank_matches_the_reference_rows() {
         let (y, yd) = data(&r[4]);
         let mut o = vec![0; x.len() + y.len()];
         let name = |f: &str| {
-            rs.iter().find(|q| q[1] == r[1] && q[2] == r[2] && q[5] == f).unwrap()[6]
+            rs.iter()
+                .find(|q| q[1] == r[1] && q[2] == r[2] && q[5] == f)
+                .unwrap()[6]
                 .parse::<f64>()
                 .unwrap()
         };
-        let run = |a| logrank_test(&x, &xd, &y, &yd, cens(&r[2]), weight(&r[2]), a, &mut vec![0; o.len()]).unwrap();
+        let run = |a| {
+            logrank_test(
+                &x,
+                &xd,
+                &y,
+                &yd,
+                cens(&r[2]),
+                weight(&r[2]),
+                a,
+                &mut vec![0; o.len()],
+            )
+            .unwrap()
+        };
         let t = run(Alternative::TwoSided);
         close(t.score, name("score"), TOL);
         close(t.variance, name("variance"), TOL);
@@ -227,16 +281,52 @@ fn logrank_matches_the_reference_rows() {
         close(run(Alternative::Less).p_value, name("p_less"), 1e-12);
         close(run(Alternative::Greater).p_value, name("p_greater"), 1e-12);
         // Exchange of the samples: the sign of the score and statistic changes, V stays.
-        let e = logrank_test(&y, &yd, &x, &xd, cens(&r[2]), weight(&r[2]), Alternative::TwoSided, &mut o)
-            .unwrap();
+        let e = logrank_test(
+            &y,
+            &yd,
+            &x,
+            &xd,
+            cens(&r[2]),
+            weight(&r[2]),
+            Alternative::TwoSided,
+            &mut o,
+        )
+        .unwrap();
         close(e.score, -t.score, TOL);
         close(e.statistic, -t.statistic, TOL);
         close(e.variance, t.variance, TOL);
         // Reflection: the other kind of limits, the opposite alternative, the same p-value.
-        let (nx, ny): (Vec<f64>, Vec<f64>) = (x.iter().map(|v| -v).collect(), y.iter().map(|v| -v).collect());
-        let other = if cens(&r[2]) == Censoring::Right { Censoring::Left } else { Censoring::Right };
-        let g = logrank_test(&nx, &xd, &ny, &yd, other, weight(&r[2]), Alternative::Greater, &mut o).unwrap();
-        let l = logrank_test(&x, &xd, &y, &yd, cens(&r[2]), weight(&r[2]), Alternative::Less, &mut o).unwrap();
+        let (nx, ny): (Vec<f64>, Vec<f64>) = (
+            x.iter().map(|v| -v).collect(),
+            y.iter().map(|v| -v).collect(),
+        );
+        let other = if cens(&r[2]) == Censoring::Right {
+            Censoring::Left
+        } else {
+            Censoring::Right
+        };
+        let g = logrank_test(
+            &nx,
+            &xd,
+            &ny,
+            &yd,
+            other,
+            weight(&r[2]),
+            Alternative::Greater,
+            &mut o,
+        )
+        .unwrap();
+        let l = logrank_test(
+            &x,
+            &xd,
+            &y,
+            &yd,
+            cens(&r[2]),
+            weight(&r[2]),
+            Alternative::Less,
+            &mut o,
+        )
+        .unwrap();
         close(g.p_value, l.p_value, 1e-12);
     }
 }
@@ -246,21 +336,53 @@ fn gehan_without_limits_is_mann_whitney() {
     let x = [1.0_f64, 4.0, 6.5, 9.0, 3.5];
     let y = [2.0_f64, 5.0, 7.0, 8.0, 10.0, 11.0, 12.0];
     let mut o = [0; 12];
-    let r = logrank_test(&x, &[true; 5], &y, &[true; 7], Censoring::Right, CensoredWeight::Gehan,
-        Alternative::TwoSided, &mut o).unwrap();
-    let u = mann_whitney(&x, &y, Alternative::TwoSided, Method::Asymptotic, false, &mut [0.0; 12])
-        .unwrap()
-        .statistic;
+    let r = logrank_test(
+        &x,
+        &[true; 5],
+        &y,
+        &[true; 7],
+        Censoring::Right,
+        CensoredWeight::Gehan,
+        Alternative::TwoSided,
+        &mut o,
+    )
+    .unwrap();
+    let u = mann_whitney(
+        &x,
+        &y,
+        Alternative::TwoSided,
+        Method::Asymptotic,
+        false,
+        &mut [0.0; 12],
+    )
+    .unwrap()
+    .statistic;
     // U counts the pairs with x above y: the score is m n - 2 U (x smaller gives a positive score).
     close(r.score, 35.0 - 2.0 * u, TOL);
     // Ties count 1/2 in U.
     let xt = [1.0_f64, 2.0, 2.0, 5.0];
     let yt = [2.0_f64, 3.0, 5.0];
-    let r = logrank_test(&xt, &[true; 4], &yt, &[true; 3], Censoring::Right, CensoredWeight::Gehan,
-        Alternative::TwoSided, &mut [0; 7]).unwrap();
-    let u = mann_whitney(&xt, &yt, Alternative::TwoSided, Method::Asymptotic, false, &mut [0.0; 7])
-        .unwrap()
-        .statistic;
+    let r = logrank_test(
+        &xt,
+        &[true; 4],
+        &yt,
+        &[true; 3],
+        Censoring::Right,
+        CensoredWeight::Gehan,
+        Alternative::TwoSided,
+        &mut [0; 7],
+    )
+    .unwrap();
+    let u = mann_whitney(
+        &xt,
+        &yt,
+        Alternative::TwoSided,
+        Method::Asymptotic,
+        false,
+        &mut [0.0; 7],
+    )
+    .unwrap()
+    .statistic;
     close(r.score, 12.0 - 2.0 * u, TOL);
 }
 
@@ -283,16 +405,36 @@ fn generalized_kendall_matches_the_enumeration() {
         close(run(Alternative::Greater).p_value, name("p_greater"), 1e-12);
         assert_eq!(name("perm_mean"), 0.0, "the mean over all pairings is 0");
         // Exchange of x and y changes nothing.
-        let e = generalized_kendall(&y, &yd, cens(yc), &x, &xd, cens(xc), Alternative::TwoSided).unwrap();
+        let e = generalized_kendall(&y, &yd, cens(yc), &x, &xd, cens(xc), Alternative::TwoSided)
+            .unwrap();
         close(e.score, t.score, 0.0);
         close(e.variance, t.variance, TOL);
         close(e.tau, t.tau, TOL);
         // Reflection of both variables keeps S; of one variable changes its sign.
-        let flip = |c: &str| if cens(c) == Censoring::Right { Censoring::Left } else { Censoring::Right };
-        let (nx, ny): (Vec<f64>, Vec<f64>) = (x.iter().map(|v| -v).collect(), y.iter().map(|v| -v).collect());
-        let both = generalized_kendall(&nx, &xd, flip(xc), &ny, &yd, flip(yc), Alternative::TwoSided).unwrap();
+        let flip = |c: &str| {
+            if cens(c) == Censoring::Right {
+                Censoring::Left
+            } else {
+                Censoring::Right
+            }
+        };
+        let (nx, ny): (Vec<f64>, Vec<f64>) = (
+            x.iter().map(|v| -v).collect(),
+            y.iter().map(|v| -v).collect(),
+        );
+        let both = generalized_kendall(
+            &nx,
+            &xd,
+            flip(xc),
+            &ny,
+            &yd,
+            flip(yc),
+            Alternative::TwoSided,
+        )
+        .unwrap();
         close(both.score, t.score, 0.0);
-        let one = generalized_kendall(&nx, &xd, flip(xc), &y, &yd, cens(yc), Alternative::TwoSided).unwrap();
+        let one = generalized_kendall(&nx, &xd, flip(xc), &y, &yd, cens(yc), Alternative::TwoSided)
+            .unwrap();
         close(one.score, -t.score, 0.0);
     }
 }
@@ -301,8 +443,16 @@ fn generalized_kendall_matches_the_enumeration() {
 fn generalized_kendall_without_limits_is_tau_b() {
     let x = [1.0_f64, 2.0, 2.0, 3.0, 4.0, 4.0, 7.0];
     let y = [3.0_f64, 1.0, 4.0, 4.0, 2.0, 6.0, 5.0];
-    let r = generalized_kendall(&x, &[true; 7], Censoring::Right, &y, &[true; 7], Censoring::Left,
-        Alternative::TwoSided).unwrap();
+    let r = generalized_kendall(
+        &x,
+        &[true; 7],
+        Censoring::Right,
+        &y,
+        &[true; 7],
+        Censoring::Left,
+        Alternative::TwoSided,
+    )
+    .unwrap();
     close(r.tau, kendall_tau_b(&x, &y).unwrap(), TOL);
 }
 
@@ -318,23 +468,50 @@ fn invalid_inputs_name_the_argument() {
     let (v, d) = ([1.0_f64, 2.0, 3.0], [true, false, true]);
     let (mut o, mut a, mut b, mut c) = ([0; 3], [0.0; 3], [0.0; 3], [0.0; 3]);
     let r = Censoring::Right;
-    invalid(kaplan_meier(&[], &[], r, &mut o, &mut a, &mut b, &mut c), "values");
-    invalid(kaplan_meier(&[1.0, f64::NAN, 2.0], &d, r, &mut o, &mut a, &mut b, &mut c), "values");
-    invalid(kaplan_meier(&v, &d[..2], r, &mut o, &mut a, &mut b, &mut c), "detected");
-    invalid(kaplan_meier(&v, &d, r, &mut o[..2], &mut a, &mut b, &mut c), "order");
-    invalid(kaplan_meier(&v, &d, r, &mut o, &mut a[..1], &mut b, &mut c), "out_values");
-    invalid(kaplan_meier(&v, &d, r, &mut o, &mut a, &mut b[..1], &mut c), "out_cdf");
-    invalid(kaplan_meier(&v, &d, r, &mut o, &mut a, &mut b, &mut c[..1]), "out_variance");
+    invalid(
+        kaplan_meier(&[], &[], r, &mut o, &mut a, &mut b, &mut c),
+        "values",
+    );
+    invalid(
+        kaplan_meier(&[1.0, f64::NAN, 2.0], &d, r, &mut o, &mut a, &mut b, &mut c),
+        "values",
+    );
+    invalid(
+        kaplan_meier(&v, &d[..2], r, &mut o, &mut a, &mut b, &mut c),
+        "detected",
+    );
+    invalid(
+        kaplan_meier(&v, &d, r, &mut o[..2], &mut a, &mut b, &mut c),
+        "order",
+    );
+    invalid(
+        kaplan_meier(&v, &d, r, &mut o, &mut a[..1], &mut b, &mut c),
+        "out_values",
+    );
+    invalid(
+        kaplan_meier(&v, &d, r, &mut o, &mut a, &mut b[..1], &mut c),
+        "out_cdf",
+    );
+    invalid(
+        kaplan_meier(&v, &d, r, &mut o, &mut a, &mut b, &mut c[..1]),
+        "out_variance",
+    );
     assert!(matches!(
         kaplan_meier(&v, &[false; 3], r, &mut o, &mut a, &mut b, &mut c),
         Err(Error::NoValue { .. })
     ));
-    assert!(matches!(kaplan_meier_mean(&v, &[false; 3], r, &mut o), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        kaplan_meier_mean(&v, &[false; 3], r, &mut o),
+        Err(Error::NoValue { .. })
+    ));
     invalid(kaplan_meier_mean(&v, &d, r, &mut o[..1]), "order");
     invalid(kaplan_meier_at(f64::NAN, &[1.0], &[0.5], 0.0), "t");
     invalid(kaplan_meier_at(1.0, &[], &[], 0.0), "steps_values");
     invalid(kaplan_meier_at(1.0, &[1.0], &[0.5, 0.6], 0.0), "steps_cdf");
-    invalid(kaplan_meier_at(1.0, &[1.0], &[0.5], f64::NAN), "below_first");
+    invalid(
+        kaplan_meier_at(1.0, &[1.0], &[0.5], f64::NAN),
+        "below_first",
+    );
     for p in [0.0, 1.0, -0.5, f64::NAN] {
         invalid(kaplan_meier_quantile(p, &[1.0], &[0.5], 0.0), "p");
     }
@@ -342,28 +519,53 @@ fn invalid_inputs_name_the_argument() {
     invalid(kaplan_meier_interval(0.5, -0.1, r, 0.9), "variance");
     invalid(kaplan_meier_interval(0.5, 0.1, r, 1.0), "level");
     invalid(kaplan_meier_interval(0.5, 0.1, r, 0.0), "level");
-    assert!(matches!(kaplan_meier_interval(0.0, 0.1, r, 0.9), Err(Error::NoValue { .. })));
-    assert!(matches!(kaplan_meier_interval(1.0, 0.1, r, 0.9), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        kaplan_meier_interval(0.0, 0.1, r, 0.9),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        kaplan_meier_interval(1.0, 0.1, r, 0.9),
+        Err(Error::NoValue { .. })
+    ));
     let w = CensoredWeight::Logrank;
     let t = Alternative::TwoSided;
     let y = [4.0_f64, 5.0];
     let mut o5 = [0; 5];
-    invalid(logrank_test(&[], &[], &y, &[true; 2], r, w, t, &mut o5), "x");
-    invalid(logrank_test(&v, &d[..1], &y, &[true; 2], r, w, t, &mut o5), "x_detected");
+    invalid(
+        logrank_test(&[], &[], &y, &[true; 2], r, w, t, &mut o5),
+        "x",
+    );
+    invalid(
+        logrank_test(&v, &d[..1], &y, &[true; 2], r, w, t, &mut o5),
+        "x_detected",
+    );
     invalid(logrank_test(&v, &d, &[], &[], r, w, t, &mut o5), "y");
-    invalid(logrank_test(&v, &d, &y, &[true], r, w, t, &mut o5), "y_detected");
-    invalid(logrank_test(&v, &d, &y, &[true; 2], r, w, t, &mut o5[..4]), "order");
+    invalid(
+        logrank_test(&v, &d, &y, &[true], r, w, t, &mut o5),
+        "y_detected",
+    );
+    invalid(
+        logrank_test(&v, &d, &y, &[true; 2], r, w, t, &mut o5[..4]),
+        "order",
+    );
     assert!(matches!(
         logrank_test(&v, &[false; 3], &y, &[false; 2], r, w, t, &mut o5),
         Err(Error::NoValue { .. })
     ));
-    let k = |x: &[f64], xd: &[bool], y: &[f64], yd: &[bool]| generalized_kendall(x, xd, r, y, yd, r, t);
+    let k =
+        |x: &[f64], xd: &[bool], y: &[f64], yd: &[bool]| generalized_kendall(x, xd, r, y, yd, r, t);
     invalid(k(&v[..2], &d[..2], &v[..2], &d[..2]), "x");
     invalid(k(&v, &d[..2], &v, &d), "x_detected");
     invalid(k(&v, &d, &v[..2], &d[..2]), "y");
     invalid(k(&v, &d, &[1.0, 2.0, f64::INFINITY], &d), "y");
     invalid(k(&v, &d, &v, &d[..2]), "y_detected");
     // Limits only, or a constant variable: no value.
-    assert!(matches!(k(&v, &[false; 3], &v, &d), Err(Error::NoValue { .. })));
-    assert!(matches!(k(&v, &d, &[2.0; 3], &d), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        k(&v, &[false; 3], &v, &d),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        k(&v, &d, &[2.0; 3], &d),
+        Err(Error::NoValue { .. })
+    ));
 }
