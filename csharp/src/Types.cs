@@ -274,4 +274,15 @@ public static partial class Stats
     /// <summary>The version of the C library.</summary>
     /// <returns>The version text.</returns>
     public static string Version() => Marshal.PtrToStringUTF8(Native.Version()) ?? string.Empty;
+
+    /// <summary>The length of the work buffer of a polynomial or multiple fit.</summary>
+    /// <param name="n">The number of points.</param>
+    /// <param name="p">The number of columns.</param>
+    /// <returns>The length in values.</returns>
+    public static nuint FitWorkLen(nuint n, nuint p) => Native.FitWorkLen(n, p);
+
+    /// <summary>The length of the work buffer of a Theil-Sen fit.</summary>
+    /// <param name="n">The number of points.</param>
+    /// <returns>The length in values.</returns>
+    public static nuint TheilSenWorkLen(nuint n) => Native.TheilSenWorkLen(n);
 }

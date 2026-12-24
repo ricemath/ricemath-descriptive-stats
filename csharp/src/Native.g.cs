@@ -509,4 +509,12 @@ internal static partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_stats_version")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial nint Version();
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_fit_work_len")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial nuint FitWorkLen(nuint n, nuint p);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_theil_sen_work_len")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial nuint TheilSenWorkLen(nuint n);
 }

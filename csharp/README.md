@@ -1135,6 +1135,8 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |
 | `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |
 | `rm_stats_version` | `Stats.Version()` |
+| `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |
+| `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |
 
 ## Release notes
 
