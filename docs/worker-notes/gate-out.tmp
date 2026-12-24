@@ -2006,4 +2006,144 @@ tests/test_bdd_pyo3_api.py::test_buffer_protocol_inputs_and_edge_cases
 📦 Including files matching "pyrmathstats/__init__.pyi"
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathstats-0.1.2-cp311-abi3-linux_x86_64.whl
 wheel: target/wheels/pyrmathstats-0.1.2-cp311-abi3-linux_x86_64.whl is an abi3 platform wheel
-.
+...............                                                          [100%]
+15 passed in 3.22s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Stats/Error.pm syntax OK
+perl/lib/Math/RiceMath/Stats/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Stats/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Stats/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Stats.pm syntax OK
+perl/lib/Math/RiceMath/Stats.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-examples.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Stats/Error.pm source OK
+perl/lib/Math/RiceMath/Stats/FFI.pm source OK
+perl/lib/Math/RiceMath/Stats.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-examples.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+fresh_points.tsv: 351 f64 rows replayed
+perl/t/00-dist.t ...... ok
+perl/t/01-smoke.t ..... ok
+perl/t/02-part2.t ..... ok
+perl/t/03-part3.t ..... ok
+perl/t/10-replay.t .... ok
+perl/t/20-docs.t ...... ok
+perl/t/21-dist.t ...... ok
+perl/t/22-examples.t .. ok
+perl/t/22-pod.t ....... ok
+All tests successful.
+Files=9, Tests=16452,  9 wallclock secs ( 1.51 usr  0.11 sys +  8.27 cusr  1.04 csys = 10.93 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball smoke test
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Stats
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Stats-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Stats-v0.1.2', 'best');"
+mkdir Math-RiceMath-Stats-v0.1.2
+mkdir Math-RiceMath-Stats-v0.1.2/t
+mkdir Math-RiceMath-Stats-v0.1.2/lib
+mkdir Math-RiceMath-Stats-v0.1.2/lib/Math
+mkdir Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath/Stats
+mkdir Math-RiceMath-Stats-v0.1.2/examples
+mkdir Math-RiceMath-Stats-v0.1.2/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Stats-v0.1.2.tar Math-RiceMath-Stats-v0.1.2
+Math-RiceMath-Stats-v0.1.2/
+Math-RiceMath-Stats-v0.1.2/META.json
+Math-RiceMath-Stats-v0.1.2/META.yml
+Math-RiceMath-Stats-v0.1.2/.perltidyrc
+Math-RiceMath-Stats-v0.1.2/LICENSE
+Math-RiceMath-Stats-v0.1.2/Changes
+Math-RiceMath-Stats-v0.1.2/MANIFEST
+Math-RiceMath-Stats-v0.1.2/README.md
+Math-RiceMath-Stats-v0.1.2/examples/
+Math-RiceMath-Stats-v0.1.2/examples/example.pl
+Math-RiceMath-Stats-v0.1.2/.perlcriticrc
+Math-RiceMath-Stats-v0.1.2/Makefile.PL
+Math-RiceMath-Stats-v0.1.2/lib/
+Math-RiceMath-Stats-v0.1.2/lib/Math/
+Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath/Stats.pm
+Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath/Stats/
+Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath/Stats/Error.pm
+Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath/Stats/FFI.pm
+Math-RiceMath-Stats-v0.1.2/t/
+Math-RiceMath-Stats-v0.1.2/t/03-part3.t
+Math-RiceMath-Stats-v0.1.2/t/10-replay.t
+Math-RiceMath-Stats-v0.1.2/t/lib/
+Math-RiceMath-Stats-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-Stats-v0.1.2/t/22-examples.t
+Math-RiceMath-Stats-v0.1.2/t/02-part2.t
+Math-RiceMath-Stats-v0.1.2/t/00-dist.t
+Math-RiceMath-Stats-v0.1.2/t/01-smoke.t
+Math-RiceMath-Stats-v0.1.2/t/22-pod.t
+Math-RiceMath-Stats-v0.1.2/t/20-docs.t
+Math-RiceMath-Stats-v0.1.2/t/21-dist.t
+rm -rf Math-RiceMath-Stats-v0.1.2
+gzip --best Math-RiceMath-Stats-v0.1.2.tar
+Created Math-RiceMath-Stats-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Stats
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Stats.pm blib/lib/Math/RiceMath/Stats.pm
+cp lib/Math/RiceMath/Stats/FFI.pm blib/lib/Math/RiceMath/Stats/FFI.pm
+cp lib/Math/RiceMath/Stats/Error.pm blib/lib/Math/RiceMath/Stats/Error.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ...... ok
+t/01-smoke.t ..... ok
+t/02-part2.t ..... skipped: repository replay results required
+t/03-part3.t ..... skipped: repository replay results required
+t/10-replay.t .... skipped: repository replay results required
+t/20-docs.t ...... skipped: repository checkout required
+t/21-dist.t ...... skipped: repository checkout required
+t/22-examples.t .. skipped: repository checkout required
+t/22-pod.t ....... ok
+All tests successful.
+Files=9, Tests=135,  2 wallclock secs ( 0.06 usr  0.02 sys +  1.69 cusr  0.23 csys =  2.00 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 37 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 37 file(s) excluded from analysis
