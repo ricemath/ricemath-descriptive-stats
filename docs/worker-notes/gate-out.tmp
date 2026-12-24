@@ -1970,3 +1970,20 @@ All checks passed!
    Compiling syn v3.0.10
    Compiling heck v0.5.0
    Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-descriptive-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathstats-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 27.88s
+
+== Python: package tests under pytest (ctypes over the C library)
+fresh_points.tsv: 351 f64 rows replayed
+..................
+fresh_points.tsv: 354 f64 rows replayed with identical Rust bits
+
+values.tsv: 3077 rows replayed through Python within their bounds
+.
+values_f32.tsv: 3066 rows replayed through Python within their bounds
+..................................................... [ 49%]
+.......................................ss......................
