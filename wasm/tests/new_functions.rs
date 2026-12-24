@@ -104,11 +104,18 @@ fn histogram_rows_match_the_oracle() {
         let want = list(&f[3]);
         assert_eq!(got.len(), want.len(), "{} length", f[0]);
         for (g, w) in got.iter().zip(&want) {
-            assert!((g - w).abs() <= 1e-12 * w.abs().max(1.0), "{}: {g} vs {w}", f[0]);
+            assert!(
+                (g - w).abs() <= 1e-12 * w.abs().max(1.0),
+                "{}: {g} vs {w}",
+                f[0]
+            );
         }
         seen[at] += 1;
     }
-    assert!(seen.iter().all(|n| *n > 0), "every function has rows: {seen:?}");
+    assert!(
+        seen.iter().all(|n| *n > 0),
+        "every function has rows: {seen:?}"
+    );
 }
 
 fn regression_args(f: &[String]) -> Vec<f64> {
@@ -164,7 +171,10 @@ fn regression_rows_match_the_oracle() {
         }
         seen[at] += 1;
     }
-    assert!(seen.iter().all(|n| *n > 0), "every function has rows: {seen:?}");
+    assert!(
+        seen.iter().all(|n| *n > 0),
+        "every function has rows: {seen:?}"
+    );
     assert!(failures >= 10, "invalid rows are replayed: {failures}");
 }
 
@@ -172,13 +182,37 @@ fn regression_rows_match_the_oracle() {
 fn invalid_inputs_report_the_field() {
     for (name, args, field) in [
         ("histogram_counts", vec![1.0, f64::NAN, 0.0, 1.0], "data"),
-        ("histogram_equal_counts", vec![1.0, 2.0, 0.0, 1.0, 0.0], "bins"),
-        ("histogram_weighted", vec![2.0, 1.0, 2.0, 1.0, -1.0, 0.0, 3.0], "weights"),
+        (
+            "histogram_equal_counts",
+            vec![1.0, 2.0, 0.0, 1.0, 0.0],
+            "bins",
+        ),
+        (
+            "histogram_weighted",
+            vec![2.0, 1.0, 2.0, 1.0, -1.0, 0.0, 3.0],
+            "weights",
+        ),
         ("linear_fit", vec![2.0, 1.0, 1.0, 1.0, 2.0], "x"),
-        ("linear_band", vec![3.0, 1.0, 2.0, 3.0, 1.0, 2.0, 4.0, 2.0, 1.5], "level"),
-        ("poly_fit", vec![3.0, 0.0, 1.0, 2.0, 1.0, 2.0, 3.0, 5.0, 0.0], "x"),
-        ("multi_fit", vec![2.0, 1.0, 2.0, 1.0, 2.0, 3.0, 4.0, 5.0, 2.0], "design"),
-        ("theil_sen", vec![3.0, 0.0, 1.0, 2.0, 1.0, 2.0, 3.0, 1.0], "level"),
+        (
+            "linear_band",
+            vec![3.0, 1.0, 2.0, 3.0, 1.0, 2.0, 4.0, 2.0, 1.5],
+            "level",
+        ),
+        (
+            "poly_fit",
+            vec![3.0, 0.0, 1.0, 2.0, 1.0, 2.0, 3.0, 5.0, 0.0],
+            "x",
+        ),
+        (
+            "multi_fit",
+            vec![2.0, 1.0, 2.0, 1.0, 2.0, 3.0, 4.0, 5.0, 2.0],
+            "design",
+        ),
+        (
+            "theil_sen",
+            vec![3.0, 0.0, 1.0, 2.0, 1.0, 2.0, 3.0, 1.0],
+            "level",
+        ),
     ] {
         let mut out = vec![99.0];
         let Err(Fault::Core(e)) = call::<f64>(number(name), &args, &mut out) else {
