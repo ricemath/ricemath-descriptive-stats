@@ -41,6 +41,7 @@ func qrOut[T Float](s FitSummary[T], c, se []T) map[string]float64 {
 	return o
 }
 
+//nolint:funlen // one case for each function of the replay table
 func regressionRun[T Float](t *testing.T, fn string, x, y []T, aux string) (map[string]float64, error) {
 	t.Helper()
 	parts := strings.FieldsFunc(aux, func(r rune) bool { return r == ',' || r == '|' })
@@ -164,7 +165,7 @@ func closeTo(t *testing.T, got []float64, want string, rel float64, what string)
 	if len(got) != len(w) {
 		t.Fatalf("%s: %d values, want %d", what, len(got), len(w))
 	}
-	for i := range w {
+	for i := 0; i < len(w) && i < len(got); i++ {
 		if !(math.Abs(got[i]-w[i]) <= rel*math.Max(math.Abs(w[i]), 1)) {
 			t.Errorf("%s[%d]: got %v want %v", what, i, got[i], w[i])
 		}
@@ -188,6 +189,7 @@ func to64[T Float](v []T) []float64 {
 	return o
 }
 
+//nolint:funlen // one loop for each function of the replay table
 func histogramReplay[T Float](t *testing.T, rel float64) {
 	one := func(a, k string) T { return parseList[T](kv(a, k))[0] }
 	for _, r := range rowsOf(t, "histogram.tsv", "histogram_counts") {

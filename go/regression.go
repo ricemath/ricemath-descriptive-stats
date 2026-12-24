@@ -216,7 +216,7 @@ func moments[T Float](x, y, w []T) (regMoments[T], error) {
 		}
 	}
 	total := tw.value()
-	if !(total > 0 && isFinite(total)) {
+	if !above(total, 0) || !isFinite(total) {
 		return regMoments[T]{}, invalid("weights", "must have a positive finite sum")
 	}
 	xbar, ybar := weightedMeanOf(x, w, total), weightedMeanOf(y, w, total)
@@ -246,7 +246,7 @@ func lineCore[T Float](x, y, w []T) (regLine[T], error) {
 	if m.nz < 3 {
 		return zero, invalid("x", "needs at least 3 points with positive weight")
 	}
-	if !(m.sxx > 0) {
+	if !above(m.sxx, 0) {
 		return zero, invalid("x", "all x are equal")
 	}
 	slope, err := finiteValue(m.sxy / m.sxx)
@@ -258,7 +258,7 @@ func lineCore[T Float](x, y, w []T) (regLine[T], error) {
 		r := (y[i] - m.ybar) - slope*(a-m.xbar)
 		ssr.add(wt(w, i) * r * r)
 	}
-	if !(m.syy > 0) {
+	if !above(m.syy, 0) {
 		return zero, noValue("y is constant: r_squared is not defined")
 	}
 	df := m.nz - 2
@@ -323,10 +323,10 @@ func LinearFitOrigin[T Float](x, y []T) (OriginFit[T], error) {
 		syyS.add(y[i] * y[i])
 	}
 	sxx, sxy, syy := sxxS.value(), sxyS.value(), syyS.value()
-	if !(sxx > 0) {
+	if !above(sxx, 0) {
 		return zero, invalid("x", "all x are zero")
 	}
-	if !(syy > 0) {
+	if !above(syy, 0) {
 		return zero, noValue("every y is zero: r_squared is not defined")
 	}
 	slope, err := finiteValue(sxy / sxx)
@@ -415,7 +415,7 @@ func norm2[T Float](v []T) T {
 	for _, e := range v {
 		m = fmax(m, abs(e))
 	}
-	if !(m > 0) {
+	if !above(m, 0) {
 		return 0
 	}
 	var s sum[T]
@@ -452,7 +452,7 @@ func factor[T Float](q qrParts[T], n, p int) error {
 		colk := q.a[k*n+k : (k+1)*n]
 		akk := colk[0]
 		norm := norm2(colk)
-		if !(norm > tol*q.cn[k]) {
+		if !above(norm, tol*q.cn[k]) {
 			return noValue("the design matrix is rank deficient")
 		}
 		s := T(1)
@@ -535,7 +535,7 @@ func qrSolve[T Float](q qrParts[T], n, p int, coef, se []T) (FitSummary[T], erro
 	for i := range p {
 		se[i] = sd * sqrt(se[i])
 	}
-	if !(sst > 0) {
+	if !above(sst, 0) {
 		return zero, noValue("y is constant: r_squared is not defined")
 	}
 	for _, v := range append(slices.Clone(coef[:p]), se[:p]...) {
@@ -687,3 +687,6 @@ func TheilSen[T Float](x, y []T, level T, work []T) (TheilSenFit[T], error) {
 	}
 	return TheilSenFit[T]{slope, icpt, lower, upper}, nil
 }
+
+// above reports a > b; it is false when either is NaN.
+func above[T Float](a, b T) bool { return a > b }

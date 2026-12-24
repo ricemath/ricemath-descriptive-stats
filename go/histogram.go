@@ -20,7 +20,7 @@ func checkEdges[T Float](edges []T) (int, error) {
 		return 0, err
 	}
 	for i := 1; i < len(edges); i++ {
-		if !(edges[i-1] < edges[i]) {
+		if !above(edges[i], edges[i-1]) {
 			return 0, invalid("edges", "must increase strictly")
 		}
 	}
@@ -349,7 +349,7 @@ func checkKDE[T Float](data []T, bandwidth, at T) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
-	if !(isFinite(bandwidth) && bandwidth > 0) {
+	if !isFinite(bandwidth) || !above(bandwidth, 0) {
 		return 0, invalid("bandwidth", "must be finite and above 0")
 	}
 	if !isFinite(at) {
