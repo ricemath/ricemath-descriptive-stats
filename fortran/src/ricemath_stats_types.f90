@@ -125,4 +125,5 @@ module ricemath_stats_types
     real(c_float) :: intercept = 0
     real(c_float) :: slope_lower = 0
     real(c_float) :: slope_upper = 0
-  end type rm_theil_sen_f32end module ricemath_stats_types
+  end type rm_theil_sen_f32
+end module ricemath_stats_types
