@@ -198,7 +198,7 @@ contains
     type(text_t), allocatable :: f(:)
     real(c_double), allocatable :: data(:), edges(:), weights(:), want(:), dens(:), sums(:), got(:)
     integer(c_size_t), allocatable :: counts(:)
-    integer(c_size_t) :: inside(1), bins
+    integer(c_size_t) :: inside, bins
     real(c_double) :: res, lo, hi
     integer :: u, ios, nb
     integer(c_int32_t) :: st
@@ -223,7 +223,7 @@ contains
         allocate (counts(nb), dens(nb))
         call rm_histogram_counts(data, edges, counts, inside, st)
         call check_status(st, f(1)%s)
-        call check_close([real(counts, c_double), real(inside(1), c_double)], want, 0.0_c_double, f(1)%s)
+        call check_close([real(counts, c_double), real(inside, c_double)], want, 0.0_c_double, f(1)%s)
         deallocate (counts, dens)
       case ('histogram_density')
         nb = size(edges) - 1
@@ -240,7 +240,7 @@ contains
         if (f(1)%s == 'histogram_equal_counts') then
           call rm_histogram_equal_counts(data, lo, hi, bins, counts, inside, st)
           call check_status(st, f(1)%s)
-          call check_close([real(counts, c_double), real(inside(1), c_double)], want, 0.0_c_double, f(1)%s)
+          call check_close([real(counts, c_double), real(inside, c_double)], want, 0.0_c_double, f(1)%s)
         else
           call rm_histogram_equal_density(data, lo, hi, bins, counts, dens, st)
           call check_status(st, f(1)%s)
@@ -411,7 +411,7 @@ contains
   subroutine rejected_inputs()
     real(c_double) :: a(3), res, out(3)
     real(c_double) :: e(3), w(2)
-    integer(c_size_t) :: counts(2), inside(1)
+    integer(c_size_t) :: counts(2), inside
     integer(c_int32_t) :: st
     type(rm_error_detail) :: detail
     type(rm_line_fit) :: lf

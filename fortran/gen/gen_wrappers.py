@@ -49,8 +49,11 @@ def split(args: str) -> list[tuple[str, str]]:
     return pairs
 
 
-def raw_decl(ctype: str, name: str) -> str:
+def raw_decl(ctype: str, name: str, scalar: bool = False) -> str:
     """Return the declaration of one argument of the bind(c) interface."""
+    if scalar and ctype in ("double*", "float*", "size_t*"):
+        base = {"double*": "real(c_double)", "float*": "real(c_float)", "size_t*": "integer(c_size_t)"}
+        return f"{base[ctype]}, intent(inout) :: {name}"
     if ctype in RAW:
         return RAW[ctype].format(n=name)
     return f"type({RESULT_TYPES[ctype]}), intent(out) :: {name}"
@@ -95,7 +98,8 @@ def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
             call.append(n)
         else:
             args.append(n)
-            decls.append(raw_decl(t, n).replace(", value", ", intent(in)"))
+            scalar = n == "inside" and "inside_len" not in [m for _, m in params]
+            decls.append(raw_decl(t, n, scalar).replace(", value", ", intent(in)"))
             call.append(n)
         i += 1
     lines = [f"  subroutine {name}({', '.join([*args, 'status', 'detail'])})"]
@@ -137,7 +141,11 @@ def main() -> None:
                 "      import",
             )
         )
-        out += ["      " + raw_decl(t, n) for t, n in params]
+        names = [n for _, n in params]
+        out += [
+            "      " + raw_decl(t, n, n in ("out", "inside") and n + "_len" not in names)
+            for t, n in params
+        ]
         out.extend(
             (
                 f"      integer(c_int32_t) :: c_{cname}",

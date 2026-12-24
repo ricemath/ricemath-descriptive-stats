@@ -60,7 +60,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: x_len
       real(c_double), intent(in) :: y(*)
       integer(c_size_t), value :: y_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_pearson
     end function c_rm_stats_pearson
@@ -70,7 +70,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: x_len
       real(c_float), intent(in) :: y(*)
       integer(c_size_t), value :: y_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_pearson_f32
     end function c_rm_stats_pearson_f32
@@ -82,7 +82,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: y_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_spearman
     end function c_rm_stats_spearman
@@ -94,7 +94,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: y_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_spearman_f32
     end function c_rm_stats_spearman_f32
@@ -104,7 +104,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: x_len
       real(c_double), intent(in) :: y(*)
       integer(c_size_t), value :: y_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kendall_tau_b
     end function c_rm_stats_kendall_tau_b
@@ -114,7 +114,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: x_len
       real(c_float), intent(in) :: y(*)
       integer(c_size_t), value :: y_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kendall_tau_b_f32
     end function c_rm_stats_kendall_tau_b_f32
@@ -126,7 +126,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: y_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kendall_tau_b_merge
     end function c_rm_stats_kendall_tau_b_merge
@@ -138,7 +138,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: y_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kendall_tau_b_merge_f32
     end function c_rm_stats_kendall_tau_b_merge_f32
@@ -161,14 +161,14 @@ module ricemath_stats_generated
     function c_rm_stats_fisher_conditional_odds_ratio(table, out, detail) bind(c, name='rm_stats_fisher_conditional_odds_ratio')
       import
       integer(c_int64_t), intent(in) :: table(*)
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_fisher_conditional_odds_ratio
     end function c_rm_stats_fisher_conditional_odds_ratio
     function c_rm_stats_fisher_conditional_odds_ratio_f32(table, out, detail) bind(c, name='rm_stats_fisher_conditional_odds_ratio_f32')
       import
       integer(c_int64_t), intent(in) :: table(*)
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_fisher_conditional_odds_ratio_f32
     end function c_rm_stats_fisher_conditional_odds_ratio_f32
@@ -224,7 +224,7 @@ module ricemath_stats_generated
       import
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_mean
     end function c_rm_stats_mean
@@ -232,7 +232,7 @@ module ricemath_stats_generated
       import
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_mean_f32
     end function c_rm_stats_mean_f32
@@ -241,7 +241,7 @@ module ricemath_stats_generated
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: bias
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_variance
     end function c_rm_stats_variance
@@ -250,7 +250,7 @@ module ricemath_stats_generated
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: bias
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_variance_f32
     end function c_rm_stats_variance_f32
@@ -259,7 +259,7 @@ module ricemath_stats_generated
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: bias
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_skewness
     end function c_rm_stats_skewness
@@ -268,7 +268,7 @@ module ricemath_stats_generated
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: bias
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_skewness_f32
     end function c_rm_stats_skewness_f32
@@ -277,7 +277,7 @@ module ricemath_stats_generated
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: bias
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kurtosis
     end function c_rm_stats_kurtosis
@@ -286,7 +286,7 @@ module ricemath_stats_generated
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: bias
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kurtosis_f32
     end function c_rm_stats_kurtosis_f32
@@ -296,7 +296,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_mean
     end function c_rm_stats_weighted_mean
@@ -306,7 +306,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_mean_f32
     end function c_rm_stats_weighted_mean_f32
@@ -316,7 +316,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_variance
     end function c_rm_stats_weighted_variance
@@ -326,7 +326,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_variance_f32
     end function c_rm_stats_weighted_variance_f32
@@ -336,7 +336,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_variance_frequency
     end function c_rm_stats_weighted_variance_frequency
@@ -346,7 +346,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_variance_frequency_f32
     end function c_rm_stats_weighted_variance_frequency_f32
@@ -356,7 +356,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_variance_reliability
     end function c_rm_stats_weighted_variance_reliability
@@ -366,7 +366,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_variance_reliability_f32
     end function c_rm_stats_weighted_variance_reliability_f32
@@ -388,7 +388,7 @@ module ricemath_stats_generated
       import
       real(c_double), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_median
     end function c_rm_stats_median
@@ -396,7 +396,7 @@ module ricemath_stats_generated
       import
       real(c_float), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_median_f32
     end function c_rm_stats_median_f32
@@ -429,7 +429,7 @@ module ricemath_stats_generated
       real(c_double), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
       real(c_double), value :: proportion
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_trimmed_mean
     end function c_rm_stats_trimmed_mean
@@ -438,7 +438,7 @@ module ricemath_stats_generated
       real(c_float), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
       real(c_float), value :: proportion
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_trimmed_mean_f32
     end function c_rm_stats_trimmed_mean_f32
@@ -447,7 +447,7 @@ module ricemath_stats_generated
       real(c_double), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
       real(c_double), value :: proportion
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_winsorized_mean
     end function c_rm_stats_winsorized_mean
@@ -456,7 +456,7 @@ module ricemath_stats_generated
       real(c_float), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
       real(c_float), value :: proportion
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_winsorized_mean_f32
     end function c_rm_stats_winsorized_mean_f32
@@ -466,7 +466,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_hodges_lehmann
     end function c_rm_stats_hodges_lehmann
@@ -476,7 +476,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_hodges_lehmann_f32
     end function c_rm_stats_hodges_lehmann_f32
@@ -488,7 +488,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: y_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_hodges_lehmann_shift
     end function c_rm_stats_hodges_lehmann_shift
@@ -500,7 +500,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: y_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_hodges_lehmann_shift_f32
     end function c_rm_stats_hodges_lehmann_shift_f32
@@ -510,7 +510,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), value :: p
       integer(c_int32_t), value :: kind
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_quantile
     end function c_rm_stats_quantile
@@ -520,7 +520,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), value :: p
       integer(c_int32_t), value :: kind
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_quantile_f32
     end function c_rm_stats_quantile_f32
@@ -530,7 +530,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: sorted_len
       real(c_double), value :: p
       integer(c_int32_t), value :: kind
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_quantile_sorted
     end function c_rm_stats_quantile_sorted
@@ -540,7 +540,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: sorted_len
       real(c_float), value :: p
       integer(c_int32_t), value :: kind
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_quantile_sorted_f32
     end function c_rm_stats_quantile_sorted_f32
@@ -549,7 +549,7 @@ module ricemath_stats_generated
       real(c_double), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: kind
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_iqr
     end function c_rm_stats_iqr
@@ -558,7 +558,7 @@ module ricemath_stats_generated
       real(c_float), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: kind
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_iqr_f32
     end function c_rm_stats_iqr_f32
@@ -569,7 +569,7 @@ module ricemath_stats_generated
       real(c_double), intent(inout) :: weights(*)
       integer(c_size_t), value :: weights_len
       real(c_double), value :: p
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_quantile
     end function c_rm_stats_weighted_quantile
@@ -580,7 +580,7 @@ module ricemath_stats_generated
       real(c_float), intent(inout) :: weights(*)
       integer(c_size_t), value :: weights_len
       real(c_float), value :: p
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_quantile_f32
     end function c_rm_stats_weighted_quantile_f32
@@ -591,7 +591,7 @@ module ricemath_stats_generated
       real(c_double), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
       real(c_double), value :: p
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_quantile_sorted
     end function c_rm_stats_weighted_quantile_sorted
@@ -602,7 +602,7 @@ module ricemath_stats_generated
       real(c_float), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
       real(c_float), value :: p
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_quantile_sorted_f32
     end function c_rm_stats_weighted_quantile_sorted_f32
@@ -612,7 +612,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(inout) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_median
     end function c_rm_stats_weighted_median
@@ -622,7 +622,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(inout) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_median_f32
     end function c_rm_stats_weighted_median_f32
@@ -632,7 +632,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_mad
     end function c_rm_stats_mad
@@ -642,7 +642,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_mad_f32
     end function c_rm_stats_mad_f32
@@ -652,7 +652,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_mad_normal
     end function c_rm_stats_mad_normal
@@ -662,7 +662,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_mad_normal_f32
     end function c_rm_stats_mad_normal_f32
@@ -672,7 +672,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_sn
     end function c_rm_stats_sn
@@ -682,7 +682,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_sn_f32
     end function c_rm_stats_sn_f32
@@ -692,7 +692,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_qn
     end function c_rm_stats_qn
@@ -702,7 +702,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_qn_f32
     end function c_rm_stats_qn_f32
@@ -926,7 +926,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: edges_len
       integer(c_size_t), intent(inout) :: counts(*)
       integer(c_size_t), value :: counts_len
-      integer(c_size_t), intent(inout) :: inside(*)
+      integer(c_size_t), intent(inout) :: inside
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_histogram_counts
     end function c_rm_stats_histogram_counts
@@ -938,7 +938,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: edges_len
       integer(c_size_t), intent(inout) :: counts(*)
       integer(c_size_t), value :: counts_len
-      integer(c_size_t), intent(inout) :: inside(*)
+      integer(c_size_t), intent(inout) :: inside
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_histogram_counts_f32
     end function c_rm_stats_histogram_counts_f32
@@ -977,7 +977,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: bins
       integer(c_size_t), intent(inout) :: counts(*)
       integer(c_size_t), value :: counts_len
-      integer(c_size_t), intent(inout) :: inside(*)
+      integer(c_size_t), intent(inout) :: inside
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_histogram_equal_counts
     end function c_rm_stats_histogram_equal_counts
@@ -990,7 +990,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: bins
       integer(c_size_t), intent(inout) :: counts(*)
       integer(c_size_t), value :: counts_len
-      integer(c_size_t), intent(inout) :: inside(*)
+      integer(c_size_t), intent(inout) :: inside
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_histogram_equal_counts_f32
     end function c_rm_stats_histogram_equal_counts_f32
@@ -1032,7 +1032,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: edges_len
       real(c_double), intent(inout) :: sums(*)
       integer(c_size_t), value :: sums_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_histogram_weighted
     end function c_rm_stats_histogram_weighted
@@ -1046,7 +1046,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: edges_len
       real(c_float), intent(inout) :: sums(*)
       integer(c_size_t), value :: sums_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_histogram_weighted_f32
     end function c_rm_stats_histogram_weighted_f32
@@ -1080,7 +1080,7 @@ module ricemath_stats_generated
       import
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_bin_width_sturges
     end function c_rm_stats_bin_width_sturges
@@ -1088,7 +1088,7 @@ module ricemath_stats_generated
       import
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_bin_width_sturges_f32
     end function c_rm_stats_bin_width_sturges_f32
@@ -1096,7 +1096,7 @@ module ricemath_stats_generated
       import
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_bin_width_scott
     end function c_rm_stats_bin_width_scott
@@ -1104,7 +1104,7 @@ module ricemath_stats_generated
       import
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_bin_width_scott_f32
     end function c_rm_stats_bin_width_scott_f32
@@ -1112,7 +1112,7 @@ module ricemath_stats_generated
       import
       real(c_double), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_bin_width_freedman_diaconis
     end function c_rm_stats_bin_width_freedman_diaconis
@@ -1120,7 +1120,7 @@ module ricemath_stats_generated
       import
       real(c_float), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_bin_width_freedman_diaconis_f32
     end function c_rm_stats_bin_width_freedman_diaconis_f32
@@ -1128,7 +1128,7 @@ module ricemath_stats_generated
       import
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_bandwidth_scott
     end function c_rm_stats_bandwidth_scott
@@ -1136,7 +1136,7 @@ module ricemath_stats_generated
       import
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_bandwidth_scott_f32
     end function c_rm_stats_bandwidth_scott_f32
@@ -1144,7 +1144,7 @@ module ricemath_stats_generated
       import
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_bandwidth_silverman
     end function c_rm_stats_bandwidth_silverman
@@ -1152,7 +1152,7 @@ module ricemath_stats_generated
       import
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_bandwidth_silverman_f32
     end function c_rm_stats_bandwidth_silverman_f32
@@ -1162,7 +1162,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), value :: bandwidth
       real(c_double), value :: at
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kde_gaussian
     end function c_rm_stats_kde_gaussian
@@ -1172,7 +1172,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), value :: bandwidth
       real(c_float), value :: at
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kde_gaussian_f32
     end function c_rm_stats_kde_gaussian_f32
@@ -1182,7 +1182,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), value :: bandwidth
       real(c_double), value :: at
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kde_gaussian_cdf
     end function c_rm_stats_kde_gaussian_cdf
@@ -1192,7 +1192,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), value :: bandwidth
       real(c_float), value :: at
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kde_gaussian_cdf_f32
     end function c_rm_stats_kde_gaussian_cdf_f32
@@ -1281,7 +1281,7 @@ module ricemath_stats_generated
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_size_t), value :: max_lag
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_ljung_box
     end function c_rm_stats_ljung_box
@@ -1290,7 +1290,7 @@ module ricemath_stats_generated
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_size_t), value :: max_lag
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_ljung_box_f32
     end function c_rm_stats_ljung_box_f32
@@ -2432,7 +2432,7 @@ contains
     real(c_double), intent(in) :: data(:)
     real(c_double), intent(in) :: edges(:)
     integer(c_size_t), intent(inout) :: counts(:)
-    integer(c_size_t), intent(inout) :: inside(*)
+    integer(c_size_t), intent(inout) :: inside
     integer(c_int32_t), intent(out) :: status
     type(rm_error_detail), intent(out), optional :: detail
     type(rm_error_detail) :: local
@@ -2444,7 +2444,7 @@ contains
     real(c_float), intent(in) :: data(:)
     real(c_float), intent(in) :: edges(:)
     integer(c_size_t), intent(inout) :: counts(:)
-    integer(c_size_t), intent(inout) :: inside(*)
+    integer(c_size_t), intent(inout) :: inside
     integer(c_int32_t), intent(out) :: status
     type(rm_error_detail), intent(out), optional :: detail
     type(rm_error_detail) :: local
@@ -2482,7 +2482,7 @@ contains
     real(c_double), intent(in) :: hi
     integer(c_size_t), intent(in) :: bins
     integer(c_size_t), intent(inout) :: counts(:)
-    integer(c_size_t), intent(inout) :: inside(*)
+    integer(c_size_t), intent(inout) :: inside
     integer(c_int32_t), intent(out) :: status
     type(rm_error_detail), intent(out), optional :: detail
     type(rm_error_detail) :: local
@@ -2496,7 +2496,7 @@ contains
     real(c_float), intent(in) :: hi
     integer(c_size_t), intent(in) :: bins
     integer(c_size_t), intent(inout) :: counts(:)
-    integer(c_size_t), intent(inout) :: inside(*)
+    integer(c_size_t), intent(inout) :: inside
     integer(c_int32_t), intent(out) :: status
     type(rm_error_detail), intent(out), optional :: detail
     type(rm_error_detail) :: local
