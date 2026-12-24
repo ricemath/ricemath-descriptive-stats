@@ -9,6 +9,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 
+typedef void (WINAPI *Any)(void);
 typedef XLOPER12 *(WINAPI *FnX)(XLOPER12 *);
 typedef XLOPER12 *(WINAPI *FnXd)(XLOPER12 *, double);
 typedef XLOPER12 *(WINAPI *FnXdd)(XLOPER12 *, double, double);
@@ -103,7 +104,7 @@ static int is_num_error(const XLOPER12 *r) { return r != NULL && r->xltype == xl
 typedef struct { double x[CAP]; double y[CAP]; double w[CAP]; double e[CAP]; double got[CAP]; double want[CAP]; double tol[CAP]; } Buffers;
 /* Call the UDF of a row; the buffers are filled by the row reader. */
 typedef struct { size_t nx, ny, nw, ne, nwant, cols; double p[4]; } Row;
-static XLOPER12 *invoke(const Entry *entry, void *fn, Buffers *b, const Row *row, int *ok) {
+static XLOPER12 *invoke(const Entry *entry, Any fn, Buffers *b, const Row *row, int *ok) {
     Range rx = {0}; Range ry = {0}; Range rw = {0}; XLOPER12 *out = NULL; *ok = 0;
     switch (entry->kind) {
     case K_X: *ok = range_row(&rx, b->x, row->nx); if (*ok) { out = ((FnX)fn)(&rx.op); } break;
@@ -177,7 +178,7 @@ static int read_row(const Entry *entry, char **f, Buffers *b, Row *row) {
     default: return 1;
     }
 }
-static unsigned replay_entry(void *fn, Entry *entry, Buffers *b, char *line) {
+static unsigned replay_entry(Any fn, Entry *entry, Buffers *b, char *line) {
     FILE *file = fopen(entry->file, "r"); unsigned failures = 0;
     if (file == NULL) { fprintf(stderr, "XLL missing: cannot open %s\n", entry->file); return 1; }
     while (fgets(line, 1 << 22, file) != NULL) {
@@ -201,9 +202,11 @@ static unsigned replay_entry(void *fn, Entry *entry, Buffers *b, char *line) {
     (void)fclose(file); return failures;
 }
 /* One invalid input per function: too little data or a bad option is #NUM!. */
-static unsigned invalid_input(void *fn, const Entry *entry) {
+static unsigned invalid_input(Any fn, const Entry *entry) {
     static const double one[3] = {1.0, 1.0, 1.0}; Range a = {0}; Range c = {0}; Range d = {0}; XLOPER12 *out = NULL;
-    if (!range_row(&a, one, 1) || !range_row(&c, one, 1) || !range_row(&d, one, 1)) { return 1; }
+    if (!range_row(&a, one, 1) || !range_row(&c, one, 1) || !range_row(&d, one, 1)) {
+        range_free(&a); range_free(&c); range_free(&d); return 1;
+    }
     switch (entry->kind) {
     case K_X: out = ((FnX)fn)(&a.op); break;
     case K_XL: out = ((FnXd)fn)(&a.op, 5); break;
@@ -227,7 +230,7 @@ unsigned check_missing(HMODULE dll) {
     Buffers *b = calloc(1, sizeof *b); char *line = malloc((size_t)1 << 22); unsigned failures = 0;
     if (b == NULL || line == NULL) { free(b); free(line); return 1; }
     for (size_t i = 0; i < ENTRY_COUNT; ++i) {
-        char symbol[96]; void *fn = NULL;
+        char symbol[96]; Any fn = NULL;
         (void)snprintf(symbol, sizeof symbol, "xll_%s", entries[i].name);
         LOAD_PROC(fn, dll, symbol);
         if (fn == NULL) { fprintf(stderr, "XLL missing: no export %s\n", symbol); ++failures; continue; }
