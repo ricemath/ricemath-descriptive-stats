@@ -1800,3 +1800,19 @@ pom.xml: ok
   Determining projects to restore...
   All projects are up-to-date for restore.
   RiceMath.DescriptiveStats -> /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/target/csharp/bin/RiceMath.DescriptiveStats/Debug/net10.0/RiceMath.DescriptiveStats.dll
+  RiceMath.DescriptiveStats.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/target/csharp/bin/RiceMath.DescriptiveStats.Tests/Debug/net10.0/RiceMath.DescriptiveStats.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:11.08
+Header coverage: 75 functions
+values.tsv: 3077 rows checked
+values_f32.tsv: 3066 rows checked
+Errors: ok
+Four threads: ok
+C# binding contract: ok
+
+== C#: NuGet package for this platform, metadata, and the replay run against the package
+  Determining projects to restore...
