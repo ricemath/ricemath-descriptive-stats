@@ -242,7 +242,7 @@ pub fn ks_one_sample<T: Float>(
     let d = dp.max(dm);
     let p_value = match method {
         Method::Asymptotic => kolmogorov_sf(n.sqrt() * d)?,
-        Method::Exact => exact_ks_p(cdf_values.len(), n, d, scratch)?,
+        Method::Exact => kolmogorov_exact_sf(cdf_values.len(), d, scratch)?,
     };
     Ok(TestResult {
         statistic: d,
@@ -250,7 +250,33 @@ pub fn ks_one_sample<T: Float>(
     })
 }
 
-fn exact_ks_p<T: Float>(len: usize, n: T, d: T, scratch: &mut [T]) -> Result<T, Error> {
+/// The exact upper tail `P(D_n >= d)` of the one-sample Kolmogorov-Smirnov statistic for `n`
+/// values: `1 - P(D_n < d)`, with `P(D_n < d) = (n!/n^n) (H^n)_(k,k)`, `k = floor(n d) + 1`.
+/// `d >= 1` gives 0. The absolute error is small; the relative error of a tiny p-value is not.
+/// `scratch` needs `3 (2k - 1)^2` elements (at most [`ks_one_sample_work_len`]`(n)`). The result
+/// has no unit. A model with parameters fitted to the same data makes this p-value too large.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"n"` (0 or too large for the type), `"d"` (not finite or
+/// negative) or `"scratch"` (too short).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_descriptive_stats::ecdf_tests::kolmogorov_exact_sf;
+/// let p = kolmogorov_exact_sf(1, 0.75_f64, &mut [0.0; 3]).unwrap();
+/// assert!((p - 0.5).abs() < 1e-15);
+/// ```
+pub fn kolmogorov_exact_sf<T: Float>(len: usize, d: T, scratch: &mut [T]) -> Result<T, Error> {
+    if len == 0 {
+        return Err(invalid("n", "must be at least 1"));
+    }
+    let n = count_of::<T>(len).ok_or_else(|| invalid("n", "is too large for this type"))?;
+    if !d.is_finite() || d < T::ZERO {
+        return Err(invalid("d", "must be finite and at least 0"));
+    }
+
     if d >= T::ONE {
         return Ok(T::ZERO);
     }
