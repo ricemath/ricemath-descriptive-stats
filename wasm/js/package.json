@@ -1,7 +1,7 @@
 {
   "name": "@ricemath/stats",
   "version": "0.1.2",
-  "description": "Statistics in WebAssembly: a thin JavaScript wrapper over the ricemath-stats Rust module.",
+  "description": "Statistics in WebAssembly: a thin JavaScript wrapper over the ricemath-descriptive-stats Rust module.",
   "keywords": ["statistics", "quantile", "robust", "rank-test", "no-std", "webassembly", "wasm"],
   "homepage": "https://github.com/ricemath/ricemath-descriptive-stats/blob/HEAD/docs/wasm.md",
   "bugs": { "url": "https://github.com/ricemath/ricemath-descriptive-stats/issues" },

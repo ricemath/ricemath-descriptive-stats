@@ -21,12 +21,12 @@ jobs:
             echo "Tag ${GITHUB_REF_NAME} does not match npm-v${version} from wasm/js/package.json" >&2
             exit 1
           fi
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Rust with the wasm32-unknown-unknown target
         run: |
           rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
           rustup default 1.100.1
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
@@ -35,7 +35,7 @@ jobs:
       - run: bash wasm/build-npm.sh
       - name: Replay of the fixture results through the wrapper
         run: |
-          cargo run --locked --quiet -p ricemath-stats-wasm --example fixture_results > "$RUNNER_TEMP/fixture_results.tsv"
+          cargo run --locked --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > "$RUNNER_TEMP/fixture_results.tsv"
           node wasm/tests/replay.mjs wasm/js/stats.wasm "$RUNNER_TEMP/fixture_results.tsv"
       - name: Package test
         run: node --test wasm/tests/package.mjs
@@ -59,12 +59,12 @@ jobs:
             echo "Tag ${GITHUB_REF_NAME} does not match npm-v${version} from wasm/js/package.json" >&2
             exit 1
           fi
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Rust with the wasm32-unknown-unknown target
         run: |
           rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
           rustup default 1.100.1
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
@@ -73,7 +73,7 @@ jobs:
       - run: bash wasm/build-npm.sh
       - name: Replay of the fixture results through the wrapper
         run: |
-          cargo run --locked --quiet -p ricemath-stats-wasm --example fixture_results > "$RUNNER_TEMP/fixture_results.tsv"
+          cargo run --locked --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > "$RUNNER_TEMP/fixture_results.tsv"
           node wasm/tests/replay.mjs wasm/js/stats.wasm "$RUNNER_TEMP/fixture_results.tsv"
       - name: Package test
         run: node --test wasm/tests/package.mjs
