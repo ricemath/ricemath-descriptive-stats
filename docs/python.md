@@ -168,31 +168,6 @@ suffix as its Python function.
 | `poly_fit` / `poly_fit_f32` | `rm_stats_poly_fit` / `rm_stats_poly_fit_f32` | `PolyFit` |
 | `multi_fit` / `multi_fit_f32` | `rm_stats_multi_fit` / `rm_stats_multi_fit_f32` | `PolyFit` |
 | `theil_sen` / `theil_sen_f32` | `rm_stats_theil_sen` / `rm_stats_theil_sen_f32` | `TheilSen` |
-| `autocovariance_biased` / `autocovariance_biased_f32` | `rm_stats_autocovariance_biased` / `rm_stats_autocovariance_biased_f32` | `list[float]` |
-| `autocovariance_unbiased` / `autocovariance_unbiased_f32` | `rm_stats_autocovariance_unbiased` / `rm_stats_autocovariance_unbiased_f32` | `list[float]` |
-| `autocorrelation_biased` / `autocorrelation_biased_f32` | `rm_stats_autocorrelation_biased` / `rm_stats_autocorrelation_biased_f32` | `list[float]` |
-| `autocorrelation_unbiased` / `autocorrelation_unbiased_f32` | `rm_stats_autocorrelation_unbiased` / `rm_stats_autocorrelation_unbiased_f32` | `list[float]` |
-| `ljung_box` / `ljung_box_f32` | `rm_stats_ljung_box` / `rm_stats_ljung_box_f32` | `float` |
-| `bin_width_sturges` / `bin_width_sturges_f32` | `rm_stats_bin_width_sturges` / `rm_stats_bin_width_sturges_f32` | `float` |
-| `bin_width_scott` / `bin_width_scott_f32` | `rm_stats_bin_width_scott` / `rm_stats_bin_width_scott_f32` | `float` |
-| `bin_width_freedman_diaconis` / `bin_width_freedman_diaconis_f32` | `rm_stats_bin_width_freedman_diaconis` / `rm_stats_bin_width_freedman_diaconis_f32` | `float` |
-| `bandwidth_scott` / `bandwidth_scott_f32` | `rm_stats_bandwidth_scott` / `rm_stats_bandwidth_scott_f32` | `float` |
-| `bandwidth_silverman` / `bandwidth_silverman_f32` | `rm_stats_bandwidth_silverman` / `rm_stats_bandwidth_silverman_f32` | `float` |
-| `kde_gaussian` / `kde_gaussian_f32` | `rm_stats_kde_gaussian` / `rm_stats_kde_gaussian_f32` | `float` |
-| `kde_gaussian_cdf` / `kde_gaussian_cdf_f32` | `rm_stats_kde_gaussian_cdf` / `rm_stats_kde_gaussian_cdf_f32` | `float` |
-| `histogram_counts` / `histogram_counts_f32` | `rm_stats_histogram_counts` / `rm_stats_histogram_counts_f32` | `HistogramCounts` |
-| `histogram_density` / `histogram_density_f32` | `rm_stats_histogram_density` / `rm_stats_histogram_density_f32` | `HistogramDensity` |
-| `histogram_equal_counts` / `histogram_equal_counts_f32` | `rm_stats_histogram_equal_counts` / `rm_stats_histogram_equal_counts_f32` | `HistogramCounts` |
-| `histogram_equal_density` / `histogram_equal_density_f32` | `rm_stats_histogram_equal_density` / `rm_stats_histogram_equal_density_f32` | `HistogramDensity` |
-| `histogram_weighted` / `histogram_weighted_f32` | `rm_stats_histogram_weighted` / `rm_stats_histogram_weighted_f32` | `WeightedHistogram` |
-| `histogram_weighted_density` / `histogram_weighted_density_f32` | `rm_stats_histogram_weighted_density` / `rm_stats_histogram_weighted_density_f32` | `list[float]` |
-| `linear_fit` / `linear_fit_f32` | `rm_stats_linear_fit` / `rm_stats_linear_fit_f32` | `LineFit` |
-| `linear_fit_origin` / `linear_fit_origin_f32` | `rm_stats_linear_fit_origin` / `rm_stats_linear_fit_origin_f32` | `OriginFit` |
-| `linear_fit_weighted` / `linear_fit_weighted_f32` | `rm_stats_linear_fit_weighted` / `rm_stats_linear_fit_weighted_f32` | `LineFit` |
-| `linear_band` / `linear_band_f32` | `rm_stats_linear_band` / `rm_stats_linear_band_f32` | `Band` |
-| `poly_fit` / `poly_fit_f32` | `rm_stats_poly_fit` / `rm_stats_poly_fit_f32` | `PolyFit` |
-| `multi_fit` / `multi_fit_f32` | `rm_stats_multi_fit` / `rm_stats_multi_fit_f32` | `PolyFit` |
-| `theil_sen` / `theil_sen_f32` | `rm_stats_theil_sen` / `rm_stats_theil_sen_f32` | `TheilSen` |
 
 Options use zero-based C codes:
 

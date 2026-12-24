@@ -1680,38 +1680,6 @@ The Python package `pyrmathstats` and the Perl module `Math::RiceMath::Stats` ha
 | `multi_fit` | `design, y` | `PolyFit` | Y |
 | `theil_sen` | `x, y, level` | `TheilSen` | Y per X |
 
-## Python and Perl forms of the histogram, autocorrelation and regression functions
-
-The Python package `pyrmathstats` and the Perl module `Math::RiceMath::Stats` have the 25 functions below, each with an `_f32` twin. Both call the C library. A result with several values is a frozen dataclass in Python and a hash reference in Perl. A broken input raises `InvalidInputError` in Python and throws `Math::RiceMath::Stats::Error::InvalidInput` in Perl; an undefined result raises `NoValueError` or throws `Math::RiceMath::Stats::Error::NoValue`. The sections for each language show one example with its real output: [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) and [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md). The pyo3 module of the Python package does not yet have native forms of these functions; the package then calls the C library for them.
-
-| Function | Arguments | Result | Unit of the result |
-|---|---|---|---|
-| `autocovariance_biased` | `data, max_lag` | `list[float]` | U squared |
-| `autocovariance_unbiased` | `data, max_lag` | `list[float]` | U squared |
-| `autocorrelation_biased` | `data, max_lag` | `list[float]` | none |
-| `autocorrelation_unbiased` | `data, max_lag` | `list[float]` | none |
-| `ljung_box` | `data, max_lag` | `float` | none |
-| `bin_width_sturges` | `data` | `float` | U |
-| `bin_width_scott` | `data` | `float` | U |
-| `bin_width_freedman_diaconis` | `data` | `float` | U |
-| `bandwidth_scott` | `data` | `float` | U |
-| `bandwidth_silverman` | `data` | `float` | U |
-| `kde_gaussian` | `data, bandwidth, at` | `float` | 1 per U |
-| `kde_gaussian_cdf` | `data, bandwidth, at` | `float` | none |
-| `histogram_counts` | `data, edges` | `HistogramCounts` | none |
-| `histogram_density` | `data, edges` | `HistogramDensity` | 1 per U |
-| `histogram_equal_counts` | `data, lo, hi, bins` | `HistogramCounts` | none |
-| `histogram_equal_density` | `data, lo, hi, bins` | `HistogramDensity` | 1 per U |
-| `histogram_weighted` | `data, weights, edges` | `WeightedHistogram` | weight |
-| `histogram_weighted_density` | `data, weights, edges` | `list[float]` | 1 per U |
-| `linear_fit` | `x, y` | `LineFit` | Y per X |
-| `linear_fit_origin` | `x, y` | `OriginFit` | Y per X |
-| `linear_fit_weighted` | `x, y, weights` | `LineFit` | Y per X |
-| `linear_band` | `x, y, at, level` | `Band` | Y |
-| `poly_fit` | `x, y, degree, center` | `PolyFit` | Y |
-| `multi_fit` | `design, y` | `PolyFit` | Y |
-| `theil_sen` | `x, y, level` | `TheilSen` | Y per X |
-
 ## Float methods
 
 These methods belong to `Float`, which only `f32` and `f64` implement.
