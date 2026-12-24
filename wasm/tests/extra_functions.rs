@@ -1,6 +1,11 @@
 //! The wasm module gives the same values as the oracle rows of tests/data for the C functions
 //! that were added after the first 36 (bin widths, bandwidths, kernel density, autocorrelation).
 //! The data files are read in place; one invalid input is checked for each group.
+#![allow(
+    clippy::expect_used,
+    clippy::panic,
+    reason = "a test reports a failure by panicking"
+)]
 use ricemath_descriptive_stats_wasm::{Fault, call};
 
 const GROUPS: [&str; 12] = [
