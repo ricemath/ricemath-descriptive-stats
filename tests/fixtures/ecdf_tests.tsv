@@ -1,3 +1,6 @@
+# generator: tools/oracle/gen_ecdf_tests.py 1.0; date 2026-12-24
+# file: ecdf_tests reference rows (exact rational and mpmath); 25 rows
+kind	param	x	value
 ks_volume	2	5/6	0.94444444444444442
 ks_volume	2	1/2	0.5
 ks_volume	2	7/10	0.81999999999999995
