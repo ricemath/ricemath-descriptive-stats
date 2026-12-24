@@ -507,6 +507,10 @@ bash r/run-tests.sh
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-descriptive-stats-wasm
+# The npm script copies one wasm file; it must be the file that this build made.
+npm_wasm=$(sed -n 's|^cp \(target/wasm32-unknown-unknown/release/[^ ]*\.wasm\) .*|\1|p' wasm/build-npm.sh)
+[ -n "$npm_wasm" ] || fail "wasm/build-npm.sh has no cp line for the wasm module"
+[ -f "$npm_wasm" ] || fail "wasm/build-npm.sh copies $npm_wasm, which the wasm build did not make"
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm target/wasm/ricemath_descriptive_stats_wasm.wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
