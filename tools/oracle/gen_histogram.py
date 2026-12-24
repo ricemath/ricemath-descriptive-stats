@@ -176,7 +176,9 @@ def rule_rows() -> list[str]:
             )
             cdf = sum(mp.ncdf(t) for t in z) / n
             aux = {"bandwidth": h, "at": at}
-            rows.extend((row("kde_gaussian", xs, aux, [pdf]), row("kde_gaussian_cdf", xs, aux, [cdf])))
+            rows.extend(
+                (row("kde_gaussian", xs, aux, [pdf]), row("kde_gaussian_cdf", xs, aux, [cdf]))
+            )
     return rows
 
 
