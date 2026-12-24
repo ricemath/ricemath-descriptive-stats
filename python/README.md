@@ -1956,7 +1956,13 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.histogram_weighted([1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0], [1.0, 0.5, 2.0, 1.0, 1.0, 0.5, 1.0, 2.0], [0.0, 3.0, 6.0, 9.0]))
+  print(
+      stats.histogram_weighted(
+          [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0],
+          [1.0, 0.5, 2.0, 1.0, 1.0, 0.5, 1.0, 2.0],
+          [0.0, 3.0, 6.0, 9.0],
+      )
+  )
   ```
 
   The program prints:
@@ -1990,7 +1996,13 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.histogram_weighted_density([1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0], [1.0, 0.5, 2.0, 1.0, 1.0, 0.5, 1.0, 2.0], [0.0, 3.0, 6.0, 9.0]))
+  print(
+      stats.histogram_weighted_density(
+          [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0],
+          [1.0, 0.5, 2.0, 1.0, 1.0, 0.5, 1.0, 2.0],
+          [0.0, 3.0, 6.0, 9.0],
+      )
+  )
   ```
 
   The program prints:
@@ -2090,7 +2102,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.linear_fit_weighted([1.0, 2.0, 3.0, 4.0, 5.0], [2.1, 3.9, 6.2, 7.8, 10.1], [1.0, 1.0, 2.0, 2.0, 1.0]))
+  print(
+      stats.linear_fit_weighted(
+          [1.0, 2.0, 3.0, 4.0, 5.0], [2.1, 3.9, 6.2, 7.8, 10.1], [1.0, 1.0, 2.0, 2.0, 1.0]
+      )
+  )
   ```
 
   The program prints:
@@ -2193,7 +2209,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.multi_fit([[1.0, 1.0], [1.0, 2.0], [1.0, 3.0], [1.0, 4.0], [1.0, 5.0]], [2.1, 3.9, 6.2, 7.8, 10.1]))
+  print(
+      stats.multi_fit(
+          [[1.0, 1.0], [1.0, 2.0], [1.0, 3.0], [1.0, 4.0], [1.0, 5.0]], [2.1, 3.9, 6.2, 7.8, 10.1]
+      )
+  )
   ```
 
   The program prints:
