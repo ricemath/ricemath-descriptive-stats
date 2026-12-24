@@ -34,7 +34,10 @@ fn rows(name: &str) -> Vec<Row> {
                     .filter_map(|kv| kv.split_once('='))
                     .map(|(k, v)| (k.to_string(), v.to_string()))
                     .collect(),
-                expected: f[3].split(',').map(|v| v.parse().expect("number")).collect(),
+                expected: f[3]
+                    .split(',')
+                    .map(|v| v.parse().expect("number"))
+                    .collect(),
             }
         })
         .collect()
@@ -45,6 +48,10 @@ impl Row {
         let v = self.aux.iter().find(|(k, _)| k == key).expect("key");
         nums(&v.1)
     }
+    fn bins(&self) -> usize {
+        let v = self.aux.iter().find(|(k, _)| k == "bins").expect("bins");
+        v.1.parse().expect("bins")
+    }
     fn one<T: Float>(&self, key: &str) -> T {
         self.list::<T>(key)[0]
     }
@@ -53,8 +60,15 @@ impl Row {
 fn close(got: &[f64], want: &[f64], rel: f64, what: &str) {
     assert_eq!(got.len(), want.len(), "{what}: length");
     for (g, w) in got.iter().zip(want) {
-        assert!((g - w).abs() <= rel * w.abs().max(1.0), "{what}: {g} vs {w}");
+        assert!(
+            (g - w).abs() <= rel * w.abs().max(1.0),
+            "{what}: {g} vs {w}"
+        );
     }
+}
+
+fn cnt(v: usize) -> f64 {
+    f64::from(u32::try_from(v).expect("small"))
 }
 
 fn to64<T: Float>(v: &[T]) -> Vec<f64> {
@@ -62,13 +76,17 @@ fn to64<T: Float>(v: &[T]) -> Vec<f64> {
 }
 
 fn replay<T: Float>(rel: f64) {
+    assert_eq!(replay_bins::<T>(rel), 140, "every data row was replayed");
+}
+
+fn replay_bins<T: Float>(rel: f64) -> usize {
     let mut total = 0;
     for r in rows("histogram_counts") {
         let (d, e) = (nums::<T>(&r.data), r.list::<T>("edges"));
         let mut counts = vec![0_usize; e.len() - 1];
         let inside = histogram_counts(&d, &e, &mut counts).unwrap();
-        let mut got: Vec<f64> = counts.iter().map(|&c| c as f64).collect();
-        got.push(inside as f64);
+        let mut got: Vec<f64> = counts.iter().map(|&c| cnt(c)).collect();
+        got.push(cnt(inside));
         assert_eq!(got, r.expected, "counts are exact");
         total += 1;
     }
@@ -81,22 +99,21 @@ fn replay<T: Float>(rel: f64) {
     }
     for r in rows("histogram_equal_counts") {
         let d = nums::<T>(&r.data);
-        let bins = r.one::<f64>("bins") as usize;
+        let bins = r.bins();
         let mut c = vec![0_usize; bins];
-        let inside =
-            histogram_equal_counts(&d, r.one("lo"), r.one("hi"), bins, &mut c).unwrap();
-        let mut got: Vec<f64> = c.iter().map(|&x| x as f64).collect();
-        got.push(inside as f64);
+        let inside = histogram_equal_counts(&d, r.one("lo"), r.one("hi"), bins, &mut c).unwrap();
+        let mut got: Vec<f64> = c.iter().map(|&x| cnt(x)).collect();
+        got.push(cnt(inside));
         assert_eq!(got, r.expected, "equal counts are exact");
         total += 1;
     }
     for r in rows("histogram_equal_density") {
         let d = nums::<T>(&r.data);
-        let bins = r.one::<f64>("bins") as usize;
+        let bins = r.bins();
         let (mut c, mut out) = (vec![0_usize; bins], vec![T::ZERO; bins]);
         histogram_equal_density(&d, r.one("lo"), r.one("hi"), bins, &mut c, &mut out).unwrap();
         close(&to64(&out), &r.expected, rel, "equal density");
-        let width = (r.one::<f64>("hi") - r.one::<f64>("lo")) / bins as f64;
+        let width = (r.one::<f64>("hi") - r.one::<f64>("lo")) / cnt(bins);
         let integral: f64 = out.iter().map(|x| x.to_f64() * width).sum();
         assert!((integral - 1.0).abs() <= 10.0 * rel, "integral {integral}");
         total += 1;
@@ -117,6 +134,11 @@ fn replay<T: Float>(rel: f64) {
         close(&to64(&out), &r.expected, rel, "weighted density");
         total += 1;
     }
+    total + replay_rules::<T>(rel)
+}
+
+fn replay_rules<T: Float>(rel: f64) -> usize {
+    let mut total = 0;
     for r in rows("bin_width_sturges") {
         let got = bin_width_sturges(&nums::<T>(&r.data)).unwrap().to_f64();
         close(&[got], &r.expected, rel, "sturges");
@@ -128,7 +150,9 @@ fn replay<T: Float>(rel: f64) {
         total += 1;
     }
     for r in rows("bin_width_freedman_diaconis") {
-        let got = bin_width_freedman_diaconis(&mut nums::<T>(&r.data)).unwrap().to_f64();
+        let got = bin_width_freedman_diaconis(&mut nums::<T>(&r.data))
+            .unwrap()
+            .to_f64();
         close(&[got], &r.expected, rel, "fd width");
         total += 1;
     }
@@ -152,7 +176,7 @@ fn replay<T: Float>(rel: f64) {
         close(&[got.to_f64()], &r.expected, rel, "kde cdf");
         total += 1;
     }
-    assert_eq!(total, 142 - 2 - 0, "every data row was replayed");
+    total
 }
 
 #[test]
@@ -190,20 +214,38 @@ fn documented_special_inputs() {
         Err(Error::NoValue { .. })
     ));
     // Constant data: widths and bandwidths have no value; a density is a single spike.
-    assert!(matches!(bin_width_sturges(&[2.0_f64; 5]), Err(Error::NoValue { .. })));
-    assert!(matches!(bin_width_scott(&[2.0_f64; 5]), Err(Error::NoValue { .. })));
-    assert!(matches!(bandwidth_scott(&[2.0_f64; 5]), Err(Error::NoValue { .. })));
-    assert!(matches!(bandwidth_silverman(&[2.0_f64; 5]), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        bin_width_sturges(&[2.0_f64; 5]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        bin_width_scott(&[2.0_f64; 5]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        bandwidth_scott(&[2.0_f64; 5]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        bandwidth_silverman(&[2.0_f64; 5]),
+        Err(Error::NoValue { .. })
+    ));
     assert!(matches!(
         bin_width_freedman_diaconis(&mut [2.0_f64; 5]),
         Err(Error::NoValue { .. })
     ));
-    assert_eq!(kde_gaussian(&[2.0_f64; 3], 1.0, 2.0).unwrap(), 0.398_942_280_401_432_7);
+    assert_eq!(
+        kde_gaussian(&[2.0_f64; 3], 1.0, 2.0).unwrap(),
+        0.398_942_280_401_432_7
+    );
     // Far tail underflows to 0, not an error.
     assert_eq!(kde_gaussian(&[0.0_f64], 1.0, 1e3), Ok(0.0));
     // Weight zero adds nothing; all-zero weight inside has no density.
     let mut s = [0.0_f64; 1];
-    assert_eq!(histogram_weighted(&[0.5_f64], &[0.0], &[0.0, 1.0], &mut s), Ok(0.0));
+    assert_eq!(
+        histogram_weighted(&[0.5_f64], &[0.0], &[0.0, 1.0], &mut s),
+        Ok(0.0)
+    );
     assert!(matches!(
         histogram_weighted_density(&[0.5_f64], &[0.0], &[0.0, 1.0], &mut d),
         Err(Error::NoValue { .. })
@@ -233,19 +275,46 @@ fn one_invalid_input_for_each_limited_argument() {
     invalid(histogram_counts(&[f64::NAN], &e, &mut c), "data");
     invalid(histogram_counts(&[1.0], &[0.0], &mut c), "edges");
     invalid(histogram_counts(&[1.0], &[0.0, 0.0, 1.0], &mut c), "edges");
-    invalid(histogram_counts(&[1.0], &[0.0, f64::INFINITY], &mut c), "edges");
+    invalid(
+        histogram_counts(&[1.0], &[0.0, f64::INFINITY], &mut c),
+        "edges",
+    );
     invalid(histogram_counts(&[1.0], &e, &mut [0_usize; 1]), "counts");
-    invalid(histogram_density(&[1.0], &e, &mut c, &mut [0.0; 1]), "density");
-    invalid(histogram_equal_counts(&[1.0], f64::NAN, 1.0, 2, &mut c), "lo");
+    invalid(
+        histogram_density(&[1.0], &e, &mut c, &mut [0.0; 1]),
+        "density",
+    );
+    invalid(
+        histogram_equal_counts(&[1.0], f64::NAN, 1.0, 2, &mut c),
+        "lo",
+    );
     invalid(histogram_equal_counts(&[1.0], 1.0, 1.0, 2, &mut c), "hi");
     invalid(histogram_equal_counts(&[1.0], 0.0, 1.0, 0, &mut c), "bins");
-    invalid(histogram_equal_counts(&[1.0], 0.0, 1.0, 3, &mut c), "counts");
-    invalid(histogram_equal_density(&[1.0], 0.0, 1.0, 2, &mut c, &mut [0.0; 1]), "density");
-    invalid(histogram_weighted(&[1.0], &[1.0, 2.0], &e, &mut s), "weights");
+    invalid(
+        histogram_equal_counts(&[1.0], 0.0, 1.0, 3, &mut c),
+        "counts",
+    );
+    invalid(
+        histogram_equal_density(&[1.0], 0.0, 1.0, 2, &mut c, &mut [0.0; 1]),
+        "density",
+    );
+    invalid(
+        histogram_weighted(&[1.0], &[1.0, 2.0], &e, &mut s),
+        "weights",
+    );
     invalid(histogram_weighted(&[1.0], &[-1.0], &e, &mut s), "weights");
-    invalid(histogram_weighted(&[1.0], &[f64::NAN], &e, &mut s), "weights");
-    invalid(histogram_weighted(&[1.0], &[1.0], &e, &mut [0.0; 1]), "sums");
-    invalid(histogram_weighted_density(&[1.0], &[1.0], &e, &mut [0.0; 1]), "density");
+    invalid(
+        histogram_weighted(&[1.0], &[f64::NAN], &e, &mut s),
+        "weights",
+    );
+    invalid(
+        histogram_weighted(&[1.0], &[1.0], &e, &mut [0.0; 1]),
+        "sums",
+    );
+    invalid(
+        histogram_weighted_density(&[1.0], &[1.0], &e, &mut [0.0; 1]),
+        "density",
+    );
     invalid(bin_width_sturges::<f64>(&[]), "data");
     invalid(bin_width_scott(&[1.0_f64]), "data");
     invalid(bin_width_freedman_diaconis(&mut [1.0_f64]), "data");

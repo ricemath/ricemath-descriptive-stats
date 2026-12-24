@@ -13,7 +13,11 @@ fn rows(name: &str) -> Vec<(Vec<f64>, usize, Vec<f64>)> {
         .filter(|l| !l.starts_with('#') && l.split('\t').next() == Some(name))
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            let lag = f[2].strip_prefix("max_lag=").expect("lag").parse().expect("lag");
+            let lag = f[2]
+                .strip_prefix("max_lag=")
+                .expect("lag")
+                .parse()
+                .expect("lag");
             (list(f[1]), lag, list(f[3]))
         })
         .collect()
@@ -28,21 +32,40 @@ fn replay_series<T: Float>(name: &str, f: Series<T>, rel: f64) -> usize {
         let mut out = vec![T::ZERO; lag + 1];
         f(&d, *lag, &mut out).unwrap();
         for (g, w) in out.iter().zip(want) {
-            assert!((g.to_f64() - w).abs() <= rel * w.abs().max(1.0), "{name}: {g:?} vs {w}");
+            assert!(
+                (g.to_f64() - w).abs() <= rel * w.abs().max(1.0),
+                "{name}: {g:?} vs {w}"
+            );
         }
     }
     all.len()
 }
 
 fn replay<T: Float>(rel: f64) {
-    assert_eq!(replay_series::<T>("autocovariance_biased", autocovariance_biased, rel), 8);
-    assert_eq!(replay_series::<T>("autocovariance_unbiased", autocovariance_unbiased, rel), 8);
-    assert_eq!(replay_series::<T>("autocorrelation_biased", autocorrelation_biased, rel), 8);
-    assert_eq!(replay_series::<T>("autocorrelation_unbiased", autocorrelation_unbiased, rel), 8);
+    assert_eq!(
+        replay_series::<T>("autocovariance_biased", autocovariance_biased, rel),
+        8
+    );
+    assert_eq!(
+        replay_series::<T>("autocovariance_unbiased", autocovariance_unbiased, rel),
+        8
+    );
+    assert_eq!(
+        replay_series::<T>("autocorrelation_biased", autocorrelation_biased, rel),
+        8
+    );
+    assert_eq!(
+        replay_series::<T>("autocorrelation_unbiased", autocorrelation_unbiased, rel),
+        8
+    );
     for (data, lag, want) in rows("ljung_box") {
         let d: Vec<T> = data.iter().map(|&v| T::from_f64(v)).collect();
         let q = ljung_box(&d, lag).unwrap().to_f64();
-        assert!((q - want[0]).abs() <= rel * want[0].abs().max(1.0), "{q} vs {}", want[0]);
+        assert!(
+            (q - want[0]).abs() <= rel * want[0].abs().max(1.0),
+            "{q} vs {}",
+            want[0]
+        );
     }
 }
 
@@ -77,7 +100,10 @@ fn constant_and_short_data() {
         autocorrelation_biased(&[0.1_f64; 4], 1, &mut out),
         Err(Error::NoValue { .. })
     ));
-    assert!(matches!(ljung_box(&[3.0_f64; 4], 1), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        ljung_box(&[3.0_f64; 4], 1),
+        Err(Error::NoValue { .. })
+    ));
     // The longest lag, n - 1, is allowed: one product.
     let mut o = [0.0_f64; 3];
     autocovariance_unbiased(&[1.0_f64, 2.0, 4.0], 2, &mut o).unwrap();
