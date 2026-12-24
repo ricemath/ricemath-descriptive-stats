@@ -1,7 +1,8 @@
 /** Named access to the allocation-owning statistics module. No I/O is performed here. */
 /** @typedef {Readonly<{statistic: number, p_value: number}>} TestResult */
 /** @typedef {Readonly<{lower: number, upper: number}>} Interval */
-/** @typedef {number | number[] | TestResult | Interval} Result */
+/** @typedef {Readonly<Record<string, number | number[]>>} Record_ */
+/** @typedef {number | number[] | TestResult | Interval | Record_} Result */
 /** @typedef {readonly [readonly [number | bigint, number | bigint], readonly [number | bigint, number | bigint]]} Table */
 /** @typedef {number | boolean | readonly number[] | Float32Array | Float64Array | Table} Argument */
 /** @typedef {{code: number, set: number, field: string, reason: string, expected?: bigint, found?: bigint, index?: bigint, expected_value?: number, found_value?: number}} Detail */
@@ -22,7 +23,7 @@ export class StatsError extends Error {
   }
 }
 /** Member, module name, input names, result shape. Numbers are discovered from the module. */
-/** @type {Array<[string, string, string[], string[] | "value" | "array"]>} */
+/** @type {Array<[string, string, string[], string[] | "value" | "array" | "counts" | "sums" | "fit">]>} */
 const members = [
   ["pearsonTest", "pearson_test", ["x", "y", "alternative"], ["statistic", "p_value"]],
   ["spearmanTest", "spearman_test", ["x", "y", "alternative"], ["statistic", "p_value"]],
@@ -72,6 +73,19 @@ const members = [
   ["autocorrelationBiased", "autocorrelation_biased", ["data", "max_lag"], "array"],
   ["autocorrelationUnbiased", "autocorrelation_unbiased", ["data", "max_lag"], "array"],
   ["ljungBox", "ljung_box", ["data", "max_lag"], "value"],
+  ["linearFit", "linear_fit", ["x", "y"], ["slope", "intercept", "slope_se", "intercept_se", "covariance", "r_squared", "residual_sd", "t_slope", "p_slope", "df"]],
+  ["linearFitWeighted", "linear_fit_weighted", ["x", "y", "weights"], ["slope", "intercept", "slope_se", "intercept_se", "covariance", "r_squared", "residual_sd", "t_slope", "p_slope", "df"]],
+  ["linearFitOrigin", "linear_fit_origin", ["x", "y"], ["slope", "slope_se", "r_squared", "residual_sd", "t_slope", "p_slope", "df"]],
+  ["linearBand", "linear_band", ["x", "y", "at", "level"], ["estimate", "conf_lower", "conf_upper", "pred_lower", "pred_upper"]],
+  ["polyFit", "poly_fit", ["x", "y", "degree", "center"], "fit"],
+  ["multiFit", "multi_fit", ["design", "y", "columns"], "fit"],
+  ["theilSen", "theil_sen", ["x", "y", "level"], ["slope", "intercept", "slope_lower", "slope_upper"]],
+  ["histogramCounts", "histogram_counts", ["data", "edges"], "counts"],
+  ["histogramDensity", "histogram_density", ["data", "edges"], "array"],
+  ["histogramEqualCounts", "histogram_equal_counts", ["data", "lo", "hi", "bins"], "counts"],
+  ["histogramEqualDensity", "histogram_equal_density", ["data", "lo", "hi", "bins"], "array"],
+  ["histogramWeighted", "histogram_weighted", ["data", "weights", "edges"], "sums"],
+  ["histogramWeightedDensity", "histogram_weighted_density", ["data", "weights", "edges"], "array"],
 ];
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new StatsError(STATUS.BAD_CALL, "bad_call", "", reason); }
@@ -159,6 +173,13 @@ export async function load(source) {
       const shape = members.find(row => row[1] === name)?.[3] ?? "array";
       if (shape === "value") return values[0];
       if (shape === "array") return values;
+      if (shape === "counts") return Object.freeze({counts: values.slice(0, -1), inside: values[values.length - 1]});
+      if (shape === "sums") return Object.freeze({sums: values.slice(0, -1), total: values[values.length - 1]});
+      if (shape === "fit") {
+        const p = (length - 3) / 2;
+        return Object.freeze({coef: values.slice(0, p), se: values.slice(p, 2 * p),
+          r_squared: values[2 * p], residual_sd: values[2 * p + 1], df: values[2 * p + 2]});
+      }
       return /** @type {TestResult | Interval} */ (Object.freeze(Object.fromEntries(shape.map((key, i) => [key, values[i]]))));
     }
     /** @type {{call: typeof call} & Record<string, (...args: any[]) => Result>} */
@@ -169,7 +190,7 @@ export async function load(source) {
         if (args.length !== names.length) return bad(`${member} needs ${names.length} arguments`);
         /** @type {(number | bigint)[]} */
         const packed = [];
-        const slices = names.filter(n => ["x", "y", "data", "sorted", "weights"].includes(n));
+        const slices = names.filter(n => ["x", "y", "data", "sorted", "weights", "edges", "design"].includes(n));
         for (let i = 0; i < names.length; i++) {
           const value = args[i];
           if (names[i] === "table") {
@@ -182,7 +203,7 @@ export async function load(source) {
           } else if (slices.includes(names[i])) {
             const slice = /** @type {readonly number[]} */ (value);
             if (!Array.isArray(slice) && !ArrayBuffer.isView(slice)) return bad(`${names[i]} must be an array or typed array`);
-            if (slices.length === 2 && names[i] === slices[0]) packed.push(slice.length);
+            if (slices.length >= 2 && names[i] !== slices[slices.length - 1]) packed.push(slice.length);
             for (const item of slice) packed.push(item);
           } else packed.push(Number(value));
         }

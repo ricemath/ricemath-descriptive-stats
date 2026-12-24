@@ -3,7 +3,16 @@ export type Slice = readonly number[] | Float32Array | Float64Array;
 export type Table = readonly [readonly [number | bigint, number | bigint], readonly [number | bigint, number | bigint]];
 export type TestResult = Readonly<{ statistic: number; p_value: number }>;
 export type Interval = Readonly<{ lower: number; upper: number }>;
-export type Result = number | number[] | TestResult | Interval;
+export type LineFit = Readonly<{ slope: number; intercept: number; slope_se: number; intercept_se: number;
+  covariance: number; r_squared: number; residual_sd: number; t_slope: number; p_slope: number; df: number }>;
+export type OriginFit = Readonly<{ slope: number; slope_se: number; r_squared: number; residual_sd: number;
+  t_slope: number; p_slope: number; df: number }>;
+export type Band = Readonly<{ estimate: number; conf_lower: number; conf_upper: number; pred_lower: number; pred_upper: number }>;
+export type Fit = Readonly<{ coef: number[]; se: number[]; r_squared: number; residual_sd: number; df: number }>;
+export type TheilSen = Readonly<{ slope: number; intercept: number; slope_lower: number; slope_upper: number }>;
+export type Counts = Readonly<{ counts: number[]; inside: number }>;
+export type Sums = Readonly<{ sums: number[]; total: number }>;
+export type Result = number | number[] | TestResult | Interval | LineFit | OriginFit | Band | Fit | TheilSen | Counts | Sums;
 export type ErrorDetail = Readonly<{ code: number; set: number; field: string; reason: string;
   expected?: bigint; found?: bigint; index?: bigint; expected_value?: number; found_value?: number }>;
 export const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NULL_POINTER: 3;
@@ -67,6 +76,19 @@ export interface Functions {
   autocorrelationBiased(data: Slice, max_lag: number): number[];
   autocorrelationUnbiased(data: Slice, max_lag: number): number[];
   ljungBox(data: Slice, max_lag: number): number;
+  linearFit(x: Slice, y: Slice): LineFit;
+  linearFitWeighted(x: Slice, y: Slice, weights: Slice): LineFit;
+  linearFitOrigin(x: Slice, y: Slice): OriginFit;
+  linearBand(x: Slice, y: Slice, at: number, level: number): Band;
+  polyFit(x: Slice, y: Slice, degree: number, center: number): Fit;
+  multiFit(design: Slice, y: Slice, columns: number): Fit;
+  theilSen(x: Slice, y: Slice, level: number): TheilSen;
+  histogramCounts(data: Slice, edges: Slice): Counts;
+  histogramDensity(data: Slice, edges: Slice): number[];
+  histogramEqualCounts(data: Slice, lo: number, hi: number, bins: number): Counts;
+  histogramEqualDensity(data: Slice, lo: number, hi: number, bins: number): number[];
+  histogramWeighted(data: Slice, weights: Slice, edges: Slice): Sums;
+  histogramWeightedDensity(data: Slice, weights: Slice, edges: Slice): number[];
 }
 /** With no argument, loads the stats.wasm file packaged next to stats.js. */
 export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<{
