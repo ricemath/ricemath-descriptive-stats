@@ -2,3 +2,4 @@ Plan: check missing funcs in matlab/ and wasm/ vs C header; add per pattern; tes
 23:40 wasm: append fn 48-60 to lib.rs, JS builders; matlab: extend gen_mex
 - 2026-12-24T23:41:43Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: AGENTS.md, CHANGELOG.md, PLAN.md, PROVENANCE.md, README.md, csharp/README.md, csharp/templates/head.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/expansion/censored-data-rs.md, docs/expansion/exact-numbers-rs.md.
 23:42 wasm rust done+tests pass, committed. next: JS wrapper/d.ts, fixture_results.rs, readme, then matlab
+23:45 wasm JS+docs done+committed; next matlab gen_mex extend
