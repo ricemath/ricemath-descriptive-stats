@@ -13,7 +13,8 @@ from ._errors import check
 from ._native import ErrorDetail
 
 _RECORDS = {
-    "LineFit": "slope intercept slope_se intercept_se covariance r_squared residual_sd t_slope p_slope df",
+    "LineFit": "slope intercept slope_se intercept_se covariance r_squared residual_sd "
+    "t_slope p_slope df",
     "OriginFit": "slope slope_se r_squared residual_sd t_slope p_slope df",
     "Band": "estimate conf_lower conf_upper pred_lower pred_upper",
     "TheilSen": "slope intercept slope_lower slope_upper",
@@ -37,8 +38,11 @@ WeightedHistogram = make_dataclass(
 )
 PolyFit = make_dataclass(
     "PolyFit",
-    [("coef", list[float]), ("se", list[float]), ("r_squared", float), ("residual_sd", float)]
-    + [("df", float)],
+    [
+        ("coef", list[float]),
+        ("se", list[float]),
+        *((n, float) for n in _RECORDS["FitSummary"].split()),
+    ],
     frozen=True,
 )
 
@@ -382,6 +386,12 @@ _METHODS = {
     "bin_width_sturges": "one",
     "kde_gaussian": "kde",
     "kde_gaussian_cdf": "kde",
+    "histogram_counts": "counts",
+    "histogram_density": "density",
+    "histogram_weighted_density": "weighted_density",
+    "histogram_equal_counts": "equal_counts",
+    "histogram_equal_density": "equal_density",
+    "histogram_weighted": "weighted",
 }
 
 
@@ -412,9 +422,13 @@ RECORDS = {
 }
 NAMES = [
     *_METHODS,
-    *"histogram_counts histogram_density histogram_equal_counts histogram_equal_density".split(),
-    *"histogram_weighted histogram_weighted_density linear_band linear_fit".split(),
-    *"linear_fit_origin linear_fit_weighted multi_fit poly_fit theil_sen".split(),
+    "linear_band",
+    "linear_fit",
+    "linear_fit_origin",
+    "linear_fit_weighted",
+    "multi_fit",
+    "poly_fit",
+    "theil_sen",
 ]
 ANALYSIS = {
     base + suffix: _make(base, suffix, scalar)
