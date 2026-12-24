@@ -14,7 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["order", "quantile", "moments", "location", "scale", "mann_whitney", "wilcoxon",
-           "fisher", "correlation"]
+           "fisher", "correlation", "regression"]
 KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
         "formula", "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
@@ -67,7 +67,7 @@ def check_spec(spec: pathlib.Path, fns: dict, owner: dict, fixture_functions: se
         if f in owner:
             errors.append(f"{where}: {f} is also in {owner[f]}")
         owner[f] = where
-        if f"pub fn {f}<" not in text:
+        if f"pub fn {f}<" not in text and f"pub fn {f}(" not in text:
             errors.append(f"{where}: signatures do not name pub fn {f}")
     errors += check_fixture(where, top["fixture"], listed, fixture_functions)
     errors += check_sources(where, text)

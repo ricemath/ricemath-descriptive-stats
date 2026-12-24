@@ -82,6 +82,8 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
     `weighted_quantile`, `weighted_quantile_sorted`, `weighted_median`. The C library (`capi/`), the
     WebAssembly module (`wasm/`) and the Python `ctypes` package (`python/`) call the same 36
     functions; none of them is published.
+    Linear regression (Rust, module `regression`) was taken out of the later list; see
+    `docs/expansion/linear-regression-rs.md`. Other languages follow in later rows.
 
 ## Design points
 

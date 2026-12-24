@@ -6,6 +6,8 @@ For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
 Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
 
+- Added `regression`: linear, weighted, origin, band, polynomial, multiple (QR) and Theil-Sen fits (Rust only, not yet in other languages).
+
 ## Rust and Python 0.1.2 — 2026-12-14
 
 - Added a shared guide that explains every Rust function in plain words, with input limits,

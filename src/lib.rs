@@ -65,6 +65,7 @@ pub mod mann_whitney;
 pub mod moments;
 pub mod order;
 pub mod quantile;
+pub mod regression;
 pub mod scale;
 pub mod wilcoxon;
 

@@ -844,6 +844,260 @@ Option choices:
 
 **Method:** Compute Spearman correlation and an approximate Student-t tail probability with n - 2 degrees of freedom.
 
+## Fit lines and curves
+
+### linear_fit
+
+**In plain words:** Draw the best straight line through paired points, with how sure the line is. Use this for a trend of `y` against `x`.
+
+**More detail:** The line minimises the sum of squared vertical distances ([simple linear regression](https://en.wikipedia.org/wiki/Simple_linear_regression)). The result holds the slope, the intercept, their standard errors and covariance, `r_squared`, the residual standard deviation, and the t statistic and p-value of the slope. The sums are centred, so `x` values such as years keep their digits.
+
+**How it fits:** Choose it for the plain line. Choose [`linear_fit_weighted`](#linear_fit_weighted) when points differ in reliability, or [`theil_sen`](#theil_sen) when outliers matter.
+
+**Inputs:**
+
+- `x`, `y`: values in X and Y; equal length, finite, at least 3 points.
+- The result is in Y per X for the slope, and in Y for the intercept.
+
+**Result:** A `LineFit` with the slope, intercept, `slope_se`, `intercept_se`, `covariance`, `r_squared`, `residual_sd`, `t_slope`, `p_slope` and `df` (`n - 2`).
+
+**It fails when:** A common data rule is broken. The lengths differ. All `x` are equal. `y` is constant, so `r_squared` has no value. A result is not finite.
+
+**Method:** Centred sums; `slope = Sxy / Sxx`; the p-value is the two-sided Student t tail.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::regression::linear_fit;
+let fit = linear_fit(&[1.0_f64, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0]).unwrap();
+assert!((fit.slope - 1.98).abs() < 1e-12);
+```
+
+### linear_fit_weighted
+
+**In plain words:** Fit the best straight line when some points count more than others. Use this when each point has its own reliability.
+
+**More detail:** The line minimises the weighted sum of squared distances ([weighted least squares](https://en.wikipedia.org/wiki/Weighted_least_squares)). Weights are reliability weights, so a point with weight 0 is left out. Equal weights give the result of the plain line, and a common factor on all weights changes nothing.
+
+**How it fits:** Choose it when weights say how much to trust each point. Choose [`linear_fit`](#linear_fit) when all points count the same.
+
+**Inputs:**
+
+- `x`, `y`: values in X and Y; equal length, finite, at least 3 points.
+- `weights`: unit-free, one per point; finite and not negative, with a positive sum and at least 3 positive values.
+
+**Result:** A `LineFit`, as for [`linear_fit`](#linear_fit), with `df` equal to the number of positive weights minus 2.
+
+**It fails when:** A common data rule or a weight rule is broken. Fewer than 3 weights are positive. All `x` are equal. `y` is constant.
+
+**Method:** Weighted centred sums; the residual variance divides by the degrees of freedom.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::regression::linear_fit_weighted;
+let x = [1.0_f64, 2.0, 3.0, 4.0];
+let fit = linear_fit_weighted(&x, &[2.0, 4.1, 5.9, 8.0], &[1.0; 4]).unwrap();
+assert!((fit.slope - 1.98).abs() < 1e-12);
+```
+
+### linear_fit_origin
+
+**In plain words:** Fit a straight line that must pass through the point (0, 0). Use this when zero input must give zero output.
+
+**More detail:** The slope is `sum x y / sum x^2` ([regression through the origin](https://en.wikipedia.org/wiki/Regression_toward_the_mean)). The degrees of freedom are `n - 1`. The `r_squared` is the uncentred form, so it is not comparable with the centred value of the plain line.
+
+**How it fits:** Choose it only when physics or definition forces the origin. Choose [`linear_fit`](#linear_fit) when the intercept is free.
+
+**Inputs:**
+
+- `x`, `y`: values in X and Y; equal length, finite, at least 2 points.
+
+**Result:** An `OriginFit` with `slope`, `slope_se`, `r_squared`, `residual_sd`, `t_slope`, `p_slope` and `df`.
+
+**It fails when:** A common data rule is broken. All `x` are zero. All `y` are zero. A result is not finite.
+
+**Method:** Direct sums of products; two-sided Student t tail for the slope.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::regression::linear_fit_origin;
+let fit = linear_fit_origin(&[1.0_f64, 2.0, 3.0], &[2.0, 4.0, 6.0]).unwrap();
+assert!((fit.slope - 2.0).abs() < 1e-14);
+```
+
+### linear_band
+
+**In plain words:** Give the range around the line at one `x`. Use this to show where the line, or a new observation, is likely to fall.
+
+**More detail:** The confidence band is for the mean line and the prediction band is for one new observation ([confidence and prediction bands](https://en.wikipedia.org/wiki/Confidence_and_prediction_bands)). Both use the two-sided Student t quantile for the chosen level. The prediction band is always wider.
+
+**How it fits:** Choose it after [`linear_fit`](#linear_fit) when you need a range at a chosen `x`.
+
+**Inputs:**
+
+- `x`, `y`: values in X and Y; equal length, finite, at least 3 points.
+- `at`: the `x` where the band is wanted; finite.
+- `level`: a probability above 0 and below 1, for example 0.95.
+
+**Result:** A `Band` with `estimate`, `conf_lower`, `conf_upper`, `pred_lower` and `pred_upper`, in Y.
+
+**It fails when:** A data rule of the line is broken. `at` is not finite. `level` is outside (0, 1).
+
+**Method:** Half width `t sd sqrt(h)` and `t sd sqrt(1 + h)` with `h = 1/n + (at - mean)^2 / Sxx`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::regression::linear_band;
+let b = linear_band(&[1.0_f64, 2.0, 3.0, 4.0], &[2.0, 4.1, 5.9, 8.0], 2.5, 0.95).unwrap();
+assert!(b.pred_lower < b.conf_lower && b.conf_upper < b.pred_upper);
+```
+
+### poly_fit
+
+**In plain words:** Fit a curve of chosen degree through paired points. Use this for a curved trend.
+
+**More detail:** The fit uses powers of `x - center` and a QR factorisation, so the normal equations are never formed ([polynomial regression](https://en.wikipedia.org/wiki/Polynomial_regression)). Pick `center` near the mean of `x` when `x` is far from 0. The coefficients run from the constant term upward, and the caller gives the work memory.
+
+**How it fits:** Choose it for one predictor with a curve. Choose [`multi_fit`](#multi_fit) for several predictors, or [`linear_fit`](#linear_fit) for a line.
+
+**Inputs:**
+
+- `x`, `y`: finite, equal length, more than `degree + 1` points.
+- `degree`: the highest power.
+- `center`: finite shift of `x`.
+- `work`, `coef`, `se`: caller slices; `work` has at least `fit_work_len(n, degree + 1)` values and `coef` and `se` have at least `degree + 1`.
+
+**Result:** A `FitSummary` with `r_squared`, `residual_sd` and `df`; `coef` and `se` hold the coefficients and their standard errors.
+
+**It fails when:** A common data rule is broken. Too few points. `center` is not finite. A slice is too short. The design is rank deficient. `y` is constant.
+
+**Method:** Householder QR; `R c = Q'y`; standard errors from the rows of the inverse of `R`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::regression::poly_fit;
+let x = [0.0_f64, 1.0, 2.0, 3.0, 4.0];
+let y = [1.0, 2.0, 5.0, 10.0, 17.0];
+let (mut work, mut c, mut se) = ([0.0; 32], [0.0; 3], [0.0; 3]);
+poly_fit(&x, &y, 2, 0.0, &mut work, &mut c, &mut se).unwrap();
+assert!((c[2] - 1.0).abs() < 1e-12);
+```
+
+### multi_fit
+
+**In plain words:** Fit several predictors at once. Use this when `y` depends on more than one measurement.
+
+**More detail:** The design matrix is factored by Householder reflections, so the normal equations are never formed ([linear regression](https://en.wikipedia.org/wiki/Linear_regression)). Add a column of ones for a constant term. A nearly dependent column gives a larger error, and an exactly dependent one gives an error result.
+
+**How it fits:** Choose it for general designs. Choose [`poly_fit`](#poly_fit) for powers of one variable.
+
+**Inputs:**
+
+- `design`: row-major matrix with `y.len()` rows and `columns` columns; finite.
+- `columns`: at least 1.
+- `y`: finite, more than `columns` values.
+- `work`, `coef`, `se`: caller slices; `work` has at least `fit_work_len(n, columns)` values.
+
+**Result:** A `FitSummary`; `coef` and `se` hold the coefficients and standard errors.
+
+**It fails when:** The design size is not `n * columns`. A data rule is broken. A slice is too short. The design is rank deficient. `y` is constant.
+
+**Method:** Householder QR with a back substitution.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::regression::multi_fit;
+let design = [1.0_f64, 0.0, 1.0, 1.0, 1.0, 2.0, 1.0, 3.0];
+let (mut work, mut c, mut se) = ([0.0; 32], [0.0; 2], [0.0; 2]);
+multi_fit(&design, 2, &[1.0, 3.0, 5.0, 7.1], &mut work, &mut c, &mut se).unwrap();
+assert!((c[1] - 2.03).abs() < 1e-12);
+```
+
+### fit_work_len
+
+**In plain words:** Tell how much work memory a QR fit needs. Use this to size the work slice.
+
+**More detail:** The length is `n p + n + 3 p` values for `n` points and `p` coefficients ([QR decomposition](https://en.wikipedia.org/wiki/QR_decomposition)). It gives the largest `usize` when the size overflows.
+
+**How it fits:** Call it before [`poly_fit`](#poly_fit) or [`multi_fit`](#multi_fit).
+
+**Inputs:**
+
+- `n`: the number of points.
+- `p`: the number of coefficients.
+
+**Result:** The number of values the work slice needs.
+
+**It fails when:** It does not fail.
+
+**Method:** Integer arithmetic with overflow checks.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::regression::fit_work_len;
+assert_eq!(fit_work_len(10, 3), 49);
+```
+
+### theil_sen
+
+**In plain words:** Fit a line that outliers hardly move, with a range for the slope. Use this when some points may be wrong.
+
+**More detail:** The slope is the median of the slopes of all pairs of points ([Theil-Sen estimator](https://en.wikipedia.org/wiki/Theil%E2%80%93Sen_estimator)). The range of the slope uses the normal approximation for Kendall's S, at positions `floor((N - C) / 2)` of the sorted slopes. The intercept is the median of `y - slope x`.
+
+**How it fits:** Choose it when outliers matter. Choose [`linear_fit`](#linear_fit) when errors are normal and you need standard errors.
+
+**Inputs:**
+
+- `x`, `y`: finite, equal length, at least 2 points.
+- `level`: above 0 and below 1.
+- `work`: at least `theil_sen_work_len(n)` values.
+
+**Result:** A `TheilSen` with `slope`, `intercept`, `slope_lower` and `slope_upper`.
+
+**It fails when:** A common data rule is broken. All `x` are equal. `level` is outside (0, 1). `work` is too short. A slope is not finite.
+
+**Method:** Sort the pair slopes; take the median and two ranks from the normal quantile.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::regression::theil_sen;
+let mut work = [0.0_f64; 16];
+let t = theil_sen(&[1.0, 2.0, 3.0, 4.0, 5.0], &[2.0, 4.0, 6.0, 8.0, 100.0], 0.9, &mut work).unwrap();
+assert!((t.slope - 2.0).abs() < 1e-12);
+```
+
+### theil_sen_work_len
+
+**In plain words:** Tell how much work memory the Theil-Sen line needs. Use this to size the work slice.
+
+**More detail:** The length is the larger of `n (n - 1) / 2` and `n` ([Theil-Sen estimator](https://en.wikipedia.org/wiki/Theil%E2%80%93Sen_estimator)). It gives the largest `usize` when the size overflows.
+
+**How it fits:** Call it before [`theil_sen`](#theil_sen).
+
+**Inputs:**
+
+- `n`: the number of points.
+
+**Result:** The number of values the work slice needs.
+
+**It fails when:** It does not fail.
+
+**Method:** Integer arithmetic with overflow checks.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::regression::theil_sen_work_len;
+assert_eq!(theil_sen_work_len(5), 10);
+```
+
 ## Choose a quantile rule
 
 ### from_number
