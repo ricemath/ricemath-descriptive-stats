@@ -59,7 +59,14 @@ def tquant(df: int, level: Fr) -> mp.mpf:
     def f(t):
         return mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True) - target
 
-    return mp.findroot(f, (mp.mpf("0.05"), mp.mpf(60)), solver="anderson", tol=mp.mpf(10) ** -40)
+    lo, hi = mp.mpf(0), mp.mpf(1000)
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        if f(mid) > 0:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
 
 
 def item(name, o, scale, k) -> str:
