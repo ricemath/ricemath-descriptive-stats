@@ -104,7 +104,8 @@ def main() -> None:
     jobs = [(c, x) for c in (1, 3) for x in (0.3, 0.8, 1.5, 3.0, 6.0)]
     with multiprocessing.Pool() as pool:
         vals = pool.starmap(ad_sf, jobs)
-    rows.extend(("ad_sf", str(c), repr(x), mp.nstr(v, 17)) for (c, x), v in zip(jobs, vals, strict=True))
+    for (c, x), v in zip(jobs, vals, strict=True):
+        rows.append(("ad_sf", str(c), repr(x), mp.nstr(v, 17)))
     out = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "ecdf_tests.tsv"
     head = [
         "# generator: tools/oracle/gen_ecdf_tests.py 1.0; date 2026-12-24",
