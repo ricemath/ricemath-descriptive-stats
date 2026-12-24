@@ -20,6 +20,7 @@ enum Kind {
     Odds,
     WeightedQuantile,
     WeightedVariance,
+    Series,
 }
 struct Spec {
     function: u32,
@@ -50,6 +51,15 @@ fn number_of(name: &str) -> Option<u32> {
 }
 fn count_bits(v: f64) -> f64 {
     f64::from_bits(format!("{v}").parse::<u64>().unwrap_or(u64::MAX))
+}
+/// Options of a `key=value;key=value` column, in the order of the call; `-` has none.
+fn series_options(s: &str) -> Vec<f64> {
+    if s == "-" {
+        return Vec::new();
+    }
+    s.split(';')
+        .map(|p| num(p.split('=').nth(1).unwrap_or("")))
+        .collect()
 }
 fn alternative(s: &str) -> f64 {
     match s {
@@ -143,6 +153,7 @@ fn data_spec(kind: Kind, f: &[&str], case: String) -> Option<Spec> {
     let (x, y, options, error) = match kind {
         Kind::Corr => (list(at(2)), list(at(3)), vec![alternative(at(1))], at(5)),
         Kind::XyPair => (list(at(1)), list(at(2)), vec![], at(4)),
+        Kind::Series => (list(at(1)), vec![], series_options(at(2)), "-"),
         Kind::Odds => (
             vec![],
             vec![],
@@ -268,12 +279,17 @@ fn main() -> ExitCode {
         "data"/"kendall_merge" => Kind::XyPair, false; "data"/"kendall_merge_f32" => Kind::XyPair, true;
         "data"/"odds_ratio" => Kind::Odds, false; "data"/"odds_ratio_f32" => Kind::Odds, true;
         "data"/"weighted_quantile" => Kind::WeightedQuantile, false; "data"/"weighted_quantile_f32" => Kind::WeightedQuantile, true;
+        "data"/"autocorr" => Kind::Series, false; "data"/"histogram" => Kind::Series, false;
         "data"/"weighted_variance" => Kind::WeightedVariance, false; "data"/"weighted_variance_f32" => Kind::WeightedVariance, true;
     };
     let (mut out, mut failures, mut lines) = (String::new(), Vec::new(), 0_usize);
     for (name, text, kind, single) in files {
         for (index, f) in rows(text).enumerate() {
             let case = format!("{name}:{index}");
+            // The histogram and regression functions have no wasm number yet.
+            if matches!(kind, Kind::Series) && number_of(f.first().copied().unwrap_or("")).is_none() {
+                continue;
+            }
             let spec = if matches!(kind, Kind::Values) {
                 value_spec(&f, case, &samples)
             } else {
