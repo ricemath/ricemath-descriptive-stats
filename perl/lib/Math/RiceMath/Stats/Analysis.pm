@@ -183,10 +183,11 @@ my %handler = (
         my ( $c, $t, $x, $y, $degree, $center ) = @_;
         return _fitted(
             $c, $t,
-            [ ( "$t\[]", 'size_t' ) x 2, 'size_t', $t ],
-            [ slice($x), slice($y), $degree, $center ],
-            $degree + 1,
-            scalar @{$x}
+            {   types  => [ ( "$t\[]", 'size_t' ) x 2, 'size_t', $t ],
+                inputs => [ slice($x), slice($y), $degree, $center ],
+                p      => $degree + 1,
+                n      => scalar @{$x},
+            }
         );
     },
     multi_fit => sub {
@@ -195,9 +196,11 @@ my %handler = (
         my $columns = @{$design} ? scalar @{ $design->[0] } : 0;
         return _fitted(
             $c, $t,
-            [ "$t\[]", 'size_t', 'size_t', "$t\[]", 'size_t' ],
-            [ slice( [ map { @{$_} } @{$design} ] ), $columns, slice($y) ],
-            $columns, scalar @{$y}
+            {   types  => [ "$t\[]", 'size_t', 'size_t', "$t\[]", 'size_t' ],
+                inputs => [ slice( [ map { @{$_} } @{$design} ] ), $columns, slice($y) ],
+                p      => $columns,
+                n      => scalar @{$y},
+            }
         );
     },
     theil_sen => sub {
@@ -226,9 +229,10 @@ sub _pair {
 
 # Polynomial and multiple fits take caller-sized work, coefficient and error buffers.
 sub _fitted {
-    my ( $c, $t, $types, $inputs, $p, $n ) = @_;
-    my ( $work, $work_len )                = zeros( $n * $p + $n + 3 * $p );
-    my ( $coef, $se )                      = ( [ (0) x ( $p || 1 ) ], [ (0) x ( $p || 1 ) ] );
+    my ( $c, $t, $spec )           = @_;
+    my ( $types, $inputs, $p, $n ) = @{$spec}{qw(types inputs p n)};
+    my ( $work, $work_len )        = zeros( $n * $p + $n + 3 * $p );
+    my ( $coef, $se )              = ( [ (0) x ( $p || 1 ) ], [ (0) x ( $p || 1 ) ] );
     my ($out) = zeros( scalar @{ $FIELDS{summary} } );
     invoke( $c, [ @{$types}, ( "$t\[]", 'size_t' ) x 3, "$t\[]" ],
         @{$inputs}, $work, $work_len, $coef, $p, $se, $p, $out );

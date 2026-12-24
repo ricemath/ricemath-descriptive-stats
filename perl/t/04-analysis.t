@@ -16,7 +16,9 @@ plan skip_all => 'repository reference data required'
 sub rows {
     my ($name) = @_;
     open my $file, '<', File::Spec->catfile( $data, $name ) or croak "Cannot open $name: $!";
-    my @rows = map { [ split /\t/xms, $_, -1 ] } grep { !/\A\#/xms } map { chomp; $_ } <$file>;
+    my @lines = <$file>;
+    chomp @lines;
+    my @rows = map { [ split /\t/xms, $_, -1 ] } grep { !/\A\#/xms } @lines;
     close $file or croak "Cannot close $name: $!";
     return @rows;
 }
@@ -90,8 +92,7 @@ for my $name (
     qw(bandwidth_scott bandwidth_silverman bin_width_freedman_diaconis bin_width_scott bin_width_sturges)
     )
 {
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Look up a public function by name.
-    my $function = \&{"Math::RiceMath::Stats::$name"};
+    my $function = Math::RiceMath::Stats->can($name);
     $call{$name} = sub { my ($v) = @_; return [ $function->($v) ]; };
 }
 
@@ -108,8 +109,7 @@ is( scalar keys %seen,
 for my $row ( rows('autocorr.tsv') ) {
     my ( $name, $values, $aux, $expected ) = @{$row};
     next if $expected =~ /\A(?:Invalid|NoValue)/xms;
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Look up a public function by name.
-    my $got = &{"Math::RiceMath::Stats::$name"}( list($values), options($aux)->{max_lag} );
+    my $got = Math::RiceMath::Stats->can($name)->( list($values), options($aux)->{max_lag} );
     close_to( ref $got ? $got : [$got], list($expected), 1e-12, $name );
     $seen{$name}++;
 }
@@ -119,8 +119,7 @@ my $eps = 2**-52;
 sub fields {
     my ( $name, $x, $y, $aux ) = @_;
     my @p = split /[,|]/xms, $aux;
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Look up a public function by name.
-    my $function = \&{"Math::RiceMath::Stats::$name"};
+    my $function = Math::RiceMath::Stats->can($name);
     my $got
         = $name eq 'linear_fit_weighted' ? $function->( $x, $y, list($aux) )
         : $name eq 'linear_band'         ? $function->( $x, $y, @p[ 0, 1 ] )
