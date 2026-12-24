@@ -2421,3 +2421,10 @@ MATLAB steps: 48 seconds
     Finished `release` profile [optimized] target(s) in 6.35s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/excel-xll/src/xll.c.
+78293 warnings generated.
+[2/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/excel-xll/tests/harness.c.
+159170 warnings generated.
+[3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/excel-xll/tests/docs.c.
