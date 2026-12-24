@@ -22,6 +22,7 @@ NEEDED = ["src/generated/consts.rs", "tools/oracle/formulas.py", "tools/oracle/g
 HEADERS = (
     "# generator: tools/oracle/gen_fixtures.py ",
     "# generator: tools/oracle/gen_buffers.py ",
+    "# generator: tools/oracle/gen_ecdf_tests.py ",
 )
 
 
