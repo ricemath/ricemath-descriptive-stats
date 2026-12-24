@@ -104,6 +104,36 @@ check_workflow_action_pins() {
 step "workflow actions are pinned by full commit hash"
 check_workflow_action_pins
 
+step "crate names after -p in workflows are workspace packages"
+python3 -I - <<'PY'
+import json
+import re
+import subprocess
+from pathlib import Path
+
+try:
+    metadata = subprocess.run(
+        ["cargo", "metadata", "--offline", "--no-deps", "--format-version", "1"],
+        capture_output=True, text=True, check=True,
+    )
+except (OSError, subprocess.CalledProcessError) as error:
+    raise SystemExit(f"gate: ERROR: workflow crate names: cargo metadata failed: {error}") from error
+packages = {package["name"] for package in json.loads(metadata.stdout)["packages"]}
+wrong = []
+for path in sorted(Path(".github/workflows").glob("*.yml")):
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not re.search(r"\bcargo\s", line):
+            continue
+        for crate in re.findall(r"(?:^|\s)-p\s+([A-Za-z0-9_-]+)", line):
+            if crate not in packages:
+                wrong.append(f"{path}:{number}: -p {crate}")
+if wrong:
+    for entry in wrong:
+        print(f"gate: ERROR: workflow names a crate that is not in the workspace: {entry}")
+    raise SystemExit(1)
+print("workflow crate names: ok")
+PY
+
 step "workflow action pins: known-bad PyPI publish pin and sha shape"
 python3 -I tools/check_action_pins.py --self-test
 
