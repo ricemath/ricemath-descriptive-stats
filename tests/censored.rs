@@ -45,6 +45,10 @@ fn data(s: &str) -> (Vec<f64>, Vec<bool>) {
         .unzip()
 }
 
+fn num(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
+}
+
 fn cens(s: &str) -> Censoring {
     if s.starts_with("left") {
         Censoring::Left
@@ -110,7 +114,7 @@ fn kaplan_meier_matches_the_reference_rows() {
         close(m.variance, field(&rs, &case, "mean_var"), TOL);
         assert_eq!(
             m.restricted,
-            field(&rs, &case, "restricted") == 1.0,
+            field(&rs, &case, "restricted") > 0.5,
             "{case}"
         );
         if d.iter().all(|&f| f) {
@@ -175,12 +179,12 @@ fn no_limits_equals_the_empirical_distribution() {
     let k = run_km(&v, &[true; 6], Censoring::Right);
     let n = 6.0;
     for j in 0..k.steps {
-        let f = v.iter().filter(|&&x| x <= k.values[j]).count() as f64 / n;
+        let f = num(v.iter().filter(|&&x| x <= k.values[j]).count()) / n;
         close(k.cdf[j], f, TOL);
         close(k.var[j], f * (1.0 - f) / n, TOL);
         let mut o = [0; 6];
         let q = kaplan_meier_quantile(f - 0.01, &k.values, &k.cdf, 0.0).unwrap();
-        assert!(v.iter().filter(|&&x| x <= q).count() as f64 / n >= f - 0.01);
+        assert!(num(v.iter().filter(|&&x| x <= q).count()) / n >= f - 0.01);
         let _ = &mut o;
     }
 }
@@ -527,6 +531,12 @@ fn invalid_inputs_name_the_argument() {
         kaplan_meier_interval(1.0, 0.1, r, 0.9),
         Err(Error::NoValue { .. })
     ));
+}
+
+#[test]
+fn invalid_inputs_of_the_two_sample_functions() {
+    let (v, d) = ([1.0_f64, 2.0, 3.0], [true, false, true]);
+    let r = Censoring::Right;
     let w = CensoredWeight::Logrank;
     let t = Alternative::TwoSided;
     let y = [4.0_f64, 5.0];
