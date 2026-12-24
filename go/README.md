@@ -14,7 +14,7 @@ This page covers the Go package `stats`. It works with `float32` and `float64` v
 
 ## Install
 
-Go is not released yet, so `go get` does not work. Build the package from a checkout. The module needs Go 1.24 or later. It uses the standard library only, so it needs no cgo and no other module. It builds on every platform that Go supports.
+Install it with `go get ricemath.com/descriptive-stats@v0.1.2`, which works from the module proxy. To build from a checkout instead, see the Install section. The module needs Go 1.24 or later. It uses the standard library only, so it needs no cgo and no other module. It builds on every platform that Go supports.
 
 ```sh
 git clone https://github.com/ricemath/ricemath-descriptive-stats.git
@@ -1469,7 +1469,7 @@ The tests compared every Go result with a high-precision reference value, within
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
 
-- **Unreleased:** The Go package is in this repository and has no release. `go get` does not work yet. Build it from a checkout, as the Install section shows.
+- **Go v0.1.2:** The module `ricemath.com/descriptive-stats` v0.1.2 is on the module proxy, so `go get ricemath.com/descriptive-stats@v0.1.2` works. You can also build it from a checkout, as the Install section shows.
 - **Unreleased:** This page now has a plain-words section for every function. It lists inputs, units, limits, results and errors, with examples that the tests run.
 - **Rust 0.1.1 (2026-12-08):** The Go package has the same 36 functions as this Rust release, with weighted percentiles, corrected weighted variances, the Hodges-Lehmann shift, correlation tests with p-values, a faster Kendall correlation and the conditional odds ratio with its interval.
 - **Rust 0.1.0 (2026-12-08):** First release of the functions. Sorting, ranks, quantiles, means, spread measures, group tests, Fisher tests and correlations.
