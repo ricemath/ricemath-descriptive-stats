@@ -152,8 +152,9 @@ def line_outputs(x: Rats, y: Rats, w: Rats) -> list[str]:
     ]
 
 
-def row(fn: str, x: Rats, y: Rats, aux: str, error: str, outs: Iterable[str]) -> str:
-    """One TSV row; outs are the output items."""
+def row(fn: str, x: Rats, y: Rats, *rest: str | Iterable[str]) -> str:
+    """One TSV row; rest is (aux, error, outputs)."""
+    aux, error, outs = str(rest[0]), str(rest[1]), rest[2]
     return "\t".join([fn, lst(x), lst(y), aux, error, ";".join(outs) or "-"])
 
 
