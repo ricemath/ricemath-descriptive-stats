@@ -9,10 +9,11 @@ pub const RM_STATS_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
 /// Function numbers follow the C export declaration order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 36] = [
+pub const FUNCTION_NAMES: [&CStr; 48] = [
     c"pearson_test", c"spearman_test", c"pearson", c"spearman", c"kendall_tau_b", c"kendall_tau_b_merge", c"fisher_exact", c"fisher_conditional_odds_ratio", c"fisher_odds_ratio_interval", c"mann_whitney", c"mean", c"variance",
     c"skewness", c"kurtosis", c"weighted_mean", c"weighted_variance", c"weighted_variance_frequency", c"weighted_variance_reliability", c"sort_values", c"median", c"rank", c"trimmed_mean", c"winsorized_mean", c"hodges_lehmann",
     c"hodges_lehmann_shift", c"quantile", c"quantile_sorted", c"iqr", c"weighted_quantile", c"weighted_quantile_sorted", c"weighted_median", c"mad", c"mad_normal", c"sn", c"qn", c"wilcoxon",
+    c"bin_width_sturges", c"bin_width_scott", c"bin_width_freedman_diaconis", c"bandwidth_scott", c"bandwidth_silverman", c"kde_gaussian", c"kde_gaussian_cdf", c"autocovariance_biased", c"autocovariance_unbiased", c"autocorrelation_biased", c"autocorrelation_unbiased", c"ljung_box",
 ];
 /// A transport failure or an error mapped by the C library.
 #[derive(Debug)]
@@ -91,6 +92,10 @@ fn metadata(function: u32) -> Result<(usize, bool, Params), Fault> {
         28 => (1, true, &[&["data"], &["data_len"], &["weights"], &["weights_len"], &["p"], &["out"]]),
         29 => (1, true, &[&["sorted", "data"], &["sorted_len"], &["weights"], &["weights_len"], &["p"], &["out"]]),
         35 => (4, false, &[&["data"], &["data_len"], &["zero"], &["alternative"], &["method"], &["continuity"], &["scratch"], &["scratch_len"], &["out"]]),
+        36..=40 => (0, false, &[&["data"], &["data_len"], &["out"]]),
+        41 | 42 => (2, false, &[&["data"], &["data_len"], &["bandwidth"], &["at"], &["out"]]),
+        43..=46 => (1, false, &[&["data"], &["data_len"], &["max_lag"], &["out"], &["out_len"]]),
+        47 => (1, false, &[&["data"], &["data_len"], &["max_lag"], &["out"]]),
         _ => return Err(Fault::BadCall("unknown function")),
     })
 }
@@ -142,6 +147,18 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         33 => { out.push(ricemath_descriptive_stats::scale::sn::<T>(&x, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         34 => { out.push(ricemath_descriptive_stats::scale::qn::<T>(&x, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         35 => { let r = ricemath_descriptive_stats::wilcoxon::wilcoxon::<T>(&x, choice(*options.first().ok_or(Fault::BadCall("missing option"))?, &[ZeroMethod::Wilcox, ZeroMethod::Pratt, ZeroMethod::Zsplit], "zero", params)?, choice(*options.get(1).ok_or(Fault::BadCall("missing option"))?, &[Alternative::TwoSided, Alternative::Less, Alternative::Greater], "alternative", params)?, choice(*options.get(2).ok_or(Fault::BadCall("missing option"))?, &[Method::Exact, Method::Asymptotic], "method", params)?, choice(*options.get(3).ok_or(Fault::BadCall("missing option"))?, &[false, true], "continuity", params)?, &mut scratch).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend([r.statistic.to_f64(), r.p_value.to_f64()]); }
+        36 => { out.push(ricemath_descriptive_stats::histogram::bin_width_sturges::<T>(&x).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        37 => { out.push(ricemath_descriptive_stats::histogram::bin_width_scott::<T>(&x).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        38 => { out.push(ricemath_descriptive_stats::histogram::bin_width_freedman_diaconis::<T>(&mut x).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        39 => { out.push(ricemath_descriptive_stats::histogram::bandwidth_scott::<T>(&x).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        40 => { out.push(ricemath_descriptive_stats::histogram::bandwidth_silverman::<T>(&x).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        41 => { out.push(ricemath_descriptive_stats::histogram::kde_gaussian::<T>(&x, T::from_f64(*options.first().ok_or(Fault::BadCall("missing option"))?), T::from_f64(*options.get(1).ok_or(Fault::BadCall("missing option"))?)).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        42 => { out.push(ricemath_descriptive_stats::histogram::kde_gaussian_cdf::<T>(&x, T::from_f64(*options.first().ok_or(Fault::BadCall("missing option"))?), T::from_f64(*options.get(1).ok_or(Fault::BadCall("missing option"))?)).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
+        43 => { let lag = count(*options.first().ok_or(Fault::BadCall("missing option"))?)?; let mut buf = vec![T::ZERO; lag.checked_add(1).ok_or(Fault::BadCall("lag overflows"))?]; ricemath_descriptive_stats::autocorr::autocovariance_biased::<T>(&x, lag, &mut buf).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend(buf.iter().map(|v| v.to_f64())); }
+        44 => { let lag = count(*options.first().ok_or(Fault::BadCall("missing option"))?)?; let mut buf = vec![T::ZERO; lag.checked_add(1).ok_or(Fault::BadCall("lag overflows"))?]; ricemath_descriptive_stats::autocorr::autocovariance_unbiased::<T>(&x, lag, &mut buf).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend(buf.iter().map(|v| v.to_f64())); }
+        45 => { let lag = count(*options.first().ok_or(Fault::BadCall("missing option"))?)?; let mut buf = vec![T::ZERO; lag.checked_add(1).ok_or(Fault::BadCall("lag overflows"))?]; ricemath_descriptive_stats::autocorr::autocorrelation_biased::<T>(&x, lag, &mut buf).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend(buf.iter().map(|v| v.to_f64())); }
+        46 => { let lag = count(*options.first().ok_or(Fault::BadCall("missing option"))?)?; let mut buf = vec![T::ZERO; lag.checked_add(1).ok_or(Fault::BadCall("lag overflows"))?]; ricemath_descriptive_stats::autocorr::autocorrelation_unbiased::<T>(&x, lag, &mut buf).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?; out.extend(buf.iter().map(|v| v.to_f64())); }
+        47 => { out.push(ricemath_descriptive_stats::autocorr::ljung_box::<T>(&x, count(*options.first().ok_or(Fault::BadCall("missing option"))?)?).map_err(|e| Fault::Core(capi::fault_of(&e, params)))?.to_f64()); }
         _ => return Err(Fault::BadCall("unknown function")),
     }
     // Arithmetic NaN signs and payloads vary by target; define the transport bits here.
@@ -205,7 +222,7 @@ mod exports {
     export!(rm_stats_wasm_result_ptr() -> u32, "Result buffer address.", STATE.with(|s| address(s.borrow().result.as_ptr())));
     export!(rm_stats_wasm_result_len() -> u32, "Result count.", STATE.with(|s| u32::try_from(s.borrow().result.len()).unwrap_or(0)));
     export!(rm_stats_wasm_error_ptr() -> u32, "Error record address.", STATE.with(|s| address(core::ptr::from_ref(&s.borrow().detail))));
-    export!(rm_stats_wasm_function_count() -> u32, "Number of functions.", 36);
+    export!(rm_stats_wasm_function_count() -> u32, "Number of functions.", 48);
     export!(rm_stats_wasm_function_name(function: u32) -> u32, "Static name address, zero for unknown.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |s| address(s.as_ptr())));
     export!(rm_stats_wasm_status_name(status: i32) -> u32, "Static status name address.", if status == RM_STATS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_stats_error_kind_name(status)) });
     export!(rm_stats_wasm_version() -> u32, "Static version address.", address(capi::rm_stats_version()));
@@ -288,5 +305,5 @@ mod tests {
             .filter_map(|l| l.split(", rm_stats_").nth(1)).filter_map(|s| s.split(',').next())
             .filter(|s| FUNCTION_NAMES.iter().any(|n| n.to_str() == Ok(*s))).collect(); assert_eq!(names.len(), FUNCTION_NAMES.len());
         assert_eq!(names, FUNCTION_NAMES.map(|n| n.to_str().unwrap()));
-        assert_eq!(rm_stats_wasm_function_count(), 36); assert_eq!(rm_stats_wasm_function_name(36), 0);
+        assert_eq!(rm_stats_wasm_function_count(), 48); assert_eq!(rm_stats_wasm_function_name(48), 0);
         assert_eq!(size_of::<capi::RmStatsErrorDetail>(), 208); assert_eq!(core::mem::offset_of!(capi::RmStatsErrorDetail, field), 48); } }
