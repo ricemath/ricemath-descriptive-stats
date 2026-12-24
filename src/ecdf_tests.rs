@@ -59,6 +59,7 @@ fn series<T: Float>(term: impl Fn(T) -> T, alternate: bool) -> T {
 }
 
 /// Upper tail of the Kolmogorov limit law, `Q(x) = P(K > x)`.
+/// Use it to turn a scaled Kolmogorov-Smirnov statistic into a p-value.
 ///
 /// `Q(x) = 2 sum (-1)^(j-1) exp(-2 j^2 x^2)` for `x >= 1`; for `0 < x < 1` the equal form
 /// `1 - sqrt(2 pi)/x sum exp(-(2j-1)^2 pi^2/(8 x^2))`. `Q(0) = 1`.
@@ -76,6 +77,9 @@ fn series<T: Float>(term: impl Fn(T) -> T, alternate: bool) -> T {
 /// let p = kolmogorov_sf(1.0_f64).unwrap();
 /// assert!((p - 0.2700).abs() < 1e-3);
 /// ```
+///
+/// # See also
+/// [`kolmogorov_exact_sf`]; reading: [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
 pub fn kolmogorov_sf<T: Float>(x: T) -> Result<T, Error> {
     check_x(x)?;
     if x == T::ZERO {
@@ -102,6 +106,7 @@ pub fn kolmogorov_sf<T: Float>(x: T) -> Result<T, Error> {
 }
 
 /// Upper tail of the Kuiper limit law.
+/// Use it to turn a scaled Kuiper statistic into a p-value.
 ///
 /// `Q(x) = 2 sum (4 j^2 x^2 - 1) exp(-2 j^2 x^2)` for `x >= 1`; for `0 < x < 1` the equal form
 /// `1 - sqrt(2 pi) pi^2 / x^3 sum j^2 exp(-pi^2 j^2/(2 x^2))`. `Q(0) = 1`.
@@ -119,6 +124,9 @@ pub fn kolmogorov_sf<T: Float>(x: T) -> Result<T, Error> {
 /// let p = kuiper_sf(1.5_f64).unwrap();
 /// assert!(p > 0.0 && p < 1.0);
 /// ```
+///
+/// # See also
+/// [`kolmogorov_sf`]; reading: [Kuiper's test](https://en.wikipedia.org/wiki/Kuiper%27s_test).
 pub fn kuiper_sf<T: Float>(x: T) -> Result<T, Error> {
     check_x(x)?;
     if x == T::ZERO {
@@ -187,6 +195,7 @@ fn one_sample_d<T: Float>(u: &[T], n: T) -> (T, T) {
 /// The scratch length that [`ks_one_sample`] with `Method::Exact` needs for every `D`:
 /// `3 (2 n - 1)^2` elements (saturating). A shorter slice is enough when the actual `D` needs
 /// less: the exact method needs `3 (2 k - 1)^2` with `k = floor(n D) + 1`.
+/// Use it to size the scratch slice of the exact one-sample test.
 ///
 /// # Example
 ///
@@ -194,6 +203,9 @@ fn one_sample_d<T: Float>(u: &[T], n: T) -> (T, T) {
 /// use ricemath_descriptive_stats::ecdf_tests::ks_one_sample_work_len;
 /// assert_eq!(ks_one_sample_work_len(1), 3);
 /// ```
+///
+/// # See also
+/// [`ks_one_sample`]; reading: [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
 #[must_use]
 pub fn ks_one_sample_work_len(n: usize) -> usize {
     matrix_len(n)
@@ -205,6 +217,7 @@ fn matrix_len(k: usize) -> usize {
 }
 
 /// Kolmogorov-Smirnov test of one sample against a fixed model.
+/// Use it to test whether one sample follows a fixed model distribution.
 ///
 /// `cdf_values` holds the model distribution function at each data value (each from 0 to 1,
 /// any order); it is sorted in place. `D = max(D+, D-)` with `D+ = max (i/n - u_i)` and
@@ -232,6 +245,9 @@ fn matrix_len(k: usize) -> usize {
 /// let r = ks_one_sample(&mut u, Method::Exact, &mut [0.0; 3]).unwrap();
 /// assert!((r.p_value - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`ks_two_sample`]; reading: [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
 pub fn ks_one_sample<T: Float>(
     cdf_values: &mut [T],
     method: Method,
@@ -255,6 +271,7 @@ pub fn ks_one_sample<T: Float>(
 /// `d >= 1` gives 0. The absolute error is small; the relative error of a tiny p-value is not.
 /// `scratch` needs `3 (2k - 1)^2` elements (at most [`ks_one_sample_work_len`]`(n)`). The result
 /// has no unit. A model with parameters fitted to the same data makes this p-value too large.
+/// Use it for the exact p-value of a one-sample Kolmogorov-Smirnov statistic.
 ///
 /// # Errors
 ///
@@ -268,6 +285,9 @@ pub fn ks_one_sample<T: Float>(
 /// let p = kolmogorov_exact_sf(1, 0.75_f64, &mut [0.0; 3]).unwrap();
 /// assert!((p - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`ks_one_sample`]; reading: [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
 pub fn kolmogorov_exact_sf<T: Float>(len: usize, d: T, scratch: &mut [T]) -> Result<T, Error> {
     if len == 0 {
         return Err(invalid("n", "must be at least 1"));
@@ -478,6 +498,7 @@ fn load_two<'a, T: Float>(
 }
 
 /// Kolmogorov-Smirnov test of two samples.
+/// Use it to test whether two independent samples share one distribution.
 ///
 /// `D = max |F(t) - G(t)|` over `t`, `F` and `G` the fractions of `x` (`m` values) and `y`
 /// (`n` values) that are at most `t`; the difference is taken after all pooled values equal to
@@ -503,6 +524,9 @@ fn load_two<'a, T: Float>(
 /// assert_eq!(r.statistic, 1.0);
 /// assert!((r.p_value - 1.0 / 3.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`ks_one_sample`]; reading: [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
 pub fn ks_two_sample<T: Float>(
     x: &[T],
     y: &[T],
@@ -582,6 +606,7 @@ fn exact_orders<T: Float>(m: usize, n: usize) -> Result<T, Error> {
 }
 
 /// Kuiper test of one sample against a fixed model.
+/// Use it to test one sample against a fixed model when only the shape around a circle matters.
 ///
 /// `V = D+ + D-` of [`ks_one_sample`]; `p = kuiper_sf(sqrt(n) V)`. `cdf_values` (each from 0
 /// to 1, any order) is sorted in place. The test is invariant under a shift of the phase of
@@ -599,6 +624,9 @@ fn exact_orders<T: Float>(m: usize, n: usize) -> Result<T, Error> {
 /// let r = kuiper_one_sample(&mut [0.2_f64, 0.5, 0.9]).unwrap();
 /// assert!(r.p_value > 0.0 && r.p_value <= 1.0);
 /// ```
+///
+/// # See also
+/// [`kuiper_two_sample`]; reading: [Kuiper's test](https://en.wikipedia.org/wiki/Kuiper%27s_test).
 pub fn kuiper_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>, Error> {
     let n = prepare_cdf(cdf_values)?;
     let (dp, dm) = one_sample_d(cdf_values, n);
@@ -610,6 +638,7 @@ pub fn kuiper_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>
 }
 
 /// Kuiper test of two samples.
+/// Use it to test two independent samples for one distribution with the Kuiper statistic.
 ///
 /// `V = max_t (F - G) + max_t (G - F)`, each maximum at least 0, with the tie rule of
 /// [`ks_two_sample`]; `p = kuiper_sf(sqrt(m n/(m+n)) V)` (the limit law). Neither sample is
@@ -626,6 +655,9 @@ pub fn kuiper_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>
 /// let r = kuiper_two_sample(&[1.0_f64, 2.0], &[3.0, 4.0], &mut [0.0; 4]).unwrap();
 /// assert_eq!(r.statistic, 1.0);
 /// ```
+///
+/// # See also
+/// [`kuiper_one_sample`]; reading: [Kuiper's test](https://en.wikipedia.org/wiki/Kuiper%27s_test).
 pub fn kuiper_two_sample<T: Float>(
     x: &[T],
     y: &[T],
@@ -653,6 +685,7 @@ fn csqrt(z: Cx) -> Cx {
 
 /// `P(X > x)` for `X = sum_(j>=1) Y_j / (j (j + 1))`, the `Y_j` independent chi-square
 /// variables with `copies` degrees of freedom each.
+/// Use it to turn an Anderson-Darling statistic into a p-value.
 ///
 /// The transform is `M(s) = E exp(s X) = P(s)^(-copies/2)` with
 /// `P(s) = prod (1 - 2 s/(j (j+1))) = -cos((pi/2) sqrt(1 + 8 s))/(2 pi s)`. For `x > 0` and
@@ -678,6 +711,9 @@ fn csqrt(z: Cx) -> Cx {
 /// let p = anderson_darling_sf(1.0_f64, 1).unwrap();
 /// assert!(p > 0.0 && p < 1.0);
 /// ```
+///
+/// # See also
+/// [`anderson_darling_one_sample`]; reading: [Anderson–Darling test](https://en.wikipedia.org/wiki/Anderson%E2%80%93Darling_test).
 pub fn anderson_darling_sf<T: Float>(x: T, copies: usize) -> Result<T, Error> {
     if !x.is_finite() {
         return Err(invalid("x", "must be finite"));
@@ -748,6 +784,7 @@ fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
 
 /// The Anderson-Darling tail integral with an explicit contour abscissa `c` (0 < c < 1), for
 /// tests that compare two values of `c`.
+/// Use it to check that the Anderson-Darling integral does not depend on the contour.
 ///
 /// # Errors
 ///
@@ -761,6 +798,9 @@ fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
 /// let b = anderson_darling_sf_at(1.0_f64, 1, 0.6).unwrap();
 /// assert!((a - b).abs() < 1e-9);
 /// ```
+///
+/// # See also
+/// [`anderson_darling_sf`]; reading: [Anderson–Darling test](https://en.wikipedia.org/wiki/Anderson%E2%80%93Darling_test).
 pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, Error> {
     if !x.is_finite() || x <= T::ZERO || x.to_f64() > 700.0 {
         return Err(invalid("x", "must be above 0 and at most 700"));
@@ -775,6 +815,7 @@ pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, 
 }
 
 /// Anderson-Darling test of one sample against a fixed model.
+/// Use it to test one sample against a fixed model with weight on the tails.
 ///
 /// With the sorted `u_i` of `cdf_values` (each above 0 and below 1):
 /// `A2 = -n - (1/n) sum (2i - 1)(ln u_i + ln(1 - u_(n+1-i)))`; `p = anderson_darling_sf(A2, 1)`,
@@ -792,6 +833,9 @@ pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, 
 /// let r = anderson_darling_one_sample(&mut [0.1_f64, 0.4, 0.8]).unwrap();
 /// assert!(r.p_value > 0.0 && r.p_value <= 1.0);
 /// ```
+///
+/// # See also
+/// [`anderson_darling_k_sample`]; reading: [Anderson–Darling test](https://en.wikipedia.org/wiki/Anderson%E2%80%93Darling_test).
 pub fn anderson_darling_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>, Error> {
     let n = check_data("cdf_values", cdf_values, 1)?;
     if !cdf_values.iter().all(|&v| v > T::ZERO && v < T::ONE) {
@@ -817,6 +861,7 @@ pub fn anderson_darling_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<Tes
 }
 
 /// Anderson-Darling test of `k >= 2` samples.
+/// Use it to test whether k samples share one distribution.
 ///
 /// `data` holds the samples one after the other, `sizes` their lengths (each at least 1,
 /// total `N >= 4`). With the distinct pooled values `z_1 < ... < z_L`, `l_j` the count equal
@@ -843,6 +888,9 @@ pub fn anderson_darling_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<Tes
 /// let r = anderson_darling_k_sample(&[1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0], &[3, 3], &mut [0.0; 12]).unwrap();
 /// assert_eq!(r.mean, 1.0);
 /// ```
+///
+/// # See also
+/// [`anderson_darling_one_sample`]; reading: [Anderson–Darling test](https://en.wikipedia.org/wiki/Anderson%E2%80%93Darling_test).
 pub fn anderson_darling_k_sample<T: Float>(
     data: &[T],
     sizes: &[usize],

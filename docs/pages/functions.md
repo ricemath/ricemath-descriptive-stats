@@ -1931,7 +1931,7 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Find the tail probability of the Kolmogorov limit law.
 
-**More detail:** The result is P(K > x) from a convergent series; it is the p-value of a Kolmogorov-Smirnov statistic scaled by the square root of the sample size.
+**More detail:** The result is P(K > x) from a convergent series; it is the p-value of a Kolmogorov-Smirnov statistic scaled by the square root of the sample size. For background, see the [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
 
 **How it fits:** It feeds [`ks_one_sample`](#ks_one_sample) and [`ks_two_sample`](#ks_two_sample). [`kuiper_sf`](#kuiper_sf) is the circular version.
 
@@ -1949,7 +1949,7 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Find the tail probability of the Kuiper limit law.
 
-**More detail:** The result is P(V > x) for the Kuiper statistic scaled by the square root of the sample size.
+**More detail:** The result is P(V > x) for the Kuiper statistic scaled by the square root of the sample size. For background, see the [Kuiper's test](https://en.wikipedia.org/wiki/Kuiper%27s_test).
 
 **How it fits:** It feeds [`kuiper_one_sample`](#kuiper_one_sample) and [`kuiper_two_sample`](#kuiper_two_sample).
 
@@ -1967,7 +1967,7 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
 
-**More detail:** The result is P(D_n >= d) from a matrix power. It has a small absolute error, not a small relative error. A model fitted to the same data makes the value too large.
+**More detail:** The result is P(D_n >= d) from a matrix power. It has a small absolute error, not a small relative error. A model fitted to the same data makes the value too large. For background, see the [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
 
 **How it fits:** It is the exact method of [`ks_one_sample`](#ks_one_sample).
 
@@ -1987,7 +1987,7 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Find the scratch length that the exact one-sample Kolmogorov-Smirnov test needs for every statistic.
 
-**More detail:** The result is 3 (2n - 1)^2. A shorter slice works when the actual statistic needs less.
+**More detail:** The result is 3 (2n - 1)^2. A shorter slice works when the actual statistic needs less. For background, see the [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
 
 **How it fits:** Use it to size the scratch of [`ks_one_sample`](#ks_one_sample).
 
@@ -2005,7 +2005,7 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Test one sample against a fixed model with the Kolmogorov-Smirnov test.
 
-**More detail:** The input holds the model distribution function at each data value. D is the largest gap between the empirical and model functions. Fitting the model to the same data makes the p-values too large.
+**More detail:** The input holds the model distribution function at each data value. D is the largest gap between the empirical and model functions. Fitting the model to the same data makes the p-values too large. For background, see the [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
 
 **How it fits:** [`ks_two_sample`](#ks_two_sample) compares two samples; [`kuiper_one_sample`](#kuiper_one_sample) is the circular version.
 
@@ -2025,7 +2025,7 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
 
-**More detail:** D is the largest gap between the two empirical distribution functions, taken after all equal values are counted. The statistic is computed in exact whole numbers.
+**More detail:** D is the largest gap between the two empirical distribution functions, taken after all equal values are counted. The statistic is computed in exact whole numbers. For background, see the [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
 
 **How it fits:** [`mann_whitney`](#mann_whitney) tests a shift of ranks; [`kuiper_two_sample`](#kuiper_two_sample) is the circular version.
 
@@ -2045,7 +2045,7 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Test one sample against a fixed model with the Kuiper test.
 
-**More detail:** V is the sum of the largest gap above and below the model. The test does not change when the data are shifted around a circle. Fitting the model to the same data makes the p-value too large.
+**More detail:** V is the sum of the largest gap above and below the model. The test does not change when the data are shifted around a circle. Fitting the model to the same data makes the p-value too large. For background, see the [Kuiper's test](https://en.wikipedia.org/wiki/Kuiper%27s_test).
 
 **How it fits:** [`ks_one_sample`](#ks_one_sample) uses only the largest gap.
 
@@ -2063,7 +2063,7 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
 
-**More detail:** V is the largest gap of one empirical function above the other plus the largest gap of the other above the first.
+**More detail:** V is the largest gap of one empirical function above the other plus the largest gap of the other above the first. For background, see the [Kuiper's test](https://en.wikipedia.org/wiki/Kuiper%27s_test).
 
 **How it fits:** [`ks_two_sample`](#ks_two_sample) uses only the largest absolute gap.
 
@@ -2082,7 +2082,7 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
 
-**More detail:** The law is the sum of independent chi-square variables, each divided by j (j + 1). The value is found by inverting its transform on a vertical line with the trapezoidal rule.
+**More detail:** The law is the sum of independent chi-square variables, each divided by j (j + 1). The value is found by inverting its transform on a vertical line with the trapezoidal rule. For background, see the [Anderson–Darling test](https://en.wikipedia.org/wiki/Anderson%E2%80%93Darling_test).
 
 **How it fits:** It feeds [`anderson_darling_one_sample`](#anderson_darling_one_sample) (copies = 1) and [`anderson_darling_k_sample`](#anderson_darling_k_sample).
 
@@ -2101,7 +2101,7 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
 
-**More detail:** The same integral as [`anderson_darling_sf`](#anderson_darling_sf) with the line at c; two values of c must agree.
+**More detail:** The same integral as [`anderson_darling_sf`](#anderson_darling_sf) with the line at c; two values of c must agree. For background, see the [Anderson–Darling test](https://en.wikipedia.org/wiki/Anderson%E2%80%93Darling_test).
 
 **How it fits:** Use it to check [`anderson_darling_sf`](#anderson_darling_sf).
 
@@ -2121,7 +2121,7 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
 
-**More detail:** The statistic weighs the tails of the distribution more than the Kolmogorov-Smirnov test. Fitting the model to the same data makes the p-value too large.
+**More detail:** The statistic weighs the tails of the distribution more than the Kolmogorov-Smirnov test. Fitting the model to the same data makes the p-value too large. For background, see the [Anderson–Darling test](https://en.wikipedia.org/wiki/Anderson%E2%80%93Darling_test).
 
 **How it fits:** [`ks_one_sample`](#ks_one_sample) is the simpler gap test.
 
@@ -2139,7 +2139,7 @@ They follow floating-point rules, so an invalid mathematical operation can give 
 
 **In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
 
-**More detail:** The result holds the statistic, its mean and variance without ties, and an approximate p-value that matches the mean and the variance of the limit law. With ties, the mean, the variance and the p-value are approximations.
+**More detail:** The result holds the statistic, its mean and variance without ties, and an approximate p-value that matches the mean and the variance of the limit law. With ties, the mean, the variance and the p-value are approximations. For background, see the [Anderson–Darling test](https://en.wikipedia.org/wiki/Anderson%E2%80%93Darling_test).
 
 **How it fits:** [`anderson_darling_one_sample`](#anderson_darling_one_sample) tests one sample against a model.
 
