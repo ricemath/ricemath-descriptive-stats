@@ -74,18 +74,18 @@ def ks_volume(n: int, d: Fr) -> Fr:
 
 def ad_sf(copies: int, x: float, terms: int = 300) -> object:
     """P(X > x) from the transform with a finite product, Bromwich line at 1/2."""
-    c = mp.mpf("0.5")
-
-    def f(y: object) -> object:
-        s = mp.mpc(c, y)
-        lp = mp.mpf(0)
-        for j in range(1, terms + 1):
-            lp += mp.log(1 - 2 * s / (j * (j + 1)))
-        lp += -2 * s / (terms + 1) - 2 * s * s / (3 * (terms + mp.mpf(1) / 2) ** 3)
-        m = mp.exp(-mp.mpf(copies) / 2 * lp)
-        return mp.re(mp.exp(-s * x) * m / s)
-
     with mp.workdps(20):
+        c = mp.mpf("0.5")
+
+        def f(y: object) -> object:
+            s = mp.mpc(c, y)
+            lp = mp.mpf(0)
+            for j in range(1, terms + 1):
+                lp += mp.log(1 - 2 * s / (j * (j + 1)))
+            lp += -2 * s / (terms + 1) - 2 * s * s / (3 * (terms + mp.mpf(1) / 2) ** 3)
+            m = mp.exp(-mp.mpf(copies) / 2 * lp)
+            return mp.re(mp.exp(-s * x) * m / s)
+
         return mp.quad(f, [0, 1, 10, 100, 600], maxdegree=5) / mp.pi
 
 
