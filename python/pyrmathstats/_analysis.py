@@ -63,7 +63,11 @@ def _array(kind: type, values: Sequence[float]) -> ct.Array:
 def _call(name: str, signature: list[type], arguments: list[object]) -> None:
     """Call one C function; the last argument is the error detail, raised as the package error."""
     function = getattr(_native.LIB, name)
-    function.restype, function.argtypes = ct.c_int32, [*signature, ct.POINTER(ErrorDetail)]
+    # A result record is passed by reference, so its slot takes any pointer.
+    kinds = [
+        ct.c_void_p if type(a).__name__ == "CArgObject" else k for k, a in zip(signature, arguments)
+    ]
+    function.restype, function.argtypes = ct.c_int32, [*kinds, ct.POINTER(ErrorDetail)]
     detail = ErrorDetail()
     check(function(*arguments, ct.byref(detail)), detail)
 

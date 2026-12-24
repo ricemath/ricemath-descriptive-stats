@@ -47,7 +47,8 @@ def fit_fields(function: str, x: list[float], y: list[float], aux: str, suffix: 
         columns, flat = aux.split("|")
         values = numbers(flat)
         width = int(columns)
-        got = call([values[i : i + width] for i in range(0, len(values), width)], y)
+        design = [values[i : i + width] for i in range(0, len(values), width)] if width else []
+        got = call(design, y)
     elif function == "theil_sen":
         got = call(x, y, float(parts[0]))
     else:
@@ -76,7 +77,7 @@ def test_regression_rows_match_reference(suffix: str) -> None:
         got = fit_fields(function, x, y, aux, suffix)
         for item in outputs.split(";"):
             name, want, scale, k = item.split(":")
-            bound = float(k) * EPS[suffix] * float(scale) * (1 if suffix == "" else 1)
+            bound = float(k) * EPS[suffix] * float(scale)
             if suffix == "_f32":
                 bound = max(bound, 1e-3 * max(abs(float(want)), 1.0))
             assert abs(got[name] - float(want)) <= bound, (function, name, got[name], want)
@@ -84,46 +85,37 @@ def test_regression_rows_match_reference(suffix: str) -> None:
     assert count > 40
 
 
+def histogram_result(function: str, values: list[float], opt: dict[str, str]) -> list[float]:
+    """Run one histogram-file row and flatten its result to a list of numbers."""
+    call = getattr(stats, function)
+    edges, weights = numbers(opt.get("edges", "-")), numbers(opt.get("weights", "-"))
+    equal = (float(opt.get("lo", 0)), float(opt.get("hi", 0)), int(opt.get("bins", 0)))
+    at = (float(opt.get("bandwidth", 0)), float(opt.get("at", 0)))
+    if function in ("histogram_counts", "histogram_equal_counts"):
+        got = call(values, edges) if edges else call(values, *equal)
+        return [*got.counts, got.inside]
+    if function in ("histogram_density", "histogram_equal_density"):
+        return call(values, edges).density if edges else call(values, *equal).density
+    if function == "histogram_weighted":
+        got = call(values, weights, edges)
+        return [*got.sums, got.total]
+    if function == "histogram_weighted_density":
+        return call(values, weights, edges)
+    if function.startswith("kde"):
+        return [call(values, *at)]
+    return [call(values)]
+
+
 def test_histogram_rows_match_reference() -> None:
     """Given the histogram rows, when each function runs, then each output equals the file."""
     seen = set()
     for function, data, aux, expected in rows("histogram.tsv"):
-        opt, values = options(aux), numbers(data)
-        want = [] if expected == "-" else [float(v) for v in expected.split(",")]
         if expected.startswith(("Invalid", "NoValue")):
             continue
-        edges = numbers(opt.get("edges", "-"))
-        weights = numbers(opt.get("weights", "-"))
-        eq = (values, float(opt.get("lo", 0)), float(opt.get("hi", 0)), int(opt.get("bins", 0)))
-        calls = {
-            "histogram_counts": lambda: stats.histogram_counts(values, edges),
-            "histogram_density": lambda: stats.histogram_density(values, edges).density,
-            "histogram_equal_counts": lambda: stats.histogram_equal_counts(*eq),
-            "histogram_equal_density": lambda: stats.histogram_equal_density(*eq).density,
-            "histogram_weighted": lambda: stats.histogram_weighted(values, weights, edges),
-            "histogram_weighted_density": lambda: stats.histogram_weighted_density(
-                values, weights, edges
-            ),
-            "kde_gaussian": lambda: stats.kde_gaussian(
-                values, float(opt["bandwidth"]), float(opt["at"])
-            ),
-            "kde_gaussian_cdf": lambda: stats.kde_gaussian_cdf(
-                values, float(opt["bandwidth"]), float(opt["at"])
-            ),
-        }
-        got = calls[function]() if function in calls else getattr(stats, function)(values)
-        if function in ("histogram_counts", "histogram_equal_counts"):
-            assert (
-                got.counts + [got.inside] == [int(v) for v in want]
-                or got.counts == [int(v) for v in want[:-1]]
-                or got.counts == [int(v) for v in want]
-            )
-            continue
-        if function == "histogram_weighted":
-            got = [*got.sums, got.total]
-        close(got if isinstance(got, list) else [got], want, 1e-12)
+        got = histogram_result(function, numbers(data), options(aux))
+        close(got, numbers(expected), 1e-12)
         seen.add(function)
-    assert len(seen) == 11
+    assert len(seen) == 13
 
 
 def test_autocorrelation_rows_match_reference() -> None:
