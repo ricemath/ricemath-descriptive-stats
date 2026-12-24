@@ -13,6 +13,7 @@ is
       Fault      : Error;
       M2, M3, M4 : Real := 0.0;
    end record;
+   function Scaled (Data : Vector; Minimum : Natural) return Moment_Set;
    function Scaled (Data : Vector; Minimum : Natural) return Moment_Set is
       E : constant Error := Check_Data (Data, Minimum);
       N : constant Real := Real (Data'Length);

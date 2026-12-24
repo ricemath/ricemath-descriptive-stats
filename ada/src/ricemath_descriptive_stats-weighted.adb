@@ -36,6 +36,7 @@ is
          E := Invalid ("weights", "must have a positive sum");
       end if;
    end Check;
+   function Center (Data, Weights : Vector; Total : Real) return Real;
    function Center (Data, Weights : Vector; Total : Real) return Real is
       S, C : Sum;
       M0   : Real;
@@ -49,8 +50,11 @@ is
       end loop;
       return M0 + Value (C) / Total;
    end Center;
+   function Constant_Data (Data : Vector) return Boolean;
    function Constant_Data (Data : Vector) return Boolean
    is (for all V of Data => V = Data (Data'First));
+   function Spread
+     (Data, Weights : Vector; Total, Denominator : Real) return Result;
    function Spread
      (Data, Weights : Vector; Total, Denominator : Real) return Result
    is
@@ -67,13 +71,16 @@ is
       return Finite_Value (Value (S) / Denominator);
    end Spread;
    function Corrected
+     (Data, Weights : Vector; Total, Denominator : Real) return Result;
+   function Corrected
      (Data, Weights : Vector; Total, Denominator : Real) return Result is
    begin
       if Denominator <= 0.0 or else not Ops.Is_Finite (Denominator) then
          return
            (Fault  =>
               No_Value_Error
-                ("the corrected weight denominator must be positive and finite"),
+                ("the corrected weight denominator "
+                 & "must be positive and finite"),
             others => <>);
       elsif Constant_Data (Data) then
          return Finite_Value (0.0);
