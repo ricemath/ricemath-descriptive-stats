@@ -80,7 +80,8 @@ pub use types::{Alternative, Bias, Method, QuantileType, TestResult, TieMethod, 
 
 // Root-level re-exports of the functions. A function row adds nothing here: the report row of
 // release 0.1 adds the re-exports of the functions that the other rows wrote.
-pub use censored::{CensoredWeight, Censoring};
+pub use censored::CensoredWeight;
+pub use censored::Censoring;
 pub use censored::{generalized_kendall, kaplan_meier, kaplan_meier_at, kaplan_meier_interval};
 pub use censored::{kaplan_meier_mean, kaplan_meier_quantile, logrank_test};
 pub use correlation::{kendall_tau_b, pearson, spearman};
