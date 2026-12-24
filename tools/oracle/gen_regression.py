@@ -157,7 +157,7 @@ def rows() -> list[str]:
         out.append(row("linear_fit_weighted", x, y, lst(w), "-", line_outputs(x, y, w)))
     x, y = simple_data(6)
     for w, err in (([1, 1, 1, -1, 1, 1], "InvalidInput:weights"), ([1, 1, 1], "InvalidInput:weights"),
-                   ([0, 0, 0, 0, 0, 0], "InvalidInput:weights"), ([1, 1, 0, 0, 1, 0], "InvalidInput:x"),
+                   ([0, 0, 0, 0, 0, 0], "InvalidInput:weights"), ([1, 1, 0, 0, 0, 0], "InvalidInput:x"),
                    ([1, 1, math.nan, 1, 1, 1], "InvalidInput:weights")):
         out.append(row("linear_fit_weighted", x, y, lst(w), err, []))
     out += origin_rows()
