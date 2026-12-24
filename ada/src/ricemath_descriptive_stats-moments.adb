@@ -24,9 +24,9 @@ is
          return (Fault => No_Value_Error ("zero variance"), others => <>);
       end if;
       declare
-         M            : constant Real := Center (Data);
-         Scale        : Real := 0.0;
-         S2, S3, S4   : Sum;
+         M          : constant Real := Center (Data);
+         Scale      : Real := 0.0;
+         S2, S3, S4 : Sum;
       begin
          for X of Data loop
             Scale := Real'Max (Scale, abs (X - M));

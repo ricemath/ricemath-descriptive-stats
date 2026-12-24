@@ -1,6 +1,7 @@
 with Ricemath_Descriptive_Stats.Quantile;
 
 --  Bin-width rules and kernel bandwidths. Widths use the unit of the data.
+
 generic
    type Real is digits <>;
 package Ricemath_Descriptive_Stats.Histogram with

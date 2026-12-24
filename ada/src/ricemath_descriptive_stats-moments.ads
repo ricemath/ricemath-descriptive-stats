@@ -1,6 +1,7 @@
 with Ricemath_Descriptive_Stats.Numerics;
 
 --  Standardized moments. No sorting, no scratch storage.
+
 generic
    type Real is digits <>;
 package Ricemath_Descriptive_Stats.Moments with

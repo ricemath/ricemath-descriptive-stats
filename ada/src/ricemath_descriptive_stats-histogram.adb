@@ -75,12 +75,12 @@ is
       return
         Finite_Value
           (Real
-             ((24.0 * Ops64.Sqrt (Ada.Numerics.Pi)) ** (1.0 / 3.0)
+             ((24.0 * Ops64.Sqrt (Ada.Numerics.Pi))
+              **(1.0 / 3.0)
               * S
-              / N ** (1.0 / 3.0)));
+              / N**(1.0 / 3.0)));
    end Bin_Width_Scott;
-   function Bin_Width_Freedman_Diaconis (Data : in out Vector) return Result
-   is
+   function Bin_Width_Freedman_Diaconis (Data : in out Vector) return Result is
       E : constant Error := Check_Data (Data, 2);
    begin
       if E.Kind /= Ok then
@@ -97,8 +97,9 @@ is
          return
            Finite_Value
              (Real
-                (2.0 * Long_Float (Q.Value)
-                 / Long_Float (Data'Length) ** (1.0 / 3.0)));
+                (2.0
+                 * Long_Float (Q.Value)
+                 / Long_Float (Data'Length)**(1.0 / 3.0)));
       end;
    end Bin_Width_Freedman_Diaconis;
    function Bandwidth_Scott (Data : Vector) return Result is
@@ -109,7 +110,7 @@ is
       if E.Kind /= Ok then
          return Failed (E);
       end if;
-      return Finite_Value (Real (S * N ** (-0.2)));
+      return Finite_Value (Real (S * N**(-0.2)));
    end Bandwidth_Scott;
    function Bandwidth_Silverman (Data : Vector) return Result is
       S, N : Long_Float;
@@ -119,6 +120,6 @@ is
       if E.Kind /= Ok then
          return Failed (E);
       end if;
-      return Finite_Value (Real ((4.0 / 3.0) ** 0.2 * S * N ** (-0.2)));
+      return Finite_Value (Real ((4.0 / 3.0)**0.2 * S * N**(-0.2)));
    end Bandwidth_Silverman;
 end Ricemath_Descriptive_Stats.Histogram;

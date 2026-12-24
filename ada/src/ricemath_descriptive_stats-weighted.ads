@@ -1,6 +1,7 @@
 with Ricemath_Descriptive_Stats.Numerics;
 
 --  Weighted mean and weighted variances. No sorting, no scratch storage.
+
 generic
    type Real is digits <>;
 package Ricemath_Descriptive_Stats.Weighted with
