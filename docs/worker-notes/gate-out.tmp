@@ -1736,3 +1736,10 @@ all doctests ran in 1.56s; merged doctests compilation took 1.54s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/descriptive-stats	14.428s
+?   	ricemath.com/descriptive-stats/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/descriptive-stats	0.023s
+?   	ricemath.com/descriptive-stats/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
