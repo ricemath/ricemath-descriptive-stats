@@ -15,7 +15,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmathstats import _functions
+from pyrmathstats import _analysis, _functions
 from test_bdd_pyo3_errors import _native
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -210,8 +210,9 @@ def _import_module_name(*, hide: bool) -> str:
 def test_init_selects_pyo3_then_falls_back_to_ctypes() -> None:
     """Scenario: init selects pyo3 then falls back to ctypes."""
     _pyo3()
-    assert _import_module_name(hide=False) == f"pyrmathstats._native_pyo3 {len(CTYPES)}"
-    assert _import_module_name(hide=True) == f"pyrmathstats._functions {len(CTYPES)}"
+    extra = len(_analysis.ANALYSIS)
+    assert _import_module_name(hide=False) == f"pyrmathstats._native_pyo3 {len(CTYPES) + extra}"
+    assert _import_module_name(hide=True) == f"pyrmathstats._functions {len(CTYPES) + extra}"
 
 
 def test_stubs_match_the_pyo3_module() -> None:
@@ -222,7 +223,7 @@ def test_stubs_match_the_pyo3_module() -> None:
     stubs = {
         node.name: [a.arg for a in node.args.args]
         for node in tree.body
-        if isinstance(node, ast.FunctionDef)
+        if isinstance(node, ast.FunctionDef) and node.name in CTYPES
     }
     ours = {n: list(inspect.signature(getattr(module, n)).parameters) for n in CTYPES}
     assert stubs == ours

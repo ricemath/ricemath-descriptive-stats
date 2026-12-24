@@ -10,7 +10,7 @@ For example, a workshop can compare delivery times from two suppliers and find a
 You give the numbers to a function, which is a named operation in your program.
 The function gives a result or tells you why it cannot give one.
 
-This page covers the Perl module `Math::RiceMath::Stats`. It has all 36 functions. Each has a double-precision form and a single-precision form with the suffix `_f32`, so there are 72 optional exports. The module exports nothing by default. It is licensed MIT OR Apache-2.0.
+This page covers the Perl module `Math::RiceMath::Stats`. It has 61 functions. Each has a double-precision form and a single-precision form with the suffix `_f32`, so there are 72 optional exports. The module exports nothing by default. It is licensed MIT OR Apache-2.0.
 
 ## Install
 
@@ -153,6 +153,31 @@ All arguments are required and positional. Samples, weights and work space are a
 | [`sn`](#sn) / `sn_f32` | `data, scratch` | Sn scale |
 | [`qn`](#qn) / `qn_f32` | `data, scratch` | Qn scale |
 | [`wilcoxon`](#wilcoxon) / `wilcoxon_f32` | `data, zero, alternative, method, continuity, scratch` | T+ and p-value hash |
+| [`autocovariance_biased`](#autocovariance_biased) / `autocovariance_biased_f32` | `data, max_lag` | Measure how a series moves together with its own past |
+| [`autocovariance_unbiased`](#autocovariance_unbiased) / `autocovariance_unbiased_f32` | `data, max_lag` | Measure how a series moves together with its own past, with the divisor n minus the lag |
+| [`autocorrelation_biased`](#autocorrelation_biased) / `autocorrelation_biased_f32` | `data, max_lag` | Scale the biased autocovariance so lag 0 is 1 |
+| [`autocorrelation_unbiased`](#autocorrelation_unbiased) / `autocorrelation_unbiased_f32` | `data, max_lag` | Scale the unbiased autocovariance so lag 0 is 1 |
+| [`ljung_box`](#ljung_box) / `ljung_box_f32` | `data, max_lag` | Test whether a series has serial correlation up to a lag |
+| [`bin_width_sturges`](#bin_width_sturges) / `bin_width_sturges_f32` | `data` | Choose a histogram bin width from the count of values |
+| [`bin_width_scott`](#bin_width_scott) / `bin_width_scott_f32` | `data` | Choose a histogram bin width from the spread of the data |
+| [`bin_width_freedman_diaconis`](#bin_width_freedman_diaconis) / `bin_width_freedman_diaconis_f32` | `data` | Choose a histogram bin width that resists outliers |
+| [`bandwidth_scott`](#bandwidth_scott) / `bandwidth_scott_f32` | `data` | Choose a kernel bandwidth for a density estimate from the spread of the data |
+| [`bandwidth_silverman`](#bandwidth_silverman) / `bandwidth_silverman_f32` | `data` | Choose a kernel bandwidth for a density estimate that resists outliers |
+| [`kde_gaussian`](#kde_gaussian) / `kde_gaussian_f32` | `data, bandwidth, at` | Estimate the density of the data at one point with a Gaussian kernel |
+| [`kde_gaussian_cdf`](#kde_gaussian_cdf) / `kde_gaussian_cdf_f32` | `data, bandwidth, at` | Estimate the cumulative distribution of the data at one point with a Gaussian kernel |
+| [`histogram_counts`](#histogram_counts) / `histogram_counts_f32` | `data, edges` | Count how many values fall in each bin |
+| [`histogram_density`](#histogram_density) / `histogram_density_f32` | `data, edges` | Scale bin counts so the histogram has area 1 |
+| [`histogram_equal_counts`](#histogram_equal_counts) / `histogram_equal_counts_f32` | `data, lo, hi, bins` | Count values in equal-width bins from lo to hi |
+| [`histogram_equal_density`](#histogram_equal_density) / `histogram_equal_density_f32` | `data, lo, hi, bins` | Scale counts in equal-width bins so the histogram has area 1 |
+| [`histogram_weighted`](#histogram_weighted) / `histogram_weighted_f32` | `data, weights, edges` | Add up the weights of the values in each bin |
+| [`histogram_weighted_density`](#histogram_weighted_density) / `histogram_weighted_density_f32` | `data, weights, edges` | Scale weighted bin sums so the histogram has area 1 |
+| [`linear_fit`](#linear_fit) / `linear_fit_f32` | `x, y` | Fit a straight line to y against x |
+| [`linear_fit_origin`](#linear_fit_origin) / `linear_fit_origin_f32` | `x, y` | Fit a straight line through the origin |
+| [`linear_fit_weighted`](#linear_fit_weighted) / `linear_fit_weighted_f32` | `x, y, weights` | Fit a straight line where some points count more than others |
+| [`linear_band`](#linear_band) / `linear_band_f32` | `x, y, at, level` | Give the fitted value at one x with confidence and prediction limits |
+| [`poly_fit`](#poly_fit) / `poly_fit_f32` | `x, y, degree, center` | Fit a polynomial in powers of x minus a center |
+| [`multi_fit`](#multi_fit) / `multi_fit_f32` | `design, y` | Fit y on several columns of a design matrix |
+| [`theil_sen`](#theil_sen) / `theil_sen_f32` | `x, y, level` | Fit a line that resists outliers by taking the median of pairwise slopes, with a slope range |
 
 ### Common input rules
 
@@ -1353,6 +1378,815 @@ printf "%.6g\n", $result;
 **Method:** Sort paired values and count reversed pairs with merge sorting.
 
 Not in this language: isfinite isnan totalcmp from_number number from_f64 to_f64 abs min max floor mul_add sqrt exp ln ln_gamma erfc
+
+### `autocovariance_biased`
+
+**In plain words:** Measure how a series moves together with its own past. Use this to see lagged dependence in the unit of the data squared.
+
+**Call:** `use Math::RiceMath::Stats qw(autocovariance_biased);` then `autocovariance_biased( $data, $max_lag )`. For single precision, call `autocovariance_biased_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `max_lag` | integer | none | The largest lag; less than the number of values. | see Meaning |
+
+**Result:** an array reference of numbers: one value per lag (or bin). Unit: U squared.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(autocovariance_biased);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { join " ", map { sprintf "%.6g", $_ } @{ autocovariance_biased($data, 3) } };
+print "$text\n";
+```
+
+```text
+4.9375 3.16406 1.40625 -0.132812
+```
+
+**Method:** Biased lagged sum of products of mean-centred values, divided by n (biased) or n minus the lag (unbiased), for lags 0 to max_lag.
+
+### `autocovariance_unbiased`
+
+**In plain words:** Measure how a series moves together with its own past, with the divisor n minus the lag.
+
+**Call:** `use Math::RiceMath::Stats qw(autocovariance_unbiased);` then `autocovariance_unbiased( $data, $max_lag )`. For single precision, call `autocovariance_unbiased_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `max_lag` | integer | none | The largest lag; less than the number of values. | see Meaning |
+
+**Result:** an array reference of numbers: one value per lag (or bin). Unit: U squared.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(autocovariance_unbiased);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { join " ", map { sprintf "%.6g", $_ } @{ autocovariance_unbiased($data, 3) } };
+print "$text\n";
+```
+
+```text
+4.9375 3.61607 1.875 -0.2125
+```
+
+**Method:** Unbiased lagged sum of products of mean-centred values, divided by n (biased) or n minus the lag (unbiased), for lags 0 to max_lag.
+
+### `autocorrelation_biased`
+
+**In plain words:** Scale the biased autocovariance so lag 0 is 1. Use this to compare series of different units.
+
+**Call:** `use Math::RiceMath::Stats qw(autocorrelation_biased);` then `autocorrelation_biased( $data, $max_lag )`. For single precision, call `autocorrelation_biased_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `max_lag` | integer | none | The largest lag; less than the number of values. | see Meaning |
+
+**Result:** an array reference of numbers: one value per lag (or bin). Unit: none.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(autocorrelation_biased);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { join " ", map { sprintf "%.6g", $_ } @{ autocorrelation_biased($data, 3) } };
+print "$text\n";
+```
+
+```text
+1 0.640823 0.28481 -0.0268987
+```
+
+**Method:** Biased lagged sum of products of mean-centred values, divided by n (biased) or n minus the lag (unbiased), for lags 0 to max_lag.
+
+### `autocorrelation_unbiased`
+
+**In plain words:** Scale the unbiased autocovariance so lag 0 is 1. Use this to compare series of different units.
+
+**Call:** `use Math::RiceMath::Stats qw(autocorrelation_unbiased);` then `autocorrelation_unbiased( $data, $max_lag )`. For single precision, call `autocorrelation_unbiased_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `max_lag` | integer | none | The largest lag; less than the number of values. | see Meaning |
+
+**Result:** an array reference of numbers: one value per lag (or bin). Unit: none.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(autocorrelation_unbiased);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { join " ", map { sprintf "%.6g", $_ } @{ autocorrelation_unbiased($data, 3) } };
+print "$text\n";
+```
+
+```text
+1 0.732369 0.379747 -0.043038
+```
+
+**Method:** Unbiased lagged sum of products of mean-centred values, divided by n (biased) or n minus the lag (unbiased), for lags 0 to max_lag.
+
+### `ljung_box`
+
+**In plain words:** Test whether a series has serial correlation up to a lag. A large value points to dependence.
+
+**Call:** `use Math::RiceMath::Stats qw(ljung_box);` then `ljung_box( $data, $max_lag )`. For single precision, call `ljung_box_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `max_lag` | integer | none | The largest lag; less than the number of values. | see Meaning |
+
+**Result:** a number. Unit: none.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(ljung_box);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { sprintf "%.6g", ljung_box($data, 3) };
+print "$text\n";
+```
+
+```text
+5.78632
+```
+
+**Method:** Sum of squared biased autocorrelations at lags 1 to max_lag, each weighted by n(n+2)/(n minus lag).
+
+### `bin_width_sturges`
+
+**In plain words:** Choose a histogram bin width from the count of values.
+
+**Call:** `use Math::RiceMath::Stats qw(bin_width_sturges);` then `bin_width_sturges( $data )`. For single precision, call `bin_width_sturges_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+
+**Result:** a number. Unit: U.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(bin_width_sturges);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { sprintf "%.6g", bin_width_sturges($data) };
+print "$text\n";
+```
+
+```text
+1.625
+```
+
+**Method:** Range divided by 1 plus log2 of n.
+
+### `bin_width_scott`
+
+**In plain words:** Choose a histogram bin width from the spread of the data.
+
+**Call:** `use Math::RiceMath::Stats qw(bin_width_scott);` then `bin_width_scott( $data )`. For single precision, call `bin_width_scott_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+
+**Result:** a number. Unit: U.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(bin_width_scott);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { sprintf "%.6g", bin_width_scott($data) };
+print "$text\n";
+```
+
+```text
+4.14618
+```
+
+**Method:** 3.49 times the standard deviation, divided by the cube root of n.
+
+### `bin_width_freedman_diaconis`
+
+**In plain words:** Choose a histogram bin width that resists outliers. The C function sorts a copy, so your list stays unchanged.
+
+**Call:** `use Math::RiceMath::Stats qw(bin_width_freedman_diaconis);` then `bin_width_freedman_diaconis( $data )`. For single precision, call `bin_width_freedman_diaconis_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+
+**Result:** a number. Unit: U.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(bin_width_freedman_diaconis);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { sprintf "%.6g", bin_width_freedman_diaconis($data) };
+print "$text\n";
+```
+
+```text
+3.5
+```
+
+**Method:** 2 times the interquartile range, divided by the cube root of n.
+
+### `bandwidth_scott`
+
+**In plain words:** Choose a kernel bandwidth for a density estimate from the spread of the data.
+
+**Call:** `use Math::RiceMath::Stats qw(bandwidth_scott);` then `bandwidth_scott( $data )`. For single precision, call `bandwidth_scott_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+
+**Result:** a number. Unit: U.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(bandwidth_scott);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { sprintf "%.6g", bandwidth_scott($data) };
+print "$text\n";
+```
+
+```text
+1.56723
+```
+
+**Method:** Scott's rule: standard deviation times n to the power minus one fifth.
+
+### `bandwidth_silverman`
+
+**In plain words:** Choose a kernel bandwidth for a density estimate that resists outliers.
+
+**Call:** `use Math::RiceMath::Stats qw(bandwidth_silverman);` then `bandwidth_silverman( $data )`. For single precision, call `bandwidth_silverman_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+
+**Result:** a number. Unit: U.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(bandwidth_silverman);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { sprintf "%.6g", bandwidth_silverman($data) };
+print "$text\n";
+```
+
+```text
+1.66004
+```
+
+**Method:** Silverman's rule of thumb from the standard deviation and the interquartile range.
+
+### `kde_gaussian`
+
+**In plain words:** Estimate the density of the data at one point with a Gaussian kernel.
+
+**Call:** `use Math::RiceMath::Stats qw(kde_gaussian);` then `kde_gaussian( $data, $bandwidth, $at )`. For single precision, call `kde_gaussian_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `bandwidth` | number | U | The kernel bandwidth, above 0. | see Meaning |
+| `at` | number | U | The point where the estimate is made. | see Meaning |
+
+**Result:** a number. Unit: 1 per U.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(kde_gaussian);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { sprintf "%.6g", kde_gaussian($data, 1.5, 4.0) };
+print "$text\n";
+```
+
+```text
+0.125286
+```
+
+**Method:** Mean of Gaussian bumps of the given bandwidth centred on each value.
+
+### `kde_gaussian_cdf`
+
+**In plain words:** Estimate the cumulative distribution of the data at one point with a Gaussian kernel.
+
+**Call:** `use Math::RiceMath::Stats qw(kde_gaussian_cdf);` then `kde_gaussian_cdf( $data, $bandwidth, $at )`. For single precision, call `kde_gaussian_cdf_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `bandwidth` | number | U | The kernel bandwidth, above 0. | see Meaning |
+| `at` | number | U | The point where the estimate is made. | see Meaning |
+
+**Result:** a number. Unit: none.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(kde_gaussian_cdf);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { sprintf "%.6g", kde_gaussian_cdf($data, 1.5, 4.0) };
+print "$text\n";
+```
+
+```text
+0.413072
+```
+
+**Method:** Mean of Gaussian cumulative distributions of the given bandwidth centred on each value.
+
+### `histogram_counts`
+
+**In plain words:** Count how many values fall in each bin. Use this for a plain histogram with your own bin edges.
+
+**Call:** `use Math::RiceMath::Stats qw(histogram_counts);` then `histogram_counts( $data, $edges )`. For single precision, call `histogram_counts_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `edges` | array ref of numbers | U | Bin edges in increasing order; at least two. | finite values; a broken rule raises InvalidInput |
+
+**Result:** a hash reference: `counts` (array ref of integers, one per bin) and `inside` (int, the number of values inside the edges). Unit: none.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(histogram_counts);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { my $r = histogram_counts($data, [0, 3, 6, 9]); "counts=@{$r->{counts}} inside=$r->{inside}" };
+print "$text\n";
+```
+
+```text
+counts=2 3 3 inside=8
+```
+
+**Method:** Each bin is half open, lower edge included; the last bin includes its upper edge. Values outside the edges are not counted.
+
+### `histogram_density`
+
+**In plain words:** Scale bin counts so the histogram has area 1. Use this to compare data sets of different sizes.
+
+**Call:** `use Math::RiceMath::Stats qw(histogram_density);` then `histogram_density( $data, $edges )`. For single precision, call `histogram_density_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `edges` | array ref of numbers | U | Bin edges in increasing order; at least two. | finite values; a broken rule raises InvalidInput |
+
+**Result:** a hash reference: `counts` (array ref of integers) and `density` (array ref of numbers, 1 per U). Unit: 1 per U.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(histogram_density);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { my $r = histogram_density($data, [0, 3, 6, 9]); "counts=@{$r->{counts}} density=" . join " ", map { sprintf "%.6g", $_ } @{$r->{density}} };
+print "$text\n";
+```
+
+```text
+counts=2 3 3 density=0.0833333 0.125 0.125
+```
+
+**Method:** Count in a bin divided by the count inside the edges and by the bin width.
+
+### `histogram_equal_counts`
+
+**In plain words:** Count values in equal-width bins from lo to hi.
+
+**Call:** `use Math::RiceMath::Stats qw(histogram_equal_counts);` then `histogram_equal_counts( $data, $lo, $hi, $bins )`. For single precision, call `histogram_equal_counts_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `lo` | number | U | The lower end of the binned range. | see Meaning |
+| `hi` | number | U | The upper end of the binned range; above lo. | see Meaning |
+| `bins` | integer | none | The number of equal bins; at least 1. | see Meaning |
+
+**Result:** a hash reference: `counts` (array ref of integers, one per bin) and `inside` (int, the number of values inside the edges). Unit: none.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(histogram_equal_counts);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { my $r = histogram_equal_counts($data, 0, 9, 3); "counts=@{$r->{counts}} inside=$r->{inside}" };
+print "$text\n";
+```
+
+```text
+counts=2 3 3 inside=8
+```
+
+**Method:** Bins of width (hi minus lo) divided by bins; same edge rule as histogram_counts.
+
+### `histogram_equal_density`
+
+**In plain words:** Scale counts in equal-width bins so the histogram has area 1.
+
+**Call:** `use Math::RiceMath::Stats qw(histogram_equal_density);` then `histogram_equal_density( $data, $lo, $hi, $bins )`. For single precision, call `histogram_equal_density_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `lo` | number | U | The lower end of the binned range. | see Meaning |
+| `hi` | number | U | The upper end of the binned range; above lo. | see Meaning |
+| `bins` | integer | none | The number of equal bins; at least 1. | see Meaning |
+
+**Result:** a hash reference: `counts` (array ref of integers) and `density` (array ref of numbers, 1 per U). Unit: 1 per U.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(histogram_equal_density);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { my $r = histogram_equal_density($data, 0, 9, 3); "counts=@{$r->{counts}} density=" . join " ", map { sprintf "%.6g", $_ } @{$r->{density}} };
+print "$text\n";
+```
+
+```text
+counts=2 3 3 density=0.0833333 0.125 0.125
+```
+
+**Method:** Count divided by the count inside and by the bin width.
+
+### `histogram_weighted`
+
+**In plain words:** Add up the weights of the values in each bin.
+
+**Call:** `use Math::RiceMath::Stats qw(histogram_weighted);` then `histogram_weighted( $data, $weights, $edges )`. For single precision, call `histogram_weighted_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `weights` | array ref of numbers | weight | One weight per value; not negative. | finite values; a broken rule raises InvalidInput |
+| `edges` | array ref of numbers | U | Bin edges in increasing order; at least two. | finite values; a broken rule raises InvalidInput |
+
+**Result:** a hash reference: `sums` (array ref of numbers, one per bin) and `total` (float, the weight inside the edges). Unit: weight.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(histogram_weighted);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { my $r = histogram_weighted($data, [1.0, 0.5, 2.0, 1.0, 1.0, 0.5, 1.0, 2.0], [0, 3, 6, 9]); "sums=@{$r->{sums}} total=$r->{total}" };
+print "$text\n";
+```
+
+```text
+sums=1.5 4 3.5 total=9
+```
+
+**Method:** Sum of the weights of the values in each bin; total is the weight inside the edges.
+
+### `histogram_weighted_density`
+
+**In plain words:** Scale weighted bin sums so the histogram has area 1.
+
+**Call:** `use Math::RiceMath::Stats qw(histogram_weighted_density);` then `histogram_weighted_density( $data, $weights, $edges )`. For single precision, call `histogram_weighted_density_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | array ref of numbers | U | The sample. | finite values; a broken rule raises InvalidInput |
+| `weights` | array ref of numbers | weight | One weight per value; not negative. | finite values; a broken rule raises InvalidInput |
+| `edges` | array ref of numbers | U | Bin edges in increasing order; at least two. | finite values; a broken rule raises InvalidInput |
+
+**Result:** an array reference of numbers: one value per lag (or bin). Unit: 1 per U.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(histogram_weighted_density);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { join " ", map { sprintf "%.6g", $_ } @{ histogram_weighted_density($data, [1.0, 0.5, 2.0, 1.0, 1.0, 0.5, 1.0, 2.0], [0, 3, 6, 9]) } };
+print "$text\n";
+```
+
+```text
+0.0555556 0.148148 0.12963
+```
+
+**Method:** Weight in a bin divided by the total weight inside and by the bin width.
+
+### `linear_fit`
+
+**In plain words:** Fit a straight line to y against x. Use this for a plain trend with error estimates and a slope test.
+
+**Call:** `use Math::RiceMath::Stats qw(linear_fit);` then `linear_fit( $x, $y )`. For single precision, call `linear_fit_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | X | The x values. | finite values; a broken rule raises InvalidInput |
+| `y` | array ref of numbers | Y | The y values, one per x. | finite values; a broken rule raises InvalidInput |
+
+**Result:** a hash reference: `slope`, `intercept`, `slope_se`, `intercept_se`, `covariance`, `r_squared`, `residual_sd`, `t_slope`, `p_slope`, `df`. Unit: Y per X.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(linear_fit);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { my $r = linear_fit([1.0, 2.0, 3.0, 4.0, 5.0], [2.1, 3.9, 6.2, 7.8, 10.1]); sprintf "%.6g %.6g %.6g", @{$r}{qw(slope intercept r_squared)} };
+print "$text\n";
+```
+
+```text
+1.99 0.05 0.997305
+```
+
+**Method:** Ordinary least squares; the slope test uses Student's t with n minus 2 degrees of freedom.
+
+### `linear_fit_origin`
+
+**In plain words:** Fit a straight line through the origin. Use this only when y must be 0 at x = 0.
+
+**Call:** `use Math::RiceMath::Stats qw(linear_fit_origin);` then `linear_fit_origin( $x, $y )`. For single precision, call `linear_fit_origin_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | X | The x values. | finite values; a broken rule raises InvalidInput |
+| `y` | array ref of numbers | Y | The y values, one per x. | finite values; a broken rule raises InvalidInput |
+
+**Result:** a hash reference: `slope`, `slope_se`, `r_squared`, `residual_sd`, `t_slope`, `p_slope`, `df`. Unit: Y per X.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(linear_fit_origin);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { my $r = linear_fit_origin([1.0, 2.0, 3.0, 4.0, 5.0], [2.1, 3.9, 6.2, 7.8, 10.1]); sprintf "%.6g %.6g", @{$r}{qw(slope r_squared)} };
+print "$text\n";
+```
+
+```text
+2.00364 0.999505
+```
+
+**Method:** Least squares with no intercept; n minus 1 degrees of freedom.
+
+### `linear_fit_weighted`
+
+**In plain words:** Fit a straight line where some points count more than others. Weights are not negative.
+
+**Call:** `use Math::RiceMath::Stats qw(linear_fit_weighted);` then `linear_fit_weighted( $x, $y, $weights )`. For single precision, call `linear_fit_weighted_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | X | The x values. | finite values; a broken rule raises InvalidInput |
+| `y` | array ref of numbers | Y | The y values, one per x. | finite values; a broken rule raises InvalidInput |
+| `weights` | array ref of numbers | weight | One weight per value; not negative. | finite values; a broken rule raises InvalidInput |
+
+**Result:** a hash reference: `slope`, `intercept`, `slope_se`, `intercept_se`, `covariance`, `r_squared`, `residual_sd`, `t_slope`, `p_slope`, `df`. Unit: Y per X.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(linear_fit_weighted);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { my $r = linear_fit_weighted([1.0, 2.0, 3.0, 4.0, 5.0], [2.1, 3.9, 6.2, 7.8, 10.1], [1.0, 1.0, 2.0, 2.0, 1.0]); sprintf "%.6g %.6g %.6g", @{$r}{qw(slope intercept r_squared)} };
+print "$text\n";
+```
+
+```text
+1.97105 0.105263 0.995763
+```
+
+**Method:** Weighted least squares; points of weight 0 are dropped from the degrees of freedom.
+
+### `linear_band`
+
+**In plain words:** Give the fitted value at one x with confidence and prediction limits.
+
+**Call:** `use Math::RiceMath::Stats qw(linear_band);` then `linear_band( $x, $y, $at, $level )`. For single precision, call `linear_band_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | X | The x values. | finite values; a broken rule raises InvalidInput |
+| `y` | array ref of numbers | Y | The y values, one per x. | finite values; a broken rule raises InvalidInput |
+| `at` | number | U | The point where the estimate is made. | see Meaning |
+| `level` | number | none | The confidence level, between 0 and 1, not including 0 or 1. | see Meaning |
+
+**Result:** a hash reference: `estimate`, `conf_lower`, `conf_upper`, `pred_lower`, `pred_upper`, all in the unit of y. Unit: Y.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(linear_band);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { my $r = linear_band([1.0, 2.0, 3.0, 4.0, 5.0], [2.1, 3.9, 6.2, 7.8, 10.1], 3.5, 0.95); sprintf "%.6g %.6g %.6g", @{$r}{qw(estimate conf_lower conf_upper)} };
+print "$text\n";
+```
+
+```text
+7.015 6.72991 7.30009
+```
+
+**Method:** Fitted value plus or minus a Student's t quantile times the standard error of the mean (confidence) or of a new point (prediction).
+
+### `poly_fit`
+
+**In plain words:** Fit a polynomial in powers of x minus a center. Use a center near the middle of x for better numeric stability.
+
+**Call:** `use Math::RiceMath::Stats qw(poly_fit);` then `poly_fit( $x, $y, $degree, $center )`. For single precision, call `poly_fit_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | X | The x values. | finite values; a broken rule raises InvalidInput |
+| `y` | array ref of numbers | Y | The y values, one per x. | finite values; a broken rule raises InvalidInput |
+| `degree` | integer | none | The polynomial degree. | see Meaning |
+| `center` | number | X | The center subtracted from x; finite. | see Meaning |
+
+**Result:** a hash reference: `coef` and `se` (array refs, one per coefficient), `r_squared`, `residual_sd`, `df`. Unit: Y.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(poly_fit);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { my $r = poly_fit([1.0, 2.0, 3.0, 4.0, 5.0], [2.1, 3.9, 6.2, 7.8, 10.1], 2, 3); join " ", map { sprintf "%.6g", $_ } @{$r->{coef}} };
+print "$text\n";
+```
+
+```text
+5.97714 1.99 0.0214286
+```
+
+**Method:** QR least squares; coef[k] multiplies (x minus center) to the power k.
+
+### `multi_fit`
+
+**In plain words:** Fit y on several columns of a design matrix. Include a column of ones for an intercept.
+
+**Call:** `use Math::RiceMath::Stats qw(multi_fit);` then `multi_fit( $design, $y )`. For single precision, call `multi_fit_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `design` | array ref of row array refs | mixed | Rows of the design matrix; every row has the same length. | see Meaning |
+| `y` | array ref of numbers | Y | The y values, one per x. | finite values; a broken rule raises InvalidInput |
+
+**Result:** a hash reference: `coef` and `se` (array refs, one per coefficient), `r_squared`, `residual_sd`, `df`. Unit: Y.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(multi_fit);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { my $r = multi_fit([[1, 1], [1, 2], [1, 3], [1, 4], [1, 5]], [2.1, 3.9, 6.2, 7.8, 10.1]); join " ", map { sprintf "%.6g", $_ } @{$r->{coef}} };
+print "$text\n";
+```
+
+```text
+0.05 1.99
+```
+
+**Method:** QR least squares on the row-major design matrix.
+
+### `theil_sen`
+
+**In plain words:** Fit a line that resists outliers by taking the median of pairwise slopes, with a slope range.
+
+**Call:** `use Math::RiceMath::Stats qw(theil_sen);` then `theil_sen( $x, $y, $level )`. For single precision, call `theil_sen_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | X | The x values. | finite values; a broken rule raises InvalidInput |
+| `y` | array ref of numbers | Y | The y values, one per x. | finite values; a broken rule raises InvalidInput |
+| `level` | number | none | The confidence level, between 0 and 1, not including 0 or 1. | see Meaning |
+
+**Result:** a hash reference: `slope`, `intercept`, `slope_lower`, `slope_upper`. Unit: Y per X.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(theil_sen);
+my $data = [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0];
+my $text = do { my $r = theil_sen([1.0, 2.0, 3.0, 4.0, 5.0], [2.1, 3.9, 6.2, 7.8, 10.1], 0.9); sprintf "%.6g %.6g %.6g %.6g", @{$r}{qw(slope intercept slope_lower slope_upper)} };
+print "$text\n";
+```
+
+```text
+1.975 0.125 1.8 2.3
+```
+
+**Method:** Median of all pairwise slopes; the range comes from order statistics of the slopes.
 
 ## Errors
 

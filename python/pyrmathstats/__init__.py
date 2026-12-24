@@ -23,6 +23,13 @@ if _native_pyo3 is not None:
     _names = [n for n in _public if n not in _types and not n.endswith("Error")]
     globals().update({n: getattr(_native_pyo3, n) for n in _public}, __all__=_names)
     __version__ = _native_pyo3.__version__
+    try:
+        from . import _analysis as _extra
+    except OSError:  # the C library is absent: only the native functions exist
+        pass
+    else:
+        _missing = {n: f for n, f in _extra.ANALYSIS.items() if n not in globals()}
+        globals().update(_missing, **_extra.RECORDS, __all__=[*_names, *_missing])
 else:
     from . import _errors, _functions, _native
 
@@ -30,5 +37,12 @@ else:
         globals().update(
             {n: v for n, v in vars(_module).items() if n.endswith("Error") or n in _types}
         )
-    globals().update(_functions.FUNCTIONS, __all__=_functions.__all__)
+    from . import _analysis as _extra
+
+    globals().update(
+        _functions.FUNCTIONS,
+        **_extra.ANALYSIS,
+        **_extra.RECORDS,
+        __all__=[*_functions.__all__, *_extra.ANALYSIS],
+    )
     __version__ = _native.LIB.rm_stats_version().decode()
