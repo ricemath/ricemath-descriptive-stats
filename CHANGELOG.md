@@ -10,6 +10,7 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 - Added `ecdf_tests`: Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests (Rust only so far).
 - Added `censored`: Kaplan-Meier estimate, mean and interval, log-rank and Gehan test, and generalized Kendall association for data with limits (Rust only so far).
 - Added `regression`: linear, weighted, origin, band, polynomial, multiple (QR) and Theil-Sen fits (Rust, C and Go; Ada, WebAssembly and Excel not yet).
+- Added to Python and Perl the 25 histogram, kernel density, autocorrelation, Ljung-Box and regression functions of the C library, each with an `_f32` twin.
 
 ## Rust and Python 0.1.2 — 2026-12-14
 
