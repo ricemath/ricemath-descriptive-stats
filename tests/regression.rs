@@ -90,12 +90,6 @@ fn run<T: Float>(function: &str, x: &[T], y: &[T], aux: &str) -> Result<Out, Err
             .and_then(|v| v.parse::<usize>().ok())
             .unwrap_or(0)
     };
-    let index = |i: usize| {
-        parts
-            .get(i)
-            .and_then(|v| v.parse::<usize>().ok())
-            .unwrap_or(0)
-    };
     match function {
         "linear_fit" => Ok(line(&linear_fit(x, y)?)),
         "linear_fit_weighted" => Ok(line(&linear_fit_weighted(x, y, &numbers::<T>(aux))?)),
