@@ -791,12 +791,12 @@ pub fn poly_fit<T: Float>(
     qr_solve(&mut parts, n, p, coef, se)
 }
 
-/// Fits `y = X c` by Householder QR for a design matrix `X` of `n` rows and `p` columns. Use
-/// it for several predictors; add a column of ones for a constant term.
+/// Fits `y = X c` by Householder QR. Use it for several predictors; add a column of ones for a
+/// constant term.
 ///
-/// `design` is row-major (`design[i * p + j]`), `p = coef.len()` columns... `p` is
-/// given by `columns`. `coef` and `se` (length at least `columns`) receive the coefficients and
-/// their standard errors; `work` holds at least [`fit_work_len()`]`(n, columns)` values. Needs
+/// `design` is the `n` by `columns` matrix `X`, row-major (`design[i * columns + j]`), with
+/// `n = y.len()`. `coef` and `se` (length at least `columns`) receive the coefficients and their
+/// standard errors; `work` holds at least [`fit_work_len()`]`(n, columns)` values. Needs
 /// `n > columns`. The normal equations are never formed.
 ///
 /// # Errors
