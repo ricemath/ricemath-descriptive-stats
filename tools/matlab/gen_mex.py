@@ -70,8 +70,10 @@ def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, 
         return None, "callback"
     if not params or params[-1]["name"] != "detail":
         return None, "no out argument"
-    if any(p["name"] in BUFFERS or p["name"] == "out_len" and params[-2]["name"] != "out"
-           for p in params):
+    if any(
+        p["name"] in BUFFERS or (p["name"] == "out_len" and params[-2]["name"] != "out")
+        for p in params
+    ):
         return None, "caller output buffers"
     entry = {"doc": info["doc"], "table": False, "scalars": [], "vectors": []}
     inputs = params[:-2] if params[-2]["name"] == "out" else params[:-1]
