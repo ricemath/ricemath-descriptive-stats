@@ -380,6 +380,8 @@ macro_rules! via {
 /// Packs the positional C arguments into slices and codes for a helper that takes them grouped.
 macro_rules! packed {
     ($name:ident, $helper:ident, ($($p:ident: $t:ty),*), ($($arg:expr),*)) => {
+        #[expect(clippy::allow_attributes, reason = "only the wide invocations pass the argument limit")]
+        #[allow(clippy::too_many_arguments, reason = "the C export lists every buffer and length")]
         unsafe fn $name<T: Float>($($p: $t,)* params: Params) -> Result<(), Fault> {
             // SAFETY: forwards the export contract unchanged.
             unsafe { $helper($($arg,)* params) }
@@ -908,8 +910,9 @@ unsafe fn kde_in<T: Float>(data: In<T>, bandwidth: T, at: T, out: *mut T, f: fn(
     // SAFETY: the export contract.
     unsafe { emit(f(d, bandwidth, at), out, params) }
 }
+type LagFn<T> = fn(&[T], usize, &mut [T]) -> Result<(), Error>;
 #[rustfmt::skip]
-unsafe fn lags_in<T: Float>(data: In<T>, max_lag: usize, out: Scratch<T>, f: fn(&[T], usize, &mut [T]) -> Result<(), Error>, params: Params) -> Result<(), Fault> {
+unsafe fn lags_in<T: Float>(data: In<T>, max_lag: usize, out: Scratch<T>, f: LagFn<T>, params: Params) -> Result<(), Fault> {
     // SAFETY: the export contract.
     let d = unsafe { data.get() };
     // SAFETY: the export contract.
@@ -967,11 +970,11 @@ export!("Scott kernel bandwidth, in the unit of the data.", rm_stats_bandwidth_s
 export!("Silverman kernel bandwidth, in the unit of the data.", rm_stats_bandwidth_silverman, rm_stats_bandwidth_silverman_f32, (data: input, data_len: len, out: out), silverman_bw_h);
 export!("Gaussian kernel density at one point, in 1 per unit of the data.", rm_stats_kde_gaussian, rm_stats_kde_gaussian_f32, (data: input, data_len: len, bandwidth: scalar, at: scalar, out: out), kde_h);
 export!("Gaussian kernel cumulative distribution at one point, unitless.", rm_stats_kde_gaussian_cdf, rm_stats_kde_gaussian_cdf_f32, (data: input, data_len: len, bandwidth: scalar, at: scalar, out: out), kde_cdf_h);
-export!("Biased autocovariance for lags 0 to max_lag, in the squared unit of the data.", rm_stats_autocovariance_biased, rm_stats_autocovariance_biased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acov_b_h);
-export!("Unbiased autocovariance for lags 0 to max_lag, in the squared unit of the data.", rm_stats_autocovariance_unbiased, rm_stats_autocovariance_unbiased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acov_u_h);
-export!("Biased autocorrelation for lags 0 to max_lag, unitless.", rm_stats_autocorrelation_biased, rm_stats_autocorrelation_biased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acor_b_h);
-export!("Unbiased autocorrelation for lags 0 to max_lag, unitless.", rm_stats_autocorrelation_unbiased, rm_stats_autocorrelation_unbiased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acor_u_h);
-export!("Ljung-Box statistic for lags 1 to max_lag, unitless.", rm_stats_ljung_box, rm_stats_ljung_box_f32, (data: input, data_len: len, max_lag: len, out: out), ljung_h);
+export!("Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.", rm_stats_autocovariance_biased, rm_stats_autocovariance_biased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acov_b_h);
+export!("Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data.", rm_stats_autocovariance_unbiased, rm_stats_autocovariance_unbiased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acov_u_h);
+export!("Biased autocorrelation for lags 0 to `max_lag`, unitless.", rm_stats_autocorrelation_biased, rm_stats_autocorrelation_biased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acor_b_h);
+export!("Unbiased autocorrelation for lags 0 to `max_lag`, unitless.", rm_stats_autocorrelation_unbiased, rm_stats_autocorrelation_unbiased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acor_u_h);
+export!("Ljung-Box statistic for lags 1 to `max_lag`, unitless.", rm_stats_ljung_box, rm_stats_ljung_box_f32, (data: input, data_len: len, max_lag: len, out: out), ljung_h);
 /// Length in values of the work buffer of a polynomial or multiple fit of n points and p columns.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_stats_fit_work_len(n: usize, p: usize) -> usize {

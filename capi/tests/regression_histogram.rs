@@ -177,20 +177,25 @@ fn histogram_and_density_match_core() -> Result<(), ricemath_descriptive_stats::
 fn kde_widths_and_lags_match_core() -> Result<(), ricemath_descriptive_stats::Error> {
     let (mut width, mut kde, mut ljung) = (0.0, 0.0, 0.0);
     // SAFETY: all pointers are valid for the stated lengths.
-    let codes = unsafe {
-        [
-            c::rm_stats_bin_width_sturges(DATA.as_ptr(), 9, &raw mut width, core::ptr::null_mut()),
-            c::rm_stats_kde_gaussian(
-                DATA.as_ptr(),
-                9,
-                1.5,
-                4.0,
-                &raw mut kde,
-                core::ptr::null_mut(),
-            ),
-            c::rm_stats_ljung_box(DATA.as_ptr(), 9, 3, &raw mut ljung, core::ptr::null_mut()),
-        ]
+    let c1 = unsafe {
+        c::rm_stats_bin_width_sturges(DATA.as_ptr(), 9, &raw mut width, core::ptr::null_mut())
     };
+    // SAFETY: all pointers are valid for the stated lengths.
+    let c2 = unsafe {
+        c::rm_stats_kde_gaussian(
+            DATA.as_ptr(),
+            9,
+            1.5,
+            4.0,
+            &raw mut kde,
+            core::ptr::null_mut(),
+        )
+    };
+    // SAFETY: all pointers are valid for the stated lengths.
+    let c3 = unsafe {
+        c::rm_stats_ljung_box(DATA.as_ptr(), 9, 3, &raw mut ljung, core::ptr::null_mut())
+    };
+    let codes = [c1, c2, c3];
     assert_eq!(codes, [0, 0, 0]);
     assert_eq!(width.to_bits(), hg::bin_width_sturges(&DATA)?.to_bits());
     assert_eq!(kde.to_bits(), hg::kde_gaussian(&DATA, 1.5, 4.0)?.to_bits());
