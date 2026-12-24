@@ -41,20 +41,10 @@ func qrOut[T Float](s FitSummary[T], c, se []T) map[string]float64 {
 	return o
 }
 
-//nolint:funlen // one case for each function of the replay table
 func regressionRun[T Float](t *testing.T, fn string, x, y []T, aux string) (map[string]float64, error) {
 	t.Helper()
 	parts := strings.FieldsFunc(aux, func(r rune) bool { return r == ',' || r == '|' })
-	argNum := func(i int) T {
-		if i < len(parts) {
-			return fromF64[T](num(parts[i]))
-		}
-		return T(math.NaN())
-	}
-	argInt := func(i int) int {
-		v, _ := strconv.Atoi(parts[i])
-		return v
-	}
+	argNum := func(i int) T { return partNum[T](parts, i) }
 	switch fn {
 	case "linear_fit":
 		f, err := LinearFit(x, y)
@@ -74,6 +64,28 @@ func regressionRun[T Float](t *testing.T, fn string, x, y []T, aux string) (map[
 			"estimate": float64(b.Estimate), "conf_lower": float64(b.ConfLower), "conf_upper": float64(b.ConfUpper),
 			"pred_lower": float64(b.PredLower), "pred_upper": float64(b.PredUpper),
 		}, err
+	}
+	return regressionRunQR(t, fn, x, y, aux)
+}
+
+func partNum[T Float](parts []string, i int) T {
+	if i < len(parts) {
+		return fromF64[T](num(parts[i]))
+	}
+	return T(math.NaN())
+}
+
+func partInt(parts []string, i int) int {
+	v, _ := strconv.Atoi(parts[i])
+	return v
+}
+
+func regressionRunQR[T Float](t *testing.T, fn string, x, y []T, aux string) (map[string]float64, error) {
+	t.Helper()
+	parts := strings.FieldsFunc(aux, func(r rune) bool { return r == ',' || r == '|' })
+	argNum := func(i int) T { return partNum[T](parts, i) }
+	argInt := func(i int) int { return partInt(parts, i) }
+	switch fn {
 	case "poly_fit":
 		p := argInt(0) + 1
 		c, se := make([]T, p), make([]T, p)
@@ -189,7 +201,6 @@ func to64[T Float](v []T) []float64 {
 	return o
 }
 
-//nolint:funlen // one loop for each function of the replay table
 func histogramReplay[T Float](t *testing.T, rel float64) {
 	one := func(a, k string) T { return parseList[T](kv(a, k))[0] }
 	for _, r := range rowsOf(t, "histogram.tsv", "histogram_counts") {
@@ -213,6 +224,10 @@ func histogramReplay[T Float](t *testing.T, rel float64) {
 		}
 		closeTo(t, to64(out), r[3], rel, "density")
 	}
+}
+
+func histogramEqualReplay[T Float](t *testing.T, rel float64) {
+	one := func(a, k string) T { return parseList[T](kv(a, k))[0] }
 	for _, r := range rowsOf(t, "histogram.tsv", "histogram_equal_counts") {
 		d := parseList[T](r[1])
 		bins, _ := strconv.Atoi(kv(r[2], "bins"))
@@ -244,6 +259,9 @@ func histogramReplay[T Float](t *testing.T, rel float64) {
 			t.Errorf("integral %v", integral)
 		}
 	}
+}
+
+func histogramWeightedReplay[T Float](t *testing.T, rel float64) {
 	for _, r := range rowsOf(t, "histogram.tsv", "histogram_weighted") {
 		d, e := parseList[T](r[1]), parseList[T](kv(r[2], "edges"))
 		sums := make([]T, len(e)-1)
@@ -261,6 +279,10 @@ func histogramReplay[T Float](t *testing.T, rel float64) {
 		}
 		closeTo(t, to64(out), r[3], rel, "weighted density")
 	}
+}
+
+func histogramRulesReplay[T Float](t *testing.T, rel float64) {
+	one := func(a, k string) T { return parseList[T](kv(a, k))[0] }
 	scalar := func(name string, f func(d []T, aux string) (T, error)) {
 		rows := rowsOf(t, "histogram.tsv", name)
 		if len(rows) == 0 {
@@ -283,8 +305,15 @@ func histogramReplay[T Float](t *testing.T, rel float64) {
 	scalar("kde_gaussian_cdf", func(d []T, a string) (T, error) { return KDEGaussianCDF(d, one(a, "bandwidth"), one(a, "at")) })
 }
 
-func TestHistogramReplayF64(t *testing.T) { histogramReplay[float64](t, 1e-12) }
-func TestHistogramReplayF32(t *testing.T) { histogramReplay[float32](t, 2e-6) }
+func histogramAll[T Float](t *testing.T, rel float64) {
+	histogramReplay[T](t, rel)
+	histogramEqualReplay[T](t, rel)
+	histogramWeightedReplay[T](t, rel)
+	histogramRulesReplay[T](t, rel)
+}
+
+func TestHistogramReplayF64(t *testing.T) { histogramAll[float64](t, 1e-12) }
+func TestHistogramReplayF32(t *testing.T) { histogramAll[float32](t, 2e-6) }
 
 func autocorrReplay[T Float](t *testing.T, rel float64) {
 	series := map[string]func([]T, int, []T) error{
