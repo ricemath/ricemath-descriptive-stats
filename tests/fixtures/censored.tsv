@@ -1,0 +1,273 @@
+# generator: tools/oracle/gen_censored.py 1.0; date 2026-12-24
+# file: censored reference rows (exact fractions and mpmath); 270 rows
+kind	case	options	data1	data2	field	value
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		value[0]	1
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		cdf[0]	0.20000000000000001
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		var[0]	0.032000000000000001
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		value[1]	2
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		cdf[1]	0.40000000000000002
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		var[1]	0.048000000000000001
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		value[2]	3
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		cdf[2]	0.69999999999999996
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		var[2]	0.057000000000000002
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		below	0
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		below_var	0
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		mean	2.7000000000000002
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		mean_var	0.25700000000000001
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		restricted	1
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		n	5
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		plain_mean	2.3999999999999999
+km	right_small	right	1:1,2:1,2:0,3:1,4:0		plain_var	0.20799999999999999
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		value[0]	2
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		cdf[0]	0.59999999999999998
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		var[0]	0.048000000000000001
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		value[1]	3
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		cdf[1]	0.80000000000000004
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		var[1]	0.032000000000000001
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		value[2]	4
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		cdf[2]	1
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		var[2]	0
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		below	0.40000000000000002
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		below_var	0.048000000000000001
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		mean	2.2000000000000002
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		mean_var	0.27200000000000002
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		restricted	1
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		n	5
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		plain_mean	2.3999999999999999
+km	left_small	left	1:0,2:1,2:0,3:1,4:1		plain_var	0.20799999999999999
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		value[0]	3
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		cdf[0]	0.1111111111111111
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		var[0]	0.010973936899862825
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		value[1]	5
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		cdf[1]	0.22222222222222221
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		var[1]	0.019204389574759947
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		value[2]	6
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		cdf[2]	0.35185185185185186
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		var[2]	0.027339582380734643
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		value[3]	8
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		cdf[3]	0.61111111111111116
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		var[3]	0.030006858710562415
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		value[4]	12
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		cdf[4]	0.80555555555555558
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		var[4]	0.026406035665294925
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		below	0
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		below_var	0
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		mean	8.4074074074074066
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		mean_var	1.2351013565005335
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		restricted	1
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		n	10
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		plain_mean	7
+km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		plain_var	1.0600000000000001
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		value[0]	2
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		cdf[0]	0.45000000000000001
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		var[0]	0.0275625
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		value[1]	5
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		cdf[1]	0.5625
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		var[1]	0.027246093749999999
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		value[2]	6
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		cdf[2]	0.67500000000000004
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		var[2]	0.024046874999999999
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		value[3]	8
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		cdf[3]	0.90000000000000002
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		var[3]	0.0089999999999999993
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		value[4]	12
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		cdf[4]	1
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		var[4]	0
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		below	0
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		below_var	0
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		mean	5.1375000000000002
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		mean_var	1.17980859375
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		restricted	0
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		n	10
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		plain_mean	6
+km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		plain_var	0.95999999999999996
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		value[0]	1
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		cdf[0]	0.20000000000000001
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		var[0]	0.032000000000000001
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		value[1]	2
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		cdf[1]	0.59999999999999998
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		var[1]	0.048000000000000001
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		value[2]	3
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		cdf[2]	0.80000000000000004
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		var[2]	0.032000000000000001
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		value[3]	4
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		cdf[3]	1
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		var[3]	0
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		below	0
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		below_var	0
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		mean	2.3999999999999999
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		mean_var	0.20799999999999999
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		restricted	0
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		n	5
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		plain_mean	2.3999999999999999
+km	right_full	right	1:1,2:1,2:1,3:1,4:1		plain_var	0.20799999999999999
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		value[0]	1
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		cdf[0]	0.20000000000000001
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		var[0]	0.032000000000000001
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		value[1]	2
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		cdf[1]	0.59999999999999998
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		var[1]	0.048000000000000001
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		value[2]	3
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		cdf[2]	0.80000000000000004
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		var[2]	0.032000000000000001
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		value[3]	4
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		cdf[3]	1
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		var[3]	0
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		below	0
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		below_var	0
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		mean	2.3999999999999999
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		mean_var	0.20799999999999999
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		restricted	0
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		n	5
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		plain_mean	2.3999999999999999
+km	left_full	left	1:1,2:1,2:1,3:1,4:1		plain_var	0.20799999999999999
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		value[0]	1
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		cdf[0]	0.20000000000000001
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		var[0]	0.032000000000000001
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		value[1]	3
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		cdf[1]	0.46666666666666667
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		var[1]	0.061629629629629631
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		below	0
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		below_var	0
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		mean	4.7333333333333334
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		mean_var	1.4554074074074075
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		restricted	1
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		n	5
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		plain_mean	3.6000000000000001
+km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		plain_var	0.92800000000000005
+iv	0.4	right|0.5	0.4	0.02	low	0.31216546762102
+iv	0.4	right|0.5	0.4	0.02	high	0.50208314034144511
+iv	0.4	left|0.5	0.4	0.02	low	0.30462716656267442
+iv	0.4	left|0.5	0.4	0.02	high	0.49345276535363197
+iv	0.15	right|0.5	0.15	0.004	low	0.11249551073039947
+iv	0.15	right|0.5	0.15	0.004	high	0.19853779686577119
+iv	0.15	left|0.5	0.15	0.004	low	0.11036833668495624
+iv	0.15	left|0.5	0.15	0.004	high	0.19533882887768296
+iv	0.8	right|0.5	0.8	0.01	low	0.72887698310987346
+iv	0.8	right|0.5	0.8	0.01	high	0.8625670506864227
+iv	0.8	left|0.5	0.8	0.01	low	0.72209875177756092
+iv	0.8	left|0.5	0.8	0.01	high	0.85818966176493427
+iv	0.4	right|0.9	0.4	0.02	low	0.21269913356802975
+iv	0.4	right|0.9	0.4	0.02	high	0.66416987732768047
+iv	0.4	left|0.9	0.4	0.02	low	0.17755179191702923
+iv	0.4	left|0.9	0.4	0.02	high	0.61524511271825735
+iv	0.15	right|0.9	0.15	0.004	low	0.073677949165990091
+iv	0.15	right|0.9	0.15	0.004	high	0.29185744624264061
+iv	0.15	left|0.9	0.15	0.004	low	0.064933763269554793
+iv	0.15	left|0.9	0.15	0.004	high	0.2681461361161515
+iv	0.8	right|0.9	0.8	0.01	low	0.61920417877555476
+iv	0.8	right|0.9	0.8	0.01	high	0.93163341127301258
+iv	0.8	left|0.9	0.8	0.01	low	0.57079677734240977
+iv	0.8	left|0.9	0.8	0.01	high	0.91502704757557252
+iv	0.4	right|0.95	0.4	0.02	low	0.18680439218980362
+iv	0.4	right|0.95	0.4	0.02	high	0.71688795754335608
+iv	0.4	left|0.95	0.4	0.02	low	0.14199489931490436
+iv	0.4	left|0.95	0.4	0.02	high	0.65042774331900675
+iv	0.15	right|0.95	0.15	0.004	low	0.064104551531587837
+iv	0.15	right|0.95	0.15	0.004	high	0.32878695692637771
+iv	0.15	left|0.95	0.15	0.004	low	0.053250310658135675
+iv	0.15	left|0.95	0.15	0.004	high	0.29311300089113762
+iv	0.8	right|0.95	0.8	0.01	low	0.58332741827776795
+iv	0.8	right|0.95	0.8	0.01	high	0.94811859595193968
+iv	0.8	left|0.95	0.8	0.01	low	0.51223459674227747
+iv	0.8	left|0.95	0.8	0.01	high	0.92827048504016483
+iv	0.4	right|0.99	0.4	0.02	low	0.14412717149784113
+iv	0.4	right|0.99	0.4	0.02	high	0.81300055907561213
+iv	0.4	left|0.99	0.4	0.02	low	0.084115273754600837
+iv	0.4	left|0.99	0.4	0.02	high	0.71237555063482996
+iv	0.15	right|0.99	0.15	0.004	low	0.048745457729007589
+iv	0.15	right|0.99	0.15	0.004	high	0.4105274745412207
+iv	0.15	left|0.99	0.15	0.004	low	0.034633023128212795
+iv	0.15	left|0.99	0.15	0.004	high	0.34293607940108526
+iv	0.8	right|0.99	0.8	0.01	low	0.51470745687397714
+iv	0.8	right|0.99	0.8	0.01	high	0.9721989322542945
+iv	0.8	left|0.99	0.8	0.01	low	0.38884411205355563
+iv	0.8	left|0.99	0.8	0.01	high	0.94865065987655844
+lr	mixed	right|logrank	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	score	1.4430735930735932
+lr	mixed	right|logrank	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	variance	1.0184044058394708
+lr	mixed	right|logrank	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	statistic	-1.4299746706718687
+lr	mixed	right|logrank	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	p_two	0.15272428895283548
+lr	mixed	right|logrank	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	p_less	0.076362144476417738
+lr	mixed	right|logrank	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	p_greater	0.92363785552358226
+lr	mixed	right|gehan	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	score	14
+lr	mixed	right|gehan	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	variance	81
+lr	mixed	right|gehan	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	statistic	-1.5555555555555556
+lr	mixed	right|gehan	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	p_two	0.11981381420554374
+lr	mixed	right|gehan	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	p_less	0.05990690710277187
+lr	mixed	right|gehan	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	p_greater	0.94009309289722813
+lr	mixed	left|logrank	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	score	-2.1769841269841268
+lr	mixed	left|logrank	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	variance	1.089311539430587
+lr	mixed	left|logrank	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	statistic	-2.0858314448060361
+lr	mixed	left|logrank	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	p_two	0.036993893971881217
+lr	mixed	left|logrank	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	p_less	0.018496946985940609
+lr	mixed	left|logrank	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	p_greater	0.98150305301405939
+lr	mixed	left|gehan	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	score	-16
+lr	mixed	left|gehan	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	variance	64
+lr	mixed	left|gehan	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	statistic	-2.0
+lr	mixed	left|gehan	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	p_two	0.045500263896358414
+lr	mixed	left|gehan	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	p_less	0.022750131948179207
+lr	mixed	left|gehan	2:1,3:1,3:0,5:1,7:0	4:1,6:1,6:0,8:1,9:1,10:0	p_greater	0.97724986805182079
+lr	ties	right|logrank	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	score	1.5
+lr	ties	right|logrank	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	variance	1.25
+lr	ties	right|logrank	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	statistic	-1.3416407864998738
+lr	ties	right|logrank	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	p_two	0.17971249487899984
+lr	ties	right|logrank	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	p_less	0.089856247439499921
+lr	ties	right|logrank	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	p_greater	0.91014375256050008
+lr	ties	right|gehan	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	score	11
+lr	ties	right|gehan	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	variance	80
+lr	ties	right|gehan	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	statistic	-1.2298373876248843
+lr	ties	right|gehan	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	p_two	0.2187580045333923
+lr	ties	right|gehan	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	p_less	0.10937900226669615
+lr	ties	right|gehan	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	p_greater	0.89062099773330385
+lr	ties	left|logrank	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	score	-0.875
+lr	ties	left|logrank	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	variance	0.921875
+lr	ties	left|logrank	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	statistic	-0.91132237686576707
+lr	ties	left|logrank	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	p_two	0.36212553949166227
+lr	ties	left|logrank	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	p_less	0.18106276974583114
+lr	ties	left|logrank	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	p_greater	0.81893723025416886
+lr	ties	left|gehan	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	score	-6
+lr	ties	left|gehan	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	variance	52
+lr	ties	left|gehan	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	statistic	-0.83205029433784368
+lr	ties	left|gehan	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	p_two	0.40538055645894242
+lr	ties	left|gehan	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	p_less	0.20269027822947121
+lr	ties	left|gehan	1:1,2:1,2:1,4:0,5:1	2:1,3:0,3:1,6:1,6:0	p_greater	0.79730972177052879
+gk	right_right	right|right	1:1,2:1,2:0,3:1,4:0,5:1	2:1,1:1,3:0,3:1,5:1,4:0	score	16
+gk	right_right	right|right	1:1,2:1,2:0,3:1,4:0,5:1	2:1,1:1,3:0,3:1,5:1,4:0	variance	61.06666666666667
+gk	right_right	right|right	1:1,2:1,2:0,3:1,4:0,5:1	2:1,1:1,3:0,3:1,5:1,4:0	perm_mean	0
+gk	right_right	right|right	1:1,2:1,2:0,3:1,4:0,5:1	2:1,1:1,3:0,3:1,5:1,4:0	tau	0.76277007139647385
+gk	right_right	right|right	1:1,2:1,2:0,3:1,4:0,5:1	2:1,1:1,3:0,3:1,5:1,4:0	statistic	2.0474715475413245
+gk	right_right	right|right	1:1,2:1,2:0,3:1,4:0,5:1	2:1,1:1,3:0,3:1,5:1,4:0	p_two	0.040611807710742008
+gk	right_right	right|right	1:1,2:1,2:0,3:1,4:0,5:1	2:1,1:1,3:0,3:1,5:1,4:0	p_less	0.979694096144629
+gk	right_right	right|right	1:1,2:1,2:0,3:1,4:0,5:1	2:1,1:1,3:0,3:1,5:1,4:0	p_greater	0.020305903855371004
+gk	left_right	left|right	1:0,2:1,2:1,3:1,3:0,5:1	1:1,3:1,2:0,4:1,5:0,6:1	score	14
+gk	left_right	left|right	1:0,2:1,2:1,3:1,3:0,5:1	1:1,3:1,2:0,4:1,5:0,6:1	variance	52.799999999999997
+gk	left_right	left|right	1:0,2:1,2:1,3:1,3:0,5:1	1:1,3:1,2:0,4:1,5:0,6:1	perm_mean	0
+gk	left_right	left|right	1:0,2:1,2:1,3:1,3:0,5:1	1:1,3:1,2:0,4:1,5:0,6:1	tau	0.7
+gk	left_right	left|right	1:0,2:1,2:1,3:1,3:0,5:1	1:1,3:1,2:0,4:1,5:0,6:1	statistic	1.9266865889711311
+gk	left_right	left|right	1:0,2:1,2:1,3:1,3:0,5:1	1:1,3:1,2:0,4:1,5:0,6:1	p_two	0.054018700198307302
+gk	left_right	left|right	1:0,2:1,2:1,3:1,3:0,5:1	1:1,3:1,2:0,4:1,5:0,6:1	p_less	0.97299064990084635
+gk	left_right	left|right	1:0,2:1,2:1,3:1,3:0,5:1	1:1,3:1,2:0,4:1,5:0,6:1	p_greater	0.027009350099153651
+gk	left_left	left|left	1:1,1:0,2:1,3:0,4:1	3:1,1:1,2:0,2:1,5:1	score	6
+gk	left_left	left|left	1:1,1:0,2:1,3:0,4:1	3:1,1:1,2:0,2:1,5:1	variance	36
+gk	left_left	left|left	1:1,1:0,2:1,3:0,4:1	3:1,1:1,2:0,2:1,5:1	perm_mean	0
+gk	left_left	left|left	1:1,1:0,2:1,3:0,4:1	3:1,1:1,2:0,2:1,5:1	tau	0.43301270189221932
+gk	left_left	left|left	1:1,1:0,2:1,3:0,4:1	3:1,1:1,2:0,2:1,5:1	statistic	1.0
+gk	left_left	left|left	1:1,1:0,2:1,3:0,4:1	3:1,1:1,2:0,2:1,5:1	p_two	0.3173105078629141
+gk	left_left	left|left	1:1,1:0,2:1,3:0,4:1	3:1,1:1,2:0,2:1,5:1	p_less	0.84134474606854295
+gk	left_left	left|left	1:1,1:0,2:1,3:0,4:1	3:1,1:1,2:0,2:1,5:1	p_greater	0.15865525393145705
+gk	full	right|right	1:1,2:1,3:1,4:1,5:1,6:1	2:1,1:1,4:1,3:1,6:1,5:1	score	18
+gk	full	right|right	1:1,2:1,3:1,4:1,5:1,6:1	2:1,1:1,4:1,3:1,6:1,5:1	variance	113.33333333333333
+gk	full	right|right	1:1,2:1,3:1,4:1,5:1,6:1	2:1,1:1,4:1,3:1,6:1,5:1	perm_mean	0
+gk	full	right|right	1:1,2:1,3:1,4:1,5:1,6:1	2:1,1:1,4:1,3:1,6:1,5:1	tau	0.6
+gk	full	right|right	1:1,2:1,3:1,4:1,5:1,6:1	2:1,1:1,4:1,3:1,6:1,5:1	statistic	1.6908055859299036
+gk	full	right|right	1:1,2:1,3:1,4:1,5:1,6:1	2:1,1:1,4:1,3:1,6:1,5:1	p_two	0.090873939986249099
+gk	full	right|right	1:1,2:1,3:1,4:1,5:1,6:1	2:1,1:1,4:1,3:1,6:1,5:1	p_less	0.95456303000687545
+gk	full	right|right	1:1,2:1,3:1,4:1,5:1,6:1	2:1,1:1,4:1,3:1,6:1,5:1	p_greater	0.04543696999312455
+gk	ties_full	right|right	1:1,2:1,2:1,3:1,4:1,4:1	1:1,1:1,2:1,3:1,3:1,5:1	score	22
+gk	ties_full	right|right	1:1,2:1,2:1,3:1,4:1,4:1	1:1,1:1,2:1,3:1,3:1,5:1	variance	98.400000000000006
+gk	ties_full	right|right	1:1,2:1,2:1,3:1,4:1,4:1	1:1,1:1,2:1,3:1,3:1,5:1	perm_mean	0
+gk	ties_full	right|right	1:1,2:1,2:1,3:1,4:1,4:1	1:1,1:1,2:1,3:1,3:1,5:1	tau	0.84615384615384615
+gk	ties_full	right|right	1:1,2:1,2:1,3:1,4:1,4:1	1:1,1:1,2:1,3:1,3:1,5:1	statistic	2.2178140560001575
+gk	ties_full	right|right	1:1,2:1,2:1,3:1,4:1,4:1	1:1,1:1,2:1,3:1,3:1,5:1	p_two	0.026567513335842167
+gk	ties_full	right|right	1:1,2:1,2:1,3:1,4:1,4:1	1:1,1:1,2:1,3:1,3:1,5:1	p_less	0.98671624333207892
+gk	ties_full	right|right	1:1,2:1,2:1,3:1,4:1,4:1	1:1,1:1,2:1,3:1,3:1,5:1	p_greater	0.013283756667921083

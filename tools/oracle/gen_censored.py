@@ -94,6 +94,11 @@ def km_mean(data: list[tuple[Fr, bool]], left: bool) -> tuple[Fr, Fr, bool]:
     return (-mean if left else mean), var, surv[-1] > 0
 
 
+def mpq(v: Fr) -> object:
+    """An exact fraction as an mpmath number."""
+    return mp.mpf(v.numerator) / v.denominator
+
+
 def normal_p(z: object) -> tuple[str, str, str]:
     """Two-sided, less and greater normal p-values."""
     sf = lambda t: mp.erfc(t / mp.sqrt(2)) / 2  # noqa: E731
@@ -215,7 +220,7 @@ def build() -> Rows:
         for cens in ("right", "left"):
             for w in ("logrank", "gehan"):
                 L, V = logrank(x, y, cens == "left", w == "gehan")
-                z = (L if cens == "left" else -L) / mp.sqrt(mp.mpf(V.numerator) / V.denominator)
+                z = mpq(L if cens == "left" else -L) / mp.sqrt(mpq(V))
                 p2, pl, pg = normal_p(z)
                 opt = f"{cens}|{w}"
                 for name, v in (("score", num(L)), ("variance", num(V)), ("statistic", num(z)),
@@ -224,8 +229,8 @@ def build() -> Rows:
     for case, (xs, xc, ys, yc) in GK_CASES.items():
         x, y = parse(xs), parse(ys)
         s, mean, var, a2, b2 = kendall(x, xc == "left", y, yc == "left")
-        z = s / mp.sqrt(mp.mpf(var.numerator) / var.denominator)
-        tau = s / mp.sqrt(a2 * b2)
+        z = mpq(Fr(s)) / mp.sqrt(mpq(var))
+        tau = mpq(Fr(s)) / mp.sqrt(a2 * b2)
         p2, pl, pg = normal_p(z)
         opt = f"{xc}|{yc}"
         for name, v in (("score", num(Fr(s))), ("variance", num(var)), ("perm_mean", num(mean)),
