@@ -29,6 +29,104 @@ public readonly record struct Interval(double Lower, double Upper);
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct IntervalF32(float Lower, float Upper);
 
+/// <summary>Straight-line fit: slope, intercept, their standard errors, covariance, fit quality and slope test. Double precision.</summary>
+/// <param name="Slope">The value slope.</param>
+/// <param name="Intercept">The value intercept.</param>
+/// <param name="SlopeSe">The value slope se.</param>
+/// <param name="InterceptSe">The value intercept se.</param>
+/// <param name="Covariance">The value covariance.</param>
+/// <param name="RSquared">The value r squared.</param>
+/// <param name="ResidualSd">The value residual sd.</param>
+/// <param name="TSlope">The value t slope.</param>
+/// <param name="PSlope">The value p slope.</param>
+/// <param name="Df">The value df.</param>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct LineFit(double Slope, double Intercept, double SlopeSe, double InterceptSe, double Covariance, double RSquared, double ResidualSd, double TSlope, double PSlope, double Df);
+
+/// <summary>Straight-line fit: slope, intercept, their standard errors, covariance, fit quality and slope test. Single precision.</summary>
+/// <param name="Slope">The value slope.</param>
+/// <param name="Intercept">The value intercept.</param>
+/// <param name="SlopeSe">The value slope se.</param>
+/// <param name="InterceptSe">The value intercept se.</param>
+/// <param name="Covariance">The value covariance.</param>
+/// <param name="RSquared">The value r squared.</param>
+/// <param name="ResidualSd">The value residual sd.</param>
+/// <param name="TSlope">The value t slope.</param>
+/// <param name="PSlope">The value p slope.</param>
+/// <param name="Df">The value df.</param>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct LineFitF32(float Slope, float Intercept, float SlopeSe, float InterceptSe, float Covariance, float RSquared, float ResidualSd, float TSlope, float PSlope, float Df);
+
+/// <summary>Fit of a line through the origin: slope, its error, fit quality and slope test. Double precision.</summary>
+/// <param name="Slope">The value slope.</param>
+/// <param name="SlopeSe">The value slope se.</param>
+/// <param name="RSquared">The value r squared.</param>
+/// <param name="ResidualSd">The value residual sd.</param>
+/// <param name="TSlope">The value t slope.</param>
+/// <param name="PSlope">The value p slope.</param>
+/// <param name="Df">The value df.</param>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct OriginFit(double Slope, double SlopeSe, double RSquared, double ResidualSd, double TSlope, double PSlope, double Df);
+
+/// <summary>Fit of a line through the origin: slope, its error, fit quality and slope test. Single precision.</summary>
+/// <param name="Slope">The value slope.</param>
+/// <param name="SlopeSe">The value slope se.</param>
+/// <param name="RSquared">The value r squared.</param>
+/// <param name="ResidualSd">The value residual sd.</param>
+/// <param name="TSlope">The value t slope.</param>
+/// <param name="PSlope">The value p slope.</param>
+/// <param name="Df">The value df.</param>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct OriginFitF32(float Slope, float SlopeSe, float RSquared, float ResidualSd, float TSlope, float PSlope, float Df);
+
+/// <summary>Fitted value with confidence and prediction limits, in the unit of y. Double precision.</summary>
+/// <param name="Estimate">The value estimate.</param>
+/// <param name="ConfLower">The value conf lower.</param>
+/// <param name="ConfUpper">The value conf upper.</param>
+/// <param name="PredLower">The value pred lower.</param>
+/// <param name="PredUpper">The value pred upper.</param>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct Band(double Estimate, double ConfLower, double ConfUpper, double PredLower, double PredUpper);
+
+/// <summary>Fitted value with confidence and prediction limits, in the unit of y. Single precision.</summary>
+/// <param name="Estimate">The value estimate.</param>
+/// <param name="ConfLower">The value conf lower.</param>
+/// <param name="ConfUpper">The value conf upper.</param>
+/// <param name="PredLower">The value pred lower.</param>
+/// <param name="PredUpper">The value pred upper.</param>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct BandF32(float Estimate, float ConfLower, float ConfUpper, float PredLower, float PredUpper);
+
+/// <summary>Quality of a polynomial or multiple fit. Double precision.</summary>
+/// <param name="RSquared">The value r squared.</param>
+/// <param name="ResidualSd">The value residual sd.</param>
+/// <param name="Df">The value df.</param>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct FitSummary(double RSquared, double ResidualSd, double Df);
+
+/// <summary>Quality of a polynomial or multiple fit. Single precision.</summary>
+/// <param name="RSquared">The value r squared.</param>
+/// <param name="ResidualSd">The value residual sd.</param>
+/// <param name="Df">The value df.</param>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct FitSummaryF32(float RSquared, float ResidualSd, float Df);
+
+/// <summary>Theil-Sen line: slope, intercept and a slope range. Double precision.</summary>
+/// <param name="Slope">The value slope.</param>
+/// <param name="Intercept">The value intercept.</param>
+/// <param name="SlopeLower">The value slope lower.</param>
+/// <param name="SlopeUpper">The value slope upper.</param>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct TheilSen(double Slope, double Intercept, double SlopeLower, double SlopeUpper);
+
+/// <summary>Theil-Sen line: slope, intercept and a slope range. Single precision.</summary>
+/// <param name="Slope">The value slope.</param>
+/// <param name="Intercept">The value intercept.</param>
+/// <param name="SlopeLower">The value slope lower.</param>
+/// <param name="SlopeUpper">The value slope upper.</param>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct TheilSenF32(float Slope, float Intercept, float SlopeLower, float SlopeUpper);
+
 /// <summary>The kind of an error of the C library.</summary>
 public enum StatsErrorKind
 {

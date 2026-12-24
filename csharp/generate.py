@@ -10,9 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 HEADER = (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text()
 SRC = ROOT / "csharp/src"
 TESTS = ROOT / "csharp/tests"
-SCALARS = {"int32_t": "int", "float": "float", "double": "double"}
+SCALARS = {"int32_t": "int", "float": "float", "double": "double", "size_t": "nuint"}
 STRUCTS = {"RmStatsTestResult": "TestResult", "RmStatsTestResultF32": "TestResultF32",
-           "RmStatsInterval": "Interval", "RmStatsIntervalF32": "IntervalF32"}
+           "RmStatsInterval": "Interval", "RmStatsIntervalF32": "IntervalF32",
+           **{f"RmStats{n}{s}": n + s for n in ("LineFit", "OriginFit", "Band", "FitSummary", "TheilSen")
+              for s in ("", "F32")}}
+# Functions that the replay of tests/data/*.tsv checks (csharp/tests/DataReplay.cs), not values.tsv.
+DATA_REPLAY = ("linear_", "poly_fit", "multi_fit", "theil_sen", "histogram_", "bin_width_",
+               "bandwidth_", "kde_", "autocovariance_", "autocorrelation_", "ljung_box")
 EXC_DOC = '    /// <exception cref="StatsException">The library rejects the call.</exception>'
 READ_OUT = "                return f => output[int.Parse(f, CultureInfo.InvariantCulture)];"
 READ_DATA = "                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];"
@@ -56,11 +61,13 @@ class Fn:
         self.method = pascal(base) + ("F32" if self.f32 and base in F32_SUFFIX else "")
         self.vector = any(n == "out_len" for _, n in params)
         self.params = params
-        out = next((t for t, n in params if n == "out"), None)
+        self.outname = "inside" if any(n == "inside" for _, n in params) else "out"
+        out = next((t for t, n in params if n == self.outname), None)
         self.result = "void" if self.vector or out is None else out.replace("*", "").strip()
+        self.result = {"size_t": "nuint"}.get(self.result, self.result)
         self.result = STRUCTS.get(self.result, self.result)
         self.args = [(t, n) for t, n in params if not n.endswith("_len") and n != "detail"
-                     and (n != "out" or self.vector)]
+                     and (n != self.outname or self.vector)]
         self.has_out = out is not None and not self.vector
 
     def cs_type(self, t: str) -> str:
@@ -86,7 +93,7 @@ class Fn:
         for t, n in self.params:
             if n == "detail":
                 ps.append("ref ErrorDetail detail")
-            elif n == "out" and self.has_out:
+            elif n == self.outname and self.has_out:
                 ps.append(f"out {self.result} result")
             elif n.endswith("_len"):
                 ps.append(f"nuint {n}")
@@ -105,7 +112,7 @@ class Fn:
         for t, n in self.params:
             if n == "detail":
                 call.append("ref detail")
-            elif n == "out" and self.has_out:
+            elif n == self.outname and self.has_out:
                 call.append("out " + self.result + " result")
             elif n == "out_len":
                 call.append("(nuint)output.Length")
@@ -221,7 +228,8 @@ def write_replay(fns: list[Fn]) -> None:
              "    internal static Func<string, double> Run(string function, Context c)", "    {",
              "        switch (function)", "        {"]
     for f in fns:
-        lines += f.replay()
+        if not f.c_name.startswith(DATA_REPLAY):
+            lines += f.replay()
     lines += ["            default:",
               ('                throw new InvalidOperationException('
                '"No replay entry for " + function);'),
