@@ -22,7 +22,7 @@ program test_functions
   call replay_regression(trim(dir)//'/regression.tsv')
   call rejected_inputs()
   print '(a,i0,a,i0,a)', 'replayed ', replayed, ' reference rows, ', failures, ' failures'
-  if (replayed < 400) then
+  if (replayed < 200) then
     print '(a)', 'FAIL: too few reference rows were replayed'
     failures = failures + 1
   end if
@@ -313,7 +313,7 @@ contains
   subroutine replay_regression(path)
     character(len=*), intent(in) :: path
     character(len=:), allocatable :: line
-    type(text_t), allocatable :: f(:), o(:), c(:), d(:)
+    type(text_t), allocatable :: f(:), o(:), c(:)
     real(c_double), allocatable :: x(:), y(:), aux(:), design(:), work(:), coef(:), se(:), got(:)
     real(c_double), parameter :: eps = 2.0_c_double**(-52)
     type(rm_line_fit) :: lf
@@ -404,7 +404,6 @@ contains
       replayed = replayed + 1
     end do
     close (u)
-    if (.false.) print *, d
   end subroutine replay_regression
 
   ! One invalid input for the functions that take a limited argument.

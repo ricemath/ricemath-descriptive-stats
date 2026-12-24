@@ -1294,11 +1294,6 @@ module ricemath_stats_generated
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_ljung_box_f32
     end function c_rm_stats_ljung_box_f32
-    function c_rm_stats_error_kind(code) bind(c, name='rm_stats_error_kind')
-      import
-      integer(c_int32_t), value :: code
-      integer(c_int32_t) :: c_rm_stats_error_kind
-    end function c_rm_stats_error_kind
   end interface
   public :: rm_pearson_test
   public :: rm_pearson_test_f32
@@ -1422,7 +1417,6 @@ module ricemath_stats_generated
   public :: rm_autocorrelation_unbiased_f32
   public :: rm_ljung_box
   public :: rm_ljung_box_f32
-  public :: rm_error_kind
 contains
   subroutine rm_pearson_test(x, y, alternative, res, status, detail)
     real(c_double), intent(in) :: x(:)
@@ -2840,13 +2834,4 @@ contains
     status = c_rm_stats_ljung_box_f32(data, int(size(data), c_size_t), max_lag, res, local)
     if (present(detail)) detail = local
   end subroutine rm_ljung_box_f32
-  subroutine rm_error_kind(code, status, detail)
-    integer(c_int32_t), intent(in) :: code
-    integer(c_int32_t), intent(out) :: status
-    type(rm_error_detail), intent(out), optional :: detail
-    type(rm_error_detail) :: local
-    local = rm_error_detail()
-    status = c_rm_stats_error_kind(code)
-    if (present(detail)) detail = local
-  end subroutine rm_error_kind
 end module ricemath_stats_generated

@@ -254,6 +254,7 @@ contains
     call rm_weighted_median(sorted, weights, wm, status)
     if (status /= RM_OK .or. fm /= 3.0_c_double .or. wm /= fm) call fail('weighted_median with equal weights')
     call rm_rank(data, 0_c_int32_t, order, ranks, status)
+    print *, status, ranks, order
     if (status /= RM_OK .or. any(ranks /= [4.0_c_double, 1.0_c_double, 3.0_c_double, &
                                            5.0_c_double, 2.0_c_double])) call fail('rank')
     call rm_spearman(data, sorted, scratch, r, status)
