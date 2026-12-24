@@ -73,7 +73,7 @@ fn run<T: Float>(function: &str, x: &[T], y: &[T], aux: &str) -> Result<Out, Err
             ])
         }
         "poly_fit" => {
-            let degree = num(0).to_string().parse::<f64>().map_or(0, |d| d as usize);
+            let degree = parts.first().and_then(|d| d.parse::<usize>().ok()).unwrap_or(0);
             let p = degree + 1;
             let mut work = vec![T::ZERO; fit_work_len(x.len(), p)];
             let (mut c, mut se) = (vec![T::ZERO; p], vec![T::ZERO; p]);
@@ -81,8 +81,9 @@ fn run<T: Float>(function: &str, x: &[T], y: &[T], aux: &str) -> Result<Out, Err
             Ok(qr(&s, &c, &se))
         }
         "multi_fit" => {
-            let p = num(0) as usize;
-            let design = numbers::<T>(parts.get(1).copied().unwrap_or("-"));
+            let (cols, flat) = aux.split_once('|').unwrap_or(("0", "-"));
+            let p = cols.parse::<usize>().unwrap_or(0);
+            let design = numbers::<T>(flat);
             let mut work = vec![T::ZERO; fit_work_len(y.len(), p)];
             let (mut c, mut se) = (vec![T::ZERO; p], vec![T::ZERO; p]);
             let s = multi_fit(&design, p, y, &mut work, &mut c, &mut se)?;
@@ -98,6 +99,8 @@ fn run<T: Float>(function: &str, x: &[T], y: &[T], aux: &str) -> Result<Out, Err
                 ("slope_upper", t.slope_upper.to_f64()),
             ])
         }
+        "fit_work_len" => Ok(vec![("len", fit_work_len(num(0) as usize, num(1) as usize) as f64)]),
+        "theil_sen_work_len" => Ok(vec![("len", theil_sen_work_len(num(0) as usize) as f64)]),
         other => panic!("unknown function {other}"),
     }
 }
@@ -134,7 +137,7 @@ fn replay<T: Float>(table: &str) {
             assert_eq!(got, f[4], "{row}");
         }
     }
-    assert!(valid >= 28 && errors >= 35, "{valid} {errors}");
+    assert!(valid >= 34 && errors >= 35, "{valid} {errors}");
 }
 
 #[test]

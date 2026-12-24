@@ -160,6 +160,10 @@ def rows() -> list[str]:
                    ([0, 0, 0, 0, 0, 0], "InvalidInput:weights"), ([1, 1, 0, 0, 0, 0], "InvalidInput:x"),
                    ([1, 1, math.nan, 1, 1, 1], "InvalidInput:weights")):
         out.append(row("linear_fit_weighted", x, y, lst(w), err, []))
+    for n, p in ((10, 3), (1, 1), (100, 5)):
+        out.append(f"fit_work_len\t-\t-\t{n},{p}\t-\t{item('len', n * p + n + 3 * p, 1, 0)}")
+    for n in (2, 5, 40):
+        out.append(f"theil_sen_work_len\t-\t-\t{n}\t-\t{item('len', max(n * (n - 1) // 2, n), 1, 0)}")
     out += origin_rows()
     out += band_rows()
     out += qr_rows()

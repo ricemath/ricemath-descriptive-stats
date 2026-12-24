@@ -1,0 +1,41 @@
+# Linear regression: simple, weighted, origin, bands, polynomial and multiple (Householder QR), Theil-Sen.
+name: regression
+module: regression
+status: implemented
+row: STATS-LINEAR-REGRESSION-RS
+functions: [linear_fit, linear_fit_weighted, linear_fit_origin, linear_band, fit_work_len, poly_fit, multi_fit, theil_sen_work_len, theil_sen]
+signatures: |
+  pub fn linear_fit<T: Float>(x: &[T], y: &[T]) -> Result<LineFit<T>, Error>
+  pub fn linear_fit_weighted<T: Float>(x: &[T], y: &[T], weights: &[T]) -> Result<LineFit<T>, Error>
+  pub fn linear_fit_origin<T: Float>(x: &[T], y: &[T]) -> Result<OriginFit<T>, Error>
+  pub fn linear_band<T: Float>(x: &[T], y: &[T], at: T, level: T) -> Result<Band<T>, Error>
+  pub fn fit_work_len(n: usize, p: usize) -> usize
+  pub fn poly_fit<T: Float>(x: &[T], y: &[T], degree: usize, center: T, work: &mut [T], coef: &mut [T], se: &mut [T]) -> Result<FitSummary<T>, Error>
+  pub fn multi_fit<T: Float>(design: &[T], columns: usize, y: &[T], work: &mut [T], coef: &mut [T], se: &mut [T]) -> Result<FitSummary<T>, Error>
+  pub fn theil_sen_work_len(n: usize) -> usize
+  pub fn theil_sen<T: Float>(x: &[T], y: &[T], level: T, work: &mut [T]) -> Result<TheilSen<T>, Error>
+summary: "least-squares lines and polynomials with standard errors, bands and the Theil-Sen line"
+fixture: ../data/regression.tsv linear_fit
+formula: "slope = Sxy / Sxx with centred sums; QR: A = Q R by Householder reflections, R c = Q'y, se_j = sd |row j of R^-1|; Theil-Sen: median of pair slopes"
+range_note: "finite data of equal length; at least 3 points for a line (2 for the origin line and Theil-Sen); all x equal, a constant y or a rank deficient design: error; level in (0, 1); work and output slices long enough"
+citations:
+  - source: "Least squares from its definition (minimise the sum of squared residuals); no source text read"
+    locator: "missing"
+    read: none
+  - source: "Student t distribution through the regularised incomplete beta function (continued fraction); no source text read"
+    locator: "missing"
+    read: none
+  - source: "Theil-Sen estimator, Sen's range of the slope from Kendall's S; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "gen_regression.py exact rational least squares, mpmath tails; f64 and f32 replay; one invalid input per limited argument"
+    test: tests/regression.rs
+  - route: X
+    what: "none beyond route O: the exact rational oracle is the reference (scipy.stats.linregress agrees by definition); see docs/expansion/linear-regression-rs.md"
+    test: tests/regression.rs
+  - route: P
+    what: "equal weights equal the plain fit; a zero weight removes the point; degree 1 poly_fit equals the line; bands widen with level"
+    test: tests/regression.rs
+types: [f32, f64]
