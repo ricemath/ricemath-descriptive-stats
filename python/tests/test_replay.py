@@ -204,7 +204,9 @@ def test_every_function_covered() -> None:
     for name in FUNCTIONS:
         assert callable(getattr(stats, name))
         assert callable(getattr(stats, name + "_f32"))
-    assert set(stats.__all__) == {name + suffix for name in FUNCTIONS for suffix in ("", "_f32")}
+    covered = {name + suffix for name in FUNCTIONS for suffix in ("", "_f32")}
+    assert set(stats.__all__) - covered == {n for n in stats.__all__ if n in ANALYSIS}
+    assert covered <= set(stats.__all__)
 
 
 def test_missing_results_environment(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -88,6 +88,8 @@ def test_interface() -> None:
     for option in (_functions.Alternative, _functions.Bias, _functions.Method):
         assert [int(v) for v in option] == list(range(len(option)))
     for name in stats.__all__:
+        if name not in _functions.FUNCTIONS:
+            continue  # the analysis functions are checked in test_missing_functions.py
         function = getattr(stats, name)
         assert getattr(stats, function.__name__).__doc__
         assert list(function.__annotations__)[:-1] == list(function.__signature__.parameters)
