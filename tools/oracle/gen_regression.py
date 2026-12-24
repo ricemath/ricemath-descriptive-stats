@@ -9,13 +9,13 @@ import math
 import pathlib
 import platform
 from collections.abc import Iterable
-from typing import Any
 from fractions import Fraction as Fr
 from importlib.metadata import version
+from typing import Any
 
 import mpmath as mp
 
-mp.mp.dps = 60  # noqa
+mp.mp.dps = 60
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 STATE = [20261224]
 Num = Fr | float | int
@@ -69,7 +69,9 @@ def tquant(df: int, level: Fr) -> MP:
 
     def f(t: MP) -> MP:
         return (
-            mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True)
+            mp.betainc(
+                mp.mpf(df) / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True
+            )
             - target
         )
 
@@ -98,7 +100,8 @@ def line_stats(x: Rats, y: Rats, w: Rats) -> dict[str, Any]:
     syy = sum((c * (b - yb) ** 2 for b, c in zip(y, w, strict=True)), Fr(0))
     slope = sxy / sxx
     ssr = sum(
-        (c * (b - yb - slope * (a - xb)) ** 2 for a, b, c in zip(x, y, w, strict=True)), Fr(0)
+        (c * (b - yb - slope * (a - xb)) ** 2 for a, b, c in zip(x, y, w, strict=True)),
+        Fr(0),
     )
     nz = sum(1 for c in w if c > 0)
     return {
@@ -131,7 +134,10 @@ def line_outputs(x: Rats, y: Rats, w: Rats) -> list[str]:
     kf = kfac(y, s["ssr"])
     t = msqrt(t2) * (1 if s["slope"] >= 0 else -1)
     icp = s["yb"] - s["slope"] * s["xb"]
-    cond_s = sum((abs(b) * abs(a - s["xb"]) for a, b in zip(x, y, strict=True)), Fr(0)) / s["sxx"]
+    cond_s = (
+        sum((abs(b) * abs(a - s["xb"]) for a, b in zip(x, y, strict=True)), Fr(0))
+        / s["sxx"]
+    )
     isc = (abs(s["yb"]) + abs(s["slope"] * s["xb"]) + cond_s * abs(s["xb"])) * kf
     ise = msqrt(sigma2 / s["tot"] + var_b * s["xb"] ** 2)
     cov = mpf(-s["xb"] * var_b)
@@ -307,7 +313,9 @@ def ls_exact(cols: Cols, y: Rats) -> tuple[Rats, Cols, Fr, Fr]:
     inv = [row_[p:] for row_ in a]
     xty = [sum((cols[i][r] * y[r] for r in range(n)), Fr(0)) for i in range(p)]
     beta = [sum((inv[i][j] * xty[j] for j in range(p)), Fr(0)) for i in range(p)]
-    res = [y[r] - sum((beta[i] * cols[i][r] for i in range(p)), Fr(0)) for r in range(n)]
+    res = [
+        y[r] - sum((beta[i] * cols[i][r] for i in range(p)), Fr(0)) for r in range(n)
+    ]
     ssr = sum((v * v for v in res), Fr(0))
     yb = sum(y, Fr(0)) / n
     sst = sum(((v - yb) ** 2 for v in y), Fr(0))
@@ -333,7 +341,8 @@ def qr_outputs(cols: Cols, y: Rats) -> list[str]:
     kf = kfac(y, ssr) * cond(cols)
     outs = [item(f"c{j}", mpf(b), abs(mpf(b)) * kf, 16) for j, b in enumerate(beta)]
     outs += [
-        item(f"se{j}", msqrt(sig2 * inv[j][j]), msqrt(sig2 * inv[j][j]) * kf, 16) for j in range(p)
+        item(f"se{j}", msqrt(sig2 * inv[j][j]), msqrt(sig2 * inv[j][j]) * kf, 16)
+        for j in range(p)
     ]
     outs += [
         item("r_squared", 1 - mpf(ssr / sst), kf, 16),
@@ -346,15 +355,25 @@ def qr_outputs(cols: Cols, y: Rats) -> list[str]:
 def qr_rows() -> list[str]:
     """Polynomial and multiple regression rows."""
     out = []
-    for n, x0, deg in ((12, 1, 2), (20, 2000, 2), (15, 1, 3), (9, 3, 1), (25, 1990, 3), (6, 0, 4)):
+    for n, x0, deg in (
+        (12, 1, 2),
+        (20, 2000, 2),
+        (15, 1, 3),
+        (9, 3, 1),
+        (25, 1990, 3),
+        (6, 0, 4),
+    ):
         x = [Fr(x0 + i) for i in range(n)]
         centre = Fr(round(float(sum(x, Fr(0)) / n) * 4), 4)
         cs = [dy(-64, 64) for _ in range(deg + 1)]
         y = [
-            sum((c * (xi - centre) ** j for j, c in enumerate(cs)), Fr(0)) + dy(-16, 16) for xi in x
+            sum((c * (xi - centre) ** j for j, c in enumerate(cs)), Fr(0)) + dy(-16, 16)
+            for xi in x
         ]
         cols = [[(xi - centre) ** j for xi in x] for j in range(deg + 1)]
-        out.append(row("poly_fit", x, y, f"{deg},{fmt(centre)}", "-", qr_outputs(cols, y)))
+        out.append(
+            row("poly_fit", x, y, f"{deg},{fmt(centre)}", "-", qr_outputs(cols, y))
+        )
     n = 14
     t = [Fr(i) for i in range(n)]
     c3 = [ti + Fr(randint(-8, 8), 4096) for ti in t]
@@ -375,8 +394,12 @@ def qr_rows() -> list[str]:
             row("poly_fit", x, y, "2,nan", "InvalidInput:center", []),
         )
     )
-    out.append(row("poly_fit", x, y[:5], "2,0.0", "InvalidInput:y", []))
-    out.append(row("poly_fit", [Fr(3)] * 6, y, "2,0.0", "NoValue", []))
+    out.extend(
+        (
+            row("poly_fit", x, y[:5], "2,0.0", "InvalidInput:y", []),
+            row("poly_fit", [Fr(3)] * 6, y, "2,0.0", "NoValue", []),
+        )
+    )
     out.append(row("poly_fit", x, [Fr(2)] * 6, "2,0.0", "NoValue", []))
     out.extend(
         (
@@ -385,8 +408,12 @@ def qr_rows() -> list[str]:
         )
     )
     dup = [v for i in range(6) for v in (Fr(1), Fr(i), Fr(2 * i))]
-    out.append(row("multi_fit", [], y, f"3|{lst(dup)}", "NoValue", []))
-    out.append(row("multi_fit", [], y[:2], "2|1.0,2.0,3.0,4.0", "InvalidInput:y", []))
+    out.extend(
+        (
+            row("multi_fit", [], y, f"3|{lst(dup)}", "NoValue", []),
+            row("multi_fit", [], y[:2], "2|1.0,2.0,3.0,4.0", "InvalidInput:y", []),
+        )
+    )
     return out
 
 
@@ -414,14 +441,19 @@ def sen_rows() -> list[str]:
         lv = Fr(float(lv0))
         n = len(x)
         sl = sorted(
-            (y[j] - y[i]) / (x[j] - x[i]) for i in range(n) for j in range(i + 1, n) if x[j] != x[i]
+            (y[j] - y[i]) / (x[j] - x[i])
+            for i in range(n)
+            for j in range(i + 1, n)
+            if x[j] != x[i]
         )
         m = len(sl)
         mid = sl[m // 2] if m % 2 else (sl[m // 2 - 1] + sl[m // 2]) / 2
         z = mp.sqrt(2) * mp.erfinv(mpf(lv))
         c = z * mp.sqrt(mp.mpf(n * (n - 1) * (2 * n + 5)) / 18)
         lo_v = (m - c) / 2
-        assert lo_v < 0 or abs(lo_v - mp.nint(lo_v)) > 1e-6, "index too close to an integer"
+        assert lo_v < 0 or abs(lo_v - mp.nint(lo_v)) > 1e-6, (
+            "index too close to an integer"
+        )
         lo = min(max(0, int(mp.floor(lo_v))), m - 1)
         res = sorted(b - mid * a for a, b in zip(x, y, strict=True))
         icp = res[n // 2] if n % 2 else (res[n // 2 - 1] + res[n // 2]) / 2
@@ -442,10 +474,21 @@ def sen_rows() -> list[str]:
             row("theil_sen", x, y, "0.0", "InvalidInput:level", []),
         )
     )
-    out.append(row("theil_sen", x[:1], y[:1], "0.9", "InvalidInput:x", []))
-    out.append(row("theil_sen", x, y[:4], "0.9", "InvalidInput:y", []))
+    out.extend(
+        (
+            row("theil_sen", x[:1], y[:1], "0.9", "InvalidInput:x", []),
+            row("theil_sen", x, y[:4], "0.9", "InvalidInput:y", []),
+        )
+    )
     out.append(
-        row("theil_sen", [Fr(1), Fr(2), math.nan, Fr(4), Fr(5)], y, "0.9", "InvalidInput:x", [])
+        row(
+            "theil_sen",
+            [Fr(1), Fr(2), math.nan, Fr(4), Fr(5)],
+            y,
+            "0.9",
+            "InvalidInput:x",
+            [],
+        )
     )
     return out
 
@@ -468,7 +511,9 @@ def main() -> None:
     )
     folder = ROOT / "tests" / "data"
     folder.mkdir(exist_ok=True)
-    (folder / "regression.tsv").write_text(header + "\n".join(rows()) + "\n", encoding="utf-8")
+    (folder / "regression.tsv").write_text(
+        header + "\n".join(rows()) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":
