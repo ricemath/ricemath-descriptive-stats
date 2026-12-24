@@ -103,7 +103,9 @@ fn workflow_has_ten_matrix_entries_and_level_rules() {
 #[test]
 fn docs_have_archive_table_with_normal_first() {
     let d = read("docs/c-api.md");
-    let normal = d.find("| `ricemath-descriptive-stats-capi-<version>-<target>` |").unwrap();
+    let normal = d
+        .find("| `ricemath-descriptive-stats-capi-<version>-<target>` |")
+        .unwrap();
     let v3 = d.find("-x86-64-v3` |").unwrap();
     assert!(normal < v3);
     assert!(d.contains("/lib64/ld-linux-x86-64.so.2 --help"));
