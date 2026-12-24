@@ -63,16 +63,14 @@ def ks_volume(n, d):
                 newF.append([Fr(0)])
             else:  # lo[i] <= ca and cb <= hi[i]: top - A(u)
                 base = acc - pev(q, ca)
-                poly = [top - base] + [-c for c in q]
-                poly[0] = top - base - q[0]
+                poly = [top - base - q[0]] + [-c for c in q[1:]]
                 newF.append(poly)
         F = newF
-    _, total = antider(F)
-    return total * math.factorial(n)
+    return pev(F[0], Fr(0)) * math.factorial(n)
 
 
-def ad_sf(copies, x, J=200, c=mp.mpf("0.5")):
-    mp.mp.dps = 25
+def ad_sf(copies, x, J=120, c=mp.mpf("0.5")):
+    mp.mp.dps = 20
 
     def f(y):
         s = mp.mpc(c, y)
@@ -83,7 +81,7 @@ def ad_sf(copies, x, J=200, c=mp.mpf("0.5")):
         m = mp.exp(-mp.mpf(copies) / 2 * lp)
         return mp.re(mp.exp(-s * x) * m / s)
 
-    return mp.quad(f, [0, 1, 10, 100, 1000, 3000]) / mp.pi
+    return mp.quad(f, [0, 1, 10, 100, 600]) / mp.pi
 
 
 def main():
