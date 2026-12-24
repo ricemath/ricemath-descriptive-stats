@@ -40,7 +40,6 @@ typedef struct rmx_entry {{
 }} rmx_entry;
 """
 
-LIMITS = {"double": "double", "float": "float"}
 # Functions with caller output buffers. The gateway allocates the buffers and returns one flat
 # column: vectors are the cells of the call, scalars follow; "len" is the C length of that column,
 # "fields" the result fields (a star marks a group of values), "call" the C call arguments.
@@ -114,6 +113,34 @@ SPECIAL: dict[str, Entry] = {
         "out": ["o[i] = {cast}coef[i];", "o[p + i] = {cast}se[i];"],
         "tail": ["o[2 * p] = {cast}fit.r_squared;", "o[2 * p + 1] = {cast}fit.residual_sd;", "o[2 * p + 2] = {cast}fit.df;"],
         "loop": "p", "free": ["work", "coef", "se"],
+    },
+    "autocovariance_biased": {
+        "vectors": ["data"], "scalars": [("max_lag", "size_t")], "fields": [],
+        "len": "rmx_count(s[0]) + 1",
+        "decl": ["const size_t p = rmx_count(s[0]) + 1;", "{real} *res = rmx_alloc(p, sizeof *res);"],
+        "call": "data, data_len, p - 1, res, p",
+        "out": ["o[i] = {cast}res[i];"], "loop": "p", "free": ["res"],
+    },
+    "autocovariance_unbiased": {
+        "vectors": ["data"], "scalars": [("max_lag", "size_t")], "fields": [],
+        "len": "rmx_count(s[0]) + 1",
+        "decl": ["const size_t p = rmx_count(s[0]) + 1;", "{real} *res = rmx_alloc(p, sizeof *res);"],
+        "call": "data, data_len, p - 1, res, p",
+        "out": ["o[i] = {cast}res[i];"], "loop": "p", "free": ["res"],
+    },
+    "autocorrelation_biased": {
+        "vectors": ["data"], "scalars": [("max_lag", "size_t")], "fields": [],
+        "len": "rmx_count(s[0]) + 1",
+        "decl": ["const size_t p = rmx_count(s[0]) + 1;", "{real} *res = rmx_alloc(p, sizeof *res);"],
+        "call": "data, data_len, p - 1, res, p",
+        "out": ["o[i] = {cast}res[i];"], "loop": "p", "free": ["res"],
+    },
+    "autocorrelation_unbiased": {
+        "vectors": ["data"], "scalars": [("max_lag", "size_t")], "fields": [],
+        "len": "rmx_count(s[0]) + 1",
+        "decl": ["const size_t p = rmx_count(s[0]) + 1;", "{real} *res = rmx_alloc(p, sizeof *res);"],
+        "call": "data, data_len, p - 1, res, p",
+        "out": ["o[i] = {cast}res[i];"], "loop": "p", "free": ["res"],
     },
     "theil_sen": {
         "vectors": ["x", "y"], "scalars": [("level", "double")],
@@ -306,7 +333,7 @@ def special_branch(e: Entry, structs: dict[str, list[str]], sfx: str) -> list[st
         body += [f"    for (size_t i = 0; i < {loop}; i++) {{"]
         body += [f"        {line.format(**kinds)}" for line in sp["out"]] + ["    }"]
     body += [f"    {line.format(**kinds)}" for line in sp.get("tail", [])]
-    body += ["    (void)o;"] * 0 + ["}"]
+    body.append("}")
     body += [f"mxFree({n});" for n in [*sp["free"], *reversed(sp["vectors"])]]
     return ["        " + line for line in body]
 
@@ -374,6 +401,11 @@ def wrapper(e: Entry) -> str:
         kind = "integer code" if p["type"] in INTS else "real value, unitless"
         text.append(f"%   {p['name']}: {kind}; an array broadcasts and keeps its shape.")
     out = "struct with the fields " + ", ".join(e["fields"]) if e["fields"] else "the value"
+    if any(f.endswith("*") for f in e["fields"]):
+        out = "struct with the fields " + ", ".join(f.rstrip("*") for f in e["fields"])
+        out += " (fields of several values are column vectors)"
+    elif "special" in e:
+        out = "column vector of values, one per bin or lag"
     if e.get("vector_out"):
         out = "column vector (one column per broadcast option)"
     text += ["%", "% Outputs:", f"%   result: {out}; a single input gives a single result."]

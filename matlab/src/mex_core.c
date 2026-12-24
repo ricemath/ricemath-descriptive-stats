@@ -38,6 +38,22 @@ static float *rmx_load_f(const mxArray *a, size_t n)
     return r;
 }
 
+/* Count argument of a buffer length; a negative or fractional value is not a count. */
+static size_t rmx_count(double v)
+{
+    if (!(v >= 0.0 && v <= 2147483647.0) || v != floor(v)) {
+        mexErrMsgIdAndTxt("ricemath:stats:invalid_input", "a count argument is not a non-negative integer");
+        return 0;
+    }
+    return (size_t)v;
+}
+
+/* Number of bins of an edge list; no edges give no bins. */
+static size_t rmx_bins(size_t edges_len)
+{
+    return edges_len == 0 ? 0 : edges_len - 1;
+}
+
 #include "ricemath_descriptive_stats_mex_table.h"
 
 static void rmx_fail(const char *text)
@@ -125,8 +141,14 @@ static mxArray *rmx_call(const mxArray *prhs[], mxArray **detail)
     }
     const uint64_t *table = e->has_table != 0 ? (const uint64_t *)mxGetData(prhs[3]) : NULL;
     const size_t n = mxGetN(prhs[4]);
-    const size_t nout = e->vector_out != 0
-        ? mxGetNumberOfElements(mxGetCell(prhs[3], 0)) : e->nout;
+    const size_t n0 = e->nscalar == 0 || n == 0 ? 0 : e->nscalar;
+    const double *s0 = n0 == 0 ? NULL : mxGetPr(prhs[4]);
+    size_t nout = e->nout;
+    if (e->outlen != NULL) {
+        nout = e->outlen(prhs[3], s0);
+    } else if (e->vector_out != 0) {
+        nout = mxGetNumberOfElements(mxGetCell(prhs[3], 0));
+    }
     mxArray *res = mxCreateDoubleMatrix((mwSize)nout, (mwSize)n, mxREAL);
     double empty = 0.0;
     const double *s = e->nscalar == 0 ? &empty : mxGetPr(prhs[4]);
@@ -137,6 +159,9 @@ static mxArray *rmx_call(const mxArray *prhs[], mxArray **detail)
             if (e->kinds[k] == 'i' && (!(v >= -2147483648.0 && v <= 2147483647.0) || v != floor(v))) {
                 rmx_fail("an integer argument is not an integer or is out of range");
             }
+        }
+        if (e->outlen != NULL && e->outlen(prhs[3], s + j * e->nscalar) != nout) {
+            rmx_fail("the output length differs between the broadcast columns");
         }
         RmStatsErrorDetail d;
         (void)memset(&d, 0, sizeof d);
