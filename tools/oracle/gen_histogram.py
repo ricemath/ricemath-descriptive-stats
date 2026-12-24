@@ -18,6 +18,7 @@ import mpmath as mp
 mp.mp.dps = 60
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 STATE = [20261224]
+type Num = Any  # exact rational, float or mpmath number
 HEAD = "# gen_histogram.py v1; Python {}; mpmath {}; date 2026-12-24\n"
 COLS = "# function\tdata\taux\texpected\n"
 
@@ -29,18 +30,18 @@ def randint(lo: int, hi: int) -> int:
 
 
 def dy(lo: int, hi: int, den: int = 16) -> Fr:
-    """A dyadic rational in [lo, hi] with denominator `den`."""
+    """Draw a dyadic rational in [lo, hi] with denominator `den`."""
     return Fr(randint(lo * den, hi * den), den)
 
 
-def fmt(v: Any) -> str:
+def fmt(v: Num) -> str:
     """Format an exact or mpmath number with 40 significant digits."""
     if isinstance(v, int):
         return str(v)
     return mp.nstr(mp.mpf(v.numerator) / v.denominator if isinstance(v, Fr) else v, 40)
 
 
-def lst(vals: Any) -> str:
+def lst(vals: list[Num]) -> str:
     """Comma list of formatted numbers."""
     return ",".join(fmt(v) for v in vals)
 
@@ -88,21 +89,34 @@ def hist_rows() -> list[str]:
         w = [dy(0, 4, 4) for _ in data]
         w[0] += 1
         cnt = binned(data, edges)
-        rows.append(row("histogram_counts", data, {"edges": edges}, [int(c) for c in cnt] + [int(sum(cnt))]))
+        rows.append(
+            row("histogram_counts", data, {"edges": edges}, [*(int(c) for c in cnt), int(sum(cnt))])
+        )
         if sum(cnt):
             rows.append(row("histogram_density", data, {"edges": edges}, dens(cnt, edges)))
         ws = binned(data, edges, w)
-        rows.append(row("histogram_weighted", data, {"edges": edges, "weights": w}, ws + [sum(ws)]))
+        rows.append(row("histogram_weighted", data, {"edges": edges, "weights": w}, [*ws, sum(ws)]))
         if sum(ws):
-            rows.append(row("histogram_weighted_density", data, {"edges": edges, "weights": w}, dens(ws, edges)))
+            rows.append(
+                row(
+                    "histogram_weighted_density",
+                    data,
+                    {"edges": edges, "weights": w},
+                    dens(ws, edges),
+                )
+            )
         bins = [1, 2, 3, 4, 5, 8][k]
         width = dy(1, 3, 4)
         lo = dy(-2, 2, 4)
         eq = [lo + width * i for i in range(bins + 1)]
-        ed = [lo + dy(-1, 0, 4) + Fr(randint(0, int(bins * width * 4 + 8)), 4) for _ in range(20)] + eq[:2] + eq[-1:]
+        ed = (
+            [lo + dy(-1, 0, 4) + Fr(randint(0, int(bins * width * 4 + 8)), 4) for _ in range(20)]
+            + eq[:2]
+            + eq[-1:]
+        )
         c2 = binned(ed, eq)
         aux = {"lo": lo, "hi": eq[-1], "bins": bins}
-        rows.append(row("histogram_equal_counts", ed, aux, [int(c) for c in c2] + [int(sum(c2))]))
+        rows.append(row("histogram_equal_counts", ed, aux, [*(int(c) for c in c2), int(sum(c2))]))
         if sum(c2):
             rows.append(row("histogram_equal_density", ed, aux, dens(c2, eq)))
     return rows
@@ -116,11 +130,15 @@ def quantile7(xs: list[Fr], p: Fr) -> Fr:
     return xs[j] + g * (xs[min(j + 1, len(xs) - 1)] - xs[j])
 
 
-def sd(xs: list[Fr]) -> Any:
+def sd(xs: list[Fr]) -> Num:
     """Sample standard deviation (mpmath)."""
     n = len(xs)
     m = sum(xs) / n
-    return mp.sqrt(mp.mpf(sum((x - m) ** 2 for x in xs).numerator) / sum((x - m) ** 2 for x in xs).denominator / (n - 1))
+    return mp.sqrt(
+        mp.mpf(sum((x - m) ** 2 for x in xs).numerator)
+        / sum((x - m) ** 2 for x in xs).denominator
+        / (n - 1)
+    )
 
 
 def rule_rows() -> list[str]:
@@ -135,13 +153,33 @@ def rule_rows() -> list[str]:
         rows.append(row("bin_width_sturges", xs, {}, [(srt[-1] - srt[0]) / k]))
         rows.append(row("bin_width_scott", xs, {}, [mp.cbrt(24 * mp.sqrt(mp.pi)) * s / mp.cbrt(n)]))
         q = quantile7(srt, Fr(3, 4)) - quantile7(srt, Fr(1, 4))
-        rows.append(row("bin_width_freedman_diaconis", xs, {}, [2 * mp.mpf(q.numerator) / q.denominator / mp.cbrt(n)]))
+        rows.append(
+            row(
+                "bin_width_freedman_diaconis",
+                xs,
+                {},
+                [2 * mp.mpf(q.numerator) / q.denominator / mp.cbrt(n)],
+            )
+        )
         rows.append(row("bandwidth_scott", xs, {}, [s * mp.mpf(n) ** (-mp.mpf(1) / 5)]))
-        rows.append(row("bandwidth_silverman", xs, {}, [(mp.mpf(4) / 3) ** (mp.mpf(1) / 5) * s * mp.mpf(n) ** (-mp.mpf(1) / 5)]))
+        rows.append(
+            row(
+                "bandwidth_silverman",
+                xs,
+                {},
+                [(mp.mpf(4) / 3) ** (mp.mpf(1) / 5) * s * mp.mpf(n) ** (-mp.mpf(1) / 5)],
+            )
+        )
         h = dy(1, 3, 8)
         for at in (dy(-9, 9), srt[0], srt[-1], dy(-30, 30)):
-            z = [(mp.mpf(at.numerator) / at.denominator - mp.mpf(x.numerator) / x.denominator) / (mp.mpf(h.numerator) / h.denominator) for x in xs]
-            pdf = sum(mp.exp(-t * t / 2) for t in z) / (n * mp.mpf(h.numerator) / h.denominator * mp.sqrt(2 * mp.pi))
+            z = [
+                (mp.mpf(at.numerator) / at.denominator - mp.mpf(x.numerator) / x.denominator)
+                / (mp.mpf(h.numerator) / h.denominator)
+                for x in xs
+            ]
+            pdf = sum(mp.exp(-t * t / 2) for t in z) / (
+                n * mp.mpf(h.numerator) / h.denominator * mp.sqrt(2 * mp.pi)
+            )
             cdf = sum(mp.ncdf(t) for t in z) / n
             aux = {"bandwidth": h, "at": at}
             rows.append(row("kde_gaussian", xs, aux, [pdf]))
@@ -149,7 +187,7 @@ def rule_rows() -> list[str]:
     return rows
 
 
-def acov(xs: list[Fr], k: int, biased: bool) -> Fr:
+def acov(xs: list[Fr], k: int, *, biased: bool) -> Fr:
     """Exact autocovariance."""
     n = len(xs)
     m = sum(xs) / n
@@ -167,10 +205,12 @@ def auto_rows() -> list[str]:
             continue
         lag = randint(1, n - 1)
         for biased, tag in ((True, "biased"), (False, "unbiased")):
-            cov = [acov(xs, k, biased) for k in range(lag + 1)]
+            cov = [acov(xs, k, biased=biased) for k in range(lag + 1)]
             rows.append(row(f"autocovariance_{tag}", xs, {"max_lag": lag}, cov))
-            rows.append(row(f"autocorrelation_{tag}", xs, {"max_lag": lag}, [c / cov[0] for c in cov]))
-        c = [acov(xs, k, True) for k in range(lag + 1)]
+            rows.append(
+                row(f"autocorrelation_{tag}", xs, {"max_lag": lag}, [c / cov[0] for c in cov])
+            )
+        c = [acov(xs, k, biased=True) for k in range(lag + 1)]
         q = n * (n + 2) * sum((c[k] / c[0]) ** 2 / (n - k) for k in range(1, lag + 1))
         rows.append(row("ljung_box", xs, {"max_lag": lag}, [q]))
     return rows
@@ -182,7 +222,9 @@ def main() -> None:
     parser.parse_args()
     head = HEAD.format(platform.python_version(), mp.__version__) + COLS
     out = ROOT / "tests" / "data"
-    (out / "histogram.tsv").write_text(head + "\n".join(hist_rows() + rule_rows()) + "\n", encoding="utf-8")
+    (out / "histogram.tsv").write_text(
+        head + "\n".join(hist_rows() + rule_rows()) + "\n", encoding="utf-8"
+    )
     (out / "autocorr.tsv").write_text(head + "\n".join(auto_rows()) + "\n", encoding="utf-8")
 
 

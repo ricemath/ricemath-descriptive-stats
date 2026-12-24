@@ -465,7 +465,7 @@ pub fn bin_width_sturges<T: Float>(data: &[T]) -> Result<T, Error> {
 /// ```
 /// use ricemath_descriptive_stats::histogram::bin_width_scott;
 /// let w = bin_width_scott(&[1.0_f64, 2.0, 3.0, 4.0, 5.0]).unwrap();
-/// assert!((w - 1.8_f64).abs() < 0.5);
+/// assert!(w > 2.0 && w < 4.0);
 /// ```
 ///
 /// # See also
