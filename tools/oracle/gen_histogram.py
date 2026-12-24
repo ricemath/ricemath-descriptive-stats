@@ -14,19 +14,12 @@ from fractions import Fraction as Fr
 from typing import Any
 
 import mpmath as mp
+from gen_regression import mpf, randint  # importing it also sets mp.mp.dps = 60
 
-mp.mp.dps = 60
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-STATE = [20261224]
 type Num = Any  # exact rational, float or mpmath number
 HEAD = "# gen_histogram.py v1; Python {}; mpmath {}; date 2026-12-24\n"
 COLS = "# function\tdata\taux\texpected\n"
-
-
-def randint(lo: int, hi: int) -> int:
-    """Draw a deterministic integer in [lo, hi] (64-bit linear congruential generator)."""
-    STATE[0] = (STATE[0] * 6364136223846793005 + 1442695040888963407) % (1 << 64)
-    return lo + (STATE[0] >> 20) % (hi - lo + 1)
 
 
 def dy(lo: int, hi: int, den: int = 16) -> Fr:
@@ -38,7 +31,7 @@ def fmt(v: Num) -> str:
     """Format an exact or mpmath number with 40 significant digits."""
     if isinstance(v, int):
         return str(v)
-    return mp.nstr(mp.mpf(v.numerator) / v.denominator if isinstance(v, Fr) else v, 40)
+    return str(mp.nstr(mpf(v), 40))
 
 
 def lst(vals: list[Num]) -> str:
@@ -134,11 +127,7 @@ def sd(xs: list[Fr]) -> Num:
     """Sample standard deviation (mpmath)."""
     n = len(xs)
     m = sum(xs) / n
-    return mp.sqrt(
-        mp.mpf(sum((x - m) ** 2 for x in xs).numerator)
-        / sum((x - m) ** 2 for x in xs).denominator
-        / (n - 1)
-    )
+    return mp.sqrt(mpf(sum((x - m) ** 2 for x in xs)) / (n - 1))
 
 
 def rule_rows() -> list[str]:
@@ -150,48 +139,52 @@ def rule_rows() -> list[str]:
         s = sd(xs)
         srt = sorted(xs)
         k = (n - 1).bit_length() + 1
-        rows.append(row("bin_width_sturges", xs, {}, [(srt[-1] - srt[0]) / k]))
-        rows.append(row("bin_width_scott", xs, {}, [mp.cbrt(24 * mp.sqrt(mp.pi)) * s / mp.cbrt(n)]))
+        rows.extend(
+            (
+                row("bin_width_sturges", xs, {}, [(srt[-1] - srt[0]) / k]),
+                row("bin_width_scott", xs, {}, [mp.cbrt(24 * mp.sqrt(mp.pi)) * s / mp.cbrt(n)]),
+            )
+        )
         q = quantile7(srt, Fr(3, 4)) - quantile7(srt, Fr(1, 4))
         rows.append(
             row(
                 "bin_width_freedman_diaconis",
                 xs,
                 {},
-                [2 * mp.mpf(q.numerator) / q.denominator / mp.cbrt(n)],
+                [2 * mpf(q) / mp.cbrt(n)],
             )
         )
-        rows.append(row("bandwidth_scott", xs, {}, [s * mp.mpf(n) ** (-mp.mpf(1) / 5)]))
-        rows.append(
-            row(
-                "bandwidth_silverman",
-                xs,
-                {},
-                [(mp.mpf(4) / 3) ** (mp.mpf(1) / 5) * s * mp.mpf(n) ** (-mp.mpf(1) / 5)],
+        rows.extend(
+            (
+                row("bandwidth_scott", xs, {}, [s * mp.mpf(n) ** (-mp.mpf(1) / 5)]),
+                row(
+                    "bandwidth_silverman",
+                    xs,
+                    {},
+                    [(mp.mpf(4) / 3) ** (mp.mpf(1) / 5) * s * mp.mpf(n) ** (-mp.mpf(1) / 5)],
+                ),
             )
         )
         h = dy(1, 3, 8)
         for at in (dy(-9, 9), srt[0], srt[-1], dy(-30, 30)):
             z = [
-                (mp.mpf(at.numerator) / at.denominator - mp.mpf(x.numerator) / x.denominator)
-                / (mp.mpf(h.numerator) / h.denominator)
+                (mpf(at) - mpf(x)) / mpf(h)
                 for x in xs
             ]
             pdf = sum(mp.exp(-t * t / 2) for t in z) / (
-                n * mp.mpf(h.numerator) / h.denominator * mp.sqrt(2 * mp.pi)
+                n * mpf(h) * mp.sqrt(2 * mp.pi)
             )
             cdf = sum(mp.ncdf(t) for t in z) / n
             aux = {"bandwidth": h, "at": at}
-            rows.append(row("kde_gaussian", xs, aux, [pdf]))
-            rows.append(row("kde_gaussian_cdf", xs, aux, [cdf]))
+            rows.extend((row("kde_gaussian", xs, aux, [pdf]), row("kde_gaussian_cdf", xs, aux, [cdf])))
     return rows
 
 
 def acov(xs: list[Fr], k: int, *, biased: bool) -> Fr:
     """Exact autocovariance."""
     n = len(xs)
-    m = sum(xs) / n
-    s = sum((xs[t] - m) * (xs[t + k] - m) for t in range(n - k))
+    m = Fr(sum(xs)) / n
+    s = Fr(sum((xs[t] - m) * (xs[t + k] - m) for t in range(n - k)))
     return s / (n if biased else n - k)
 
 
