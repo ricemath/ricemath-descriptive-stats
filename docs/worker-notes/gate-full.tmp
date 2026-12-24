@@ -2012,3 +2012,267 @@ Result: PASS
 == Perl: standalone CPAN tarball smoke test
 Checking if your kit is complete...
 Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Stats
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Stats-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Stats-v0.1.2', 'best');"
+mkdir Math-RiceMath-Stats-v0.1.2
+mkdir Math-RiceMath-Stats-v0.1.2/t
+mkdir Math-RiceMath-Stats-v0.1.2/lib
+mkdir Math-RiceMath-Stats-v0.1.2/lib/Math
+mkdir Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath/Stats
+mkdir Math-RiceMath-Stats-v0.1.2/t/lib
+mkdir Math-RiceMath-Stats-v0.1.2/examples
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Stats-v0.1.2.tar Math-RiceMath-Stats-v0.1.2
+Math-RiceMath-Stats-v0.1.2/
+Math-RiceMath-Stats-v0.1.2/META.json
+Math-RiceMath-Stats-v0.1.2/META.yml
+Math-RiceMath-Stats-v0.1.2/.perlcriticrc
+Math-RiceMath-Stats-v0.1.2/examples/
+Math-RiceMath-Stats-v0.1.2/examples/example.pl
+Math-RiceMath-Stats-v0.1.2/Changes
+Math-RiceMath-Stats-v0.1.2/README.md
+Math-RiceMath-Stats-v0.1.2/.perltidyrc
+Math-RiceMath-Stats-v0.1.2/Makefile.PL
+Math-RiceMath-Stats-v0.1.2/MANIFEST
+Math-RiceMath-Stats-v0.1.2/lib/
+Math-RiceMath-Stats-v0.1.2/lib/Math/
+Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath/Stats.pm
+Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath/Stats/
+Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath/Stats/Error.pm
+Math-RiceMath-Stats-v0.1.2/lib/Math/RiceMath/Stats/FFI.pm
+Math-RiceMath-Stats-v0.1.2/LICENSE
+Math-RiceMath-Stats-v0.1.2/t/
+Math-RiceMath-Stats-v0.1.2/t/20-docs.t
+Math-RiceMath-Stats-v0.1.2/t/21-dist.t
+Math-RiceMath-Stats-v0.1.2/t/00-dist.t
+Math-RiceMath-Stats-v0.1.2/t/22-examples.t
+Math-RiceMath-Stats-v0.1.2/t/01-smoke.t
+Math-RiceMath-Stats-v0.1.2/t/10-replay.t
+Math-RiceMath-Stats-v0.1.2/t/lib/
+Math-RiceMath-Stats-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-Stats-v0.1.2/t/03-part3.t
+Math-RiceMath-Stats-v0.1.2/t/02-part2.t
+Math-RiceMath-Stats-v0.1.2/t/22-pod.t
+rm -rf Math-RiceMath-Stats-v0.1.2
+gzip --best Math-RiceMath-Stats-v0.1.2.tar
+Created Math-RiceMath-Stats-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Stats
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Stats/Error.pm blib/lib/Math/RiceMath/Stats/Error.pm
+cp lib/Math/RiceMath/Stats.pm blib/lib/Math/RiceMath/Stats.pm
+cp lib/Math/RiceMath/Stats/FFI.pm blib/lib/Math/RiceMath/Stats/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ...... ok
+t/01-smoke.t ..... ok
+t/02-part2.t ..... skipped: repository replay results required
+t/03-part3.t ..... skipped: repository replay results required
+t/10-replay.t .... skipped: repository replay results required
+t/20-docs.t ...... skipped: repository checkout required
+t/21-dist.t ...... skipped: repository checkout required
+t/22-examples.t .. skipped: repository checkout required
+t/22-pod.t ....... ok
+All tests successful.
+Files=9, Tests=135,  1 wallclock secs ( 0.05 usr  0.02 sys +  1.41 cusr  0.21 csys =  1.69 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 37 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 37 file(s) excluded from analysis
+MISS_HIT Metric Summary: 11 file(s) analysed, everything seems fine; 37 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4461 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
+fresh_points.tsv: 351 f64 rows replayed
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/matlab/tests/test_docs.m
+***** test
+ test_docs();
+***** test
+ document = fileread('docs/matlab.md');
+ marker = '<!-- expected output of matlab/examples/example.m -->';
+ at = strfind(document, marker);
+ tail = document(at:end);
+ tail = regexprep(tail, '(```text\n)[^\n]+', '$1changed output', 'once');
+ try
+   test_docs([document(1:at - 1), tail]);
+   error('test:missing', 'changed output was accepted');
+ catch err
+   assert(err.identifier, 'test_docs:output');
+   assert(~isempty(strfind(err.message, 'line 1')));
+ end
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/matlab/tests/test_errors.m
+***** test
+ % Given empty data, when two outputs are requested, then detail is returned without a throw.
+ [result, err] = ricemath.stats.mean([]);
+ assert(isempty(result));
+ assert(err.status, 257);
+ assert(err.kind_name, 'invalid_input');
+ assert(err.field, 'data');
+ assert(err.reason, 'has too few values');
+ assert(err.message, 'invalid input data: has too few values');
+ assert(~isfield(err, 'expected'));
+ assert(~isfield(err, 'found'));
+ assert(~isfield(err, 'index'));
+ assert(~isfield(err, 'expected_value'));
+ assert(~isfield(err, 'found_value'));
+***** test
+ % Given constant data, when two outputs are requested, then no-value detail is returned.
+ [result, err] = ricemath.stats.skewness([1 1 1], 0);
+ assert(isempty(result));
+ assert(err.status, 2);
+ assert(err.kind_name, 'no_value');
+ assert(err.message, ['no value: ' err.reason]);
+***** test
+ % Given invalid data, when one output is requested, then the Rust Display text is thrown.
+ caught = false;
+ try
+     result = ricemath.stats.mean([]);
+ catch err
+     caught = true;
+     assert(err.identifier, 'ricemath:stats:invalid_input');
+     assert(err.message, 'invalid input data: has too few values');
+ end
+ assert(caught);
+***** test
+ % Given constant data, when one output is requested, then a no-value error is thrown.
+ caught = false;
+ try
+     result = ricemath.stats.skewness([1 1 1], 0);
+ catch err
+     caught = true;
+     assert(err.identifier, 'ricemath:stats:no_value');
+     assert(strncmp(err.message, 'no value: ', 10));
+ end
+ assert(caught);
+***** test
+ % Given valid data, when two outputs are requested, then the error output is empty.
+ [result, err] = ricemath.stats.mean([1 2 3]);
+ assert(result, 2);
+ assert(isempty(err));
+***** test
+ % Given a broadcast error after a success, when two outputs run, then no partial result escapes.
+ [result, err] = ricemath.stats.variance([1 2 3], [0 99]);
+ assert(isempty(result));
+ assert(err.kind_name, 'invalid_input');
+ assert(err.field, 'bias');
+ assert(err.message, ['invalid input bias: ' err.reason]);
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/matlab/tests/test_page_examples.m
+***** test
+ test_page_examples();
+***** test
+ document = fileread('docs/matlab.md');
+ altered = regexprep(document, ...
+                    '(<!-- checked-example -->[\s\S]*?```text\n)[^\n]+', ...
+                    '$1changed output', 'once');
+ try
+   test_page_examples(altered);
+   error('test:missing', 'changed output was accepted');
+ catch err
+   assert(err.identifier, 'test_page_examples:output');
+ end
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/matlab/tests/test_part1.m
+***** function v = hexvals(text, cls)
+  if isempty(text)
+    v = zeros(1, 0, cls);
+    return
+  end
+  parts = strsplit(text, ',');
+  v = zeros(1, numel(parts), cls);
+  for k = 1:numel(parts)
+    v(k) = typecast(flipud(uint8(hex2dec(transpose(reshape(parts{k}, 2, []))))), cls);
+  end
+***** endfunction
+***** function [r, row, table, parts] = run_row(number, ty, want_error)
+  lines = strsplit(fileread(getenv('RICEMATH_STATS_RESULTS')), "\n");
+  for k = 1:numel(lines)
+    row = strsplit(lines{k}, "\t");
+    if numel(row) >= 8 && strcmp(row{1}, 'R') && strcmp(row{2}, ty) ...
+       && str2double(row{3}) == number && (str2double(row{7}) ~= 0) == want_error
+      break
+    end
+  end
+  parts = strsplit(row{5}, ',');
+  table = transpose(reshape(hexvals(strjoin(parts(1:4), ','), 'uint64'), 2, 2));
+  opts = num2cell(hexvals(strjoin(parts(5:end), ','), 'double'));
+  names = {'fisher_exact', 'fisher_conditional_odds_ratio', 'fisher_odds_ratio_interval'};
+  if strcmp(ty, 'f32')
+    table = single(table);
+    opts = cellfun(@single, opts, 'UniformOutput', false);
+  end
+  r = feval(['ricemath.stats.' names{number - 5}], table, opts{:});
+***** endfunction
+***** function check_bits(number)
+  for ty = {'f64', 'f32'}
+    [r, row] = run_row(number, ty{1}, false);
+    if ~isstruct(r)
+      r = struct('value', r);
+    end
+    got = double(transpose(cell2mat(struct2cell(r))));
+    want = hexvals(row{6}, 'double');
+    keep = ~isnan(want);
+    assert(isequal(isnan(got), isnan(want)));
+    assert(isequal(typecast(got(keep), 'uint64'), typecast(want(keep), 'uint64')));
+  end
+***** endfunction
+***** test
+ for number = 6:8
+   check_bits(number);
+ end
+***** test
+ assert(isa(run_row(6, 'f32', false).statistic, 'single'));
+***** test
+ [one, ~, table, parts] = run_row(6, 'f64', false);
+ r = ricemath.stats.fisher_exact(table, repmat(hexvals(parts{5}, 'double'), 2, 3));
+ assert(size(r.statistic), [2 3]);
+ assert(all(r.p_value(:) == one.p_value));
+***** error <2 by 2> ricemath.stats.fisher_exact([1 2 3], 0)
+***** test
+ try
+   run_row(8, 'f64', true);
+   assert(false, 'no error was thrown');
+ catch err
+   assert(strncmp(err.identifier, 'ricemath:stats:', 15), err.identifier);
+ end
+***** test
+ root = pwd();
+ text = fileread(fullfile(root, 'Cargo.toml'));
+ tok = regexp(text, '^version\s*=\s*"([^"]+)"', 'tokens', 'once', 'lineanchors');
+ assert(ricemath.stats.version(), tok{1});
+***** test
+ root = pwd();
+ [status, text] = system(['python3 -I "' root '/tools/matlab/gen_mex.py" --list']);
+ assert(status, 0);
+ names = strsplit(strtrim(text), "\n");
+ for k = 1:numel(names)
+   file = fullfile(root, 'matlab', 'generated', '+ricemath', '+stats', [names{k} '.m']);
+   assert(exist(file, 'file') == 2, names{k});
+ end
+***** test
+ table = zeros(2, 2, 'uint64');
+ r = ricemath.stats.fisher_exact(table, 0);
+ assert(size(r.statistic), [1 1]);
+ assert(size(r.p_value), [1 1]);
+ r = ricemath.stats.fisher_odds_ratio_interval(table, repmat(0.5, 2, 3), 0);
+ assert(size(r.lower), [2 3]);
+ assert(size(r.upper), [2 3]);
+***** test
+ r = ricemath.stats.fisher_conditional_odds_ratio(zeros(2, 2, 'uint64'));
+ assert(size(r), [1 1]);
+>>>>> /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/matlab/tests/test_pkg.m
+***** test
+ test_pkg();
