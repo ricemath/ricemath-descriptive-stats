@@ -1113,3 +1113,10 @@ test wrong_lengths_write_nothing ... ok
 test bad_value_in_one_lane_only ... ok
 test fixture_rows_match_scalar_f64 ... ok
 test fixture_rows_match_scalar_f32 ... ok
+test both_kernels_have_the_scalar_bits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.50s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-descriptive-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work)
