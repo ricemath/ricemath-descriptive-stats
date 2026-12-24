@@ -64,6 +64,12 @@ for my $row (@table) {
         };
     }
 }
+require Math::RiceMath::Stats::Analysis;
+for my $public ( Math::RiceMath::Stats::Analysis::names() ) {
+    push @EXPORT_OK, $public;
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the analysis functions.
+    *{$public} = \&{ 'Math::RiceMath::Stats::Analysis::' . $public };
+}
 
 sub library_names {
     my ($os) = @_;
