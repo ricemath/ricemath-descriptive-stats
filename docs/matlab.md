@@ -227,6 +227,312 @@ Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor
 - [`winsorized_mean`](#winsorized_mean)
 - [`version`](#version)
 
+### linear_fit
+
+**In plain words:** Fit a straight line of y on x. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.linear_fit(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | unit of x | Predictor values | Finite numbers. |
+| `y` | real numeric vector | unit of y | Response values, same length as x | Finite numbers. |
+
+**Result:** A struct with slope, intercept, slope_se, intercept_se, covariance, r_squared, residual_sd, t_slope, p_slope and df. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+x = [1 2 3 4 5];
+y = [2.1 3.9 6.2 7.8 10.1];
+r = ricemath.stats.linear_fit(x, y);
+disp(r.slope);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_linear_fit`.
+
+### linear_fit_weighted
+
+**In plain words:** Fit a straight line of y on x with a weight for each point. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.linear_fit_weighted(x, y, weights)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | unit of x | Predictor values | Finite numbers. |
+| `y` | real numeric vector | unit of y | Response values | Finite numbers. |
+| `weights` | real numeric vector | none | Weights, not negative, same length as x | Finite numbers. |
+
+**Result:** A struct with the same fields as linear_fit. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+r = ricemath.stats.linear_fit_weighted([1 2 3 4 5], [2.1 3.9 6.2 7.8 10.1], [1 1 2 2 1]);
+disp(r.slope);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_linear_fit_weighted`.
+
+### linear_fit_origin
+
+**In plain words:** Fit a straight line through the origin. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.linear_fit_origin(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | unit of x | Predictor values | Finite numbers. |
+| `y` | real numeric vector | unit of y | Response values | Finite numbers. |
+
+**Result:** A struct with slope, slope_se, r_squared, residual_sd, t_slope, p_slope and df. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+r = ricemath.stats.linear_fit_origin([1 2 3 4 5], [2.1 3.9 6.2 7.8 10.1]);
+disp(r.slope);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_linear_fit_origin`.
+
+### linear_band
+
+**In plain words:** Give the fitted value at one x with confidence and prediction limits. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.linear_band(x, y, at, level)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | unit of x | Predictor values | Finite numbers. |
+| `y` | real numeric vector | unit of y | Response values | Finite numbers. |
+| `at` | real numeric scalar | unit of x | Point to evaluate | Finite numbers. |
+| `level` | real numeric scalar | none | Coverage level between 0 and 1 | Finite numbers. |
+
+**Result:** A struct with estimate, conf_lower, conf_upper, pred_lower and pred_upper, in the unit of y. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+b = ricemath.stats.linear_band([1 2 3 4 5], [2.1 3.9 6.2 7.8 10.1], 3.5, 0.95);
+disp(b.estimate);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_linear_band`.
+
+### bin_width_sturges
+
+**In plain words:** Give the Sturges histogram bin width. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.bin_width_sturges(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Observed values | Finite numbers. |
+
+**Result:** One number, in the unit of the data. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+w = ricemath.stats.bin_width_sturges([1 2 2 3 3 3 4 4 5 9]);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_bin_width_sturges`.
+
+### bin_width_scott
+
+**In plain words:** Give the Scott histogram bin width. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.bin_width_scott(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Observed values | Finite numbers. |
+
+**Result:** One number, in the unit of the data. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+w = ricemath.stats.bin_width_scott([1 2 2 3 3 3 4 4 5 9]);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_bin_width_scott`.
+
+### bin_width_freedman_diaconis
+
+**In plain words:** Give the Freedman-Diaconis histogram bin width. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.bin_width_freedman_diaconis(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Observed values | Finite numbers. |
+
+**Result:** One number, in the unit of the data. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+w = ricemath.stats.bin_width_freedman_diaconis([1 2 2 3 3 3 4 4 5 9]);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_bin_width_freedman_diaconis`.
+
+### bandwidth_scott
+
+**In plain words:** Give the Scott kernel bandwidth. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.bandwidth_scott(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Observed values | Finite numbers. |
+
+**Result:** One number, in the unit of the data. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+h = ricemath.stats.bandwidth_scott([1 2 2 3 3 3 4 4 5 9]);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_bandwidth_scott`.
+
+### bandwidth_silverman
+
+**In plain words:** Give the Silverman kernel bandwidth. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.bandwidth_silverman(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Observed values | Finite numbers. |
+
+**Result:** One number, in the unit of the data. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+h = ricemath.stats.bandwidth_silverman([1 2 2 3 3 3 4 4 5 9]);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_bandwidth_silverman`.
+
+### kde_gaussian
+
+**In plain words:** Give the Gaussian kernel density at one point. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.kde_gaussian(data, bandwidth, at)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Observed values | Finite numbers. |
+| `bandwidth` | real numeric scalar | unit of data | Kernel width, above zero | Finite numbers. |
+| `at` | real numeric scalar | unit of data | Point to evaluate | Finite numbers. |
+
+**Result:** One number, in 1 per unit of the data. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+f = ricemath.stats.kde_gaussian([1 2 2 3 3 3 4 4 5 9], 1.0, 3);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_kde_gaussian`.
+
+### kde_gaussian_cdf
+
+**In plain words:** Give the Gaussian kernel cumulative distribution at one point. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.kde_gaussian_cdf(data, bandwidth, at)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Observed values | Finite numbers. |
+| `bandwidth` | real numeric scalar | unit of data | Kernel width, above zero | Finite numbers. |
+| `at` | real numeric scalar | unit of data | Point to evaluate | Finite numbers. |
+
+**Result:** One number between 0 and 1, without unit. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+p = ricemath.stats.kde_gaussian_cdf([1 2 2 3 3 3 4 4 5 9], 1.0, 3);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_kde_gaussian_cdf`.
+
+### ljung_box
+
+**In plain words:** Give the Ljung-Box statistic for lags 1 to max_lag. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.ljung_box(data, max_lag)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Time-ordered values | Finite numbers. |
+| `max_lag` | real numeric scalar | none | Largest lag, a whole number | Finite numbers. |
+
+**Result:** One number, without unit. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+q = ricemath.stats.ljung_box([1 3 2 4 3 5 4 6 5 7], 2);
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_ljung_box`.
+
 ### fisher_conditional_odds_ratio
 
 **In plain words:** Estimate how much the odds differ between two groups while keeping the table totals fixed. Use this when you need the estimate that matches a conditional table analysis.
@@ -1341,6 +1647,10 @@ disp(ricemath.stats.version());
 ```
 
 **Method:** Read the version from the loaded library.
+
+### Functions that MATLAB and Octave do not offer
+
+These functions need storage that the caller gives to the C library, with a result whose length depends on an input. The gateway does not build such calls, so they are not offered here: `histogram_counts`, `histogram_density`, `histogram_equal_counts`, `histogram_equal_density`, `histogram_weighted`, `histogram_weighted_density`, `autocovariance_biased`, `autocovariance_unbiased`, `autocorrelation_biased`, `autocorrelation_unbiased`, `poly_fit`, `multi_fit` and `theil_sen`. Use the Python, R or C interface for them.
 
 ## Errors
 
