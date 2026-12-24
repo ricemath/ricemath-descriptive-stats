@@ -1393,7 +1393,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 ### 0.1.1 (2026-12-12)
 
 - Released `@ricemath/stats` on npm for JavaScript and TypeScript programs.
-- The package gives access to all 36 statistics functions through WebAssembly.
+- The package gives access to 48 statistics functions (the histogram and regression functions are not yet included) through WebAssembly.
 - Functions cover typical values, spread, percentiles, ranks, group comparisons and correlations.
 
 ## Help
