@@ -2,11 +2,17 @@
 //! Reference values come from `tools/oracle/gen_ecdf_tests.py` (`tests/fixtures/ecdf_tests.tsv`)
 //! or from brute-force enumeration inside this file; none is typed by hand.
 
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_precision_loss,
+    reason = "test sizes are tiny; counts convert exactly"
+)]
+
 use ricemath_descriptive_stats::Method;
 use ricemath_descriptive_stats::ecdf_tests::{
     anderson_darling_k_sample, anderson_darling_one_sample, anderson_darling_sf,
-    anderson_darling_sf_at, kolmogorov_exact_sf, kolmogorov_sf, kuiper_one_sample, kuiper_sf,
-    kuiper_two_sample, ks_one_sample, ks_one_sample_work_len, ks_two_sample,
+    anderson_darling_sf_at, kolmogorov_exact_sf, kolmogorov_sf, ks_one_sample,
+    ks_one_sample_work_len, ks_two_sample, kuiper_one_sample, kuiper_sf, kuiper_two_sample,
 };
 
 fn fixture_rows(kind: &str) -> Vec<Vec<String>> {
@@ -29,13 +35,13 @@ fn kolmogorov_and_kuiper_forms_agree() {
     for i in 0..=16 {
         let x = 0.7 + 0.05 * f64::from(i);
         let x2 = x * x;
-        let alt: f64 = (1..60)
-            .map(|j| {
-                let j = f64::from(j);
-                (if (j as i32) % 2 == 1 { 2.0 } else { -2.0 }) * (-2.0 * j * j * x2).exp()
+        let alt: f64 = (1..60_u32)
+            .map(|k| {
+                let j = f64::from(k);
+                (if k % 2 == 1 { 2.0 } else { -2.0 }) * (-2.0 * j * j * x2).exp()
             })
             .sum();
-        let pi = std::f64::consts::PI;
+        let pi = core::f64::consts::PI;
         let small: f64 = 1.0
             - (2.0 * pi).sqrt() / x
                 * (1..60)
@@ -91,7 +97,11 @@ fn ks_exact_matches_volume_fixture() {
         let want: f64 = r[3].parse().unwrap();
         let mut scratch = vec![0.0_f64; ks_one_sample_work_len(n)];
         let p = kolmogorov_exact_sf(n, d, &mut scratch).unwrap();
-        assert!((1.0 - p - want).abs() < 1e-12, "n={n} d={d}: {} vs {want}", 1.0 - p);
+        assert!(
+            (1.0 - p - want).abs() < 1e-12,
+            "n={n} d={d}: {} vs {want}",
+            1.0 - p
+        );
     }
 }
 
@@ -106,7 +116,12 @@ fn ks_exact_and_limit_are_close_for_large_n() {
     let e = ks_one_sample(&mut u.clone(), Method::Exact, &mut scratch).unwrap();
     let a = ks_one_sample(&mut u, Method::Asymptotic, &mut []).unwrap();
     assert_eq!(e.statistic, a.statistic);
-    assert!((e.p_value - a.p_value).abs() < 5e-3, "{} {}", e.p_value, a.p_value);
+    assert!(
+        (e.p_value - a.p_value).abs() < 5e-3,
+        "{} {}",
+        e.p_value,
+        a.p_value
+    );
     // Too short a scratch is an error; D >= 1 gives 0.
     assert!(ks_one_sample(&mut u, Method::Exact, &mut [0.0; 3]).is_err());
     let z = ks_one_sample(&mut [0.0_f64, 0.0], Method::Exact, &mut [0.0; 27]);
@@ -145,7 +160,11 @@ fn ks_two_sample_exact_matches_enumeration() {
             // Several interleavings: the observed order is the pooled order of x and y.
             let mut scratch = vec![0.0_f64; m + n + m.max(n) + 1];
             let r = ks_two_sample(&x, &y, Method::Exact, &mut scratch).unwrap();
-            let mut pooled: Vec<(f64, bool)> = x.iter().map(|&v| (v, true)).chain(y.iter().map(|&v| (v, false))).collect();
+            let mut pooled: Vec<(f64, bool)> = x
+                .iter()
+                .map(|&v| (v, true))
+                .chain(y.iter().map(|&v| (v, false)))
+                .collect();
             pooled.sort_by(|a, b| a.0.total_cmp(&b.0));
             let obs: Vec<bool> = pooled.iter().map(|p| p.1).collect();
             let c = c_of(&obs, m, n);
@@ -157,7 +176,10 @@ fn ks_two_sample_exact_matches_enumeration() {
                 }
             });
             assert!((r.statistic - c as f64 / (m * n) as f64).abs() < 1e-15);
-            assert!((r.p_value - f64::from(hit) / f64::from(all)).abs() < 1e-14, "m={m} n={n}");
+            assert!(
+                (r.p_value - f64::from(hit) / f64::from(all)).abs() < 1e-14,
+                "m={m} n={n}"
+            );
             let s = ks_two_sample(&y, &x, Method::Exact, &mut scratch).unwrap();
             assert_eq!(s.statistic, r.statistic);
             assert!((s.p_value - r.p_value).abs() < 1e-14);
@@ -217,7 +239,10 @@ fn anderson_darling_sf_matches_oracle_and_contour_is_free() {
         let x: f64 = r[2].parse().unwrap();
         let want: f64 = r[3].parse().unwrap();
         let got = anderson_darling_sf(x, copies).unwrap();
-        assert!((got - want).abs() < 1e-8, "copies={copies} x={x}: {got} vs {want}");
+        assert!(
+            (got - want).abs() < 1e-8,
+            "copies={copies} x={x}: {got} vs {want}"
+        );
         let a = anderson_darling_sf_at(x, copies, 0.3).unwrap();
         let b = anderson_darling_sf_at(x, copies, 0.7).unwrap();
         assert!((a - b).abs() < 1e-9, "c agreement at {x}");
@@ -238,24 +263,31 @@ fn anderson_darling_one_sample_basic() {
     assert!(anderson_darling_one_sample::<f64>(&mut []).is_err());
 }
 
+fn rec(
+    v: usize,
+    n: usize,
+    left: &mut Vec<usize>,
+    label: &mut Vec<usize>,
+    f: &mut dyn FnMut(&[usize]),
+) {
+    if v == n {
+        f(label);
+        return;
+    }
+    for s in 0..left.len() {
+        if left[s] > 0 {
+            left[s] -= 1;
+            label.push(s);
+            rec(v + 1, n, left, label, f);
+            label.pop();
+            left[s] += 1;
+        }
+    }
+}
+
 fn divisions(sizes: &[usize], f: &mut dyn FnMut(&[f64])) {
     // Assign the values 1..=N to the samples in every way; call f with the data in sample order.
     let n: usize = sizes.iter().sum();
-    fn rec(v: usize, n: usize, left: &mut Vec<usize>, label: &mut Vec<usize>, f: &mut dyn FnMut(&[usize])) {
-        if v == n {
-            f(label);
-            return;
-        }
-        for s in 0..left.len() {
-            if left[s] > 0 {
-                left[s] -= 1;
-                label.push(s);
-                rec(v + 1, n, left, label, f);
-                label.pop();
-                left[s] += 1;
-            }
-        }
-    }
     let mut left = sizes.to_vec();
     rec(0, n, &mut left, &mut Vec::new(), &mut |label| {
         let mut data = Vec::new();
