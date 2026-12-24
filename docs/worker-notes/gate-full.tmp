@@ -1,0 +1,355 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ fails before a build
+ok 1 - missing tool c++ fails before a build
+  ---
+  duration_ms: 16.901437
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before a build
+ok 2 - missing tool cargo fails before a build
+  ---
+  duration_ms: 6.079555
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before a build
+ok 3 - missing tool cc fails before a build
+  ---
+  duration_ms: 5.006379
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before a build
+ok 4 - missing tool clang-tidy fails before a build
+  ---
+  duration_ms: 7.333664
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before a build
+ok 5 - missing tool cppcheck fails before a build
+  ---
+  duration_ms: 8.817929
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before a build
+ok 6 - missing tool g++ fails before a build
+  ---
+  duration_ms: 7.721877
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before a build
+ok 7 - missing tool gcc fails before a build
+  ---
+  duration_ms: 6.88366
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before a build
+ok 8 - missing tool go fails before a build
+  ---
+  duration_ms: 7.483758
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before a build
+ok 9 - missing tool gofumpt fails before a build
+  ---
+  duration_ms: 6.561132
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before a build
+ok 10 - missing tool goimports fails before a build
+  ---
+  duration_ms: 6.727209
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before a build
+ok 11 - missing tool golangci-lint fails before a build
+  ---
+  duration_ms: 7.354237
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before a build
+ok 12 - missing tool mh_lint fails before a build
+  ---
+  duration_ms: 7.557167
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before a build
+ok 13 - missing tool mh_metric fails before a build
+  ---
+  duration_ms: 6.656946
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before a build
+ok 14 - missing tool mh_style fails before a build
+  ---
+  duration_ms: 6.430336
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before a build
+ok 15 - missing tool mkoctfile fails before a build
+  ---
+  duration_ms: 6.549693
+  type: 'test'
+  ...
+# Subtest: missing tool nm fails before a build
+ok 16 - missing tool nm fails before a build
+  ---
+  duration_ms: 6.350343
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before a build
+ok 17 - missing tool node fails before a build
+  ---
+  duration_ms: 7.048338
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before a build
+ok 18 - missing tool octave fails before a build
+  ---
+  duration_ms: 7.560237
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before a build
+ok 19 - missing tool perl fails before a build
+  ---
+  duration_ms: 7.655551
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before a build
+ok 20 - missing tool perlcritic fails before a build
+  ---
+  duration_ms: 6.639806
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before a build
+ok 21 - missing tool perltidy fails before a build
+  ---
+  duration_ms: 6.916682
+  type: 'test'
+  ...
+# Subtest: missing tool podchecker fails before a build
+ok 22 - missing tool podchecker fails before a build
+  ---
+  duration_ms: 9.532559
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before a build
+ok 23 - missing tool prove fails before a build
+  ---
+  duration_ms: 8.779247
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before a build
+ok 24 - missing tool python3 fails before a build
+  ---
+  duration_ms: 9.428963
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before a build
+ok 25 - missing tool ruff fails before a build
+  ---
+  duration_ms: 6.285501
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before a build
+ok 26 - missing tool rustup fails before a build
+  ---
+  duration_ms: 6.429136
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before a build
+ok 27 - missing tool staticcheck fails before a build
+  ---
+  duration_ms: 7.563154
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before a build
+ok 28 - missing tool tsc fails before a build
+  ---
+  duration_ms: 6.695055
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf fails before a build
+ok 29 - missing Rust target thumbv7em-none-eabihf fails before a build
+  ---
+  duration_ms: 8.426837
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown fails before a build
+ok 30 - missing Rust target wasm32-unknown-unknown fails before a build
+  ---
+  duration_ms: 11.230008
+  type: 'test'
+  ...
+# Subtest: Rust target discovery failure is diagnosed
+ok 31 - Rust target discovery failure is diagnosed
+  ---
+  duration_ms: 8.549801
+  type: 'test'
+  ...
+# Subtest: the gate requires the same tools and Rust targets
+ok 32 - the gate requires the same tools and Rust targets
+  ---
+  duration_ms: 1.648931
+  type: 'test'
+  ...
+# Subtest: the setup installs every tool that the gate needs and the runner image lacks
+ok 33 - the setup installs every tool that the gate needs and the runner image lacks
+  ---
+  duration_ms: 0.359949
+  type: 'test'
+  ...
+# Subtest: named steps do not skip a missing tool or Rust target
+ok 34 - named steps do not skip a missing tool or Rust target
+  ---
+  duration_ms: 0.79342
+  type: 'test'
+  ...
+# Subtest: no workflow file passes the pin check
+ok 35 - no workflow file passes the pin check
+  ---
+  duration_ms: 4.360267
+  type: 'test'
+  ...
+# Subtest: an unpinned uses line fails the pin check
+ok 36 - an unpinned uses line fails the pin check
+  ---
+  duration_ms: 4.455643
+  type: 'test'
+  ...
+# Subtest: a pinned uses line passes the pin check
+ok 37 - a pinned uses line passes the pin check
+  ---
+  duration_ms: 5.296529
+  type: 'test'
+  ...
+# Subtest: real release files pass with empty owner fields
+ok 38 - real release files pass with empty owner fields
+  ---
+  duration_ms: 53.395863
+  type: 'test'
+  ...
+# Subtest: a filled CITATION.cff DOI fails the release step
+ok 39 - a filled CITATION.cff DOI fails the release step
+  ---
+  duration_ms: 48.662864
+  type: 'test'
+  ...
+# Subtest: a filled Zenodo DOI fails the release step
+ok 40 - a filled Zenodo DOI fails the release step
+  ---
+  duration_ms: 55.153742
+  type: 'test'
+  ...
+# Subtest: release metadata rejects invalid JSON and mismatched titles or licenses
+ok 41 - release metadata rejects invalid JSON and mismatched titles or licenses
+  ---
+  duration_ms: 179.890417
+  type: 'test'
+  ...
+# Subtest: each creator ORCID and each citation owner field must be blank
+ok 42 - each creator ORCID and each citation owner field must be blank
+  ---
+  duration_ms: 387.75457
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisite tests and the project gate for pushes and pull requests
+ok 43 - CI runs setup, prerequisite tests and the project gate for pushes and pull requests
+  ---
+  duration_ms: 87.261841
+  type: 'test'
+  ...
+# Subtest: the package list of this repository passes and prints the count and size
+ok 44 - the package list of this repository passes and prints the count and size
+  ---
+  duration_ms: 277.338946
+  type: 'test'
+  ...
+# Subtest: an extra path in the package list fails and the message names it
+ok 45 - an extra path in the package list fails and the message names it
+  ---
+  duration_ms: 91.576411
+  type: 'test'
+  ...
+# Subtest: a package list without LICENSE-MIT fails
+ok 46 - a package list without LICENSE-MIT fails
+  ---
+  duration_ms: 79.753559
+  type: 'test'
+  ...
+# Subtest: a failing cargo package fails the package step
+ok 47 - a failing cargo package fails the package step
+  ---
+  duration_ms: 71.401948
+  type: 'test'
+  ...
+# Subtest: the release workflow runs on v tags, a manual start runs only the check job, and publishes with trusted publishing
+ok 48 - the release workflow runs on v tags, a manual start runs only the check job, and publishes with trusted publishing
+  ---
+  duration_ms: 2.110331
+  type: 'test'
+  ...
+# Subtest: the release workflow mutations fail the check: a stored token, id-token in the check job, no environment
+ok 49 - the release workflow mutations fail the check: a stored token, id-token in the check job, no environment
+  ---
+  duration_ms: 5.514268
+  type: 'test'
+  ...
+1..49
+# tests 49
+# suites 0
+# pass 49
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1774.54389
+
+== workflow actions are pinned by full commit hash
+
+== workflow action pins: known-bad PyPI publish pin and sha shape
+action pins self-test: ok
+
+== PyPI publish job of wheels.yml (standard-library check)
+pypi publish self-test: ok
+pypi publish: ok
+
+== npm publish job of npm.yml (standard-library check)
+self-test: npm workflow check OK
+npm workflow: .github/workflows/npm.yml OK
+
+== workflows name no retired macOS runner (standard-library check)
+runner check self-test: ok
+retired runners: ok
+
+== Python package version equals the crate version (standard-library check)
+version check self-test: ok
+version: ok
+
+== release files: CITATION.cff and .zenodo.json
+release files: ok
+
+== crates.io package: file list and size
+crates.io package: ok, 81 files, archive 223623 bytes
+
+== user pages: shared words and required content
+pages self-test: ok
+pages: ok
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 8 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 15 specs, 36 functions, 36 implemented, all consistent
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: ok, 2 baseline exceptions
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.06s

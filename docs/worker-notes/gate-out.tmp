@@ -2362,3 +2362,6 @@ warning: called from
 ***** test
  % Given native fixture results, when replay runs, then every row agrees including NaN bits.
  test_replay();
+fatal: caught signal Terminated -- stopping myself...
+attempting to save variables to 'octave-workspace'...
+save to 'octave-workspace' complete
