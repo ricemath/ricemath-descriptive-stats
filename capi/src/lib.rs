@@ -208,6 +208,10 @@ macro_rules! names {
 /// The bodies of more than eight C arguments take them as one tuple (see `packed!`);
 /// the other bodies take them one by one.
 macro_rules! call {
+    (hist_weighted_density; $($rest:tt)*) => { call!(@tuple hist_weighted_density; $($rest)*) };
+    (hist_equal_counts; $($rest:tt)*) => { call!(@tuple hist_equal_counts; $($rest)*) };
+    (hist_density; $($rest:tt)*) => { call!(@tuple hist_density; $($rest)*) };
+    (theil_sen_h; $($rest:tt)*) => { call!(@tuple theil_sen_h; $($rest)*) };
     (spearman_p; $($rest:tt)*) => { call!(@tuple spearman_p; $($rest)*) };
     (rank_sum; $($rest:tt)*) => { call!(@tuple rank_sum; $($rest)*) };
     (signed_rank; $($rest:tt)*) => { call!(@tuple signed_rank; $($rest)*) };
@@ -380,8 +384,6 @@ macro_rules! via {
 /// Packs the positional C arguments into slices and codes for a helper that takes them grouped.
 macro_rules! packed {
     ($name:ident, $helper:ident, ($($p:ident: $t:ty),*), ($($arg:expr),*)) => {
-        #[expect(clippy::allow_attributes, reason = "only the wide invocations pass the argument limit")]
-        #[allow(clippy::too_many_arguments, reason = "the C export lists every buffer and length")]
         unsafe fn $name<T: Float>($($p: $t,)* params: Params) -> Result<(), Fault> {
             // SAFETY: forwards the export contract unchanged.
             unsafe { $helper($($arg,)* params) }
@@ -932,13 +934,13 @@ packed!(line_weighted, xyw_to, (x: *const T, xn: usize, y: *const T, yn: usize, 
 packed!(line_band, band_in, (x: *const T, xn: usize, y: *const T, yn: usize, at: T, level: T, out: *mut RmStatsBand<T>), (In { p: x, n: xn }, In { p: y, n: yn }, at, level, out));
 packed!(tuple poly_fit_h, poly_in, (x: *const T, xn: usize, y: *const T, yn: usize, degree: usize, center: T, w: *mut T, wn: usize, c: *mut T, cn: usize, s: *mut T, sn: usize, out: *mut RmStatsFitSummary<T>), (In { p: x, n: xn }, In { p: y, n: yn }, degree, center, [Scratch { p: w, n: wn }, Scratch { p: c, n: cn }, Scratch { p: s, n: sn }], out));
 packed!(tuple multi_fit_h, multi_in, (d: *const T, dn: usize, columns: usize, y: *const T, yn: usize, w: *mut T, wn: usize, c: *mut T, cn: usize, s: *mut T, sn: usize, out: *mut RmStatsFitSummary<T>), (In { p: d, n: dn }, columns, In { p: y, n: yn }, [Scratch { p: w, n: wn }, Scratch { p: c, n: cn }, Scratch { p: s, n: sn }], out));
-packed!(theil_sen_h, sen_in, (x: *const T, xn: usize, y: *const T, yn: usize, level: T, w: *mut T, wn: usize, out: *mut RmStatsTheilSen<T>), (In { p: x, n: xn }, In { p: y, n: yn }, level, Scratch { p: w, n: wn }, out));
+packed!(tuple theil_sen_h, sen_in, (x: *const T, xn: usize, y: *const T, yn: usize, level: T, w: *mut T, wn: usize, out: *mut RmStatsTheilSen<T>), (In { p: x, n: xn }, In { p: y, n: yn }, level, Scratch { p: w, n: wn }, out));
 packed!(hist_counts, counts_in, (d: *const T, dn: usize, e: *const T, en: usize, c: *mut usize, cn: usize, inside: *mut usize), (In { p: d, n: dn }, In { p: e, n: en }, Scratch { p: c, n: cn }, inside));
-packed!(hist_density, density_in, (d: *const T, dn: usize, e: *const T, en: usize, c: *mut usize, cn: usize, p: *mut T, pn: usize), (In { p: d, n: dn }, In { p: e, n: en }, Scratch { p: c, n: cn }, Scratch { p, n: pn }));
-packed!(hist_equal_counts, equal_counts_in, (d: *const T, dn: usize, lo: T, hi: T, bins: usize, c: *mut usize, cn: usize, inside: *mut usize), (In { p: d, n: dn }, lo, hi, bins, Scratch { p: c, n: cn }, inside));
+packed!(tuple hist_density, density_in, (d: *const T, dn: usize, e: *const T, en: usize, c: *mut usize, cn: usize, p: *mut T, pn: usize), (In { p: d, n: dn }, In { p: e, n: en }, Scratch { p: c, n: cn }, Scratch { p, n: pn }));
+packed!(tuple hist_equal_counts, equal_counts_in, (d: *const T, dn: usize, lo: T, hi: T, bins: usize, c: *mut usize, cn: usize, inside: *mut usize), (In { p: d, n: dn }, lo, hi, bins, Scratch { p: c, n: cn }, inside));
 packed!(tuple hist_equal_density, equal_density_in, (d: *const T, dn: usize, lo: T, hi: T, bins: usize, c: *mut usize, cn: usize, p: *mut T, pn: usize), (In { p: d, n: dn }, [lo, hi], bins, Scratch { p: c, n: cn }, Scratch { p, n: pn }));
 packed!(tuple hist_weighted, weighted_in, (d: *const T, dn: usize, w: *const T, wn: usize, e: *const T, en: usize, s: *mut T, sn: usize, out: *mut T), (In { p: d, n: dn }, In { p: w, n: wn }, In { p: e, n: en }, Scratch { p: s, n: sn }, out));
-packed!(hist_weighted_density, weighted_density_in, (d: *const T, dn: usize, w: *const T, wn: usize, e: *const T, en: usize, p: *mut T, pn: usize), (In { p: d, n: dn }, In { p: w, n: wn }, In { p: e, n: en }, Scratch { p, n: pn }));
+packed!(tuple hist_weighted_density, weighted_density_in, (d: *const T, dn: usize, w: *const T, wn: usize, e: *const T, en: usize, p: *mut T, pn: usize), (In { p: d, n: dn }, In { p: w, n: wn }, In { p: e, n: en }, Scratch { p, n: pn }));
 via!(sturges_h, one, hg::bin_width_sturges, (d: *const T, n: usize, out: *mut T));
 via!(scott_width_h, one, hg::bin_width_scott, (d: *const T, n: usize, out: *mut T));
 via!(scott_bw_h, one, hg::bandwidth_scott, (d: *const T, n: usize, out: *mut T));
