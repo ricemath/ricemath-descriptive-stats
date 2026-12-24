@@ -49,7 +49,7 @@ function [result, err] = ricemath_descriptive_stats_call(name, fields, table, va
     end
     if any(cellfun(@(f) f(end) == '*', fields))
         result = grouped(out, fields, shape);
-    elseif isempty(fields) && size(out, 1) ~= 1
+    elseif isempty(fields) && numel(out) ~= prod(shape)
         result = reshape(out, [size(out, 1) prod(shape)]);
     elseif isempty(fields)
         result = reshape(out, shape);
