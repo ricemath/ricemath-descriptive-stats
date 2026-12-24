@@ -69,7 +69,7 @@ def ks_volume(n, d):
     return pev(F[0], Fr(0)) * math.factorial(n)
 
 
-def ad_sf(copies, x, J=120, c=mp.mpf("0.5")):
+def ad_sf(copies, x, J=300, c=mp.mpf("0.5")):
     mp.mp.dps = 20
 
     def f(y):
@@ -77,7 +77,7 @@ def ad_sf(copies, x, J=120, c=mp.mpf("0.5")):
         lp = mp.mpf(0)
         for j in range(1, J + 1):
             lp += mp.log(1 - 2 * s / (j * (j + 1)))
-        lp += -2 * s / (J + 1)
+        lp += -2 * s / (J + 1) - 2 * s * s / (3 * (J + mp.mpf(1) / 2) ** 3)
         m = mp.exp(-mp.mpf(copies) / 2 * lp)
         return mp.re(mp.exp(-s * x) * m / s)
 

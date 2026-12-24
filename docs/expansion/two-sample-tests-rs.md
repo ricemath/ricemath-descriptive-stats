@@ -51,7 +51,7 @@ let r = ks_two_sample(&[1.0_f64, 2.0], &[3.0, 4.0], Method::Exact, &mut [0.0; 9]
   `x` up to 700 (larger gives 0), `copies` 1 to 1000. The work is done in `f64`.
 - `anderson_darling_k_sample`: mean and variance equal the enumerated values to 1e-12 for sizes
   (3,3), (2,4), (2,2,3), (1,2,3). The largest difference between the approximate p and the
-  enumerated p for sizes (5,5) and (4,4,4) is printed by the test
+  enumerated p for sizes (5,5) and (4,4,4; every 8th division) is printed by the test
   `anderson_darling_k_sample_approximation_error_is_small` (below 0.1 is asserted).
 
 ## Left out, with the reason

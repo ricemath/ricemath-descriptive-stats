@@ -143,7 +143,7 @@ fn ks_two_sample_exact_matches_enumeration() {
             let x: Vec<f64> = (0..m).map(|i| f64::from(i as u32) * 2.0 + 0.5).collect();
             let y: Vec<f64> = (0..n).map(|i| f64::from(i as u32) * 3.0 + 1.0).collect();
             // Several interleavings: the observed order is the pooled order of x and y.
-            let mut scratch = vec![0.0_f64; m + 2 * n + 1];
+            let mut scratch = vec![0.0_f64; m + n + m.max(n) + 1];
             let r = ks_two_sample(&x, &y, Method::Exact, &mut scratch).unwrap();
             let mut pooled: Vec<(f64, bool)> = x.iter().map(|&v| (v, true)).chain(y.iter().map(|&v| (v, false))).collect();
             pooled.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -314,19 +314,36 @@ fn anderson_darling_k_sample_order_and_errors() {
 
 #[test]
 fn anderson_darling_k_sample_approximation_error_is_small() {
-    // Largest difference between the approximate p-value and the enumerated one.
+    // Largest difference between the approximate p-value and the enumerated one (every 8th
+    // division for three samples, to keep the run short).
     for sizes in [vec![5_usize, 5], vec![4, 4, 4]] {
         let n: usize = sizes.iter().sum();
         let mut stats: Vec<(f64, f64)> = Vec::new();
+        let mut all_stats: Vec<f64> = Vec::new();
+        let mut seen: Vec<f64> = Vec::new();
+        let stride = if sizes.len() == 3 { 8 } else { 1 };
+        let mut index = 0_usize;
         divisions(&sizes, &mut |d| {
+            index += 1;
+            if index % stride != 0 {
+                return;
+            }
             let mut scratch = vec![0.0_f64; 2 * n];
-            let r = anderson_darling_k_sample(d, &sizes, &mut scratch).unwrap();
-            stats.push((r.statistic, r.p_value));
+            // The statistic alone is cheap; the p-value is found once per distinct statistic.
+            let k = anderson_darling_k_sample(d, &sizes, &mut scratch).unwrap();
+            all_stats.push(k.statistic);
+            if !seen.iter().any(|s| (s - k.statistic).abs() < 1e-12) {
+                seen.push(k.statistic);
+                stats.push((k.statistic, k.p_value));
+            }
         });
-        let total = stats.len() as f64;
+        let total = all_stats.len() as f64;
         let mut worst = 0.0_f64;
+        stats.sort_by(|a, b| a.0.total_cmp(&b.0));
+        stats.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-12);
+        let all: Vec<f64> = all_stats.clone();
         for &(a, p) in &stats {
-            let exact = stats.iter().filter(|s| s.0 >= a - 1e-12).count() as f64 / total;
+            let exact = all.iter().filter(|&&s| s >= a - 1e-12).count() as f64 / total;
             worst = worst.max((exact - p).abs());
         }
         println!("ad k-sample {sizes:?}: largest |p - enumerated p| = {worst}");

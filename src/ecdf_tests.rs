@@ -699,7 +699,7 @@ pub fn anderson_darling_sf<T: Float>(x: T, copies: usize) -> Result<T, Error> {
 /// The integral with a given `c` (used by tests through [`anderson_darling_sf_at`]).
 fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
     let half = count_f64(copies) * 0.5;
-    let h = 0.04;
+    let h = 0.1;
     let ln_2pi = libm::log(2.0 * PI);
     let mut sum = 0.0;
     let mut prev_phase = 0.0_f64;
