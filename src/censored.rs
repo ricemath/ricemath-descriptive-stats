@@ -248,7 +248,8 @@ fn put<T: Copy>(slice: &mut [T], i: usize, v: T) {
 }
 
 /// The product-limit estimate of the distribution function `F(t) = P(X <= t)` of data with
-/// limits, with the variance of Greenwood.
+/// limits, with the variance of Greenwood. Use it for survival times and for values with
+/// detection limits.
 ///
 /// The outputs hold, for each distinct detected value `y_1 < ... < y_r` in increasing order,
 /// `y_j`, `F(y_j)` and the variance of `F(y_j)`. For `Right`,
@@ -345,7 +346,7 @@ fn check_steps<T: Float>(values: &[T], cdf: &[T], below: T) -> Result<(), Error>
 }
 
 /// The estimate `F(t)` from the outputs of [`kaplan_meier`]: `below_first` for `t < y_1`,
-/// else `F(y_j)` of the largest `y_j <= t`.
+/// else `F(y_j)` of the largest `y_j <= t`. Use it to read the estimate at one point.
 ///
 /// `t` has the unit of the data. `steps_values` must be increasing.
 ///
@@ -363,7 +364,7 @@ fn check_steps<T: Float>(values: &[T], cdf: &[T], below: T) -> Result<(), Error>
 /// ```
 ///
 /// # See also
-/// [`kaplan_meier()`], [`kaplan_meier_quantile()`].
+/// [`kaplan_meier()`], [`kaplan_meier_quantile()`]; reading: [Step function](https://en.wikipedia.org/wiki/Step_function).
 pub fn kaplan_meier_at<T: Float>(
     t: T,
     steps_values: &[T],
@@ -381,7 +382,8 @@ pub fn kaplan_meier_at<T: Float>(
 }
 
 /// The quantile of the estimate: the smallest `y_j` with `F(y_j) >= p`, for `p` above 0 and
-/// below 1. `p = 1/2` is the median.
+/// below 1. `p = 1/2` is the median. Use it to find a median or a percentile with limits in
+/// the data.
 ///
 /// # Errors
 ///
@@ -398,7 +400,7 @@ pub fn kaplan_meier_at<T: Float>(
 /// ```
 ///
 /// # See also
-/// [`kaplan_meier()`], [`kaplan_meier_at()`].
+/// [`kaplan_meier()`], [`kaplan_meier_at()`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
 pub fn kaplan_meier_quantile<T: Float>(
     p: T,
     steps_values: &[T],
@@ -419,7 +421,8 @@ pub fn kaplan_meier_quantile<T: Float>(
         .ok_or_else(|| no_value("the quantile lies among the lower limits"))
 }
 
-/// The mean of the product-limit estimate, with its variance.
+/// The mean of the product-limit estimate, with its variance. Use it for the mean of values
+/// with limits.
 ///
 /// For `Right`, with `x_max` the largest of all values, `y_(r+1) = x_max` and `S_j` as in
 /// [`kaplan_meier`]: `mean = y_1 + sum_(j=1..r) S_j (y_(j+1) - y_j)`; with
@@ -520,7 +523,8 @@ fn normal_upper_point(q: f64) -> f64 {
     f64::midpoint(lo, hi)
 }
 
-/// An interval `[low, high]` for `F` at one point that stays between 0 and 1.
+/// An interval `[low, high]` for `F` at one point that stays between 0 and 1. Use it to show
+/// the uncertainty of one estimate.
 ///
 /// With `P = cdf` for `Left` and `P = 1 - cdf` for `Right` (the product of
 /// [`kaplan_meier`]), `z` the standard normal quantile at `(1 + level)/2` and
@@ -543,7 +547,7 @@ fn normal_upper_point(q: f64) -> f64 {
 /// ```
 ///
 /// # See also
-/// [`kaplan_meier()`].
+/// [`kaplan_meier()`]; reading: [Confidence interval](https://en.wikipedia.org/wiki/Confidence_interval).
 pub fn kaplan_meier_interval<T: Float>(
     cdf: T,
     variance: T,
@@ -585,7 +589,8 @@ fn tail<T: Float>(z: T, alternative: Alternative) -> T {
     }
 }
 
-/// A log-rank or Gehan test of two samples with the same kind of limits.
+/// A log-rank or Gehan test of two samples with the same kind of limits. Use it to compare two
+/// groups of survival times or of values with detection limits.
 ///
 /// At each distinct detected value `j` of the pooled data, `n_1j`, `n_2j` are the risk sets
 /// and `d_1j`, `d_2j` the detected counts of the two samples, `n_j = n_1j + n_2j`,
@@ -615,7 +620,7 @@ fn tail<T: Float>(z: T, alternative: Alternative) -> T {
 /// ```
 ///
 /// # See also
-/// [`kaplan_meier()`], [`crate::mann_whitney::mann_whitney()`].
+/// [`kaplan_meier()`], [`crate::mann_whitney::mann_whitney()`]; reading: [Logrank test](https://en.wikipedia.org/wiki/Logrank_test).
 pub fn logrank_test<T: Float>(
     x: &[T],
     x_detected: &[bool],
@@ -685,7 +690,8 @@ fn certain<T: Float>(v: &[T], d: &[bool], left: bool, i: usize, j: usize) -> T {
     }
 }
 
-/// The association of `N >= 3` pairs in which `x`, `y` or both can be limits.
+/// The association of `N >= 3` pairs in which `x`, `y` or both can be limits. Use it to measure
+/// whether two variables rise together when some values are limits.
 ///
 /// `a_ij` is +1 when `x_i` is certainly smaller than `x_j`, -1 when certainly larger, 0
 /// when they are equal or the order is not known; `b_ij` is the same for `y`. For `Right`,
@@ -717,7 +723,7 @@ fn certain<T: Float>(v: &[T], d: &[bool], left: bool, i: usize, j: usize) -> T {
 /// ```
 ///
 /// # See also
-/// [`crate::kendall_tau_b()`].
+/// [`crate::kendall_tau_b()`]; reading: [Kendall rank correlation](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient).
 pub fn generalized_kendall<T: Float>(
     x: &[T],
     x_detected: &[bool],
