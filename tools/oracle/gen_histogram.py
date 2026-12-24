@@ -201,9 +201,11 @@ def auto_rows() -> list[str]:
         lag = randint(1, n - 1)
         for biased, tag in ((True, "biased"), (False, "unbiased")):
             cov = [acov(xs, k, biased=biased) for k in range(lag + 1)]
-            rows.append(row(f"autocovariance_{tag}", xs, {"max_lag": lag}, cov))
-            rows.append(
-                row(f"autocorrelation_{tag}", xs, {"max_lag": lag}, [c / cov[0] for c in cov])
+            rows.extend(
+                (
+                    row(f"autocovariance_{tag}", xs, {"max_lag": lag}, cov),
+                    row(f"autocorrelation_{tag}", xs, {"max_lag": lag}, [c / cov[0] for c in cov]),
+                )
             )
         c = [acov(xs, k, biased=True) for k in range(lag + 1)]
         q = n * (n + 2) * sum((c[k] / c[0]) ** 2 / (n - k) for k in range(1, lag + 1))
