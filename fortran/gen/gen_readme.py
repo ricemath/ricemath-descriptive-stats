@@ -22,14 +22,14 @@ def reference() -> dict[str, tuple[str, str]]:
     """Map a normalised name to its title and the text of its function section."""
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     found = {}
-    for m in re.finditer(r"^### +`?(\w+)`?[^\n]*\n(.*?)(?=^#{1,3} |\Z)", text, re.M | re.S):
+    for m in re.finditer(r"^### +`?(\w+)`?[^\n]*\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL):
         found[cp.normalize(m[1])] = (m[1], m[2])
     return found
 
 
 def field(body: str, label: str) -> str:
     """Return one labelled paragraph of a function section, or an empty text."""
-    m = re.search(rf"\*\*{label}:\*\*[ \t]*(.*?)(?=\n\s*\n|\n\*\*|\Z)", body, re.S)
+    m = re.search(rf"\*\*{label}:\*\*[ \t]*(.*?)(?=\n\s*\n|\n\*\*|\Z)", body, re.DOTALL)
     return m[1].strip() if m else ""
 
 

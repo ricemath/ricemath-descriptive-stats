@@ -59,49 +59,47 @@ def raw_decl(ctype: str, name: str, scalar: bool = False) -> str:
     return f"type({RESULT_TYPES[ctype]}), intent(out) :: {name}"
 
 
+def one_param(
+    params: list[tuple[str, str]], i: int, wp: str, has_out_len: bool
+) -> tuple[int, list[str], list[str], list[str]]:
+    """Return the next index, the arguments, the declarations and the call items of one parameter."""
+    t, n = params[i]
+    nxt = params[i + 1][1] if i + 1 < len(params) else ""
+    if n == "detail":
+        return i + 1, [], [], ["local"]
+    if n == "out_len" and has_out_len:
+        return i + 1, [], [], ["int(size(ranks), c_size_t)"]
+    if nxt == n + "_len":
+        intent = "in" if t.startswith("const") else "inout"
+        base = "integer(c_size_t)" if t == "size_t*" else f"real({wp})"
+        return i + 2, [n], [f"{base}, intent({intent}) :: {n}(:)"], [n, f"int(size({n}), c_size_t)"]
+    if n == "out" and has_out_len:
+        return i + 1, ["ranks"], [f"real({wp}), intent(inout) :: ranks(:)"], ["ranks"]
+    if n == "out":
+        if t in ("double*", "float*"):
+            decl = f"real({wp}), intent(out) :: res"
+        else:
+            decl = raw_decl(t, "res")
+        return i + 1, ["res"], [decl], ["res"]
+    if t == "const uint64_t*":
+        return i + 1, [n], [f"integer(c_int64_t), intent(in) :: {n}(4)"], [n]
+    scalar = n == "inside" and "inside_len" not in [m for _, m in params]
+    decl = raw_decl(t, n, scalar).replace(", value", ", intent(in)")
+    return i + 1, [n], [decl], [n]
+
+
 def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
     """Write the Fortran subroutine that calls one C function."""
     wp = "c_float" if cname.endswith("_f32") else "c_double"
     name = "rm_" + cname[len("rm_stats_") :]
     has_out_len = any(n == "out_len" for _, n in params) and "rank" in cname
-    has_ranks = has_out_len
     args, decls, call = [], [], []
     i = 0
     while i < len(params):
-        t, n = params[i]
-        nxt = params[i + 1][1] if i + 1 < len(params) else ""
-        if n == "detail":
-            call.append("local")
-        elif n == "out_len" and has_ranks:
-            call.append("int(size(ranks), c_size_t)")
-        elif nxt == n + "_len":
-            intent = "in" if t.startswith("const") else "inout"
-            base = "integer(c_size_t)" if t == "size_t*" else f"real({wp})"
-            args.append(n)
-            decls.append(f"{base}, intent({intent}) :: {n}(:)")
-            call += [n, f"int(size({n}), c_size_t)"]
-            i += 1
-        elif n == "out" and has_out_len:
-            args.append("ranks")
-            decls.append(f"real({wp}), intent(inout) :: ranks(:)")
-            call.append("ranks")
-        elif n == "out":
-            args.append("res")
-            if t in ("double*", "float*"):
-                decls.append(f"real({wp}), intent(out) :: res")
-            else:
-                decls.append(raw_decl(t, "res"))
-            call.append("res")
-        elif t == "const uint64_t*":
-            args.append(n)
-            decls.append(f"integer(c_int64_t), intent(in) :: {n}(4)")
-            call.append(n)
-        else:
-            args.append(n)
-            scalar = n == "inside" and "inside_len" not in [m for _, m in params]
-            decls.append(raw_decl(t, n, scalar).replace(", value", ", intent(in)"))
-            call.append(n)
-        i += 1
+        i, a, d, c = one_param(params, i, wp, has_out_len)
+        args += a
+        decls += d
+        call += c
     lines = [f"  subroutine {name}({', '.join([*args, 'status', 'detail'])})"]
     lines += [f"    {d}" for d in decls]
     lines += [
