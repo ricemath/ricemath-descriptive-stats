@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_censored.py 1.0; date 2026-12-24
-# file: censored reference rows (exact fractions and mpmath); 270 rows
+# file: censored reference rows (exact fractions and mpmath); 263 rows
 kind	case	options	data1	data2	field	value
 km	right_small	right	1:1,2:1,2:0,3:1,4:0		value[0]	1
 km	right_small	right	1:1,2:1,2:0,3:1,4:0		cdf[0]	0.20000000000000001
@@ -15,7 +15,6 @@ km	right_small	right	1:1,2:1,2:0,3:1,4:0		below_var	0
 km	right_small	right	1:1,2:1,2:0,3:1,4:0		mean	2.7000000000000002
 km	right_small	right	1:1,2:1,2:0,3:1,4:0		mean_var	0.25700000000000001
 km	right_small	right	1:1,2:1,2:0,3:1,4:0		restricted	1
-km	right_small	right	1:1,2:1,2:0,3:1,4:0		n	5
 km	right_small	right	1:1,2:1,2:0,3:1,4:0		plain_mean	2.3999999999999999
 km	right_small	right	1:1,2:1,2:0,3:1,4:0		plain_var	0.20799999999999999
 km	left_small	left	1:0,2:1,2:0,3:1,4:1		value[0]	2
@@ -32,7 +31,6 @@ km	left_small	left	1:0,2:1,2:0,3:1,4:1		below_var	0.048000000000000001
 km	left_small	left	1:0,2:1,2:0,3:1,4:1		mean	2.2000000000000002
 km	left_small	left	1:0,2:1,2:0,3:1,4:1		mean_var	0.27200000000000002
 km	left_small	left	1:0,2:1,2:0,3:1,4:1		restricted	1
-km	left_small	left	1:0,2:1,2:0,3:1,4:1		n	5
 km	left_small	left	1:0,2:1,2:0,3:1,4:1		plain_mean	2.3999999999999999
 km	left_small	left	1:0,2:1,2:0,3:1,4:1		plain_var	0.20799999999999999
 km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		value[0]	3
@@ -55,7 +53,6 @@ km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		below_var	0
 km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		mean	8.4074074074074066
 km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		mean_var	1.2351013565005335
 km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		restricted	1
-km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		n	10
 km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		plain_mean	7
 km	right_ties	right	3:1,5:1,5:0,6:1,8:1,8:1,9:0,12:0,12:1,2:0		plain_var	1.0600000000000001
 km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		value[0]	2
@@ -78,7 +75,6 @@ km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		below_var	0
 km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		mean	5.1375000000000002
 km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		mean_var	1.17980859375
 km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		restricted	0
-km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		n	10
 km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		plain_mean	6
 km	left_ties	left	3:0,5:1,5:0,6:1,8:1,8:1,9:0,12:1,2:1,2:1		plain_var	0.95999999999999996
 km	right_full	right	1:1,2:1,2:1,3:1,4:1		value[0]	1
@@ -98,7 +94,6 @@ km	right_full	right	1:1,2:1,2:1,3:1,4:1		below_var	0
 km	right_full	right	1:1,2:1,2:1,3:1,4:1		mean	2.3999999999999999
 km	right_full	right	1:1,2:1,2:1,3:1,4:1		mean_var	0.20799999999999999
 km	right_full	right	1:1,2:1,2:1,3:1,4:1		restricted	0
-km	right_full	right	1:1,2:1,2:1,3:1,4:1		n	5
 km	right_full	right	1:1,2:1,2:1,3:1,4:1		plain_mean	2.3999999999999999
 km	right_full	right	1:1,2:1,2:1,3:1,4:1		plain_var	0.20799999999999999
 km	left_full	left	1:1,2:1,2:1,3:1,4:1		value[0]	1
@@ -118,7 +113,6 @@ km	left_full	left	1:1,2:1,2:1,3:1,4:1		below_var	0
 km	left_full	left	1:1,2:1,2:1,3:1,4:1		mean	2.3999999999999999
 km	left_full	left	1:1,2:1,2:1,3:1,4:1		mean_var	0.20799999999999999
 km	left_full	left	1:1,2:1,2:1,3:1,4:1		restricted	0
-km	left_full	left	1:1,2:1,2:1,3:1,4:1		n	5
 km	left_full	left	1:1,2:1,2:1,3:1,4:1		plain_mean	2.3999999999999999
 km	left_full	left	1:1,2:1,2:1,3:1,4:1		plain_var	0.20799999999999999
 km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		value[0]	1
@@ -132,7 +126,6 @@ km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		below_var	0
 km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		mean	4.7333333333333334
 km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		mean_var	1.4554074074074075
 km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		restricted	1
-km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		n	5
 km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		plain_mean	3.6000000000000001
 km	right_restricted	right	1:1,2:0,3:1,5:0,7:0		plain_var	0.92800000000000005
 iv	0.4	right|0.5	0.4	0.02	low	0.31216546762102

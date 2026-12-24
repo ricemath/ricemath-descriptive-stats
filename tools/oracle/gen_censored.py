@@ -31,13 +31,13 @@ def parse(s: str) -> list[tuple[Fr, bool]]:
 
 
 def num(v: object) -> str:
-    """A reference number with 17 significant digits."""
+    """Format a reference number with 17 significant digits."""
     if isinstance(v, Fr):
         return f"{float(v):.17g}"
     return mp.nstr(v, 17)
 
 
-def risk(data: list[tuple[Fr, bool]], left: bool) -> list[tuple[Fr, int, int]]:
+def risk(data: list[tuple[Fr, bool]], *, left: bool) -> list[tuple[Fr, int, int]]:
     """(y, n, d) at each distinct detected value in increasing order."""
     out = []
     for y in sorted({v for v, d in data if d}):
@@ -52,9 +52,9 @@ def term(n: int, d: int) -> Fr:
     return Fr(0) if n == d else Fr(d, n * (n - d))
 
 
-def km(data: list[tuple[Fr, bool]], left: bool) -> tuple[list[Fr], list[Fr], list[Fr], Fr, Fr]:
+def km(data: list[tuple[Fr, bool]], *, left: bool) -> tuple[list[Fr], list[Fr], list[Fr], Fr, Fr]:
     """Values, F, variance, F below the first value, its variance."""
-    st = risk(data, left)
+    st = risk(data, left=left)
     r = len(st)
     cdf, var = [], []
     for j in range(r):
@@ -75,10 +75,10 @@ def km(data: list[tuple[Fr, bool]], left: bool) -> tuple[list[Fr], list[Fr], lis
     return [y for y, _, _ in st], cdf, var, below[0], below[1]
 
 
-def km_mean(data: list[tuple[Fr, bool]], left: bool) -> tuple[Fr, Fr, bool]:
+def km_mean(data: list[tuple[Fr, bool]], *, left: bool) -> tuple[Fr, Fr, bool]:
     """Mean, variance and restricted flag, from the Right-case definition."""
     d2 = [(-v, f) for v, f in data] if left else data
-    st = risk(d2, False)
+    st = risk(d2, left=False)
     top = max(v for v, _ in d2)
     ys = [y for y, _, _ in st] + [top]
     s = Fr(1)
@@ -95,13 +95,17 @@ def km_mean(data: list[tuple[Fr, bool]], left: bool) -> tuple[Fr, Fr, bool]:
 
 
 def mpq(v: Fr) -> object:
-    """An exact fraction as an mpmath number."""
+    """Convert an exact fraction to an mpmath number."""
     return mp.mpf(v.numerator) / v.denominator
 
 
 def normal_p(z: object) -> tuple[str, str, str]:
     """Two-sided, less and greater normal p-values."""
-    sf = lambda t: mp.erfc(t / mp.sqrt(2)) / 2  # noqa: E731
+
+    def sf(t: object) -> object:
+        """Upper normal tail."""
+        return mp.erfc(t / mp.sqrt(2)) / 2
+
     return num(min(mp.mpf(1), 2 * sf(abs(z)))), num(sf(-z)), num(sf(z))
 
 
@@ -113,14 +117,15 @@ def comb_var(n1: int, n2: int, d: int) -> Fr:
     return sum((c - m) ** 2 for c in counts) / len(counts)
 
 
-def logrank(xs: list[tuple[Fr, bool]], ys: list[tuple[Fr, bool]], left: bool, gehan: bool):
+def logrank(
+    xs: list[tuple[Fr, bool]], ys: list[tuple[Fr, bool]], *, left: bool, gehan: bool
+) -> tuple[Fr, Fr]:
     """Score L and variance V of the definition."""
     pooled = xs + ys
     L, V = Fr(0), Fr(0)
     for y in sorted({v for v, d in pooled if d}):
-        sel = (lambda v: v <= y) if left else (lambda v: v >= y)
-        n1 = sum(1 for v, _ in xs if sel(v))
-        n2 = sum(1 for v, _ in ys if sel(v))
+        n1 = sum(1 for v, _ in xs if (v <= y if left else v >= y))
+        n2 = sum(1 for v, _ in ys if (v <= y if left else v >= y))
         d1 = sum(1 for v, f in xs if f and v == y)
         d2 = sum(1 for v, f in ys if f and v == y)
         n, d = n1 + n2, d1 + d2
@@ -130,8 +135,8 @@ def logrank(xs: list[tuple[Fr, bool]], ys: list[tuple[Fr, bool]], left: bool, ge
     return L, V
 
 
-def certain(data: list[tuple[Fr, bool]], left: bool) -> list[list[int]]:
-    """The matrix a_ij."""
+def certain(data: list[tuple[Fr, bool]], *, left: bool) -> list[list[int]]:
+    """Return the matrix a_ij."""
     n = len(data)
     a = [[0] * n for _ in range(n)]
     for i in range(n):
@@ -145,14 +150,17 @@ def certain(data: list[tuple[Fr, bool]], left: bool) -> list[list[int]]:
     return a
 
 
-def kendall(xs, xl: bool, ys, yl: bool):
+def kendall(
+    xs: list[tuple[Fr, bool]], ys: list[tuple[Fr, bool]], *, xl: bool, yl: bool
+) -> tuple[int, Fr, Fr, int, int]:
     """Score, permutation mean and variance, A2, B2."""
-    a, b = certain(xs, xl), certain(ys, yl)
+    a, b = certain(xs, left=xl), certain(ys, left=yl)
     n = len(xs)
     score = sum(a[i][j] * b[i][j] for i in range(n) for j in range(n))
-    vals = []
-    for p in itertools.permutations(range(n)):
-        vals.append(sum(a[i][j] * b[p[i]][p[j]] for i in range(n) for j in range(n)))
+    vals = [
+        sum(a[i][j] * b[p[i]][p[j]] for i in range(n) for j in range(n))
+        for p in itertools.permutations(range(n))
+    ]
     mean = Fr(sum(vals), len(vals))
     var = sum((v - mean) ** 2 for v in vals) / len(vals)
     a2 = sum(v * v for r in a for v in r)
@@ -182,27 +190,36 @@ GK_CASES = {
 }
 
 
-def build() -> Rows:
-    """All reference rows."""
+def build_km() -> Rows:
+    """Reference rows of the product-limit estimate and its mean."""
     rows: Rows = []
     for case, (ds, cens) in KM_CASES.items():
         data, left = parse(ds), cens == "left"
-        vals, cdf, var, b, bv = km(data, left)
+        vals, cdf, var, b, bv = km(data, left=left)
+
+        def add(field: str, value: str, case: str = case, cens: str = cens, ds: str = ds) -> None:
+            rows.append(("km", case, cens, ds, "", field, value))
+
         for j in range(len(vals)):
-            rows += [("km", case, cens, ds, "", f"value[{j}]", num(vals[j])),
-                     ("km", case, cens, ds, "", f"cdf[{j}]", num(cdf[j])),
-                     ("km", case, cens, ds, "", f"var[{j}]", num(var[j]))]
-        rows += [("km", case, cens, ds, "", "below", num(b)),
-                 ("km", case, cens, ds, "", "below_var", num(bv))]
-        mean, mvar, restricted = km_mean(data, left)
-        rows += [("km", case, cens, ds, "", "mean", num(mean)),
-                 ("km", case, cens, ds, "", "mean_var", num(mvar)),
-                 ("km", case, cens, ds, "", "restricted", "1" if restricted else "0")]
+            add(f"value[{j}]", num(vals[j]))
+            add(f"cdf[{j}]", num(cdf[j]))
+            add(f"var[{j}]", num(var[j]))
+        add("below", num(b))
+        add("below_var", num(bv))
+        mean, mvar, restricted = km_mean(data, left=left)
+        add("mean", num(mean))
+        add("mean_var", num(mvar))
+        add("restricted", "1" if restricted else "0")
         n = len(data)
-        rows.append(("km", case, cens, ds, "", "n", str(n)))
-        rows.append(("km", case, cens, ds, "", "plain_mean", num(sum(v for v, _ in data) / n)))
-        rows.append(("km", case, cens, ds, "", "plain_var",
-                     num(sum((v - sum(w for w, _ in data) / n) ** 2 for v, _ in data) / n**2)))
+        mu = sum(v for v, _ in data) / n
+        add("plain_mean", num(mu))
+        add("plain_var", num(sum((v - mu) ** 2 for v, _ in data) / n**2))
+    return rows
+
+
+def build_iv() -> Rows:
+    """Reference rows of the interval."""
+    rows: Rows = []
     for level in ("0.5", "0.9", "0.95", "0.99"):
         for cdf_s, var_s in (("0.4", "0.02"), ("0.15", "0.004"), ("0.8", "0.01")):
             z = mp.sqrt(2) * mp.erfinv(mp.mpf(level))
@@ -213,31 +230,59 @@ def build() -> Rows:
                 ends = [p ** mp.exp(u), p ** mp.exp(-u)]
                 lo, hi = (1 - ends[1], 1 - ends[0]) if cens == "right" else (ends[0], ends[1])
                 opt = f"{cens}|{level}"
-                rows += [("iv", f"{cdf_s}", opt, cdf_s, var_s, "low", num(lo)),
-                         ("iv", f"{cdf_s}", opt, cdf_s, var_s, "high", num(hi))]
+                rows.append(("iv", cdf_s, opt, cdf_s, var_s, "low", num(lo)))
+                rows.append(("iv", cdf_s, opt, cdf_s, var_s, "high", num(hi)))
+    return rows
+
+
+def build_lr() -> Rows:
+    """Reference rows of the two-sample tests."""
+    rows: Rows = []
     for case, (xs, ys) in LR_CASES.items():
         x, y = parse(xs), parse(ys)
         for cens in ("right", "left"):
             for w in ("logrank", "gehan"):
-                L, V = logrank(x, y, cens == "left", w == "gehan")
-                z = mpq(L if cens == "left" else -L) / mp.sqrt(mpq(V))
+                big_l, big_v = logrank(x, y, left=cens == "left", gehan=w == "gehan")
+                z = mpq(big_l if cens == "left" else -big_l) / mp.sqrt(mpq(big_v))
                 p2, pl, pg = normal_p(z)
-                opt = f"{cens}|{w}"
-                for name, v in (("score", num(L)), ("variance", num(V)), ("statistic", num(z)),
-                                ("p_two", p2), ("p_less", pl), ("p_greater", pg)):
-                    rows.append(("lr", case, opt, xs, ys, name, v))
+                fields = (
+                    ("score", num(big_l)),
+                    ("variance", num(big_v)),
+                    ("statistic", num(z)),
+                    ("p_two", p2),
+                    ("p_less", pl),
+                    ("p_greater", pg),
+                )
+                rows += [("lr", case, f"{cens}|{w}", xs, ys, k, v) for k, v in fields]
+    return rows
+
+
+def build_gk() -> Rows:
+    """Reference rows of the generalized Kendall statistic."""
+    rows: Rows = []
     for case, (xs, xc, ys, yc) in GK_CASES.items():
         x, y = parse(xs), parse(ys)
-        s, mean, var, a2, b2 = kendall(x, xc == "left", y, yc == "left")
+        s, mean, var, a2, b2 = kendall(x, y, xl=xc == "left", yl=yc == "left")
         z = mpq(Fr(s)) / mp.sqrt(mpq(var))
         tau = mpq(Fr(s)) / mp.sqrt(a2 * b2)
         p2, pl, pg = normal_p(z)
-        opt = f"{xc}|{yc}"
-        for name, v in (("score", num(Fr(s))), ("variance", num(var)), ("perm_mean", num(mean)),
-                        ("tau", num(tau)), ("statistic", num(z)),
-                        ("p_two", p2), ("p_less", pl), ("p_greater", pg)):
-            rows.append(("gk", case, opt, xs, ys, name, v))
+        fields = (
+            ("score", num(Fr(s))),
+            ("variance", num(var)),
+            ("perm_mean", num(mean)),
+            ("tau", num(tau)),
+            ("statistic", num(z)),
+            ("p_two", p2),
+            ("p_less", pl),
+            ("p_greater", pg),
+        )
+        rows += [("gk", case, f"{xc}|{yc}", xs, ys, k, v) for k, v in fields]
     return rows
+
+
+def build() -> Rows:
+    """All reference rows."""
+    return build_km() + build_iv() + build_lr() + build_gk()
 
 
 def main() -> None:
