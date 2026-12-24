@@ -737,3 +737,368 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/python_replay.rs (target/debug/build/ricemath-descriptive-stats/64e1f9a8a320fb5c/out/python_replay-64e1f9a8a320fb5c)
 
 running 1 test
+test python_replays_values_files_error_classes_and_stub_names ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.30s
+
+     Running tests/quantile.rs (target/debug/build/ricemath-descriptive-stats/ac9e6f6f5a2888aa/out/quantile-ac9e6f6f5a2888aa)
+
+running 12 tests
+test input_errors_name_the_argument ... ok
+test iqr_is_not_changed_by_a_shift ... ok
+test shift_and_scale ... ok
+test monotone_in_p_with_minimum_and_maximum_at_the_ends ... ok
+test unsorted_form_equals_sorted_form ... ok
+test type_1_jumps_by_the_exact_product ... ok
+test iqr_f32 ... ok
+test quantile_sorted_f64 ... ok
+test quantile_sorted_f32 ... ok
+test iqr_f64 ... ok
+test quantile_f64 ... ok
+test quantile_f32 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-descriptive-stats/a2b335802fac66ef/out/readme_for_users-a2b335802fac66ef)
+
+running 9 tests
+test first_line_is_crate_name ... ok
+test footer_is_present ... ok
+test install_has_cargo_add ... ok
+test languages_and_description_precede_install ... ok
+test links_are_absolute_or_inside_the_page ... ok
+test sources_link_provenance ... ok
+test release_notes_have_dates ... ok
+test no_factory_or_progress_text ... ok
+test main_headings_in_order ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/reexports.rs (target/debug/build/ricemath-descriptive-stats/8728b7dbc9f777aa/out/reexports-8728b7dbc9f777aa)
+
+running 1 test
+test all_functions_at_crate_root ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-descriptive-stats/8b651af3f03bca45/out/replay_guard-8b651af3f03bca45)
+
+running 7 tests
+test replay_rejects_a_wrong_field - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_rounded_product_of_type_1 - should panic ... ok
+test replay_rejects_the_one_pass_variance - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test the_oracle_passes_its_own_bounds ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.63s
+
+     Running tests/scale.rs (target/debug/build/ricemath-descriptive-stats/ad38d7d460d4228a/out/scale-ad38d7d460d4228a)
+
+running 17 tests
+test input_errors_precede_scratch_errors ... ok
+test normal_mad_uses_public_constant ... ok
+test overflowing_outlier_distance_preserves_finite_mad ... ok
+test overflowing_selected_scale_is_no_value ... ok
+test permutation_invariance ... ok
+test scratch_suffix_and_data_mutation ... ok
+test shift_invariance ... ok
+test single_outlier_has_bounded_effect ... ok
+test negative_scale_equivariance ... ok
+test mad_f64_replay ... ok
+test mad_normal_f32_replay ... ok
+test mad_f32_replay ... ok
+test mad_normal_f64_replay ... ok
+test sn_f32_replay ... ok
+test qn_f32_replay ... ok
+test qn_f64_replay ... ok
+test sn_f64_replay ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-descriptive-stats/22f9e283ec47f9f1/out/sverif-22f9e283ec47f9f1)
+
+running 43 tests
+test constant_input_gives_no_value ... ok
+test display_names_the_argument ... ok
+test f32_overflow_is_no_value ... ok
+test fresh_binding_inputs_cover_ten_per_function ... ignored, F8 (D5.15): 33 functions have fewer than ten fresh inputs; see docs/sverif/report.md
+test fisher_edges ... ok
+test fresh_file_covers_the_36_functions ... ok
+test fresh_header_and_upstream_column ... ok
+test fresh_points_f32_against_f64 ... ok
+test fisher_symmetries ... ok
+test fresh_correlation_symmetry_and_affine_maps ... ok
+test fresh_properties ... ok
+test fresh_points_f64_route_x ... ok
+test fresh_weighted_variance_relations ... ok
+test large_values ... ok
+test mann_whitney_all_tied ... ok
+test hodges_lehmann_symmetry ... ok
+test iqr_is_the_quartile_difference ... ok
+test kendall_merge_equals_plain_on_fresh_pairs ... ok
+test mad_identities ... ok
+test limits ... ok
+test mann_whitney_exact_limits ... ok
+test probability_ends ... ok
+test moment_identities ... ok
+test one_value ... ok
+test permutation_invariance ... ok
+test mann_whitney_swaps ... ok
+test rank_conservation ... ok
+test range_ends ... ok
+test signed_zeros_are_ties ... ok
+test rank_correlations ... ok
+test rank_short_slices ... ok
+test shift_and_scale ... ok
+test sorted_input_rules ... ok
+test type_1_at_jump_points ... ok
+test sort_idempotent ... ok
+test wilcoxon_zero_rules ... ok
+test weight_properties ... ok
+test wilcoxon_exact_limits ... ok
+test wilcoxon_negation ... ok
+test fresh_points_f64_route_o ... ok
+test quantile_monotone_and_bounded ... ok
+test every_function_runs_in_f32_and_f64 ... ok
+test non_finite_inputs_name_the_slice ... ok
+
+test result: ok. 42 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/version_tree.rs (target/debug/build/ricemath-descriptive-stats/77a0b433eb4658ed/out/version_tree-77a0b433eb4658ed)
+
+running 3 tests
+test every_package_states_the_crate_version ... ok
+test lock_files_state_the_crate_version ... ok
+version: ok
+gate: ERROR: version: python/pyproject.toml has 1.2.4, the root Cargo.toml has 1.2.3
+test gate_check_fails_on_a_different_python_version ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/weighted_quantile.rs (target/debug/build/ricemath-descriptive-stats/2e286a0d3051b8fb/out/weighted_quantile-2e286a0d3051b8fb)
+
+running 5 tests
+test properties_f32 ... ok
+test properties_f64 ... ok
+test oracle_and_errors_f64 ... ok
+test oracle_and_errors_f32 ... ok
+test sorted_checks_and_pair_sort_shapes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/weighted_variance.rs (target/debug/build/ricemath-descriptive-stats/7588dea94d412a1c/out/weighted_variance-7588dea94d412a1c)
+
+running 4 tests
+test oracle_and_errors_f32 ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test oracle_and_errors_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wheels_manylinux.rs (target/debug/build/ricemath-descriptive-stats/922eaab698c49f8f/out/wheels_manylinux-922eaab698c49f8f)
+
+running 8 tests
+test c_library_goes_into_the_wheel_before_maturin_runs ... ok
+test linux_builds_run_in_manylinux_and_musllinux_images ... ok
+test replay_step_runs_this_librarys_own_replay_test ... ok
+test workflow_library_names_come_from_env ... ok
+test workflows_name_no_other_repository_and_no_retired_or_native_flags ... ok
+test check_refuses_an_ubuntu_matrix_entry_without_an_image ... ok
+test check_refuses_the_linux_compatibility_argument ... ok
+test check_and_its_self_test_pass_on_the_real_workflow ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/wilcoxon.rs (target/debug/build/ricemath-descriptive-stats/04c280046bd7cc29/out/wilcoxon-04c280046bd7cc29)
+
+running 7 tests
+test input_errors ... ok
+test scratch_suffix_is_preserved ... ok
+test exact_distribution_matches_sign_enumeration ... ok
+test exact_tail_and_symmetric_ties ... ok
+test negation_and_scale ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-descriptive-stats-capi/e12568809cb4a15e/out/ricemath_descriptive_stats_capi-e12568809cb4a15e)
+
+running 9 tests
+test tests::boundary_metadata ... ok
+test tests::detail_layout ... ok
+test tests::panic_mapping ... ok
+test tests::pearson_f64 ... ok
+test tests::pearson_f32 ... ok
+test tests::order_f32 ... ok
+test tests::c_f32 ... ok
+test tests::c_f64 ... ok
+test tests::order_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/c_release_workflow.rs (target/debug/build/ricemath-descriptive-stats-capi/930a02f2da615cbb/out/c_release_workflow-930a02f2da615cbb)
+
+running 4 tests
+test workflow_passes_checks ... ok
+test workflow_fails_when_release_not_gated ... ok
+test workflow_fails_when_pin_removed ... ok
+test docs_have_prebuilt_section ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_text.rs (target/debug/build/ricemath-descriptive-stats-capi/a35ebd7e1a82899d/out/mutants_1_text-a35ebd7e1a82899d)
+
+running 2 tests
+test ascii_text_fills_exactly_to_the_buffer_length_minus_one ... ok
+test multibyte_text_is_cut_at_a_character_boundary_with_final_nul ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/page_examples.rs (target/debug/build/ricemath-descriptive-stats-capi/519fb415cc97129f/out/page_examples-519fb415cc97129f)
+
+running 3 tests
+test page_has_the_required_sections_in_order ... ok
+    Blocking waiting for file lock on build directory
+    Finished `release` profile [optimized] target(s) in 0.02s
+    Finished `release` profile [optimized] target(s) in 0.10s
+    Finished `release` profile [optimized] target(s) in 0.02s
+test every_function_example_prints_the_output_on_the_page ... ok
+test quick_start_programs_print_the_output_on_the_page ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+
+     Running tests/replay.rs (target/debug/build/ricemath-descriptive-stats-capi/82df212b67b18f2c/out/replay-82df212b67b18f2c)
+
+running 3 tests
+samples.tsv: 1320 values
+samples.tsv: 1320 values
+fresh_points.tsv: replayed 351 of 354 rows
+test fresh_points_replay ... ok
+test four_threads_match_serial ... ok
+correlation_tests f32=false: used=55 skipped=0
+correlation_tests f32=true: used=55 skipped=0
+hl_shift f32=false: used=15 skipped=0
+hl_shift f32=true: used=15 skipped=0
+kendall_merge f32=false: used=24 skipped=0
+kendall_merge f32=true: used=24 skipped=0
+odds_ratio f32=false: used=27 skipped=0
+odds_ratio f32=true: used=27 skipped=0
+values f32=false: used=3077 skipped=0
+values f32=true: used=3066 skipped=0
+weighted_quantile f32=false: used=81 skipped=0
+weighted_quantile f32=true: used=81 skipped=0
+weighted_variance f32=false: used=44 skipped=0
+weighted_variance f32=true: used=44 skipped=0
+test fixture_replay ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-descriptive-stats-wasm/38c937dbcd5618bf/out/ricemath_descriptive_stats_wasm-38c937dbcd5618bf)
+
+running 5 tests
+test tests::malformed_calls_clear_results ... ok
+test tests::core_errors_match_c_details ... ok
+test tests::core_bits_f64 ... ok
+test tests::core_bits_f32 ... ok
+test tests::names_follow_c_exports ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_descriptive_stats
+
+running 41 tests
+test src/batch.rs - batch::mean_batch (line 70) ... ok
+test src/correlation.rs - correlation::pearson (line 177) ... ok
+test src/batch.rs - batch::weighted_mean_batch (line 103) ... ok
+test src/batch.rs - batch::pearson_batch (line 144) ... ok
+test src/correlation.rs - correlation::pearson_test (line 54) ... ok
+test src/correlation.rs - correlation::kendall_tau_b_merge (line 345) ... ok
+test src/correlation.rs - correlation::kendall_tau_b (line 291) ... ok
+test src/correlation.rs - correlation::spearman (line 248) ... ok
+test src/fisher.rs - fisher::fisher_conditional_odds_ratio (line 191) ... ok
+test src/correlation.rs - correlation::spearman_test (line 83) ... ok
+test src/lib.rs - (line 24) ... ok
+test src/location.rs - location::hodges_lehmann_shift (line 188) ... ok
+test src/fisher.rs - fisher::fisher_exact (line 67) ... ok
+test src/location.rs - location::hodges_lehmann (line 137) ... ok
+test src/location.rs - location::trimmed_mean (line 61) ... ok
+test src/location.rs - location::winsorized_mean (line 96) ... ok
+test src/fisher.rs - fisher::fisher_odds_ratio_interval (line 232) ... ok
+test src/mann_whitney.rs - mann_whitney::mann_whitney (line 75) ... ok
+test src/moments.rs - moments::kurtosis (line 136) ... ok
+test src/moments.rs - moments::variance (line 55) ... ok
+test src/moments.rs - moments::weighted_variance (line 216) ... ok
+test src/moments.rs - moments::weighted_mean (line 196) ... ok
+test src/moments.rs - moments::mean (line 17) ... ok
+test src/moments.rs - moments::weighted_variance_reliability (line 268) ... ok
+test src/moments.rs - moments::weighted_variance_frequency (line 246) ... ok
+test src/order.rs - order::median (line 61) ... ok
+test src/moments.rs - moments::skewness (line 109) ... ok
+test src/quantile.rs - quantile::iqr (line 146) ... ok
+test src/order.rs - order::rank (line 99) ... ok
+test src/order.rs - order::sort_values (line 30) ... ok
+test src/quantile.rs - quantile::quantile (line 73) ... ok
+test src/quantile.rs - quantile::quantile_sorted (line 107) ... ok
+test src/quantile.rs - quantile::weighted_median (line 341) ... ok
+test src/quantile.rs - quantile::weighted_quantile_sorted (line 295) ... ok
+test src/quantile.rs - quantile::weighted_quantile (line 252) ... ok
+test src/scale.rs - scale::mad (line 64) ... ok
+test src/scale.rs - scale::qn (line 182) ... ok
+test src/scale.rs - scale::mad_normal (line 102) ... ok
+test src/scale.rs - scale::sn (line 135) ... ok
+test src/types.rs - types::QuantileType::from_number (line 43) ... ok
+test src/wilcoxon.rs - wilcoxon::wilcoxon (line 76) ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.91s; merged doctests compilation took 0.89s
+   Doc-tests ricemath_descriptive_stats_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_descriptive_stats_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report matches fixture replay
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report /tmp/skybuild-worker-demand-20f1d55fbb754370b3df88a8709869c4/tmp.1ohQ4wjyWt`
+   Compiling ricemath-descriptive-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.77s
+     Running unittests examples/validation_report.rs (target/debug/build/ricemath-descriptive-stats/b4e7103d10d6602a/out/validation_report-b4e7103d10d6602a)
+
+running 1 test
+test tests::report_matches_committed_file_and_repeats ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+
+== cargo clippy and cargo test with the feature simd (AVX2 kernels)
+    Checking ricemath-descriptive-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.83s
+   Compiling ricemath-descriptive-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.79s
+     Running tests/batch.rs (target/debug/build/ricemath-descriptive-stats/dedcabbbefc29102/out/batch-dedcabbbefc29102)
+
+running 5 tests
+test bad_value_in_one_lane_only ... ok
+test wrong_lengths_write_nothing ... ok
+test fixture_rows_match_scalar_f64 ... ok
+test fixture_rows_match_scalar_f32 ... ok
+test both_kernels_have_the_scalar_bits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+
+
+== cargo clippy and batch tests with the feature simd on ARM64 (NEON kernels)
+   Compiling libm v0.2.16
+    Checking ricemath-descriptive-stats v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work)
