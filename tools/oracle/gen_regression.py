@@ -8,7 +8,6 @@ import argparse
 import math
 import pathlib
 import platform
-import random
 from collections.abc import Iterable
 from fractions import Fraction as Fr
 from importlib.metadata import version
@@ -17,15 +16,21 @@ import mpmath as mp
 
 mp.mp.dps = 60
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-RNG = random.Random(20261224)  # noqa: S311  (fixture data, not security)
+STATE = [20261224]
 Num = Fr | float | int
 Rats = list
 Cols = list
 
 
+def randint(lo: int, hi: int) -> int:
+    """Draw a deterministic integer in [lo, hi] (64-bit linear congruential generator)."""
+    STATE[0] = (STATE[0] * 6364136223846793005 + 1442695040888963407) % (1 << 64)
+    return lo + (STATE[0] >> 20) % (hi - lo + 1)
+
+
 def dy(lo: int, hi: int, den: int = 16) -> Fr:
     """Draw a random dyadic rational in [lo/den, hi/den]."""
-    return Fr(RNG.randint(lo, hi), den)
+    return Fr(randint(lo, hi), den)
 
 
 def fmt(v: Num) -> str:
@@ -95,8 +100,15 @@ def line_stats(x: Rats, y: Rats, w: Rats) -> dict[str, Fr | int]:
     )
     nz = sum(1 for c in w if c > 0)
     return {
-        "tot": tot, "xb": xb, "yb": yb, "sxx": sxx, "sxy": sxy,
-        "syy": syy, "slope": slope, "ssr": ssr, "nz": nz,
+        "tot": tot,
+        "xb": xb,
+        "yb": yb,
+        "sxx": sxx,
+        "sxy": sxy,
+        "syy": syy,
+        "slope": slope,
+        "ssr": ssr,
+        "nz": nz,
     }
 
 
@@ -184,10 +196,10 @@ def rows() -> list[str]:
         f"fit_work_len\t-\t-\t{n},{p}\t-\t{item('len', n * p + n + 3 * p, 1, 0)}"
         for n, p in ((10, 3), (1, 1), (100, 5))
     )
-    for n in (2, 5, 40):
-        out.append(
-            f"theil_sen_work_len\t-\t-\t{n}\t-\t{item('len', max(n * (n - 1) // 2, n), 1, 0)}"
-        )
+    out.extend(
+        f"theil_sen_work_len\t-\t-\t{n}\t-\t{item('len', max(n * (n - 1) // 2, n), 1, 0)}"
+        for n in (2, 5, 40)
+    )
     out += origin_rows()
     out += band_rows()
     out += qr_rows()
@@ -241,7 +253,7 @@ def band_rows() -> list[str]:
         df = n - 2
         sig = msqrt(s["ssr"] / df)
         kf = kfac(y, s["ssr"])
-        for lv, at in (
+        for lv0, at in (
             (Fr(9, 10), x[0] + Fr(5, 2)),
             (Fr(95, 100), x[-1] + 7),
             (Fr(99, 100), x[0] - Fr(1, 4)),
@@ -343,7 +355,7 @@ def qr_rows() -> list[str]:
         out.append(row("poly_fit", x, y, f"{deg},{fmt(centre)}", "-", qr_outputs(cols, y)))
     n = 14
     t = [Fr(i) for i in range(n)]
-    c3 = [ti + Fr(RNG.randint(-8, 8), 4096) for ti in t]
+    c3 = [ti + Fr(randint(-8, 8), 4096) for ti in t]
     y = [dy(-100, 100) + 2 * ti - c + dy(-8, 8) for ti, c in zip(t, c3, strict=True)]
     cols = [[Fr(1)] * n, t, c3]
     flat = [cols[j][i] for i in range(n) for j in range(3)]
@@ -379,7 +391,7 @@ def sen_rows() -> list[str]:
         (12, Fr(1, 2)),
         (2, Fr(9, 10)),
     ):
-        x = [Fr(i) + (Fr(RNG.randint(0, 3), 4) if n > 2 else 0) for i in range(n)]
+        x = [Fr(i) + (Fr(randint(0, 3), 4) if n > 2 else 0) for i in range(n)]
         y = [dy(-100, 100) + 3 * xi for xi in x]
         cases.append((x, y, lv))
     x = [Fr(v) for v in (1, 1, 2, 3, 3, 4, 5, 6, 7, 8)]
