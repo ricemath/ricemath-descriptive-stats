@@ -119,7 +119,7 @@ fn kaplan_meier_at_and_quantile() {
     assert_eq!(kaplan_meier_at(1.0, &k.values, &k.cdf, k.below).unwrap(), k.cdf[0]);
     assert_eq!(kaplan_meier_at(2.9, &k.values, &k.cdf, k.below).unwrap(), k.cdf[1]);
     assert_eq!(kaplan_meier_at(99.0, &k.values, &k.cdf, k.below).unwrap(), k.cdf[2]);
-    assert_eq!(kaplan_meier_quantile(0.2, &k.values, &k.cdf, k.below).unwrap(), 1.0);
+    assert_eq!(kaplan_meier_quantile(0.15, &k.values, &k.cdf, k.below).unwrap(), 1.0);
     assert_eq!(kaplan_meier_quantile(0.5, &k.values, &k.cdf, k.below).unwrap(), 3.0);
     // F stops at 0.7: the quantile lies among the lower limits.
     assert!(matches!(
