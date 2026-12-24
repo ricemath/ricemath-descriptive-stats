@@ -448,6 +448,102 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **Example:** `P := Normal_Sf (1.96);`
 
+### Weighted_Mean
+
+**In plain words:** Find an average when observations have different weights. Use this when some measurements must contribute more than others.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Weighted`: `function Weighted_Mean (Data, Weights : Vector) return Result`
+
+**Inputs:** `Data` and `Weights`: same length; weights finite, not negative, with a positive sum.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data or weights are not valid, or the result is not finite.
+
+**Example:** `R := Weighted_Mean ([1.0, 3.0], [1.0, 3.0]);` gives 2.5.
+
+### Weighted_Variance
+
+**In plain words:** Measure spread when observations have different weights. Use this to describe the supplied weighted data without a sample correction.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Weighted`: `function Weighted_Variance (Data, Weights : Vector) return Result`
+
+**Inputs:** `Data` and `Weights`: same length; weights finite, not negative, with a positive sum.
+
+**Units:** Data unit squared.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data or weights are not valid, or the result is not finite.
+
+**Example:** `R := Weighted_Variance ([1.0, 3.0], [1.0, 1.0]);` gives 1.0.
+
+### Weighted_Variance_Frequency
+
+**In plain words:** Estimate spread when weights describe how often observations occur. Use this for data collected as values and counts.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Weighted`: `function Weighted_Variance_Frequency (Data, Weights : Vector) return Result`
+
+**Inputs:** `Data` and `Weights`: same length; weights finite, not negative, with a positive sum.
+
+**Units:** Data unit squared.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data or weights are not valid, or the result is not finite. It gives no value when the sum of weights is 1 or less.
+
+**Example:** `R := Weighted_Variance_Frequency ([1.0, 3.0], [1.0, 1.0]);` gives 2.0.
+
+### Weighted_Variance_Reliability
+
+**In plain words:** Estimate spread when weights describe the relative reliability of measurements. Use this when more reliable measurements have more influence.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Weighted`: `function Weighted_Variance_Reliability (Data, Weights : Vector) return Result`
+
+**Inputs:** `Data` and `Weights`: same length; weights finite, not negative, with a positive sum.
+
+**Units:** Data unit squared.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data or weights are not valid, or the result is not finite. It gives no value when the corrected denominator is not positive.
+
+**Example:** `R := Weighted_Variance_Reliability ([1.0, 3.0], [1.0, 3.0]);` gives 2.0.
+
+### Skewness
+
+**In plain words:** Check whether one side of your measurements stretches farther than the other. Use this to describe an uneven distribution.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Moments`: `function Skewness (Data : Vector; Mode : Bias) return Result`
+
+**Inputs:** `Data`: 1 value (`Corrected`: 3). `Mode`: `Biased` or `Corrected`.
+
+**Units:** No unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data is not valid, the spread is 0, or the result is not finite.
+
+**Example:** `R := Skewness ([1.0, 2.0, 4.0], Biased);` gives 0.381802.
+
+### Kurtosis
+
+**In plain words:** Measure how strongly the tails of your measurements differ from a bell-shaped distribution. Use this to describe the influence of unusually distant values.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Moments`: `function Kurtosis (Data : Vector; Mode : Bias) return Result`
+
+**Inputs:** `Data`: 1 value (`Corrected`: 4). `Mode`: `Biased` or `Corrected`.
+
+**Units:** No unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Same as `Skewness`.
+
+**Example:** `R := Kurtosis ([1.0, 2.0, 4.0, 8.0], Biased);` gives -1.098979 (Long_Float).
+
 ### Bin_Width_Sturges
 
 **In plain words:** Pick a histogram bin width from the number of values. Use this for a first look at roughly normal data.
