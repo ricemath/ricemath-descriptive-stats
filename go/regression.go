@@ -426,7 +426,7 @@ func norm2[T Float](v []T) T {
 	return m * sqrt(s.value())
 }
 
-func reflect[T Float](tail []T, k int, vk, vtv T, col []T) {
+func reflectCol[T Float](tail []T, k int, vk, vtv T, col []T) {
 	var d sum[T]
 	d.add(vk * col[k])
 	for i, vi := range tail {
@@ -464,9 +464,9 @@ func factor[T Float](q qrParts[T], n, p int) error {
 		q.rd[k] = -s * norm
 		tail := colk[1:]
 		for c := k + 1; c < p; c++ {
-			reflect(tail, k, vk, vtv, q.a[c*n:(c+1)*n])
+			reflectCol(tail, k, vk, vtv, q.a[c*n:(c+1)*n])
 		}
-		reflect(tail, k, vk, vtv, q.b)
+		reflectCol(tail, k, vk, vtv, q.b)
 	}
 	return nil
 }
