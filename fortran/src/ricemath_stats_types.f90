@@ -113,17 +113,17 @@ module ricemath_stats_types
     real(c_float) :: residual_sd = 0
     real(c_float) :: df = 0
   end type rm_fit_summary_f32
-  type, bind(c) :: rm_theil_sen
+  type, bind(c) :: rm_theil_sen_fit
     real(c_double) :: slope = 0
     real(c_double) :: intercept = 0
     real(c_double) :: slope_lower = 0
     real(c_double) :: slope_upper = 0
-  end type rm_theil_sen
+  end type rm_theil_sen_fit
 
-  type, bind(c) :: rm_theil_sen_f32
+  type, bind(c) :: rm_theil_sen_fit_f32
     real(c_float) :: slope = 0
     real(c_float) :: intercept = 0
     real(c_float) :: slope_lower = 0
     real(c_float) :: slope_upper = 0
-  end type rm_theil_sen_f32
+  end type rm_theil_sen_fit_f32
 end module ricemath_stats_types

@@ -22,9 +22,33 @@ module ricemath_stats
       import :: c_ptr
       type(c_ptr) :: c_version
     end function c_version
+    function c_fit_work_len(n, p) bind(c, name='rm_stats_fit_work_len')
+      import :: c_size_t
+      integer(c_size_t), value :: n, p
+      integer(c_size_t) :: c_fit_work_len
+    end function c_fit_work_len
+    function c_theil_sen_work_len(n) bind(c, name='rm_stats_theil_sen_work_len')
+      import :: c_size_t
+      integer(c_size_t), value :: n
+      integer(c_size_t) :: c_theil_sen_work_len
+    end function c_theil_sen_work_len
   end interface
 
 contains
+
+  ! The length of the work array of rm_poly_fit and rm_multi_fit for n points and p columns.
+  function rm_fit_work_len(n, p) result(length)
+    integer, intent(in) :: n, p
+    integer :: length
+    length = int(c_fit_work_len(int(n, c_size_t), int(p, c_size_t)))
+  end function rm_fit_work_len
+
+  ! The length of the work array of rm_theil_sen for n points.
+  function rm_theil_sen_work_len(n) result(length)
+    integer, intent(in) :: n
+    integer :: length
+    length = int(c_theil_sen_work_len(int(n, c_size_t)))
+  end function rm_theil_sen_work_len
 
   ! The kind of an error: RM_OK, RM_INVALID_INPUT, RM_NO_VALUE and so on.
   function rm_error_kind(status) result(kind_code)

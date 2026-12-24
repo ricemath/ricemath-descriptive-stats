@@ -901,7 +901,7 @@ module ricemath_stats_generated
       real(c_double), value :: level
       real(c_double), intent(inout) :: work(*)
       integer(c_size_t), value :: work_len
-      type(rm_theil_sen), intent(out) :: out
+      type(rm_theil_sen_fit), intent(out) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_theil_sen
     end function c_rm_stats_theil_sen
@@ -914,7 +914,7 @@ module ricemath_stats_generated
       real(c_float), value :: level
       real(c_float), intent(inout) :: work(*)
       integer(c_size_t), value :: work_len
-      type(rm_theil_sen_f32), intent(out) :: out
+      type(rm_theil_sen_fit_f32), intent(out) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_theil_sen_f32
     end function c_rm_stats_theil_sen_f32
@@ -2407,7 +2407,7 @@ contains
     real(c_double), intent(in) :: y(:)
     real(c_double), intent(in) :: level
     real(c_double), intent(inout) :: work(:)
-    type(rm_theil_sen), intent(out) :: res
+    type(rm_theil_sen_fit), intent(out) :: res
     integer(c_int32_t), intent(out) :: status
     type(rm_error_detail), intent(out), optional :: detail
     type(rm_error_detail) :: local
@@ -2420,7 +2420,7 @@ contains
     real(c_float), intent(in) :: y(:)
     real(c_float), intent(in) :: level
     real(c_float), intent(inout) :: work(:)
-    type(rm_theil_sen_f32), intent(out) :: res
+    type(rm_theil_sen_fit_f32), intent(out) :: res
     integer(c_int32_t), intent(out) :: status
     type(rm_error_detail), intent(out), optional :: detail
     type(rm_error_detail) :: local

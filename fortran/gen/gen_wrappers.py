@@ -22,8 +22,8 @@ RESULT_TYPES = {
     "RmStatsBandF32*": "rm_band_f32",
     "RmStatsFitSummary*": "rm_fit_summary",
     "RmStatsFitSummaryF32*": "rm_fit_summary_f32",
-    "RmStatsTheilSen*": "rm_theil_sen",
-    "RmStatsTheilSenF32*": "rm_theil_sen_f32",
+    "RmStatsTheilSen*": "rm_theil_sen_fit",
+    "RmStatsTheilSenF32*": "rm_theil_sen_fit_f32",
 }
 RAW = {
     "const double*": "real(c_double), intent(in) :: {n}(*)",
