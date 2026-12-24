@@ -191,7 +191,7 @@ GK_CASES = {
 
 
 def build_km() -> Rows:
-    """Reference rows of the product-limit estimate and its mean."""
+    """Build the reference rows of the product-limit estimate and its mean."""
     rows: Rows = []
     for case, (ds, cens) in KM_CASES.items():
         data, left = parse(ds), cens == "left"
@@ -218,7 +218,7 @@ def build_km() -> Rows:
 
 
 def build_iv() -> Rows:
-    """Reference rows of the interval."""
+    """Build the reference rows of the interval."""
     rows: Rows = []
     for level in ("0.5", "0.9", "0.95", "0.99"):
         for cdf_s, var_s in (("0.4", "0.02"), ("0.15", "0.004"), ("0.8", "0.01")):
@@ -236,7 +236,7 @@ def build_iv() -> Rows:
 
 
 def build_lr() -> Rows:
-    """Reference rows of the two-sample tests."""
+    """Build the reference rows of the two-sample tests."""
     rows: Rows = []
     for case, (xs, ys) in LR_CASES.items():
         x, y = parse(xs), parse(ys)
@@ -258,7 +258,7 @@ def build_lr() -> Rows:
 
 
 def build_gk() -> Rows:
-    """Reference rows of the generalized Kendall statistic."""
+    """Build the reference rows of the generalized Kendall statistic."""
     rows: Rows = []
     for case, (xs, xc, ys, yc) in GK_CASES.items():
         x, y = parse(xs), parse(ys)
