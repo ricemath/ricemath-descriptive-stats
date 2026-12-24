@@ -1723,3 +1723,80 @@ ok  	ricemath.com/descriptive-stats	0.007s
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
 
 == Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/descriptive-stats	1.698s
+?   	ricemath.com/descriptive-stats/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)
+TAP version 13
+# Subtest: without gprbuild every Ada step skips even if other tools exist
+ok 1 - without gprbuild every Ada step skips even if other tools exist
+  ---
+  duration_ms: 14.691682
+  type: 'test'
+  ...
+# Subtest: Ada reader, replay bounds, and float edge cases
+ok 2 - Ada reader, replay bounds, and float edge cases
+  ---
+  duration_ms: 1204.368292
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1350.612012
+SKIPPED: gnatcheck
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (30 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/target/ada/obj/gnatprove/gnatprove.out
+SKIPPED: aunit
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+checks: 197
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Java: required JDK, strict compilation, replay and documentation
+Header coverage: 75 functions
+values.tsv: 3077 rows within bounds
+values_f32.tsv: 3066 rows within bounds
+Errors and mutation: ok
+Four threads: ok
+Java binding contract: ok
+Additional operations: 22 direct C comparisons, identical bits
+User page complete example and error output: ok
+Jar resource and system library path loaders: ok
+Loader precedence, environment fallback and failure diagnostic: ok
+loader test: ok
+Header coverage: 75 functions
+values.tsv: 3077 rows within bounds
+values_f32.tsv: 3066 rows within bounds
+Errors and mutation: ok
+Four threads: ok
+Java binding contract: ok
+Additional operations: 22 direct C comparisons, identical bits
+User page complete example and error output: ok
+Bundled jar loader: ok
+pom.xml: ok
+
+== C#: required .NET SDK, strict build, format, replay tests (csharp/)
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/csharp/src/RiceMath.DescriptiveStats.csproj (in 262 ms).
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  RiceMath.DescriptiveStats -> /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/target/csharp/bin/RiceMath.DescriptiveStats/Debug/net10.0/RiceMath.DescriptiveStats.dll
