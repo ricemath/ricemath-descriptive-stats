@@ -1750,3 +1750,47 @@ ok  	ricemath.com/descriptive-stats	2.015s
 
 == Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)
 TAP version 13
+# Subtest: without gprbuild every Ada step skips even if other tools exist
+ok 1 - without gprbuild every Ada step skips even if other tools exist
+  ---
+  duration_ms: 19.35829
+  type: 'test'
+  ...
+# Subtest: Ada reader, replay bounds, and float edge cases
+ok 2 - Ada reader, replay bounds, and float edge cases
+  ---
+  duration_ms: 15502.709481
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15652.990987
+SKIPPED: gnatcheck
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (30 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/target/ada/obj/gnatprove/gnatprove.out
+SKIPPED: aunit
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+checks: 197
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Java: required JDK, strict compilation, replay and documentation
