@@ -65,7 +65,8 @@ def _call(name: str, signature: list[type], arguments: list[object]) -> None:
     function = getattr(_native.LIB, name)
     # A result record is passed by reference, so its slot takes any pointer.
     kinds = [
-        ct.c_void_p if type(a).__name__ == "CArgObject" else k for k, a in zip(signature, arguments)
+        ct.c_void_p if type(a).__name__ == "CArgObject" else k
+        for k, a in zip(signature, arguments, strict=True)
     ]
     function.restype, function.argtypes = ct.c_int32, [*kinds, ct.POINTER(ErrorDetail)]
     detail = ErrorDetail()
