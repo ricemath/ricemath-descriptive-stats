@@ -14,7 +14,7 @@ pub const FUNCTION_NAMES: [&CStr; 61] = [
     c"skewness", c"kurtosis", c"weighted_mean", c"weighted_variance", c"weighted_variance_frequency", c"weighted_variance_reliability", c"sort_values", c"median", c"rank", c"trimmed_mean", c"winsorized_mean", c"hodges_lehmann",
     c"hodges_lehmann_shift", c"quantile", c"quantile_sorted", c"iqr", c"weighted_quantile", c"weighted_quantile_sorted", c"weighted_median", c"mad", c"mad_normal", c"sn", c"qn", c"wilcoxon",
     c"bin_width_sturges", c"bin_width_scott", c"bin_width_freedman_diaconis", c"bandwidth_scott", c"bandwidth_silverman", c"kde_gaussian", c"kde_gaussian_cdf", c"autocovariance_biased", c"autocovariance_unbiased", c"autocorrelation_biased", c"autocorrelation_unbiased", c"ljung_box",
-    c"histogram_counts", c"histogram_density", c"histogram_equal_counts", c"histogram_equal_density", c"histogram_weighted", c"histogram_weighted_density", c"linear_fit", c"linear_fit_weighted", c"linear_fit_origin", c"linear_band", c"poly_fit", c"multi_fit", c"theil_sen",
+    c"linear_fit", c"linear_fit_weighted", c"linear_fit_origin", c"linear_band", c"poly_fit", c"multi_fit", c"theil_sen", c"histogram_counts", c"histogram_density", c"histogram_equal_counts", c"histogram_equal_density", c"histogram_weighted", c"histogram_weighted_density",
 ];
 /// A transport failure or an error mapped by the C library.
 #[derive(Debug)]
@@ -120,15 +120,15 @@ const WORK_LIMIT: usize = 1 << 26;
 fn extra<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     use ricemath_descriptive_stats::{histogram as h, regression as r};
     let (slices, scalars, params): (usize, usize, Params) = match function {
-        48 | 49 => (2, 0, &[&["data"], &["data_len"], &["edges"], &["edges_len"], &["counts"], &["counts_len"], &["inside", "density"]]),
-        50 | 51 => (1, 3, &[&["data"], &["data_len"], &["lo"], &["hi"], &["bins"], &["counts"], &["counts_len"], &["inside", "density"]]),
-        52 | 53 => (3, 0, &[&["data"], &["data_len"], &["weights"], &["weights_len"], &["edges"], &["edges_len"], &["sums", "density"]]),
-        54 | 56 => (2, 0, &[&["x"], &["x_len"], &["y"], &["y_len"], &["out"]]),
-        55 => (3, 0, &[&["x"], &["x_len"], &["y"], &["y_len"], &["weights"], &["weights_len"], &["out"]]),
-        57 => (2, 2, &[&["x"], &["x_len"], &["y"], &["y_len"], &["at"], &["level"], &["out"]]),
-        58 => (2, 2, &[&["x"], &["x_len"], &["y"], &["y_len"], &["degree"], &["center"], &["work"], &["work_len"], &["coef"], &["coef_len"], &["se"], &["se_len"], &["out"]]),
-        59 => (2, 1, &[&["design"], &["design_len"], &["columns"], &["y"], &["y_len"], &["work"], &["work_len"], &["coef"], &["coef_len"], &["se"], &["se_len"], &["out"]]),
-        60 => (2, 1, &[&["x"], &["x_len"], &["y"], &["y_len"], &["level"], &["work"], &["work_len"], &["out"]]),
+        55 | 56 => (2, 0, &[&["data"], &["data_len"], &["edges"], &["edges_len"], &["counts"], &["counts_len"], &["inside", "density"]]),
+        57 | 58 => (1, 3, &[&["data"], &["data_len"], &["lo"], &["hi"], &["bins"], &["counts"], &["counts_len"], &["inside", "density"]]),
+        59 | 60 => (3, 0, &[&["data"], &["data_len"], &["weights"], &["weights_len"], &["edges"], &["edges_len"], &["sums", "density"]]),
+        48 | 50 => (2, 0, &[&["x"], &["x_len"], &["y"], &["y_len"], &["out"]]),
+        49 => (3, 0, &[&["x"], &["x_len"], &["y"], &["y_len"], &["weights"], &["weights_len"], &["out"]]),
+        51 => (2, 2, &[&["x"], &["x_len"], &["y"], &["y_len"], &["at"], &["level"], &["out"]]),
+        52 => (2, 2, &[&["x"], &["x_len"], &["y"], &["y_len"], &["degree"], &["center"], &["work"], &["work_len"], &["coef"], &["coef_len"], &["se"], &["se_len"], &["out"]]),
+        53 => (2, 1, &[&["design"], &["design_len"], &["columns"], &["y"], &["y_len"], &["work"], &["work_len"], &["coef"], &["coef_len"], &["se"], &["se_len"], &["out"]]),
+        54 => (2, 1, &[&["x"], &["x_len"], &["y"], &["y_len"], &["level"], &["work"], &["work_len"], &["out"]]),
         _ => return Err(Fault::BadCall("unknown function")),
     };
     let core = |e: ricemath_descriptive_stats::Error| Fault::Core(capi::fault_of(&e, params));
@@ -144,20 +144,20 @@ fn extra<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
         push(out, &coef); push(out, &se); out.extend([s.r_squared.to_f64(), s.residual_sd.to_f64(), s.df.to_f64()]); Ok(())
     };
     match function {
-        48 => { let mut n = vec![0_usize; b.len().saturating_sub(1)]; let inside = h::histogram_counts::<T>(a, b, &mut n).map_err(core)?; out.extend(n.iter().map(|v| *v as f64)); out.push(inside as f64); }
-        49 => { let k = b.len().saturating_sub(1); let (mut n, mut d) = (vec![0_usize; k], vec![T::ZERO; k]); h::histogram_density::<T>(a, b, &mut n, &mut d).map_err(core)?; push(out, &d); }
-        50 => { let bins = count(opt(2)?)?; let mut n = vec![0_usize; bins]; let inside = h::histogram_equal_counts::<T>(a, real(0)?, real(1)?, bins, &mut n).map_err(core)?; out.extend(n.iter().map(|v| *v as f64)); out.push(inside as f64); }
-        51 => { let bins = count(opt(2)?)?; let (mut n, mut d) = (vec![0_usize; bins], vec![T::ZERO; bins]); h::histogram_equal_density::<T>(a, real(0)?, real(1)?, bins, &mut n, &mut d).map_err(core)?; push(out, &d); }
-        52 => { let mut sums = vec![T::ZERO; c.len().saturating_sub(1)]; let total = h::histogram_weighted::<T>(a, b, c, &mut sums).map_err(core)?; push(out, &sums); out.push(total.to_f64()); }
-        53 => { let mut d = vec![T::ZERO; c.len().saturating_sub(1)]; h::histogram_weighted_density::<T>(a, b, c, &mut d).map_err(core)?; push(out, &d); }
-        54 => { let f = r::linear_fit::<T>(a, b).map_err(core)?; out.extend([f.slope, f.intercept, f.slope_se, f.intercept_se, f.covariance, f.r_squared, f.residual_sd, f.t_slope, f.p_slope, f.df].map(|v| v.to_f64())); }
-        55 => { let f = r::linear_fit_weighted::<T>(a, b, c).map_err(core)?; out.extend([f.slope, f.intercept, f.slope_se, f.intercept_se, f.covariance, f.r_squared, f.residual_sd, f.t_slope, f.p_slope, f.df].map(|v| v.to_f64())); }
-        56 => { let f = r::linear_fit_origin::<T>(a, b).map_err(core)?; out.extend([f.slope, f.slope_se, f.r_squared, f.residual_sd, f.t_slope, f.p_slope, f.df].map(|v| v.to_f64())); }
-        57 => { let f = r::linear_band::<T>(a, b, real(0)?, real(1)?).map_err(core)?; out.extend([f.estimate, f.conf_lower, f.conf_upper, f.pred_lower, f.pred_upper].map(|v| v.to_f64())); }
-        58 => { let p = count(opt(0)?)?.checked_add(1).ok_or(Fault::BadCall("degree overflows"))?; let (degree, center) = (p - 1, real(1)?);
+        55 => { let mut n = vec![0_usize; b.len().saturating_sub(1)]; let inside = h::histogram_counts::<T>(a, b, &mut n).map_err(core)?; out.extend(n.iter().map(|v| *v as f64)); out.push(inside as f64); }
+        56 => { let k = b.len().saturating_sub(1); let (mut n, mut d) = (vec![0_usize; k], vec![T::ZERO; k]); h::histogram_density::<T>(a, b, &mut n, &mut d).map_err(core)?; push(out, &d); }
+        57 => { let bins = count(opt(2)?)?; let mut n = vec![0_usize; bins]; let inside = h::histogram_equal_counts::<T>(a, real(0)?, real(1)?, bins, &mut n).map_err(core)?; out.extend(n.iter().map(|v| *v as f64)); out.push(inside as f64); }
+        58 => { let bins = count(opt(2)?)?; let (mut n, mut d) = (vec![0_usize; bins], vec![T::ZERO; bins]); h::histogram_equal_density::<T>(a, real(0)?, real(1)?, bins, &mut n, &mut d).map_err(core)?; push(out, &d); }
+        59 => { let mut sums = vec![T::ZERO; c.len().saturating_sub(1)]; let total = h::histogram_weighted::<T>(a, b, c, &mut sums).map_err(core)?; push(out, &sums); out.push(total.to_f64()); }
+        60 => { let mut d = vec![T::ZERO; c.len().saturating_sub(1)]; h::histogram_weighted_density::<T>(a, b, c, &mut d).map_err(core)?; push(out, &d); }
+        48 => { let f = r::linear_fit::<T>(a, b).map_err(core)?; out.extend([f.slope, f.intercept, f.slope_se, f.intercept_se, f.covariance, f.r_squared, f.residual_sd, f.t_slope, f.p_slope, f.df].map(|v| v.to_f64())); }
+        49 => { let f = r::linear_fit_weighted::<T>(a, b, c).map_err(core)?; out.extend([f.slope, f.intercept, f.slope_se, f.intercept_se, f.covariance, f.r_squared, f.residual_sd, f.t_slope, f.p_slope, f.df].map(|v| v.to_f64())); }
+        50 => { let f = r::linear_fit_origin::<T>(a, b).map_err(core)?; out.extend([f.slope, f.slope_se, f.r_squared, f.residual_sd, f.t_slope, f.p_slope, f.df].map(|v| v.to_f64())); }
+        51 => { let f = r::linear_band::<T>(a, b, real(0)?, real(1)?).map_err(core)?; out.extend([f.estimate, f.conf_lower, f.conf_upper, f.pred_lower, f.pred_upper].map(|v| v.to_f64())); }
+        52 => { let p = count(opt(0)?)?.checked_add(1).ok_or(Fault::BadCall("degree overflows"))?; let (degree, center) = (p - 1, real(1)?);
             fit(out, a.len(), p, r::fit_work_len(a.len(), p), &|w, c, s| r::poly_fit::<T>(a, b, degree, center, w, c, s))?; }
-        59 => { let p = count(opt(0)?)?; fit(out, b.len(), p, r::fit_work_len(b.len(), p), &|w, c, s| r::multi_fit::<T>(a, p, b, w, c, s))?; }
-        60 => { let work = r::theil_sen_work_len(a.len()); if work > WORK_LIMIT { return Err(Fault::BadCall("workspace exceeds limit")); }
+        53 => { let p = count(opt(0)?)?; fit(out, b.len(), p, r::fit_work_len(b.len(), p), &|w, c, s| r::multi_fit::<T>(a, p, b, w, c, s))?; }
+        54 => { let work = r::theil_sen_work_len(a.len()); if work > WORK_LIMIT { return Err(Fault::BadCall("workspace exceeds limit")); }
             let mut w = vec![T::ZERO; work]; let f = r::theil_sen::<T>(a, b, real(0)?, &mut w).map_err(core)?; out.extend([f.slope, f.intercept, f.slope_lower, f.slope_upper].map(|v| v.to_f64())); }
         _ => return Err(Fault::BadCall("unknown function")),
     }
