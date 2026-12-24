@@ -277,7 +277,7 @@ const cases = {
   bandwidth_scott: [x], bandwidth_silverman: [x], kde_gaussian: [x,1.5,3], kde_gaussian_cdf: [x,1.5,3],
   autocovariance_biased: [x,2], autocovariance_unbiased: [x,2], autocorrelation_biased: [x,2],
   autocorrelation_unbiased: [x,2], ljung_box: [x,2],
-  linear_fit: [x,y], linear_fit_weighted: [x,y,y], linear_fit_origin: [x,y], linear_band: [x,y,3,.9],
+  linear_fit: [x,y], linear_fit_weighted: [x,y,[...y]], linear_fit_origin: [x,y], linear_band: [x,y,3,.9],
   poly_fit: [x,y,1,0], multi_fit: [[1,1.25,1,2.5,1,4.75,1,8.125],y,2], theil_sen: [x,y,.9],
   histogram_counts: [x,[0,3,9]], histogram_density: [x,[0,3,9]], histogram_equal_counts: [x,0,9,3],
   histogram_equal_density: [x,0,9,3], histogram_weighted: [x,y,[0,3,9]], histogram_weighted_density: [x,y,[0,3,9]],
