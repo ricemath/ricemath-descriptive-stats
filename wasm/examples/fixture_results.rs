@@ -287,7 +287,8 @@ fn main() -> ExitCode {
         for (index, f) in rows(text).enumerate() {
             let case = format!("{name}:{index}");
             // The histogram and regression functions have no wasm number yet.
-            if matches!(kind, Kind::Series) && number_of(f.first().copied().unwrap_or("")).is_none() {
+            if matches!(kind, Kind::Series) && number_of(f.first().copied().unwrap_or("")).is_none()
+            {
                 continue;
             }
             let spec = if matches!(kind, Kind::Values) {
