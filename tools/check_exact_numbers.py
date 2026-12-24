@@ -16,14 +16,17 @@ NUMBER = re.compile(
     r"|[0-9][0-9_]*(?:\.(?![.A-Za-z_])[0-9_]*)?(?:[eE][+-]?[0-9_]+)?[A-Za-z0-9_]*)"
 )
 MARK = re.compile(r"(cited|exact-ok)(-begin|-end)?(?::\s*(.*))?$")
+RAW = re.compile(r'r#*"')
 CHAR = re.compile(r"'(?:\\(?:x[0-9A-Fa-f]{2}|u\{[0-9A-Fa-f_]+\}|.)|[^\\'])'")
 
 
-def blank(chunk):
+def blank(chunk: str) -> str:
+    """Return the chunk with each character but a newline replaced by a space."""
     return "".join(c if c == "\n" else " " for c in chunk)
 
 
-def block_comment_end(text, i):
+def block_comment_end(text: str, i: int) -> int:
+    """Return the index after the nested block comment that starts at i."""
     depth, j = 1, i + 2
     while j < len(text) and depth:
         if text.startswith("/*", j):
@@ -35,20 +38,22 @@ def block_comment_end(text, i):
     return j
 
 
-def string_end(text, i):
+def string_end(text: str, i: int) -> int:
+    """Return the index after the string literal that starts at i."""
     j = i + 1
     while j < len(text) and text[j] != '"':
         j += 2 if text[j] == "\\" else 1
     return min(j + 1, len(text))
 
 
-def raw_string_end(text, i):
-    hashes = len(re.match(r"r(#*)", text[i:]).group(1))
+def raw_string_end(text: str, i: int) -> int:
+    """Return the index after the raw string literal that starts at i."""
+    hashes = len(RAW.match(text, i).group(0)) - 2
     end = text.find('"' + "#" * hashes, i)
     return len(text) if end < 0 else end + 1 + hashes
 
 
-def split_code(text):
+def split_code(text: str) -> tuple[str, dict[int, list[str]]]:
     """Return (code, comments): code with comments, strings and chars blanked; comments by line."""
     code = []
     comments = {}
@@ -62,7 +67,7 @@ def split_code(text):
             comments.setdefault(line, []).append(text[i + 2 : j].strip())
         elif text.startswith("/*", i):
             j = block_comment_end(text, i)
-        elif c == "r" and re.match(r'r#*"', text[i:]) and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
+        elif c == "r" and RAW.match(text, i) and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] == "_")):
             j = raw_string_end(text, i)
         elif c == '"':
             j = string_end(text, i)
@@ -81,7 +86,7 @@ def split_code(text):
     return "".join(code), comments
 
 
-def decimal_value(token):
+def decimal_value(token: str) -> Fraction | None:
     """Return the Fraction of a decimal literal token, or None when it is not a decimal literal."""
     t = token.replace("_", "")
     if t[:2] in ("0x", "0o", "0b"):
@@ -97,16 +102,20 @@ def decimal_value(token):
     return Fraction(mantissa.rstrip(".")) * Fraction(10) ** int(exp or 0)
 
 
-def exact_in_binary(value):
+def exact_in_binary(value: Fraction) -> bool:
+    """Return true when the denominator is a power of two."""
     d = value.denominator
     return d & (d - 1) == 0
 
 
-def is_power_of_ten(token):
+def is_power_of_ten(token: str) -> bool:
+    """Return true for the form 1eN with N of 0 or more."""
     return re.fullmatch(r"1[eE]\+?[0-9]+(?:f32|f64)?", token.replace("_", "")) is not None
 
 
-def collect_marks(name, comments, last):
+def collect_marks(
+    name: str, comments: dict[int, list[str]], last: int
+) -> tuple[dict[int, str], list[str]]:
     """Return (allowed line -> kind, errors) from the mark comments."""
     allowed, errors, region = {}, [], None
     for ln in range(1, last + 1):
@@ -128,7 +137,7 @@ def collect_marks(name, comments, last):
     return allowed, errors
 
 
-def check_text(name, text):
+def check_text(name: str, text: str) -> list[str]:
     """Return a list of error messages for one source file text."""
     lines = text.split("\n")
     cut = next((k for k, s in enumerate(lines) if s.strip() == "#[cfg(test)]"), len(lines))
@@ -144,10 +153,11 @@ def check_text(name, text):
     return errors
 
 
-def check_scope():
+def check_scope() -> list[str]:
+    """Check each file of tools/exact_scope.txt."""
     errors = []
-    for rel in SCOPE.read_text(encoding="utf-8").split("\n"):
-        rel = rel.strip()
+    for line in SCOPE.read_text(encoding="utf-8").split("\n"):
+        rel = line.strip()
         if not rel:
             continue
         path = ROOT / rel
@@ -170,7 +180,7 @@ PASS_CASES = [
     "let s = \"0.1\"; let c = '0'; // 0.1",
     '/* 0.1 /* 0.2 */ */ let a = r#"0.3"#;',
     "let a = 3f64 + 2_f32 + 1_000.5;",
-    "let a = 0.3;\n#[cfg(test)]\nmod t {}",
+    "let a = 0.5;\n#[cfg(test)]\nmod t { fn f() { let a = 0.3; } }",
     "fn f<'a>(x: &'a f64) {}",
 ]
 FAIL_CASES = [
@@ -186,11 +196,12 @@ FAIL_CASES = [
     "let a = 3.1_41;",
     "let a = 0.1; // note: cited: x",
     "let a = 1_000.1;",
-    "let a = 1.1e3;",
+    "let a = 1.1e0;",
 ]
 
 
-def self_test():
+def self_test() -> int:
+    """Run the pass and fail cases; return the exit code."""
     failures = []
     for k, text in enumerate(PASS_CASES):
         errs = check_text("ok", text)
@@ -212,7 +223,8 @@ def self_test():
     return 0
 
 
-def main():
+def main() -> int:
+    """Run the self-test or the check; return the exit code."""
     if "--self-test" in sys.argv[1:]:
         return self_test()
     errors = check_scope()
