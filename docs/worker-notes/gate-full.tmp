@@ -2428,3 +2428,19 @@ MATLAB steps: 48 seconds
 [2/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/excel-xll/tests/harness.c.
 159170 warnings generated.
 [3/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/excel-xll/tests/docs.c.
+240047 warnings generated.
+[4/4] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/excel-xll/tests/replay.c.
+321340 warnings generated.
+
+== XLL: UDF harness under wine
+fresh_points.tsv: 351 f64 rows replayed
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-156549-a911bd3c723049369927eede0e1b811e/demand-20f1d55fbb754370b3df88a8709869c4-20261223-235513/work/target/xll/wine'
+STATS.MEAN = 3
+STATS.MEDIAN = 3
+STATS.PEARSON = 0.8
+STATS.VARIANCE(data,2) = #NUM!
+XLL replay: 3671 f64 rows; 3309 skipped; 0 differences
+XLL: 36 registrations; 0 failures
+XLL steps: 69 seconds
+
+GATE GREEN
