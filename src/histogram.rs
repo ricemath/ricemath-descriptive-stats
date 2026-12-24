@@ -42,7 +42,7 @@ fn check_equal<T: Float>(lo: T, hi: T, bins: usize) -> Result<(), Error> {
     if !lo.is_finite() {
         return Err(invalid("lo", "must be finite"));
     }
-    if !hi.is_finite() || !(hi > lo) || !(hi.to_f64() - lo.to_f64()).is_finite() {
+    if !hi.is_finite() || hi <= lo || !(hi.to_f64() - lo.to_f64()).is_finite() {
         return Err(invalid("hi", "must be finite and above lo"));
     }
     if bins == 0 || count_of::<f64>(bins).is_none() {
@@ -53,7 +53,7 @@ fn check_equal<T: Float>(lo: T, hi: T, bins: usize) -> Result<(), Error> {
 
 /// The bin of `x` for `bins` bins with edge function `edge` (see the module rule), if any.
 fn bin_of(edge: &dyn Fn(usize) -> f64, bins: usize, x: f64) -> Option<usize> {
-    if !(x >= edge(0)) || x > edge(bins) {
+    if x < edge(0) || x > edge(bins) {
         return None;
     }
     let (mut low, mut high) = (0_usize, bins);
@@ -384,7 +384,7 @@ pub fn histogram_weighted_density<T: Float>(
     let edge = |i: usize| edges.get(i).map_or(f64::NAN, |e| e.to_f64());
     let used = density.get_mut(..bins).unwrap_or_default();
     let total = weigh_into(data, weights, &edge, bins, used);
-    if !(total > 0.0) || !total.is_finite() {
+    if total <= 0.0 || !total.is_finite() {
         return Err(no_value("the weight inside the edges is not positive"));
     }
     for (i, d) in used.iter_mut().enumerate() {
@@ -403,13 +403,16 @@ fn std_dev<T: Float>(data: &[T]) -> Result<(f64, f64), Error> {
         hi = hi.max(x);
         sum += x;
     }
-    if lo == hi {
+    if lo >= hi {
         return Err(no_value("the data are constant"));
     }
     let n = num(data.len());
     let m0 = sum / n;
     let m = m0 + data.iter().map(|v| v.to_f64() - m0).sum::<f64>() / n;
-    let ss: f64 = data.iter().map(|v| (v.to_f64() - m) * (v.to_f64() - m)).sum();
+    let ss: f64 = data
+        .iter()
+        .map(|v| (v.to_f64() - m) * (v.to_f64() - m))
+        .sum();
     Ok((libm::sqrt(ss / (n - 1.0)), n))
 }
 
@@ -440,7 +443,7 @@ pub fn bin_width_sturges<T: Float>(data: &[T]) -> Result<T, Error> {
         lo = lo.min(v.to_f64());
         hi = hi.max(v.to_f64());
     }
-    if !(hi > lo) {
+    if hi <= lo {
         return Err(no_value("the data are constant"));
     }
     let k = num(data.len().next_power_of_two().trailing_zeros() as usize) + 1.0;
@@ -497,7 +500,7 @@ pub fn bin_width_scott<T: Float>(data: &[T]) -> Result<T, Error> {
 pub fn bin_width_freedman_diaconis<T: Float>(data: &mut [T]) -> Result<T, Error> {
     let n = check_data("data", data, 2)?.to_f64();
     let q = iqr(data, QuantileType::Type7)?.to_f64();
-    if !(q > 0.0) {
+    if q <= 0.0 {
         return Err(no_value("the interquartile range is 0"));
     }
     value(T::from_f64(2.0 * q / libm::cbrt(n)))
@@ -550,7 +553,9 @@ pub fn bandwidth_scott<T: Float>(data: &[T]) -> Result<T, Error> {
 /// [`bandwidth_scott()`], [`kde_gaussian()`]; reading: [Kernel density estimation](https://en.wikipedia.org/wiki/Kernel_density_estimation#A_rule-of-thumb_bandwidth_estimator).
 pub fn bandwidth_silverman<T: Float>(data: &[T]) -> Result<T, Error> {
     let (s, n) = std_dev(data)?;
-    value(T::from_f64(libm::pow(4.0 / 3.0, 0.2) * s * libm::pow(n, -0.2)))
+    value(T::from_f64(
+        libm::pow(4.0 / 3.0, 0.2) * s * libm::pow(n, -0.2),
+    ))
 }
 
 fn check_kde<T: Float>(data: &[T], bandwidth: T, at: T) -> Result<f64, Error> {
