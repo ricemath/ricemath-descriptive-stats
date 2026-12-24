@@ -60,6 +60,7 @@ mod generated {
 pub mod autocorr;
 pub mod batch;
 pub mod correlation;
+pub mod ecdf_tests;
 pub mod fisher;
 pub mod histogram;
 pub mod location;
