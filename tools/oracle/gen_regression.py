@@ -18,11 +18,6 @@ import mpmath as mp
 mp.mp.dps = 60
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 STATE = [20261224]
-Num = Fr | float | int
-MP = Any
-Num = Any  # exact rational or mpmath number
-Rats = list
-Cols = list
 
 
 def randint(lo: int, hi: int) -> int:
@@ -36,39 +31,39 @@ def dy(lo: int, hi: int, den: int = 16) -> Fr:
     return Fr(randint(lo, hi), den)
 
 
-def fmt(v: Num) -> str:
+def fmt(v: Any) -> str:
     """Format a float or Fraction as a float literal."""
     return repr(float(v))
 
 
-def lst(vals: Iterable[Num]) -> str:
+def lst(vals: Iterable[Any]) -> str:
     """Comma list of floats ('-' when empty)."""
     return ",".join(fmt(v) for v in vals) or "-"
 
 
-def mpf(q: Num | MP) -> MP:
+def mpf(q: Any) -> Any:
     """Convert a rational (or number) to an mpf."""
     if isinstance(q, Fr):
         return mp.mpf(q.numerator) / q.denominator
     return mp.mpf(q)
 
 
-def msqrt(q: Num) -> MP:
+def msqrt(q: Any) -> Any:
     """Square root of a nonnegative rational."""
     return mp.sqrt(mpf(q))
 
 
-def tail(t2: Num, df: Num) -> MP:
+def tail(t2: Any, df: Any) -> Any:
     """Two-sided Student t tail from the exact t^2: I_{df/(df+t^2)}(df/2, 1/2)."""
     x = mp.mpf(df) / (df + mpf(t2))
     return mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, x, regularized=True)
 
 
-def tquant(df: int, level: Fr) -> MP:
+def tquant(df: int, level: Fr) -> Any:
     """Find the t with two-sided tail 1 - level (root of the exact tail function)."""
     target = 1 - mpf(level)
 
-    def f(t: MP) -> MP:
+    def f(t: Any) -> Any:
         return (
             mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True)
             - target
@@ -84,12 +79,12 @@ def tquant(df: int, level: Fr) -> MP:
     return (lo + hi) / 2
 
 
-def item(name: str, o: Num | MP, scale: Num | MP, k: int) -> str:
+def item(name: str, o: Any, scale: Any, k: int) -> str:
     """One output: name:o:scale:k."""
     return f"{name}:{mp.nstr(mpf(o), 25)}:{mp.nstr(mpf(scale), 17)}:{k}"
 
 
-def line_stats(x: Rats, y: Rats, w: Rats) -> dict[str, Any]:
+def line_stats(x: list[Any], y: list[Any], w: list[Any]) -> dict[str, Any]:
     """Exact weighted least squares line."""
     tot = sum(w, Fr(0))
     xb = sum((a * c for a, c in zip(x, w, strict=True)), Fr(0)) / tot
@@ -116,14 +111,14 @@ def line_stats(x: Rats, y: Rats, w: Rats) -> dict[str, Any]:
     }
 
 
-def kfac(y: Rats, ssr: Num) -> MP:
+def kfac(y: list[Any], ssr: Any) -> Any:
     """Case factor K = 1 + |y| / |residual| (conditioning of the fit)."""
     ny = msqrt(sum((v * v for v in y), Fr(0)))
     nr = msqrt(ssr)
     return 1 + (ny / nr if nr > 0 else mp.mpf(10) ** 6)
 
 
-def line_outputs(x: Rats, y: Rats, w: Rats) -> list[str]:
+def line_outputs(x: list[Any], y: list[Any], w: list[Any]) -> list[str]:
     """Build the outputs of linear_fit (weighted) from exact values."""
     s = line_stats(x, y, w)
     df = s["nz"] - 2
@@ -152,13 +147,13 @@ def line_outputs(x: Rats, y: Rats, w: Rats) -> list[str]:
     ]
 
 
-def row(fn: str, x: Rats, y: Rats, *rest: str | Iterable[str]) -> str:
+def row(fn: str, x: list[Any], y: list[Any], *rest: str | Iterable[str]) -> str:
     """One TSV row; rest is (aux, error, outputs)."""
     aux, error, outs = str(rest[0]), str(rest[1]), rest[2]
     return "\t".join([fn, lst(x), lst(y), aux, error, ";".join(outs) or "-"])
 
 
-def simple_data(n: int, x0: int = 1, step: int = 1) -> tuple[Rats, Rats]:
+def simple_data(n: int, x0: int = 1, step: int = 1) -> tuple[list[Any], list[Any]]:
     """Noisy line data: x integers, y dyadic."""
     x = [Fr(x0 + step * i) for i in range(n)]
     a, b = dy(-400, 400), dy(-64, 64)
@@ -289,7 +284,7 @@ def band_rows() -> list[str]:
     return out
 
 
-def ls_exact(cols: Cols, y: Rats) -> tuple[Rats, Cols, Fr, Fr]:
+def ls_exact(cols: list[Any], y: list[Any]) -> tuple[list[Any], list[Any], Fr, Fr]:
     """Exact least squares by rational Gauss-Jordan on the normal equations (exact, no rounding)."""
     n, p = len(y), len(cols)
     a = [
@@ -316,7 +311,7 @@ def ls_exact(cols: Cols, y: Rats) -> tuple[Rats, Cols, Fr, Fr]:
     return beta, inv, ssr, sst
 
 
-def cond(cols: Cols) -> MP:
+def cond(cols: list[Any]) -> Any:
     """2-norm condition number of the column-normalised design matrix (mpmath SVD)."""
     nrm = [mp.sqrt(sum(mpf(v) ** 2 for v in c)) for c in cols]
     m = mp.matrix(len(cols[0]), len(cols))
@@ -327,7 +322,7 @@ def cond(cols: Cols) -> MP:
     return max(sv) / min(sv)
 
 
-def qr_outputs(cols: Cols, y: Rats) -> list[str]:
+def qr_outputs(cols: list[Any], y: list[Any]) -> list[str]:
     """Coefficient, se, r_squared and sd outputs of a QR fit."""
     n, p = len(y), len(cols)
     beta, inv, ssr, sst = ls_exact(cols, y)
