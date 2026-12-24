@@ -9,3 +9,5 @@ d35dd1e945f120d78cefa5ab507bcd7ebd68fc09937af39d64eb72c623b35b5e  0  tools/oracl
 d2715a6528f3a943cb248b7134ee97c0171f16b6fcb5632ee4c121034682f7ee  0  tools/oracle/gen_buffers.py
 b305112913db9351186cceb45c394813df084694d1d927f9441f57db12d89f2b  25  tests/fixtures/ecdf_tests.tsv
 bb96efb0f4fd6c639ab154a564f6dc338586f37a697a2059ae65bd6594b9837a  0  tools/oracle/gen_ecdf_tests.py
+ae6d6d614ac0b6ccade8f857209e94d5f1775445748c9a795b7dd62c1549c052  263  tests/fixtures/censored.tsv
+b63f5f30b810fd6fad6c024f0c56ef02926ba95409687e9b5fb88e3e61a27b96  0  tools/oracle/gen_censored.py

@@ -41,6 +41,10 @@ step() { printf '\n== %s\n' "$*"; }
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "exact numbers: no rounded decimal text in the files of tools/exact_scope.txt"
+python3 -I tools/check_exact_numbers.py --self-test
+python3 -I tools/check_exact_numbers.py
+
 # pin-check: start
 # A uses line is pinned only as: uses: OWNER/REPO[/PATH]@<40 hex> # TAG
 check_workflow_action_pins() {
