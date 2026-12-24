@@ -1,9 +1,13 @@
 //! Linear regression: exact-rational oracle replay (f64 and f32) and independent properties.
 use ricemath_descriptive_stats::regression::{
-    FitSummary, LineFit, fit_work_len, linear_band, linear_fit, linear_fit_origin,
+    Band, FitSummary, LineFit, OriginFit, fit_work_len, linear_band, linear_fit, linear_fit_origin,
     linear_fit_weighted, multi_fit, poly_fit, theil_sen, theil_sen_work_len,
 };
 use ricemath_descriptive_stats::{Error, Float};
+
+fn len_f64(v: usize) -> f64 {
+    f64::from(u32::try_from(v).unwrap_or(u32::MAX))
+}
 
 type Out = Vec<(&'static str, f64)>;
 
@@ -50,38 +54,54 @@ fn qr<T: Float>(s: &FitSummary<T>, c: &[T], se: &[T]) -> Out {
     out
 }
 
+fn origin_out<T: Float>(f: &OriginFit<T>) -> Out {
+    vec![
+        ("slope", f.slope.to_f64()),
+        ("slope_se", f.slope_se.to_f64()),
+        ("r_squared", f.r_squared.to_f64()),
+        ("residual_sd", f.residual_sd.to_f64()),
+        ("t_slope", f.t_slope.to_f64()),
+        ("p_slope", f.p_slope.to_f64()),
+        ("df", f.df.to_f64()),
+    ]
+}
+
+fn band_out<T: Float>(b: &Band<T>) -> Out {
+    vec![
+        ("estimate", b.estimate.to_f64()),
+        ("conf_lower", b.conf_lower.to_f64()),
+        ("conf_upper", b.conf_upper.to_f64()),
+        ("pred_lower", b.pred_lower.to_f64()),
+        ("pred_upper", b.pred_upper.to_f64()),
+    ]
+}
+
 fn run<T: Float>(function: &str, x: &[T], y: &[T], aux: &str) -> Result<Out, Error> {
-    let parts: Vec<&str> = aux.split(|c| c == ',' || c == '|').collect();
+    let parts: Vec<&str> = aux.split([',', '|']).collect();
     let num = |i: usize| {
         parts
             .get(i)
             .and_then(|v| v.parse::<f64>().ok())
             .unwrap_or(f64::NAN)
     };
+    let index = |i: usize| {
+        parts
+            .get(i)
+            .and_then(|v| v.parse::<usize>().ok())
+            .unwrap_or(0)
+    };
+    let index = |i: usize| {
+        parts
+            .get(i)
+            .and_then(|v| v.parse::<usize>().ok())
+            .unwrap_or(0)
+    };
     match function {
         "linear_fit" => Ok(line(&linear_fit(x, y)?)),
         "linear_fit_weighted" => Ok(line(&linear_fit_weighted(x, y, &numbers::<T>(aux))?)),
-        "linear_fit_origin" => {
-            let f = linear_fit_origin(x, y)?;
-            Ok(vec![
-                ("slope", f.slope.to_f64()),
-                ("slope_se", f.slope_se.to_f64()),
-                ("r_squared", f.r_squared.to_f64()),
-                ("residual_sd", f.residual_sd.to_f64()),
-                ("t_slope", f.t_slope.to_f64()),
-                ("p_slope", f.p_slope.to_f64()),
-                ("df", f.df.to_f64()),
-            ])
-        }
+        "linear_fit_origin" => linear_fit_origin(x, y).map(|f| origin_out(&f)),
         "linear_band" => {
-            let b = linear_band(x, y, T::from_f64(num(0)), T::from_f64(num(1)))?;
-            Ok(vec![
-                ("estimate", b.estimate.to_f64()),
-                ("conf_lower", b.conf_lower.to_f64()),
-                ("conf_upper", b.conf_upper.to_f64()),
-                ("pred_lower", b.pred_lower.to_f64()),
-                ("pred_upper", b.pred_upper.to_f64()),
-            ])
+            linear_band(x, y, T::from_f64(num(0)), T::from_f64(num(1))).map(|b| band_out(&b))
         }
         "poly_fit" => {
             let degree = parts
@@ -121,11 +141,8 @@ fn run<T: Float>(function: &str, x: &[T], y: &[T], aux: &str) -> Result<Out, Err
                 ("slope_upper", t.slope_upper.to_f64()),
             ])
         }
-        "fit_work_len" => Ok(vec![(
-            "len",
-            fit_work_len(num(0) as usize, num(1) as usize) as f64,
-        )]),
-        "theil_sen_work_len" => Ok(vec![("len", theil_sen_work_len(num(0) as usize) as f64)]),
+        "fit_work_len" => Ok(vec![("len", len_f64(fit_work_len(index(0), index(1))))]),
+        "theil_sen_work_len" => Ok(vec![("len", len_f64(theil_sen_work_len(index(0))))]),
         other => panic!("unknown function {other}"),
     }
 }
