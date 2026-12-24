@@ -69,7 +69,7 @@ Build with `cargo build --offline --locked --release --target wasm32-unknown-unk
 `rm_stats_wasm_args(count) -> address` allocates arguments (zero above 16777216).
 `rm_stats_wasm_call(function) -> status` computes in f64; `rm_stats_wasm_call_f32(function) -> status` computes in f32.
 `rm_stats_wasm_result_ptr() -> address`, `rm_stats_wasm_result_len() -> count`, and `rm_stats_wasm_error_ptr() -> address` expose buffers.
-`rm_stats_wasm_function_count() -> 36` returns the count. `rm_stats_wasm_function_name(function) -> address` (zero if unknown), `rm_stats_wasm_status_name(status) -> address`, and `rm_stats_wasm_version() -> address` return static NUL-terminated strings.
+`rm_stats_wasm_function_count() -> 48` returns the count. `rm_stats_wasm_function_name(function) -> address` (zero if unknown), `rm_stats_wasm_status_name(status) -> address`, and `rm_stats_wasm_version() -> address` return static NUL-terminated strings.
 Call order: allocate arguments, refresh the memory view, write argument slots, call a precision entry point, then read status and results or detail. Refresh views after any call that can grow memory. Buffers belong to the module and may be reallocated on the next allocation or call. Calls on one instance are synchronous; consume the result before another call. Failure clears the result list. Status zero clears the entire error record.
 Inputs follow Rust parameter order, omitting scratch, order and output buffers. A single slice consumes the remaining slots before trailing scalars. For two slices, encode `length(first), first..., second..., trailing scalars...`. Scalar options use the zero-based C codes in [the C API](c-api.md). Scratch is allocated internally; an unrepresentable workspace or failed reservation is a bad call. Each table count is a u64 bit pattern in an f64 slot, including small integers: use a DataView or BigUint64Array to write bits, rather than numeric conversion. The f32 call preserves table bits and length/option metadata. Results are widened exactly to f64; records follow core field order. Sorting returns sorted values; ranking returns ranks in input order.
 Status is zero, the full C error code (including the C parameter position), or 100 (`bad_call`). Wrong fixed counts, missing options, invalid slice lengths, unknown function numbers and argument lists above 16777216 slots are bad calls. Invalid options are C invalid-input errors. An empty statistical slice reaches core validation. A failed oversized allocation returns zero.
@@ -123,6 +123,18 @@ Total size: 208 bytes, alignment: 8. Presence bits and truncation rules match th
 | 33 | `sn` | data... | value |
 | 34 | `qn` | data... | value |
 | 35 | `wilcoxon` | data..., zero, alternative, method, continuity | statistic, p_value |
+| 36 | `bin_width_sturges` | data... | value |
+| 37 | `bin_width_scott` | data... | value |
+| 38 | `bin_width_freedman_diaconis` | data... | value |
+| 39 | `bandwidth_scott` | data... | value |
+| 40 | `bandwidth_silverman` | data... | value |
+| 41 | `kde_gaussian` | data..., bandwidth, at | value |
+| 42 | `kde_gaussian_cdf` | data..., bandwidth, at | value |
+| 43 | `autocovariance_biased` | data..., max_lag | array of max_lag + 1 values |
+| 44 | `autocovariance_unbiased` | data..., max_lag | array of max_lag + 1 values |
+| 45 | `autocorrelation_biased` | data..., max_lag | array of max_lag + 1 values |
+| 46 | `autocorrelation_unbiased` | data..., max_lag | array of max_lag + 1 values |
+| 47 | `ljung_box` | data..., max_lag | value |
 
 ## JavaScript wrapper
 
@@ -179,6 +191,18 @@ Each named member uses the following argument order (scratch is module-owned):
 | `sn` | data |
 | `qn` | data |
 | `wilcoxon` | data, zero, alternative, method, continuity |
+| `binWidthSturges` | data |
+| `binWidthScott` | data |
+| `binWidthFreedmanDiaconis` | data |
+| `bandwidthScott` | data |
+| `bandwidthSilverman` | data |
+| `kdeGaussian` | data, bandwidth, at |
+| `kdeGaussianCdf` | data, bandwidth, at |
+| `autocovarianceBiased` | data, max_lag |
+| `autocovarianceUnbiased` | data, max_lag |
+| `autocorrelationBiased` | data, max_lag |
+| `autocorrelationUnbiased` | data, max_lag |
+| `ljungBox` | data, max_lag |
 
 Scalar results are numbers; sorting and ranking return independent number arrays.
 Test results are frozen `{statistic, p_value}` objects; intervals are frozen
@@ -220,6 +244,10 @@ const cases = {
   quantile: [x,.4,6], quantile_sorted: [x,.4,6], iqr: [x,6], weighted_quantile: [x,y,.4],
   weighted_quantile_sorted: [x,y,.4], weighted_median: [x,y], mad: [x], mad_normal: [x],
   sn: [x], qn: [x], wilcoxon: [x,1,2,1,1],
+  bin_width_sturges: [x], bin_width_scott: [x], bin_width_freedman_diaconis: [x],
+  bandwidth_scott: [x], bandwidth_silverman: [x], kde_gaussian: [x,1.5,3], kde_gaussian_cdf: [x,1.5,3],
+  autocovariance_biased: [x,2], autocovariance_unbiased: [x,2], autocorrelation_biased: [x,2],
+  autocorrelation_unbiased: [x,2], ljung_box: [x,2],
 };
 assert.deepEqual(Object.keys(m).sort(), ['exports','f32','f64','functionNames','version']);
 assert.deepEqual([...m.functionNames].sort(), Object.keys(cases).sort());

@@ -10,6 +10,7 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 - Added `ecdf_tests`: Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests (Rust only so far).
 - Added `regression`: linear, weighted, origin, band, polynomial, multiple (QR) and Theil-Sen fits (Rust, C and Go; Ada, WebAssembly and Excel not yet).
 - Added to Python and Perl the 25 histogram, kernel density, autocorrelation, Ljung-Box and regression functions of the C library, each with an `_f32` twin.
+- Added to the WebAssembly module and the JavaScript package 12 functions of the C library: `binWidthSturges`, `binWidthScott`, `binWidthFreedmanDiaconis`, `bandwidthScott`, `bandwidthSilverman`, `kdeGaussian`, `kdeGaussianCdf`, the four autocovariance and autocorrelation forms and `ljungBox`. The histogram, regression and `theilSen` functions are not yet in JavaScript, and none of the 13 buffer functions is in MATLAB and Octave yet.
 
 ## Rust and Python 0.1.2 — 2026-12-14
 

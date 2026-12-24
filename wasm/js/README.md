@@ -154,6 +154,18 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`sn`](#sn) | `m.f64.sn(data)` | `number` |
 | [`qn`](#qn) | `m.f64.qn(data)` | `number` |
 | [`wilcoxon`](#wilcoxon) | `m.f64.wilcoxon(data, zero, alternative, method, continuity)` | `TestResult` |
+| [`binWidthSturges`](#binwidthsturges) | `m.f64.binWidthSturges(data)` | `number` |
+| [`binWidthScott`](#binwidthscott) | `m.f64.binWidthScott(data)` | `number` |
+| [`binWidthFreedmanDiaconis`](#binwidthfreedmandiaconis) | `m.f64.binWidthFreedmanDiaconis(data)` | `number` |
+| [`bandwidthScott`](#bandwidthscott) | `m.f64.bandwidthScott(data)` | `number` |
+| [`bandwidthSilverman`](#bandwidthsilverman) | `m.f64.bandwidthSilverman(data)` | `number` |
+| [`kdeGaussian`](#kdegaussian) | `m.f64.kdeGaussian(data, bandwidth, at)` | `number` |
+| [`kdeGaussianCdf`](#kdegaussiancdf) | `m.f64.kdeGaussianCdf(data, bandwidth, at)` | `number` |
+| [`autocovarianceBiased`](#autocovariancebiased) | `m.f64.autocovarianceBiased(data, max_lag)` | `number[]` |
+| [`autocovarianceUnbiased`](#autocovarianceunbiased) | `m.f64.autocovarianceUnbiased(data, max_lag)` | `number[]` |
+| [`autocorrelationBiased`](#autocorrelationbiased) | `m.f64.autocorrelationBiased(data, max_lag)` | `number[]` |
+| [`autocorrelationUnbiased`](#autocorrelationunbiased) | `m.f64.autocorrelationUnbiased(data, max_lag)` | `number[]` |
+| [`ljungBox`](#ljungbox) | `m.f64.ljungBox(data, max_lag)` | `number` |
 
 ### `sortValues`
 
@@ -858,6 +870,234 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
   ```
 
 - **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
+
+### `binWidthSturges`
+
+- **In plain words:** Suggest a histogram bin width from the range and the count (Sturges rule). Use it for a quick first look at roughly normal data.
+
+- **Call:** `m.f64.binWidthSturges(data)` for double precision. `m.f32.binWidthSturges(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.binWidthSturges([2, 4, 4, 4, 5, 5, 7, 9])));
+  // => 1.75
+  ```
+
+### `binWidthScott`
+
+- **In plain words:** Suggest a histogram bin width from the standard deviation (Scott rule). Use it for smooth, roughly normal data.
+
+- **Call:** `m.f64.binWidthScott(data)` for double precision. `m.f32.binWidthScott(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.binWidthScott([2, 4, 4, 4, 5, 5, 7, 9])));
+  // => 3.7318544713256534
+  ```
+
+### `binWidthFreedmanDiaconis`
+
+- **In plain words:** Suggest a histogram bin width from the interquartile range (Freedman and Diaconis rule). Use it when outliers may be present.
+
+- **Call:** `m.f64.binWidthFreedmanDiaconis(data)` for double precision. `m.f32.binWidthFreedmanDiaconis(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.binWidthFreedmanDiaconis([2, 4, 4, 4, 5, 5, 7, 9])));
+  // => 1.5
+  ```
+
+### `bandwidthScott`
+
+- **In plain words:** Suggest a kernel bandwidth by the rule of Scott.
+
+- **Call:** `m.f64.bandwidthScott(data)` for double precision. `m.f32.bandwidthScott(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.bandwidthScott([2, 4, 4, 4, 5, 5, 7, 9])));
+  // => 1.4106132917857288
+  ```
+
+### `bandwidthSilverman`
+
+- **In plain words:** Suggest a kernel bandwidth by the normal-reference rule of Silverman.
+
+- **Call:** `m.f64.bandwidthSilverman(data)` for double precision. `m.f32.bandwidthSilverman(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.bandwidthSilverman([2, 4, 4, 4, 5, 5, 7, 9])));
+  // => 1.4941552291597884
+  ```
+
+### `kdeGaussian`
+
+- **In plain words:** Estimate the probability density at one point with a Gaussian kernel.
+
+- **Call:** `m.f64.kdeGaussian(data, bandwidth, at)` for double precision. `m.f32.kdeGaussian(data, bandwidth, at)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in 1 / unit of the data. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kdeGaussian([2, 4, 4, 4, 5, 5, 7, 9], 1.5, 5)));
+  // => 0.16546880038190842
+  ```
+
+### `kdeGaussianCdf`
+
+- **In plain words:** Estimate the cumulative probability at one point with a Gaussian kernel.
+
+- **Call:** `m.f64.kdeGaussianCdf(data, bandwidth, at)` for double precision. `m.f32.kdeGaussianCdf(data, bandwidth, at)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in none (0 to 1). `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kdeGaussianCdf([2, 4, 4, 4, 5, 5, 7, 9], 1.5, 5)));
+  // => 0.5393517319630637
+  ```
+
+### `autocovarianceBiased`
+
+- **In plain words:** Covariance of the series with itself at lags 0 to max_lag, divided by n.
+
+- **Call:** `m.f64.autocovarianceBiased(data, max_lag)` for double precision. `m.f32.autocovarianceBiased(data, max_lag)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data squared. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** an array of max_lag + 1 numbers.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.autocovarianceBiased([2, 4, 4, 4, 5, 5, 7, 9], 3)));
+  // => [4,1.625,0.5,0.125]
+  ```
+
+### `autocovarianceUnbiased`
+
+- **In plain words:** Covariance of the series with itself at lags 0 to max_lag, divided by n - lag.
+
+- **Call:** `m.f64.autocovarianceUnbiased(data, max_lag)` for double precision. `m.f32.autocovarianceUnbiased(data, max_lag)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data squared. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** an array of max_lag + 1 numbers.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.autocovarianceUnbiased([2, 4, 4, 4, 5, 5, 7, 9], 3)));
+  // => [4,1.8571428571428572,0.6666666666666666,0.2]
+  ```
+
+### `autocorrelationBiased`
+
+- **In plain words:** Autocorrelation at lags 0 to max_lag, with the biased covariance. Lag 0 is 1.
+
+- **Call:** `m.f64.autocorrelationBiased(data, max_lag)` for double precision. `m.f32.autocorrelationBiased(data, max_lag)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in none. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** an array of max_lag + 1 numbers.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.autocorrelationBiased([2, 4, 4, 4, 5, 5, 7, 9], 3)));
+  // => [1,0.40625,0.125,0.03125]
+  ```
+
+### `autocorrelationUnbiased`
+
+- **In plain words:** Autocorrelation at lags 0 to max_lag, with the unbiased covariance. Lag 0 is 1.
+
+- **Call:** `m.f64.autocorrelationUnbiased(data, max_lag)` for double precision. `m.f32.autocorrelationUnbiased(data, max_lag)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in none. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** an array of max_lag + 1 numbers.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.autocorrelationUnbiased([2, 4, 4, 4, 5, 5, 7, 9], 3)));
+  // => [1,0.4642857142857143,0.16666666666666666,0.05]
+  ```
+
+### `ljungBox`
+
+- **In plain words:** Ljung-Box statistic for the first max_lag autocorrelations. Use it to check a series for serial correlation.
+
+- **Call:** `m.f64.ljungBox(data, max_lag)` for double precision. `m.f32.ljungBox(data, max_lag)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in none. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.ljungBox([2, 4, 4, 4, 5, 5, 7, 9], 3)));
+  // => 2.1101190476190474
+  ```
 
 ### `fisherExact`
 
