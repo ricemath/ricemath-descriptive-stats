@@ -1945,3 +1945,70 @@ tests/test_bdd_pyo3_api.py::test_buffer_protocol_inputs_and_edge_cases
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options bindings from pyproject.toml
+📦 Including files matching "pyrmathstats/_lib/*"
+📦 Including files matching "pyrmathstats/py.typed"
+📦 Including files matching "pyrmathstats/__init__.pyi"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathstats-0.1.2-cp311-abi3-linux_x86_64.whl
+wheel: target/wheels/pyrmathstats-0.1.2-cp311-abi3-linux_x86_64.whl is an abi3 platform wheel
+...............                                                          [100%]
+15 passed in 2.85s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Stats/Error.pm syntax OK
+perl/lib/Math/RiceMath/Stats/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Stats/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Stats/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Stats.pm syntax OK
+perl/lib/Math/RiceMath/Stats.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-examples.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Stats/Error.pm source OK
+perl/lib/Math/RiceMath/Stats/FFI.pm source OK
+perl/lib/Math/RiceMath/Stats.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-examples.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+fresh_points.tsv: 351 f64 rows replayed
+perl/t/00-dist.t ...... ok
+perl/t/01-smoke.t ..... ok
+perl/t/02-part2.t ..... ok
+perl/t/03-part3.t ..... ok
+perl/t/10-replay.t .... ok
+perl/t/20-docs.t ...... ok
+perl/t/21-dist.t ...... ok
+perl/t/22-examples.t .. ok
+perl/t/22-pod.t ....... ok
+All tests successful.
+Files=9, Tests=16452,  8 wallclock secs ( 1.53 usr  0.10 sys +  7.44 cusr  0.98 csys = 10.05 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball smoke test
+Checking if your kit is complete...
+Looks good
