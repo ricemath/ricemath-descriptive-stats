@@ -18,6 +18,7 @@ import mpmath as mp
 mp.mp.dps = 60
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 STATE = [20261224]
+type Num = Any  # exact rational, float or mpmath number
 
 
 def randint(lo: int, hi: int) -> int:
@@ -31,39 +32,39 @@ def dy(lo: int, hi: int, den: int = 16) -> Fr:
     return Fr(randint(lo, hi), den)
 
 
-def fmt(v: Any) -> str:
+def fmt(v: Num) -> str:
     """Format a float or Fraction as a float literal."""
     return repr(float(v))
 
 
-def lst(vals: Iterable[Any]) -> str:
+def lst(vals: Iterable[Num]) -> str:
     """Comma list of floats ('-' when empty)."""
     return ",".join(fmt(v) for v in vals) or "-"
 
 
-def mpf(q: Any) -> Any:
+def mpf(q: Num) -> Num:
     """Convert a rational (or number) to an mpf."""
     if isinstance(q, Fr):
         return mp.mpf(q.numerator) / q.denominator
     return mp.mpf(q)
 
 
-def msqrt(q: Any) -> Any:
+def msqrt(q: Num) -> Num:
     """Square root of a nonnegative rational."""
     return mp.sqrt(mpf(q))
 
 
-def tail(t2: Any, df: Any) -> Any:
+def tail(t2: Num, df: Num) -> Num:
     """Two-sided Student t tail from the exact t^2: I_{df/(df+t^2)}(df/2, 1/2)."""
     x = mp.mpf(df) / (df + mpf(t2))
     return mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, x, regularized=True)
 
 
-def tquant(df: int, level: Fr) -> Any:
+def tquant(df: int, level: Fr) -> Num:
     """Find the t with two-sided tail 1 - level (root of the exact tail function)."""
     target = 1 - mpf(level)
 
-    def f(t: Any) -> Any:
+    def f(t: Num) -> Num:
         return (
             mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True)
             - target
@@ -79,7 +80,7 @@ def tquant(df: int, level: Fr) -> Any:
     return (lo + hi) / 2
 
 
-def item(name: str, o: Any, scale: Any, k: int) -> str:
+def item(name: str, o: Num, scale: Num, k: int) -> str:
     """One output: name:o:scale:k."""
     return f"{name}:{mp.nstr(mpf(o), 25)}:{mp.nstr(mpf(scale), 17)}:{k}"
 
@@ -111,7 +112,7 @@ def line_stats(x: list[Any], y: list[Any], w: list[Any]) -> dict[str, Any]:
     }
 
 
-def kfac(y: list[Any], ssr: Any) -> Any:
+def kfac(y: list[Any], ssr: Num) -> Num:
     """Case factor K = 1 + |y| / |residual| (conditioning of the fit)."""
     ny = msqrt(sum((v * v for v in y), Fr(0)))
     nr = msqrt(ssr)
@@ -311,7 +312,7 @@ def ls_exact(cols: list[Any], y: list[Any]) -> tuple[list[Any], list[Any], Fr, F
     return beta, inv, ssr, sst
 
 
-def cond(cols: list[Any]) -> Any:
+def cond(cols: list[Any]) -> Num:
     """2-norm condition number of the column-normalised design matrix (mpmath SVD)."""
     nrm = [mp.sqrt(sum(mpf(v) ** 2 for v in c)) for c in cols]
     m = mp.matrix(len(cols[0]), len(cols))
