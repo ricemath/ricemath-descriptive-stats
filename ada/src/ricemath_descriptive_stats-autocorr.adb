@@ -5,11 +5,19 @@ is
    use Support;
 
    procedure Prepare
-     (Data  : Vector; Max_Lag : Natural; Out_Length : Natural;
-      Mean  : out Long_Float; N : out Long_Float; Fault : out Error);
+     (Data       : Vector;
+      Max_Lag    : Natural;
+      Out_Length : Natural;
+      Mean       : out Long_Float;
+      N          : out Long_Float;
+      Fault      : out Error);
    procedure Prepare
-     (Data  : Vector; Max_Lag : Natural; Out_Length : Natural;
-      Mean  : out Long_Float; N : out Long_Float; Fault : out Error)
+     (Data       : Vector;
+      Max_Lag    : Natural;
+      Out_Length : Natural;
+      Mean       : out Long_Float;
+      N          : out Long_Float;
+      Fault      : out Error)
    is
       Lo    : Real;
       Hi    : Real;
@@ -50,10 +58,10 @@ is
       Mean := M0 + Dev / N;
    end Prepare;
 
-   function Lag_Sum (Data : Vector; Mean : Long_Float; K : Natural)
-     return Long_Float;
-   function Lag_Sum (Data : Vector; Mean : Long_Float; K : Natural)
-     return Long_Float
+   function Lag_Sum
+     (Data : Vector; Mean : Long_Float; K : Natural) return Long_Float;
+   function Lag_Sum
+     (Data : Vector; Mean : Long_Float; K : Natural) return Long_Float
    is
       Total : Long_Float := 0.0;
    begin
@@ -67,16 +75,23 @@ is
    end Lag_Sum;
 
    function Divisor
-     (Length, K : Natural; Biased : Boolean; N : Long_Float)
-      return Long_Float
+     (Length, K : Natural; Biased : Boolean; N : Long_Float) return Long_Float
    is (if Biased then N else Long_Float (Length - K));
 
    procedure Covariances
-     (Data   : Vector; Max_Lag : Natural; Output : in out Vector;
-      Biased : Boolean; Scale : Boolean; Fault : out Error);
+     (Data    : Vector;
+      Max_Lag : Natural;
+      Output  : in out Vector;
+      Biased  : Boolean;
+      Scale   : Boolean;
+      Fault   : out Error);
    procedure Covariances
-     (Data   : Vector; Max_Lag : Natural; Output : in out Vector;
-      Biased : Boolean; Scale : Boolean; Fault : out Error)
+     (Data    : Vector;
+      Max_Lag : Natural;
+      Output  : in out Vector;
+      Biased  : Boolean;
+      Scale   : Boolean;
+      Fault   : out Error)
    is
       Mean : Long_Float;
       N    : Long_Float;
@@ -108,29 +123,37 @@ is
    end Covariances;
 
    procedure Autocovariance_Biased
-     (Data : Vector; Max_Lag : Natural; Output : in out Vector;
-      Fault : out Error) is
+     (Data    : Vector;
+      Max_Lag : Natural;
+      Output  : in out Vector;
+      Fault   : out Error) is
    begin
       Covariances (Data, Max_Lag, Output, True, False, Fault);
    end Autocovariance_Biased;
 
    procedure Autocovariance_Unbiased
-     (Data : Vector; Max_Lag : Natural; Output : in out Vector;
-      Fault : out Error) is
+     (Data    : Vector;
+      Max_Lag : Natural;
+      Output  : in out Vector;
+      Fault   : out Error) is
    begin
       Covariances (Data, Max_Lag, Output, False, False, Fault);
    end Autocovariance_Unbiased;
 
    procedure Autocorrelation_Biased
-     (Data : Vector; Max_Lag : Natural; Output : in out Vector;
-      Fault : out Error) is
+     (Data    : Vector;
+      Max_Lag : Natural;
+      Output  : in out Vector;
+      Fault   : out Error) is
    begin
       Covariances (Data, Max_Lag, Output, True, True, Fault);
    end Autocorrelation_Biased;
 
    procedure Autocorrelation_Unbiased
-     (Data : Vector; Max_Lag : Natural; Output : in out Vector;
-      Fault : out Error) is
+     (Data    : Vector;
+      Max_Lag : Natural;
+      Output  : in out Vector;
+      Fault   : out Error) is
    begin
       Covariances (Data, Max_Lag, Output, False, True, Fault);
    end Autocorrelation_Unbiased;
@@ -156,8 +179,7 @@ is
       end if;
       C0 := Lag_Sum (Data, Mean, 0);
       if C0 <= 0.0 then
-         return
-           (Fault => No_Value_Error ("the variance is 0"), Value => 0.0);
+         return (Fault => No_Value_Error ("the variance is 0"), Value => 0.0);
       end if;
       for K in 1 .. Max_Lag loop
          R := Lag_Sum (Data, Mean, K) / C0;
