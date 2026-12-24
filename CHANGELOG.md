@@ -57,3 +57,4 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 - Use `f32` or `f64`, caller-owned work space and typed input errors.
 - Build without the Rust standard library by disabling the default `std` feature.
 - Use the library under the MIT licence or the Apache Licence 2.0.
+- Added `histogram` and `autocorr`: histograms, bin-width rules, Gaussian kernel density, autocovariance, autocorrelation and Ljung-Box (Rust only, not yet in other languages).
