@@ -1610,6 +1610,261 @@ let q = ljung_box(&[1.0_f64, 2.0, 3.0, 4.0], 1).unwrap();
 assert!((q - 0.5).abs() < 1e-15);
 ```
 
+## Data with limits
+
+These functions work on values of which some are only limits. Each takes a flag slice `detected`: `true` is a measured value, `false` is a limit. `Censoring::Right` means that each limit is a lower limit (the true value is larger); `Censoring::Left` means that each limit is an upper limit. All of them assume that the limit does not depend on the true value.
+
+### kaplan_meier
+
+**In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
+
+**More detail:** The result lists each distinct measured value with the estimated share of the population at or below it and the variance of that share. The product-limit estimate and the variance of Greenwood are used; [Kaplan-Meier estimator](https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator) explains them. All functions of this group assume that the limit does not depend on the true value.
+
+**How it fits:** Pass the outputs to [`kaplan_meier_at`](#kaplan_meier_at) or [`kaplan_meier_quantile`](#kaplan_meier_quantile). For the mean use [`kaplan_meier_mean`](#kaplan_meier_mean).
+
+**Inputs:**
+
+- `values`: nonempty finite values; each limit is given by its value (unit U).
+- `detected`: `true` for a measured value, `false` for a limit; same length as `values` (unit-free).
+- `censoring`: `Right`: each limit is a lower limit; `Left`: each limit is an upper limit (unit-free).
+- `order`: work space; at least as long as `values` (unit-free).
+- `out_values`: receives the distinct measured values in increasing order; room for each of them (unit U).
+- `out_cdf`: receives the estimate of P(X <= y) at each of them, in [0, 1] (unit-free).
+- `out_variance`: receives the variance of that estimate (unit-free).
+
+**Result:** A `KaplanMeier`: `steps` (the count of distinct measured values), `below_first` (the estimate of P(X < first value): 0 for `Right`) and its variance. `values` and `detected` stay unchanged.
+
+**It fails when:** A common data rule is broken, `detected` has another length than `values`, `order` or an output is too short, or no value is measured.
+
+**Method:** Take the risk set at each measured value, then the product of 1 - d/n and the sum of d/(n (n - d)). `Left` is the reflection of the `Right` case.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Censoring, kaplan_meier};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let values = [1.0_f64, 2.0, 2.0, 3.0, 4.0];
+    let detected = [true, true, false, true, false];
+    let (mut order, mut ys, mut cdf, mut var) = ([0_usize; 5], [0.0; 5], [0.0; 5], [0.0; 5]);
+    let r = kaplan_meier(&values, &detected, Censoring::Right, &mut order, &mut ys, &mut cdf, &mut var)?;
+    assert_eq!(r.steps, 3);
+    assert!((cdf[1] - 0.4).abs() < 1e-12);
+    Ok(())
+}
+```
+
+### kaplan_meier_at
+
+**In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
+
+**More detail:** The estimate is a step function. Below the first measured value it is the stored `below_first`; elsewhere it is the value of the last step at or before the point. The estimator is the [Kaplan-Meier estimator](https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator).
+
+**How it fits:** It reads the outputs of [`kaplan_meier`](#kaplan_meier). The inverse is [`kaplan_meier_quantile`](#kaplan_meier_quantile).
+
+**Inputs:**
+
+- `t`: a finite point (unit U).
+- `steps_values`: the increasing measured values from `kaplan_meier`, at least one (unit U).
+- `steps_cdf`: the estimates at them; same length (unit-free).
+- `below_first`: the estimate below the first value; finite (unit-free).
+
+**Result:** The estimate at `t`, a unit-free number in [0, 1].
+
+**It fails when:** `t` is not finite, a slice is empty or not finite, the two slices differ in length, or `below_first` is not finite.
+
+**Method:** Find the last step at or below `t` by a binary search.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::kaplan_meier_at;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let f = kaplan_meier_at(2.5_f64, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0)?;
+    assert_eq!(f, 0.4);
+    Ok(())
+}
+```
+
+### kaplan_meier_quantile
+
+**In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
+
+**More detail:** The quantile is the smallest step with an estimate of at least `p`. It has no value when `p` is at or below the estimate before the first step, or when the estimate never reaches `p`. See [Quantile](https://en.wikipedia.org/wiki/Quantile) for the idea.
+
+**How it fits:** It reads the outputs of [`kaplan_meier`](#kaplan_meier). The read-out at a point is [`kaplan_meier_at`](#kaplan_meier_at).
+
+**Inputs:**
+
+- `p`: above 0 and below 1 (unit-free).
+- `steps_values`: as for `kaplan_meier_at` (unit U).
+- `steps_cdf`: as for `kaplan_meier_at` (unit-free).
+- `below_first`: as for `kaplan_meier_at` (unit-free).
+
+**Result:** A value of the data in unit U.
+
+**It fails when:** `p` is outside (0, 1), an input is not valid, `p` is at or below `below_first`, or no estimate reaches `p`.
+
+**Method:** Take the first step whose estimate is at least `p`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::kaplan_meier_quantile;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let median = kaplan_meier_quantile(0.5_f64, &[1.0, 2.0, 3.0], &[0.2, 0.4, 0.7], 0.0)?;
+    assert_eq!(median, 3.0);
+    Ok(())
+}
+```
+
+### kaplan_meier_mean
+
+**In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
+
+**More detail:** The mean is the area under the estimated survival curve above the first measured value. When the estimate does not reach 0 at the last step, the remaining share is placed at the largest value (for `Left` at the smallest), so the result is a bound and `restricted` is `true`. See the [Kaplan-Meier estimator](https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator).
+
+**How it fits:** It uses the same estimate as [`kaplan_meier`](#kaplan_meier). For data without limits it equals [`mean`](#mean).
+
+**Inputs:**
+
+- `values`: as for `kaplan_meier` (unit U).
+- `detected`: as for `kaplan_meier` (unit-free).
+- `censoring`: as for `kaplan_meier` (unit-free).
+- `order`: work space; at least as long as `values` (unit-free).
+
+**Result:** A `KaplanMeierMean`: `mean` in unit U, `variance` in unit U squared and `restricted`.
+
+**It fails when:** A common data rule is broken, `detected` has another length, `order` is too short, no value is measured, or a result is not finite.
+
+**Method:** Sum the survival estimate times the width of each step from the first measured value to the largest value, and the squared tail sums times the Greenwood terms for the variance.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Censoring, kaplan_meier_mean};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = kaplan_meier_mean(&[1.0_f64, 2.0, 3.0], &[true; 3], Censoring::Right, &mut [0; 3])?;
+    assert!((r.mean - 2.0).abs() < 1e-12 && !r.restricted);
+    Ok(())
+}
+```
+
+### kaplan_meier_interval
+
+**In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
+
+**More detail:** The interval is the normal interval of the log of minus the log of the survival estimate, changed back to the share. It is never outside 0 and 1, and it is narrower for a lower level. See the [confidence interval](https://en.wikipedia.org/wiki/Confidence_interval) for the idea.
+
+**How it fits:** It takes one estimate and its variance from [`kaplan_meier`](#kaplan_meier). The estimate itself is read with [`kaplan_meier_at`](#kaplan_meier_at).
+
+**Inputs:**
+
+- `cdf`: one estimate, in [0, 1] (unit-free).
+- `variance`: its variance, finite and not negative (unit-free).
+- `censoring`: the kind of limits of the data (unit-free).
+- `level`: above 0 and below 1; no default (unit-free).
+
+**Result:** A `CensoredInterval` with `low` and `high`, unit-free numbers with 0 < low < cdf < high < 1 when the variance is positive.
+
+**It fails when:** `cdf` is outside [0, 1], `variance` is negative or not finite, `level` is outside (0, 1), or the product estimate is 0 or 1.
+
+**Method:** Compute u = z sqrt(variance) / (P |ln P|) and the ends P^exp(u) and P^exp(-u).
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Censoring, kaplan_meier_interval};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let i = kaplan_meier_interval(0.4_f64, 0.02, Censoring::Right, 0.95)?;
+    assert!(0.0 < i.low && i.low < 0.4 && 0.4 < i.high && i.high < 1.0);
+    Ok(())
+}
+```
+
+### logrank_test
+
+**In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
+
+**More detail:** The test adds up, at each measured value, the difference between the measured count in the first group and the count expected when both groups are alike. The log-rank weight is 1 and the Gehan weight is the size of the risk set; the variance is the hypergeometric variance for both. See the [log-rank test](https://en.wikipedia.org/wiki/Logrank_test).
+
+**How it fits:** Without limits the Gehan score is related to [`mann_whitney`](#mann_whitney). The groups are described by [`kaplan_meier`](#kaplan_meier).
+
+**Inputs:**
+
+- `x`: nonempty finite first sample (unit U).
+- `x_detected`: flags of `x`; same length (unit-free).
+- `y`: nonempty finite second sample (unit U).
+- `y_detected`: flags of `y`; same length (unit-free).
+- `censoring`: the kind of limits of both samples (unit-free).
+- `weight`: `Logrank` or `Gehan` (unit-free).
+- `alternative`: `TwoSided`, `Less` or `Greater` (unit-free).
+- `order`: work space; at least the two lengths together (unit-free).
+
+**Result:** A `LogrankResult`: `score`, `variance`, `statistic` (positive when the first sample has larger values) and `p_value` in [0, 1].
+
+**It fails when:** A common data rule is broken, a flag slice has another length, `order` is too short, no value is measured, or the variance is zero.
+
+**Method:** Sum the weighted differences and the hypergeometric variances over the measured values of the pooled data, then use the normal tail.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Alternative, CensoredWeight, Censoring, logrank_test};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [1.0_f64, 2.0, 3.0];
+    let y = [4.0_f64, 5.0, 6.0];
+    let r = logrank_test(&x, &[true; 3], &y, &[true; 3], Censoring::Right,
+        CensoredWeight::Logrank, Alternative::TwoSided, &mut [0; 6])?;
+    assert!(r.statistic < 0.0 && r.p_value < 0.1);
+    Ok(())
+}
+```
+
+### generalized_kendall
+
+**In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
+
+**More detail:** Two values are compared only when their order is certain; a limit is certain only in one direction. The score adds up the products of the two orders over all pairs, and the variance is exact over all ways to pair the values. See [Kendall rank correlation](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient). Without limits the coefficient equals tau-b.
+
+**How it fits:** Without limits it equals [`kendall_tau_b`](#kendall_tau_b). The test form for data without limits is [`pearson_test`](#pearson_test).
+
+**Inputs:**
+
+- `x`: at least three finite values (unit U).
+- `x_detected`: flags of `x`; same length (unit-free).
+- `x_censoring`: the kind of limits of `x` (unit-free).
+- `y`: as many finite values as `x` (unit V).
+- `y_detected`: flags of `y` (unit-free).
+- `y_censoring`: the kind of limits of `y` (unit-free).
+- `alternative`: `TwoSided`, `Less` or `Greater` (unit-free).
+
+**Result:** A `CensoredKendall`: `tau` in [-1, 1], `score`, `variance`, `statistic` and `p_value` in [0, 1].
+
+**It fails when:** A common data rule is broken, the lengths differ, fewer than three pairs are given, no order is known in one variable, or the variance is zero.
+
+**Method:** Sum the products of the pair orders over all ordered pairs, with the exact variance over all pairings and the normal tail. Time N squared, no work memory.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Alternative, Censoring, generalized_kendall};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [1.0_f64, 2.0, 3.0, 4.0];
+    let y = [1.0_f64, 3.0, 2.0, 4.0];
+    let r = generalized_kendall(&x, &[true; 4], Censoring::Right, &y, &[true; 4],
+        Censoring::Right, Alternative::TwoSided)?;
+    assert!((r.tau - 2.0 / 3.0).abs() < 1e-12);
+    Ok(())
+}
+```
+
 ## Choose a quantile rule
 
 ### from_number
