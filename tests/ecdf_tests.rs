@@ -2,12 +2,6 @@
 //! Reference values come from `tools/oracle/gen_ecdf_tests.py` (`tests/fixtures/ecdf_tests.tsv`)
 //! or from brute-force enumeration inside this file; none is typed by hand.
 
-#![expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_precision_loss,
-    reason = "test sizes are tiny; counts convert exactly"
-)]
-
 use ricemath_descriptive_stats::Method;
 use ricemath_descriptive_stats::ecdf_tests::{
     anderson_darling_k_sample, anderson_darling_one_sample, anderson_darling_sf,
@@ -22,6 +16,10 @@ fn fixture_rows(kind: &str) -> Vec<Vec<String>> {
         .map(|l| l.split('\t').map(str::to_owned).collect::<Vec<_>>())
         .filter(|r| r.first().map(String::as_str) == Some(kind))
         .collect()
+}
+
+fn num(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
 }
 
 fn frac(s: &str) -> f64 {
@@ -109,7 +107,7 @@ fn ks_exact_matches_volume_fixture() {
 fn ks_exact_and_limit_are_close_for_large_n() {
     let n = 1000_usize;
     let mut u: Vec<f64> = (0..n)
-        .map(|i| (f64::from(i as u32) + 0.5) / 1000.0 + 0.012 * (f64::from(i as u32) * 0.37).sin())
+        .map(|i| (num(i) + 0.5) / 1000.0 + 0.012 * (num(i) * 0.37).sin())
         .map(|v| v.clamp(0.0, 1.0))
         .collect();
     let mut scratch = vec![0.0_f64; 3 * 99 * 99];
@@ -131,7 +129,7 @@ fn ks_exact_and_limit_are_close_for_large_n() {
 fn orders(m: usize, n: usize, f: &mut dyn FnMut(&[bool])) {
     let total = m + n;
     for mask in 0_u32..(1 << total) {
-        if mask.count_ones() as usize == m {
+        if usize::try_from(mask.count_ones()).unwrap() == m {
             let v: Vec<bool> = (0..total).map(|i| mask >> i & 1 == 1).collect();
             f(&v);
         }
@@ -155,8 +153,8 @@ fn c_of(order: &[bool], m: usize, n: usize) -> usize {
 fn ks_two_sample_exact_matches_enumeration() {
     for m in 1..=6_usize {
         for n in 1..=6_usize {
-            let x: Vec<f64> = (0..m).map(|i| f64::from(i as u32) * 2.0 + 0.5).collect();
-            let y: Vec<f64> = (0..n).map(|i| f64::from(i as u32) * 3.0 + 1.0).collect();
+            let x: Vec<f64> = (0..m).map(|i| num(i) * 2.0 + 0.5).collect();
+            let y: Vec<f64> = (0..n).map(|i| num(i) * 3.0 + 1.0).collect();
             // Several interleavings: the observed order is the pooled order of x and y.
             let mut scratch = vec![0.0_f64; m + n + m.max(n) + 1];
             let r = ks_two_sample(&x, &y, Method::Exact, &mut scratch).unwrap();
@@ -175,7 +173,7 @@ fn ks_two_sample_exact_matches_enumeration() {
                     hit += 1;
                 }
             });
-            assert!((r.statistic - c as f64 / (m * n) as f64).abs() < 1e-15);
+            assert!((r.statistic - num(c) / num(m * n)).abs() < 1e-15);
             assert!(
                 (r.p_value - f64::from(hit) / f64::from(all)).abs() < 1e-14,
                 "m={m} n={n}"
@@ -206,8 +204,8 @@ fn two_sample_tests_ignore_increasing_changes_and_follow_ties() {
     let mut d = 0.0_f64;
     let (mut up, mut down) = (0.0_f64, 0.0_f64);
     for &t in x.iter().chain(&y) {
-        let f = x.iter().filter(|&&v| v <= t).count() as f64 / 5.0;
-        let g = y.iter().filter(|&&v| v <= t).count() as f64 / 6.0;
+        let f = num(x.iter().filter(|&&v| v <= t).count()) / 5.0;
+        let g = num(y.iter().filter(|&&v| v <= t).count()) / 6.0;
         d = d.max((f - g).abs());
         up = up.max(f - g);
         down = down.max(g - f);
@@ -294,7 +292,7 @@ fn divisions(sizes: &[usize], f: &mut dyn FnMut(&[f64])) {
         for s in 0..sizes.len() {
             for (v, &l) in label.iter().enumerate() {
                 if l == s {
-                    data.push(f64::from(v as u32) + 1.0);
+                    data.push(num(v) + 1.0);
                 }
             }
         }
@@ -369,13 +367,13 @@ fn anderson_darling_k_sample_approximation_error_is_small() {
                 stats.push((k.statistic, k.p_value));
             }
         });
-        let total = all_stats.len() as f64;
+        let total = num(all_stats.len());
         let mut worst = 0.0_f64;
         stats.sort_by(|a, b| a.0.total_cmp(&b.0));
         stats.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-12);
         let all: Vec<f64> = all_stats.clone();
         for &(a, p) in &stats {
-            let exact = all.iter().filter(|&&s| s >= a - 1e-12).count() as f64 / total;
+            let exact = num(all.iter().filter(|&&s| s >= a - 1e-12).count()) / total;
             worst = worst.max((exact - p).abs());
         }
         println!("ad k-sample {sizes:?}: largest |p - enumerated p| = {worst}");
