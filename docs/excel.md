@@ -1485,6 +1485,10 @@ for (const [formula, evaluate] of formulas) {
 }
 ```
 
+## Functions the add-in does not offer
+
+The add-in calls the library through its WebAssembly module. That module has no export for these 25 functions, so the add-in cannot offer them: `autocorrelation_biased`, `autocorrelation_unbiased`, `autocovariance_biased`, `autocovariance_unbiased`, `bandwidth_scott`, `bandwidth_silverman`, `bin_width_freedman_diaconis`, `bin_width_scott`, `bin_width_sturges`, `histogram_counts`, `histogram_density`, `histogram_equal_counts`, `histogram_equal_density`, `histogram_weighted`, `histogram_weighted_density`, `kde_gaussian`, `kde_gaussian_cdf`, `linear_band`, `linear_fit`, `linear_fit_origin`, `linear_fit_weighted`, `ljung_box`, `multi_fit`, `poly_fit` and `theil_sen`. The [Excel XLL](excel-xll.md) offers all of them.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
