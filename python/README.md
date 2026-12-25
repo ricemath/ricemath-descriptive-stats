@@ -88,6 +88,8 @@ The unit `U` means the unit of your data, for example seconds. A table gives the
 - Spread with less influence from extremes: [`mad`](#mad), [`mad_normal`](#mad_normal), [`sn`](#sn), [`qn`](#qn)
 - Compare groups and paired changes: [`mann_whitney`](#mann_whitney), [`wilcoxon`](#wilcoxon)
 - Tables of counts and odds: [`fisher_exact`](#fisher_exact), [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio), [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval)
+- Chi-square, G and McNemar tests for counts: [`chi_square_gof`](#chi_square_gof), [`chi_square_gof_uniform`](#chi_square_gof_uniform), [`chi_square_independence`](#chi_square_independence), [`expected_counts`](#expected_counts), [`g_test_gof`](#g_test_gof), [`g_test_independence`](#g_test_independence), [`cramers_v`](#cramers_v), [`phi_coefficient`](#phi_coefficient), [`mcnemar`](#mcnemar)
+- Corrections for many tests: [`p_adjust`](#p_adjust), [`reject`](#reject)
 - Association between paired measurements: [`pearson`](#pearson), [`spearman`](#spearman), [`kendall_tau_b`](#kendall_tau_b), [`kendall_tau_b_merge`](#kendall_tau_b_merge), [`pearson_test`](#pearson_test), [`spearman_test`](#spearman_test)
 - Autocorrelation and serial dependence: [`autocovariance_biased`](#autocovariance_biased), [`autocovariance_unbiased`](#autocovariance_unbiased), [`autocorrelation_biased`](#autocorrelation_biased), [`autocorrelation_unbiased`](#autocorrelation_unbiased), [`ljung_box`](#ljung_box)
 - Histograms and bin widths: [`bin_width_sturges`](#bin_width_sturges), [`bin_width_scott`](#bin_width_scott), [`bin_width_freedman_diaconis`](#bin_width_freedman_diaconis), [`bandwidth_scott`](#bandwidth_scott), [`bandwidth_silverman`](#bandwidth_silverman), [`histogram_counts`](#histogram_counts), [`histogram_density`](#histogram_density), [`histogram_equal_counts`](#histogram_equal_counts), [`histogram_equal_density`](#histogram_equal_density), [`histogram_weighted`](#histogram_weighted), [`histogram_weighted_density`](#histogram_weighted_density)
@@ -96,7 +98,7 @@ The unit `U` means the unit of your data, for example seconds. A table gives the
 
 The Rust library also has helper functions for its own float types. Python does not need them.
 
-Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar
+Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary
 
 ### Result classes
 
@@ -2258,6 +2260,360 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 - **Method:** Median of all pairwise slopes; the range comes from order statistics of the slopes.
 - **Twin:** `stats.theil_sen_f32` takes the same arguments.
+
+### `chi_square_gof`
+
+- **In plain words:** Check whether counts in categories fit expected counts. Use this for die rolls, survey answers or any counts with a model.
+
+- **Call:** `stats.chi_square_gof(observed: Sequence[int], expected: Sequence[float], estimated_parameters: int = 0) -> CategoricalTest`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `observed` | `Sequence[int]` | none (counts) | The count in each category. | at least 2 counts, each from 0 to 2**64 - 1 |
+  | `expected` | `Sequence[float]` | none (counts) | The expected count in each category. | same length as `observed`; each above 0 and finite; the sum is close to the sum of `observed` |
+  | `estimated_parameters` | `int` | none | How many parameters of the model were estimated from the data. | 0 or more; the degrees of freedom must stay at least 1 |
+
+- **Result:** `CategoricalTest`: `statistic` is the statistic (no unit), `df` the degrees of freedom, `p_value` the upper-tail p-value from 0 to 1, and `min_expected` the smallest expected count. A value under 5 means the approximation is weak.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.chi_square_gof([20, 30, 50], [25.0, 25.0, 50.0]))
+  ```
+
+  The program prints:
+
+  ```text
+  CategoricalTest(statistic=2.0, df=2.0, p_value=0.3678794411714422, min_expected=25.0)
+  ```
+
+- **Method:** Sum (O - E)^2 / E over the categories. The degrees of freedom are the number of categories minus 1 minus `estimated_parameters`. The p-value is the upper tail of the chi-square distribution.
+- **Twin:** `stats.chi_square_gof_f32` takes the same arguments.
+
+### `chi_square_gof_uniform`
+
+- **In plain words:** Check whether counts are spread equally over the categories.
+
+- **Call:** `stats.chi_square_gof_uniform(observed: Sequence[int]) -> CategoricalTest`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `observed` | `Sequence[int]` | none (counts) | The count in each category. | at least 2 counts, each from 0 to 2**64 - 1; the sum is above 0 |
+
+- **Result:** `CategoricalTest`: `statistic` is the statistic (no unit), `df` the degrees of freedom, `p_value` the upper-tail p-value from 0 to 1, and `min_expected` the smallest expected count. A value under 5 means the approximation is weak.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.chi_square_gof_uniform([10, 20, 30]))
+  ```
+
+  The program prints:
+
+  ```text
+  CategoricalTest(statistic=10.0, df=2.0, p_value=0.006737946999085467, min_expected=20.0)
+  ```
+
+- **Method:** Chi-square goodness of fit with the same expected count, the total divided by the number of categories, in every category.
+- **Twin:** `stats.chi_square_gof_uniform_f32` takes the same arguments.
+
+### `chi_square_independence`
+
+- **In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare groups on a category.
+
+- **Call:** `stats.chi_square_independence(table: Sequence[Sequence[int]], *, yates: bool = False) -> CategoricalTest`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `Sequence[Sequence[int]]` | none (counts) | The rows of the table; every row has the same length. | at least 2 rows and 2 columns; each count from 0 to 2**64 - 1; no empty row or column |
+  | `yates` | `bool` | none | Apply the Yates continuity correction. Use it for a 2 by 2 table only. | keyword only; `False` by default |
+
+- **Result:** `CategoricalTest`: `statistic` is the statistic (no unit), `df` the degrees of freedom, `p_value` the upper-tail p-value from 0 to 1, and `min_expected` the smallest expected count. A value under 5 means the approximation is weak.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.chi_square_independence([[12, 5], [7, 16]]))
+  ```
+
+  The program prints:
+
+  ```text
+  CategoricalTest(statistic=6.3198918011140375, df=1.0, p_value=0.01193909137791228, min_expected=8.075)
+  ```
+
+- **Method:** Compare each count with its expected count, row total times column total over the grand total, with the Pearson statistic. The degrees of freedom are (rows - 1)(columns - 1).
+- **Twin:** `stats.chi_square_independence_f32` takes the same arguments.
+
+### `expected_counts`
+
+- **In plain words:** Give the counts that a table would have if the rows and the columns were independent.
+
+- **Call:** `stats.expected_counts(table: Sequence[Sequence[int]]) -> list[list[float]]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `Sequence[Sequence[int]]` | none (counts) | The rows of the table; every row has the same length. | at least 2 rows and 2 columns; each count from 0 to 2**64 - 1 |
+
+- **Result:** A list of rows of expected counts, with the shape of the table.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.expected_counts([[10, 20], [30, 40]]))
+  ```
+
+  The program prints:
+
+  ```text
+  [[12.0, 18.0], [28.0, 42.0]]
+  ```
+
+- **Method:** Each cell is the row total times the column total, divided by the grand total.
+- **Twin:** `stats.expected_counts_f32` takes the same arguments.
+
+### `g_test_gof`
+
+- **In plain words:** Check whether counts in categories fit expected counts, with the likelihood-ratio (G) statistic.
+
+- **Call:** `stats.g_test_gof(observed: Sequence[int], expected: Sequence[float], estimated_parameters: int = 0) -> CategoricalTest`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `observed` | `Sequence[int]` | none (counts) | The count in each category. | at least 2 counts, each from 0 to 2**64 - 1 |
+  | `expected` | `Sequence[float]` | none (counts) | The expected count in each category. | same length as `observed`; each above 0 and finite; the sum is close to the sum of `observed` |
+  | `estimated_parameters` | `int` | none | How many parameters of the model were estimated from the data. | 0 or more; the degrees of freedom must stay at least 1 |
+
+- **Result:** `CategoricalTest`: `statistic` is the statistic (no unit), `df` the degrees of freedom, `p_value` the upper-tail p-value from 0 to 1, and `min_expected` the smallest expected count. A value under 5 means the approximation is weak.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.g_test_gof([20, 30, 50], [25.0, 25.0, 50.0]))
+  ```
+
+  The program prints:
+
+  ```text
+  CategoricalTest(statistic=2.0135513550688877, df=2.0, p_value=0.36539523430296217, min_expected=25.0)
+  ```
+
+- **Method:** G is 2 times the sum of O ln(O / E). A zero count adds 0. The p-value is the upper tail of the chi-square distribution.
+- **Twin:** `stats.g_test_gof_f32` takes the same arguments.
+
+### `g_test_independence`
+
+- **In plain words:** Check whether the rows and the columns of a table of counts are independent, with the G statistic.
+
+- **Call:** `stats.g_test_independence(table: Sequence[Sequence[int]]) -> CategoricalTest`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `Sequence[Sequence[int]]` | none (counts) | The rows of the table; every row has the same length. | at least 2 rows and 2 columns; each count from 0 to 2**64 - 1; no empty row or column |
+
+- **Result:** `CategoricalTest`: `statistic` is the statistic (no unit), `df` the degrees of freedom, `p_value` the upper-tail p-value from 0 to 1, and `min_expected` the smallest expected count. A value under 5 means the approximation is weak.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.g_test_independence([[12, 5], [7, 16]]))
+  ```
+
+  The program prints:
+
+  ```text
+  CategoricalTest(statistic=6.487465023454563, df=1.0, p_value=0.010863778553999429, min_expected=8.075)
+  ```
+
+- **Method:** G is 2 times the sum of O ln(O / E) against the expected counts of independence.
+- **Twin:** `stats.g_test_independence_f32` takes the same arguments.
+
+### `cramers_v`
+
+- **In plain words:** Measure how strongly two categories are linked in a table of counts, from 0 (no link) to 1 (full link).
+
+- **Call:** `stats.cramers_v(table: Sequence[Sequence[int]]) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `table` | `Sequence[Sequence[int]]` | none (counts) | The rows of the table; every row has the same length. | at least 2 rows and 2 columns; each count from 0 to 2**64 - 1; no empty row or column |
+
+- **Result:** A `float`, with no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.cramers_v([[12, 5], [7, 16]]))
+  ```
+
+  The program prints:
+
+  ```text
+  0.39748873572448684
+  ```
+
+- **Method:** The square root of the Pearson statistic divided by the total and by the smaller of rows - 1 and columns - 1.
+- **Twin:** `stats.cramers_v_f32` takes the same arguments.
+
+### `phi_coefficient`
+
+- **In plain words:** Measure the link between two yes-or-no categories in a 2 by 2 table, from -1 to 1.
+
+- **Call:** `stats.phi_coefficient(a: int, b: int, c: int, d: int) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | `int` | none (counts) | The count in cell a of `[[a, b], [c, d]]`. | from 0 to 2**64 - 1; no empty row or column |
+  | `b` | `int` | none (counts) | The count in cell b of `[[a, b], [c, d]]`. | from 0 to 2**64 - 1; no empty row or column |
+  | `c` | `int` | none (counts) | The count in cell c of `[[a, b], [c, d]]`. | from 0 to 2**64 - 1; no empty row or column |
+  | `d` | `int` | none (counts) | The count in cell d of `[[a, b], [c, d]]`. | from 0 to 2**64 - 1; no empty row or column |
+
+- **Result:** A `float`, with no unit.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.phi_coefficient(12, 5, 7, 16))
+  ```
+
+  The program prints:
+
+  ```text
+  0.3974887357244869
+  ```
+
+- **Method:** (ad - bc) divided by the square root of the product of the four margins.
+- **Twin:** `stats.phi_coefficient_f32` takes the same arguments.
+
+### `mcnemar`
+
+- **In plain words:** Check whether paired yes-or-no results change in one direction more often than in the other. Pass the two counts of pairs that changed.
+
+- **Call:** `stats.mcnemar(b: int, c: int, *, exact: bool = False) -> TestResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `b` | `int` | none (counts) | Pairs that changed from yes to no. | from 0 to 2**64 - 1; `b + c` is above 0 |
+  | `c` | `int` | none (counts) | Pairs that changed from no to yes. | from 0 to 2**64 - 1 |
+  | `exact` | `bool` | none | Use the exact binomial test instead of the chi-square approximation. | keyword only; `False` by default |
+
+- **Result:** `TestResult`: `statistic` is the test statistic (no unit) and `p_value` is the p-value from 0 to 1.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.mcnemar(3, 12, exact=True))
+  ```
+
+  The program prints:
+
+  ```text
+  TestResult(statistic=3.0, p_value=0.03515625)
+  ```
+
+- **Method:** The statistic is (b - c)^2 / (b + c), or min(b, c) when `exact`. The exact p-value is min(1, 2 P(X <= min(b, c))) for a binomial with n = b + c and p = 1/2.
+- **Twin:** `stats.mcnemar_f32` takes the same arguments.
+
+### `p_adjust`
+
+- **In plain words:** Correct p-values for many tests done together. The result has the p-values in the input order.
+
+- **Call:** `stats.p_adjust(p: Sequence[float], method: str = "holm") -> list[float]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `Sequence[float]` | none | The p-values. | at least 1 value; each from 0 to 1 |
+  | `method` | `str` | none | The correction: `"bonferroni"`, `"sidak"`, `"holm"`, `"holm-sidak"`, `"hochberg"`, `"bh"` or `"by"`. Capitals and `_` for `-` are accepted. | one of these names |
+
+- **Result:** A list of adjusted p-values, from 0 to 1, in the order of the input.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.p_adjust([0.01, 0.04, 0.03, 0.005], "holm"))
+  ```
+
+  The program prints:
+
+  ```text
+  [0.03, 0.06, 0.06, 0.02]
+  ```
+
+- **Method:** Bonferroni and Sidak scale each value. Holm and Holm-Sidak step down, Hochberg steps up, and Benjamini-Hochberg and Benjamini-Yekutieli control the false discovery rate. Each result is at most 1.
+- **Twin:** `stats.p_adjust_f32` takes the same arguments.
+
+### `reject`
+
+- **In plain words:** Tell which tests are significant at level alpha after the correction for many tests.
+
+- **Call:** `stats.reject(p: Sequence[float], alpha: float, method: str = "holm") -> list[bool]`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `p` | `Sequence[float]` | none | The p-values. | at least 1 value; each from 0 to 1 |
+  | `alpha` | `float` | none | The level. | above 0 and below 1 |
+  | `method` | `str` | none | The correction, as for `p_adjust`. | one of the names of `p_adjust` |
+
+- **Result:** A list of flags in the order of the input; `True` means the test is rejected.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.reject([0.01, 0.04, 0.03, 0.005], 0.05, "holm"))
+  ```
+
+  The program prints:
+
+  ```text
+  [True, False, False, True]
+  ```
+
+- **Method:** A test is rejected when its adjusted p-value is at most alpha; the step rule gives the same set.
+- **Twin:** `stats.reject_f32` takes the same arguments.
 
 ## Errors
 
