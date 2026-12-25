@@ -11,6 +11,7 @@ with Check_Categorical;
 with Check_Order;
 with Check_Location;
 with Check_Quantile;
+with Check_Ratio;
 with Check_Scale;
 with Check_Censored;
 with Check_Streaming;
@@ -129,6 +130,7 @@ begin
    Check_Order;
    Check_Location;
    Check_Quantile;
+   Check_Ratio;
    Check_Scale;
    Check_Censored;
    Check_Streaming;
