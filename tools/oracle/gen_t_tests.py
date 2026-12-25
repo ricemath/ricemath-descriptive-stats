@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 mp: Any = importlib.import_module("mpmath")
-setattr(mp.mp, "dps", 50)  # noqa: B010
+mp.mp.__setattr__("dps", 50)
 CONFS = ["0.9", "0.95", "0.99", "0.5"]
 SIZES = [2, 3, 5, 8, 12, 20, 35, 60, 100, 200]
 PAIRS = [
