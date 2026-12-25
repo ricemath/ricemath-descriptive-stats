@@ -674,6 +674,7 @@ Option choices:
 
 **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
 
+<<<<<<< HEAD
 ### anova_one_way
 
 **In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
@@ -691,10 +692,32 @@ Option choices:
 **It fails when:** A group count below 2, an empty group, a value that is not finite, or N not above k gives an input error named `groups`. All values equal gives a no-value error.
 
 **Method:** Shift the data by one of their values, sum the mean-centred squares in two passes, and take the upper F tail.
+=======
+### p_adjust
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**More detail:** Pass the p-values of one family of tests and one method. The adjusted values keep the input order, and each is cut at 1. The methods are the [Holm-Bonferroni method](https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method) and the [false discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate) of the Wikipedia articles.
+
+**How it fits:** Call it once for the whole family of tests, after every p-value of the family is known. Use [`reject`](#reject) when you need only the decisions at a level alpha.
+
+**Inputs:**
+
+- `p`: unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices.
+- `alpha` (for `reject` only): unit-free level, above 0 and below 1.
+- `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
+
+**Result:** `p_adjust` writes the adjusted p-values, in the input order, each in [0, 1]. `reject` writes the flags and returns the number of rejections.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+>>>>>>> origin/dev-001
 
 **Example:**
 
 ```rust
+<<<<<<< HEAD
 use ricemath_descriptive_stats::anova_one_way;
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
@@ -727,10 +750,39 @@ F = 31, p-value = 0.000687
 **It fails when:** `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative. All values equal gives a no-value error.
 
 **Method:** Combine the weighted averages for the grand mean, then sum the between and within squares from the summaries.
+=======
+use ricemath_descriptive_stats::{AdjustMethod, p_adjust};
+let p = [0.01_f64, 0.04, 0.03, 0.005];
+let (mut out, mut work) = ([0.0_f64; 4], [0_usize; 4]);
+p_adjust(&p, AdjustMethod::Holm, &mut out, &mut work).unwrap();
+// out is about [0.03, 0.06, 0.06, 0.02]
+```
+
+### reject
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**More detail:** The rule is the step rule of the method (for example `alpha / m` for Bonferroni, or the largest `k` with `p_(k) <= k alpha / m` for Benjamini-Hochberg); the flags follow the input order. The rules are those of the [false discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate) article and of the [Holm-Bonferroni method](https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method) article.
+
+**How it fits:** Use [`reject`](#reject) for the decisions, and [`p_adjust`](#p_adjust) when you need the corrected p-values themselves.
+
+**Inputs:**
+
+- `p`: unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices.
+- `alpha` (for `reject` only): unit-free level, above 0 and below 1.
+- `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
+
+**Result:** `reject` writes one flag per p-value, in the input order: 1 for a rejected test, 0 otherwise; it returns the number of rejections.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+>>>>>>> origin/dev-001
 
 **Example:**
 
 ```rust
+<<<<<<< HEAD
 use ricemath_descriptive_stats::anova_one_way_from_summary;
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
@@ -779,6 +831,13 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
 
 ```text
 H = 7.2, p-value = 0.027324
+=======
+use ricemath_descriptive_stats::{AdjustMethod, reject};
+let p = [0.01_f64, 0.04, 0.03, 0.005];
+let (mut flags, mut work) = ([false; 4], [0_usize; 4]);
+let count = reject(&p, 0.05, AdjustMethod::BenjaminiHochberg, &mut flags, &mut work).unwrap();
+// count is 4
+>>>>>>> origin/dev-001
 ```
 
 ## Tables of counts and odds
