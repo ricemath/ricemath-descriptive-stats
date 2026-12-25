@@ -110,8 +110,7 @@ is
 
    function Equation
      (H : Margins; Theta, A, Low, High : Long_Float; Kind : Tail_Kind)
-      return Long_Float
-;
+      return Long_Float;
 
    function Equation
      (H : Margins; Theta, A, Low, High : Long_Float; Kind : Tail_Kind)
@@ -170,8 +169,7 @@ is
      (H            : Margins;
       A, Low, High : Long_Float;
       Kind         : Tail_Kind;
-      Target       : Long_Float) return Long_Float
-;
+      Target       : Long_Float) return Long_Float;
 
    function Solve
      (H            : Margins;

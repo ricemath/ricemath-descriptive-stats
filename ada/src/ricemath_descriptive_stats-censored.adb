@@ -39,8 +39,7 @@ is
       Det  : Flags (1 .. Total);
    end record;
 
-   function Make (X : Vector; XD : Flags; Y : Vector; YD : Flags) return Pool
-;
+   function Make (X : Vector; XD : Flags; Y : Vector; YD : Flags) return Pool;
 
    function Make (X : Vector; XD : Flags; Y : Vector; YD : Flags) return Pool
    is
@@ -85,8 +84,7 @@ is
      (P     : Pool;
       Order : Order_Array;
       Left  : Boolean;
-      Visit : not null access procedure (St : Step))
-;
+      Visit : not null access procedure (St : Step));
 
    procedure Walk
      (P     : Pool;
@@ -323,8 +321,7 @@ is
       Acc      : in out Sum;
       First    : out Real;
       Last_S   : out Real;
-      Found    : out Boolean)
-;
+      Found    : out Boolean);
 
    procedure Terms
      (P        : Pool;
@@ -593,10 +590,9 @@ is
       X_Kind, Y_Kind         : Censoring;
       Alt                    : Alternative) return Kendall_Result
    is
-      E                                : Error := Check_Named ("x", X, 3);
+      E : Error := Check_Named ("x", X, 3);
       function Certain
-        (V : Vector; D : Flags; Left : Boolean; I, J : Natural) return Real
-;
+        (V : Vector; D : Flags; Left : Boolean; I, J : Natural) return Real;
 
       function Certain
         (V : Vector; D : Flags; Left : Boolean; I, J : Natural) return Real
