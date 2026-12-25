@@ -58,9 +58,12 @@ await test("Given native results, every f64 row replays through its Excel functi
   const ids = [...source.matchAll(/@customfunction (\w+)/g)].map(
     (m: RegExpExecArray): string => m[1] ?? "",
   );
-  const members = Object.keys(loaded.f64).filter((name: string): boolean => name !== "call");
+  // Numbers 36 and above have no native rows; excel/tests/sample-tests.test.ts replays them.
+  const camel = (name: string): string => name.replace(/_([a-z])/g, (_: string, c: string): string => c.toUpperCase());
+  const nativeNames = new Set(loaded.functionNames.slice(0, 36).map(camel));
+  const members = Object.keys(loaded.f64).filter((name: string): boolean => name !== "call" && nativeNames.has(name));
   requireBindings(members, bindings);
-  for (const name of loaded.functionNames) {
+  for (const name of loaded.functionNames.slice(0, 36)) {
     assert.equal(ids.filter((id: string): boolean => id === name.toUpperCase()).length, 1, name);
   }
   const seen = new Set<string>();

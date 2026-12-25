@@ -593,7 +593,9 @@ export function ksOneSample(
   cdf_values: number[][],
   method: number,
 ): number[][] {
-  option(method, ["exact", "asymptotic"], "method");
+  call((): void => {
+    option(method, ["exact", "asymptotic"], "method");
+  });
   return call((): number[][] => row(engine().f64.ksOneSample(cells(cdf_values), method)));
 }
 
@@ -609,7 +611,9 @@ export function ksTwoSample(
   y: number[][],
   method: number,
 ): number[][] {
-  option(method, ["exact", "asymptotic"], "method");
+  call((): void => {
+    option(method, ["exact", "asymptotic"], "method");
+  });
   return call((): number[][] => row(engine().f64.ksTwoSample(cells(x), cells(y), method)));
 }
 
@@ -704,7 +708,9 @@ export function kaplanMeier(
   detected: number[][],
   censoring: number,
 ): number[][] {
-  option(censoring, CENSORING, "censoring");
+  call((): void => {
+    option(censoring, CENSORING, "censoring");
+  });
   return call((): number[][] => {
     const r = engine().f64.kaplanMeier(cells(values), cells(detected), censoring);
     const rows = [[r.steps, r.below_first, r.below_first_variance]];
@@ -759,7 +765,9 @@ export function kaplanMeierMean(
   detected: number[][],
   censoring: number,
 ): number[][] {
-  option(censoring, CENSORING, "censoring");
+  call((): void => {
+    option(censoring, CENSORING, "censoring");
+  });
   return call((): number[][] => {
     const r = engine().f64.kaplanMeierMean(cells(values), cells(detected), censoring);
     return [[r.mean, r.variance, r.restricted ? 1 : 0]];
@@ -780,7 +788,9 @@ export function kaplanMeierInterval(
   censoring: number,
   level: number,
 ): number[][] {
-  option(censoring, CENSORING, "censoring");
+  call((): void => {
+    option(censoring, CENSORING, "censoring");
+  });
   return call((): number[][] => {
     const r = engine().f64.kaplanMeierInterval(cdf, variance, censoring, level);
     return [[r.low, r.high]];
@@ -807,9 +817,11 @@ export function logrankTest(
   weight: number,
   alternative: number,
 ): number[][] {
-  option(censoring, CENSORING, "censoring");
-  option(weight, ["logrank", "gehan"], "weight");
-  option(alternative, ALTERNATIVES, "alternative");
+  call((): void => {
+    option(censoring, CENSORING, "censoring");
+    option(weight, ["logrank", "gehan"], "weight");
+    option(alternative, ALTERNATIVES, "alternative");
+  });
   return call((): number[][] => {
     const r = engine().f64.logrankTest(cells(x), cells(x_detected), cells(y), cells(y_detected), censoring, weight, alternative);
     return [[r.score, r.variance, r.statistic, r.p_value]];
@@ -836,9 +848,11 @@ export function generalizedKendall(
   y_censoring: number,
   alternative: number,
 ): number[][] {
-  option(x_censoring, CENSORING, "x_censoring");
-  option(y_censoring, CENSORING, "y_censoring");
-  option(alternative, ALTERNATIVES, "alternative");
+  call((): void => {
+    option(x_censoring, CENSORING, "x_censoring");
+    option(y_censoring, CENSORING, "y_censoring");
+    option(alternative, ALTERNATIVES, "alternative");
+  });
   return call((): number[][] => {
     const r = engine().f64.generalizedKendall(cells(x), cells(x_detected), x_censoring, cells(y), cells(y_detected), y_censoring, alternative);
     return [[r.tau, r.score, r.variance, r.statistic, r.p_value]];
