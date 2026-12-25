@@ -6,6 +6,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "java/src/main/java/com/ricemath/descriptivestats"
 HEADER = (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text()
+# Functions of two precisions whose Java parameters are the same in both: the float form has a suffix.
+F32_SUFFIX = ("fisher_exact", "fisher_conditional_odds_ratio", "chi_square_gof_uniform",
+              "chi_square_independence", "g_test_independence", "cramers_v", "phi_coefficient",
+              "mcnemar")
 
 
 def camel(name: str) -> str:
@@ -26,16 +30,17 @@ def prototypes() -> Iterator[tuple[str, list[tuple[str, str]], str]]:
             if m is None:
                 message = f"Unsupported C argument: {arg}"
                 raise ValueError(message)
-            params.append((m[1].strip(), m[2]))
+            params.append((m[1].strip(), "cc" if m[2] == "c" else m[2]))
         yield name, params, doc
 
 
 def java_type(t: str) -> str:
     """Map a C input type to a Java scalar or caller array."""
     if "*" in t:
-        return ("long" if "size_t" in t or "uint64_t" in t else
+        return ("long" if "size_t" in t or "uint64_t" in t else "byte" if "uint8_t" in t else
                 "float" if "float" in t else "double") + "[]"
-    return {"int32_t": "int", "float": "float", "double": "double", "size_t": "long"}[t]
+    return {"int32_t": "int", "float": "float", "double": "double", "size_t": "long",
+            "uint64_t": "long"}[t]
 
 
 def struct_fields() -> dict[str, list[str]]:
@@ -97,7 +102,7 @@ def buffer_lines(inputs: list[tuple[str, str]], result: str) -> list[str]:
     lines = []
     for t, n in inputs:
         if "*" in t:
-            if n == "table":
+            if n == "table" and not any(m == "rows" for _, m in inputs):
                 lines += [
                     ("            if (table.length != 4) { throw new IllegalArgumentException("
                      '"table must have four counts"); }')
@@ -119,8 +124,9 @@ def call_lines(name: str, params: list[tuple[str, str]]) -> list[str]:
     layouts, values = [], []
     for t, n in params:
         layouts.append("P" if "*" in t else "SIZE" if t == "size_t" else
-                       {"int32_t": "I", "float": "F", "double": "D"}[t])
+                       {"int32_t": "I", "float": "F", "double": "D", "uint64_t": "L"}[t])
         values.append("c.detail" if n == "detail" else
+                      "outBuffer" if n == "count" else
                       f"Native.size({n})" if t == "size_t" and not n.endswith("_len") else
                       f"Native.size({n[:-4]}.length)" if n.endswith("_len") else
                       n + "Buffer" if "*" in t else n)
@@ -135,7 +141,9 @@ def return_lines(result: str, *, f32: bool) -> list[str]:
     lines = []
     if result != "void":
         layout = "F" if f32 else "D"
-        if result in ("double", "float"):
+        if result == "size_t":
+            expression = "outBuffer.get(L, 0)"
+        elif result in ("double", "float"):
             expression = f"outBuffer.get({layout}, 0)"
         elif result in struct_fields():
             step = 4 if f32 else 8
@@ -156,15 +164,15 @@ def method_lines(name: str, params: list[tuple[str, str]], doc: str) -> list[str
     f32 = name.endswith("_f32")
     base = name.removesuffix("_f32")
     method = camel(base)
-    if f32 and base in ("fisher_exact", "fisher_conditional_odds_ratio"):
+    if f32 and base in F32_SUFFIX:
         method += "F32"
     vector = any(n == "out_len" for _, n in params)
-    outtype = next((t for t, n in params if n == "out"), None)
+    outtype = next((t for t, n in params if n in ("out", "count")), None)
     result = "void" if vector or outtype is None else outtype.replace("*", "").strip()
     result = result.replace("RmStats", "")
     inputs = [(t, n) for t, n in params if not n.endswith("_len")
-              and n != "detail" and (n != "out" or vector)]
-    lines = method_docs(doc, result, method, inputs)
+              and n != "detail" and (n not in ("out", "count") or vector)]
+    lines = method_docs(doc, "long" if result == "size_t" else result, method, inputs)
     lines += buffer_lines(inputs, result)
     lines += call_lines(name, params)
     lines += return_lines(result, f32=f32)

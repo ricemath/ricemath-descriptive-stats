@@ -7,7 +7,13 @@ from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HEADER = (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text()
+# The count tests and p-value adjustments are not bound in this language yet.
+_NOT_YET = re.compile(
+    r"^.*(?:\brm_stats_(?:chi_square_|g_test_|cramers_v|phi_coefficient|mcnemar|p_adjust|reject|expected_counts)|RmStatsCategorical).*\n",
+    re.MULTILINE,
+)
+
+HEADER = _NOT_YET.sub("", (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text())
 SRC = ROOT / "csharp/src"
 TESTS = ROOT / "csharp/tests"
 SCALARS = {"int32_t": "int", "float": "float", "double": "double", "size_t": "nuint"}

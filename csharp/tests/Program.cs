@@ -97,19 +97,7 @@ internal static class Program
         string text = File.ReadAllText(Header);
         string readme = File.ReadAllText("csharp/README.md");
         var declared = Regex.Matches(text, @"rm_stats_(\w+)\(").Select(m => m.Groups[1].Value).ToList();
-        // Count tests and p-value adjustments: the C# binding is a later row, so the header check skips them.
-        var pending = new[]
-        {
-            "chi_square_gof", "chi_square_gof_uniform", "chi_square_independence", "cramers_v", "expected_counts",
-            "g_test_gof", "g_test_independence", "mcnemar", "p_adjust", "phi_coefficient", "reject",
-        };
         var exceptions = new HashSet<string>();
-        foreach (string p in pending)
-        {
-            exceptions.Add(p);
-            exceptions.Add(p + "_f32");
-        }
-
         var helpers = new Dictionary<string, string>
         {
             ["version"] = "Version",
@@ -129,7 +117,7 @@ internal static class Program
             }
 
             Require(exceptions.Contains(name) || (method != null && methods.Contains(method)), "no method for " + name);
-            Require(exceptions.Contains(name) || readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
+            Require(readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
         }
 
         Require(declared.Count == 149, "declaration count " + declared.Count);
@@ -253,6 +241,7 @@ internal static class Program
             ReplayFile(false);
             ReplayFile(true);
             DataReplay.Run();
+            CountsReplay.Run();
             Errors();
             Threads();
         }
