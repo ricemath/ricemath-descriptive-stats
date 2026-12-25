@@ -13,7 +13,7 @@ signatures: |
 summary: "tests of equal variances: F test of two samples, Levene, Brown-Forsythe and Bartlett"
 fixture: variance_tests.tsv levene
 formula: "F = s1^2 / s2^2 with n1 - 1 and n2 - 1 degrees of freedom; Levene: one-way F of the absolute deviations from the group centre (mean, median or trimmed mean), Brown-Forsythe uses the median; Bartlett: ((N - k) ln s_p^2 - sum (n_i - 1) ln s_i^2) / C with the correction C, p = upper chi-square tail with k - 1 df"
-range_note: "each group has at least 2 values (Levene at least 1) and finite values; at least 2 groups; zero variance gives NoValue; invalid input gives InvalidInput with the argument name"
+range_note: "invalid input gives InvalidInput with the argument name; short work buffers, a bad trim and zero variance give errors (see the last three tests of the test file)"
 citations:
   - source: "Definitions of the statistics (standard; no source text was read for this spec)"
     locator: "missing"
@@ -29,6 +29,6 @@ validation:
     what: "none: no scipy value is stored for these rows in this spec"
     test: tests/variance_tests.rs
   - route: P
-    what: "brown_forsythe equals levene with the median; the summary form of bartlett agrees with the data form; f32 forms work; one invalid input for each limited argument"
+    what: "brown_forsythe equals levene with the median; the summary form of bartlett agrees with the data form; f32 forms work"
     test: tests/variance_tests.rs
 types: [f32, f64]

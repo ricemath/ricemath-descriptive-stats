@@ -19,9 +19,9 @@ signatures: |
   pub fn anderson_darling_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>, Error>
   pub fn anderson_darling_k_sample<T: Float>(data: &[T], sizes: &[usize], scratch: &mut [T]) -> Result<AdKSampleResult<T>, Error>
 summary: "Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests of an empirical distribution function"
-fixture: ecdf_tests.tsv ks_volume
+fixture: ecdf_tests.tsv kolmogorov_exact_sf
 formula: "D = max |F_n - F| and the Kuiper V = D+ + D-; p from the Kolmogorov and Kuiper tail series and the exact finite-n tail; the Anderson-Darling tail of the statistic from an asymptotic series; the k-sample statistic from the ranks of the pooled data"
-range_note: "data are finite; cdf values lie in [0, 1]; sample sizes are at least 1 (the Anderson-Darling forms need at least 2 values); invalid input gives InvalidInput with the argument name"
+range_note: "invalid input gives InvalidInput with the argument name (see invalid_inputs_are_errors in the test file)"
 citations:
   - source: "Definitions of the statistics (standard; no source text was read for this spec)"
     locator: "missing"
@@ -37,6 +37,6 @@ validation:
     what: "none: no scipy value is stored for these rows in this spec"
     test: tests/ecdf_tests.rs
   - route: P
-    what: "the other functions are checked by properties and error cases in the test file: the contour constant c does not change the tail, special values 0 and 1, one invalid input for each limited argument"
+    what: "the other functions are checked by properties in the test file: Kolmogorov and Kuiper forms agree, enumeration of the two-sample tests, moments of the k-sample statistic by enumeration, the contour constant does not change the tail, invalid inputs"
     test: tests/ecdf_tests.rs
 types: [f32, f64]

@@ -16,9 +16,9 @@ signatures: |
   pub fn phi_coefficient<T: Float>(a: u64, b: u64, c: u64, d: u64) -> Result<T, Error>
   pub fn mcnemar<T: Float>(b: u64, c: u64, exact: bool) -> Result<TestResult<T>, Error>
 summary: "chi-square and G tests of counts, expected counts, Cramer's V, phi and McNemar"
-fixture: categorical.tsv indep
+fixture: categorical.tsv chi_square_independence
 formula: "chi-square = sum (O - E)^2 / E and G = 2 sum O ln(O / E) with E = row total * column total / N (Yates correction optional for a 2 by 2 table); degrees of freedom (r - 1)(c - 1), or k - 1 - estimated parameters; p = upper chi-square tail; V = sqrt(chi-square / (N min(r - 1, c - 1))); McNemar uses the discordant pairs b and c"
-range_note: "counts are whole numbers; each expected count above zero; a table needs at least 2 rows and 2 columns; invalid input gives InvalidInput with the argument name"
+range_note: "counts are whole numbers; invalid input gives InvalidInput with the argument name (see invalid_inputs_are_errors in the test file)"
 citations:
   - source: "Definitions of the statistics (standard; no source text was read for this spec)"
     locator: "missing"
@@ -34,6 +34,6 @@ validation:
     what: "none: no scipy value is stored for these rows in this spec"
     test: tests/categorical.rs
   - route: P
-    what: "hand cases and closed forms: the 2 by 2 case 50/63, the row and column sums of expected_counts, the uniform form equals the general form; one invalid input for each limited argument"
+    what: "hand case 50/63, transpose agreement, G and chi-square agree for large expected counts, the uniform form is gof with equal expected counts, f32 stays close, invalid inputs"
     test: tests/categorical.rs
 types: [f32, f64]

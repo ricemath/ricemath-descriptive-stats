@@ -13,9 +13,9 @@ signatures: |
   pub fn logrank_test<T: Float>(x: &[T], x_detected: &[bool], y: &[T], y_detected: &[bool], censoring: Censoring, weight: CensoredWeight, alternative: Alternative, order: &mut [usize]) -> Result<LogrankResult<T>, Error>
   pub fn generalized_kendall<T: Float>(x: &[T], x_detected: &[bool], x_censoring: Censoring, y: &[T], y_detected: &[bool], y_censoring: Censoring, alternative: Alternative) -> Result<CensoredKendall<T>, Error>
 summary: "Kaplan-Meier estimate, its mean, quantile and interval, the log-rank test and a generalized Kendall test for censored data"
-fixture: censored.tsv km
+fixture: censored.tsv kaplan_meier
 formula: "Kaplan-Meier: S(t) = product over steps t_i <= t of (1 - d_i / n_i) with the variance of Greenwood; left censoring is handled by reflection; the generalized Kendall score is the sum of the pair signs of comparable pairs, with its permutation variance"
-range_note: "values are finite; the detected flags have the length of the values; output buffers have at least the length of the data; invalid input gives InvalidInput with the argument name"
+range_note: "invalid input gives InvalidInput with the argument name (see invalid_inputs_name_the_argument in the test file)"
 citations:
   - source: "Definitions of the statistics (standard; no source text was read for this spec)"
     locator: "missing"
@@ -31,6 +31,6 @@ validation:
     what: "none: no scipy value is stored for these rows in this spec"
     test: tests/censored.rs
   - route: P
-    what: "the exchange of x and y, the reflection of both variables, no censoring equals the plain mean and variance, one invalid input for each limited argument"
+    what: "reflection and shift, no limits equals the empirical distribution, Gehan without limits is Mann-Whitney, generalized Kendall without limits is tau-b, invalid inputs"
     test: tests/censored.rs
 types: [f32, f64]
