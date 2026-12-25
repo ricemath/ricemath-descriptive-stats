@@ -138,9 +138,9 @@ internal static class CountsReplay
         var t = Stats.ChiSquareGofUniform([10, 20, 30]);
         var adjusted = new double[4];
         Stats.PAdjust([0.01, 0.04, 0.03, 0.005], AdjustMethod.Holm, adjusted);
-        string got = FormattableString.Invariant($"{t.Statistic:0.####} {t.Df:0.####}") + "\n"
+        string text = FormattableString.Invariant($"{t.Statistic:0.####} {t.Df:0.####}") + "\n"
             + string.Join(" ", adjusted.Select(a => a.ToString("0.####", CultureInfo.InvariantCulture)));
-        Program.Require(got == shown && page.Contains(shown, StringComparison.Ordinal), "README count example: " + got);
+        Program.Require(text == shown && page.Contains(shown, StringComparison.Ordinal), "README count example: " + text);
         Console.WriteLine($"counts: {checkedRows} adjustment rows checked");
     }
 }
