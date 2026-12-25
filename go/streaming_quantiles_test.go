@@ -192,7 +192,7 @@ func histEdges() []float64 { return []float64{-10, -1, 0, 1, 2.5, 10} }
 
 func histData() []float64 {
 	g := lcg(99)
-	xs := make([]float64, 3000)
+	xs := make([]float64, 3000, 3006)
 	for i := range xs {
 		xs[i] = 4 * g.normal()
 	}

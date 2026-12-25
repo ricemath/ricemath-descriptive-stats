@@ -20,7 +20,7 @@ func finiteSplit[T Float](xs []T) int {
 // InvalidInput (data) when the count would pass the exact limit of the type; the state is then unchanged.
 func (r *RunningMoments[T]) PushSliceSkipping(xs []T) (int, error) {
 	good := finiteSplit(xs)
-	if _, err := countFloat[T](r.n + uint64(good)); err != nil {
+	if _, err := countFloat[T](r.n + uint64(max(good, 0))); err != nil {
 		return 0, err
 	}
 	for _, x := range xs {
@@ -64,7 +64,7 @@ func (r *RunningCovariance[T]) PushSliceSkipping(xs, ys []T) (int, error) {
 			good++
 		}
 	}
-	if _, err := countFloat[T](r.n + uint64(good)); err != nil {
+	if _, err := countFloat[T](r.n + uint64(max(good, 0))); err != nil {
 		return 0, err
 	}
 	for i, x := range xs {
@@ -108,7 +108,7 @@ func NewRunningHistogram[T Float](edges []T) (*RunningHistogram[T], error) {
 		return nil, invalid("edges", "must have at least two values")
 	}
 	for i, e := range edges {
-		if !isFinite(e) || (i > 0 && !(edges[i-1] < e)) {
+		if !isFinite(e) || (i > 0 && (isNaN(edges[i-1]) || edges[i-1] >= e)) {
 			return nil, invalid("edges", "must be finite and strictly increasing")
 		}
 	}
@@ -260,7 +260,7 @@ func (h *RunningHistogram[T]) Density() ([]T, error) {
 // QuantileBins returns the two edges of the bin that holds the quantile q (the smallest value whose cumulative count reaches q*count).
 // InvalidInput (q) outside [0, 1]; InvalidInput (data) when no value was pushed; NoValue when the quantile is under the first edge or over the last edge.
 func (h *RunningHistogram[T]) QuantileBins(q T) (T, T, error) {
-	if !(q >= 0 && q <= 1) {
+	if !inUnit(q) {
 		return 0, 0, invalid("q", "must be in [0, 1]")
 	}
 	n := h.Count()
@@ -324,7 +324,7 @@ type QuantileSketch[T Float] struct {
 // NewQuantileSketch makes a sketch with the given largest relative error, smallest covered absolute value and number of bins per sign.
 // InvalidInput for a relativeError outside (0, 1), a minAbs that is not finite and above 0, bins under 1, or a covered range that is not finite.
 func NewQuantileSketch[T Float](relativeError, minAbs T, bins int) (*QuantileSketch[T], error) {
-	if !(relativeError > 0 && relativeError < 1) {
+	if isNaN(relativeError) || relativeError <= 0 || relativeError >= 1 {
 		return nil, invalid("relative_error", "must be in (0, 1)")
 	}
 	if !isFinite(minAbs) || minAbs <= 0 {
@@ -497,7 +497,7 @@ func (s *QuantileSketch[T]) OutsideCount() uint64 {
 // InvalidInput (q) outside [0, 1]; InvalidInput (data) when no value was pushed or the count is not exact in the type.
 func (s *QuantileSketch[T]) Quantile(q T) (SketchQuantile[T], error) {
 	none := SketchQuantile[T]{}
-	if !(q >= 0 && q <= 1) {
+	if !inUnit(q) {
 		return none, invalid("q", "must be in [0, 1]")
 	}
 	n := s.Count()
@@ -526,15 +526,8 @@ func (s *QuantileSketch[T]) Quantile(q T) (SketchQuantile[T], error) {
 	if r, ok, err := step(s.negHigh, -hi, false); err != nil || ok {
 		return r, err
 	}
-	for k := len(s.neg) - 1; k >= 0; k-- {
-		ok, err := reached(s.neg[k])
-		if err != nil {
-			return none, err
-		}
-		if ok {
-			e, err := s.estimate(k)
-			return SketchQuantile[T]{Value: -e, BoundHolds: true}, err
-		}
+	if r, ok, err := s.scanNeg(reached); err != nil || ok {
+		return r, err
 	}
 	if r, ok, err := step(s.negLow, -lo, false); err != nil || ok {
 		return r, err
@@ -545,17 +538,42 @@ func (s *QuantileSketch[T]) Quantile(q T) (SketchQuantile[T], error) {
 	if r, ok, err := step(s.posLow, lo, false); err != nil || ok {
 		return r, err
 	}
-	for k, c := range s.pos {
-		ok, err := reached(c)
-		if err != nil {
-			return none, err
-		}
-		if ok {
-			e, err := s.estimate(k)
-			return SketchQuantile[T]{Value: e, BoundHolds: true}, err
-		}
+	if r, ok, err := s.scanPos(reached); err != nil || ok {
+		return r, err
 	}
 	return SketchQuantile[T]{Value: hi}, nil
+}
+
+func inUnit[T Float](q T) bool { return !isNaN(q) && q >= 0 && q <= 1 }
+
+// scanNeg walks the negative bins from the largest magnitude down.
+func (s *QuantileSketch[T]) scanNeg(reached func(uint64) (bool, error)) (SketchQuantile[T], bool, error) {
+	for k := len(s.neg) - 1; k >= 0; k-- {
+		ok, err := reached(s.neg[k])
+		if err != nil || ok {
+			e, eerr := s.estimate(k)
+			if err == nil {
+				err = eerr
+			}
+			return SketchQuantile[T]{Value: -e, BoundHolds: true}, ok, err
+		}
+	}
+	return SketchQuantile[T]{}, false, nil
+}
+
+// scanPos walks the positive bins from the smallest magnitude up.
+func (s *QuantileSketch[T]) scanPos(reached func(uint64) (bool, error)) (SketchQuantile[T], bool, error) {
+	for k, c := range s.pos {
+		ok, err := reached(c)
+		if err != nil || ok {
+			e, eerr := s.estimate(k)
+			if err == nil {
+				err = eerr
+			}
+			return SketchQuantile[T]{Value: e, BoundHolds: true}, ok, err
+		}
+	}
+	return SketchQuantile[T]{}, false, nil
 }
 
 // estimate returns 2 m g^k/(g+1), the estimate of bin k.
