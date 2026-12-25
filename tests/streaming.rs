@@ -46,11 +46,17 @@ fn check_state(m: &RunningMoments<f64>, row: &[String], tol: f64, tol_ratio: f64
         m2 / n
     );
     if n >= 2.0 {
-        assert!(close(m.variance().unwrap(), m2 / (n - 1.0), tol, 0.0), "{tag} variance");
+        assert!(
+            close(m.variance().unwrap(), m2 / (n - 1.0), tol, 0.0),
+            "{tag} variance"
+        );
     }
     if m2 > 0.0 {
         let (g1, g2) = ratios(n, m2, m3, m4);
-        let (s, k) = (m.skewness(Bias::Biased).unwrap(), m.kurtosis(Bias::Biased).unwrap());
+        let (s, k) = (
+            m.skewness(Bias::Biased).unwrap(),
+            m.kurtosis(Bias::Biased).unwrap(),
+        );
         assert!(close(s, g1, tol_ratio, 1.0), "{tag} skewness {s} {g1}");
         assert!(close(k, g2, tol_ratio, 1.0), "{tag} kurtosis {k} {g2}");
     }
@@ -76,10 +82,18 @@ fn push_one_by_one_matches_oracle_and_batch() {
         }
         check_state(&m, row, tol, tol_ratio, &row[1]);
         // The batch functions of the crate agree too.
-        assert!(close(m.mean().unwrap(), mean(&xs).unwrap(), tol, 0.0), "batch mean {}", row[1]);
+        assert!(
+            close(m.mean().unwrap(), mean(&xs).unwrap(), tol, 0.0),
+            "batch mean {}",
+            row[1]
+        );
         if xs.len() >= 2 {
             let b = variance(&xs, Bias::Corrected).unwrap();
-            assert!(close(m.variance().unwrap(), b, tol, 0.0), "batch variance {}", row[1]);
+            assert!(
+                close(m.variance().unwrap(), b, tol, 0.0),
+                "batch variance {}",
+                row[1]
+            );
         }
         // The batch ratios have their own error of about 1e-6 on the offset sets (the oracle
         // check above is the strict one), so the batch comparison is loose there.
@@ -180,15 +194,31 @@ fn f32_forms_agree_within_1e_4() {
         m.push_slice(&xs).unwrap();
         let (n, m2, m3, m4) = (f(&row[3]), f(&row[5]), f(&row[6]), f(&row[7]));
         let (g1, g2) = ratios(n, m2, m3, m4);
-        assert!(close(f64::from(m.mean().unwrap()), f(&row[4]), 1e-4, 1.0), "mean {}", row[1]);
-        assert!(close(f64::from(m.variance().unwrap()), m2 / (n - 1.0), 1e-4, 0.0), "var");
-        assert!(close(f64::from(m.skewness(Bias::Biased).unwrap()), g1, 1e-4, 1.0), "skew");
-        assert!(close(f64::from(m.kurtosis(Bias::Biased).unwrap()), g2, 1e-4, 1.0), "kurt");
+        assert!(
+            close(f64::from(m.mean().unwrap()), f(&row[4]), 1e-4, 1.0),
+            "mean {}",
+            row[1]
+        );
+        assert!(
+            close(f64::from(m.variance().unwrap()), m2 / (n - 1.0), 1e-4, 0.0),
+            "var"
+        );
+        assert!(
+            close(f64::from(m.skewness(Bias::Biased).unwrap()), g1, 1e-4, 1.0),
+            "skew"
+        );
+        assert!(
+            close(f64::from(m.kurtosis(Bias::Biased).unwrap()), g2, 1e-4, 1.0),
+            "kurt"
+        );
         let (mut a, mut b) = (RunningMoments::<f32>::new(), RunningMoments::<f32>::new());
         a.push_slice(&xs[..400]).unwrap();
         b.push_slice(&xs[400..]).unwrap();
         a.merge(&b).unwrap();
-        assert!(close(f64::from(a.variance().unwrap()), m2 / (n - 1.0), 1e-4, 0.0), "merge");
+        assert!(
+            close(f64::from(a.variance().unwrap()), m2 / (n - 1.0), 1e-4, 0.0),
+            "merge"
+        );
     }
 }
 
@@ -207,10 +237,22 @@ fn weighted_matches_oracle_batch_and_merge() {
             r.push(x, w).unwrap();
         }
         assert!(close(r.sum_of_weights(), sw, 1e-13, 0.0));
-        assert!(close(r.mean().unwrap(), mean_o, 1e-13, 0.0), "mean {}", row[1]);
-        assert!(close(r.variance().unwrap(), m2 / sw, 1e-12, 0.0), "variance {}", row[1]);
+        assert!(
+            close(r.mean().unwrap(), mean_o, 1e-13, 0.0),
+            "mean {}",
+            row[1]
+        );
+        assert!(
+            close(r.variance().unwrap(), m2 / sw, 1e-12, 0.0),
+            "variance {}",
+            row[1]
+        );
         let batch = weighted_variance(&xs, &ws).unwrap();
-        assert!(close(r.variance().unwrap(), batch, 1e-12, 0.0), "batch {}", row[1]);
+        assert!(
+            close(r.variance().unwrap(), batch, 1e-12, 0.0),
+            "batch {}",
+            row[1]
+        );
         let k = xs.len() / 2;
         let (mut a, mut b) = (RunningWeighted::<f64>::new(), RunningWeighted::<f64>::new());
         for i in 0..xs.len() {
@@ -220,8 +262,16 @@ fn weighted_matches_oracle_batch_and_merge() {
         let mut ba = b;
         a.merge(&b).unwrap();
         ba.merge(&RunningWeighted::new()).unwrap();
-        assert!(close(a.variance().unwrap(), m2 / sw, 1e-12, 0.0), "merge {}", row[1]);
-        assert!(close(a.mean().unwrap(), mean_o, 1e-13, 0.0), "merge mean {}", row[1]);
+        assert!(
+            close(a.variance().unwrap(), m2 / sw, 1e-12, 0.0),
+            "merge {}",
+            row[1]
+        );
+        assert!(
+            close(a.mean().unwrap(), mean_o, 1e-13, 0.0),
+            "merge mean {}",
+            row[1]
+        );
     }
 }
 
@@ -232,18 +282,45 @@ fn covariance_matches_oracle_and_merge() {
         let (mx, my, sxx, syy, sxy) = (f(&row[4]), f(&row[5]), f(&row[6]), f(&row[7]), f(&row[8]));
         let n = xs.len() as f64;
         let k = xs.len() / 2;
-        let (mut whole, mut a, mut b) = (RunningCovariance::<f64>::new(), RunningCovariance::new(), RunningCovariance::new());
+        let (mut whole, mut a, mut b) = (
+            RunningCovariance::<f64>::new(),
+            RunningCovariance::new(),
+            RunningCovariance::new(),
+        );
         for i in 0..xs.len() {
             whole.push(xs[i], ys[i]).unwrap();
-            if i < k { a.push(xs[i], ys[i]) } else { b.push(xs[i], ys[i]) }.unwrap();
+            if i < k {
+                a.push(xs[i], ys[i])
+            } else {
+                b.push(xs[i], ys[i])
+            }
+            .unwrap();
         }
         let mut joined = a;
         joined.merge(&b).unwrap();
         for (c, tag) in [(whole, "whole"), (joined, "merge")] {
-            assert!(close(c.covariance().unwrap(), sxy / (n - 1.0), 1e-12, 0.0), "{tag} cov {}", row[1]);
-            assert!(close(c.correlation().unwrap(), sxy / (sxx.sqrt() * syy.sqrt()), 1e-12, 0.0), "{tag} corr");
-            assert!(close(c.slope().unwrap(), sxy / sxx, 1e-12, 0.0), "{tag} slope");
-            assert!(close(c.intercept().unwrap(), my - sxy / sxx * mx, 1e-10, 1.0), "{tag} intercept");
+            assert!(
+                close(c.covariance().unwrap(), sxy / (n - 1.0), 1e-12, 0.0),
+                "{tag} cov {}",
+                row[1]
+            );
+            assert!(
+                close(
+                    c.correlation().unwrap(),
+                    sxy / (sxx.sqrt() * syy.sqrt()),
+                    1e-12,
+                    0.0
+                ),
+                "{tag} corr"
+            );
+            assert!(
+                close(c.slope().unwrap(), sxy / sxx, 1e-12, 0.0),
+                "{tag} slope"
+            );
+            assert!(
+                close(c.intercept().unwrap(), my - sxy / sxx * mx, 1e-10, 1.0),
+                "{tag} intercept"
+            );
         }
     }
 }
@@ -256,9 +333,17 @@ fn exponential_matches_direct_weighted_sums() {
         for &x in &xs {
             e.push(x).unwrap();
         }
-        assert!(close(e.mean().unwrap(), f(&row[4]), 1e-13, 1.0), "mean {}", row[1]);
+        assert!(
+            close(e.mean().unwrap(), f(&row[4]), 1e-13, 1.0),
+            "mean {}",
+            row[1]
+        );
         let v = f(&row[5]);
-        assert!((e.variance().unwrap() - v).abs() <= 1e-12 * v.max(1e-3), "variance {}", row[1]);
+        assert!(
+            (e.variance().unwrap() - v).abs() <= 1e-12 * v.max(1e-3),
+            "variance {}",
+            row[1]
+        );
     }
 }
 
@@ -267,18 +352,36 @@ fn invalid_inputs_give_errors() {
     let mut m = RunningMoments::<f64>::new();
     m.push(1.0).unwrap();
     for bad in [f64::NAN, f64::INFINITY] {
-        assert!(matches!(m.push(bad), Err(Error::InvalidInput { name: "x", .. })));
-        assert!(matches!(m.push_slice(&[2.0, bad]), Err(Error::InvalidInput { name: "x", .. })));
+        assert!(matches!(
+            m.push(bad),
+            Err(Error::InvalidInput { name: "x", .. })
+        ));
+        assert!(matches!(
+            m.push_slice(&[2.0, bad]),
+            Err(Error::InvalidInput { name: "x", .. })
+        ));
     }
     assert_eq!(m.count(), 1, "a failed push leaves the state");
     let mut w = RunningWeighted::<f64>::new();
     for bad in [0.0, -1.0, f64::NAN, f64::INFINITY] {
-        assert!(matches!(w.push(1.0, bad), Err(Error::InvalidInput { name: "w", .. })));
+        assert!(matches!(
+            w.push(1.0, bad),
+            Err(Error::InvalidInput { name: "w", .. })
+        ));
     }
-    assert!(matches!(w.push(f64::NAN, 1.0), Err(Error::InvalidInput { name: "x", .. })));
+    assert!(matches!(
+        w.push(f64::NAN, 1.0),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
     let mut c = RunningCovariance::<f64>::new();
-    assert!(matches!(c.push(1.0, f64::NAN), Err(Error::InvalidInput { name: "y", .. })));
-    assert!(matches!(c.push(f64::NAN, 1.0), Err(Error::InvalidInput { name: "x", .. })));
+    assert!(matches!(
+        c.push(1.0, f64::NAN),
+        Err(Error::InvalidInput { name: "y", .. })
+    ));
+    assert!(matches!(
+        c.push(f64::NAN, 1.0),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
     c.push(1.0, 2.0).unwrap();
     c.push(1.0, 3.0).unwrap();
     assert!(matches!(c.slope(), Err(Error::NoValue { .. })));
@@ -292,7 +395,10 @@ fn invalid_inputs_give_errors() {
     assert!(ExponentialMoments::<f64>::new(1.0).is_ok());
     let mut e = ExponentialMoments::<f64>::new(0.5).unwrap();
     assert!(matches!(e.mean(), Err(Error::InvalidInput { .. })));
-    assert!(matches!(e.push(f64::NAN), Err(Error::InvalidInput { name: "x", .. })));
+    assert!(matches!(
+        e.push(f64::NAN),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
 }
 
 #[test]
@@ -305,6 +411,9 @@ fn f32_count_limit_is_an_error() {
     }
     assert_eq!(a.count(), 1 << 23);
     let copy = a;
-    assert!(matches!(a.merge(&copy), Err(Error::InvalidInput { name: "data", .. })));
+    assert!(matches!(
+        a.merge(&copy),
+        Err(Error::InvalidInput { name: "data", .. })
+    ));
     assert_eq!(a.count(), 1 << 23);
 }
