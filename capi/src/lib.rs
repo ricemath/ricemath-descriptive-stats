@@ -1132,7 +1132,9 @@ unsafe fn moments_push<S: Slot<Core = sm::RunningMoments<N>>, N: Float>(s: *mut 
 #[rustfmt::skip]
 unsafe fn moments_array<S: Slot<Core = sm::RunningMoments<N>>, N: Float>(s: *mut S, d: *const N, n: usize, p: Params) -> Result<(), Fault> {
     // SAFETY: nonnull state and input.
-    let (c, d) = unsafe { (core_mut(s), view(d, n)) };
+    let c = unsafe { core_mut(s) };
+    // SAFETY: caller passes valid pointers.
+    let d = unsafe { view(d, n) };
     c.push_slice(d).map_err(|e| fault_of(&e, p))
 }
 #[rustfmt::skip]
@@ -1144,7 +1146,11 @@ unsafe fn weighted_push<S: Slot<Core = sm::RunningWeighted<N>>, N: Float>(s: *mu
 unsafe fn weighted_array<S: Slot<Core = sm::RunningWeighted<N>>, N: Float>(s: *mut S, x: *const N, xn: usize, w: *const N, wn: usize, p: Params) -> Result<(), Fault> {
     if xn != wn { return Err(mismatch(p, "w")); }
     // SAFETY: nonnull state and inputs.
-    let (c, x, w) = unsafe { (core_mut(s), view(x, xn), view(w, wn)) };
+    let c = unsafe { core_mut(s) };
+    // SAFETY: caller passes valid pointers.
+    let x = unsafe { view(x, xn) };
+    // SAFETY: caller passes valid pointers.
+    let w = unsafe { view(w, wn) };
     x.iter().zip(w).try_for_each(|(a, b)| c.push(*a, *b)).map_err(|e| fault_of(&e, p))
 }
 #[rustfmt::skip]
@@ -1156,7 +1162,11 @@ unsafe fn covariance_push<S: Slot<Core = sm::RunningCovariance<N>>, N: Float>(s:
 unsafe fn covariance_array<S: Slot<Core = sm::RunningCovariance<N>>, N: Float>(s: *mut S, x: *const N, xn: usize, y: *const N, yn: usize, p: Params) -> Result<(), Fault> {
     if xn != yn { return Err(mismatch(p, "y")); }
     // SAFETY: nonnull state and inputs.
-    let (c, x, y) = unsafe { (core_mut(s), view(x, xn), view(y, yn)) };
+    let c = unsafe { core_mut(s) };
+    // SAFETY: caller passes valid pointers.
+    let x = unsafe { view(x, xn) };
+    // SAFETY: caller passes valid pointers.
+    let y = unsafe { view(y, yn) };
     x.iter().zip(y).try_for_each(|(a, b)| c.push(*a, *b)).map_err(|e| fault_of(&e, p))
 }
 #[rustfmt::skip]
@@ -1174,7 +1184,9 @@ unsafe fn exponential_push<S: Slot<Core = sm::ExponentialMoments<N>>, N: Float>(
 #[rustfmt::skip]
 unsafe fn exponential_array<S: Slot<Core = sm::ExponentialMoments<N>>, N: Float>(s: *mut S, d: *const N, n: usize, p: Params) -> Result<(), Fault> {
     // SAFETY: nonnull state and input.
-    let (c, d) = unsafe { (core_mut(s), view(d, n)) };
+    let c = unsafe { core_mut(s) };
+    // SAFETY: caller passes valid pointers.
+    let d = unsafe { view(d, n) };
     d.iter().try_for_each(|v| c.push(*v)).map_err(|e| fault_of(&e, p))
 }
 macro_rules! getter {
