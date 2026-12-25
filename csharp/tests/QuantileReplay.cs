@@ -104,9 +104,9 @@ internal static class QuantileReplay
         Program.Require(Raises(() => empty.PushArray([1.0, double.NaN])), "NaN must raise");
         Program.Require(Raises(() => empty.QuantileBins(0.5)), "empty quantile must raise");
         Program.Require(Raises(() => empty.QuantileBins(2.0)), "bad probability must raise");
-        Program.Require(Raises(() => new RunningHistogram([3.0, 2.0, 1.0])), "edges must increase");
-        Program.Require(Raises(() => new QuantileSketch(2.0, 1e-3, 100)), "bad error must raise");
-        Program.Require(Raises(() => new QuantileSketch(Alpha, 1e-3, 0)), "zero length must raise");
+        Program.Require(Raises(() => { _ = new RunningHistogram([3.0, 2.0, 1.0]); }), "edges must increase");
+        Program.Require(Raises(() => { _ = new QuantileSketch(2.0, 1e-3, 100); }), "bad error must raise");
+        Program.Require(Raises(() => { _ = new QuantileSketch(Alpha, 1e-3, 0); }), "zero length must raise");
         Program.Require(Raises(() => empty.Merge(new RunningHistogram([0.0, 1.0, 2.0]))), "unequal edges must raise");
         var f = new QuantileSketchF32(0.01f, 1e-3f, 2000);
         f.PushArray([1f, 2f, 3f]);
