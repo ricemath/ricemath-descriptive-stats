@@ -1143,6 +1143,28 @@ All other precision pairs use overloads with the same lowerCamelCase name.
 | `rm_stats_qn_f32` | `qn` |
 | `rm_stats_wilcoxon` | `wilcoxon` |
 | `rm_stats_wilcoxon_f32` | `wilcoxon` |
+| `rm_stats_chi_square_gof` | `chiSquareGof` |
+| `rm_stats_chi_square_gof_f32` | `chiSquareGof` |
+| `rm_stats_chi_square_gof_uniform` | `chiSquareGofUniform` |
+| `rm_stats_chi_square_gof_uniform_f32` | `chiSquareGofUniform` |
+| `rm_stats_chi_square_independence` | `chiSquareIndependence` |
+| `rm_stats_chi_square_independence_f32` | `chiSquareIndependence` |
+| `rm_stats_g_test_gof` | `gTestGof` |
+| `rm_stats_g_test_gof_f32` | `gTestGof` |
+| `rm_stats_g_test_independence` | `gTestIndependence` |
+| `rm_stats_g_test_independence_f32` | `gTestIndependence` |
+| `rm_stats_expected_counts` | `expectedCounts` |
+| `rm_stats_expected_counts_f32` | `expectedCounts` |
+| `rm_stats_cramers_v` | `cramersV` |
+| `rm_stats_cramers_v_f32` | `cramersV` |
+| `rm_stats_phi_coefficient` | `phiCoefficient` |
+| `rm_stats_phi_coefficient_f32` | `phiCoefficient` |
+| `rm_stats_mcnemar` | `mcnemar` |
+| `rm_stats_mcnemar_f32` | `mcnemar` |
+| `rm_stats_p_adjust` | `pAdjust` |
+| `rm_stats_p_adjust_f32` | `pAdjust` |
+| `rm_stats_reject` | `reject` |
+| `rm_stats_reject_f32` | `reject` |
 | `rm_stats_error_kind` | `errorKind(int code)` returns the error enum |
 | `rm_stats_error_kind_name` | `errorKindName(int code)` returns its native name |
 | `rm_stats_version` | `version()` returns the native version |

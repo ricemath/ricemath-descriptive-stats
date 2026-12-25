@@ -40,10 +40,12 @@ public final class BindingTest {
 
     private static Method method(String name, boolean f32) {
         for (Method m : Stats.class.getDeclaredMethods()) {
-            if (!m.getName().equals(methodName(name, f32))) { continue; }
+            String base = camel(name); boolean named = m.getName().equals(methodName(name, f32)) || (f32 && m.getName().equals(base + "F32"));
+            if (!named) { continue; }
             boolean isFloat = m.getReturnType() == float.class
                 || m.getReturnType() == Stats.TestResultF32.class
                 || m.getReturnType() == Stats.IntervalF32.class
+                || m.getReturnType() == Stats.CategoricalF32.class
                 || Arrays.asList(m.getParameterTypes()).contains(float[].class);
             if (isFloat == f32) { return m; }
         }
@@ -167,7 +169,7 @@ public final class BindingTest {
             require(readme.contains("`rm_stats_" + name + "`"), "Missing C mapping " + name);
             count++;
         }
-        require(count == 127, "Unexpected declaration count " + count);
+        require(count == 149, "Unexpected declaration count " + count);
         System.out.println("Header coverage: " + count + " functions");
     }
 
