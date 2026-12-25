@@ -15,7 +15,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["order", "quantile", "moments", "location", "scale", "mann_whitney", "wilcoxon",
            "fisher", "correlation", "regression", "histogram", "autocorr", "t_tests", "anova",
-           "categorical", "censored", "ecdf_tests", "variance_tests", "p_adjust"]
+           "categorical", "censored", "ecdf_tests", "variance_tests", "p_adjust", "ratio"]
 # Fixture files whose first column names a kind of row, not a function: kind -> functions.
 KINDS = {
     "categorical.tsv": {
