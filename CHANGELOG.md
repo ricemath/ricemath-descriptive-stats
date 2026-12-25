@@ -21,6 +21,7 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 - Added to Ada: `weighted_mean`, three weighted variances, `skewness`, `kurtosis`, three bin-width rules and two kernel bandwidths. Ada still lacks histograms, kernel density, regression fits, `mann_whitney` and the Fisher odds-ratio functions.
 - Exact numbers of `ecdf_tests` and `censored` are fractions, not rounded decimal text; the gate checks it with `tools/check_exact_numbers.py`.
 - Added to the C library: histograms, density estimates, bin widths, kernel bandwidths, autocorrelation and the Ljung-Box statistic, each for `double` and `float`.
+- Added `anova`: one-way analysis of variance (raw groups or summaries) and the Kruskal-Wallis test (Rust only so far).
 - Added `ecdf_tests`: Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests (Rust only so far).
 - Added `variance_tests`: F test of two variances, Levene, Brown-Forsythe and Bartlett tests (Rust only so far).
 - Added `censored`: Kaplan-Meier estimate, mean and interval, log-rank and Gehan test, and generalized Kendall association for data with limits (Rust only so far).

@@ -1,0 +1,43 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: anova
+module: anova
+status: implemented
+row: STATS-ANOVA-AND-KRUSKAL-WALLIS-RS
+functions: [anova_one_way, anova_one_way_from_summary, kruskal_wallis]
+signatures: |
+  pub fn anova_one_way<T: Float>(groups: &[&[T]]) -> Result<AnovaResult<T>, Error>
+  pub fn anova_one_way_from_summary<T: Float>(n: &[usize], mean: &[T], sd: &[T]) -> Result<AnovaResult<T>, Error>
+  pub fn kruskal_wallis<T: Float>(groups: &[&[T]], scratch: &mut [T], order: &mut [usize]) -> Result<KruskalWallisResult<T>, Error>
+summary: "one-way analysis of variance (raw groups or summaries) and the Kruskal-Wallis rank test of k groups"
+fixture: anova.tsv anova_one_way
+formula: "SSB = sum n_i (m_i - m)^2; SSW = sum (y - m_i)^2 = sum (n_i - 1) s_i^2; F = (SSB / (k - 1)) / (SSW / (N - k)); p = upper F tail. H = (N - 1) sum n_i (Rbar_i - Rbar)^2 / sum (r - Rbar)^2 with mid-ranks (derived for the task text; equals the NIST form divided by 1 - sum (t^3 - t) / (N^3 - N)); p = upper chi-square tail with k - 1 df"
+range_note: "k at least 2, each group at least 1 finite value, N > k (ANOVA); zero within variance with different means: F = infinity, p = 0; all values equal: NoValue; kruskal_wallis: scratch at least 2 N, order at least N"
+citations:
+  - source: "NIST/SEMATECH e-Handbook of Statistical Methods, section 7.4.3.3 The ANOVA table and tests of hypotheses about means, https://www.itl.nist.gov/div898/handbook/prc/section4/prc433.htm"
+    locator: "section 7.4.3.3"
+    read: via
+    via: "work packet of the row STATS-ANOVA-AND-KRUSKAL-WALLIS-RS (read on 2026-12-24)"
+  - source: "NIST/SEMATECH e-Handbook of Statistical Methods, section 7.4.1, https://www.itl.nist.gov/div898/handbook/prc/section4/prc41.htm"
+    locator: "section 7.4.1"
+    read: via
+    via: "work packet of the row STATS-ANOVA-AND-KRUSKAL-WALLIS-RS (read on 2026-12-24)"
+  - source: "The tie form of H with the mean-centred rank sums (derived for the task text; confirmed in exact fractions by tools/oracle/gen_anova.py)"
+    locator: "missing"
+    read: none
+  - source: "eta squared and omega squared: two definitions in common use, not read from a source"
+    locator: "missing"
+    read: none
+  - source: "Identities of the t, F and chi-square tails with the regularized incomplete beta and gamma functions (standard; not read for this row; checked against handbook digits by the generator)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact fractions for the sums, F and H with ties; mpmath at 60 digits for the tails; 40 cases of 2 to 8 groups of 1 to 60 values, with an offset of 1e9 and many ties; tolerance 1e-11 relative (statistics), 1e-9 (p)"
+    test: tests/anova.rs
+  - route: X
+    what: "none: the handbook example of the task text (F = 9.59, p = 0.00325) is checked in tests/anova.rs; scipy was not run in this row"
+    test: tests/anova.rs
+  - route: P
+    what: "the summary form equals the raw form; zero within variance gives F = infinity; no ties gives tie_correction 1; one invalid input for each limited argument"
+    test: tests/anova.rs
+types: [f32, f64]
