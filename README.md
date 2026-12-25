@@ -4603,6 +4603,8 @@ give equal results for equal data in any order. `push_slice_skipping` on each ru
 finite values of a slice, skips the others and returns how many it skipped.
 Python, R, Java and C# have both types over the C library (`RunningHistogram`, `QuantileSketch`; in R `rm_running_histogram` and `rm_quantile_sketch`); one call adds a whole array.
 
+Go (`NewRunningHistogram`, `NewQuantileSketch`) and JavaScript (`RunningHistogram`, `QuantileSketch`) have the running percentiles and histograms too, with the same skip forms and merge. The other languages do not have them yet.
+
 ```rust
 use ricemath_descriptive_stats::streaming::QuantileSketch;
 
