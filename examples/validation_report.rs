@@ -800,6 +800,121 @@ mod more {
         Ok(())
     }
 
+
+    fn error_row<V>(table: &mut Table, name: &str, kind: &str, got: &Result<V, Error>, want: &str) {
+        let label = match got {
+            Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
+            Err(Error::NoValue { .. }) => "NoValue".to_owned(),
+            _ => "unexpected result".to_owned(),
+        };
+        let a = table.entry(format!("{name}.{kind}")).or_default();
+        a.error_rows += 1;
+        a.errors_matched += usize::from(label == want);
+        assert_eq!(label, want, "{name}: error row");
+    }
+
+    /// Rows with the shape `function, data, weights, [p,] error, oracle, scale, k, x`.
+    fn weighted_rows<T: Float>(
+        text: &str,
+        kind: &str,
+        has_p: bool,
+        table: &mut Table,
+    ) -> Fallible<()> {
+        use ricemath_descriptive_stats::{moments, quantile};
+        let eps = T::EPSILON.to_f64();
+        for r in tsv_text(text) {
+            let (mut x, mut w) = (list::<T>(&r[1])?, list::<T>(&r[2])?);
+            let at = usize::from(has_p);
+            let p = if has_p { T::from_f64(num(&r[3])?) } else { T::NAN };
+            let name = r[0].as_str();
+            let got = match name {
+                "weighted_quantile" => quantile::weighted_quantile(&mut x, &mut w, p),
+                "weighted_quantile_sorted" => quantile::weighted_quantile_sorted(&x, &w, p),
+                "weighted_median" => quantile::weighted_median(&mut x, &mut w),
+                "weighted_variance_frequency" => moments::weighted_variance_frequency(&x, &w),
+                "weighted_variance_reliability" => moments::weighted_variance_reliability(&x, &w),
+                _ => continue,
+            };
+            if r[3 + at] != "-" {
+                error_row(table, name, kind, &got, &r[3 + at]);
+                continue;
+            }
+            let (oracle, scale, k) = (num(&r[4 + at])?, num(&r[5 + at])?, num(&r[6 + at])?);
+            entry(table, name, kind).near(
+                got?.to_f64(),
+                oracle,
+                scale,
+                k * eps * scale,
+                eps,
+                &r[1],
+            );
+        }
+        Ok(())
+    }
+
+    fn tsv_text(text: &str) -> Vec<Vec<String>> {
+        text.lines()
+            .filter(|l| !l.starts_with('#'))
+            .map(|l| l.split('\t').map(str::to_owned).collect())
+            .collect()
+    }
+
+    fn t_summary(s: &str) -> Fallible<(f64, f64, usize)> {
+        let p: Vec<&str> = s.split(',').collect();
+        Ok((p[0].parse()?, p[1].parse()?, p[2].parse()?))
+    }
+
+    fn t_check(
+        table: &mut Table,
+        name: &str,
+        got: &ricemath_descriptive_stats::TTestResult<f64>,
+        f: &[String],
+    ) -> Fallible<()> {
+        let v: Vec<f64> = f.iter().map(|s| s.parse()).collect::<Result<_, _>>()?;
+        let eps = f64::EPSILON;
+        let hw = (v[8] - v[7]) / 2.0;
+        let scale = v[5].abs() + hw;
+        let a = entry(table, name, "f64");
+        let t = |want: f64, floor: f64| want.abs().max(floor);
+        a.near(got.statistic, v[0], t(v[0], 1e-3), 1e-12 * t(v[0], 1e-3), eps, name);
+        a.near(got.df, v[1], v[1].abs(), 1e-12 * v[1].abs(), eps, name);
+        a.near(got.p_two_sided, v[2], v[2].abs(), 1e-10 * v[2].abs(), eps, name);
+        a.near(got.p_less, v[3], v[3].abs(), 1e-10 * v[3].abs(), eps, name);
+        a.near(got.p_greater, v[4], v[4].abs(), 1e-10 * v[4].abs(), eps, name);
+        a.near(got.estimate, v[5], scale, 1e-10 * scale, eps, name);
+        a.near(got.standard_error, v[6], v[6].abs(), 1e-10 * v[6].abs(), eps, name);
+        a.near(got.ci_low, v[7], scale, 1e-10 * scale, eps, name);
+        a.near(got.ci_high, v[8], scale, 1e-10 * scale, eps, name);
+        Ok(())
+    }
+
+    fn t_test_rows(data: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::{self as stats, Variances};
+        for r in tsv(&data.join("t_tests.tsv"))? {
+            let (mu0, conf): (f64, f64) = (num(&r[3])?, num(&r[5])?);
+            let v = if r[4] == "welch" { Variances::Welch } else { Variances::Pooled };
+            let rest = &r[6..];
+            let got = match r[0].as_str() {
+                "t_test_one_sample" => stats::t_test_one_sample(&list64(&r[1])?, mu0, conf)?,
+                "t_test_paired" => stats::t_test_paired(&list64(&r[1])?, &list64(&r[2])?, conf)?,
+                "t_test_two_sample" => {
+                    stats::t_test_two_sample(&list64(&r[1])?, &list64(&r[2])?, v, conf)?
+                }
+                "t_test_one_sample_from_summary" => {
+                    let (m, sd, n) = t_summary(&r[1])?;
+                    stats::t_test_one_sample_from_summary(m, sd, n, mu0, conf)?
+                }
+                "t_test_two_sample_from_summary" => {
+                    let ((m1, s1, n1), (m2, s2, n2)) = (t_summary(&r[1])?, t_summary(&r[2])?);
+                    stats::t_test_two_sample_from_summary(m1, s1, n1, m2, s2, n2, v, conf)?
+                }
+                _ => continue,
+            };
+            t_check(table, &r[0], &got, rest)?;
+        }
+        Ok(())
+    }
+
     /// Entries for the functions added after the first release. They follow the old entries,
     /// so no old line of the report moves.
     pub(super) fn extra(fixtures: &Path) -> Fallible<Table> {
@@ -810,6 +925,11 @@ mod more {
         variance_rows(fixtures, &mut table)?;
         t_rows(&data, &mut table)?;
         ad_rows(fixtures, &mut table)?;
+        t_test_rows(&data, &mut table)?;
+        weighted_rows::<f64>(&fs::read_to_string(data.join("weighted_quantile.tsv"))?, "f64", true, &mut table)?;
+        weighted_rows::<f32>(&fs::read_to_string(data.join("weighted_quantile_f32.tsv"))?, "f32", true, &mut table)?;
+        weighted_rows::<f64>(&fs::read_to_string(data.join("weighted_variance.tsv"))?, "f64", false, &mut table)?;
+        weighted_rows::<f32>(&fs::read_to_string(data.join("weighted_variance_f32.tsv"))?, "f32", false, &mut table)?;
         censored_rows(fixtures, &mut table)?;
         autocorr_rows::<f64>(&data, 1e-12, "f64", &mut table)?;
         autocorr_rows::<f32>(&data, 2e-6, "f32", &mut table)?;
