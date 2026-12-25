@@ -76,7 +76,7 @@ This complete formula shows an error because a probability cannot exceed one:
 
 ## Functions
 
-All 79 functions use the namespace `STATS` and double precision only.
+All 82 functions use the namespace `STATS` and double precision only.
 `U` means the unit of the sample data; variance has units U². Probabilities,
 correlations, ranks, proportions, weights and option codes are dimensionless.
 Each range is flattened row by row; paired ranges must have equal cell counts.
@@ -2989,7 +2989,7 @@ The running statistics (`RunningMoments`, `RunningWeighted`, `RunningCovariance`
 ### Checkout version 0.1.2
 
 Build this integration from a checkout. It has no package-registry release.
-All 79 statistics functions are available. They include weighted percentiles,
+All 82 statistics functions are available. They include weighted percentiles,
 corrected weighted variances, correlation tests, odds-ratio bounds, histograms,
 kernel density estimates, autocorrelation, Ljung-Box, regression fits, survival
 and distribution tests.
