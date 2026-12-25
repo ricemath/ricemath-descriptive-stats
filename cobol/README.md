@@ -467,7 +467,7 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 ## Not in this language
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, generalized_kendall, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, ln, ln_gamma, logrank_test, max, min, mul_add, number, sqrt, to_f64, total_cmp
+Not in this language: abs, bartlett, bartlett_from_summary, brown_forsythe, erfc, exp, f_test_variances, floor, from_f64, from_number, generalized_kendall, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, levene, ln, ln_gamma, logrank_test, max, min, mul_add, number, sqrt, to_f64, total_cmp
 
 The reason: the C library does not export these. They are Rust helpers or need a Rust type, so a program in this language cannot call them.
 
