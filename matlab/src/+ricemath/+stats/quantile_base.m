@@ -1,7 +1,8 @@
 classdef quantile_base < handle
     % QUANTILE_BASE Shared state and call of the running histogram and the quantile sketch.
     %
-    % The state is a row of 16 uint64 words and the buffers are kept by the MEX file; the object owns both.
+    % The state is a row of 16 uint64 words and the buffers are kept by the MEX file; the object
+    % owns both.
     % Copyright (c) 2026 Kevin J. Rice
     properties (Access = protected)
         state
@@ -17,8 +18,9 @@ classdef quantile_base < handle
 
         function value = invoke(self, command, other, first)
             % INVOKE Call one command; a C error becomes an error with the id ricemath:stats:<kind>.
-            [new_state, value, err, new_bufs] = ricemath_quantiles_mex(command, self.state, other, ...
-                                                                       self.bufs, double(first(:)).');
+            argument = double(first(:)).';
+            [new_state, value, err, new_bufs] = ricemath_quantiles_mex(command, self.state, ...
+                                                                       other, self.bufs, argument);
             if ~isempty(err)
                 error(['ricemath:stats:' err.kind_name], '%s: %s', err.field, err.reason);
             end
@@ -51,7 +53,8 @@ classdef quantile_base < handle
         function delete(self)
             % DELETE Free the buffers.
             if any(self.bufs)
-                [~, ~, ~, ~] = ricemath_quantiles_mex('release', self.state, zeros(1, 16, 'uint64'), self.bufs, []);
+                none = zeros(1, 16, 'uint64');
+                [~, ~, ~, ~] = ricemath_quantiles_mex('release', self.state, none, self.bufs, []);
                 self.bufs = zeros(1, 4, 'uint64');
             end
         end

@@ -1,5 +1,6 @@
 function test_running_quantiles()
-    % TEST_RUNNING_QUANTILES Running histogram and quantile sketch: oracle rows, merge, skip forms, errors.
+    % TEST_RUNNING_QUANTILES Running histogram and quantile sketch: oracle rows, merge, skip
+    % forms, errors.
     %
     % Copyright (c) 2026 Kevin J. Rice
 end
@@ -62,7 +63,8 @@ end
 %! assert(sl.quantile(0.5), sw.quantile(0.5));
 
 %!test
-%! % Given an array with missing values, when the skip forms run, then the result equals the clean array.
+%! % Given an array with missing values, when the skip forms run, then the result equals the
+%! % clean array.
 %! x = quantile_data(500);
 %! dirty = [x; NaN; Inf; NaN];
 %! edges = -400:10:600;
@@ -76,7 +78,8 @@ end
 %! assert(s.quantile(0.9), t.quantile(0.9));
 
 %!test
-%! % Given an empty array and invalid arguments, when they are passed, then the result agrees with the C interface.
+%! % Given an empty array and invalid arguments, when they are passed, then the result agrees
+%! % with the C interface.
 %! h = ricemath.stats.running_histogram(0:1:3);
 %! h.push_array([]);
 %! assert(h.counts(), [0 0 0]);
