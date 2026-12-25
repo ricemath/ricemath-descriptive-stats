@@ -180,6 +180,9 @@ suffix as its Python function.
 | `kaplan_meier_mean` / `kaplan_meier_mean_f32` | `rm_stats_kaplan_meier_mean` / `rm_stats_kaplan_meier_mean_f32` | `KaplanMeierMean` |
 | `kaplan_meier_interval` / `kaplan_meier_interval_f32` | `rm_stats_kaplan_meier_interval` / `rm_stats_kaplan_meier_interval_f32` | `Interval` |
 | `logrank_test` / `logrank_test_f32` | `rm_stats_logrank_test` / `rm_stats_logrank_test_f32` | `LogrankResult` |
+| `ratio_of_means` / `ratio_of_means_f32` | `rm_stats_ratio_of_means` / `rm_stats_ratio_of_means_f32` | `RatioResult` |
+| `ratio_of_means_from_summary` / `ratio_of_means_from_summary_f32` | `rm_stats_ratio_of_means_from_summary` / `rm_stats_ratio_of_means_from_summary_f32` | `RatioResult` |
+| `ratio_of_means_paired` / `ratio_of_means_paired_f32` | `rm_stats_ratio_of_means_paired` / `rm_stats_ratio_of_means_paired_f32` | `RatioResult` |
 | `generalized_kendall` / `generalized_kendall_f32` | `rm_stats_generalized_kendall` / `rm_stats_generalized_kendall_f32` | `CensoredKendall` |
 | `bin_width_sturges` / `bin_width_sturges_f32` | `rm_stats_bin_width_sturges` / `rm_stats_bin_width_sturges_f32` | `float` |
 | `bin_width_scott` / `bin_width_scott_f32` | `rm_stats_bin_width_scott` / `rm_stats_bin_width_scott_f32` | `float` |

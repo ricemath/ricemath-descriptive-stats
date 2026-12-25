@@ -250,6 +250,9 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`sn`](#sn) | `rm_stats_sn` | `rm_stats_sn_f32` |
 | [`qn`](#qn) | `rm_stats_qn` | `rm_stats_qn_f32` |
 | [`wilcoxon`](#wilcoxon) | `rm_stats_wilcoxon` | `rm_stats_wilcoxon_f32` |
+| [`ratio_of_means`](#ratio_of_means) | `rm_stats_ratio_of_means` | `rm_stats_ratio_of_means_f32` |
+| [`ratio_of_means_from_summary`](#ratio_of_means_from_summary) | `rm_stats_ratio_of_means_from_summary` | `rm_stats_ratio_of_means_from_summary_f32` |
+| [`ratio_of_means_paired`](#ratio_of_means_paired) | `rm_stats_ratio_of_means_paired` | `rm_stats_ratio_of_means_paired_f32` |
 
 ### `sort_values`
 
@@ -1770,6 +1773,137 @@ The three helper functions have no `detail` parameter:
 | `rm_stats_error_kind` | `int32_t code` | `int32_t`: the low 8 bits, the kind |
 | `rm_stats_error_kind_name` | `int32_t code` | `const char *`: the kind name. Do not modify or free it. |
 | `rm_stats_version` | `void` | `const char *`: the package version. Do not modify or free it. |
+
+### `ratio_of_means`
+
+- **In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
+
+- **Call:** `int32_t rm_stats_ratio_of_means(const double *x, size_t x_len, const double *y, size_t y_len, int32_t variances, double confidence, RmStatsRatio *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_ratio_of_means_f32`. It uses `float` for data, scalars and numeric results, and the `F32` result struct `RmStatsRatioF32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `const double *` | U | The first group; its mean is the numerator. | Not null. At least 2 finite values. The caller owns it. |
+  | `x_len` | `size_t` | count | The number of values in `x`. | At least 2. |
+  | `y` | `const double *` | U | The second group; its mean is below the line. | Not null. At least 2 finite values. The caller owns it. |
+  | `y_len` | `size_t` | count | The number of values in `y`. | At least 2. |
+  | `variances` | `int32_t` | none | 0 for pooled variance, 1 for Welch. | 0 or 1 |
+  | `confidence` | `double` | none | The level of the limits. | finite, above 0 and below 1 |
+  | `out` | `RmStatsRatio *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. Fields of `RmStatsRatio`: `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` (all `double`, no unit) and `kind` (`int32_t`): `RM_STATS_RATIO_BOUNDED` (0, `lower` and `upper` are the limits), `RM_STATS_RATIO_OUTSIDE` (1, the half-lines `r <= up_to` and `r >= from`), `RM_STATS_RATIO_AT_MOST` (2, `upper` only), `RM_STATS_RATIO_AT_LEAST` (3, `lower` only) or `RM_STATS_RATIO_UNLIMITED` (4, no limit). A limit that does not exist is NaN, and `kind` says which limits exist.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A sample is too short or has a value that is not finite, the samples of the paired form differ in length, `confidence` is not above 0 and below 1, or the mean of the second group is 0 (kind 2). A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+    const double treated[] = {12.1, 13.4, 11.8, 12.9, 13.1, 12.5};
+    const double control[] = {6.1, 5.8, 6.4, 6.0, 5.7, 6.2};
+    RmStatsRatio out;
+  RmStatsErrorDetail detail = {0};
+    int32_t code = rm_stats_ratio_of_means(treated, 6, control, 6, 0, 0.95, &out, &detail);
+    if (code == RM_STATS_OK) {
+        printf("%.15g %d %.15g %.15g\n", out.ratio, (int)out.kind, out.lower, out.upper);
+    }
+  ```
+
+  The program prints:
+
+  ```text
+  2.0939226519337 0 1.93938425569605 2.26957307211262
+  ```
+
+- **Method:** Fieller's method: the limits are the ratios r for which the t test of mean(x) - r mean(y) = 0 is not refused.
+
+### `ratio_of_means_from_summary`
+
+- **In plain words:** Give honest limits for the ratio of two means when you have only each group's mean, standard deviation and count. Use it when the raw values are not at hand.
+
+- **Call:** `int32_t rm_stats_ratio_of_means_from_summary(double mean1, double sd1, size_t n1, double mean2, double sd2, size_t n2, int32_t variances, double confidence, RmStatsRatio *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_ratio_of_means_from_summary_f32`. It uses `float` for data, scalars and numeric results, and the `F32` result struct `RmStatsRatioF32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `mean1` | `double` | U | Mean of the first group. | finite |
+  | `sd1` | `double` | U | Standard deviation of the first group. | finite, not negative |
+  | `n1` | `size_t` | count | Count of the first group. | at least 2 |
+  | `mean2` | `double` | U | Mean of the second group. | finite |
+  | `sd2` | `double` | U | Standard deviation of the second group. | finite, not negative |
+  | `n2` | `size_t` | count | Count of the second group. | at least 2 |
+  | `variances` | `int32_t` | none | 0 for pooled variance, 1 for Welch. | 0 or 1 |
+  | `confidence` | `double` | none | The level of the limits. | finite, above 0 and below 1 |
+  | `out` | `RmStatsRatio *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. Fields of `RmStatsRatio`: `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` (all `double`, no unit) and `kind` (`int32_t`): `RM_STATS_RATIO_BOUNDED` (0, `lower` and `upper` are the limits), `RM_STATS_RATIO_OUTSIDE` (1, the half-lines `r <= up_to` and `r >= from`), `RM_STATS_RATIO_AT_MOST` (2, `upper` only), `RM_STATS_RATIO_AT_LEAST` (3, `lower` only) or `RM_STATS_RATIO_UNLIMITED` (4, no limit). A limit that does not exist is NaN, and `kind` says which limits exist.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A sample is too short or has a value that is not finite, the samples of the paired form differ in length, `confidence` is not above 0 and below 1, or the mean of the second group is 0 (kind 2). A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+    RmStatsRatio out;
+  RmStatsErrorDetail detail = {0};
+    int32_t code = rm_stats_ratio_of_means_from_summary(12.5, 0.7, 5, 6.0, 0.3, 5, 1, 0.95, &out, &detail);
+    if (code == RM_STATS_OK) {
+        printf("%.15g %d %.15g %.15g\n", out.ratio, (int)out.kind, out.lower, out.upper);
+    }
+  ```
+
+  The program prints:
+
+  ```text
+  2.08333333333333 0 1.92694705308208 2.25087712243793
+  ```
+
+- **Method:** Fieller's method: the limits are the ratios r for which the t test of mean(x) - r mean(y) = 0 is not refused.
+
+### `ratio_of_means_paired`
+
+- **In plain words:** Give honest limits for the ratio of the means of paired values, for example before and after on the same subjects. Use it when each value of the first sample pairs with one value of the second.
+
+- **Call:** `int32_t rm_stats_ratio_of_means_paired(const double *x, size_t x_len, const double *y, size_t y_len, double confidence, RmStatsRatio *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_ratio_of_means_paired_f32`. It uses `float` for data, scalars and numeric results, and the `F32` result struct `RmStatsRatioF32`.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `const double *` | U | The first value of each pair; its mean is the numerator. | Not null. At least 2 finite values. The caller owns it. |
+  | `x_len` | `size_t` | count | The number of values in `x`. | At least 2. |
+  | `y` | `const double *` | U | The second value of each pair; its mean is below the line. | Not null. At least 2 finite values. The caller owns it. |
+  | `y_len` | `size_t` | count | The number of values in `y`. | Equal to `x_len`. |
+  | `confidence` | `double` | none | The level of the limits. | finite, above 0 and below 1 |
+  | `out` | `RmStatsRatio *` | see Result | Receives the result. | Not null. The caller owns it. The function writes it only on success. |
+  | `detail` | `RmStatsErrorDetail *` | none | Receives the error detail. | May be null. The caller owns it. |
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success. On success, `out` holds the result. Fields of `RmStatsRatio`: `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` (all `double`, no unit) and `kind` (`int32_t`): `RM_STATS_RATIO_BOUNDED` (0, `lower` and `upper` are the limits), `RM_STATS_RATIO_OUTSIDE` (1, the half-lines `r <= up_to` and `r >= from`), `RM_STATS_RATIO_AT_MOST` (2, `upper` only), `RM_STATS_RATIO_AT_LEAST` (3, `lower` only) or `RM_STATS_RATIO_UNLIMITED` (4, no limit). A limit that does not exist is NaN, and `kind` says which limits exist.
+
+- **Errors:** The code is not zero when the call fails. Its low 8 bits are the kind: 1 `RM_STATS_INVALID_INPUT`, 2 `RM_STATS_NO_VALUE` or 3 `RM_STATS_NULL_POINTER`. Cause: A sample is too short or has a value that is not finite, the samples of the paired form differ in length, `confidence` is not above 0 and below 1, or the mean of the second group is 0 (kind 2). A null required pointer gives kind 3. To correct it, read `detail.field` and `detail.reason`, then change that argument.
+
+- **Example:**
+
+  ```c
+    const double treated[] = {12.1, 13.4, 11.8, 12.9, 13.1, 12.5};
+    const double control[] = {6.1, 5.8, 6.4, 6.0, 5.7, 6.2};
+    RmStatsRatio out;
+  RmStatsErrorDetail detail = {0};
+    int32_t code = rm_stats_ratio_of_means_paired(treated, 6, control, 6, 0.95, &out, &detail);
+    if (code == RM_STATS_OK) {
+        printf("%.15g %d %.15g %.15g\n", out.ratio, (int)out.kind, out.lower, out.upper);
+    }
+  ```
+
+  The program prints:
+
+  ```text
+  2.0939226519337 0 1.90689906133099 2.29797955567928
+  ```
+
+- **Method:** Fieller's method: the limits are the ratios r for which the t test of mean(x) - r mean(y) = 0 is not refused.
 
 ## Errors
 
