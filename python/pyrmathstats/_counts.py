@@ -168,6 +168,7 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
         return out.value
 
     def mcnemar(b: int, c: int, *, exact: bool = False) -> object:
+        _counts([b, c])
         struct, pointer = _result(("statistic", "p_value"), scalar)
         out = struct()
         _call(
