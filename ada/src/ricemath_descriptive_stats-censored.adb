@@ -40,6 +40,9 @@ is
    end record;
 
    function Make (X : Vector; XD : Flags; Y : Vector; YD : Flags) return Pool
+;
+
+   function Make (X : Vector; XD : Flags; Y : Vector; YD : Flags) return Pool
    is
       P : Pool (X'Length + Y'Length);
    begin
@@ -58,6 +61,8 @@ is
 
    --  Write the pooled positions 1 .. Total in ascending order of value,
    --  then position, into Order (from its first slot).
+   procedure Sort_Pool (P : Pool; Order : in out Order_Array);
+
    procedure Sort_Pool (P : Pool; Order : in out Order_Array) is
       F : constant Positive := Order'First;
       function Before (A, B : Natural) return Boolean
@@ -75,6 +80,13 @@ is
       end loop;
       Sort (Order (F .. F + P.Total - 1));
    end Sort_Pool;
+
+   procedure Walk
+     (P     : Pool;
+      Order : Order_Array;
+      Left  : Boolean;
+      Visit : not null access procedure (St : Step))
+;
 
    procedure Walk
      (P     : Pool;
@@ -130,6 +142,8 @@ is
    function Greenwood (N, D : Natural) return Real
    is (if N = D then 0.0 else Cnt (D) / (Cnt (N) * Cnt (N - D)));
 
+   function Single_Check (Values : Vector; Detected : Flags) return Error;
+
    function Single_Check (Values : Vector; Detected : Flags) return Error is
       E : constant Error := Check_Named ("values", Values, 1);
    begin
@@ -159,10 +173,14 @@ is
       S       : Real := 1.0;
       G       : Real := 0.0;
       K       : Natural := 0;
+      procedure Count (Unused : Step);
+
       procedure Count (Unused : Step) is
       begin
          R := R + 1;
       end Count;
+      procedure Fill (St : Step);
+
       procedure Fill (St : Step) is
       begin
          if Is_Left then
@@ -218,6 +236,8 @@ is
             Below_First_Variance => (if Is_Left then S * S * G else 0.0));
       end;
    end Kaplan_Meier;
+
+   function Check_Steps (Values, Cdf : Vector; Below : Real) return Error;
 
    function Check_Steps (Values, Cdf : Vector; Below : Real) return Error is
       E : Error := Check_Named ("steps_values", Values, 1);
@@ -304,11 +324,26 @@ is
       First    : out Real;
       Last_S   : out Real;
       Found    : out Boolean)
+;
+
+   procedure Terms
+     (P        : Pool;
+      Order    : Order_Array;
+      Left     : Boolean;
+      Top      : Real;
+      Pass_Two : Boolean;
+      Total    : Real;
+      Acc      : in out Sum;
+      First    : out Real;
+      Last_S   : out Real;
+      Found    : out Boolean)
    is
       S          : Real := 1.0;
       Part       : Real := 0.0;
       Pending    : Boolean := False;
       PY, PS, PH : Real := 0.0;
+      procedure Emit (Sv, Width, H : Real);
+
       procedure Emit (Sv, Width, H : Real) is
          A : constant Real := Total - Part;
       begin
@@ -319,6 +354,8 @@ is
             Add (Acc, Sv * Width);
          end if;
       end Emit;
+      procedure Visit (St : Step);
+
       procedure Visit (St : Step) is
       begin
          S := S * (1.0 - Cnt (St.D1) / Cnt (St.N1));
@@ -411,6 +448,8 @@ is
    end Kaplan_Meier_Mean;
 
    --  Upper normal point z with P(Z > z) = Q, by bisection in Long_Float.
+   function Normal_Upper_Point (Q : Long_Float) return Long_Float;
+
    function Normal_Upper_Point (Q : Long_Float) return Long_Float is
       Lo  : Long_Float := 0.0;
       Hi  : Long_Float := 40.0;
@@ -482,6 +521,8 @@ is
       E               : Error := Check_Named ("x", X, 1);
       Score, Variance : Sum;
       Any             : Boolean := False;
+      procedure Visit (St : Step);
+
       procedure Visit (St : Step) is
          N1 : constant Real := Cnt (St.N1);
          N2 : constant Real := Cnt (St.N2);
@@ -553,6 +594,10 @@ is
       Alt                    : Alternative) return Kendall_Result
    is
       E                                : Error := Check_Named ("x", X, 3);
+      function Certain
+        (V : Vector; D : Flags; Left : Boolean; I, J : Natural) return Real
+;
+
       function Certain
         (V : Vector; D : Flags; Left : Boolean; I, J : Natural) return Real
       is

@@ -111,6 +111,11 @@ is
    function Equation
      (H : Margins; Theta, A, Low, High : Long_Float; Kind : Tail_Kind)
       return Long_Float
+;
+
+   function Equation
+     (H : Margins; Theta, A, Low, High : Long_Float; Kind : Tail_Kind)
+      return Long_Float
    is
       Left      : Long_Float := Low;
       Right     : Long_Float := High;
@@ -121,6 +126,8 @@ is
       T, Weight : Long_Float;
       Minimum   : constant Long_Float :=
         Long_Float'Scaling (1.0, Long_Float'Machine_Emin - 1);
+      procedure Add (Position, W : Long_Float);
+
       procedure Add (Position, W : Long_Float) is
          V : constant Long_Float :=
            (case Kind is
@@ -158,6 +165,13 @@ is
       end loop;
       return LSums.Value (Selected) / LSums.Value (Total);
    end Equation;
+
+   function Solve
+     (H            : Margins;
+      A, Low, High : Long_Float;
+      Kind         : Tail_Kind;
+      Target       : Long_Float) return Long_Float
+;
 
    function Solve
      (H            : Margins;
