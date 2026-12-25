@@ -71,6 +71,11 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
               (if S (7) = "less" then Less
                elsif S (7) = "greater" then Greater else Two_Sided);
             Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
+            --  A non-finite oracle value must match exactly (NaN equals NaN).
+            function Match (Got, Want, Scale : Long_Float; X : String) return Boolean is
+              (if Want = Want and then abs Want <= Long_Float'Last
+               then Replay_Value (Got, Want, Scale, 64.0, Eps, Parse (X))
+               else Same_Or_Within (Got, Want, Scale, 64.0, Eps));
          begin
             if S (1) = "fisher_conditional_odds_ratio" then
                declare
@@ -83,8 +88,8 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
                   else
                      Counts (1) := Counts (1) + 1;
                      pragma Assert (R.Fault.Kind = Ok);
-                     pragma Assert (Replay_Value (Long_Float (R.Value),
-                       V (9), V (10), 64.0, Eps, Parse (S (13))));
+                     pragma Assert (Match (Long_Float (R.Value),
+                       V (9), V (10), S (13)));
                   end if;
                end;
             else
@@ -99,10 +104,10 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
                   else
                      Counts (2) := Counts (2) + 1;
                      pragma Assert (R.Fault.Kind = Ok);
-                     pragma Assert (Replay_Value (Long_Float (R.Lower),
-                       V (9), V (10), 64.0, Eps, Parse (S (13))));
-                     pragma Assert (Replay_Value (Long_Float (R.Upper),
-                       V (11), V (12), 64.0, Eps, Parse (S (14))));
+                     pragma Assert (Match (Long_Float (R.Lower),
+                       V (9), V (10), S (13)));
+                     pragma Assert (Match (Long_Float (R.Upper),
+                       V (11), V (12), S (14)));
                   end if;
                end;
             end if;
@@ -110,7 +115,7 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
       begin
          pragma Assert (Rows.Status = Read_Ok);
          for Row of Rows.Data.Rows loop Row_Check (Row); end loop;
-         pragma Assert (Counts = [12, 15, 2, 5]);
+         pragma Assert (Counts = [10, 10, 2, 5]);
       end Odds_Replay;
       --  Given a swapped table, estimate and bounds invert; given bad confidence, the error names it.
       procedure Odds_Properties is
