@@ -1005,6 +1005,52 @@ mod more {
         Ok(())
     }
 
+
+    fn correlation_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::correlation as c;
+        let eps = T::EPSILON.to_f64();
+        for r in tsv_text(text) {
+            let (x, y) = (list::<T>(&r[2])?, list::<T>(&r[3])?);
+            let alt = match r[1].as_str() {
+                "less" => Less,
+                "greater" => Greater,
+                _ => TwoSided,
+            };
+            let name = r[0].as_str();
+            let got = match name {
+                "pearson_test" => c::pearson_test(&x, &y, alt),
+                "spearman_test" => c::spearman_test(&x, &y, alt, &mut vec![T::ZERO; r[4].parse()?]),
+                _ => continue,
+            };
+            if r[5] != "-" {
+                error_row(table, name, kind, &got, &r[5]);
+                continue;
+            }
+            let got = got?;
+            let (scale, k) = (num(&r[8])?, num(&r[9])?);
+            let a = entry(table, name, kind);
+            a.near(got.p_value.to_f64(), T::from_f64(num(&r[7])?).to_f64(), scale, k * eps * scale, eps, name);
+            a.near(got.statistic.to_f64(), num(&r[6])?, 1.0, 64.0 * eps, eps, name);
+        }
+        Ok(())
+    }
+
+    fn kendall_merge_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> {
+        let eps = T::EPSILON.to_f64();
+        for r in tsv_text(text) {
+            let (x, y) = (list::<T>(&r[1])?, list::<T>(&r[2])?);
+            let mut scratch = vec![T::NAN; r[3].parse()?];
+            let got = ricemath_descriptive_stats::correlation::kendall_tau_b_merge(&x, &y, &mut scratch);
+            if r[4] != "-" {
+                error_row(table, &r[0], kind, &got, &r[4]);
+                continue;
+            }
+            let (oracle, scale, k) = (num(&r[5])?, num(&r[6])?, num(&r[7])?);
+            entry(table, &r[0], kind).near(got?.to_f64(), oracle, scale, k * eps * scale, eps, &r[1]);
+        }
+        Ok(())
+    }
+
     /// Entries for the functions added after the first release. They follow the old entries,
     /// so no old line of the report moves.
     pub(super) fn extra(fixtures: &Path) -> Fallible<Table> {
@@ -1015,9 +1061,13 @@ mod more {
         variance_rows(fixtures, &mut table)?;
         t_rows(&data, &mut table)?;
         ad_rows(fixtures, &mut table)?;
-        let regression = fs::read_to_string(data.join("regression.tsv"))?;
-        regression_rows::<f64>(&regression, "f64", &mut table)?;
-        regression_rows::<f32>(&regression, "f32", &mut table)?;
+        let rd = |name: &str| fs::read_to_string(data.join(name));
+        correlation_rows::<f64>(&rd("correlation_tests.tsv")?, "f64", &mut table)?;
+        correlation_rows::<f32>(&rd("correlation_tests_f32.tsv")?, "f32", &mut table)?;
+        kendall_merge_rows::<f64>(&rd("kendall_merge.tsv")?, "f64", &mut table)?;
+        kendall_merge_rows::<f32>(&rd("kendall_merge_f32.tsv")?, "f32", &mut table)?;
+        regression_rows::<f64>(&rd("regression.tsv")?, "f64", &mut table)?;
+        regression_rows::<f32>(&rd("regression.tsv")?, "f32", &mut table)?;
         t_test_rows(&data, &mut table)?;
         weighted_rows::<f64>(&fs::read_to_string(data.join("weighted_quantile.tsv"))?, "f64", true, &mut table)?;
         weighted_rows::<f32>(&fs::read_to_string(data.join("weighted_quantile_f32.tsv"))?, "f32", true, &mut table)?;
