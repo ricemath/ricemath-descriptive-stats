@@ -1377,7 +1377,7 @@ printf "%.6g\n", $result;
 
 **Method:** Sort paired values and count reversed pairs with merge sorting.
 
-Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary
+Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar
 
 ### `autocovariance_biased`
 
@@ -2266,34 +2266,3 @@ files in the checkout. No CPAN upload is part of these checks.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Count tests and p-value adjustments
-
-These functions take counts and p-values. Each has a plain form and an `_f32` form. The plain call comes first.
-
-- `chi_square_gof` and `chi_square_gof_f32`: Chi-square goodness of fit of counts to expected counts. Call: `chi_square_gof($observed, $expected, $estimated_parameters)`.
-- `chi_square_gof_uniform` and `chi_square_gof_uniform_f32`: Chi-square goodness of fit of counts to equal expected counts. Call: `chi_square_gof_uniform($observed)`.
-- `chi_square_independence` and `chi_square_independence_f32`: Chi-square test of independence of a table, with an optional Yates correction. Call: `chi_square_independence($table, $yates)`.
-- `g_test_gof` and `g_test_gof_f32`: G test of goodness of fit of counts to expected counts. Call: `g_test_gof($observed, $expected, $estimated_parameters)`.
-- `g_test_independence` and `g_test_independence_f32`: G test of independence of a table. Call: `g_test_independence($table)`.
-- `expected_counts` and `expected_counts_f32`: Expected counts of a table. Call: `expected_counts($table)`.
-- `cramers_v` and `cramers_v_f32`: Cramer's V of a table, unitless. Call: `cramers_v($table)`.
-- `phi_coefficient` and `phi_coefficient_f32`: Phi coefficient of a 2 by 2 table given as four counts, unitless. Call: `phi_coefficient($a, $b, $c, $d)`.
-- `mcnemar` and `mcnemar_f32`: McNemar test of the discordant counts of paired data. Call: `mcnemar($b, $c, $exact)`.
-- `p_adjust` and `p_adjust_f32`: Adjusted p-values for many tests. Call: `p_adjust($p, $method)`.
-- `reject` and `reject_f32`: Which tests are rejected at level alpha after the adjustment. Call: `reject($p, $alpha, $method)`.
-
-A table is an array reference of rows. The module flattens it for the C library, with its row and column counts.
-`p_adjust` and `reject` take the method as a name: `bonferroni`, `sidak`, `holm`, `holm-sidak`, `hochberg`, `bh`, `by`. Capitals work (`BH`, `BY`).
-A broken input rule throws `Math::RiceMath::Stats::Error::InvalidInput`. An unknown method name croaks.
-
-```perl
-use Math::RiceMath::Stats qw(p_adjust);
-print join( ' ', @{ p_adjust( [ 0.01, 0.04, 0.03, 0.005 ], 'holm' ) } ), "\n";
-```
-
-Output:
-
-```text
-0.03 0.06 0.06 0.02
-```
