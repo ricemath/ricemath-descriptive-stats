@@ -2,8 +2,9 @@
 
 ## Unreleased
 
+- Fortran and MATLAB: running histogram and quantile sketch over the C library (`rm_histogram_*` and `rm_sketch_*` with `_f32` twins in Fortran; `ricemath.stats.running_histogram` and `ricemath.stats.quantile_sketch`, double precision, in MATLAB), with merge, the skip form `push_array_skipping` and one call for a whole array.
 - R, Java and C#: running histogram and quantile sketch over the C library (`rm_running_histogram`, `rm_quantile_sketch` in R; `RunningHistogram`, `QuantileSketch` and `F32` twins in Java and C#), with merge, the skip form `push_array_skipping` and one call for a whole array.
-- C library and Python (ctypes): running histogram and quantile sketch (`rm_stats_running_histogram_*`, `rm_stats_running_sketch_*`, with `_f32` twins and skip forms; `RunningHistogram` and `QuantileSketch` in Python). One call adds a whole array. The compiled Python form, R, Java, C#, Fortran and MATLAB do not have them yet.
+- C library and Python (ctypes): running histogram and quantile sketch (`rm_stats_running_histogram_*`, `rm_stats_running_sketch_*`, with `_f32` twins and skip forms; `RunningHistogram` and `QuantileSketch` in Python). One call adds a whole array. The compiled Python form does not have them yet.
 - Added `ratio`: `ratio_of_means`, `ratio_of_means_from_summary` and `ratio_of_means_paired` give honest limits for the ratio of two sample means (Fieller's method). The result says if the limits are an interval, two half-lines, one half-line or no limit at all (Rust only so far). See the [guide](docs/guide/ratio-of-means.md).
 - Go and Ada: `RatioOfMeans`, `RatioOfMeansFromSummary`, `RatioOfMeansPaired` (Go) and `Ratio_Of_Means`, `Ratio_Of_Means_From_Summary`, `Ratio_Of_Means_Paired` (Ada). A limit that does not exist is NaN in Go and has no component in Ada; the kind names the shape. Both replay `tests/data/ratio.tsv`.
 - Added to Ada: `Weighted_Quantile`, `Weighted_Quantile_Sorted`, `Weighted_Median`, `Histogram_Counts`, `Histogram_Density`, `Histogram_Equal_Counts`, `Histogram_Equal_Density`, `Histogram_Weighted`, `Histogram_Weighted_Density`, `Kde_Gaussian` and `Kde_Gaussian_Cdf`, each with a replay test.

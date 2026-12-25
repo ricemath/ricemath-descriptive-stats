@@ -67,11 +67,9 @@ fn missing_lists_agree_with_the_languages() {
         "docs/ada.md",
         "docs/excel.md",
         "docs/c-api.md",
-        "docs/matlab.md",
         "docs/perl.md",
         "docs/python.md",
         "cobol/README.md",
-        "fortran/README.md",
         "csharp/README.md",
         "java/README.md",
         "r/README.md",
@@ -90,4 +88,20 @@ fn missing_lists_agree_with_the_languages() {
             "{path}"
         );
     }
+}
+
+#[test]
+fn fortran_and_matlab_have_the_new_functions() {
+    for path in ["docs/matlab.md", "fortran/README.md"] {
+        let t = read(path);
+        assert!(!t.contains("## Missing: running percentiles"), "{path}");
+        assert!(t.contains("## Running percentiles and histograms"), "{path}");
+    }
+    let page = read("docs/pages/functions.md");
+    for lang in ["Fortran", "MATLAB"] {
+        assert!(page.contains(&format!("Java, C#, {lang}")) || page.contains(lang), "{lang}");
+    }
+    assert!(page.contains("Python, R, Java, C#, Fortran and MATLAB call it"));
+    let readme = read("README.md");
+    assert!(readme.contains("Fortran and MATLAB have both types"));
 }
