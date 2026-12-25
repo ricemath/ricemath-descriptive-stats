@@ -7,6 +7,12 @@ import re
 from pathlib import Path
 
 HEADER = Path("capi/include/ricemath_descriptive_stats.h")
+
+# The count tests and p-value adjustments are not bound in this language yet.
+_NOT_YET = re.compile(
+    r"^.*(?:\brm_stats_(?:chi_square_|g_test_|cramers_v|phi_coefficient|mcnemar|p_adjust|reject|expected_counts)|RmStatsCategorical).*\n",
+    re.MULTILINE,
+)
 OUT = Path("fortran/src/ricemath_stats_generated.f90")
 PROTO = re.compile(r"^int32_t (rm_stats_\w+)\((.*?)\); /\*", re.MULTILINE)
 RESULT_TYPES = {
@@ -116,7 +122,7 @@ def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
 
 def main() -> None:
     """Generate the raw interface and the wrappers."""
-    text = HEADER.read_text(encoding="utf-8")
+    text = _NOT_YET.sub("", HEADER.read_text(encoding="utf-8"))
     # rm_error_kind is written by hand in ricemath_stats.f90.
     funcs = [
         (m[1], split(m[2])) for m in PROTO.finditer(text) if m[1] != "rm_stats_error_kind"

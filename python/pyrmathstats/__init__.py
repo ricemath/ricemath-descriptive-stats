@@ -28,8 +28,12 @@ if _native_pyo3 is not None:
     except OSError:  # the C library is absent: only the native functions exist
         pass
     else:
+        from . import _counts
+
         _missing = {n: f for n, f in _extra.ANALYSIS.items() if n not in globals()}
-        globals().update(_missing, **_extra.RECORDS, __all__=[*_names, *_missing])
+        _missing |= {n: f for n, f in _counts.COUNTS.items() if n not in globals()}
+        globals().update(_missing, **_extra.RECORDS, **_counts.RECORDS)
+        globals().update(__all__=[*_names, *_missing])
 else:
     from . import _errors, _functions, _native
 
@@ -38,12 +42,15 @@ else:
             {n: v for n, v in vars(_module).items() if n.endswith("Error") or n in _types}
         )
     from . import _analysis as _extra
+    from . import _counts
 
     globals().update(
         _functions.FUNCTIONS,
         **_extra.ANALYSIS,
+        **_counts.COUNTS,
         **_extra.RECORDS,
-        __all__=[*_functions.__all__, *_extra.ANALYSIS],
+        **_counts.RECORDS,
+        __all__=[*_functions.__all__, *_extra.ANALYSIS, *_counts.COUNTS],
     )
     __version__ = _native.LIB.rm_stats_version().decode()
 

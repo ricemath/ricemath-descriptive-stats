@@ -13,6 +13,7 @@ BASE = {
     "f64": "double",
     "f32": "float",
     "i32": "int32_t",
+    "u8": "uint8_t",
     "u32": "uint32_t",
     "u64": "uint64_t",
     "usize": "size_t",

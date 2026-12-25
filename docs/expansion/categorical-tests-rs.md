@@ -66,3 +66,7 @@ transpose symmetry, McNemar exact `(0, n)` gives `2^(1 - n)`, G and chi-square w
   does not list `categorical`, so no `rustOnlyForNow` entry was needed.
 - No Student t, F or other tail function is public: the task asks only for the chi-square and
   binomial tails, which are crate-private.
+
+## Language bindings (note of the C-bindings task)
+
+These functions, and `p_adjust` and `reject` of `p-value-adjustments-rs.md`, are now in the C library (`capi/`, `double` and `float`) and in Python (ctypes, `python/pyrmathstats/_counts.py`). Every other language folder lists them under "Not in this language": their generators bind no table or flag argument yet, and a wrong binding is worse than none. A later task binds them one language at a time.

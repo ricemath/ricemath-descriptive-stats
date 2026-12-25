@@ -33,6 +33,20 @@ module ricemath_stats_types
     real(c_float) :: p_value = 0
   end type rm_test_result_f32
 
+  type, bind(c) :: rm_categorical
+    real(c_double) :: statistic = 0
+    real(c_double) :: df = 0
+    real(c_double) :: p_value = 0
+    real(c_double) :: min_expected = 0
+  end type rm_categorical
+
+  type, bind(c) :: rm_categorical_f32
+    real(c_float) :: statistic = 0
+    real(c_float) :: df = 0
+    real(c_float) :: p_value = 0
+    real(c_float) :: min_expected = 0
+  end type rm_categorical_f32
+
   type, bind(c) :: rm_interval
     real(c_double) :: lower = 0
     real(c_double) :: upper = 0
