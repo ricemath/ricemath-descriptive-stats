@@ -13,9 +13,7 @@ def rows(name: str, kind: str) -> list[list[str]]:
     """Return the tab-separated rows of one kind, without comment lines."""
     lines = (FIXTURES / name).read_text().splitlines()
     return [
-        r
-        for r in (line.split("\t") for line in lines if not line.startswith("#"))
-        if r[0] == kind
+        r for r in (line.split("\t") for line in lines if not line.startswith("#")) if r[0] == kind
     ]
 
 
@@ -77,9 +75,7 @@ def test_expected_counts_uniform_and_f32() -> None:
     """Given a small table, when run in both precisions, then the values agree."""
     assert stats.expected_counts([[10, 20], [30, 40]]) == [[12.0, 18.0], [28.0, 42.0]]
     assert stats.chi_square_gof_uniform([10, 20, 30]).statistic == pytest.approx(10.0)
-    assert stats.chi_square_gof_uniform_f32([10, 20, 30]).statistic == pytest.approx(
-        10.0, abs=1e-5
-    )
+    assert stats.chi_square_gof_uniform_f32([10, 20, 30]).statistic == pytest.approx(10.0, abs=1e-5)
 
 
 def test_p_adjust_and_reject_match_reference() -> None:

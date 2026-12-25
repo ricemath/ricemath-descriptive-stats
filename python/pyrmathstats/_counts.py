@@ -16,9 +16,7 @@ CategoricalTest = make_dataclass(
     [("statistic", float), ("df", float), ("p_value", float), ("min_expected", float)],
     frozen=True,
 )
-TestResult = make_dataclass(
-    "TestResult", [("statistic", float), ("p_value", float)], frozen=True
-)
+TestResult = make_dataclass("TestResult", [("statistic", float), ("p_value", float)], frozen=True)
 _METHODS = {
     "bonferroni": 0,
     "sidak": 1,
@@ -48,10 +46,7 @@ def _array(kind: type, values: Sequence) -> ct.Array:
 
 def _counts(values: Sequence[int]) -> ct.Array:
     """Copy counts; a value that is not an integer from 0 to 2^64 - 1 is an error."""
-    if any(
-        not isinstance(v, int) or isinstance(v, bool) or not 0 <= v < 2**64
-        for v in values
-    ):
+    if any(not isinstance(v, int) or isinstance(v, bool) or not 0 <= v < 2**64 for v in values):
         message = "counts must be integers from 0 to 2^64 - 1"
         raise ValueError(message)
     return _array(_U64, values)
@@ -67,7 +62,7 @@ def _grid(table: Sequence[Sequence[int]]) -> tuple[ct.Array, int, int]:
     return _counts([v for r in rows for v in r]), len(rows), cols
 
 
-def _call(name: str, scalar: type, args: list, argtypes: list) -> None:
+def _call(name: str, args: list, argtypes: list) -> None:
     """Call one export with the detail struct last and raise on a nonzero status."""
     function = getattr(LIB, name)
     function.restype, function.argtypes = _I32, [*argtypes, ct.POINTER(ErrorDetail)]
@@ -81,6 +76,32 @@ def _result(fields: Sequence[str], scalar: type) -> tuple[type, type]:
     return struct, ct.POINTER(struct)
 
 
+def _make_adjust(name: str, ptr: type, scalar: type, base: str) -> Callable:
+    """Build `p_adjust` or `reject` of one float type."""
+
+    def p_adjust(p: Sequence[float], method: str = "holm") -> object:
+        code, pv = method_code(method), _array(scalar, p)
+        out, work = _array(scalar, [0] * len(p)), _array(_SIZE, [0] * len(p))
+        types = [ptr, _SIZE, _I32, ptr, _SIZE, ct.POINTER(_SIZE), _SIZE]
+        _call(name, [pv, len(p), code, out, len(p), work, len(p)], types)
+        return list(out)[: len(p)]
+
+    def reject(p: Sequence[float], alpha: float, method: str = "holm") -> object:
+        code, pv = method_code(method), _array(scalar, p)
+        flags, work, count = (
+            _array(ct.c_uint8, [0] * len(p)),
+            _array(_SIZE, [0] * len(p)),
+            _SIZE(),
+        )
+        types = [ptr, _SIZE, scalar, _I32, ct.POINTER(ct.c_uint8), _SIZE]
+        types += [ct.POINTER(_SIZE), _SIZE, ct.POINTER(_SIZE)]
+        args = [pv, len(p), alpha, code, flags, len(p), work, len(p), ct.byref(count)]
+        _call(name, args, types)
+        return [bool(f) for f in list(flags)[: len(p)]]
+
+    return p_adjust if base == "p_adjust" else reject
+
+
 def _make(base: str, suffix: str, scalar: type) -> Callable:
     """Build one public function of the base name for one float type."""
     name, ptr = f"rm_stats_{base}{suffix}", ct.POINTER(scalar)
@@ -89,23 +110,23 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
         observed: Sequence[int],
         expected: Sequence[float],
         estimated_parameters: int = 0,
-    ):
+    ) -> object:
         o, e = _counts(observed), _array(scalar, expected)
         struct, pointer = _result(_FIELDS, scalar)
         out = struct()
         types = [ct.POINTER(_U64), _SIZE, ptr, _SIZE, _SIZE, pointer]
         args = [o, len(observed), e, len(expected), estimated_parameters, ct.byref(out)]
-        _call(name, scalar, args, types)
+        _call(name, args, types)
         return CategoricalTest(*(getattr(out, f) for f in _FIELDS))
 
-    def uniform(observed: Sequence[int]):
+    def uniform(observed: Sequence[int]) -> object:
         struct, pointer = _result(_FIELDS, scalar)
         out = struct()
         args = [_counts(observed), len(observed), ct.byref(out)]
-        _call(name, scalar, args, [ct.POINTER(_U64), _SIZE, pointer])
+        _call(name, args, [ct.POINTER(_U64), _SIZE, pointer])
         return CategoricalTest(*(getattr(out, f) for f in _FIELDS))
 
-    def independence(table: Sequence[Sequence[int]], yates: bool = False):
+    def independence(table: Sequence[Sequence[int]], *, yates: bool = False) -> object:
         t, r, c = _grid(table)
         struct, pointer = _result(_FIELDS, scalar)
         out = struct()
@@ -117,10 +138,10 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
         ]
         types = [ct.POINTER(_U64), _SIZE, _SIZE]
         types += [_I32] if base == "chi_square_independence" else []
-        _call(name, scalar, [*args, ct.byref(out)], [*types, pointer])
+        _call(name, [*args, ct.byref(out)], [*types, pointer])
         return CategoricalTest(*(getattr(out, f) for f in _FIELDS))
 
-    def scalar_of_table(table: Sequence[Sequence[int]]):
+    def scalar_of_table(table: Sequence[Sequence[int]]) -> object:
         t, r, c = _grid(table)
         out = scalar()
         _call(
@@ -131,7 +152,7 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
         )
         return out.value
 
-    def expected_counts(table: Sequence[Sequence[int]]):
+    def expected_counts(table: Sequence[Sequence[int]]) -> object:
         t, r, c = _grid(table)
         out = _array(scalar, [0] * (r * c))
         _call(
@@ -142,12 +163,13 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
         )
         return [[out[i * c + j] for j in range(c)] for i in range(r)]
 
-    def phi(a: int, b: int, c: int, d: int):
+    def phi(a: int, b: int, c: int, d: int) -> object:
+        _counts([a, b, c, d])
         out = scalar()
-        _call(name, scalar, [a, b, c, d, ct.byref(out)], [_U64] * 4 + [ptr])
+        _call(name, [a, b, c, d, ct.byref(out)], [_U64] * 4 + [ptr])
         return out.value
 
-    def mcnemar(b: int, c: int, exact: bool = False):
+    def mcnemar(b: int, c: int, *, exact: bool = False) -> object:
         struct, pointer = _result(("statistic", "p_value"), scalar)
         out = struct()
         _call(
@@ -157,26 +179,6 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
             [_U64, _U64, _I32, pointer],
         )
         return TestResult(out.statistic, out.p_value)
-
-    def p_adjust(p: Sequence[float], method: str = "holm"):
-        code, pv = method_code(method), _array(scalar, p)
-        out, work = _array(scalar, [0] * len(p)), _array(_SIZE, [0] * len(p))
-        types = [ptr, _SIZE, _I32, ptr, _SIZE, ct.POINTER(_SIZE), _SIZE]
-        _call(name, scalar, [pv, len(p), code, out, len(p), work, len(p)], types)
-        return list(out)[: len(p)]
-
-    def reject(p: Sequence[float], alpha: float, method: str = "holm"):
-        code, pv = method_code(method), _array(scalar, p)
-        flags, work, count = (
-            _array(ct.c_uint8, [0] * len(p)),
-            _array(_SIZE, [0] * len(p)),
-            _SIZE(),
-        )
-        types = [ptr, _SIZE, scalar, _I32, ct.POINTER(ct.c_uint8), _SIZE]
-        types += [ct.POINTER(_SIZE), _SIZE, ct.POINTER(_SIZE)]
-        args = [pv, len(p), alpha, code, flags, len(p), work, len(p), ct.byref(count)]
-        _call(name, scalar, args, types)
-        return [bool(f) for f in list(flags)[: len(p)]]
 
     table = {
         "chi_square_gof": gof,
@@ -188,14 +190,10 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
         "expected_counts": expected_counts,
         "phi_coefficient": phi,
         "mcnemar": mcnemar,
-        "p_adjust": p_adjust,
-        "reject": reject,
     }
-    public = table[base]
+    public = table.get(base) or _make_adjust(name, ptr, scalar, base)
     public.__name__ = f"{base}{suffix}"
-    public.__doc__ = (
-        f"Call {name}; inputs are copied and a failure raises the package error."
-    )
+    public.__doc__ = f"Call {name}; inputs are copied and a failure raises the package error."
     return public
 
 
