@@ -1,4 +1,4 @@
-! Delivery times in minutes: the mean, a straight-line fit, then an error.
+! Delivery times in minutes: the mean, a straight-line fit, a Kolmogorov tail probability, then an error.
 program example
   use, intrinsic :: iso_c_binding
   use ricemath_stats
@@ -6,7 +6,7 @@ program example
   real(c_double) :: minutes(7), res, x(5), y(5)
   type(rm_line_fit) :: fit
   type(rm_error_detail) :: detail
-  real(c_double) :: edges(3)
+  real(c_double) :: edges(3), tail
   integer(c_size_t) :: counts(2), inside
   integer(c_int32_t) :: status
 
@@ -19,6 +19,8 @@ program example
   call rm_linear_fit(x, y, fit, status)
   print '(a,f9.4)', 'slope  ', fit%slope
   print '(a,f9.4)', 'r2     ', fit%r_squared
+  call rm_kolmogorov_sf(1.0_c_double, tail, status)
+  print '(a,f9.4)', 'kolmo  ', tail
   edges = [40.0_c_double, 30.0_c_double, 20.0_c_double]
   call rm_histogram_counts(minutes, edges, counts, inside, status, detail)
   print '(a,i0,a)', 'status ', rm_error_kind(status), ' '//rm_error_kind_name(status)

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fortran and COBOL: the two-sample tests (Kolmogorov-Smirnov, Kuiper, Anderson-Darling) and the statistics for data with upper limits (product-limit estimate, log-rank test, generalized Kendall test).
 - P-value adjustments: `p_adjust` and `reject` for Bonferroni, Sidak, Holm, Holm-Sidak, Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli (Rust).
 - C library and Python: exports and ctypes functions for the chi-square, G and McNemar count tests, `cramers_v`, `phi_coefficient`, `expected_counts`, `p_adjust` and `reject`. C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet; each language page names them under "Not in this language".
 
