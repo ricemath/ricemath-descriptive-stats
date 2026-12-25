@@ -139,7 +139,7 @@ fn chi_square_sf<T: Float>(x: T, df: T) -> T {
     }
 }
 
-/// Tests whether two samples have equal variances with the F test.
+/// Tests whether two samples have equal variances with the F test. Use it to compare the spread of two groups of normal data.
 ///
 /// Units: the data may be in any unit; the statistic and the p-values have no unit.
 /// `F = s1^2 / s2^2` with `s^2` the sample variance (divisor `n - 1`), degrees of freedom
@@ -183,7 +183,7 @@ pub fn f_test_variances<T: Float>(x: &[T], y: &[T]) -> Result<FTestResult<T>, Er
     })
 }
 
-/// Tests whether `k` groups have equal variances with the Levene test.
+/// Tests whether `k` groups have equal variances with the Levene test. Use it before a pooled t test or an ANOVA.
 ///
 /// `Z_ij = |Y_ij - c_i|` where `c_i` is the mean, the median or the trimmed mean of group `i`
 /// ([`Centre`]). `W = (N - k)/(k - 1) * sum_i N_i (Zbar_i - Zbar)^2 / sum_ij (Z_ij - Zbar_i)^2`;
@@ -279,7 +279,7 @@ pub fn levene<T: Float>(
     })
 }
 
-/// The Brown-Forsythe test: [`levene`] with the median as the centre.
+/// The Brown-Forsythe test: [`levene`] with the median as the centre. Use it for data with heavy tails or skew.
 ///
 /// `work` needs at least `N` elements. Units are those of [`levene`].
 ///
@@ -330,7 +330,7 @@ fn bartlett_core<T: Float>(
     })
 }
 
-/// Bartlett's test of equal variances for `k` groups of data.
+/// Bartlett's test of equal variances for `k` groups of data. Use it when the data are close to normal.
 ///
 /// `sp^2 = sum (N_i - 1) s_i^2 / (N - k)`; `T = [(N - k) ln sp^2 - sum (N_i - 1) ln s_i^2] /
 /// [1 + (sum 1/(N_i - 1) - 1/(N - k)) / (3 (k - 1))]`; `p` is the upper tail of chi-square with
@@ -364,7 +364,7 @@ pub fn bartlett<T: Float>(groups: &[&[T]]) -> Result<BartlettResult<T>, Error> {
     })
 }
 
-/// Bartlett's test from group sizes and sample variances (divisor `N_i - 1`).
+/// Bartlett's test from group sizes and sample variances (divisor `N_i - 1`). Use it when only summaries are known.
 ///
 /// The variances are in the square of the data unit. Equations and result as in [`bartlett`].
 ///
@@ -381,7 +381,7 @@ pub fn bartlett<T: Float>(groups: &[&[T]]) -> Result<BartlettResult<T>, Error> {
 /// ```
 ///
 /// # See also
-/// [`bartlett()`].
+/// [`bartlett()`]; reading: [Bartlett's test](https://en.wikipedia.org/wiki/Bartlett%27s_test).
 pub fn bartlett_from_summary<T: Float>(
     n: &[usize],
     variance: &[T],

@@ -1877,6 +1877,10 @@ These tests compare the spread of groups, for example before a pooled t test or 
 
 **In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
 
+**More detail:** The statistic is the ratio of the two sample variances, read against the F distribution with the sample sizes less one. The test assumes bell-shaped data and reacts strongly when they are not. For background, see the [F-test of equality of variances](https://en.wikipedia.org/wiki/F-test_of_equality_of_variances).
+
+**How it fits:** It needs no work memory. [`levene`](#levene) is the safer choice for data that are not bell-shaped.
+
 **Call:**
 
 ```rust
@@ -1904,6 +1908,10 @@ assert!(r.statistic > 1.0);
 ### levene
 
 **In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+**More detail:** Each value is replaced by its distance from the centre of its group, and a one-way analysis of variance on these distances gives W. The mean centre is the original test; the median and the trimmed mean resist heavy tails. For background, see [Levene's test](https://en.wikipedia.org/wiki/Levene%27s_test).
+
+**How it fits:** It uses a caller work slice for the distances. [`brown_forsythe`](#brown_forsythe) is the median form and [`bartlett`](#bartlett) is the test for bell-shaped data.
 
 **Call:**
 
@@ -1936,6 +1944,10 @@ assert_eq!(r.df1, 1.0);
 
 **In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
 
+**More detail:** This is the Levene test with the median as the centre of each group. It keeps its level well for skewed data. For background, see the [Brown–Forsythe test](https://en.wikipedia.org/wiki/Brown%E2%80%93Forsythe_test).
+
+**How it fits:** It calls [`levene`](#levene) with the median centre.
+
 **Call:**
 
 ```rust
@@ -1966,6 +1978,10 @@ assert!(r.statistic > 0.0);
 
 **In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
 
+**More detail:** The statistic compares the pooled log variance with the log variance of each group. It is exact for bell-shaped data and reacts strongly when they are not. For background, see [Bartlett's test](https://en.wikipedia.org/wiki/Bartlett%27s_test).
+
+**How it fits:** [`bartlett_from_summary`](#bartlett_from_summary) gives the same test from sizes and variances. [`levene`](#levene) is the safer choice for data that are not bell-shaped.
+
 **Call:**
 
 ```rust
@@ -1993,6 +2009,10 @@ assert_eq!(r.df, 1.0);
 ### bartlett_from_summary
 
 **In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+**More detail:** It gives the same statistic as `bartlett` when only the size and variance of each group are known. The variances must have the divisor n - 1. For background, see [Bartlett's test](https://en.wikipedia.org/wiki/Bartlett%27s_test).
+
+**How it fits:** It is the summary form of [`bartlett`](#bartlett).
 
 **Call:**
 
