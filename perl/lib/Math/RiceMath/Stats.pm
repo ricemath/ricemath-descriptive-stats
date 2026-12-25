@@ -71,6 +71,13 @@ for my $public ( Math::RiceMath::Stats::Analysis::names() ) {
     *{$public} = \&{ 'Math::RiceMath::Stats::Analysis::' . $public };
 }
 
+require Math::RiceMath::Stats::Samples;
+for my $public ( Math::RiceMath::Stats::Samples::names() ) {
+    push @EXPORT_OK, $public;
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the sample-test functions.
+    *{$public} = \&{ 'Math::RiceMath::Stats::Samples::' . $public };
+}
+
 sub library_names {
     my ($os) = @_;
     return qw(ricemath_descriptive_stats_capi.dll libricemath_descriptive_stats_capi.dll)

@@ -20,4 +20,5 @@ LICENSE
 README.md
 t/01-smoke.t
 lib/Math/RiceMath/Stats/Analysis.pm
+lib/Math/RiceMath/Stats/Samples.pm
 t/04-analysis.t
