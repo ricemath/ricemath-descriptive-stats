@@ -46,3 +46,21 @@ else:
         __all__=[*_functions.__all__, *_extra.ANALYSIS],
     )
     __version__ = _native.LIB.rm_stats_version().decode()
+
+try:
+    from ._streaming import (  # noqa: E402
+        ExponentialMoments,
+        RunningCovariance,
+        RunningMoments,
+        RunningWeighted,
+    )
+except OSError:  # the C library is absent
+    pass
+else:
+    __all__ = [
+        *globals().get("__all__", []),
+        "ExponentialMoments",
+        "RunningCovariance",
+        "RunningMoments",
+        "RunningWeighted",
+    ]
