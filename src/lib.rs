@@ -59,6 +59,7 @@ mod generated {
 
 pub mod autocorr;
 pub mod batch;
+pub mod categorical;
 pub mod censored;
 pub mod correlation;
 pub mod ecdf_tests;
