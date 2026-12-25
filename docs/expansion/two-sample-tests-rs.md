@@ -60,3 +60,7 @@ let r = ks_two_sample(&[1.0_f64, 2.0], &[3.0, 4.0], Method::Exact, &mut [0.0; 9]
   first-order rule exists for a maximum over a step function, a p-value of a limit law or an
   exact count. The crate has no `docs/uncertainty-scope.md`.
 - Other languages (`capi/`, Go, Python and others): later tasks.
+
+## Languages
+
+The C library has the two-sample tests now: each function has an `rm_stats_` export for `double` and an `_f32` twin (`capi/include/ricemath_descriptive_stats.h`). A flag array is `uint8_t` with values 0 or 1; another value is an invalid input named by its argument. Not yet in C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL, the Excel XLL: later tasks.

@@ -67,3 +67,7 @@ exchange of samples, the shift of the data, the Gehan score `m n - 2 U` without 
   relative accuracy for a variance that is much smaller than the squared mean times epsilon.
 - The C library, Go, Python and the other languages: later tasks (the pages list these
   functions in `Not in this language:`).
+
+## Languages
+
+The C library has the functions for data with limits now: each function has an `rm_stats_` export for `double` and an `_f32` twin (`capi/include/ricemath_descriptive_stats.h`). A flag array is `uint8_t` with values 0 or 1; another value is an invalid input named by its argument. Not yet in C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL, the Excel XLL: later tasks.
