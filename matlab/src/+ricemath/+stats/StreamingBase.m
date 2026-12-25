@@ -9,6 +9,7 @@ classdef StreamingBase < handle
         suffix
     end
     methods (Access = protected)
+
         function self = StreamingBase(prefix, use_single, varargin)
             self.prefix = prefix;
             self.suffix = '';
@@ -18,6 +19,7 @@ classdef StreamingBase < handle
             self.state = zeros(1, 8, 'uint64');
             self.invoke('init', zeros(1, 8, 'uint64'), varargin{:});
         end
+
         function value = invoke(self, method, other, first, second)
             % INVOKE Call one export; a C error becomes an error with the id ricemath:stats:<kind>.
             if nargin < 4
@@ -28,11 +30,12 @@ classdef StreamingBase < handle
             end
             name = [self.prefix '_' method self.suffix];
             [new_state, value, err] = ricemath_streaming_mex(name, self.state, other, ...
-                                                           double(first), double(second));
+                                                             double(first), double(second));
             if ~isempty(err)
                 error(['ricemath:stats:' err.kind_name], '%s: %s', err.field, err.reason);
             end
             self.state = new_state;
         end
+
     end
 end
