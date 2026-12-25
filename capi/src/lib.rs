@@ -189,6 +189,10 @@ macro_rules! abi {
     ($t:ty, line) => { *mut RmStatsLineFit<$t> }; ($t:ty, origin) => { *mut RmStatsOriginFit<$t> };
     ($t:ty, band) => { *mut RmStatsBand<$t> }; ($t:ty, summary) => { *mut RmStatsFitSummary<$t> };
     ($t:ty, sen) => { *mut RmStatsTheilSen<$t> };
+    ($t:ty, sizes) => { *const usize };
+    ($t:ty, ttest) => { *mut RmStatsTTestResult<$t> }; ($t:ty, anova) => { *mut RmStatsAnovaResult<$t> };
+    ($t:ty, kruskal) => { *mut RmStatsKruskalWallisResult<$t> }; ($t:ty, ftest) => { *mut RmStatsFTestResult<$t> };
+    ($t:ty, levene) => { *mut RmStatsLeveneResult<$t> }; ($t:ty, bartlett) => { *mut RmStatsBartlettResult<$t> };
     ($t:ty, table) => { *const u64 }; ($t:ty, pair) => { *mut RmStatsInterval<$t> };
     (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
 }
@@ -202,6 +206,8 @@ macro_rules! null {
 #[rustfmt::skip]
 macro_rules! names {
     (sorted, $kind:ident) => { &["sorted", "data"] };
+    (values, $kind:ident) => { &["values", "groups"] };
+    (sizes, $kind:ident) => { &["sizes", "groups", "n"] };
     ($p:ident, $kind:ident) => { &[stringify!($p)] };
 }
 /// Calls an export body with the C arguments and the parameter names.
@@ -219,6 +225,19 @@ macro_rules! call {
     (multi_fit_h; $($rest:tt)*) => { call!(@tuple multi_fit_h; $($rest)*) };
     (hist_equal_density; $($rest:tt)*) => { call!(@tuple hist_equal_density; $($rest)*) };
     (hist_weighted; $($rest:tt)*) => { call!(@tuple hist_weighted; $($rest)*) };
+    (t_one; $($rest:tt)*) => { call!(@tuple t_one; $($rest)*) };
+    (t_two; $($rest:tt)*) => { call!(@tuple t_two; $($rest)*) };
+    (t_paired; $($rest:tt)*) => { call!(@tuple t_paired; $($rest)*) };
+    (t_one_summary; $($rest:tt)*) => { call!(@tuple t_one_summary; $($rest)*) };
+    (t_two_summary; $($rest:tt)*) => { call!(@tuple t_two_summary; $($rest)*) };
+    (anova_run; $($rest:tt)*) => { call!(@tuple anova_run; $($rest)*) };
+    (anova_summary; $($rest:tt)*) => { call!(@tuple anova_summary; $($rest)*) };
+    (kruskal_run; $($rest:tt)*) => { call!(@tuple kruskal_run; $($rest)*) };
+    (f_test; $($rest:tt)*) => { call!(@tuple f_test; $($rest)*) };
+    (levene_run; $($rest:tt)*) => { call!(@tuple levene_run; $($rest)*) };
+    (brown_run; $($rest:tt)*) => { call!(@tuple brown_run; $($rest)*) };
+    (bartlett_run; $($rest:tt)*) => { call!(@tuple bartlett_run; $($rest)*) };
+    (bartlett_summary; $($rest:tt)*) => { call!(@tuple bartlett_summary; $($rest)*) };
     (@tuple $body:ident; $($a:ident),*; $names:expr) => { $body(($($a,)*), $names) };
     ($body:ident; $($a:ident),*; $names:expr) => { $body($($a,)* $names) };
 }
