@@ -1073,25 +1073,57 @@ unsafe fn core_mut<'a, S: Slot>(p: *mut S) -> &'a mut S::Core {
     unsafe { &mut *p.cast::<S::Core>() }
 }
 fn mismatch(params: Params, name: &'static str) -> Fault {
-    Fault::new(positioned(RM_STATS_INVALID_INPUT, params.iter().position(|n| n.contains(&name))), name, "must have the same length as the other array")
+    Fault::new(
+        positioned(
+            RM_STATS_INVALID_INPUT,
+            params.iter().position(|n| n.contains(&name)),
+        ),
+        name,
+        "must have the same length as the other array",
+    )
 }
 macro_rules! stream_bodies {
     ($core:ident, $init:ident, $push:ident, $arr:ident, $merge:ident) => {
-        unsafe fn $init<S: Slot<Core = sm::$core<N>>, N: Float>(s: *mut S, _p: Params) -> Result<(), Fault> {
+        unsafe fn $init<S: Slot<Core = sm::$core<N>>, N: Float>(
+            s: *mut S,
+            _p: Params,
+        ) -> Result<(), Fault> {
             // SAFETY: nonnull, writable state; every bit pattern of the old content is ignored.
             unsafe { put(s.cast::<sm::$core<N>>(), sm::$core::<N>::new()) };
             Ok(())
         }
-        unsafe fn $merge<S: Slot<Core = sm::$core<N>>, N: Float>(s: *mut S, other: *const S, p: Params) -> Result<(), Fault> {
+        unsafe fn $merge<S: Slot<Core = sm::$core<N>>, N: Float>(
+            s: *mut S,
+            other: *const S,
+            p: Params,
+        ) -> Result<(), Fault> {
             // SAFETY: nonnull, distinct states.
             let (a, b) = unsafe { (core_mut(s), *core_ref(other)) };
             a.merge(&b).map_err(|e| fault_of(&e, p))
         }
     };
 }
-stream_bodies!(RunningMoments, moments_init, moments_push, moments_array, moments_merge);
-stream_bodies!(RunningWeighted, weighted_init, weighted_push, weighted_array, weighted_merge);
-stream_bodies!(RunningCovariance, covariance_init, covariance_push, covariance_array, covariance_merge);
+stream_bodies!(
+    RunningMoments,
+    moments_init,
+    moments_push,
+    moments_array,
+    moments_merge
+);
+stream_bodies!(
+    RunningWeighted,
+    weighted_init,
+    weighted_push,
+    weighted_array,
+    weighted_merge
+);
+stream_bodies!(
+    RunningCovariance,
+    covariance_init,
+    covariance_push,
+    covariance_array,
+    covariance_merge
+);
 #[rustfmt::skip]
 unsafe fn moments_push<S: Slot<Core = sm::RunningMoments<N>>, N: Float>(s: *mut S, x: N, p: Params) -> Result<(), Fault> {
     // SAFETY: nonnull state.
@@ -1147,28 +1179,45 @@ unsafe fn exponential_array<S: Slot<Core = sm::ExponentialMoments<N>>, N: Float>
 }
 macro_rules! getter {
     ($name:ident, $core:ident, $m:ident) => {
-        unsafe fn $name<S: Slot<Core = sm::$core<N>>, N: Float>(s: *const S, out: *mut N, p: Params) -> Result<(), Fault> {
+        unsafe fn $name<S: Slot<Core = sm::$core<N>>, N: Float>(
+            s: *const S,
+            out: *mut N,
+            p: Params,
+        ) -> Result<(), Fault> {
             // SAFETY: nonnull state and output.
             unsafe { put(out, core_ref(s).$m().map_err(|e| fault_of(&e, p))?) };
             Ok(())
         }
     };
     (plain $name:ident, $core:ident, $m:ident) => {
-        unsafe fn $name<S: Slot<Core = sm::$core<N>>, N: Float>(s: *const S, out: *mut N, _p: Params) -> Result<(), Fault> {
+        unsafe fn $name<S: Slot<Core = sm::$core<N>>, N: Float>(
+            s: *const S,
+            out: *mut N,
+            _p: Params,
+        ) -> Result<(), Fault> {
             // SAFETY: nonnull state and output.
             unsafe { put(out, core_ref(s).$m()) };
             Ok(())
         }
     };
     (count $name:ident, $core:ident) => {
-        unsafe fn $name<S: Slot<Core = sm::$core<N>>, N: Float>(s: *const S, out: *mut u64, _p: Params) -> Result<(), Fault> {
+        unsafe fn $name<S: Slot<Core = sm::$core<N>>, N: Float>(
+            s: *const S,
+            out: *mut u64,
+            _p: Params,
+        ) -> Result<(), Fault> {
             // SAFETY: nonnull state and output.
             unsafe { put(out, core_ref(s).count()) };
             Ok(())
         }
     };
     (bias $name:ident, $core:ident, $m:ident) => {
-        unsafe fn $name<S: Slot<Core = sm::$core<N>>, N: Float>(s: *const S, bias: i32, out: *mut N, p: Params) -> Result<(), Fault> {
+        unsafe fn $name<S: Slot<Core = sm::$core<N>>, N: Float>(
+            s: *const S,
+            bias: i32,
+            out: *mut N,
+            p: Params,
+        ) -> Result<(), Fault> {
             let bias = choice(bias, &[Bias::Biased, Bias::Corrected], "bias", p)?;
             // SAFETY: nonnull state and output.
             unsafe { put(out, core_ref(s).$m(bias).map_err(|e| fault_of(&e, p))?) };

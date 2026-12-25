@@ -988,20 +988,6 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |
 | `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |
 
-## Release notes
-
-Version 0.1.2 provides all 36 statistical operations in double and float precision,
-with record structs for test and interval results and one exception type with the C error detail.
-
-More about C# and .NET: https://github.com/ricemath/ricemath-descriptive-stats/tree/main/csharp
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Streaming classes
 
 Four classes hold a running state that the object owns (a C struct of 64 bytes, no handle): `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`, each with an `F32` twin for `float`. The constructor calls `init`; `Push`, `PushArray`, `Merge` and one getter per result follow. They are made by `csharp/generate_streaming.py`. A bad value raises `StatsException`.
@@ -1082,3 +1068,17 @@ Four classes hold a running state that the object owns (a C struct of 64 bytes, 
 - `rm_stats_exponential_moments_variance_f32`
 - `rm_stats_exponential_moments_standard_deviation`
 - `rm_stats_exponential_moments_standard_deviation_f32`
+
+## Release notes
+
+Version 0.1.2 provides all 36 statistical operations in double and float precision,
+with record structs for test and interval results and one exception type with the C error detail.
+
+More about C# and .NET: https://github.com/ricemath/ricemath-descriptive-stats/tree/main/csharp
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

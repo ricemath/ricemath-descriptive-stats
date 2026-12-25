@@ -4,7 +4,9 @@ use ricemath_descriptive_stats_capi as c;
 use std::ptr::{null, null_mut};
 
 fn list(text: &str) -> Vec<f64> {
-    text.split(',').map(|v| v.parse().unwrap_or(f64::NAN)).collect()
+    text.split(',')
+        .map(|v| v.parse().unwrap_or(f64::NAN))
+        .collect()
 }
 fn f(text: &str) -> f64 {
     text.parse().unwrap_or(f64::NAN)
@@ -22,7 +24,14 @@ fn rows(path: &str, kind: &str) -> Vec<Vec<String>> {
 const FILE: &str = "../tests/data/streaming.tsv";
 const FILE32: &str = "../tests/data/streaming_f32.tsv";
 
-fn get(call: unsafe extern "C" fn(*const c::RmStatsMoments, *mut f64, *mut c::RmStatsErrorDetail) -> i32, s: &c::RmStatsMoments) -> f64 {
+fn get(
+    call: unsafe extern "C" fn(
+        *const c::RmStatsMoments,
+        *mut f64,
+        *mut c::RmStatsErrorDetail,
+    ) -> i32,
+    s: &c::RmStatsMoments,
+) -> f64 {
     let mut out = f64::NAN;
     // SAFETY: valid state, output and null detail.
     assert_eq!(unsafe { call(s, &mut out, null_mut()) }, 0);
@@ -47,17 +56,49 @@ fn moments_replay_with_push_array_and_merge() {
             let k = xs.len() / 2;
             let mut a = c::RmStatsMoments::default();
             c::rm_stats_running_moments_init(&mut a, null_mut());
-            assert_eq!(c::rm_stats_running_moments_push_array(&mut a, xs.as_ptr(), k, null_mut()), 0);
-            assert_eq!(c::rm_stats_running_moments_push_array(&mut p, xs[k..].as_ptr(), xs.len() - k, null_mut()), 0);
+            assert_eq!(
+                c::rm_stats_running_moments_push_array(&mut a, xs.as_ptr(), k, null_mut()),
+                0
+            );
+            assert_eq!(
+                c::rm_stats_running_moments_push_array(
+                    &mut p,
+                    xs[k..].as_ptr(),
+                    xs.len() - k,
+                    null_mut()
+                ),
+                0
+            );
             assert_eq!(c::rm_stats_running_moments_merge(&mut a, &p, null_mut()), 0);
             for (st, tol) in [(&s, 1e-12), (&a, 1e-13)] {
                 let mut cnt = 0u64;
-                assert_eq!(c::rm_stats_running_moments_count(st, &mut cnt, null_mut()), 0);
+                assert_eq!(
+                    c::rm_stats_running_moments_count(st, &mut cnt, null_mut()),
+                    0
+                );
                 assert_eq!(cnt as f64, n, "{}", row[1]);
-                assert!(close(get(c::rm_stats_running_moments_mean, st), mean, tol, 0.0), "mean {}", row[1]);
-                assert!(close(get(c::rm_stats_running_moments_variance_population, st), m2 / n, tol, 0.0), "varp {}", row[1]);
+                assert!(
+                    close(get(c::rm_stats_running_moments_mean, st), mean, tol, 0.0),
+                    "mean {}",
+                    row[1]
+                );
+                assert!(
+                    close(
+                        get(c::rm_stats_running_moments_variance_population, st),
+                        m2 / n,
+                        tol,
+                        0.0
+                    ),
+                    "varp {}",
+                    row[1]
+                );
                 if n >= 2.0 {
-                    assert!(close(get(c::rm_stats_running_moments_variance, st), m2 / (n - 1.0), tol, 0.0));
+                    assert!(close(
+                        get(c::rm_stats_running_moments_variance, st),
+                        m2 / (n - 1.0),
+                        tol,
+                        0.0
+                    ));
                 }
                 assert_eq!(get(c::rm_stats_running_moments_min, st), f(&row[8]));
                 assert_eq!(get(c::rm_stats_running_moments_max, st), f(&row[9]));
@@ -66,9 +107,19 @@ fn moments_replay_with_push_array_and_merge() {
                     let (a2, b2, c2) = (m2 / n, m3 / n, m4 / n);
                     let tr = if big { 1e-9 } else { 1e-12 };
                     let mut out = 0.0;
-                    assert_eq!(c::rm_stats_running_moments_skewness(st, 0, &mut out, null_mut()), 0);
-                    assert!(close(out, b2 / (a2 * a2.sqrt()), tr, 1.0), "skew {}", row[1]);
-                    assert_eq!(c::rm_stats_running_moments_kurtosis(st, 0, &mut out, null_mut()), 0);
+                    assert_eq!(
+                        c::rm_stats_running_moments_skewness(st, 0, &mut out, null_mut()),
+                        0
+                    );
+                    assert!(
+                        close(out, b2 / (a2 * a2.sqrt()), tr, 1.0),
+                        "skew {}",
+                        row[1]
+                    );
+                    assert_eq!(
+                        c::rm_stats_running_moments_kurtosis(st, 0, &mut out, null_mut()),
+                        0
+                    );
                     assert!(close(out, c2 / a2 / a2 - 3.0, tr, 1.0), "kurt {}", row[1]);
                 }
             }
@@ -86,14 +137,36 @@ fn weighted_replay() {
         // SAFETY: valid states, slices and outputs.
         unsafe {
             c::rm_stats_running_weighted_init(&mut s, null_mut());
-            assert_eq!(c::rm_stats_running_weighted_push_array(&mut s, xs.as_ptr(), xs.len(), ws.as_ptr(), ws.len(), null_mut()), 0);
-            assert_eq!(c::rm_stats_running_weighted_sum_of_weights(&s, &mut sum, null_mut()), 0);
+            assert_eq!(
+                c::rm_stats_running_weighted_push_array(
+                    &mut s,
+                    xs.as_ptr(),
+                    xs.len(),
+                    ws.as_ptr(),
+                    ws.len(),
+                    null_mut()
+                ),
+                0
+            );
+            assert_eq!(
+                c::rm_stats_running_weighted_sum_of_weights(&s, &mut sum, null_mut()),
+                0
+            );
             assert_eq!(c::rm_stats_running_weighted_mean(&s, &mut m, null_mut()), 0);
-            assert_eq!(c::rm_stats_running_weighted_variance(&s, &mut v, null_mut()), 0);
+            assert_eq!(
+                c::rm_stats_running_weighted_variance(&s, &mut v, null_mut()),
+                0
+            );
             let mut x2 = c::RmStatsWeighted::default();
             c::rm_stats_running_weighted_init(&mut x2, null_mut());
-            assert_eq!(c::rm_stats_running_weighted_push(&mut x2, xs[0], ws[0], null_mut()), 0);
-            assert_eq!(c::rm_stats_running_weighted_merge(&mut x2, &x2.clone(), null_mut()), 0);
+            assert_eq!(
+                c::rm_stats_running_weighted_push(&mut x2, xs[0], ws[0], null_mut()),
+                0
+            );
+            assert_eq!(
+                c::rm_stats_running_weighted_merge(&mut x2, &x2.clone(), null_mut()),
+                0
+            );
         }
         assert!(close(sum, sw, 1e-13, 0.0));
         assert!(close(m, mean, 1e-13, 0.0), "mean {}", row[1]);
@@ -112,17 +185,47 @@ fn covariance_replay() {
         // SAFETY: valid state, slices and outputs.
         unsafe {
             c::rm_stats_running_covariance_init(&mut s, null_mut());
-            assert_eq!(c::rm_stats_running_covariance_push_array(&mut s, xs.as_ptr(), xs.len(), ys.as_ptr(), ys.len(), null_mut()), 0);
-            assert_eq!(c::rm_stats_running_covariance_covariance(&s, &mut cov, null_mut()), 0);
-            assert_eq!(c::rm_stats_running_covariance_correlation(&s, &mut cor, null_mut()), 0);
-            assert_eq!(c::rm_stats_running_covariance_slope(&s, &mut slope, null_mut()), 0);
-            assert_eq!(c::rm_stats_running_covariance_intercept(&s, &mut icpt, null_mut()), 0);
+            assert_eq!(
+                c::rm_stats_running_covariance_push_array(
+                    &mut s,
+                    xs.as_ptr(),
+                    xs.len(),
+                    ys.as_ptr(),
+                    ys.len(),
+                    null_mut()
+                ),
+                0
+            );
+            assert_eq!(
+                c::rm_stats_running_covariance_covariance(&s, &mut cov, null_mut()),
+                0
+            );
+            assert_eq!(
+                c::rm_stats_running_covariance_correlation(&s, &mut cor, null_mut()),
+                0
+            );
+            assert_eq!(
+                c::rm_stats_running_covariance_slope(&s, &mut slope, null_mut()),
+                0
+            );
+            assert_eq!(
+                c::rm_stats_running_covariance_intercept(&s, &mut icpt, null_mut()),
+                0
+            );
         }
         let _ = (mx, syy);
         assert!(close(cov, sxy / (n - 1.0), 1e-12, 1.0), "cov {}", row[1]);
         assert!(close(slope, sxy / sxx, 1e-12, 1.0), "slope {}", row[1]);
-        assert!(close(icpt, my - sxy / sxx * mx, 1e-9, 1.0), "icpt {}", row[1]);
-        assert!(close(cor, sxy / (sxx * syy).sqrt(), 1e-12, 1.0), "cor {}", row[1]);
+        assert!(
+            close(icpt, my - sxy / sxx * mx, 1e-9, 1.0),
+            "icpt {}",
+            row[1]
+        );
+        assert!(
+            close(cor, sxy / (sxx * syy).sqrt(), 1e-12, 1.0),
+            "cor {}",
+            row[1]
+        );
     }
 }
 
@@ -134,13 +237,34 @@ fn exponential_replay() {
         let (mut m, mut v) = (0.0, 0.0);
         // SAFETY: valid state, slice and outputs.
         unsafe {
-            assert_eq!(c::rm_stats_exponential_moments_init(&mut s, alpha, null_mut()), 0);
-            assert_eq!(c::rm_stats_exponential_moments_push_array(&mut s, xs.as_ptr(), xs.len(), null_mut()), 0);
-            assert_eq!(c::rm_stats_exponential_moments_mean(&s, &mut m, null_mut()), 0);
-            assert_eq!(c::rm_stats_exponential_moments_variance(&s, &mut v, null_mut()), 0);
+            assert_eq!(
+                c::rm_stats_exponential_moments_init(&mut s, alpha, null_mut()),
+                0
+            );
+            assert_eq!(
+                c::rm_stats_exponential_moments_push_array(
+                    &mut s,
+                    xs.as_ptr(),
+                    xs.len(),
+                    null_mut()
+                ),
+                0
+            );
+            assert_eq!(
+                c::rm_stats_exponential_moments_mean(&s, &mut m, null_mut()),
+                0
+            );
+            assert_eq!(
+                c::rm_stats_exponential_moments_variance(&s, &mut v, null_mut()),
+                0
+            );
         }
         assert!(close(m, f(&row[4]), 1e-13, 1.0), "mean {}", row[1]);
-        assert!((v - f(&row[5])).abs() <= 1e-12 * f(&row[5]).max(1e-3), "var {}", row[1]);
+        assert!(
+            (v - f(&row[5])).abs() <= 1e-12 * f(&row[5]).max(1e-3),
+            "var {}",
+            row[1]
+        );
     }
 }
 
@@ -153,10 +277,25 @@ fn float_moments_replay() {
         // SAFETY: valid state, slice and output.
         unsafe {
             c::rm_stats_running_moments_init_f32(&mut s, null_mut());
-            assert_eq!(c::rm_stats_running_moments_push_array_f32(&mut s, xs.as_ptr(), xs.len(), null_mut()), 0);
-            assert_eq!(c::rm_stats_running_moments_mean_f32(&s, &mut m, null_mut()), 0);
+            assert_eq!(
+                c::rm_stats_running_moments_push_array_f32(
+                    &mut s,
+                    xs.as_ptr(),
+                    xs.len(),
+                    null_mut()
+                ),
+                0
+            );
+            assert_eq!(
+                c::rm_stats_running_moments_mean_f32(&s, &mut m, null_mut()),
+                0
+            );
         }
-        assert!(close(f64::from(m), f(&row[4]), 1e-4, 1.0), "mean {}", row[1]);
+        assert!(
+            close(f64::from(m), f(&row[4]), 1e-4, 1.0),
+            "mean {}",
+            row[1]
+        );
     }
 }
 
@@ -172,7 +311,11 @@ fn invalid_input_gives_codes_and_detail() {
         assert_eq!(c::rm_stats_error_kind(code), c::RM_STATS_INVALID_INPUT);
         assert_eq!(d.code, code);
         let code = c::rm_stats_running_moments_mean(&s, &mut out, &mut d);
-        assert_eq!(c::rm_stats_error_kind(code), c::RM_STATS_INVALID_INPUT, "empty state");
+        assert_eq!(
+            c::rm_stats_error_kind(code),
+            c::RM_STATS_INVALID_INPUT,
+            "empty state"
+        );
         let code = c::rm_stats_running_moments_push(null_mut(), 1.0, &mut d);
         assert_eq!(c::rm_stats_error_kind(code), c::RM_STATS_NULL_POINTER);
         let code = c::rm_stats_running_moments_merge(&mut s, null(), &mut d);
