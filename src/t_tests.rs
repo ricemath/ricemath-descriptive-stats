@@ -148,7 +148,7 @@ fn one_sample_core<T: Float>(
     finish(mean, se, n - T::ONE, confidence, mu0)
 }
 
-/// One-sample t test of the mean of `x` against `mu0`.
+/// One-sample t test of the mean of `x` against `mu0`. Use it to compare the mean of one group with a stated value.
 ///
 /// `t = (mean - mu0) / (s / sqrt(n))`, `df = n - 1`, `s` with divisor `n - 1`. The interval is
 /// the mean plus and minus the Student quantile at `(1 + confidence) / 2` times `s / sqrt(n)`.
@@ -158,6 +158,10 @@ fn one_sample_core<T: Float>(
 ///
 /// `InvalidInput` for `x` (fewer than 2 values, not finite),
 /// `mu0` (not finite) and `confidence` (outside `(0, 1)`); `NoValue` when `x` is constant.
+///
+/// # See also
+///
+/// [`t_test_paired`], [`t_test_one_sample_from_summary`]; reading: [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test).
 ///
 /// # Examples
 /// ```
@@ -178,7 +182,7 @@ pub fn t_test_one_sample<T: Float>(
     one_sample_core(m, v, n, mu0, confidence)
 }
 
-/// Paired t test: the one-sample test of the differences `x_i - y_i` against 0.
+/// Paired t test: the one-sample test of the differences `x_i - y_i` against 0. Use it for before-and-after values of the same items.
 ///
 /// Units: the unit of the data.
 ///
@@ -186,6 +190,10 @@ pub fn t_test_one_sample<T: Float>(
 ///
 /// as [`t_test_one_sample`]; `InvalidInput` for `y` when
 /// its length differs from that of `x`.
+///
+/// # See also
+///
+/// [`t_test_one_sample`], [`t_test_two_sample`]; reading: [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test).
 ///
 /// # Examples
 /// ```
@@ -206,12 +214,16 @@ pub fn t_test_paired<T: Float>(x: &[T], y: &[T], confidence: T) -> Result<TTestR
     one_sample_core(m, v, n, T::ZERO, confidence)
 }
 
-/// One-sample t test from the mean, the standard deviation (divisor `n - 1`) and the count.
+/// One-sample t test from the mean, the standard deviation (divisor `n - 1`) and the count. Use it when a paper gives only the mean, the standard deviation and the count.
 ///
 /// # Errors
 ///
 /// `InvalidInput` for `mean`, `sd` (not finite or negative), `n` (below 2), `mu0` and
 /// `confidence`; `NoValue` when `sd` is 0.
+///
+/// # See also
+///
+/// [`t_test_one_sample`]; reading: [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test).
 ///
 /// # Examples
 /// ```
@@ -263,7 +275,7 @@ fn two_core<T: Float>(
     finish(m1 - m2, se, df, confidence, T::ZERO)
 }
 
-/// Two-sample t test of the difference of the means of `x` and `y`.
+/// Two-sample t test of the difference of the means of `x` and `y`. Use it to compare the means of two independent groups.
 ///
 /// `variances` chooses the pooled form (`df = n1 + n2 - 2`) or the Welch form (`df` is a float
 /// that is not a whole number in general). The estimate is `mean(x) - mean(y)`.
@@ -271,6 +283,10 @@ fn two_core<T: Float>(
 ///
 /// `InvalidInput` for `x` or `y` (fewer than 2 values, not finite) and `confidence`;
 /// `NoValue` when both samples are constant.
+///
+/// # See also
+///
+/// [`t_test_two_sample_from_summary`], [`cohen_d`]; reading: [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test).
 ///
 /// # Examples
 /// ```
@@ -293,12 +309,16 @@ pub fn t_test_two_sample<T: Float>(
     two_core((m1, v1, n1), (m2, v2, n2), variances, confidence)
 }
 
-/// Two-sample t test from the mean, standard deviation (divisor `n - 1`) and count of each group.
+/// Two-sample t test from the mean, standard deviation (divisor `n - 1`) and count of each group. Use it when a paper gives only the summary numbers of each group.
 ///
 /// # Errors
 ///
 /// `InvalidInput` for a mean, a standard deviation (not finite or negative), a count
 /// below 2, and `confidence`; `NoValue` when both standard deviations are 0.
+///
+/// # See also
+///
+/// [`t_test_two_sample`]; reading: [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test).
 ///
 /// # Examples
 /// ```
@@ -346,7 +366,7 @@ fn pooled_parts<T: Float>(x: &[T], y: &[T]) -> Result<(T, T, T, T), Error> {
     Ok((m1 - m2, sp2.sqrt(), n1, n2))
 }
 
-/// Cohen's d: `(mean(x) - mean(y)) / sp` with the pooled standard deviation `sp`.
+/// Cohen's d: `(mean(x) - mean(y)) / sp` with the pooled standard deviation `sp`. Use it to report how large a difference of two groups is.
 ///
 /// A definition in common use, not read from a source. Dimensionless.
 ///
@@ -354,6 +374,10 @@ fn pooled_parts<T: Float>(x: &[T], y: &[T]) -> Result<(T, T, T, T), Error> {
 ///
 /// `InvalidInput`
 /// for `x` or `y` (fewer than 2 values, not finite); `NoValue` when both samples are constant.
+///
+/// # See also
+///
+/// [`hedges_g`], [`t_test_two_sample`]; reading: [Effect size](https://en.wikipedia.org/wiki/Effect_size).
 ///
 /// # Examples
 /// ```
@@ -367,13 +391,17 @@ pub fn cohen_d<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     Ok(diff / sp)
 }
 
-/// Hedges' g: `cohen_d * (1 - 3 / (4 (n1 + n2) - 9))`.
+/// Hedges' g: `cohen_d * (1 - 3 / (4 (n1 + n2) - 9))`. Use it instead of `cohen_d` for small groups.
 ///
 /// A definition in common use, not read from a source. Dimensionless.
 ///
 /// # Errors
 ///
 /// As [`cohen_d`].
+///
+/// # See also
+///
+/// [`cohen_d`]; reading: [Effect size](https://en.wikipedia.org/wiki/Effect_size).
 ///
 /// # Examples
 /// ```
