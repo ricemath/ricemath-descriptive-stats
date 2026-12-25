@@ -3,10 +3,13 @@
 Standard library only. Reads capi/include/ricemath_descriptive_stats.h and java/README.md.
 """
 import re
+import sys
 from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import page_text  # noqa: E402
 HEADER = (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text()
 SRC = ROOT / "csharp/src"
 TESTS = ROOT / "csharp/tests"
@@ -275,6 +278,16 @@ def write_readme(fns: list[Fn]) -> None:
     done = {o.split("\n", 1)[0][4:].lower() for o in out}
     for f in fns:
         if f.f32 or f.method.lower() in done:
+            continue
+        if f.c_name.startswith(page_text.NEW):
+            sn = page_text.struct_name(f.c_name)
+            fields = [pascal(x) for x in page_text.struct_fields(f.c_name)]
+            res = (f"A `{sn}` record with `" + "`, `".join(fields) + "`." if fields
+                   else "A `double` effect size, unitless.")
+            out.append(page_text.block(f.method, f.signature(), f.c_name,
+                                       page_text.inputs_text(f.c_name),
+                                       res + " The `float` overload gives single precision.",
+                                       "The method throws `StatsException`.").rstrip() + "\n")
             continue
         out.append(f"### {f.method}\n\n`{f.signature()}` {f.doc} Throws `StatsException` when "
                    "the library rejects the call; the `float` overload gives single precision.\n")
