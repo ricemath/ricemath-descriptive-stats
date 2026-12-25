@@ -247,7 +247,6 @@ All functions return `Result<_, Error>`. `()` means that the function returns no
 - [`qn`](#qn): returns Rousseeuw-Croux Qn scale (U); inputs data (U), scratch (U). Asymptotic normal constant; scratch needs n(n − 1)/2 elements.
 - [`mann_whitney`](#mann_whitney): returns TestResult: U of first sample, p-value (both dimensionless); inputs x, y (same U), alternative, method, continuity, scratch (U). Independent samples; exact or tie-corrected normal approximation.
 - [`wilcoxon`](#wilcoxon): returns TestResult: T+, p-value (both dimensionless); inputs differences (U), zero rule, alternative, method, continuity, scratch (U). Paired differences; Wilcox, Pratt or Zsplit zeros; T+ for every alternative.
-<<<<<<< HEAD
 - [`t_test_one_sample`](#t_test_one_sample): returns TTestResult; inputs x, mu0, confidence. Student t tests with confidence intervals.
 - [`t_test_paired`](#t_test_paired): returns TTestResult; inputs x, y, confidence. Student t tests with confidence intervals.
 - [`t_test_two_sample`](#t_test_two_sample): returns TTestResult; inputs x, y, variances, confidence. Student t tests with confidence intervals.
@@ -255,11 +254,9 @@ All functions return `Result<_, Error>`. `()` means that the function returns no
 - [`t_test_two_sample_from_summary`](#t_test_two_sample_from_summary): returns TTestResult; inputs mean1, sd1, n1, mean2, sd2, n2, variances, confidence. Student t tests with confidence intervals.
 - [`cohen_d`](#cohen_d): returns a unit-free effect size; inputs x, y. Student t tests with confidence intervals.
 - [`hedges_g`](#hedges_g): returns a unit-free effect size; inputs x, y. Student t tests with confidence intervals.
-=======
 - [`anova_one_way`](#anova_one_way): returns AnovaResult: sums of squares (U squared), degrees of freedom, mean squares, F, p-value, effect sizes; inputs groups (same U). One-way analysis of variance; infinite F with zero within variance and different means.
 - [`anova_one_way_from_summary`](#anova_one_way_from_summary): returns AnovaResult as for `anova_one_way`; inputs counts, means, standard deviations (U). The same test from a table of summaries.
 - [`kruskal_wallis`](#kruskal_wallis): returns KruskalWallisResult: H, degrees of freedom, p-value, tie correction (all dimensionless); inputs groups (same U), scratch (U), order. Rank test of k groups; scratch needs 2N elements, order N.
->>>>>>> origin/dev-001
 - [`fisher_exact`](#fisher_exact): returns TestResult: sample odds ratio, p-value (both dimensionless); inputs 2×2 u64 counts (dimensionless), alternative. Fixed margins; zero cells can give an infinite or NaN odds ratio.
 - [`chi_square_independence`](#chi_square_independence): returns CategoricalTest: statistic, df, p-value, min_expected (dimensionless); inputs row-major u64 counts, rows, cols, yates. Pearson test; Yates for 2 x 2 only.
 - [`expected_counts`](#expected_counts): returns nothing; writes the expected counts into out; inputs row-major u64 counts, rows, cols, out (T).
@@ -1643,33 +1640,22 @@ p-value = 0.15625
 
 **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
 
-<<<<<<< HEAD
 ### `t_test_one_sample`
 
 **In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
-=======
-### `anova_one_way`
-
-**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
->>>>>>> origin/dev-001
 
 **Call:**
 
 ```rust
-<<<<<<< HEAD
 pub fn t_test_one_sample<T: Float>(
     x: &[T],
     mu0: T,
     confidence: T,
 ) -> Result<TTestResult<T>, Error>
-=======
-pub fn anova_one_way<T: Float>(groups: &[&[T]]) -> Result<AnovaResult<T>, Error>
->>>>>>> origin/dev-001
 ```
 
 **Inputs:**
 
-<<<<<<< HEAD
 - `x`: type `&[T]`; unit U; meaning: finite measurements, at least 2, under the common count limit; limits: none beyond the common input rules.
 - `mu0`: type `T`; unit U; meaning: the mean that the null hypothesis states; finite; limits: none beyond the common input rules.
 - `confidence`: type ``T``; unit none; meaning: the level of the interval: finite, above 0 and below 1; limits: none beyond the common input rules.
@@ -1682,22 +1668,11 @@ pub fn anova_one_way<T: Float>(groups: &[&[T]]) -> Result<AnovaResult<T>, Error>
 - `mu0` is not finite (name `mu0`).
 - `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
 - All values of `x` are equal, so the statistic is not defined (`NoValue`).
-=======
-- `groups`: type `&[&[T]]`; unit U; meaning: k groups of values; limits: k at least 2, each group at least one finite value, total count N above k.
-
-**Result:** type `Result<AnovaResult<T>, Error>`. `ss_between`, `ss_within` and `ss_total` in U squared; `df_between` = k - 1, `df_within` = N - k; `ms_between`, `ms_within`, `f`, `p_value` in [0, 1], `eta_squared` and `omega_squared` (two definitions in common use, not read from a source). With zero within variance and different means, `f` is infinity and `p_value` is 0.
-
-**Errors:**
-
-- Fewer than 2 groups, an empty group, a value that is not finite, or N not above k: an input error named `groups`.
-- All values equal: a no-value error.
->>>>>>> origin/dev-001
 - The error message names the cause. Correct the input that it names, then call the function again.
 
 **Example:**
 
 ```rust
-<<<<<<< HEAD
 use ricemath_descriptive_stats::{t_test_one_sample};
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
@@ -1707,18 +1682,10 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     println!("df = {:.4}", r.df);
     println!("p = {:.4}", r.p_two_sided);
     println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
-=======
-use ricemath_descriptive_stats::anova_one_way;
-
-fn main() -> Result<(), ricemath_descriptive_stats::Error> {
-    let r = anova_one_way(&[&[1.0_f64, 2.0, 3.0][..], &[2.0, 3.0, 4.0], &[7.0, 8.0, 9.0]])?;
-    println!("F = {}, p-value = {:.6}", r.f, r.p_value);
->>>>>>> origin/dev-001
     Ok(())
 }
 ```
 
-<<<<<<< HEAD
 Printed result:
 
 ```text
@@ -1733,39 +1700,19 @@ interval = (4.8537, 5.2463)
 ### `t_test_paired`
 
 **In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
-=======
-```text
-F = 31, p-value = 0.000687
-```
-
-**Method:** Shift the data by one of their values, sum the mean-centred squares in two passes, and take the upper F tail.
-
-### `anova_one_way_from_summary`
-
-**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
->>>>>>> origin/dev-001
 
 **Call:**
 
 ```rust
-<<<<<<< HEAD
 pub fn t_test_paired<T: Float>(
     x: &[T],
     y: &[T],
     confidence: T,
 ) -> Result<TTestResult<T>, Error>
-=======
-pub fn anova_one_way_from_summary<T: Float>(
-    n: &[usize],
-    mean: &[T],
-    sd: &[T],
-) -> Result<AnovaResult<T>, Error>
->>>>>>> origin/dev-001
 ```
 
 **Inputs:**
 
-<<<<<<< HEAD
 - `x`: type `&[T]`; unit U; meaning: finite values, at least 2; limits: none beyond the common input rules.
 - `y`: type `&[T]`; unit U; meaning: finite values with the length of `x`; limits: none beyond the common input rules.
 - `confidence`: type ``T``; unit none; meaning: the level of the interval: finite, above 0 and below 1; limits: none beyond the common input rules.
@@ -1778,24 +1725,11 @@ pub fn anova_one_way_from_summary<T: Float>(
 - `y` has another length than `x` (name `y`).
 - `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
 - All differences are equal (`NoValue`).
-=======
-- `n`: type `&[usize]`; unit none; meaning: group counts; limits: at least 2 groups, each at least 1, total above k.
-- `mean`: type `&[T]`; unit U; meaning: group averages; limits: finite, one for each group.
-- `sd`: type `&[T]`; unit U; meaning: group sample standard deviations; limits: finite, at least 0, one for each group.
-
-**Result:** type `Result<AnovaResult<T>, Error>`, as for `anova_one_way`.
-
-**Errors:**
-
-- `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative.
-- All values equal: a no-value error.
->>>>>>> origin/dev-001
 - The error message names the cause. Correct the input that it names, then call the function again.
 
 **Example:**
 
 ```rust
-<<<<<<< HEAD
 use ricemath_descriptive_stats::{t_test_paired};
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
@@ -1806,18 +1740,10 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     println!("df = {:.4}", r.df);
     println!("p = {:.4}", r.p_two_sided);
     println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
-=======
-use ricemath_descriptive_stats::anova_one_way_from_summary;
-
-fn main() -> Result<(), ricemath_descriptive_stats::Error> {
-    let r = anova_one_way_from_summary(&[3, 3], &[2.0_f64, 5.0], &[1.0, 1.0])?;
-    println!("F = {}", r.f);
->>>>>>> origin/dev-001
     Ok(())
 }
 ```
 
-<<<<<<< HEAD
 Printed result:
 
 ```text
@@ -1832,40 +1758,20 @@ interval = (0.2415, 1.0385)
 ### `t_test_two_sample`
 
 **In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
-=======
-```text
-F = 13.5
-```
-
-**Method:** Combine the weighted averages for the grand mean, then sum the between and within squares from the summaries.
-
-### `kruskal_wallis`
-
-**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
->>>>>>> origin/dev-001
 
 **Call:**
 
 ```rust
-<<<<<<< HEAD
 pub fn t_test_two_sample<T: Float>(
     x: &[T],
     y: &[T],
     variances: Variances,
     confidence: T,
 ) -> Result<TTestResult<T>, Error>
-=======
-pub fn kruskal_wallis<T: Float>(
-    groups: &[&[T]],
-    scratch: &mut [T],
-    order: &mut [usize],
-) -> Result<KruskalWallisResult<T>, Error>
->>>>>>> origin/dev-001
 ```
 
 **Inputs:**
 
-<<<<<<< HEAD
 - `x`: type `&[T]`; unit U; meaning: finite values of the first group, at least 2; limits: none beyond the common input rules.
 - `y`: type `&[T]`; unit U; meaning: finite values of the second group, at least 2; limits: none beyond the common input rules.
 - `variances`: type `Variances`; unit none; meaning: `Pooled` for equal variances, `Welch` for unequal variances; limits: none beyond the common input rules.
@@ -1878,24 +1784,11 @@ pub fn kruskal_wallis<T: Float>(
 - `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`).
 - `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
 - Both groups have zero variance, so the statistic is not defined (`NoValue`).
-=======
-- `groups`: type `&[&[T]]`; unit U; meaning: k groups of values; limits: k at least 2, each group at least one finite value.
-- `scratch`: type `&mut [T]`; unit U; meaning: writable work space; limits: at least 2 N elements, N the total count.
-- `order`: type `&mut [usize]`; unit none; meaning: writable index storage; limits: at least N elements.
-
-**Result:** type `Result<KruskalWallisResult<T>, Error>`. Unit-free `h`, `df` = k - 1, `p_value` in [0, 1] (chi-square approximation, poor for groups of fewer than 5 values) and `tie_correction` (1 without ties).
-
-**Errors:**
-
-- Fewer than 2 groups, an empty group, or a value that is not finite: an input error named `groups`; a short `scratch` or `order`: an input error with that name.
-- All values equal: a no-value error.
->>>>>>> origin/dev-001
 - The error message names the cause. Correct the input that it names, then call the function again.
 
 **Example:**
 
 ```rust
-<<<<<<< HEAD
 use ricemath_descriptive_stats::{Variances, t_test_two_sample};
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
@@ -1906,19 +1799,10 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     println!("df = {:.4}", r.df);
     println!("p = {:.4}", r.p_two_sided);
     println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
-=======
-use ricemath_descriptive_stats::kruskal_wallis;
-
-fn main() -> Result<(), ricemath_descriptive_stats::Error> {
-    let groups: [&[f64]; 3] = [&[1.0, 2.0, 3.0], &[4.0, 5.0, 6.0], &[7.0, 8.0, 9.0]];
-    let r = kruskal_wallis(&groups, &mut [0.0; 18], &mut [0; 9])?;
-    println!("H = {}, p-value = {:.6}", r.h, r.p_value);
->>>>>>> origin/dev-001
     Ok(())
 }
 ```
 
-<<<<<<< HEAD
 Printed result:
 
 ```text
@@ -2153,13 +2037,139 @@ g = -2.9644
 ```
 
 **Method:** cohen_d * (1 - 3 / (4 (n1 + n2) - 9)).
-=======
+
+### `anova_one_way`
+
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+**Call:**
+
+```rust
+pub fn anova_one_way<T: Float>(groups: &[&[T]]) -> Result<AnovaResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; meaning: k groups of values; limits: k at least 2, each group at least one finite value, total count N above k.
+
+**Result:** type `Result<AnovaResult<T>, Error>`. `ss_between`, `ss_within` and `ss_total` in U squared; `df_between` = k - 1, `df_within` = N - k; `ms_between`, `ms_within`, `f`, `p_value` in [0, 1], `eta_squared` and `omega_squared` (two definitions in common use, not read from a source). With zero within variance and different means, `f` is infinity and `p_value` is 0.
+
+**Errors:**
+
+- Fewer than 2 groups, an empty group, a value that is not finite, or N not above k: an input error named `groups`.
+- All values equal: a no-value error.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::anova_one_way;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = anova_one_way(&[&[1.0_f64, 2.0, 3.0][..], &[2.0, 3.0, 4.0], &[7.0, 8.0, 9.0]])?;
+    println!("F = {}, p-value = {:.6}", r.f, r.p_value);
+    Ok(())
+}
+```
+
+```text
+F = 31, p-value = 0.000687
+```
+
+**Method:** Shift the data by one of their values, sum the mean-centred squares in two passes, and take the upper F tail.
+
+### `anova_one_way_from_summary`
+
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+**Call:**
+
+```rust
+pub fn anova_one_way_from_summary<T: Float>(
+    n: &[usize],
+    mean: &[T],
+    sd: &[T],
+) -> Result<AnovaResult<T>, Error>
+```
+
+**Inputs:**
+
+- `n`: type `&[usize]`; unit none; meaning: group counts; limits: at least 2 groups, each at least 1, total above k.
+- `mean`: type `&[T]`; unit U; meaning: group averages; limits: finite, one for each group.
+- `sd`: type `&[T]`; unit U; meaning: group sample standard deviations; limits: finite, at least 0, one for each group.
+
+**Result:** type `Result<AnovaResult<T>, Error>`, as for `anova_one_way`.
+
+**Errors:**
+
+- `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative.
+- All values equal: a no-value error.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::anova_one_way_from_summary;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = anova_one_way_from_summary(&[3, 3], &[2.0_f64, 5.0], &[1.0, 1.0])?;
+    println!("F = {}", r.f);
+    Ok(())
+}
+```
+
+```text
+F = 13.5
+```
+
+**Method:** Combine the weighted averages for the grand mean, then sum the between and within squares from the summaries.
+
+### `kruskal_wallis`
+
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+**Call:**
+
+```rust
+pub fn kruskal_wallis<T: Float>(
+    groups: &[&[T]],
+    scratch: &mut [T],
+    order: &mut [usize],
+) -> Result<KruskalWallisResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; meaning: k groups of values; limits: k at least 2, each group at least one finite value.
+- `scratch`: type `&mut [T]`; unit U; meaning: writable work space; limits: at least 2 N elements, N the total count.
+- `order`: type `&mut [usize]`; unit none; meaning: writable index storage; limits: at least N elements.
+
+**Result:** type `Result<KruskalWallisResult<T>, Error>`. Unit-free `h`, `df` = k - 1, `p_value` in [0, 1] (chi-square approximation, poor for groups of fewer than 5 values) and `tie_correction` (1 without ties).
+
+**Errors:**
+
+- Fewer than 2 groups, an empty group, or a value that is not finite: an input error named `groups`; a short `scratch` or `order`: an input error with that name.
+- All values equal: a no-value error.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::kruskal_wallis;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let groups: [&[f64]; 3] = [&[1.0, 2.0, 3.0], &[4.0, 5.0, 6.0], &[7.0, 8.0, 9.0]];
+    let r = kruskal_wallis(&groups, &mut [0.0; 18], &mut [0; 9])?;
+    println!("H = {}, p-value = {:.6}", r.h, r.p_value);
+    Ok(())
+}
+```
+
 ```text
 H = 7.2, p-value = 0.027324
 ```
 
 **Method:** Rank all values with mid-ranks, compare each group's mean rank with (N + 1) / 2, divide by the rank spread, and take the upper chi-square tail.
->>>>>>> origin/dev-001
 
 #### Tables of counts and odds
 
