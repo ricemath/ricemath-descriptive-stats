@@ -21,7 +21,7 @@
 # Build the object: `methods` maps a method name to its kind (see below).
 .stream_object <- function(prefix, class_name, methods, single, ...) {
   single <- .flag(single) == 1L
-  state <- .stream_call(prefix, single, raw(64L), "init", a = c(...))[[1L]]
+  state <- .stream_call(prefix, single, raw(64L), "init", a = as.double(c(...)))[[1L]]
   self <- new.env(parent = emptyenv())
   step <- function(method, other = raw(), a = double(), b = double()) {
     out <- .stream_call(prefix, single, state, method, other, a, b)
