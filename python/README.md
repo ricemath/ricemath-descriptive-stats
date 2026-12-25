@@ -3229,7 +3229,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.ratio_of_means([12.1, 13.4, 11.8, 12.9, 13.1, 12.5], [6.1, 5.8, 6.4, 6.0, 5.7, 6.2], 0, 0.95))
+  print(
+      stats.ratio_of_means(
+          [12.1, 13.4, 11.8, 12.9, 13.1, 12.5], [6.1, 5.8, 6.4, 6.0, 5.7, 6.2], 0, 0.95
+      )
+  )
   ```
 
   The program prints:
@@ -3302,7 +3306,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.ratio_of_means_paired([12.1, 13.4, 11.8, 12.9, 13.1, 12.5], [6.1, 5.8, 6.4, 6.0, 5.7, 6.2], 0.95))
+  print(
+      stats.ratio_of_means_paired(
+          [12.1, 13.4, 11.8, 12.9, 13.1, 12.5], [6.1, 5.8, 6.4, 6.0, 5.7, 6.2], 0.95
+      )
+  )
   ```
 
   The program prints:

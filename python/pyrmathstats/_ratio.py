@@ -54,11 +54,11 @@ def _wrap(out: ct.Structure) -> object:
     )
 
 
-def _make(base: str, suffix: str, scalar: type) -> Callable[..., Any]:
+def _make(base: str, suffix: str, scalar: type) -> Callable[..., object]:
     """Return the public function `base` with `suffix` ("" or "_f32") over `scalar`."""
     name, pointer, record = f"rm_stats_{base}{suffix}", ct.POINTER(scalar), _result(scalar)
 
-    def public(*args: Any) -> Any:
+    def public(*args: object) -> object:
         """Call the C function; a limit that does not exist is None."""
         out = record()
         if base == "ratio_of_means_from_summary":

@@ -26,7 +26,8 @@ def _compiled() -> dict:
     name = "pyrmathstats._native_pyo3"
     if name not in sys.modules:
         spec = importlib.util.spec_from_file_location(name, path)
-        assert spec is not None and spec.loader is not None
+        assert spec is not None
+        assert spec.loader is not None
         module = importlib.util.module_from_spec(spec)
         sys.modules[name] = module
         spec.loader.exec_module(module)
@@ -43,7 +44,7 @@ def numbers(text: str) -> list[float]:
     return [float(p) for p in text.split(",")]
 
 
-def call(table: Mapping[str, Any], fields: list[str], suffix: str = "") -> Any:
+def call(table: Mapping[str, Any], fields: list[str], suffix: str = "") -> object:
     """Call the function of the row in one form."""
     x, y = numbers(fields[1]), numbers(fields[2])
     confidence, variances = float(fields[4]), int(fields[3] == "welch")
@@ -55,7 +56,7 @@ def call(table: Mapping[str, Any], fields: list[str], suffix: str = "") -> Any:
     return table[name](x[0], x[1], int(x[2]), y[0], y[1], int(y[2]), variances, confidence)
 
 
-def check(got: Any, fields: list[str], tol: float) -> None:
+def check(got: object, fields: list[str], tol: float) -> None:
     """Compare kind and limits with the oracle row."""
     assert got.kind == fields[5]
     ratio = float(fields[6])
@@ -130,6 +131,6 @@ def test_errors_raise_the_package_error() -> None:
     ]
     for form in FORMS.values():
         for name, args, error in cases:
-            with pytest.raises(Exception) as info:  # the class differs by form
+            with pytest.raises(Exception, match=r"\w") as info:  # the class differs by form
                 form[name](*args)
             assert type(info.value).__name__ == error
