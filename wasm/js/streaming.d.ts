@@ -43,3 +43,30 @@ export class ExponentialMoments {
   standardDeviation(): number;
   reset(): void;
 }
+export class RunningHistogram {
+  constructor(edges: ArrayLike<number>);
+  push(x: number): void;
+  pushSlice(xs: ArrayLike<number>): void;
+  pushSliceSkipping(xs: ArrayLike<number>): number;
+  merge(other: RunningHistogram): void;
+  count(): number;
+  below(): number;
+  above(): number;
+  counts(): number[];
+  density(): number[];
+  quantileBins(q: number): [number, number];
+  reset(): void;
+}
+export class QuantileSketch {
+  constructor(relativeError: number, minAbs: number, bins: number);
+  push(x: number): void;
+  pushSlice(xs: ArrayLike<number>): void;
+  pushSliceSkipping(xs: ArrayLike<number>): number;
+  merge(other: QuantileSketch): void;
+  count(): number;
+  relativeError(): number;
+  coveredRange(): [number, number];
+  outsideCount(): number;
+  quantile(q: number): { value: number; boundHolds: boolean };
+  reset(): void;
+}
