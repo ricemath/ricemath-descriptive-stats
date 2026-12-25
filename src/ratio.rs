@@ -93,7 +93,9 @@ fn roots<T: Float>(a: T, b: T, c: T, root_d: T) -> (T, T) {
 
 fn fieller<T: Float>(p: &Parts<T>, confidence: T) -> Result<RatioResult<T>, Error> {
     if p.my == T::ZERO {
-        return Err(no_value("the mean of y is zero, so the ratio is not defined"));
+        return Err(no_value(
+            "the mean of y is zero, so the ratio is not defined",
+        ));
     }
     let ratio = p.mx / p.my;
     if !ratio.is_finite() {
@@ -218,7 +220,12 @@ fn mean_sd<T: Float>(v: &[T], n: T) -> (T, T) {
         c.add(a - m);
     }
     let corr = c.value();
-    (m, ((q.value() - corr * corr / n) / (n - T::ONE)).max(T::ZERO).sqrt())
+    (
+        m,
+        ((q.value() - corr * corr / n) / (n - T::ONE))
+            .max(T::ZERO)
+            .sqrt(),
+    )
 }
 
 /// Ratio of the means of `x` and `y` with Fieller's limits. Use it to compare a treated and a control group by the ratio of the means when the mean of `y` may be near zero.
@@ -409,10 +416,17 @@ mod tests {
 
     #[test]
     fn contains_follows_the_shape() {
-        let k = RatioKind::Outside { up_to: -1.0_f64, from: 2.0 };
+        let k = RatioKind::Outside {
+            up_to: -1.0_f64,
+            from: 2.0,
+        };
         assert!(k.contains(-3.0) && k.contains(2.0) && !k.contains(0.0));
         assert!(RatioKind::<f64>::Unlimited.contains(0.0));
-        assert!(RatioKind::AtMost(1.0_f64).contains(1.0) && !RatioKind::AtMost(1.0_f64).contains(2.0));
-        assert!(RatioKind::AtLeast(1.0_f64).contains(2.0) && !RatioKind::AtLeast(1.0_f64).contains(0.0));
+        assert!(
+            RatioKind::AtMost(1.0_f64).contains(1.0) && !RatioKind::AtMost(1.0_f64).contains(2.0)
+        );
+        assert!(
+            RatioKind::AtLeast(1.0_f64).contains(2.0) && !RatioKind::AtLeast(1.0_f64).contains(0.0)
+        );
     }
 }

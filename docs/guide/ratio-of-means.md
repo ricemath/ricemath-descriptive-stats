@@ -18,7 +18,7 @@ The ratio is 2.0939 and the limits are 1.9394 and 2.2696. The control mean is fa
 
 ## When the control is noisy
 
-With a control group of mean 0.3 and a standard deviation near 1.3, the control mean may be zero. The ratio estimate is 34.4545, but the result is `Outside { up_to: -26.6039, from: 10.4282 }`: the data accept every ratio at most -26.6039 and every ratio at least 10.4282, and refuse the ratios between. A `ratio +/- error` would print a narrow, wrong range.
+With a control group of mean 0.37 and a standard deviation near 1.16, the control mean may be zero. The ratio estimate is 34.4545, but the result is `Outside { up_to: -26.6039, from: 10.4282 }`: the data accept every ratio at most -26.6039 and every ratio at least 10.4282, and refuse the ratios between. A `ratio +/- error` would print a narrow, wrong range.
 
 ## The five shapes
 

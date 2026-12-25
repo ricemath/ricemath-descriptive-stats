@@ -22,7 +22,10 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
         }
     }
     let r = ratio_of_means_from_summary(12.5_f64, 0.7, 5, 6.0, 0.3, 5, Variances::Welch, 0.95)?;
-    println!("summary: ratio = {:.4}, df = {:.2}, {:?}", r.ratio, r.df, r.kind);
+    println!(
+        "summary: ratio = {:.4}, df = {:.2}, {:?}",
+        r.ratio, r.df, r.kind
+    );
     let before = [10.0_f64, 12.0, 9.5, 11.0, 10.5, 12.5];
     let after = [5.2_f64, 6.1, 4.6, 5.8, 5.1, 6.4];
     let r = ratio_of_means_paired(&before, &after, 0.95)?;
