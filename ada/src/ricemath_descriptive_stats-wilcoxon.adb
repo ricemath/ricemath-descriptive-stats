@@ -407,17 +407,17 @@ is
                             ("the pooled ranks have zero variance"));
                   end if;
                   declare
-                     Delta : constant Real := Stat - RM * RN * 0.5;
+                     Diff : constant Real := Stat - RM * RN * 0.5;
                      C     : constant Real := (if Continuity then 0.5 else 0.0);
                      Sigma : constant Real := Ops.Sqrt (Variance);
                   begin
                      P :=
                        (case Alt is
-                          when Less      => Normal_Sf (-(Delta + C) / Sigma),
-                          when Greater   => Normal_Sf ((Delta - C) / Sigma),
+                          when Less      => Normal_Sf (-(Diff + C) / Sigma),
+                          when Greater   => Normal_Sf ((Diff - C) / Sigma),
                           when Two_Sided =>
                             Ops.Min
-                              (2.0 * Normal_Sf ((abs Delta - C) / Sigma), 1.0));
+                              (2.0 * Normal_Sf ((abs Diff - C) / Sigma), 1.0));
                   end;
                end;
             end if;
