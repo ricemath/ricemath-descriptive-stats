@@ -466,7 +466,7 @@ mod tests {
         let parts = [(4_usize, 65.0_f64), (5, 41.5), (5, 17.5), (5, 66.0)];
         let n = 19.0_f64;
         let h = h_statistic(parts.into_iter(), n, no_tie_denominator(n));
-        assert!((h - 13.678421052631577).abs() <= 1e-12 * 13.678421052631577);
+        assert!((h - 13.678_421_052_631_577).abs() <= 1e-12 * 13.678_421_052_631_577);
     }
 
     #[test]
