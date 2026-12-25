@@ -226,6 +226,12 @@ fmt.Printf("%d %.4f %.4f %v\n", m.Count(), mean, v, err)
 3 2.3333 2.3333 <nil>
 ```
 
+### Running histogram, running quantiles and skip forms
+
+`NewRunningHistogram(edges)` counts values in fixed bins (strictly increasing finite edges, at least two). `NewQuantileSketch(relativeError, minAbs, bins)` keeps percentiles of data that is too large for memory with a stated relative error (`relativeError` in (0, 1), `minAbs` above 0, `bins` at least 1 for each sign). Both have `Push`, `PushSlice` (one call takes the whole slice and checks every value first), `PushSliceSkipping`, `Merge`, `Count` and `Reset`. The histogram also has `Below`, `Above`, `Counts`, `Density` and `QuantileBins`. The sketch also has `Quantile` (a `SketchQuantile` with `Value` and `BoundHolds`), `RelativeError`, `CoveredRange` and `OutsideCount`. A merge of parts equals one pass. A bad parameter returns an `InvalidInputError` and never panics.
+
+`PushSliceSkipping` (also on `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`) adds the finite values, skips the others and returns how many it skipped. The tests are in `go/streaming_quantiles_test.go`.
+
 ## Regression, histograms, density estimates and autocorrelation
 
 These 27 functions have the Rust names in Go style: `LinearFit`, `LinearFitWeighted`, `LinearFitOrigin`, `LinearBand`, `PolyFit`, `MultiFit`, `TheilSen`, `FitWorkLen`, `TheilSenWorkLen`, `HistogramCounts`, `HistogramDensity`, `HistogramEqualCounts`, `HistogramEqualDensity`, `HistogramWeighted`, `HistogramWeightedDensity`, `BinWidthSturges`, `BinWidthScott`, `BinWidthFreedmanDiaconis`, `BandwidthScott`, `BandwidthSilverman`, `KDEGaussian`, `KDEGaussianCDF`, `AutocovarianceBiased`, `AutocovarianceUnbiased`, `AutocorrelationBiased`, `AutocorrelationUnbiased` and `LjungBox`. No function is left out. They take `float32` or `float64` slices.

@@ -88,7 +88,7 @@ func TestRatioAbsentLimitIsNotANumber(t *testing.T) {
 	if r.Kind == RatioUnlimited && (r.HasLower() || r.HasUpper()) {
 		t.Error("unlimited must carry no limit")
 	}
-	if r.Kind == RatioOutside && !(r.HasLower() && r.HasUpper()) {
+	if r.Kind == RatioOutside && (!r.HasLower() || !r.HasUpper()) {
 		t.Error("outside carries both ends")
 	}
 	// Half-lines: one limit exists, the other is NaN.

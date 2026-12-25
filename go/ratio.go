@@ -16,15 +16,15 @@ const (
 type RatioKind int
 
 const (
-	// RatioBounded: every r with Lower <= r <= Upper.
+	// RatioBounded means every r with Lower <= r <= Upper.
 	RatioBounded RatioKind = iota
-	// RatioOutside: every r with r <= Lower and every r with r >= Upper (Lower <= Upper).
+	// RatioOutside means every r with r <= Lower and every r with r >= Upper (Lower <= Upper).
 	RatioOutside
-	// RatioAtMost: every r with r <= Upper. Lower is NaN: that limit does not exist.
+	// RatioAtMost means every r with r <= Upper. Lower is NaN: that limit does not exist.
 	RatioAtMost
-	// RatioAtLeast: every r with r >= Lower. Upper is NaN: that limit does not exist.
+	// RatioAtLeast means every r with r >= Lower. Upper is NaN: that limit does not exist.
 	RatioAtLeast
-	// RatioUnlimited: every ratio is accepted. Lower and Upper are NaN.
+	// RatioUnlimited means every ratio is accepted. Lower and Upper are NaN.
 	RatioUnlimited
 )
 
