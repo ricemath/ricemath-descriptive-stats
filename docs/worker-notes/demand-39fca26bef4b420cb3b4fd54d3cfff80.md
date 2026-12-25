@@ -1,0 +1,1 @@
+Plan: make tests that start cc/node/python3 skip with SKIP line when the tool is missing, unless RICEMATH_REPO_TESTS=1 (then fail). Add tests/tool_present/mod.rs helper. Check gate.sh export line. Verify with PATH limited to rust tools.

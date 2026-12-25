@@ -67,6 +67,9 @@ fn public_function_guidance() {
 #[test]
 #[ignore = "requires live Wikipedia access; run explicitly on a connected verifier"]
 fn live_wikipedia_articles() {
+    if !tool_present("node", "--version") {
+        return;
+    }
     let script = r"
 import fs from 'node:fs';
 const paths = ['docs/pages/functions.md', ...fs.readdirSync('src', {recursive:true})
