@@ -2,12 +2,6 @@
 //! polynomial fit, multiple fit and Theil-Sen functions. The data files are read in place; the
 //! tolerance of each regression value is the one of the row (k eps scale), and each group also
 //! gets invalid inputs that must name the field.
-#![allow(
-    clippy::expect_used,
-    clippy::panic,
-    clippy::indexing_slicing,
-    reason = "a test reports a failure by panicking"
-)]
 use ricemath_descriptive_stats_wasm::{FUNCTION_NAMES, Fault, call};
 
 const NEW: [&str; 13] = [
@@ -58,8 +52,7 @@ fn key<'a>(aux: &'a str, name: &str) -> &'a str {
 }
 
 fn with_len(v: &[f64]) -> Vec<f64> {
-    #[expect(clippy::cast_precision_loss, reason = "test lengths are tiny")]
-    let mut out = vec![v.len() as f64];
+    let mut out = vec![f64::from(u32::try_from(v.len()).expect("small length"))];
     out.extend_from_slice(v);
     out
 }

@@ -112,6 +112,9 @@ fn split_slices<T: Float>(args: &[f64], slices: usize, scalars: usize) -> Result
     lists.push(rest.iter().map(|v| T::from_f64(*v)).collect());
     Ok((lists, options.to_vec()))
 }
+/// A bin count as a real; a count above 2^32 cannot occur because the input limit is lower.
+#[rustfmt::skip]
+fn to_real(v: usize) -> f64 { f64::from(u32::try_from(v).unwrap_or(u32::MAX)) }
 /// Largest workspace, in values, that the module allocates for one fit.
 const WORK_LIMIT: usize = 1 << 26;
 #[rustfmt::skip]
@@ -120,7 +123,6 @@ type FitRun<'a, T> = &'a dyn Fn(&mut [T], &mut [T], &mut [T]) -> Result<ricemath
 /// The numbered functions 48 to 60: histograms, line fits, polynomial and multiple fits, Theil-Sen.
 /// Slices come first (each but the last led by its length), then the scalars; the result is flat.
 #[rustfmt::skip]
-#[expect(clippy::cast_precision_loss, reason = "bin counts are far below 2^52")]
 fn extra<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     use ricemath_descriptive_stats::{histogram as h, regression as r};
     let (slices, scalars, params): (usize, usize, Params) = match function {
@@ -148,9 +150,9 @@ fn extra<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
         push(out, &coef); push(out, &se); out.extend([s.r_squared.to_f64(), s.residual_sd.to_f64(), s.df.to_f64()]); Ok(())
     };
     match function {
-        55 => { let mut n = vec![0_usize; b.len().saturating_sub(1)]; let inside = h::histogram_counts::<T>(a, b, &mut n).map_err(core)?; out.extend(n.iter().map(|v| *v as f64)); out.push(inside as f64); }
+        55 => { let mut n = vec![0_usize; b.len().saturating_sub(1)]; let inside = h::histogram_counts::<T>(a, b, &mut n).map_err(core)?; out.extend(n.iter().map(|v| to_real(*v))); out.push(to_real(inside)); }
         56 => { let k = b.len().saturating_sub(1); let (mut n, mut d) = (vec![0_usize; k], vec![T::ZERO; k]); h::histogram_density::<T>(a, b, &mut n, &mut d).map_err(core)?; push(out, &d); }
-        57 => { let bins = count(opt(2)?)?; let mut n = vec![0_usize; bins]; let inside = h::histogram_equal_counts::<T>(a, real(0)?, real(1)?, bins, &mut n).map_err(core)?; out.extend(n.iter().map(|v| *v as f64)); out.push(inside as f64); }
+        57 => { let bins = count(opt(2)?)?; let mut n = vec![0_usize; bins]; let inside = h::histogram_equal_counts::<T>(a, real(0)?, real(1)?, bins, &mut n).map_err(core)?; out.extend(n.iter().map(|v| to_real(*v))); out.push(to_real(inside)); }
         58 => { let bins = count(opt(2)?)?; let (mut n, mut d) = (vec![0_usize; bins], vec![T::ZERO; bins]); h::histogram_equal_density::<T>(a, real(0)?, real(1)?, bins, &mut n, &mut d).map_err(core)?; push(out, &d); }
         59 => { let mut sums = vec![T::ZERO; c.len().saturating_sub(1)]; let total = h::histogram_weighted::<T>(a, b, c, &mut sums).map_err(core)?; push(out, &sums); out.push(total.to_f64()); }
         60 => { let mut d = vec![T::ZERO; c.len().saturating_sub(1)]; h::histogram_weighted_density::<T>(a, b, c, &mut d).map_err(core)?; push(out, &d); }
