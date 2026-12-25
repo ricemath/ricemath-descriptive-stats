@@ -2263,7 +2263,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `chi_square_gof`
 
-- **In plain words:** Check whether counts in categories fit expected counts. Use this for die rolls, survey answers or any counts with a model.
+- **In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
 
 - **Call:** `stats.chi_square_gof(observed: Sequence[int], expected: Sequence[float], estimated_parameters: int = 0) -> CategoricalTest`
 - **Inputs:**
@@ -2296,7 +2296,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `chi_square_gof_uniform`
 
-- **In plain words:** Check whether counts are spread equally over the categories.
+- **In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
 
 - **Call:** `stats.chi_square_gof_uniform(observed: Sequence[int]) -> CategoricalTest`
 - **Inputs:**
@@ -2327,7 +2327,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `chi_square_independence`
 
-- **In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare groups on a category.
+- **In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
 
 - **Call:** `stats.chi_square_independence(table: Sequence[Sequence[int]], *, yates: bool = False) -> CategoricalTest`
 - **Inputs:**
@@ -2359,7 +2359,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `expected_counts`
 
-- **In plain words:** Give the counts that a table would have if the rows and the columns were independent.
+- **In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
 
 - **Call:** `stats.expected_counts(table: Sequence[Sequence[int]]) -> list[list[float]]`
 - **Inputs:**
@@ -2390,7 +2390,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `g_test_gof`
 
-- **In plain words:** Check whether counts in categories fit expected counts, with the likelihood-ratio (G) statistic.
+- **In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
 
 - **Call:** `stats.g_test_gof(observed: Sequence[int], expected: Sequence[float], estimated_parameters: int = 0) -> CategoricalTest`
 - **Inputs:**
@@ -2423,7 +2423,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `g_test_independence`
 
-- **In plain words:** Check whether the rows and the columns of a table of counts are independent, with the G statistic.
+- **In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
 
 - **Call:** `stats.g_test_independence(table: Sequence[Sequence[int]]) -> CategoricalTest`
 - **Inputs:**
@@ -2454,7 +2454,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `cramers_v`
 
-- **In plain words:** Measure how strongly two categories are linked in a table of counts, from 0 (no link) to 1 (full link).
+- **In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
 
 - **Call:** `stats.cramers_v(table: Sequence[Sequence[int]]) -> float`
 - **Inputs:**
@@ -2485,7 +2485,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `phi_coefficient`
 
-- **In plain words:** Measure the link between two yes-or-no categories in a 2 by 2 table, from -1 to 1.
+- **In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
 
 - **Call:** `stats.phi_coefficient(a: int, b: int, c: int, d: int) -> float`
 - **Inputs:**
@@ -2519,7 +2519,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `mcnemar`
 
-- **In plain words:** Check whether paired yes-or-no results change in one direction more often than in the other. Pass the two counts of pairs that changed.
+- **In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
 
 - **Call:** `stats.mcnemar(b: int, c: int, *, exact: bool = False) -> TestResult`
 - **Inputs:**
@@ -2552,7 +2552,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `p_adjust`
 
-- **In plain words:** Correct p-values for many tests done together. The result has the p-values in the input order.
+- **In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
 
 - **Call:** `stats.p_adjust(p: Sequence[float], method: str = "holm") -> list[float]`
 - **Inputs:**
@@ -2584,7 +2584,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `reject`
 
-- **In plain words:** Tell which tests are significant at level alpha after the correction for many tests.
+- **In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
 
 - **Call:** `stats.reject(p: Sequence[float], alpha: float, method: str = "holm") -> list[bool]`
 - **Inputs:**
