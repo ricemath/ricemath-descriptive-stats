@@ -79,6 +79,237 @@ def wrapper(pn: str, bias: int, name: str, extra: str, pargs: list, ty: str, sfx
             f"    res = ieee_value(res, ieee_quiet_nan)\n"
             f"    rc = c_{name}_{pn}{sfx}(state, {'bias, ' if bias else ''}res, detail)\n{done}  end function {p}\n")
 
+PROCS = ("histogram_init", "histogram_push_array", "histogram_push_array_skipping", "histogram_merge", "histogram_quantile_bins",
+         "sketch_init", "sketch_push_array", "sketch_push_array_skipping", "sketch_merge", "sketch_quantile")
+
+# Interface blocks of the C exports of the running histogram and the sketch. @S@ is the name suffix, @W@ the real kind.
+IFACE = """    integer(c_int32_t) function c_histogram_init@S@(state, edges, edges_len, counts, counts_len, detail) &
+        bind(c, name='rm_stats_running_histogram_init@S@')
+      import
+      type(rm_histogram@S@), intent(inout) :: state
+      real(@W@), intent(in) :: edges(*)
+      integer(c_size_t), value :: edges_len
+      integer(c_int64_t), intent(inout) :: counts(*)
+      integer(c_size_t), value :: counts_len
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_push_array@S@(state, data, data_len, detail) &
+        bind(c, name='rm_stats_running_histogram_push_array@S@')
+      import
+      type(rm_histogram@S@), intent(inout) :: state
+      real(@W@), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_skip@S@(state, data, data_len, skipped, detail) &
+        bind(c, name='rm_stats_running_histogram_push_array_skipping@S@')
+      import
+      type(rm_histogram@S@), intent(inout) :: state
+      real(@W@), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), intent(out) :: skipped
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_merge@S@(state, other, detail) &
+        bind(c, name='rm_stats_running_histogram_merge@S@')
+      import
+      type(rm_histogram@S@), intent(inout) :: state
+      type(rm_histogram@S@), intent(in) :: other
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_bins@S@(state, q, out, detail) &
+        bind(c, name='rm_stats_running_histogram_quantile_bins@S@')
+      import
+      type(rm_histogram@S@), intent(in) :: state
+      real(@W@), value :: q
+      type(rm_interval@S@), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_init@S@(state, relative_error, min_abs, pos, pos_len, neg, neg_len, detail) &
+        bind(c, name='rm_stats_running_sketch_init@S@')
+      import
+      type(rm_sketch@S@), intent(inout) :: state
+      real(@W@), value :: relative_error, min_abs
+      integer(c_int64_t), intent(inout) :: pos(*), neg(*)
+      integer(c_size_t), value :: pos_len, neg_len
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_push_array@S@(state, data, data_len, detail) &
+        bind(c, name='rm_stats_running_sketch_push_array@S@')
+      import
+      type(rm_sketch@S@), intent(inout) :: state
+      real(@W@), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_skip@S@(state, data, data_len, skipped, detail) &
+        bind(c, name='rm_stats_running_sketch_push_array_skipping@S@')
+      import
+      type(rm_sketch@S@), intent(inout) :: state
+      real(@W@), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), intent(out) :: skipped
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_merge@S@(state, other, detail) &
+        bind(c, name='rm_stats_running_sketch_merge@S@')
+      import
+      type(rm_sketch@S@), intent(inout) :: state
+      type(rm_sketch@S@), intent(in) :: other
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_quantile@S@(state, q, out, detail) &
+        bind(c, name='rm_stats_running_sketch_quantile@S@')
+      import
+      type(rm_sketch@S@), intent(in) :: state
+      real(@W@), value :: q
+      type(rm_sketch_quantile@S@), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+"""
+
+# The procedures. Arrays given to an init call must be contiguous variables: the state keeps their address.
+PROCEDURES = """  subroutine rm_histogram_init@S@(state, edges, counts, stat)
+    type(rm_histogram@S@), intent(inout) :: state
+    real(@W@), intent(in), contiguous :: edges(:)
+    integer(c_int64_t), intent(inout), contiguous :: counts(:)
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_histogram_init@S@(state, edges, int(size(edges), c_size_t), counts, int(size(counts), c_size_t), detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_init@S@
+
+  subroutine rm_histogram_push_array@S@(state, xs, stat)
+    type(rm_histogram@S@), intent(inout) :: state
+    real(@W@), intent(in), contiguous :: xs(:)
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_histogram_push_array@S@(state, xs, int(size(xs), c_size_t), detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_push_array@S@
+
+  subroutine rm_histogram_push_array_skipping@S@(state, xs, skipped, stat)
+    type(rm_histogram@S@), intent(inout) :: state
+    real(@W@), intent(in), contiguous :: xs(:)
+    integer(c_int64_t), intent(out) :: skipped
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_size_t) :: n
+    integer(c_int32_t) :: rc
+    n = 0
+    rc = c_histogram_skip@S@(state, xs, int(size(xs), c_size_t), n, detail)
+    skipped = int(n, c_int64_t)
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_push_array_skipping@S@
+
+  subroutine rm_histogram_merge@S@(state, other, stat)
+    type(rm_histogram@S@), intent(inout) :: state
+    type(rm_histogram@S@), intent(in) :: other
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_histogram_merge@S@(state, other, detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_merge@S@
+
+  subroutine rm_histogram_quantile_bins@S@(state, q, lower, upper, stat)
+    type(rm_histogram@S@), intent(in) :: state
+    real(@W@), intent(in) :: q
+    real(@W@), intent(out) :: lower, upper
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    type(rm_interval@S@) :: bin
+    integer(c_int32_t) :: rc
+    lower = ieee_value(lower, ieee_quiet_nan)
+    upper = lower
+    rc = c_histogram_bins@S@(state, q, bin, detail)
+    if (rc == RM_OK) then
+      lower = bin%lower
+      upper = bin%upper
+    end if
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_quantile_bins@S@
+
+  subroutine rm_sketch_init@S@(state, relative_error, min_abs, pos, neg, stat)
+    type(rm_sketch@S@), intent(inout) :: state
+    real(@W@), intent(in) :: relative_error, min_abs
+    integer(c_int64_t), intent(inout), contiguous :: pos(:), neg(:)
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_sketch_init@S@(state, relative_error, min_abs, pos, int(size(pos), c_size_t), neg, int(size(neg), c_size_t), detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_sketch_init@S@
+
+  subroutine rm_sketch_push_array@S@(state, xs, stat)
+    type(rm_sketch@S@), intent(inout) :: state
+    real(@W@), intent(in), contiguous :: xs(:)
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_sketch_push_array@S@(state, xs, int(size(xs), c_size_t), detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_sketch_push_array@S@
+
+  subroutine rm_sketch_push_array_skipping@S@(state, xs, skipped, stat)
+    type(rm_sketch@S@), intent(inout) :: state
+    real(@W@), intent(in), contiguous :: xs(:)
+    integer(c_int64_t), intent(out) :: skipped
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_size_t) :: n
+    integer(c_int32_t) :: rc
+    n = 0
+    rc = c_sketch_skip@S@(state, xs, int(size(xs), c_size_t), n, detail)
+    skipped = int(n, c_int64_t)
+    if (present(stat)) stat = rc
+  end subroutine rm_sketch_push_array_skipping@S@
+
+  subroutine rm_sketch_merge@S@(state, other, stat)
+    type(rm_sketch@S@), intent(inout) :: state
+    type(rm_sketch@S@), intent(in) :: other
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_sketch_merge@S@(state, other, detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_sketch_merge@S@
+
+  function rm_sketch_quantile@S@(state, q, holds, stat) result(res)
+    type(rm_sketch@S@), intent(in) :: state
+    real(@W@), intent(in) :: q
+    integer(c_int32_t), intent(out), optional :: holds
+    integer(c_int32_t), intent(out), optional :: stat
+    real(@W@) :: res
+    type(rm_error_detail) :: detail
+    type(rm_sketch_quantile@S@) :: out
+    integer(c_int32_t) :: rc
+    res = ieee_value(res, ieee_quiet_nan)
+    rc = c_sketch_quantile@S@(state, q, out, detail)
+    if (rc == RM_OK) res = out%value
+    if (present(holds)) holds = merge(out%bound_holds, 0_c_int32_t, rc == RM_OK)
+    if (present(stat)) stat = rc
+  end function rm_sketch_quantile@S@
+"""
+
+
+def quantile_part() -> tuple[list[str], str, str, list[str]]:
+    """Return the types, interfaces, procedures and public names of the running histogram and the sketch."""
+    types, ifaces, procs, names = [], [], [], []
+    for sfx in ("", "_f32"):
+        wp = "c_float" if sfx else "c_double"
+        for name, words in (("histogram", 8), ("sketch", 16)):
+            types += [f"  type, bind(c) :: rm_{name}{sfx}", f"    integer(c_int64_t) :: words({words}) = 0", f"  end type rm_{name}{sfx}", ""]
+            names.append(f"rm_{name}{sfx}")
+        types += [f"  type, bind(c) :: rm_sketch_quantile{sfx}", f"    real({wp}) :: value = 0", "    integer(c_int32_t) :: bound_holds = 0",
+                  f"  end type rm_sketch_quantile{sfx}", ""]
+        ifaces.append(IFACE.replace("@S@", sfx).replace("@W@", wp))
+        procs.append(PROCEDURES.replace("@S@", sfx).replace("@W@", wp))
+        names += [f"rm_{n}{sfx}" for n in PROCS]
+    return types, "".join(ifaces), "\n".join(procs), names
+
 
 def main() -> None:
     """Build the module text."""
@@ -92,11 +323,14 @@ def main() -> None:
             ops = [(n, 0) for n in ("init", "push", "push_array", *(["merge"] if merge else []), "count")] + getters.copy()
             procs += [wrapper(pn, bias, name, extra, pargs, ty, sfx, wp) for pn, bias in ops]
     pub = ", &\n    ".join(p.split("\n")[0].split()[1].split("(")[0] for p in procs)
+    qt, qi, qp, qn = quantile_part()
+    types += qt
+    pub += ", &\n    " + ", &\n    ".join(qn)
     text = ("! Generated by fortran/gen/gen_streaming.py. The state is a plain record of 64 bytes owned by the caller.\n"
             "module ricemath_stats_streaming\n  use, intrinsic :: iso_c_binding\n  use, intrinsic :: ieee_arithmetic\n"
             "  use ricemath_stats_types\n  implicit none\n  private\n  public :: rm_moments, rm_moments_f32, rm_weighted, rm_weighted_f32, &\n"
             "    rm_covariance, rm_covariance_f32, rm_exponential, rm_exponential_f32, &\n    " + pub + "\n\n"
-            + "\n".join(types) + "  interface\n" + "\n".join(ifaces) + "\n  end interface\n\ncontains\n\n" + "\n".join(procs)
+            + "\n".join(types) + "  interface\n" + "\n".join(ifaces) + "\n" + qi + "  end interface\n\ncontains\n\n" + "\n".join(procs) + "\n" + qp
             + "end module ricemath_stats_streaming\n")
     OUT.write_text(text)
 

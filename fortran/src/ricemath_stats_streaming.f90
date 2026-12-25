@@ -82,7 +82,31 @@ module ricemath_stats_streaming
     rm_exponential_f32_count, &
     rm_exponential_f32_mean, &
     rm_exponential_f32_variance, &
-    rm_exponential_f32_standard_deviation
+    rm_exponential_f32_standard_deviation, &
+    rm_histogram, &
+    rm_sketch, &
+    rm_histogram_init, &
+    rm_histogram_push_array, &
+    rm_histogram_push_array_skipping, &
+    rm_histogram_merge, &
+    rm_histogram_quantile_bins, &
+    rm_sketch_init, &
+    rm_sketch_push_array, &
+    rm_sketch_push_array_skipping, &
+    rm_sketch_merge, &
+    rm_sketch_quantile, &
+    rm_histogram_f32, &
+    rm_sketch_f32, &
+    rm_histogram_init_f32, &
+    rm_histogram_push_array_f32, &
+    rm_histogram_push_array_skipping_f32, &
+    rm_histogram_merge_f32, &
+    rm_histogram_quantile_bins_f32, &
+    rm_sketch_init_f32, &
+    rm_sketch_push_array_f32, &
+    rm_sketch_push_array_skipping_f32, &
+    rm_sketch_merge_f32, &
+    rm_sketch_quantile_f32
 
   type, bind(c) :: rm_moments
     integer(c_int64_t) :: words(8) = 0
@@ -115,6 +139,32 @@ module ricemath_stats_streaming
   type, bind(c) :: rm_exponential_f32
     integer(c_int64_t) :: words(8) = 0
   end type rm_exponential_f32
+
+  type, bind(c) :: rm_histogram
+    integer(c_int64_t) :: words(8) = 0
+  end type rm_histogram
+
+  type, bind(c) :: rm_sketch
+    integer(c_int64_t) :: words(16) = 0
+  end type rm_sketch
+
+  type, bind(c) :: rm_sketch_quantile
+    real(c_double) :: value = 0
+    integer(c_int32_t) :: bound_holds = 0
+  end type rm_sketch_quantile
+
+  type, bind(c) :: rm_histogram_f32
+    integer(c_int64_t) :: words(8) = 0
+  end type rm_histogram_f32
+
+  type, bind(c) :: rm_sketch_f32
+    integer(c_int64_t) :: words(16) = 0
+  end type rm_sketch_f32
+
+  type, bind(c) :: rm_sketch_quantile_f32
+    real(c_float) :: value = 0
+    integer(c_int32_t) :: bound_holds = 0
+  end type rm_sketch_quantile_f32
   interface
     integer(c_int32_t) function c_moments_init(state, detail) &
         bind(c, name='rm_stats_running_moments_init')
@@ -664,6 +714,172 @@ module ricemath_stats_streaming
       import
       type(rm_exponential_f32), intent(in) :: state
       real(c_float), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_init(state, edges, edges_len, counts, counts_len, detail) &
+        bind(c, name='rm_stats_running_histogram_init')
+      import
+      type(rm_histogram), intent(inout) :: state
+      real(c_double), intent(in) :: edges(*)
+      integer(c_size_t), value :: edges_len
+      integer(c_int64_t), intent(inout) :: counts(*)
+      integer(c_size_t), value :: counts_len
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_push_array(state, data, data_len, detail) &
+        bind(c, name='rm_stats_running_histogram_push_array')
+      import
+      type(rm_histogram), intent(inout) :: state
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_skip(state, data, data_len, skipped, detail) &
+        bind(c, name='rm_stats_running_histogram_push_array_skipping')
+      import
+      type(rm_histogram), intent(inout) :: state
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), intent(out) :: skipped
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_merge(state, other, detail) &
+        bind(c, name='rm_stats_running_histogram_merge')
+      import
+      type(rm_histogram), intent(inout) :: state
+      type(rm_histogram), intent(in) :: other
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_bins(state, q, out, detail) &
+        bind(c, name='rm_stats_running_histogram_quantile_bins')
+      import
+      type(rm_histogram), intent(in) :: state
+      real(c_double), value :: q
+      type(rm_interval), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_init(state, relative_error, min_abs, pos, pos_len, neg, neg_len, detail) &
+        bind(c, name='rm_stats_running_sketch_init')
+      import
+      type(rm_sketch), intent(inout) :: state
+      real(c_double), value :: relative_error, min_abs
+      integer(c_int64_t), intent(inout) :: pos(*), neg(*)
+      integer(c_size_t), value :: pos_len, neg_len
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_push_array(state, data, data_len, detail) &
+        bind(c, name='rm_stats_running_sketch_push_array')
+      import
+      type(rm_sketch), intent(inout) :: state
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_skip(state, data, data_len, skipped, detail) &
+        bind(c, name='rm_stats_running_sketch_push_array_skipping')
+      import
+      type(rm_sketch), intent(inout) :: state
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), intent(out) :: skipped
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_merge(state, other, detail) &
+        bind(c, name='rm_stats_running_sketch_merge')
+      import
+      type(rm_sketch), intent(inout) :: state
+      type(rm_sketch), intent(in) :: other
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_quantile(state, q, out, detail) &
+        bind(c, name='rm_stats_running_sketch_quantile')
+      import
+      type(rm_sketch), intent(in) :: state
+      real(c_double), value :: q
+      type(rm_sketch_quantile), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_init_f32(state, edges, edges_len, counts, counts_len, detail) &
+        bind(c, name='rm_stats_running_histogram_init_f32')
+      import
+      type(rm_histogram_f32), intent(inout) :: state
+      real(c_float), intent(in) :: edges(*)
+      integer(c_size_t), value :: edges_len
+      integer(c_int64_t), intent(inout) :: counts(*)
+      integer(c_size_t), value :: counts_len
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_push_array_f32(state, data, data_len, detail) &
+        bind(c, name='rm_stats_running_histogram_push_array_f32')
+      import
+      type(rm_histogram_f32), intent(inout) :: state
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_skip_f32(state, data, data_len, skipped, detail) &
+        bind(c, name='rm_stats_running_histogram_push_array_skipping_f32')
+      import
+      type(rm_histogram_f32), intent(inout) :: state
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), intent(out) :: skipped
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_merge_f32(state, other, detail) &
+        bind(c, name='rm_stats_running_histogram_merge_f32')
+      import
+      type(rm_histogram_f32), intent(inout) :: state
+      type(rm_histogram_f32), intent(in) :: other
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_histogram_bins_f32(state, q, out, detail) &
+        bind(c, name='rm_stats_running_histogram_quantile_bins_f32')
+      import
+      type(rm_histogram_f32), intent(in) :: state
+      real(c_float), value :: q
+      type(rm_interval_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_init_f32(state, relative_error, min_abs, pos, pos_len, neg, neg_len, detail) &
+        bind(c, name='rm_stats_running_sketch_init_f32')
+      import
+      type(rm_sketch_f32), intent(inout) :: state
+      real(c_float), value :: relative_error, min_abs
+      integer(c_int64_t), intent(inout) :: pos(*), neg(*)
+      integer(c_size_t), value :: pos_len, neg_len
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_push_array_f32(state, data, data_len, detail) &
+        bind(c, name='rm_stats_running_sketch_push_array_f32')
+      import
+      type(rm_sketch_f32), intent(inout) :: state
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_skip_f32(state, data, data_len, skipped, detail) &
+        bind(c, name='rm_stats_running_sketch_push_array_skipping_f32')
+      import
+      type(rm_sketch_f32), intent(inout) :: state
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), intent(out) :: skipped
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_merge_f32(state, other, detail) &
+        bind(c, name='rm_stats_running_sketch_merge_f32')
+      import
+      type(rm_sketch_f32), intent(inout) :: state
+      type(rm_sketch_f32), intent(in) :: other
+      type(rm_error_detail), intent(inout) :: detail
+    end function
+    integer(c_int32_t) function c_sketch_quantile_f32(state, q, out, detail) &
+        bind(c, name='rm_stats_running_sketch_quantile_f32')
+      import
+      type(rm_sketch_f32), intent(in) :: state
+      real(c_float), value :: q
+      type(rm_sketch_quantile_f32), intent(out) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
   end interface
@@ -1453,4 +1669,252 @@ contains
     rc = c_exponential_standard_deviation_f32(state, res, detail)
     if (present(stat)) stat = rc
   end function rm_exponential_f32_standard_deviation
+
+  subroutine rm_histogram_init(state, edges, counts, stat)
+    type(rm_histogram), intent(inout) :: state
+    real(c_double), intent(in), contiguous :: edges(:)
+    integer(c_int64_t), intent(inout), contiguous :: counts(:)
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_histogram_init(state, edges, int(size(edges), c_size_t), counts, int(size(counts), c_size_t), detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_init
+
+  subroutine rm_histogram_push_array(state, xs, stat)
+    type(rm_histogram), intent(inout) :: state
+    real(c_double), intent(in), contiguous :: xs(:)
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_histogram_push_array(state, xs, int(size(xs), c_size_t), detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_push_array
+
+  subroutine rm_histogram_push_array_skipping(state, xs, skipped, stat)
+    type(rm_histogram), intent(inout) :: state
+    real(c_double), intent(in), contiguous :: xs(:)
+    integer(c_int64_t), intent(out) :: skipped
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_size_t) :: n
+    integer(c_int32_t) :: rc
+    n = 0
+    rc = c_histogram_skip(state, xs, int(size(xs), c_size_t), n, detail)
+    skipped = int(n, c_int64_t)
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_push_array_skipping
+
+  subroutine rm_histogram_merge(state, other, stat)
+    type(rm_histogram), intent(inout) :: state
+    type(rm_histogram), intent(in) :: other
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_histogram_merge(state, other, detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_merge
+
+  subroutine rm_histogram_quantile_bins(state, q, lower, upper, stat)
+    type(rm_histogram), intent(in) :: state
+    real(c_double), intent(in) :: q
+    real(c_double), intent(out) :: lower, upper
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    type(rm_interval) :: bin
+    integer(c_int32_t) :: rc
+    lower = ieee_value(lower, ieee_quiet_nan)
+    upper = lower
+    rc = c_histogram_bins(state, q, bin, detail)
+    if (rc == RM_OK) then
+      lower = bin%lower
+      upper = bin%upper
+    end if
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_quantile_bins
+
+  subroutine rm_sketch_init(state, relative_error, min_abs, pos, neg, stat)
+    type(rm_sketch), intent(inout) :: state
+    real(c_double), intent(in) :: relative_error, min_abs
+    integer(c_int64_t), intent(inout), contiguous :: pos(:), neg(:)
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_sketch_init(state, relative_error, min_abs, pos, int(size(pos), c_size_t), neg, int(size(neg), c_size_t), detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_sketch_init
+
+  subroutine rm_sketch_push_array(state, xs, stat)
+    type(rm_sketch), intent(inout) :: state
+    real(c_double), intent(in), contiguous :: xs(:)
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_sketch_push_array(state, xs, int(size(xs), c_size_t), detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_sketch_push_array
+
+  subroutine rm_sketch_push_array_skipping(state, xs, skipped, stat)
+    type(rm_sketch), intent(inout) :: state
+    real(c_double), intent(in), contiguous :: xs(:)
+    integer(c_int64_t), intent(out) :: skipped
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_size_t) :: n
+    integer(c_int32_t) :: rc
+    n = 0
+    rc = c_sketch_skip(state, xs, int(size(xs), c_size_t), n, detail)
+    skipped = int(n, c_int64_t)
+    if (present(stat)) stat = rc
+  end subroutine rm_sketch_push_array_skipping
+
+  subroutine rm_sketch_merge(state, other, stat)
+    type(rm_sketch), intent(inout) :: state
+    type(rm_sketch), intent(in) :: other
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_sketch_merge(state, other, detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_sketch_merge
+
+  function rm_sketch_quantile(state, q, holds, stat) result(res)
+    type(rm_sketch), intent(in) :: state
+    real(c_double), intent(in) :: q
+    integer(c_int32_t), intent(out), optional :: holds
+    integer(c_int32_t), intent(out), optional :: stat
+    real(c_double) :: res
+    type(rm_error_detail) :: detail
+    type(rm_sketch_quantile) :: out
+    integer(c_int32_t) :: rc
+    res = ieee_value(res, ieee_quiet_nan)
+    rc = c_sketch_quantile(state, q, out, detail)
+    if (rc == RM_OK) res = out%value
+    if (present(holds)) holds = merge(out%bound_holds, 0_c_int32_t, rc == RM_OK)
+    if (present(stat)) stat = rc
+  end function rm_sketch_quantile
+
+  subroutine rm_histogram_init_f32(state, edges, counts, stat)
+    type(rm_histogram_f32), intent(inout) :: state
+    real(c_float), intent(in), contiguous :: edges(:)
+    integer(c_int64_t), intent(inout), contiguous :: counts(:)
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_histogram_init_f32(state, edges, int(size(edges), c_size_t), counts, int(size(counts), c_size_t), detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_init_f32
+
+  subroutine rm_histogram_push_array_f32(state, xs, stat)
+    type(rm_histogram_f32), intent(inout) :: state
+    real(c_float), intent(in), contiguous :: xs(:)
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_histogram_push_array_f32(state, xs, int(size(xs), c_size_t), detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_push_array_f32
+
+  subroutine rm_histogram_push_array_skipping_f32(state, xs, skipped, stat)
+    type(rm_histogram_f32), intent(inout) :: state
+    real(c_float), intent(in), contiguous :: xs(:)
+    integer(c_int64_t), intent(out) :: skipped
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_size_t) :: n
+    integer(c_int32_t) :: rc
+    n = 0
+    rc = c_histogram_skip_f32(state, xs, int(size(xs), c_size_t), n, detail)
+    skipped = int(n, c_int64_t)
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_push_array_skipping_f32
+
+  subroutine rm_histogram_merge_f32(state, other, stat)
+    type(rm_histogram_f32), intent(inout) :: state
+    type(rm_histogram_f32), intent(in) :: other
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_histogram_merge_f32(state, other, detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_merge_f32
+
+  subroutine rm_histogram_quantile_bins_f32(state, q, lower, upper, stat)
+    type(rm_histogram_f32), intent(in) :: state
+    real(c_float), intent(in) :: q
+    real(c_float), intent(out) :: lower, upper
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    type(rm_interval_f32) :: bin
+    integer(c_int32_t) :: rc
+    lower = ieee_value(lower, ieee_quiet_nan)
+    upper = lower
+    rc = c_histogram_bins_f32(state, q, bin, detail)
+    if (rc == RM_OK) then
+      lower = bin%lower
+      upper = bin%upper
+    end if
+    if (present(stat)) stat = rc
+  end subroutine rm_histogram_quantile_bins_f32
+
+  subroutine rm_sketch_init_f32(state, relative_error, min_abs, pos, neg, stat)
+    type(rm_sketch_f32), intent(inout) :: state
+    real(c_float), intent(in) :: relative_error, min_abs
+    integer(c_int64_t), intent(inout), contiguous :: pos(:), neg(:)
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_sketch_init_f32(state, relative_error, min_abs, pos, int(size(pos), c_size_t), neg, int(size(neg), c_size_t), detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_sketch_init_f32
+
+  subroutine rm_sketch_push_array_f32(state, xs, stat)
+    type(rm_sketch_f32), intent(inout) :: state
+    real(c_float), intent(in), contiguous :: xs(:)
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_sketch_push_array_f32(state, xs, int(size(xs), c_size_t), detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_sketch_push_array_f32
+
+  subroutine rm_sketch_push_array_skipping_f32(state, xs, skipped, stat)
+    type(rm_sketch_f32), intent(inout) :: state
+    real(c_float), intent(in), contiguous :: xs(:)
+    integer(c_int64_t), intent(out) :: skipped
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_size_t) :: n
+    integer(c_int32_t) :: rc
+    n = 0
+    rc = c_sketch_skip_f32(state, xs, int(size(xs), c_size_t), n, detail)
+    skipped = int(n, c_int64_t)
+    if (present(stat)) stat = rc
+  end subroutine rm_sketch_push_array_skipping_f32
+
+  subroutine rm_sketch_merge_f32(state, other, stat)
+    type(rm_sketch_f32), intent(inout) :: state
+    type(rm_sketch_f32), intent(in) :: other
+    integer(c_int32_t), intent(out), optional :: stat
+    type(rm_error_detail) :: detail
+    integer(c_int32_t) :: rc
+    rc = c_sketch_merge_f32(state, other, detail)
+    if (present(stat)) stat = rc
+  end subroutine rm_sketch_merge_f32
+
+  function rm_sketch_quantile_f32(state, q, holds, stat) result(res)
+    type(rm_sketch_f32), intent(in) :: state
+    real(c_float), intent(in) :: q
+    integer(c_int32_t), intent(out), optional :: holds
+    integer(c_int32_t), intent(out), optional :: stat
+    real(c_float) :: res
+    type(rm_error_detail) :: detail
+    type(rm_sketch_quantile_f32) :: out
+    integer(c_int32_t) :: rc
+    res = ieee_value(res, ieee_quiet_nan)
+    rc = c_sketch_quantile_f32(state, q, out, detail)
+    if (rc == RM_OK) res = out%value
+    if (present(holds)) holds = merge(out%bound_holds, 0_c_int32_t, rc == RM_OK)
+    if (present(stat)) stat = rc
+  end function rm_sketch_quantile_f32
 end module ricemath_stats_streaming
