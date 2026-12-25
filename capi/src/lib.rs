@@ -1225,9 +1225,37 @@ unsafe fn ad_k<T: Float>((d, n, sizes, k, s, sn, out): (*const T, usize, *const 
     Ok(())
 }
 export!("Anderson-Darling k-sample test of pooled data cut into samples by sizes.", rm_stats_anderson_darling_k_sample, rm_stats_anderson_darling_k_sample_f32, (data: input, data_len: len, sizes: sizes, sizes_len: len, scratch: scratch, scratch_len: len, out: adk), ad_k);
+/// C arguments of the product-limit export.
+type KmArgs<T> = (
+    *const T,
+    usize,
+    *const u8,
+    i32,
+    *mut usize,
+    usize,
+    *mut T,
+    *mut T,
+    *mut T,
+    usize,
+    *mut RmStatsKaplanMeier<T>,
+);
+/// C arguments of the log-rank export.
+type LogrankArgs<T> = (
+    *const T,
+    usize,
+    *const u8,
+    *const T,
+    usize,
+    *const u8,
+    i32,
+    i32,
+    i32,
+    *mut usize,
+    usize,
+    *mut RmStatsLogrank<T>,
+);
 #[rustfmt::skip]
-#[expect(clippy::type_complexity, reason = "the export macro takes one tuple of C arguments")]
-unsafe fn km<T: Float>((v, n, det, c, order, on, ov, oc, oe, outn, out): (*const T, usize, *const u8, i32, *mut usize, usize, *mut T, *mut T, *mut T, usize, *mut RmStatsKaplanMeier<T>), params: Params) -> Result<(), Fault> {
+unsafe fn km<T: Float>((v, n, det, c, order, on, ov, oc, oe, outn, out): KmArgs<T>, params: Params) -> Result<(), Fault> {
     let c = censoring(c, params)?;
     // SAFETY: the export contract.
     let (v, order) = (unsafe { view(v, n) }, unsafe { view_mut(order, on) });
@@ -1286,8 +1314,7 @@ unsafe fn km_interval<T: Float>(cdf: T, variance: T, c: i32, level: T, out: *mut
 }
 export!("Confidence interval of a product-limit value, unitless.", rm_stats_kaplan_meier_interval, rm_stats_kaplan_meier_interval_f32, (cdf: scalar, variance: scalar, censoring: option, level: scalar, out: pair), km_interval);
 #[rustfmt::skip]
-#[expect(clippy::type_complexity, reason = "the export macro takes one tuple of C arguments")]
-unsafe fn logrank<T: Float>((x, xn, xd, y, yn, yd, c, w, a, order, on, out): (*const T, usize, *const u8, *const T, usize, *const u8, i32, i32, i32, *mut usize, usize, *mut RmStatsLogrank<T>), params: Params) -> Result<(), Fault> {
+unsafe fn logrank<T: Float>((x, xn, xd, y, yn, yd, c, w, a, order, on, out): LogrankArgs<T>, params: Params) -> Result<(), Fault> {
     let c = censoring(c, params)?;
     let w = choice(w, &[ce::CensoredWeight::Logrank, ce::CensoredWeight::Gehan], "weight", params)?;
     let a = alt(a, params)?;

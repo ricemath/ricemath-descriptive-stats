@@ -85,7 +85,6 @@ fn exact_and_limit_law_tails_match_the_reference_rows() {
 }
 
 #[test]
-#[expect(clippy::too_many_lines, reason = "one reference table per test")]
 fn the_ecdf_tests_agree_with_the_crate_and_reject_bad_input() {
     use ricemath_descriptive_stats::{Method, ecdf_tests as ec};
     let (x, y) = ([1.0_f64, 2.0, 2.5], [3.0, 4.0, 0.5, 2.2]);
@@ -150,6 +149,13 @@ fn the_ecdf_tests_agree_with_the_crate_and_reject_bad_input() {
     };
     let want = ec::anderson_darling_k_sample(&data, &sizes, &mut s2).unwrap();
     assert_eq!((code, k.statistic, k.mean), (0, want.statistic, want.mean));
+}
+
+#[test]
+fn the_ecdf_tests_reject_bad_input() {
+    let (x, y) = ([1.0_f64, 2.0, 2.5], [3.0, 4.0, 0.5, 2.2]);
+    let mut out = c::RmStatsTestResult::default();
+    let mut s = [0.0; 16];
     // An invalid method code names the argument.
     let mut d = c::RmStatsErrorDetail::default();
     // SAFETY: the buffers are valid for the stated lengths.
@@ -189,7 +195,6 @@ fn the_ecdf_tests_agree_with_the_crate_and_reject_bad_input() {
 }
 
 #[test]
-#[expect(clippy::too_many_lines, reason = "one reference table per test")]
 fn product_limit_exports_match_the_reference_rows() {
     let rs = rows("censored.tsv", "km");
     let mut seen: Vec<String> = Vec::new();
@@ -267,6 +272,10 @@ fn product_limit_exports_match_the_reference_rows() {
         };
         assert_eq!((code, at), (0, of[0]));
     }
+}
+
+#[test]
+fn interval_exports_match_the_reference_rows() {
     for r in rows("censored.tsv", "iv") {
         let (cn, level) = r[2].split_once('|').unwrap();
         let mut i = c::RmStatsInterval::default();
@@ -291,7 +300,6 @@ fn product_limit_exports_match_the_reference_rows() {
 }
 
 #[test]
-#[expect(clippy::too_many_lines, reason = "one reference table per test")]
 fn two_sample_limit_exports_match_the_reference_rows() {
     let rs = rows("censored.tsv", "lr");
     for r in rs.iter().filter(|r| r[5] == "score") {
@@ -361,6 +369,10 @@ fn two_sample_limit_exports_match_the_reference_rows() {
             "x_detected"
         );
     }
+}
+
+#[test]
+fn generalized_kendall_exports_match_the_reference_rows() {
     let rs = rows("censored.tsv", "gk");
     for r in rs.iter().filter(|r| r[5] == "score") {
         let (x, xd) = data(&r[3]);
