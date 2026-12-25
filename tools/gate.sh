@@ -466,6 +466,7 @@ javac --release 22 -Xlint:all -Werror -parameters -d target/java/classes $(find 
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.BindingTest
 cc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include java/src/test/c/reference.c -L target/release -lricemath_descriptive_stats_capi -Wl,-rpath,"$PWD/target/release" -o target/java/reference
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.AdditionalTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.SampleTest
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.descriptivestats.LoaderTest
 case "$(uname -s)" in Linux) java_os=linux ;; Darwin) java_os=macos ;; *) java_os=windows ;; esac

@@ -96,6 +96,7 @@ def result_records() -> list[str]:
 def method_docs(doc: str, result: str, method: str, inputs: list[tuple[str, str]]) -> list[str]:
     """Render parameter documentation, signature and confined call scope."""
     lines = []
+    doc = doc.replace("<", "&lt;").replace(">", "&gt;")
     lines += [f"    /** {doc}"]
     for t, n in inputs:
         text = (
@@ -216,6 +217,12 @@ def metadata_methods() -> list[str]:
               "     * @param n number of points", "     * @return work buffer length", "     */",
               "    public static long theilSenWorkLen(long n) {",
               ('        return ((Number) Native.invoke("rm_stats_theil_sen_work_len", SIZE, '
+               'new MemoryLayout[] {SIZE}, Native.size(n))).longValue();'),
+              "    }",
+              "    /** Length in values of the scratch buffer of the exact one-sample KS test.",
+              "     * @param n number of values", "     * @return scratch buffer length", "     */",
+              "    public static long ksOneSampleWorkLen(long n) {",
+              ('        return ((Number) Native.invoke("rm_stats_ks_one_sample_work_len", SIZE, '
                'new MemoryLayout[] {SIZE}, Native.size(n))).longValue();'),
               "    }",
               "    /** Classify an encoded C error.", "     * @param code encoded C error",

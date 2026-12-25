@@ -2567,12 +2567,12 @@ public final class Stats {
             return new KaplanMeierF32(outBuffer.get(L, 0), outBuffer.get(F, 8), outBuffer.get(F, 12));
         }
     }
-    /** Product-limit estimate of P(X < t), unitless.
+    /** Product-limit estimate of P(X &lt; t), unitless.
      * @param t option code or value, as described in the user page
      * @param steps_values caller array; mutable native buffers are copied back on success
      * @param steps_cdf caller array; mutable native buffers are copied back on success
      * @param below_first option code or value, as described in the user page
-     * @return Product-limit estimate of P(X < t), unitless.
+     * @return Product-limit estimate of P(X &lt; t), unitless.
      */
     public static double kaplanMeierAt(double t, double[] steps_values, double[] steps_cdf, double below_first) {
         try (Call c = new Call()) {
@@ -2585,12 +2585,12 @@ public final class Stats {
             return outBuffer.get(D, 0);
         }
     }
-    /** Product-limit estimate of P(X < t), unitless.
+    /** Product-limit estimate of P(X &lt; t), unitless.
      * @param t option code or value, as described in the user page
      * @param steps_values caller array; mutable native buffers are copied back on success
      * @param steps_cdf caller array; mutable native buffers are copied back on success
      * @param below_first option code or value, as described in the user page
-     * @return Product-limit estimate of P(X < t), unitless.
+     * @return Product-limit estimate of P(X &lt; t), unitless.
      */
     public static float kaplanMeierAt(float t, float[] steps_values, float[] steps_cdf, float below_first) {
         try (Call c = new Call()) {
@@ -2819,6 +2819,13 @@ public final class Stats {
      */
     public static long theilSenWorkLen(long n) {
         return ((Number) Native.invoke("rm_stats_theil_sen_work_len", SIZE, new MemoryLayout[] {SIZE}, Native.size(n))).longValue();
+    }
+    /** Length in values of the scratch buffer of the exact one-sample KS test.
+     * @param n number of values
+     * @return scratch buffer length
+     */
+    public static long ksOneSampleWorkLen(long n) {
+        return ((Number) Native.invoke("rm_stats_ks_one_sample_work_len", SIZE, new MemoryLayout[] {SIZE}, Native.size(n))).longValue();
     }
     /** Classify an encoded C error.
      * @param code encoded C error
