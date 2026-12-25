@@ -944,7 +944,7 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 **Example:** `R := McNemar (0, 3, True);` gives `R.P_Value` 0.25.
 
-### Adjust
+### P_Adjust
 
 **In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
 
