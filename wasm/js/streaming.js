@@ -343,10 +343,10 @@ export class QuantileSketch {
     const logGamma = Math.log(gamma);
     if (!Number.isFinite(gamma) || !Number.isFinite(logGamma) || logGamma <= 0) throw invalid("relative_error", "is too small or too large for the type");
     this.alpha = relativeError; this.gamma = gamma; this.logGamma = logGamma; this.minAbs = minAbs;
+    const top = minAbs * Math.exp((bins - 1) * logGamma);
+    if (!Number.isFinite(top) || top <= 0) throw invalid("bins", "covers a range that the type cannot hold");
     this.pos = new Array(bins).fill(0); this.neg = new Array(bins).fill(0);
     this.zeros = 0; this.posLow = 0; this.posHigh = 0; this.negLow = 0; this.negHigh = 0;
-    const top = this.bound(bins - 1);
-    if (!Number.isFinite(top) || top <= 0) throw invalid("bins", "covers a range that the type cannot hold");
   }
   /** @param {number} k @returns {number} upper end of bin k */
   bound(k) { return this.minAbs * Math.exp(k * this.logGamma); }
