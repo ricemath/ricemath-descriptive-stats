@@ -318,20 +318,11 @@ func ChiSquareGofUniform[T Float](observed []uint64) (CategoricalTest[T], error)
 	if n == 0 {
 		return CategoricalTest[T]{}, invalid("observed", "total is 0")
 	}
-	k, ok := countOf[T](len(observed))
-	if !ok {
-		return CategoricalTest[T]{}, invalid("observed", "too long")
+	e := make([]T, len(observed))
+	for i := range e {
+		e[i] = nt / T(len(observed))
 	}
-	e := nt / k
-	var s sum[T]
-	for _, o := range observed {
-		ot, _ := floatOf[T](o)
-		d := ot - e
-		s.add(T(d*d) / e)
-	}
-	df, _ := countOf[T](len(observed) - 1)
-	stat := s.value()
-	return CategoricalTest[T]{stat, df, chiSquareSF(stat, df), e}, nil
+	return ChiSquareGof(observed, e, 0)
 }
 
 // GTestGof tests counts in classes against expected counts with the likelihood-ratio

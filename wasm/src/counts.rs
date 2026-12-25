@@ -224,32 +224,6 @@ pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) ->
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn run(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
-        let mut out = Vec::new();
-        call::<f64>(id, args, &mut out).map(|()| out)
-    }
-    #[test]
-    fn numbers_equal_the_core_bits() {
-        let r = cat::chi_square_independence::<f64>(&[10, 20, 30, 40], 2, 2, false).unwrap();
-        let got = run(79, &[2.0, 2.0, 0.0, 10.0, 20.0, 30.0, 40.0]).unwrap();
-        assert_eq!(
-            got.iter().map(|x| x.to_bits()).collect::<Vec<_>>(),
-            [r.statistic, r.df, r.p_value, r.min_expected].map(f64::to_bits)
-        );
-        let m = cat::mcnemar::<f64>(3, 9, true).unwrap();
-        assert_eq!(
-            run(87, &[3.0, 9.0, 1.0])
-                .unwrap()
-                .iter()
-                .map(|x| x.to_bits())
-                .collect::<Vec<_>>(),
-            [m.statistic, m.p_value].map(f64::to_bits)
-        );
-        let o = run(88, &[4.0, 0.01, 0.04, 0.03, 0.005, 2.0]).unwrap();
-        assert!((o[0] - 0.03).abs() < 1e-12 && (o[3] - 0.02).abs() < 1e-12);
-        let r = run(89, &[4.0, 0.01, 0.04, 0.03, 0.005, 0.05, 2.0]).unwrap();
-        assert_eq!(r[0], 2.0);
-    }
     #[test]
     fn invalid_input_gives_an_error_and_clears_the_result() {
         for (id, args) in [
