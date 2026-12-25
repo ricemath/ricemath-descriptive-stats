@@ -1101,17 +1101,31 @@ fn index_of(params: Params, name: &str) -> Option<usize> {
     params.iter().position(|names| names.contains(&name))
 }
 /// The 0 or 1 bytes of a C flag array as booleans; any other byte is an invalid input.
-unsafe fn flags_of<'a>(p: *const u8, n: usize, name: &'static str, params: Params) -> Result<&'a [bool], Fault> {
+unsafe fn flags_of<'a>(
+    p: *const u8,
+    n: usize,
+    name: &'static str,
+    params: Params,
+) -> Result<&'a [bool], Fault> {
     // SAFETY: the export contract: nonnull, valid for n bytes.
     let bytes = unsafe { view(p, n) };
     if bytes.iter().any(|&b| b > 1) {
-        return Err(Fault::new(positioned(RM_STATS_INVALID_INPUT, index_of(params, name)), name, "must hold only 0 or 1"));
+        return Err(Fault::new(
+            positioned(RM_STATS_INVALID_INPUT, index_of(params, name)),
+            name,
+            "must hold only 0 or 1",
+        ));
     }
     // SAFETY: every byte is 0 or 1, the two valid values of bool, which has the size and alignment of u8.
     Ok(unsafe { core::slice::from_raw_parts(p.cast::<bool>(), n) })
 }
 fn censoring(v: i32, params: Params) -> Result<ce::Censoring, Fault> {
-    choice(v, &[ce::Censoring::Right, ce::Censoring::Left], "censoring", params)
+    choice(
+        v,
+        &[ce::Censoring::Right, ce::Censoring::Left],
+        "censoring",
+        params,
+    )
 }
 #[rustfmt::skip]
 unsafe fn sf1<T: Float>(x: T, out: *mut T, f: fn(T) -> Result<T, Error>, params: Params) -> Result<(), Fault> {
