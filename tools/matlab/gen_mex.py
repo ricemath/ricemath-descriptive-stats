@@ -263,6 +263,20 @@ def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
 BUFFERS = ("counts", "inside", "density", "sums", "work", "coef", "se")
 
 
+def _special_entry(info: Entry) -> Entry:
+    """Return the bound entry of a function with a hand-written shape."""
+    sp = SPECIAL[info["name"]]
+    return {
+        "doc": info["doc"],
+        "table": False,
+        "special": sp,
+        "fields": sp["fields"],
+        "vectors": [{"name": n, "type": "double", "ptr": True} for n in sp["vectors"]],
+        "scalars": [{"name": n, "type": t, "ptr": False} for n, t in sp["scalars"]],
+        "vector_out": False,
+    }
+
+
 def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, str]:
     """Return (bound entry, "") or (None, reason)."""
     params = info["params"]
@@ -271,16 +285,7 @@ def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, 
     if any(p["name"] == "state" for p in params):
         return None, "running state: see matlab/src/ricemath_streaming_mex.c"
     if info["name"] in SPECIAL:
-        sp = SPECIAL[info["name"]]
-        return {
-            "doc": info["doc"],
-            "table": False,
-            "special": sp,
-            "fields": sp["fields"],
-            "vectors": [{"name": n, "type": "double", "ptr": True} for n in sp["vectors"]],
-            "scalars": [{"name": n, "type": t, "ptr": False} for n, t in sp["scalars"]],
-            "vector_out": False,
-        }, ""
+        return _special_entry(info), ""
     if not params or params[-1]["name"] != "detail":
         return None, "no out argument"
     if any(
@@ -564,7 +569,7 @@ def check(files: dict[Path, str]) -> int:
             bad = True
             old_l, new_l = old.splitlines(keepends=True), text.splitlines(keepends=True)
             sys.stdout.writelines(difflib.unified_diff(old_l, new_l, str(path), "generated"))
-    for path in (p for p in OUT.rglob("*") if p.is_file() and p not in files):
+    for path in (p for p in OUT.rglob("*") if p.is_file() and p not in files and p.name != "ricemath_streaming_table.h"):
         bad = True
         print(f"stale file: {path}")
     return int(bad)

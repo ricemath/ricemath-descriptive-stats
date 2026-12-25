@@ -12,56 +12,50 @@ DECL = re.compile(r"^int32_t rm_stats_((?:running_\w+?|exponential_moments_\w+?)
 PREFIXES = ("running_moments_", "running_weighted_", "running_covariance_", "exponential_moments_")
 
 
-def wrapper(name: str, params: list[tuple[str, str]]) -> str:
-    """Return the C wrapper of one export and its kind."""
-    f32 = name.endswith("_f32")
-    real = "float" if f32 else "double"
-    state_t = params[0][0].replace("const ", "").replace(" *", "").strip()
+def _call_args(params: list[tuple[str, str]], real: str, state_t: str) -> tuple[list[str], list[str], str]:
+    """Return the call arguments, the setup lines and the result kind of one export."""
     names = [n for _, n in params]
+    f32 = real == "float"
     call = ["(" + ("const " if params[0][0].startswith("const") else "") + state_t + " *)st"]
-    body = []
+    body: list[str] = []
     if "other" in names:
         call.append(f"(const {state_t} *)other")
-    if "alpha" in names:
-        call.append(f"({real})a[0]")
-    if "bias" in names:
-        call.append("(int32_t)a[0]")
-    if "x" in names and "x_len" not in names:
-        call.append(f"({real})a[0]")
-    if "w" in names and "w_len" not in names:
-        call.append(f"({real})a[1]")
-    if "y" in names and "y_len" not in names:
-        call.append(f"({real})a[1]")
+    scalar = {"alpha": ("a[0]", real), "bias": ("a[0]", "int32_t"), "x": ("a[0]", real), "w": ("a[1]", real), "y": ("a[1]", real)}
+    for key, (src, ctype) in scalar.items():
+        if key in names and (key in ("alpha", "bias") or f"{key}_len" not in names):
+            call.append(f"({ctype}){src}")
     if "data" in names or "x_len" in names:
-        names_len = [n for n in names if n.endswith("_len")]
-        body.append(f"    {real} *p = (({real} *)mxCalloc((na + nb) == 0 ? 1 : (na + nb), sizeof({real})));")
-        body.append("    for (size_t i = 0; i < na + nb; i++) { p[i] = (" + real + ")a[i]; }")
-        call.append("p")
-        call.append("na")
-        if len(names_len) == 2:
-            call.append("p + na")
-            call.append("nb")
+        body += [f"    {real} *p = (({real} *)mxCalloc((na + nb) == 0 ? 1 : (na + nb), sizeof({real})));",
+                 "    for (size_t i = 0; i < na + nb; i++) { p[i] = (" + real + ")a[i]; }"]
+        call += ["p", "na"]
+        if len([n for n in names if n.endswith("_len")]) == 2:
+            call += ["p + na", "nb"]
     kind = "none"
     if "out" in names:
-        out_t = [t for t, n in params if n == "out"][0]
+        out_t = next(t for t, n in params if n == "out")
         kind = "count" if "uint64_t" in out_t else "real"
         if kind == "real" and f32:
             body.append("    float r = 0.0F;")
             call.append("&r")
         else:
             call.append("cnt" if kind == "count" else "out")
-    call.append("d")
+    return call + ["d"], body, kind
+
+
+def wrapper(name: str, params: list[tuple[str, str]]) -> tuple[str, str]:
+    """Return the C wrapper of one export and its kind."""
+    f32 = name.endswith("_f32")
+    state_t = params[0][0].replace("const ", "").replace(" *", "").strip()
+    call, body, kind = _call_args(params, "float" if f32 else "double", state_t)
     lines = [f"static int32_t rmx_s_{name}(void *st, const void *other, const double *a, size_t na, size_t nb,",
-             "    double *out, uint64_t *cnt, RmStatsErrorDetail *d)", "{"]
-    lines += ["    (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;"]
-    lines += body
-    lines += [f"    const int32_t code = rm_stats_{name}(" + ", ".join(call) + ");"]
+             "    double *out, uint64_t *cnt, RmStatsErrorDetail *d)", "{",
+             "    (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;", *body,
+             f"    const int32_t code = rm_stats_{name}(" + ", ".join(call) + ");"]
     if any(b.startswith("    for") for b in body):
-        lines += ["    mxFree(p);"]
+        lines.append("    mxFree(p);")
     if kind == "real" and f32:
-        lines += ["    *out = (double)r;"]
-    lines += ["    return code;", "}"]
-    return "\n".join(lines), kind
+        lines.append("    *out = (double)r;")
+    return "\n".join([*lines, "    return code;", "}"]), kind
 
 
 def build() -> str:
@@ -82,8 +76,7 @@ def build() -> str:
     rows = []
     for name, params in entries:
         text, kind = wrapper(name, params)
-        out.append(text)
-        out.append("")
+        out += [text, ""]
         rows.append(f'    {{"{name}", rmx_s_{name}, RMX_{kind.upper()}}},')
     out += ["static const rmx_stream_entry rmx_stream_table[] = {"] + rows + ["};", f"#define RMX_STREAM_COUNT {len(rows)}U", ""]
     return "\n".join(out)

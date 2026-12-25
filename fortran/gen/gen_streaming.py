@@ -32,8 +32,7 @@ def interfaces(name: str, c: str, extra: str, pargs: list, merge: bool, getters:
     out = [head.format(f"{name}_init{sfx}", extra + ", detail" if extra else "detail", f"{c}_init{sfx}")
            + f"      {decl}\n" + (f"      real({wp}), value :: alpha\n" if extra else "") + end]
     pd = "\n".join(f"      real({wp}), value :: {a}" for a in pargs)
-    out.append(head.format(f"{name}_push{sfx}", ", ".join([*pargs, "detail"]), f"{c}_push{sfx}")
-               .replace("(state, ", "(state, ", 1) + f"      {decl}\n{pd}\n" + end)
+    out.append(head.format(f"{name}_push{sfx}", ", ".join([*pargs, "detail"]), f"{c}_push{sfx}") + f"      {decl}\n{pd}\n" + end)
     arr = "".join(f"      real({wp}), intent(in) :: {a}(*)\n      integer(c_size_t), value :: {a}_len\n" for a in pargs)
     out.append(head.format(f"{name}_push_array{sfx}", ", ".join([f"{a}, {a}_len" for a in pargs] + ["detail"]), f"{c}_push_array{sfx}")
                + f"      {decl}\n{arr}" + end)
