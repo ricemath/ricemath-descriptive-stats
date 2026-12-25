@@ -12,6 +12,7 @@ from fractions import Fraction as Fr
 from importlib.metadata import version
 from itertools import chain
 from pathlib import Path
+from typing import Any
 
 import gen_regression as gr
 import mpmath as mp
@@ -19,26 +20,25 @@ import mpmath as mp
 # gen_regression sets the working precision (60 digits) when it is imported.
 gr.STATE[0] = 20261225
 randint = gr.randint
-Mpf = mp.mpf
 
 
-def mpf(q: Fr) -> Mpf:
+def mpf(q: Fr) -> Any:
     """Convert a rational to an mpf."""
     return mp.mpf(q.numerator) / q.denominator
 
 
-def f_sf(f: Fr, d1: int, d2: int) -> Mpf:
+def f_sf(f: Fr, d1: int, d2: int) -> Any:
     """Upper tail of F: I_x(d2/2, d1/2) with x = d2 / (d2 + d1 f)."""
     x = mp.mpf(d2) / (d2 + d1 * mpf(f))
     return mp.betainc(mp.mpf(d2) / 2, mp.mpf(d1) / 2, 0, x, regularized=True)
 
 
-def chi_sf(h: Fr, df: int) -> Mpf:
+def chi_sf(h: Fr, df: int) -> Any:
     """Upper tail of chi-square: Q(df/2, h/2)."""
     return mp.gammainc(mp.mpf(df) / 2, mpf(h) / 2, mp.inf, regularized=True)
 
 
-def t_two_sided(t: Mpf, df: int) -> Mpf:
+def t_two_sided(t: Any, df: int) -> Any:
     """Two-sided Student t tail: I_{df/(df+t^2)}(df/2, 1/2)."""
     return mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True)
 
