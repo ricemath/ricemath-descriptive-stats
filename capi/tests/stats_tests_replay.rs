@@ -32,6 +32,7 @@ fn detail() -> c::RmStatsErrorDetail {
 }
 
 #[test]
+#[rustfmt::skip]
 fn t_tests_agree_with_the_reference_file() -> Res {
     let text = read("tests/data/t_tests.tsv")?;
     let mut count = 0;
@@ -49,93 +50,36 @@ fn t_tests_agree_with_the_reference_file() -> Res {
             Ok((p[0].parse()?, p[1].parse()?, p[2].parse()?))
         };
         // SAFETY: every pointer refers to a live buffer of the stated length.
-        let code = unsafe {
+        let code =
             match *kind {
                 "t_test_one_sample" => {
                     let x = list(xs)?;
-                    c::rm_stats_t_test_one_sample(
-                        x.as_ptr(),
-                        x.len(),
-                        mu0,
-                        conf,
-                        &raw mut out,
-                        &raw mut d,
-                    )
+                    unsafe { c::rm_stats_t_test_one_sample(x.as_ptr(), x.len(), mu0, conf, &raw mut out, &raw mut d) }
                 }
                 "t_test_paired" | "t_test_two_sample" => {
                     let (x, y) = (list(xs)?, list(ys)?);
                     if *kind == "t_test_paired" {
-                        c::rm_stats_t_test_paired(
-                            x.as_ptr(),
-                            x.len(),
-                            y.as_ptr(),
-                            y.len(),
-                            conf,
-                            &raw mut out,
-                            &raw mut d,
-                        )
+                        unsafe { c::rm_stats_t_test_paired(x.as_ptr(), x.len(), y.as_ptr(), y.len(), conf, &raw mut out, &raw mut d) }
                     } else {
-                        c::rm_stats_t_test_two_sample(
-                            x.as_ptr(),
-                            x.len(),
-                            y.as_ptr(),
-                            y.len(),
-                            v,
-                            conf,
-                            &raw mut out,
-                            &raw mut d,
-                        )
+                        unsafe { c::rm_stats_t_test_two_sample(x.as_ptr(), x.len(), y.as_ptr(), y.len(), v, conf, &raw mut out, &raw mut d) }
                     }
                 }
                 "t_test_one_sample_from_summary" => {
                     let (m, s, n) = summary(xs)?;
-                    c::rm_stats_t_test_one_sample_from_summary(
-                        m,
-                        s,
-                        n,
-                        mu0,
-                        conf,
-                        &raw mut out,
-                        &raw mut d,
-                    )
+                    unsafe { c::rm_stats_t_test_one_sample_from_summary(m, s, n, mu0, conf, &raw mut out, &raw mut d) }
                 }
                 "t_test_two_sample_from_summary" => {
                     let ((m1, s1, n1), (m2, s2, n2)) = (summary(xs)?, summary(ys)?);
-                    c::rm_stats_t_test_two_sample_from_summary(
-                        m1,
-                        s1,
-                        n1,
-                        m2,
-                        s2,
-                        n2,
-                        v,
-                        conf,
-                        &raw mut out,
-                        &raw mut d,
-                    )
+                    unsafe { c::rm_stats_t_test_two_sample_from_summary(m1, s1, n1, m2, s2, n2, v, conf, &raw mut out, &raw mut d) }
                 }
                 k => {
                     let (x, y) = (list(xs)?, list(ys)?);
                     let want: f64 = rest[0].parse()?;
                     let mut got = 0.0;
                     let code = if k == "cohen_d" {
-                        c::rm_stats_cohen_d(
-                            x.as_ptr(),
-                            x.len(),
-                            y.as_ptr(),
-                            y.len(),
-                            &raw mut got,
-                            &raw mut d,
-                        )
+                        unsafe { c::rm_stats_cohen_d(x.as_ptr(), x.len(), y.as_ptr(), y.len(), &raw mut got, &raw mut d) }
                     } else {
-                        c::rm_stats_hedges_g(
-                            x.as_ptr(),
-                            x.len(),
-                            y.as_ptr(),
-                            y.len(),
-                            &raw mut got,
-                            &raw mut d,
-                        )
+                        unsafe { c::rm_stats_hedges_g(x.as_ptr(), x.len(), y.as_ptr(), y.len(), &raw mut got, &raw mut d) }
                     };
                     assert_eq!(code, 0, "{line}");
                     near(got, want, 1e-12, want.abs(), k);
@@ -147,25 +91,13 @@ fn t_tests_agree_with_the_reference_file() -> Res {
         assert_eq!(code, 0, "{line}");
         let w: Vec<f64> = rest.iter().map(|s| s.parse()).collect::<Result<_, _>>()?;
         let scale = w[5].abs() + (w[8] - w[7]) / 2.0;
-        near(
-            out.statistic,
-            w[0],
-            1e-12,
-            w[0].abs().max(1e-3),
-            "statistic",
-        );
+        near(out.statistic, w[0], 1e-12, w[0].abs().max(1e-3), "statistic");
         near(out.df, w[1], 1e-12, w[1].abs(), "df");
         near(out.p_two_sided, w[2], 1e-10, w[2].abs(), "p_two_sided");
         near(out.p_less, w[3], 1e-10, w[3].abs(), "p_less");
         near(out.p_greater, w[4], 1e-10, w[4].abs(), "p_greater");
         near(out.estimate, w[5], 1e-10, scale, "estimate");
-        near(
-            out.standard_error,
-            w[6],
-            1e-10,
-            w[6].abs(),
-            "standard_error",
-        );
+        near(out.standard_error, w[6], 1e-10, w[6].abs(), "standard_error");
         near(out.ci_low, w[7], 1e-10, scale, "ci_low");
         near(out.ci_high, w[8], 1e-10, scale, "ci_high");
         count += 1;
@@ -175,35 +107,21 @@ fn t_tests_agree_with_the_reference_file() -> Res {
 }
 
 #[test]
+#[rustfmt::skip]
 fn anova_and_kruskal_wallis_agree_with_the_reference_file() -> Res {
     let text = read("tests/fixtures/anova.tsv")?;
     let (mut a, mut k) = (0, 0);
-    for line in text
-        .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function"))
-    {
+    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
         let f: Vec<&str> = line.split('\t').collect();
         // A column that holds no number (a dash) becomes NaN and is not compared.
-        let w: Vec<f64> = f[2..]
-            .iter()
-            .map(|s| s.parse().unwrap_or(f64::NAN))
-            .collect();
+        let w: Vec<f64> = f[2..].iter().map(|s| s.parse().unwrap_or(f64::NAN)).collect();
         let mut d = detail();
         match f[0] {
             "anova_one_way" => {
                 let (v, sizes) = groups(f[1])?;
                 let mut out = c::RmStatsAnovaResult::default();
                 // SAFETY: every pointer refers to a live buffer of the stated length.
-                let code = unsafe {
-                    c::rm_stats_anova_one_way(
-                        v.as_ptr(),
-                        v.len(),
-                        sizes.as_ptr(),
-                        sizes.len(),
-                        &raw mut out,
-                        &raw mut d,
-                    )
-                };
+                let code = unsafe { c::rm_stats_anova_one_way(v.as_ptr(), v.len(), sizes.as_ptr(), sizes.len(), &raw mut out, &raw mut d) };
                 assert_eq!(code, 0, "{line}");
                 near(out.ss_between, w[0], 1e-11, w[0].abs(), "ssb");
                 near(out.ss_within, w[1], 1e-11, w[1].abs(), "ssw");
@@ -213,23 +131,11 @@ fn anova_and_kruskal_wallis_agree_with_the_reference_file() -> Res {
             }
             "anova_one_way_from_summary" => {
                 let parts: Vec<&str> = f[1].split(';').collect();
-                let n: Vec<usize> = parts[0]
-                    .split(',')
-                    .map(str::parse)
-                    .collect::<Result<_, _>>()?;
+                let n: Vec<usize> = parts[0].split(',').map(str::parse).collect::<Result<_, _>>()?;
                 let (mean, sd) = (list(parts[1])?, list(parts[2])?);
                 let mut out = c::RmStatsAnovaResult::default();
                 // SAFETY: every pointer refers to a live buffer of the stated length.
-                let code = unsafe {
-                    c::rm_stats_anova_one_way_from_summary(
-                        n.as_ptr(),
-                        mean.as_ptr(),
-                        sd.as_ptr(),
-                        n.len(),
-                        &raw mut out,
-                        &raw mut d,
-                    )
-                };
+                let code = unsafe { c::rm_stats_anova_one_way_from_summary(n.as_ptr(), mean.as_ptr(), sd.as_ptr(), n.len(), &raw mut out, &raw mut d) };
                 assert_eq!(code, 0, "{line}");
                 near(out.ss_between, w[0], 1e-11, w[0].abs(), "ssb");
                 near(out.f, w[2], 1e-11, w[2].abs(), "f");
@@ -243,29 +149,12 @@ fn anova_and_kruskal_wallis_agree_with_the_reference_file() -> Res {
                 let mut out = c::RmStatsKruskalWallisResult::default();
                 // SAFETY: every pointer refers to a live buffer of the stated length.
                 let code = unsafe {
-                    c::rm_stats_kruskal_wallis(
-                        v.as_ptr(),
-                        v.len(),
-                        sizes.as_ptr(),
-                        sizes.len(),
-                        scratch.as_mut_ptr(),
-                        scratch.len(),
-                        order.as_mut_ptr(),
-                        order.len(),
-                        &raw mut out,
-                        &raw mut d,
-                    )
+                    c::rm_stats_kruskal_wallis(v.as_ptr(), v.len(), sizes.as_ptr(), sizes.len(), scratch.as_mut_ptr(), scratch.len(), order.as_mut_ptr(), order.len(), &raw mut out, &raw mut d)
                 };
                 assert_eq!(code, 0, "{line}");
-                assert!(
-                    (out.h - w[0]).abs() <= 1e-11 * w[0].abs() || out.h == 0.0,
-                    "h {line}"
-                );
+                assert!((out.h - w[0]).abs() <= 1e-11 * w[0].abs() || out.h == 0.0, "h {line}");
                 near(out.tie_correction, w[1], 1e-11, w[1].abs(), "tie");
-                assert!(
-                    (out.p_value - w[2]).abs() <= 1e-9 * w[2].abs() + 1e-14,
-                    "p {line}"
-                );
+                assert!((out.p_value - w[2]).abs() <= 1e-9 * w[2].abs() + 1e-14, "p {line}");
                 k += 1;
             }
         }
@@ -275,13 +164,11 @@ fn anova_and_kruskal_wallis_agree_with_the_reference_file() -> Res {
 }
 
 #[test]
+#[rustfmt::skip]
 fn variance_tests_agree_with_the_reference_file() -> Res {
     let text = read("tests/fixtures/variance_tests.tsv")?;
     let mut count = 0;
-    for line in text
-        .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("kind"))
-    {
+    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("kind")) {
         let f: Vec<&str> = line.split('\t').collect();
         let (v, sizes) = groups(f[2])?;
         let want = |i: usize| f[3 + i].parse::<f64>();
@@ -290,22 +177,10 @@ fn variance_tests_agree_with_the_reference_file() -> Res {
         let mut work = vec![0.0; n];
         match f[0] {
             "ftest" => {
-                let (x, y) = (
-                    list(f[2].split(';').next().ok_or("x")?)?,
-                    list(f[2].split(';').nth(1).ok_or("y")?)?,
-                );
+                let (x, y) = (list(f[2].split(';').next().ok_or("x")?)?, list(f[2].split(';').nth(1).ok_or("y")?)?);
                 let mut out = c::RmStatsFTestResult::default();
                 // SAFETY: every pointer refers to a live buffer of the stated length.
-                let code = unsafe {
-                    c::rm_stats_f_test_variances(
-                        x.as_ptr(),
-                        x.len(),
-                        y.as_ptr(),
-                        y.len(),
-                        &raw mut out,
-                        &raw mut d,
-                    )
-                };
+                let code = unsafe { c::rm_stats_f_test_variances(x.as_ptr(), x.len(), y.as_ptr(), y.len(), &raw mut out, &raw mut d) };
                 assert_eq!(code, 0);
                 near(out.statistic, want(0)?, 1e-11, want(0)?.abs(), "F");
                 near(out.p_less, want(3)?, 1e-9, want(3)?.abs(), "p_less");
@@ -314,16 +189,7 @@ fn variance_tests_agree_with_the_reference_file() -> Res {
             "bartlett" => {
                 let mut out = c::RmStatsBartlettResult::default();
                 // SAFETY: every pointer refers to a live buffer of the stated length.
-                let code = unsafe {
-                    c::rm_stats_bartlett(
-                        v.as_ptr(),
-                        n,
-                        sizes.as_ptr(),
-                        sizes.len(),
-                        &raw mut out,
-                        &raw mut d,
-                    )
-                };
+                let code = unsafe { c::rm_stats_bartlett(v.as_ptr(), n, sizes.as_ptr(), sizes.len(), &raw mut out, &raw mut d) };
                 assert_eq!(code, 0);
                 near(out.statistic, want(0)?, 1e-11, want(0)?.abs(), "T");
                 near(out.p, want(3)?, 1e-9, want(3)?.abs(), "p");
@@ -338,18 +204,7 @@ fn variance_tests_agree_with_the_reference_file() -> Res {
                 let mut out = c::RmStatsLeveneResult::default();
                 // SAFETY: every pointer refers to a live buffer of the stated length.
                 let code = unsafe {
-                    c::rm_stats_levene(
-                        v.as_ptr(),
-                        n,
-                        sizes.as_ptr(),
-                        sizes.len(),
-                        code_centre,
-                        trim,
-                        work.as_mut_ptr(),
-                        n,
-                        &raw mut out,
-                        &raw mut d,
-                    )
+                    c::rm_stats_levene(v.as_ptr(), n, sizes.as_ptr(), sizes.len(), code_centre, trim, work.as_mut_ptr(), n, &raw mut out, &raw mut d)
                 };
                 assert_eq!(code, 0);
                 near(out.statistic, want(0)?, 1e-11, want(0)?.abs(), "W");
@@ -357,18 +212,7 @@ fn variance_tests_agree_with_the_reference_file() -> Res {
                 if code_centre == 1 {
                     let mut bf = c::RmStatsLeveneResult::default();
                     // SAFETY: every pointer refers to a live buffer of the stated length.
-                    let code = unsafe {
-                        c::rm_stats_brown_forsythe(
-                            v.as_ptr(),
-                            n,
-                            sizes.as_ptr(),
-                            sizes.len(),
-                            work.as_mut_ptr(),
-                            n,
-                            &raw mut bf,
-                            &raw mut d,
-                        )
-                    };
+                    let code = unsafe { c::rm_stats_brown_forsythe(v.as_ptr(), n, sizes.as_ptr(), sizes.len(), work.as_mut_ptr(), n, &raw mut bf, &raw mut d) };
                     assert_eq!((code, bf), (0, out));
                 }
             }
