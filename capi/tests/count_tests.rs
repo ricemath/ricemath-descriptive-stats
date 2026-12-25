@@ -101,7 +101,7 @@ fn tables_match_reference() -> Res {
 }
 
 #[test]
-fn expected_counts_of_a_table() -> Res {
+fn expected_counts_of_a_table() {
     let t = [10_u64, 20, 30, 40];
     let mut out = [0.0_f64; 4];
     // SAFETY: valid buffers of the stated lengths.
@@ -113,7 +113,6 @@ fn expected_counts_of_a_table() -> Res {
         out.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-12),
         "{out:?}"
     );
-    Ok(())
 }
 
 #[test]
@@ -176,20 +175,17 @@ fn gof_and_mcnemar_match_reference() -> Res {
 }
 
 #[test]
-fn uniform_gof_and_f32_agree() -> Res {
+fn uniform_gof_and_f32_agree() {
     let o = [10_u64, 20, 30];
     let mut a = c::RmStatsCategorical::<f64>::default();
     let mut b = c::RmStatsCategoricalF32::default();
     // SAFETY: valid buffers.
-    let (ca, cb) = unsafe {
-        (
-            c::rm_stats_chi_square_gof_uniform(o.as_ptr(), 3, &raw mut a, null_mut()),
-            c::rm_stats_chi_square_gof_uniform_f32(o.as_ptr(), 3, &raw mut b, null_mut()),
-        )
-    };
+    let ca = unsafe { c::rm_stats_chi_square_gof_uniform(o.as_ptr(), 3, &raw mut a, null_mut()) };
+    // SAFETY: valid buffers.
+    let cb =
+        unsafe { c::rm_stats_chi_square_gof_uniform_f32(o.as_ptr(), 3, &raw mut b, null_mut()) };
     assert_eq!((ca, cb), (0, 0));
     assert!((a.statistic - 10.0).abs() < 1e-12 && (f64::from(b.statistic) - 10.0).abs() < 1e-5);
-    Ok(())
 }
 
 fn code_of(name: &str) -> i32 {
@@ -257,7 +253,7 @@ fn p_adjust_and_reject_match_reference() -> Res {
                 };
                 assert_eq!(rc, 0);
                 assert_eq!(flags, want);
-                assert_eq!(n, want.iter().filter(|&&b| b == 1).count());
+                assert_eq!(n, want.iter().map(|&b| usize::from(b == 1)).sum::<usize>());
                 checked += 1;
             }
             "H" => {
