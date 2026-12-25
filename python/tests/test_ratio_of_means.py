@@ -11,10 +11,13 @@ from typing import Any
 import pyrmathstats as stats
 import pytest
 from pyrmathstats import _ratio
+from pyrmathstats._ratio import RatioResult
 
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data" / "ratio.tsv"
 ROWS = [
-    line.split("\t") for line in DATA.read_text().splitlines() if line and not line.startswith("#")
+    line.split("\t")
+    for line in DATA.read_text().splitlines()
+    if line and not line.startswith("#")
 ]
 
 
@@ -44,7 +47,7 @@ def numbers(text: str) -> list[float]:
     return [float(p) for p in text.split(",")]
 
 
-def call(table: Mapping[str, Any], fields: list[str], suffix: str = "") -> object:
+def call(table: Mapping[str, Any], fields: list[str], suffix: str = "") -> RatioResult:
     """Call the function of the row in one form."""
     x, y = numbers(fields[1]), numbers(fields[2])
     confidence, variances = float(fields[4]), int(fields[3] == "welch")
@@ -53,10 +56,12 @@ def call(table: Mapping[str, Any], fields: list[str], suffix: str = "") -> objec
         return table[name](x, y, confidence)
     if fields[0] == "ratio_of_means":
         return table[name](x, y, variances, confidence)
-    return table[name](x[0], x[1], int(x[2]), y[0], y[1], int(y[2]), variances, confidence)
+    return table[name](
+        x[0], x[1], int(x[2]), y[0], y[1], int(y[2]), variances, confidence
+    )
 
 
-def check(got: object, fields: list[str], tol: float) -> None:
+def check(got: RatioResult, fields: list[str], tol: float) -> None:
     """Compare kind and limits with the oracle row."""
     assert got.kind == fields[5]
     ratio = float(fields[6])
@@ -66,10 +71,13 @@ def check(got: object, fields: list[str], tol: float) -> None:
         return
     want = float(fields[9]), float(fields[10])
     have = (got.lower, got.upper) if fields[5] == "bounded" else (got.up_to, got.from_)
-    absent = (got.up_to, got.from_) if fields[5] == "bounded" else (got.lower, got.upper)
+    absent = (
+        (got.up_to, got.from_) if fields[5] == "bounded" else (got.lower, got.upper)
+    )
     assert absent == (None, None)
     scale = max(abs(want[0]), abs(want[1]), abs(ratio))
     for g, w in zip(have, want, strict=True):
+        assert g is not None
         assert abs(g - w) <= tol * scale, (g, w, fields)
 
 
@@ -94,7 +102,9 @@ def test_absent_limit_is_none_and_kinds_are_named() -> None:
     seen = {fields[5] for fields in ROWS}
     assert "unlimited" in seen
     for form in FORMS.values():
-        result = form["ratio_of_means_from_summary"](10.0, 40.0, 3, 5.0, 40.0, 3, 0, 0.95)
+        result = form["ratio_of_means_from_summary"](
+            10.0, 40.0, 3, 5.0, 40.0, 3, 0, 0.95
+        )
         assert result.kind == "unlimited"
         assert (result.lower, result.upper, result.up_to, result.from_) == (None,) * 4
 
@@ -125,12 +135,26 @@ def test_summary_and_raw_forms_agree() -> None:
 def test_errors_raise_the_package_error() -> None:
     """Given a zero mean or a bad code, when the ratio runs, then the package error is raised."""
     cases = [
-        ("ratio_of_means_from_summary", (1.0, 1.0, 5, 0.0, 1.0, 5, 0, 0.95), "NoValueError"),
-        ("ratio_of_means_from_summary", (1.0, 1.0, 5, 2.0, 1.0, 5, 9, 0.95), "InvalidInputError"),
-        ("ratio_of_means_paired", ([1.0, 2.0, 3.0], [1.0, 2.0], 0.95), "InvalidInputError"),
+        (
+            "ratio_of_means_from_summary",
+            (1.0, 1.0, 5, 0.0, 1.0, 5, 0, 0.95),
+            "NoValueError",
+        ),
+        (
+            "ratio_of_means_from_summary",
+            (1.0, 1.0, 5, 2.0, 1.0, 5, 9, 0.95),
+            "InvalidInputError",
+        ),
+        (
+            "ratio_of_means_paired",
+            ([1.0, 2.0, 3.0], [1.0, 2.0], 0.95),
+            "InvalidInputError",
+        ),
     ]
     for form in FORMS.values():
         for name, args, error in cases:
-            with pytest.raises(Exception, match=r"\w") as info:  # the class differs by form
+            with pytest.raises(
+                Exception, match=r"\w"
+            ) as info:  # the class differs by form
                 form[name](*args)
             assert type(info.value).__name__ == error
