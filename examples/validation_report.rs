@@ -783,6 +783,14 @@ mod more {
                     vec![h::bin_width_freedman_diaconis(&mut d.clone())?.to_f64()],
                     false,
                 ),
+                "kde_gaussian" => (
+                    vec![h::kde_gaussian(&d, one("bandwidth")?, one("at")?)?.to_f64()],
+                    false,
+                ),
+                "kde_gaussian_cdf" => (
+                    vec![h::kde_gaussian_cdf(&d, one("bandwidth")?, one("at")?)?.to_f64()],
+                    false,
+                ),
                 "bandwidth_scott" => (vec![h::bandwidth_scott(&d)?.to_f64()], false),
                 "bandwidth_silverman" => (vec![h::bandwidth_silverman(&d)?.to_f64()], false),
                 _ => continue,
