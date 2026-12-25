@@ -44,12 +44,12 @@
           05 COEF-V                    COMP-2 OCCURS 64.
        01 SE-TBL.
           05 SE-V                      COMP-2 OCCURS 64.
-       01 COLS                         BINARY-DOUBLE UNSIGNED.
+       01 NCOLS                         BINARY-DOUBLE UNSIGNED.
        01 DEG                          BINARY-DOUBLE UNSIGNED.
        01 NCOEF                        BINARY-DOUBLE UNSIGNED.
        01 AT-X                         COMP-2.
        01 LEVEL-P                      COMP-2.
-       01 CENTER                       COMP-2.
+       01 CTR                       COMP-2.
        01 GOT-TBL.
           05 GOT-V                     COMP-2 OCCURS 64.
        01 GOT-NAMES.
@@ -144,12 +144,12 @@
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > LN
                MOVE LV(I) TO Y-V(I)
            END-PERFORM
-           MOVE 0 TO A-LEN COLS
+           MOVE 0 TO A-LEN NCOLS
            IF FUNCTION TRIM(F(1)) = "multi_fit"
                UNSTRING F(4) DELIMITED BY "|" INTO TOK LIST-IN
                MOVE TOK TO PARSE-IN
                PERFORM PARSE-NUM
-               COMPUTE COLS = PARSE-OUT
+               COMPUTE NCOLS = PARSE-OUT
            ELSE
                MOVE F(4) TO LIST-IN
            END-IF
@@ -272,12 +272,15 @@
                MOVE "slope,intercept,slope_lower,slope_upper" TO NAME-LIST
                PERFORM NAME-FROM-LIST
            WHEN "fit_work_len"
+               COMPUTE DEG = A-V(1)
+               COMPUTE NCOEF = A-V(2)
                CALL STATIC "rm_stats_fit_work_len" USING
-                   BY VALUE A-V(1) A-V(2) RETURNING WORK-LEN
+                   BY VALUE DEG NCOEF RETURNING WORK-LEN
                PERFORM LOAD-LEN
            WHEN "theil_sen_work_len"
+               COMPUTE DEG = A-V(1)
                CALL STATIC "rm_stats_theil_sen_work_len" USING
-                   BY VALUE A-V(1) RETURNING WORK-LEN
+                   BY VALUE DEG RETURNING WORK-LEN
                PERFORM LOAD-LEN
            WHEN OTHER
                DISPLAY "FAIL: unknown function " FUNCTION TRIM(F(1))
@@ -292,20 +295,20 @@
        LOAD-LINE-FIT.
            MOVE RM-LINE-FIT TO LF-TBL
            MOVE 10 TO GOT-N
-           MOVE "slope,intercept,slope_se,intercept_se,covariance,r_squared,r
-      -        "esidual_sd,t_slope,p_slope,df" TO NAME-LIST
+           MOVE "slope,intercept,slope_se,intercept_se,covariance,"
+               & "r_squared,residual_sd,t_slope,p_slope,df" TO NAME-LIST
            PERFORM NAME-FROM-LIST.
 
        RUN-POLY.
            COMPUTE DEG = A-V(1)
            COMPUTE NCOEF = DEG + 1
-           MOVE A-V(2) TO CENTER
+           MOVE A-V(2) TO CTR
            CALL STATIC "rm_stats_fit_work_len" USING
                BY VALUE X-LEN NCOEF RETURNING WORK-LEN
            CALL STATIC "rm_stats_poly_fit" USING
                BY REFERENCE X-TBL BY VALUE X-LEN
                BY REFERENCE Y-TBL BY VALUE Y-LEN
-               BY VALUE DEG CENTER
+               BY VALUE DEG CTR
                BY REFERENCE WORK-TBL BY VALUE WORK-LEN
                BY REFERENCE COEF-TBL BY VALUE NCOEF
                BY REFERENCE SE-TBL BY VALUE NCOEF
@@ -313,11 +316,11 @@
            PERFORM NAME-COEFS.
 
        RUN-MULTI.
-           MOVE COLS TO NCOEF
+           MOVE NCOLS TO NCOEF
            CALL STATIC "rm_stats_fit_work_len" USING
-               BY VALUE Y-LEN COLS RETURNING WORK-LEN
+               BY VALUE Y-LEN NCOLS RETURNING WORK-LEN
            CALL STATIC "rm_stats_multi_fit" USING
-               BY REFERENCE A-TBL BY VALUE A-LEN COLS
+               BY REFERENCE A-TBL BY VALUE A-LEN NCOLS
                BY REFERENCE Y-TBL BY VALUE Y-LEN
                BY REFERENCE WORK-TBL BY VALUE WORK-LEN
                BY REFERENCE COEF-TBL BY VALUE NCOEF
@@ -342,6 +345,7 @@
            MOVE SPACES TO ERR-KIND ERR-ARG
            UNSTRING F(5) DELIMITED BY ":" INTO ERR-KIND ERR-ARG
            COMPUTE KIND = FUNCTION MOD(RC, 256)
+           INSPECT RM-DETAIL-FIELD REPLACING ALL X"00" BY SPACE
            IF ERR-KIND = "NoValue"
                IF KIND NOT = RM-STATS-NO-VALUE
                    DISPLAY "FAIL: " FUNCTION TRIM(F(1)) " want NoValue"
