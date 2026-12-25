@@ -4,6 +4,7 @@ use ricemath_descriptive_stats::{
     Alternative, Bias, Float, Method, QuantileType, TieMethod, ZeroMethod,
 };
 use ricemath_descriptive_stats_capi as capi;
+mod more;
 /// Invalid packed call.
 pub const RM_STATS_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
@@ -101,6 +102,7 @@ fn metadata(function: u32) -> Result<(usize, bool, Params), Fault> {
 #[rustfmt::skip]
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear(); if args.len() > LIMIT { return Err(Fault::BadCall("argument list exceeds limit")); }
+    if function >= more::FIRST { return more::call::<T>(function, args, out); }
     let (scalars, paired, params) = metadata(function)?;
     let Input { mut x, mut y, options, table } = decode::<T>(args, scalars, paired, (6..=8).contains(&function))?;
     let mut scratch = workspace::<T>(function, x.len(), y.len(), &options)?;
@@ -205,8 +207,8 @@ mod exports {
     export!(rm_stats_wasm_result_ptr() -> u32, "Result buffer address.", STATE.with(|s| address(s.borrow().result.as_ptr())));
     export!(rm_stats_wasm_result_len() -> u32, "Result count.", STATE.with(|s| u32::try_from(s.borrow().result.len()).unwrap_or(0)));
     export!(rm_stats_wasm_error_ptr() -> u32, "Error record address.", STATE.with(|s| address(core::ptr::from_ref(&s.borrow().detail))));
-    export!(rm_stats_wasm_function_count() -> u32, "Number of functions.", 36);
-    export!(rm_stats_wasm_function_name(function: u32) -> u32, "Static name address, zero for unknown.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |s| address(s.as_ptr())));
+    export!(rm_stats_wasm_function_count() -> u32, "Number of functions.", 54);
+    export!(rm_stats_wasm_function_name(function: u32) -> u32, "Static name address, zero for unknown.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n).or_else(|| n.checked_sub(36).and_then(|m| super::more::NAMES.get(m)))).map_or(0, |s| address(s.as_ptr())));
     export!(rm_stats_wasm_status_name(status: i32) -> u32, "Static status name address.", if status == RM_STATS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_stats_error_kind_name(status)) });
     export!(rm_stats_wasm_version() -> u32, "Static version address.", address(capi::rm_stats_version()));
 }
@@ -288,5 +290,5 @@ mod tests {
             .filter_map(|l| l.split(", rm_stats_").nth(1)).filter_map(|s| s.split(',').next())
             .filter(|s| FUNCTION_NAMES.iter().any(|n| n.to_str() == Ok(*s))).collect(); assert_eq!(names.len(), FUNCTION_NAMES.len());
         assert_eq!(names, FUNCTION_NAMES.map(|n| n.to_str().unwrap()));
-        assert_eq!(rm_stats_wasm_function_count(), 36); assert_eq!(rm_stats_wasm_function_name(36), 0);
+        assert_eq!(rm_stats_wasm_function_count(), 54); assert_ne!(rm_stats_wasm_function_name(36), 0); assert_eq!(rm_stats_wasm_function_name(54), 0);
         assert_eq!(size_of::<capi::RmStatsErrorDetail>(), 208); assert_eq!(core::mem::offset_of!(capi::RmStatsErrorDetail, field), 48); } }
