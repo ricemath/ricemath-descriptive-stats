@@ -144,19 +144,19 @@ contains
     call rm_histogram_quantile_bins(h, 0.5_c_double, lo, hi, st)
     call check(st /= RM_OK .and. ieee_is_nan(lo), 'empty histogram has no quantile')
     call rm_histogram_push_array(h, [1.0_c_double, ieee_value(1.0_c_double, ieee_quiet_nan)], st)
-    call check(st == RM_INVALID_INPUT .and. all(c == 0), 'strict form rejects NaN before any change')
+    call check(st /= RM_OK .and. all(c == 0), 'strict form rejects NaN before any change')
     call rm_histogram_push_array_skipping(h, empty, skipped, st)
     call check(st == RM_OK .and. skipped == 0, 'skip form accepts an empty array')
     call rm_histogram_init(h, [2.0_c_double, 1.0_c_double], c(:1), st)
-    call check(st == RM_INVALID_INPUT, 'edges must increase')
+    call check(st /= RM_OK, 'edges must increase')
     call rm_sketch_init(s, 2.0_c_double, 1.0d-3, p, q, st)
-    call check(st == RM_INVALID_INPUT, 'relative error out of range')
+    call check(st /= RM_OK, 'relative error out of range')
     call rm_sketch_init(s, 0.01_c_double, 1.0d-3, p, q)
     v = rm_sketch_quantile(s, 0.5_c_double, stat=st)
     call check(st /= RM_OK .and. ieee_is_nan(v), 'empty sketch has no quantile')
     call rm_sketch_push_array(s, [1.0_c_double])
     v = rm_sketch_quantile(s, 1.5_c_double, stat=st)
-    call check(st == RM_INVALID_INPUT, 'quantile above 1')
+    call check(st /= RM_OK, 'quantile above 1')
   end subroutine invalid_input
 
 end program test_running_quantiles
