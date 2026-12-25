@@ -26,4 +26,18 @@ is
       How        : Method;
       Continuity : Boolean;
       Scratch    : in out Vector) return Outcome;
+
+   --  Mann-Whitney U test of two independent samples (data units).
+   --  Statistic U = R_x - m(m+1)/2 (unitless); P_Value is unitless in [0,1].
+   --  Errors in order: X, then Y (names x and y, as Rust), Scratch ("scratch",
+   --  length m+n; Exact also floor(m n/2)+1), exact rules (name method: no
+   --  pooled tie, count of tables within 2**(mantissa-2)), then No_Value for
+   --  zero variance. Scratch is overwritten. Continuity has no effect on
+   --  Exact.
+   function Mann_Whitney
+     (X, Y       : Vector;
+      Alt        : Alternative;
+      How        : Method;
+      Continuity : Boolean;
+      Scratch    : in out Vector) return Outcome;
 end Ricemath_Descriptive_Stats.Wilcoxon;
