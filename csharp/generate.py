@@ -14,6 +14,8 @@ _NOT_YET = re.compile(
 )
 
 HEADER = _NOT_YET.sub("", (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text())
+COUNT_FUNCTIONS = ("chi_square_gof", "chi_square_gof_uniform", "chi_square_independence", "g_test_gof",
+                   "g_test_independence", "expected_counts", "cramers_v", "phi_coefficient", "mcnemar", "p_adjust", "reject")
 SRC = ROOT / "csharp/src"
 TESTS = ROOT / "csharp/tests"
 SCALARS = {"int32_t": "int", "float": "float", "double": "double", "size_t": "nuint"}
@@ -280,8 +282,20 @@ def write_readme(fns: list[Fn]) -> None:
         out.append(f"### {f.method}\n\n`{f.signature()}` {f.doc} Throws `StatsException` when "
                    "the library rejects the call; the `float` overload gives single precision.\n")
     assert len(out) == len(by_name), (len(out), len(by_name))
+    counts = (ROOT / "csharp/src/Counts.g.cs").read_text()
+    extra_rows = []
+    for c_name in COUNT_FUNCTIONS:
+        method = pascal(c_name)
+        found = re.search(rf"public static \S+ {method}\(([^)]*)\)", counts)
+        key = pascal(c_name).lower()
+        section = next(p for p in re.split(r"(?m)^(?=### )", body) if p.startswith("### ") and p.split("\n", 1)[0][4:].strip().lower() == key)
+        rest = section.split("\n", 1)[1]
+        sig = re.sub(r"(?m)^`.*`$", lambda _m, text=f"{method}({found[1]})": f"`{text}`", rest, count=1)
+        out.append(f"### {method}\n{sig.rstrip()}\n")
+        extra_rows += [f"| `rm_stats_{c_name}` | `{method}` |", f"| `rm_stats_{c_name}_f32` | `{method}` (`float` overload) |"]
     table = ["| C function | C# |", "| --- | --- |"]
     table.extend(f"| `rm_stats_{f.c_name}` | `{f.method}` |" for f in fns)
+    table.extend(extra_rows)
     table += ["| `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |",
               "| `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |",
               "| `rm_stats_version` | `Stats.Version()` |",
