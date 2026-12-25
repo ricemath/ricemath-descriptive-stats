@@ -22,15 +22,13 @@ is
    --  Exact P(D_n >= D) for N values, unitless. D >= 1 gives 0.
    --  Errors in order: n (zero or too large), d, scratch (too short).
    function Kolmogorov_Exact_Sf
-     (N : Natural; D : Real; Scratch : in out Vector)
-      return Support.Result;
+     (N : Natural; D : Real; Scratch : in out Vector) return Support.Result;
    --  Kolmogorov-Smirnov test of CDF values (each in 0 .. 1). The values
    --  are sorted in place. Scratch is used by Exact only.
    --  Errors: cdf_values (empty, not finite, outside 0 .. 1), scratch.
    function Ks_One_Sample
-     (Cdf_Values : in out Vector;
-      How        : Method;
-      Scratch    : in out Vector) return Outcome;
+     (Cdf_Values : in out Vector; How : Method; Scratch : in out Vector)
+      return Outcome;
    --  Kuiper test of CDF values. The values are sorted in place.
    function Kuiper_One_Sample (Cdf_Values : in out Vector) return Outcome;
    --  Kolmogorov-Smirnov test of two samples (data units). Scratch holds

@@ -3,7 +3,8 @@ with Ada.Numerics;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Descriptive_Stats.Float_Ops;
 
-package body Ricemath_Descriptive_Stats.Ecdf with
+package body Ricemath_Descriptive_Stats.Ecdf
+  with
     SPARK_Mode => Off  --  Floating arithmetic is not modeled by proof tools.
 is
    package Ops is new Ricemath_Descriptive_Stats.Float_Ops (Real);
@@ -31,13 +32,16 @@ is
    begin
       for Count in 1 .. 10_000 loop
          case Form is
-            when 1 =>
+            when 1      =>
                T := Ops.Exp (-2.0 * J * J * X2);
-            when 2 =>
+
+            when 2      =>
                O := 2.0 * J - 1.0;
                T := Ops.Exp (-O * O * Pi * Pi / (8.0 * X2));
-            when 3 =>
+
+            when 3      =>
                T := (4.0 * J * J * X2 - 1.0) * Ops.Exp (-2.0 * J * J * X2);
+
             when others =>
                T := J * J * Ops.Exp (-Pi * Pi * J * J / (2.0 * X2));
          end case;
@@ -65,14 +69,14 @@ is
       elsif X = 0.0 then
          return (Fault => (Kind => Ok), Value => 1.0);
       elsif X >= 1.0 then
-         return (Fault => (Kind => Ok),
-                 Value => Clamp01 (2.0 * Series (1, X2)));
+         return
+           (Fault => (Kind => Ok), Value => Clamp01 (2.0 * Series (1, X2)));
       elsif Ops.Exp (-Pi * Pi / (8.0 * X2)) = 0.0 then
          return (Fault => (Kind => Ok), Value => 1.0);
       else
-         return (Fault => (Kind => Ok),
-                 Value => Clamp01
-                   (1.0 - Ops.Sqrt (2.0 * Pi) / X * Series (2, X2)));
+         return
+           (Fault => (Kind => Ok),
+            Value => Clamp01 (1.0 - Ops.Sqrt (2.0 * Pi) / X * Series (2, X2)));
       end if;
    end Kolmogorov_Sf;
 
@@ -85,21 +89,22 @@ is
       elsif X = 0.0 then
          return (Fault => (Kind => Ok), Value => 1.0);
       elsif X >= 1.0 then
-         return (Fault => (Kind => Ok),
-                 Value => Clamp01 (2.0 * Series (3, X2)));
+         return
+           (Fault => (Kind => Ok), Value => Clamp01 (2.0 * Series (3, X2)));
       elsif Ops.Exp (-Pi * Pi / (2.0 * X2)) = 0.0 then
          return (Fault => (Kind => Ok), Value => 1.0);
       else
-         return (Fault => (Kind => Ok),
-                 Value => Clamp01
-                   (1.0 - Ops.Sqrt (2.0 * Pi) * Pi * Pi / (X2 * X)
-                    * Series (4, X2)));
+         return
+           (Fault => (Kind => Ok),
+            Value =>
+              Clamp01
+                (1.0
+                 - Ops.Sqrt (2.0 * Pi) * Pi * Pi / (X2 * X) * Series (4, X2)));
       end if;
    end Kuiper_Sf;
 
    function Matrix_Len (K : Natural) return Natural
-   is (if K = 0 then 0
-       else 3 * (2 * K - 1) * (2 * K - 1));
+   is (if K = 0 then 0 else 3 * (2 * K - 1) * (2 * K - 1));
 
    function Ks_One_Sample_Work_Len (N : Natural) return Natural
    is (Matrix_Len (N));
@@ -114,10 +119,9 @@ is
        else (Kind => Ok));
 
    function Kolmogorov_Exact_Sf
-     (N : Natural; D : Real; Scratch : in out Vector)
-      return Support.Result
+     (N : Natural; D : Real; Scratch : in out Vector) return Support.Result
    is
-      E : constant Error := Exact_Fault (N, D);
+      E  : constant Error := Exact_Fault (N, D);
       Nf : constant Real := Real (N);
       Nd : constant Real := Nf * D;
       K  : Natural := 1;
@@ -176,8 +180,9 @@ is
                   Term := Term * H / Long_Float (T);
                end loop;
                Scratch (Cell (Base, Size - 1, J - 1)) :=
-                 Real (Long_Float (Scratch (Cell (Base, Size - 1, J - 1)))
-                       - Term);
+                 Real
+                   (Long_Float (Scratch (Cell (Base, Size - 1, J - 1)))
+                    - Term);
             end loop;
             if G > 0.0 then
                Term := 1.0;
@@ -185,8 +190,7 @@ is
                   Term := Term * G / Long_Float (T);
                end loop;
                Scratch (Cell (Base, Size - 1, 0)) :=
-                 Real (Long_Float (Scratch (Cell (Base, Size - 1, 0)))
-                       + Term);
+                 Real (Long_Float (Scratch (Cell (Base, Size - 1, 0))) + Term);
             end if;
          end Build_H;
 
@@ -198,8 +202,10 @@ is
                for J in 0 .. Size - 1 loop
                   S := 0.0;
                   for T in 0 .. Size - 1 loop
-                     S := S + Long_Float (Scratch (Cell (A, I, T)))
-                       * Long_Float (Scratch (Cell (B, T, J)));
+                     S :=
+                       S
+                       + Long_Float (Scratch (Cell (A, I, T)))
+                         * Long_Float (Scratch (Cell (B, T, J)));
                   end loop;
                   Scratch (Cell (Dest, I, J)) := Real (S);
                end loop;
@@ -222,8 +228,9 @@ is
             Ex  : Integer;
          begin
             for I in 0 .. Sq - 1 loop
-               Max := Long_Float'Max
-                 (Max, abs Long_Float (Scratch (Scratch'First + Off + I)));
+               Max :=
+                 Long_Float'Max
+                   (Max, abs Long_Float (Scratch (Scratch'First + Off + I)));
             end loop;
             if Max = 0.0 then
                return 0.0;
@@ -231,9 +238,9 @@ is
             Ex := Long_Float'Exponent (Max);
             for I in 0 .. Sq - 1 loop
                Scratch (Scratch'First + Off + I) :=
-                 Real (Long_Float'Scaling
-                         (Long_Float (Scratch (Scratch'First + Off + I)),
-                          -Ex));
+                 Real
+                   (Long_Float'Scaling
+                      (Long_Float (Scratch (Scratch'First + Off + I)), -Ex));
             end loop;
             return Long_Float (Ex);
          end Normalize;
@@ -271,19 +278,27 @@ is
          end if;
          --  ln (n!/n^n) as a sum of logs.
          for T in 1 .. N loop
-            Ln_Scale := Ln_Scale + Elem.Log (Long_Float (T))
-              - Elem.Log (Long_Float (N));
+            Ln_Scale :=
+              Ln_Scale + Elem.Log (Long_Float (T)) - Elem.Log (Long_Float (N));
          end loop;
          return
            (Fault => (Kind => Ok),
-            Value => Clamp01
-              (Real (1.0 - Elem.Exp
-                 (Ln_Scale + Elem.Log (Kk) + Acc_Exp * Elem.Log (2.0)))));
+            Value =>
+              Clamp01
+                (Real
+                   (1.0
+                    - Elem.Exp
+                        (Ln_Scale
+                         + Elem.Log (Kk)
+                         + Acc_Exp * Elem.Log (2.0)))));
       end;
    end Kolmogorov_Exact_Sf;
 
-   procedure Sort is new Ada.Containers.Generic_Array_Sort
-     (Index_Type => Positive, Element_Type => Real, Array_Type => Vector);
+   procedure Sort is new
+     Ada.Containers.Generic_Array_Sort
+       (Index_Type   => Positive,
+        Element_Type => Real,
+        Array_Type   => Vector);
 
    --  Checks and sorts CDF values; N is the count as a Real.
    function Prepare (U : in out Vector) return Error;
@@ -316,13 +331,12 @@ is
    end One_Sample_D;
 
    function Ks_One_Sample
-     (Cdf_Values : in out Vector;
-      How        : Method;
-      Scratch    : in out Vector) return Outcome
+     (Cdf_Values : in out Vector; How : Method; Scratch : in out Vector)
+      return Outcome
    is
-      E : constant Error := Prepare (Cdf_Values);
+      E         : constant Error := Prepare (Cdf_Values);
       Dp, Dm, D : Real;
-      P : Support.Result;
+      P         : Support.Result;
    begin
       if E.Kind /= Ok then
          return (Fault => E, others => <>);
@@ -332,20 +346,21 @@ is
       case How is
          when Asymptotic =>
             P := Kolmogorov_Sf (Ops.Sqrt (Real (Cdf_Values'Length)) * D);
-         when Exact =>
+
+         when Exact      =>
             P := Kolmogorov_Exact_Sf (Cdf_Values'Length, D, Scratch);
       end case;
       if P.Fault.Kind /= Ok then
          return (Fault => P.Fault, others => <>);
       end if;
-      return (Fault => (Kind => Ok),
-              Value => (Statistic => D, P_Value => P.Value));
+      return
+        (Fault => (Kind => Ok), Value => (Statistic => D, P_Value => P.Value));
    end Ks_One_Sample;
 
    function Kuiper_One_Sample (Cdf_Values : in out Vector) return Outcome is
-      E : constant Error := Prepare (Cdf_Values);
+      E         : constant Error := Prepare (Cdf_Values);
       Dp, Dm, V : Real;
-      P : Support.Result;
+      P         : Support.Result;
    begin
       if E.Kind /= Ok then
          return (Fault => E, others => <>);
@@ -356,8 +371,8 @@ is
       if P.Fault.Kind /= Ok then
          return (Fault => P.Fault, others => <>);
       end if;
-      return (Fault => (Kind => Ok),
-              Value => (Statistic => V, P_Value => P.Value));
+      return
+        (Fault => (Kind => Ok), Value => (Statistic => V, P_Value => P.Value));
    end Kuiper_One_Sample;
 
    --  Two-sample support. Sorted copies of X and Y are put in Scratch.
@@ -366,17 +381,15 @@ is
    end record;
 
    function Rename (E : Error; Name : String) return Error
-   is (if E.Kind = Invalid_Input
-       then Invalid (Name, Image (E.Reason))
-       else E);
+   is (if E.Kind = Invalid_Input then Invalid (Name, Image (E.Reason)) else E);
 
    function Load_Two
      (X, Y : Vector; Extra : Natural; Scratch : in out Vector) return Error;
    function Load_Two
      (X, Y : Vector; Extra : Natural; Scratch : in out Vector) return Error
    is
-      Ex : constant Error := Rename (Support.Check_Data (X, 1), "x");
-      Ey : constant Error := Rename (Support.Check_Data (Y, 1), "y");
+      Ex   : constant Error := Rename (Support.Check_Data (X, 1), "x");
+      Ey   : constant Error := Rename (Support.Check_Data (Y, 1), "y");
       Need : constant Natural := X'Length + Y'Length + Extra;
    begin
       if Ex.Kind /= Ok then
@@ -393,8 +406,11 @@ is
          Scratch (Scratch'First + X'Length + I - 1) := Y (Y'First + I - 1);
       end loop;
       Sort (Scratch (Scratch'First .. Scratch'First + X'Length - 1));
-      Sort (Scratch (Scratch'First + X'Length
-                     .. Scratch'First + X'Length + Y'Length - 1));
+      Sort
+        (Scratch
+           (Scratch'First
+            + X'Length
+            .. Scratch'First + X'Length + Y'Length - 1));
       return (Kind => Ok);
    end Load_Two;
 
@@ -405,8 +421,10 @@ is
       R    : Walk;
       T    : Real;
       A, B : Long_Long_Integer;
-      function Xs (K : Positive) return Real is (Scratch (F + K - 1));
-      function Ys (K : Positive) return Real is (Scratch (F + M + K - 1));
+      function Xs (K : Positive) return Real
+      is (Scratch (F + K - 1));
+      function Ys (K : Positive) return Real
+      is (Scratch (F + M + K - 1));
    begin
       while I < M or else J < N loop
          if I < M and then J < N then
@@ -502,33 +520,34 @@ is
          end;
       else
          declare
-            Total : constant Long_Long_Integer := Exact_Orders (M, N);
-            F     : constant Natural := Scratch'First + M + N;
-            Row   : Real;
+            Total  : constant Long_Long_Integer := Exact_Orders (M, N);
+            F      : constant Natural := Scratch'First + M + N;
+            Row    : Real;
             Inside : Real;
          begin
             if Total < 0 then
                return
-                 (Fault => Invalid
-                    ("method", "exact null counts exceed the type's limit"),
+                 (Fault  =>
+                    Invalid
+                      ("method", "exact null counts exceed the type's limit"),
                   others => <>);
             elsif Tie_Between (M, N, Scratch) then
                return
-                 (Fault => Invalid
-                    ("method", "exact tests require no pooled ties"),
+                 (Fault  =>
+                    Invalid ("method", "exact tests require no pooled ties"),
                   others => <>);
             end if;
             for I in 0 .. M loop
                for J in 0 .. N loop
                   declare
-                     A  : constant Long_Long_Integer :=
+                     A       : constant Long_Long_Integer :=
                        Long_Long_Integer (I) * Long_Long_Integer (N);
-                     B  : constant Long_Long_Integer :=
+                     B       : constant Long_Long_Integer :=
                        Long_Long_Integer (J) * Long_Long_Integer (M);
                      In_Band : constant Boolean := abs (A - B) < W.C;
-                     Up   : constant Real :=
+                     Up      : constant Real :=
                        (if I > 0 then Scratch (F + J) else 0.0);
-                     Left : constant Real :=
+                     Left    : constant Real :=
                        (if J > 0 then Scratch (F + J - 1) else 0.0);
                   begin
                      if I = 0 and then J = 0 then
@@ -546,8 +565,7 @@ is
             P := (Real (Total) - Inside) / Real (Total);
          end;
       end if;
-      return (Fault => (Kind => Ok),
-              Value => (Statistic => D, P_Value => P));
+      return (Fault => (Kind => Ok), Value => (Statistic => D, P_Value => P));
    end Ks_Two_Sample;
 
    function Kuiper_Two_Sample
@@ -571,7 +589,7 @@ is
       if R.Fault.Kind /= Ok then
          return (Fault => R.Fault, others => <>);
       end if;
-      return (Fault => (Kind => Ok),
-              Value => (Statistic => V, P_Value => R.Value));
+      return
+        (Fault => (Kind => Ok), Value => (Statistic => V, P_Value => R.Value));
    end Kuiper_Two_Sample;
 end Ricemath_Descriptive_Stats.Ecdf;
