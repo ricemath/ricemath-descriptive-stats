@@ -73,7 +73,7 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
    generated, not typed. The three constants are public.
 10. Not in 0.1 (0.2 or later): confidence intervals other than the exact conditional interval of the
     Fisher odds ratio, `Method::Auto`, `O(n log n)` `Sn` and `Qn`, the small-sample factors of `Sn`
-    and `Qn`, other tests (Kruskal-Wallis, Kolmogorov-Smirnov, chi-squared, t tests), streaming
+    and `Qn`, other tests (chi-squared, t tests), streaming
     (online) moments, units, the platform matrix. Release 0.1 has 36 statistics functions, all
     re-exported at the crate root (`src/lib.rs`, `tests/reexports.rs`): the 25 of the rows above and
     11 later rows: `pearson_test`, `spearman_test` (correlation p-values), `kendall_tau_b_merge`
@@ -91,6 +91,8 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
     Statistics for data with limits (Rust, module `censored`: Kaplan-Meier estimate, mean, interval,
     log-rank and Gehan test, generalized Kendall) were taken out of the later list; see
     `docs/expansion/censored-data-rs.md`.
+    One-way analysis of variance and the Kruskal-Wallis test (Rust, module `anova`) were taken out of
+    the later list; see `docs/expansion/anova-kruskal-wallis-rs.md`.
     Exact numbers of those files are fractions and the gate checks it; see `docs/expansion/exact-numbers-rs.md`.
 
 ## Design points
