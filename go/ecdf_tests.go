@@ -110,7 +110,7 @@ func prepareCDF[T Float](u []T) (T, error) {
 		return 0, err
 	}
 	for _, v := range u {
-		if !(v >= 0 && v <= 1) { //nolint:staticcheck // the negation also rejects NaN
+		if isNaN(v) || v < 0 || v > 1 {
 			return 0, invalid("cdf_values", "every value must be from 0 to 1")
 		}
 	}
@@ -165,7 +165,7 @@ func KSOneSample[T Float](cdfValues []T, method Method, scratch []T) (TestResult
 // values under the null hypothesis (no unit), by a power of a matrix.
 // scratch needs 3 (2k - 1)^2 entries with k = floor(n d) + 1.
 // InvalidInputError names n, d or scratch.
-func KolmogorovExactSF[T Float](length int, d T, scratch []T) (T, error) { //nolint:funlen // one exact recursion, kept as in the Rust source
+func KolmogorovExactSF[T Float](length int, d T, scratch []T) (T, error) {
 	if length == 0 {
 		return 0, invalid("n", "must be at least 1")
 	}
@@ -193,6 +193,21 @@ func KolmogorovExactSF[T Float](length int, d T, scratch []T) (T, error) { //nol
 	h := kf - nd
 	base, acc, tmp := scratch[:sq], scratch[sq:2*sq], scratch[2*sq:3*sq]
 	buildH(base, size, h)
+	accExp := matPow(base, acc, tmp, size, length)
+	kk := toF64(acc[(k-1)*size+(k-1)])
+	if kk <= 0 {
+		return 1, nil
+	}
+	// n!/n^n by logs: ln n! - n ln n.
+	nf := toF64(n)
+	lnScale := lnGamma(nf+1) - nf*math.Log(nf)
+	lnP := lnScale + math.Log(kk) + accExp*math.Ln2
+	below := math.Exp(lnP)
+	return clamp01(T(1 - below)), nil
+}
+
+// matPow leaves base^length in acc and returns its binary exponent scale.
+func matPow[T Float](base, acc, tmp []T, size, length int) float64 {
 	baseExp, accExp := 0.0, 0.0
 	first := true
 	for e := length; e > 0; {
@@ -214,16 +229,7 @@ func KolmogorovExactSF[T Float](length int, d T, scratch []T) (T, error) { //nol
 			copy(base, tmp)
 		}
 	}
-	kk := toF64(acc[(k-1)*size+(k-1)])
-	if kk <= 0 {
-		return 1, nil
-	}
-	// n!/n^n by logs: ln n! - n ln n.
-	nf := toF64(n)
-	lnScale := lnGamma(nf+1) - nf*math.Log(nf)
-	lnP := lnScale + math.Log(kk) + accExp*math.Ln2
-	below := math.Exp(lnP)
-	return clamp01(T(1 - below)), nil
+	return accExp
 }
 
 func countF64(t int) float64 {
@@ -415,7 +421,7 @@ func tieBetween[T Float](xs, ys []T) bool {
 }
 
 func countInside[T Float](m, n int, c uint64, row []T) T {
-	mu, nu := uint64(m), uint64(n) //nolint:gosec // m and n are non-negative lengths
+	mu, nu := uint64(max(m, 0)), uint64(max(n, 0))
 	for i := 0; i <= m; i++ {
 		for j := 0; j <= n; j++ {
 			a, b := uint64(i)*nu, uint64(j)*mu
@@ -453,7 +459,7 @@ func exactOrders[T Float](m, n int) (T, error) {
 	limit := uint64(1) << (mant - 2)
 	count := uint64(1)
 	for i := 1; i <= m; i++ {
-		hi, lo := bits.Mul64(count, uint64(n+i)) //nolint:gosec // n+i is non-negative
+		hi, lo := bits.Mul64(count, uint64(max(n+i, 0)))
 		if hi != 0 {
 			return 0, bad
 		}
@@ -593,7 +599,7 @@ func AndersonDarlingSFAt[T Float](x T, copies int, c T) (T, error) {
 	if copies <= 0 || copies > 1000 {
 		return 0, invalid("copies", "must be from 1 to 1000")
 	}
-	if !(c > 0 && c < 1) { //nolint:staticcheck // the negation also rejects NaN
+	if isNaN(c) || c <= 0 || c >= 1 {
 		return 0, invalid("c", "must be above 0 and below 1")
 	}
 	return T(adSFAt(toF64(x), copies, toF64(c))), nil
@@ -608,7 +614,7 @@ func AndersonDarlingOneSample[T Float](cdfValues []T) (TestResult[T], error) {
 		return TestResult[T]{}, err
 	}
 	for _, v := range cdfValues {
-		if !(v > 0 && v < 1) { //nolint:staticcheck // the negation also rejects NaN
+		if isNaN(v) || v <= 0 || v >= 1 {
 			return TestResult[T]{}, invalid("cdf_values", "every value must be above 0 and below 1")
 		}
 	}
@@ -634,7 +640,7 @@ func AndersonDarlingOneSample[T Float](cdfValues []T) (TestResult[T], error) {
 // samples, none empty, at least 4 values). scratch needs 2 len(data) entries.
 // The p-value is approximate. InvalidInputError names data, sizes or scratch.
 // NoValueError means all pooled values are equal.
-func AndersonDarlingKSample[T Float](data []T, sizes []int, scratch []T) (AdKSampleResult[T], error) { //nolint:gocyclo,funlen // one routine, kept as in the Rust source
+func AndersonDarlingKSample[T Float](data []T, sizes []int, scratch []T) (AdKSampleResult[T], error) {
 	var zero AdKSampleResult[T]
 	nt, err := checkData("data", data, 4)
 	if err != nil {
@@ -673,14 +679,33 @@ func AndersonDarlingKSample[T Float](data []T, sizes []int, scratch []T) (AdKSam
 	if pooled[0] == pooled[total-1] {
 		return zero, noValue("all pooled values are equal")
 	}
+	acc, err := adKSum(pooled, per, sizes, nt)
+	if err != nil {
+		return zero, err
+	}
+	a2 := acc / nt
+	v := adNullVariance(sizes, total, kf, nt)
+	pi := math.Pi
+	w := T(T(2*(kf-1)) * T(pi*pi/3.0-3.0))
+	mean := kf - 1
+	z := mean + T((a2-mean)*sqrt(w/v))
+	p, err := AndersonDarlingSF(z, k-1)
+	if err != nil {
+		return zero, err
+	}
+	return AdKSampleResult[T]{Statistic: a2, Mean: mean, Variance: v, PValue: p}, nil
+}
+
+func adKSum[T Float](pooled, per []T, sizes []int, nt T) (T, error) {
+	total := len(pooled)
 	var acc sum[T]
-	start = 0
+	start := 0
 	for _, s := range sizes {
 		sample := per[start : start+s]
 		start += s
 		ni, ok := countOf[T](s)
 		if !ok {
-			return zero, invalid("sizes", "too large")
+			return 0, invalid("sizes", "too large")
 		}
 		var inner sum[T]
 		b, mi := 0, 0
@@ -705,17 +730,7 @@ func AndersonDarlingKSample[T Float](data []T, sizes []int, scratch []T) (AdKSam
 		}
 		acc.add(inner.value() / ni)
 	}
-	a2 := acc.value() / nt
-	v := adNullVariance(sizes, total, kf, nt)
-	pi := math.Pi
-	w := T(T(2*(kf-1)) * T(pi*pi/3.0-3.0))
-	mean := kf - 1
-	z := mean + T((a2-mean)*sqrt(w/v))
-	p, err := AndersonDarlingSF(z, k-1)
-	if err != nil {
-		return zero, err
-	}
-	return AdKSampleResult[T]{Statistic: a2, Mean: mean, Variance: v, PValue: p}, nil
+	return acc.value(), nil
 }
 
 func adNullVariance[T Float](sizes []int, total int, kf, nt T) T {
