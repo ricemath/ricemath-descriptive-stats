@@ -308,10 +308,6 @@ pub fn t_test_two_sample<T: Float>(
 /// assert!((r.statistic + 12.620585).abs() < 1e-5);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the signature is fixed by the task: two groups of three summary numbers"
-)]
 pub fn t_test_two_sample_from_summary<T: Float>(
     mean1: T,
     sd1: T,
