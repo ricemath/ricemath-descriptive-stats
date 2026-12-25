@@ -2,8 +2,9 @@
 
 import math
 
-import pyrmathstats as stats
 import pytest
+from pyrmathstats import _streaming as stats
+from pyrmathstats._errors import InvalidInputError
 
 EDGES = [-400.0 + 10.0 * i for i in range(101)]
 
@@ -66,11 +67,11 @@ def test_skip_forms_and_errors() -> None:
     usual.push_array(clean)
     assert skipping.push_array_skipping(dirty) == 2
     assert skipping.counts() == usual.counts()
-    with pytest.raises(stats.InvalidInputError):
+    with pytest.raises(InvalidInputError):
         stats.RunningHistogram(EDGES).push_array(dirty)
-    with pytest.raises(stats.InvalidInputError):
+    with pytest.raises(InvalidInputError):
         stats.QuantileSketch(0.01, 1e-3, 64).quantile(0.5)
-    with pytest.raises(stats.InvalidInputError):
+    with pytest.raises(InvalidInputError):
         stats.QuantileSketch(2.0, 1e-3, 64)
-    with pytest.raises(stats.InvalidInputError):
+    with pytest.raises(InvalidInputError):
         stats.RunningHistogram([1.0, 1.0, 2.0])

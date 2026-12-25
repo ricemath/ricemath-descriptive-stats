@@ -58,7 +58,23 @@ class _Base:
         return int(self._get("count", kind=ct.c_uint64))
 
 
-class RunningMoments(_Base):
+class _OneArray(_Base):
+    """A stream of single values: one call adds a whole array."""
+
+    def push_array(self, data: Sequence[float]) -> None:
+        """Add the values in order; a non-finite value raises."""
+        buffer, n = _array(data)
+        self._do("push_array", buffer, ct.c_size_t(n))
+
+    def push_array_skipping(self, data: Sequence[float]) -> int:
+        """Add the finite values and return the number of values that were not finite."""
+        buffer, n = _array(data)
+        skipped = ct.c_size_t()
+        self._do("push_array_skipping", buffer, ct.c_size_t(n), ct.byref(skipped))
+        return int(skipped.value)
+
+
+class RunningMoments(_OneArray):
     """Running mean, variance, skewness, kurtosis, minimum and maximum."""
 
     _prefix = "running_moments"
@@ -71,11 +87,6 @@ class RunningMoments(_Base):
     def push(self, x: float) -> None:
         """Add one finite value."""
         self._do("push", ct.c_double(x))
-
-    def push_array(self, data: Sequence[float]) -> None:
-        """Add the values in order."""
-        buffer, n = _array(data)
-        self._do("push_array", buffer, ct.c_size_t(n))
 
     def mean(self) -> float:
         """Return the mean."""
@@ -180,7 +191,7 @@ class RunningCovariance(_Base):
         return self._get("intercept")
 
 
-class ExponentialMoments(_Base):
+class ExponentialMoments(_OneArray):
     """Exponentially weighted mean and variance."""
 
     _prefix = "exponential_moments"
@@ -199,11 +210,6 @@ class ExponentialMoments(_Base):
         """Add one finite value."""
         self._do("push", ct.c_double(x))
 
-    def push_array(self, data: Sequence[float]) -> None:
-        """Add the values in order."""
-        buffer, n = _array(data)
-        self._do("push_array", buffer, ct.c_size_t(n))
-
     def mean(self) -> float:
         """Return the exponentially weighted mean."""
         return self._get("mean")
@@ -217,7 +223,7 @@ class ExponentialMoments(_Base):
         return self._get("standard_deviation")
 
 
-class RunningHistogram(_Base):
+class RunningHistogram(_OneArray):
     """Counts in fixed bins; one call adds a whole array. The object keeps its buffers."""
 
     _prefix = "running_histogram"
@@ -235,31 +241,15 @@ class RunningHistogram(_Base):
             ct.c_size_t(len(self.counts_buffer)),
         )
 
-    def push_array(self, data: Sequence[float]) -> None:
-        """Add finite values; a non-finite value raises and adds nothing."""
-        buffer, n = _array(data)
-        self._do("push_array", buffer, ct.c_size_t(n))
-
-    def push_array_skipping(self, data: Sequence[float]) -> int:
-        """Add the finite values and return the number of values that were not finite."""
-        buffer, n = _array(data)
-        skipped = ct.c_size_t()
-        self._do("push_array_skipping", buffer, ct.c_size_t(n), ct.byref(skipped))
-        return int(skipped.value)
-
     def counts(self) -> list[int]:
         """Return the count of each bin."""
-        return [int(c) for c in self.counts_buffer]
+        return list(self.counts_buffer)
 
     def quantile_bins(self, q: float) -> tuple[float, float]:
         """Return the lower and upper edge of the bin that holds the quantile `q`."""
         out = (ct.c_double * 2)()
         _call("rm_stats_running_histogram_quantile_bins", ct.byref(self.state), ct.c_double(q), out)
         return out[0], out[1]
-
-    def count(self) -> int:
-        """Return the number of values in the bins."""
-        return sum(self.counts())
 
 
 class _SketchState(ct.Structure):
@@ -274,7 +264,7 @@ class _Quantile(ct.Structure):
     _fields_ = [("value", ct.c_double), ("bound_holds", ct.c_int32)]
 
 
-class QuantileSketch(_Base):
+class QuantileSketch(_OneArray):
     """Quantiles with a relative error bound; one call adds a whole array."""
 
     _prefix = "running_sketch"
@@ -294,18 +284,6 @@ class QuantileSketch(_Base):
             self._neg,
             ct.c_size_t(bins),
         )
-
-    def push_array(self, data: Sequence[float]) -> None:
-        """Add finite values; a non-finite value raises and adds nothing."""
-        buffer, n = _array(data)
-        self._do("push_array", buffer, ct.c_size_t(n))
-
-    def push_array_skipping(self, data: Sequence[float]) -> int:
-        """Add the finite values and return the number of values that were not finite."""
-        buffer, n = _array(data)
-        skipped = ct.c_size_t()
-        self._do("push_array_skipping", buffer, ct.c_size_t(n), ct.byref(skipped))
-        return int(skipped.value)
 
     def quantile(self, q: float) -> tuple[float, bool]:
         """Return the quantile `q` and whether the relative error bound holds for it."""
