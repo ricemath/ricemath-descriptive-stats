@@ -84,7 +84,7 @@ def svar(g: list[int]) -> Fr:
 
 
 def mpf_of(x: Fr) -> object:
-    """An exact fraction as an mpmath number."""
+    """Convert an exact fraction to an mpmath number."""
     return mp.mpf(x.numerator) / x.denominator
 
 
@@ -116,7 +116,7 @@ def make_groups(rng: random.Random, k: int, spread: list[int], size: int) -> lis
 def main() -> None:
     """Write the fixture file and update MANIFEST."""
     confirm_identities()
-    rng = random.Random(20261224)
+    rng = random.Random(20261224)  # noqa: S311 (a fixed seed for test data, not security)
     rows: list[tuple[str, ...]] = []
     cases = []
     for idx in range(36):
@@ -161,8 +161,8 @@ def main() -> None:
     out = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "variance_tests.tsv"
     head = [
         "# generator: tools/oracle/gen_variance_tests.py 1.0; date 2026-12-24",
-        f"# file: variance_tests reference rows (exact fractions and mpmath 50 digits); "
-        f"{len(rows)} rows",
+        "# file: variance_tests reference rows (exact fractions and mpmath 50 digits); "
+        + f"{len(rows)} rows",
         "kind\tcentre\tgroups\tstatistic\tdf1\tdf2\tp\tp2",
     ]
     out.write_text("".join(t + "\n" for t in head) + "".join("\t".join(r) + "\n" for r in rows))
