@@ -6,6 +6,7 @@ For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
 Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
 
+- Added `categorical`: chi-square and G tests for counts and tables, Cramer's V, phi and the McNemar test (Rust only so far).
 - Exact numbers of `ecdf_tests` and `censored` are fractions, not rounded decimal text; the gate checks it with `tools/check_exact_numbers.py`.
 - Added to the C library: histograms, density estimates, bin widths, kernel bandwidths, autocorrelation and the Ljung-Box statistic, each for `double` and `float`.
 - Added `ecdf_tests`: Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests (Rust only so far).
