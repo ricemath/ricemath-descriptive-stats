@@ -637,7 +637,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment pBuffer = c.buffer(p, false);
             MemorySegment outBuffer = c.buffer(out, true);
-            MemorySegment workBuffer = c.indices(work, work.length);
+            MemorySegment workBuffer = c.indices(work, true);
             c.finish((int) Native.invoke("rm_stats_p_adjust", I,
                 new MemoryLayout[] {P, SIZE, I, P, SIZE, P, SIZE, P},
                 pBuffer, Native.size(p.length), method, outBuffer, Native.size(out.length), workBuffer, Native.size(work.length), c.detail));
@@ -653,7 +653,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment pBuffer = c.buffer(p, false);
             MemorySegment outBuffer = c.buffer(out, true);
-            MemorySegment workBuffer = c.indices(work, work.length);
+            MemorySegment workBuffer = c.indices(work, true);
             c.finish((int) Native.invoke("rm_stats_p_adjust_f32", I,
                 new MemoryLayout[] {P, SIZE, I, P, SIZE, P, SIZE, P},
                 pBuffer, Native.size(p.length), method, outBuffer, Native.size(out.length), workBuffer, Native.size(work.length), c.detail));
@@ -671,7 +671,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment pBuffer = c.buffer(p, false);
             MemorySegment flagsBuffer = c.buffer(flags, true);
-            MemorySegment workBuffer = c.indices(work, work.length);
+            MemorySegment workBuffer = c.indices(work, true);
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_reject", I,
                 new MemoryLayout[] {P, SIZE, D, I, P, SIZE, P, SIZE, P, P},
@@ -691,7 +691,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment pBuffer = c.buffer(p, false);
             MemorySegment flagsBuffer = c.buffer(flags, true);
-            MemorySegment workBuffer = c.indices(work, work.length);
+            MemorySegment workBuffer = c.indices(work, true);
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_reject_f32", I,
                 new MemoryLayout[] {P, SIZE, F, I, P, SIZE, P, SIZE, P, P},
@@ -1316,7 +1316,7 @@ public final class Stats {
     public static void rank(double[] data, int method, long[] order, double[] out) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment orderBuffer = c.indices(order, data.length);
+            MemorySegment orderBuffer = c.indices(order, true);
             MemorySegment outBuffer = c.buffer(out, true);
             c.finish((int) Native.invoke("rm_stats_rank", I,
                 new MemoryLayout[] {P, SIZE, I, P, SIZE, SIZE, P, P},
@@ -1332,7 +1332,7 @@ public final class Stats {
     public static void rank(float[] data, int method, long[] order, float[] out) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment orderBuffer = c.indices(order, data.length);
+            MemorySegment orderBuffer = c.indices(order, true);
             MemorySegment outBuffer = c.buffer(out, true);
             c.finish((int) Native.invoke("rm_stats_rank_f32", I,
                 new MemoryLayout[] {P, SIZE, I, P, SIZE, SIZE, P, P},
@@ -2107,8 +2107,8 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
             MemorySegment edgesBuffer = c.buffer(edges, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
-            MemorySegment insideBuffer = c.indices(inside, inside.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
+            MemorySegment insideBuffer = c.indices(inside, true);
             c.finish((int) Native.invoke("rm_stats_histogram_counts", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
                 dataBuffer, Native.size(data.length), edgesBuffer, Native.size(edges.length), countsBuffer, Native.size(counts.length), insideBuffer, c.detail));
@@ -2124,8 +2124,8 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
             MemorySegment edgesBuffer = c.buffer(edges, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
-            MemorySegment insideBuffer = c.indices(inside, inside.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
+            MemorySegment insideBuffer = c.indices(inside, true);
             c.finish((int) Native.invoke("rm_stats_histogram_counts_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
                 dataBuffer, Native.size(data.length), edgesBuffer, Native.size(edges.length), countsBuffer, Native.size(counts.length), insideBuffer, c.detail));
@@ -2141,7 +2141,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
             MemorySegment edgesBuffer = c.buffer(edges, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
             MemorySegment densityBuffer = c.buffer(density, true);
             c.finish((int) Native.invoke("rm_stats_histogram_density", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P},
@@ -2158,7 +2158,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
             MemorySegment edgesBuffer = c.buffer(edges, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
             MemorySegment densityBuffer = c.buffer(density, true);
             c.finish((int) Native.invoke("rm_stats_histogram_density_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P},
@@ -2176,8 +2176,8 @@ public final class Stats {
     public static void histogramEqualCounts(double[] data, double lo, double hi, long bins, long[] counts, long[] inside) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
-            MemorySegment insideBuffer = c.indices(inside, inside.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
+            MemorySegment insideBuffer = c.indices(inside, true);
             c.finish((int) Native.invoke("rm_stats_histogram_equal_counts", I,
                 new MemoryLayout[] {P, SIZE, D, D, SIZE, P, SIZE, P, P},
                 dataBuffer, Native.size(data.length), lo, hi, Native.size(bins), countsBuffer, Native.size(counts.length), insideBuffer, c.detail));
@@ -2194,8 +2194,8 @@ public final class Stats {
     public static void histogramEqualCounts(float[] data, float lo, float hi, long bins, long[] counts, long[] inside) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
-            MemorySegment insideBuffer = c.indices(inside, inside.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
+            MemorySegment insideBuffer = c.indices(inside, true);
             c.finish((int) Native.invoke("rm_stats_histogram_equal_counts_f32", I,
                 new MemoryLayout[] {P, SIZE, F, F, SIZE, P, SIZE, P, P},
                 dataBuffer, Native.size(data.length), lo, hi, Native.size(bins), countsBuffer, Native.size(counts.length), insideBuffer, c.detail));
@@ -2212,7 +2212,7 @@ public final class Stats {
     public static void histogramEqualDensity(double[] data, double lo, double hi, long bins, long[] counts, double[] density) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
             MemorySegment densityBuffer = c.buffer(density, true);
             c.finish((int) Native.invoke("rm_stats_histogram_equal_density", I,
                 new MemoryLayout[] {P, SIZE, D, D, SIZE, P, SIZE, P, SIZE, P},
@@ -2230,7 +2230,7 @@ public final class Stats {
     public static void histogramEqualDensity(float[] data, float lo, float hi, long bins, long[] counts, float[] density) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
             MemorySegment densityBuffer = c.buffer(density, true);
             c.finish((int) Native.invoke("rm_stats_histogram_equal_density_f32", I,
                 new MemoryLayout[] {P, SIZE, F, F, SIZE, P, SIZE, P, SIZE, P},
@@ -2906,7 +2906,7 @@ public final class Stats {
     public static AnovaResult anovaOneWay(double[] values, long[] sizes, long group_count) {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
-            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
             MemorySegment outBuffer = c.arena.allocate(88, 8);
             c.finish((int) Native.invoke("rm_stats_anova_one_way", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
@@ -2923,7 +2923,7 @@ public final class Stats {
     public static AnovaResultF32 anovaOneWay(float[] values, long[] sizes, long group_count) {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
-            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
             MemorySegment outBuffer = c.arena.allocate(48, 8);
             c.finish((int) Native.invoke("rm_stats_anova_one_way_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
@@ -2940,7 +2940,7 @@ public final class Stats {
      */
     public static AnovaResult anovaOneWayFromSummary(long[] n, double[] mean, double[] sd, long group_count) {
         try (Call c = new Call()) {
-            MemorySegment nBuffer = c.indices(n, n.length);
+            MemorySegment nBuffer = c.indices(n, false);
             MemorySegment meanBuffer = c.buffer(mean, false);
             MemorySegment sdBuffer = c.buffer(sd, false);
             MemorySegment outBuffer = c.arena.allocate(88, 8);
@@ -2959,7 +2959,7 @@ public final class Stats {
      */
     public static AnovaResultF32 anovaOneWayFromSummary(long[] n, float[] mean, float[] sd, long group_count) {
         try (Call c = new Call()) {
-            MemorySegment nBuffer = c.indices(n, n.length);
+            MemorySegment nBuffer = c.indices(n, false);
             MemorySegment meanBuffer = c.buffer(mean, false);
             MemorySegment sdBuffer = c.buffer(sd, false);
             MemorySegment outBuffer = c.arena.allocate(48, 8);
@@ -2980,9 +2980,9 @@ public final class Stats {
     public static KruskalWallisResult kruskalWallis(double[] values, long[] sizes, long group_count, double[] scratch, long[] order) {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
-            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
             MemorySegment scratchBuffer = c.buffer(scratch, true);
-            MemorySegment orderBuffer = c.indices(order, order.length);
+            MemorySegment orderBuffer = c.indices(order, true);
             MemorySegment outBuffer = c.arena.allocate(32, 8);
             c.finish((int) Native.invoke("rm_stats_kruskal_wallis", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P, P},
@@ -3001,9 +3001,9 @@ public final class Stats {
     public static KruskalWallisResultF32 kruskalWallis(float[] values, long[] sizes, long group_count, float[] scratch, long[] order) {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
-            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
             MemorySegment scratchBuffer = c.buffer(scratch, true);
-            MemorySegment orderBuffer = c.indices(order, order.length);
+            MemorySegment orderBuffer = c.indices(order, true);
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_kruskal_wallis_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P, P},
@@ -3055,7 +3055,7 @@ public final class Stats {
     public static LeveneResult levene(double[] values, long[] sizes, long group_count, int centre, double trim, double[] work) {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
-            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
             MemorySegment workBuffer = c.buffer(work, true);
             MemorySegment outBuffer = c.arena.allocate(32, 8);
             c.finish((int) Native.invoke("rm_stats_levene", I,
@@ -3076,7 +3076,7 @@ public final class Stats {
     public static LeveneResultF32 levene(float[] values, long[] sizes, long group_count, int centre, float trim, float[] work) {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
-            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
             MemorySegment workBuffer = c.buffer(work, true);
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_levene_f32", I,
@@ -3095,7 +3095,7 @@ public final class Stats {
     public static LeveneResult brownForsythe(double[] values, long[] sizes, long group_count, double[] work) {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
-            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
             MemorySegment workBuffer = c.buffer(work, true);
             MemorySegment outBuffer = c.arena.allocate(32, 8);
             c.finish((int) Native.invoke("rm_stats_brown_forsythe", I,
@@ -3114,7 +3114,7 @@ public final class Stats {
     public static LeveneResultF32 brownForsythe(float[] values, long[] sizes, long group_count, float[] work) {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
-            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
             MemorySegment workBuffer = c.buffer(work, true);
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_brown_forsythe_f32", I,
@@ -3132,7 +3132,7 @@ public final class Stats {
     public static BartlettResult bartlett(double[] values, long[] sizes, long group_count) {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
-            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
             MemorySegment outBuffer = c.arena.allocate(24, 8);
             c.finish((int) Native.invoke("rm_stats_bartlett", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
@@ -3149,7 +3149,7 @@ public final class Stats {
     public static BartlettResultF32 bartlett(float[] values, long[] sizes, long group_count) {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
-            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_bartlett_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
@@ -3165,7 +3165,7 @@ public final class Stats {
      */
     public static BartlettResult bartlettFromSummary(long[] n, double[] variance, long group_count) {
         try (Call c = new Call()) {
-            MemorySegment nBuffer = c.indices(n, n.length);
+            MemorySegment nBuffer = c.indices(n, false);
             MemorySegment varianceBuffer = c.buffer(variance, false);
             MemorySegment outBuffer = c.arena.allocate(24, 8);
             c.finish((int) Native.invoke("rm_stats_bartlett_from_summary", I,
@@ -3182,7 +3182,7 @@ public final class Stats {
      */
     public static BartlettResultF32 bartlettFromSummary(long[] n, float[] variance, long group_count) {
         try (Call c = new Call()) {
-            MemorySegment nBuffer = c.indices(n, n.length);
+            MemorySegment nBuffer = c.indices(n, false);
             MemorySegment varianceBuffer = c.buffer(variance, false);
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_bartlett_from_summary_f32", I,
@@ -3506,7 +3506,7 @@ public final class Stats {
     public static AdK andersonDarlingKSample(double[] data, long[] sizes, double[] scratch) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
             MemorySegment scratchBuffer = c.buffer(scratch, true);
             MemorySegment outBuffer = c.arena.allocate(32, 8);
             c.finish((int) Native.invoke("rm_stats_anderson_darling_k_sample", I,
@@ -3524,7 +3524,7 @@ public final class Stats {
     public static AdKF32 andersonDarlingKSample(float[] data, long[] sizes, float[] scratch) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
             MemorySegment scratchBuffer = c.buffer(scratch, true);
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_anderson_darling_k_sample_f32", I,
@@ -3547,7 +3547,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
             MemorySegment detectedBuffer = c.buffer(detected, false);
-            MemorySegment orderBuffer = c.indices(order, order.length);
+            MemorySegment orderBuffer = c.indices(order, true);
             MemorySegment out_valuesBuffer = c.buffer(out_values, true);
             MemorySegment out_cdfBuffer = c.buffer(out_cdf, true);
             MemorySegment out_varianceBuffer = c.buffer(out_variance, true);
@@ -3572,7 +3572,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
             MemorySegment detectedBuffer = c.buffer(detected, false);
-            MemorySegment orderBuffer = c.indices(order, order.length);
+            MemorySegment orderBuffer = c.indices(order, true);
             MemorySegment out_valuesBuffer = c.buffer(out_values, true);
             MemorySegment out_cdfBuffer = c.buffer(out_cdf, true);
             MemorySegment out_varianceBuffer = c.buffer(out_variance, true);
@@ -3666,7 +3666,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
             MemorySegment detectedBuffer = c.buffer(detected, false);
-            MemorySegment orderBuffer = c.indices(order, order.length);
+            MemorySegment orderBuffer = c.indices(order, true);
             MemorySegment outBuffer = c.arena.allocate(24, 8);
             c.finish((int) Native.invoke("rm_stats_kaplan_meier_mean", I,
                 new MemoryLayout[] {P, SIZE, P, I, P, SIZE, P, P},
@@ -3685,7 +3685,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment valuesBuffer = c.buffer(values, false);
             MemorySegment detectedBuffer = c.buffer(detected, false);
-            MemorySegment orderBuffer = c.indices(order, order.length);
+            MemorySegment orderBuffer = c.indices(order, true);
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_kaplan_meier_mean_f32", I,
                 new MemoryLayout[] {P, SIZE, P, I, P, SIZE, P, P},
@@ -3742,7 +3742,7 @@ public final class Stats {
             MemorySegment x_detectedBuffer = c.buffer(x_detected, false);
             MemorySegment yBuffer = c.buffer(y, false);
             MemorySegment y_detectedBuffer = c.buffer(y_detected, false);
-            MemorySegment orderBuffer = c.indices(order, order.length);
+            MemorySegment orderBuffer = c.indices(order, true);
             MemorySegment outBuffer = c.arena.allocate(32, 8);
             c.finish((int) Native.invoke("rm_stats_logrank_test", I,
                 new MemoryLayout[] {P, SIZE, P, P, SIZE, P, I, I, I, P, SIZE, P, P},
@@ -3767,7 +3767,7 @@ public final class Stats {
             MemorySegment x_detectedBuffer = c.buffer(x_detected, false);
             MemorySegment yBuffer = c.buffer(y, false);
             MemorySegment y_detectedBuffer = c.buffer(y_detected, false);
-            MemorySegment orderBuffer = c.indices(order, order.length);
+            MemorySegment orderBuffer = c.indices(order, true);
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_logrank_test_f32", I,
                 new MemoryLayout[] {P, SIZE, P, P, SIZE, P, I, I, I, P, SIZE, P, P},
