@@ -15,9 +15,7 @@ from pyrmathstats._ratio import RatioResult
 
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data" / "ratio.tsv"
 ROWS = [
-    line.split("\t")
-    for line in DATA.read_text().splitlines()
-    if line and not line.startswith("#")
+    line.split("\t") for line in DATA.read_text().splitlines() if line and not line.startswith("#")
 ]
 
 
@@ -56,9 +54,7 @@ def call(table: Mapping[str, Any], fields: list[str], suffix: str = "") -> Ratio
         return table[name](x, y, confidence)
     if fields[0] == "ratio_of_means":
         return table[name](x, y, variances, confidence)
-    return table[name](
-        x[0], x[1], int(x[2]), y[0], y[1], int(y[2]), variances, confidence
-    )
+    return table[name](x[0], x[1], int(x[2]), y[0], y[1], int(y[2]), variances, confidence)
 
 
 def check(got: RatioResult, fields: list[str], tol: float) -> None:
@@ -71,9 +67,7 @@ def check(got: RatioResult, fields: list[str], tol: float) -> None:
         return
     want = float(fields[9]), float(fields[10])
     have = (got.lower, got.upper) if fields[5] == "bounded" else (got.up_to, got.from_)
-    absent = (
-        (got.up_to, got.from_) if fields[5] == "bounded" else (got.lower, got.upper)
-    )
+    absent = (got.up_to, got.from_) if fields[5] == "bounded" else (got.lower, got.upper)
     assert absent == (None, None)
     scale = max(abs(want[0]), abs(want[1]), abs(ratio))
     for g, w in zip(have, want, strict=True):
@@ -102,9 +96,7 @@ def test_absent_limit_is_none_and_kinds_are_named() -> None:
     seen = {fields[5] for fields in ROWS}
     assert "unlimited" in seen
     for form in FORMS.values():
-        result = form["ratio_of_means_from_summary"](
-            10.0, 40.0, 3, 5.0, 40.0, 3, 0, 0.95
-        )
+        result = form["ratio_of_means_from_summary"](10.0, 40.0, 3, 5.0, 40.0, 3, 0, 0.95)
         assert result.kind == "unlimited"
         assert (result.lower, result.upper, result.up_to, result.from_) == (None,) * 4
 
@@ -153,9 +145,7 @@ def test_errors_raise_the_package_error() -> None:
     ]
     for form in FORMS.values():
         for name, args, error in cases:
-            with pytest.raises(
-                Exception, match=r"\w"
-            ) as info:  # the class differs by form
+            with pytest.raises(Exception, match=r"\w") as info:  # the class differs by form
                 form[name](*args)
             assert type(info.value).__name__ == error
 

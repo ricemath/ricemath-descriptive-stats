@@ -68,9 +68,7 @@ def _make(base: str, suffix: str, scalar: type) -> Callable[..., RatioResult]:
         """Call the C function; a limit that does not exist is None."""
         out = record()
         if base == "ratio_of_means_from_summary":
-            m1, s1, n1, m2, s2, n2, variances, confidence = cast(
-                "tuple[float, ...]", args
-            )
+            m1, s1, n1, m2, s2, n2, variances, confidence = cast("tuple[float, ...]", args)
             slots = [
                 (scalar, m1),
                 (scalar, s1),
