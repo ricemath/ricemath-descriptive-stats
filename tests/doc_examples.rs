@@ -77,11 +77,7 @@ fn readme_indexes_every_root_function() {
         }
     }
     assert!(checked >= 30);
-<<<<<<< HEAD
-    assert_eq!(index.matches("\n- [`").count(), 64);
-=======
-    assert_eq!(index.matches("\n- [`").count(), 59);
->>>>>>> origin/dev-001
+    assert_eq!(index.matches("\n- [`").count(), 66);
 }
 
 // Given README.md, when compared with the public functions, then each has a full section.
