@@ -115,7 +115,7 @@ fn chi_square_sf<T: Float>(x: T, df: T) -> T {
     } else {
         // Continued fraction, evaluated backwards with the number of terms doubled.
         let eval = |terms: usize| {
-            let mut k = T::from_f64(terms.min(1 << 24) as f64);
+            let mut k = count_of::<T>(terms).unwrap_or(T::NAN);
             let mut t = x + k + k + T::ONE - a;
             while k > T::ZERO {
                 let j = k;
@@ -224,9 +224,12 @@ pub fn levene<T: Float>(
     if work.len() < total {
         return Err(invalid("work", "is too short"));
     }
-    let mut start = 0;
+    let mut rest = work
+        .get_mut(..total)
+        .ok_or_else(|| invalid("work", "is too short"))?;
     for g in groups {
-        let slot = &mut work[start..start + g.len()];
+        let (slot, tail) = rest.split_at_mut(g.len());
+        rest = tail;
         slot.copy_from_slice(g);
         let c = match centre {
             Centre::Mean => mean(slot)?,
@@ -236,18 +239,19 @@ pub fn levene<T: Float>(
         for z in slot.iter_mut() {
             *z = (*z - c).abs();
         }
-        start += g.len();
     }
+    let zs: &[T] = work.get(..total).unwrap_or_default();
     let (n, k) = (num::<T>(total)?, num::<T>(groups.len())?);
     let mut grand = Sum::new();
-    for &z in &work[..total] {
+    for &z in zs {
         grand.add(z);
     }
     let zbar = grand.value() / n;
     let (mut between, mut within) = (Sum::new(), Sum::new());
-    let mut start = 0;
+    let mut rest = zs;
     for g in groups {
-        let slot = &work[start..start + g.len()];
+        let (slot, tail) = rest.split_at(g.len());
+        rest = tail;
         let mut s = Sum::new();
         for &z in slot {
             s.add(z);
@@ -258,7 +262,6 @@ pub fn levene<T: Float>(
         for &z in slot {
             within.add((z - zi) * (z - zi));
         }
-        start += g.len();
     }
     let within = within.value();
     if within <= T::ZERO {
@@ -278,7 +281,10 @@ pub fn levene<T: Float>(
 
 /// The Brown-Forsythe test: [`levene`] with the median as the centre.
 ///
-/// `work` needs at least `N` elements. Errors and units are those of [`levene`].
+/// `work` needs at least `N` elements. Units are those of [`levene`].
+///
+/// # Errors
+/// The errors of [`levene`].
 ///
 /// # Example
 /// ```
