@@ -61,6 +61,11 @@ The package is unit-neutral. In the table, U is the input data unit, U² is its 
 | `sn` | `Sn` | U; scratch 2n, asymptotic constant |
 | `qn` | `Qn` | U; scratch n(n−1)/2, asymptotic constant |
 | `mann_whitney` | `MannWhitney` | 1; U of x and p-value |
+| `kaplan_meier` | `KaplanMeier` | steps, U and 1; product-limit estimate with Greenwood variance, order len(values) |
+| `kaplan_meier_at` | `KaplanMeierAt` | 1; estimate at one point |
+| `kaplan_meier_quantile` | `KaplanMeierQuantile` | U; smallest step value with estimate at least p |
+| `kaplan_meier_mean` | `KaplanMeierMean` | U and U²; mean, variance and a restricted flag |
+| `kaplan_meier_interval` | `KaplanMeierInterval` | 1; interval of ln(-ln P) kept inside [0, 1] |
 | `wilcoxon` | `Wilcoxon` | 1; positive rank sum T+ and p-value |
 | `fisher_exact` | `FisherExact` | 1; sample odds ratio and p-value of a 2×2 uint64 table |
 | `fisher_conditional_odds_ratio` | `FisherConditionalOddsRatio` | 1; conditional odds estimate |

@@ -109,3 +109,12 @@ func Example_errors() {
 	// reason: every value must be finite (no NaN, no infinity)
 	// error: invalid input data: every value must be finite (no NaN, no infinity)
 }
+
+func Examplestats.KaplanMeier() {
+	values := []float64{1, 2, 2, 3, 4}
+	detected := []bool{true, true, false, true, false}
+	ys, cdf, variance := make([]float64, 5), make([]float64, 5), make([]float64, 5)
+	r, err := stats.KaplanMeier(values, detected, CensoringRight, make([]int, 5), ys, cdf, variance)
+	fmt.Println(r.Steps, cdf[1], err)
+	// Output: 3 0.4 <nil>
+}
