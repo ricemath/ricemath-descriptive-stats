@@ -2,6 +2,7 @@
 //! polynomial fit, multiple fit and Theil-Sen functions. The data files are read in place; the
 //! tolerance of each regression value is the one of the row (k eps scale), and each group also
 //! gets invalid inputs that must name the field.
+#![cfg(test)]
 use ricemath_descriptive_stats_wasm::{FUNCTION_NAMES, Fault, call};
 
 const NEW: [&str; 13] = [
