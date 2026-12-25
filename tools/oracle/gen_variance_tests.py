@@ -17,7 +17,6 @@ the pooled t statistic of the two Z samples.
 
 import hashlib
 import importlib
-import random
 from fractions import Fraction as Fr
 from pathlib import Path
 
@@ -103,7 +102,20 @@ def bartlett_t(groups: list[list[int]]) -> object:
     return top / corr
 
 
-def make_groups(rng: random.Random, k: int, spread: list[int], size: int) -> list[list[int]]:
+class Lcg:
+    """A small linear congruential generator: fixed, reproducible test data."""
+
+    def __init__(self, seed: int) -> None:
+        """Start from a seed."""
+        self.state = seed
+
+    def randint(self, lo: int, hi: int) -> int:
+        """Return an integer from lo to hi inclusive."""
+        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % 2**64
+        return lo + (self.state >> 33) % (hi - lo + 1)
+
+
+def make_groups(rng: Lcg, k: int, spread: list[int], size: int) -> list[list[int]]:
     """Integer groups of unequal spread; never a constant group."""
     out = []
     for i in range(k):
@@ -118,7 +130,7 @@ def make_groups(rng: random.Random, k: int, spread: list[int], size: int) -> lis
 def main() -> None:
     """Write the fixture file and update MANIFEST."""
     confirm_identities()
-    rng = random.Random(20261224)  # noqa: S311 (a fixed seed for test data, not security)
+    rng = Lcg(20261224)
     rows: list[tuple[str, ...]] = []
     cases = []
     for idx in range(36):
