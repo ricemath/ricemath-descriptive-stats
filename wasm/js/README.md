@@ -114,7 +114,7 @@ Rules for all functions:
 - Each section gives its own minimum length. The unit `U` of the data stays the unit of the result, unless the section says otherwise.
 - An option is a number code. The codes start at 0. A section names the codes of its options.
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, p_adjust, reject, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary
 
 | Function | Call | Result type |
 |---|---|---|
@@ -154,6 +154,24 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`sn`](#sn) | `m.f64.sn(data)` | `number` |
 | [`qn`](#qn) | `m.f64.qn(data)` | `number` |
 | [`wilcoxon`](#wilcoxon) | `m.f64.wilcoxon(data, zero, alternative, method, continuity)` | `TestResult` |
+| [`kolmogorovSf`](#kolmogorovsf) | `m.f64.kolmogorovSf(x)` | `number` |
+| [`kuiperSf`](#kuipersf) | `m.f64.kuiperSf(x)` | `number` |
+| [`kolmogorovExactSf`](#kolmogorovexactsf) | `m.f64.kolmogorovExactSf(n, d)` | `number` |
+| [`ksOneSample`](#ksonesample) | `m.f64.ksOneSample(cdfValues, method)` | `TestResult` |
+| [`ksTwoSample`](#kstwosample) | `m.f64.ksTwoSample(x, y, method)` | `TestResult` |
+| [`kuiperOneSample`](#kuiperonesample) | `m.f64.kuiperOneSample(cdfValues)` | `TestResult` |
+| [`kuiperTwoSample`](#kuipertwosample) | `m.f64.kuiperTwoSample(x, y)` | `TestResult` |
+| [`andersonDarlingSf`](#andersondarlingsf) | `m.f64.andersonDarlingSf(x, copies)` | `number` |
+| [`andersonDarlingSfAt`](#andersondarlingsfat) | `m.f64.andersonDarlingSfAt(x, copies, c)` | `number` |
+| [`andersonDarlingOneSample`](#andersondarlingonesample) | `m.f64.andersonDarlingOneSample(cdfValues)` | `TestResult` |
+| [`andersonDarlingKSample`](#andersondarlingksample) | `m.f64.andersonDarlingKSample(data, sizes)` | `AdKSampleResult` |
+| [`kaplanMeier`](#kaplanmeier) | `m.f64.kaplanMeier(values, detected, censoring)` | `KaplanMeier` |
+| [`kaplanMeierAt`](#kaplanmeierat) | `m.f64.kaplanMeierAt(t, stepsValues, stepsCdf, belowFirst)` | `number` |
+| [`kaplanMeierQuantile`](#kaplanmeierquantile) | `m.f64.kaplanMeierQuantile(p, stepsValues, stepsCdf, belowFirst)` | `number` |
+| [`kaplanMeierMean`](#kaplanmeiermean) | `m.f64.kaplanMeierMean(values, detected, censoring)` | `KaplanMeierMean` |
+| [`kaplanMeierInterval`](#kaplanmeierinterval) | `m.f64.kaplanMeierInterval(cdf, variance, censoring, level)` | `CensoredInterval` |
+| [`logrankTest`](#logranktest) | `m.f64.logrankTest(x, xDetected, y, yDetected, censoring, weight, alternative)` | `LogrankResult` |
+| [`generalizedKendall`](#generalizedkendall) | `m.f64.generalizedKendall(x, xDetected, xCensoring, y, yDetected, yCensoring, alternative)` | `CensoredKendall` |
 | [`binWidthSturges`](#binwidthsturges) | `m.f64.binWidthSturges(data)` | `number` |
 | [`binWidthScott`](#binwidthscott) | `m.f64.binWidthScott(data)` | `number` |
 | [`binWidthFreedmanDiaconis`](#binwidthfreedmandiaconis) | `m.f64.binWidthFreedmanDiaconis(data)` | `number` |
@@ -1582,8 +1600,393 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Method:** Compute Spearman correlation and an approximate Student-t tail probability with n - 2 degrees of freedom.
 
-The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Interval`, `Result`,
-`ErrorDetail` and `Functions`.
+### `kolmogorovSf`
+
+- **In plain words:** Find the tail probability of the Kolmogorov limit law.
+
+- **Call:** `m.f64.kolmogorovSf(x)` for double precision. `m.f32.kolmogorovSf(x)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `x`: a unit-free finite number, 0 or more. A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `number`. A unit-free probability in [0, 1]; accuracy near the type epsilon.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `x` is negative, NaN or infinite. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kolmogorovSf(1.2)));
+  // => 0.11224966667072496
+  ```
+
+- **Method:** Sum an alternating series for x of 1 or more and the equal complementary series below 1.
+
+### `kuiperSf`
+
+- **In plain words:** Find the tail probability of the Kuiper limit law.
+
+- **Call:** `m.f64.kuiperSf(x)` for double precision. `m.f32.kuiperSf(x)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `x`: a unit-free finite number, 0 or more. A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `number`. A unit-free probability in [0, 1]; accuracy near the type epsilon.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `x` is negative, NaN or infinite. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kuiperSf(1.2)));
+  // => 0.5348406352935141
+  ```
+
+- **Method:** Sum two equal series, one for x of 1 or more and one below 1.
+
+### `kolmogorovExactSf`
+
+- **In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
+
+- **Call:** `m.f64.kolmogorovExactSf(n, d)` for double precision. `m.f32.kolmogorovExactSf(n, d)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `n`: the number of values, 1 or more. `d`: a unit-free statistic from 0 up; 1 or more gives 0. `scratch`: writable work space; 3 (2k - 1)^2 elements with k = floor(n d) + 1, at most `ks_one_sample_work_len(n)`. A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `number`. A unit-free probability in [0, 1].
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `n` is 0, `d` is not finite or is negative, or scratch is too short. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kolmogorovExactSf(5, 0.4)));
+  // => 0.30879999999999974
+  ```
+
+- **Method:** Raise a matrix of size 2k - 1 to the power n by repeated squaring with power-of-2 rescaling.
+
+### `ksOneSample`
+
+- **In plain words:** Test one sample against a fixed model with the Kolmogorov-Smirnov test.
+
+- **Call:** `m.f64.ksOneSample(cdfValues, method)` for double precision. `m.f32.ksOneSample(cdfValues, method)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `cdf_values`: model distribution function values from 0 to 1 (unit-free), any order; sorted in place. `method`: `Exact` or `Asymptotic`. `scratch`: writable work space, used by `Exact` only; see `ks_one_sample_work_len`. A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `TestResult`. A `TestResult`: unit-free D and a p-value in [0, 1].
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. A value is outside 0 to 1 or not finite, the slice is empty, or scratch is too short. The exact p-value has a small absolute error. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.ksOneSample([0.1, 0.35, 0.4, 0.8, 0.95], 1)));
+  // => {"statistic":0.20000000000000007,"p_value":0.9882610776435244}
+  ```
+
+- **Method:** Find D+ and D-, then use the limit law or the exact matrix power.
+
+### `ksTwoSample`
+
+- **In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
+
+- **Call:** `m.f64.ksTwoSample(x, y, method)` for double precision. `m.f32.ksTwoSample(x, y, method)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `x`, `y`: nonempty finite samples in the same unit. `method`: `Exact` or `Asymptotic`. `scratch`: m + n elements; `Exact` also n + 1. A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `TestResult`. A `TestResult`: unit-free D and a p-value in [0, 1]. Inputs stay unchanged.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. A data rule is broken or scratch is too short. `Exact` rejects pooled ties and C(m + n, m) above 2^(precision bits - 2). Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.ksTwoSample([1.25, 2.5, 4.75, 8.125, 9], [1, 3, 6, 7, 10], 0)));
+  // => {"statistic":0.2,"p_value":1}
+  ```
+
+- **Method:** Walk the pooled order and compare counts; the exact method counts the paths that stay inside the band.
+
+### `kuiperOneSample`
+
+- **In plain words:** Test one sample against a fixed model with the Kuiper test.
+
+- **Call:** `m.f64.kuiperOneSample(cdfValues)` for double precision. `m.f32.kuiperOneSample(cdfValues)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `cdf_values`: model distribution function values from 0 to 1 (unit-free); sorted in place. A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `TestResult`. A `TestResult`: unit-free V and a p-value in [0, 1].
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. The slice is empty or has a value outside 0 to 1. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kuiperOneSample([0.1, 0.35, 0.4, 0.8, 0.95])));
+  // => {"statistic":0.4,"p_value":0.9275884224931559}
+  ```
+
+- **Method:** Find D+ and D-, add them and use the Kuiper limit law.
+
+### `kuiperTwoSample`
+
+- **In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
+
+- **Call:** `m.f64.kuiperTwoSample(x, y)` for double precision. `m.f32.kuiperTwoSample(x, y)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `x`, `y`: nonempty finite samples in the same unit.  A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `TestResult`. A `TestResult`: unit-free V and a p-value in [0, 1]. Inputs stay unchanged.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. A data rule is broken or scratch is too short. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kuiperTwoSample([1.25, 2.5, 4.75, 8.125, 9], [1, 3, 6, 7, 10])));
+  // => {"statistic":0.4,"p_value":0.9995710503872137}
+  ```
+
+- **Method:** Walk the pooled order in exact whole numbers and use the Kuiper limit law.
+
+### `andersonDarlingSf`
+
+- **In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
+
+- **Call:** `m.f64.andersonDarlingSf(x, copies)` for double precision. `m.f32.andersonDarlingSf(x, copies)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `x`: a unit-free finite number; 0 or less gives 1, above 700 gives 0. `copies`: a whole number from 1 to 1000. A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `number`. A unit-free probability in [0, 1]; the checks in `tests/ecdf_tests.rs` agree with an independent mpmath integral to 1e-8.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `x` is NaN or infinite, or `copies` is outside 1 to 1000. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.andersonDarlingSf(2, 1)));
+  // => 0.09183677494125173
+  ```
+
+- **Method:** Integrate Re[exp(-s x) M(s)/s] along s = c + i y with a continuous phase for odd copies.
+
+### `andersonDarlingSfAt`
+
+- **In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
+
+- **Call:** `m.f64.andersonDarlingSfAt(x, copies, c)` for double precision. `m.f32.andersonDarlingSfAt(x, copies, c)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `x`: above 0 and at most 700. `copies`: from 1 to 1000. `c`: above 0 and below 1. A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `number`. A unit-free number near a probability (not clamped).
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. An argument is outside its range. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.andersonDarlingSfAt(2, 1, 0.7)));
+  // => 0.09183677494125211
+  ```
+
+- **Method:** Same as `anderson_darling_sf`.
+
+### `andersonDarlingOneSample`
+
+- **In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
+
+- **Call:** `m.f64.andersonDarlingOneSample(cdfValues)` for double precision. `m.f32.andersonDarlingOneSample(cdfValues)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `cdf_values`: model distribution function values above 0 and below 1 (unit-free); sorted in place. A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `TestResult`. A `TestResult`: unit-free A2 and a limit-law p-value in [0, 1].
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. The slice is empty or has a value that is not above 0 and below 1. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.andersonDarlingOneSample([0.1, 0.35, 0.4, 0.8, 0.95])));
+  // => {"statistic":0.2798097635604275,"p_value":0.952507436481334}
+  ```
+
+- **Method:** Sum logarithms of the sorted values and use the limit law with copies = 1.
+
+### `andersonDarlingKSample`
+
+- **In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
+
+- **Call:** `m.f64.andersonDarlingKSample(data, sizes)` for double precision. `m.f32.andersonDarlingKSample(data, sizes)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `data`: the samples one after the other, finite, in the same unit. `sizes`: the length of each sample, k of 2 or more, each 1 or more, adding up to the length of `data`, at least 4.  A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `AdKSampleResult`. An `AdKSampleResult` with unit-free `statistic`, `mean`, `variance` and `p_value`. Inputs stay unchanged.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. A data rule is broken, `sizes` is wrong or scratch is too short. `NoValue` means all values are equal. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.andersonDarlingKSample([1.25, 2.5, 4.75, 8.125, 9].concat([1, 3, 6, 7, 10]), [5, 5])));
+  // => {"statistic":0.3574603174603175,"mean":1,"variance":0.40686121009250314,"p_value":0.9786413566344602}
+  ```
+
+- **Method:** Compare each sample count with the pooled count at every distinct value.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+### `kaplanMeier`
+
+- **In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
+
+- **Call:** `m.f64.kaplanMeier(values, detected, censoring)` for double precision. `m.f32.kaplanMeier(values, detected, censoring)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `values`: nonempty finite values; each limit is given by its value (unit U). `detected`: `true` for a measured value, `false` for a limit; same length as `values` (unit-free). `censoring`: `Right`: each limit is a lower limit; `Left`: each limit is an upper limit (unit-free). `order`: work space; at least as long as `values` (unit-free). `out_values`: receives the distinct measured values in increasing order; room for each of them (unit U). `out_cdf`: receives the estimate of P(X <= y) at each of them, in [0, 1] (unit-free). `out_variance`: receives the variance of that estimate (unit-free). A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `KaplanMeier`. A `KaplanMeier`: `steps` (the count of distinct measured values), `below_first` (the estimate of P(X < first value): 0 for `Right`) and its variance. `values` and `detected` stay unchanged.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. A common data rule is broken, `detected` has another length than `values`, `order` or an output is too short, or no value is measured. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kaplanMeier([1.25, 2.5, 4.75, 8.125, 9], [1, 1, 0, 1, 1], 0)));
+  // => {"steps":4,"below_first":0,"below_first_variance":0,"values":[1.25,2.5,8.125,9],"cdf":[0.19999999999999996,0.3999999999999999,0.7,1],"variance":[0.03200000000000001,0.048000000000000015,0.057000000000000016,0]}
+  ```
+
+- **Method:** Take the risk set at each measured value, then the product of 1 - d/n and the sum of d/(n (n - d)). `Left` is the reflection of the `Right` case.
+
+### `kaplanMeierAt`
+
+- **In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
+
+- **Call:** `m.f64.kaplanMeierAt(t, stepsValues, stepsCdf, belowFirst)` for double precision. `m.f32.kaplanMeierAt(t, stepsValues, stepsCdf, belowFirst)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `t`: a finite point (unit U). `steps_values`: the increasing measured values from `kaplan_meier`, at least one (unit U). `steps_cdf`: the estimates at them; same length (unit-free). `below_first`: the estimate below the first value; finite (unit-free). A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `number`. The estimate at `t`, a unit-free number in [0, 1].
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `t` is not finite, a slice is empty or not finite, the two slices differ in length, or `below_first` is not finite. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kaplanMeierAt(2.5, [1, 2, 3], [0.2, 0.5, 0.9], 0)));
+  // => 0.5
+  ```
+
+- **Method:** Find the last step at or below `t` by a binary search.
+
+### `kaplanMeierQuantile`
+
+- **In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
+
+- **Call:** `m.f64.kaplanMeierQuantile(p, stepsValues, stepsCdf, belowFirst)` for double precision. `m.f32.kaplanMeierQuantile(p, stepsValues, stepsCdf, belowFirst)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `p`: above 0 and below 1 (unit-free). `steps_values`: as for `kaplan_meier_at` (unit U). `steps_cdf`: as for `kaplan_meier_at` (unit-free). `below_first`: as for `kaplan_meier_at` (unit-free). A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `number`. A value of the data in unit U.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `p` is outside (0, 1), an input is not valid, `p` is at or below `below_first`, or no estimate reaches `p`. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kaplanMeierQuantile(0.4, [1, 2, 3], [0.2, 0.5, 0.9], 0)));
+  // => 2
+  ```
+
+- **Method:** Take the first step whose estimate is at least `p`.
+
+### `kaplanMeierMean`
+
+- **In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
+
+- **Call:** `m.f64.kaplanMeierMean(values, detected, censoring)` for double precision. `m.f32.kaplanMeierMean(values, detected, censoring)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `values`: as for `kaplan_meier` (unit U). `detected`: as for `kaplan_meier` (unit-free). `censoring`: as for `kaplan_meier` (unit-free). `order`: work space; at least as long as `values` (unit-free). A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `KaplanMeierMean`. A `KaplanMeierMean`: `mean` in unit U, `variance` in unit U squared and `restricted`.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. A common data rule is broken, `detected` has another length, `order` is too short, no value is measured, or a result is not finite. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kaplanMeierMean([1.25, 2.5, 4.75, 8.125, 9], [1, 1, 0, 1, 1], 0)));
+  // => {"mean":5.8875,"variance":2.2123906250000003,"restricted":false}
+  ```
+
+- **Method:** Sum the survival estimate times the width of each step from the first measured value to the largest value, and the squared tail sums times the Greenwood terms for the variance.
+
+### `kaplanMeierInterval`
+
+- **In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
+
+- **Call:** `m.f64.kaplanMeierInterval(cdf, variance, censoring, level)` for double precision. `m.f32.kaplanMeierInterval(cdf, variance, censoring, level)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `cdf`: one estimate, in [0, 1] (unit-free). `variance`: its variance, finite and not negative (unit-free). `censoring`: the kind of limits of the data (unit-free). `level`: above 0 and below 1; no default (unit-free). A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `CensoredInterval`. A `CensoredInterval` with `low` and `high`, unit-free numbers with 0 < low < cdf < high < 1 when the variance is positive.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. `cdf` is outside [0, 1], `variance` is negative or not finite, `level` is outside (0, 1), or the product estimate is 0 or 1. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kaplanMeierInterval(0.4, 0.02, 0, 0.9)));
+  // => {"low":0.21269913356802972,"high":0.6641698773276805}
+  ```
+
+- **Method:** Compute u = z sqrt(variance) / (P |ln P|) and the ends P^exp(u) and P^exp(-u).
+
+### `logrankTest`
+
+- **In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
+
+- **Call:** `m.f64.logrankTest(x, xDetected, y, yDetected, censoring, weight, alternative)` for double precision. `m.f32.logrankTest(x, xDetected, y, yDetected, censoring, weight, alternative)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `x`: nonempty finite first sample (unit U). `x_detected`: flags of `x`; same length (unit-free). `y`: nonempty finite second sample (unit U). `y_detected`: flags of `y`; same length (unit-free). `censoring`: the kind of limits of both samples (unit-free). `weight`: `Logrank` or `Gehan` (unit-free). `alternative`: `TwoSided`, `Less` or `Greater` (unit-free). `order`: work space; at least the two lengths together (unit-free). A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `LogrankResult`. A `LogrankResult`: `score`, `variance`, `statistic` (positive when the first sample has larger values) and `p_value` in [0, 1].
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. A common data rule is broken, a flag slice has another length, `order` is too short, no value is measured, or the variance is zero. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.logrankTest([1.25, 2.5, 4.75, 8.125, 9], [1, 1, 0, 1, 1], [1, 3, 6, 7, 10], [1, 0, 1, 1, 1], 0, 0, 0)));
+  // => {"score":0.37777777777777777,"variance":1.7091358024691359,"statistic":-0.288966915182209,"p_value":0.7726066958553212}
+  ```
+
+- **Method:** Sum the weighted differences and the hypergeometric variances over the measured values of the pooled data, then use the normal tail.
+
+### `generalizedKendall`
+
+- **In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
+
+- **Call:** `m.f64.generalizedKendall(x, xDetected, xCensoring, y, yDetected, yCensoring, alternative)` for double precision. `m.f32.generalizedKendall(x, xDetected, xCensoring, y, yDetected, yCensoring, alternative)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `x`: at least three finite values (unit U). `x_detected`: flags of `x`; same length (unit-free). `x_censoring`: the kind of limits of `x` (unit-free). `y`: as many finite values as `x` (unit V). `y_detected`: flags of `y` (unit-free). `y_censoring`: the kind of limits of `y` (unit-free). `alternative`: `TwoSided`, `Less` or `Greater` (unit-free). A slice is a number array or a typed array. A `detected` list holds `true`, `false`, 1 or 0, one for each value. The code of `method` is 0 for exact and 1 for asymptotic. The code of `censoring` is 0 for right and 1 for left. The code of `weight` is 0 for log-rank and 1 for Gehan. The code of `alternative` is 0 for two-sided, 1 for less and 2 for greater.
+
+- **Result:** `CensoredKendall`. A `CensoredKendall`: `tau` in [-1, 1], `score`, `variance`, `statistic` and `p_value` in [0, 1].
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` or `no_value` when a rule is broken. A common data rule is broken, the lengths differ, fewer than three pairs are given, no order is known in one variable, or the variance is zero. Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.generalizedKendall([1.25, 2.5, 4.75, 8.125, 9], [1, 1, 0, 1, 1], 0, [1, 3, 6, 7, 10], [1, 0, 1, 1, 1], 0, 0)));
+  // => {"tau":0.6681531047810609,"score":10,"variance":39.2,"statistic":1.5971914124998499,"p_value":0.11022304635486532}
+  ```
+
+- **Method:** Sum the products of the pair orders over all ordered pairs, with the exact variance over all pairings and the normal tail. Time N squared, no work memory.
+
+The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Interval`, `KaplanMeier`, `KaplanMeierMean`,
+`CensoredInterval`, `LogrankResult`, `CensoredKendall`, `AdKSampleResult`, `Result`, `ErrorDetail` and `Functions`.
 
 ## Errors
 

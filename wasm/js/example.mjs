@@ -13,6 +13,8 @@ show("median f32", m.f32.median(x));
 show("pearson", m.f64.pearson(x, y));
 show("mannWhitney", m.f64.mannWhitney(x, y, 2, 1, 1));
 show("fisherExact", m.f64.fisherExact([[1n, 2n], [3n, 4n]], 2));
+show("ksTwoSample", m.f64.ksTwoSample(x, y, 0));
+show("logrankTest", m.f64.logrankTest(x, [1, 1, 0, 1, 1], y, [1, 0, 1, 1, 1], 0, 0, 0));
 try {
   m.f64.mean([1, Number.NaN]);
 } catch (e) {

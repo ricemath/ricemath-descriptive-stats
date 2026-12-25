@@ -76,7 +76,7 @@ This complete formula shows an error because a probability cannot exceed one:
 
 ## Functions
 
-All 61 functions use the namespace `STATS` and double precision only.
+All 79 functions use the namespace `STATS` and double precision only.
 `U` means the unit of the sample data; variance has units U². Probabilities,
 correlations, ranks, proportions, weights and option codes are dimensionless.
 Each range is flattened row by row; paired ranges must have equal cell counts.
@@ -96,6 +96,10 @@ weibull, linear, median_unbiased and normal_unbiased.
 
 | Excel name | Arguments, units and ranges | Rust function |
 |---|---|---|
+| `STATS.ANDERSON_DARLING_K_SAMPLE` [details](#anderson_darling_k_sample) | `data`: All samples one after the other, in the data unit. Finite.; `sizes`: Size of each sample, unitless whole numbers; at least two samples; the sizes add up to the count of data. | `anderson_darling_k_sample` |
+| `STATS.ANDERSON_DARLING_ONE_SAMPLE` [details](#anderson_darling_one_sample) | `cdf_values`: Model distribution function values, unitless, strictly between 0 and 1. At least one value. | `anderson_darling_one_sample` |
+| `STATS.ANDERSON_DARLING_SF` [details](#anderson_darling_sf) | `x`: Statistic value, unitless. Finite.; `copies`: Number of copies of the limit law, unitless. A whole number, 1 to 1000. | `anderson_darling_sf` |
+| `STATS.ANDERSON_DARLING_SF_AT` [details](#anderson_darling_sf_at) | `x`: Statistic value, unitless. Finite.; `copies`: Number of copies of the limit law, unitless. A whole number, 1 to 1000.; `c`: Position of the integration contour, unitless, between 0 and 1. | `anderson_darling_sf_at` |
 | `STATS.AUTOCORRELATION_BIASED` [details](#autocorrelation_biased) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `maxLag`: Whole unitless number, below the number of values. | `autocorrelation_biased` |
 | `STATS.AUTOCORRELATION_UNBIASED` [details](#autocorrelation_unbiased) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `maxLag`: Whole unitless number, below the number of values. | `autocorrelation_unbiased` |
 | `STATS.AUTOCOVARIANCE_BIASED` [details](#autocovariance_biased) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `maxLag`: Whole unitless number, below the number of values. | `autocovariance_biased` |
@@ -108,6 +112,7 @@ weibull, linear, median_unbiased and normal_unbiased.
 | `STATS.FISHER_CONDITIONAL_ODDS_RATIO` [details](#fisher_conditional_odds_ratio) | `table`: 2 by 2 nonnegative integer counts; total below 2^53. | `fisher_conditional_odds_ratio` |
 | `STATS.FISHER_EXACT` [details](#fisher_exact) | `table`: 2 by 2 nonnegative integer counts; total below 2^53.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater. | `fisher_exact` |
 | `STATS.FISHER_ODDS_RATIO_INTERVAL` [details](#fisher_odds_ratio_interval) | `table`: 2 by 2 nonnegative integer counts; total below 2^53.; `confidence`: Unitless confidence, finite and strictly between zero and one.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater. | `fisher_odds_ratio_interval` |
+| `STATS.GENERALIZED_KENDALL` [details](#generalized_kendall) | `x`: First variable in the data unit. Finite.; `x_detected`: One flag for each value of x: 1 measured, 0 limit.; `x_censoring`: Side of the limits of x, unitless: 0 right, 1 left.; `y`: Second variable in the data unit. Finite. Same length as x.; `y_detected`: One flag for each value of y: 1 measured, 0 limit.; `y_censoring`: Side of the limits of y, unitless: 0 right, 1 left.; `alternative`: Alternative, unitless: 0 two-sided, 1 less, 2 greater. | `generalized_kendall` |
 | `STATS.HISTOGRAM_COUNTS` [details](#histogram_counts) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `edges`: At least two finite values in the data unit, strictly increasing. | `histogram_counts` |
 | `STATS.HISTOGRAM_DENSITY` [details](#histogram_density) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `edges`: At least two finite values in the data unit, strictly increasing. | `histogram_density` |
 | `STATS.HISTOGRAM_EQUAL_COUNTS` [details](#histogram_equal_counts) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `lo`: Finite, in the data unit, below hi.; `hi`: Finite, in the data unit, above lo.; `bins`: Whole unitless number, at least 1. | `histogram_equal_counts` |
@@ -117,16 +122,29 @@ weibull, linear, median_unbiased and normal_unbiased.
 | `STATS.HODGES_LEHMANN` [details](#hodges_lehmann) | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least n * (n + 1) / 2 cells, n = data.length. | `hodges_lehmann` |
 | `STATS.HODGES_LEHMANN_SHIFT` [details](#hodges_lehmann_shift) | `x`: Nonempty finite values in the data unit.; `y`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least x.length * y.length cells. | `hodges_lehmann_shift` |
 | `STATS.IQR` [details](#iqr) | `data`: Nonempty finite values in the data unit.; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `iqr` |
+| `STATS.KAPLAN_MEIER` [details](#kaplan_meier) | `values`: Measured values in the data unit. Finite.; `detected`: One flag for each value: 1 if the value was measured, 0 if it is a limit.; `censoring`: Side of the limits, unitless: 0 right, 1 left. | `kaplan_meier` |
+| `STATS.KAPLAN_MEIER_AT` [details](#kaplan_meier_at) | `t`: Point in the data unit.; `steps_values`: Step values from KAPLAN_MEIER, in the data unit, increasing.; `steps_cdf`: Step estimates from KAPLAN_MEIER, unitless. One for each step value.; `below_first`: Estimate below the first step, unitless. | `kaplan_meier_at` |
+| `STATS.KAPLAN_MEIER_INTERVAL` [details](#kaplan_meier_interval) | `cdf`: Estimate, unitless, 0 to 1.; `variance`: Variance of the estimate, unitless, 0 or more.; `censoring`: Side of the limits, unitless: 0 right, 1 left.; `level`: Confidence level, unitless, between 0 and 1. | `kaplan_meier_interval` |
+| `STATS.KAPLAN_MEIER_MEAN` [details](#kaplan_meier_mean) | `values`: Measured values in the data unit. Finite.; `detected`: One flag for each value: 1 if the value was measured, 0 if it is a limit.; `censoring`: Side of the limits, unitless: 0 right, 1 left. | `kaplan_meier_mean` |
+| `STATS.KAPLAN_MEIER_QUANTILE` [details](#kaplan_meier_quantile) | `p`: Probability, unitless, 0 to 1.; `steps_values`: Step values from KAPLAN_MEIER, in the data unit, increasing.; `steps_cdf`: Step estimates from KAPLAN_MEIER, unitless. One for each step value.; `below_first`: Estimate below the first step, unitless. | `kaplan_meier_quantile` |
 | `STATS.KDE_GAUSSIAN` [details](#kde_gaussian) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `bandwidth`: Finite and positive, in the data unit.; `at`: Finite, in the data unit. | `kde_gaussian` |
 | `STATS.KDE_GAUSSIAN_CDF` [details](#kde_gaussian_cdf) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `bandwidth`: Finite and positive, in the data unit.; `at`: Finite, in the data unit. | `kde_gaussian_cdf` |
 | `STATS.KENDALL_TAU_B` [details](#kendall_tau_b) | `x`: Sample values in the data unit; at least two finite values.; `y`: Sample values in the data unit; finite, same length as x. | `kendall_tau_b` |
 | `STATS.KENDALL_TAU_B_MERGE` [details](#kendall_tau_b_merge) | `x`: Sample values in the data unit; at least two finite values.; `y`: Sample values in the data unit; finite, same length as x.; `scratch`: Workspace, unitless; at least 3 * x.length cells. | `kendall_tau_b_merge` |
+| `STATS.KOLMOGOROV_EXACT_SF` [details](#kolmogorov_exact_sf) | `n`: Sample size, unitless. A whole number, 1 or more.; `d`: Largest gap, unitless, 0 to 1. | `kolmogorov_exact_sf` |
+| `STATS.KOLMOGOROV_SF` [details](#kolmogorov_sf) | `x`: Scaled distance, unitless. Zero or more and finite. | `kolmogorov_sf` |
+| `STATS.KS_ONE_SAMPLE` [details](#ks_one_sample) | `cdf_values`: Model distribution function values, unitless, 0 to 1. At least one value.; `method`: Method, unitless: 0 exact, 1 asymptotic. | `ks_one_sample` |
+| `STATS.KS_TWO_SAMPLE` [details](#ks_two_sample) | `x`: Sample values in the data unit. Nonempty and finite.; `y`: Sample values in the data unit. Nonempty and finite.; `method`: Method, unitless: 0 exact, 1 asymptotic. | `ks_two_sample` |
+| `STATS.KUIPER_ONE_SAMPLE` [details](#kuiper_one_sample) | `cdf_values`: Model distribution function values, unitless, 0 to 1. At least one value. | `kuiper_one_sample` |
+| `STATS.KUIPER_SF` [details](#kuiper_sf) | `x`: Scaled distance, unitless. Zero or more and finite. | `kuiper_sf` |
+| `STATS.KUIPER_TWO_SAMPLE` [details](#kuiper_two_sample) | `x`: Sample values in the data unit. Nonempty and finite.; `y`: Sample values in the data unit. Nonempty and finite. | `kuiper_two_sample` |
 | `STATS.KURTOSIS` [details](#kurtosis) | `data`: Finite values in the data unit; at least one value, corrected four.; `bias`: Unitless code: 0 biased, 1 corrected. | `kurtosis` |
 | `STATS.LINEAR_BAND` [details](#linear_band) | `x`: At least two finite values; not all equal.; `y`: Finite values, same length as x.; `at`: Finite, in the data unit.; `level`: Unitless, strictly between 0 and 1. | `linear_band` |
 | `STATS.LINEAR_FIT` [details](#linear_fit) | `x`: At least two finite values; not all equal.; `y`: Finite values, same length as x. | `linear_fit` |
 | `STATS.LINEAR_FIT_ORIGIN` [details](#linear_fit_origin) | `x`: At least two finite values; not all equal.; `y`: Finite values, same length as x. | `linear_fit_origin` |
 | `STATS.LINEAR_FIT_WEIGHTED` [details](#linear_fit_weighted) | `x`: At least two finite values; not all equal.; `y`: Finite values, same length as x.; `weights`: Unitless finite nonnegative weights, same length as the data, positive sum. | `linear_fit_weighted` |
 | `STATS.LJUNG_BOX` [details](#ljung_box) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `maxLag`: Whole unitless number, below the number of values. | `ljung_box` |
+| `STATS.LOGRANK_TEST` [details](#logrank_test) | `x`: First sample in the data unit. Finite.; `x_detected`: One flag for each value of x: 1 measured, 0 limit.; `y`: Second sample in the data unit. Finite.; `y_detected`: One flag for each value of y: 1 measured, 0 limit.; `censoring`: Side of the limits, unitless: 0 right, 1 left.; `weight`: Weight, unitless: 0 log-rank, 1 Gehan.; `alternative`: Alternative, unitless: 0 two-sided, 1 less, 2 greater. | `logrank_test` |
 | `STATS.MAD` [details](#mad) | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least data.length cells. | `mad` |
 | `STATS.MAD_NORMAL` [details](#mad_normal) | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least data.length cells. | `mad_normal` |
 | `STATS.MANN_WHITNEY` [details](#mann_whitney) | `x`: Sample values in the data unit; nonempty and finite.; `y`: Sample values in the data unit; nonempty and finite.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater.; `method`: Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic.; `continuity`: Unitless flag: 0 false, 1 true; ignored for exact probabilities.; `scratch`: Workspace, unitless; at least m+n cells, exact also floor(m*n/2)+1. | `mann_whitney` |
@@ -2283,6 +2301,551 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Method:** Sort and replace each tail value by the nearest retained value before averaging.
 
+### kolmogorov_sf
+
+**In plain words:** Find the tail probability of the Kolmogorov limit law.
+
+**Call:** `=STATS.KOLMOGOROV_SF(x)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or scalar | none | x | Scaled distance, unitless. Zero or more and finite. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A unit-free probability in [0, 1]; accuracy near the type epsilon. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: `x` is negative, NaN or infinite. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.KOLMOGOROV_SF(1.2)
+```
+
+```text
+0.112249666671
+```
+
+**Method:** Sum an alternating series for x of 1 or more and the equal complementary series below 1.
+
+### kuiper_sf
+
+**In plain words:** Find the tail probability of the Kuiper limit law.
+
+**Call:** `=STATS.KUIPER_SF(x)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or scalar | none | x | Scaled distance, unitless. Zero or more and finite. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A unit-free probability in [0, 1]; accuracy near the type epsilon. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: `x` is negative, NaN or infinite. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.KUIPER_SF(1.2)
+```
+
+```text
+0.534840635294
+```
+
+**Method:** Sum two equal series, one for x of 1 or more and one below 1.
+
+### kolmogorov_exact_sf
+
+**In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
+
+**Call:** `=STATS.KOLMOGOROV_EXACT_SF(n, d)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | numeric cell or scalar | none | n | Sample size, unitless. A whole number, 1 or more. Fewer than 2^53 values; XLL: not available. |
+| `d` | numeric cell or scalar | none | d | Largest gap, unitless, 0 to 1. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A unit-free probability in [0, 1]. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: `n` is 0, `d` is not finite or is negative, or scratch is too short. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.KOLMOGOROV_EXACT_SF(5,0.4)
+```
+
+```text
+0.308800000000
+```
+
+**Method:** Raise a matrix of size 2k - 1 to the power n by repeated squaring with power-of-2 rescaling.
+
+### ks_one_sample
+
+**In plain words:** Test one sample against a fixed model with the Kolmogorov-Smirnov test.
+
+**Call:** `=STATS.KS_ONE_SAMPLE(cdf_values, method)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cdf_values` | numeric cell or rectangular range | none | cdf values | Model distribution function values, unitless, 0 to 1. At least one value. Fewer than 2^53 values; XLL: not available. |
+| `method` | numeric cell or scalar | none | method | Method, unitless: 0 exact, 1 asymptotic. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A `TestResult`: unit-free D and a p-value in [0, 1]. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: A value is outside 0 to 1 or not finite, the slice is empty, or scratch is too short. The exact p-value has a small absolute error. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.KS_ONE_SAMPLE({0.1,0.35,0.4,0.8,0.95},1)
+```
+
+```text
+[[0.200000000000, 0.988261077644]]
+```
+
+**Method:** Find D+ and D-, then use the limit law or the exact matrix power.
+
+### ks_two_sample
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
+
+**Call:** `=STATS.KS_TWO_SAMPLE(x, y, method)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | x | Sample values in the data unit. Nonempty and finite. Fewer than 2^53 values; XLL: not available. |
+| `y` | numeric cell or rectangular range | U | y | Sample values in the data unit. Nonempty and finite. Fewer than 2^53 values; XLL: not available. |
+| `method` | numeric cell or scalar | none | method | Method, unitless: 0 exact, 1 asymptotic. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A `TestResult`: unit-free D and a p-value in [0, 1]. Inputs stay unchanged. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: A data rule is broken or scratch is too short. `Exact` rejects pooled ties and C(m + n, m) above 2^(precision bits - 2). Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.KS_TWO_SAMPLE({1.25,2.5,4.75,8.125,9},{1,3,6,7,10},0)
+```
+
+```text
+[[0.200000000000, 1.00000000000]]
+```
+
+**Method:** Walk the pooled order and compare counts; the exact method counts the paths that stay inside the band.
+
+### kuiper_one_sample
+
+**In plain words:** Test one sample against a fixed model with the Kuiper test.
+
+**Call:** `=STATS.KUIPER_ONE_SAMPLE(cdf_values)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cdf_values` | numeric cell or rectangular range | none | cdf values | Model distribution function values, unitless, 0 to 1. At least one value. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A `TestResult`: unit-free V and a p-value in [0, 1]. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: The slice is empty or has a value outside 0 to 1. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.KUIPER_ONE_SAMPLE({0.1,0.35,0.4,0.8,0.95})
+```
+
+```text
+[[0.400000000000, 0.927588422493]]
+```
+
+**Method:** Find D+ and D-, add them and use the Kuiper limit law.
+
+### kuiper_two_sample
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
+
+**Call:** `=STATS.KUIPER_TWO_SAMPLE(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | x | Sample values in the data unit. Nonempty and finite. Fewer than 2^53 values; XLL: not available. |
+| `y` | numeric cell or rectangular range | U | y | Sample values in the data unit. Nonempty and finite. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A `TestResult`: unit-free V and a p-value in [0, 1]. Inputs stay unchanged. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: A data rule is broken or scratch is too short. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.KUIPER_TWO_SAMPLE({1.25,2.5,4.75,8.125,9},{1,3,6,7,10})
+```
+
+```text
+[[0.400000000000, 0.999571050387]]
+```
+
+**Method:** Walk the pooled order in exact whole numbers and use the Kuiper limit law.
+
+### anderson_darling_sf
+
+**In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
+
+**Call:** `=STATS.ANDERSON_DARLING_SF(x, copies)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or scalar | none | x | Statistic value, unitless. Finite. Fewer than 2^53 values; XLL: not available. |
+| `copies` | numeric cell or scalar | none | copies | Number of copies of the limit law, unitless. A whole number, 1 to 1000. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A unit-free probability in [0, 1]; the checks in `tests/ecdf_tests.rs` agree with an independent mpmath integral to 1e-8. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: `x` is NaN or infinite, or `copies` is outside 1 to 1000. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.ANDERSON_DARLING_SF(2,1)
+```
+
+```text
+0.0918367749413
+```
+
+**Method:** Integrate Re[exp(-s x) M(s)/s] along s = c + i y with a continuous phase for odd copies.
+
+### anderson_darling_sf_at
+
+**In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
+
+**Call:** `=STATS.ANDERSON_DARLING_SF_AT(x, copies, c)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or scalar | none | x | Statistic value, unitless. Finite. Fewer than 2^53 values; XLL: not available. |
+| `copies` | numeric cell or scalar | none | copies | Number of copies of the limit law, unitless. A whole number, 1 to 1000. Fewer than 2^53 values; XLL: not available. |
+| `c` | numeric cell or scalar | none | c | Position of the integration contour, unitless, between 0 and 1. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A unit-free number near a probability (not clamped). All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: An argument is outside its range. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.ANDERSON_DARLING_SF_AT(2,1,0.7)
+```
+
+```text
+0.0918367749413
+```
+
+**Method:** Same as `anderson_darling_sf`.
+
+### anderson_darling_one_sample
+
+**In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
+
+**Call:** `=STATS.ANDERSON_DARLING_ONE_SAMPLE(cdf_values)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cdf_values` | numeric cell or rectangular range | none | cdf values | Model distribution function values, unitless, strictly between 0 and 1. At least one value. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A `TestResult`: unit-free A2 and a limit-law p-value in [0, 1]. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: The slice is empty or has a value that is not above 0 and below 1. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.ANDERSON_DARLING_ONE_SAMPLE({0.1,0.35,0.4,0.8,0.95})
+```
+
+```text
+[[0.279809763560, 0.952507436481]]
+```
+
+**Method:** Sum logarithms of the sorted values and use the limit law with copies = 1.
+
+### anderson_darling_k_sample
+
+**In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
+
+**Call:** `=STATS.ANDERSON_DARLING_K_SAMPLE(data, sizes)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | data | All samples one after the other, in the data unit. Finite. Fewer than 2^53 values; XLL: not available. |
+| `sizes` | numeric cell or rectangular range | none | sizes | Size of each sample, unitless whole numbers; at least two samples; the sizes add up to the count of data. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** An `AdKSampleResult` with unit-free `statistic`, `mean`, `variance` and `p_value`. Inputs stay unchanged. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: A data rule is broken, `sizes` is wrong or scratch is too short. `NoValue` means all values are equal. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.ANDERSON_DARLING_K_SAMPLE({1.25,2.5,4.75,8.125,9,1,3,6,7,10},{5,5})
+```
+
+```text
+[[0.357460317460, 1.00000000000, 0.406861210093, 0.978641356634]]
+```
+
+**Method:** Compare each sample count with the pooled count at every distinct value.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+### kaplan_meier
+
+**In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
+
+**Call:** `=STATS.KAPLAN_MEIER(values, detected, censoring)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | numeric cell or rectangular range | U | values | Measured values in the data unit. Finite. Fewer than 2^53 values; XLL: not available. |
+| `detected` | numeric cell or rectangular range | none | detected | One flag for each value: 1 if the value was measured, 0 if it is a limit. Fewer than 2^53 values; XLL: not available. |
+| `censoring` | numeric cell or scalar | none | censoring | Side of the limits, unitless: 0 right, 1 left. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A `KaplanMeier`: `steps` (the count of distinct measured values), `below_first` (the estimate of P(X < first value): 0 for `Right`) and its variance. `values` and `detected` stay unchanged. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: A common data rule is broken, `detected` has another length than `values`, `order` or an output is too short, or no value is measured. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.KAPLAN_MEIER({1.25,2.5,4.75,8.125,9},{1,1,0,1,1},0)
+```
+
+```text
+[[4.00000000000, 0.00000000000, 0.00000000000], [1.25000000000, 0.200000000000, 0.0320000000000], [2.50000000000, 0.400000000000, 0.0480000000000], [8.12500000000, 0.700000000000, 0.0570000000000], [9.00000000000, 1.00000000000, 0.00000000000]]
+```
+
+**Method:** Take the risk set at each measured value, then the product of 1 - d/n and the sum of d/(n (n - d)). `Left` is the reflection of the `Right` case.
+
+### kaplan_meier_at
+
+**In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
+
+**Call:** `=STATS.KAPLAN_MEIER_AT(t, steps_values, steps_cdf, below_first)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | numeric cell or scalar | U | t | Point in the data unit. Fewer than 2^53 values; XLL: not available. |
+| `steps_values` | numeric cell or rectangular range | U | steps values | Step values from KAPLAN_MEIER, in the data unit, increasing. Fewer than 2^53 values; XLL: not available. |
+| `steps_cdf` | numeric cell or rectangular range | none | steps cdf | Step estimates from KAPLAN_MEIER, unitless. One for each step value. Fewer than 2^53 values; XLL: not available. |
+| `below_first` | numeric cell or scalar | none | below first | Estimate below the first step, unitless. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** The estimate at `t`, a unit-free number in [0, 1]. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: `t` is not finite, a slice is empty or not finite, the two slices differ in length, or `below_first` is not finite. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.KAPLAN_MEIER_AT(2.5,{1,2,3},{0.2,0.5,0.9},0)
+```
+
+```text
+0.500000000000
+```
+
+**Method:** Find the last step at or below `t` by a binary search.
+
+### kaplan_meier_quantile
+
+**In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
+
+**Call:** `=STATS.KAPLAN_MEIER_QUANTILE(p, steps_values, steps_cdf, below_first)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | numeric cell or scalar | none | p | Probability, unitless, 0 to 1. Fewer than 2^53 values; XLL: not available. |
+| `steps_values` | numeric cell or rectangular range | U | steps values | Step values from KAPLAN_MEIER, in the data unit, increasing. Fewer than 2^53 values; XLL: not available. |
+| `steps_cdf` | numeric cell or rectangular range | none | steps cdf | Step estimates from KAPLAN_MEIER, unitless. One for each step value. Fewer than 2^53 values; XLL: not available. |
+| `below_first` | numeric cell or scalar | none | below first | Estimate below the first step, unitless. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A value of the data in unit U. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: `p` is outside (0, 1), an input is not valid, `p` is at or below `below_first`, or no estimate reaches `p`. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.KAPLAN_MEIER_QUANTILE(0.4,{1,2,3},{0.2,0.5,0.9},0)
+```
+
+```text
+2.00000000000
+```
+
+**Method:** Take the first step whose estimate is at least `p`.
+
+### kaplan_meier_mean
+
+**In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
+
+**Call:** `=STATS.KAPLAN_MEIER_MEAN(values, detected, censoring)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | numeric cell or rectangular range | U | values | Measured values in the data unit. Finite. Fewer than 2^53 values; XLL: not available. |
+| `detected` | numeric cell or rectangular range | none | detected | One flag for each value: 1 if the value was measured, 0 if it is a limit. Fewer than 2^53 values; XLL: not available. |
+| `censoring` | numeric cell or scalar | none | censoring | Side of the limits, unitless: 0 right, 1 left. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A `KaplanMeierMean`: `mean` in unit U, `variance` in unit U squared and `restricted`. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: A common data rule is broken, `detected` has another length, `order` is too short, no value is measured, or a result is not finite. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.KAPLAN_MEIER_MEAN({1.25,2.5,4.75,8.125,9},{1,1,0,1,1},0)
+```
+
+```text
+[[5.88750000000, 2.21239062500, 0.00000000000]]
+```
+
+**Method:** Sum the survival estimate times the width of each step from the first measured value to the largest value, and the squared tail sums times the Greenwood terms for the variance.
+
+### kaplan_meier_interval
+
+**In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
+
+**Call:** `=STATS.KAPLAN_MEIER_INTERVAL(cdf, variance, censoring, level)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cdf` | numeric cell or scalar | none | cdf | Estimate, unitless, 0 to 1. Fewer than 2^53 values; XLL: not available. |
+| `variance` | numeric cell or scalar | none | variance | Variance of the estimate, unitless, 0 or more. Fewer than 2^53 values; XLL: not available. |
+| `censoring` | numeric cell or scalar | none | censoring | Side of the limits, unitless: 0 right, 1 left. Fewer than 2^53 values; XLL: not available. |
+| `level` | numeric cell or scalar | none | level | Confidence level, unitless, between 0 and 1. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A `CensoredInterval` with `low` and `high`, unit-free numbers with 0 < low < cdf < high < 1 when the variance is positive. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: `cdf` is outside [0, 1], `variance` is negative or not finite, `level` is outside (0, 1), or the product estimate is 0 or 1. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.KAPLAN_MEIER_INTERVAL(0.4,0.02,0,0.9)
+```
+
+```text
+[[0.212699133568, 0.664169877328]]
+```
+
+**Method:** Compute u = z sqrt(variance) / (P |ln P|) and the ends P^exp(u) and P^exp(-u).
+
+### logrank_test
+
+**In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
+
+**Call:** `=STATS.LOGRANK_TEST(x, x_detected, y, y_detected, censoring, weight, alternative)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | x | First sample in the data unit. Finite. Fewer than 2^53 values; XLL: not available. |
+| `x_detected` | numeric cell or rectangular range | none | x detected | One flag for each value of x: 1 measured, 0 limit. Fewer than 2^53 values; XLL: not available. |
+| `y` | numeric cell or rectangular range | U | y | Second sample in the data unit. Finite. Fewer than 2^53 values; XLL: not available. |
+| `y_detected` | numeric cell or rectangular range | none | y detected | One flag for each value of y: 1 measured, 0 limit. Fewer than 2^53 values; XLL: not available. |
+| `censoring` | numeric cell or scalar | none | censoring | Side of the limits, unitless: 0 right, 1 left. Fewer than 2^53 values; XLL: not available. |
+| `weight` | numeric cell or scalar | none | weight | Weight, unitless: 0 log-rank, 1 Gehan. Fewer than 2^53 values; XLL: not available. |
+| `alternative` | numeric cell or scalar | none | alternative | Alternative, unitless: 0 two-sided, 1 less, 2 greater. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A `LogrankResult`: `score`, `variance`, `statistic` (positive when the first sample has larger values) and `p_value` in [0, 1]. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: A common data rule is broken, a flag slice has another length, `order` is too short, no value is measured, or the variance is zero. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.LOGRANK_TEST({1.25,2.5,4.75,8.125,9},{1,1,0,1,1},{1,3,6,7,10},{1,0,1,1,1},0,0,0)
+```
+
+```text
+[[0.377777777778, 1.70913580247, -0.288966915182, 0.772606695855]]
+```
+
+**Method:** Sum the weighted differences and the hypergeometric variances over the measured values of the pooled data, then use the normal tail.
+
+### generalized_kendall
+
+**In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
+
+**Call:** `=STATS.GENERALIZED_KENDALL(x, x_detected, x_censoring, y, y_detected, y_censoring, alternative)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | x | First variable in the data unit. Finite. Fewer than 2^53 values; XLL: not available. |
+| `x_detected` | numeric cell or rectangular range | none | x detected | One flag for each value of x: 1 measured, 0 limit. Fewer than 2^53 values; XLL: not available. |
+| `x_censoring` | numeric cell or scalar | none | x censoring | Side of the limits of x, unitless: 0 right, 1 left. Fewer than 2^53 values; XLL: not available. |
+| `y` | numeric cell or rectangular range | U | y | Second variable in the data unit. Finite. Same length as x. Fewer than 2^53 values; XLL: not available. |
+| `y_detected` | numeric cell or rectangular range | none | y detected | One flag for each value of y: 1 measured, 0 limit. Fewer than 2^53 values; XLL: not available. |
+| `y_censoring` | numeric cell or scalar | none | y censoring | Side of the limits of y, unitless: 0 right, 1 left. Fewer than 2^53 values; XLL: not available. |
+| `alternative` | numeric cell or scalar | none | alternative | Alternative, unitless: 0 two-sided, 1 less, 2 greater. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A `CensoredKendall`: `tau` in [-1, 1], `score`, `variance`, `statistic` and `p_value` in [0, 1]. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: A common data rule is broken, the lengths differ, fewer than three pairs are given, no order is known in one variable, or the variance is zero. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.GENERALIZED_KENDALL({1.25,2.5,4.75,8.125,9},{1,1,0,1,1},0,{1,3,6,7,10},{1,0,1,1,1},0,0)
+```
+
+```text
+[[0.668153104781, 10.0000000000, 39.2000000000, 1.59719141250, 0.110223046355]]
+```
+
+**Method:** Sum the products of the pair orders over all ordered pairs, with the exact variance over all pairings and the normal tail. Time N squared, no work memory.
+
 ## Errors
 
 | Condition | Cell | Message |
@@ -2323,9 +2886,10 @@ The binding replay compares results with the core at the same precision, bit for
 ### Checkout version 0.1.2
 
 Build this integration from a checkout. It has no package-registry release.
-All 61 statistics functions are available. They include weighted percentiles,
+All 79 statistics functions are available. They include weighted percentiles,
 corrected weighted variances, correlation tests, odds-ratio bounds, histograms,
-kernel density estimates, autocorrelation, Ljung-Box and regression fits.
+kernel density estimates, autocorrelation, Ljung-Box, regression fits, survival
+and distribution tests.
 
 See the [full release notes](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
 

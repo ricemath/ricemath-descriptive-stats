@@ -67,3 +67,7 @@ exchange of samples, the shift of the data, the Gehan score `m n - 2 U` without 
   relative accuracy for a variance that is much smaller than the squared mean times epsilon.
 - The C library, Go, Python and the other languages: later tasks (the pages list these
   functions in `Not in this language:`).
+
+## Languages that have these functions now
+
+Go (`go/censored.go`) and WebAssembly with JavaScript (`wasm/src/more.rs`, `wasm/js/stats.js`) have all the functions of this note. the Excel add-in (`excel/src/functions.ts`, ids `STATS.*`) has them as well. Ada does not have them yet; the C library and Python are not part of this step.
