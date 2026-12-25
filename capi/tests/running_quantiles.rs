@@ -1,11 +1,7 @@
 //! The C exports of the running histogram and quantile sketch agree with the Rust library.
 #![cfg(test)]
 #![expect(
-    clippy::multiple_unsafe_ops_per_block,
     clippy::cast_precision_loss,
-    clippy::cast_possible_truncation,
-    clippy::too_many_lines,
-    clippy::cognitive_complexity,
     reason = "one test drives many FFI calls in one scope and counts as f64"
 )]
 use core::ptr::{null, null_mut};
@@ -43,11 +39,11 @@ struct Hist {
     state: c::RmStatsHistogram,
     counts: Vec<u64>,
 }
-fn hist(edges: &[f64]) -> Box<Hist> {
-    let mut h = Box::new(Hist {
+fn hist(edges: &[f64]) -> Hist {
+    let mut h = Hist {
         state: c::RmStatsHistogram::default(),
         counts: vec![7; edges.len() - 1],
-    });
+    };
     // SAFETY: valid state, buffers that outlive the state, null detail.
     let code = unsafe {
         c::rm_stats_running_histogram_init(
@@ -93,6 +89,7 @@ fn quantile(s: &Sketch, q: f64) -> c::RmStatsSketchQuantile {
     let mut out = c::RmStatsSketchQuantile::default();
     // SAFETY: valid state and output, null detail.
     assert_eq!(
+        // SAFETY: valid state and output, null detail.
         unsafe {
             c::rm_stats_running_sketch_quantile(&raw const s.state, q, &raw mut out, null_mut())
         },
@@ -170,6 +167,7 @@ fn merge_is_equal_to_one_pass() {
     add_hist(&mut right, b);
     // SAFETY: two valid distinct states, null detail.
     assert_eq!(
+        // SAFETY: two valid distinct states, null detail.
         unsafe {
             c::rm_stats_running_histogram_merge(
                 &raw mut left.state,
@@ -186,6 +184,7 @@ fn merge_is_equal_to_one_pass() {
     add_sketch(&mut sr, b);
     // SAFETY: two valid distinct states, null detail.
     assert_eq!(
+        // SAFETY: two valid distinct states, null detail.
         unsafe {
             c::rm_stats_running_sketch_merge(&raw mut sl.state, &raw const sr.state, null_mut())
         },
