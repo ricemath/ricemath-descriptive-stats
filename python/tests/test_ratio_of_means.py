@@ -8,8 +8,9 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-import pyrmathstats as stats
 import pytest
+
+import pyrmathstats as stats
 from pyrmathstats import _ratio
 from pyrmathstats._ratio import RatioResult
 
