@@ -93,6 +93,183 @@
       }
     },
     {
+      "id": "AUTOCORRELATION_BIASED",
+      "name": "AUTOCORRELATION_BIASED",
+      "description": "Biased autocorrelation for lags 0 to max_lag. One row of max_lag + 1 values, unitless.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "maxLag",
+          "description": "Largest lag, unitless whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AUTOCORRELATION_UNBIASED",
+      "name": "AUTOCORRELATION_UNBIASED",
+      "description": "Unbiased autocorrelation for lags 0 to max_lag. One row of max_lag + 1 values, unitless.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "maxLag",
+          "description": "Largest lag, unitless whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AUTOCOVARIANCE_BIASED",
+      "name": "AUTOCOVARIANCE_BIASED",
+      "description": "Biased autocovariance for lags 0 to max_lag. One row of max_lag + 1 values in squared data units.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "maxLag",
+          "description": "Largest lag, unitless whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AUTOCOVARIANCE_UNBIASED",
+      "name": "AUTOCOVARIANCE_UNBIASED",
+      "description": "Unbiased autocovariance for lags 0 to max_lag. One row of max_lag + 1 values in squared data units.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "maxLag",
+          "description": "Largest lag, unitless whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BANDWIDTH_SCOTT",
+      "name": "BANDWIDTH_SCOTT",
+      "description": "Scott kernel bandwidth in data units.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BANDWIDTH_SILVERMAN",
+      "name": "BANDWIDTH_SILVERMAN",
+      "description": "Silverman kernel bandwidth in data units.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BIN_WIDTH_FREEDMAN_DIACONIS",
+      "name": "BIN_WIDTH_FREEDMAN_DIACONIS",
+      "description": "Freedman-Diaconis bin width in data units.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BIN_WIDTH_SCOTT",
+      "name": "BIN_WIDTH_SCOTT",
+      "description": "Scott bin width in data units.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BIN_WIDTH_STURGES",
+      "name": "BIN_WIDTH_STURGES",
+      "description": "Sturges bin width in data units.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "FISHER_CONDITIONAL_ODDS_RATIO",
       "name": "FISHER_CONDITIONAL_ODDS_RATIO",
       "description": "Conditional maximum likelihood odds ratio with fixed margins.",
@@ -207,6 +384,180 @@
           "description": "Alternative, unitless: 0 two-sided, 1 less, 2 greater.",
           "type": "number",
           "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HISTOGRAM_COUNTS",
+      "name": "HISTOGRAM_COUNTS",
+      "description": "Counts per bin for the edges. One row of edges - 1 whole numbers.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "edges",
+          "description": "Increasing bin edges in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HISTOGRAM_DENSITY",
+      "name": "HISTOGRAM_DENSITY",
+      "description": "Density per bin for the edges, in 1 per data unit. One row of edges - 1 values.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "edges",
+          "description": "Increasing bin edges in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HISTOGRAM_EQUAL_COUNTS",
+      "name": "HISTOGRAM_EQUAL_COUNTS",
+      "description": "Counts for bins equal bins from lo to hi. One row of bins whole numbers.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lo",
+          "description": "Lower limit in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi",
+          "description": "Upper limit in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bins",
+          "description": "Number of equal bins, unitless whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HISTOGRAM_EQUAL_DENSITY",
+      "name": "HISTOGRAM_EQUAL_DENSITY",
+      "description": "Density for bins equal bins from lo to hi, in 1 per data unit. One row of bins values.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lo",
+          "description": "Lower limit in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hi",
+          "description": "Upper limit in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bins",
+          "description": "Number of equal bins, unitless whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HISTOGRAM_WEIGHTED",
+      "name": "HISTOGRAM_WEIGHTED",
+      "description": "Weight sum per bin for the edges, in weight units. One row of edges - 1 values.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Weights in weight units, one per value.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "edges",
+          "description": "Increasing bin edges in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HISTOGRAM_WEIGHTED_DENSITY",
+      "name": "HISTOGRAM_WEIGHTED_DENSITY",
+      "description": "Weighted density per bin for the edges, in 1 per data unit. One row of edges - 1 values.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Weights in weight units, one per value.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "edges",
+          "description": "Increasing bin edges in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
         }
       ],
       "result": {
@@ -453,6 +804,64 @@
       }
     },
     {
+      "id": "KDE_GAUSSIAN",
+      "name": "KDE_GAUSSIAN",
+      "description": "Gaussian kernel density at one point, in 1 per data unit.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "bandwidth",
+          "description": "Kernel bandwidth in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "at",
+          "description": "Point in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KDE_GAUSSIAN_CDF",
+      "name": "KDE_GAUSSIAN_CDF",
+      "description": "Gaussian kernel cumulative distribution at one point, unitless.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "bandwidth",
+          "description": "Kernel bandwidth in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "at",
+          "description": "Point in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "KENDALL_TAU_B",
       "name": "KENDALL_TAU_B",
       "description": "Kendall's tau-b from concordant and discordant pairs.",
@@ -677,6 +1086,139 @@
       }
     },
     {
+      "id": "LINEAR_BAND",
+      "name": "LINEAR_BAND",
+      "description": "Fit at one x with limits in y units. One row: estimate, conf_lower, conf_upper, pred_lower, pred_upper.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Response values in the data unit. Equal length to x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "at",
+          "description": "Point in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "level",
+          "description": "Confidence level, unitless, in (0,1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LINEAR_FIT",
+      "name": "LINEAR_FIT",
+      "description": "Line fit of y on x. One row: slope, intercept, slope_se, intercept_se, covariance, r_squared, residual_sd, t_slope, p_slope, df.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Response values in the data unit. Equal length to x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LINEAR_FIT_ORIGIN",
+      "name": "LINEAR_FIT_ORIGIN",
+      "description": "Line fit through the origin. One row: slope, slope_se, r_squared, residual_sd, t_slope, p_slope, df.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Response values in the data unit. Equal length to x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LINEAR_FIT_WEIGHTED",
+      "name": "LINEAR_FIT_WEIGHTED",
+      "description": "Weighted line fit of y on x. One row: slope, intercept, slope_se, intercept_se, covariance, r_squared, residual_sd, t_slope, p_slope, df.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Response values in the data unit. Equal length to x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "weights",
+          "description": "Weights in weight units, one per value.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LJUNG_BOX",
+      "name": "LJUNG_BOX",
+      "description": "Ljung-Box statistic for lags 1 to max_lag. Unitless.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "Data values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "maxLag",
+          "description": "Largest lag, unitless whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "LOGRANK_TEST",
       "name": "LOGRANK_TEST",
       "description": "Log-rank or Gehan test of two samples with limits.",
@@ -857,6 +1399,29 @@
       }
     },
     {
+      "id": "MULTI_FIT",
+      "name": "MULTI_FIT",
+      "description": "Multiple linear fit; design has one column per term and one row per y. One row: coefficients, standard errors, r_squared, residual_sd, df.",
+      "parameters": [
+        {
+          "name": "design",
+          "description": "Design matrix: one column per term, one row per y value.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Response values in the data unit. Equal length to x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "PEARSON",
       "name": "PEARSON",
       "description": "Pearson's r from corrected two-pass means, clamped to [-1, 1].",
@@ -899,6 +1464,41 @@
         {
           "name": "alternative",
           "description": "Alternative, unitless: 0 two-sided, 1 less, 2 greater.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLY_FIT",
+      "name": "POLY_FIT",
+      "description": "Polynomial fit in powers of x minus center. One row: degree + 1 coefficients, degree + 1 standard errors, r_squared, residual_sd, df.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Response values in the data unit. Equal length to x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "degree",
+          "description": "Polynomial degree, unitless whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "center",
+          "description": "Centre subtracted from x, in the x unit.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1144,6 +1744,35 @@
           "description": "Workspace, unitless, at least 3 * x.length cells. Inputs stay unchanged.",
           "type": "number",
           "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "THEIL_SEN",
+      "name": "THEIL_SEN",
+      "description": "Theil-Sen line. One row: slope, intercept, slope_lower, slope_upper.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Response values in the data unit. Equal length to x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "level",
+          "description": "Confidence level, unitless, in (0,1).",
+          "type": "number",
+          "dimensionality": "scalar"
         }
       ],
       "result": {

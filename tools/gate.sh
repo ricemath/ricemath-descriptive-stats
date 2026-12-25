@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 # Tool folders this gate adds, once, before any build.
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+export PATH="$HOME/.local/go/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
 
@@ -353,6 +353,10 @@ for tool in gofumpt goimports; do
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
+# A read-only default cache folder must not fail the gate: use a private one then.
+if [ -z "${GOLANGCI_LINT_CACHE:-}" ] && ! mkdir -p "$HOME/.cache/golangci-lint/00" 2>/dev/null; then
+  GOLANGCI_LINT_CACHE=$(mktemp -d); export GOLANGCI_LINT_CACHE
+fi
 (cd go && staticcheck ./...)
 # Other gate runs on this machine can hold the golangci-lint lock; wait for it instead of failing.
 # The default cache folder can be unwritable for this user; use a writable one.
@@ -570,6 +574,11 @@ test -s target/wasm/example-expected.txt
 node wasm/js/example.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm > target/wasm/example-actual.txt
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 
+step "Excel add-in: Node tests of excel/ with the wasm build (a missing tool is an error)"
+command -v node >/dev/null 2>&1 || fail "node is not installed; the tests of excel/ cannot run"
+test -f target/wasm/ricemath_descriptive_stats_wasm.wasm || fail "the wasm build is missing; the tests of excel/ need it"
+RICEMATH_STATS_RESULTS="$PWD/target/wasm/fixture_results.tsv" RICEMATH_STATS_WASM="$PWD/target/wasm/ricemath_descriptive_stats_wasm.wasm" node --test excel/tests/*.test.ts
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
@@ -777,7 +786,7 @@ else
   # shellcheck disable=SC2086
   "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_descriptive_stats.xll
   # shellcheck disable=SC2086
-  "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+  "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 fi
 
 step "XLL: clang-tidy and cppcheck"
@@ -785,8 +794,8 @@ xll_why=$(xll_missing clang-tidy cppcheck)
 if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
 else
   XLL_INCLUDE=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
-  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
-  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c
 fi
 
 step "XLL: UDF harness under wine"
