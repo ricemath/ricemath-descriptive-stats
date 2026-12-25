@@ -473,6 +473,7 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/t
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.SampleTest
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.descriptivestats.LoaderTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.StreamingTest
 case "$(uname -s)" in Linux) java_os=linux ;; Darwin) java_os=macos ;; *) java_os=windows ;; esac
 case "$(uname -m)" in x86_64|amd64) java_arch=x86_64 ;; *) java_arch=aarch64 ;; esac
 rm -f target/java/ricemath.jar
@@ -729,6 +730,7 @@ PYTHON
 matlab_start=$SECONDS
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
+python3 -I tools/matlab/gen_streaming.py --check || fail "matlab/generated/ricemath_streaming_table.h is out of date"
 
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 if grep -rn 'mh:ignore_style' matlab --include='*.m' | grep -v 'mh:ignore_style -- .\+'; then
@@ -751,6 +753,7 @@ step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-descriptive-stats-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_descriptive_stats_mex.mex
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/ricemath_streaming_mex.c target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_streaming_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results -- all > target/matlab/fixture_results.tsv
 RICEMATH_STATS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB steps: $((SECONDS - matlab_start)) seconds"

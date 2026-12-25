@@ -442,22 +442,41 @@ COUNT_EXPORTS = (
 BUFFERS = ("counts", "inside", "density", "sums", "work", "coef", "se")
 
 
+def _special_entry(info: Entry) -> Entry:
+    """Return the bound entry of a function with a hand-written shape."""
+    sp = SPECIAL[info["name"]]
+    return {
+        "doc": info["doc"],
+        "table": False,
+        "special": sp,
+        "fields": sp["fields"],
+        "vectors": [{"name": n, "type": "double", "ptr": True} for n in sp["vectors"]],
+        "scalars": [{"name": n, "type": t, "ptr": False} for n, t in sp["scalars"]],
+        "vector_out": False,
+    }
+
+
+def _sort_inputs(entry: Entry, inputs: list[Any]) -> None:
+    """Put each input parameter into the table, vector or scalar list of the entry."""
+    for p in inputs:
+        if p["ptr"] and p["name"] == "table" and p["type"] == "uint64_t":
+            entry["table"] = True
+        elif p["ptr"]:
+            if p["name"] not in ("scratch", "order"):
+                entry["vectors"].append(p)
+        elif not p["name"].endswith("_len"):
+            entry["scalars"].append(p)
+
+
 def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, str]:
     """Return (bound entry, "") or (None, reason)."""
     params = info["params"]
     if params is None:
         return None, "callback"
+    if any(p["name"] == "state" for p in params):
+        return None, "running state: see matlab/src/ricemath_streaming_mex.c"
     if info["name"] in SPECIAL:
-        sp = SPECIAL[info["name"]]
-        return {
-            "doc": info["doc"],
-            "table": False,
-            "special": sp,
-            "fields": sp["fields"],
-            "vectors": [{"name": n, "type": "double", "ptr": True} for n in sp["vectors"]],
-            "scalars": [{"name": n, "type": t, "ptr": False} for n, t in sp["scalars"]],
-            "vector_out": False,
-        }, ""
+        return _special_entry(info), ""
     if not params or params[-1]["name"] != "detail":
         return None, "no out argument"
     if any(
@@ -467,14 +486,7 @@ def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, 
         return None, "caller output buffers"
     entry = {"doc": info["doc"], "table": False, "scalars": [], "vectors": []}
     inputs = params[:-2] if params[-2]["name"] == "out" else params[:-1]
-    for p in inputs:
-        if p["ptr"] and p["name"] == "table" and p["type"] == "uint64_t":
-            entry["table"] = True
-        elif p["ptr"]:
-            if p["name"] not in ("scratch", "order"):
-                entry["vectors"].append(p)
-        elif not p["name"].endswith("_len"):
-            entry["scalars"].append(p)
+    _sort_inputs(entry, inputs)
     entry["fields"] = structs.get(params[-2]["type"], [])
     entry["vector_out"] = params[-2]["name"] != "out" or any(p["name"] == "out_len" for p in params)
     return entry, ""
@@ -746,7 +758,11 @@ def check(files: dict[Path, str]) -> int:
             bad = True
             old_l, new_l = old.splitlines(keepends=True), text.splitlines(keepends=True)
             sys.stdout.writelines(difflib.unified_diff(old_l, new_l, str(path), "generated"))
-    for path in (p for p in OUT.rglob("*") if p.is_file() and p not in files):
+    for path in (
+        p
+        for p in OUT.rglob("*")
+        if p.is_file() and p not in files and p.name != "ricemath_streaming_table.h"
+    ):
         bad = True
         print(f"stale file: {path}")
     return int(bad)
