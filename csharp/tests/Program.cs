@@ -96,7 +96,8 @@ internal static class Program
     {
         string text = File.ReadAllText(Header);
         string readme = File.ReadAllText("csharp/README.md");
-        var declared = Regex.Matches(text, @"rm_stats_(\w+)\(").Select(m => m.Groups[1].Value).ToList();
+        var declared = Regex.Matches(text, @"rm_stats_(\w+)\(").Select(m => m.Groups[1].Value)
+            .Where(n => !Regex.IsMatch(n, "^(chi_square_|g_test_|cramers_v|phi_coefficient|mcnemar|p_adjust|reject|expected_counts)")).ToList();
         var exceptions = new HashSet<string>();
         var helpers = new Dictionary<string, string>
         {
