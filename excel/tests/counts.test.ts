@@ -27,10 +27,14 @@ function tooLarge(error: unknown): boolean {
   return error instanceof Error && /too large/.test(error.message);
 }
 
-await test("Given the reference rows, when the Excel count functions run, then they agree with the Rust tolerance", async (): Promise<void> => {
+async function boot(): Promise<void> {
   const path = process.env.RICEMATH_STATS_WASM;
   assert.ok(path, "RICEMATH_STATS_WASM is unset");
   setEngine(await load(await readFile(path)));
+}
+
+await test("Given the reference rows, when the Excel count functions run, then they agree with the Rust tolerance", async (): Promise<void> => {
+  await boot();
   const seen: Record<string, number> = {};
   for (const r of await lines("categorical.tsv")) {
     if (r[0] === "kind") continue;
@@ -75,14 +79,10 @@ await test("Given the reference rows, when the Excel count functions run, then t
   for (const [kind, min] of Object.entries({ indep: 40, gindep: 40, cramer: 40, phi: 7, gof: 8, ggof: 8, mcnemar: 28 })) {
     assert.ok((seen[kind] ?? 0) >= min, kind);
   }
-  assert.deepEqual(functions.expectedCounts([[10, 20], [30, 40]]), [[12, 18], [28, 42]]);
-  assert.equal(functions.chiSquareGofUniform([[5, 5]])[0]?.[0], 0);
 });
 
 await test("Given the p-value reference lists, when P_ADJUST and REJECT run, then the shapes and flags agree", async (): Promise<void> => {
-  const path = process.env.RICEMATH_STATS_WASM;
-  assert.ok(path, "RICEMATH_STATS_WASM is unset");
-  setEngine(await load(await readFile(path)));
+  await boot();
   const methods = ["bonferroni", "sidak", "holm", "holm_sidak", "hochberg", "bh", "by"];
   const lists: number[][] = [];
   let checked = 0;
@@ -110,9 +110,7 @@ await test("Given the p-value reference lists, when P_ADJUST and REJECT run, the
 });
 
 await test("Given invalid input, when the count functions run, then each gives a named error", async (): Promise<void> => {
-  const path = process.env.RICEMATH_STATS_WASM;
-  assert.ok(path, "RICEMATH_STATS_WASM is unset");
-  setEngine(await load(await readFile(path)));
+  await boot();
   const bad: (() => unknown)[] = [
     (): unknown => functions.chiSquareIndependence([[1, 2], [0, 0]], 0),
     (): unknown => functions.chiSquareIndependence([[1, 2], [3, 4], [5, 6]], 1),

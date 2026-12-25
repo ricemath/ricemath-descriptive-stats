@@ -66,21 +66,10 @@ func chiSquareSF[T Float](x, df T) T {
 	return fmin(prev, 1)
 }
 
-func ln1p[T Float](x T) T {
-	u := 1 + x
-	switch {
-	case u == 1:
-		return x
-	case u <= 0:
-		return T(math.NaN())
-	}
-	return T(ln(u) * x / (u - 1))
-}
-
 // ln1pMinusX is ln(1+x)-x, by its series for a small x (no cancellation).
 func ln1pMinusX[T Float](x T) T {
 	if abs(x) >= 0.25 {
-		return ln1p(x) - x
+		return fromF64[T](math.Log1p(toF64(x))) - x
 	}
 	power := T(x * x)
 	var s sum[T]

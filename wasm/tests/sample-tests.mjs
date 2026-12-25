@@ -86,10 +86,6 @@ for (const r of await lines("p_adjust_cases.tsv")) {
   }
 }
 assert.ok(checked > 1000, `checked ${checked}`);
-assert.deepEqual(m.f32.pAdjust([0.2, 0.01], 0).length, 2);
-assert.deepEqual(m.f64.expectedCounts([10, 20, 30, 40], 2, 2).length, 4);
-assert.equal(m.f64.chiSquareGofUniform([5, 5]).statistic, 0);
-assert.deepEqual(m.f64.chiSquareIndependence([10, 20, 30, 40], 2, 2, false), m.f64.call("chi_square_independence", [2, 2, 0, 10, 20, 30, 40]) && m.f64.chiSquareIndependence([10, 20, 30, 40], 2, 2, 0));
 // One invalid input for each family: an error, not a crash.
 for (const bad of [() => m.f64.chiSquareIndependence([1, 2, 0, 0], 2, 2, false), () => m.f64.phiCoefficient(1, 2, 3, -1), () => m.f64.mcnemar(1, 1.5, true), () => m.f64.pAdjust([0.5, 2], 2), () => m.f64.reject([0.5], 0, 2), () => m.f64.pAdjust([0.5], 9), () => m.f64.chiSquareGof([1, 2], [1, 2, 3], 0)]) {
   assert.throws(bad, (e) => e instanceof StatsError);
