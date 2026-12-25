@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ratio
+module: ratio
+status: implemented
+row: STATS-RATIO-OF-MEANS-RS
+functions: [ratio_of_means, ratio_of_means_from_summary, ratio_of_means_paired]
+signatures: |
+  pub fn ratio_of_means<T: Float>(x: &[T], y: &[T], variances: Variances, confidence: T) -> Result<RatioResult<T>, Error>
+  pub fn ratio_of_means_from_summary<T: Float>(mean1: T, sd1: T, n1: usize, mean2: T, sd2: T, n2: usize, variances: Variances, confidence: T) -> Result<RatioResult<T>, Error>
+  pub fn ratio_of_means_paired<T: Float>(x: &[T], y: &[T], confidence: T) -> Result<RatioResult<T>, Error>
+summary: "limits for the ratio of two sample means from the t test of mean(x) - r mean(y) = 0, with the shape of the set (Bounded, Outside, AtMost, AtLeast, Unlimited)"
+fixture: ../data/ratio.tsv ratio_of_means
+formula: "A r^2 - 2 B r + C <= 0 with A = my^2 - t^2 vy, B = mx my - t^2 c, C = mx^2 - t^2 vx; discriminant B^2 - A C = t^2 (Q - t^2 (vx vy - c^2)), Q = vx my^2 - 2 c mx my + vy mx^2; pooled df = n1 + n2 - 2; Welch df at the estimated ratio (approximation); paired df = n - 1"
+range_note: "each group at least 2 finite values (InvalidInput x, y; n1, n2 for summary counts); mean, sd finite and sd not negative; confidence finite in (0, 1) (InvalidInput confidence); paired y has the length of x; both variances 0: the limits equal the ratio; the mean below the line 0: NoValue"
+citations:
+  - source: "Fieller, E. C. (1954). Some Problems in Interval Estimation. Journal of the Royal Statistical Society Series B 16(2), 175-185. doi:10.1111/j.2517-6161.1954.tb00159.x (publication data checked in the Crossref register on 2026-12-25; the text was not read)"
+    locator: missing
+    read: none
+  - source: "Welch, B. L. (1947). The generalization of 'Student's' problem when several different population variances are involved. Biometrika 34(1-2), 28-35. doi:10.1093/biomet/34.1-2.28 (publication data checked in the Crossref register on 2026-12-25; the text was not read); used for the Welch degrees of freedom"
+    locator: missing
+    read: none
+  - source: "the quadratic, the form of its discriminant without cancellation, the pooled, Welch and paired variances: derived in docs/expansion/ratio-of-means-rs.md"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits from exact dyadic inputs (tools/oracle/gen_ratio.py): every kind, pooled and Welch, paired data, small samples, values near 1e150, f64 and f32"
+    test: tests/ratio.rs
+  - route: X
+    what: "none; scipy was not called for these rows"
+    test: tests/ratio.rs
+  - route: P
+    what: "paired t test accepts a ratio inside the limits and refuses one outside; raw and summary forms agree; seeded coverage of normal data; invalid inputs give the named InvalidInput"
+    test: tests/ratio.rs
+types: [f32, f64]

@@ -14,7 +14,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["order", "quantile", "moments", "location", "scale", "mann_whitney", "wilcoxon",
-           "fisher", "correlation", "regression", "histogram", "autocorr", "t_tests", "anova"]
+           "fisher", "correlation", "regression", "histogram", "autocorr", "t_tests", "anova", "ratio"]
 KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
         "formula", "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
