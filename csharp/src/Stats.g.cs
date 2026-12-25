@@ -1459,4 +1459,406 @@ public static partial class Stats
     /// <exception cref="StatsException">The library rejects the call.</exception>
     public static float LjungBox(float[] data, nuint maxLag) => LjungBox((ReadOnlySpan<float>)data, maxLag);
 
+    /// <summary>Kolmogorov limit-law tail probability, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KolmogorovSf(double x)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KolmogorovSf(x, out double result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Kolmogorov limit-law tail probability, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KolmogorovSf(float x)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KolmogorovSf(x, out float result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Kuiper limit-law tail probability, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KuiperSf(double x)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KuiperSf(x, out double result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Kuiper limit-law tail probability, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KuiperSf(float x)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KuiperSf(x, out float result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Exact Kolmogorov tail probability of n values at distance d, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KolmogorovExactSf(nuint n, double d, Span<double> scratch)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KolmogorovExactSf(n, d, NnW(scratch), (nuint)scratch.Length, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Exact Kolmogorov tail probability of n values at distance d, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KolmogorovExactSf(nuint n, double d, double[] scratch) => KolmogorovExactSf(n, d, (Span<double>)scratch);
+
+    /// <summary>Exact Kolmogorov tail probability of n values at distance d, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KolmogorovExactSf(nuint n, float d, Span<float> scratch)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KolmogorovExactSf(n, d, NnW(scratch), (nuint)scratch.Length, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Exact Kolmogorov tail probability of n values at distance d, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KolmogorovExactSf(nuint n, float d, float[] scratch) => KolmogorovExactSf(n, d, (Span<float>)scratch);
+
+    /// <summary>Anderson-Darling limit-law tail probability, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double AndersonDarlingSf(double x, nuint copies)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AndersonDarlingSf(x, copies, out double result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Anderson-Darling limit-law tail probability, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float AndersonDarlingSf(float x, nuint copies)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AndersonDarlingSf(x, copies, out float result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Anderson-Darling limit-law tail probability on a chosen contour position, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double AndersonDarlingSfAt(double x, nuint copies, double c)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AndersonDarlingSfAt(x, copies, c, out double result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Anderson-Darling limit-law tail probability on a chosen contour position, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float AndersonDarlingSfAt(float x, nuint copies, float c)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AndersonDarlingSfAt(x, copies, c, out float result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult KuiperOneSample(Span<double> cdfValues)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KuiperOneSample(NnW(cdfValues), (nuint)cdfValues.Length, out TestResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult KuiperOneSample(double[] cdfValues) => KuiperOneSample((Span<double>)cdfValues);
+
+    /// <summary>Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 KuiperOneSample(Span<float> cdfValues)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KuiperOneSample(NnW(cdfValues), (nuint)cdfValues.Length, out TestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 KuiperOneSample(float[] cdfValues) => KuiperOneSample((Span<float>)cdfValues);
+
+    /// <summary>Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult AndersonDarlingOneSample(Span<double> cdfValues)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AndersonDarlingOneSample(NnW(cdfValues), (nuint)cdfValues.Length, out TestResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult AndersonDarlingOneSample(double[] cdfValues) => AndersonDarlingOneSample((Span<double>)cdfValues);
+
+    /// <summary>Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 AndersonDarlingOneSample(Span<float> cdfValues)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AndersonDarlingOneSample(NnW(cdfValues), (nuint)cdfValues.Length, out TestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 AndersonDarlingOneSample(float[] cdfValues) => AndersonDarlingOneSample((Span<float>)cdfValues);
+
+    /// <summary>Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult KsOneSample(Span<double> cdfValues, int method, Span<double> scratch)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KsOneSample(NnW(cdfValues), (nuint)cdfValues.Length, method, NnW(scratch), (nuint)scratch.Length, out TestResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult KsOneSample(double[] cdfValues, int method, double[] scratch) => KsOneSample((Span<double>)cdfValues, method, (Span<double>)scratch);
+
+    /// <summary>Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 KsOneSample(Span<float> cdfValues, int method, Span<float> scratch)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KsOneSample(NnW(cdfValues), (nuint)cdfValues.Length, method, NnW(scratch), (nuint)scratch.Length, out TestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 KsOneSample(float[] cdfValues, int method, float[] scratch) => KsOneSample((Span<float>)cdfValues, method, (Span<float>)scratch);
+
+    /// <summary>Kolmogorov-Smirnov two-sample test: statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult KsTwoSample(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int method, Span<double> scratch)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KsTwoSample(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, method, NnW(scratch), (nuint)scratch.Length, out TestResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Kolmogorov-Smirnov two-sample test: statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult KsTwoSample(double[] x, double[] y, int method, double[] scratch) => KsTwoSample((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, method, (Span<double>)scratch);
+
+    /// <summary>Kolmogorov-Smirnov two-sample test: statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 KsTwoSample(ReadOnlySpan<float> x, ReadOnlySpan<float> y, int method, Span<float> scratch)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KsTwoSample(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, method, NnW(scratch), (nuint)scratch.Length, out TestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Kolmogorov-Smirnov two-sample test: statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 KsTwoSample(float[] x, float[] y, int method, float[] scratch) => KsTwoSample((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, method, (Span<float>)scratch);
+
+    /// <summary>Kuiper two-sample test: statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult KuiperTwoSample(ReadOnlySpan<double> x, ReadOnlySpan<double> y, Span<double> scratch)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KuiperTwoSample(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, NnW(scratch), (nuint)scratch.Length, out TestResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Kuiper two-sample test: statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResult KuiperTwoSample(double[] x, double[] y, double[] scratch) => KuiperTwoSample((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, (Span<double>)scratch);
+
+    /// <summary>Kuiper two-sample test: statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 KuiperTwoSample(ReadOnlySpan<float> x, ReadOnlySpan<float> y, Span<float> scratch)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KuiperTwoSample(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, NnW(scratch), (nuint)scratch.Length, out TestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Kuiper two-sample test: statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TestResultF32 KuiperTwoSample(float[] x, float[] y, float[] scratch) => KuiperTwoSample((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, (Span<float>)scratch);
+
+    /// <summary>Anderson-Darling k-sample test of pooled data cut into samples by sizes.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AdK AndersonDarlingKSample(ReadOnlySpan<double> data, ReadOnlySpan<nuint> sizes, Span<double> scratch)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AndersonDarlingKSample(Nn(data), (nuint)data.Length, Nn(sizes), (nuint)sizes.Length, NnW(scratch), (nuint)scratch.Length, out AdK result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Anderson-Darling k-sample test of pooled data cut into samples by sizes. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AdK AndersonDarlingKSample(double[] data, nuint[] sizes, double[] scratch) => AndersonDarlingKSample((ReadOnlySpan<double>)data, (ReadOnlySpan<nuint>)sizes, (Span<double>)scratch);
+
+    /// <summary>Anderson-Darling k-sample test of pooled data cut into samples by sizes.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AdKF32 AndersonDarlingKSample(ReadOnlySpan<float> data, ReadOnlySpan<nuint> sizes, Span<float> scratch)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AndersonDarlingKSample(Nn(data), (nuint)data.Length, Nn(sizes), (nuint)sizes.Length, NnW(scratch), (nuint)scratch.Length, out AdKF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Anderson-Darling k-sample test of pooled data cut into samples by sizes. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AdKF32 AndersonDarlingKSample(float[] data, nuint[] sizes, float[] scratch) => AndersonDarlingKSample((ReadOnlySpan<float>)data, (ReadOnlySpan<nuint>)sizes, (Span<float>)scratch);
+
+    /// <summary>Product-limit estimate: steps written to the three output buffers and a summary.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KaplanMeier KaplanMeier(ReadOnlySpan<double> values, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order, Span<double> outValues, Span<double> outCdf, Span<double> outVariance)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KaplanMeier(Nn(values), (nuint)values.Length, Nn(detected), censoring, NnW(order), (nuint)order.Length, NnW(outValues), NnW(outCdf), NnW(outVariance), (nuint)outValues.Length, out KaplanMeier result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Product-limit estimate: steps written to the three output buffers and a summary. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KaplanMeier KaplanMeier(double[] values, byte[] detected, int censoring, nuint[] order, double[] outValues, double[] outCdf, double[] outVariance) => KaplanMeier((ReadOnlySpan<double>)values, (ReadOnlySpan<byte>)detected, censoring, (Span<nuint>)order, (Span<double>)outValues, (Span<double>)outCdf, (Span<double>)outVariance);
+
+    /// <summary>Product-limit estimate: steps written to the three output buffers and a summary.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KaplanMeierF32 KaplanMeier(ReadOnlySpan<float> values, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order, Span<float> outValues, Span<float> outCdf, Span<float> outVariance)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KaplanMeier(Nn(values), (nuint)values.Length, Nn(detected), censoring, NnW(order), (nuint)order.Length, NnW(outValues), NnW(outCdf), NnW(outVariance), (nuint)outValues.Length, out KaplanMeierF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Product-limit estimate: steps written to the three output buffers and a summary. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KaplanMeierF32 KaplanMeier(float[] values, byte[] detected, int censoring, nuint[] order, float[] outValues, float[] outCdf, float[] outVariance) => KaplanMeier((ReadOnlySpan<float>)values, (ReadOnlySpan<byte>)detected, censoring, (Span<nuint>)order, (Span<float>)outValues, (Span<float>)outCdf, (Span<float>)outVariance);
+
+    /// <summary>Product-limit estimate of P(X &lt; t), unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KaplanMeierAt(double t, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, double belowFirst)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KaplanMeierAt(t, Nn(stepsValues), Nn(stepsCdf), (nuint)stepsValues.Length, belowFirst, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Product-limit estimate of P(X &lt; t), unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KaplanMeierAt(double t, double[] stepsValues, double[] stepsCdf, double belowFirst) => KaplanMeierAt(t, (ReadOnlySpan<double>)stepsValues, (ReadOnlySpan<double>)stepsCdf, belowFirst);
+
+    /// <summary>Product-limit estimate of P(X &lt; t), unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KaplanMeierAt(float t, ReadOnlySpan<float> stepsValues, ReadOnlySpan<float> stepsCdf, float belowFirst)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KaplanMeierAt(t, Nn(stepsValues), Nn(stepsCdf), (nuint)stepsValues.Length, belowFirst, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Product-limit estimate of P(X &lt; t), unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KaplanMeierAt(float t, float[] stepsValues, float[] stepsCdf, float belowFirst) => KaplanMeierAt(t, (ReadOnlySpan<float>)stepsValues, (ReadOnlySpan<float>)stepsCdf, belowFirst);
+
+    /// <summary>Quantile of the product-limit estimate, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KaplanMeierQuantile(double p, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, double belowFirst)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KaplanMeierQuantile(p, Nn(stepsValues), Nn(stepsCdf), (nuint)stepsValues.Length, belowFirst, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Quantile of the product-limit estimate, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double KaplanMeierQuantile(double p, double[] stepsValues, double[] stepsCdf, double belowFirst) => KaplanMeierQuantile(p, (ReadOnlySpan<double>)stepsValues, (ReadOnlySpan<double>)stepsCdf, belowFirst);
+
+    /// <summary>Quantile of the product-limit estimate, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KaplanMeierQuantile(float p, ReadOnlySpan<float> stepsValues, ReadOnlySpan<float> stepsCdf, float belowFirst)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KaplanMeierQuantile(p, Nn(stepsValues), Nn(stepsCdf), (nuint)stepsValues.Length, belowFirst, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Quantile of the product-limit estimate, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float KaplanMeierQuantile(float p, float[] stepsValues, float[] stepsCdf, float belowFirst) => KaplanMeierQuantile(p, (ReadOnlySpan<float>)stepsValues, (ReadOnlySpan<float>)stepsCdf, belowFirst);
+
+    /// <summary>Mean of the product-limit estimate and the variance of the mean.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KaplanMeierMean KaplanMeierMean(ReadOnlySpan<double> values, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KaplanMeierMean(Nn(values), (nuint)values.Length, Nn(detected), censoring, NnW(order), (nuint)order.Length, out KaplanMeierMean result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Mean of the product-limit estimate and the variance of the mean. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KaplanMeierMean KaplanMeierMean(double[] values, byte[] detected, int censoring, nuint[] order) => KaplanMeierMean((ReadOnlySpan<double>)values, (ReadOnlySpan<byte>)detected, censoring, (Span<nuint>)order);
+
+    /// <summary>Mean of the product-limit estimate and the variance of the mean.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KaplanMeierMeanF32 KaplanMeierMean(ReadOnlySpan<float> values, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KaplanMeierMean(Nn(values), (nuint)values.Length, Nn(detected), censoring, NnW(order), (nuint)order.Length, out KaplanMeierMeanF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Mean of the product-limit estimate and the variance of the mean. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KaplanMeierMeanF32 KaplanMeierMean(float[] values, byte[] detected, int censoring, nuint[] order) => KaplanMeierMean((ReadOnlySpan<float>)values, (ReadOnlySpan<byte>)detected, censoring, (Span<nuint>)order);
+
+    /// <summary>Confidence interval of a product-limit value, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static Interval KaplanMeierInterval(double cdf, double variance, int censoring, double level)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KaplanMeierInterval(cdf, variance, censoring, level, out Interval result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Confidence interval of a product-limit value, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static IntervalF32 KaplanMeierInterval(float cdf, float variance, int censoring, float level)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KaplanMeierInterval(cdf, variance, censoring, level, out IntervalF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static Logrank LogrankTest(ReadOnlySpan<double> x, ReadOnlySpan<byte> xDetected, ReadOnlySpan<double> y, ReadOnlySpan<byte> yDetected, int censoring, int weight, int alternative, Span<nuint> order)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.LogrankTest(Nn(x), (nuint)x.Length, Nn(xDetected), Nn(y), (nuint)y.Length, Nn(yDetected), censoring, weight, alternative, NnW(order), (nuint)order.Length, out Logrank result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static Logrank LogrankTest(double[] x, byte[] xDetected, double[] y, byte[] yDetected, int censoring, int weight, int alternative, nuint[] order) => LogrankTest((ReadOnlySpan<double>)x, (ReadOnlySpan<byte>)xDetected, (ReadOnlySpan<double>)y, (ReadOnlySpan<byte>)yDetected, censoring, weight, alternative, (Span<nuint>)order);
+
+    /// <summary>Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LogrankF32 LogrankTest(ReadOnlySpan<float> x, ReadOnlySpan<byte> xDetected, ReadOnlySpan<float> y, ReadOnlySpan<byte> yDetected, int censoring, int weight, int alternative, Span<nuint> order)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.LogrankTest(Nn(x), (nuint)x.Length, Nn(xDetected), Nn(y), (nuint)y.Length, Nn(yDetected), censoring, weight, alternative, NnW(order), (nuint)order.Length, out LogrankF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LogrankF32 LogrankTest(float[] x, byte[] xDetected, float[] y, byte[] yDetected, int censoring, int weight, int alternative, nuint[] order) => LogrankTest((ReadOnlySpan<float>)x, (ReadOnlySpan<byte>)xDetected, (ReadOnlySpan<float>)y, (ReadOnlySpan<byte>)yDetected, censoring, weight, alternative, (Span<nuint>)order);
+
+    /// <summary>Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static CensoredKendall GeneralizedKendall(ReadOnlySpan<double> x, ReadOnlySpan<byte> xDetected, int xCensoring, ReadOnlySpan<double> y, ReadOnlySpan<byte> yDetected, int yCensoring, int alternative)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.GeneralizedKendall(Nn(x), (nuint)x.Length, Nn(xDetected), xCensoring, Nn(y), (nuint)y.Length, Nn(yDetected), yCensoring, alternative, out CensoredKendall result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static CensoredKendall GeneralizedKendall(double[] x, byte[] xDetected, int xCensoring, double[] y, byte[] yDetected, int yCensoring, int alternative) => GeneralizedKendall((ReadOnlySpan<double>)x, (ReadOnlySpan<byte>)xDetected, xCensoring, (ReadOnlySpan<double>)y, (ReadOnlySpan<byte>)yDetected, yCensoring, alternative);
+
+    /// <summary>Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static CensoredKendallF32 GeneralizedKendall(ReadOnlySpan<float> x, ReadOnlySpan<byte> xDetected, int xCensoring, ReadOnlySpan<float> y, ReadOnlySpan<byte> yDetected, int yCensoring, int alternative)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.GeneralizedKendall(Nn(x), (nuint)x.Length, Nn(xDetected), xCensoring, Nn(y), (nuint)y.Length, Nn(yDetected), yCensoring, alternative, out CensoredKendallF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static CensoredKendallF32 GeneralizedKendall(float[] x, byte[] xDetected, int xCensoring, float[] y, byte[] yDetected, int yCensoring, int alternative) => GeneralizedKendall((ReadOnlySpan<float>)x, (ReadOnlySpan<byte>)xDetected, xCensoring, (ReadOnlySpan<float>)y, (ReadOnlySpan<byte>)yDetected, yCensoring, alternative);
+
 }

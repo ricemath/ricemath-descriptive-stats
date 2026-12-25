@@ -32,9 +32,21 @@ module ricemath_stats
       integer(c_size_t), value :: n
       integer(c_size_t) :: c_theil_sen_work_len
     end function c_theil_sen_work_len
+    function c_ks_one_sample_work_len(n) bind(c, name='rm_stats_ks_one_sample_work_len')
+      import :: c_size_t
+      integer(c_size_t), value :: n
+      integer(c_size_t) :: c_ks_one_sample_work_len
+    end function c_ks_one_sample_work_len
   end interface
 
 contains
+
+  ! The length of the scratch array of rm_ks_one_sample (exact method) and rm_kolmogorov_exact_sf for n values.
+  function rm_ks_one_sample_work_len(n) result(length)
+    integer, intent(in) :: n
+    integer :: length
+    length = int(c_ks_one_sample_work_len(int(n, c_size_t)))
+  end function rm_ks_one_sample_work_len
 
   ! The length of the work array of rm_poly_fit and rm_multi_fit for n points and p columns.
   function rm_fit_work_len(n, p) result(length)
