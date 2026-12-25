@@ -24,6 +24,12 @@ typedef struct {
 #define FSUM RmStatsFitSummary
 #define TSEN RmStatsTheilSen
 #define DISPATCH dispatch_f64
+#define TTR RmStatsTTestResult
+#define ANV RmStatsAnovaResult
+#define KWR RmStatsKruskalWallisResult
+#define FTR RmStatsFTestResult
+#define LVR RmStatsLeveneResult
+#define BTR RmStatsBartlettResult
 #include "body.h"
 #undef T
 #undef N
@@ -34,6 +40,12 @@ typedef struct {
 #undef BAND
 #undef FSUM
 #undef TSEN
+#undef TTR
+#undef ANV
+#undef KWR
+#undef FTR
+#undef LVR
+#undef BTR
 #undef DISPATCH
 
 #define T float
@@ -46,6 +58,12 @@ typedef struct {
 #define FSUM RmStatsFitSummaryF32
 #define TSEN RmStatsTheilSenF32
 #define DISPATCH dispatch_f32
+#define TTR RmStatsTTestResultF32
+#define ANV RmStatsAnovaResultF32
+#define KWR RmStatsKruskalWallisResultF32
+#define FTR RmStatsFTestResultF32
+#define LVR RmStatsLeveneResultF32
+#define BTR RmStatsBartlettResultF32
 #include "body.h"
 
 /* Returns list(values, kind, field, reason). The R code checks the argument types. */
