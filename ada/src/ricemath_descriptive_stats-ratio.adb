@@ -307,7 +307,12 @@ is
       end if;
       return
         Fieller
-          ((Mx => Mean1, My => Mean2, Sx => Sx, Sy => Sy, Rho => 0.0, DF => DF),
+          ((Mx  => Mean1,
+            My  => Mean2,
+            Sx  => Sx,
+            Sy  => Sy,
+            Rho => 0.0,
+            DF  => DF),
            Confidence);
    end Summary_Core;
 

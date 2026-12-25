@@ -9,6 +9,7 @@ with Check_Fisher;
 with Check_Order;
 with Check_Location;
 with Check_Quantile;
+with Check_Ratio;
 with Check_Scale;
 with Check_Streaming;
 with Check_Wilcoxon;
@@ -125,6 +126,7 @@ begin
    Check_Order;
    Check_Location;
    Check_Quantile;
+   Check_Ratio;
    Check_Scale;
    Check_Streaming;
    Check_Wilcoxon;
