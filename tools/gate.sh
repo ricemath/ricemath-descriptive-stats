@@ -51,6 +51,9 @@ step "exact numbers: no rounded decimal text in the files of tools/exact_scope.t
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 
+step "bibliography: every public function has an entry or a gap line"
+python3 -I tools/bibliography.py --check
+
 # pin-check: start
 # A uses line is pinned only as: uses: OWNER/REPO[/PATH]@<40 hex> # TAG
 check_workflow_action_pins() {
