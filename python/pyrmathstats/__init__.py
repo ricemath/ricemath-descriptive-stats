@@ -6,7 +6,7 @@ Inputs are copied and f32 twins round to single precision.
 import importlib
 from types import ModuleType
 
-_types = {"TestResult", "Interval", "Alternative", "Bias", "Method"}
+_types = {"TestResult", "Interval", "Alternative", "Bias", "Method", "RatioResult"}
 
 
 def _pyo3() -> ModuleType | None:
