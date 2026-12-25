@@ -23,13 +23,14 @@ def render(names: list[str]) -> str:
         "//! the module file. The ctypes layer then loads the C library from the module file.",
         "",
         "use core::sync::atomic::AtomicPtr;",
+        "use ricemath_descriptive_stats_capi as capi;",
         "",
         "/// Pointers to the exported C functions; `used` keeps the static and what it points to.",
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(names)}] = [",
     ]
     lines += [
-        f"    AtomicPtr::new(ricemath_descriptive_stats_capi::{n} as *mut ())," for n in names
+        f"    AtomicPtr::new(capi::{n} as *mut ())," for n in names
     ]
     lines += ["];", ""]
     return "\n".join(lines)
