@@ -2273,7 +2273,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `t_test_one_sample`
 
-- **In plain words:** Test whether the mean of one sample differs from a target value `mu0`.
+- **In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
 
 - **Call:** `stats.t_test_one_sample(x: Sequence[float], mu0: float, confidence: float = 0.95) -> TTestResult`
 - **Inputs:** `x` is the sample (finite, at least 2 values); `mu0` is the target in the unit of the data; `confidence` is a fraction between 0 and 1 for the interval.
