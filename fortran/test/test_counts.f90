@@ -9,10 +9,6 @@ program test_counts
 
   integer :: failures = 0, replayed = 0
   character(len=512) :: dir
-  real(c_double) :: plist(100)
-  integer :: np = 0
-  character(len=700) :: plist_text(300)
-  integer :: plist_id(300), n_lists = 0
 
   dir = 'tests/fixtures'
   if (command_argument_count() > 0) call get_command_argument(1, dir)
@@ -78,7 +74,7 @@ contains
     integer(c_int32_t) :: status
     type(rm_categorical) :: r
     type(rm_test_result) :: m
-    character(len=2048) :: a
+    character(len=2048) :: a, sa, sb, sc
     open (newunit=unit, file=path, status='old', action='read', iostat=ios)
     if (ios /= 0) error stop 2
     do
@@ -92,26 +88,27 @@ contains
       read (f(5), *) p
       read (f(6), *) me
       a = f(2)
+      sa = spaced(a)
       select case (trim(f(1)))
       case ('indep')
-        k = count_numbers(spaced(a))
-        read (spaced(a), *) nr, nc, t(1:k - 2)
+        k = count_numbers(sa)
+        read (sa, *) nr, nc, t(1:k - 2)
         call rm_chi_square_independence(t(1:k - 3), nr, nc, t(k - 2) == 1, r, status)
         call verify(status, r, s, df, p, me, a)
       case ('gindep')
-        k = count_numbers(spaced(a))
-        read (spaced(a), *) nr, nc, t(1:k - 2)
+        k = count_numbers(sa)
+        read (sa, *) nr, nc, t(1:k - 2)
         call rm_g_test_independence(t(1:k - 2), nr, nc, r, status)
         call verify(status, r, s, df, p, -1.0d0, a)
       case ('cramer')
-        k = count_numbers(spaced(a))
-        read (spaced(a), *) nr, nc, t(1:k - 2)
+        k = count_numbers(sa)
+        read (sa, *) nr, nc, t(1:k - 2)
         call rm_cramers_v(t(1:k - 2), nr, nc, v, status)
         if (status /= 0) call fail('cramer status')
         call check(v, s, 1.0d-12, 'cramer '//trim(a))
         replayed = replayed + 1
       case ('phi')
-        read (spaced(a), *) t(1:4)
+        read (sa, *) t(1:4)
         call rm_phi_coefficient(t(1), t(2), t(3), t(4), v, status)
         if (status /= 0) call fail('phi status')
         call check(v, s, 1.0d-12, 'phi '//trim(a))
@@ -121,9 +118,11 @@ contains
         read (a(1:semi - 1), *) par
         a = a(semi + 1:)
         semi = index(a, ';')
-        k = count_numbers(spaced(a(1:semi - 1)))
-        read (spaced(a(1:semi - 1)), *) t(1:k)
-        read (spaced(a(semi + 1:)), *) e(1:k)
+        sb = spaced(a(1:semi - 1))
+        sc = spaced(a(semi + 1:))
+        k = count_numbers(sb)
+        read (sb, *) t(1:k)
+        read (sc, *) e(1:k)
         if (trim(f(1)) == 'gof') then
           call rm_chi_square_gof(t(1:k), e(1:k), par, r, status)
           call verify(status, r, s, df, p, me, f(2))
@@ -132,7 +131,7 @@ contains
           call verify(status, r, s, df, p, -1.0d0, f(2))
         end if
       case ('mcnemar')
-        read (spaced(a), *) t(1:3)
+        read (sa, *) t(1:3)
         call rm_mcnemar(t(1), t(2), t(3) == 1, m, status)
         if (status /= 0) call fail('mcnemar status')
         call check(m%statistic, s, 1.0d-12, 'mcnemar statistic '//trim(a))
@@ -170,7 +169,7 @@ contains
     character(len=*), intent(in) :: what
     if (status /= 0) call fail('status '//trim(what))
     call check(r%statistic, s, 1.0d-12, 'statistic '//trim(what))
-    if (r%df /= df) call fail('df '//trim(what))
+    if (abs(r%df - df) > 0.0d0) call fail('df '//trim(what))
     call check(r%p_value, p, 1.0d-10, 'p '//trim(what))
     if (me >= 0.0d0) call check(r%min_expected, me, 1.0d-12, 'min expected '//trim(what))
     replayed = replayed + 1
