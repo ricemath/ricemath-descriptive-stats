@@ -119,6 +119,207 @@ static int32_t rmx_pearson_test(int single, const uint64_t *table,
     return code;
 }
 
+static int32_t rmx_chi_square_gof(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t observed_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *observed = rmx_load_f(mxGetCell(v, 0), observed_len);
+        const size_t expected_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *expected = rmx_load_f(mxGetCell(v, 1), expected_len);
+        RmStatsCategoricalF32 r = {0};
+        code = rm_stats_chi_square_gof_f32(observed, observed_len, expected, expected_len, (size_t)s[0], &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.df;
+        o[2] = (double)r.p_value;
+        o[3] = (double)r.min_expected;
+        mxFree(observed);
+        mxFree(expected);
+    } else {
+        const size_t observed_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *observed = rmx_load_d(mxGetCell(v, 0), observed_len);
+        const size_t expected_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *expected = rmx_load_d(mxGetCell(v, 1), expected_len);
+        RmStatsCategorical r = {0};
+        code = rm_stats_chi_square_gof(observed, observed_len, expected, expected_len, (size_t)s[0], &r, d);
+        o[0] = r.statistic;
+        o[1] = r.df;
+        o[2] = r.p_value;
+        o[3] = r.min_expected;
+        mxFree(observed);
+        mxFree(expected);
+    }
+    return code;
+}
+
+static int32_t rmx_chi_square_gof_uniform(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)s;
+    if (single != 0) {
+        const size_t observed_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *observed = rmx_load_f(mxGetCell(v, 0), observed_len);
+        RmStatsCategoricalF32 r = {0};
+        code = rm_stats_chi_square_gof_uniform_f32(observed, observed_len, &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.df;
+        o[2] = (double)r.p_value;
+        o[3] = (double)r.min_expected;
+        mxFree(observed);
+    } else {
+        const size_t observed_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *observed = rmx_load_d(mxGetCell(v, 0), observed_len);
+        RmStatsCategorical r = {0};
+        code = rm_stats_chi_square_gof_uniform(observed, observed_len, &r, d);
+        o[0] = r.statistic;
+        o[1] = r.df;
+        o[2] = r.p_value;
+        o[3] = r.min_expected;
+        mxFree(observed);
+    }
+    return code;
+}
+
+static int32_t rmx_chi_square_independence(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)v;
+    if (single != 0) {
+        RmStatsCategoricalF32 r = {0};
+        code = rm_stats_chi_square_independence_f32(table, (size_t)s[0], (size_t)s[1], (int32_t)s[2], &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.df;
+        o[2] = (double)r.p_value;
+        o[3] = (double)r.min_expected;
+    } else {
+        RmStatsCategorical r = {0};
+        code = rm_stats_chi_square_independence(table, (size_t)s[0], (size_t)s[1], (int32_t)s[2], &r, d);
+        o[0] = r.statistic;
+        o[1] = r.df;
+        o[2] = r.p_value;
+        o[3] = r.min_expected;
+    }
+    return code;
+}
+
+static int32_t rmx_g_test_gof(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t observed_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *observed = rmx_load_f(mxGetCell(v, 0), observed_len);
+        const size_t expected_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *expected = rmx_load_f(mxGetCell(v, 1), expected_len);
+        RmStatsCategoricalF32 r = {0};
+        code = rm_stats_g_test_gof_f32(observed, observed_len, expected, expected_len, (size_t)s[0], &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.df;
+        o[2] = (double)r.p_value;
+        o[3] = (double)r.min_expected;
+        mxFree(observed);
+        mxFree(expected);
+    } else {
+        const size_t observed_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *observed = rmx_load_d(mxGetCell(v, 0), observed_len);
+        const size_t expected_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *expected = rmx_load_d(mxGetCell(v, 1), expected_len);
+        RmStatsCategorical r = {0};
+        code = rm_stats_g_test_gof(observed, observed_len, expected, expected_len, (size_t)s[0], &r, d);
+        o[0] = r.statistic;
+        o[1] = r.df;
+        o[2] = r.p_value;
+        o[3] = r.min_expected;
+        mxFree(observed);
+        mxFree(expected);
+    }
+    return code;
+}
+
+static int32_t rmx_g_test_independence(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)v;
+    if (single != 0) {
+        RmStatsCategoricalF32 r = {0};
+        code = rm_stats_g_test_independence_f32(table, (size_t)s[0], (size_t)s[1], &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.df;
+        o[2] = (double)r.p_value;
+        o[3] = (double)r.min_expected;
+    } else {
+        RmStatsCategorical r = {0};
+        code = rm_stats_g_test_independence(table, (size_t)s[0], (size_t)s[1], &r, d);
+        o[0] = r.statistic;
+        o[1] = r.df;
+        o[2] = r.p_value;
+        o[3] = r.min_expected;
+    }
+    return code;
+}
+
+static int32_t rmx_cramers_v(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)v;
+    if (single != 0) {
+        float r = {0};
+        code = rm_stats_cramers_v_f32(table, (size_t)s[0], (size_t)s[1], &r, d);
+        o[0] = (double)r;
+    } else {
+        double r = {0};
+        code = rm_stats_cramers_v(table, (size_t)s[0], (size_t)s[1], &r, d);
+        o[0] = r;
+    }
+    return code;
+}
+
+static int32_t rmx_phi_coefficient(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)v;
+    if (single != 0) {
+        float r = {0};
+        code = rm_stats_phi_coefficient_f32((uint64_t)s[0], (uint64_t)s[1], (uint64_t)s[2], (uint64_t)s[3], &r, d);
+        o[0] = (double)r;
+    } else {
+        double r = {0};
+        code = rm_stats_phi_coefficient((uint64_t)s[0], (uint64_t)s[1], (uint64_t)s[2], (uint64_t)s[3], &r, d);
+        o[0] = r;
+    }
+    return code;
+}
+
+static int32_t rmx_mcnemar(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)v;
+    if (single != 0) {
+        RmStatsTestResultF32 r = {0};
+        code = rm_stats_mcnemar_f32((uint64_t)s[0], (uint64_t)s[1], (int32_t)s[2], &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.p_value;
+    } else {
+        RmStatsTestResult r = {0};
+        code = rm_stats_mcnemar((uint64_t)s[0], (uint64_t)s[1], (int32_t)s[2], &r, d);
+        o[0] = r.statistic;
+        o[1] = r.p_value;
+    }
+    return code;
+}
+
 static int32_t rmx_spearman_test(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
 {
@@ -2058,6 +2259,14 @@ static int32_t rmx_ljung_box(int single, const uint64_t *table,
 
 static const rmx_entry rmx_table[] = {
     {"pearson_test", rmx_pearson_test, 0, 1, "i", 2, 2, 0, NULL},
+    {"chi_square_gof", rmx_chi_square_gof, 0, 1, "i", 4, 2, 0, NULL},
+    {"chi_square_gof_uniform", rmx_chi_square_gof_uniform, 0, 0, "", 4, 1, 0, NULL},
+    {"chi_square_independence", rmx_chi_square_independence, 1, 3, "iii", 4, 0, 0, NULL},
+    {"g_test_gof", rmx_g_test_gof, 0, 1, "i", 4, 2, 0, NULL},
+    {"g_test_independence", rmx_g_test_independence, 1, 2, "ii", 4, 0, 0, NULL},
+    {"cramers_v", rmx_cramers_v, 1, 2, "ii", 1, 0, 0, NULL},
+    {"phi_coefficient", rmx_phi_coefficient, 0, 4, "iiii", 1, 0, 0, NULL},
+    {"mcnemar", rmx_mcnemar, 0, 3, "iii", 2, 0, 0, NULL},
     {"spearman_test", rmx_spearman_test, 0, 1, "i", 2, 2, 0, NULL},
     {"pearson", rmx_pearson, 0, 0, "", 1, 2, 0, NULL},
     {"spearman", rmx_spearman, 0, 0, "", 1, 2, 0, NULL},
