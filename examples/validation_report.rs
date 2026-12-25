@@ -1276,9 +1276,21 @@ mod more {
         Ok(())
     }
 
+    /// The functions that part 2 of the report added.
+    const PART_TWO: &[&str] = &[
+        "kruskal_wallis", "ljung_box", "mcnemar", "phi_coefficient", "kaplan_meier_interval",
+        "kaplan_meier_mean", "logrank_test", "kendall_tau_b_merge", "pearson_test", "spearman_test",
+        "kolmogorov_exact_sf", "kde_gaussian", "kde_gaussian_cdf", "weighted_variance_frequency",
+        "weighted_variance_reliability", "p_adjust", "reject", "weighted_median",
+        "weighted_quantile", "weighted_quantile_sorted", "linear_band", "linear_fit",
+        "linear_fit_origin", "linear_fit_weighted", "multi_fit", "poly_fit", "theil_sen",
+        "t_test_one_sample", "t_test_one_sample_from_summary", "t_test_paired",
+        "t_test_two_sample", "t_test_two_sample_from_summary", "levene",
+    ];
+
     /// Entries for the functions added after the first release. They follow the old entries,
     /// so no old line of the report moves.
-    pub(super) fn extra(fixtures: &Path) -> Fallible<Table> {
+    pub(super) fn extra(fixtures: &Path) -> Fallible<(Table, Table)> {
         let data = fixtures.parent().ok_or("tests folder")?.join("data");
         let mut table = Table::new();
         anova_rows(fixtures, &mut table)?;
@@ -1311,7 +1323,19 @@ mod more {
         hl_rows::<f32>(&read("hl_shift_f32.tsv")?, "f32", &mut table)?;
         fisher_rows::<f64>(&read("odds_ratio.tsv")?, "f64", &mut table)?;
         fisher_rows::<f32>(&read("odds_ratio_f32.tsv")?, "f32", &mut table)?;
-        Ok(table)
+        // The entries of part 2 follow all the older ones, so no old line of the report moves.
+        let mut later = Table::new();
+        let keys: Vec<String> = table
+            .keys()
+            .filter(|k| PART_TWO.contains(&k.rsplit_once('.').map_or("", |(n, _)| n)))
+            .cloned()
+            .collect();
+        for key in keys {
+            if let Some(v) = table.remove(&key) {
+                later.insert(key, v);
+            }
+        }
+        Ok((table, later))
     }
 }
 use more::extra;
@@ -1322,10 +1346,10 @@ fn generate(root: &Path) -> Fallible<String> {
     replay::<f64>(root, "values.tsv", &samples, &mut report, "f64")?;
     replay::<f32>(root, "values_f32.tsv", &samples, &mut report, "f32")?;
     assert_eq!(report.len(), 50, "25 functions and two types");
-    let added = extra(root)?;
-    let total = report.len() + added.len();
+    let (added, later) = extra(root)?;
+    let total = report.len() + added.len() + later.len();
     let mut json = String::from("{\n");
-    for (i, (key, r)) in report.iter().chain(added.iter()).enumerate() {
+    for (i, (key, r)) in report.iter().chain(added.iter()).chain(later.iter()).enumerate() {
         // Scientific notation with two fractional digits gives three significant digits.
         write!(
             json,
