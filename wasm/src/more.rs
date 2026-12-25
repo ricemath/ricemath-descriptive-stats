@@ -148,7 +148,7 @@ mod tests {
         for r in rs.iter().filter(|r| r[5] == "value[0]") {
             let (v, d) = data(&r[3]); let c = if r[2].starts_with("left") { 1.0 } else { 0.0 };
             let mut args = vec![n(v.len())]; args.extend(&v); args.extend(&d); args.push(c);
-            let out = run(47, &args).unwrap(); let steps = out[0] as usize;
+            let out = run(47, &args).unwrap(); let steps: usize = format!("{}", out[0]).parse().unwrap();
             for (j, field) in ["value", "cdf", "var"].iter().enumerate() { for i in 0..steps {
                 let want: f64 = rs.iter().find(|q| q[1] == r[1] && q[5] == format!("{field}[{i}]")).unwrap()[6].parse().unwrap();
                 let got = out[3 + j * steps + i]; assert!((got - want).abs() <= 1e-13 * (1.0 + want.abs()), "{} {field}[{i}]", r[1]); } }
@@ -181,7 +181,7 @@ mod tests {
         let r = ecdf::anderson_darling_one_sample::<f64>(&mut u.clone()).unwrap(); assert_eq!(bits(&one(45, &[])), bits(&[r.statistic, r.p_value]));
         assert_eq!(run(36, &[1.2]).unwrap()[0].to_bits(), ecdf::kolmogorov_sf::<f64>(1.2).unwrap().to_bits());
         assert_eq!(run(37, &[1.2]).unwrap()[0].to_bits(), ecdf::kuiper_sf::<f64>(1.2).unwrap().to_bits());
-        assert_eq!(run(44, &[2.0, 3.0, 0.7]).unwrap()[0].to_bits(), ecdf::anderson_darling_sf_at::<f64>(2.0, 3.0_f64 as usize, 0.7).unwrap().to_bits());
+        assert_eq!(run(44, &[2.0, 3.0, 0.7]).unwrap()[0].to_bits(), ecdf::anderson_darling_sf_at::<f64>(2.0, 3_usize, 0.7).unwrap().to_bits());
         let all = [x.as_slice(), y.as_slice()].concat(); let r = ecdf::anderson_darling_k_sample::<f64>(&all, &[5, 6], &mut [0.0; 32]).unwrap();
         let mut a = vec![2.0, 5.0, 6.0]; a.extend(&all); assert_eq!(bits(&run(46, &a).unwrap()), bits(&[r.statistic, r.mean, r.variance, r.p_value]));
         let km = |extra: &[f64]| { let mut a = vec![5.0]; a.extend(x); a.extend([1.0, 1.0, 0.0, 1.0, 0.0]); a.extend(extra); a };
