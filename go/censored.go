@@ -387,3 +387,191 @@ func KaplanMeierInterval[T Float](cdf, variance T, censoring Censoring, level T)
 	}
 	return CensoredInterval[T]{Low: shrunk, High: grown}, nil
 }
+
+// CensoredWeight is the weight of the terms of LogrankTest.
+type CensoredWeight int
+
+const (
+	// CensoredWeightLogrank gives each distinct detected value the weight 1.
+	CensoredWeightLogrank CensoredWeight = iota
+	// CensoredWeightGehan gives each distinct detected value the weight n_j (the size of the risk set).
+	CensoredWeightGehan
+)
+
+// LogrankResult is the result of LogrankTest.
+type LogrankResult[T Float] struct {
+	// Score is the weighted score L.
+	Score T
+	// Variance is the variance V of the score.
+	Variance T
+	// Statistic is the standardized statistic; positive means larger values in the first sample.
+	Statistic T
+	// PValue is the normal tail of the alternative.
+	PValue T
+}
+
+// CensoredKendall is the result of GeneralizedKendall.
+type CensoredKendall[T Float] struct {
+	// Tau is S / sqrt(A2 B2).
+	Tau T
+	// Score is S.
+	Score T
+	// Variance is the variance of S over all pairings of x with y.
+	Variance T
+	// Statistic is S / sqrt(Variance).
+	Statistic T
+	// PValue is the normal tail of the alternative, without continuity correction.
+	PValue T
+}
+
+func kmFlags(values, detected int, name string) error {
+	if values != detected {
+		return invalid(name, "must have the length of the values")
+	}
+	return nil
+}
+
+func censoredTail[T Float](z T, alternative Alternative) T {
+	switch alternative {
+	case AlternativeGreater:
+		return normalSF(z)
+	case AlternativeLess:
+		return normalSF(-z)
+	}
+	return fmin(T(2*normalSF(abs(z))), 1)
+}
+
+// LogrankTest compares two samples with the same kind of limits by a log-rank
+// or Gehan test. At each distinct detected value j of the pooled data n1j, n2j
+// are the risk sets and d1j, d2j the detected counts; nj = n1j + n2j, dj =
+// d1j + d2j. With the weight wj (1 for CensoredWeightLogrank, nj for
+// CensoredWeightGehan): L = sum wj (d1j - dj n1j/nj) and V = sum wj^2 dj
+// (n1j/nj)(n2j/nj)(nj - dj)/(nj - 1). The statistic is -L/sqrt(V) for right
+// limits and L/sqrt(V) for left limits, so a positive value means larger
+// values in the first sample. order needs len(x)+len(y) entries.
+// InvalidInputError names x, y, x_detected, y_detected or order.
+// NoValueError means no value is detected or V = 0.
+func LogrankTest[T Float](x []T, xDetected []bool, y []T, yDetected []bool, censoring Censoring, weight CensoredWeight, alternative Alternative, order []int) (LogrankResult[T], error) {
+	var zero LogrankResult[T]
+	if _, err := checkData("x", x, 1); err != nil {
+		return zero, err
+	}
+	if err := kmFlags(len(x), len(xDetected), "x_detected"); err != nil {
+		return zero, err
+	}
+	if _, err := checkData("y", y, 1); err != nil {
+		return zero, err
+	}
+	if err := kmFlags(len(y), len(yDetected), "y_detected"); err != nil {
+		return zero, err
+	}
+	pool := kmPool[T]{x: x, xd: xDetected, y: y, yd: yDetected}
+	ord, err := pool.sorted(order)
+	if err != nil {
+		return zero, err
+	}
+	var score, variance sum[T]
+	any := false
+	pool.walk(ord, censoring == CensoringLeft, func(st kmStep[T]) {
+		any = true
+		n1, n2 := cnt[T](st.n1), cnt[T](st.n2)
+		d1, d := cnt[T](st.d1), cnt[T](st.d1+st.d2)
+		n := n1 + n2
+		w := T(1)
+		if weight == CensoredWeightGehan {
+			w = n
+		}
+		score.add(T(w * (d1 - T(d*n1/n))))
+		if n > 1 {
+			variance.add(T(T(T(T(T(T(w*w)*d)*T(n1/n))*T(n2/n))*(n-d))/(n-1)))
+		}
+	})
+	l, v := score.value(), variance.value()
+	if !any || isNaN(v) || v <= 0 {
+		return zero, noValue("no value is detected or the variance is zero")
+	}
+	root := sqrt(v)
+	statistic := l / root
+	if censoring == CensoringRight {
+		statistic = -l / root
+	}
+	return LogrankResult[T]{Score: l, Variance: v, Statistic: statistic, PValue: censoredTail(statistic, alternative)}, nil
+}
+
+// certain is +1 when x_i is certainly smaller than x_j, -1 when certainly larger, else 0.
+func certain[T Float](v []T, d []bool, left bool, i, j int) T {
+	smaller := func(a, b int) bool {
+		k := a
+		if left {
+			k = b
+		}
+		return v[a] < v[b] && d[k]
+	}
+	s1, s2 := smaller(i, j), smaller(j, i)
+	switch {
+	case s1 && !s2:
+		return 1
+	case !s1 && s2:
+		return -1
+	}
+	return 0
+}
+
+// GeneralizedKendall measures the association of N >= 3 pairs in which x, y or
+// both can be limits. a_ij is +1 when x_i is certainly smaller than x_j, -1
+// when certainly larger and 0 when equal or not known; b_ij is the same for y.
+// For right limits x_i is certainly smaller than x_j when x_i is detected and
+// its value is below x_j; for left limits when x_j is detected and x_i is
+// below x_j. S = sum a_ij b_ij over the ordered pairs. With A2 = sum a_ij^2,
+// A3 = sum_i (sum_j a_ij)^2 - A2 and B2, B3 for b: Var(S) = 4 A3 B3 /
+// (N (N-1)(N-2)) + 2 A2 B2 / (N (N-1)). Tau = S / sqrt(A2 B2) and
+// Statistic = S / sqrt(Var(S)). InvalidInputError names x, y, x_detected or
+// y_detected. NoValueError means A2 = 0, B2 = 0 or Var(S) = 0.
+func GeneralizedKendall[T Float](x []T, xDetected []bool, xCensoring Censoring, y []T, yDetected []bool, yCensoring Censoring, alternative Alternative) (CensoredKendall[T], error) {
+	var zero CensoredKendall[T]
+	n, err := checkData("x", x, 3)
+	if err != nil {
+		return zero, err
+	}
+	if err := kmFlags(len(x), len(xDetected), "x_detected"); err != nil {
+		return zero, err
+	}
+	if _, err := checkData("y", y, 3); err != nil {
+		return zero, err
+	}
+	if err := kmFlags(len(x), len(y), "y"); err != nil {
+		return zero, err
+	}
+	if err := kmFlags(len(y), len(yDetected), "y_detected"); err != nil {
+		return zero, err
+	}
+	xl, yl := xCensoring == CensoringLeft, yCensoring == CensoringLeft
+	var s, a2s, b2s, a3s, b3s sum[T]
+	for i := range x {
+		var ra, rb T
+		for j := range x {
+			a := certain(x, xDetected, xl, i, j)
+			b := certain(y, yDetected, yl, i, j)
+			s.add(T(a * b))
+			a2s.add(T(a * a))
+			b2s.add(T(b * b))
+			ra += a
+			rb += b
+		}
+		a3s.add(T(ra * ra))
+		b3s.add(T(rb * rb))
+	}
+	a2, b2 := a2s.value(), b2s.value()
+	a3, b3 := a3s.value()-a2, b3s.value()-b2
+	if !(a2 > 0 && b2 > 0) {
+		return zero, noValue("no pair of x or of y has a known order")
+	}
+	score := s.value()
+	n1 := n - 1
+	variance := T(T(T(4*a3)*b3)/T(T(n*n1)*(n-2))) + T(T(T(2*a2)*b2)/T(n*n1))
+	if isNaN(variance) || variance <= 0 {
+		return zero, noValue("the variance of the score is zero")
+	}
+	statistic := score / sqrt(variance)
+	return CensoredKendall[T]{Tau: score / sqrt(T(a2*b2)), Score: score, Variance: variance, Statistic: statistic, PValue: censoredTail(statistic, alternative)}, nil
+}

@@ -143,3 +143,104 @@ func TestKaplanMeierStepsAndErrors(t *testing.T) {
 		t.Errorf("level: %v", err)
 	}
 }
+
+func censoredOption(s string) Censoring {
+	if strings.HasPrefix(s, "left") {
+		return CensoringLeft
+	}
+	return CensoringRight
+}
+
+func censoredField(rows [][]string, name, field string) float64 {
+	for _, f := range rows {
+		if f[1] == name && f[5] == field {
+			return num(f[6])
+		}
+	}
+	return math.NaN()
+}
+
+func TestLogrankReplay(t *testing.T) {
+	rows := censoredRows(t, "lr")
+	if len(rows) == 0 {
+		t.Fatal("no lr rows")
+	}
+	for _, f := range rows {
+		if f[5] != "score" {
+			continue
+		}
+		x, xd := parseData(t, f[3])
+		y, yd := parseData(t, f[4])
+		w := CensoredWeightLogrank
+		if strings.HasSuffix(f[2], "gehan") {
+			w = CensoredWeightGehan
+		}
+		run := func(a Alternative) LogrankResult[float64] {
+			r, err := LogrankTest(x, xd, y, yd, censoredOption(f[2]), w, a, make([]int, len(x)+len(y)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			return r
+		}
+		r := run(AlternativeTwoSided)
+		closeRel(t, f[1]+" score", r.Score, censoredField(rows, f[1], "score"), 1e-13)
+		closeRel(t, f[1]+" variance", r.Variance, censoredField(rows, f[1], "variance"), 1e-13)
+		closeRel(t, f[1]+" statistic", r.Statistic, censoredField(rows, f[1], "statistic"), 1e-13)
+		closeRel(t, f[1]+" p_two", r.PValue, censoredField(rows, f[1], "p_two"), 1e-12)
+		closeRel(t, f[1]+" p_less", run(AlternativeLess).PValue, censoredField(rows, f[1], "p_less"), 1e-12)
+		closeRel(t, f[1]+" p_greater", run(AlternativeGreater).PValue, censoredField(rows, f[1], "p_greater"), 1e-12)
+	}
+}
+
+func TestGeneralizedKendallReplay(t *testing.T) {
+	rows := censoredRows(t, "gk")
+	if len(rows) == 0 {
+		t.Fatal("no gk rows")
+	}
+	for _, f := range rows {
+		if f[5] != "score" {
+			continue
+		}
+		x, xd := parseData(t, f[3])
+		y, yd := parseData(t, f[4])
+		xc, yc, _ := strings.Cut(f[2], "|")
+		run := func(a Alternative) CensoredKendall[float64] {
+			r, err := GeneralizedKendall(x, xd, censoredOption(xc), y, yd, censoredOption(yc), a)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return r
+		}
+		r := run(AlternativeTwoSided)
+		closeRel(t, f[1]+" score", r.Score, censoredField(rows, f[1], "score"), 1e-13)
+		closeRel(t, f[1]+" variance", r.Variance, censoredField(rows, f[1], "variance"), 1e-13)
+		closeRel(t, f[1]+" tau", r.Tau, censoredField(rows, f[1], "tau"), 1e-13)
+		closeRel(t, f[1]+" statistic", r.Statistic, censoredField(rows, f[1], "statistic"), 1e-13)
+		closeRel(t, f[1]+" p_two", r.PValue, censoredField(rows, f[1], "p_two"), 1e-12)
+		closeRel(t, f[1]+" p_less", run(AlternativeLess).PValue, censoredField(rows, f[1], "p_less"), 1e-12)
+		closeRel(t, f[1]+" p_greater", run(AlternativeGreater).PValue, censoredField(rows, f[1], "p_greater"), 1e-12)
+	}
+}
+
+func TestTwoSampleCensoredErrors(t *testing.T) {
+	v, d, y := []float64{1, 2, 3}, []bool{true, false, true}, []float64{4, 5}
+	o := make([]int, 5)
+	check := func(err error, name string) {
+		t.Helper()
+		var e *InvalidInputError
+		if !errors.As(err, &e) || e.Name != name {
+			t.Errorf("want invalid %s, got %v", name, err)
+		}
+	}
+	_, err := LogrankTest(v, d[:1], y, []bool{true, true}, CensoringRight, CensoredWeightLogrank, AlternativeTwoSided, o)
+	check(err, "x_detected")
+	_, err = LogrankTest(v, d, y, []bool{true, true}, CensoringRight, CensoredWeightLogrank, AlternativeTwoSided, o[:4])
+	check(err, "order")
+	_, err = GeneralizedKendall(v, d, CensoringRight, y, []bool{true, true}, CensoringRight, AlternativeTwoSided)
+	check(err, "y")
+	_, err = GeneralizedKendall(v, []bool{false, false, false}, CensoringRight, v, d, CensoringRight, AlternativeTwoSided)
+	var nv *NoValueError
+	if !errors.As(err, &nv) {
+		t.Errorf("want no value, got %v", err)
+	}
+}
