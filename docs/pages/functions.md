@@ -475,7 +475,7 @@ Option choices:
 
 These types live in the module `streaming`. Each holds a few numbers, allocates nothing, and takes one value at a time.
 
-The C library and Python offer the same four types. In C each type is a plain struct that the caller owns, with `init`, `push`, `push_array`, `merge` (not for the exponential type) and one getter for each result, for example `rm_stats_running_moments_push` and `rm_stats_running_moments_mean`; each call returns a status code and fills an error detail. In Python the classes `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments` have the same method names as in Rust. The other languages do not have them yet.
+The C library and Python offer the same four types. In C each type is a plain struct that the caller owns, with `init`, `push`, `push_array`, `merge` (not for the exponential type) and one getter for each result, for example `rm_stats_running_moments_push` and `rm_stats_running_moments_mean`; each call returns a status code and fills an error detail. In Python the classes `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments` have the same method names as in Rust. The same types are in C#, Java, Perl, MATLAB and Octave, R, Fortran and COBOL, with the same method names (in Fortran and COBOL as derived types and records with subroutines named after the C exports; see their pages). The Excel add-in does not have them: a worksheet cell holds no state.
 
 ### RunningMoments
 

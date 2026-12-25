@@ -6,7 +6,7 @@ For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
 Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
 
-- Added to the C library and Python: the running statistics of `streaming` (state struct owned by the caller; `init`, `push`, `push_array`, `merge`, getters).
+- Added to the C library and to C#, Java, Python, Perl, MATLAB and Octave, R, Fortran and COBOL: the running statistics of `streaming` (state struct owned by the caller; `init`, `push`, `push_array`, `merge`, getters). Not in Excel: a cell holds no state.
 - Added to Rust: module `streaming` with `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments` (running mean, variance, skewness, kurtosis, covariance; merge of parts).
 - Added to Fortran and COBOL: the autocorrelation, histogram, kernel and regression functions, tests of both folders in the gate, and a user page for each language.
 - C release: archives for Windows on ARM64, and for x86-64-v3 and x86-64-v4 on Linux and Windows (built with `-fma` off and replayed against the baseline results).

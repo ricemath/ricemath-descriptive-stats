@@ -61,7 +61,9 @@ spread gives `NoValue`.
 
 Now available: the C library (`rm_stats_running_moments_*`, `rm_stats_running_weighted_*`,
 `rm_stats_running_covariance_*`, `rm_stats_exponential_moments_*`, each with an `_f32` twin; the
-state is a 64-byte struct of `uint64_t words[8]` owned by the caller) and Python (ctypes classes,
-`python/pyrmathstats/_streaming.py`). Tests: `capi/tests/streaming.rs`, `python/tests/test_streaming.py`.
-Not yet: C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL. The Excel XLL is left out on purpose:
-a worksheet cell holds no state.
+state is a 64-byte struct of `uint64_t words[8]` owned by the caller), Python (ctypes classes,
+`python/pyrmathstats/_streaming.py`), C#, Java, Perl, MATLAB and Octave, R, Fortran
+(`fortran/src/ricemath_stats_streaming.f90`) and COBOL (`cobol/copy/RMSTATS-STREAMING.cpy`).
+Tests: `capi/tests/streaming.rs`, `python/tests/test_streaming.py`, `fortran/test/test_streaming.f90`,
+`cobol/tests/streaming.cob` and the test of each other language folder. The Excel XLL is left out on
+purpose: a worksheet cell holds no state.

@@ -471,6 +471,23 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, generalized_
 
 The reason: the C library does not export these. They are Rust helpers or need a Rust type, so a program in this language cannot call them.
 
+## Running statistics for values that arrive one at a time
+
+The copybook `RMSTATS-STREAMING` gives the states of the four types as records of 64 bytes (`RM-MOMENTS`, `RM-WEIGHTED`, `RM-COVARIANCE`, `RM-EXPONENTIAL`, and the `-F32` records for the `_f32` functions). The program owns them. There is no handle and no allocation.
+
+Call `rm_stats_running_moments_init` with the record BY REFERENCE. Then call `rm_stats_running_moments_push` with the record BY REFERENCE and the value BY VALUE (COMP-2), or `rm_stats_running_moments_push_array` with the table BY REFERENCE and the count BY VALUE. `rm_stats_running_moments_merge` joins two records (the exponential type has no merge; its `init` takes `alpha` BY VALUE). Each result has a getter, for example `rm_stats_running_moments_mean`, that fills a COMP-2 and returns the status in `RC`. Results are in the unit of the data. A value that is not finite, an empty state or an `alpha` out of range gives a nonzero status, and the program goes on.
+
+```cobol
+CALL STATIC "rm_stats_running_moments_init" USING
+    BY REFERENCE RM-MOMENTS RM-ERROR-DETAIL RETURNING RC
+CALL STATIC "rm_stats_running_moments_push" USING
+    BY REFERENCE RM-MOMENTS BY VALUE X BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+CALL STATIC "rm_stats_running_moments_mean" USING
+    BY REFERENCE RM-MOMENTS RES BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+```
+
+The test `cobol/tests/streaming.cob` replays `tests/data/streaming.tsv` and tests invalid input.
+
 ## Release notes
 
 The series, histogram, kernel and regression functions are in this release.
