@@ -92,6 +92,8 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
     log-rank and Gehan test, generalized Kendall) were taken out of the later list; see
     `docs/expansion/censored-data-rs.md`.
     Exact numbers of those files are fractions and the gate checks it; see `docs/expansion/exact-numbers-rs.md`.
+    Chi-square and G tests, association measures and the McNemar test (Rust, module `categorical`) were taken out
+    of the later list; see `docs/expansion/categorical-tests-rs.md`.
 
 ## Design points
 
