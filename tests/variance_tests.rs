@@ -44,6 +44,10 @@ fn close(got: f64, want: &str, tol: f64) {
     );
 }
 
+fn cnt(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
+}
+
 fn centre(name: &str) -> Centre<f64> {
     match name {
         "mean" => Centre::Mean,
@@ -99,8 +103,8 @@ fn bartlett_matches_the_oracle() {
             .groups
             .iter()
             .map(|g| {
-                let m = g.iter().sum::<f64>() / g.len() as f64;
-                g.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (g.len() - 1) as f64
+                let m = g.iter().sum::<f64>() / cnt(g.len());
+                g.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / cnt(g.len() - 1)
             })
             .collect();
         let s = bartlett_from_summary(&n, &v).unwrap();
@@ -134,7 +138,7 @@ fn f32_forms_work() {
 
 #[test]
 fn invalid_inputs_give_errors() {
-    let (a, b) = ([1.0_f64, 2.0, 3.0], [4.0, 6.0, 9.0]);
+    let a = [1.0_f64, 2.0, 3.0];
     let mut work = [0.0; 6];
     let one: [&[f64]; 1] = [&a];
     assert!(matches!(
@@ -164,6 +168,12 @@ fn invalid_inputs_give_errors() {
         f_test_variances(&short, &a),
         Err(Error::InvalidInput { .. })
     ));
+}
+
+#[test]
+fn short_work_bad_trim_and_zero_variance_give_errors() {
+    let (a, b) = ([1.0_f64, 2.0, 3.0], [4.0, 6.0, 9.0]);
+    let mut work = [0.0; 6];
     // A work slice that is too short, and a bad trim fraction.
     assert_eq!(
         levene(&[&a, &b], Centre::Mean, &mut work[..5]),
@@ -187,6 +197,10 @@ fn invalid_inputs_give_errors() {
         levene(&[&flat, &flat], Centre::Mean, &mut work),
         Err(Error::NoValue { .. })
     ));
+}
+
+#[test]
+fn summary_form_invalid_inputs_give_errors() {
     // Summary form.
     assert!(matches!(
         bartlett_from_summary(&[5], &[1.0]),

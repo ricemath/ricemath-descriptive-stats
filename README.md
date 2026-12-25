@@ -276,6 +276,11 @@ Two more groups have sections below:
 - Methods of the `Float` trait: [`from_f64`](#from_f64), [`to_f64`](#to_f64), [`abs`](#abs), [`min`](#min), [`max`](#max), [`floor`](#floor), [`mul_add`](#mul_add), [`sqrt`](#sqrt), [`exp`](#exp), [`ln`](#ln), [`ln_gamma`](#ln_gamma), [`erfc`](#erfc), [`total_cmp`](#total_cmp), [`is_nan`](#is_nan), [`is_finite`](#is_finite).
 
 #### Order and ranks
+- [`f_test_variances`](#f_test_variances): returns F statistic, degrees of freedom and three p-values (unit-free); inputs two samples x, y (each in its own U). Tests equal variances; sensitive to data that are not bell-shaped.
+- [`levene`](#levene): returns W, degrees of freedom and p (unit-free); inputs groups (U), centre, work. Tests equal variances with a mean, median or trimmed-mean centre.
+- [`brown_forsythe`](#brown_forsythe): returns W, degrees of freedom and p (unit-free); inputs groups (U), work. The Levene test with the median.
+- [`bartlett`](#bartlett): returns T, degrees of freedom and p (unit-free); inputs groups (U). Tests equal variances; sensitive to data that are not bell-shaped.
+- [`bartlett_from_summary`](#bartlett_from_summary): returns T, degrees of freedom and p (unit-free); inputs sizes n and variances (U squared). Bartlett's test from summaries.
 
 ### `sort_values`
 
@@ -2428,7 +2433,7 @@ pub fn f_test_variances<T: Float>(x: &[T], y: &[T]) -> Result<FTestResult<T>, Er
 
 **Result:** `FTestResult` with `statistic` F = s1^2/s2^2 (no unit), `df1`, `df2`, `p_less` (lower tail), `p_greater` (upper tail) and `p_two_sided = min(1, 2 min(p_less, p_greater))`. The test is a definition, not read from a source.
 
-**It fails when:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0.
+**Errors:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0.
 
 **Method:** Divide the two sample variances and read both tails of the F distribution with `n1 - 1` and `n2 - 1` degrees of freedom.
 
@@ -2457,7 +2462,7 @@ pub fn levene<T: Float>(groups: &[&[T]], centre: Centre<T>, work: &mut [T]) -> R
 
 **Result:** `LeveneResult` with `statistic` W, `df1 = k - 1`, `df2 = N - k` and `p`, the upper tail of F. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.10.
 
-**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal.
+**Errors:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal.
 
 **Method:** Replace each value by its distance from the centre of its group, then run a one-way analysis of variance on these distances and read the upper tail of F.
 
@@ -2487,7 +2492,7 @@ pub fn brown_forsythe<T: Float>(groups: &[&[T]], work: &mut [T]) -> Result<Leven
 
 **Result:** The same `LeveneResult` as `levene` with the median centre. No unit.
 
-**It fails when:** the inputs of `levene` are invalid.
+**Errors:** the inputs of `levene` are invalid.
 
 **Method:** Run `levene` with the median as the centre.
 
@@ -2516,7 +2521,7 @@ pub fn bartlett<T: Float>(groups: &[&[T]]) -> Result<BartlettResult<T>, Error>
 
 **Result:** `BartlettResult` with `statistic` T, `df = k - 1` and `p`, the upper tail of chi-square. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.7.
 
-**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance.
+**Errors:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance.
 
 **Method:** Compare the pooled log variance with the log variances of the groups, divide by the correction term, and read the upper tail of chi-square with `k - 1` degrees of freedom.
 
@@ -2545,7 +2550,7 @@ pub fn bartlett_from_summary<T: Float>(n: &[usize], variance: &[T]) -> Result<Ba
 
 **Result:** The same `BartlettResult` as `bartlett`. No unit.
 
-**It fails when:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0.
+**Errors:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0.
 
 **Method:** The same as `bartlett`, from the sizes and variances.
 
