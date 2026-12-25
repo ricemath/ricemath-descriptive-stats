@@ -135,7 +135,8 @@ fn oracle_rows_replay_through_the_c_exports() {
     for f in lines() {
         let (code, o) = replay(&f);
         assert_eq!(code, 0, "{f:?}");
-        forms[usize::from(f[0] != "ratio_of_means") + usize::from(f[0] == "ratio_of_means_paired")] += 1;
+        forms[usize::from(f[0] != "ratio_of_means")
+            + usize::from(f[0] == "ratio_of_means_paired")] += 1;
         let want_ratio: f64 = f[6].parse().unwrap();
         near(o.ratio, want_ratio, want_ratio.abs(), 1e-12, "ratio");
         let (a, b) = match f[5].as_str() {
@@ -162,7 +163,10 @@ fn oracle_rows_replay_through_the_c_exports() {
         near(a, wa, scale, 1e-9, "first limit");
         near(b, wb, scale, 1e-9, "second limit");
     }
-    assert!(forms.iter().all(|&n| n > 0), "every form is replayed: {forms:?}");
+    assert!(
+        forms.iter().all(|&n| n > 0),
+        "every form is replayed: {forms:?}"
+    );
     assert!(absent > 0, "a case without limits is replayed");
 }
 
@@ -180,7 +184,12 @@ fn raw_and_summary_forms_give_the_same_limits() {
         let (_, a) = replay(&w[0]);
         let (_, b) = replay(&w[1]);
         assert_eq!(a.kind, b.kind, "{:?}", w[0]);
-        for (p, q) in [(a.lower, b.lower), (a.upper, b.upper), (a.up_to, b.up_to), (a.from, b.from)] {
+        for (p, q) in [
+            (a.lower, b.lower),
+            (a.upper, b.upper),
+            (a.up_to, b.up_to),
+            (a.from, b.from),
+        ] {
             assert_eq!(p.is_nan(), q.is_nan());
             if !p.is_nan() {
                 near(p, q, 1.0 + p.abs().max(q.abs()), 1e-7, "limit");
@@ -228,7 +237,15 @@ fn null_pointer_and_unequal_lengths_are_refused() {
     assert_eq!(code & 0xff, c::RM_STATS_NULL_POINTER);
     // SAFETY: the buffers are valid for the stated lengths.
     let code = unsafe {
-        c::rm_stats_ratio_of_means_paired(x.as_ptr(), 3, x.as_ptr(), 2, 0.95, &raw mut out, null_mut())
+        c::rm_stats_ratio_of_means_paired(
+            x.as_ptr(),
+            3,
+            x.as_ptr(),
+            2,
+            0.95,
+            &raw mut out,
+            null_mut(),
+        )
     };
     assert_eq!(code & 0xff, c::RM_STATS_INVALID_INPUT);
 }
