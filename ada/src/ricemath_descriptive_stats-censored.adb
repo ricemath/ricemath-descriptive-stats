@@ -140,7 +140,7 @@ is
       Out_Variance : in out Vector) return Step_Result
    is
       E     : Error := Single_Check (Values, Detected);
-      Left  : constant Boolean := Kind = Left;
+      Is_Left : constant Boolean := Kind = Left;
       R     : Natural := 0;
       S     : Real := 1.0;
       G     : Real := 0.0;
@@ -151,7 +151,7 @@ is
       end Count;
       procedure Fill (St : Step) is
       begin
-         if Left then
+         if Is_Left then
             declare
                J : constant Natural := R - 1 - K;
             begin
@@ -162,7 +162,7 @@ is
          end if;
          S := S * (1.0 - Cnt (St.D1) / Cnt (St.N1));
          G := G + Greenwood (St.N1, St.D1);
-         if not Left then
+         if not Is_Left then
             Out_Values (Out_Values'First + K) := St.Y;
             Out_Cdf (Out_Cdf'First + K) := 1.0 - S;
             Out_Variance (Out_Variance'First + K) := S * S * G;
@@ -180,7 +180,7 @@ is
          P : constant Pool := Make (Values, Detected, [1 .. 0 => 0.0], [1 .. 0 => False]);
       begin
          Sort_Pool (P, Order);
-         Walk (P, Order, Left, Count'Access);
+         Walk (P, Order, Is_Left, Count'Access);
          if R = 0 then
             return (Fault => No_Value_Error ("no value is detected"), others => <>);
          elsif Out_Values'Length < R then
@@ -190,12 +190,12 @@ is
          elsif Out_Variance'Length < R then
             return (Fault => Invalid ("out_variance", "is too short"), others => <>);
          end if;
-         Walk (P, Order, Left, Fill'Access);
+         Walk (P, Order, Is_Left, Fill'Access);
          return
            (Fault                => (Kind => Ok),
             Steps                => R,
-            Below_First          => (if Left then S else 0.0),
-            Below_First_Variance => (if Left then S * S * G else 0.0));
+            Below_First          => (if Is_Left then S else 0.0),
+            Below_First_Variance => (if Is_Left then S * S * G else 0.0));
       end;
    end Kaplan_Meier;
 
@@ -285,14 +285,14 @@ is
       Part    : Real := 0.0;
       Pending : Boolean := False;
       PY, PS, PH : Real := 0.0;
-      procedure Emit (Sv, Delta, H : Real) is
+      procedure Emit (Sv, Width, H : Real) is
          A : constant Real := Total - Part;
       begin
          if Pass_Two then
             Add (Acc, A * A * H);
-            Part := Part + Sv * Delta;
+            Part := Part + Sv * Width;
          else
-            Add (Acc, Sv * Delta);
+            Add (Acc, Sv * Width);
          end if;
       end Emit;
       procedure Visit (St : Step) is
@@ -347,14 +347,14 @@ is
       begin
          Sort_Pool (P, Order);
          for V of Values loop
-            Top := Ops.Max (Top, (if Left then -V else V));
+            Top := Ops.Max (Top, (if Is_Left then -V else V));
          end loop;
-         Terms (P, Order, Left, Top, False, 0.0, Tot, First, Last_S, Found);
+         Terms (P, Order, Is_Left, Top, False, 0.0, Tot, First, Last_S, Found);
          if not Found then
             return (Fault => No_Value_Error ("no value is detected"), others => <>);
          end if;
          T := Value (Tot);
-         Terms (P, Order, Left, Top, True, T, Var, Ignored_First, Ignored_S, Ignored_Found);
+         Terms (P, Order, Is_Left, Top, True, T, Var, Ignored_First, Ignored_S, Ignored_Found);
          Mean := First + T;
          R1 := Support.Finite_Value (Mean);
          if R1.Fault.Kind /= Ok then
@@ -366,7 +366,7 @@ is
          end if;
          return
            (Fault      => (Kind => Ok),
-            Mean       => (if Left then -Mean else Mean),
+            Mean       => (if Is_Left then -Mean else Mean),
             Variance   => R2.Value,
             Restricted => Last_S > 0.0);
       end;
