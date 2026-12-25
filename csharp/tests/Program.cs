@@ -92,6 +92,33 @@ internal static class Program
         Samples["empty"] = [];
     }
 
+    private static readonly string[] StreamingClasses = ["running_moments", "running_weighted", "running_covariance", "exponential_moments"];
+
+    private static bool? StreamingMethod(string name)
+    {
+        foreach (string prefix in StreamingClasses)
+        {
+            if (!name.StartsWith(prefix + "_", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            bool single = name.EndsWith("_f32", StringComparison.Ordinal);
+            string member = name[(prefix.Length + 1)..^(single ? 4 : 0)];
+            string cls = string.Concat(prefix.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..])) + (single ? "F32" : string.Empty);
+            Type? type = typeof(Stats).Assembly.GetType("RiceMath.DescriptiveStats." + cls);
+            if (type == null)
+            {
+                return false;
+            }
+
+            string method = string.Concat(member.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+            return member == "init" ? type.GetConstructors().Length > 0 : type.GetMethod(method) != null;
+        }
+
+        return null;
+    }
+
     private static void Coverage()
     {
         string text = File.ReadAllText(Header);
@@ -117,11 +144,19 @@ internal static class Program
             ["error_kind_name"] = "ErrorKindName",
             ["fit_work_len"] = "FitWorkLen",
             ["theil_sen_work_len"] = "TheilSenWorkLen",
+            ["ks_one_sample_work_len"] = "KsOneSampleWorkLen",
         };
         var methods = typeof(Stats).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToHashSet();
         foreach (string name in declared)
         {
             string? method = helpers.GetValueOrDefault(name);
+            if (StreamingMethod(name) is { } streaming)
+            {
+                Require(streaming, "no streaming method for " + name);
+                Require(readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
+                continue;
+            }
+
             if (method == null)
             {
                 int at = Array.IndexOf(Replay.Names, name);
@@ -132,8 +167,8 @@ internal static class Program
             Require(exceptions.Contains(name) || readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
         }
 
-        Require(declared.Count == 179, "declaration count " + declared.Count);
-        Require(Replay.Names.Length == 152, "replay entries " + Replay.Names.Length);
+        Require(declared.Count == 292, "declaration count " + declared.Count);
+        Require(Replay.Names.Length == 158, "replay entries " + Replay.Names.Length);
         Console.WriteLine($"Header coverage: {declared.Count} functions");
     }
 
@@ -254,6 +289,7 @@ internal static class Program
             ReplayFile(true);
             Hypothesis.Run();
             DataReplay.Run();
+            SampleReplay.Run();
             Errors();
             Threads();
         }

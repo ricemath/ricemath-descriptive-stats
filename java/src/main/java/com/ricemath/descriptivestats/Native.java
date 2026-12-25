@@ -128,6 +128,7 @@ final class Native {
             if (values instanceof double[] v) { heap = MemorySegment.ofArray(v); }
             else if (values instanceof float[] v) { heap = MemorySegment.ofArray(v); }
             else if (values instanceof long[] v) { heap = MemorySegment.ofArray(v); }
+            else if (values instanceof byte[] v) { heap = MemorySegment.ofArray(v); }
             else { throw new IllegalArgumentException("Unsupported array"); }
             MemorySegment nativeBuffer = arena.allocate(Math.max(8, heap.byteSize()), 8);
             MemorySegment.copy(heap, 0, nativeBuffer, 0, heap.byteSize());
@@ -137,7 +138,7 @@ final class Native {
             return nativeBuffer;
         }
 
-        MemorySegment indices(long[] values, int count) {
+        MemorySegment indices(long[] values, boolean mutable) {
             MemorySegment result = arena.allocate(Math.max(1, values.length) * SIZE.byteSize(), SIZE.byteAlignment());
             for (int i = 0; i < values.length; i++) {
                 if (SIZE.byteSize() == 8) { result.setAtIndex(L, i, values[i]); }
@@ -149,6 +150,14 @@ final class Native {
                         : Integer.toUnsignedLong(result.getAtIndex(I, i));
                 }
             });
+            if (mutable) {
+                copies.add(() -> {
+                    for (int i = 0; i < values.length; i++) {
+                        values[i] = SIZE.byteSize() == 8 ? result.getAtIndex(L, i)
+                            : Integer.toUnsignedLong(result.getAtIndex(I, i));
+                    }
+                });
+            }
             return result;
         }
 

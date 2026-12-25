@@ -23,6 +23,11 @@ typedef struct {
 #define BAND RmStatsBand
 #define FSUM RmStatsFitSummary
 #define TSEN RmStatsTheilSen
+#define KMS RmStatsKaplanMeier
+#define KMM RmStatsKaplanMeierMean
+#define LRK RmStatsLogrank
+#define GKT RmStatsCensoredKendall
+#define ADK RmStatsAdK
 #define DISPATCH dispatch_f64
 #define TTR RmStatsTTestResult
 #define ANV RmStatsAnovaResult
@@ -46,6 +51,11 @@ typedef struct {
 #undef FTR
 #undef LVR
 #undef BTR
+#undef KMS
+#undef KMM
+#undef LRK
+#undef GKT
+#undef ADK
 #undef DISPATCH
 
 #define T float
@@ -57,6 +67,11 @@ typedef struct {
 #define BAND RmStatsBandF32
 #define FSUM RmStatsFitSummaryF32
 #define TSEN RmStatsTheilSenF32
+#define KMS RmStatsKaplanMeierF32
+#define KMM RmStatsKaplanMeierMeanF32
+#define LRK RmStatsLogrankF32
+#define GKT RmStatsCensoredKendallF32
+#define ADK RmStatsAdKF32
 #define DISPATCH dispatch_f32
 #define TTR RmStatsTTestResultF32
 #define ANV RmStatsAnovaResultF32
@@ -108,7 +123,10 @@ static SEXP rm_kind_name_call(SEXP code) {
     return Rf_mkString(rm_stats_error_kind_name(Rf_asInteger(code)));
 }
 
+SEXP rm_stream(SEXP name, SEXP state, SEXP other, SEXP a, SEXP b);
+
 static const R_CallMethodDef methods[] = {
+    {"rm_stream", (DL_FUNC)&rm_stream, 5},
     {"rm_call", (DL_FUNC)&rm_call, 11},
     {"rm_version_call", (DL_FUNC)&rm_version_call, 0},
     {"rm_kind_call", (DL_FUNC)&rm_kind_call, 1},

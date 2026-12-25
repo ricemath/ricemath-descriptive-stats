@@ -192,6 +192,9 @@ def test_fixture_rows_replay_pyo3() -> None:
     assert not differences, "\n".join(differences[:10]) + f"\n{len(differences)} differences"
 
 
+STREAMING = {"RunningMoments", "RunningWeighted", "RunningCovariance", "ExponentialMoments"}
+
+
 def test_every_function_covered() -> None:
     """Given Rust output, when counted, then END agrees and every function has an entry."""
     rows, count = read_rows()
@@ -209,6 +212,7 @@ def test_every_function_covered() -> None:
     assert set(stats.__all__) - covered == (
         set(_analysis.ANALYSIS) | set(_hypothesis.HYPOTHESIS) | set(_counts.COUNTS)
     )
+    assert set(stats.__all__) - covered == set(_analysis.ANALYSIS) | set(_counts.COUNTS) | STREAMING
     assert covered <= set(stats.__all__)
 
 

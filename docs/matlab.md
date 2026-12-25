@@ -2353,6 +2353,577 @@ Output:
 
 **Method:** Computed by the ricemath C library function `rm_stats_theil_sen`; the MATLAB name is `theil_sen`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
 
+## Sample tests and data with upper limits
+
+The functions below test samples against one law and estimate a distribution from data with upper limits. Vector inputs come first, then the options. A flag vector holds 1 for a measured value and 0 for a limit. Results with several values are structs. `kaplan_meier` returns vectors padded with zeros after the first `steps` entries.
+
+### kolmogorov_sf
+
+**In plain words:** Find the tail probability of the Kolmogorov limit law. Use the plain form first; add `single` data to compute in single precision.
+
+**Call:** `ricemath.stats.kolmogorov_sf(x)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real scalar | none | Scaled statistic | 0 or more, finite. |
+
+**Result:** A real value in [0, 1]. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+printf('%.6g\n', ricemath.stats.kolmogorov_sf(1));
+```
+
+```text
+0.27
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_kolmogorov_sf`; the MATLAB name is `kolmogorov_sf`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### kuiper_sf
+
+**In plain words:** Find the tail probability of the Kuiper limit law. Use the plain form first; add `single` data to compute in single precision.
+
+**Call:** `ricemath.stats.kuiper_sf(x)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real scalar | none | Scaled statistic | 0 or more, finite. |
+
+**Result:** A real value in [0, 1]. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+printf('%.6g\n', ricemath.stats.kuiper_sf(1));
+```
+
+```text
+0.822077
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_kuiper_sf`; the MATLAB name is `kuiper_sf`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### kolmogorov_exact_sf
+
+**In plain words:** Find the exact tail probability of the Kolmogorov statistic `d` for `n` values. Use the plain form first; add `single` data to compute in single precision.
+
+**Call:** `ricemath.stats.kolmogorov_exact_sf(n, d)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | integer scalar | count | Number of values | 1 or more. |
+| `d` | real scalar | none | Kolmogorov statistic | 0 to 1. |
+
+**Result:** A real value in [0, 1]. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+printf('%.6g\n', ricemath.stats.kolmogorov_exact_sf(10, 0.3));
+```
+
+```text
+0.270536
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_kolmogorov_exact_sf`; the MATLAB name is `kolmogorov_exact_sf`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### anderson_darling_sf
+
+**In plain words:** Find the tail probability of the Anderson-Darling limit law. Use the plain form first; add `single` data to compute in single precision.
+
+**Call:** `ricemath.stats.anderson_darling_sf(x, copies)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real scalar | none | Statistic | 0 or more. |
+| `copies` | integer scalar | count | Number of copies of the law (the sample count less one) | 1 or more. |
+
+**Result:** A real value in [0, 1]. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+printf('%.6g\n', ricemath.stats.anderson_darling_sf(1.5, 1));
+```
+
+```text
+0.176475
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_anderson_darling_sf`; the MATLAB name is `anderson_darling_sf`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### anderson_darling_sf_at
+
+**In plain words:** Find the Anderson-Darling tail probability on a chosen contour position `c`. Use the plain form first; add `single` data to compute in single precision.
+
+**Call:** `ricemath.stats.anderson_darling_sf_at(x, copies, c)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real scalar | none | Statistic | 0 or more. |
+| `copies` | integer scalar | count | Number of copies of the law | 1 or more. |
+| `c` | real scalar | none | Contour position | Above 0. |
+
+**Result:** A real value in [0, 1]. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+printf('%.6g\n', ricemath.stats.anderson_darling_sf_at(1.5, 1, 0.5));
+```
+
+```text
+0.176475
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_anderson_darling_sf_at`; the MATLAB name is `anderson_darling_sf_at`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### ks_one_sample
+
+**In plain words:** Test CDF values of one sample against the uniform law (Kolmogorov-Smirnov). Use the plain form first; add `single` data to compute in single precision.
+
+**Call:** `ricemath.stats.ks_one_sample(cdf_values, method)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cdf_values` | real numeric vector | none | CDF value of each observation | Each in [0, 1]; copied, so the input keeps its order. |
+| `method` | integer scalar | code | 0 exact, 1 asymptotic | 0 or 1. |
+
+**Result:** A struct with `statistic` and `p_value`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.ks_one_sample([0.1 0.4 0.8 0.95], 0);
+printf('%.6g %.6g\n', r.statistic, r.p_value);
+```
+
+```text
+0.3 0.7708
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_ks_one_sample`; the MATLAB name is `ks_one_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### kuiper_one_sample
+
+**In plain words:** Test CDF values of one sample with the Kuiper test. Use the plain form first; add `single` data to compute in single precision.
+
+**Call:** `ricemath.stats.kuiper_one_sample(cdf_values)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cdf_values` | real numeric vector | none | CDF value of each observation | Each in [0, 1]; copied. |
+
+**Result:** A struct with `statistic` and `p_value`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.kuiper_one_sample([0.1 0.4 0.8 0.95]);
+printf('%.6g %.6g\n', r.statistic, r.p_value);
+```
+
+```text
+0.45 0.923301
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_kuiper_one_sample`; the MATLAB name is `kuiper_one_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### anderson_darling_one_sample
+
+**In plain words:** Test CDF values of one sample with the Anderson-Darling test. Use the plain form first; add `single` data to compute in single precision.
+
+**Call:** `ricemath.stats.anderson_darling_one_sample(cdf_values)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cdf_values` | real numeric vector | none | CDF value of each observation | Each strictly between 0 and 1; copied. |
+
+**Result:** A struct with `statistic` and `p_value`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.anderson_darling_one_sample([0.1 0.4 0.8 0.95]);
+printf('%.6g %.6g\n', r.statistic, r.p_value);
+```
+
+```text
+0.410481 0.838273
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_anderson_darling_one_sample`; the MATLAB name is `anderson_darling_one_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### ks_two_sample
+
+**In plain words:** Test whether two samples come from one law (Kolmogorov-Smirnov). Use the plain form first; add `single` data to compute in single precision.
+
+**Call:** `ricemath.stats.ks_two_sample(x, y, method)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | unit of x | First sample | Finite; not empty. |
+| `y` | real numeric vector | unit of x | Second sample | Finite; not empty. |
+| `method` | integer scalar | code | 0 exact, 1 asymptotic | 0 or 1. |
+
+**Result:** A struct with `statistic` and `p_value`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.ks_two_sample([1 2 3 4], [2.5 3.5 5 6 7], 0);
+printf('%.6g %.6g\n', r.statistic, r.p_value);
+```
+
+```text
+0.6 0.285714
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_ks_two_sample`; the MATLAB name is `ks_two_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### kuiper_two_sample
+
+**In plain words:** Test whether two samples come from one law (Kuiper). Use the plain form first; add `single` data to compute in single precision.
+
+**Call:** `ricemath.stats.kuiper_two_sample(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | unit of x | First sample | Finite; not empty. |
+| `y` | real numeric vector | unit of x | Second sample | Finite; not empty. |
+
+**Result:** A struct with `statistic` and `p_value`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.kuiper_two_sample([1 2 3 4], [2.5 3.5 5 6 7]);
+printf('%.6g %.6g\n', r.statistic, r.p_value);
+```
+
+```text
+0.6 0.927588
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_kuiper_two_sample`; the MATLAB name is `kuiper_two_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### anderson_darling_k_sample
+
+**In plain words:** Test whether k samples come from one law (Anderson-Darling); the samples are pooled in `data`. Use the plain form first; add `single` data to compute in single precision.
+
+**Call:** `ricemath.stats.anderson_darling_k_sample(data, sizes)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | All samples one after the other | Finite; no ties across all values is not required. |
+| `sizes` | integer vector | count | Length of each sample | Two or more sizes that add up to the length of `data`. |
+
+**Result:** A struct with `statistic`, `mean`, `variance` and `p_value`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.anderson_darling_k_sample([1 2 3.5 4 5 0.2 6], [3 4]);
+printf('%.6g %.6g %.6g %.6g\n', r.statistic, r.mean, r.variance, r.p_value);
+```
+
+```text
+1.29444 1 0.347508 0.207826
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_anderson_darling_k_sample`; the MATLAB name is `anderson_darling_k_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### kaplan_meier
+
+**In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
+
+**Call:** `ricemath.stats.kaplan_meier(values, detected, censoring)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | real numeric vector | unit of data | Measured values and limits | Finite; not empty. |
+| `detected` | vector of 0 and 1 | flag | 1 for a measured value, 0 for a limit | Same length as `values`; another value is an invalid input. |
+| `censoring` | integer scalar | code | 0 right-hand limits, 1 left-hand limits | 0 or 1. |
+
+**Result:** A struct with the vectors `values`, `cdf` and `variance` (padded with zeros after the first `steps` entries), `steps`, `below_first` and `below_first_variance`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.kaplan_meier([1 2 3 4], [1 0 1 1], 0);
+printf('%d %.6g %.6g\n', r.steps, r.cdf(1), r.below_first);
+```
+
+```text
+3 0.25 0
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier`; the MATLAB name is `kaplan_meier`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### kaplan_meier_at
+
+**In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
+
+**Call:** `ricemath.stats.kaplan_meier_at(steps_values, steps_cdf, t, below_first)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `steps_values` | real numeric vector | unit of data | Step positions | Increasing; same length as `steps_cdf`. |
+| `steps_cdf` | real numeric vector | none | Estimate at each step | Same length as `steps_values`. |
+| `t` | real scalar | unit of data | Point | Finite. |
+| `below_first` | real scalar | none | Estimate below the first step | 0 to 1. |
+
+**Result:** A real value in [0, 1]. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+printf('%.6g\n', ricemath.stats.kaplan_meier_at([1 2], [0.2 0.5], 1.5, 0));
+```
+
+```text
+0.2
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier_at`; the MATLAB name is `kaplan_meier_at`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### kaplan_meier_quantile
+
+**In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
+
+**Call:** `ricemath.stats.kaplan_meier_quantile(steps_values, steps_cdf, p, below_first)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `steps_values` | real numeric vector | unit of data | Step positions | Increasing; same length as `steps_cdf`. |
+| `steps_cdf` | real numeric vector | none | Estimate at each step | Same length as `steps_values`. |
+| `p` | real scalar | none | Probability | 0 to 1. |
+| `below_first` | real scalar | none | Estimate below the first step | 0 to 1. |
+
+**Result:** A real value in the unit of the data. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+printf('%.6g\n', ricemath.stats.kaplan_meier_quantile([1 2], [0.2 0.5], 0.3, 0));
+```
+
+```text
+2
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier_quantile`; the MATLAB name is `kaplan_meier_quantile`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### kaplan_meier_mean
+
+**In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
+
+**Call:** `ricemath.stats.kaplan_meier_mean(values, detected, censoring)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | real numeric vector | unit of data | Measured values and limits | Finite; not empty. |
+| `detected` | vector of 0 and 1 | flag | 1 for a measured value, 0 for a limit | Same length as `values`. |
+| `censoring` | integer scalar | code | 0 right-hand limits, 1 left-hand limits | 0 or 1. |
+
+**Result:** A struct with `mean`, `variance` and `restricted` (1 when the mean is restricted to the largest value). A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.kaplan_meier_mean([1 2 3 4], [1 0 1 1], 0);
+printf('%.6g %.6g %d\n', r.mean, r.variance, r.restricted);
+```
+
+```text
+2.875 0.363281 0
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier_mean`; the MATLAB name is `kaplan_meier_mean`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### kaplan_meier_interval
+
+**In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
+
+**Call:** `ricemath.stats.kaplan_meier_interval(cdf, variance, censoring, level)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cdf` | real scalar | none | Estimate | 0 to 1. |
+| `variance` | real scalar | none | Variance of the estimate | 0 or more. |
+| `censoring` | integer scalar | code | 0 right-hand limits, 1 left-hand limits | 0 or 1. |
+| `level` | real scalar | none | Confidence level | Above 0 and below 1. |
+
+**Result:** A struct with `lower` and `upper`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.kaplan_meier_interval(0.4, 0.02, 0, 0.95);
+printf('%.6g %.6g\n', r.lower, r.upper);
+```
+
+```text
+0.186804 0.716888
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier_interval`; the MATLAB name is `kaplan_meier_interval`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### logrank_test
+
+**In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
+
+**Call:** `ricemath.stats.logrank_test(x, x_detected, y, y_detected, censoring, weight, alternative)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | unit of data | First sample | Finite; not empty. |
+| `x_detected` | vector of 0 and 1 | flag | 1 for a measured value, 0 for a limit | Same length as `x`. |
+| `y` | real numeric vector | unit of data | Second sample | Finite; not empty. |
+| `y_detected` | vector of 0 and 1 | flag | 1 for a measured value, 0 for a limit | Same length as `y`. |
+| `censoring` | integer scalar | code | 0 right-hand limits, 1 left-hand limits | 0 or 1. |
+| `weight` | integer scalar | code | 0 log-rank, 1 Gehan | 0 or 1. |
+| `alternative` | integer scalar | code | Side of the test | A valid code of the C library. |
+
+**Result:** A struct with `score`, `variance`, `statistic` and `p_value`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.logrank_test([1 3 5 8], [1 1 0 1], [2 4 6 9], [1 0 1 1], 0, 0, 0);
+printf('%.6g %.6g\n', r.statistic, r.p_value);
+```
+
+```text
+-0.66903 0.503476
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_logrank_test`; the MATLAB name is `logrank_test`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### generalized_kendall
+
+**In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
+
+**Call:** `ricemath.stats.generalized_kendall(x, x_detected, y, y_detected, x_censoring, y_censoring, alternative)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | unit of x | First sample | Finite; not empty. |
+| `x_detected` | vector of 0 and 1 | flag | 1 for a measured value, 0 for a limit | Same length as `x`. |
+| `y` | real numeric vector | unit of y | Second sample | Same length as `x`. |
+| `y_detected` | vector of 0 and 1 | flag | 1 for a measured value, 0 for a limit | Same length as `y`. |
+| `x_censoring` | integer scalar | code | 0 right-hand limits, 1 left-hand limits | 0 or 1. |
+| `y_censoring` | integer scalar | code | 0 right-hand limits, 1 left-hand limits | 0 or 1. |
+| `alternative` | integer scalar | code | Side of the test | A valid code of the C library. |
+
+**Result:** A struct with `tau`, `score`, `variance`, `statistic` and `p_value`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is outside the limits above, or a flag is not 0 or 1 (the error names the input). `ricemath:stats:no_value`: the result is not defined, for example no value was measured. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.generalized_kendall([1 2 3 4 5], [1 1 0 1 1], [2 1 4 3 6], [1 1 1 0 1], 0, 0, 0);
+printf('%.6g %.6g\n', r.tau, r.p_value);
+```
+
+```text
+0.625 0.145515
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_generalized_kendall`; the MATLAB name is `generalized_kendall`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
 ## Errors
 
 `out = ricemath.stats.quantile(data, p, kind)` throws on a C failure. `[out, err] = ricemath.stats.quantile(data, p, kind)` returns

@@ -61,6 +61,7 @@ def test_every_function_has_a_complete_section() -> None:
     public = [n for n in pyrmathstats.__all__ if callable(getattr(pyrmathstats, n))]
     functions = sorted(n for n in public if not n.endswith("_f32") and n[0].islower())
     assert len(functions) == 87
+    assert len(functions) == 90
     for name in functions:
         match = re.search(rf"^### `{name}`\n(.*?)(?=^#{{1,3}} )", README, re.DOTALL | re.MULTILINE)
         assert match, name

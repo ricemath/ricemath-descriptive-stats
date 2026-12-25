@@ -62,3 +62,21 @@ else:
     globals().update(
         _tests.HYPOTHESIS, **_tests.RECORDS, __all__=[*globals()["__all__"], *_tests.HYPOTHESIS]
     )
+_STREAMING = ("ExponentialMoments", "RunningCovariance", "RunningMoments", "RunningWeighted")
+try:
+    from ._streaming import (
+        ExponentialMoments as ExponentialMoments,
+    )
+    from ._streaming import (
+        RunningCovariance as RunningCovariance,
+    )
+    from ._streaming import (
+        RunningMoments as RunningMoments,
+    )
+    from ._streaming import (
+        RunningWeighted as RunningWeighted,
+    )
+except OSError:  # the C library is absent
+    pass
+else:
+    globals()["__all__"] = [*globals().get("__all__", []), *_STREAMING]

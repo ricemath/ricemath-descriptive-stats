@@ -617,6 +617,149 @@ internal static partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_stats_bartlett_from_summary_f32")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int BartlettFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<float> variance, nuint groupCount, out BartlettResultF32 result, ref ErrorDetail detail);
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kolmogorov_sf")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KolmogorovSf(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kolmogorov_sf_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KolmogorovSf(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kuiper_sf")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KuiperSf(double x, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kuiper_sf_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KuiperSf(float x, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kolmogorov_exact_sf")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KolmogorovExactSf(nuint n, double d, Span<double> scratch, nuint scratch_len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kolmogorov_exact_sf_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KolmogorovExactSf(nuint n, float d, Span<float> scratch, nuint scratch_len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_anderson_darling_sf")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AndersonDarlingSf(double x, nuint copies, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_anderson_darling_sf_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AndersonDarlingSf(float x, nuint copies, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_anderson_darling_sf_at")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AndersonDarlingSfAt(double x, nuint copies, double c, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_anderson_darling_sf_at_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AndersonDarlingSfAt(float x, nuint copies, float c, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kuiper_one_sample")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KuiperOneSample(Span<double> cdfValues, nuint cdf_values_len, out TestResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kuiper_one_sample_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KuiperOneSample(Span<float> cdfValues, nuint cdf_values_len, out TestResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_anderson_darling_one_sample")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AndersonDarlingOneSample(Span<double> cdfValues, nuint cdf_values_len, out TestResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_anderson_darling_one_sample_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AndersonDarlingOneSample(Span<float> cdfValues, nuint cdf_values_len, out TestResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ks_one_sample")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KsOneSample(Span<double> cdfValues, nuint cdf_values_len, int method, Span<double> scratch, nuint scratch_len, out TestResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ks_one_sample_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KsOneSample(Span<float> cdfValues, nuint cdf_values_len, int method, Span<float> scratch, nuint scratch_len, out TestResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ks_two_sample")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KsTwoSample(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, int method, Span<double> scratch, nuint scratch_len, out TestResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ks_two_sample_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KsTwoSample(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, int method, Span<float> scratch, nuint scratch_len, out TestResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kuiper_two_sample")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KuiperTwoSample(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, Span<double> scratch, nuint scratch_len, out TestResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kuiper_two_sample_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KuiperTwoSample(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, Span<float> scratch, nuint scratch_len, out TestResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_anderson_darling_k_sample")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AndersonDarlingKSample(ReadOnlySpan<double> data, nuint data_len, ReadOnlySpan<nuint> sizes, nuint sizes_len, Span<double> scratch, nuint scratch_len, out AdK result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_anderson_darling_k_sample_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AndersonDarlingKSample(ReadOnlySpan<float> data, nuint data_len, ReadOnlySpan<nuint> sizes, nuint sizes_len, Span<float> scratch, nuint scratch_len, out AdKF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kaplan_meier")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KaplanMeier(ReadOnlySpan<double> values, nuint values_len, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order, nuint order_len, Span<double> outValues, Span<double> outCdf, Span<double> outVariance, nuint out_len, out KaplanMeier result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kaplan_meier_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KaplanMeier(ReadOnlySpan<float> values, nuint values_len, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order, nuint order_len, Span<float> outValues, Span<float> outCdf, Span<float> outVariance, nuint out_len, out KaplanMeierF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kaplan_meier_at")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KaplanMeierAt(double t, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, nuint steps_len, double belowFirst, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kaplan_meier_at_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KaplanMeierAt(float t, ReadOnlySpan<float> stepsValues, ReadOnlySpan<float> stepsCdf, nuint steps_len, float belowFirst, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kaplan_meier_quantile")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KaplanMeierQuantile(double p, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, nuint steps_len, double belowFirst, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kaplan_meier_quantile_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KaplanMeierQuantile(float p, ReadOnlySpan<float> stepsValues, ReadOnlySpan<float> stepsCdf, nuint steps_len, float belowFirst, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kaplan_meier_mean")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KaplanMeierMean(ReadOnlySpan<double> values, nuint values_len, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order, nuint order_len, out KaplanMeierMean result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kaplan_meier_mean_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KaplanMeierMean(ReadOnlySpan<float> values, nuint values_len, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order, nuint order_len, out KaplanMeierMeanF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kaplan_meier_interval")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KaplanMeierInterval(double cdf, double variance, int censoring, double level, out Interval result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kaplan_meier_interval_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KaplanMeierInterval(float cdf, float variance, int censoring, float level, out IntervalF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_logrank_test")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int LogrankTest(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<byte> xDetected, ReadOnlySpan<double> y, nuint y_len, ReadOnlySpan<byte> yDetected, int censoring, int weight, int alternative, Span<nuint> order, nuint order_len, out Logrank result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_logrank_test_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int LogrankTest(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<byte> xDetected, ReadOnlySpan<float> y, nuint y_len, ReadOnlySpan<byte> yDetected, int censoring, int weight, int alternative, Span<nuint> order, nuint order_len, out LogrankF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_generalized_kendall")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int GeneralizedKendall(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<byte> xDetected, int xCensoring, ReadOnlySpan<double> y, nuint y_len, ReadOnlySpan<byte> yDetected, int yCensoring, int alternative, out CensoredKendall result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_generalized_kendall_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int GeneralizedKendall(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<byte> xDetected, int xCensoring, ReadOnlySpan<float> y, nuint y_len, ReadOnlySpan<byte> yDetected, int yCensoring, int alternative, out CensoredKendallF32 result, ref ErrorDetail detail);
 
     [LibraryImport(Lib, EntryPoint = "rm_stats_error_kind")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
@@ -637,4 +780,8 @@ internal static partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_stats_theil_sen_work_len")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial nuint TheilSenWorkLen(nuint n);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_ks_one_sample_work_len")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial nuint KsOneSampleWorkLen(nuint n);
 }

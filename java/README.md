@@ -1027,6 +1027,43 @@ All other precision pairs use overloads with the same lowerCamelCase name.
 | C function | Java method |
 |---|---|
 | `rm_stats_pearson_test` | `pearsonTest` |
+| `rm_stats_anderson_darling_k_sample` | `andersonDarlingKSample` |
+| `rm_stats_anderson_darling_k_sample_f32` | `andersonDarlingKSample` |
+| `rm_stats_anderson_darling_one_sample` | `andersonDarlingOneSample` |
+| `rm_stats_anderson_darling_one_sample_f32` | `andersonDarlingOneSample` |
+| `rm_stats_anderson_darling_sf` | `andersonDarlingSf` |
+| `rm_stats_anderson_darling_sf_at` | `andersonDarlingSfAt` |
+| `rm_stats_anderson_darling_sf_at_f32` | `andersonDarlingSfAt` |
+| `rm_stats_anderson_darling_sf_f32` | `andersonDarlingSf` |
+| `rm_stats_generalized_kendall` | `generalizedKendall` |
+| `rm_stats_generalized_kendall_f32` | `generalizedKendall` |
+| `rm_stats_kaplan_meier` | `kaplanMeier` |
+| `rm_stats_kaplan_meier_at` | `kaplanMeierAt` |
+| `rm_stats_kaplan_meier_at_f32` | `kaplanMeierAt` |
+| `rm_stats_kaplan_meier_f32` | `kaplanMeier` |
+| `rm_stats_kaplan_meier_interval` | `kaplanMeierInterval` |
+| `rm_stats_kaplan_meier_interval_f32` | `kaplanMeierInterval` |
+| `rm_stats_kaplan_meier_mean` | `kaplanMeierMean` |
+| `rm_stats_kaplan_meier_mean_f32` | `kaplanMeierMean` |
+| `rm_stats_kaplan_meier_quantile` | `kaplanMeierQuantile` |
+| `rm_stats_kaplan_meier_quantile_f32` | `kaplanMeierQuantile` |
+| `rm_stats_kolmogorov_exact_sf` | `kolmogorovExactSf` |
+| `rm_stats_kolmogorov_exact_sf_f32` | `kolmogorovExactSf` |
+| `rm_stats_kolmogorov_sf` | `kolmogorovSf` |
+| `rm_stats_kolmogorov_sf_f32` | `kolmogorovSf` |
+| `rm_stats_ks_one_sample` | `ksOneSample` |
+| `rm_stats_ks_one_sample_f32` | `ksOneSample` |
+| `rm_stats_ks_one_sample_work_len` | `ksOneSampleWorkLen` |
+| `rm_stats_ks_two_sample` | `ksTwoSample` |
+| `rm_stats_ks_two_sample_f32` | `ksTwoSample` |
+| `rm_stats_kuiper_one_sample` | `kuiperOneSample` |
+| `rm_stats_kuiper_one_sample_f32` | `kuiperOneSample` |
+| `rm_stats_kuiper_sf` | `kuiperSf` |
+| `rm_stats_kuiper_sf_f32` | `kuiperSf` |
+| `rm_stats_kuiper_two_sample` | `kuiperTwoSample` |
+| `rm_stats_kuiper_two_sample_f32` | `kuiperTwoSample` |
+| `rm_stats_logrank_test` | `logrankTest` |
+| `rm_stats_logrank_test_f32` | `logrankTest` |
 | `rm_stats_pearson_test_f32` | `pearsonTest` |
 | `rm_stats_spearman_test` | `spearmanTest` |
 | `rm_stats_spearman_test_f32` | `spearmanTest` |
@@ -1183,6 +1220,95 @@ All other precision pairs use overloads with the same lowerCamelCase name.
 | `rm_stats_error_kind` | `errorKind(int code)` returns the error enum |
 | `rm_stats_error_kind_name` | `errorKindName(int code)` returns its native name |
 | `rm_stats_version` | `version()` returns the native version |
+
+## Streaming classes
+
+Four classes hold a running state that the object owns (a C struct of 64 bytes, no handle): `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`, each with an `F32` twin for `float`. The constructor calls `init`; `push`, `pushArray`, `merge` and one getter per result follow. They are made by `java/generate_streaming.py`. A bad value throws `StatsException`.
+
+```java
+RunningMoments m = new RunningMoments();
+m.pushArray(new double[] {1, 2, 3, 4});
+System.out.println(m.mean()); // 2.5
+```
+
+The C functions that the classes call:
+
+- `rm_stats_running_moments_init`
+- `rm_stats_running_moments_init_f32`
+- `rm_stats_running_moments_push`
+- `rm_stats_running_moments_push_f32`
+- `rm_stats_running_moments_push_array`
+- `rm_stats_running_moments_push_array_f32`
+- `rm_stats_running_moments_merge`
+- `rm_stats_running_moments_merge_f32`
+- `rm_stats_running_moments_count`
+- `rm_stats_running_moments_count_f32`
+- `rm_stats_running_moments_mean`
+- `rm_stats_running_moments_mean_f32`
+- `rm_stats_running_moments_variance`
+- `rm_stats_running_moments_variance_f32`
+- `rm_stats_running_moments_variance_population`
+- `rm_stats_running_moments_variance_population_f32`
+- `rm_stats_running_moments_standard_deviation`
+- `rm_stats_running_moments_standard_deviation_f32`
+- `rm_stats_running_moments_standard_error`
+- `rm_stats_running_moments_standard_error_f32`
+- `rm_stats_running_moments_min`
+- `rm_stats_running_moments_min_f32`
+- `rm_stats_running_moments_max`
+- `rm_stats_running_moments_max_f32`
+- `rm_stats_running_moments_skewness`
+- `rm_stats_running_moments_skewness_f32`
+- `rm_stats_running_moments_kurtosis`
+- `rm_stats_running_moments_kurtosis_f32`
+- `rm_stats_running_weighted_init`
+- `rm_stats_running_weighted_init_f32`
+- `rm_stats_running_weighted_push`
+- `rm_stats_running_weighted_push_f32`
+- `rm_stats_running_weighted_push_array`
+- `rm_stats_running_weighted_push_array_f32`
+- `rm_stats_running_weighted_merge`
+- `rm_stats_running_weighted_merge_f32`
+- `rm_stats_running_weighted_count`
+- `rm_stats_running_weighted_count_f32`
+- `rm_stats_running_weighted_sum_of_weights`
+- `rm_stats_running_weighted_sum_of_weights_f32`
+- `rm_stats_running_weighted_mean`
+- `rm_stats_running_weighted_mean_f32`
+- `rm_stats_running_weighted_variance`
+- `rm_stats_running_weighted_variance_f32`
+- `rm_stats_running_covariance_init`
+- `rm_stats_running_covariance_init_f32`
+- `rm_stats_running_covariance_push`
+- `rm_stats_running_covariance_push_f32`
+- `rm_stats_running_covariance_push_array`
+- `rm_stats_running_covariance_push_array_f32`
+- `rm_stats_running_covariance_merge`
+- `rm_stats_running_covariance_merge_f32`
+- `rm_stats_running_covariance_count`
+- `rm_stats_running_covariance_count_f32`
+- `rm_stats_running_covariance_covariance`
+- `rm_stats_running_covariance_covariance_f32`
+- `rm_stats_running_covariance_correlation`
+- `rm_stats_running_covariance_correlation_f32`
+- `rm_stats_running_covariance_slope`
+- `rm_stats_running_covariance_slope_f32`
+- `rm_stats_running_covariance_intercept`
+- `rm_stats_running_covariance_intercept_f32`
+- `rm_stats_exponential_moments_init`
+- `rm_stats_exponential_moments_init_f32`
+- `rm_stats_exponential_moments_push`
+- `rm_stats_exponential_moments_push_f32`
+- `rm_stats_exponential_moments_push_array`
+- `rm_stats_exponential_moments_push_array_f32`
+- `rm_stats_exponential_moments_count`
+- `rm_stats_exponential_moments_count_f32`
+- `rm_stats_exponential_moments_mean`
+- `rm_stats_exponential_moments_mean_f32`
+- `rm_stats_exponential_moments_variance`
+- `rm_stats_exponential_moments_variance_f32`
+- `rm_stats_exponential_moments_standard_deviation`
+- `rm_stats_exponential_moments_standard_deviation_f32`
 
 ## Release notes
 

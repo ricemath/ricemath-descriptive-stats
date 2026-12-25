@@ -127,6 +127,10 @@ suffix as its Python function.
 | `mcnemar` / `mcnemar_f32` | `rm_stats_mcnemar` / `rm_stats_mcnemar_f32` | `TestResult` |
 | `p_adjust` / `p_adjust_f32` | `rm_stats_p_adjust` / `rm_stats_p_adjust_f32` | `list[float]` |
 | `reject` / `reject_f32` | `rm_stats_reject` / `rm_stats_reject_f32` | `list[bool]` |
+| `RunningMoments` | `rm_stats_running_*` / `rm_stats_exponential_moments_*` (state struct, `_f32` twin) | class |
+| `RunningWeighted` | `rm_stats_running_*` / `rm_stats_exponential_moments_*` (state struct, `_f32` twin) | class |
+| `RunningCovariance` | `rm_stats_running_*` / `rm_stats_exponential_moments_*` (state struct, `_f32` twin) | class |
+| `ExponentialMoments` | `rm_stats_running_*` / `rm_stats_exponential_moments_*` (state struct, `_f32` twin) | class |
 | `mann_whitney` / `mann_whitney_f32` | `rm_stats_mann_whitney` / `rm_stats_mann_whitney_f32` | `TestResult` |
 | `mean` / `mean_f32` | `rm_stats_mean` / `rm_stats_mean_f32` | `float` |
 | `variance` / `variance_f32` | `rm_stats_variance` / `rm_stats_variance_f32` | `float` |
@@ -159,6 +163,24 @@ suffix as its Python function.
 | `autocorrelation_biased` / `autocorrelation_biased_f32` | `rm_stats_autocorrelation_biased` / `rm_stats_autocorrelation_biased_f32` | `list[float]` |
 | `autocorrelation_unbiased` / `autocorrelation_unbiased_f32` | `rm_stats_autocorrelation_unbiased` / `rm_stats_autocorrelation_unbiased_f32` | `list[float]` |
 | `ljung_box` / `ljung_box_f32` | `rm_stats_ljung_box` / `rm_stats_ljung_box_f32` | `float` |
+| `kolmogorov_sf` / `kolmogorov_sf_f32` | `rm_stats_kolmogorov_sf` / `rm_stats_kolmogorov_sf_f32` | `float` |
+| `kuiper_sf` / `kuiper_sf_f32` | `rm_stats_kuiper_sf` / `rm_stats_kuiper_sf_f32` | `float` |
+| `kolmogorov_exact_sf` / `kolmogorov_exact_sf_f32` | `rm_stats_kolmogorov_exact_sf` / `rm_stats_kolmogorov_exact_sf_f32` | `float` |
+| `anderson_darling_sf` / `anderson_darling_sf_f32` | `rm_stats_anderson_darling_sf` / `rm_stats_anderson_darling_sf_f32` | `float` |
+| `anderson_darling_sf_at` / `anderson_darling_sf_at_f32` | `rm_stats_anderson_darling_sf_at` / `rm_stats_anderson_darling_sf_at_f32` | `float` |
+| `kuiper_one_sample` / `kuiper_one_sample_f32` | `rm_stats_kuiper_one_sample` / `rm_stats_kuiper_one_sample_f32` | `TestResult` |
+| `anderson_darling_one_sample` / `anderson_darling_one_sample_f32` | `rm_stats_anderson_darling_one_sample` / `rm_stats_anderson_darling_one_sample_f32` | `TestResult` |
+| `ks_one_sample` / `ks_one_sample_f32` | `rm_stats_ks_one_sample` / `rm_stats_ks_one_sample_f32` | `TestResult` |
+| `ks_two_sample` / `ks_two_sample_f32` | `rm_stats_ks_two_sample` / `rm_stats_ks_two_sample_f32` | `TestResult` |
+| `kuiper_two_sample` / `kuiper_two_sample_f32` | `rm_stats_kuiper_two_sample` / `rm_stats_kuiper_two_sample_f32` | `TestResult` |
+| `anderson_darling_k_sample` / `anderson_darling_k_sample_f32` | `rm_stats_anderson_darling_k_sample` / `rm_stats_anderson_darling_k_sample_f32` | `AdKSample` |
+| `kaplan_meier` / `kaplan_meier_f32` | `rm_stats_kaplan_meier` / `rm_stats_kaplan_meier_f32` | `KaplanMeier` |
+| `kaplan_meier_at` / `kaplan_meier_at_f32` | `rm_stats_kaplan_meier_at` / `rm_stats_kaplan_meier_at_f32` | `float` |
+| `kaplan_meier_quantile` / `kaplan_meier_quantile_f32` | `rm_stats_kaplan_meier_quantile` / `rm_stats_kaplan_meier_quantile_f32` | `float` |
+| `kaplan_meier_mean` / `kaplan_meier_mean_f32` | `rm_stats_kaplan_meier_mean` / `rm_stats_kaplan_meier_mean_f32` | `KaplanMeierMean` |
+| `kaplan_meier_interval` / `kaplan_meier_interval_f32` | `rm_stats_kaplan_meier_interval` / `rm_stats_kaplan_meier_interval_f32` | `Interval` |
+| `logrank_test` / `logrank_test_f32` | `rm_stats_logrank_test` / `rm_stats_logrank_test_f32` | `LogrankResult` |
+| `generalized_kendall` / `generalized_kendall_f32` | `rm_stats_generalized_kendall` / `rm_stats_generalized_kendall_f32` | `CensoredKendall` |
 | `bin_width_sturges` / `bin_width_sturges_f32` | `rm_stats_bin_width_sturges` / `rm_stats_bin_width_sturges_f32` | `float` |
 | `bin_width_scott` / `bin_width_scott_f32` | `rm_stats_bin_width_scott` / `rm_stats_bin_width_scott_f32` | `float` |
 | `bin_width_freedman_diaconis` / `bin_width_freedman_diaconis_f32` | `rm_stats_bin_width_freedman_diaconis` / `rm_stats_bin_width_freedman_diaconis_f32` | `float` |

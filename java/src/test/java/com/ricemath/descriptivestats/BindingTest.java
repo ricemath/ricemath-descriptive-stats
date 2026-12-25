@@ -171,11 +171,14 @@ public final class BindingTest {
             if (PENDING_COUNT_FUNCTIONS.contains(name.replaceFirst("_f32$", ""))) { continue; }
             if (List.of("version", "error_kind", "error_kind_name").contains(name)) {
                 require(Arrays.stream(Stats.class.getDeclaredMethods()).anyMatch(m -> m.getName().equals(camel(name))), name);
-            } else { method(name.replaceFirst("_f32$", ""), name.endsWith("_f32")); }
+            } else if (!name.startsWith("running_") && !name.startsWith("exponential_moments_")) {
+                method(name.replaceFirst("_f32$", ""), name.endsWith("_f32"));
+            }
             require(readme.contains("`rm_stats_" + name + "`"), "Missing C mapping " + name);
             count++;
         }
         require(count == 157, "Unexpected declaration count " + count);
+        require(count == 240, "Unexpected declaration count " + count);
         System.out.println("Header coverage: " + count + " functions");
     }
 

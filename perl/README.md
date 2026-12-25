@@ -24,3 +24,12 @@ The program prints `2`.
 See the [Perl guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/HEAD/docs/perl.md) for all functions.
 
 License: MIT OR Apache-2.0.
+
+## Streaming classes
+
+`Math::RiceMath::Stats::RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments` (each with an `F32` twin) hold a running state of 64 bytes that the object owns. `new` calls `init` (`ExponentialMoments->new($alpha)`); `push`, `push_array` and `merge` return the object; one getter per result follows. A bad value dies with a `Math::RiceMath::Stats::Error` object.
+
+```perl
+my $m = Math::RiceMath::Stats::RunningMoments->new->push_array( [ 1, 2, 3, 4 ] );
+print $m->mean, "\n";    # 2.5
+```
