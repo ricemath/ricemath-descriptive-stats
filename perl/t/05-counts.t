@@ -15,6 +15,9 @@ use Math::RiceMath::Stats qw(
 my $fixtures
     = File::Spec->catdir( $RealBin, File::Spec->updir, File::Spec->updir, 'tests', 'fixtures' );
 
+# An unpacked CPAN archive has no repository fixtures, so the file skips with the reason.
+plan skip_all => 'repository fixtures required' if !-d $fixtures;
+
 sub lines_of {
     my ($file) = @_;
     open my $in, '<', File::Spec->catfile( $fixtures, $file ) or croak "open $file: $!";
