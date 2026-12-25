@@ -1224,7 +1224,7 @@ unsafe fn cut<'a, 'b, T>(values: In<T>, sizes: In<usize>, buf: &'b mut [&'a [T];
     if !rest.is_empty() {
         return Err(bad(params, "sizes", "do not add up to the number of values"));
     }
-    Ok(&buf[..sizes.len()])
+    buf.get(..sizes.len()).ok_or_else(|| bad(params, "sizes", "has more than 256 groups"))
 }
 type TOut<T> = *mut RmStatsTTestResult<T>;
 #[rustfmt::skip]
