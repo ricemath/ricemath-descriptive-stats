@@ -260,6 +260,15 @@ def write_replay(fns: list[Fn]) -> None:
     (TESTS / "Replay.g.cs").write_text("\n".join(lines) + "\n")
 
 
+def plain_words(c_name: str) -> str:
+    """Return the shared In-plain-words paragraph of docs/pages/functions.md, or an empty text."""
+    page = (ROOT / "docs/pages/functions.md").read_text()
+    found = re.search(rf"(?ms)^### `?{re.escape(c_name)}`?[^\n]*\n(.*?)(?=^#{{1,3}} |\Z)", page)
+    para = found and re.search(
+        r"\*\*In plain words:\*\*[ \t]*\n?((?!\*\*)\S.*?)(?=\n\s*\n|\n\*\*|\Z)", found[1], re.S)
+    return para[1].strip() if para else ""
+
+
 def write_readme(fns: list[Fn]) -> None:
     """Write the function sections and the mapping table to two fragments."""
     java = (ROOT / "java/README.md").read_text()
@@ -283,8 +292,11 @@ def write_readme(fns: list[Fn]) -> None:
     for f in fns:
         if f.f32 or f.method.lower() in done:
             continue
+        plain = plain_words(f.c_name)
+        extra = f"\n**In plain words:** {plain}\n" if plain else ""
         out.append(f"### {f.method}\n\n`{f.signature()}` {f.doc} Throws `StatsException` when "
-                   "the library rejects the call; the `float` overload gives single precision.\n")
+                   "the library rejects the call; the `float` overload gives single precision.\n"
+                   + extra)
     assert len(out) == len(by_name), (len(out), len(by_name))
     table = ["| C function | C# |", "| --- | --- |"]
     table.extend(f"| `rm_stats_{f.c_name}` | `{f.method}` |" for f in fns)
