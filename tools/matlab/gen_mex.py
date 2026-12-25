@@ -433,7 +433,7 @@ def special_branch(e: Entry, sfx: str) -> list[str]:
         body += [f"        {line.format(**kinds)}" for line in sp["out"]] + ["    }"]
     body += [f"    {line.format(**kinds)}" for line in sp.get("tail", [])]
     body.append("}")
-    body += [f"mxFree({n});" for n in [*sp["free"], *reversed(sp["vectors"])]]
+    body += [f"mxFree({n});" for n in (*sp["free"], *reversed(sp["vectors"]))]
     return ["        " + line for line in body]
 
 
@@ -549,7 +549,7 @@ def generate() -> dict[Path, str]:
     version |= {"scalars": [], "fields": []}
     files = {OUT / "ricemath_descriptive_stats_mex_table.h": table_header(bound)}
     files[OUT / "miss_hit.cfg"] = "enable: false\n"
-    files.update({STATS / f"{e['name']}.m": wrapper(e) for e in [*bound, version]})
+    files.update({STATS / f"{e['name']}.m": wrapper(e) for e in (*bound, version)})
     return files
 
 
