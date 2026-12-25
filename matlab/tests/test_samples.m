@@ -157,8 +157,8 @@ function smoke()
     assert(r.variance > 0);
     assert(ricemath.stats.kolmogorov_sf(1) > 0);
     assert(ricemath.stats.kuiper_sf(single(1)) > 0);
-    assert(ricemath.stats.kaplan_meier_at(1.5, [1 2], [0.2 0.5], 0) == 0.2);
-    assert(ricemath.stats.kaplan_meier_quantile(0.3, [1 2], [0.2 0.5], 0) > 0);
+    assert(ricemath.stats.kaplan_meier_at([1 2], [0.2 0.5], 1.5, 0) == 0.2);
+    assert(ricemath.stats.kaplan_meier_quantile([1 2], [0.2 0.5], 0.3, 0) > 0);
 end
 
 function invalid_inputs()
