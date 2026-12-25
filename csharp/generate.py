@@ -265,7 +265,7 @@ def plain_words(c_name: str) -> str:
     page = (ROOT / "docs/pages/functions.md").read_text()
     found = re.search(rf"(?ms)^### `?{re.escape(c_name)}`?[^\n]*\n(.*?)(?=^#{{1,3}} |\Z)", page)
     para = found and re.search(
-        r"\*\*In plain words:\*\*[ \t]*\n?((?!\*\*)\S.*?)(?=\n\s*\n|\n\*\*|\Z)", found[1], re.S)
+        r"\*\*In plain words:\*\*[ \t]*\n?((?!\*\*)\S.*?)(?=\n\s*\n|\n\*\*|\Z)", found[1], re.DOTALL)
     return para[1].strip() if para else ""
 
 

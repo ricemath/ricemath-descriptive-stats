@@ -78,7 +78,7 @@ class _Sample:
         return _array(self.scalar, values), len(values)
 
     def _flags(self, values: Sequence[int]) -> tuple[ct.Array, int]:
-        return (ct.c_uint8 * max(len(values), 1))(*[int(v) for v in values]), len(values)
+        return (ct.c_uint8 * max(len(values), 1))(*values), len(values)
 
     def _work_len(self, n: int) -> int:
         function = _native.LIB.rm_stats_ks_one_sample_work_len
@@ -135,7 +135,7 @@ class _Sample:
         n = len(cdf_values)
         slots = [
             *self._cdf(cdf_values),
-            (_I, int(method)),
+            (_I, method),
             *self._scratch(self._work_len(n)),
         ]
         return self._test(slots)
@@ -143,7 +143,7 @@ class _Sample:
     def ks_two_sample(self, x: Sequence[float], y: Sequence[float], method: int) -> object:
         slots = [
             *self._pair(x, y),
-            (_I, int(method)),
+            (_I, method),
             *self._scratch(len(x) + 2 * len(y) + 1),
         ]
         return self._test(slots)
@@ -179,7 +179,7 @@ class _Sample:
         outs = [_array(self.scalar, [0.0] * n) for _ in range(3)]
         slots = [
             *self._censored(values, detected),
-            (_I, int(censoring)),
+            (_I, censoring),
             *self._order(n),
         ]
         slots += [(self.pointer, o) for o in outs] + [(_N, n)]
@@ -224,7 +224,7 @@ class _Sample:
     ) -> object:
         slots = [
             *self._censored(values, detected),
-            (_I, int(censoring)),
+            (_I, censoring),
             *self._order(len(values)),
         ]
         out = type(
@@ -247,12 +247,12 @@ class _Sample:
         slots = [
             (self.scalar, cdf),
             (self.scalar, variance),
-            (_I, int(censoring)),
+            (_I, censoring),
             (self.scalar, level),
         ]
         return self._result("lower upper", slots, Interval)
 
-    def logrank_test(  # noqa: PLR0913, PLR0917
+    def logrank_test(
         self,
         x: Sequence[float],
         x_detected: Sequence[int],
@@ -265,14 +265,14 @@ class _Sample:
         slots = [
             *self._censored(x, x_detected),
             *self._censored(y, y_detected),
-            (_I, int(censoring)),
-            (_I, int(weight)),
-            (_I, int(alternative)),
+            (_I, censoring),
+            (_I, weight),
+            (_I, alternative),
             *self._order(len(x) + len(y)),
         ]
         return self._result("score variance statistic p_value", slots, LogrankResult)
 
-    def generalized_kendall(  # noqa: PLR0913, PLR0917
+    def generalized_kendall(
         self,
         x: Sequence[float],
         x_detected: Sequence[int],
@@ -284,10 +284,10 @@ class _Sample:
     ) -> object:
         slots = [
             *self._censored(x, x_detected),
-            (_I, int(x_censoring)),
+            (_I, x_censoring),
             *self._censored(y, y_detected),
-            (_I, int(y_censoring)),
-            (_I, int(alternative)),
+            (_I, y_censoring),
+            (_I, alternative),
         ]
         return self._result("tau score variance statistic p_value", slots, CensoredKendall)
 
@@ -322,7 +322,7 @@ def _make(base: str, suffix: str, scalar: type) -> Callable[..., object]:
     def public(*args: object) -> object:
         return function(*args)
 
-    public.__name__ = public.__qualname__ = base + suffix
+    public.__name__ = base + suffix
     public.__doc__ = (
         f"Call {sample.name}; inputs are copied and a failure raises the package error."
     )

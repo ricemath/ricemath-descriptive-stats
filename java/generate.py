@@ -47,6 +47,8 @@ SCALARS = {"double": (8, "D", "double"), "float": (4, "F", "float"),
 def struct_layout(name: str) -> tuple[list[tuple[str, str, str, int]], int]:
     """Read the field types and offsets of a result struct (size_t is eight bytes)."""
     match = re.search(rf"typedef struct RmStats{name} \{{ (.*?) \}} RmStats{name};", HEADER)
+    if match is None:
+        raise ValueError(f"no result struct RmStats{name} in the header")
     offset, fields = 0, []
     for part in match[1].split(";"):
         if not part.strip():
@@ -75,7 +77,7 @@ def struct_fields() -> dict[str, list[str]]:
 def result_records() -> list[str]:
     """Render immutable records for the C result structs."""
     lines = []
-    for name, fields in struct_fields().items():
+    for name in struct_fields():
         layout_fields, _ = struct_layout(name)
         parts = [f[0] for f in layout_fields]
         lines += ["    /** Immutable native result."]
