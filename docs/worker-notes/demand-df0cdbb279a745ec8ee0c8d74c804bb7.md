@@ -4,3 +4,4 @@ done: t_tests, weighted_quantile, weighted_variance rows in report. next: regres
 done: regression rows. next: correlation_tests, kendall_merge, p_adjust
 done: correlation, kendall_merge. next: p_adjust, ecdf, censored, anova, autocorr, categorical, levene, kde
 done: censored(mean,interval,logrank), kolmogorov_exact_sf. km quantile + other ecdf = NOT_IN_REPORT. next: kruskal, ljung_box, mcnemar/phi, levene, kde
+done: kruskal, ljung, mcnemar, phi, levene. next: kde, then coverage test, spec, docs, regenerate report

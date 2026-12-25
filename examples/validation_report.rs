@@ -1189,6 +1189,85 @@ mod more {
         Ok(())
     }
 
+
+    /// Kruskal-Wallis, Ljung-Box, McNemar, phi and Levene rows.
+    fn test_rows(fixtures: &Path, data: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::{self as stats, categorical as c, variance_tests::Centre};
+        let eps = f64::EPSILON;
+        for r in tsv(&fixtures.join("anova.tsv"))? {
+            if r[0] != "kruskal_wallis" {
+                continue;
+            }
+            let g = groups64(&r[1])?;
+            let refs: Vec<&[f64]> = g.iter().map(Vec::as_slice).collect();
+            let n: usize = g.iter().map(Vec::len).sum();
+            let got = stats::kruskal_wallis(&refs, &mut vec![0.0; 2 * n], &mut vec![0; n])?;
+            let a = entry(table, "kruskal_wallis", "f64");
+            let (h, tc, p) = (num(&r[2])?, num(&r[3])?, num(&r[4])?);
+            // The test also accepts an exact zero statistic and an absolute 1e-14 on the p value.
+            a.near(got.h, h, h.abs(), if got.h == 0.0 { f64::INFINITY } else { 1e-11 * h.abs() }, eps, &r[1]);
+            a.near(got.tie_correction, tc, tc.abs(), 1e-11 * tc.abs(), eps, &r[1]);
+            a.near(got.p_value, p, p.abs().max(1.0), (1e-9 * p.abs()).max(1e-14), eps, &r[1]);
+        }
+        ljung_rows::<f64>(data, 1e-12, "f64", table)?;
+        ljung_rows::<f32>(data, 2e-6, "f32", table)?;
+        for r in tsv(&fixtures.join("categorical.tsv"))? {
+            match r[0].as_str() {
+                "phi" => {
+                    let t = counts(&r[1])?;
+                    let got = c::phi_coefficient::<f64>(t[0], t[1], t[2], t[3])?;
+                    let w = num(&r[2])?;
+                    entry(table, "phi_coefficient", "f64").rel(got, w, 1e-12, 1e-300, eps, &r[1]);
+                }
+                "mcnemar" => {
+                    let a = counts(&r[1])?;
+                    let got = c::mcnemar::<f64>(a[0], a[1], a[2] == 1)?;
+                    let e = entry(table, "mcnemar", "f64");
+                    e.rel(got.statistic, num(&r[2])?, 1e-12, 1e-300, eps, &r[1]);
+                    let tol = if a[0] + a[1] > 1000 { 1e-10 } else { 1e-12 };
+                    let w = num(&r[4])?;
+                    e.near(got.p_value, w, w.abs(), tol * w.abs() + 1e-300, eps, &r[1]);
+                }
+                _ => {}
+            }
+        }
+        for r in tsv(&fixtures.join("variance_tests.tsv"))? {
+            if r[0] != "levene" {
+                continue;
+            }
+            let centre = match r[1].as_str() {
+                "mean" => Centre::Mean,
+                "median" => Centre::Median,
+                "trim:1/4" => Centre::Trimmed(0.25),
+                "trim:1/10" => Centre::Trimmed(0.1),
+                _ => return Err("centre".into()),
+            };
+            let g = groups64(&r[2])?;
+            let refs: Vec<&[f64]> = g.iter().map(Vec::as_slice).collect();
+            let mut work = vec![0.0; g.iter().map(Vec::len).sum()];
+            let got = stats::levene(&refs, centre, &mut work)?;
+            let a = entry(table, "levene", "f64");
+            a.rel(got.statistic, num(&r[3])?, 1e-11, f64::MIN_POSITIVE, eps, &r[2]);
+            a.rel(got.df1, num(&r[4])?, 0.0, f64::MIN_POSITIVE, eps, &r[2]);
+            a.rel(got.df2, num(&r[5])?, 0.0, f64::MIN_POSITIVE, eps, &r[2]);
+            a.rel(got.p, num(&r[6])?, 1e-9, f64::MIN_POSITIVE, eps, &r[2]);
+        }
+        Ok(())
+    }
+
+    fn ljung_rows<T: Float>(data: &Path, rel: f64, kind: &str, table: &mut Table) -> Fallible<()> {
+        let eps = T::EPSILON.to_f64();
+        for r in tsv(&data.join("autocorr.tsv"))? {
+            if r[0] != "ljung_box" {
+                continue;
+            }
+            let lag: usize = r[2].strip_prefix("max_lag=").ok_or("lag")?.parse()?;
+            let q = ricemath_descriptive_stats::autocorr::ljung_box(&list::<T>(&r[1])?, lag)?;
+            entry(table, "ljung_box", kind).rel(q.to_f64(), num(&r[3])?, rel, 1.0, eps, &r[1]);
+        }
+        Ok(())
+    }
+
     /// Entries for the functions added after the first release. They follow the old entries,
     /// so no old line of the report moves.
     pub(super) fn extra(fixtures: &Path) -> Fallible<Table> {
@@ -1208,6 +1287,7 @@ mod more {
         regression_rows::<f32>(&rd("regression.tsv")?, "f32", &mut table)?;
         p_adjust_rows(fixtures, &mut table)?;
         censored_more_rows(fixtures, &mut table)?;
+        test_rows(fixtures, &data, &mut table)?;
         t_test_rows(&data, &mut table)?;
         weighted_rows::<f64>(&fs::read_to_string(data.join("weighted_quantile.tsv"))?, "f64", true, &mut table)?;
         weighted_rows::<f32>(&fs::read_to_string(data.join("weighted_quantile_f32.tsv"))?, "f32", true, &mut table)?;
