@@ -2,7 +2,7 @@
 //!
 //! Sources (see `spec/anova.yaml`): NIST/SEMATECH e-Handbook of Statistical Methods, section
 //! 7.4.3.3 (the ANOVA table) and section 7.4.1 (the rank test of several samples); both
-//! `read: via` the work packet of the row that wrote this module. The mean-centred forms below
+//! `read: via`; the source was not read. The mean-centred forms below
 //! are written from the equations of that text.
 //!
 //! The data rules of the crate hold: a NaN or an infinite value is an [`Error::InvalidInput`].

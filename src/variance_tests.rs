@@ -2,7 +2,7 @@
 //! three centres (mean, median, trimmed mean), the Brown-Forsythe test (Levene with the
 //! median) and Bartlett's test.
 //!
-//! Sources, each read on 2026-12-24 through the task `STATS-VARIANCE-TESTS-RS`:
+//! Sources:
 //! the NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.10 (Levene) and
 //! section 1.3.5.7 (Bartlett). The F test of two variances is a definition (the ratio of the
 //! two sample variances against the F distribution), not read from a source. The links of the

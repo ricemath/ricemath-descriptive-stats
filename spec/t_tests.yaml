@@ -20,7 +20,7 @@ citations:
   - source: "NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.3 Two-Sample t-Test for Equal Means, https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm"
     locator: "section 1.3.5.3"
     read: via
-    via: "task STATS-T-TESTS-RS (the task text gives the Welch and pooled equations and the example AUTO83B, read there on 2026-12-24)"
+    via: "the text that asked for this function; the source was not read"
   - source: "one-sample form (pooled form with one group), Cohen's d and Hedges' g with the factor 1 - 3/(4 (n1 + n2) - 9): definitions in common use, derived; not read from a source"
     locator: missing
     read: none
