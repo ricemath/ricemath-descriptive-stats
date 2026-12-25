@@ -440,3 +440,8 @@ ANALYSIS = {
     for base in NAMES
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float))
 }
+
+from . import _samples  # noqa: E402  (after the helpers that the module uses)
+
+ANALYSIS.update(_samples.SAMPLES)
+RECORDS.update(_samples.RECORDS)
