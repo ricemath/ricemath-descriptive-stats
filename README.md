@@ -247,7 +247,26 @@ All functions return `Result<_, Error>`. `()` means that the function returns no
 - [`qn`](#qn): returns Rousseeuw-Croux Qn scale (U); inputs data (U), scratch (U). Asymptotic normal constant; scratch needs n(n − 1)/2 elements.
 - [`mann_whitney`](#mann_whitney): returns TestResult: U of first sample, p-value (both dimensionless); inputs x, y (same U), alternative, method, continuity, scratch (U). Independent samples; exact or tie-corrected normal approximation.
 - [`wilcoxon`](#wilcoxon): returns TestResult: T+, p-value (both dimensionless); inputs differences (U), zero rule, alternative, method, continuity, scratch (U). Paired differences; Wilcox, Pratt or Zsplit zeros; T+ for every alternative.
+- [`t_test_one_sample`](#t_test_one_sample): returns TTestResult; inputs x, mu0, confidence. Student t tests with confidence intervals.
+- [`t_test_paired`](#t_test_paired): returns TTestResult; inputs x, y, confidence. Student t tests with confidence intervals.
+- [`t_test_two_sample`](#t_test_two_sample): returns TTestResult; inputs x, y, variances, confidence. Student t tests with confidence intervals.
+- [`t_test_one_sample_from_summary`](#t_test_one_sample_from_summary): returns TTestResult; inputs mean, sd, n, mu0, confidence. Student t tests with confidence intervals.
+- [`t_test_two_sample_from_summary`](#t_test_two_sample_from_summary): returns TTestResult; inputs mean1, sd1, n1, mean2, sd2, n2, variances, confidence. Student t tests with confidence intervals.
+- [`cohen_d`](#cohen_d): returns a unit-free effect size; inputs x, y. Student t tests with confidence intervals.
+- [`hedges_g`](#hedges_g): returns a unit-free effect size; inputs x, y. Student t tests with confidence intervals.
+- [`anova_one_way`](#anova_one_way): returns AnovaResult: sums of squares (U squared), degrees of freedom, mean squares, F, p-value, effect sizes; inputs groups (same U). One-way analysis of variance; infinite F with zero within variance and different means.
+- [`anova_one_way_from_summary`](#anova_one_way_from_summary): returns AnovaResult as for `anova_one_way`; inputs counts, means, standard deviations (U). The same test from a table of summaries.
+- [`kruskal_wallis`](#kruskal_wallis): returns KruskalWallisResult: H, degrees of freedom, p-value, tie correction (all dimensionless); inputs groups (same U), scratch (U), order. Rank test of k groups; scratch needs 2N elements, order N.
 - [`fisher_exact`](#fisher_exact): returns TestResult: sample odds ratio, p-value (both dimensionless); inputs 2×2 u64 counts (dimensionless), alternative. Fixed margins; zero cells can give an infinite or NaN odds ratio.
+- [`chi_square_independence`](#chi_square_independence): returns CategoricalTest: statistic, df, p-value, min_expected (dimensionless); inputs row-major u64 counts, rows, cols, yates. Pearson test; Yates for 2 x 2 only.
+- [`expected_counts`](#expected_counts): returns nothing; writes the expected counts into out; inputs row-major u64 counts, rows, cols, out (T).
+- [`chi_square_gof`](#chi_square_gof): returns CategoricalTest: statistic, df, p-value, min_expected (dimensionless); inputs u64 observed counts, expected counts (T), estimated_parameters.
+- [`chi_square_gof_uniform`](#chi_square_gof_uniform): returns CategoricalTest: statistic, df, p-value, min_expected (dimensionless); inputs u64 observed counts. Expected counts N / k.
+- [`g_test_gof`](#g_test_gof): returns CategoricalTest: G, df, p-value, min_expected (dimensionless); inputs u64 observed counts, expected counts (T), estimated_parameters.
+- [`g_test_independence`](#g_test_independence): returns CategoricalTest: G, df, p-value, min_expected (dimensionless); inputs row-major u64 counts, rows, cols.
+- [`cramers_v`](#cramers_v): returns Cramer's V (dimensionless, 0 to 1); inputs row-major u64 counts, rows, cols.
+- [`phi_coefficient`](#phi_coefficient): returns phi (dimensionless, -1 to 1); inputs four u64 counts a, b, c, d of [[a, b], [c, d]].
+- [`mcnemar`](#mcnemar): returns TestResult: statistic, p-value (both dimensionless); inputs discordant counts b, c, exact. Chi-square or exact binomial form.
 - [`pearson`](#pearson): returns Pearson r (dimensionless); inputs paired x, y (each in its own U). Coefficient only; see `pearson_test` for a p-value.
 - [`spearman`](#spearman): returns Spearman rho (dimensionless); inputs paired x, y (each in its own U), scratch. Pearson of tie-averaged ranks; scratch needs 3n elements.
 - [`kendall_tau_b`](#kendall_tau_b): returns Kendall tau-b (dimensionless); inputs paired x, y (each in its own U). Tie-adjusted coefficient; quadratic pair counting; no scratch.
@@ -263,6 +282,8 @@ All functions return `Result<_, Error>`. `()` means that the function returns no
 - [`generalized_kendall`](#generalized_kendall): returns CensoredKendall: tau, score, variance, statistic, p-value (dimensionless); inputs paired x, y (each in its own U) with flags and censoring, alternative. Time n², no work memory.
 - [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio): returns Conditional maximum-likelihood odds ratio (dimensionless); inputs 2×2 u64 counts (dimensionless). Zero or infinity at the support ends; NaN for a zero margin.
 - [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval): returns (lower, upper) odds-ratio bounds (dimensionless); inputs 2×2 u64 counts, confidence (dimensionless), alternative. Exact conditional interval; one-sided bounds for Less or Greater.
+- [`p_adjust`](#p_adjust): returns adjusted p-values (unit-free, each in [0, 1]); inputs p, method, output and work slices. Seven methods; Hochberg needs independent tests or positive dependence.
+- [`reject`](#reject): returns count of rejected tests (integer); inputs p, alpha in (0, 1), method, output flags and work slice. Applies the step rule of the method directly.
 - [`hodges_lehmann_shift`](#hodges_lehmann_shift): returns Two-sample Hodges-Lehmann shift (U); inputs x, y (same U), scratch (U). Median of all x[i] − y[j]; scratch needs mn elements.
 - [`weighted_variance_frequency`](#weighted_variance_frequency): returns Weighted variance (U²); inputs data (U), frequency weights (dimensionless). Divides by the sum of weights minus one.
 - [`weighted_variance_reliability`](#weighted_variance_reliability): returns Weighted variance (U²); inputs data (U), reliability weights (dimensionless). Divides by W − Σw²/W.
@@ -1619,6 +1640,537 @@ p-value = 0.15625
 
 **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
 
+### `t_test_one_sample`
+
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
+
+**Call:**
+
+```rust
+pub fn t_test_one_sample<T: Float>(
+    x: &[T],
+    mu0: T,
+    confidence: T,
+) -> Result<TTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; meaning: finite measurements, at least 2, under the common count limit; limits: none beyond the common input rules.
+- `mu0`: type `T`; unit U; meaning: the mean that the null hypothesis states; finite; limits: none beyond the common input rules.
+- `confidence`: type ``T``; unit none; meaning: the level of the interval: finite, above 0 and below 1; limits: none beyond the common input rules.
+
+**Result:** type `Result<TTestResult<T>, Error>`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is the mean.
+
+**Errors:**
+
+- `x` has fewer than 2 values or a value that is not finite (name `x`).
+- `mu0` is not finite (name `mu0`).
+- `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
+- All values of `x` are equal, so the statistic is not defined (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{t_test_one_sample};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [4.8_f64, 5.1, 5.3, 4.9, 5.2, 5.0];
+    let r = t_test_one_sample(&x, 5.0, 0.95)?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = 0.6547
+df = 5.0000
+p = 0.5416
+interval = (4.8537, 5.2463)
+```
+
+**Method:** t = (mean - mu0) / (s / sqrt(n)) with s the sample standard deviation (divisor n - 1) and df = n - 1. The p-values come from the Student t distribution; the interval is the mean plus and minus the t quantile at (1 + confidence) / 2 times s / sqrt(n).
+
+### `t_test_paired`
+
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
+
+**Call:**
+
+```rust
+pub fn t_test_paired<T: Float>(
+    x: &[T],
+    y: &[T],
+    confidence: T,
+) -> Result<TTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; meaning: finite values, at least 2; limits: none beyond the common input rules.
+- `y`: type `&[T]`; unit U; meaning: finite values with the length of `x`; limits: none beyond the common input rules.
+- `confidence`: type ``T``; unit none; meaning: the level of the interval: finite, above 0 and below 1; limits: none beyond the common input rules.
+
+**Result:** type `Result<TTestResult<T>, Error>`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is the mean of x_i - y_i.
+
+**Errors:**
+
+- `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`).
+- `y` has another length than `x` (name `y`).
+- `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
+- All differences are equal (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{t_test_paired};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [12.1_f64, 11.4, 13.0, 12.7, 11.9];
+    let y = [11.2_f64, 11.0, 12.1, 12.5, 11.1];
+    let r = t_test_paired(&x, &y, 0.95)?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = 4.4591
+df = 4.0000
+p = 0.0112
+interval = (0.2415, 1.0385)
+```
+
+**Method:** The one-sample test of the differences x_i - y_i against 0.
+
+### `t_test_two_sample`
+
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
+
+**Call:**
+
+```rust
+pub fn t_test_two_sample<T: Float>(
+    x: &[T],
+    y: &[T],
+    variances: Variances,
+    confidence: T,
+) -> Result<TTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; meaning: finite values of the first group, at least 2; limits: none beyond the common input rules.
+- `y`: type `&[T]`; unit U; meaning: finite values of the second group, at least 2; limits: none beyond the common input rules.
+- `variances`: type `Variances`; unit none; meaning: `Pooled` for equal variances, `Welch` for unequal variances; limits: none beyond the common input rules.
+- `confidence`: type ``T``; unit none; meaning: the level of the interval: finite, above 0 and below 1; limits: none beyond the common input rules.
+
+**Result:** type `Result<TTestResult<T>, Error>`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is mean(x) - mean(y). `df` is a float; the Welch value is not a whole number in general.
+
+**Errors:**
+
+- `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`).
+- `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
+- Both groups have zero variance, so the statistic is not defined (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Variances, t_test_two_sample};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [5.1_f64, 4.9, 5.6, 5.2, 5.0];
+    let y = [6.0, 6.4, 5.8, 6.9, 6.1, 6.5];
+    let r = t_test_two_sample(&x, &y, Variances::Welch, 0.95)?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = -5.5560
+df = 8.7306
+p = 0.0004
+interval = (-1.5829, -0.6638)
+```
+
+**Method:** Welch: t = (m1 - m2) / sqrt(s1^2/n1 + s2^2/n2) with the Welch-Satterthwaite degrees of freedom. Pooled: sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2), t = (m1 - m2) / (sp sqrt(1/n1 + 1/n2)), df = n1 + n2 - 2. Source: NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.3.
+
+### `t_test_one_sample_from_summary`
+
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
+
+**Call:**
+
+```rust
+pub fn t_test_one_sample_from_summary<T: Float>(
+    mean: T,
+    sd: T,
+    n: usize,
+    mu0: T,
+    confidence: T,
+) -> Result<TTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `mean`: type `T`; unit U; meaning: the sample mean; finite; limits: none beyond the common input rules.
+- `sd`: type `T`; unit U; meaning: the sample standard deviation with divisor n - 1; finite, not negative; limits: none beyond the common input rules.
+- `n`: type `usize`; unit none; meaning: the count, at least 2; limits: none beyond the common input rules.
+- `mu0`: type `T`; unit U; meaning: the mean that the null hypothesis states; finite; limits: none beyond the common input rules.
+- `confidence`: type ``T``; unit none; meaning: the level of the interval: finite, above 0 and below 1; limits: none beyond the common input rules.
+
+**Result:** type `Result<TTestResult<T>, Error>`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data.
+
+**Errors:**
+
+- `mean`, `sd` or `mu0` is not finite, or `sd` is negative (names `mean`, `sd`, `mu0`).
+- `n` is below 2 (name `n`).
+- `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
+- `sd` is 0 (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{t_test_one_sample_from_summary};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = t_test_one_sample_from_summary(5.2_f64, 0.8, 25, 5.0, 0.95)?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = 1.2500
+df = 24.0000
+p = 0.2234
+interval = (4.8698, 5.5302)
+```
+
+**Method:** The formulas of `t_test_one_sample` with the given mean, standard deviation and count.
+
+### `t_test_two_sample_from_summary`
+
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Call:**
+
+```rust
+pub fn t_test_two_sample_from_summary<T: Float>(
+    mean1: T,
+    sd1: T,
+    n1: usize,
+    mean2: T,
+    sd2: T,
+    n2: usize,
+    variances: Variances,
+    confidence: T,
+) -> Result<TTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `mean1`: type `T`; unit U; meaning: mean of the first group; finite; limits: none beyond the common input rules.
+- `sd1`: type `T`; unit U; meaning: standard deviation (divisor n - 1) of the first group; finite, not negative; limits: none beyond the common input rules.
+- `n1`: type `usize`; unit none; meaning: count of the first group, at least 2; limits: none beyond the common input rules.
+- `mean2`: type `T`; unit U; meaning: mean of the second group; finite; limits: none beyond the common input rules.
+- `sd2`: type `T`; unit U; meaning: standard deviation of the second group; finite, not negative; limits: none beyond the common input rules.
+- `n2`: type `usize`; unit none; meaning: count of the second group, at least 2; limits: none beyond the common input rules.
+- `variances`: type `Variances`; unit none; meaning: `Pooled` or `Welch`; limits: none beyond the common input rules.
+- `confidence`: type ``T``; unit none; meaning: the level of the interval: finite, above 0 and below 1; limits: none beyond the common input rules.
+
+**Result:** type `Result<TTestResult<T>, Error>`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data.
+
+**Errors:**
+
+- A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`).
+- A count is below 2 (names `n1`, `n2`).
+- `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
+- Both standard deviations are 0 (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Variances, t_test_two_sample_from_summary};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = t_test_two_sample_from_summary(
+        20.14458_f64, 6.4147, 249, 30.48101, 6.10771, 79, Variances::Pooled, 0.95,
+    )?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = -12.6206
+df = 326.0000
+p = 0.0000
+interval = (-11.9476, -8.7252)
+```
+
+**Method:** The formulas of `t_test_two_sample` with the given summary numbers.
+
+### `cohen_d`
+
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
+
+**Call:**
+
+```rust
+pub fn cohen_d<T: Float>(
+    x: &[T],
+    y: &[T],
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; meaning: finite values of the first group, at least 2; limits: none beyond the common input rules.
+- `y`: type `&[T]`; unit U; meaning: finite values of the second group, at least 2; limits: none beyond the common input rules.
+
+**Result:** type `Result<T, Error>`. Cohen's d, unit-free: (mean(x) - mean(y)) / sp with the pooled standard deviation sp. This is a definition in common use; it was not read from a source.
+
+**Errors:**
+
+- `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`).
+- Both groups have zero variance (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{cohen_d};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [5.1_f64, 4.9, 5.6, 5.2, 5.0];
+    let y = [6.0, 6.4, 5.8, 6.9, 6.1, 6.5];
+    let d = cohen_d(&x, &y)?;
+    println!("d = {:.4}", d);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+d = -3.2423
+```
+
+**Method:** (m1 - m2) / sp with sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2).
+
+### `hedges_g`
+
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
+
+**Call:**
+
+```rust
+pub fn hedges_g<T: Float>(
+    x: &[T],
+    y: &[T],
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; meaning: finite values of the first group, at least 2; limits: none beyond the common input rules.
+- `y`: type `&[T]`; unit U; meaning: finite values of the second group, at least 2; limits: none beyond the common input rules.
+
+**Result:** type `Result<T, Error>`. Hedges' g, unit-free: `cohen_d` times (1 - 3 / (4 (n1 + n2) - 9)). This is a definition in common use; it was not read from a source.
+
+**Errors:**
+
+- `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`).
+- Both groups have zero variance (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{hedges_g};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [5.1_f64, 4.9, 5.6, 5.2, 5.0];
+    let y = [6.0, 6.4, 5.8, 6.9, 6.1, 6.5];
+    let g = hedges_g(&x, &y)?;
+    println!("g = {:.4}", g);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+g = -2.9644
+```
+
+**Method:** cohen_d * (1 - 3 / (4 (n1 + n2) - 9)).
+
+### `anova_one_way`
+
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+**Call:**
+
+```rust
+pub fn anova_one_way<T: Float>(groups: &[&[T]]) -> Result<AnovaResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; meaning: k groups of values; limits: k at least 2, each group at least one finite value, total count N above k.
+
+**Result:** type `Result<AnovaResult<T>, Error>`. `ss_between`, `ss_within` and `ss_total` in U squared; `df_between` = k - 1, `df_within` = N - k; `ms_between`, `ms_within`, `f`, `p_value` in [0, 1], `eta_squared` and `omega_squared` (two definitions in common use, not read from a source). With zero within variance and different means, `f` is infinity and `p_value` is 0.
+
+**Errors:**
+
+- Fewer than 2 groups, an empty group, a value that is not finite, or N not above k: an input error named `groups`.
+- All values equal: a no-value error.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::anova_one_way;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = anova_one_way(&[&[1.0_f64, 2.0, 3.0][..], &[2.0, 3.0, 4.0], &[7.0, 8.0, 9.0]])?;
+    println!("F = {}, p-value = {:.6}", r.f, r.p_value);
+    Ok(())
+}
+```
+
+```text
+F = 31, p-value = 0.000687
+```
+
+**Method:** Shift the data by one of their values, sum the mean-centred squares in two passes, and take the upper F tail.
+
+### `anova_one_way_from_summary`
+
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+**Call:**
+
+```rust
+pub fn anova_one_way_from_summary<T: Float>(
+    n: &[usize],
+    mean: &[T],
+    sd: &[T],
+) -> Result<AnovaResult<T>, Error>
+```
+
+**Inputs:**
+
+- `n`: type `&[usize]`; unit none; meaning: group counts; limits: at least 2 groups, each at least 1, total above k.
+- `mean`: type `&[T]`; unit U; meaning: group averages; limits: finite, one for each group.
+- `sd`: type `&[T]`; unit U; meaning: group sample standard deviations; limits: finite, at least 0, one for each group.
+
+**Result:** type `Result<AnovaResult<T>, Error>`, as for `anova_one_way`.
+
+**Errors:**
+
+- `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative.
+- All values equal: a no-value error.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::anova_one_way_from_summary;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = anova_one_way_from_summary(&[3, 3], &[2.0_f64, 5.0], &[1.0, 1.0])?;
+    println!("F = {}", r.f);
+    Ok(())
+}
+```
+
+```text
+F = 13.5
+```
+
+**Method:** Combine the weighted averages for the grand mean, then sum the between and within squares from the summaries.
+
+### `kruskal_wallis`
+
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+**Call:**
+
+```rust
+pub fn kruskal_wallis<T: Float>(
+    groups: &[&[T]],
+    scratch: &mut [T],
+    order: &mut [usize],
+) -> Result<KruskalWallisResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; meaning: k groups of values; limits: k at least 2, each group at least one finite value.
+- `scratch`: type `&mut [T]`; unit U; meaning: writable work space; limits: at least 2 N elements, N the total count.
+- `order`: type `&mut [usize]`; unit none; meaning: writable index storage; limits: at least N elements.
+
+**Result:** type `Result<KruskalWallisResult<T>, Error>`. Unit-free `h`, `df` = k - 1, `p_value` in [0, 1] (chi-square approximation, poor for groups of fewer than 5 values) and `tie_correction` (1 without ties).
+
+**Errors:**
+
+- Fewer than 2 groups, an empty group, or a value that is not finite: an input error named `groups`; a short `scratch` or `order`: an input error with that name.
+- All values equal: a no-value error.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::kruskal_wallis;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let groups: [&[f64]; 3] = [&[1.0, 2.0, 3.0], &[4.0, 5.0, 6.0], &[7.0, 8.0, 9.0]];
+    let r = kruskal_wallis(&groups, &mut [0.0; 18], &mut [0; 9])?;
+    println!("H = {}, p-value = {:.6}", r.h, r.p_value);
+    Ok(())
+}
+```
+
+```text
+H = 7.2, p-value = 0.027324
+```
+
+**Method:** Rank all values with mid-ranks, compare each group's mean rank with (N + 1) / 2, divide by the rank spread, and take the upper chi-square tail.
+
 #### Tables of counts and odds
 
 ### `fisher_exact`
@@ -1769,6 +2321,444 @@ upper = 626.2435305888133
 ```
 
 **Method:** Invert inclusive fixed-margin probability tails by searching log odds.
+
+#### Tests of counts in classes and tables
+
+### `chi_square_independence`
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**Call:**
+
+```rust
+pub fn chi_square_independence<T: Float>(
+    table: &[u64],
+    rows: usize,
+    cols: usize,
+    yates: bool,
+) -> Result<CategoricalTest<T>, Error>
+```
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; each row and each column sum above 0; total below 2^24 for f32 or 2^53 for f64.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+- `yates`: true applies the continuity correction; allowed for 2 x 2 only.
+
+**Result:** A `CategoricalTest` with the unit-free statistic, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. An independent table gives 0 and 1.
+
+**Errors:**
+
+- The table has the wrong length, a zero row or column sum, a zero total or a count the type cannot hold; rows or cols is below 2; yates is set for a table that is not 2 x 2.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{chi_square_independence};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let table = [10_u64, 20, 30, 40];
+    let r = chi_square_independence::<f64>(&table, 2, 2, false)?;
+    println!("chi-square = {}", r.statistic);
+    println!("df = {}", r.df);
+    println!("p-value = {}", r.p_value);
+    println!("smallest expected count = {}", r.min_expected);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+chi-square = 0.7936507936507936
+df = 1
+p-value = 0.37299848361348714
+smallest expected count = 12
+```
+
+**Method:** Form each expected count from the integer margins and each difference from exact integers, sum the terms, and take the upper tail of the chi-square distribution with the incomplete gamma function.
+
+### `expected_counts`
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**Call:**
+
+```rust
+pub fn expected_counts<T: Float>(
+    table: &[u64],
+    rows: usize,
+    cols: usize,
+    out: &mut [T],
+) -> Result<(), Error>
+```
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum.
+- `rows`, `cols`: unit-free sizes, each at least 1.
+- `out`: output slice of at least `rows * cols` values of type T.
+
+**Result:** Nothing; the first `rows * cols` values of `out` hold the expected counts, row by row.
+
+**Errors:**
+
+- The table has the wrong length, a zero row or column sum or a zero total; out is shorter than rows * cols.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{expected_counts};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let table = [10_u64, 20, 30, 40];
+    let mut out = [0.0_f64; 4];
+    expected_counts(&table, 2, 2, &mut out)?;
+    println!("expected = {out:?}");
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+expected = [12.0, 18.0, 28.0, 42.0]
+```
+
+**Method:** Divide the product of the integer margins by the total in the type T.
+
+### `chi_square_gof`
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**Call:**
+
+```rust
+pub fn chi_square_gof<T: Float>(
+    observed: &[u64],
+    expected: &[T],
+    estimated_parameters: usize,
+) -> Result<CategoricalTest<T>, Error>
+```
+
+**Inputs:**
+
+- `observed`: counts per class, u64 values; total below 2^24 for f32 or 2^53 for f64.
+- `expected`: expected counts, finite values above 0, the length of `observed`, with the same sum within 1e-8 relative.
+- `estimated_parameters`: unit-free count of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with the statistic, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**Errors:**
+
+- An expected value is not above 0 or not finite; the lengths differ; the sums differ by more than 1e-8 relative; the degrees of freedom are below 1.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{chi_square_gof};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let observed = [6_u64, 4];
+    let r = chi_square_gof::<f64>(&observed, &[5.0, 5.0], 0)?;
+    println!("chi-square = {}", r.statistic);
+    println!("df = {}", r.df);
+    println!("p-value = {}", r.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+chi-square = 0.4
+df = 1
+p-value = 0.5270892568655381
+```
+
+**Method:** Sum the terms with compensation and take the upper tail of the chi-square distribution.
+
+### `chi_square_gof_uniform`
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**Call:**
+
+```rust
+pub fn chi_square_gof_uniform<T: Float>(
+    observed: &[u64],
+) -> Result<CategoricalTest<T>, Error>
+```
+
+**Inputs:**
+
+- `observed`: counts per class, at least 2 u64 values with a total above 0; total below 2^24 for f32 or 2^53 for f64.
+
+**Result:** A `CategoricalTest` with the statistic, k - 1 degrees of freedom, the upper-tail p-value in [0, 1] and the expected count N / k.
+
+**Errors:**
+
+- There are fewer than 2 classes, the total is 0, or the total overflows or is too large for the type.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{chi_square_gof_uniform};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let observed = [12_u64, 8, 9, 11];
+    let r = chi_square_gof_uniform::<f64>(&observed)?;
+    println!("chi-square = {}", r.statistic);
+    println!("df = {}", r.df);
+    println!("p-value = {}", r.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+chi-square = 1
+df = 3
+p-value = 0.8012519569012008
+```
+
+**Method:** Set E = N / k for every class, sum (O - E)^2 / E and take the chi-square tail.
+
+### `g_test_gof`
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:**
+
+```rust
+pub fn g_test_gof<T: Float>(
+    observed: &[u64],
+    expected: &[T],
+    estimated_parameters: usize,
+) -> Result<CategoricalTest<T>, Error>
+```
+
+**Inputs:**
+
+- `observed`: counts per class, u64 values.
+- `expected`: expected counts, finite values above 0, with the same sum as `observed` within 1e-8 relative.
+- `estimated_parameters`: unit-free count of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**Errors:**
+
+- The same inputs as `chi_square_gof` are rejected.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{g_test_gof};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let observed = [6_u64, 4];
+    let r = g_test_gof::<f64>(&observed, &[5.0, 5.0], 0)?;
+    println!("G = {}", r.statistic);
+    println!("df = {}", r.df);
+    println!("p-value = {}", r.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+G = 0.40271027101377754
+df = 1
+p-value = 0.5256928691118512
+```
+
+**Method:** Sum each term as O (ln(1 + x) - x) + (O - E)^2 / E with x = (O - E) / E, which is equal and does not cancel, add back the sum of O - E, and take the chi-square tail.
+
+### `g_test_independence`
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:**
+
+```rust
+pub fn g_test_independence<T: Float>(
+    table: &[u64],
+    rows: usize,
+    cols: usize,
+) -> Result<CategoricalTest<T>, Error>
+```
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum; total below 2^24 for f32 or 2^53 for f64.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**Errors:**
+
+- The table is rejected for the reasons of `chi_square_independence`.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{g_test_independence};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let table = [10_u64, 20, 30, 40];
+    let r = g_test_independence::<f64>(&table, 2, 2)?;
+    println!("G = {}", r.statistic);
+    println!("df = {}", r.df);
+    println!("p-value = {}", r.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+G = 0.8043486460964864
+df = 1
+p-value = 0.36979636792989545
+```
+
+**Method:** Sum each cell as O ln(O / E) - (O - E), which has the same total because the sums of O and E are equal, double it and take the chi-square tail.
+
+### `cramers_v`
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**Call:**
+
+```rust
+pub fn cramers_v<T: Float>(table: &[u64], rows: usize, cols: usize) -> Result<T, Error>
+```
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+
+**Result:** A unit-free value in [0, 1].
+
+**Errors:**
+
+- The table is rejected for the reasons of `chi_square_independence`.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{cramers_v};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let table = [10_u64, 20, 30, 40];
+    let v = cramers_v::<f64>(&table, 2, 2)?;
+    println!("V = {v}");
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+V = 0.0890870806374748
+```
+
+**Method:** Divide the chi-square statistic by N times min(rows - 1, cols - 1) and take the square root.
+
+### `phi_coefficient`
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**Call:**
+
+```rust
+pub fn phi_coefficient<T: Float>(a: u64, b: u64, c: u64, d: u64) -> Result<T, Error>
+```
+
+**Inputs:**
+
+- `a`, `b`, `c`, `d`: the four cells of [[a, b], [c, d]], u64 counts; no margin is 0.
+
+**Result:** A unit-free value in [-1, 1].
+
+**Errors:**
+
+- A margin of the table is 0 (no value), or a product of counts is too large.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{phi_coefficient};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let phi = phi_coefficient::<f64>(10, 20, 30, 40)?;
+    println!("phi = {phi}");
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+phi = -0.08908708063747481
+```
+
+**Method:** Form a d - b c from exact integers and divide by the root of the product of the margins.
+
+### `mcnemar`
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**Call:**
+
+```rust
+pub fn mcnemar<T: Float>(b: u64, c: u64, exact: bool) -> Result<TestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `b`, `c`: the two discordant counts, u64; b + c above 0 and below 2^24 for f32 or 2^53 for f64.
+- `exact`: true for the exact binomial p-value, false for the chi-square form.
+
+**Result:** A TestResult with the unit-free statistic ((b - c)^2 / (b + c), or min(b, c) when exact) and the p-value in [0, 1].
+
+**Errors:**
+
+- b + c is 0, or it overflows or is too large for the type.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{mcnemar};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = mcnemar::<f64>(2, 10, true)?;
+    println!("statistic = {}", r.statistic);
+    println!("p-value = {}", r.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+statistic = 2
+p-value = 0.03857421875
+```
+
+**Method:** Exact: p = min(1, 2 P(X <= min(b, c))) with X binomial(b + c, 1/2); beyond 1000 use the regularised incomplete beta function.
 
 #### Association between paired measurements
 
@@ -3241,6 +4231,213 @@ false
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### Running statistics (module `streaming`)
+
+These types hold a few numbers, allocate nothing and take one value at a time.
+
+### `RunningMoments`
+
+**In plain words:** Keep the count, mean, spread, skewness and kurtosis of values that arrive one at a time. Use this when you cannot store every value, for example on a logger.
+
+**Inputs:**
+
+- `x`: a finite value in U, given to `push`; `push_slice` takes a slice and `merge` takes another state.
+- `bias`: `Bias::Biased` or `Bias::Corrected`, for `skewness` and `kurtosis`.
+
+**Result:** `mean`, `min`, `max`, `standard_deviation` and `standard_error` in U; `variance` and `variance_population` in U squared; `skewness` and `kurtosis` without unit; `count` as a number.
+
+**Errors:** A pushed value is NaN or infinite, or the count passes the exact limit of the type. A result needs more values than the state holds (variance 2, corrected skewness 3, corrected kurtosis 4). The spread is zero for a skewness or a kurtosis. The result is not finite.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::RunningMoments;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut m = RunningMoments::<f64>::new();
+    m.push_slice(&[1.0, 2.0, 4.0, 8.0])?;
+    println!("{} {}", m.count(), m.mean()?);
+    println!("{}", m.variance()?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+4 3.75
+9.583333333333334
+```
+
+### `RunningWeighted`
+
+**In plain words:** Keep a weighted mean and weighted variance of values that arrive one at a time with a weight each. Use this when each reading has its own positive weight.
+
+**Inputs:**
+
+- `x`: a finite value in U.
+- `w`: a finite weight above zero, without unit.
+
+**Result:** `mean` in U; `variance` in U squared; `sum_of_weights` without unit.
+
+**Errors:** A value is NaN or infinite, a weight is not finite or not above zero, or the sum of weights is not finite. The state is empty when a result is read. The corrected denominator of `variance_reliability` is not above zero.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::RunningWeighted;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut r = RunningWeighted::<f64>::new();
+    r.push(1.0, 1.0)?;
+    r.push(3.0, 3.0)?;
+    println!("{} {}", r.mean()?, r.variance()?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2.5 0.75
+```
+
+### `RunningCovariance`
+
+**In plain words:** Keep the covariance, correlation and best-fit line of pairs that arrive one at a time. Use this to follow how two measurements move together without storing them.
+
+**Inputs:**
+
+- `x`: a finite value in the unit of x.
+- `y`: a finite value in the unit of y.
+
+**Result:** `covariance` in the unit of x times the unit of y; `correlation` without unit; `slope` in the unit of y per unit of x; `intercept` in the unit of y.
+
+**Errors:** A value is NaN or infinite, or the count passes the exact limit of the type. Fewer than two pairs are in the state. A correlation needs x and y that both vary, and a slope needs x that varies.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::RunningCovariance;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut c = RunningCovariance::<f64>::new();
+    for (x, y) in [(1.0, 2.0), (2.0, 4.0), (3.0, 6.0)] {
+        c.push(x, y)?;
+    }
+    println!("{} {}", c.covariance()?, c.slope()?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2 2
+```
+
+### `ExponentialMoments`
+
+**In plain words:** Keep a mean and a variance that give more weight to recent values. Use this to follow a signal that drifts.
+
+**Inputs:**
+
+- `alpha`: a finite number above 0 and at most 1, without unit, given to `new`.
+- `x`: a finite value in U.
+
+**Result:** `mean` and `standard_deviation` in U; `variance` in U squared.
+
+**Errors:** Alpha is not finite, not above 0 or above 1. A value is NaN or infinite. The state is empty when a result is read.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::ExponentialMoments;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut e = ExponentialMoments::<f64>::new(0.5)?;
+    e.push(1.0)?;
+    e.push(3.0)?;
+    println!("{} {}", e.mean()?, e.variance()?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2 1
+```
+
+### `p_adjust`
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**More detail:** Pass the p-values of one family of tests and one method. The adjusted values keep the input order, and each is cut at 1.
+
+**Call:**
+
+```rust
+pub fn p_adjust<T: Float>(p: &[T], method: AdjustMethod, out: &mut [T], work: &mut [usize]) -> Result<(), Error>
+```
+
+**Inputs:**
+
+- `p`: unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices.
+- `alpha` (for `reject` only): unit-free level, above 0 and below 1.
+- `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
+
+**Result:** `p_adjust` writes the adjusted p-values, in the input order, each in [0, 1]. `reject` writes the flags and returns the number of rejections.
+
+**Errors:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{AdjustMethod, p_adjust};
+let p = [0.01_f64, 0.04, 0.03, 0.005];
+let (mut out, mut work) = ([0.0_f64; 4], [0_usize; 4]);
+p_adjust(&p, AdjustMethod::Holm, &mut out, &mut work).unwrap();
+// out is about [0.03, 0.06, 0.06, 0.02]
+```
+
+### `reject`
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**More detail:** The rule is the step rule of the method (for example `alpha / m` for Bonferroni, or the largest `k` with `p_(k) <= k alpha / m` for Benjamini-Hochberg); the flags follow the input order.
+
+**Call:**
+
+```rust
+pub fn reject<T: Float>(p: &[T], alpha: T, method: AdjustMethod, out_flags: &mut [bool], work: &mut [usize]) -> Result<usize, Error>
+```
+
+**Inputs:**
+
+- `p`: unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices.
+- `alpha` (for `reject` only): unit-free level, above 0 and below 1.
+- `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
+
+**Result:** `reject` writes one flag per p-value, in the input order: 1 for a rejected test, 0 otherwise; it returns the number of rejections.
+
+**Errors:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{AdjustMethod, reject};
+let p = [0.01_f64, 0.04, 0.03, 0.005];
+let (mut flags, mut work) = ([false; 4], [0_usize; 4]);
+let count = reject(&p, 0.05, AdjustMethod::BenjaminiHochberg, &mut flags, &mut work).unwrap();
+// count is 4
+```
+
 
 ## Errors
 

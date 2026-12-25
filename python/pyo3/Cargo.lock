@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-descriptive-stats",
+ "ricemath-descriptive-stats-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-descriptive-stats"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-descriptive-stats-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-descriptive-stats",
 ]
 
 [[package]]

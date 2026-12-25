@@ -1,7 +1,7 @@
 /** Named access to the allocation-owning statistics module. No I/O is performed here. */
 /** @typedef {Readonly<{statistic: number, p_value: number}>} TestResult */
 /** @typedef {Readonly<{lower: number, upper: number}>} Interval */
-/** @typedef {Readonly<Record<string, number | number[]>>} Record_ */
+/** @typedef {Readonly<Record<string, number | boolean | number[]>>} Record_ */
 /** @typedef {number | number[] | TestResult | Interval | Record_} Result */
 /** @typedef {readonly [readonly [number | bigint, number | bigint], readonly [number | bigint, number | bigint]]} Table */
 /** @typedef {number | boolean | readonly number[] | Float32Array | Float64Array | Table} Argument */
@@ -87,6 +87,48 @@ const members = [
   ["histogramWeighted", "histogram_weighted", ["data", "weights", "edges"], "sums"],
   ["histogramWeightedDensity", "histogram_weighted_density", ["data", "weights", "edges"], "array"],
 ];
+/** @param {unknown} v @param {string} name @returns {readonly number[]} */
+function list(v, name) {
+  if (!Array.isArray(v) && !ArrayBuffer.isView(v)) return bad(`${name} must be an array or typed array`);
+  return /** @type {readonly number[]} */ (v);
+}
+/** Detected flags: booleans or 0 and 1; the length must match the values. @param {unknown} v @param {number} n @param {string} name */
+function flags(v, name, n) {
+  const a = /** @type {ArrayLike<unknown>} */ (list(v, name));
+  if (a.length !== n) return bad(`${name} needs one flag for each value`);
+  return Array.from(a, f => (f === true ? 1 : f === false ? 0 : Number(f)));
+}
+/** @param {readonly number[]} a */ const withLength = a => [a.length, ...a];
+/** @param {number[]} values @param {string[]} keys */
+const record = (values, keys) => Object.freeze(Object.fromEntries(keys.map((k, i) => [k, values[i]])));
+/** Members for sample tests and data with upper limits: member, module name, packer, result builder.
+ * Codes: method 0 exact, 1 asymptotic; censoring 0 right, 1 left; weight 0 logrank, 1 Gehan. @type {Array<[string, string, (a: any[]) => number[], (v: number[]) => Result]>} */
+const extras = [
+  ["kolmogorovSf", "kolmogorov_sf", a => [Number(a[0])], v => v[0]],
+  ["kuiperSf", "kuiper_sf", a => [Number(a[0])], v => v[0]],
+  ["kolmogorovExactSf", "kolmogorov_exact_sf", a => [Number(a[0]), Number(a[1])], v => v[0]],
+  ["ksOneSample", "ks_one_sample", a => [...withLength(list(a[0], "cdf_values")), Number(a[1])], v => record(v, ["statistic", "p_value"])],
+  ["ksTwoSample", "ks_two_sample", a => [...withLength(list(a[0], "x")), ...withLength(list(a[1], "y")), Number(a[2])], v => record(v, ["statistic", "p_value"])],
+  ["kuiperOneSample", "kuiper_one_sample", a => withLength(list(a[0], "cdf_values")), v => record(v, ["statistic", "p_value"])],
+  ["kuiperTwoSample", "kuiper_two_sample", a => [...withLength(list(a[0], "x")), ...withLength(list(a[1], "y"))], v => record(v, ["statistic", "p_value"])],
+  ["andersonDarlingSf", "anderson_darling_sf", a => [Number(a[0]), Number(a[1])], v => v[0]],
+  ["andersonDarlingSfAt", "anderson_darling_sf_at", a => [Number(a[0]), Number(a[1]), Number(a[2])], v => v[0]],
+  ["andersonDarlingOneSample", "anderson_darling_one_sample", a => withLength(list(a[0], "cdf_values")), v => record(v, ["statistic", "p_value"])],
+  ["andersonDarlingKSample", "anderson_darling_k_sample", a => [...withLength(list(a[1], "sizes")), ...list(a[0], "data")], v => record(v, ["statistic", "mean", "variance", "p_value"])],
+  ["kaplanMeier", "kaplan_meier", a => { const x = list(a[0], "values"); return [...withLength(x), ...flags(a[1], "detected", x.length), Number(a[2])]; },
+    v => { const k = v[0]; return Object.freeze({steps: k, below_first: v[1], below_first_variance: v[2], values: v.slice(3, 3 + k), cdf: v.slice(3 + k, 3 + 2 * k), variance: v.slice(3 + 2 * k, 3 + 3 * k)}); }],
+  ["kaplanMeierAt", "kaplan_meier_at", a => { const x = list(a[1], "steps_values"); return [Number(a[0]), Number(a[3]), x.length, ...x, ...list(a[2], "steps_cdf")]; }, v => v[0]],
+  ["kaplanMeierQuantile", "kaplan_meier_quantile", a => { const x = list(a[1], "steps_values"); return [Number(a[0]), Number(a[3]), x.length, ...x, ...list(a[2], "steps_cdf")]; }, v => v[0]],
+  ["kaplanMeierMean", "kaplan_meier_mean", a => { const x = list(a[0], "values"); return [...withLength(x), ...flags(a[1], "detected", x.length), Number(a[2])]; },
+    v => Object.freeze({mean: v[0], variance: v[1], restricted: v[2] === 1})],
+  ["kaplanMeierInterval", "kaplan_meier_interval", a => a.map(Number), v => record(v, ["low", "high"])],
+  ["logrankTest", "logrank_test", a => { const x = list(a[0], "x"), y = list(a[2], "y");
+    return [...withLength(x), ...flags(a[1], "x_detected", x.length), ...withLength(y), ...flags(a[3], "y_detected", y.length), Number(a[4]), Number(a[5]), Number(a[6])]; }
+    , v => record(v, ["score", "variance", "statistic", "p_value"])],
+  ["generalizedKendall", "generalized_kendall", a => { const x = list(a[0], "x"), y = list(a[3], "y");
+    return [...withLength(x), ...flags(a[1], "x_detected", x.length), ...withLength(y), ...flags(a[4], "y_detected", y.length), Number(a[2]), Number(a[5]), Number(a[6])]; }
+    , v => record(v, ["tau", "score", "variance", "statistic", "p_value"])],
+];
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new StatsError(STATUS.BAD_CALL, "bad_call", "", reason); }
 /** File name of the module that wasm/build-npm.sh puts next to this file. */
@@ -170,6 +212,8 @@ export async function load(source) {
       const length = abi.rm_stats_wasm_result_len();
       const resultView = new DataView(abi.memory.buffer);
       const values = Array.from({length}, (_, i) => resultView.getFloat64(resultPtr + i * 8, true));
+      const custom = extras.find(row => row[1] === name);
+      if (custom) return custom[3](values);
       const shape = members.find(row => row[1] === name)?.[3] ?? "array";
       if (shape === "value") return values[0];
       if (shape === "array") return values;
@@ -209,6 +253,10 @@ export async function load(source) {
         }
         return call(name, packed);
       };
+    }
+    for (const [member, name, pack] of extras) {
+      /** @param {any[]} args */
+      functions[member] = (...args) => call(name, pack(args));
     }
     return Object.freeze(functions);
   }

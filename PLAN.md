@@ -73,8 +73,7 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
    generated, not typed. The three constants are public.
 10. Not in 0.1 (0.2 or later): confidence intervals other than the exact conditional interval of the
     Fisher odds ratio, `Method::Auto`, `O(n log n)` `Sn` and `Qn`, the small-sample factors of `Sn`
-    and `Qn`, other tests (Kruskal-Wallis, Kolmogorov-Smirnov, chi-squared, t tests), streaming
-    (online) moments, units, the platform matrix. Release 0.1 has 36 statistics functions, all
+    and `Qn`, other tests (Kolmogorov-Smirnov, chi-squared, t tests), units, the platform matrix. Release 0.1 has 36 statistics functions, all
     re-exported at the crate root (`src/lib.rs`, `tests/reexports.rs`): the 25 of the rows above and
     11 later rows: `pearson_test`, `spearman_test` (correlation p-values), `kendall_tau_b_merge`
     (`O(n log n)` Kendall tau-b), `fisher_conditional_odds_ratio`, `fisher_odds_ratio_interval`,
@@ -88,10 +87,18 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
     taken out of the later list; see `docs/expansion/histogram-density-autocorrelation-rs.md`.
     Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests (Rust, module `ecdf_tests`) were taken out
     of the later list; see `docs/expansion/two-sample-tests-rs.md`.
+    t tests for one sample, two samples and pairs, with Cohen's d and Hedges' g (Rust, module `t_tests`),
+    were taken out of the later list; see `docs/expansion/t-tests-rs.md`.
     Statistics for data with limits (Rust, module `censored`: Kaplan-Meier estimate, mean, interval,
     log-rank and Gehan test, generalized Kendall) were taken out of the later list; see
     `docs/expansion/censored-data-rs.md`.
+    One-way analysis of variance and the Kruskal-Wallis test (Rust, module `anova`) were taken out of
+    the later list; see `docs/expansion/anova-kruskal-wallis-rs.md`.
+    Streaming (online) moments (Rust, module `streaming`) were taken out of the later list; see
+    `docs/expansion/streaming-moments-rs.md`.
     Exact numbers of those files are fractions and the gate checks it; see `docs/expansion/exact-numbers-rs.md`.
+    Chi-square and G tests, association measures and the McNemar test (Rust, module `categorical`) were taken out
+    of the later list; see `docs/expansion/categorical-tests-rs.md`.
 
 ## Design points
 

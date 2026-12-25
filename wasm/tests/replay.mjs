@@ -42,7 +42,8 @@ for (const line of lines) {
 const problems = [...differences.slice(0, 20)];
 if (differences.length > 20) problems.push(`... ${differences.length - 20} more differences`);
 if (end !== `END ${rows}`) problems.push(`row count ${rows} differs from the line "${end}"`);
-for (let n = 0; n < m.functionNames.length; n++) if (!seen.has(n)) problems.push(`function number ${n} (${m.functionNames[n]}) has no line`);
+// Numbers 61 and above exist only in this module; wasm/tests/sample-tests.mjs checks them.
+for (let n = 0; n < Math.min(61, m.functionNames.length); n++) if (!seen.has(n)) problems.push(`function number ${n} (${m.functionNames[n]}) has no line`);
 
 // Three named members must equal the same call through `call`.
 const x = [1.25, 2.5, 4.75, 8.125], y = [1, 3, 6, 7];

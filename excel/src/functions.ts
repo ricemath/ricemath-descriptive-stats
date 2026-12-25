@@ -4,6 +4,8 @@ import { call, engine } from "./engine.ts";
 
 /** Names of the wrapper's alternative codes: 0 two-sided, 1 less, 2 greater. */
 const ALTERNATIVES: readonly string[] = Object.freeze(["two-sided", "less", "greater"]);
+/** Names of the censoring codes: 0 right, 1 left. */
+const CENSORING: readonly string[] = Object.freeze(["right", "left"]);
 
 function cells(range: number[][]): number[] {
   const values: number[] = [];
@@ -544,4 +546,578 @@ export function wilcoxon(
       ),
     );
   });
+}
+
+/** Tail probability of the Kolmogorov limit law.
+ * @customfunction KOLMOGOROV_SF
+ * @param x Scaled distance, unitless. Zero or more and finite.
+ * @returns The unitless tail probability, 0 to 1.
+ */
+export function kolmogorovSf(
+  x: number,
+): number {
+  return call((): number => engine().f64.kolmogorovSf(x));
+}
+
+/** Tail probability of the Kuiper limit law.
+ * @customfunction KUIPER_SF
+ * @param x Scaled distance, unitless. Zero or more and finite.
+ * @returns The unitless tail probability, 0 to 1.
+ */
+export function kuiperSf(
+  x: number,
+): number {
+  return call((): number => engine().f64.kuiperSf(x));
+}
+
+/** Exact tail probability of the one-sample Kolmogorov distance for a sample of n values.
+ * @customfunction KOLMOGOROV_EXACT_SF
+ * @param n Sample size, unitless. A whole number, 1 or more.
+ * @param d Largest gap, unitless, 0 to 1.
+ * @returns The unitless tail probability, 0 to 1.
+ */
+export function kolmogorovExactSf(
+  n: number,
+  d: number,
+): number {
+  return call((): number => engine().f64.kolmogorovExactSf(n, d));
+}
+
+/** Kolmogorov-Smirnov test of one sample against a fixed model.
+ * @customfunction KS_ONE_SAMPLE
+ * @param cdf_values Model distribution function values, unitless, 0 to 1. At least one value.
+ * @param method Method, unitless: 0 exact, 1 asymptotic.
+ * @returns One row: statistic (unitless D), p_value (unitless).
+ */
+export function ksOneSample(
+  cdf_values: number[][],
+  method: number,
+): number[][] {
+  call((): void => {
+    option(method, ["exact", "asymptotic"], "method");
+  });
+  return call((): number[][] => row(engine().f64.ksOneSample(cells(cdf_values), method)));
+}
+
+/** Kolmogorov-Smirnov test of two independent samples.
+ * @customfunction KS_TWO_SAMPLE
+ * @param x Sample values in the data unit. Nonempty and finite.
+ * @param y Sample values in the data unit. Nonempty and finite.
+ * @param method Method, unitless: 0 exact, 1 asymptotic.
+ * @returns One row: statistic (unitless D), p_value (unitless).
+ */
+export function ksTwoSample(
+  x: number[][],
+  y: number[][],
+  method: number,
+): number[][] {
+  call((): void => {
+    option(method, ["exact", "asymptotic"], "method");
+  });
+  return call((): number[][] => row(engine().f64.ksTwoSample(cells(x), cells(y), method)));
+}
+
+/** Kuiper test of one sample against a fixed model.
+ * @customfunction KUIPER_ONE_SAMPLE
+ * @param cdf_values Model distribution function values, unitless, 0 to 1. At least one value.
+ * @returns One row: statistic (unitless V), p_value (unitless).
+ */
+export function kuiperOneSample(
+  cdf_values: number[][],
+): number[][] {
+  return call((): number[][] => row(engine().f64.kuiperOneSample(cells(cdf_values))));
+}
+
+/** Kuiper test of two independent samples.
+ * @customfunction KUIPER_TWO_SAMPLE
+ * @param x Sample values in the data unit. Nonempty and finite.
+ * @param y Sample values in the data unit. Nonempty and finite.
+ * @returns One row: statistic (unitless V), p_value (unitless).
+ */
+export function kuiperTwoSample(
+  x: number[][],
+  y: number[][],
+): number[][] {
+  return call((): number[][] => row(engine().f64.kuiperTwoSample(cells(x), cells(y))));
+}
+
+/** Tail probability of the Anderson-Darling limit law.
+ * @customfunction ANDERSON_DARLING_SF
+ * @param x Statistic value, unitless. Finite.
+ * @param copies Number of copies of the limit law, unitless. A whole number, 1 to 1000.
+ * @returns The unitless tail probability, 0 to 1.
+ */
+export function andersonDarlingSf(
+  x: number,
+  copies: number,
+): number {
+  return call((): number => engine().f64.andersonDarlingSf(x, copies));
+}
+
+/** Tail probability of the Anderson-Darling limit law with a chosen contour position.
+ * @customfunction ANDERSON_DARLING_SF_AT
+ * @param x Statistic value, unitless. Finite.
+ * @param copies Number of copies of the limit law, unitless. A whole number, 1 to 1000.
+ * @param c Position of the integration contour, unitless, between 0 and 1.
+ * @returns The unitless tail probability, 0 to 1.
+ */
+export function andersonDarlingSfAt(
+  x: number,
+  copies: number,
+  c: number,
+): number {
+  return call((): number => engine().f64.andersonDarlingSfAt(x, copies, c));
+}
+
+/** Anderson-Darling test of one sample against a fixed model.
+ * @customfunction ANDERSON_DARLING_ONE_SAMPLE
+ * @param cdf_values Model distribution function values, unitless, strictly between 0 and 1. At least one value.
+ * @returns One row: statistic (unitless A2), p_value (unitless).
+ */
+export function andersonDarlingOneSample(
+  cdf_values: number[][],
+): number[][] {
+  return call((): number[][] => row(engine().f64.andersonDarlingOneSample(cells(cdf_values))));
+}
+
+/** Anderson-Darling test of k samples.
+ * @customfunction ANDERSON_DARLING_K_SAMPLE
+ * @param data All samples one after the other, in the data unit. Finite.
+ * @param sizes Size of each sample, unitless whole numbers; at least two samples; the sizes add up to the count of data.
+ * @returns One row: statistic, mean, variance, p_value (all unitless).
+ */
+export function andersonDarlingKSample(
+  data: number[][],
+  sizes: number[][],
+): number[][] {
+  return call((): number[][] => {
+    const r = engine().f64.andersonDarlingKSample(cells(data), cells(sizes));
+    return [[r.statistic, r.mean, r.variance, r.p_value]];
+  });
+}
+
+/** Kaplan-Meier estimate of the distribution function for data with limits.
+ * @customfunction KAPLAN_MEIER
+ * @param values Measured values in the data unit. Finite.
+ * @param detected One flag for each value: 1 if the value was measured, 0 if it is a limit.
+ * @param censoring Side of the limits, unitless: 0 right, 1 left.
+ * @returns First row: steps, below_first, below_first_variance. Then one row for each step: value, cdf, variance.
+ */
+export function kaplanMeier(
+  values: number[][],
+  detected: number[][],
+  censoring: number,
+): number[][] {
+  call((): void => {
+    option(censoring, CENSORING, "censoring");
+  });
+  return call((): number[][] => {
+    const r = engine().f64.kaplanMeier(cells(values), cells(detected), censoring);
+    const rows = [[r.steps, r.below_first, r.below_first_variance]];
+    for (let i = 0; i < r.steps; i++) rows.push([r.values[i] ?? 0, r.cdf[i] ?? 0, r.variance[i] ?? 0]);
+    return rows;
+  });
+}
+
+/** Estimate of the distribution function at a point, from the steps of KAPLAN_MEIER.
+ * @customfunction KAPLAN_MEIER_AT
+ * @param t Point in the data unit.
+ * @param steps_values Step values from KAPLAN_MEIER, in the data unit, increasing.
+ * @param steps_cdf Step estimates from KAPLAN_MEIER, unitless. One for each step value.
+ * @param below_first Estimate below the first step, unitless.
+ * @returns The unitless estimate, 0 to 1.
+ */
+export function kaplanMeierAt(
+  t: number,
+  steps_values: number[][],
+  steps_cdf: number[][],
+  below_first: number,
+): number {
+  return call((): number => engine().f64.kaplanMeierAt(t, cells(steps_values), cells(steps_cdf), below_first));
+}
+
+/** Quantile of the Kaplan-Meier estimate, from the steps of KAPLAN_MEIER.
+ * @customfunction KAPLAN_MEIER_QUANTILE
+ * @param p Probability, unitless, 0 to 1.
+ * @param steps_values Step values from KAPLAN_MEIER, in the data unit, increasing.
+ * @param steps_cdf Step estimates from KAPLAN_MEIER, unitless. One for each step value.
+ * @param below_first Estimate below the first step, unitless.
+ * @returns The quantile in the data unit.
+ */
+export function kaplanMeierQuantile(
+  p: number,
+  steps_values: number[][],
+  steps_cdf: number[][],
+  below_first: number,
+): number {
+  return call((): number => engine().f64.kaplanMeierQuantile(p, cells(steps_values), cells(steps_cdf), below_first));
+}
+
+/** Mean of the Kaplan-Meier estimate for data with limits, with its variance.
+ * @customfunction KAPLAN_MEIER_MEAN
+ * @param values Measured values in the data unit. Finite.
+ * @param detected One flag for each value: 1 if the value was measured, 0 if it is a limit.
+ * @param censoring Side of the limits, unitless: 0 right, 1 left.
+ * @returns One row: mean (data unit), variance (data unit squared), restricted (1 if the mean is restricted to the largest value, else 0).
+ */
+export function kaplanMeierMean(
+  values: number[][],
+  detected: number[][],
+  censoring: number,
+): number[][] {
+  call((): void => {
+    option(censoring, CENSORING, "censoring");
+  });
+  return call((): number[][] => {
+    const r = engine().f64.kaplanMeierMean(cells(values), cells(detected), censoring);
+    return [[r.mean, r.variance, r.restricted ? 1 : 0]];
+  });
+}
+
+/** Confidence interval of a Kaplan-Meier estimate.
+ * @customfunction KAPLAN_MEIER_INTERVAL
+ * @param cdf Estimate, unitless, 0 to 1.
+ * @param variance Variance of the estimate, unitless, 0 or more.
+ * @param censoring Side of the limits, unitless: 0 right, 1 left.
+ * @param level Confidence level, unitless, between 0 and 1.
+ * @returns One row: low, high (unitless).
+ */
+export function kaplanMeierInterval(
+  cdf: number,
+  variance: number,
+  censoring: number,
+  level: number,
+): number[][] {
+  call((): void => {
+    option(censoring, CENSORING, "censoring");
+  });
+  return call((): number[][] => {
+    const r = engine().f64.kaplanMeierInterval(cdf, variance, censoring, level);
+    return [[r.low, r.high]];
+  });
+}
+
+/** Log-rank or Gehan test of two samples with limits.
+ * @customfunction LOGRANK_TEST
+ * @param x First sample in the data unit. Finite.
+ * @param x_detected One flag for each value of x: 1 measured, 0 limit.
+ * @param y Second sample in the data unit. Finite.
+ * @param y_detected One flag for each value of y: 1 measured, 0 limit.
+ * @param censoring Side of the limits, unitless: 0 right, 1 left.
+ * @param weight Weight, unitless: 0 log-rank, 1 Gehan.
+ * @param alternative Alternative, unitless: 0 two-sided, 1 less, 2 greater.
+ * @returns One row: score, variance, statistic, p_value (all unitless).
+ */
+export function logrankTest(
+  x: number[][],
+  x_detected: number[][],
+  y: number[][],
+  y_detected: number[][],
+  censoring: number,
+  weight: number,
+  alternative: number,
+): number[][] {
+  call((): void => {
+    option(censoring, CENSORING, "censoring");
+    option(weight, ["logrank", "gehan"], "weight");
+    option(alternative, ALTERNATIVES, "alternative");
+  });
+  return call((): number[][] => {
+    const r = engine().f64.logrankTest(cells(x), cells(x_detected), cells(y), cells(y_detected), censoring, weight, alternative);
+    return [[r.score, r.variance, r.statistic, r.p_value]];
+  });
+}
+
+/** Association of two variables with limits (generalized Kendall).
+ * @customfunction GENERALIZED_KENDALL
+ * @param x First variable in the data unit. Finite.
+ * @param x_detected One flag for each value of x: 1 measured, 0 limit.
+ * @param x_censoring Side of the limits of x, unitless: 0 right, 1 left.
+ * @param y Second variable in the data unit. Finite. Same length as x.
+ * @param y_detected One flag for each value of y: 1 measured, 0 limit.
+ * @param y_censoring Side of the limits of y, unitless: 0 right, 1 left.
+ * @param alternative Alternative, unitless: 0 two-sided, 1 less, 2 greater.
+ * @returns One row: tau, score, variance, statistic, p_value (all unitless).
+ */
+export function generalizedKendall(
+  x: number[][],
+  x_detected: number[][],
+  x_censoring: number,
+  y: number[][],
+  y_detected: number[][],
+  y_censoring: number,
+  alternative: number,
+): number[][] {
+  call((): void => {
+    option(x_censoring, CENSORING, "x_censoring");
+    option(y_censoring, CENSORING, "y_censoring");
+    option(alternative, ALTERNATIVES, "alternative");
+  });
+  return call((): number[][] => {
+    const r = engine().f64.generalizedKendall(cells(x), cells(x_detected), x_censoring, cells(y), cells(y_detected), y_censoring, alternative);
+    return [[r.tau, r.score, r.variance, r.statistic, r.p_value]];
+  });
+}
+
+function fitRow(fit: { coef: number[]; se: number[]; r_squared: number; residual_sd: number; df: number }): number[] {
+  return [...fit.coef, ...fit.se, fit.r_squared, fit.residual_sd, fit.df];
+}
+
+/** Sturges bin width in data units.
+ * @customfunction BIN_WIDTH_STURGES
+ * @param data Data values in the data unit.
+ * @returns Value, in the unit named above.
+ */
+export function binWidthSturges(data: number[][]): number {
+  return call((): number => engine().f64.binWidthSturges(cells(data)));
+}
+
+/** Scott bin width in data units.
+ * @customfunction BIN_WIDTH_SCOTT
+ * @param data Data values in the data unit.
+ * @returns Value, in the unit named above.
+ */
+export function binWidthScott(data: number[][]): number {
+  return call((): number => engine().f64.binWidthScott(cells(data)));
+}
+
+/** Freedman-Diaconis bin width in data units.
+ * @customfunction BIN_WIDTH_FREEDMAN_DIACONIS
+ * @param data Data values in the data unit.
+ * @returns Value, in the unit named above.
+ */
+export function binWidthFreedmanDiaconis(data: number[][]): number {
+  return call((): number => engine().f64.binWidthFreedmanDiaconis(cells(data)));
+}
+
+/** Scott kernel bandwidth in data units.
+ * @customfunction BANDWIDTH_SCOTT
+ * @param data Data values in the data unit.
+ * @returns Value, in the unit named above.
+ */
+export function bandwidthScott(data: number[][]): number {
+  return call((): number => engine().f64.bandwidthScott(cells(data)));
+}
+
+/** Silverman kernel bandwidth in data units.
+ * @customfunction BANDWIDTH_SILVERMAN
+ * @param data Data values in the data unit.
+ * @returns Value, in the unit named above.
+ */
+export function bandwidthSilverman(data: number[][]): number {
+  return call((): number => engine().f64.bandwidthSilverman(cells(data)));
+}
+
+/** Gaussian kernel density at one point, in 1 per data unit.
+ * @customfunction KDE_GAUSSIAN
+ * @param data Data values in the data unit.
+ * @param bandwidth Kernel bandwidth in the data unit.
+ * @param at Point in the data unit.
+ * @returns Value, in the unit named above.
+ */
+export function kdeGaussian(data: number[][], bandwidth: number, at: number): number {
+  return call((): number => engine().f64.kdeGaussian(cells(data), bandwidth, at));
+}
+
+/** Gaussian kernel cumulative distribution at one point, unitless.
+ * @customfunction KDE_GAUSSIAN_CDF
+ * @param data Data values in the data unit.
+ * @param bandwidth Kernel bandwidth in the data unit.
+ * @param at Point in the data unit.
+ * @returns Value, in the unit named above.
+ */
+export function kdeGaussianCdf(data: number[][], bandwidth: number, at: number): number {
+  return call((): number => engine().f64.kdeGaussianCdf(cells(data), bandwidth, at));
+}
+
+/** Biased autocovariance for lags 0 to max_lag. One row of max_lag + 1 values in squared data units.
+ * @customfunction AUTOCOVARIANCE_BIASED
+ * @param data Data values in the data unit.
+ * @param maxLag Largest lag, unitless whole number.
+ * @returns One row of numbers, in the order named above.
+ */
+export function autocovarianceBiased(data: number[][], maxLag: number): number[][] {
+  return call((): number[][] => [engine().f64.autocovarianceBiased(cells(data), maxLag)]);
+}
+
+/** Unbiased autocovariance for lags 0 to max_lag. One row of max_lag + 1 values in squared data units.
+ * @customfunction AUTOCOVARIANCE_UNBIASED
+ * @param data Data values in the data unit.
+ * @param maxLag Largest lag, unitless whole number.
+ * @returns One row of numbers, in the order named above.
+ */
+export function autocovarianceUnbiased(data: number[][], maxLag: number): number[][] {
+  return call((): number[][] => [engine().f64.autocovarianceUnbiased(cells(data), maxLag)]);
+}
+
+/** Biased autocorrelation for lags 0 to max_lag. One row of max_lag + 1 values, unitless.
+ * @customfunction AUTOCORRELATION_BIASED
+ * @param data Data values in the data unit.
+ * @param maxLag Largest lag, unitless whole number.
+ * @returns One row of numbers, in the order named above.
+ */
+export function autocorrelationBiased(data: number[][], maxLag: number): number[][] {
+  return call((): number[][] => [engine().f64.autocorrelationBiased(cells(data), maxLag)]);
+}
+
+/** Unbiased autocorrelation for lags 0 to max_lag. One row of max_lag + 1 values, unitless.
+ * @customfunction AUTOCORRELATION_UNBIASED
+ * @param data Data values in the data unit.
+ * @param maxLag Largest lag, unitless whole number.
+ * @returns One row of numbers, in the order named above.
+ */
+export function autocorrelationUnbiased(data: number[][], maxLag: number): number[][] {
+  return call((): number[][] => [engine().f64.autocorrelationUnbiased(cells(data), maxLag)]);
+}
+
+/** Ljung-Box statistic for lags 1 to max_lag. Unitless.
+ * @customfunction LJUNG_BOX
+ * @param data Data values in the data unit.
+ * @param maxLag Largest lag, unitless whole number.
+ * @returns Value, in the unit named above.
+ */
+export function ljungBox(data: number[][], maxLag: number): number {
+  return call((): number => engine().f64.ljungBox(cells(data), maxLag));
+}
+
+/** Line fit of y on x. One row: slope, intercept, slope_se, intercept_se, covariance, r_squared, residual_sd, t_slope, p_slope, df.
+ * @customfunction LINEAR_FIT
+ * @param x Sample values in the data unit.
+ * @param y Response values in the data unit. Equal length to x.
+ * @returns One row of numbers, in the order named above.
+ */
+export function linearFit(x: number[][], y: number[][]): number[][] {
+  return call((): number[][] => [Object.values(engine().f64.linearFit(cells(x), cells(y)))]);
+}
+
+/** Weighted line fit of y on x. One row: slope, intercept, slope_se, intercept_se, covariance, r_squared, residual_sd, t_slope, p_slope, df.
+ * @customfunction LINEAR_FIT_WEIGHTED
+ * @param x Sample values in the data unit.
+ * @param y Response values in the data unit. Equal length to x.
+ * @param weights Weights in weight units, one per value.
+ * @returns One row of numbers, in the order named above.
+ */
+export function linearFitWeighted(x: number[][], y: number[][], weights: number[][]): number[][] {
+  return call((): number[][] => [Object.values(engine().f64.linearFitWeighted(cells(x), cells(y), cells(weights)))]);
+}
+
+/** Line fit through the origin. One row: slope, slope_se, r_squared, residual_sd, t_slope, p_slope, df.
+ * @customfunction LINEAR_FIT_ORIGIN
+ * @param x Sample values in the data unit.
+ * @param y Response values in the data unit. Equal length to x.
+ * @returns One row of numbers, in the order named above.
+ */
+export function linearFitOrigin(x: number[][], y: number[][]): number[][] {
+  return call((): number[][] => [Object.values(engine().f64.linearFitOrigin(cells(x), cells(y)))]);
+}
+
+/** Fit at one x with limits in y units. One row: estimate, conf_lower, conf_upper, pred_lower, pred_upper.
+ * @customfunction LINEAR_BAND
+ * @param x Sample values in the data unit.
+ * @param y Response values in the data unit. Equal length to x.
+ * @param at Point in the data unit.
+ * @param level Confidence level, unitless, in (0,1).
+ * @returns One row of numbers, in the order named above.
+ */
+export function linearBand(x: number[][], y: number[][], at: number, level: number): number[][] {
+  return call((): number[][] => [Object.values(engine().f64.linearBand(cells(x), cells(y), at, level))]);
+}
+
+/** Polynomial fit in powers of x minus center. One row: degree + 1 coefficients, degree + 1 standard errors, r_squared, residual_sd, df.
+ * @customfunction POLY_FIT
+ * @param x Sample values in the data unit.
+ * @param y Response values in the data unit. Equal length to x.
+ * @param degree Polynomial degree, unitless whole number.
+ * @param center Centre subtracted from x, in the x unit.
+ * @returns One row of numbers, in the order named above.
+ */
+export function polyFit(x: number[][], y: number[][], degree: number, center: number): number[][] {
+  return call((): number[][] => [fitRow(engine().f64.polyFit(cells(x), cells(y), degree, center))]);
+}
+
+/** Multiple linear fit; design has one column per term and one row per y. One row: coefficients, standard errors, r_squared, residual_sd, df.
+ * @customfunction MULTI_FIT
+ * @param design Design matrix: one column per term, one row per y value.
+ * @param y Response values in the data unit. Equal length to x.
+ * @returns One row of numbers, in the order named above.
+ */
+export function multiFit(design: number[][], y: number[][]): number[][] {
+  return call((): number[][] => [fitRow(engine().f64.multiFit(cells(design), cells(y), design[0]?.length ?? 0))]);
+}
+
+/** Theil-Sen line. One row: slope, intercept, slope_lower, slope_upper.
+ * @customfunction THEIL_SEN
+ * @param x Sample values in the data unit.
+ * @param y Response values in the data unit. Equal length to x.
+ * @param level Confidence level, unitless, in (0,1).
+ * @returns One row of numbers, in the order named above.
+ */
+export function theilSen(x: number[][], y: number[][], level: number): number[][] {
+  return call((): number[][] => [Object.values(engine().f64.theilSen(cells(x), cells(y), level))]);
+}
+
+/** Counts per bin for the edges. One row of edges - 1 whole numbers.
+ * @customfunction HISTOGRAM_COUNTS
+ * @param data Data values in the data unit.
+ * @param edges Increasing bin edges in the data unit.
+ * @returns One row of numbers, in the order named above.
+ */
+export function histogramCounts(data: number[][], edges: number[][]): number[][] {
+  return call((): number[][] => [engine().f64.histogramCounts(cells(data), cells(edges)).counts]);
+}
+
+/** Density per bin for the edges, in 1 per data unit. One row of edges - 1 values.
+ * @customfunction HISTOGRAM_DENSITY
+ * @param data Data values in the data unit.
+ * @param edges Increasing bin edges in the data unit.
+ * @returns One row of numbers, in the order named above.
+ */
+export function histogramDensity(data: number[][], edges: number[][]): number[][] {
+  return call((): number[][] => [engine().f64.histogramDensity(cells(data), cells(edges))]);
+}
+
+/** Counts for bins equal bins from lo to hi. One row of bins whole numbers.
+ * @customfunction HISTOGRAM_EQUAL_COUNTS
+ * @param data Data values in the data unit.
+ * @param lo Lower limit in the data unit.
+ * @param hi Upper limit in the data unit.
+ * @param bins Number of equal bins, unitless whole number.
+ * @returns One row of numbers, in the order named above.
+ */
+export function histogramEqualCounts(data: number[][], lo: number, hi: number, bins: number): number[][] {
+  return call((): number[][] => [engine().f64.histogramEqualCounts(cells(data), lo, hi, bins).counts]);
+}
+
+/** Density for bins equal bins from lo to hi, in 1 per data unit. One row of bins values.
+ * @customfunction HISTOGRAM_EQUAL_DENSITY
+ * @param data Data values in the data unit.
+ * @param lo Lower limit in the data unit.
+ * @param hi Upper limit in the data unit.
+ * @param bins Number of equal bins, unitless whole number.
+ * @returns One row of numbers, in the order named above.
+ */
+export function histogramEqualDensity(data: number[][], lo: number, hi: number, bins: number): number[][] {
+  return call((): number[][] => [engine().f64.histogramEqualDensity(cells(data), lo, hi, bins)]);
+}
+
+/** Weight sum per bin for the edges, in weight units. One row of edges - 1 values.
+ * @customfunction HISTOGRAM_WEIGHTED
+ * @param data Data values in the data unit.
+ * @param weights Weights in weight units, one per value.
+ * @param edges Increasing bin edges in the data unit.
+ * @returns One row of numbers, in the order named above.
+ */
+export function histogramWeighted(data: number[][], weights: number[][], edges: number[][]): number[][] {
+  return call((): number[][] => [engine().f64.histogramWeighted(cells(data), cells(weights), cells(edges)).sums]);
+}
+
+/** Weighted density per bin for the edges, in 1 per data unit. One row of edges - 1 values.
+ * @customfunction HISTOGRAM_WEIGHTED_DENSITY
+ * @param data Data values in the data unit.
+ * @param weights Weights in weight units, one per value.
+ * @param edges Increasing bin edges in the data unit.
+ * @returns One row of numbers, in the order named above.
+ */
+export function histogramWeightedDensity(data: number[][], weights: number[][], edges: number[][]): number[][] {
+  return call((): number[][] => [engine().f64.histogramWeightedDensity(cells(data), cells(weights), cells(edges))]);
 }
