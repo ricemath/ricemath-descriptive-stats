@@ -4743,12 +4743,12 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
 
+<!-- bibliography-line -->
+Sources: 23 of 116 public functions show a complete source and method; 93 are in [docs/missing-citations.txt](docs/missing-citations.txt); 6 works are listed in [docs/pages/bibliography.md](docs/pages/bibliography.md).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-<!-- bibliography-line -->
-Sources: 23 of 116 public functions show a complete source and method; 93 are in [docs/missing-citations.txt](docs/missing-citations.txt); 6 works are listed in [docs/pages/bibliography.md](docs/pages/bibliography.md).
