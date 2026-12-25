@@ -1,12 +1,8 @@
 /** Named access to the allocation-owning statistics module. No I/O is performed here. */
 /** @typedef {Readonly<{statistic: number, p_value: number}>} TestResult */
 /** @typedef {Readonly<{lower: number, upper: number}>} Interval */
-<<<<<<< HEAD
-/** @typedef {number | number[] | TestResult | Interval | Readonly<Record<string, number | boolean | number[]>>} Result */
-=======
-/** @typedef {Readonly<Record<string, number | number[]>>} Record_ */
+/** @typedef {Readonly<Record<string, number | boolean | number[]>>} Record_ */
 /** @typedef {number | number[] | TestResult | Interval | Record_} Result */
->>>>>>> origin/dev-001
 /** @typedef {readonly [readonly [number | bigint, number | bigint], readonly [number | bigint, number | bigint]]} Table */
 /** @typedef {number | boolean | readonly number[] | Float32Array | Float64Array | Table} Argument */
 /** @typedef {{code: number, set: number, field: string, reason: string, expected?: bigint, found?: bigint, index?: bigint, expected_value?: number, found_value?: number}} Detail */

@@ -3,15 +3,12 @@ export type Slice = readonly number[] | Float32Array | Float64Array;
 export type Table = readonly [readonly [number | bigint, number | bigint], readonly [number | bigint, number | bigint]];
 export type TestResult = Readonly<{ statistic: number; p_value: number }>;
 export type Interval = Readonly<{ lower: number; upper: number }>;
-<<<<<<< HEAD
 export type KaplanMeier = Readonly<{ steps: number; below_first: number; below_first_variance: number; values: number[]; cdf: number[]; variance: number[] }>;
 export type KaplanMeierMean = Readonly<{ mean: number; variance: number; restricted: boolean }>;
 export type CensoredInterval = Readonly<{ low: number; high: number }>;
 export type LogrankResult = Readonly<{ score: number; variance: number; statistic: number; p_value: number }>;
 export type CensoredKendall = Readonly<{ tau: number; score: number; variance: number; statistic: number; p_value: number }>;
 export type AdKSampleResult = Readonly<{ statistic: number; mean: number; variance: number; p_value: number }>;
-export type Result = number | number[] | TestResult | Interval | KaplanMeier | KaplanMeierMean | CensoredInterval | LogrankResult | CensoredKendall | AdKSampleResult;
-=======
 export type LineFit = Readonly<{ slope: number; intercept: number; slope_se: number; intercept_se: number;
   covariance: number; r_squared: number; residual_sd: number; t_slope: number; p_slope: number; df: number }>;
 export type OriginFit = Readonly<{ slope: number; slope_se: number; r_squared: number; residual_sd: number;
@@ -21,8 +18,7 @@ export type Fit = Readonly<{ coef: number[]; se: number[]; r_squared: number; re
 export type TheilSen = Readonly<{ slope: number; intercept: number; slope_lower: number; slope_upper: number }>;
 export type Counts = Readonly<{ counts: number[]; inside: number }>;
 export type Sums = Readonly<{ sums: number[]; total: number }>;
-export type Result = number | number[] | TestResult | Interval | LineFit | OriginFit | Band | Fit | TheilSen | Counts | Sums;
->>>>>>> origin/dev-001
+export type Result = number | number[] | TestResult | Interval | KaplanMeier | KaplanMeierMean | CensoredInterval | LogrankResult | CensoredKendall | AdKSampleResult | LineFit | OriginFit | Band | Fit | TheilSen | Counts | Sums;
 export type ErrorDetail = Readonly<{ code: number; set: number; field: string; reason: string;
   expected?: bigint; found?: bigint; index?: bigint; expected_value?: number; found_value?: number }>;
 export const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NULL_POINTER: 3;
@@ -74,7 +70,6 @@ export interface Functions {
   sn(data: Slice): number;
   qn(data: Slice): number;
   wilcoxon(data: Slice, zero: number, alternative: number, method: number, continuity: boolean | number): TestResult;
-<<<<<<< HEAD
   kolmogorovSf(x: number): number;
   kuiperSf(x: number): number;
   kolmogorovExactSf(n: number, d: number): number;
@@ -93,7 +88,6 @@ export interface Functions {
   kaplanMeierInterval(cdf: number, variance: number, censoring: number, level: number): CensoredInterval;
   logrankTest(x: Slice, xDetected: readonly (boolean | number)[], y: Slice, yDetected: readonly (boolean | number)[], censoring: number, weight: number, alternative: number): LogrankResult;
   generalizedKendall(x: Slice, xDetected: readonly (boolean | number)[], xCensoring: number, y: Slice, yDetected: readonly (boolean | number)[], yCensoring: number, alternative: number): CensoredKendall;
-=======
   binWidthSturges(data: Slice): number;
   binWidthScott(data: Slice): number;
   binWidthFreedmanDiaconis(data: Slice): number;
@@ -119,7 +113,6 @@ export interface Functions {
   histogramEqualDensity(data: Slice, lo: number, hi: number, bins: number): number[];
   histogramWeighted(data: Slice, weights: Slice, edges: Slice): Sums;
   histogramWeightedDensity(data: Slice, weights: Slice, edges: Slice): number[];
->>>>>>> origin/dev-001
 }
 /** With no argument, loads the stats.wasm file packaged next to stats.js. */
 export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<{
