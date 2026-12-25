@@ -7,8 +7,8 @@ with several values is a frozen dataclass.
 
 import ctypes as ct
 from collections.abc import Callable, Sequence
-from typing import Any
 from dataclasses import make_dataclass
+from typing import Any
 
 from . import _native
 from ._errors import check
