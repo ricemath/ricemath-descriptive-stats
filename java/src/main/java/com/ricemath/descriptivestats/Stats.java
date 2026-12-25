@@ -8,6 +8,20 @@ import static com.ricemath.descriptivestats.Native.*;
 public final class Stats {
     private Stats() { }
     /** Immutable native result.
+     * @param statistic statistic component
+     * @param df df component
+     * @param pValue pValue component
+     * @param minExpected minExpected component
+     */
+    public record Categorical(double statistic, double df, double pValue, double minExpected) { }
+    /** Immutable native result.
+     * @param statistic statistic component
+     * @param df df component
+     * @param pValue pValue component
+     * @param minExpected minExpected component
+     */
+    public record CategoricalF32(float statistic, float df, float pValue, float minExpected) { }
+    /** Immutable native result.
      * @param slope slope component
      * @param intercept intercept component
      * @param slopeSe slopeSe component
@@ -215,6 +229,364 @@ public final class Stats {
                 new MemoryLayout[] {P, SIZE, P, SIZE, I, P, P},
                 xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), alternative, outBuffer, c.detail));
             return new TestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4));
+        }
+    }
+    /** Chi-square goodness of fit of counts to expected counts.
+     * @param observed caller array; mutable native buffers are copied back on success
+     * @param expected caller array; mutable native buffers are copied back on success
+     * @param estimated_parameters option code or value, as described in the user page
+     * @return Chi-square goodness of fit of counts to expected counts.
+     */
+    public static Categorical chiSquareGof(long[] observed, double[] expected, long estimated_parameters) {
+        try (Call c = new Call()) {
+            MemorySegment observedBuffer = c.buffer(observed, false);
+            MemorySegment expectedBuffer = c.buffer(expected, false);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_chi_square_gof", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, SIZE, P, P},
+                observedBuffer, Native.size(observed.length), expectedBuffer, Native.size(expected.length), Native.size(estimated_parameters), outBuffer, c.detail));
+            return new Categorical(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24));
+        }
+    }
+    /** Chi-square goodness of fit of counts to expected counts.
+     * @param observed caller array; mutable native buffers are copied back on success
+     * @param expected caller array; mutable native buffers are copied back on success
+     * @param estimated_parameters option code or value, as described in the user page
+     * @return Chi-square goodness of fit of counts to expected counts.
+     */
+    public static CategoricalF32 chiSquareGof(long[] observed, float[] expected, long estimated_parameters) {
+        try (Call c = new Call()) {
+            MemorySegment observedBuffer = c.buffer(observed, false);
+            MemorySegment expectedBuffer = c.buffer(expected, false);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_chi_square_gof_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, SIZE, P, P},
+                observedBuffer, Native.size(observed.length), expectedBuffer, Native.size(expected.length), Native.size(estimated_parameters), outBuffer, c.detail));
+            return new CategoricalF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12));
+        }
+    }
+    /** Chi-square goodness of fit of counts to equal expected counts.
+     * @param observed caller array; mutable native buffers are copied back on success
+     * @return Chi-square goodness of fit of counts to equal expected counts.
+     */
+    public static Categorical chiSquareGofUniform(long[] observed) {
+        try (Call c = new Call()) {
+            MemorySegment observedBuffer = c.buffer(observed, false);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_chi_square_gof_uniform", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                observedBuffer, Native.size(observed.length), outBuffer, c.detail));
+            return new Categorical(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24));
+        }
+    }
+    /** Chi-square goodness of fit of counts to equal expected counts.
+     * @param observed caller array; mutable native buffers are copied back on success
+     * @return Chi-square goodness of fit of counts to equal expected counts.
+     */
+    public static CategoricalF32 chiSquareGofUniformF32(long[] observed) {
+        try (Call c = new Call()) {
+            MemorySegment observedBuffer = c.buffer(observed, false);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_chi_square_gof_uniform_f32", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                observedBuffer, Native.size(observed.length), outBuffer, c.detail));
+            return new CategoricalF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12));
+        }
+    }
+    /** Chi-square test of independence of a row-major table, with an optional Yates correction (0 or 1).
+     * @param table caller array; mutable native buffers are copied back on success
+     * @param rows option code or value, as described in the user page
+     * @param cols option code or value, as described in the user page
+     * @param yates option code or value, as described in the user page
+     * @return Chi-square test of independence of a row-major table, with an optional Yates correction (0 or 1).
+     */
+    public static Categorical chiSquareIndependence(long[] table, long rows, long cols, int yates) {
+        try (Call c = new Call()) {
+            MemorySegment tableBuffer = c.buffer(table, false);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_chi_square_independence", I,
+                new MemoryLayout[] {P, SIZE, SIZE, I, P, P},
+                tableBuffer, Native.size(rows), Native.size(cols), yates, outBuffer, c.detail));
+            return new Categorical(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24));
+        }
+    }
+    /** Chi-square test of independence of a row-major table, with an optional Yates correction (0 or 1).
+     * @param table caller array; mutable native buffers are copied back on success
+     * @param rows option code or value, as described in the user page
+     * @param cols option code or value, as described in the user page
+     * @param yates option code or value, as described in the user page
+     * @return Chi-square test of independence of a row-major table, with an optional Yates correction (0 or 1).
+     */
+    public static CategoricalF32 chiSquareIndependenceF32(long[] table, long rows, long cols, int yates) {
+        try (Call c = new Call()) {
+            MemorySegment tableBuffer = c.buffer(table, false);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_chi_square_independence_f32", I,
+                new MemoryLayout[] {P, SIZE, SIZE, I, P, P},
+                tableBuffer, Native.size(rows), Native.size(cols), yates, outBuffer, c.detail));
+            return new CategoricalF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12));
+        }
+    }
+    /** Expected counts of a row-major table; out holds rows times cols values.
+     * @param table caller array; mutable native buffers are copied back on success
+     * @param rows option code or value, as described in the user page
+     * @param cols option code or value, as described in the user page
+     * @param out caller array; mutable native buffers are copied back on success
+     */
+    public static void expectedCounts(long[] table, long rows, long cols, double[] out) {
+        try (Call c = new Call()) {
+            MemorySegment tableBuffer = c.buffer(table, false);
+            MemorySegment outBuffer = c.buffer(out, true);
+            c.finish((int) Native.invoke("rm_stats_expected_counts", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P},
+                tableBuffer, Native.size(rows), Native.size(cols), outBuffer, Native.size(out.length), c.detail));
+        }
+    }
+    /** Expected counts of a row-major table; out holds rows times cols values.
+     * @param table caller array; mutable native buffers are copied back on success
+     * @param rows option code or value, as described in the user page
+     * @param cols option code or value, as described in the user page
+     * @param out caller array; mutable native buffers are copied back on success
+     */
+    public static void expectedCounts(long[] table, long rows, long cols, float[] out) {
+        try (Call c = new Call()) {
+            MemorySegment tableBuffer = c.buffer(table, false);
+            MemorySegment outBuffer = c.buffer(out, true);
+            c.finish((int) Native.invoke("rm_stats_expected_counts_f32", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P},
+                tableBuffer, Native.size(rows), Native.size(cols), outBuffer, Native.size(out.length), c.detail));
+        }
+    }
+    /** G test of goodness of fit of counts to expected counts.
+     * @param observed caller array; mutable native buffers are copied back on success
+     * @param expected caller array; mutable native buffers are copied back on success
+     * @param estimated_parameters option code or value, as described in the user page
+     * @return G test of goodness of fit of counts to expected counts.
+     */
+    public static Categorical gTestGof(long[] observed, double[] expected, long estimated_parameters) {
+        try (Call c = new Call()) {
+            MemorySegment observedBuffer = c.buffer(observed, false);
+            MemorySegment expectedBuffer = c.buffer(expected, false);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_g_test_gof", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, SIZE, P, P},
+                observedBuffer, Native.size(observed.length), expectedBuffer, Native.size(expected.length), Native.size(estimated_parameters), outBuffer, c.detail));
+            return new Categorical(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24));
+        }
+    }
+    /** G test of goodness of fit of counts to expected counts.
+     * @param observed caller array; mutable native buffers are copied back on success
+     * @param expected caller array; mutable native buffers are copied back on success
+     * @param estimated_parameters option code or value, as described in the user page
+     * @return G test of goodness of fit of counts to expected counts.
+     */
+    public static CategoricalF32 gTestGof(long[] observed, float[] expected, long estimated_parameters) {
+        try (Call c = new Call()) {
+            MemorySegment observedBuffer = c.buffer(observed, false);
+            MemorySegment expectedBuffer = c.buffer(expected, false);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_g_test_gof_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, SIZE, P, P},
+                observedBuffer, Native.size(observed.length), expectedBuffer, Native.size(expected.length), Native.size(estimated_parameters), outBuffer, c.detail));
+            return new CategoricalF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12));
+        }
+    }
+    /** G test of independence of a row-major table.
+     * @param table caller array; mutable native buffers are copied back on success
+     * @param rows option code or value, as described in the user page
+     * @param cols option code or value, as described in the user page
+     * @return G test of independence of a row-major table.
+     */
+    public static Categorical gTestIndependence(long[] table, long rows, long cols) {
+        try (Call c = new Call()) {
+            MemorySegment tableBuffer = c.buffer(table, false);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_g_test_independence", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, P},
+                tableBuffer, Native.size(rows), Native.size(cols), outBuffer, c.detail));
+            return new Categorical(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24));
+        }
+    }
+    /** G test of independence of a row-major table.
+     * @param table caller array; mutable native buffers are copied back on success
+     * @param rows option code or value, as described in the user page
+     * @param cols option code or value, as described in the user page
+     * @return G test of independence of a row-major table.
+     */
+    public static CategoricalF32 gTestIndependenceF32(long[] table, long rows, long cols) {
+        try (Call c = new Call()) {
+            MemorySegment tableBuffer = c.buffer(table, false);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_g_test_independence_f32", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, P},
+                tableBuffer, Native.size(rows), Native.size(cols), outBuffer, c.detail));
+            return new CategoricalF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12));
+        }
+    }
+    /** Cramer's V of a row-major table, unitless.
+     * @param table caller array; mutable native buffers are copied back on success
+     * @param rows option code or value, as described in the user page
+     * @param cols option code or value, as described in the user page
+     * @return Cramer's V of a row-major table, unitless.
+     */
+    public static double cramersV(long[] table, long rows, long cols) {
+        try (Call c = new Call()) {
+            MemorySegment tableBuffer = c.buffer(table, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_cramers_v", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, P},
+                tableBuffer, Native.size(rows), Native.size(cols), outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Cramer's V of a row-major table, unitless.
+     * @param table caller array; mutable native buffers are copied back on success
+     * @param rows option code or value, as described in the user page
+     * @param cols option code or value, as described in the user page
+     * @return Cramer's V of a row-major table, unitless.
+     */
+    public static float cramersVF32(long[] table, long rows, long cols) {
+        try (Call c = new Call()) {
+            MemorySegment tableBuffer = c.buffer(table, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_cramers_v_f32", I,
+                new MemoryLayout[] {P, SIZE, SIZE, P, P},
+                tableBuffer, Native.size(rows), Native.size(cols), outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless.
+     * @param a option code or value, as described in the user page
+     * @param b option code or value, as described in the user page
+     * @param cc option code or value, as described in the user page
+     * @param d option code or value, as described in the user page
+     * @return Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless.
+     */
+    public static double phiCoefficient(long a, long b, long cc, long d) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_phi_coefficient", I,
+                new MemoryLayout[] {L, L, L, L, P, P},
+                a, b, cc, d, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless.
+     * @param a option code or value, as described in the user page
+     * @param b option code or value, as described in the user page
+     * @param cc option code or value, as described in the user page
+     * @param d option code or value, as described in the user page
+     * @return Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless.
+     */
+    public static float phiCoefficientF32(long a, long b, long cc, long d) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_phi_coefficient_f32", I,
+                new MemoryLayout[] {L, L, L, L, P, P},
+                a, b, cc, d, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Paired-count test of the discordant counts b and c; exact is 0 or 1.
+     * @param b option code or value, as described in the user page
+     * @param cc option code or value, as described in the user page
+     * @param exact option code or value, as described in the user page
+     * @return Paired-count test of the discordant counts b and c; exact is 0 or 1.
+     */
+    public static TestResult mcnemar(long b, long cc, int exact) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_mcnemar", I,
+                new MemoryLayout[] {L, L, I, P, P},
+                b, cc, exact, outBuffer, c.detail));
+            return new TestResult(outBuffer.get(D, 0), outBuffer.get(D, 8));
+        }
+    }
+    /** Paired-count test of the discordant counts b and c; exact is 0 or 1.
+     * @param b option code or value, as described in the user page
+     * @param cc option code or value, as described in the user page
+     * @param exact option code or value, as described in the user page
+     * @return Paired-count test of the discordant counts b and c; exact is 0 or 1.
+     */
+    public static TestResultF32 mcnemarF32(long b, long cc, int exact) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_mcnemar_f32", I,
+                new MemoryLayout[] {L, L, I, P, P},
+                b, cc, exact, outBuffer, c.detail));
+            return new TestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4));
+        }
+    }
+    /** Adjusted p-values; method is a code 0 to 6: bonferroni, sidak, holm, holm-sidak, hochberg, bh, by.
+     * @param p caller array; mutable native buffers are copied back on success
+     * @param method option code or value, as described in the user page
+     * @param out caller array; mutable native buffers are copied back on success
+     * @param work caller array; mutable native buffers are copied back on success
+     */
+    public static void pAdjust(double[] p, int method, double[] out, long[] work) {
+        try (Call c = new Call()) {
+            MemorySegment pBuffer = c.buffer(p, false);
+            MemorySegment outBuffer = c.buffer(out, true);
+            MemorySegment workBuffer = c.indices(work, true);
+            c.finish((int) Native.invoke("rm_stats_p_adjust", I,
+                new MemoryLayout[] {P, SIZE, I, P, SIZE, P, SIZE, P},
+                pBuffer, Native.size(p.length), method, outBuffer, Native.size(out.length), workBuffer, Native.size(work.length), c.detail));
+        }
+    }
+    /** Adjusted p-values; method is a code 0 to 6: bonferroni, sidak, holm, holm-sidak, hochberg, bh, by.
+     * @param p caller array; mutable native buffers are copied back on success
+     * @param method option code or value, as described in the user page
+     * @param out caller array; mutable native buffers are copied back on success
+     * @param work caller array; mutable native buffers are copied back on success
+     */
+    public static void pAdjust(float[] p, int method, float[] out, long[] work) {
+        try (Call c = new Call()) {
+            MemorySegment pBuffer = c.buffer(p, false);
+            MemorySegment outBuffer = c.buffer(out, true);
+            MemorySegment workBuffer = c.indices(work, true);
+            c.finish((int) Native.invoke("rm_stats_p_adjust_f32", I,
+                new MemoryLayout[] {P, SIZE, I, P, SIZE, P, SIZE, P},
+                pBuffer, Native.size(p.length), method, outBuffer, Native.size(out.length), workBuffer, Native.size(work.length), c.detail));
+        }
+    }
+    /** Rejection flags (0 or 1 bytes) at level alpha; count is the number rejected.
+     * @param p caller array; mutable native buffers are copied back on success
+     * @param alpha option code or value, as described in the user page
+     * @param method option code or value, as described in the user page
+     * @param flags caller array; mutable native buffers are copied back on success
+     * @param work caller array; mutable native buffers are copied back on success
+     * @return Rejection flags (0 or 1 bytes) at level alpha; count is the number rejected.
+     */
+    public static long reject(double[] p, double alpha, int method, byte[] flags, long[] work) {
+        try (Call c = new Call()) {
+            MemorySegment pBuffer = c.buffer(p, false);
+            MemorySegment flagsBuffer = c.buffer(flags, true);
+            MemorySegment workBuffer = c.indices(work, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_reject", I,
+                new MemoryLayout[] {P, SIZE, D, I, P, SIZE, P, SIZE, P, P},
+                pBuffer, Native.size(p.length), alpha, method, flagsBuffer, Native.size(flags.length), workBuffer, Native.size(work.length), outBuffer, c.detail));
+            return outBuffer.get(L, 0);
+        }
+    }
+    /** Rejection flags (0 or 1 bytes) at level alpha; count is the number rejected.
+     * @param p caller array; mutable native buffers are copied back on success
+     * @param alpha option code or value, as described in the user page
+     * @param method option code or value, as described in the user page
+     * @param flags caller array; mutable native buffers are copied back on success
+     * @param work caller array; mutable native buffers are copied back on success
+     * @return Rejection flags (0 or 1 bytes) at level alpha; count is the number rejected.
+     */
+    public static long reject(float[] p, float alpha, int method, byte[] flags, long[] work) {
+        try (Call c = new Call()) {
+            MemorySegment pBuffer = c.buffer(p, false);
+            MemorySegment flagsBuffer = c.buffer(flags, true);
+            MemorySegment workBuffer = c.indices(work, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_reject_f32", I,
+                new MemoryLayout[] {P, SIZE, F, I, P, SIZE, P, SIZE, P, P},
+                pBuffer, Native.size(p.length), alpha, method, flagsBuffer, Native.size(flags.length), workBuffer, Native.size(work.length), outBuffer, c.detail));
+            return outBuffer.get(L, 0);
         }
     }
     /** Spearman correlation and p-value, both unitless.
