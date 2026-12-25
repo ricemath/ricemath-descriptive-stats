@@ -355,6 +355,8 @@ done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
 # Other gate runs on this machine can hold the golangci-lint lock; wait for it instead of failing.
+# The default cache folder can be unwritable for this user; use a writable one.
+if ! mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/golangci-lint/00" 2>/dev/null; then export GOLANGCI_LINT_CACHE="${TMPDIR:-/tmp}/golangci-lint-cache-$(id -u)"; mkdir -p "$GOLANGCI_LINT_CACHE"; fi
 (cd go && golangci-lint run --allow-serial-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
