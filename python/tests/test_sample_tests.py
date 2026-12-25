@@ -56,10 +56,11 @@ def test_interval(row: list[str]) -> None:
     close(got.lower if row[5] == "low" else got.upper, float(row[6]), 1e-12)
 
 
-def groups(kind: str, key: int = 1) -> dict[str, list[list[str]]]:
+def groups(kind: str) -> dict[str, list[list[str]]]:
+    """Group the rows of one kind by case and option."""
     out: dict[str, list[list[str]]] = {}
     for r in rows("censored.tsv", kind):
-        out.setdefault(r[key], []).append(r)
+        out.setdefault(r[1] + "|" + r[2], []).append(r)
     return out
 
 
@@ -82,7 +83,7 @@ def test_kaplan_meier(group: list[list[str]]) -> None:
     assert len(f32.values) == len(fit.values)
 
 
-@pytest.mark.parametrize("group", list(groups("lr", 2).values()) + [])
+@pytest.mark.parametrize("group", list(groups("lr").values()))
 def test_logrank(group: list[list[str]]) -> None:
     want = {r[5]: float(r[6]) for r in group}
     x, xd = data(group[0][3])
