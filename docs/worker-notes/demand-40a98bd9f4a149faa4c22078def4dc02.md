@@ -1,0 +1,3 @@
+# Worker notes: demand-40a98bd9f4a149faa4c22078def4dc02
+
+- 2026-12-25T14:18:52Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, docs/expansion/censored-data-rs.md, docs/expansion/two-sample-tests-rs.md, docs/perl.md, python/README.md.
