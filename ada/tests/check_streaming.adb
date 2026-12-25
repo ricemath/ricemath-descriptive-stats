@@ -5,6 +5,7 @@ with Ada.Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
+with Ricemath_Descriptive_Stats.Float_Ops;
 with Ricemath_Descriptive_Stats.Streaming;
 procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and input.
    generic
@@ -12,6 +13,7 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
    procedure Check (File_Name : String; Tol : Long_Float);
    procedure Check (File_Name : String; Tol : Long_Float) is
       package S is new Ricemath_Descriptive_Stats.Streaming (Real);
+      package Ops is new Ricemath_Descriptive_Stats.Float_Ops (Real);
       subtype Vector is S.Vector;
       Wide : constant Boolean := Real'Digits > 10;
       function Num (Field : String) return Long_Float
@@ -185,7 +187,7 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
          C : S.Running_Covariance;
          W : S.Running_Weighted;
          X : S.Exponential_Moments;
-         NaN : constant Real := Real'Last * 2.0;
+         NaN : Real := Ops.NaN;
          R : S.Result;
       begin
          S.Push (M, 1.0, E);
