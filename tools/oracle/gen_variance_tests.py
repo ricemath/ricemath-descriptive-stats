@@ -61,7 +61,7 @@ def centre_of(g: list[int], centre: str) -> Fr:
         return Fr(s[n // 2]) if n % 2 else Fr(s[n // 2 - 1] + s[n // 2], 2)
     p = Fr(centre.split(":")[1])
     k = int(n * p)
-    inner = s[k:n - k]
+    inner = s[k : n - k]
     return Fr(sum(inner), len(inner))
 
 
@@ -95,9 +95,11 @@ def bartlett_t(groups: list[list[int]]) -> object:
     v = [svar(g) for g in groups]
     sp2 = sum((len(g) - 1) * s for g, s in zip(groups, v, strict=True)) / (n - k)
     top = (n - k) * mp.log(mpf_of(sp2)) - sum(
-        (len(g) - 1) * mp.log(mpf_of(s)) for g, s in zip(groups, v, strict=True))
-    corr = 1 + (mp.mpf(1) / (3 * (k - 1))) * (sum(mp.mpf(1) / (len(g) - 1) for g in groups)
-                                              - mp.mpf(1) / (n - k))
+        (len(g) - 1) * mp.log(mpf_of(s)) for g, s in zip(groups, v, strict=True)
+    )
+    corr = 1 + (mp.mpf(1) / (3 * (k - 1))) * (
+        sum(mp.mpf(1) / (len(g) - 1) for g in groups) - mp.mpf(1) / (n - k)
+    )
     return top / corr
 
 
@@ -144,25 +146,55 @@ def main() -> None:
             t2 = (ma - mb) ** 2 / (sp2 * (Fr(1, na) + Fr(1, nb)))
             assert t2 == w, (t2, w)
         wm = mpf_of(w)
-        rows.append(("levene", centre, text, mp.nstr(wm, 17), str(k - 1), str(n - k),
-                     mp.nstr(f_sf(wm, k - 1, n - k), 17), "-"))
+        rows.append(
+            (
+                "levene",
+                centre,
+                text,
+                mp.nstr(wm, 17),
+                str(k - 1),
+                str(n - k),
+                mp.nstr(f_sf(wm, k - 1, n - k), 17),
+                "-",
+            )
+        )
         t = bartlett_t(groups)
-        rows.append(("bartlett", "-", text, mp.nstr(t, 17), str(k - 1), "-",
-                     mp.nstr(chi_sf(t, k - 1), 17), "-"))
+        rows.append(
+            (
+                "bartlett",
+                "-",
+                text,
+                mp.nstr(t, 17),
+                str(k - 1),
+                "-",
+                mp.nstr(chi_sf(t, k - 1), 17),
+                "-",
+            )
+        )
         if k == 2:
             f = svar(groups[0]) / svar(groups[1])
             fm, d1, d2 = mpf_of(f), len(groups[0]) - 1, len(groups[1]) - 1
             up = f_sf(fm, d1, d2)
-            lo = mp.betainc(mp.mpf(d1) / 2, mp.mpf(d2) / 2, 0, d1 * fm / (d1 * fm + d2),
-                            regularized=True)
-            rows.append(("ftest", "-", text, mp.nstr(fm, 17), str(d1), str(d2),
-                         mp.nstr(lo, 17), mp.nstr(up, 17)))
+            lo = mp.betainc(
+                mp.mpf(d1) / 2, mp.mpf(d2) / 2, 0, d1 * fm / (d1 * fm + d2), regularized=True
+            )
+            rows.append(
+                (
+                    "ftest",
+                    "-",
+                    text,
+                    mp.nstr(fm, 17),
+                    str(d1),
+                    str(d2),
+                    mp.nstr(lo, 17),
+                    mp.nstr(up, 17),
+                )
+            )
     assert sum(1 for r in rows if r[0] == "levene") >= 30
     out = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "variance_tests.tsv"
     head = [
         "# generator: tools/oracle/gen_variance_tests.py 1.0; date 2026-12-24",
-        "# file: variance_tests reference rows (exact fractions and mpmath 50 digits); "
-        + f"{len(rows)} rows",
+        f"# file: variance_tests reference rows (fractions, mpmath 50 digits); {len(rows)} rows",
         "kind\tcentre\tgroups\tstatistic\tdf1\tdf2\tp\tp2",
     ]
     out.write_text("".join(t + "\n" for t in head) + "".join("\t".join(r) + "\n" for r in rows))
@@ -170,8 +202,11 @@ def main() -> None:
     me = "tools/oracle/gen_variance_tests.py"
     root = out.parents[2]
     names = {"tests/fixtures/variance_tests.tsv", me}
-    keep = [t for t in manifest.read_text().splitlines()
-            if t.startswith("#") or t.split(None, 2)[-1] not in names]
+    keep = [
+        t
+        for t in manifest.read_text().splitlines()
+        if t.startswith("#") or t.split(None, 2)[-1] not in names
+    ]
     for path, n in ((out, len(rows)), (root / me, 0)):
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         keep.append(f"{digest}  {n}  {path.relative_to(root).as_posix()}")

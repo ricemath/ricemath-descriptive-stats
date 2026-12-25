@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_variance_tests.py 1.0; date 2026-12-24
-# file: variance_tests reference rows (exact fractions and mpmath 50 digits); 77 rows
+# file: variance_tests reference rows (fractions, mpmath 50 digits); 77 rows
 kind	centre	groups	statistic	df1	df2	p	p2
 levene	mean	1,2;3,-1,-5,0	1.3066666666666667	1	4	0.3167667581879456	-
 bartlett	-	1,2;3,-1,-5,0	1.4644776374069743	1	-	0.22621902341635074	-
