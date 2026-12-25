@@ -178,7 +178,7 @@ fn extra<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
 #[rustfmt::skip]
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear(); if args.len() > LIMIT { return Err(Fault::BadCall("argument list exceeds limit")); }
-    if function >= counts::FIRST { return counts::call::<T>(function, args, out); }
+    if function >= counts::FIRST { return counts::call::<T>(function - counts::SHIFT, args, out); }
     if function >= more::FIRST { return more::call::<T>(function - more::SHIFT, args, out); }
     if function >= 48 { extra::<T>(function, args, out)?; for value in out { if value.is_nan() { *value = f64::NAN; } } return Ok(()); }
     let (scalars, paired, params) = metadata(function)?;

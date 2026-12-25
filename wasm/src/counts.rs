@@ -1,4 +1,4 @@
-//! Numbered calls 79 to 89: chi-square, G and `McNemar` tests and adjusted p-values.
+//! Numbered calls 82 to 92: chi-square, G and `McNemar` tests and adjusted p-values.
 //! Every argument is an f64; counts are whole numbers stored as f64 (at most 2^53).
 use super::{Fault, Params, choice, count};
 use ricemath_descriptive_stats::categorical as cat;
@@ -7,8 +7,10 @@ use ricemath_descriptive_stats::{Error, Float};
 use ricemath_descriptive_stats_capi as capi;
 
 /// First public number handled here.
-pub(crate) const FIRST: u32 = 79;
-/// Names of the public numbers 79 to 89 in order.
+pub(crate) const FIRST: u32 = 82;
+/// Distance from a public number to the number used inside this file (79 to 89).
+pub(crate) const SHIFT: u32 = 3;
+/// Names of the public numbers 82 to 92 in order.
 pub(crate) const NAMES: [&core::ffi::CStr; 11] = [
     c"chi_square_independence",
     c"expected_counts",

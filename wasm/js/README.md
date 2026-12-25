@@ -172,11 +172,9 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`kaplanMeierInterval`](#kaplanmeierinterval) | `m.f64.kaplanMeierInterval(cdf, variance, censoring, level)` | `CensoredInterval` |
 | [`logrankTest`](#logranktest) | `m.f64.logrankTest(x, xDetected, y, yDetected, censoring, weight, alternative)` | `LogrankResult` |
 | [`generalizedKendall`](#generalizedkendall) | `m.f64.generalizedKendall(x, xDetected, xCensoring, y, yDetected, yCensoring, alternative)` | `CensoredKendall` |
-<<<<<<< HEAD
 | [`ratioOfMeans`](#ratioofmeans) | `m.f64.ratioOfMeans(x, y, variances, confidence)` | `RatioOfMeansResult` |
 | [`ratioOfMeansFromSummary`](#ratioofmeansfromsummary) | `m.f64.ratioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)` | `RatioOfMeansResult` |
 | [`ratioOfMeansPaired`](#ratioofmeanspaired) | `m.f64.ratioOfMeansPaired(x, y, confidence)` | `RatioOfMeansResult` |
-=======
 | [`chiSquareIndependence`](#chisquareindependence) | `m.f64.chiSquareIndependence(table, rows, cols, yates)` | `CategoricalTest` |
 | [`expectedCounts`](#expectedcounts) | `m.f64.expectedCounts(table, rows, cols)` | `number[]` |
 | [`chiSquareGof`](#chisquaregof) | `m.f64.chiSquareGof(observed, expected, estimatedParameters)` | `CategoricalTest` |
@@ -188,7 +186,6 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`mcnemar`](#mcnemar) | `m.f64.mcnemar(b, c, exact)` | `TestResult` |
 | [`pAdjust`](#padjust) | `m.f64.pAdjust(p, method)` | `number[]` |
 | [`reject`](#reject) | `m.f64.reject(p, alpha, method)` | `RejectResult` |
->>>>>>> origin/dev-001
 | [`binWidthSturges`](#binwidthsturges) | `m.f64.binWidthSturges(data)` | `number` |
 | [`binWidthScott`](#binwidthscott) | `m.f64.binWidthScott(data)` | `number` |
 | [`binWidthFreedmanDiaconis`](#binwidthfreedmandiaconis) | `m.f64.binWidthFreedmanDiaconis(data)` | `number` |
@@ -2002,7 +1999,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Method:** Sum the products of the pair orders over all ordered pairs, with the exact variance over all pairings and the normal tail. Time N squared, no work memory.
 
-<<<<<<< HEAD
 ### `ratioOfMeans`
 
 - **In plain words:** Find the limits of the ratio of two sample means from raw samples. Use this when you want a confidence set for mean(x) / mean(y).
@@ -2066,9 +2062,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Method:** Fieller set: the ratios that a t test does not refuse, from the roots of a quadratic in the ratio. Time N, no work memory.
 
-The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Interval`, `KaplanMeier`, `KaplanMeierMean`,
-`CensoredInterval`, `LogrankResult`, `CensoredKendall`, `RatioOfMeansResult`, `AdKSampleResult`, `Result`, `ErrorDetail` and `Functions`.
-=======
 ### `chiSquareIndependence`
 - **In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
 
@@ -2181,8 +2174,7 @@ The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Inte
   ```
 
 The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Interval`, `KaplanMeier`, `KaplanMeierMean`,
-`CensoredInterval`, `LogrankResult`, `CensoredKendall`, `AdKSampleResult`, `CategoricalTest`, `RejectResult`, `Result`, `ErrorDetail` and `Functions`.
->>>>>>> origin/dev-001
+`CensoredInterval`, `LogrankResult`, `CensoredKendall`, `RatioOfMeansResult`, `AdKSampleResult`, `CategoricalTest`, `RejectResult`, `Result`, `ErrorDetail` and `Functions`.
 
 ## Errors
 

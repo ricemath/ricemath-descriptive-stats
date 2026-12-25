@@ -76,11 +76,7 @@ This complete formula shows an error because a probability cannot exceed one:
 
 ## Functions
 
-<<<<<<< HEAD
-All 82 functions use the namespace `STATS` and double precision only.
-=======
-All 90 functions use the namespace `STATS` and double precision only.
->>>>>>> origin/dev-001
+All 93 functions use the namespace `STATS` and double precision only.
 `U` means the unit of the sample data; variance has units U². Probabilities,
 correlations, ranks, proportions, weights and option codes are dimensionless.
 Each range is flattened row by row; paired ranges must have equal cell counts.
@@ -172,13 +168,10 @@ weibull, linear, median_unbiased and normal_unbiased.
 | `STATS.QUANTILE` [details](#quantile) | `data`: Nonempty finite values in the data unit.; `p`: Unitless finite probability in [0, 1].; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `quantile` |
 | `STATS.QUANTILE_SORTED` [details](#quantile_sorted) | `sorted`: Nonempty finite values in ascending order, in the data unit.; `p`: Unitless finite probability in [0, 1].; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `quantile_sorted` |
 | `STATS.RANK` [details](#rank) | `data`: Nonempty finite values in the data unit.; `method`: Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal.; `order`: Workspace, unitless; at least data.length cells.; `out`: Output workspace, unitless; at least data.length cells. | `rank` |
-<<<<<<< HEAD
+| `STATS.REJECT` [details](#reject) | `p`: P-values, unitless, each 0 to 1. One range.; `alpha`: Level, unitless, above 0 and below 1.; `method`: Method, unitless: 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 Benjamini-Hochberg, 6 Benjamini-Yekutieli. | `reject` |
 | `STATS.RATIO_OF_MEANS` [details](#ratio_of_means) | `x`: First sample in the data unit U. At least two finite values.; `y`: Second sample in the data unit V. At least two finite values.; `variances`: Variances, unitless: 0 pooled, 1 welch.; `confidence`: Confidence level, unitless, between 0 and 1. | `ratio_of_means` |
 | `STATS.RATIO_OF_MEANS_FROM_SUMMARY` [details](#ratio_of_means_from_summary) | `mean1`: Mean of the first sample, in the data unit U.; `sd1`: Standard deviation of the first sample, in U, 0 or more.; `n1`: Count of the first sample, at least 2.; `mean2`: Mean of the second sample, in the data unit V. Not zero.; `sd2`: Standard deviation of the second sample, in V, 0 or more.; `n2`: Count of the second sample, at least 2.; `variances`: Variances, unitless: 0 pooled, 1 welch.; `confidence`: Confidence level, unitless, between 0 and 1. | `ratio_of_means_from_summary` |
 | `STATS.RATIO_OF_MEANS_PAIRED` [details](#ratio_of_means_paired) | `x`: First sample in the data unit U. At least two finite values.; `y`: Second sample in the data unit V. Same length as x.; `confidence`: Confidence level, unitless, between 0 and 1. | `ratio_of_means_paired` |
-=======
-| `STATS.REJECT` [details](#reject) | `p`: P-values, unitless, each 0 to 1. One range.; `alpha`: Level, unitless, above 0 and below 1.; `method`: Method, unitless: 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 Benjamini-Hochberg, 6 Benjamini-Yekutieli. | `reject` |
->>>>>>> origin/dev-001
 | `STATS.SKEWNESS` [details](#skewness) | `data`: Finite values in the data unit; at least one value, corrected three.; `bias`: Unitless code: 0 biased, 1 corrected. | `skewness` |
 | `STATS.SN` [details](#sn) | `data`: At least two finite values in the data unit.; `scratch`: Workspace, unitless; at least 2 * data.length cells. | `sn` |
 | `STATS.SORT_VALUES` [details](#sort_values) | `data`: Finite values in the data unit; empty is allowed. | `sort_values` |
@@ -3332,11 +3325,7 @@ This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_
 ### Checkout version 0.1.2
 
 Build this integration from a checkout. It has no package-registry release.
-<<<<<<< HEAD
-All 82 statistics functions are available. They include weighted percentiles,
-=======
-All 90 statistics functions are available. They include weighted percentiles,
->>>>>>> origin/dev-001
+All 93 statistics functions are available. They include weighted percentiles,
 corrected weighted variances, correlation tests, odds-ratio bounds, histograms,
 kernel density estimates, autocorrelation, Ljung-Box, regression fits, survival
 and distribution tests.
