@@ -1,5 +1,6 @@
 with Ricemath_Descriptive_Stats.Float_Ops;
 with Ricemath_Descriptive_Stats.Sums;
+with Ricemath_Descriptive_Stats.Wilcoxon;
 
 package body Ricemath_Descriptive_Stats.Categorical
   with
@@ -8,6 +9,7 @@ is
    use type Interfaces.Unsigned_64;
    package Ops64 is new Ricemath_Descriptive_Stats.Float_Ops (Long_Float);
    package Sums64 is new Ricemath_Descriptive_Stats.Sums (Long_Float);
+   package Normal is new Ricemath_Descriptive_Stats.Wilcoxon (Long_Float);
    subtype F64 is Long_Float;
    type Wide is range -2**127 .. 2**127 - 1;
    Pi    : constant := 3.14159_26535_89793_23846_26433_83279_50288;
@@ -15,31 +17,6 @@ is
 
    function Bad (Name, Reason : String) return Test
    is (Fault => Invalid (Name, Reason), others => <>);
-
-   function Erfc (X : F64) return F64;
-   function Erfc (X : F64) return F64 is
-      Root_Pi : constant F64 := Ops64.Sqrt (Pi);
-      X2      : constant F64 := X * X;
-      Term    : F64 := X;
-      Total   : F64 := X;
-      T       : F64 := X;
-   begin
-      if X < 0.0 then
-         return 2.0 - Erfc (-X);
-      elsif X > 40.0 then
-         return 0.0;
-      elsif X < 0.5 then
-         for N in 0 .. 60 loop
-            Term := Term * (2.0 * X2) / F64 (2 * N + 3);
-            Total := Total + Term;
-         end loop;
-         return 1.0 - 2.0 / Root_Pi * Ops64.Exp (-X2) * Total;
-      end if;
-      for K in reverse 1 .. 1_000 loop
-         T := X + (F64 (K) / 2.0) / T;
-      end loop;
-      return Ops64.Exp (-X2) / Root_Pi / T;
-   end Erfc;
 
    --  ln Gamma(x) for x > 0: shift above 15, then the Stirling series.
    function Ln_Gamma (X : F64) return F64;
@@ -84,7 +61,7 @@ is
       elsif not Ops64.Is_Finite (Chi) then
          return 0.0;
       elsif Df = 1.0 then
-         return Erfc (Ops64.Sqrt (X));
+         return 2.0 * Normal.Normal_Sf (Ops64.Sqrt (2.0 * X));
       end if;
       Front := Ops64.Exp (A * Ops64.Ln (X) - X - Ln_Gamma (A));
       if X < A + 1.0 then
