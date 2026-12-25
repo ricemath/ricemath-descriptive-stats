@@ -2702,6 +2702,10 @@ The same input precision, argument bits and data give the same result bits as th
 transcendental math goes through `libm`. A `single` input selects the binary32 path, which can differ from the binary64 result. See
 [the C API](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) for the bit contract.
 
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+
 ## Release notes
 
 ### Checkout version 0.1.2

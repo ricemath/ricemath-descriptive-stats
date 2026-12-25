@@ -114,7 +114,7 @@ Rules for all functions:
 - Each section gives its own minimum length. The unit `U` of the data stays the unit of the result, unless the section says otherwise.
 - An option is a number code. The codes start at 0. A section names the codes of its options.
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, p_adjust, reject, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary
 
 | Function | Call | Result type |
 |---|---|---|
@@ -175,6 +175,17 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`ratioOfMeans`](#ratioofmeans) | `m.f64.ratioOfMeans(x, y, variances, confidence)` | `RatioOfMeansResult` |
 | [`ratioOfMeansFromSummary`](#ratioofmeansfromsummary) | `m.f64.ratioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)` | `RatioOfMeansResult` |
 | [`ratioOfMeansPaired`](#ratioofmeanspaired) | `m.f64.ratioOfMeansPaired(x, y, confidence)` | `RatioOfMeansResult` |
+| [`chiSquareIndependence`](#chisquareindependence) | `m.f64.chiSquareIndependence(table, rows, cols, yates)` | `CategoricalTest` |
+| [`expectedCounts`](#expectedcounts) | `m.f64.expectedCounts(table, rows, cols)` | `number[]` |
+| [`chiSquareGof`](#chisquaregof) | `m.f64.chiSquareGof(observed, expected, estimatedParameters)` | `CategoricalTest` |
+| [`chiSquareGofUniform`](#chisquaregofuniform) | `m.f64.chiSquareGofUniform(observed)` | `CategoricalTest` |
+| [`gTestGof`](#gtestgof) | `m.f64.gTestGof(observed, expected, estimatedParameters)` | `CategoricalTest` |
+| [`gTestIndependence`](#gtestindependence) | `m.f64.gTestIndependence(table, rows, cols)` | `CategoricalTest` |
+| [`cramersV`](#cramersv) | `m.f64.cramersV(table, rows, cols)` | `number` |
+| [`phiCoefficient`](#phicoefficient) | `m.f64.phiCoefficient(a, b, c, d)` | `number` |
+| [`mcnemar`](#mcnemar) | `m.f64.mcnemar(b, c, exact)` | `TestResult` |
+| [`pAdjust`](#padjust) | `m.f64.pAdjust(p, method)` | `number[]` |
+| [`reject`](#reject) | `m.f64.reject(p, alpha, method)` | `RejectResult` |
 | [`binWidthSturges`](#binwidthsturges) | `m.f64.binWidthSturges(data)` | `number` |
 | [`binWidthScott`](#binwidthscott) | `m.f64.binWidthScott(data)` | `number` |
 | [`binWidthFreedmanDiaconis`](#binwidthfreedmandiaconis) | `m.f64.binWidthFreedmanDiaconis(data)` | `number` |
@@ -2053,6 +2064,119 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Interval`, `KaplanMeier`, `KaplanMeierMean`,
 `CensoredInterval`, `LogrankResult`, `CensoredKendall`, `RatioOfMeansResult`, `AdKSampleResult`, `Result`, `ErrorDetail` and `Functions`.
+### `chiSquareIndependence`
+- **In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+- **Call:** `m.f64.chiSquareIndependence(table, rows, cols, yates)` for double precision. `m.f32.chiSquareIndependence(table, rows, cols, yates)` takes the same arguments and rounds to single precision. **Inputs:** `table`: counts, row by row, `rows * cols` whole numbers, each row and column sum above 0 (unit-free). `rows`, `cols`: sizes, each at least 2. `yates`: true applies the continuity correction; for a 2 by 2 table only. A slice is a number array or a typed array.
+- **Result:** `CategoricalTest`. A `CategoricalTest` with `statistic`, `df`, `p_value` in [0, 1] and `min_expected`, all unit-free. An independent table gives 0 and 1. **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. The table has the wrong length, a zero row or column sum, a zero total, or a total above 2^32 - 1 (the module has 32-bit sizes); `rows` or `cols` is below 2; `yates` is set for a table that is not 2 by 2. Read `e.input` and `e.reason`, then change that input.
+- **Example:**
+  ```js
+  console.log(JSON.stringify(m.f64.chiSquareIndependence([10, 20, 30, 40], 2, 2, false)));
+  // => {"statistic":0.7936507936507936,"df":1,"p_value":0.37299848361348714,"min_expected":12}
+  ```
+### `expectedCounts`
+- **In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+- **Call:** `m.f64.expectedCounts(table, rows, cols)` for double precision. `m.f32.expectedCounts(table, rows, cols)` takes the same arguments and rounds to single precision. **Inputs:** `table`: counts, row by row, `rows * cols` whole numbers (unit-free). `rows`, `cols`: sizes, each at least 2. A slice is a number array or a typed array.
+- **Result:** `number[]`. The expected counts, row by row, `rows * cols` unit-free values. **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. The table is rejected for the reasons of `chiSquareIndependence`. Read `e.input` and `e.reason`, then change that input.
+- **Example:**
+  ```js
+  console.log(JSON.stringify(m.f64.expectedCounts([10, 20, 30, 40], 2, 2)));
+  // => [12,18,28,42]
+  ```
+### `chiSquareGof`
+- **In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+- **Call:** `m.f64.chiSquareGof(observed, expected, estimatedParameters)` for double precision. `m.f32.chiSquareGof(observed, expected, estimatedParameters)` takes the same arguments and rounds to single precision. **Inputs:** `observed`: counts per class, whole numbers (unit-free). `expected`: expected counts, finite and above 0, same length (unit-free). `estimatedParameters`: how many parameters of the model were fitted, a whole number (unit-free). A slice is a number array or a typed array.
+- **Result:** `CategoricalTest`. The statistic, the degrees of freedom, the p-value in [0, 1] and the smallest expected count. **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. `observed` and `expected` differ in length or are too short, an expected count is not above 0, or the degrees of freedom are below 1. Read `e.input` and `e.reason`, then change that input.
+- **Example:**
+  ```js
+  console.log(JSON.stringify(m.f64.chiSquareGof([6, 4], [5, 5], 0)));
+  // => {"statistic":0.4,"df":1,"p_value":0.5270892568655381,"min_expected":5}
+  ```
+### `chiSquareGofUniform`
+- **In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+- **Call:** `m.f64.chiSquareGofUniform(observed)` for double precision. `m.f32.chiSquareGofUniform(observed)` takes the same arguments and rounds to single precision. **Inputs:** `observed`: counts per class, at least two, whole numbers (unit-free). A slice is a number array or a typed array.
+- **Result:** `CategoricalTest`. The statistic, the degrees of freedom, the p-value in [0, 1] and the smallest expected count. **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. There are fewer than two classes or the total is 0. Read `e.input` and `e.reason`, then change that input.
+- **Example:**
+  ```js
+  console.log(JSON.stringify(m.f64.chiSquareGofUniform([5, 5])));
+  // => {"statistic":0,"df":1,"p_value":1,"min_expected":5}
+  ```
+### `gTestGof`
+- **In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+- **Call:** `m.f64.gTestGof(observed, expected, estimatedParameters)` for double precision. `m.f32.gTestGof(observed, expected, estimatedParameters)` takes the same arguments and rounds to single precision. **Inputs:** `observed`: counts per class, whole numbers (unit-free). `expected`: expected counts, finite and above 0, same length (unit-free). `estimatedParameters`: how many parameters were fitted (unit-free). A slice is a number array or a typed array.
+- **Result:** `CategoricalTest`. The G statistic, the degrees of freedom, the p-value in [0, 1] and the smallest expected count. **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. The lengths differ, an expected count is not above 0, or the degrees of freedom are below 1. Read `e.input` and `e.reason`, then change that input.
+- **Example:**
+  ```js
+  console.log(JSON.stringify(m.f64.gTestGof([5, 5], [5, 5], 0)));
+  // => {"statistic":0,"df":1,"p_value":1,"min_expected":5}
+  ```
+### `gTestIndependence`
+- **In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+- **Call:** `m.f64.gTestIndependence(table, rows, cols)` for double precision. `m.f32.gTestIndependence(table, rows, cols)` takes the same arguments and rounds to single precision. **Inputs:** `table`: counts, row by row, `rows * cols` whole numbers (unit-free). `rows`, `cols`: sizes, each at least 2. A slice is a number array or a typed array.
+- **Result:** `CategoricalTest`. The G statistic, the degrees of freedom (rows - 1)(cols - 1), the p-value in [0, 1] and the smallest expected count. **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. The table is rejected for the reasons of `chiSquareIndependence`. Read `e.input` and `e.reason`, then change that input.
+- **Example:**
+  ```js
+  console.log(JSON.stringify(m.f64.gTestIndependence([10, 20, 30, 40], 2, 2)));
+  // => {"statistic":0.8043486460964864,"df":1,"p_value":0.36979636792989545,"min_expected":12}
+  ```
+### `cramersV`
+- **In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+- **Call:** `m.f64.cramersV(table, rows, cols)` for double precision. `m.f32.cramersV(table, rows, cols)` takes the same arguments and rounds to single precision. **Inputs:** `table`: counts, row by row, `rows * cols` whole numbers (unit-free). `rows`, `cols`: sizes, each at least 2. A slice is a number array or a typed array.
+- **Result:** `number`. A unit-free value in [0, 1]. **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. The table is rejected for the reasons of `chiSquareIndependence`. Read `e.input` and `e.reason`, then change that input.
+- **Example:**
+  ```js
+  console.log(JSON.stringify(m.f64.cramersV([10, 20, 30, 40], 2, 2)));
+  // => 0.0890870806374748
+  ```
+### `phiCoefficient`
+- **In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+- **Call:** `m.f64.phiCoefficient(a, b, c, d)` for double precision. `m.f32.phiCoefficient(a, b, c, d)` takes the same arguments and rounds to single precision. **Inputs:** `a`, `b`, `c`, `d`: the four cells of a 2 by 2 table, row by row, whole numbers (unit-free). A slice is a number array or a typed array.
+- **Result:** `number`. A unit-free value in [-1, 1], with the sign of a d - b c. **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. A row or column sum is 0, or a count is negative or not a whole number. Read `e.input` and `e.reason`, then change that input.
+- **Example:**
+  ```js
+  console.log(JSON.stringify(m.f64.phiCoefficient(10, 20, 30, 40)));
+  // => -0.08908708063747481
+  ```
+### `mcnemar`
+- **In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+- **Call:** `m.f64.mcnemar(b, c, exact)` for double precision. `m.f32.mcnemar(b, c, exact)` takes the same arguments and rounds to single precision. **Inputs:** `b`, `c`: the two discordant counts, whole numbers; b + c above 0 (unit-free). `exact`: true for the exact binomial p-value, false for the chi-square form. A slice is a number array or a typed array.
+- **Result:** `TestResult`. The unit-free `statistic` and the `p_value` in [0, 1]. **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. b + c is 0, a count is negative or not a whole number, or b + c is too large for the type. Read `e.input` and `e.reason`, then change that input.
+- **Example:**
+  ```js
+  console.log(JSON.stringify(m.f64.mcnemar(3, 9, true)));
+  // => {"statistic":3,"p_value":0.14599609375}
+  ```
+### `pAdjust`
+- **In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+- **Call:** `m.f64.pAdjust(p, method)` for double precision. `m.f32.pAdjust(p, method)` takes the same arguments and rounds to single precision. **Inputs:** `p`: p-values, each in [0, 1], at least one (unit-free). `method`: `0` Bonferroni, `1` Sidak, `2` Holm, `3` Holm-Sidak, `4` Hochberg, `5` Benjamini-Hochberg, `6` Benjamini-Yekutieli. A slice is a number array or a typed array.
+- **Result:** `number[]`. The adjusted p-values in the input order, each in [0, 1]. **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. `p` is empty or holds a NaN, an infinite value or a value outside [0, 1], or `method` is not a code from 0 to 6. Read `e.input` and `e.reason`, then change that input.
+- **Example:**
+  ```js
+  console.log(JSON.stringify(m.f64.pAdjust([0.01, 0.04, 0.03, 0.005], 2)));
+  // => [0.03,0.06,0.06,0.02]
+  ```
+### `reject`
+- **In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+- **Call:** `m.f64.reject(p, alpha, method)` for double precision. `m.f32.reject(p, alpha, method)` takes the same arguments and rounds to single precision. **Inputs:** `p`: p-values, each in [0, 1], at least one (unit-free). `alpha`: the level, above 0 and below 1 (unit-free). `method`: the code of `pAdjust`, 0 to 6. A slice is a number array or a typed array.
+- **Result:** `RejectResult`. `count`, the number of rejected tests, and `rejected`, one boolean for each p-value in the input order. **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. `p` is empty or has a bad value, `alpha` is not in (0, 1), or `method` is not a code from 0 to 6. Read `e.input` and `e.reason`, then change that input.
+- **Example:**
+  ```js
+  console.log(JSON.stringify(m.f64.reject([0.01, 0.04, 0.03, 0.005], 0.05, 5)));
+  // => {"count":4,"rejected":[true,true,true,true]}
+  ```
+
+The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Interval`, `KaplanMeier`, `KaplanMeierMean`,
+`CensoredInterval`, `LogrankResult`, `CensoredKendall`, `AdKSampleResult`, `CategoricalTest`, `RejectResult`, `Result`, `ErrorDetail` and `Functions`.
 
 ## Errors
 
