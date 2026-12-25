@@ -81,9 +81,7 @@ class _Sample:
         return (ct.c_uint8 * max(len(values), 1))(*values), len(values)
 
     def _work_len(self, n: int) -> int:
-        function = _native.LIB.rm_stats_ks_one_sample_work_len
-        function.restype, function.argtypes = _N, [_N]
-        return function(n)
+        return ct.CFUNCTYPE(_N, _N)(("rm_stats_ks_one_sample_work_len", _native.LIB))(n)
 
     def _result(self, fields: str, slots: list[tuple[type, object]], factory: type) -> object:
         out = _record("Out", self.scalar, fields)()
@@ -106,9 +104,6 @@ class _Sample:
         return [(self.pointer, _array(self.scalar, [0.0] * length)), (_N, length)]
 
     def kolmogorov_sf(self, x: float) -> float:
-        return self._scalar([(self.scalar, x)])
-
-    def kuiper_sf(self, x: float) -> float:
         return self._scalar([(self.scalar, x)])
 
     def kolmogorov_exact_sf(self, n: int, d: float) -> float:
@@ -317,7 +312,7 @@ NAMES = [
 def _make(base: str, suffix: str, scalar: type) -> Callable[..., object]:
     """Return the public function `base` with `suffix` ("" or "_f32") over `scalar`."""
     sample = _Sample(base, suffix, scalar)
-    function = getattr(sample, base)
+    function = getattr(sample, "kolmogorov_sf" if base == "kuiper_sf" else base)
 
     def public(*args: object) -> object:
         return function(*args)
