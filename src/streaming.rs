@@ -945,7 +945,8 @@ impl<'a, T: Float> RunningHistogram<'a, T> {
         if edges.len() != counts.len() + 1 {
             return Err(invalid("edges", "must have one more value than counts"));
         }
-        if edges.iter().any(|e| !e.is_finite()) || edges.windows(2).any(|w| !matches!(w, [a, b] if a < b))
+        if edges.iter().any(|e| !e.is_finite())
+            || edges.windows(2).any(|w| !matches!(w, [a, b] if a < b))
         {
             return Err(invalid("edges", "must be finite and strictly increasing"));
         }
@@ -1090,7 +1091,11 @@ impl<'a, T: Float> RunningHistogram<'a, T> {
         let n = self.count();
         need(n, 1)?;
         let nf = count_float::<T>(n)?;
-        for ((o, w), &c) in out.iter_mut().zip(self.edges.windows(2)).zip(self.counts.iter()) {
+        for ((o, w), &c) in out
+            .iter_mut()
+            .zip(self.edges.windows(2))
+            .zip(self.counts.iter())
+        {
             if let [a, b] = w {
                 *o = count_float::<T>(c)? / (nf * (*b - *a));
             }
@@ -1111,9 +1116,8 @@ impl<'a, T: Float> RunningHistogram<'a, T> {
         let n = self.count();
         need(n, 1)?;
         let target = q * count_float::<T>(n)?;
-        let reached = |cum: u64| -> Result<bool, Error> {
-            Ok(cum > 0 && count_float::<T>(cum)? >= target)
-        };
+        let reached =
+            |cum: u64| -> Result<bool, Error> { Ok(cum > 0 && count_float::<T>(cum)? >= target) };
         let mut cum = self.below;
         if reached(cum)? {
             return Err(no_value("the quantile is under the first edge"));
@@ -1210,12 +1214,18 @@ impl<'a, T: Float> QuantileSketch<'a, T> {
             return Err(invalid("min_abs", "must be finite and above 0"));
         }
         if pos.is_empty() || pos.len() != neg.len() {
-            return Err(invalid("pos", "and neg must have the same length, at least 1"));
+            return Err(invalid(
+                "pos",
+                "and neg must have the same length, at least 1",
+            ));
         }
         let gamma = (T::ONE + relative_error) / (T::ONE - relative_error);
         let log_gamma = gamma.ln();
         if !gamma.is_finite() || !log_gamma.is_finite() || log_gamma <= T::ZERO {
-            return Err(invalid("relative_error", "is too small or too large for the type"));
+            return Err(invalid(
+                "relative_error",
+                "is too small or too large for the type",
+            ));
         }
         pos.fill(0);
         neg.fill(0);
@@ -1341,7 +1351,10 @@ impl<'a, T: Float> QuantileSketch<'a, T> {
             && self.min_abs.total_cmp(&other.min_abs).is_eq()
             && self.pos.len() == other.pos.len();
         if !same {
-            return Err(invalid("other", "must have the same error, range and length"));
+            return Err(invalid(
+                "other",
+                "must have the same error, range and length",
+            ));
         }
         let over = || invalid("data", "has too many values for this type");
         self.count().checked_add(other.count()).ok_or_else(over)?;

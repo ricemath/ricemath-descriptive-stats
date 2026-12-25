@@ -44,7 +44,9 @@ fn data(kind: &str, n: usize) -> Vec<f64> {
 /// Exact quantile: the order statistic of rank `ceil(q n)`.
 fn exact(sorted: &[f64], q: f64) -> f64 {
     let n = u32::try_from(sorted.len()).unwrap();
-    let rank = (1..=n).find(|&r| f64::from(r) >= q * f64::from(n)).unwrap_or(n);
+    let rank = (1..=n)
+        .find(|&r| f64::from(r) >= q * f64::from(n))
+        .unwrap_or(n);
     sorted[usize::try_from(rank).unwrap() - 1]
 }
 
@@ -98,7 +100,11 @@ fn sketch_merge_equals_one_pass_and_order_is_free() {
         for i in 0..=100 {
             let q = f64::from(i) / 100.0;
             assert_eq!(a.quantile(q).unwrap(), whole.quantile(q).unwrap(), "{kind}");
-            assert_eq!(rev.quantile(q).unwrap(), whole.quantile(q).unwrap(), "{kind}");
+            assert_eq!(
+                rev.quantile(q).unwrap(),
+                whole.quantile(q).unwrap(),
+                "{kind}"
+            );
         }
     }
 }
