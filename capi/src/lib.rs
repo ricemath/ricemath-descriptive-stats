@@ -1318,45 +1318,20 @@ impl<T> From<rm::anova::AnovaResult<T>> for RmStatsAnovaResult<T> {
     }
 }
 impl<T> From<rm::anova::KruskalWallisResult<T>> for RmStatsKruskalWallisResult<T> {
-    fn from(r: rm::anova::KruskalWallisResult<T>) -> Self {
-        Self {
-            h: r.h,
-            df: r.df,
-            p_value: r.p_value,
-            tie_correction: r.tie_correction,
-        }
-    }
+    #[rustfmt::skip]
+    fn from(r: rm::anova::KruskalWallisResult<T>) -> Self { Self { h: r.h, df: r.df, p_value: r.p_value, tie_correction: r.tie_correction } }
 }
 impl<T> From<rm::variance_tests::FTestResult<T>> for RmStatsFTestResult<T> {
-    fn from(r: rm::variance_tests::FTestResult<T>) -> Self {
-        Self {
-            statistic: r.statistic,
-            df1: r.df1,
-            df2: r.df2,
-            p_less: r.p_less,
-            p_greater: r.p_greater,
-            p_two_sided: r.p_two_sided,
-        }
-    }
+    #[rustfmt::skip]
+    fn from(r: rm::variance_tests::FTestResult<T>) -> Self { Self { statistic: r.statistic, df1: r.df1, df2: r.df2, p_less: r.p_less, p_greater: r.p_greater, p_two_sided: r.p_two_sided } }
 }
 impl<T> From<rm::variance_tests::LeveneResult<T>> for RmStatsLeveneResult<T> {
-    fn from(r: rm::variance_tests::LeveneResult<T>) -> Self {
-        Self {
-            statistic: r.statistic,
-            df1: r.df1,
-            df2: r.df2,
-            p: r.p,
-        }
-    }
+    #[rustfmt::skip]
+    fn from(r: rm::variance_tests::LeveneResult<T>) -> Self { Self { statistic: r.statistic, df1: r.df1, df2: r.df2, p: r.p } }
 }
 impl<T> From<rm::variance_tests::BartlettResult<T>> for RmStatsBartlettResult<T> {
-    fn from(r: rm::variance_tests::BartlettResult<T>) -> Self {
-        Self {
-            statistic: r.statistic,
-            df: r.df,
-            p: r.p,
-        }
-    }
+    #[rustfmt::skip]
+    fn from(r: rm::variance_tests::BartlettResult<T>) -> Self { Self { statistic: r.statistic, df: r.df, p: r.p } }
 }
 /// The most groups that one C call takes (the boundary allocates nothing).
 const MAX_GROUPS: usize = 256;
@@ -1386,88 +1361,75 @@ unsafe fn cut<'a, 'b, T>(values: In<T>, sizes: In<usize>, buf: &'b mut [&'a [T];
     }
     buf.get(..sizes.len()).ok_or_else(|| bad(params, "sizes", "has more than 256 groups"))
 }
+/// Writes a successful result to `out`, or turns the core error into a fault.
+unsafe fn emit_from<V, O: From<V>>(out: *mut O, r: Result<V, Error>, params: Params) -> Result<(), Fault> {
+    let v = r.map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
 type TOut<T> = *mut RmStatsTTestResult<T>;
 #[rustfmt::skip]
 unsafe fn t_one<T: Float>((x, xn, mu0, confidence, out): (*const T, usize, T, T, TOut<T>), params: Params) -> Result<(), Fault> {
     // SAFETY: the export contract.
-    let v = rm::t_test_one_sample(unsafe { view(x, xn) }, mu0, confidence).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::t_test_one_sample(view(x, xn), mu0, confidence), params) }
 }
 #[rustfmt::skip]
 unsafe fn t_two<T: Float>((x, xn, y, yn, variances, confidence, out): (*const T, usize, *const T, usize, i32, T, TOut<T>), params: Params) -> Result<(), Fault> {
     let variances = choice(variances, &[rm::Variances::Pooled, rm::Variances::Welch], "variances", params)?;
     // SAFETY: the export contract.
     let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
-    let v = rm::t_test_two_sample(x, y, variances, confidence).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::t_test_two_sample(x, y, variances, confidence), params) }
 }
 #[rustfmt::skip]
 unsafe fn t_paired<T: Float>((x, xn, y, yn, confidence, out): (*const T, usize, *const T, usize, T, TOut<T>), params: Params) -> Result<(), Fault> {
     // SAFETY: the export contract.
     let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
-    let v = rm::t_test_paired(x, y, confidence).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::t_test_paired(x, y, confidence), params) }
 }
 #[rustfmt::skip]
 unsafe fn t_one_summary<T: Float>((mean, sd, n, mu0, confidence, out): (T, T, usize, T, T, TOut<T>), params: Params) -> Result<(), Fault> {
-    let v = rm::t_test_one_sample_from_summary(mean, sd, n, mu0, confidence).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::t_test_one_sample_from_summary(mean, sd, n, mu0, confidence), params) }
 }
 #[rustfmt::skip]
 unsafe fn t_two_summary<T: Float>((mean1, sd1, n1, mean2, sd2, n2, variances, confidence, out): (T, T, usize, T, T, usize, i32, T, TOut<T>), params: Params) -> Result<(), Fault> {
     let variances = choice(variances, &[rm::Variances::Pooled, rm::Variances::Welch], "variances", params)?;
-    let v = rm::t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence), params) }
 }
 #[rustfmt::skip]
 unsafe fn anova_run<T: Float>((values, vn, sizes, k, out): (*const T, usize, *const usize, usize, *mut RmStatsAnovaResult<T>), params: Params) -> Result<(), Fault> {
     let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?; // SAFETY: the export contract.
     // SAFETY: the export contract.
-    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
-    let v = rm::anova_one_way(g).map_err(|e| fault_of(&e, params))?;
-    // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::anova_one_way(g), params) }
 }
 #[rustfmt::skip]
 unsafe fn anova_summary<T: Float>((n, mean, sd, k, out): (*const usize, *const T, *const T, usize, *mut RmStatsAnovaResult<T>), params: Params) -> Result<(), Fault> {
     // SAFETY: the export contract.
     let (n, mean, sd) = (unsafe { view(n, k) }, unsafe { view(mean, k) }, unsafe { view(sd, k) });
-    let v = rm::anova_one_way_from_summary(n, mean, sd).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::anova_one_way_from_summary(n, mean, sd), params) }
 }
 #[rustfmt::skip]
 unsafe fn kruskal_run<T: Float>((values, vn, sizes, k, scratch, sn, order, on, out): (*const T, usize, *const usize, usize, *mut T, usize, *mut usize, usize, *mut RmStatsKruskalWallisResult<T>), params: Params) -> Result<(), Fault> {
     let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
-    // SAFETY: the export contract.
-    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?; // SAFETY: the export contract.
     // SAFETY: the export contract.
     let (s, o) = (unsafe { view_mut(scratch, sn) }, unsafe { view_mut(order, on) });
-    let v = rm::kruskal_wallis(g, s, o).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::kruskal_wallis(g, s, o), params) }
 }
 #[rustfmt::skip]
 unsafe fn f_test<T: Float>((x, xn, y, yn, out): (*const T, usize, *const T, usize, *mut RmStatsFTestResult<T>), params: Params) -> Result<(), Fault> {
     // SAFETY: the export contract.
     let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
-    let v = rm::f_test_variances(x, y).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::f_test_variances(x, y), params) }
 }
 #[rustfmt::skip]
 unsafe fn levene_run<T: Float>((values, vn, sizes, k, centre, trim, work, wn, out): (*const T, usize, *const usize, usize, i32, T, *mut T, usize, *mut RmStatsLeveneResult<T>), params: Params) -> Result<(), Fault> {
@@ -1478,45 +1440,34 @@ unsafe fn levene_run<T: Float>((values, vn, sizes, k, centre, trim, work, wn, ou
         _ => return Err(bad(params, "centre", "is not a valid code")),
     };
     let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
-    // SAFETY: the export contract.
-    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?; // SAFETY: the export contract.
     // SAFETY: the export contract.
     let w = unsafe { view_mut(work, wn) };
-    let v = rm::levene(g, centre, w).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::levene(g, centre, w), params) }
 }
 #[rustfmt::skip]
 unsafe fn brown_run<T: Float>((values, vn, sizes, k, work, wn, out): (*const T, usize, *const usize, usize, *mut T, usize, *mut RmStatsLeveneResult<T>), params: Params) -> Result<(), Fault> {
     let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
-    // SAFETY: the export contract.
-    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?; // SAFETY: the export contract.
     // SAFETY: the export contract.
     let w = unsafe { view_mut(work, wn) };
-    let v = rm::brown_forsythe(g, w).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::brown_forsythe(g, w), params) }
 }
 #[rustfmt::skip]
 unsafe fn bartlett_run<T: Float>((values, vn, sizes, k, out): (*const T, usize, *const usize, usize, *mut RmStatsBartlettResult<T>), params: Params) -> Result<(), Fault> {
     let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?; // SAFETY: the export contract.
     // SAFETY: the export contract.
-    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
-    let v = rm::bartlett(g).map_err(|e| fault_of(&e, params))?;
-    // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::bartlett(g), params) }
 }
 #[rustfmt::skip]
 unsafe fn bartlett_summary<T: Float>((n, variance, k, out): (*const usize, *const T, usize, *mut RmStatsBartlettResult<T>), params: Params) -> Result<(), Fault> {
     // SAFETY: the export contract.
     let (n, variance) = (unsafe { view(n, k) }, unsafe { view(variance, k) });
-    let v = rm::bartlett_from_summary(n, variance).map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
-    unsafe { put(out, v.into()) };
-    Ok(())
+    unsafe { emit_from(out, rm::bartlett_from_summary(n, variance), params) }
 }
 via!(cohen, pair, rm::cohen_d, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
 via!(hedges, pair, rm::hedges_g, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
