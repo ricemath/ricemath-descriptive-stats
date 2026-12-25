@@ -418,8 +418,7 @@ macro_rules! packed {
 }
 #[rustfmt::skip]
 mod counts {
-    #[allow(clippy::wildcard_imports)]
-    use super::*;
+    use super::{Fault, Float, In, Params, RM_STATS_INVALID_INPUT, RmStatsCategorical, RmStatsTestResult, Scratch, choice, fault_of, positioned, put, view, view_mut};
     use ricemath_descriptive_stats::{AdjustMethod, CategoricalTest, categorical as ca, p_adjust as pa};
     impl<T> From<CategoricalTest<T>> for RmStatsCategorical<T> {
         fn from(r: CategoricalTest<T>) -> Self {
