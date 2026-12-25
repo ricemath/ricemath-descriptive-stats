@@ -10,6 +10,7 @@ For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
 Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
 
+- Added to Rust: module `streaming` with `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments` (running mean, variance, skewness, kurtosis, covariance; merge of parts).
 - Python: a source package that builds with no prebuilt C library, and wheels for free-threaded Python 3.14t, both built by `wheels.yml` as `extra-` artifacts (not on PyPI).
 - Added `categorical`: chi-square and G tests for counts and tables, Cramer's V, phi and the McNemar test (Rust only so far).
 - Added to Fortran and COBOL: the autocorrelation, histogram, kernel and regression functions, tests of both folders in the gate, and a user page for each language.
@@ -22,6 +23,7 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 - Added `variance_tests`: F test of two variances, Levene, Brown-Forsythe and Bartlett tests (Rust only so far).
 - Added `censored`: Kaplan-Meier estimate, mean and interval, log-rank and Gehan test, and generalized Kendall association for data with limits (Rust only so far).
 - Added `regression`: linear, weighted, origin, band, polynomial, multiple (QR) and Theil-Sen fits (Rust, C and Go; Ada, WebAssembly and Excel not yet).
+- Added to the Excel XLL the 25 histogram, kernel density, autocorrelation, Ljung-Box and regression functions of the C library. The Excel add-in does not have them: its WebAssembly module has no export for them, and `wasm/` is outside this row. The gate now runs the Node tests of `excel/`.
 - Added to Python and Perl the 25 histogram, kernel density, autocorrelation, Ljung-Box and regression functions of the C library, each with an `_f32` twin.
 - Added to the WebAssembly module and the JavaScript package 12 functions of the C library: `binWidthSturges`, `binWidthScott`, `binWidthFreedmanDiaconis`, `bandwidthScott`, `bandwidthSilverman`, `kdeGaussian`, `kdeGaussianCdf`, the four autocovariance and autocorrelation forms and `ljungBox`. The 13 functions with caller buffers (six histogram forms, `linearFit`, `linearFitWeighted`, `linearFitOrigin`, `linearBand`, `polyFit`, `multiFit` and `theilSen`) are now in JavaScript too, and in MATLAB and Octave (`autocovariance_*`, `autocorrelation_*`, the six `histogram_*` functions, `poly_fit`, `multi_fit`, `theil_sen`).
 
