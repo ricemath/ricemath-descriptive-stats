@@ -339,7 +339,11 @@ SPECIAL: dict[str, Entry] = {
         ],
         "call": "values, values_len, flags, (int32_t)s[0], order, values_len, &r",
         "out": [],
-        "tail": ["o[0] = {cast}r.mean;", "o[1] = {cast}r.variance;", "o[2] = (double)r.restricted;"],
+        "tail": [
+            "o[0] = {cast}r.mean;",
+            "o[1] = {cast}r.variance;",
+            "o[2] = (double)r.restricted;",
+        ],
         "loop": "0",
         "free": ["flags", "order"],
     },
