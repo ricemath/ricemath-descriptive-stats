@@ -12,7 +12,7 @@ const m = await load(module_);
 
 const scratch = new DataView(new ArrayBuffer(8));
 const bits = (v) => { scratch.setFloat64(0, v); return scratch.getBigUint64(0).toString(16).padStart(16, "0"); };
-const flat = (r) => (typeof r === "number" ? [r] : Array.isArray(r) ? r : Object.values(r));
+const flat = (r) => (typeof r === "number" ? [r] : Array.isArray(r) ? r : Object.values(r).flatMap(flat));
 const bitList = (text) => (text === "-" ? [] : text.split(","));
 
 const lines = (await readFile(tsvPath, "utf8")).split("\n").filter((l) => l !== "");
