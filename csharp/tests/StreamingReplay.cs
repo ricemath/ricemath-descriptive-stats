@@ -79,7 +79,7 @@ internal static class StreamingReplay
         var empty = new RunningMoments();
         Program.Assert<StatsException>(() => empty.Push(double.NaN));
         Program.Assert<StatsException>(() => empty.Mean());
-        Program.Assert<StatsException>(() => new ExponentialMoments(0.0));
+        Program.Assert<StatsException>(() => _ = new ExponentialMoments(0.0));
         var single = new RunningMomentsF32();
         single.Push(2.0f);
         single.Push(4.0f);
