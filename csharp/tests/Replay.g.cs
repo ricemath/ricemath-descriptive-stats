@@ -550,66 +550,6 @@ internal static partial class Replay
                 var r = Stats.Wilcoxon(data, zero, alternative, method, continuity, scratch);
                 return f => f == "statistic" ? r.Statistic : r.PValue;
             }
-            case "ratio_of_means":
-            {
-                var x = c.D();
-                var y = c.D();
-                var variances = c.Int(false);
-                var confidence = c.Opt();
-                var r = Stats.RatioOfMeans(x, y, variances, confidence);
-                return f => f == "lower" ? r.Lower : r.Upper;
-            }
-            case "ratio_of_means_f32":
-            {
-                var x = c.F();
-                var y = c.F();
-                var variances = c.Int(false);
-                var confidence = (float)c.Opt();
-                var r = Stats.RatioOfMeans(x, y, variances, confidence);
-                return f => f == "lower" ? r.Lower : r.Upper;
-            }
-            case "ratio_of_means_from_summary":
-            {
-                var mean1 = c.Opt();
-                var sd1 = c.Opt();
-                var n1 = c.Opt();
-                var mean2 = c.Opt();
-                var sd2 = c.Opt();
-                var n2 = c.Opt();
-                var variances = c.Int(false);
-                var confidence = c.Opt();
-                var r = Stats.RatioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence);
-                return f => f == "lower" ? r.Lower : r.Upper;
-            }
-            case "ratio_of_means_from_summary_f32":
-            {
-                var mean1 = (float)c.Opt();
-                var sd1 = (float)c.Opt();
-                var n1 = c.Opt();
-                var mean2 = (float)c.Opt();
-                var sd2 = (float)c.Opt();
-                var n2 = c.Opt();
-                var variances = c.Int(false);
-                var confidence = (float)c.Opt();
-                var r = Stats.RatioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence);
-                return f => f == "lower" ? r.Lower : r.Upper;
-            }
-            case "ratio_of_means_paired":
-            {
-                var x = c.D();
-                var y = c.D();
-                var confidence = c.Opt();
-                var r = Stats.RatioOfMeansPaired(x, y, confidence);
-                return f => f == "lower" ? r.Lower : r.Upper;
-            }
-            case "ratio_of_means_paired_f32":
-            {
-                var x = c.F();
-                var y = c.F();
-                var confidence = (float)c.Opt();
-                var r = Stats.RatioOfMeansPaired(x, y, confidence);
-                return f => f == "lower" ? r.Lower : r.Upper;
-            }
             default:
                 throw new InvalidOperationException("No replay entry for " + function);
         }

@@ -30,7 +30,7 @@ DATA_REPLAY = ("linear_", "poly_fit", "multi_fit", "theil_sen", "histogram_", "b
                "bandwidth_", "kde_", "autocovariance_", "autocorrelation_", "ljung_box")
 # Sample tests and limits: replayed by csharp/tests/SampleReplay.cs from tests/fixtures/*.tsv.
 SAMPLE_REPLAY = ("kolmogorov_", "kuiper_", "anderson_darling_", "ks_", "kaplan_meier", "logrank_",
-                 "generalized_kendall")
+                 "generalized_kendall", "ratio_of_means")
 EXC_DOC = '    /// <exception cref="StatsException">The library rejects the call.</exception>'
 READ_OUT = "                return f => output[int.Parse(f, CultureInfo.InvariantCulture)];"
 READ_DATA = "                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];"
