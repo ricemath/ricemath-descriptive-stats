@@ -1,2 +1,3 @@
 Plan: make tests that start cc/node/python3 skip with SKIP line when the tool is missing, unless RICEMATH_REPO_TESTS=1 (then fail). Add tests/tool_present/mod.rs helper. Check gate.sh export line. Verify with PATH limited to rust tools.
 - edits made: tool_present helper, page_examples + docs_rustdoc use it, gate exports RICEMATH_REPO_TESTS early (line ~12). next: remove old export at ~345, run tests with limited PATH
+- verified: Rust-only PATH (cargo rustc rustdoc cc ld as) docs_rustdoc + page_examples pass; node absent prints SKIP; RICEMATH_REPO_TESTS=1 fails with 'gate needs node'. next: full gate in background
