@@ -36,12 +36,12 @@ static XLOPER12 *row_of_two(double first, double second) {
     result.xltype = xltypeMulti; result.val.array.lparray = pair;
     result.val.array.rows = 1; result.val.array.columns = 2; return &result;
 }
-typedef struct { double *data; size_t len; } Cells;
+typedef struct { double *data; size_t len; size_t cols; } Cells;
 /* Coerce a range to a multi, row by row. With values set every cell must be a number. */
 static int read_cells(XLOPER12 *input, Cells *out, int values) {
     XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
-    out->data = NULL; out->len = 0;
+    out->data = NULL; out->len = 0; out->cols = 0;
     if (excel == NULL || input == NULL || excel12v(xlCoerce, &multi, 2, args) != xlretSuccess) { return 0; }
     int valid = (multi.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti &&
         multi.val.array.rows >= 0 && multi.val.array.columns >= 0;
@@ -55,7 +55,7 @@ static int read_cells(XLOPER12 *input, Cells *out, int values) {
         const XLOPER12 *cell = &multi.val.array.lparray[i];
         if (cell->xltype != xltypeNum) { valid = 0; } else { out->data[i] = cell->val.num; }
     }
-    if (valid) { out->len = count; } else { free(out->data); out->data = NULL; }
+    if (valid) { out->len = count; out->cols = (size_t)multi.val.array.columns; } else { free(out->data); out->data = NULL; }
     XLOPER12 *owned[] = {&multi};
     (void)excel12v(xlFree, NULL, 1, owned);
     return valid;
@@ -65,7 +65,8 @@ static int read_code(double value, int32_t *code) {
     if (!(value >= -2147483648.0 && value <= 2147483647.0) || floor(value) != value) { return 0; }
     *code = (int32_t)value; return 1;
 }
-typedef struct { Cells x; Cells y; Cells s; Cells o; size_t *order; int32_t alt; } Inputs;
+typedef struct { Cells x; Cells y; Cells s; Cells o; size_t *order; int32_t alt;
+    RmStatsLineFit lf; RmStatsOriginFit of; RmStatsBand band; RmStatsTheilSen ts; RmStatsFitSummary fs; } Inputs;
 static void release(Inputs *in) { free(in->x.data); free(in->y.data); free(in->s.data); free(in->o.data); free(in->order); }
 static int load(Inputs *in, XLOPER12 *x, XLOPER12 *y, XLOPER12 *scratch, int has_scratch) {
     int ok = read_cells(x, &in->x, 1) && read_cells(y, &in->y, 1);
@@ -145,6 +146,7 @@ static int table_counts(const Cells *cells, uint64_t table[4]) {
     EXPORT XLOPER12 *WINAPI xll_##name(shape##_PARAMS) { \
         Inputs in = {0}; double value = 0; int32_t ca = 0; int32_t cb = 0; int32_t cc = 0; int32_t cd = 0; \
         RmStatsTestResult test = {0,0}; RmStatsInterval interval = {0,0}; uint64_t table[4] = {0}; \
+        size_t sa = 0; size_t sb = 0; (void)sa; (void)sb; \
         (void)value; (void)ca; (void)cb; (void)cc; (void)cd; (void)test; (void)interval; (void)table; \
         XLOPER12 *out; \
         if (!(loading)) { out = error_result(xlerrValue); } \
@@ -170,6 +172,86 @@ static int table_counts(const Cells *cells, uint64_t table[4]) {
 #define MAKE_TCA(name) WRAP(name, TCA, RX, table_counts(&in.x, table) && CA, rm_stats_##name(table, p, ca, &interval, NULL), row_of_two(interval.lower, interval.upper))
 #define MAKE_MW(name) WRAP(name, MW, load(&in,x,y,s,1), CA && read_code(b,&cb) && read_code(c,&cc), rm_stats_##name(DX, DY, ca, cb, cc, DS, &test, NULL), TEST)
 #define MAKE_WX(name) WRAP(name, WX, RX && RS, CA && read_code(b,&cb) && read_code(c,&cc) && read_code(d,&cd), rm_stats_##name(DX, ca, cb, cc, cd, DS, &test, NULL), TEST)
+
+/* Whole count in 0..MAX_CELLS; the library judges the meaning. */
+static int read_size(double value, size_t *out) {
+    if (!(value >= 0 && value <= (double)MAX_CELLS) || floor(value) != value) { return 0; }
+    *out = (size_t)value; return 1;
+}
+/* Row of n numbers; the result buffer is copied, so the caller may free its own. */
+static XLOPER12 *numbers(double *values, size_t n) { Cells cells = {values, n, 0}; return vector(&cells); }
+/* The output cells of a call: n doubles, zero filled. */
+static int alloc_out(Inputs *in, size_t n) {
+    if (n == 0 || n > MAX_CELLS) { return 0; }
+    in->o.data = calloc(n, sizeof(double)); in->o.len = n; return in->o.data != NULL;
+}
+/* Histogram buffers for nbins bins: counts and cells for the answer. */
+static int bins_buffers(Inputs *in, size_t nbins) {
+    if (nbins > MAX_CELLS) { return 0; }
+    in->order = calloc(nbins + 1, sizeof *in->order);
+    if (in->order == NULL || !alloc_out(in, nbins + 1)) { return 0; }
+    in->o.len = nbins; return 1;
+}
+static XLOPER12 *counts_answer(Inputs *in) {
+    for (size_t i = 0; i < in->o.len; ++i) { in->o.data[i] = (double)in->order[i]; }
+    return vector(&in->o);
+}
+static int edge_bins(Inputs *in, XLOPER12 *edges, XLOPER12 *x, int weighted, XLOPER12 *w) {
+    int ok = read_cells(x, &in->x, 1) && read_cells(edges, &in->y, 1) && (!weighted || read_cells(w, &in->s, 1));
+    return ok && bins_buffers(in, in->y.len > 0 ? in->y.len - 1 : 0);
+}
+static XLOPER12 *line_answer(const RmStatsLineFit *f) {
+    double v[10] = {f->slope, f->intercept, f->slope_se, f->intercept_se, f->covariance, f->r_squared, f->residual_sd, f->t_slope, f->p_slope, f->df};
+    return numbers(v, 10);
+}
+static XLOPER12 *origin_answer(const RmStatsOriginFit *f) {
+    double v[7] = {f->slope, f->slope_se, f->r_squared, f->residual_sd, f->t_slope, f->p_slope, f->df};
+    return numbers(v, 7);
+}
+static XLOPER12 *band_answer(const RmStatsBand *f) {
+    double v[5] = {f->estimate, f->conf_lower, f->conf_upper, f->pred_lower, f->pred_upper};
+    return numbers(v, 5);
+}
+static XLOPER12 *sen_answer(const RmStatsTheilSen *f) {
+    double v[4] = {f->slope, f->intercept, f->slope_lower, f->slope_upper};
+    return numbers(v, 4);
+}
+/* Coefficients, standard errors, then r squared, residual sd and df. */
+static XLOPER12 *fit_answer(Inputs *in, size_t p) {
+    in->o.data[2 * p] = in->fs.r_squared; in->o.data[2 * p + 1] = in->fs.residual_sd; in->o.data[2 * p + 2] = in->fs.df;
+    return vector(&in->o);
+}
+/* Output and work cells of a polynomial or multiple fit with p columns. */
+static int fit_buffers(Inputs *in, size_t p) {
+    if (p == 0 || p > 4096 || in->y.len > MAX_CELLS) { return 0; }
+    size_t work = rm_stats_fit_work_len(in->y.len, p);
+    if (work > 4 * MAX_CELLS) { return 0; }
+    in->s.data = calloc(work + 1, sizeof(double)); in->s.len = work;
+    return in->s.data != NULL && alloc_out(in, 2 * p + 3);
+}
+static int theil_buffers(Inputs *in) {
+    size_t work = rm_stats_theil_sen_work_len(in->x.len);
+    if (work > 4 * MAX_CELLS) { return 0; }
+    in->s.data = calloc(work + 1, sizeof(double)); in->s.len = work; return in->s.data != NULL;
+}
+#define SA read_size(a, &sa)
+#define LXY load(&in, x, y, NULL, 0)
+#define MAKE_XL(name) WRAP(name, XL, RX, SA, rm_stats_##name(DX, sa, &value, NULL), number(value))
+#define MAKE_XLV(name) WRAP(name, XL, RX && SA && alloc_out(&in, sa + 1), 1, rm_stats_##name(DX, sa, in.o.data, in.o.len, NULL), vector(&in.o))
+#define MAKE_XBA(name) WRAP(name, XBA, RX, 1, rm_stats_##name(DX, a, b, &value, NULL), number(value))
+#define MAKE_HC(name) WRAP(name, HC, edge_bins(&in, y, x, 0, NULL), 1, rm_stats_##name(DX, in.y.data, in.y.len, in.order, in.o.len, &sa, NULL), counts_answer(&in))
+#define MAKE_HD(name) WRAP(name, HC, edge_bins(&in, y, x, 0, NULL), 1, rm_stats_##name(DX, in.y.data, in.y.len, in.order, in.o.len, in.o.data, in.o.len, NULL), vector(&in.o))
+#define MAKE_HEC(name) WRAP(name, HE, RX && read_size(c, &sb) && bins_buffers(&in, sb), 1, rm_stats_##name(DX, a, b, sb, in.order, in.o.len, &sa, NULL), counts_answer(&in))
+#define MAKE_HED(name) WRAP(name, HE, RX && read_size(c, &sb) && bins_buffers(&in, sb), 1, rm_stats_##name(DX, a, b, sb, in.order, in.o.len, in.o.data, in.o.len, NULL), vector(&in.o))
+#define MAKE_HW(name) WRAP(name, HW, edge_bins(&in, s, x, 0, NULL) && read_cells(y, &in.s, 1), 1, rm_stats_##name(DX, in.s.data, in.s.len, in.y.data, in.y.len, in.o.data, in.o.len, &value, NULL), vector(&in.o))
+#define MAKE_HWD(name) WRAP(name, HW, edge_bins(&in, s, x, 0, NULL) && read_cells(y, &in.s, 1), 1, rm_stats_##name(DX, in.s.data, in.s.len, in.y.data, in.y.len, in.o.data, in.o.len, NULL), vector(&in.o))
+#define MAKE_LF(name) WRAP(name, LF, LXY, 1, rm_stats_##name(DX, DY, &in.lf, NULL), line_answer(&in.lf))
+#define MAKE_LFW(name) WRAP(name, LFW, LXY && read_cells(s, &in.s, 1), 1, rm_stats_##name(DX, DY, DS, &in.lf, NULL), line_answer(&in.lf))
+#define MAKE_LFO(name) WRAP(name, LF, LXY, 1, rm_stats_##name(DX, DY, &in.of, NULL), origin_answer(&in.of))
+#define MAKE_LB(name) WRAP(name, LB, LXY, 1, rm_stats_##name(DX, DY, a, b, &in.band, NULL), band_answer(&in.band))
+#define MAKE_TS(name) WRAP(name, TS, LXY && theil_buffers(&in), 1, rm_stats_##name(DX, DY, a, in.s.data, in.s.len, &in.ts, NULL), sen_answer(&in.ts))
+#define MAKE_PF(name) WRAP(name, PF, LXY && SA && sa < 4096 && fit_buffers(&in, sa + 1), 1, rm_stats_##name(DX, DY, sa, b, DS, in.o.data, sa + 1, in.o.data + sa + 1, sa + 1, &in.fs, NULL), fit_answer(&in, sa + 1))
+#define MAKE_MF(name) WRAP(name, MF, LXY && fit_buffers(&in, in.x.cols), 1, rm_stats_##name(DX, in.x.cols, DY, DS, in.o.data, in.x.cols, in.o.data + in.x.cols, in.x.cols, &in.fs, NULL), fit_answer(&in, in.x.cols))
 #define UDF(name, id, shape, help) MAKE_##shape(name)
 #include "udf_list.h"
 #undef UDF

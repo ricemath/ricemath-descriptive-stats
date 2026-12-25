@@ -9,13 +9,33 @@ type Custom = (...args: (number | number[][])[]) => number | number[][];
 const bindings = functions as unknown as Record<string, Custom | undefined>;
 const optionCounts = [
   1, 1, 0, 0, 0, 0, 1, 0, 2, 3, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 2, 2, 1, 1, 1, 0, 0, 0,
-  0, 0, 4,
+  0, 0, 4, 0, 0, 0, 0, 0, 2, 2, 1, 1, 1, 1, 1, 0, 0, 0, 2, 2, 1, 1, 0, 0, 3, 3, 0, 0,
 ];
-const paired = new Set([0, 1, 2, 3, 4, 5, 9, 14, 15, 16, 17, 24, 28, 29, 30]);
+const paired = new Set([0, 1, 2, 3, 4, 5, 9, 14, 15, 16, 17, 24, 28, 29, 30, 48, 50, 51, 52, 54]);
 const column = (values: number[]): number[][] => values.map((value: number): number[] => [value]);
 function argumentsFor(id: number, hex: string[]): (number | number[][])[] {
   const values = hex.map(numberFromBits);
   const options = values.splice(values.length - (optionCounts[id] ?? 0));
+  if (id === 49 || id === 59 || id === 60) {
+    const n = values.shift() ?? 0;
+    const x = column(values.splice(0, n));
+    const m = values.shift() ?? 0;
+    const second = column(values.splice(0, m));
+    return [x, second, column(values)];
+  }
+  if (id === 53) {
+    const n = values.shift() ?? 0;
+    const flat = values.splice(0, n);
+    const columns = options[0] ?? 1;
+    const design = Array.from({ length: n / columns }, (_: unknown, r: number): number[] =>
+      flat.slice(r * columns, (r + 1) * columns),
+    );
+    return [design, column(values), ...options];
+  }
+  if (id === 55 || id === 56) {
+    const n = values.shift() ?? 0;
+    return [column(values.splice(0, n)), column(values)];
+  }
   if (id >= 6 && id <= 8) {
     const counts = hex.slice(0, 4).map((h: string): number => Number(BigInt(`0x${h}`)));
     return [[counts.slice(0, 2), counts.slice(2)], ...options];
@@ -78,7 +98,10 @@ await test("Given native results, every f64 row replays through its Excel functi
     if (Number(status) === 0) {
       const actual = invoke(...input);
       const flat = typeof actual === "number" ? [actual] : actual.flat();
-      assert.deepStrictEqual(flat.map(bits), bitList(expected), label);
+      // Counts and sums end with the inside count or the total; the Excel row has the bins only.
+      const want = bitList(expected);
+      const trimmed = [55, 57, 59].includes(id) ? want.slice(0, -1) : want;
+      assert.deepStrictEqual(flat.map(bits), trimmed, label);
     } else {
       const kind = Number(status) & 0xff;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
