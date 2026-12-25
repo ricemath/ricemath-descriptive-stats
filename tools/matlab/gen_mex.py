@@ -235,6 +235,166 @@ SPECIAL: dict[str, Entry] = {
         "loop": "0",
         "free": ["work"],
     },
+    "kolmogorov_exact_sf": {
+        "vectors": [],
+        "scalars": [("n", "size_t"), ("d", "double")],
+        "fields": [],
+        "len": "1",
+        "decl": [
+            "const size_t work_len = rm_stats_ks_one_sample_work_len(rmx_count(s[0]));",
+            "{real} *work = rmx_alloc(work_len, sizeof *work);",
+            "{real} r = 0;",
+        ],
+        "call": "rmx_count(s[0]), ({real})s[1], work, work_len, &r",
+        "out": [],
+        "tail": ["o[0] = {cast}r;"],
+        "loop": "0",
+        "free": ["work"],
+    },
+    "anderson_darling_k_sample": {
+        "vectors": ["data", "sizes"],
+        "scalars": [],
+        "fields": ["statistic", "mean", "variance", "p_value"],
+        "len": "4",
+        "decl": [
+            "size_t *cuts = rmx_sizes_{t}(sizes, sizes_len);",
+            "const size_t work_len = rmx_product(2, data_len);",
+            "{real} *work = rmx_alloc(work_len, sizeof *work);",
+            "RmStatsAdK{sfx} r = {{0}};",
+        ],
+        "call": "data, data_len, cuts, sizes_len, work, work_len, &r",
+        "out": [],
+        "tail": [
+            "o[0] = {cast}r.statistic;",
+            "o[1] = {cast}r.mean;",
+            "o[2] = {cast}r.variance;",
+            "o[3] = {cast}r.p_value;",
+        ],
+        "loop": "0",
+        "free": ["work", "cuts"],
+    },
+    "kaplan_meier": {
+        "vectors": ["values", "detected"],
+        "scalars": [("censoring", "int32_t")],
+        "fields": ["values*", "cdf*", "variance*", "steps", "below_first", "below_first_variance"],
+        "len": "3 * values_len + 3",
+        "decl": [
+            "const size_t n = values_len;",
+            "uint8_t *flags = rmx_flags_{t}(detected, detected_len, n);",
+            "size_t *order = rmx_alloc(n, sizeof *order);",
+            "{real} *ov = rmx_alloc(n, sizeof *ov);",
+            "{real} *oc = rmx_alloc(n, sizeof *oc);",
+            "{real} *ow = rmx_alloc(n, sizeof *ow);",
+            "RmStatsKaplanMeier{sfx} r = {{0}};",
+        ],
+        "call": "values, n, flags, (int32_t)s[0], order, n, ov, oc, ow, n, &r",
+        "out": ["o[i] = {cast}ov[i];", "o[n + i] = {cast}oc[i];", "o[2 * n + i] = {cast}ow[i];"],
+        "tail": [
+            "o[3 * n] = (double)r.steps;",
+            "o[3 * n + 1] = {cast}r.below_first;",
+            "o[3 * n + 2] = {cast}r.below_first_variance;",
+        ],
+        "loop": "n",
+        "free": ["flags", "order", "ov", "oc", "ow"],
+    },
+    "kaplan_meier_at": {
+        "vectors": ["steps_values", "steps_cdf"],
+        "scalars": [("t", "double"), ("below_first", "double")],
+        "fields": [],
+        "len": "1",
+        "decl": [
+            "const size_t steps_len = rmx_same(steps_values_len, steps_cdf_len);",
+            "{real} r = 0;",
+        ],
+        "call": "({real})s[0], steps_values, steps_cdf, steps_len, ({real})s[1], &r",
+        "out": [],
+        "tail": ["o[0] = {cast}r;"],
+        "loop": "0",
+        "free": [],
+    },
+    "kaplan_meier_quantile": {
+        "vectors": ["steps_values", "steps_cdf"],
+        "scalars": [("p", "double"), ("below_first", "double")],
+        "fields": [],
+        "len": "1",
+        "decl": [
+            "const size_t steps_len = rmx_same(steps_values_len, steps_cdf_len);",
+            "{real} r = 0;",
+        ],
+        "call": "({real})s[0], steps_values, steps_cdf, steps_len, ({real})s[1], &r",
+        "out": [],
+        "tail": ["o[0] = {cast}r;"],
+        "loop": "0",
+        "free": [],
+    },
+    "kaplan_meier_mean": {
+        "vectors": ["values", "detected"],
+        "scalars": [("censoring", "int32_t")],
+        "fields": ["mean", "variance", "restricted"],
+        "len": "3",
+        "decl": [
+            "uint8_t *flags = rmx_flags_{t}(detected, detected_len, values_len);",
+            "size_t *order = rmx_alloc(values_len, sizeof *order);",
+            "RmStatsKaplanMeierMean{sfx} r = {{0}};",
+        ],
+        "call": "values, values_len, flags, (int32_t)s[0], order, values_len, &r",
+        "out": [],
+        "tail": ["o[0] = {cast}r.mean;", "o[1] = {cast}r.variance;", "o[2] = (double)r.restricted;"],
+        "loop": "0",
+        "free": ["flags", "order"],
+    },
+    "logrank_test": {
+        "vectors": ["x", "x_detected", "y", "y_detected"],
+        "scalars": [("censoring", "int32_t"), ("weight", "int32_t"), ("alternative", "int32_t")],
+        "fields": ["score", "variance", "statistic", "p_value"],
+        "len": "4",
+        "decl": [
+            "uint8_t *xf = rmx_flags_{t}(x_detected, x_detected_len, x_len);",
+            "uint8_t *yf = rmx_flags_{t}(y_detected, y_detected_len, y_len);",
+            "const size_t order_len = rmx_product(1, x_len + y_len);",
+            "size_t *order = rmx_alloc(order_len, sizeof *order);",
+            "RmStatsLogrank{sfx} r = {{0}};",
+        ],
+        "call": (
+            "x, x_len, xf, y, y_len, yf, (int32_t)s[0], (int32_t)s[1], (int32_t)s[2], "
+            "order, order_len, &r"
+        ),
+        "out": [],
+        "tail": [
+            "o[0] = {cast}r.score;",
+            "o[1] = {cast}r.variance;",
+            "o[2] = {cast}r.statistic;",
+            "o[3] = {cast}r.p_value;",
+        ],
+        "loop": "0",
+        "free": ["xf", "yf", "order"],
+    },
+    "generalized_kendall": {
+        "vectors": ["x", "x_detected", "y", "y_detected"],
+        "scalars": [
+            ("x_censoring", "int32_t"),
+            ("y_censoring", "int32_t"),
+            ("alternative", "int32_t"),
+        ],
+        "fields": ["tau", "score", "variance", "statistic", "p_value"],
+        "len": "5",
+        "decl": [
+            "uint8_t *xf = rmx_flags_{t}(x_detected, x_detected_len, x_len);",
+            "uint8_t *yf = rmx_flags_{t}(y_detected, y_detected_len, y_len);",
+            "RmStatsCensoredKendall{sfx} r = {{0}};",
+        ],
+        "call": "x, x_len, xf, (int32_t)s[0], y, y_len, yf, (int32_t)s[1], (int32_t)s[2], &r",
+        "out": [],
+        "tail": [
+            "o[0] = {cast}r.tau;",
+            "o[1] = {cast}r.score;",
+            "o[2] = {cast}r.variance;",
+            "o[3] = {cast}r.statistic;",
+            "o[4] = {cast}r.p_value;",
+        ],
+        "loop": "0",
+        "free": ["xf", "yf"],
+    },
 }
 
 
@@ -343,6 +503,9 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
             "qn": f"rmx_product({n}, {n} == 0 ? 0 : {n} - 1) / 2",
             "hodges_lehmann": f"rmx_product({n}, {n} + 1) / 2",
             "hodges_lehmann_shift": f"rmx_product({n}, {m})",
+            "ks_one_sample": f"rm_stats_ks_one_sample_work_len({n})",
+            "ks_two_sample": f"rmx_product(1, {n} + 2 * {m} + 1)",
+            "kuiper_two_sample": f"rmx_product(1, {n} + {m})",
             "mann_whitney": (
                 f"fmax((double){n} + (double){m}, s[1] == 0.0 ? "
                 f"(double)(rmx_product({n}, {m}) / 2 + 1) : 0.0)"
@@ -406,6 +569,8 @@ def special_branch(e: Entry, sfx: str) -> list[str]:
         "real": real,
         "fit": "RmStatsFitSummary" + ("F32" if sfx else ""),
         "theil": "RmStatsTheilSen" + ("F32" if sfx else ""),
+        "sfx": "F32" if sfx else "",
+        "t": "f" if sfx else "d",
     }
     body = []
     for k, n in enumerate(sp["vectors"]):
@@ -446,15 +611,13 @@ def length_functions(bound: list[Entry]) -> list[str]:
         sp = e["special"]
         lines += [f"static size_t rmx_len_{e['name']}(const mxArray *v, const double *s)", "{"]
         used = sp["len"]
-        if "edges_len" in used:
-            lines.append(
-                "    const size_t edges_len = mxGetNumberOfElements("
-                f"mxGetCell(v, {sp['vectors'].index('edges')}));"
-            )
-        if "x_len" in used:
-            lines.append("    const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));")
         lines += [
-            "    (void)v;" if "edges_len" not in used else "",
+            f"    const size_t {n}_len = mxGetNumberOfElements(mxGetCell(v, {k}));"
+            for k, n in enumerate(sp["vectors"])
+            if f"{n}_len" in used
+        ]
+        lines += [
+            "    (void)v;" if not any(f"{n}_len" in used for n in sp["vectors"]) else "",
             "    (void)s;" if "s[" not in used else "",
             f"    return {used};",
             "}",

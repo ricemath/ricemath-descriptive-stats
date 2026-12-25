@@ -48,6 +48,63 @@ static size_t rmx_count(double v)
     return (size_t)v;
 }
 
+/* Detection flags of a limit sample: 0 or 1; any other value stays an invalid flag for the C check. */
+static uint8_t *rmx_flags_d(const double *v, size_t have, size_t want)
+{
+    uint8_t *r = rmx_alloc(want, sizeof *r);
+    if (have != want) {
+        mexErrMsgIdAndTxt("ricemath:stats:invalid_input", "a flag vector and its sample need the same length");
+        return r;
+    }
+    for (size_t i = 0; i < want; i++) {
+        r[i] = (uint8_t)((double)v[i] == 0.0 ? 0 : ((double)v[i] == 1.0 ? 1 : 2));
+    }
+    return r;
+}
+
+/* Sample sizes of a pooled sample as counts. */
+static size_t *rmx_sizes_d(const double *v, size_t n)
+{
+    size_t *r = rmx_alloc(n, sizeof *r);
+    for (size_t i = 0; i < n; i++) {
+        r[i] = rmx_count((double)v[i]);
+    }
+    return r;
+}
+
+/* Detection flags of a limit sample: 0 or 1; any other value stays an invalid flag for the C check. */
+static uint8_t *rmx_flags_f(const float *v, size_t have, size_t want)
+{
+    uint8_t *r = rmx_alloc(want, sizeof *r);
+    if (have != want) {
+        mexErrMsgIdAndTxt("ricemath:stats:invalid_input", "a flag vector and its sample need the same length");
+        return r;
+    }
+    for (size_t i = 0; i < want; i++) {
+        r[i] = (uint8_t)((double)v[i] == 0.0 ? 0 : ((double)v[i] == 1.0 ? 1 : 2));
+    }
+    return r;
+}
+
+/* Sample sizes of a pooled sample as counts. */
+static size_t *rmx_sizes_f(const float *v, size_t n)
+{
+    size_t *r = rmx_alloc(n, sizeof *r);
+    for (size_t i = 0; i < n; i++) {
+        r[i] = rmx_count((double)v[i]);
+    }
+    return r;
+}
+
+/* The common length of two step vectors. */
+static size_t rmx_same(size_t a, size_t b)
+{
+    if (a != b) {
+        mexErrMsgIdAndTxt("ricemath:stats:invalid_input", "the step values and the step probabilities need the same length");
+    }
+    return a;
+}
+
 /* Number of bins of an edge list; no edges give no bins. */
 static size_t rmx_bins(size_t edges_len)
 {
