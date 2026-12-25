@@ -57,21 +57,21 @@ typedef struct RmStatsFitSummaryF32 { float r_squared; float residual_sd; float 
 typedef struct RmStatsTheilSen { double slope; double intercept; double slope_lower; double slope_upper; } RmStatsTheilSen;
 typedef struct RmStatsTheilSenF32 { float slope; float intercept; float slope_lower; float slope_upper; } RmStatsTheilSenF32;
 /* Caller-owned state of a running mean, variance, skewness and kurtosis of `double` values (64 bytes, plain data). */
-typedef struct RmStatsMoments { char words[8]; } RmStatsMoments;
+typedef struct RmStatsMoments { uint64_t words[8]; } RmStatsMoments;
 /* Caller-owned state of a running mean, variance, skewness and kurtosis of `float` values (64 bytes, plain data). */
-typedef struct RmStatsMomentsF32 { char words[8]; } RmStatsMomentsF32;
+typedef struct RmStatsMomentsF32 { uint64_t words[8]; } RmStatsMomentsF32;
 /* Caller-owned state of a running weighted mean and variance of `double` values (plain data). */
-typedef struct RmStatsWeighted { char words[8]; } RmStatsWeighted;
+typedef struct RmStatsWeighted { uint64_t words[8]; } RmStatsWeighted;
 /* Caller-owned state of a running weighted mean and variance of `float` values (plain data). */
-typedef struct RmStatsWeightedF32 { char words[8]; } RmStatsWeightedF32;
+typedef struct RmStatsWeightedF32 { uint64_t words[8]; } RmStatsWeightedF32;
 /* Caller-owned state of a running covariance and correlation of `double` pairs (plain data). */
-typedef struct RmStatsCovariance { char words[8]; } RmStatsCovariance;
+typedef struct RmStatsCovariance { uint64_t words[8]; } RmStatsCovariance;
 /* Caller-owned state of a running covariance and correlation of `float` pairs (plain data). */
-typedef struct RmStatsCovarianceF32 { char words[8]; } RmStatsCovarianceF32;
+typedef struct RmStatsCovarianceF32 { uint64_t words[8]; } RmStatsCovarianceF32;
 /* Caller-owned state of an exponentially weighted mean and variance of `double` values (plain data). */
-typedef struct RmStatsExponential { char words[8]; } RmStatsExponential;
+typedef struct RmStatsExponential { uint64_t words[8]; } RmStatsExponential;
 /* Caller-owned state of an exponentially weighted mean and variance of `float` values (plain data). */
-typedef struct RmStatsExponentialF32 { char words[8]; } RmStatsExponentialF32;
+typedef struct RmStatsExponentialF32 { uint64_t words[8]; } RmStatsExponentialF32;
 int32_t rm_stats_pearson_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Pearson correlation and p-value, both unitless. */
 int32_t rm_stats_pearson_test_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t alternative, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Pearson correlation and p-value, both unitless. */
 int32_t rm_stats_spearman_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Spearman correlation and p-value, both unitless. */
