@@ -36,6 +36,8 @@ test_that("every function of the header has an R function", {
   header <- readLines(file.path(repo_root(), "capi/include/ricemath_descriptive_stats.h"))
   found <- regmatches(header, regexpr("rm_stats_[a-z0-9_]+\\(", header))
   names <- unique(sub("_f32$", "", sub("^rm_stats_(.*)\\($", "\\1", found)))
+  # The streaming functions are methods of the four constructors, which are exported.
+  names <- names[!grepl("^(running_|exponential_moments_)", names)]
   # Count tests and p-value adjustments: the R binding is a later row.
   pending <- c(
     "chi_square_gof", "chi_square_gof_uniform", "chi_square_independence", "cramers_v",

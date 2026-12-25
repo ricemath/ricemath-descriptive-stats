@@ -1,0 +1,78 @@
+# Running statistics for values that arrive one at a time.
+# Each constructor returns an object with the same method names as the C library. The object
+# owns a state of 64 bytes. Every constructor takes single = TRUE for single precision.
+
+.stream_call <- function(prefix, single, state, method, other = raw(), a = double(), b = double()) {
+  name <- paste0(prefix, "_", method, if (single) "_f32" else "")
+  out <- .Call(rm_stream, name, state, other, .numbers(a, "x"), .numbers(b, "y"))
+  if (out[[3L]] != 0L) {
+    kind <- .kinds[min(out[[3L]], length(.kinds))]
+    field <- out[[4L]]
+    text <- paste0("rm_", name, ": ", kind, if (nzchar(field)) paste0(" (", field, ")"),
+                   ": ", out[[5L]])
+    stop(structure(
+      class = c(paste0("ricemath_", kind), "ricemath_error", "error", "condition"),
+      list(message = text, call = NULL, kind = kind, field = field, reason = out[[5L]])
+    ))
+  }
+  out
+}
+
+# Build the object: `methods` maps a method name to its kind (see below).
+.stream_object <- function(prefix, class_name, methods, single, ...) {
+  single <- .flag(single) == 1L
+  state <- .stream_call(prefix, single, raw(64L), "init", a = as.double(c(...)))[[1L]]
+  self <- new.env(parent = emptyenv())
+  step <- function(method, other = raw(), a = double(), b = double()) {
+    out <- .stream_call(prefix, single, state, method, other, a, b)
+    state <<- out[[1L]]
+    out[[2L]]
+  }
+  for (method in names(methods)) {
+    local({
+      m <- method
+      kind <- methods[[m]]
+      self[[m]] <- switch(kind,
+        one = function(x) { step(m, a = x); invisible(self) },
+        two = function(x, y) { step(m, a = c(x, y)); invisible(self) },
+        array = function(x) { step(m, a = x); invisible(self) },
+        arrays = function(x, y) { step(m, a = x, b = y); invisible(self) },
+        merge = function(other) { step(m, other = other$state()); invisible(self) },
+        bias = function(unbiased = TRUE) step(m, a = .flag(unbiased)),
+        get = function() step(m)
+      )
+    })
+  }
+  self$state <- function() state
+  class(self) <- c(class_name, "ricemath_stream")
+  self
+}
+
+rm_running_moments <- function(single = FALSE) {
+  .stream_object("running_moments", "rm_running_moments",
+    c(push = "one", push_array = "array", merge = "merge", count = "get", mean = "get",
+      variance = "get", variance_population = "get", standard_deviation = "get",
+      standard_error = "get", min = "get", max = "get", skewness = "bias", kurtosis = "bias"),
+    single)
+}
+
+rm_running_weighted <- function(single = FALSE) {
+  .stream_object("running_weighted", "rm_running_weighted",
+    c(push = "two", push_array = "arrays", merge = "merge", count = "get",
+      sum_of_weights = "get", mean = "get", variance = "get"),
+    single)
+}
+
+rm_running_covariance <- function(single = FALSE) {
+  .stream_object("running_covariance", "rm_running_covariance",
+    c(push = "two", push_array = "arrays", merge = "merge", count = "get", covariance = "get",
+      correlation = "get", slope = "get", intercept = "get"),
+    single)
+}
+
+rm_exponential_moments <- function(alpha, single = FALSE) {
+  .stream_object("exponential_moments", "rm_exponential_moments",
+    c(push = "one", push_array = "array", count = "get", mean = "get", variance = "get",
+      standard_deviation = "get"),
+    single, .one(alpha, "alpha"))
+}

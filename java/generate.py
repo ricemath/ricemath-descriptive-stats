@@ -22,7 +22,7 @@ def prototypes() -> Iterator[tuple[str, list[tuple[str, str]], str]]:
     """Read declarations, including argument types and parameter names."""
     for match in re.finditer(r"int32_t rm_stats_(\w+)\(([^;]+)\); /\* (.*?) \*/", HEADER):
         name, args, doc = match.groups()
-        if name == "error_kind":
+        if name == "error_kind" or name.startswith(("running_", "exponential_moments")):
             continue
         params = []
         for arg in args.split(", "):

@@ -241,6 +241,10 @@ public static partial class Stats
         throw new StatsException(kind is >= 1 and <= 5 ? (StatsErrorKind)kind : StatsErrorKind.UnknownError, detail);
     }
 
+    internal static void CheckCode(int code, ref ErrorDetail detail) => Check(code, ref detail);
+
+    internal static ReadOnlySpan<T> NonNull<T>(ReadOnlySpan<T> span) => Nn(span);
+
     /// <summary>Classify an encoded error code of the C library.</summary>
     /// <param name="code">The encoded code.</param>
     /// <returns>The kind of the error.</returns>

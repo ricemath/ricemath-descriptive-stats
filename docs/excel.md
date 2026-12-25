@@ -2881,6 +2881,10 @@ The largest single-precision error in that report is 0.844 on this scale.
 The report is a measured comparison, not a bound for every possible input.
 The binding replay compares results with the core at the same precision, bit for bit.
 
+## Running statistics
+
+The running statistics (`RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`) are not in this add-in. They keep a state between values, and a worksheet cell holds no state: a function of a cell returns a result from its inputs only. Use the functions of this page on a range of cells instead.
+
 ## Release notes
 
 ### Checkout version 0.1.2
