@@ -22,10 +22,13 @@ FUNC = re.compile(r"^int32_t rm_stats_(\w+)\((.*?)\); /\* (.*?) \*/$")
 STRUCT = re.compile(r"^typedef struct (\w+) \{ (.*?) \} \w+;")
 PARAM = re.compile(r"^(const )?([\w ]+?)\s*(\*?)(\w+)$")
 INTS = ("int32_t", "uint32_t", "int64_t", "uint64_t", "size_t")
-FN = ("int32_t (*rmx_fn)(int single, const uint64_t *table, "
-      "const double *s, const mxArray *v, double *o,")
+FN = (
+    "int32_t (*rmx_fn)(int single, const uint64_t *table, "
+    "const double *s, const mxArray *v, double *o,"
+)
 TYPEDEFS = f"""typedef {FN}
                           RmStatsErrorDetail *d);
+typedef size_t (*rmx_len)(const mxArray *v, const double *s);
 typedef struct rmx_entry {{
     const char *name;
     rmx_fn fn;
@@ -35,8 +38,204 @@ typedef struct rmx_entry {{
     size_t nout;
     size_t nvector;
     int vector_out;
+    rmx_len outlen;
 }} rmx_entry;
 """
+
+# Functions with caller output buffers. The gateway allocates the buffers and returns one flat
+# column: vectors are the cells of the call, scalars follow; "len" is the C length of that column,
+# "fields" the result fields (a star marks a group of values), "call" the C call arguments.
+SPECIAL: dict[str, Entry] = {
+    "histogram_counts": {
+        "vectors": ["data", "edges"],
+        "scalars": [],
+        "fields": ["counts*", "inside"],
+        "len": "rmx_bins(edges_len) + 1",
+        "decl": ["size_t *counts = rmx_alloc(bins, sizeof *counts);", "size_t inside = 0;"],
+        "call": "data, data_len, edges, edges_len, counts, bins, &inside",
+        "out": ["o[i] = (double)counts[i];", "o[bins] = (double)inside;"],
+        "free": ["counts"],
+    },
+    "histogram_density": {
+        "vectors": ["data", "edges"],
+        "scalars": [],
+        "fields": [],
+        "len": "rmx_bins(edges_len)",
+        "decl": [
+            "size_t *counts = rmx_alloc(bins, sizeof *counts);",
+            "{real} *density = rmx_alloc(bins, sizeof *density);",
+        ],
+        "call": "data, data_len, edges, edges_len, counts, bins, density, bins",
+        "out": ["o[i] = {cast}density[i];"],
+        "free": ["counts", "density"],
+    },
+    "histogram_equal_counts": {
+        "vectors": ["data"],
+        "scalars": [("lo", "double"), ("hi", "double"), ("bins", "size_t")],
+        "fields": ["counts*", "inside"],
+        "len": "rmx_count(s[2]) + 1",
+        "decl": ["size_t *counts = rmx_alloc(bins, sizeof *counts);", "size_t inside = 0;"],
+        "call": "data, data_len, ({real})s[0], ({real})s[1], bins, counts, bins, &inside",
+        "out": ["o[i] = (double)counts[i];", "o[bins] = (double)inside;"],
+        "free": ["counts"],
+    },
+    "histogram_equal_density": {
+        "vectors": ["data"],
+        "scalars": [("lo", "double"), ("hi", "double"), ("bins", "size_t")],
+        "fields": [],
+        "len": "rmx_count(s[2])",
+        "decl": [
+            "size_t *counts = rmx_alloc(bins, sizeof *counts);",
+            "{real} *density = rmx_alloc(bins, sizeof *density);",
+        ],
+        "call": "data, data_len, ({real})s[0], ({real})s[1], bins, counts, bins, density, bins",
+        "out": ["o[i] = {cast}density[i];"],
+        "free": ["counts", "density"],
+    },
+    "histogram_weighted": {
+        "vectors": ["data", "weights", "edges"],
+        "scalars": [],
+        "fields": ["sums*", "total"],
+        "len": "rmx_bins(edges_len) + 1",
+        "decl": ["{real} *sums = rmx_alloc(bins, sizeof *sums);", "{real} total = 0;"],
+        "call": "data, data_len, weights, weights_len, edges, edges_len, sums, bins, &total",
+        "out": ["o[i] = {cast}sums[i];", "o[bins] = {cast}total;"],
+        "free": ["sums"],
+    },
+    "histogram_weighted_density": {
+        "vectors": ["data", "weights", "edges"],
+        "scalars": [],
+        "fields": [],
+        "len": "rmx_bins(edges_len)",
+        "decl": ["{real} *density = rmx_alloc(bins, sizeof *density);"],
+        "call": "data, data_len, weights, weights_len, edges, edges_len, density, bins",
+        "out": ["o[i] = {cast}density[i];"],
+        "free": ["density"],
+    },
+    "poly_fit": {
+        "vectors": ["x", "y"],
+        "scalars": [("degree", "size_t"), ("center", "double")],
+        "fields": ["coef*", "se*", "r_squared", "residual_sd", "df"],
+        "len": "2 * (rmx_count(s[0]) + 1) + 3",
+        "decl": [
+            "const size_t p = rmx_count(s[0]) + 1;",
+            "const size_t work_len = rm_stats_fit_work_len(x_len, p);",
+            "{real} *work = rmx_alloc(work_len, sizeof *work);",
+            "{real} *coef = rmx_alloc(p, sizeof *coef);",
+            "{real} *se = rmx_alloc(p, sizeof *se);",
+            "{fit} fit = {{0}};",
+        ],
+        "call": "x, x_len, y, y_len, p - 1, ({real})s[1], work, work_len, coef, p, se, p, &fit",
+        "out": ["o[i] = {cast}coef[i];", "o[p + i] = {cast}se[i];"],
+        "tail": [
+            "o[2 * p] = {cast}fit.r_squared;",
+            "o[2 * p + 1] = {cast}fit.residual_sd;",
+            "o[2 * p + 2] = {cast}fit.df;",
+        ],
+        "loop": "p",
+        "free": ["work", "coef", "se"],
+    },
+    "multi_fit": {
+        "vectors": ["design", "y"],
+        "scalars": [("columns", "size_t")],
+        "fields": ["coef*", "se*", "r_squared", "residual_sd", "df"],
+        "len": "2 * rmx_count(s[0]) + 3",
+        "decl": [
+            "const size_t p = rmx_count(s[0]);",
+            "const size_t work_len = rm_stats_fit_work_len(y_len, p);",
+            "{real} *work = rmx_alloc(work_len, sizeof *work);",
+            "{real} *coef = rmx_alloc(p, sizeof *coef);",
+            "{real} *se = rmx_alloc(p, sizeof *se);",
+            "{fit} fit = {{0}};",
+        ],
+        "call": "design, design_len, p, y, y_len, work, work_len, coef, p, se, p, &fit",
+        "out": ["o[i] = {cast}coef[i];", "o[p + i] = {cast}se[i];"],
+        "tail": [
+            "o[2 * p] = {cast}fit.r_squared;",
+            "o[2 * p + 1] = {cast}fit.residual_sd;",
+            "o[2 * p + 2] = {cast}fit.df;",
+        ],
+        "loop": "p",
+        "free": ["work", "coef", "se"],
+    },
+    "autocovariance_biased": {
+        "vectors": ["data"],
+        "scalars": [("max_lag", "size_t")],
+        "fields": [],
+        "len": "rmx_count(s[0]) + 1",
+        "decl": [
+            "const size_t p = rmx_count(s[0]) + 1;",
+            "{real} *res = rmx_alloc(p, sizeof *res);",
+        ],
+        "call": "data, data_len, p - 1, res, p",
+        "out": ["o[i] = {cast}res[i];"],
+        "loop": "p",
+        "free": ["res"],
+    },
+    "autocovariance_unbiased": {
+        "vectors": ["data"],
+        "scalars": [("max_lag", "size_t")],
+        "fields": [],
+        "len": "rmx_count(s[0]) + 1",
+        "decl": [
+            "const size_t p = rmx_count(s[0]) + 1;",
+            "{real} *res = rmx_alloc(p, sizeof *res);",
+        ],
+        "call": "data, data_len, p - 1, res, p",
+        "out": ["o[i] = {cast}res[i];"],
+        "loop": "p",
+        "free": ["res"],
+    },
+    "autocorrelation_biased": {
+        "vectors": ["data"],
+        "scalars": [("max_lag", "size_t")],
+        "fields": [],
+        "len": "rmx_count(s[0]) + 1",
+        "decl": [
+            "const size_t p = rmx_count(s[0]) + 1;",
+            "{real} *res = rmx_alloc(p, sizeof *res);",
+        ],
+        "call": "data, data_len, p - 1, res, p",
+        "out": ["o[i] = {cast}res[i];"],
+        "loop": "p",
+        "free": ["res"],
+    },
+    "autocorrelation_unbiased": {
+        "vectors": ["data"],
+        "scalars": [("max_lag", "size_t")],
+        "fields": [],
+        "len": "rmx_count(s[0]) + 1",
+        "decl": [
+            "const size_t p = rmx_count(s[0]) + 1;",
+            "{real} *res = rmx_alloc(p, sizeof *res);",
+        ],
+        "call": "data, data_len, p - 1, res, p",
+        "out": ["o[i] = {cast}res[i];"],
+        "loop": "p",
+        "free": ["res"],
+    },
+    "theil_sen": {
+        "vectors": ["x", "y"],
+        "scalars": [("level", "double")],
+        "fields": ["slope", "intercept", "slope_lower", "slope_upper"],
+        "len": "4",
+        "decl": [
+            "const size_t work_len = rm_stats_theil_sen_work_len(x_len);",
+            "{real} *work = rmx_alloc(work_len, sizeof *work);",
+            "{theil} fit = {{0}};",
+        ],
+        "call": "x, x_len, y, y_len, ({real})s[0], work, work_len, &fit",
+        "out": [],
+        "tail": [
+            "o[0] = {cast}fit.slope;",
+            "o[1] = {cast}fit.intercept;",
+            "o[2] = {cast}fit.slope_lower;",
+            "o[3] = {cast}fit.slope_upper;",
+        ],
+        "loop": "0",
+        "free": ["work"],
+    },
+}
 
 
 def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
@@ -50,6 +249,7 @@ def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
             params = [PARAM.match(raw.strip()) for raw in m[2].split(",")]
             ok = all(params)
             funcs[m[1]] = {
+                "name": m[1],
                 "doc": m[3],
                 "params": [
                     {"type": p[2].strip(), "ptr": bool(p[3]), "name": p[4]} for p in params if p
@@ -70,6 +270,17 @@ def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, 
         return None, "callback"
     if any(p["name"] == "state" for p in params):
         return None, "running state: see matlab/src/ricemath_streaming_mex.c"
+    if info["name"] in SPECIAL:
+        sp = SPECIAL[info["name"]]
+        return {
+            "doc": info["doc"],
+            "table": False,
+            "special": sp,
+            "fields": sp["fields"],
+            "vectors": [{"name": n, "type": "double", "ptr": True} for n in sp["vectors"]],
+            "scalars": [{"name": n, "type": t, "ptr": False} for n, t in sp["scalars"]],
+            "vector_out": False,
+        }, ""
     if not params or params[-1]["name"] != "detail":
         return None, "no out argument"
     if any(
@@ -108,6 +319,8 @@ def bound_and_skipped() -> tuple[list[Entry], list[tuple[str, str]]]:
 
 def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx: str) -> list[str]:
     """C lines of the f32 or the f64 branch of one thunk."""
+    if "special" in e:
+        return special_branch(e, sfx)
     twin = funcs[e["name"] + sfx]["params"]
     sort = e["name"] == "sort_values"
     out = ("float" if sfx else "double") if sort else twin[-2]["type"]
@@ -132,10 +345,14 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
             "qn": f"rmx_product({n}, {n} == 0 ? 0 : {n} - 1) / 2",
             "hodges_lehmann": f"rmx_product({n}, {n} + 1) / 2",
             "hodges_lehmann_shift": f"rmx_product({n}, {m})",
-            "mann_whitney": (f"fmax((double){n} + (double){m}, s[1] == 0.0 ? "
-                             f"(double)(rmx_product({n}, {m}) / 2 + 1) : 0.0)"),
-            "wilcoxon": (f"fmax((double){n}, s[2] == 0.0 ? "
-                         f"(double)(rmx_product({n}, {n} + 1) / 4 + 1) : 0.0)"),
+            "mann_whitney": (
+                f"fmax((double){n} + (double){m}, s[1] == 0.0 ? "
+                f"(double)(rmx_product({n}, {m}) / 2 + 1) : 0.0)"
+            ),
+            "wilcoxon": (
+                f"fmax((double){n}, s[2] == 0.0 ? "
+                f"(double)(rmx_product({n}, {n} + 1) / 4 + 1) : 0.0)"
+            ),
         }.get(e["name"], n)
         need = f"(size_t)({need})" if e["name"] in ("mann_whitney", "wilcoxon") else need
         body += [
@@ -182,12 +399,79 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
     return ["        " + line for line in body]
 
 
+def special_branch(e: Entry, sfx: str) -> list[str]:
+    """C lines of the f32 or the f64 branch of a function with caller output buffers."""
+    sp = e["special"]
+    real = "float" if sfx else "double"
+    kinds = {
+        "cast": "(double)" if sfx else "",
+        "real": real,
+        "fit": "RmStatsFitSummary" + ("F32" if sfx else ""),
+        "theil": "RmStatsTheilSen" + ("F32" if sfx else ""),
+    }
+    body = []
+    for k, n in enumerate(sp["vectors"]):
+        body += [
+            f"const size_t {n}_len = mxGetNumberOfElements(mxGetCell(v, {k}));",
+            f"{real} *{n} = rmx_load_{'f' if sfx else 'd'}(mxGetCell(v, {k}), {n}_len);",
+        ]
+    if "edges" in sp["vectors"]:
+        body.append("const size_t bins = rmx_bins(edges_len);")
+    elif sp["scalars"] and sp["scalars"][-1][0] == "bins":
+        body.append("const size_t bins = rmx_count(s[2]);")
+    body += [
+        line.replace("{{", "\0")
+        .replace("}}", "\1")
+        .format(**kinds)
+        .replace("\0", "{")
+        .replace("\1", "}")
+        for line in sp["decl"]
+    ]
+    body.append(f"code = rm_stats_{e['name']}{sfx}({sp['call'].format(**kinds)}, d);")
+    loop = sp.get("loop", "bins")
+    body += ["if (code == 0) {"]
+    if sp["out"]:
+        body += [f"    for (size_t i = 0; i < {loop}; i++) {{"]
+        body += [f"        {line.format(**kinds)}" for line in sp["out"]] + ["    }"]
+    body += [f"    {line.format(**kinds)}" for line in sp.get("tail", [])]
+    body.append("}")
+    body += [f"mxFree({n});" for n in (*sp["free"], *reversed(sp["vectors"]))]
+    return ["        " + line for line in body]
+
+
+def length_functions(bound: list[Entry]) -> list[str]:
+    """C functions that give the length of the output column of the special entries."""
+    lines: list[str] = []
+    for e in bound:
+        if "special" not in e:
+            continue
+        sp = e["special"]
+        lines += [f"static size_t rmx_len_{e['name']}(const mxArray *v, const double *s)", "{"]
+        used = sp["len"]
+        if "edges_len" in used:
+            lines.append(
+                "    const size_t edges_len = mxGetNumberOfElements("
+                f"mxGetCell(v, {sp['vectors'].index('edges')}));"
+            )
+        if "x_len" in used:
+            lines.append("    const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));")
+        lines += [
+            "    (void)v;" if "edges_len" not in used else "",
+            "    (void)s;" if "s[" not in used else "",
+            f"    return {used};",
+            "}",
+            "",
+        ]
+    return [line for line in lines if line != ""]
+
+
 def table_header(bound: list[Entry]) -> str:
     """Text of the generated gateway table header."""
     funcs, structs = read_header()
     lines = ["/* Generated by python3 -I tools/matlab/gen_mex.py. Do not edit by hand. */"]
     lines += ["#ifndef RICEMATH_STATS_MEX_TABLE_H", "#define RICEMATH_STATS_MEX_TABLE_H", ""]
     lines += [*TYPEDEFS.splitlines(), ""]
+    lines += [*length_functions(bound), ""]
     for e in bound:
         lines += [f"static int32_t rmx_{e['name']}(int single, const uint64_t *table,"]
         lines += ["    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)", "{"]
@@ -201,9 +485,10 @@ def table_header(bound: list[Entry]) -> str:
     for e in bound:
         kinds = "".join("i" if p["type"] in INTS else "f" for p in e["scalars"])
         n, count, nout = e["name"], len(e["scalars"]), max(1, len(e["fields"]))
+        outlen = f"rmx_len_{n}" if "special" in e else "NULL"
         lines.append(
             f'    {{"{n}", rmx_{n}, {int(e["table"])}, {count}, "{kinds}", '
-            f'{nout}, {len(e["vectors"])}, {int(e["vector_out"])}}},'
+            f"{nout}, {len(e['vectors'])}, {int(e['vector_out'])}, {outlen}}},"
         )
     lines += ["};", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])", "#endif", ""]
     return "\n".join(lines)
@@ -225,6 +510,11 @@ def wrapper(e: Entry) -> str:
         kind = "integer code" if p["type"] in INTS else "real value, unitless"
         text.append(f"%   {p['name']}: {kind}; an array broadcasts and keeps its shape.")
     out = "struct with the fields " + ", ".join(e["fields"]) if e["fields"] else "the value"
+    if any(f.endswith("*") for f in e["fields"]):
+        out = "struct with the fields " + ", ".join(f.rstrip("*") for f in e["fields"])
+        out += " (fields of several values are column vectors)"
+    elif "special" in e:
+        out = "column vector of values, one per bin or lag"
     if e.get("vector_out"):
         out = "column vector (one column per broadcast option)"
     text += ["%", "% Outputs:", f"%   result: {out}; a single input gives a single result."]
@@ -261,7 +551,7 @@ def generate() -> dict[Path, str]:
     version |= {"scalars": [], "fields": []}
     files = {OUT / "ricemath_descriptive_stats_mex_table.h": table_header(bound)}
     files[OUT / "miss_hit.cfg"] = "enable: false\n"
-    files.update({STATS / f"{e['name']}.m": wrapper(e) for e in [*bound, version]})
+    files.update({STATS / f"{e['name']}.m": wrapper(e) for e in (*bound, version)})
     return files
 
 

@@ -838,6 +838,173 @@ Printed result:
 
 **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
 
+### anova_one_way
+
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+**More detail:** The result holds the sums of squares between and within the groups, their degrees of freedom and mean squares, the F statistic and its p-value. The test is the [one-way analysis of variance](https://en.wikipedia.org/wiki/One-way_analysis_of_variance). The p-value is the upper tail of the F distribution. The two effect sizes `eta_squared` and `omega_squared` are two definitions in common use; they were not read from a source.
+
+**How it fits:** It compares the averages of k groups. For ranks instead of values, use [`kruskal_wallis`](#kruskal_wallis); for only two groups, see [`mann_whitney`](#mann_whitney).
+
+**Inputs:**
+
+- `groups`: a slice of k slices; unit U; k at least 2, each group at least one finite value, and the total count N above k.
+
+**Result:** An `AnovaResult`: `ss_between`, `ss_within` and `ss_total` in U squared; `df_between` = k - 1 and `df_within` = N - k; `ms_between`, `ms_within`, `f`, `p_value` in [0, 1], `eta_squared` and `omega_squared`, all unit-free except the sums and mean squares. When the within variance is zero and the means differ, `f` is infinity and `p_value` is 0. Inputs stay unchanged. The p-value is computed in `f64`.
+
+**It fails when:** A group count below 2, an empty group, a value that is not finite, or N not above k gives an input error named `groups`. All values equal gives a no-value error.
+
+**Method:** Shift the data by one of their values, sum the mean-centred squares in two passes, and take the upper F tail.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::anova_one_way;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = anova_one_way(&[&[1.0_f64, 2.0, 3.0][..], &[2.0, 3.0, 4.0], &[7.0, 8.0, 9.0]])?;
+    println!("F = {}, p-value = {:.6}", r.f, r.p_value);
+    Ok(())
+}
+```
+
+```text
+F = 31, p-value = 0.000687
+```
+
+### anova_one_way_from_summary
+
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+**More detail:** The result is the same `AnovaResult` as for the raw values. The within sum of squares is the sum of (n - 1) times the squared standard deviation of each group. The test is the [one-way analysis of variance](https://en.wikipedia.org/wiki/One-way_analysis_of_variance).
+
+**How it fits:** It gives the result of [`anova_one_way`](#anova_one_way) from a table of summaries. For a rank test of raw values, use [`kruskal_wallis`](#kruskal_wallis).
+
+**Inputs:**
+
+- `n`: group counts, at least 2 groups, each at least 1, total above k.
+- `mean`: group averages in U, finite, one for each group.
+- `sd`: group sample standard deviations in U, finite and at least 0, one for each group.
+
+**Result:** An `AnovaResult`, as for `anova_one_way`.
+
+**It fails when:** `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative. All values equal gives a no-value error.
+
+**Method:** Combine the weighted averages for the grand mean, then sum the between and within squares from the summaries.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::anova_one_way_from_summary;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = anova_one_way_from_summary(&[3, 3], &[2.0_f64, 5.0], &[1.0, 1.0])?;
+    println!("F = {}", r.f);
+    Ok(())
+}
+```
+
+```text
+F = 13.5
+```
+
+### kruskal_wallis
+
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+**More detail:** The result holds the statistic H, its degrees of freedom, a p-value and the tie correction. The test is the [Kruskal-Wallis test](https://en.wikipedia.org/wiki/Kruskal%E2%80%93Wallis_one-way_analysis_of_variance). The p-value uses the chi-square approximation, which is poor for groups of fewer than 5 values.
+
+**How it fits:** It is the rank form of [`anova_one_way`](#anova_one_way) and it uses the ranks of [`rank`](#rank). For two groups use [`mann_whitney`](#mann_whitney).
+
+**Inputs:**
+
+- `groups`: a slice of k slices; unit U; k at least 2, each group at least one finite value.
+- `scratch`: writable work space, at least 2 N elements of U, where N is the total count.
+- `order`: writable index storage, at least N elements.
+
+**Result:** A `KruskalWallisResult`: unit-free `h`, `df` = k - 1, `p_value` in [0, 1] and `tie_correction` (1 without ties). Inputs stay unchanged.
+
+**It fails when:** A group count below 2, an empty group, or a value that is not finite gives an input error named `groups`; a short `scratch` or `order` gives an input error with that name. All values equal gives a no-value error.
+
+**Method:** Rank all values with mid-ranks, compare each group's mean rank with (N + 1) / 2, divide by the rank spread, and take the upper chi-square tail.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::kruskal_wallis;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let groups: [&[f64]; 3] = [&[1.0, 2.0, 3.0], &[4.0, 5.0, 6.0], &[7.0, 8.0, 9.0]];
+    let r = kruskal_wallis(&groups, &mut [0.0; 18], &mut [0; 9])?;
+    println!("H = {}, p-value = {:.6}", r.h, r.p_value);
+    Ok(())
+}
+```
+
+```text
+H = 7.2, p-value = 0.027324
+```
+
+### p_adjust
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**More detail:** Pass the p-values of one family of tests and one method. The adjusted values keep the input order, and each is cut at 1. The methods are the [Holm-Bonferroni method](https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method) and the [false discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate) of the Wikipedia articles.
+
+**How it fits:** Call it once for the whole family of tests, after every p-value of the family is known. Use [`reject`](#reject) when you need only the decisions at a level alpha.
+
+**Inputs:**
+
+- `p`: unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices.
+- `alpha` (for `reject` only): unit-free level, above 0 and below 1.
+- `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
+
+**Result:** `p_adjust` writes the adjusted p-values, in the input order, each in [0, 1]. `reject` writes the flags and returns the number of rejections.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{AdjustMethod, p_adjust};
+let p = [0.01_f64, 0.04, 0.03, 0.005];
+let (mut out, mut work) = ([0.0_f64; 4], [0_usize; 4]);
+p_adjust(&p, AdjustMethod::Holm, &mut out, &mut work).unwrap();
+// out is about [0.03, 0.06, 0.06, 0.02]
+```
+
+### reject
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**More detail:** The rule is the step rule of the method (for example `alpha / m` for Bonferroni, or the largest `k` with `p_(k) <= k alpha / m` for Benjamini-Hochberg); the flags follow the input order. The rules are those of the [false discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate) article and of the [Holm-Bonferroni method](https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method) article.
+
+**How it fits:** Use [`reject`](#reject) for the decisions, and [`p_adjust`](#p_adjust) when you need the corrected p-values themselves.
+
+**Inputs:**
+
+- `p`: unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices.
+- `alpha` (for `reject` only): unit-free level, above 0 and below 1.
+- `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
+
+**Result:** `reject` writes one flag per p-value, in the input order: 1 for a rejected test, 0 otherwise; it returns the number of rejections.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{AdjustMethod, reject};
+let p = [0.01_f64, 0.04, 0.03, 0.005];
+let (mut flags, mut work) = ([false; 4], [0_usize; 4]);
+let count = reject(&p, 0.05, AdjustMethod::BenjaminiHochberg, &mut flags, &mut work).unwrap();
+// count is 4
+```
+
 ## Tables of counts and odds
 
 ### fisher_exact
@@ -898,6 +1065,179 @@ Printed result:
 **Method:** Invert inclusive fixed-margin probability tails by searching log odds.
 
 ## Association between paired measurements
+
+### chi_square_independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**More detail:** The result is Pearson's chi-square statistic, the sum of (observed - expected)^2 / expected over the cells, with its [chi-square](https://en.wikipedia.org/wiki/Chi-squared_test) p-value. Each expected count is the row sum times the column sum divided by the total. The optional Yates correction applies to a two-by-two table only. The definition is in common use; no source text was read for it.
+
+**How it fits:** It tests counts in a table. For small tables with fixed margins use [`fisher_exact`](#fisher_exact). For the strength of the association, use [`cramers_v`](#cramers_v); `min_expected` under 5 warns of a weak approximation.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; each row and each column sum above 0; total below 2^24 for f32 or 2^53 for f64.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+- `yates`: true applies the continuity correction; allowed for 2 x 2 only.
+
+**Result:** A `CategoricalTest` with the unit-free statistic, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. An independent table gives 0 and 1.
+
+**It fails when:** The table has the wrong length, a zero row or column sum, a zero total or a count the type cannot hold; rows or cols is below 2; yates is set for a table that is not 2 x 2.
+
+**Method:** Form each expected count from the integer margins and each difference from exact integers, sum the terms, and take the upper tail of the chi-square distribution with the incomplete gamma function.
+
+### expected_counts
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**More detail:** Each expected count is the row sum times the column sum divided by the total. The values are the ones that [`chi_square_independence`](#chi_square_independence) uses for the [chi-square test](https://en.wikipedia.org/wiki/Chi-squared_test). The caller gives the output slice, so no memory is allocated.
+
+**How it fits:** It gives the cell values behind [`chi_square_independence`](#chi_square_independence) and [`g_test_independence`](#g_test_independence).
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum.
+- `rows`, `cols`: unit-free sizes, each at least 1.
+- `out`: output slice of at least `rows * cols` values of type T.
+
+**Result:** Nothing; the first `rows * cols` values of `out` hold the expected counts, row by row.
+
+**It fails when:** The table has the wrong length, a zero row or column sum or a zero total; out is shorter than rows * cols.
+
+**Method:** Divide the product of the integer margins by the total in the type T.
+
+### chi_square_gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**More detail:** The result is the chi-square statistic, the sum of (observed - expected)^2 / expected, and its [p-value](https://en.wikipedia.org/wiki/Chi-squared_test). The degrees of freedom are the number of classes minus 1 minus the number of parameters that you estimated from the data. The rule follows the NIST/SEMATECH e-Handbook, section 1.3.5.15, read through the task text.
+
+**How it fits:** For equal expected shares use [`chi_square_gof_uniform`](#chi_square_gof_uniform). For the likelihood-ratio form use [`g_test_gof`](#g_test_gof).
+
+**Inputs:**
+
+- `observed`: counts per class, u64 values; total below 2^24 for f32 or 2^53 for f64.
+- `expected`: expected counts, finite values above 0, the length of `observed`, with the same sum within 1e-8 relative.
+- `estimated_parameters`: unit-free count of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with the statistic, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** An expected value is not above 0 or not finite; the lengths differ; the sums differ by more than 1e-8 relative; the degrees of freedom are below 1.
+
+**Method:** Sum the terms with compensation and take the upper tail of the chi-square distribution.
+
+### chi_square_gof_uniform
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**More detail:** Each expected count is the total divided by the number of classes. The result is then the same as [`chi_square_gof`](#chi_square_gof) with those expected counts and no estimated parameter. The p-value uses the [chi-square](https://en.wikipedia.org/wiki/Chi-squared_test) tail.
+
+**How it fits:** It is the short form of [`chi_square_gof`](#chi_square_gof) for equal shares.
+
+**Inputs:**
+
+- `observed`: counts per class, at least 2 u64 values with a total above 0; total below 2^24 for f32 or 2^53 for f64.
+
+**Result:** A `CategoricalTest` with the statistic, k - 1 degrees of freedom, the upper-tail p-value in [0, 1] and the expected count N / k.
+
+**It fails when:** There are fewer than 2 classes, the total is 0, or the total overflows or is too large for the type.
+
+**Method:** Set E = N / k for every class, sum (O - E)^2 / E and take the chi-square tail.
+
+### g_test_gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**More detail:** The statistic is G = 2 times the sum of observed times ln(observed / expected); a class with no count adds 0. The p-value uses the [chi-square](https://en.wikipedia.org/wiki/G-test) tail with the same degrees of freedom as [`chi_square_gof`](#chi_square_gof). The definition is in common use; no source text was read for it.
+
+**How it fits:** It answers the same question as [`chi_square_gof`](#chi_square_gof). For large expected counts the two values are close.
+
+**Inputs:**
+
+- `observed`: counts per class, u64 values.
+- `expected`: expected counts, finite values above 0, with the same sum as `observed` within 1e-8 relative.
+- `estimated_parameters`: unit-free count of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** The same inputs as `chi_square_gof` are rejected.
+
+**Method:** Sum each term as O (ln(1 + x) - x) + (O - E)^2 / E with x = (O - E) / E, which is equal and does not cancel, add back the sum of O - E, and take the chi-square tail.
+
+### g_test_independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**More detail:** The statistic is G = 2 times the sum of observed times ln(observed / expected) over the cells; a cell with no count adds 0 there. The expected counts and the degrees of freedom are those of [`chi_square_independence`](#chi_square_independence). The p-value uses the [chi-square](https://en.wikipedia.org/wiki/G-test) tail.
+
+**How it fits:** It answers the same question as [`chi_square_independence`](#chi_square_independence) without the Yates correction.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum; total below 2^24 for f32 or 2^53 for f64.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`.
+
+**Method:** Sum each cell as O ln(O / E) - (O - E), which has the same total because the sums of O and E are equal, double it and take the chi-square tail.
+
+### cramers_v
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**More detail:** [Cramer's V](https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V) is the square root of chi-square divided by N times the smaller of (rows - 1) and (cols - 1), with chi-square taken without the Yates correction. It lies in [0, 1]: 0 means independent and 1 means complete association. The definition is in common use; no source text was read for it.
+
+**How it fits:** It scales the statistic of [`chi_square_independence`](#chi_square_independence). For a 2 x 2 table [`phi_coefficient`](#phi_coefficient) also gives the sign.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+
+**Result:** A unit-free value in [0, 1].
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`.
+
+**Method:** Divide the chi-square statistic by N times min(rows - 1, cols - 1) and take the square root.
+
+### phi_coefficient
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**More detail:** For the table [[a, b], [c, d]] the coefficient is (a d - b c) divided by the square root of the product of the four margins. It lies in [-1, 1] and equals the Pearson correlation of two 0/1 variables (the [phi coefficient](https://en.wikipedia.org/wiki/Phi_coefficient)). The definition is in common use; no source text was read for it.
+
+**How it fits:** It has the size of [`cramers_v`](#cramers_v) for a 2 x 2 table, plus a sign.
+
+**Inputs:**
+
+- `a`, `b`, `c`, `d`: the four cells of [[a, b], [c, d]], u64 counts; no margin is 0.
+
+**Result:** A unit-free value in [-1, 1].
+
+**It fails when:** A margin of the table is 0 (no value), or a product of counts is too large.
+
+**Method:** Form a d - b c from exact integers and divide by the root of the product of the margins.
+
+### mcnemar
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**More detail:** Only the two discordant counts b and c enter. The plain form uses (b - c)^2 / (b + c) with 1 degree of freedom. The exact form is a two-sided [binomial](https://en.wikipedia.org/wiki/McNemar%27s_test) p-value with probability 1/2, summed in exact integers for b + c up to 1000. The definition is in common use; no source text was read for it.
+
+**How it fits:** It is a test on paired counts. For two independent groups use [`chi_square_independence`](#chi_square_independence) or [`fisher_exact`](#fisher_exact).
+
+**Inputs:**
+
+- `b`, `c`: the two discordant counts, u64; b + c above 0 and below 2^24 for f32 or 2^53 for f64.
+- `exact`: true for the exact binomial p-value, false for the chi-square form.
+
+**Result:** A TestResult with the unit-free statistic ((b - c)^2 / (b + c), or min(b, c) when exact) and the p-value in [0, 1].
+
+**It fails when:** b + c is 0, or it overflows or is too large for the type.
+
+**Method:** Exact: p = min(1, 2 P(X <= min(b, c))) with X binomial(b + c, 1/2); beyond 1000 use the regularised incomplete beta function.
 
 ### pearson
 
@@ -2031,6 +2371,175 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     assert!((r.tau - 2.0 / 3.0).abs() < 1e-12);
     Ok(())
 }
+```
+
+## Tests of equal variances
+
+These tests compare the spread of groups, for example before a pooled t test or an ANOVA. Units: the data are in any unit U; every statistic and p-value has no unit. There is no uncertainty form (`_u`): a variance test has no useful first-order rule. The F test of two variances is a definition, not read from a source.
+
+### f_test_variances
+
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
+
+**More detail:** The statistic is the ratio of the two sample variances, read against the F distribution with the sample sizes less one. The test assumes bell-shaped data and reacts strongly when they are not. For background, see the [F-test of equality of variances](https://en.wikipedia.org/wiki/F-test_of_equality_of_variances).
+
+**How it fits:** It needs no work memory. [`levene`](#levene) is the safer choice for data that are not bell-shaped.
+
+**Call:**
+
+```rust
+pub fn f_test_variances<T: Float>(x: &[T], y: &[T]) -> Result<FTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; at least 2 finite values.
+- `y`: type `&[T]`; unit U; at least 2 finite values, not all equal.
+
+**Result:** `FTestResult` with `statistic` F = s1^2/s2^2 (no unit), `df1`, `df2`, `p_less` (lower tail), `p_greater` (upper tail) and `p_two_sided = min(1, 2 min(p_less, p_greater))`. The test is a definition, not read from a source.
+
+**It fails when:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0.
+
+**Method:** Divide the two sample variances and read both tails of the F distribution with `n1 - 1` and `n2 - 1` degrees of freedom.
+
+**Example:**
+
+```rust
+let r = ricemath_descriptive_stats::f_test_variances(&[1.0_f64, 2.0, 4.0, 8.0], &[1.0, 2.0, 3.0, 4.0]).unwrap();
+assert!(r.statistic > 1.0);
+```
+
+### levene
+
+**In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+**More detail:** Each value is replaced by its distance from the centre of its group, and a one-way analysis of variance on these distances gives W. The mean centre is the original test; the median and the trimmed mean resist heavy tails. For background, see [Levene's test](https://en.wikipedia.org/wiki/Levene%27s_test).
+
+**How it fits:** It uses a caller work slice for the distances. [`brown_forsythe`](#brown_forsythe) is the median form and [`bartlett`](#bartlett) is the test for bell-shaped data.
+
+**Call:**
+
+```rust
+pub fn levene<T: Float>(groups: &[&[T]], centre: Centre<T>, work: &mut [T]) -> Result<LeveneResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values.
+- `centre`: type `Centre<T>`; `Mean`, `Median` or `Trimmed(fraction)` with fraction in [0, 1/2).
+- `work`: type `&mut [T]`; at least N elements, N the total number of values.
+
+**Result:** `LeveneResult` with `statistic` W, `df1 = k - 1`, `df2 = N - k` and `p`, the upper tail of F. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.10.
+
+**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal.
+
+**Method:** Replace each value by its distance from the centre of its group, then run a one-way analysis of variance on these distances and read the upper tail of F.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::variance_tests::{Centre, levene};
+let (a, b) = ([1.0_f64, 2.0, 3.0, 4.0], [1.0, 5.0, 9.0, 13.0]);
+let r = levene(&[&a, &b], Centre::Median, &mut [0.0; 8]).unwrap();
+assert_eq!(r.df1, 1.0);
+```
+
+### brown_forsythe
+
+**In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
+
+**More detail:** This is the Levene test with the median as the centre of each group. It keeps its level well for skewed data. For background, see the [Brown–Forsythe test](https://en.wikipedia.org/wiki/Brown%E2%80%93Forsythe_test).
+
+**How it fits:** It calls [`levene`](#levene) with the median centre.
+
+**Call:**
+
+```rust
+pub fn brown_forsythe<T: Float>(groups: &[&[T]], work: &mut [T]) -> Result<LeveneResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values.
+- `work`: type `&mut [T]`; at least N elements, N the total number of values.
+
+**Result:** The same `LeveneResult` as `levene` with the median centre. No unit.
+
+**It fails when:** the inputs of `levene` are invalid.
+
+**Method:** Run `levene` with the median as the centre.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::variance_tests::brown_forsythe;
+let (a, b) = ([1.0_f64, 2.0, 3.0, 4.0], [1.0, 5.0, 9.0, 13.0]);
+let r = brown_forsythe(&[&a, &b], &mut [0.0; 8]).unwrap();
+assert!(r.statistic > 0.0);
+```
+
+### bartlett
+
+**In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
+
+**More detail:** The statistic compares the pooled log variance with the log variance of each group. It is exact for bell-shaped data and reacts strongly when they are not. For background, see [Bartlett's test](https://en.wikipedia.org/wiki/Bartlett%27s_test).
+
+**How it fits:** [`bartlett_from_summary`](#bartlett_from_summary) gives the same test from sizes and variances. [`levene`](#levene) is the safer choice for data that are not bell-shaped.
+
+**Call:**
+
+```rust
+pub fn bartlett<T: Float>(groups: &[&[T]]) -> Result<BartlettResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values, none constant.
+
+**Result:** `BartlettResult` with `statistic` T, `df = k - 1` and `p`, the upper tail of chi-square. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.7.
+
+**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance.
+
+**Method:** Compare the pooled log variance with the log variances of the groups, divide by the correction term, and read the upper tail of chi-square with `k - 1` degrees of freedom.
+
+**Example:**
+
+```rust
+let (a, b) = ([1.0_f64, 2.0, 3.0, 4.0], [1.0, 5.0, 9.0, 13.0]);
+let r = ricemath_descriptive_stats::bartlett(&[&a, &b]).unwrap();
+assert_eq!(r.df, 1.0);
+```
+
+### bartlett_from_summary
+
+**In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+**More detail:** It gives the same statistic as `bartlett` when only the size and variance of each group are known. The variances must have the divisor n - 1. For background, see [Bartlett's test](https://en.wikipedia.org/wiki/Bartlett%27s_test).
+
+**How it fits:** It is the summary form of [`bartlett`](#bartlett).
+
+**Call:**
+
+```rust
+pub fn bartlett_from_summary<T: Float>(n: &[usize], variance: &[T]) -> Result<BartlettResult<T>, Error>
+```
+
+**Inputs:**
+
+- `n`: type `&[usize]`; the size of each group, at least 2.
+- `variance`: type `&[T]`; unit U squared; the sample variance of each group (divisor n - 1), finite and above 0.
+
+**Result:** The same `BartlettResult` as `bartlett`. No unit.
+
+**It fails when:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0.
+
+**Method:** The same as `bartlett`, from the sizes and variances.
+
+**Example:**
+
+```rust
+let r = ricemath_descriptive_stats::bartlett_from_summary(&[5, 5], &[1.0_f64, 1.0]).unwrap();
+assert_eq!(r.p, 1.0);
 ```
 
 ## Choose a quantile rule

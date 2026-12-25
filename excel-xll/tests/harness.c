@@ -130,6 +130,7 @@ static void test_spearman_test(HMODULE dll) {
     error(udf(&multi_x, &multi_y, 0, &multi_short), xlerrNum);
 }
 unsigned replay(HMODULE dll, const char *path);
+unsigned check_missing(HMODULE dll);
 int main(int argc, char **argv) {
     if (argc < 3) { return 2; }
     WCHAR path[1024];
@@ -152,6 +153,7 @@ int main(int argc, char **argv) {
     test_pearson(dll); test_spearman(dll); test_pearson_test(dll); test_spearman_test(dll);
     failures += check_docs(dll);
     failures += replay(dll, argv[2]);
+    failures += check_missing(dll);
     check(frees > 1); check(close() == 1);
     fail_register = 1; check(open() == 0);
     check(FreeLibrary(dll) != 0);

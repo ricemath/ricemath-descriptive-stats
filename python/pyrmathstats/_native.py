@@ -1,6 +1,7 @@
 """C ABI mirrors, ordered prototypes, and repository-local library loading."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -72,8 +73,17 @@ PROTOTYPES.update(
 )
 
 
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module, found without an import; it keeps the C exports."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def load() -> ct.CDLL:
-    """Load the environment path, else the wheel's _lib/ library, else the repository build."""
+    """Load the environment path, _lib/, the repository build, then the pyo3 module file."""
     filename = {
         "darwin": "libricemath_descriptive_stats_capi.dylib",
         "win32": "ricemath_descriptive_stats_capi.dll",
@@ -86,14 +96,16 @@ def load() -> ct.CDLL:
         path = configured
     elif bundled.is_file():
         path = str(bundled)
-    else:
+    elif default.is_file():
         path = str(default)
+    else:
+        path = str(_module_file() or default)
     try:
         library = ct.CDLL(path)
     except OSError as error:
         message = (
             f"RICEMATH_STATS_LIB={configured!r}; wheel library: {bundled}; "
-            f"repository library: {default}: {error}"
+            f"repository library: {default}; module file: {_module_file()}: {error}"
         )
         raise LibraryNotFoundError(message) from error
     for name, (result, params) in PROTOTYPES.items():

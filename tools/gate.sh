@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 # Tool folders this gate adds, once, before any build.
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+export PATH="$HOME/.local/go/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
 
@@ -353,6 +353,10 @@ for tool in gofumpt goimports; do
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
+# A read-only default cache folder must not fail the gate: use a private one then.
+if [ -z "${GOLANGCI_LINT_CACHE:-}" ] && ! mkdir -p "$HOME/.cache/golangci-lint/00" 2>/dev/null; then
+  GOLANGCI_LINT_CACHE=$(mktemp -d); export GOLANGCI_LINT_CACHE
+fi
 (cd go && staticcheck ./...)
 # Other gate runs on this machine can hold the golangci-lint lock; wait for it instead of failing.
 # The default cache folder can be unwritable for this user; use a writable one.
@@ -555,8 +559,9 @@ npm_wasm=$(sed -n 's|^cp \(target/wasm32-unknown-unknown/release/[^ ]*\.wasm\) .
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm target/wasm/ricemath_descriptive_stats_wasm.wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
-cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results -- all > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm target/wasm/fixture_results.tsv
+node wasm/tests/sample-tests.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
 node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
@@ -569,6 +574,11 @@ awk '
 test -s target/wasm/example-expected.txt
 node wasm/js/example.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm > target/wasm/example-actual.txt
 diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
+
+step "Excel add-in: Node tests of excel/ with the wasm build (a missing tool is an error)"
+command -v node >/dev/null 2>&1 || fail "node is not installed; the tests of excel/ cannot run"
+test -f target/wasm/ricemath_descriptive_stats_wasm.wasm || fail "the wasm build is missing; the tests of excel/ need it"
+RICEMATH_STATS_RESULTS="$PWD/target/wasm/fixture_results.tsv" RICEMATH_STATS_WASM="$PWD/target/wasm/ricemath_descriptive_stats_wasm.wasm" node --test excel/tests/*.test.ts
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
@@ -611,6 +621,38 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
     RICEMATH_STATS_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
     bin/python -m pytest -q -p no:cacheprovider "$WHEEL_ROOT/python/tests/test_replay.py" \
     "$WHEEL_ROOT/python/tests/test_pyo3_wheel.py")
+}
+
+step "Python: source package (sdist), keep.rs check, install with no built C library, free-threaded check"
+python3 -I tools/gen_keep.py --check
+{
+  SDIST_DIR=target/sdist
+  rm -rf "$SDIST_DIR" target/sdist-env
+  mkdir -p "$SDIST_DIR"
+  # The licence files come from the repository root: maturin adds them itself, so drop the copies of the wheel step.
+  rm -f python/LICENSE-MIT python/LICENSE-APACHE
+  (cd python && CARGO_NET_OFFLINE=true maturin sdist --out ../"$SDIST_DIR")
+  python3 -I - "$SDIST_DIR" <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
+assert len(archives) == 1, f"expected one source package, found {archives}"
+with tarfile.open(archives[0]) as tar:
+    names = [m.name.split("/", 1)[1] for m in tar.getmembers() if "/" in m.name]
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+assert not bad, f"built files in the source package: {bad}"
+need = ["Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs",
+        "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs", "python/pyo3/Cargo.lock"]
+missing = [n for n in need if n not in names]
+assert not missing, f"missing from the source package: {missing}"
+print("source package:", len(names), "files, no built library")
+PY
+  sdist_start=$SECONDS
+  bash tools/python/sdist_install_check.sh "$SDIST_DIR" target/python/fixture_results.tsv
+  [ $((SECONDS - sdist_start)) -lt 120 ] || fail "sdist install check took more than 2 minutes"
+  cargo check --offline --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml
 }
 
 mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
@@ -711,7 +753,7 @@ cargo build --offline --locked $J --release -p ricemath-descriptive-stats-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_descriptive_stats_mex.mex
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/ricemath_streaming_mex.c target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_streaming_mex.mex
-cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/matlab/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results -- all > target/matlab/fixture_results.tsv
 RICEMATH_STATS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB steps: $((SECONDS - matlab_start)) seconds"
 
@@ -747,7 +789,7 @@ else
   # shellcheck disable=SC2086
   "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_descriptive_stats.xll
   # shellcheck disable=SC2086
-  "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+  "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 fi
 
 step "XLL: clang-tidy and cppcheck"
@@ -755,8 +797,8 @@ xll_why=$(xll_missing clang-tidy cppcheck)
 if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
 else
   XLL_INCLUDE=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
-  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
-  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/replay.c
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c
 fi
 
 step "XLL: UDF harness under wine"
