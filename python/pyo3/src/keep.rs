@@ -8,11 +8,11 @@ use ricemath_descriptive_stats_capi as capi;
 
 /// Pointers to the exported C functions; `used` keeps the static and what it points to.
 #[used]
+pub(crate) static KEEP: [AtomicPtr<()>; 292] = [
     AtomicPtr::new(capi::rm_stats_anova_one_way as *mut ()),
     AtomicPtr::new(capi::rm_stats_anova_one_way_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_anova_one_way_from_summary as *mut ()),
     AtomicPtr::new(capi::rm_stats_anova_one_way_from_summary_f32 as *mut ()),
-pub(crate) static KEEP: [AtomicPtr<()>; 292] = [
     AtomicPtr::new(capi::rm_stats_anderson_darling_k_sample as *mut ()),
     AtomicPtr::new(capi::rm_stats_anderson_darling_k_sample_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_anderson_darling_one_sample as *mut ()),

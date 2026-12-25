@@ -168,7 +168,7 @@ internal static class Program
         }
 
         Require(declared.Count == 292, "declaration count " + declared.Count);
-        Require(Replay.Names.Length == 158, "replay entries " + Replay.Names.Length);
+        Require(Replay.Names.Length == 188, "replay entries " + Replay.Names.Length);
         Console.WriteLine($"Header coverage: {declared.Count} functions");
     }
 

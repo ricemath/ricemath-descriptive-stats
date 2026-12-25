@@ -452,6 +452,8 @@ def unbound_reason(params: list[Entry]) -> str:
     if any(p["ptr"] and p["type"] == "size_t" and p["name"] in ("sizes", "n") for p in params):
         return "group sizes array of size_t"
     return ""
+
+
 def _special_entry(info: Entry) -> Entry:
     """Return the bound entry of a function with a hand-written shape."""
     sp = SPECIAL[info["name"]]

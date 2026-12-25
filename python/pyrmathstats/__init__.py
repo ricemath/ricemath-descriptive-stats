@@ -62,6 +62,7 @@ else:
     globals().update(
         _tests.HYPOTHESIS, **_tests.RECORDS, __all__=[*globals()["__all__"], *_tests.HYPOTHESIS]
     )
+
 _STREAMING = ("ExponentialMoments", "RunningCovariance", "RunningMoments", "RunningWeighted")
 try:
     from ._streaming import (

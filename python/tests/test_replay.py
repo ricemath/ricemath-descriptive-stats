@@ -210,9 +210,8 @@ def test_every_function_covered() -> None:
         assert callable(getattr(stats, name + "_f32"))
     covered = {name + suffix for name in FUNCTIONS for suffix in ("", "_f32")}
     assert set(stats.__all__) - covered == (
-        set(_analysis.ANALYSIS) | set(_hypothesis.HYPOTHESIS) | set(_counts.COUNTS)
+        set(_analysis.ANALYSIS) | set(_hypothesis.HYPOTHESIS) | set(_counts.COUNTS) | STREAMING
     )
-    assert set(stats.__all__) - covered == set(_analysis.ANALYSIS) | set(_counts.COUNTS) | STREAMING
     assert covered <= set(stats.__all__)
 
 
