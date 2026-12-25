@@ -338,8 +338,10 @@ func NewQuantileSketch[T Float](relativeError, minAbs T, bins int) (*QuantileSke
 	if !isFinite(gamma) || !isFinite(lg) || lg <= 0 {
 		return nil, invalid("relative_error", "is too small or too large for the type")
 	}
-	s := &QuantileSketch[T]{alpha: relativeError, gamma: gamma, logGamma: lg, minAbs: minAbs,
-		pos: make([]uint64, bins), neg: make([]uint64, bins)}
+	s := &QuantileSketch[T]{
+		alpha: relativeError, gamma: gamma, logGamma: lg, minAbs: minAbs,
+		pos: make([]uint64, bins), neg: make([]uint64, bins),
+	}
 	top, err := s.bound(bins - 1)
 	if err != nil {
 		return nil, err
