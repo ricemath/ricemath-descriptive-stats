@@ -161,7 +161,7 @@ internal static class Program
             Require(readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
         }
 
-        Require(declared.Count == 262, "declaration count " + declared.Count);
+        Require(declared.Count == 268, "declaration count " + declared.Count);
         Require(Replay.Names.Length == 158, "replay entries " + Replay.Names.Length);
         Console.WriteLine($"Header coverage: {declared.Count} functions");
     }
