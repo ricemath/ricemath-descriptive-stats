@@ -302,3 +302,107 @@ rm_ljung_box <- function(data, max_lag, single = FALSE) {
 rm_version <- function() .Call(rm_version_call)
 rm_error_kind <- function(code) .Call(rm_kind_call, as.integer(code))
 rm_error_kind_name <- function(code) .Call(rm_kind_name_call, as.integer(code))
+
+# Count tests and p-value adjustments. A table is a matrix of whole counts; C gets it row by row.
+.methods <- c("bonferroni", "sidak", "holm", "holm-sidak", "hochberg", "bh", "by")
+
+.method <- function(method) {
+  if (!is.character(method) || length(method) != 1L || is.na(method)) {
+    stop("method must be one name", call. = FALSE)
+  }
+  code <- match(gsub("_", "-", tolower(method), fixed = TRUE), .methods)
+  if (is.na(code)) {
+    stop(sprintf("method must be one of: %s", paste(.methods, collapse = ", ")), call. = FALSE)
+  }
+  code - 1L
+}
+
+.counts <- function(value, name) {
+  value <- .numbers(value, name)
+  if (any(!is.finite(value) | value < 0 | value != floor(value) | value > 2^53)) {
+    stop(sprintf("%s must hold whole counts from 0 to 2^53", name), call. = FALSE)
+  }
+  value
+}
+
+.matrix <- function(table) {
+  if (!is.matrix(table)) stop("table must be a matrix", call. = FALSE)
+  list(cells = .counts(t(table), "table"), dim = dim(table))
+}
+
+.counts_run <- function(name, counts = double(), reals = double(), codes = integer(), alpha = 0,
+                        single = FALSE) {
+  out <- .Call(rm_counts_call, name, counts, as.double(reals), as.integer(codes),
+               as.double(alpha), .flag(single) == 1L)
+  if (out[[2L]] != 0L) {
+    kind <- .kinds[min(out[[2L]], length(.kinds))]
+    field <- out[[3L]]
+    text <- paste0("rm_", name, ": ", kind, if (nzchar(field)) paste0(" (", field, ")"),
+                   ": ", out[[4L]])
+    stop(structure(
+      class = c(paste0("ricemath_", kind), "ricemath_error", "error", "condition"),
+      list(message = text, call = NULL, kind = kind, field = field, reason = out[[4L]])
+    ))
+  }
+  out[[1L]]
+}
+
+.categorical <- function(v) {
+  list(statistic = v[1L], df = v[2L], p_value = v[3L], min_expected = v[4L])
+}
+
+rm_chi_square_gof <- function(observed, expected, estimated_parameters = 0, single = FALSE) {
+  .categorical(.counts_run("chi_square_gof", .counts(observed, "observed"),
+                           .numbers(expected, "expected"), .counts(estimated_parameters, "estimated_parameters"),
+                           single = single))
+}
+
+rm_chi_square_gof_uniform <- function(observed, single = FALSE) {
+  .categorical(.counts_run("chi_square_gof_uniform", .counts(observed, "observed"), single = single))
+}
+
+rm_chi_square_independence <- function(table, yates = FALSE, single = FALSE) {
+  m <- .matrix(table)
+  .categorical(.counts_run("chi_square_independence", m$cells, codes = c(m$dim, .flag(yates)),
+                           single = single))
+}
+
+rm_g_test_gof <- function(observed, expected, estimated_parameters = 0, single = FALSE) {
+  .categorical(.counts_run("g_test_gof", .counts(observed, "observed"),
+                           .numbers(expected, "expected"), .counts(estimated_parameters, "estimated_parameters"),
+                           single = single))
+}
+
+rm_g_test_independence <- function(table, single = FALSE) {
+  m <- .matrix(table)
+  .categorical(.counts_run("g_test_independence", m$cells, codes = m$dim, single = single))
+}
+
+rm_expected_counts <- function(table, single = FALSE) {
+  m <- .matrix(table)
+  matrix(.counts_run("expected_counts", m$cells, codes = m$dim, single = single),
+         nrow = m$dim[1L], byrow = TRUE)
+}
+
+rm_cramers_v <- function(table, single = FALSE) {
+  m <- .matrix(table)
+  .counts_run("cramers_v", m$cells, codes = m$dim, single = single)
+}
+
+rm_phi_coefficient <- function(a, b, c, d, single = FALSE) {
+  .counts_run("phi_coefficient", .counts(c(a, b, c, d), "counts"), single = single)
+}
+
+rm_mcnemar <- function(b, c, exact = FALSE, single = FALSE) {
+  .test(.counts_run("mcnemar", .counts(c(b, c), "counts"), codes = .flag(exact), single = single))
+}
+
+rm_p_adjust <- function(p, method = "holm", single = FALSE) {
+  .counts_run("p_adjust", reals = .numbers(p, "p"), codes = .method(method), single = single)
+}
+
+rm_reject <- function(p, alpha = 0.05, method = "holm", single = FALSE) {
+  v <- .counts_run("reject", reals = .numbers(p, "p"), codes = .method(method),
+                   alpha = .one(alpha, "alpha"), single = single)
+  list(count = v[1L], flags = v[-1L] == 1)
+}

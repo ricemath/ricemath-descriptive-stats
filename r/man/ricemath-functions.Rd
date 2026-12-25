@@ -6,6 +6,17 @@
 \alias{rm_kendall_tau_b}
 \alias{rm_kendall_tau_b_merge}
 \alias{rm_fisher_exact}
+\alias{rm_chi_square_gof}
+\alias{rm_chi_square_gof_uniform}
+\alias{rm_chi_square_independence}
+\alias{rm_g_test_gof}
+\alias{rm_g_test_independence}
+\alias{rm_expected_counts}
+\alias{rm_cramers_v}
+\alias{rm_phi_coefficient}
+\alias{rm_mcnemar}
+\alias{rm_p_adjust}
+\alias{rm_reject}
 \alias{rm_fisher_conditional_odds_ratio}
 \alias{rm_fisher_odds_ratio_interval}
 \alias{rm_mann_whitney}
