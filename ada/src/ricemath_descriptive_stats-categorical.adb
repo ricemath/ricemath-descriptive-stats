@@ -130,7 +130,8 @@ is
          if K mod 2 = 0 then
             return M * (Q - M) * X / ((P + M + M - 1.0) * (P + M + M));
          end if;
-         return -((P + M) * (P + Q + M) * X) / ((P + M + M) * (P + M + M + 1.0));
+         return
+           -((P + M) * (P + Q + M) * X) / ((P + M + M) * (P + M + M + 1.0));
       end Coefficient;
       function Fraction (P, Q : F64) return F64;
       function Fraction (P, Q : F64) return F64 is
@@ -592,8 +593,9 @@ is
          return (Fault => Invalid ("b", "b + c must be above 0"),
                  others => <>);
       elsif To_F (N) >= Limit then
-         return (Fault => Invalid ("table", "count is too large for this type"),
-                 others => <>);
+         return
+           (Fault  => Invalid ("table", "count is too large for this type"),
+            others => <>);
       end if;
       if not Exact then
          D := To_F (Interfaces.Unsigned_64'Max (B, C)) - To_F (M);
