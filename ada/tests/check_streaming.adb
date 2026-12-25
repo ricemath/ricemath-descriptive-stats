@@ -1,13 +1,16 @@
 --  Given the streaming files in tests/data, replay each row, merge two parts
 --  and test the invalid inputs, for Long_Float and Float.
-with Ada.Numerics.Long_Elementary_Functions; use Ada.Numerics.Long_Elementary_Functions;
+with Ada.Numerics.Long_Elementary_Functions;
+use Ada.Numerics.Long_Elementary_Functions;
 with Ada.Text_IO;
-with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
+with Ada.Strings.Unbounded;                  use Ada.Strings.Unbounded;
 with Fixture_Reader;
-with Ricemath_Descriptive_Stats; use Ricemath_Descriptive_Stats;
+with Ricemath_Descriptive_Stats;             use Ricemath_Descriptive_Stats;
 with Ricemath_Descriptive_Stats.Float_Ops;
 with Ricemath_Descriptive_Stats.Streaming;
-procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and input.
+
+procedure Check_Streaming with SPARK_Mode => Off is
+   --  Test arithmetic and input.
    generic
       type Real is digits <>;
    procedure Check (File_Name : String; Tol : Long_Float);
@@ -15,7 +18,7 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
       package S is new Ricemath_Descriptive_Stats.Streaming (Real);
       package Ops is new Ricemath_Descriptive_Stats.Float_Ops (Real);
       subtype Vector is S.Vector;
-      Wide : constant Boolean := Real'Digits > 10;
+      Wide   : constant Boolean := Real'Digits > 10;
       function Num (Field : String) return Long_Float
       is (Fixture_Reader.Parse (Field).Value);
       --  Comma list of numbers.
@@ -43,39 +46,53 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
       procedure Moments (F : Fixture_Reader.Field_Vectors.Vector) is
          function G (I : Positive) return String
          is (To_String (F (I)));
-         Xs  : constant Vector := List (G (3));
-         N   : constant Long_Float := Num (G (4));
-         M2  : constant Long_Float := Num (G (6));
-         M3  : constant Long_Float := Num (G (7));
-         M4  : constant Long_Float := Num (G (8));
-         P2  : constant Long_Float := M2 / N;
-         P3  : constant Long_Float := M3 / N;
-         P4  : constant Long_Float := M4 / N;
-         Big : constant Boolean := abs Xs (Xs'First) > 1.0E8;
-         Tr  : constant Long_Float := (if Wide and then Big then 1.0E-9 else Tol);
+         Xs      : constant Vector := List (G (3));
+         N       : constant Long_Float := Num (G (4));
+         M2      : constant Long_Float := Num (G (6));
+         M3      : constant Long_Float := Num (G (7));
+         M4      : constant Long_Float := Num (G (8));
+         P2      : constant Long_Float := M2 / N;
+         P3      : constant Long_Float := M3 / N;
+         P4      : constant Long_Float := M4 / N;
+         Big     : constant Boolean := abs Xs (Xs'First) > 1.0E8;
+         Tr      : constant Long_Float :=
+           (if Wide and then Big then 1.0E-9 else Tol);
          W, A, B : S.Running_Moments;
          procedure Verify (M : S.Running_Moments; Tag : String) is
          begin
             pragma Assert (Long_Float (S.Size (M)) = N, Tag);
-            pragma Assert (Close (S.Mean (M).Value, Num (G (5)), 1.0, Tol), Tag);
-            pragma Assert
-              (Close (S.Variance_Population (M).Value, P2, 0.0, Tol), Tag);
+            pragma
+              Assert (Close (S.Mean (M).Value, Num (G (5)), 1.0, Tol), Tag);
+            pragma
+              Assert
+                (Close (S.Variance_Population (M).Value, P2, 0.0, Tol), Tag);
             if N >= 2.0 then
-               pragma Assert
-                 (Close (S.Variance (M).Value, M2 / (N - 1.0), 0.0, Tol), Tag);
+               pragma
+                 Assert
+                   (Close (S.Variance (M).Value, M2 / (N - 1.0), 0.0, Tol),
+                    Tag);
             end if;
             if M2 > 0.0 then
-               pragma Assert
-                 (Close
-                    (S.Skewness (M, Biased).Value,
-                     P3 / (P2 * Sqrt (P2)), 1.0, Tr), Tag);
-               pragma Assert
-                 (Close
-                    (S.Kurtosis (M, Biased).Value, P4 / P2 / P2 - 3.0, 1.0, Tr),
-                  Tag);
+               pragma
+                 Assert
+                   (Close
+                      (S.Skewness (M, Biased).Value,
+                       P3 / (P2 * Sqrt (P2)),
+                       1.0,
+                       Tr),
+                    Tag);
+               pragma
+                 Assert
+                   (Close
+                      (S.Kurtosis (M, Biased).Value,
+                       P4 / P2 / P2 - 3.0,
+                       1.0,
+                       Tr),
+                    Tag);
             end if;
             pragma Assert (Close (S.Minimum (M).Value, Num (G (9)), 1.0, Tol));
-            pragma Assert (Close (S.Maximum (M).Value, Num (G (10)), 1.0, Tol));
+            pragma
+              Assert (Close (S.Maximum (M).Value, Num (G (10)), 1.0, Tol));
          end Verify;
       begin
          for I in Xs'Range loop
@@ -97,12 +114,12 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
       procedure Weighted (F : Fixture_Reader.Field_Vectors.Vector) is
          function G (I : Positive) return String
          is (To_String (F (I)));
-         Xs : constant Vector := List (G (3));
-         Ws : constant Vector := List (G (4));
-         Sw : constant Long_Float := Num (G (5));
-         M2 : constant Long_Float := Num (G (7));
+         Xs      : constant Vector := List (G (3));
+         Ws      : constant Vector := List (G (4));
+         Sw      : constant Long_Float := Num (G (5));
+         M2      : constant Long_Float := Num (G (7));
          W, A, B : S.Running_Weighted;
-         Both : array (1 .. 2) of S.Running_Weighted;
+         Both    : array (1 .. 2) of S.Running_Weighted;
       begin
          for I in Xs'Range loop
             S.Push (W, Xs (I), Ws (I), E);
@@ -127,14 +144,14 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
       procedure Covariance (F : Fixture_Reader.Field_Vectors.Vector) is
          function G (I : Positive) return String
          is (To_String (F (I)));
-         Xs : constant Vector := List (G (3));
-         Ys : constant Vector := List (G (4));
-         N  : constant Long_Float := Long_Float (Xs'Length);
-         Sxx : constant Long_Float := Num (G (7));
-         Syy : constant Long_Float := Num (G (8));
-         Sxy : constant Long_Float := Num (G (9));
+         Xs      : constant Vector := List (G (3));
+         Ys      : constant Vector := List (G (4));
+         N       : constant Long_Float := Long_Float (Xs'Length);
+         Sxx     : constant Long_Float := Num (G (7));
+         Syy     : constant Long_Float := Num (G (8));
+         Sxy     : constant Long_Float := Num (G (9));
          W, A, B : S.Running_Covariance;
-         Both : array (1 .. 2) of S.Running_Covariance;
+         Both    : array (1 .. 2) of S.Running_Covariance;
       begin
          for I in Xs'Range loop
             S.Push (W, Xs (I), Ys (I), E);
@@ -149,17 +166,24 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
          pragma Assert (E.Kind = Ok);
          Both := [W, A];
          for M of Both loop
-            pragma Assert (Close (S.Covariance (M).Value, Sxy / (N - 1.0), 0.0, Tol));
-            pragma Assert
-              (Close
-                 (S.Correlation (M).Value,
-                  Sxy / (Sqrt (Sxx) * Sqrt (Syy)),
-                  0.0, Tol));
+            pragma
+              Assert
+                (Close (S.Covariance (M).Value, Sxy / (N - 1.0), 0.0, Tol));
+            pragma
+              Assert
+                (Close
+                   (S.Correlation (M).Value,
+                    Sxy / (Sqrt (Sxx) * Sqrt (Syy)),
+                    0.0,
+                    Tol));
             pragma Assert (Close (S.Slope (M).Value, Sxy / Sxx, 0.0, Tol));
-            pragma Assert
-              (Close
-                 (S.Intercept (M).Value,
-                  Num (G (6)) - Sxy / Sxx * Num (G (5)), 1.0, 1.0E-10));
+            pragma
+              Assert
+                (Close
+                   (S.Intercept (M).Value,
+                    Num (G (6)) - Sxy / Sxx * Num (G (5)),
+                    1.0,
+                    1.0E-10));
          end loop;
          Counts (3) := Counts (3) + 1;
       end Covariance;
@@ -177,18 +201,20 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
             S.Push (M, X, E);
          end loop;
          pragma Assert (Close (S.Mean (M).Value, Num (G (5)), 1.0, Tol));
-         pragma Assert (abs (Long_Float (S.Variance (M).Value) - V)
-                        <= Tol * Long_Float'Max (V, 1.0E-3));
+         pragma
+           Assert
+             (abs (Long_Float (S.Variance (M).Value) - V)
+                <= Tol * Long_Float'Max (V, 1.0E-3));
          Counts (4) := Counts (4) + 1;
       end Exponential;
 
       procedure Invalid_Inputs is
-         M : S.Running_Moments;
-         C : S.Running_Covariance;
-         W : S.Running_Weighted;
-         X : S.Exponential_Moments;
+         M   : S.Running_Moments;
+         C   : S.Running_Covariance;
+         W   : S.Running_Weighted;
+         X   : S.Exponential_Moments;
          NaN : constant Real := Ops.NaN;
-         R : S.Result;
+         R   : S.Result;
       begin
          S.Push (M, 1.0, E);
          S.Push (M, NaN, E);
@@ -206,7 +232,8 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
          S.Push (W, 1.0, 0.0, E);
          pragma Assert (E.Kind = Invalid_Input and then Image (E.Name) = "w");
          S.Create (X, 0.0, E);
-         pragma Assert (E.Kind = Invalid_Input and then Image (E.Name) = "alpha");
+         pragma
+           Assert (E.Kind = Invalid_Input and then Image (E.Name) = "alpha");
          S.Create (X, 1.5, E);
          pragma Assert (E.Kind = Invalid_Input);
          S.Create (X, 0.5, E);
@@ -219,6 +246,9 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
          pragma Assert (R.Fault.Kind = No_Value);
          S.Reset (M);
          pragma Assert (S.Size (M) = 0);
+         S.Push_Slice (M, [1.0, 2.0, 4.0], E);
+         pragma Assert (Close (S.Mean (M).Value, 7.0 / 3.0, 1.0, Tol));
+         pragma Assert (Close (S.Variance (M).Value, 7.0 / 3.0, 1.0, Tol));
       end Invalid_Inputs;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, File_Name);
@@ -228,7 +258,7 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
          begin
             if Line'Length > 0 and then Line (Line'First) /= '#' then
                declare
-                  F : constant Fixture_Reader.Field_Vectors.Vector :=
+                  F    : constant Fixture_Reader.Field_Vectors.Vector :=
                     Fixture_Reader.Split (Line);
                   Kind : constant String := To_String (F (1));
                begin
@@ -248,9 +278,16 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
       Ada.Text_IO.Close (File);
       Invalid_Inputs;
       pragma Assert (Counts (1) > 0);
-      pragma Assert (not Wide or else (Counts (2) > 0 and Counts (3) > 0 and Counts (4) > 0));
-      Ada.Text_IO.Put_Line ("streaming rows" & Counts (1)'Image & Counts (2)'Image
-                            & Counts (3)'Image & Counts (4)'Image);
+      pragma
+        Assert
+          (not Wide
+             or else (Counts (2) > 0 and Counts (3) > 0 and Counts (4) > 0));
+      Ada.Text_IO.Put_Line
+        ("streaming rows"
+         & Counts (1)'Image
+         & Counts (2)'Image
+         & Counts (3)'Image
+         & Counts (4)'Image);
    end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);
