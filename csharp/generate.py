@@ -142,7 +142,7 @@ class Fn:
         if self.result != "void":
             lines += ["        return result;"]
         lines += ["    }", ""]
-        if spans:
+        if spans and not self.c_name.startswith(page_text.NEW):
             arr = re.sub(r"(?:ReadOnlySpan|Span)<(\w+)>", r"\1[]", self.signature())
             names = ", ".join(f"({self.cs_type(t)}){self.pname(n)}" if "*" in t else self.pname(n)
                               for t, n in self.args)
