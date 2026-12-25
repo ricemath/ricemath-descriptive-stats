@@ -354,7 +354,7 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 # A read-only default cache folder must not fail the gate: use a private one then.
-if [ -z "${GOLANGCI_LINT_CACHE:-}" ] && ! mkdir -p "$HOME/.cache/golangci-lint" 2>/dev/null; then
+if [ -z "${GOLANGCI_LINT_CACHE:-}" ] && ! mkdir -p "$HOME/.cache/golangci-lint/00" 2>/dev/null; then
   GOLANGCI_LINT_CACHE=$(mktemp -d); export GOLANGCI_LINT_CACHE
 fi
 (cd go && staticcheck ./...)
