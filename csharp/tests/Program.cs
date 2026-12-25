@@ -114,6 +114,12 @@ internal static class Program
             {
                 int at = Array.IndexOf(Replay.Names, name);
                 method = at >= 0 ? Replay.Methods[at] : null;
+                if (at < 0)
+                {
+                    // Count tests and adjustments are bound in Counts.g.cs, outside the replay table.
+                    string pascal = string.Concat(name.Replace("_f32", string.Empty).Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+                    method = methods.Contains(pascal) ? pascal : null;
+                }
             }
 
             Require(exceptions.Contains(name) || (method != null && methods.Contains(method)), "no method for " + name);
