@@ -624,6 +624,160 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **Example:** `R := Bandwidth_Silverman ([1.0, 2.0, 3.0, 4.0, 5.0]);` gives 1.213846.
 
+### Weighted_Quantile
+
+**In plain words:** Find the first value whose cumulative weight reaches `P` times the total weight. The function sorts both inputs together.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Quantile`: `function Weighted_Quantile (Data, Weights : in out Vector; P : Real) return Result`
+
+**Inputs:** `Data` and `Weights` of the same length; `P` from 0 to 1.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data or weights are empty, not finite, of different length or negative, the weights sum to 0, or `P` is outside 0 to 1. Both inputs stay unchanged then.
+
+### Weighted_Quantile_Sorted
+
+**In plain words:** Find the weighted quantile of data that is already sorted. Nothing is changed.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Quantile`: `function Weighted_Quantile_Sorted (Sorted, Weights : Vector; P : Real) return Result`
+
+**Inputs:** `Sorted` in ascending order, `Weights`, `P` from 0 to 1.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Same as `Weighted_Quantile`, or `Sorted` is not in ascending order.
+
+### Weighted_Median
+
+**In plain words:** Find the weighted median. It is `Weighted_Quantile` with `P` = 0.5, without averaging.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Quantile`: `function Weighted_Median (Data, Weights : in out Vector) return Result`
+
+**Inputs:** `Data` and `Weights` of the same length.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Same as `Weighted_Quantile`, without the `P` rule.
+
+### Histogram_Counts
+
+**In plain words:** Count the values in each bin between the edges. The last bin includes its upper edge.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Counts (Data, Edges : Vector; Counts : in out Count_Vector; Inside : out Natural; Fault : out Error)`
+
+**Inputs:** `Edges` increase strictly, at least 2 values. `Counts` (at least one item for each bin), `Inside` gives the number of values inside the bins.
+
+**Units:** Counts have no unit.
+
+**Result:** `Counts` and `Inside`; on failure `Fault` holds the error.
+
+**It fails when:** Data or edges are empty or not finite, edges do not increase, or `Counts` is too short.
+
+### Histogram_Density
+
+**In plain words:** Give the share of the inside values for each bin, divided by the bin width.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Density (Data, Edges : Vector; Counts : in out Count_Vector; Density : in out Vector; Fault : out Error)`
+
+**Inputs:** Same as `Histogram_Counts`, and `Density` with one item for each bin.
+
+**Units:** 1 per data unit.
+
+**Result:** `Density`; on failure `Fault` holds the error.
+
+**It fails when:** Same as `Histogram_Counts`, `Density` is too short, or no value is inside the edges (no value).
+
+### Histogram_Equal_Counts
+
+**In plain words:** Count the values in `Bins` bins of equal width from `Lo` to `Hi`.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Equal_Counts (Data : Vector; Lo, Hi : Real; Bins : Natural; Counts : in out Count_Vector; Inside : out Natural; Fault : out Error)`
+
+**Inputs:** `Lo` below `Hi`, both finite; `Bins` at least 1.
+
+**Units:** Counts have no unit.
+
+**Result:** `Counts` and `Inside`; on failure `Fault` holds the error.
+
+**It fails when:** Data is empty or not finite, `Lo` or `Hi` is not finite, `Hi` is not above `Lo`, `Bins` is 0, or `Counts` is too short.
+
+### Histogram_Equal_Density
+
+**In plain words:** Give the density for `Bins` bins of equal width.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Equal_Density (Data : Vector; Lo, Hi : Real; Bins : Natural; Counts : in out Count_Vector; Density : in out Vector; Fault : out Error)`
+
+**Inputs:** Same as `Histogram_Equal_Counts`, and `Density`.
+
+**Units:** 1 per data unit.
+
+**Result:** `Density`; on failure `Fault` holds the error.
+
+**It fails when:** Same as `Histogram_Equal_Counts`, `Density` is too short, or no value is inside (no value).
+
+### Histogram_Weighted
+
+**In plain words:** Add the weights of the values in each bin. `Total` is the weight inside the edges.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Weighted (Data, Weights, Edges : Vector; Sums : in out Vector; Total : out Real; Fault : out Error)`
+
+**Inputs:** `Weights` of the length of `Data`, not negative; `Edges`; `Sums` with one item for each bin.
+
+**Units:** Weight unit.
+
+**Result:** `Sums` and `Total`; on failure `Fault` holds the error.
+
+**It fails when:** Data, weights or edges are not valid, a weight is negative, or `Sums` is too short.
+
+### Histogram_Weighted_Density
+
+**In plain words:** Give the weighted share of each bin, divided by the bin width.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Weighted_Density (Data, Weights, Edges : Vector; Density : in out Vector; Fault : out Error)`
+
+**Inputs:** Same as `Histogram_Weighted`, and `Density`.
+
+**Units:** 1 per data unit.
+
+**Result:** `Density`; on failure `Fault` holds the error.
+
+**It fails when:** Same as `Histogram_Weighted`, or the weight inside the edges is not positive (no value).
+
+### Kde_Gaussian
+
+**In plain words:** Estimate the density at `X` with a Gaussian kernel.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Kde_Gaussian (Data : Vector; Bandwidth, X : Real) return Result`
+
+**Inputs:** `Bandwidth` finite and above 0; `X` finite.
+
+**Units:** 1 per data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data is empty or not finite, `Bandwidth` is not above 0, or `X` is not finite.
+
+### Kde_Gaussian_Cdf
+
+**In plain words:** Estimate the distribution function at `X` with a Gaussian kernel.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Kde_Gaussian_Cdf (Data : Vector; Bandwidth, X : Real) return Result`
+
+**Inputs:** Same as `Kde_Gaussian`.
+
+**Units:** No unit; the value is from 0 to 1.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Same as `Kde_Gaussian`.
+
 ### Kolmogorov_Sf
 
 **In plain words:** Find the tail probability of the Kolmogorov limit law.
@@ -770,7 +924,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ## Not in this language
 
-Not in this language: abs, erfc, exp, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, mann_whitney, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_median, weighted_quantile, weighted_quantile_sorted, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, histogram_counts, histogram_density, histogram_equal_counts, histogram_equal_density, histogram_weighted, histogram_weighted_density, kde_gaussian, kde_gaussian_cdf, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
+Not in this language: abs, erfc, exp, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, mann_whitney, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
 
 ## Example
 

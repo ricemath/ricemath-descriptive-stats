@@ -67,7 +67,16 @@ fn header_text() -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(HEADER)).unwrap()
 }
 
-const ADA_PREFIXES: [&str; 4] = ["anderson_darling", "kolmogorov", "ks_", "kuiper"];
+const ADA_PREFIXES: [&str; 8] = [
+    "anderson_darling",
+    "kolmogorov",
+    "ks_",
+    "kuiper",
+    "histogram_",
+    "kde_",
+    "weighted_quantile",
+    "weighted_median",
+];
 const COBOL_PREFIXES: [&str; 6] = [
     "linear_",
     "poly_fit",
