@@ -19,7 +19,7 @@ COUNT_FUNCTIONS = ("chi_square_gof", "chi_square_gof_uniform", "chi_square_indep
 SRC = ROOT / "csharp/src"
 TESTS = ROOT / "csharp/tests"
 SCALARS = {"int32_t": "int", "uint8_t": "byte", "float": "float", "double": "double", "size_t": "nuint"}
-NEW_STRUCTS = ("AdK", "KaplanMeier", "KaplanMeierMean", "Logrank", "CensoredKendall")
+NEW_STRUCTS = ("AdK", "KaplanMeier", "KaplanMeierMean", "Logrank", "CensoredKendall", "Ratio")
 STRUCTS = {**{f"RmStats{n}{s}": n + s for n in NEW_STRUCTS for s in ("", "F32")},
            "RmStatsTestResult": "TestResult", "RmStatsTestResultF32": "TestResultF32",
            "RmStatsInterval": "Interval", "RmStatsIntervalF32": "IntervalF32",
