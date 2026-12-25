@@ -70,4 +70,4 @@ exchange of samples, the shift of the data, the Gehan score `m n - 2 U` without 
 
 ## Languages
 
-The C library has the functions for data with limits now: each function has an `rm_stats_` export for `double` and an `_f32` twin (`capi/include/ricemath_descriptive_stats.h`). A flag array is `uint8_t` with values 0 or 1; another value is an invalid input named by its argument. Not yet in C#, Java, Python, Perl, MATLAB and Octave, R, Fortran, COBOL, the Excel XLL: later tasks.
+Have the functions for data with limits now: C (`rm_stats_` exports for `double` and an `_f32` twin; a flag array is `uint8_t` with values 0 or 1, another value is an invalid input named by its argument), C#, Java, Python (the ctypes module; the pyo3 module takes the same functions from it) and R (`rm_` functions, `single = TRUE` for the `float` twin). Not yet in Perl, MATLAB and Octave, Fortran, COBOL, the Excel XLL: later tasks.

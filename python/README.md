@@ -2262,7 +2262,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `kolmogorov_sf`
 
-- **In plain words:** Tail probability of the Kolmogorov limit law.
+- **In plain words:** Find the tail probability of the Kolmogorov limit law.
 
 - **Call:** `stats.kolmogorov_sf(x: float) -> float`
 - **Inputs:**
@@ -2294,7 +2294,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `kuiper_sf`
 
-- **In plain words:** Tail probability of the Kuiper limit law.
+- **In plain words:** Find the tail probability of the Kuiper limit law.
 
 - **Call:** `stats.kuiper_sf(x: float) -> float`
 - **Inputs:**
@@ -2326,7 +2326,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `kolmogorov_exact_sf`
 
-- **In plain words:** Exact tail probability of the Kolmogorov distance for n values.
+- **In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
 
 - **Call:** `stats.kolmogorov_exact_sf(n: int, d: float) -> float`
 - **Inputs:**
@@ -2359,7 +2359,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `anderson_darling_sf`
 
-- **In plain words:** Tail probability of the Anderson-Darling limit law.
+- **In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
 
 - **Call:** `stats.anderson_darling_sf(x: float, copies: int) -> float`
 - **Inputs:**
@@ -2392,7 +2392,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `anderson_darling_sf_at`
 
-- **In plain words:** Tail probability of the Anderson-Darling limit law with a chosen contour position.
+- **In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
 
 - **Call:** `stats.anderson_darling_sf_at(x: float, copies: int, c: float) -> float`
 - **Inputs:**
@@ -2426,7 +2426,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `kuiper_one_sample`
 
-- **In plain words:** Kuiper test of values of a fitted distribution function.
+- **In plain words:** Test one sample against a fixed model with the Kuiper test.
 
 - **Call:** `stats.kuiper_one_sample(cdf_values: Sequence[float]) -> TestResult`
 - **Inputs:**
@@ -2458,7 +2458,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `anderson_darling_one_sample`
 
-- **In plain words:** Anderson-Darling test of values of a fitted distribution function.
+- **In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
 
 - **Call:** `stats.anderson_darling_one_sample(cdf_values: Sequence[float]) -> TestResult`
 - **Inputs:**
@@ -2490,7 +2490,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `ks_one_sample`
 
-- **In plain words:** Kolmogorov-Smirnov test of values of a fitted distribution function.
+- **In plain words:** Find the scratch length that the exact one-sample Kolmogorov-Smirnov test needs for every statistic.
 
 - **Call:** `stats.ks_one_sample(cdf_values: Sequence[float], method: int) -> TestResult`
 - **Inputs:**
@@ -2523,7 +2523,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `ks_two_sample`
 
-- **In plain words:** Kolmogorov-Smirnov test of two samples.
+- **In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
 
 - **Call:** `stats.ks_two_sample(x: Sequence[float], y: Sequence[float], method: int) -> TestResult`
 - **Inputs:**
@@ -2557,7 +2557,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `kuiper_two_sample`
 
-- **In plain words:** Kuiper test of two samples.
+- **In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
 
 - **Call:** `stats.kuiper_two_sample(x: Sequence[float], y: Sequence[float]) -> TestResult`
 - **Inputs:**
@@ -2590,7 +2590,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `anderson_darling_k_sample`
 
-- **In plain words:** Anderson-Darling test of k samples that sit one after the other in one sequence.
+- **In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
 
 - **Call:** `stats.anderson_darling_k_sample(data: Sequence[float], sizes: Sequence[int]) -> AdKSample`
 - **Inputs:**
@@ -2623,7 +2623,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `kaplan_meier`
 
-- **In plain words:** Product-limit estimate of the distribution of data with limits.
+- **In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
 
 - **Call:** `stats.kaplan_meier(values: Sequence[float], detected: Sequence[int], censoring: int) -> KaplanMeier`
 - **Inputs:**
@@ -2657,7 +2657,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `kaplan_meier_at`
 
-- **In plain words:** Value of the product-limit estimate at a point.
+- **In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
 
 - **Call:** `stats.kaplan_meier_at(t: float, steps_values: Sequence[float], steps_cdf: Sequence[float], below_first: float) -> float`
 - **Inputs:**
@@ -2692,7 +2692,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `kaplan_meier_quantile`
 
-- **In plain words:** Quantile of the product-limit estimate.
+- **In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
 
 - **Call:** `stats.kaplan_meier_quantile(p: float, steps_values: Sequence[float], steps_cdf: Sequence[float], below_first: float) -> float`
 - **Inputs:**
@@ -2727,7 +2727,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `kaplan_meier_mean`
 
-- **In plain words:** Mean of the product-limit estimate and the variance of that mean.
+- **In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
 
 - **Call:** `stats.kaplan_meier_mean(values: Sequence[float], detected: Sequence[int], censoring: int) -> KaplanMeierMean`
 - **Inputs:**
@@ -2761,7 +2761,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `kaplan_meier_interval`
 
-- **In plain words:** Confidence interval of a product-limit value.
+- **In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
 
 - **Call:** `stats.kaplan_meier_interval(cdf: float, variance: float, censoring: int, level: float) -> Interval`
 - **Inputs:**
@@ -2796,7 +2796,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `logrank_test`
 
-- **In plain words:** Two-sample test with limits: log-rank or Gehan weight.
+- **In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
 
 - **Call:** `stats.logrank_test(x: Sequence[float], x_detected: Sequence[int], y: Sequence[float], y_detected: Sequence[int], censoring: int, weight: int, alternative: int) -> LogrankResult`
 - **Inputs:**
@@ -2844,7 +2844,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `generalized_kendall`
 
-- **In plain words:** Kendall test with limits in both variables.
+- **In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
 
 - **Call:** `stats.generalized_kendall(x: Sequence[float], x_detected: Sequence[int], x_censoring: int, y: Sequence[float], y_detected: Sequence[int], y_censoring: int, alternative: int) -> CensoredKendall`
 - **Inputs:**
