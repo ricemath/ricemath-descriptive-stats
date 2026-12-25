@@ -542,9 +542,9 @@ fn ad_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
         }
         let (copies, x, want) = (r[1].parse()?, num(&r[2])?, num(&r[3])?);
         let a = entry(table, "anderson_darling_sf", "f64");
-        a.near(stats::anderson_darling_sf(x, copies)?, want, 1.0, 1e-8, f64::EPSILON, &r[2]);
+        a.near(stats::ecdf_tests::anderson_darling_sf(x, copies)?, want, 1.0, 1e-8, f64::EPSILON, &r[2]);
         let a = entry(table, "anderson_darling_sf_at", "f64");
-        a.near(stats::anderson_darling_sf_at(x, copies, 0.5)?, want, 1.0, 1e-8, f64::EPSILON, &r[2]);
+        a.near(stats::ecdf_tests::anderson_darling_sf_at(x, copies, 0.5)?, want, 1.0, 1e-8, f64::EPSILON, &r[2]);
     }
     Ok(())
 }
@@ -730,10 +730,10 @@ fn generate(root: &Path) -> Fallible<String> {
     replay::<f64>(root, "values.tsv", &samples, &mut report, "f64")?;
     replay::<f32>(root, "values_f32.tsv", &samples, &mut report, "f32")?;
     assert_eq!(report.len(), 50, "25 functions and two types");
-    let old = report.len();
-    report.extend(extra(root)?);
+    let added = extra(root)?;
+    let total = report.len() + added.len();
     let mut json = String::from("{\n");
-    for (i, (key, r)) in report.iter().enumerate() {
+    for (i, (key, r)) in report.iter().chain(added.iter()).enumerate() {
         // Scientific notation with two fractional digits gives three significant digits.
         write!(
             json,
@@ -743,7 +743,7 @@ fn generate(root: &Path) -> Fallible<String> {
             r.max_error,
             r.route_x_rows,
             r.value_rows,
-            if i + 1 == report.len() {
+            if i + 1 == total {
                 "\n"
             } else if i % 2 == 1 {
                 ",\n"
