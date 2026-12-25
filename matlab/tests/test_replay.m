@@ -21,11 +21,13 @@ function test_replay()
     differences = 0;
     errors = 0;
     rows = 0;
+    listed_rows = 0;
     for k = 1:numel(lines) - 1
         row = strsplit(lines{k}, '\t');
         assert(numel(row) == 8 && strcmp(row{1}, 'R'), 'invalid R line %d', k);
         n = str2double(row{3}) + 1;
         if n > numel(names)
+            listed_rows = listed_rows + 1;
             continue  % later functions are replayed by test_new_functions and the other tests
         end
         ty = 1 + strcmp(row{2}, 'f32');
@@ -47,7 +49,7 @@ function test_replay()
         end
     end
     fprintf('MATLAB replay: %d rows, %d errors, %d differences\n', rows, errors, differences);
-    assert(strcmp(lines{end}, sprintf('END %d', rows)), 'END count differs');
+    assert(strcmp(lines{end}, sprintf('END %d', rows + listed_rows)), 'END count differs');
     bound = ricemath_descriptive_stats_mex('functions');
     % These bound functions are replayed from tests/data by the other languages; here they are
     % only listed, so that a change of the gateway catalog is noticed.

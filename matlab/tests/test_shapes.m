@@ -31,7 +31,7 @@ end
 %!   end
 %!   n = str2double(row{3}) + 1;
 %!   ty = 1 + strcmp(row{2}, 'f32');
-%!   if ismember(n, 7:9) || seen(ty, n)
+%!   if n > 36 || ismember(n, 7:9) || seen(ty, n)
 %!     continue
 %!   end
 %!   args = unpack(row{5});
