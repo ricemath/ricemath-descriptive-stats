@@ -1,5 +1,5 @@
 ! Replays tests/data/streaming.tsv through the derived types of ricemath_stats_streaming and checks
-! invalid input. Pass the data folder as the first argument (default tests/data).
+! invalid input. The data folder is RICEMATH_DATA (default tests/data).
 program test_streaming
   use, intrinsic :: iso_c_binding
   use, intrinsic :: ieee_arithmetic
@@ -12,7 +12,8 @@ program test_streaming
   character(len=512) :: dir
 
   dir = 'tests/data'
-  if (command_argument_count() > 0) call get_command_argument(1, dir)
+  call get_environment_variable('RICEMATH_DATA', dir)
+  if (len_trim(dir) == 0) dir = 'tests/data'
   call replay(trim(dir)//'/streaming.tsv')
   call invalid_input()
   print '(a,i0,a,i0,a)', 'streaming: replayed ', replayed, ' rows, ', failures, ' failures'

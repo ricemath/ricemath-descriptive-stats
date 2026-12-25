@@ -57,7 +57,7 @@ def main() -> None:
                               f"      real({wp}), intent(out) :: out\n      {d}\n    end function")
             # wrappers
             tb = [("init", None), ("push", None), ("push_array", None)] + ([("merge", None)] if merge else []) + [("count", None)] + [(g, b) for g, b in getters]
-            pre = f"{name}{sfx}"
+            pre = f"rm_{name}{sfx}"
             for pn, bias in tb:
                 p = f"{pre}_{pn}"
                 if pn == "init":

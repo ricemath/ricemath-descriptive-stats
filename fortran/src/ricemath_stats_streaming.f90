@@ -7,82 +7,82 @@ module ricemath_stats_streaming
   private
   public :: rm_moments, rm_moments_f32, rm_weighted, rm_weighted_f32, &
     rm_covariance, rm_covariance_f32, rm_exponential, rm_exponential_f32, &
-    moments_init, &
-    moments_push, &
-    moments_push_array, &
-    moments_merge, &
-    moments_count, &
-    moments_mean, &
-    moments_variance, &
-    moments_variance_population, &
-    moments_standard_deviation, &
-    moments_standard_error, &
-    moments_min, &
-    moments_max, &
-    moments_skewness, &
-    moments_kurtosis, &
-    moments_f32_init, &
-    moments_f32_push, &
-    moments_f32_push_array, &
-    moments_f32_merge, &
-    moments_f32_count, &
-    moments_f32_mean, &
-    moments_f32_variance, &
-    moments_f32_variance_population, &
-    moments_f32_standard_deviation, &
-    moments_f32_standard_error, &
-    moments_f32_min, &
-    moments_f32_max, &
-    moments_f32_skewness, &
-    moments_f32_kurtosis, &
-    weighted_init, &
-    weighted_push, &
-    weighted_push_array, &
-    weighted_merge, &
-    weighted_count, &
-    weighted_sum_of_weights, &
-    weighted_mean, &
-    weighted_variance, &
-    weighted_f32_init, &
-    weighted_f32_push, &
-    weighted_f32_push_array, &
-    weighted_f32_merge, &
-    weighted_f32_count, &
-    weighted_f32_sum_of_weights, &
-    weighted_f32_mean, &
-    weighted_f32_variance, &
-    covariance_init, &
-    covariance_push, &
-    covariance_push_array, &
-    covariance_merge, &
-    covariance_count, &
-    covariance_covariance, &
-    covariance_correlation, &
-    covariance_slope, &
-    covariance_intercept, &
-    covariance_f32_init, &
-    covariance_f32_push, &
-    covariance_f32_push_array, &
-    covariance_f32_merge, &
-    covariance_f32_count, &
-    covariance_f32_covariance, &
-    covariance_f32_correlation, &
-    covariance_f32_slope, &
-    covariance_f32_intercept, &
-    exponential_init, &
-    exponential_push, &
-    exponential_push_array, &
-    exponential_count, &
-    exponential_mean, &
-    exponential_variance, &
-    exponential_standard_deviation, &
-    exponential_f32_init, &
-    exponential_f32_push, &
-    exponential_f32_push_array, &
-    exponential_f32_count, &
-    exponential_f32_mean, &
-    exponential_f32_variance, &
-    exponential_f32_standard_deviation
+    rm_moments_init, &
+    rm_moments_push, &
+    rm_moments_push_array, &
+    rm_moments_merge, &
+    rm_moments_count, &
+    rm_moments_mean, &
+    rm_moments_variance, &
+    rm_moments_variance_population, &
+    rm_moments_standard_deviation, &
+    rm_moments_standard_error, &
+    rm_moments_min, &
+    rm_moments_max, &
+    rm_moments_skewness, &
+    rm_moments_kurtosis, &
+    rm_moments_f32_init, &
+    rm_moments_f32_push, &
+    rm_moments_f32_push_array, &
+    rm_moments_f32_merge, &
+    rm_moments_f32_count, &
+    rm_moments_f32_mean, &
+    rm_moments_f32_variance, &
+    rm_moments_f32_variance_population, &
+    rm_moments_f32_standard_deviation, &
+    rm_moments_f32_standard_error, &
+    rm_moments_f32_min, &
+    rm_moments_f32_max, &
+    rm_moments_f32_skewness, &
+    rm_moments_f32_kurtosis, &
+    rm_weighted_init, &
+    rm_weighted_push, &
+    rm_weighted_push_array, &
+    rm_weighted_merge, &
+    rm_weighted_count, &
+    rm_weighted_sum_of_weights, &
+    rm_weighted_mean, &
+    rm_weighted_variance, &
+    rm_weighted_f32_init, &
+    rm_weighted_f32_push, &
+    rm_weighted_f32_push_array, &
+    rm_weighted_f32_merge, &
+    rm_weighted_f32_count, &
+    rm_weighted_f32_sum_of_weights, &
+    rm_weighted_f32_mean, &
+    rm_weighted_f32_variance, &
+    rm_covariance_init, &
+    rm_covariance_push, &
+    rm_covariance_push_array, &
+    rm_covariance_merge, &
+    rm_covariance_count, &
+    rm_covariance_covariance, &
+    rm_covariance_correlation, &
+    rm_covariance_slope, &
+    rm_covariance_intercept, &
+    rm_covariance_f32_init, &
+    rm_covariance_f32_push, &
+    rm_covariance_f32_push_array, &
+    rm_covariance_f32_merge, &
+    rm_covariance_f32_count, &
+    rm_covariance_f32_covariance, &
+    rm_covariance_f32_correlation, &
+    rm_covariance_f32_slope, &
+    rm_covariance_f32_intercept, &
+    rm_exponential_init, &
+    rm_exponential_push, &
+    rm_exponential_push_array, &
+    rm_exponential_count, &
+    rm_exponential_mean, &
+    rm_exponential_variance, &
+    rm_exponential_standard_deviation, &
+    rm_exponential_f32_init, &
+    rm_exponential_f32_push, &
+    rm_exponential_f32_push_array, &
+    rm_exponential_f32_count, &
+    rm_exponential_f32_mean, &
+    rm_exponential_f32_variance, &
+    rm_exponential_f32_standard_deviation
 
   type, bind(c) :: rm_moments
     integer(c_int64_t) :: words(8) = 0
@@ -670,16 +670,16 @@ module ricemath_stats_streaming
 
 contains
 
-  subroutine moments_init(state, stat)
+  subroutine rm_moments_init(state, stat)
     type(rm_moments), intent(inout) :: state
     integer(c_int32_t), intent(out), optional :: stat
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_moments_init(state, detail)
     if (present(stat)) stat = rc
-  end subroutine moments_init
+  end subroutine rm_moments_init
 
-  subroutine moments_push(state, x, stat)
+  subroutine rm_moments_push(state, x, stat)
     type(rm_moments), intent(inout) :: state
     real(c_double), intent(in) :: x
     integer(c_int32_t), intent(out), optional :: stat
@@ -687,9 +687,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_moments_push(state, x, detail)
     if (present(stat)) stat = rc
-  end subroutine moments_push
+  end subroutine rm_moments_push
 
-  subroutine moments_push_array(state, xs, stat)
+  subroutine rm_moments_push_array(state, xs, stat)
     type(rm_moments), intent(inout) :: state
     real(c_double), intent(in) :: xs(:)
     integer(c_int32_t), intent(out), optional :: stat
@@ -697,9 +697,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_moments_push_array(state, xs, int(size(xs), c_size_t), detail)
     if (present(stat)) stat = rc
-  end subroutine moments_push_array
+  end subroutine rm_moments_push_array
 
-  subroutine moments_merge(state, other, stat)
+  subroutine rm_moments_merge(state, other, stat)
     type(rm_moments), intent(inout) :: state
     type(rm_moments), intent(in) :: other
     integer(c_int32_t), intent(out), optional :: stat
@@ -707,17 +707,17 @@ contains
     integer(c_int32_t) :: rc
     rc = c_moments_merge(state, other, detail)
     if (present(stat)) stat = rc
-  end subroutine moments_merge
+  end subroutine rm_moments_merge
 
-  function moments_count(state) result(res)
+  function rm_moments_count(state) result(res)
     type(rm_moments), intent(in) :: state
     integer(c_int64_t) :: res
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_moments_count(state, res, detail)
-  end function moments_count
+  end function rm_moments_count
 
-  function moments_mean(state, stat) result(res)
+  function rm_moments_mean(state, stat) result(res)
     type(rm_moments), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -726,9 +726,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_mean(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_mean
+  end function rm_moments_mean
 
-  function moments_variance(state, stat) result(res)
+  function rm_moments_variance(state, stat) result(res)
     type(rm_moments), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -737,9 +737,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_variance(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_variance
+  end function rm_moments_variance
 
-  function moments_variance_population(state, stat) result(res)
+  function rm_moments_variance_population(state, stat) result(res)
     type(rm_moments), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -748,9 +748,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_variance_population(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_variance_population
+  end function rm_moments_variance_population
 
-  function moments_standard_deviation(state, stat) result(res)
+  function rm_moments_standard_deviation(state, stat) result(res)
     type(rm_moments), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -759,9 +759,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_standard_deviation(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_standard_deviation
+  end function rm_moments_standard_deviation
 
-  function moments_standard_error(state, stat) result(res)
+  function rm_moments_standard_error(state, stat) result(res)
     type(rm_moments), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -770,9 +770,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_standard_error(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_standard_error
+  end function rm_moments_standard_error
 
-  function moments_min(state, stat) result(res)
+  function rm_moments_min(state, stat) result(res)
     type(rm_moments), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -781,9 +781,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_min(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_min
+  end function rm_moments_min
 
-  function moments_max(state, stat) result(res)
+  function rm_moments_max(state, stat) result(res)
     type(rm_moments), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -792,9 +792,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_max(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_max
+  end function rm_moments_max
 
-  function moments_skewness(state, bias, stat) result(res)
+  function rm_moments_skewness(state, bias, stat) result(res)
     type(rm_moments), intent(in) :: state
     integer(c_int32_t), intent(in) :: bias
     integer(c_int32_t), intent(out), optional :: stat
@@ -804,9 +804,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_skewness(state, bias, res, detail)
     if (present(stat)) stat = rc
-  end function moments_skewness
+  end function rm_moments_skewness
 
-  function moments_kurtosis(state, bias, stat) result(res)
+  function rm_moments_kurtosis(state, bias, stat) result(res)
     type(rm_moments), intent(in) :: state
     integer(c_int32_t), intent(in) :: bias
     integer(c_int32_t), intent(out), optional :: stat
@@ -816,18 +816,18 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_kurtosis(state, bias, res, detail)
     if (present(stat)) stat = rc
-  end function moments_kurtosis
+  end function rm_moments_kurtosis
 
-  subroutine moments_f32_init(state, stat)
+  subroutine rm_moments_f32_init(state, stat)
     type(rm_moments_f32), intent(inout) :: state
     integer(c_int32_t), intent(out), optional :: stat
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_moments_init_f32(state, detail)
     if (present(stat)) stat = rc
-  end subroutine moments_f32_init
+  end subroutine rm_moments_f32_init
 
-  subroutine moments_f32_push(state, x, stat)
+  subroutine rm_moments_f32_push(state, x, stat)
     type(rm_moments_f32), intent(inout) :: state
     real(c_float), intent(in) :: x
     integer(c_int32_t), intent(out), optional :: stat
@@ -835,9 +835,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_moments_push_f32(state, x, detail)
     if (present(stat)) stat = rc
-  end subroutine moments_f32_push
+  end subroutine rm_moments_f32_push
 
-  subroutine moments_f32_push_array(state, xs, stat)
+  subroutine rm_moments_f32_push_array(state, xs, stat)
     type(rm_moments_f32), intent(inout) :: state
     real(c_float), intent(in) :: xs(:)
     integer(c_int32_t), intent(out), optional :: stat
@@ -845,9 +845,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_moments_push_array_f32(state, xs, int(size(xs), c_size_t), detail)
     if (present(stat)) stat = rc
-  end subroutine moments_f32_push_array
+  end subroutine rm_moments_f32_push_array
 
-  subroutine moments_f32_merge(state, other, stat)
+  subroutine rm_moments_f32_merge(state, other, stat)
     type(rm_moments_f32), intent(inout) :: state
     type(rm_moments_f32), intent(in) :: other
     integer(c_int32_t), intent(out), optional :: stat
@@ -855,17 +855,17 @@ contains
     integer(c_int32_t) :: rc
     rc = c_moments_merge_f32(state, other, detail)
     if (present(stat)) stat = rc
-  end subroutine moments_f32_merge
+  end subroutine rm_moments_f32_merge
 
-  function moments_f32_count(state) result(res)
+  function rm_moments_f32_count(state) result(res)
     type(rm_moments_f32), intent(in) :: state
     integer(c_int64_t) :: res
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_moments_count_f32(state, res, detail)
-  end function moments_f32_count
+  end function rm_moments_f32_count
 
-  function moments_f32_mean(state, stat) result(res)
+  function rm_moments_f32_mean(state, stat) result(res)
     type(rm_moments_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -874,9 +874,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_mean_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_f32_mean
+  end function rm_moments_f32_mean
 
-  function moments_f32_variance(state, stat) result(res)
+  function rm_moments_f32_variance(state, stat) result(res)
     type(rm_moments_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -885,9 +885,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_variance_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_f32_variance
+  end function rm_moments_f32_variance
 
-  function moments_f32_variance_population(state, stat) result(res)
+  function rm_moments_f32_variance_population(state, stat) result(res)
     type(rm_moments_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -896,9 +896,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_variance_population_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_f32_variance_population
+  end function rm_moments_f32_variance_population
 
-  function moments_f32_standard_deviation(state, stat) result(res)
+  function rm_moments_f32_standard_deviation(state, stat) result(res)
     type(rm_moments_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -907,9 +907,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_standard_deviation_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_f32_standard_deviation
+  end function rm_moments_f32_standard_deviation
 
-  function moments_f32_standard_error(state, stat) result(res)
+  function rm_moments_f32_standard_error(state, stat) result(res)
     type(rm_moments_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -918,9 +918,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_standard_error_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_f32_standard_error
+  end function rm_moments_f32_standard_error
 
-  function moments_f32_min(state, stat) result(res)
+  function rm_moments_f32_min(state, stat) result(res)
     type(rm_moments_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -929,9 +929,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_min_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_f32_min
+  end function rm_moments_f32_min
 
-  function moments_f32_max(state, stat) result(res)
+  function rm_moments_f32_max(state, stat) result(res)
     type(rm_moments_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -940,9 +940,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_max_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function moments_f32_max
+  end function rm_moments_f32_max
 
-  function moments_f32_skewness(state, bias, stat) result(res)
+  function rm_moments_f32_skewness(state, bias, stat) result(res)
     type(rm_moments_f32), intent(in) :: state
     integer(c_int32_t), intent(in) :: bias
     integer(c_int32_t), intent(out), optional :: stat
@@ -952,9 +952,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_skewness_f32(state, bias, res, detail)
     if (present(stat)) stat = rc
-  end function moments_f32_skewness
+  end function rm_moments_f32_skewness
 
-  function moments_f32_kurtosis(state, bias, stat) result(res)
+  function rm_moments_f32_kurtosis(state, bias, stat) result(res)
     type(rm_moments_f32), intent(in) :: state
     integer(c_int32_t), intent(in) :: bias
     integer(c_int32_t), intent(out), optional :: stat
@@ -964,18 +964,18 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_moments_kurtosis_f32(state, bias, res, detail)
     if (present(stat)) stat = rc
-  end function moments_f32_kurtosis
+  end function rm_moments_f32_kurtosis
 
-  subroutine weighted_init(state, stat)
+  subroutine rm_weighted_init(state, stat)
     type(rm_weighted), intent(inout) :: state
     integer(c_int32_t), intent(out), optional :: stat
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_weighted_init(state, detail)
     if (present(stat)) stat = rc
-  end subroutine weighted_init
+  end subroutine rm_weighted_init
 
-  subroutine weighted_push(state, x, w, stat)
+  subroutine rm_weighted_push(state, x, w, stat)
     type(rm_weighted), intent(inout) :: state
     real(c_double), intent(in) :: x, w
     integer(c_int32_t), intent(out), optional :: stat
@@ -983,9 +983,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_weighted_push(state, x, w, detail)
     if (present(stat)) stat = rc
-  end subroutine weighted_push
+  end subroutine rm_weighted_push
 
-  subroutine weighted_push_array(state, xs, ws, stat)
+  subroutine rm_weighted_push_array(state, xs, ws, stat)
     type(rm_weighted), intent(inout) :: state
     real(c_double), intent(in) :: xs(:)
     real(c_double), intent(in) :: ws(:)
@@ -994,9 +994,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_weighted_push_array(state, xs, int(size(xs), c_size_t), ws, int(size(ws), c_size_t), detail)
     if (present(stat)) stat = rc
-  end subroutine weighted_push_array
+  end subroutine rm_weighted_push_array
 
-  subroutine weighted_merge(state, other, stat)
+  subroutine rm_weighted_merge(state, other, stat)
     type(rm_weighted), intent(inout) :: state
     type(rm_weighted), intent(in) :: other
     integer(c_int32_t), intent(out), optional :: stat
@@ -1004,17 +1004,17 @@ contains
     integer(c_int32_t) :: rc
     rc = c_weighted_merge(state, other, detail)
     if (present(stat)) stat = rc
-  end subroutine weighted_merge
+  end subroutine rm_weighted_merge
 
-  function weighted_count(state) result(res)
+  function rm_weighted_count(state) result(res)
     type(rm_weighted), intent(in) :: state
     integer(c_int64_t) :: res
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_weighted_count(state, res, detail)
-  end function weighted_count
+  end function rm_weighted_count
 
-  function weighted_sum_of_weights(state, stat) result(res)
+  function rm_weighted_sum_of_weights(state, stat) result(res)
     type(rm_weighted), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -1023,9 +1023,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_weighted_sum_of_weights(state, res, detail)
     if (present(stat)) stat = rc
-  end function weighted_sum_of_weights
+  end function rm_weighted_sum_of_weights
 
-  function weighted_mean(state, stat) result(res)
+  function rm_weighted_mean(state, stat) result(res)
     type(rm_weighted), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -1034,9 +1034,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_weighted_mean(state, res, detail)
     if (present(stat)) stat = rc
-  end function weighted_mean
+  end function rm_weighted_mean
 
-  function weighted_variance(state, stat) result(res)
+  function rm_weighted_variance(state, stat) result(res)
     type(rm_weighted), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -1045,18 +1045,18 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_weighted_variance(state, res, detail)
     if (present(stat)) stat = rc
-  end function weighted_variance
+  end function rm_weighted_variance
 
-  subroutine weighted_f32_init(state, stat)
+  subroutine rm_weighted_f32_init(state, stat)
     type(rm_weighted_f32), intent(inout) :: state
     integer(c_int32_t), intent(out), optional :: stat
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_weighted_init_f32(state, detail)
     if (present(stat)) stat = rc
-  end subroutine weighted_f32_init
+  end subroutine rm_weighted_f32_init
 
-  subroutine weighted_f32_push(state, x, w, stat)
+  subroutine rm_weighted_f32_push(state, x, w, stat)
     type(rm_weighted_f32), intent(inout) :: state
     real(c_float), intent(in) :: x, w
     integer(c_int32_t), intent(out), optional :: stat
@@ -1064,9 +1064,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_weighted_push_f32(state, x, w, detail)
     if (present(stat)) stat = rc
-  end subroutine weighted_f32_push
+  end subroutine rm_weighted_f32_push
 
-  subroutine weighted_f32_push_array(state, xs, ws, stat)
+  subroutine rm_weighted_f32_push_array(state, xs, ws, stat)
     type(rm_weighted_f32), intent(inout) :: state
     real(c_float), intent(in) :: xs(:)
     real(c_float), intent(in) :: ws(:)
@@ -1075,9 +1075,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_weighted_push_array_f32(state, xs, int(size(xs), c_size_t), ws, int(size(ws), c_size_t), detail)
     if (present(stat)) stat = rc
-  end subroutine weighted_f32_push_array
+  end subroutine rm_weighted_f32_push_array
 
-  subroutine weighted_f32_merge(state, other, stat)
+  subroutine rm_weighted_f32_merge(state, other, stat)
     type(rm_weighted_f32), intent(inout) :: state
     type(rm_weighted_f32), intent(in) :: other
     integer(c_int32_t), intent(out), optional :: stat
@@ -1085,17 +1085,17 @@ contains
     integer(c_int32_t) :: rc
     rc = c_weighted_merge_f32(state, other, detail)
     if (present(stat)) stat = rc
-  end subroutine weighted_f32_merge
+  end subroutine rm_weighted_f32_merge
 
-  function weighted_f32_count(state) result(res)
+  function rm_weighted_f32_count(state) result(res)
     type(rm_weighted_f32), intent(in) :: state
     integer(c_int64_t) :: res
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_weighted_count_f32(state, res, detail)
-  end function weighted_f32_count
+  end function rm_weighted_f32_count
 
-  function weighted_f32_sum_of_weights(state, stat) result(res)
+  function rm_weighted_f32_sum_of_weights(state, stat) result(res)
     type(rm_weighted_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -1104,9 +1104,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_weighted_sum_of_weights_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function weighted_f32_sum_of_weights
+  end function rm_weighted_f32_sum_of_weights
 
-  function weighted_f32_mean(state, stat) result(res)
+  function rm_weighted_f32_mean(state, stat) result(res)
     type(rm_weighted_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -1115,9 +1115,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_weighted_mean_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function weighted_f32_mean
+  end function rm_weighted_f32_mean
 
-  function weighted_f32_variance(state, stat) result(res)
+  function rm_weighted_f32_variance(state, stat) result(res)
     type(rm_weighted_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -1126,18 +1126,18 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_weighted_variance_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function weighted_f32_variance
+  end function rm_weighted_f32_variance
 
-  subroutine covariance_init(state, stat)
+  subroutine rm_covariance_init(state, stat)
     type(rm_covariance), intent(inout) :: state
     integer(c_int32_t), intent(out), optional :: stat
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_covariance_init(state, detail)
     if (present(stat)) stat = rc
-  end subroutine covariance_init
+  end subroutine rm_covariance_init
 
-  subroutine covariance_push(state, x, y, stat)
+  subroutine rm_covariance_push(state, x, y, stat)
     type(rm_covariance), intent(inout) :: state
     real(c_double), intent(in) :: x, y
     integer(c_int32_t), intent(out), optional :: stat
@@ -1145,9 +1145,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_covariance_push(state, x, y, detail)
     if (present(stat)) stat = rc
-  end subroutine covariance_push
+  end subroutine rm_covariance_push
 
-  subroutine covariance_push_array(state, xs, ys, stat)
+  subroutine rm_covariance_push_array(state, xs, ys, stat)
     type(rm_covariance), intent(inout) :: state
     real(c_double), intent(in) :: xs(:)
     real(c_double), intent(in) :: ys(:)
@@ -1156,9 +1156,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_covariance_push_array(state, xs, int(size(xs), c_size_t), ys, int(size(ys), c_size_t), detail)
     if (present(stat)) stat = rc
-  end subroutine covariance_push_array
+  end subroutine rm_covariance_push_array
 
-  subroutine covariance_merge(state, other, stat)
+  subroutine rm_covariance_merge(state, other, stat)
     type(rm_covariance), intent(inout) :: state
     type(rm_covariance), intent(in) :: other
     integer(c_int32_t), intent(out), optional :: stat
@@ -1166,17 +1166,17 @@ contains
     integer(c_int32_t) :: rc
     rc = c_covariance_merge(state, other, detail)
     if (present(stat)) stat = rc
-  end subroutine covariance_merge
+  end subroutine rm_covariance_merge
 
-  function covariance_count(state) result(res)
+  function rm_covariance_count(state) result(res)
     type(rm_covariance), intent(in) :: state
     integer(c_int64_t) :: res
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_covariance_count(state, res, detail)
-  end function covariance_count
+  end function rm_covariance_count
 
-  function covariance_covariance(state, stat) result(res)
+  function rm_covariance_covariance(state, stat) result(res)
     type(rm_covariance), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -1185,9 +1185,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_covariance_covariance(state, res, detail)
     if (present(stat)) stat = rc
-  end function covariance_covariance
+  end function rm_covariance_covariance
 
-  function covariance_correlation(state, stat) result(res)
+  function rm_covariance_correlation(state, stat) result(res)
     type(rm_covariance), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -1196,9 +1196,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_covariance_correlation(state, res, detail)
     if (present(stat)) stat = rc
-  end function covariance_correlation
+  end function rm_covariance_correlation
 
-  function covariance_slope(state, stat) result(res)
+  function rm_covariance_slope(state, stat) result(res)
     type(rm_covariance), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -1207,9 +1207,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_covariance_slope(state, res, detail)
     if (present(stat)) stat = rc
-  end function covariance_slope
+  end function rm_covariance_slope
 
-  function covariance_intercept(state, stat) result(res)
+  function rm_covariance_intercept(state, stat) result(res)
     type(rm_covariance), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -1218,18 +1218,18 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_covariance_intercept(state, res, detail)
     if (present(stat)) stat = rc
-  end function covariance_intercept
+  end function rm_covariance_intercept
 
-  subroutine covariance_f32_init(state, stat)
+  subroutine rm_covariance_f32_init(state, stat)
     type(rm_covariance_f32), intent(inout) :: state
     integer(c_int32_t), intent(out), optional :: stat
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_covariance_init_f32(state, detail)
     if (present(stat)) stat = rc
-  end subroutine covariance_f32_init
+  end subroutine rm_covariance_f32_init
 
-  subroutine covariance_f32_push(state, x, y, stat)
+  subroutine rm_covariance_f32_push(state, x, y, stat)
     type(rm_covariance_f32), intent(inout) :: state
     real(c_float), intent(in) :: x, y
     integer(c_int32_t), intent(out), optional :: stat
@@ -1237,9 +1237,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_covariance_push_f32(state, x, y, detail)
     if (present(stat)) stat = rc
-  end subroutine covariance_f32_push
+  end subroutine rm_covariance_f32_push
 
-  subroutine covariance_f32_push_array(state, xs, ys, stat)
+  subroutine rm_covariance_f32_push_array(state, xs, ys, stat)
     type(rm_covariance_f32), intent(inout) :: state
     real(c_float), intent(in) :: xs(:)
     real(c_float), intent(in) :: ys(:)
@@ -1248,9 +1248,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_covariance_push_array_f32(state, xs, int(size(xs), c_size_t), ys, int(size(ys), c_size_t), detail)
     if (present(stat)) stat = rc
-  end subroutine covariance_f32_push_array
+  end subroutine rm_covariance_f32_push_array
 
-  subroutine covariance_f32_merge(state, other, stat)
+  subroutine rm_covariance_f32_merge(state, other, stat)
     type(rm_covariance_f32), intent(inout) :: state
     type(rm_covariance_f32), intent(in) :: other
     integer(c_int32_t), intent(out), optional :: stat
@@ -1258,17 +1258,17 @@ contains
     integer(c_int32_t) :: rc
     rc = c_covariance_merge_f32(state, other, detail)
     if (present(stat)) stat = rc
-  end subroutine covariance_f32_merge
+  end subroutine rm_covariance_f32_merge
 
-  function covariance_f32_count(state) result(res)
+  function rm_covariance_f32_count(state) result(res)
     type(rm_covariance_f32), intent(in) :: state
     integer(c_int64_t) :: res
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_covariance_count_f32(state, res, detail)
-  end function covariance_f32_count
+  end function rm_covariance_f32_count
 
-  function covariance_f32_covariance(state, stat) result(res)
+  function rm_covariance_f32_covariance(state, stat) result(res)
     type(rm_covariance_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -1277,9 +1277,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_covariance_covariance_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function covariance_f32_covariance
+  end function rm_covariance_f32_covariance
 
-  function covariance_f32_correlation(state, stat) result(res)
+  function rm_covariance_f32_correlation(state, stat) result(res)
     type(rm_covariance_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -1288,9 +1288,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_covariance_correlation_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function covariance_f32_correlation
+  end function rm_covariance_f32_correlation
 
-  function covariance_f32_slope(state, stat) result(res)
+  function rm_covariance_f32_slope(state, stat) result(res)
     type(rm_covariance_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -1299,9 +1299,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_covariance_slope_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function covariance_f32_slope
+  end function rm_covariance_f32_slope
 
-  function covariance_f32_intercept(state, stat) result(res)
+  function rm_covariance_f32_intercept(state, stat) result(res)
     type(rm_covariance_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -1310,9 +1310,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_covariance_intercept_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function covariance_f32_intercept
+  end function rm_covariance_f32_intercept
 
-  subroutine exponential_init(state, alpha, stat)
+  subroutine rm_exponential_init(state, alpha, stat)
     type(rm_exponential), intent(inout) :: state
     real(c_double), intent(in) :: alpha
     integer(c_int32_t), intent(out), optional :: stat
@@ -1320,9 +1320,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_exponential_init(state, alpha, detail)
     if (present(stat)) stat = rc
-  end subroutine exponential_init
+  end subroutine rm_exponential_init
 
-  subroutine exponential_push(state, x, stat)
+  subroutine rm_exponential_push(state, x, stat)
     type(rm_exponential), intent(inout) :: state
     real(c_double), intent(in) :: x
     integer(c_int32_t), intent(out), optional :: stat
@@ -1330,9 +1330,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_exponential_push(state, x, detail)
     if (present(stat)) stat = rc
-  end subroutine exponential_push
+  end subroutine rm_exponential_push
 
-  subroutine exponential_push_array(state, xs, stat)
+  subroutine rm_exponential_push_array(state, xs, stat)
     type(rm_exponential), intent(inout) :: state
     real(c_double), intent(in) :: xs(:)
     integer(c_int32_t), intent(out), optional :: stat
@@ -1340,17 +1340,17 @@ contains
     integer(c_int32_t) :: rc
     rc = c_exponential_push_array(state, xs, int(size(xs), c_size_t), detail)
     if (present(stat)) stat = rc
-  end subroutine exponential_push_array
+  end subroutine rm_exponential_push_array
 
-  function exponential_count(state) result(res)
+  function rm_exponential_count(state) result(res)
     type(rm_exponential), intent(in) :: state
     integer(c_int64_t) :: res
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_exponential_count(state, res, detail)
-  end function exponential_count
+  end function rm_exponential_count
 
-  function exponential_mean(state, stat) result(res)
+  function rm_exponential_mean(state, stat) result(res)
     type(rm_exponential), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -1359,9 +1359,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_exponential_mean(state, res, detail)
     if (present(stat)) stat = rc
-  end function exponential_mean
+  end function rm_exponential_mean
 
-  function exponential_variance(state, stat) result(res)
+  function rm_exponential_variance(state, stat) result(res)
     type(rm_exponential), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -1370,9 +1370,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_exponential_variance(state, res, detail)
     if (present(stat)) stat = rc
-  end function exponential_variance
+  end function rm_exponential_variance
 
-  function exponential_standard_deviation(state, stat) result(res)
+  function rm_exponential_standard_deviation(state, stat) result(res)
     type(rm_exponential), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
@@ -1381,9 +1381,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_exponential_standard_deviation(state, res, detail)
     if (present(stat)) stat = rc
-  end function exponential_standard_deviation
+  end function rm_exponential_standard_deviation
 
-  subroutine exponential_f32_init(state, alpha, stat)
+  subroutine rm_exponential_f32_init(state, alpha, stat)
     type(rm_exponential_f32), intent(inout) :: state
     real(c_float), intent(in) :: alpha
     integer(c_int32_t), intent(out), optional :: stat
@@ -1391,9 +1391,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_exponential_init_f32(state, alpha, detail)
     if (present(stat)) stat = rc
-  end subroutine exponential_f32_init
+  end subroutine rm_exponential_f32_init
 
-  subroutine exponential_f32_push(state, x, stat)
+  subroutine rm_exponential_f32_push(state, x, stat)
     type(rm_exponential_f32), intent(inout) :: state
     real(c_float), intent(in) :: x
     integer(c_int32_t), intent(out), optional :: stat
@@ -1401,9 +1401,9 @@ contains
     integer(c_int32_t) :: rc
     rc = c_exponential_push_f32(state, x, detail)
     if (present(stat)) stat = rc
-  end subroutine exponential_f32_push
+  end subroutine rm_exponential_f32_push
 
-  subroutine exponential_f32_push_array(state, xs, stat)
+  subroutine rm_exponential_f32_push_array(state, xs, stat)
     type(rm_exponential_f32), intent(inout) :: state
     real(c_float), intent(in) :: xs(:)
     integer(c_int32_t), intent(out), optional :: stat
@@ -1411,17 +1411,17 @@ contains
     integer(c_int32_t) :: rc
     rc = c_exponential_push_array_f32(state, xs, int(size(xs), c_size_t), detail)
     if (present(stat)) stat = rc
-  end subroutine exponential_f32_push_array
+  end subroutine rm_exponential_f32_push_array
 
-  function exponential_f32_count(state) result(res)
+  function rm_exponential_f32_count(state) result(res)
     type(rm_exponential_f32), intent(in) :: state
     integer(c_int64_t) :: res
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
     rc = c_exponential_count_f32(state, res, detail)
-  end function exponential_f32_count
+  end function rm_exponential_f32_count
 
-  function exponential_f32_mean(state, stat) result(res)
+  function rm_exponential_f32_mean(state, stat) result(res)
     type(rm_exponential_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -1430,9 +1430,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_exponential_mean_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function exponential_f32_mean
+  end function rm_exponential_f32_mean
 
-  function exponential_f32_variance(state, stat) result(res)
+  function rm_exponential_f32_variance(state, stat) result(res)
     type(rm_exponential_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -1441,9 +1441,9 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_exponential_variance_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function exponential_f32_variance
+  end function rm_exponential_f32_variance
 
-  function exponential_f32_standard_deviation(state, stat) result(res)
+  function rm_exponential_f32_standard_deviation(state, stat) result(res)
     type(rm_exponential_f32), intent(in) :: state
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
@@ -1452,5 +1452,5 @@ contains
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_exponential_standard_deviation_f32(state, res, detail)
     if (present(stat)) stat = rc
-  end function exponential_f32_standard_deviation
+  end function rm_exponential_f32_standard_deviation
 end module ricemath_stats_streaming
