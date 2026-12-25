@@ -450,7 +450,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ## Not in this language
 
-Not in this language: abs, erfc, exp, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, mann_whitney, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_median, weighted_quantile, weighted_quantile_sorted, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
+Not in this language: abs, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, erfc, exp, expected_counts, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, g_test_gof, g_test_independence, generalized_kendall, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, kurtosis, ln, ln_gamma, logrank_test, mann_whitney, max, mcnemar, mean, min, mul_add, number, phi_coefficient, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_median, weighted_quantile, weighted_quantile_sorted, weighted_variance, weighted_variance_frequency, weighted_variance_reliability
 
 ## Example
 

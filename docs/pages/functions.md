@@ -735,6 +735,179 @@ Option choices:
 
 ## Association between paired measurements
 
+### chi_square_independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**More detail:** The result is Pearson's chi-square statistic, the sum of (observed - expected)^2 / expected over the cells, with its [chi-square](https://en.wikipedia.org/wiki/Chi-squared_test) p-value. Each expected count is the row sum times the column sum divided by the total. The optional Yates correction applies to a two-by-two table only. The definition is in common use; no source text was read for it.
+
+**How it fits:** It tests counts in a table. For small tables with fixed margins use [`fisher_exact`](#fisher_exact). For a measure of the strength of the association, use [`cramers_v`](#cramers_v). Compare `min_expected` with 5 to judge the approximation.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; each row and each column sum above 0; total below 2^24 for f32 or 2^53 for f64.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+- `yates`: true applies the continuity correction; allowed for 2 x 2 only.
+
+**Result:** A `CategoricalTest` with the unit-free statistic, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. An independent table gives 0 and 1.
+
+**It fails when:** The table has the wrong length, a zero row or column sum, a zero total or a count the type cannot hold; rows or cols is below 2; yates is set for a table that is not 2 x 2.
+
+**Method:** Form each expected count from the integer margins and each difference from exact integers, sum the terms, and take the upper tail of the chi-square distribution with the incomplete gamma function.
+
+### expected_counts
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**More detail:** Each expected count is the row sum times the column sum divided by the total. The values are the ones that [`chi_square_independence`](#chi_square_independence) uses. The caller gives the output slice, so no memory is allocated.
+
+**How it fits:** It gives the cell values behind [`chi_square_independence`](#chi_square_independence) and [`g_test_independence`](#g_test_independence).
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum.
+- `rows`, `cols`: unit-free sizes, each at least 1.
+- `out`: output slice of at least `rows * cols` values of type T.
+
+**Result:** Nothing; the first `rows * cols` values of `out` hold the expected counts, row by row.
+
+**It fails when:** The table has the wrong length, a zero row or column sum or a zero total; out is shorter than rows * cols.
+
+**Method:** Divide the product of the integer margins by the total in the type T.
+
+### chi_square_gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**More detail:** The result is the chi-square statistic, the sum of (observed - expected)^2 / expected, and its [p-value](https://en.wikipedia.org/wiki/Chi-squared_test). The degrees of freedom are the number of classes minus 1 minus the number of parameters that you estimated from the data. The rule follows the NIST/SEMATECH e-Handbook, section 1.3.5.15, read through the task text.
+
+**How it fits:** For equal expected shares use [`chi_square_gof_uniform`](#chi_square_gof_uniform). For the likelihood-ratio form use [`g_test_gof`](#g_test_gof).
+
+**Inputs:**
+
+- `observed`: counts per class, u64 values; total below 2^24 for f32 or 2^53 for f64.
+- `expected`: expected counts, finite values above 0, the length of `observed`, with the same sum within 1e-8 relative.
+- `estimated_parameters`: unit-free count of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with the statistic, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** An expected value is not above 0 or not finite; the lengths differ; the sums differ by more than 1e-8 relative; the degrees of freedom are below 1.
+
+**Method:** Sum the terms with compensation and take the upper tail of the chi-square distribution.
+
+### chi_square_gof_uniform
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**More detail:** Each expected count is the total divided by the number of classes. The result is then the same as [`chi_square_gof`](#chi_square_gof) with those expected counts and no estimated parameter. The p-value uses the [chi-square](https://en.wikipedia.org/wiki/Chi-squared_test) tail.
+
+**How it fits:** It is the short form of [`chi_square_gof`](#chi_square_gof) for equal shares.
+
+**Inputs:**
+
+- `observed`: counts per class, at least 2 u64 values with a total above 0; total below 2^24 for f32 or 2^53 for f64.
+
+**Result:** A `CategoricalTest` with the statistic, k - 1 degrees of freedom, the upper-tail p-value in [0, 1] and the expected count N / k.
+
+**It fails when:** There are fewer than 2 classes, the total is 0, or the total overflows or is too large for the type.
+
+**Method:** Set E = N / k for every class, sum (O - E)^2 / E and take the chi-square tail.
+
+### g_test_gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**More detail:** The statistic is G = 2 times the sum of observed times ln(observed / expected); a class with no count adds 0. The p-value uses the [chi-square](https://en.wikipedia.org/wiki/G-test) tail with the same degrees of freedom as [`chi_square_gof`](#chi_square_gof). The definition is in common use; no source text was read for it.
+
+**How it fits:** It answers the same question as [`chi_square_gof`](#chi_square_gof). For large expected counts the two values are close.
+
+**Inputs:**
+
+- `observed`: counts per class, u64 values.
+- `expected`: expected counts, finite values above 0, with the same sum as `observed` within 1e-8 relative.
+- `estimated_parameters`: unit-free count of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** The same inputs as `chi_square_gof` are rejected.
+
+**Method:** Sum each term as O (ln(1 + x) - x) + (O - E)^2 / E with x = (O - E) / E, which is equal and does not cancel, add back the sum of O - E, and take the chi-square tail.
+
+### g_test_independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**More detail:** The statistic is G = 2 times the sum of observed times ln(observed / expected) over the cells; a cell with no count adds 0 there. The expected counts and the degrees of freedom are those of [`chi_square_independence`](#chi_square_independence). The p-value uses the [chi-square](https://en.wikipedia.org/wiki/G-test) tail.
+
+**How it fits:** It answers the same question as [`chi_square_independence`](#chi_square_independence) without the Yates correction.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum; total below 2^24 for f32 or 2^53 for f64.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`.
+
+**Method:** Sum each cell as O ln(O / E) - (O - E), which has the same total because the sums of O and E are equal, double it and take the chi-square tail.
+
+### cramers_v
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**More detail:** Cramer's V is the square root of chi-square divided by N times the smaller of (rows - 1) and (cols - 1), with chi-square taken without the Yates correction. It lies in [0, 1]: 0 means independent and 1 means complete association. The definition is in common use; no source text was read for it.
+
+**How it fits:** It scales the statistic of [`chi_square_independence`](#chi_square_independence). For a 2 x 2 table [`phi_coefficient`](#phi_coefficient) also gives the sign.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+
+**Result:** A unit-free value in [0, 1].
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`.
+
+**Method:** Divide the chi-square statistic by N times min(rows - 1, cols - 1) and take the square root.
+
+### phi_coefficient
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**More detail:** For the table [[a, b], [c, d]] the coefficient is (a d - b c) divided by the square root of the product of the four margins. It lies in [-1, 1] and equals the Pearson correlation of two 0/1 variables. The definition is in common use; no source text was read for it.
+
+**How it fits:** It has the size of [`cramers_v`](#cramers_v) for a 2 x 2 table, plus a sign.
+
+**Inputs:**
+
+- `a`, `b`, `c`, `d`: the four cells of [[a, b], [c, d]], u64 counts; no margin is 0.
+
+**Result:** A unit-free value in [-1, 1].
+
+**It fails when:** A margin of the table is 0 (no value), or a product of counts is too large.
+
+**Method:** Form a d - b c from exact integers and divide by the root of the product of the margins.
+
+### mcnemar
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**More detail:** Only the two discordant counts b and c enter. The plain form uses (b - c)^2 / (b + c) with 1 degree of freedom. The exact form is a two-sided [binomial](https://en.wikipedia.org/wiki/McNemar%27s_test) p-value with probability 1/2, summed in exact integers for b + c up to 1000. The definition is in common use; no source text was read for it.
+
+**How it fits:** It is a test on paired counts. For two independent groups use [`chi_square_independence`](#chi_square_independence) or [`fisher_exact`](#fisher_exact).
+
+**Inputs:**
+
+- `b`, `c`: the two discordant counts, u64; b + c above 0 and below 2^24 for f32 or 2^53 for f64.
+- `exact`: true for the exact binomial p-value, false for the chi-square form.
+
+**Result:** A TestResult with the unit-free statistic ((b - c)^2 / (b + c), or min(b, c) when exact) and the p-value in [0, 1].
+
+**It fails when:** b + c is 0, or it overflows or is too large for the type.
+
+**Method:** Exact: p = min(1, 2 P(X <= min(b, c))) with X binomial(b + c, 1/2); beyond 1000 use the regularised incomplete beta function.
+
 ### pearson
 
 **In plain words:** Measure how closely two measurements follow a straight-line relation. Use this for paired values such as temperature and length.
