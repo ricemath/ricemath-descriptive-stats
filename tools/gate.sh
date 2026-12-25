@@ -612,6 +612,38 @@ command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
     "$WHEEL_ROOT/python/tests/test_pyo3_wheel.py")
 }
 
+step "Python: source package (sdist), keep.rs check, install with no built C library, free-threaded check"
+python3 -I tools/gen_keep.py --check
+{
+  SDIST_DIR=target/sdist
+  rm -rf "$SDIST_DIR" target/sdist-env
+  mkdir -p "$SDIST_DIR"
+  # The licence files come from the repository root: maturin adds them itself, so drop the copies of the wheel step.
+  rm -f python/LICENSE-MIT python/LICENSE-APACHE
+  (cd python && CARGO_NET_OFFLINE=true maturin sdist --out ../"$SDIST_DIR")
+  python3 -I - "$SDIST_DIR" <<'PY'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = list(Path(sys.argv[1]).glob("*.tar.gz"))
+assert len(archives) == 1, f"expected one source package, found {archives}"
+with tarfile.open(archives[0]) as tar:
+    names = [m.name.split("/", 1)[1] for m in tar.getmembers() if "/" in m.name]
+bad = [n for n in names if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+assert not bad, f"built files in the source package: {bad}"
+need = ["Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs",
+        "capi/src/lib.rs", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs", "python/pyo3/Cargo.lock"]
+missing = [n for n in need if n not in names]
+assert not missing, f"missing from the source package: {missing}"
+print("source package:", len(names), "files, no built library")
+PY
+  sdist_start=$SECONDS
+  bash tools/python/sdist_install_check.sh "$SDIST_DIR" target/python/fixture_results.tsv
+  [ $((SECONDS - sdist_start)) -lt 120 ] || fail "sdist install check took more than 2 minutes"
+  cargo check --offline --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml
+}
+
 mapfile -d '' -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0 | sort -z)
 
 step "Perl: perl -c and podchecker (perl/)"

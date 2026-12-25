@@ -77,7 +77,7 @@ fn readme_indexes_every_root_function() {
         }
     }
     assert!(checked >= 30);
-    assert_eq!(index.matches("\n- [`").count(), 60);
+    assert_eq!(index.matches("\n- [`").count(), 62);
 }
 
 // Given README.md, when compared with the public functions, then each has a full section.

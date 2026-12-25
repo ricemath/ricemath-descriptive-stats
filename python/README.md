@@ -21,6 +21,14 @@ pip install pyrmathstats
 - Python 3.11 or later is required.
 - The wheel is one file for each platform: Linux (x86_64 and aarch64), macOS (x86_64 and aarch64) and Windows (x64).
 - The wheel has no dependency.
+- What exists for each platform:
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows | wheel (abi3, Python 3.11 or later) | on PyPI |
+| Other systems with Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel for Linux, macOS and Windows | built by the wheels workflow, not on PyPI yet |
+
 - Import the package with this line:
 
 ```python
@@ -96,7 +104,7 @@ The unit `U` means the unit of your data, for example seconds. A table gives the
 
 The Rust library also has helper functions for its own float types. Python does not need them.
 
-Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis, p_adjust, reject
 
 ### Result classes
 
