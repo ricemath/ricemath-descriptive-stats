@@ -6,10 +6,6 @@ use ricemath_descriptive_stats::{
 
 type Res = Result<(), Box<dyn core::error::Error>>;
 
-fn list<T: core::str::FromStr>(s: &str) -> Result<Vec<T>, T::Err> {
-    s.split(',').filter(|v| !v.is_empty()).map(str::parse).collect()
-}
-
 fn var_of(s: &str) -> Variances {
     if s == "welch" { Variances::Welch } else { Variances::Pooled }
 }
@@ -181,7 +177,7 @@ fn errors_and_degenerate_cases() -> Res {
     assert!(matches!(ratio_of_means_from_summary(1.0, -1.0, 4, 1.0, 1.0, 4, Variances::Pooled, 0.9), Err(Error::InvalidInput { name: "sd1", .. })));
     assert!(matches!(ratio_of_means_from_summary(1.0, 1.0, 1, 1.0, 1.0, 4, Variances::Pooled, 0.9), Err(Error::InvalidInput { name: "n1", .. })));
     // Both variances 0: the limits equal the ratio; the mean below the line 0 is an error.
-    let r = ratio_of_means(&[6.0, 6.0, 6.0], &[2.0, 2.0], Variances::Welch, 0.95)?;
+    let r = ratio_of_means(&[6.0_f64, 6.0, 6.0], &[2.0, 2.0], Variances::Welch, 0.95)?;
     assert_eq!(r.kind, RatioKind::Bounded { lower: r.ratio, upper: r.ratio });
     assert!((r.ratio - 3.0).abs() < 1e-15);
     assert!(matches!(ratio_of_means(&[6.0, 6.0], &[0.0, 0.0], Variances::Pooled, 0.95), Err(Error::NoValue { .. })));
@@ -189,7 +185,7 @@ fn errors_and_degenerate_cases() -> Res {
     // The mean of y is 0 with spread: the ratio is not defined.
     assert!(matches!(ratio_of_means(&ok, &[-1.0, 1.0], Variances::Pooled, 0.95), Err(Error::NoValue { .. })));
     // Welch df is not a whole number for unequal spread.
-    let w = ratio_of_means_from_summary(10.0, 3.0, 6, 5.0, 0.5, 9, Variances::Welch, 0.95)?;
+    let w = ratio_of_means_from_summary(10.0_f64, 3.0, 6, 5.0, 0.5, 9, Variances::Welch, 0.95)?;
     assert!((w.df - w.df.round()).abs() > 1e-6);
     Ok(())
 }
