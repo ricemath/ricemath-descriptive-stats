@@ -359,4 +359,219 @@ is
       return (Fault => (Kind => Ok),
               Value => (Statistic => V, P_Value => P.Value));
    end Kuiper_One_Sample;
+
+   --  Two-sample support. Sorted copies of X and Y are put in Scratch.
+   type Walk is record
+      C, Up, Down : Long_Long_Integer := 0;
+   end record;
+
+   function Rename (E : Error; Name : String) return Error
+   is (if E.Kind = Invalid_Input
+       then Invalid (Name, Image (E.Reason))
+       else E);
+
+   function Load_Two
+     (X, Y : Vector; Extra : Natural; Scratch : in out Vector) return Error;
+   function Load_Two
+     (X, Y : Vector; Extra : Natural; Scratch : in out Vector) return Error
+   is
+      Ex : constant Error := Rename (Support.Check_Data (X, 1), "x");
+      Ey : constant Error := Rename (Support.Check_Data (Y, 1), "y");
+      Need : constant Natural := X'Length + Y'Length + Extra;
+   begin
+      if Ex.Kind /= Ok then
+         return Ex;
+      elsif Ey.Kind /= Ok then
+         return Ey;
+      elsif Scratch'Length < Need then
+         return Invalid ("scratch", "is too short");
+      end if;
+      for I in 1 .. X'Length loop
+         Scratch (Scratch'First + I - 1) := X (X'First + I - 1);
+      end loop;
+      for I in 1 .. Y'Length loop
+         Scratch (Scratch'First + X'Length + I - 1) := Y (Y'First + I - 1);
+      end loop;
+      Sort (Scratch (Scratch'First .. Scratch'First + X'Length - 1));
+      Sort (Scratch (Scratch'First + X'Length
+                     .. Scratch'First + X'Length + Y'Length - 1));
+      return (Kind => Ok);
+   end Load_Two;
+
+   function Two_Sample_Walk (M, N : Natural; Scratch : Vector) return Walk;
+   function Two_Sample_Walk (M, N : Natural; Scratch : Vector) return Walk is
+      F    : constant Natural := Scratch'First;
+      I, J : Natural := 0;
+      R    : Walk;
+      T    : Real;
+      A, B : Long_Long_Integer;
+      function Xs (K : Positive) return Real is (Scratch (F + K - 1));
+      function Ys (K : Positive) return Real is (Scratch (F + M + K - 1));
+   begin
+      while I < M or else J < N loop
+         if I < M and then J < N then
+            T := Ops.Min (Xs (I + 1), Ys (J + 1));
+         elsif I < M then
+            T := Xs (I + 1);
+         else
+            T := Ys (J + 1);
+         end if;
+         while I < M and then Xs (I + 1) = T loop
+            I := I + 1;
+         end loop;
+         while J < N and then Ys (J + 1) = T loop
+            J := J + 1;
+         end loop;
+         A := Long_Long_Integer (I) * Long_Long_Integer (N);
+         B := Long_Long_Integer (J) * Long_Long_Integer (M);
+         R.Up := Long_Long_Integer'Max (R.Up, A - B);
+         R.Down := Long_Long_Integer'Max (R.Down, B - A);
+      end loop;
+      R.C := Long_Long_Integer'Max (R.Up, R.Down);
+      return R;
+   end Two_Sample_Walk;
+
+   --  Number of orderings of M and N values, or -1 above the type limit.
+   function Exact_Orders (M, N : Natural) return Long_Long_Integer;
+   function Exact_Orders (M, N : Natural) return Long_Long_Integer is
+      Limit : constant Long_Long_Integer := 2**(Real'Machine_Mantissa - 2);
+      Count : Long_Long_Integer := 1;
+      Num   : Long_Long_Integer;
+   begin
+      for I in 1 .. M loop
+         Num := Long_Long_Integer (N + I);
+         if Num > Long_Long_Integer'Last / Count then
+            return -1;
+         end if;
+         Count := Count * Num / Long_Long_Integer (I);
+         if Count > Limit then
+            return -1;
+         end if;
+      end loop;
+      return Count;
+   end Exact_Orders;
+
+   function Tie_Between (M, N : Natural; Scratch : Vector) return Boolean;
+   function Tie_Between (M, N : Natural; Scratch : Vector) return Boolean is
+      F : constant Natural := Scratch'First;
+   begin
+      for I in 0 .. M - 1 loop
+         if I + 1 < M and then Scratch (F + I) = Scratch (F + I + 1) then
+            return True;
+         end if;
+         for J in 0 .. N - 1 loop
+            if Scratch (F + I) = Scratch (F + M + J) then
+               return True;
+            end if;
+         end loop;
+      end loop;
+      for J in 0 .. N - 2 loop
+         if Scratch (F + M + J) = Scratch (F + M + J + 1) then
+            return True;
+         end if;
+      end loop;
+      return False;
+   end Tie_Between;
+
+   function Ks_Two_Sample
+     (X, Y : Vector; How : Method; Scratch : in out Vector) return Outcome
+   is
+      M     : constant Natural := X'Length;
+      N     : constant Natural := Y'Length;
+      Extra : constant Natural := (if How = Exact then N + 1 else 0);
+      E     : constant Error := Load_Two (X, Y, Extra, Scratch);
+      W     : Walk;
+      D, P  : Real;
+      Mr    : constant Real := Real (M);
+      Nr    : constant Real := Real (N);
+   begin
+      if E.Kind /= Ok then
+         return (Fault => E, others => <>);
+      end if;
+      W := Two_Sample_Walk (M, N, Scratch);
+      D := Real (W.C) / (Mr * Nr);
+      if How = Asymptotic then
+         declare
+            R : constant Support.Result :=
+              Kolmogorov_Sf (Ops.Sqrt (Mr * Nr / (Mr + Nr)) * D);
+         begin
+            if R.Fault.Kind /= Ok then
+               return (Fault => R.Fault, others => <>);
+            end if;
+            P := R.Value;
+         end;
+      else
+         declare
+            Total : constant Long_Long_Integer := Exact_Orders (M, N);
+            F     : constant Natural := Scratch'First + M + N;
+            Row   : Real;
+            Inside : Real;
+         begin
+            if Total < 0 then
+               return
+                 (Fault => Invalid
+                    ("method", "exact null counts exceed the type's limit"),
+                  others => <>);
+            elsif Tie_Between (M, N, Scratch) then
+               return
+                 (Fault => Invalid
+                    ("method", "exact tests require no pooled ties"),
+                  others => <>);
+            end if;
+            for I in 0 .. M loop
+               for J in 0 .. N loop
+                  declare
+                     A  : constant Long_Long_Integer :=
+                       Long_Long_Integer (I) * Long_Long_Integer (N);
+                     B  : constant Long_Long_Integer :=
+                       Long_Long_Integer (J) * Long_Long_Integer (M);
+                     In_Band : constant Boolean := abs (A - B) < W.C;
+                     Up   : constant Real :=
+                       (if I > 0 then Scratch (F + J) else 0.0);
+                     Left : constant Real :=
+                       (if J > 0 then Scratch (F + J - 1) else 0.0);
+                  begin
+                     if I = 0 and then J = 0 then
+                        Row := 1.0;
+                     elsif In_Band then
+                        Row := Up + Left;
+                     else
+                        Row := 0.0;
+                     end if;
+                     Scratch (F + J) := Row;
+                  end;
+               end loop;
+            end loop;
+            Inside := Scratch (F + N);
+            P := (Real (Total) - Inside) / Real (Total);
+         end;
+      end if;
+      return (Fault => (Kind => Ok),
+              Value => (Statistic => D, P_Value => P));
+   end Ks_Two_Sample;
+
+   function Kuiper_Two_Sample
+     (X, Y : Vector; Scratch : in out Vector) return Outcome
+   is
+      M  : constant Natural := X'Length;
+      N  : constant Natural := Y'Length;
+      E  : constant Error := Load_Two (X, Y, 0, Scratch);
+      Mr : constant Real := Real (M);
+      Nr : constant Real := Real (N);
+      W  : Walk;
+      V  : Real;
+      R  : Support.Result;
+   begin
+      if E.Kind /= Ok then
+         return (Fault => E, others => <>);
+      end if;
+      W := Two_Sample_Walk (M, N, Scratch);
+      V := Real (W.Up + W.Down) / (Mr * Nr);
+      R := Kuiper_Sf (Ops.Sqrt (Mr * Nr / (Mr + Nr)) * V);
+      if R.Fault.Kind /= Ok then
+         return (Fault => R.Fault, others => <>);
+      end if;
+      return (Fault => (Kind => Ok),
+              Value => (Statistic => V, P_Value => R.Value));
+   end Kuiper_Two_Sample;
 end Ricemath_Descriptive_Stats.Ecdf;

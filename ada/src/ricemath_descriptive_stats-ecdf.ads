@@ -33,4 +33,13 @@ is
       Scratch    : in out Vector) return Outcome;
    --  Kuiper test of CDF values. The values are sorted in place.
    function Kuiper_One_Sample (Cdf_Values : in out Vector) return Outcome;
+   --  Kolmogorov-Smirnov test of two samples (data units). Scratch holds
+   --  sorted copies: Length (X) + Length (Y) values, plus Length (Y) + 1
+   --  for Exact. Exact needs no pooled ties. Errors in order: x, y, scratch,
+   --  then method (exact counts too large, pooled ties).
+   function Ks_Two_Sample
+     (X, Y : Vector; How : Method; Scratch : in out Vector) return Outcome;
+   --  Kuiper test of two samples. Scratch: Length (X) + Length (Y) values.
+   function Kuiper_Two_Sample
+     (X, Y : Vector; Scratch : in out Vector) return Outcome;
 end Ricemath_Descriptive_Stats.Ecdf;
