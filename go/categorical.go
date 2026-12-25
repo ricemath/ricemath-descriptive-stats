@@ -3,6 +3,7 @@ package stats
 import (
 	"math"
 	"math/big"
+	"slices"
 )
 
 // CategoricalTest is the result of a chi-square or G test. The values have no unit.
@@ -140,23 +141,16 @@ func checkTable[T Float](table []uint64, rows, cols int) (uint64, error) {
 	if n == 0 {
 		return 0, invalid("table", "total is 0")
 	}
-	for i := range rows {
-		zero := true
-		for _, v := range table[i*cols : (i+1)*cols] {
-			zero = zero && v == 0
-		}
-		if zero {
-			return 0, invalid("table", "a row sum is 0")
-		}
+	rowSum, colSum := make([]uint64, rows), make([]uint64, cols)
+	for i, v := range table {
+		rowSum[i/cols] += v
+		colSum[i%cols] += v
 	}
-	for j := range cols {
-		zero := true
-		for i := range rows {
-			zero = zero && table[i*cols+j] == 0
-		}
-		if zero {
-			return 0, invalid("table", "a column sum is 0")
-		}
+	if slices.Contains(rowSum, 0) {
+		return 0, invalid("table", "a row sum is 0")
+	}
+	if slices.Contains(colSum, 0) {
+		return 0, invalid("table", "a column sum is 0")
 	}
 	return n, nil
 }
