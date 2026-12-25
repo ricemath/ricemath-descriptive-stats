@@ -550,6 +550,498 @@ internal static partial class Replay
                 var r = Stats.Wilcoxon(data, zero, alternative, method, continuity, scratch);
                 return f => f == "statistic" ? r.Statistic : r.PValue;
             }
+            case "running_moments_init":
+            {
+                var state = c.D();
+                Stats.RunningMomentsInit(state);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_moments_init_f32":
+            {
+                var state = c.F();
+                Stats.RunningMomentsInit(state);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_moments_push":
+            {
+                var state = c.D();
+                var x = c.Opt();
+                Stats.RunningMomentsPush(state, x);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_moments_push_f32":
+            {
+                var state = c.F();
+                var x = (float)c.Opt();
+                Stats.RunningMomentsPush(state, x);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_moments_push_array":
+            {
+                var state = c.D();
+                var data = c.D();
+                Stats.RunningMomentsPushArray(state, data);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_moments_push_array_f32":
+            {
+                var state = c.F();
+                var data = c.F();
+                Stats.RunningMomentsPushArray(state, data);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_moments_merge":
+            {
+                var state = c.D();
+                var other = c.D();
+                Stats.RunningMomentsMerge(state, other);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_moments_merge_f32":
+            {
+                var state = c.F();
+                var other = c.F();
+                Stats.RunningMomentsMerge(state, other);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_moments_count":
+            {
+                var state = c.D();
+                var r = Stats.RunningMomentsCount(state);
+                return f => f == "lower" ? r.Lower : r.Upper;
+            }
+            case "running_moments_count_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningMomentsCount(state);
+                return f => f == "lower" ? r.Lower : r.Upper;
+            }
+            case "running_moments_mean":
+            {
+                var state = c.D();
+                var r = Stats.RunningMomentsMean(state);
+                return _ => r;
+            }
+            case "running_moments_mean_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningMomentsMean(state);
+                return _ => r;
+            }
+            case "running_moments_variance":
+            {
+                var state = c.D();
+                var r = Stats.RunningMomentsVariance(state);
+                return _ => r;
+            }
+            case "running_moments_variance_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningMomentsVariance(state);
+                return _ => r;
+            }
+            case "running_moments_variance_population":
+            {
+                var state = c.D();
+                var r = Stats.RunningMomentsVariancePopulation(state);
+                return _ => r;
+            }
+            case "running_moments_variance_population_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningMomentsVariancePopulation(state);
+                return _ => r;
+            }
+            case "running_moments_standard_deviation":
+            {
+                var state = c.D();
+                var r = Stats.RunningMomentsStandardDeviation(state);
+                return _ => r;
+            }
+            case "running_moments_standard_deviation_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningMomentsStandardDeviation(state);
+                return _ => r;
+            }
+            case "running_moments_standard_error":
+            {
+                var state = c.D();
+                var r = Stats.RunningMomentsStandardError(state);
+                return _ => r;
+            }
+            case "running_moments_standard_error_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningMomentsStandardError(state);
+                return _ => r;
+            }
+            case "running_moments_min":
+            {
+                var state = c.D();
+                var r = Stats.RunningMomentsMin(state);
+                return _ => r;
+            }
+            case "running_moments_min_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningMomentsMin(state);
+                return _ => r;
+            }
+            case "running_moments_max":
+            {
+                var state = c.D();
+                var r = Stats.RunningMomentsMax(state);
+                return _ => r;
+            }
+            case "running_moments_max_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningMomentsMax(state);
+                return _ => r;
+            }
+            case "running_moments_skewness":
+            {
+                var state = c.D();
+                var bias = c.Int(false);
+                var r = Stats.RunningMomentsSkewness(state, bias);
+                return _ => r;
+            }
+            case "running_moments_skewness_f32":
+            {
+                var state = c.F();
+                var bias = c.Int(false);
+                var r = Stats.RunningMomentsSkewness(state, bias);
+                return _ => r;
+            }
+            case "running_moments_kurtosis":
+            {
+                var state = c.D();
+                var bias = c.Int(false);
+                var r = Stats.RunningMomentsKurtosis(state, bias);
+                return _ => r;
+            }
+            case "running_moments_kurtosis_f32":
+            {
+                var state = c.F();
+                var bias = c.Int(false);
+                var r = Stats.RunningMomentsKurtosis(state, bias);
+                return _ => r;
+            }
+            case "running_weighted_init":
+            {
+                var state = c.D();
+                Stats.RunningWeightedInit(state);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_weighted_init_f32":
+            {
+                var state = c.F();
+                Stats.RunningWeightedInit(state);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_weighted_push":
+            {
+                var state = c.D();
+                var x = c.Opt();
+                var w = c.Opt();
+                Stats.RunningWeightedPush(state, x, w);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_weighted_push_f32":
+            {
+                var state = c.F();
+                var x = (float)c.Opt();
+                var w = (float)c.Opt();
+                Stats.RunningWeightedPush(state, x, w);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_weighted_push_array":
+            {
+                var state = c.D();
+                var x = c.D();
+                var w = c.D();
+                Stats.RunningWeightedPushArray(state, x, w);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_weighted_push_array_f32":
+            {
+                var state = c.F();
+                var x = c.F();
+                var w = c.F();
+                Stats.RunningWeightedPushArray(state, x, w);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_weighted_merge":
+            {
+                var state = c.D();
+                var other = c.D();
+                Stats.RunningWeightedMerge(state, other);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_weighted_merge_f32":
+            {
+                var state = c.F();
+                var other = c.F();
+                Stats.RunningWeightedMerge(state, other);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_weighted_count":
+            {
+                var state = c.D();
+                var r = Stats.RunningWeightedCount(state);
+                return f => f == "lower" ? r.Lower : r.Upper;
+            }
+            case "running_weighted_count_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningWeightedCount(state);
+                return f => f == "lower" ? r.Lower : r.Upper;
+            }
+            case "running_weighted_sum_of_weights":
+            {
+                var state = c.D();
+                var r = Stats.RunningWeightedSumOfWeights(state);
+                return _ => r;
+            }
+            case "running_weighted_sum_of_weights_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningWeightedSumOfWeights(state);
+                return _ => r;
+            }
+            case "running_weighted_mean":
+            {
+                var state = c.D();
+                var r = Stats.RunningWeightedMean(state);
+                return _ => r;
+            }
+            case "running_weighted_mean_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningWeightedMean(state);
+                return _ => r;
+            }
+            case "running_weighted_variance":
+            {
+                var state = c.D();
+                var r = Stats.RunningWeightedVariance(state);
+                return _ => r;
+            }
+            case "running_weighted_variance_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningWeightedVariance(state);
+                return _ => r;
+            }
+            case "running_covariance_init":
+            {
+                var state = c.D();
+                Stats.RunningCovarianceInit(state);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_covariance_init_f32":
+            {
+                var state = c.F();
+                Stats.RunningCovarianceInit(state);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_covariance_push":
+            {
+                var state = c.D();
+                var x = c.Opt();
+                var y = c.Opt();
+                Stats.RunningCovariancePush(state, x, y);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_covariance_push_f32":
+            {
+                var state = c.F();
+                var x = (float)c.Opt();
+                var y = (float)c.Opt();
+                Stats.RunningCovariancePush(state, x, y);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_covariance_push_array":
+            {
+                var state = c.D();
+                var x = c.D();
+                var y = c.D();
+                Stats.RunningCovariancePushArray(state, x, y);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_covariance_push_array_f32":
+            {
+                var state = c.F();
+                var x = c.F();
+                var y = c.F();
+                Stats.RunningCovariancePushArray(state, x, y);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_covariance_merge":
+            {
+                var state = c.D();
+                var other = c.D();
+                Stats.RunningCovarianceMerge(state, other);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_covariance_merge_f32":
+            {
+                var state = c.F();
+                var other = c.F();
+                Stats.RunningCovarianceMerge(state, other);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "running_covariance_count":
+            {
+                var state = c.D();
+                var r = Stats.RunningCovarianceCount(state);
+                return f => f == "lower" ? r.Lower : r.Upper;
+            }
+            case "running_covariance_count_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningCovarianceCount(state);
+                return f => f == "lower" ? r.Lower : r.Upper;
+            }
+            case "running_covariance_covariance":
+            {
+                var state = c.D();
+                var r = Stats.RunningCovarianceCovariance(state);
+                return _ => r;
+            }
+            case "running_covariance_covariance_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningCovarianceCovariance(state);
+                return _ => r;
+            }
+            case "running_covariance_correlation":
+            {
+                var state = c.D();
+                var r = Stats.RunningCovarianceCorrelation(state);
+                return _ => r;
+            }
+            case "running_covariance_correlation_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningCovarianceCorrelation(state);
+                return _ => r;
+            }
+            case "running_covariance_slope":
+            {
+                var state = c.D();
+                var r = Stats.RunningCovarianceSlope(state);
+                return _ => r;
+            }
+            case "running_covariance_slope_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningCovarianceSlope(state);
+                return _ => r;
+            }
+            case "running_covariance_intercept":
+            {
+                var state = c.D();
+                var r = Stats.RunningCovarianceIntercept(state);
+                return _ => r;
+            }
+            case "running_covariance_intercept_f32":
+            {
+                var state = c.F();
+                var r = Stats.RunningCovarianceIntercept(state);
+                return _ => r;
+            }
+            case "exponential_moments_init":
+            {
+                var state = c.D();
+                var alpha = c.Opt();
+                Stats.ExponentialMomentsInit(state, alpha);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "exponential_moments_init_f32":
+            {
+                var state = c.F();
+                var alpha = (float)c.Opt();
+                Stats.ExponentialMomentsInit(state, alpha);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "exponential_moments_push":
+            {
+                var state = c.D();
+                var x = c.Opt();
+                Stats.ExponentialMomentsPush(state, x);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "exponential_moments_push_f32":
+            {
+                var state = c.F();
+                var x = (float)c.Opt();
+                Stats.ExponentialMomentsPush(state, x);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "exponential_moments_push_array":
+            {
+                var state = c.D();
+                var data = c.D();
+                Stats.ExponentialMomentsPushArray(state, data);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "exponential_moments_push_array_f32":
+            {
+                var state = c.F();
+                var data = c.F();
+                Stats.ExponentialMomentsPushArray(state, data);
+                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];
+            }
+            case "exponential_moments_count":
+            {
+                var state = c.D();
+                var r = Stats.ExponentialMomentsCount(state);
+                return f => f == "lower" ? r.Lower : r.Upper;
+            }
+            case "exponential_moments_count_f32":
+            {
+                var state = c.F();
+                var r = Stats.ExponentialMomentsCount(state);
+                return f => f == "lower" ? r.Lower : r.Upper;
+            }
+            case "exponential_moments_mean":
+            {
+                var state = c.D();
+                var r = Stats.ExponentialMomentsMean(state);
+                return _ => r;
+            }
+            case "exponential_moments_mean_f32":
+            {
+                var state = c.F();
+                var r = Stats.ExponentialMomentsMean(state);
+                return _ => r;
+            }
+            case "exponential_moments_variance":
+            {
+                var state = c.D();
+                var r = Stats.ExponentialMomentsVariance(state);
+                return _ => r;
+            }
+            case "exponential_moments_variance_f32":
+            {
+                var state = c.F();
+                var r = Stats.ExponentialMomentsVariance(state);
+                return _ => r;
+            }
+            case "exponential_moments_standard_deviation":
+            {
+                var state = c.D();
+                var r = Stats.ExponentialMomentsStandardDeviation(state);
+                return _ => r;
+            }
+            case "exponential_moments_standard_deviation_f32":
+            {
+                var state = c.F();
+                var r = Stats.ExponentialMomentsStandardDeviation(state);
+                return _ => r;
+            }
             default:
                 throw new InvalidOperationException("No replay entry for " + function);
         }
@@ -679,6 +1171,112 @@ internal static partial class Replay
         "autocorrelation_unbiased_f32",
         "ljung_box",
         "ljung_box_f32",
+        "t_test_one_sample",
+        "t_test_one_sample_f32",
+        "t_test_two_sample",
+        "t_test_two_sample_f32",
+        "t_test_paired",
+        "t_test_paired_f32",
+        "t_test_one_sample_from_summary",
+        "t_test_one_sample_from_summary_f32",
+        "t_test_two_sample_from_summary",
+        "t_test_two_sample_from_summary_f32",
+        "cohen_d",
+        "cohen_d_f32",
+        "hedges_g",
+        "hedges_g_f32",
+        "anova_one_way",
+        "anova_one_way_f32",
+        "anova_one_way_from_summary",
+        "anova_one_way_from_summary_f32",
+        "kruskal_wallis",
+        "kruskal_wallis_f32",
+        "f_test_variances",
+        "f_test_variances_f32",
+        "levene",
+        "levene_f32",
+        "brown_forsythe",
+        "brown_forsythe_f32",
+        "bartlett",
+        "bartlett_f32",
+        "bartlett_from_summary",
+        "bartlett_from_summary_f32",
+        "running_moments_init",
+        "running_moments_init_f32",
+        "running_moments_push",
+        "running_moments_push_f32",
+        "running_moments_push_array",
+        "running_moments_push_array_f32",
+        "running_moments_merge",
+        "running_moments_merge_f32",
+        "running_moments_count",
+        "running_moments_count_f32",
+        "running_moments_mean",
+        "running_moments_mean_f32",
+        "running_moments_variance",
+        "running_moments_variance_f32",
+        "running_moments_variance_population",
+        "running_moments_variance_population_f32",
+        "running_moments_standard_deviation",
+        "running_moments_standard_deviation_f32",
+        "running_moments_standard_error",
+        "running_moments_standard_error_f32",
+        "running_moments_min",
+        "running_moments_min_f32",
+        "running_moments_max",
+        "running_moments_max_f32",
+        "running_moments_skewness",
+        "running_moments_skewness_f32",
+        "running_moments_kurtosis",
+        "running_moments_kurtosis_f32",
+        "running_weighted_init",
+        "running_weighted_init_f32",
+        "running_weighted_push",
+        "running_weighted_push_f32",
+        "running_weighted_push_array",
+        "running_weighted_push_array_f32",
+        "running_weighted_merge",
+        "running_weighted_merge_f32",
+        "running_weighted_count",
+        "running_weighted_count_f32",
+        "running_weighted_sum_of_weights",
+        "running_weighted_sum_of_weights_f32",
+        "running_weighted_mean",
+        "running_weighted_mean_f32",
+        "running_weighted_variance",
+        "running_weighted_variance_f32",
+        "running_covariance_init",
+        "running_covariance_init_f32",
+        "running_covariance_push",
+        "running_covariance_push_f32",
+        "running_covariance_push_array",
+        "running_covariance_push_array_f32",
+        "running_covariance_merge",
+        "running_covariance_merge_f32",
+        "running_covariance_count",
+        "running_covariance_count_f32",
+        "running_covariance_covariance",
+        "running_covariance_covariance_f32",
+        "running_covariance_correlation",
+        "running_covariance_correlation_f32",
+        "running_covariance_slope",
+        "running_covariance_slope_f32",
+        "running_covariance_intercept",
+        "running_covariance_intercept_f32",
+        "exponential_moments_init",
+        "exponential_moments_init_f32",
+        "exponential_moments_push",
+        "exponential_moments_push_f32",
+        "exponential_moments_push_array",
+        "exponential_moments_push_array_f32",
+        "exponential_moments_count",
+        "exponential_moments_count_f32",
+        "exponential_moments_mean",
+        "exponential_moments_mean_f32",
+        "exponential_moments_variance",
+        "exponential_moments_variance_f32",
+        "exponential_moments_standard_deviation",
+        "exponential_moments_standard_deviation_f32",
         "kolmogorov_sf",
         "kolmogorov_sf_f32",
         "kuiper_sf",
@@ -841,6 +1439,112 @@ internal static partial class Replay
         "AutocorrelationUnbiased",
         "LjungBox",
         "LjungBox",
+        "TTestOneSample",
+        "TTestOneSample",
+        "TTestTwoSample",
+        "TTestTwoSample",
+        "TTestPaired",
+        "TTestPaired",
+        "TTestOneSampleFromSummary",
+        "TTestOneSampleFromSummary",
+        "TTestTwoSampleFromSummary",
+        "TTestTwoSampleFromSummary",
+        "CohenD",
+        "CohenD",
+        "HedgesG",
+        "HedgesG",
+        "AnovaOneWay",
+        "AnovaOneWay",
+        "AnovaOneWayFromSummary",
+        "AnovaOneWayFromSummary",
+        "KruskalWallis",
+        "KruskalWallis",
+        "FTestVariances",
+        "FTestVariances",
+        "Levene",
+        "Levene",
+        "BrownForsythe",
+        "BrownForsythe",
+        "Bartlett",
+        "Bartlett",
+        "BartlettFromSummary",
+        "BartlettFromSummary",
+        "RunningMomentsInit",
+        "RunningMomentsInit",
+        "RunningMomentsPush",
+        "RunningMomentsPush",
+        "RunningMomentsPushArray",
+        "RunningMomentsPushArray",
+        "RunningMomentsMerge",
+        "RunningMomentsMerge",
+        "RunningMomentsCount",
+        "RunningMomentsCount",
+        "RunningMomentsMean",
+        "RunningMomentsMean",
+        "RunningMomentsVariance",
+        "RunningMomentsVariance",
+        "RunningMomentsVariancePopulation",
+        "RunningMomentsVariancePopulation",
+        "RunningMomentsStandardDeviation",
+        "RunningMomentsStandardDeviation",
+        "RunningMomentsStandardError",
+        "RunningMomentsStandardError",
+        "RunningMomentsMin",
+        "RunningMomentsMin",
+        "RunningMomentsMax",
+        "RunningMomentsMax",
+        "RunningMomentsSkewness",
+        "RunningMomentsSkewness",
+        "RunningMomentsKurtosis",
+        "RunningMomentsKurtosis",
+        "RunningWeightedInit",
+        "RunningWeightedInit",
+        "RunningWeightedPush",
+        "RunningWeightedPush",
+        "RunningWeightedPushArray",
+        "RunningWeightedPushArray",
+        "RunningWeightedMerge",
+        "RunningWeightedMerge",
+        "RunningWeightedCount",
+        "RunningWeightedCount",
+        "RunningWeightedSumOfWeights",
+        "RunningWeightedSumOfWeights",
+        "RunningWeightedMean",
+        "RunningWeightedMean",
+        "RunningWeightedVariance",
+        "RunningWeightedVariance",
+        "RunningCovarianceInit",
+        "RunningCovarianceInit",
+        "RunningCovariancePush",
+        "RunningCovariancePush",
+        "RunningCovariancePushArray",
+        "RunningCovariancePushArray",
+        "RunningCovarianceMerge",
+        "RunningCovarianceMerge",
+        "RunningCovarianceCount",
+        "RunningCovarianceCount",
+        "RunningCovarianceCovariance",
+        "RunningCovarianceCovariance",
+        "RunningCovarianceCorrelation",
+        "RunningCovarianceCorrelation",
+        "RunningCovarianceSlope",
+        "RunningCovarianceSlope",
+        "RunningCovarianceIntercept",
+        "RunningCovarianceIntercept",
+        "ExponentialMomentsInit",
+        "ExponentialMomentsInit",
+        "ExponentialMomentsPush",
+        "ExponentialMomentsPush",
+        "ExponentialMomentsPushArray",
+        "ExponentialMomentsPushArray",
+        "ExponentialMomentsCount",
+        "ExponentialMomentsCount",
+        "ExponentialMomentsMean",
+        "ExponentialMomentsMean",
+        "ExponentialMomentsVariance",
+        "ExponentialMomentsVariance",
+        "ExponentialMomentsStandardDeviation",
+        "ExponentialMomentsStandardDeviation",
         "KolmogorovSf",
         "KolmogorovSf",
         "KuiperSf",

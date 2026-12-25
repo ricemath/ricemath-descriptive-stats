@@ -1459,6 +1459,1158 @@ public static partial class Stats
     /// <exception cref="StatsException">The library rejects the call.</exception>
     public static float LjungBox(float[] data, nuint maxLag) => LjungBox((ReadOnlySpan<float>)data, maxLag);
 
+    /// <summary>One-sample t test of a mean against mu0; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestOneSample(ReadOnlySpan<double> x, double mu0, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestOneSample(Nn(x), (nuint)x.Length, mu0, confidence, out TTestResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>One-sample t test of a mean against mu0; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestOneSample(ReadOnlySpan<float> x, float mu0, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestOneSample(Nn(x), (nuint)x.Length, mu0, confidence, out TTestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestTwoSample(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int variances, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestTwoSample(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, variances, confidence, out TTestResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestTwoSample(ReadOnlySpan<float> x, ReadOnlySpan<float> y, int variances, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestTwoSample(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, variances, confidence, out TTestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Paired t test of x minus y; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestPaired(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestPaired(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, confidence, out TTestResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Paired t test of x minus y; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestPaired(ReadOnlySpan<float> x, ReadOnlySpan<float> y, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestPaired(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, confidence, out TTestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>One-sample t test from the mean, standard deviation and count.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestOneSampleFromSummary(double mean, double sd, nuint n, double mu0, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestOneSampleFromSummary(mean, sd, n, mu0, confidence, out TTestResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>One-sample t test from the mean, standard deviation and count.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestOneSampleFromSummary(float mean, float sd, nuint n, float mu0, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestOneSampleFromSummary(mean, sd, n, mu0, confidence, out TTestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Two-sample t test from the means, standard deviations and counts.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestTwoSampleFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestTwoSampleFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, out TTestResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Two-sample t test from the means, standard deviations and counts.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestTwoSampleFromSummary(float mean1, float sd1, nuint n1, float mean2, float sd2, nuint n2, int variances, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestTwoSampleFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, out TTestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Cohen d effect size of two samples, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double CohenD(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.CohenD(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out double result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Cohen d effect size of two samples, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float CohenD(ReadOnlySpan<float> x, ReadOnlySpan<float> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.CohenD(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out float result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Hedges g effect size of two samples, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double HedgesG(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HedgesG(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out double result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Hedges g effect size of two samples, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float HedgesG(ReadOnlySpan<float> x, ReadOnlySpan<float> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HedgesG(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out float result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>One-way analysis of variance; values are the groups end to end, sizes their lengths.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AnovaResult AnovaOneWay(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AnovaOneWay(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, out AnovaResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>One-way analysis of variance; values are the groups end to end, sizes their lengths.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AnovaResultF32 AnovaOneWay(ReadOnlySpan<float> values, ReadOnlySpan<nuint> sizes, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AnovaOneWay(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, out AnovaResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>One-way analysis of variance from counts, means and standard deviations.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AnovaResult AnovaOneWayFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<double> mean, ReadOnlySpan<double> sd, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AnovaOneWayFromSummary(Nn(n), Nn(mean), Nn(sd), groupCount, out AnovaResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>One-way analysis of variance from counts, means and standard deviations.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AnovaResultF32 AnovaOneWayFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<float> mean, ReadOnlySpan<float> sd, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AnovaOneWayFromSummary(Nn(n), Nn(mean), Nn(sd), groupCount, out AnovaResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KruskalWallisResult KruskalWallis(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<double> scratch, Span<nuint> order)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KruskalWallis(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, NnW(scratch), (nuint)scratch.Length, NnW(order), (nuint)order.Length, out KruskalWallisResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KruskalWallisResultF32 KruskalWallis(ReadOnlySpan<float> values, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<float> scratch, Span<nuint> order)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KruskalWallis(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, NnW(scratch), (nuint)scratch.Length, NnW(order), (nuint)order.Length, out KruskalWallisResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>F test of two variances.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FTestResult FTestVariances(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.FTestVariances(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out FTestResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>F test of two variances.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FTestResultF32 FTestVariances(ReadOnlySpan<float> x, ReadOnlySpan<float> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.FTestVariances(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out FTestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LeveneResult Levene(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount, int centre, double trim, Span<double> work)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.Levene(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, centre, trim, NnW(work), (nuint)work.Length, out LeveneResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LeveneResultF32 Levene(ReadOnlySpan<float> values, ReadOnlySpan<nuint> sizes, nuint groupCount, int centre, float trim, Span<float> work)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.Levene(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, centre, trim, NnW(work), (nuint)work.Length, out LeveneResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Brown-Forsythe test (Levene about the median); work holds N values.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LeveneResult BrownForsythe(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<double> work)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BrownForsythe(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, NnW(work), (nuint)work.Length, out LeveneResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Brown-Forsythe test (Levene about the median); work holds N values.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LeveneResultF32 BrownForsythe(ReadOnlySpan<float> values, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<float> work)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BrownForsythe(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, NnW(work), (nuint)work.Length, out LeveneResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Bartlett test of equal variances.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BartlettResult Bartlett(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.Bartlett(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, out BartlettResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Bartlett test of equal variances.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BartlettResultF32 Bartlett(ReadOnlySpan<float> values, ReadOnlySpan<nuint> sizes, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.Bartlett(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, out BartlettResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Bartlett test from counts and variances.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BartlettResult BartlettFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<double> variance, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BartlettFromSummary(Nn(n), Nn(variance), groupCount, out BartlettResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Bartlett test from counts and variances.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BartlettResultF32 BartlettFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<float> variance, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BartlettFromSummary(Nn(n), Nn(variance), groupCount, out BartlettResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Start a running mean, variance, skewness and kurtosis. Call it before the first push.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsInit(Span<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsInit(NnW(state), ref detail), ref detail);
+    }
+    /// <summary>Start a running mean, variance, skewness and kurtosis. Call it before the first push. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsInit(double[] state) => RunningMomentsInit((Span<double>)state);
+
+    /// <summary>Start a running mean, variance, skewness and kurtosis. Call it before the first push.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsInit(Span<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsInit(NnW(state), ref detail), ref detail);
+    }
+    /// <summary>Start a running mean, variance, skewness and kurtosis. Call it before the first push. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsInit(double[] state) => RunningMomentsInit((Span<double>)state);
+
+    /// <summary>Add one finite value, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsPush(Span<double> state, double x)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsPush(NnW(state), x, ref detail), ref detail);
+    }
+    /// <summary>Add one finite value, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsPush(double[] state, double x) => RunningMomentsPush((Span<double>)state, x);
+
+    /// <summary>Add one finite value, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsPush(Span<double> state, float x)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsPush(NnW(state), x, ref detail), ref detail);
+    }
+    /// <summary>Add one finite value, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsPush(double[] state, float x) => RunningMomentsPush((Span<double>)state, x);
+
+    /// <summary>Add `data_len` finite values in order. A failing value stops the call; earlier values stay in the state.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsPushArray(Span<double> state, ReadOnlySpan<double> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsPushArray(NnW(state), Nn(data), (nuint)data.Length, ref detail), ref detail);
+    }
+    /// <summary>Add `data_len` finite values in order. A failing value stops the call; earlier values stay in the state. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsPushArray(double[] state, double[] data) => RunningMomentsPushArray((Span<double>)state, (ReadOnlySpan<double>)data);
+
+    /// <summary>Add `data_len` finite values in order. A failing value stops the call; earlier values stay in the state.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsPushArray(Span<double> state, ReadOnlySpan<float> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsPushArray(NnW(state), Nn(data), (nuint)data.Length, ref detail), ref detail);
+    }
+    /// <summary>Add `data_len` finite values in order. A failing value stops the call; earlier values stay in the state. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsPushArray(double[] state, float[] data) => RunningMomentsPushArray((Span<double>)state, (ReadOnlySpan<float>)data);
+
+    /// <summary>Merge the state `other` into `state`, as if its values had been pushed.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsMerge(Span<double> state, ReadOnlySpan<double> other)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsMerge(NnW(state), Nn(other), ref detail), ref detail);
+    }
+    /// <summary>Merge the state `other` into `state`, as if its values had been pushed. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsMerge(double[] state, double[] other) => RunningMomentsMerge((Span<double>)state, (ReadOnlySpan<double>)other);
+
+    /// <summary>Merge the state `other` into `state`, as if its values had been pushed.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsMerge(Span<double> state, ReadOnlySpan<double> other)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsMerge(NnW(state), Nn(other), ref detail), ref detail);
+    }
+    /// <summary>Merge the state `other` into `state`, as if its values had been pushed. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningMomentsMerge(double[] state, double[] other) => RunningMomentsMerge((Span<double>)state, (ReadOnlySpan<double>)other);
+
+    /// <summary>Number of values pushed.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t RunningMomentsCount(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsCount(Nn(state), out uint64_t result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Number of values pushed. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t RunningMomentsCount(double[] state) => RunningMomentsCount((ReadOnlySpan<double>)state);
+
+    /// <summary>Number of values pushed.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t RunningMomentsCount(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsCount(Nn(state), out uint64_t result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Number of values pushed. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t RunningMomentsCount(double[] state) => RunningMomentsCount((ReadOnlySpan<double>)state);
+
+    /// <summary>Mean, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsMean(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsMean(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Mean, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsMean(double[] state) => RunningMomentsMean((ReadOnlySpan<double>)state);
+
+    /// <summary>Mean, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsMean(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsMean(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Mean, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsMean(double[] state) => RunningMomentsMean((ReadOnlySpan<double>)state);
+
+    /// <summary>Sample variance (divisor n - 1), in the squared unit.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsVariance(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsVariance(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Sample variance (divisor n - 1), in the squared unit. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsVariance(double[] state) => RunningMomentsVariance((ReadOnlySpan<double>)state);
+
+    /// <summary>Sample variance (divisor n - 1), in the squared unit.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsVariance(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsVariance(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Sample variance (divisor n - 1), in the squared unit. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsVariance(double[] state) => RunningMomentsVariance((ReadOnlySpan<double>)state);
+
+    /// <summary>Population variance (divisor n), in the squared unit.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsVariancePopulation(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsVariancePopulation(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Population variance (divisor n), in the squared unit. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsVariancePopulation(double[] state) => RunningMomentsVariancePopulation((ReadOnlySpan<double>)state);
+
+    /// <summary>Population variance (divisor n), in the squared unit.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsVariancePopulation(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsVariancePopulation(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Population variance (divisor n), in the squared unit. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsVariancePopulation(double[] state) => RunningMomentsVariancePopulation((ReadOnlySpan<double>)state);
+
+    /// <summary>Sample standard deviation, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsStandardDeviation(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsStandardDeviation(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Sample standard deviation, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsStandardDeviation(double[] state) => RunningMomentsStandardDeviation((ReadOnlySpan<double>)state);
+
+    /// <summary>Sample standard deviation, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsStandardDeviation(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsStandardDeviation(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Sample standard deviation, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsStandardDeviation(double[] state) => RunningMomentsStandardDeviation((ReadOnlySpan<double>)state);
+
+    /// <summary>Standard error of the mean, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsStandardError(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsStandardError(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Standard error of the mean, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsStandardError(double[] state) => RunningMomentsStandardError((ReadOnlySpan<double>)state);
+
+    /// <summary>Standard error of the mean, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsStandardError(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsStandardError(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Standard error of the mean, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsStandardError(double[] state) => RunningMomentsStandardError((ReadOnlySpan<double>)state);
+
+    /// <summary>Smallest value, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsMin(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsMin(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Smallest value, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsMin(double[] state) => RunningMomentsMin((ReadOnlySpan<double>)state);
+
+    /// <summary>Smallest value, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsMin(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsMin(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Smallest value, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsMin(double[] state) => RunningMomentsMin((ReadOnlySpan<double>)state);
+
+    /// <summary>Largest value, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsMax(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsMax(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Largest value, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsMax(double[] state) => RunningMomentsMax((ReadOnlySpan<double>)state);
+
+    /// <summary>Largest value, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsMax(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsMax(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Largest value, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsMax(double[] state) => RunningMomentsMax((ReadOnlySpan<double>)state);
+
+    /// <summary>Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsSkewness(ReadOnlySpan<double> state, int bias)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsSkewness(Nn(state), bias, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsSkewness(double[] state, int bias) => RunningMomentsSkewness((ReadOnlySpan<double>)state, bias);
+
+    /// <summary>Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsSkewness(ReadOnlySpan<double> state, int bias)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsSkewness(Nn(state), bias, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsSkewness(double[] state, int bias) => RunningMomentsSkewness((ReadOnlySpan<double>)state, bias);
+
+    /// <summary>Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsKurtosis(ReadOnlySpan<double> state, int bias)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsKurtosis(Nn(state), bias, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningMomentsKurtosis(double[] state, int bias) => RunningMomentsKurtosis((ReadOnlySpan<double>)state, bias);
+
+    /// <summary>Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsKurtosis(ReadOnlySpan<double> state, int bias)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningMomentsKurtosis(Nn(state), bias, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningMomentsKurtosis(double[] state, int bias) => RunningMomentsKurtosis((ReadOnlySpan<double>)state, bias);
+
+    /// <summary>Start a running weighted mean and variance. Call it before the first push.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedInit(Span<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedInit(NnW(state), ref detail), ref detail);
+    }
+    /// <summary>Start a running weighted mean and variance. Call it before the first push. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedInit(double[] state) => RunningWeightedInit((Span<double>)state);
+
+    /// <summary>Start a running weighted mean and variance. Call it before the first push.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedInit(Span<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedInit(NnW(state), ref detail), ref detail);
+    }
+    /// <summary>Start a running weighted mean and variance. Call it before the first push. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedInit(double[] state) => RunningWeightedInit((Span<double>)state);
+
+    /// <summary>Add one finite value with a finite weight above or equal to zero.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedPush(Span<double> state, double x, double w)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedPush(NnW(state), x, w, ref detail), ref detail);
+    }
+    /// <summary>Add one finite value with a finite weight above or equal to zero. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedPush(double[] state, double x, double w) => RunningWeightedPush((Span<double>)state, x, w);
+
+    /// <summary>Add one finite value with a finite weight above or equal to zero.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedPush(Span<double> state, float x, float w)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedPush(NnW(state), x, w, ref detail), ref detail);
+    }
+    /// <summary>Add one finite value with a finite weight above or equal to zero. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedPush(double[] state, float x, float w) => RunningWeightedPush((Span<double>)state, x, w);
+
+    /// <summary>Add `x_len` values with their weights; the two lengths must be equal.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedPushArray(Span<double> state, ReadOnlySpan<double> x, ReadOnlySpan<double> w)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedPushArray(NnW(state), Nn(x), (nuint)x.Length, Nn(w), (nuint)w.Length, ref detail), ref detail);
+    }
+    /// <summary>Add `x_len` values with their weights; the two lengths must be equal. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedPushArray(double[] state, double[] x, double[] w) => RunningWeightedPushArray((Span<double>)state, (ReadOnlySpan<double>)x, (ReadOnlySpan<double>)w);
+
+    /// <summary>Add `x_len` values with their weights; the two lengths must be equal.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedPushArray(Span<double> state, ReadOnlySpan<float> x, ReadOnlySpan<float> w)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedPushArray(NnW(state), Nn(x), (nuint)x.Length, Nn(w), (nuint)w.Length, ref detail), ref detail);
+    }
+    /// <summary>Add `x_len` values with their weights; the two lengths must be equal. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedPushArray(double[] state, float[] x, float[] w) => RunningWeightedPushArray((Span<double>)state, (ReadOnlySpan<float>)x, (ReadOnlySpan<float>)w);
+
+    /// <summary>Merge the state `other` into `state`.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedMerge(Span<double> state, ReadOnlySpan<double> other)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedMerge(NnW(state), Nn(other), ref detail), ref detail);
+    }
+    /// <summary>Merge the state `other` into `state`. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedMerge(double[] state, double[] other) => RunningWeightedMerge((Span<double>)state, (ReadOnlySpan<double>)other);
+
+    /// <summary>Merge the state `other` into `state`.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedMerge(Span<double> state, ReadOnlySpan<double> other)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedMerge(NnW(state), Nn(other), ref detail), ref detail);
+    }
+    /// <summary>Merge the state `other` into `state`. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningWeightedMerge(double[] state, double[] other) => RunningWeightedMerge((Span<double>)state, (ReadOnlySpan<double>)other);
+
+    /// <summary>Number of values pushed.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t RunningWeightedCount(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedCount(Nn(state), out uint64_t result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Number of values pushed. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t RunningWeightedCount(double[] state) => RunningWeightedCount((ReadOnlySpan<double>)state);
+
+    /// <summary>Number of values pushed.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t RunningWeightedCount(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedCount(Nn(state), out uint64_t result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Number of values pushed. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t RunningWeightedCount(double[] state) => RunningWeightedCount((ReadOnlySpan<double>)state);
+
+    /// <summary>Sum of the weights.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningWeightedSumOfWeights(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedSumOfWeights(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Sum of the weights. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningWeightedSumOfWeights(double[] state) => RunningWeightedSumOfWeights((ReadOnlySpan<double>)state);
+
+    /// <summary>Sum of the weights.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningWeightedSumOfWeights(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedSumOfWeights(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Sum of the weights. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningWeightedSumOfWeights(double[] state) => RunningWeightedSumOfWeights((ReadOnlySpan<double>)state);
+
+    /// <summary>Weighted mean, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningWeightedMean(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedMean(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Weighted mean, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningWeightedMean(double[] state) => RunningWeightedMean((ReadOnlySpan<double>)state);
+
+    /// <summary>Weighted mean, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningWeightedMean(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedMean(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Weighted mean, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningWeightedMean(double[] state) => RunningWeightedMean((ReadOnlySpan<double>)state);
+
+    /// <summary>Weighted variance (weighted sum divided by the sum of weights), in the squared unit.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningWeightedVariance(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedVariance(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Weighted variance (weighted sum divided by the sum of weights), in the squared unit. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningWeightedVariance(double[] state) => RunningWeightedVariance((ReadOnlySpan<double>)state);
+
+    /// <summary>Weighted variance (weighted sum divided by the sum of weights), in the squared unit.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningWeightedVariance(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningWeightedVariance(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Weighted variance (weighted sum divided by the sum of weights), in the squared unit. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningWeightedVariance(double[] state) => RunningWeightedVariance((ReadOnlySpan<double>)state);
+
+    /// <summary>Start a running covariance and correlation of pairs. Call it before the first push.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovarianceInit(Span<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceInit(NnW(state), ref detail), ref detail);
+    }
+    /// <summary>Start a running covariance and correlation of pairs. Call it before the first push. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovarianceInit(double[] state) => RunningCovarianceInit((Span<double>)state);
+
+    /// <summary>Start a running covariance and correlation of pairs. Call it before the first push.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovarianceInit(Span<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceInit(NnW(state), ref detail), ref detail);
+    }
+    /// <summary>Start a running covariance and correlation of pairs. Call it before the first push. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovarianceInit(double[] state) => RunningCovarianceInit((Span<double>)state);
+
+    /// <summary>Add one pair of finite values.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovariancePush(Span<double> state, double x, double y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovariancePush(NnW(state), x, y, ref detail), ref detail);
+    }
+    /// <summary>Add one pair of finite values. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovariancePush(double[] state, double x, double y) => RunningCovariancePush((Span<double>)state, x, y);
+
+    /// <summary>Add one pair of finite values.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovariancePush(Span<double> state, float x, float y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovariancePush(NnW(state), x, y, ref detail), ref detail);
+    }
+    /// <summary>Add one pair of finite values. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovariancePush(double[] state, float x, float y) => RunningCovariancePush((Span<double>)state, x, y);
+
+    /// <summary>Add `x_len` pairs; the two lengths must be equal.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovariancePushArray(Span<double> state, ReadOnlySpan<double> x, ReadOnlySpan<double> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovariancePushArray(NnW(state), Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, ref detail), ref detail);
+    }
+    /// <summary>Add `x_len` pairs; the two lengths must be equal. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovariancePushArray(double[] state, double[] x, double[] y) => RunningCovariancePushArray((Span<double>)state, (ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y);
+
+    /// <summary>Add `x_len` pairs; the two lengths must be equal.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovariancePushArray(Span<double> state, ReadOnlySpan<float> x, ReadOnlySpan<float> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovariancePushArray(NnW(state), Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, ref detail), ref detail);
+    }
+    /// <summary>Add `x_len` pairs; the two lengths must be equal. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovariancePushArray(double[] state, float[] x, float[] y) => RunningCovariancePushArray((Span<double>)state, (ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y);
+
+    /// <summary>Merge the state `other` into `state`.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovarianceMerge(Span<double> state, ReadOnlySpan<double> other)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceMerge(NnW(state), Nn(other), ref detail), ref detail);
+    }
+    /// <summary>Merge the state `other` into `state`. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovarianceMerge(double[] state, double[] other) => RunningCovarianceMerge((Span<double>)state, (ReadOnlySpan<double>)other);
+
+    /// <summary>Merge the state `other` into `state`.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovarianceMerge(Span<double> state, ReadOnlySpan<double> other)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceMerge(NnW(state), Nn(other), ref detail), ref detail);
+    }
+    /// <summary>Merge the state `other` into `state`. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void RunningCovarianceMerge(double[] state, double[] other) => RunningCovarianceMerge((Span<double>)state, (ReadOnlySpan<double>)other);
+
+    /// <summary>Number of pairs pushed.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t RunningCovarianceCount(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceCount(Nn(state), out uint64_t result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Number of pairs pushed. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t RunningCovarianceCount(double[] state) => RunningCovarianceCount((ReadOnlySpan<double>)state);
+
+    /// <summary>Number of pairs pushed.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t RunningCovarianceCount(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceCount(Nn(state), out uint64_t result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Number of pairs pushed. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t RunningCovarianceCount(double[] state) => RunningCovarianceCount((ReadOnlySpan<double>)state);
+
+    /// <summary>Sample covariance, in the product of the units of x and y.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningCovarianceCovariance(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceCovariance(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Sample covariance, in the product of the units of x and y. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningCovarianceCovariance(double[] state) => RunningCovarianceCovariance((ReadOnlySpan<double>)state);
+
+    /// <summary>Sample covariance, in the product of the units of x and y.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningCovarianceCovariance(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceCovariance(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Sample covariance, in the product of the units of x and y. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningCovarianceCovariance(double[] state) => RunningCovarianceCovariance((ReadOnlySpan<double>)state);
+
+    /// <summary>Pearson correlation of the pairs, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningCovarianceCorrelation(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceCorrelation(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Pearson correlation of the pairs, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningCovarianceCorrelation(double[] state) => RunningCovarianceCorrelation((ReadOnlySpan<double>)state);
+
+    /// <summary>Pearson correlation of the pairs, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningCovarianceCorrelation(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceCorrelation(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Pearson correlation of the pairs, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningCovarianceCorrelation(double[] state) => RunningCovarianceCorrelation((ReadOnlySpan<double>)state);
+
+    /// <summary>Least squares slope of y on x, in the unit of y per unit of x.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningCovarianceSlope(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceSlope(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Least squares slope of y on x, in the unit of y per unit of x. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningCovarianceSlope(double[] state) => RunningCovarianceSlope((ReadOnlySpan<double>)state);
+
+    /// <summary>Least squares slope of y on x, in the unit of y per unit of x.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningCovarianceSlope(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceSlope(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Least squares slope of y on x, in the unit of y per unit of x. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningCovarianceSlope(double[] state) => RunningCovarianceSlope((ReadOnlySpan<double>)state);
+
+    /// <summary>Least squares intercept of y on x, in the unit of y.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningCovarianceIntercept(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceIntercept(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Least squares intercept of y on x, in the unit of y. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double RunningCovarianceIntercept(double[] state) => RunningCovarianceIntercept((ReadOnlySpan<double>)state);
+
+    /// <summary>Least squares intercept of y on x, in the unit of y.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningCovarianceIntercept(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.RunningCovarianceIntercept(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Least squares intercept of y on x, in the unit of y. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float RunningCovarianceIntercept(double[] state) => RunningCovarianceIntercept((ReadOnlySpan<double>)state);
+
+    /// <summary>Start an exponentially weighted mean and variance with the smoothing factor `alpha`, above 0 and at most 1.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void ExponentialMomentsInit(Span<double> state, double alpha)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsInit(NnW(state), alpha, ref detail), ref detail);
+    }
+    /// <summary>Start an exponentially weighted mean and variance with the smoothing factor `alpha`, above 0 and at most 1. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void ExponentialMomentsInit(double[] state, double alpha) => ExponentialMomentsInit((Span<double>)state, alpha);
+
+    /// <summary>Start an exponentially weighted mean and variance with the smoothing factor `alpha`, above 0 and at most 1.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void ExponentialMomentsInit(Span<double> state, float alpha)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsInit(NnW(state), alpha, ref detail), ref detail);
+    }
+    /// <summary>Start an exponentially weighted mean and variance with the smoothing factor `alpha`, above 0 and at most 1. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void ExponentialMomentsInit(double[] state, float alpha) => ExponentialMomentsInit((Span<double>)state, alpha);
+
+    /// <summary>Add one finite value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void ExponentialMomentsPush(Span<double> state, double x)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsPush(NnW(state), x, ref detail), ref detail);
+    }
+    /// <summary>Add one finite value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void ExponentialMomentsPush(double[] state, double x) => ExponentialMomentsPush((Span<double>)state, x);
+
+    /// <summary>Add one finite value.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void ExponentialMomentsPush(Span<double> state, float x)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsPush(NnW(state), x, ref detail), ref detail);
+    }
+    /// <summary>Add one finite value. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void ExponentialMomentsPush(double[] state, float x) => ExponentialMomentsPush((Span<double>)state, x);
+
+    /// <summary>Add `data_len` finite values in order.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void ExponentialMomentsPushArray(Span<double> state, ReadOnlySpan<double> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsPushArray(NnW(state), Nn(data), (nuint)data.Length, ref detail), ref detail);
+    }
+    /// <summary>Add `data_len` finite values in order. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void ExponentialMomentsPushArray(double[] state, double[] data) => ExponentialMomentsPushArray((Span<double>)state, (ReadOnlySpan<double>)data);
+
+    /// <summary>Add `data_len` finite values in order.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void ExponentialMomentsPushArray(Span<double> state, ReadOnlySpan<float> data)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsPushArray(NnW(state), Nn(data), (nuint)data.Length, ref detail), ref detail);
+    }
+    /// <summary>Add `data_len` finite values in order. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static void ExponentialMomentsPushArray(double[] state, float[] data) => ExponentialMomentsPushArray((Span<double>)state, (ReadOnlySpan<float>)data);
+
+    /// <summary>Number of values pushed.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t ExponentialMomentsCount(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsCount(Nn(state), out uint64_t result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Number of values pushed. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t ExponentialMomentsCount(double[] state) => ExponentialMomentsCount((ReadOnlySpan<double>)state);
+
+    /// <summary>Number of values pushed.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t ExponentialMomentsCount(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsCount(Nn(state), out uint64_t result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Number of values pushed. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static uint64_t ExponentialMomentsCount(double[] state) => ExponentialMomentsCount((ReadOnlySpan<double>)state);
+
+    /// <summary>Exponentially weighted mean, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double ExponentialMomentsMean(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsMean(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Exponentially weighted mean, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double ExponentialMomentsMean(double[] state) => ExponentialMomentsMean((ReadOnlySpan<double>)state);
+
+    /// <summary>Exponentially weighted mean, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float ExponentialMomentsMean(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsMean(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Exponentially weighted mean, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float ExponentialMomentsMean(double[] state) => ExponentialMomentsMean((ReadOnlySpan<double>)state);
+
+    /// <summary>Exponentially weighted variance, in the squared unit.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double ExponentialMomentsVariance(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsVariance(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Exponentially weighted variance, in the squared unit. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double ExponentialMomentsVariance(double[] state) => ExponentialMomentsVariance((ReadOnlySpan<double>)state);
+
+    /// <summary>Exponentially weighted variance, in the squared unit.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float ExponentialMomentsVariance(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsVariance(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Exponentially weighted variance, in the squared unit. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float ExponentialMomentsVariance(double[] state) => ExponentialMomentsVariance((ReadOnlySpan<double>)state);
+
+    /// <summary>Exponentially weighted standard deviation, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double ExponentialMomentsStandardDeviation(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsStandardDeviation(Nn(state), out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Exponentially weighted standard deviation, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double ExponentialMomentsStandardDeviation(double[] state) => ExponentialMomentsStandardDeviation((ReadOnlySpan<double>)state);
+
+    /// <summary>Exponentially weighted standard deviation, in the unit of the data.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float ExponentialMomentsStandardDeviation(ReadOnlySpan<double> state)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.ExponentialMomentsStandardDeviation(Nn(state), out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Exponentially weighted standard deviation, in the unit of the data. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float ExponentialMomentsStandardDeviation(double[] state) => ExponentialMomentsStandardDeviation((ReadOnlySpan<double>)state);
+
     /// <summary>Kolmogorov limit-law tail probability, unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
     public static double KolmogorovSf(double x)

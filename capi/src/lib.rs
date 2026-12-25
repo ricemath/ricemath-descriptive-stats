@@ -205,7 +205,11 @@ macro_rules! abi {
     ($t:ty, line) => { *mut RmStatsLineFit<$t> }; ($t:ty, origin) => { *mut RmStatsOriginFit<$t> };
     ($t:ty, band) => { *mut RmStatsBand<$t> }; ($t:ty, summary) => { *mut RmStatsFitSummary<$t> };
     ($t:ty, sen) => { *mut RmStatsTheilSen<$t> };
-    ($t:ty, flags) => { *const u8 }; ($t:ty, sizes) => { *const usize };
+    ($t:ty, sizes) => { *const usize };
+    ($t:ty, ttest) => { *mut RmStatsTTestResult<$t> }; ($t:ty, anova) => { *mut RmStatsAnovaResult<$t> };
+    ($t:ty, kruskal) => { *mut RmStatsKruskalWallisResult<$t> }; ($t:ty, ftest) => { *mut RmStatsFTestResult<$t> };
+    ($t:ty, levene) => { *mut RmStatsLeveneResult<$t> }; ($t:ty, bartlett) => { *mut RmStatsBartlettResult<$t> };
+    ($t:ty, flags) => { *const u8 };
     ($t:ty, adk) => { *mut RmStatsAdK<$t> }; ($t:ty, km) => { *mut RmStatsKaplanMeier<$t> };
     ($t:ty, kmmean) => { *mut RmStatsKaplanMeierMean<$t> }; ($t:ty, lr) => { *mut RmStatsLogrank<$t> };
     ($t:ty, ck) => { *mut RmStatsCensoredKendall<$t> };
@@ -232,6 +236,8 @@ macro_rules! null {
 #[rustfmt::skip]
 macro_rules! names {
     (sorted, $kind:ident) => { &["sorted", "data"] };
+    (values, $kind:ident) => { &["values", "groups"] };
+    (sizes, $kind:ident) => { &["sizes", "groups", "n"] };
     ($p:ident, $kind:ident) => { &[stringify!($p)] };
 }
 /// Calls an export body with the C arguments and the parameter names.
@@ -257,6 +263,19 @@ macro_rules! call {
     (multi_fit_h; $($rest:tt)*) => { call!(@tuple multi_fit_h; $($rest)*) };
     (hist_equal_density; $($rest:tt)*) => { call!(@tuple hist_equal_density; $($rest)*) };
     (hist_weighted; $($rest:tt)*) => { call!(@tuple hist_weighted; $($rest)*) };
+    (t_one; $($rest:tt)*) => { call!(@tuple t_one; $($rest)*) };
+    (t_two; $($rest:tt)*) => { call!(@tuple t_two; $($rest)*) };
+    (t_paired; $($rest:tt)*) => { call!(@tuple t_paired; $($rest)*) };
+    (t_one_summary; $($rest:tt)*) => { call!(@tuple t_one_summary; $($rest)*) };
+    (t_two_summary; $($rest:tt)*) => { call!(@tuple t_two_summary; $($rest)*) };
+    (anova_run; $($rest:tt)*) => { call!(@tuple anova_run; $($rest)*) };
+    (anova_summary; $($rest:tt)*) => { call!(@tuple anova_summary; $($rest)*) };
+    (kruskal_run; $($rest:tt)*) => { call!(@tuple kruskal_run; $($rest)*) };
+    (f_test; $($rest:tt)*) => { call!(@tuple f_test; $($rest)*) };
+    (levene_run; $($rest:tt)*) => { call!(@tuple levene_run; $($rest)*) };
+    (brown_run; $($rest:tt)*) => { call!(@tuple brown_run; $($rest)*) };
+    (bartlett_run; $($rest:tt)*) => { call!(@tuple bartlett_run; $($rest)*) };
+    (bartlett_summary; $($rest:tt)*) => { call!(@tuple bartlett_summary; $($rest)*) };
     (@tuple $body:ident; $($a:ident),*; $names:expr) => { $body(($($a,)*), $names) };
     ($body:ident; $($a:ident),*; $names:expr) => { $body($($a,)* $names) };
 }
@@ -1487,6 +1506,356 @@ pub extern "C" fn rm_stats_error_kind_name(code: i32) -> *const c_char {
     }
     .as_ptr()
 }
+/// A t test result: statistic, degrees of freedom, three p-values, estimate, error and interval.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsTTestResult<T = f64> {
+    /// The t statistic.
+    pub statistic: T,
+    /// Degrees of freedom.
+    pub df: T,
+    /// Two-sided p-value.
+    pub p_two_sided: T,
+    /// P(T <= t).
+    pub p_less: T,
+    /// P(T >= t).
+    pub p_greater: T,
+    /// Mean or difference of means, in the unit of the data.
+    pub estimate: T,
+    /// Standard error of the estimate, in the unit of the data.
+    pub standard_error: T,
+    /// Lower end of the confidence interval of the estimate.
+    pub ci_low: T,
+    /// Upper end of the confidence interval of the estimate.
+    pub ci_high: T,
+}
+/// Single-precision t test result.
+pub type RmStatsTTestResultF32 = RmStatsTTestResult<f32>;
+/// One-way analysis of variance table and effect sizes.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsAnovaResult<T = f64> {
+    /// Sum of squares between groups.
+    pub ss_between: T,
+    /// Sum of squares within groups.
+    pub ss_within: T,
+    /// Total sum of squares.
+    pub ss_total: T,
+    /// Degrees of freedom between groups.
+    pub df_between: T,
+    /// Degrees of freedom within groups.
+    pub df_within: T,
+    /// Mean square between groups.
+    pub ms_between: T,
+    /// Mean square within groups.
+    pub ms_within: T,
+    /// F statistic.
+    pub f: T,
+    /// Upper tail p-value of F.
+    pub p_value: T,
+    /// Eta squared, unitless.
+    pub eta_squared: T,
+    /// Omega squared, unitless.
+    pub omega_squared: T,
+}
+/// Single-precision analysis of variance result.
+pub type RmStatsAnovaResultF32 = RmStatsAnovaResult<f32>;
+/// Kruskal-Wallis statistic, degrees of freedom, p-value and tie correction.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsKruskalWallisResult<T = f64> {
+    /// The H statistic.
+    pub h: T,
+    /// Degrees of freedom.
+    pub df: T,
+    /// Chi-square p-value.
+    pub p_value: T,
+    /// Tie correction divisor.
+    pub tie_correction: T,
+}
+/// Single-precision Kruskal-Wallis result.
+pub type RmStatsKruskalWallisResultF32 = RmStatsKruskalWallisResult<f32>;
+/// F test of two variances.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsFTestResult<T = f64> {
+    /// The F statistic, unitless.
+    pub statistic: T,
+    /// Numerator degrees of freedom.
+    pub df1: T,
+    /// Denominator degrees of freedom.
+    pub df2: T,
+    /// P(F <= f).
+    pub p_less: T,
+    /// P(F >= f).
+    pub p_greater: T,
+    /// Two-sided p-value.
+    pub p_two_sided: T,
+}
+/// Single-precision F test result.
+pub type RmStatsFTestResultF32 = RmStatsFTestResult<f32>;
+/// Levene or Brown-Forsythe test.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsLeveneResult<T = f64> {
+    /// The W statistic, unitless.
+    pub statistic: T,
+    /// Numerator degrees of freedom.
+    pub df1: T,
+    /// Denominator degrees of freedom.
+    pub df2: T,
+    /// The p-value.
+    pub p: T,
+}
+/// Single-precision Levene result.
+pub type RmStatsLeveneResultF32 = RmStatsLeveneResult<f32>;
+/// Bartlett test.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsBartlettResult<T = f64> {
+    /// The chi-square statistic, unitless.
+    pub statistic: T,
+    /// Degrees of freedom.
+    pub df: T,
+    /// The p-value.
+    pub p: T,
+}
+/// Single-precision Bartlett result.
+pub type RmStatsBartlettResultF32 = RmStatsBartlettResult<f32>;
+use ricemath_descriptive_stats as rm;
+impl<T> From<rm::TTestResult<T>> for RmStatsTTestResult<T> {
+    #[rustfmt::skip]
+    fn from(r: rm::TTestResult<T>) -> Self {
+        Self { statistic: r.statistic, df: r.df, p_two_sided: r.p_two_sided, p_less: r.p_less, p_greater: r.p_greater,
+            estimate: r.estimate, standard_error: r.standard_error, ci_low: r.ci_low, ci_high: r.ci_high }
+    }
+}
+impl<T> From<rm::anova::AnovaResult<T>> for RmStatsAnovaResult<T> {
+    #[rustfmt::skip]
+    fn from(r: rm::anova::AnovaResult<T>) -> Self {
+        Self { ss_between: r.ss_between, ss_within: r.ss_within, ss_total: r.ss_total, df_between: r.df_between,
+            df_within: r.df_within, ms_between: r.ms_between, ms_within: r.ms_within, f: r.f, p_value: r.p_value,
+            eta_squared: r.eta_squared, omega_squared: r.omega_squared }
+    }
+}
+impl<T> From<rm::anova::KruskalWallisResult<T>> for RmStatsKruskalWallisResult<T> {
+    fn from(r: rm::anova::KruskalWallisResult<T>) -> Self {
+        Self {
+            h: r.h,
+            df: r.df,
+            p_value: r.p_value,
+            tie_correction: r.tie_correction,
+        }
+    }
+}
+impl<T> From<rm::variance_tests::FTestResult<T>> for RmStatsFTestResult<T> {
+    fn from(r: rm::variance_tests::FTestResult<T>) -> Self {
+        Self {
+            statistic: r.statistic,
+            df1: r.df1,
+            df2: r.df2,
+            p_less: r.p_less,
+            p_greater: r.p_greater,
+            p_two_sided: r.p_two_sided,
+        }
+    }
+}
+impl<T> From<rm::variance_tests::LeveneResult<T>> for RmStatsLeveneResult<T> {
+    fn from(r: rm::variance_tests::LeveneResult<T>) -> Self {
+        Self {
+            statistic: r.statistic,
+            df1: r.df1,
+            df2: r.df2,
+            p: r.p,
+        }
+    }
+}
+impl<T> From<rm::variance_tests::BartlettResult<T>> for RmStatsBartlettResult<T> {
+    fn from(r: rm::variance_tests::BartlettResult<T>) -> Self {
+        Self {
+            statistic: r.statistic,
+            df: r.df,
+            p: r.p,
+        }
+    }
+}
+/// The most groups that one C call takes (the boundary allocates nothing).
+const MAX_GROUPS: usize = 256;
+fn bad(params: Params, name: &'static str, reason: &'static str) -> Fault {
+    let at = params.iter().position(|n| n.contains(&name));
+    Fault::new(positioned(RM_STATS_INVALID_INPUT, at), name, reason)
+}
+/// Cuts the flat values into groups by the sizes; the sizes must add up to the number of values.
+#[rustfmt::skip]
+unsafe fn cut<'a, 'b, T>(values: In<T>, sizes: In<usize>, buf: &'b mut [&'a [T]; MAX_GROUPS], params: Params) -> Result<&'b [&'a [T]], Fault> {
+    if sizes.n > MAX_GROUPS {
+        return Err(bad(params, "sizes", "has more than 256 groups"));
+    }
+    // SAFETY: the export contract.
+    let (all, sizes) = (unsafe { values.get() }, unsafe { sizes.get() });
+    let mut rest = all;
+    for (slot, &size) in buf.iter_mut().zip(sizes) {
+        if size > rest.len() {
+            return Err(bad(params, "sizes", "do not add up to the number of values"));
+        }
+        let (head, tail) = rest.split_at(size);
+        *slot = head;
+        rest = tail;
+    }
+    if !rest.is_empty() {
+        return Err(bad(params, "sizes", "do not add up to the number of values"));
+    }
+    buf.get(..sizes.len()).ok_or_else(|| bad(params, "sizes", "has more than 256 groups"))
+}
+type TOut<T> = *mut RmStatsTTestResult<T>;
+#[rustfmt::skip]
+unsafe fn t_one<T: Float>((x, xn, mu0, confidence, out): (*const T, usize, T, T, TOut<T>), params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let v = rm::t_test_one_sample(unsafe { view(x, xn) }, mu0, confidence).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn t_two<T: Float>((x, xn, y, yn, variances, confidence, out): (*const T, usize, *const T, usize, i32, T, TOut<T>), params: Params) -> Result<(), Fault> {
+    let variances = choice(variances, &[rm::Variances::Pooled, rm::Variances::Welch], "variances", params)?;
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    let v = rm::t_test_two_sample(x, y, variances, confidence).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn t_paired<T: Float>((x, xn, y, yn, confidence, out): (*const T, usize, *const T, usize, T, TOut<T>), params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    let v = rm::t_test_paired(x, y, confidence).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn t_one_summary<T: Float>((mean, sd, n, mu0, confidence, out): (T, T, usize, T, T, TOut<T>), params: Params) -> Result<(), Fault> {
+    let v = rm::t_test_one_sample_from_summary(mean, sd, n, mu0, confidence).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn t_two_summary<T: Float>((mean1, sd1, n1, mean2, sd2, n2, variances, confidence, out): (T, T, usize, T, T, usize, i32, T, TOut<T>), params: Params) -> Result<(), Fault> {
+    let variances = choice(variances, &[rm::Variances::Pooled, rm::Variances::Welch], "variances", params)?;
+    let v = rm::t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn anova_run<T: Float>((values, vn, sizes, k, out): (*const T, usize, *const usize, usize, *mut RmStatsAnovaResult<T>), params: Params) -> Result<(), Fault> {
+    let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
+    // SAFETY: the export contract.
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
+    let v = rm::anova_one_way(g).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn anova_summary<T: Float>((n, mean, sd, k, out): (*const usize, *const T, *const T, usize, *mut RmStatsAnovaResult<T>), params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (n, mean, sd) = (unsafe { view(n, k) }, unsafe { view(mean, k) }, unsafe { view(sd, k) });
+    let v = rm::anova_one_way_from_summary(n, mean, sd).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn kruskal_run<T: Float>((values, vn, sizes, k, scratch, sn, order, on, out): (*const T, usize, *const usize, usize, *mut T, usize, *mut usize, usize, *mut RmStatsKruskalWallisResult<T>), params: Params) -> Result<(), Fault> {
+    let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
+    // SAFETY: the export contract.
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
+    // SAFETY: the export contract.
+    let (s, o) = (unsafe { view_mut(scratch, sn) }, unsafe { view_mut(order, on) });
+    let v = rm::kruskal_wallis(g, s, o).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn f_test<T: Float>((x, xn, y, yn, out): (*const T, usize, *const T, usize, *mut RmStatsFTestResult<T>), params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    let v = rm::f_test_variances(x, y).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn levene_run<T: Float>((values, vn, sizes, k, centre, trim, work, wn, out): (*const T, usize, *const usize, usize, i32, T, *mut T, usize, *mut RmStatsLeveneResult<T>), params: Params) -> Result<(), Fault> {
+    let centre = match centre {
+        0 => rm::variance_tests::Centre::Mean,
+        1 => rm::variance_tests::Centre::Median,
+        2 => rm::variance_tests::Centre::Trimmed(trim),
+        _ => return Err(bad(params, "centre", "is not a valid code")),
+    };
+    let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
+    // SAFETY: the export contract.
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
+    // SAFETY: the export contract.
+    let w = unsafe { view_mut(work, wn) };
+    let v = rm::levene(g, centre, w).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn brown_run<T: Float>((values, vn, sizes, k, work, wn, out): (*const T, usize, *const usize, usize, *mut T, usize, *mut RmStatsLeveneResult<T>), params: Params) -> Result<(), Fault> {
+    let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
+    // SAFETY: the export contract.
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
+    // SAFETY: the export contract.
+    let w = unsafe { view_mut(work, wn) };
+    let v = rm::brown_forsythe(g, w).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn bartlett_run<T: Float>((values, vn, sizes, k, out): (*const T, usize, *const usize, usize, *mut RmStatsBartlettResult<T>), params: Params) -> Result<(), Fault> {
+    let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
+    // SAFETY: the export contract.
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
+    let v = rm::bartlett(g).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn bartlett_summary<T: Float>((n, variance, k, out): (*const usize, *const T, usize, *mut RmStatsBartlettResult<T>), params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (n, variance) = (unsafe { view(n, k) }, unsafe { view(variance, k) });
+    let v = rm::bartlett_from_summary(n, variance).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+via!(cohen, pair, rm::cohen_d, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
+via!(hedges, pair, rm::hedges_g, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
+export!("One-sample t test of a mean against mu0; confidence is a fraction.", rm_stats_t_test_one_sample, rm_stats_t_test_one_sample_f32, (x: input, x_len: len, mu0: scalar, confidence: scalar, out: ttest), t_one);
+export!("Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction.", rm_stats_t_test_two_sample, rm_stats_t_test_two_sample_f32, (x: input, x_len: len, y: input, y_len: len, variances: option, confidence: scalar, out: ttest), t_two);
+export!("Paired t test of x minus y; confidence is a fraction.", rm_stats_t_test_paired, rm_stats_t_test_paired_f32, (x: input, x_len: len, y: input, y_len: len, confidence: scalar, out: ttest), t_paired);
+export!("One-sample t test from the mean, standard deviation and count.", rm_stats_t_test_one_sample_from_summary, rm_stats_t_test_one_sample_from_summary_f32, (mean: scalar, sd: scalar, n: len, mu0: scalar, confidence: scalar, out: ttest), t_one_summary);
+export!("Two-sample t test from the means, standard deviations and counts.", rm_stats_t_test_two_sample_from_summary, rm_stats_t_test_two_sample_from_summary_f32, (mean1: scalar, sd1: scalar, n1: len, mean2: scalar, sd2: scalar, n2: len, variances: option, confidence: scalar, out: ttest), t_two_summary);
+export!("Cohen d effect size of two samples, unitless.", rm_stats_cohen_d, rm_stats_cohen_d_f32, (x: input, x_len: len, y: input, y_len: len, out: out), cohen);
+export!("Hedges g effect size of two samples, unitless.", rm_stats_hedges_g, rm_stats_hedges_g_f32, (x: input, x_len: len, y: input, y_len: len, out: out), hedges);
+export!("One-way analysis of variance; values are the groups end to end, sizes their lengths.", rm_stats_anova_one_way, rm_stats_anova_one_way_f32, (values: input, values_len: len, sizes: sizes, group_count: len, out: anova), anova_run);
+export!("One-way analysis of variance from counts, means and standard deviations.", rm_stats_anova_one_way_from_summary, rm_stats_anova_one_way_from_summary_f32, (n: sizes, mean: input, sd: input, group_count: len, out: anova), anova_summary);
+export!("Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes.", rm_stats_kruskal_wallis, rm_stats_kruskal_wallis_f32, (values: input, values_len: len, sizes: sizes, group_count: len, scratch: scratch, scratch_len: len, order: index, order_len: len, out: kruskal), kruskal_run);
+export!("F test of two variances.", rm_stats_f_test_variances, rm_stats_f_test_variances_f32, (x: input, x_len: len, y: input, y_len: len, out: ftest), f_test);
+export!("Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values.", rm_stats_levene, rm_stats_levene_f32, (values: input, values_len: len, sizes: sizes, group_count: len, centre: option, trim: scalar, work: scratch, work_len: len, out: levene), levene_run);
+export!("Brown-Forsythe test (Levene about the median); work holds N values.", rm_stats_brown_forsythe, rm_stats_brown_forsythe_f32, (values: input, values_len: len, sizes: sizes, group_count: len, work: scratch, work_len: len, out: levene), brown_run);
+export!("Bartlett test of equal variances.", rm_stats_bartlett, rm_stats_bartlett_f32, (values: input, values_len: len, sizes: sizes, group_count: len, out: bartlett), bartlett_run);
+export!("Bartlett test from counts and variances.", rm_stats_bartlett_from_summary, rm_stats_bartlett_from_summary_f32, (n: sizes, variance: input, group_count: len, out: bartlett), bartlett_summary);
 static VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), "\0");
 /// Static null-terminated crate version.
 #[unsafe(no_mangle)]

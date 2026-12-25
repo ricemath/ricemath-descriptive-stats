@@ -144,6 +144,12 @@ final class Native {
                 if (SIZE.byteSize() == 8) { result.setAtIndex(L, i, values[i]); }
                 else { result.setAtIndex(I, i, (int) values[i]); }
             }
+            copies.add(() -> {
+                for (int i = 0; i < Math.min(count, values.length); i++) {
+                    values[i] = SIZE.byteSize() == 8 ? result.getAtIndex(L, i)
+                        : Integer.toUnsignedLong(result.getAtIndex(I, i));
+                }
+            });
             if (mutable) {
                 copies.add(() -> {
                     for (int i = 0; i < values.length; i++) {

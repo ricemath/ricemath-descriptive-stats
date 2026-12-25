@@ -143,7 +143,7 @@ These codes replace the Rust enum names used in the input descriptions below.
 NaN and infinity in data are rejected. Data counts must be below `2^24` for float
 and `2^53` for double. See each method for its minimum length and scratch size.
 
-Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
 
 ### pearsonTest
 
@@ -821,6 +821,215 @@ This helper is useful when you also call the C interface directly.
 
 **Result:** The native library version as a Java `String`.
 
+### tTestOneSample
+
+`tTestOneSample(double[] x, double mu0, double confidence)`
+
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
+
+**Inputs:** `x`; `mu0`; `confidence`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** A `TTestResult` record with `statistic`, `df`, `pTwoSided`, `pLess`, `pGreater`, `estimate`, `standardError`, `ciLow`, `ciHigh`. The `float` overload gives a `TTestResultF32` result.
+
+**It fails when:** `x` has fewer than 2 values or a value that is not finite (name `x`). `mu0` is not finite (name `mu0`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All values of `x` are equal, so the statistic is not defined (`NoValue`). The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `t_test_one_sample`; see the function reference.
+
+### tTestTwoSample
+
+`tTestTwoSample(double[] x, double[] y, int variances, double confidence)`
+
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
+
+**Inputs:** `x`; `y`; `variances`; `confidence`. Units are those of your data; `confidence` is a fraction. `variances`: 0 pooled, 1 Welch.
+
+**Result:** A `TTestResult` record with `statistic`, `df`, `pTwoSided`, `pLess`, `pGreater`, `estimate`, `standardError`, `ciLow`, `ciHigh`. The `float` overload gives a `TTestResultF32` result.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both groups have zero variance, so the statistic is not defined (`NoValue`). The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `t_test_two_sample`; see the function reference.
+
+### tTestPaired
+
+`tTestPaired(double[] x, double[] y, double confidence)`
+
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
+
+**Inputs:** `x`; `y`; `confidence`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** A `TTestResult` record with `statistic`, `df`, `pTwoSided`, `pLess`, `pGreater`, `estimate`, `standardError`, `ciLow`, `ciHigh`. The `float` overload gives a `TTestResultF32` result.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `y` has another length than `x` (name `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All differences are equal (`NoValue`). The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `t_test_paired`; see the function reference.
+
+### tTestOneSampleFromSummary
+
+`tTestOneSampleFromSummary(double mean, double sd, long n, double mu0, double confidence)`
+
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
+
+**Inputs:** `mean`; `sd`; `n`; `mu0`; `confidence`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** A `TTestResult` record with `statistic`, `df`, `pTwoSided`, `pLess`, `pGreater`, `estimate`, `standardError`, `ciLow`, `ciHigh`. The `float` overload gives a `TTestResultF32` result.
+
+**It fails when:** `mean`, `sd` or `mu0` is not finite, or `sd` is negative (names `mean`, `sd`, `mu0`). `n` is below 2 (name `n`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). `sd` is 0 (`NoValue`). The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `t_test_one_sample_from_summary`; see the function reference.
+
+### tTestTwoSampleFromSummary
+
+`tTestTwoSampleFromSummary(double mean1, double sd1, long n1, double mean2, double sd2, long n2, int variances, double confidence)`
+
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Inputs:** `mean1`; `sd1`; `n1`; `mean2`; `sd2`; `n2`; `variances`; `confidence`. Units are those of your data; `confidence` is a fraction. `variances`: 0 pooled, 1 Welch.
+
+**Result:** A `TTestResult` record with `statistic`, `df`, `pTwoSided`, `pLess`, `pGreater`, `estimate`, `standardError`, `ciLow`, `ciHigh`. The `float` overload gives a `TTestResultF32` result.
+
+**It fails when:** A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`). A count is below 2 (names `n1`, `n2`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both standard deviations are 0 (`NoValue`). The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `t_test_two_sample_from_summary`; see the function reference.
+
+### cohenD
+
+`cohenD(double[] x, double[] y)`
+
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
+
+**Inputs:** `x`; `y`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** A `double` effect size, unitless. The `float` overload gives a `float` result.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `cohen_d`; see the function reference.
+
+### hedgesG
+
+`hedgesG(double[] x, double[] y)`
+
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
+
+**Inputs:** `x`; `y`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** A `double` effect size, unitless. The `float` overload gives a `float` result.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `hedges_g`; see the function reference.
+
+### anovaOneWay
+
+`anovaOneWay(double[] values, long[] sizes, long group_count)`
+
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+**Inputs:** `values`; `sizes`; `group_count`. Units are those of your data; `confidence` is a fraction. The groups are one flat array `values` of all groups end to end and an array `sizes` with the length of each group; `group_count` is the number of groups.
+
+**Result:** A `AnovaResult` record with `ssBetween`, `ssWithin`, `ssTotal`, `dfBetween`, `dfWithin`, `msBetween`, `msWithin`, `f`, `pValue`, `etaSquared`, `omegaSquared`. The `float` overload gives a `AnovaResultF32` result.
+
+**It fails when:** A group count below 2, an empty group, a value that is not finite, or N not above k gives an input error named `groups`. All values equal gives a no-value error. The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `anova_one_way`; see the function reference.
+
+### anovaOneWayFromSummary
+
+`anovaOneWayFromSummary(long[] n, double[] mean, double[] sd, long group_count)`
+
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+**Inputs:** `n`; `mean`; `sd`; `group_count`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** A `AnovaResult` record with `ssBetween`, `ssWithin`, `ssTotal`, `dfBetween`, `dfWithin`, `msBetween`, `msWithin`, `f`, `pValue`, `etaSquared`, `omegaSquared`. The `float` overload gives a `AnovaResultF32` result.
+
+**It fails when:** `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative. All values equal gives a no-value error. The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `anova_one_way_from_summary`; see the function reference.
+
+### kruskalWallis
+
+`kruskalWallis(double[] values, long[] sizes, long group_count, double[] scratch, long[] order)`
+
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+**Inputs:** `values`; `sizes`; `group_count`; `scratch`; `order`. Units are those of your data; `confidence` is a fraction. `scratch`, `order` and `work` are buffers that you own; see the Rust page for their sizes. The groups are one flat array `values` of all groups end to end and an array `sizes` with the length of each group; `group_count` is the number of groups.
+
+**Result:** A `KruskalWallisResult` record with `h`, `df`, `pValue`, `tieCorrection`. The `float` overload gives a `KruskalWallisResultF32` result.
+
+**It fails when:** A group count below 2, an empty group, or a value that is not finite gives an input error named `groups`; a short `scratch` or `order` gives an input error with that name. All values equal gives a no-value error. The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `kruskal_wallis`; see the function reference.
+
+### fTestVariances
+
+`fTestVariances(double[] x, double[] y)`
+
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
+
+**Inputs:** `x`; `y`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** A `FTestResult` record with `statistic`, `df1`, `df2`, `pLess`, `pGreater`, `pTwoSided`. The `float` overload gives a `FTestResultF32` result.
+
+**It fails when:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0. The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `f_test_variances`; see the function reference.
+
+### levene
+
+`levene(double[] values, long[] sizes, long group_count, int centre, double trim, double[] work)`
+
+**In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+**Inputs:** `values`; `sizes`; `group_count`; `centre`; `trim`; `work`. Units are those of your data; `confidence` is a fraction. `centre`: 0 mean, 1 median, 2 trimmed by the fraction `trim`. `scratch`, `order` and `work` are buffers that you own; see the Rust page for their sizes. The groups are one flat array `values` of all groups end to end and an array `sizes` with the length of each group; `group_count` is the number of groups.
+
+**Result:** A `LeveneResult` record with `statistic`, `df1`, `df2`, `p`. The `float` overload gives a `LeveneResultF32` result.
+
+**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal. The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `levene`; see the function reference.
+
+### brownForsythe
+
+`brownForsythe(double[] values, long[] sizes, long group_count, double[] work)`
+
+**In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
+
+**Inputs:** `values`; `sizes`; `group_count`; `work`. Units are those of your data; `confidence` is a fraction. `scratch`, `order` and `work` are buffers that you own; see the Rust page for their sizes. The groups are one flat array `values` of all groups end to end and an array `sizes` with the length of each group; `group_count` is the number of groups.
+
+**Result:** A `LeveneResult` record with `statistic`, `df1`, `df2`, `p`. The `float` overload gives a `LeveneResultF32` result.
+
+**It fails when:** the inputs of `levene` are invalid. The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `brown_forsythe`; see the function reference.
+
+### bartlett
+
+`bartlett(double[] values, long[] sizes, long group_count)`
+
+**In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
+
+**Inputs:** `values`; `sizes`; `group_count`. Units are those of your data; `confidence` is a fraction. The groups are one flat array `values` of all groups end to end and an array `sizes` with the length of each group; `group_count` is the number of groups.
+
+**Result:** A `BartlettResult` record with `statistic`, `df`, `p`. The `float` overload gives a `BartlettResultF32` result.
+
+**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance. The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `bartlett`; see the function reference.
+
+### bartlettFromSummary
+
+`bartlettFromSummary(long[] n, double[] variance, long group_count)`
+
+**In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+**Inputs:** `n`; `variance`; `group_count`. Units are those of your data; `confidence` is a fraction.
+
+**Result:** A `BartlettResult` record with `statistic`, `df`, `p`. The `float` overload gives a `BartlettResultF32` result.
+
+**It fails when:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0. The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `bartlett_from_summary`; see the function reference.
 
 ### chiSquareGof
 
@@ -1195,6 +1404,36 @@ All other precision pairs use overloads with the same lowerCamelCase name.
 | `rm_stats_qn_f32` | `qn` |
 | `rm_stats_wilcoxon` | `wilcoxon` |
 | `rm_stats_wilcoxon_f32` | `wilcoxon` |
+| `rm_stats_t_test_one_sample` | `tTestOneSample` |
+| `rm_stats_t_test_one_sample_f32` | `tTestOneSample` |
+| `rm_stats_t_test_two_sample` | `tTestTwoSample` |
+| `rm_stats_t_test_two_sample_f32` | `tTestTwoSample` |
+| `rm_stats_t_test_paired` | `tTestPaired` |
+| `rm_stats_t_test_paired_f32` | `tTestPaired` |
+| `rm_stats_t_test_one_sample_from_summary` | `tTestOneSampleFromSummary` |
+| `rm_stats_t_test_one_sample_from_summary_f32` | `tTestOneSampleFromSummary` |
+| `rm_stats_t_test_two_sample_from_summary` | `tTestTwoSampleFromSummary` |
+| `rm_stats_t_test_two_sample_from_summary_f32` | `tTestTwoSampleFromSummary` |
+| `rm_stats_cohen_d` | `cohenD` |
+| `rm_stats_cohen_d_f32` | `cohenD` |
+| `rm_stats_hedges_g` | `hedgesG` |
+| `rm_stats_hedges_g_f32` | `hedgesG` |
+| `rm_stats_anova_one_way` | `anovaOneWay` |
+| `rm_stats_anova_one_way_f32` | `anovaOneWay` |
+| `rm_stats_anova_one_way_from_summary` | `anovaOneWayFromSummary` |
+| `rm_stats_anova_one_way_from_summary_f32` | `anovaOneWayFromSummary` |
+| `rm_stats_kruskal_wallis` | `kruskalWallis` |
+| `rm_stats_kruskal_wallis_f32` | `kruskalWallis` |
+| `rm_stats_f_test_variances` | `fTestVariances` |
+| `rm_stats_f_test_variances_f32` | `fTestVariances` |
+| `rm_stats_levene` | `levene` |
+| `rm_stats_levene_f32` | `levene` |
+| `rm_stats_brown_forsythe` | `brownForsythe` |
+| `rm_stats_brown_forsythe_f32` | `brownForsythe` |
+| `rm_stats_bartlett` | `bartlett` |
+| `rm_stats_bartlett_f32` | `bartlett` |
+| `rm_stats_bartlett_from_summary` | `bartlettFromSummary` |
+| `rm_stats_bartlett_from_summary_f32` | `bartlettFromSummary` |
 | `rm_stats_chi_square_gof` | `chiSquareGof` |
 | `rm_stats_chi_square_gof_f32` | `chiSquareGof` |
 | `rm_stats_chi_square_gof_uniform` | `chiSquareGofUniform` |
