@@ -126,9 +126,35 @@ procedure Check_Ecdf with SPARK_Mode => Off is --  Test arithmetic, file input.
          pragma Assert (R.Fault.Kind = Ok and R.Value.P_Value > 0.5);
       end;
    end Tests;
+   procedure Two_Sample is
+      A    : constant E64.Vector := [1.0, 2.0, 3.0];
+      B    : constant E64.Vector := [4.0, 5.0, 6.0];
+      Work : E64.Vector (1 .. 10);
+      R    : E64.Outcome;
+      Zero : E64.Vector (1 .. 0);
+   begin
+      R := E64.Ks_Two_Sample (A, B, Exact, Work);
+      pragma Assert (R.Fault.Kind = Ok and R.Value.Statistic = 1.0);
+      pragma Assert (abs (R.Value.P_Value - 0.1) < 1.0e-15);
+      R := E64.Ks_Two_Sample (A, B, Asymptotic, Work);
+      pragma Assert (R.Fault.Kind = Ok and R.Value.P_Value > 0.0
+                     and R.Value.P_Value < 0.5);
+      R := E64.Kuiper_Two_Sample (A, B, Work);
+      pragma Assert (R.Fault.Kind = Ok and R.Value.Statistic = 1.0);
+      R := E64.Ks_Two_Sample (A, [3.0, 5.0], Exact, Work);
+      pragma Assert (R.Fault.Kind = Invalid_Input
+                     and Image (R.Fault.Name) = "method");
+      R := E64.Ks_Two_Sample (A, B, Exact, Work (1 .. 8));
+      pragma Assert (Image (R.Fault.Name) = "scratch");
+      R := E64.Ks_Two_Sample (Zero, B, Asymptotic, Work);
+      pragma Assert (Image (R.Fault.Name) = "x");
+      R := E64.Kuiper_Two_Sample (A, Zero, Work);
+      pragma Assert (Image (R.Fault.Name) = "y");
+   end Two_Sample;
 begin
    Replay;
    Forms;
    Tests;
+   Two_Sample;
    Ada.Text_IO.Put_Line ("ecdf checks passed");
 end Check_Ecdf;
