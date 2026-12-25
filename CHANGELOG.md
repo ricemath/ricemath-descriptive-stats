@@ -5,6 +5,7 @@
 - Added to Ada: the package `Ecdf` with `Kolmogorov_Sf`, `Kuiper_Sf`, `Kolmogorov_Exact_Sf`, `Ks_One_Sample`, `Ks_Two_Sample`, `Kuiper_One_Sample` and `Kuiper_Two_Sample` (the four Anderson-Darling functions are open). Added to COBOL: the copybook `RMSTATS-REGRESSION` and a replay test for `linear_fit`, `linear_fit_weighted`, `linear_fit_origin`, `linear_band`, `poly_fit`, `multi_fit` and `theil_sen`. A new test, `tests/language_coverage.rs`, compares the C header with both folders.
 - Go, Ada and JavaScript: running statistics for values that arrive one at a time (`RunningMoments`, `RunningWeighted`, `RunningCovariance`, `ExponentialMoments`); the Excel add-in does not have them.
 - P-value adjustments: `p_adjust` and `reject` for Bonferroni, Sidak, Holm, Holm-Sidak, Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli (Rust).
+- Go and Ada: the chi-square, G and McNemar count tests, `cramers_v`, `phi_coefficient`, `expected_counts`, `p_adjust` and `reject` (JavaScript and the Excel add-in follow in a later change).
 - C library, Python, C#, Java and Perl: exports and wrapper functions for the chi-square, G and McNemar count tests, `cramers_v`, `phi_coefficient`, `expected_counts`, `p_adjust` and `reject`. MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet; each language page names them under "Not in this language".
 
 Go, C, Perl, MATLAB and Octave, and Excel integrations are available in this checkout.
