@@ -116,6 +116,17 @@ suffix as its Python function.
 | `fisher_exact` / `fisher_exact_f32` | `rm_stats_fisher_exact` / `rm_stats_fisher_exact_f32` | `TestResult` |
 | `fisher_conditional_odds_ratio` / `fisher_conditional_odds_ratio_f32` | `rm_stats_fisher_conditional_odds_ratio` / `rm_stats_fisher_conditional_odds_ratio_f32` | `float` |
 | `fisher_odds_ratio_interval` / `fisher_odds_ratio_interval_f32` | `rm_stats_fisher_odds_ratio_interval` / `rm_stats_fisher_odds_ratio_interval_f32` | `Interval` |
+| `chi_square_gof` / `chi_square_gof_f32` | `rm_stats_chi_square_gof` / `rm_stats_chi_square_gof_f32` | `CategoricalTest` |
+| `chi_square_gof_uniform` / `chi_square_gof_uniform_f32` | `rm_stats_chi_square_gof_uniform` / `rm_stats_chi_square_gof_uniform_f32` | `CategoricalTest` |
+| `chi_square_independence` / `chi_square_independence_f32` | `rm_stats_chi_square_independence` / `rm_stats_chi_square_independence_f32` | `CategoricalTest` |
+| `expected_counts` / `expected_counts_f32` | `rm_stats_expected_counts` / `rm_stats_expected_counts_f32` | `list[list[float]]` |
+| `g_test_gof` / `g_test_gof_f32` | `rm_stats_g_test_gof` / `rm_stats_g_test_gof_f32` | `CategoricalTest` |
+| `g_test_independence` / `g_test_independence_f32` | `rm_stats_g_test_independence` / `rm_stats_g_test_independence_f32` | `CategoricalTest` |
+| `cramers_v` / `cramers_v_f32` | `rm_stats_cramers_v` / `rm_stats_cramers_v_f32` | `float` |
+| `phi_coefficient` / `phi_coefficient_f32` | `rm_stats_phi_coefficient` / `rm_stats_phi_coefficient_f32` | `float` |
+| `mcnemar` / `mcnemar_f32` | `rm_stats_mcnemar` / `rm_stats_mcnemar_f32` | `TestResult` |
+| `p_adjust` / `p_adjust_f32` | `rm_stats_p_adjust` / `rm_stats_p_adjust_f32` | `list[float]` |
+| `reject` / `reject_f32` | `rm_stats_reject` / `rm_stats_reject_f32` | `list[bool]` |
 | `mann_whitney` / `mann_whitney_f32` | `rm_stats_mann_whitney` / `rm_stats_mann_whitney_f32` | `TestResult` |
 | `mean` / `mean_f32` | `rm_stats_mean` / `rm_stats_mean_f32` | `float` |
 | `variance` / `variance_f32` | `rm_stats_variance` / `rm_stats_variance_f32` | `float` |

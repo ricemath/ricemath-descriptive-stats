@@ -38,6 +38,9 @@ typedef struct RmStatsErrorDetail { int32_t code; uint32_t set; uint64_t expecte
 /* Double-precision statistic and unitless p-value. */
 typedef struct RmStatsTestResult { double statistic; double p_value; } RmStatsTestResult;
 typedef struct RmStatsTestResultF32 { float statistic; float p_value; } RmStatsTestResultF32;
+/* Result of a chi-square or G test: statistic, degrees of freedom, p-value, smallest expected count. */
+typedef struct RmStatsCategorical { double statistic; double df; double p_value; double min_expected; } RmStatsCategorical;
+typedef struct RmStatsCategoricalF32 { float statistic; float df; float p_value; float min_expected; } RmStatsCategoricalF32;
 /* Lower and upper bound of a confidence interval. */
 typedef struct RmStatsInterval { double lower; double upper; } RmStatsInterval;
 typedef struct RmStatsIntervalF32 { float lower; float upper; } RmStatsIntervalF32;
@@ -73,6 +76,28 @@ typedef struct RmStatsCensoredKendall { double tau; double score; double varianc
 typedef struct RmStatsCensoredKendallF32 { float tau; float score; float variance; float statistic; float p_value; } RmStatsCensoredKendallF32;
 int32_t rm_stats_pearson_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Pearson correlation and p-value, both unitless. */
 int32_t rm_stats_pearson_test_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t alternative, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Pearson correlation and p-value, both unitless. */
+int32_t rm_stats_chi_square_gof(const uint64_t *observed, size_t observed_len, const double *expected, size_t expected_len, size_t estimated_parameters, RmStatsCategorical *out, RmStatsErrorDetail *detail); /* Chi-square goodness of fit of counts to expected counts. */
+int32_t rm_stats_chi_square_gof_f32(const uint64_t *observed, size_t observed_len, const float *expected, size_t expected_len, size_t estimated_parameters, RmStatsCategoricalF32 *out, RmStatsErrorDetail *detail); /* Chi-square goodness of fit of counts to expected counts. */
+int32_t rm_stats_chi_square_gof_uniform(const uint64_t *observed, size_t observed_len, RmStatsCategorical *out, RmStatsErrorDetail *detail); /* Chi-square goodness of fit of counts to equal expected counts. */
+int32_t rm_stats_chi_square_gof_uniform_f32(const uint64_t *observed, size_t observed_len, RmStatsCategoricalF32 *out, RmStatsErrorDetail *detail); /* Chi-square goodness of fit of counts to equal expected counts. */
+int32_t rm_stats_chi_square_independence(const uint64_t *table, size_t rows, size_t cols, int32_t yates, RmStatsCategorical *out, RmStatsErrorDetail *detail); /* Chi-square test of independence of a row-major table, with an optional Yates correction (0 or 1). */
+int32_t rm_stats_chi_square_independence_f32(const uint64_t *table, size_t rows, size_t cols, int32_t yates, RmStatsCategoricalF32 *out, RmStatsErrorDetail *detail); /* Chi-square test of independence of a row-major table, with an optional Yates correction (0 or 1). */
+int32_t rm_stats_expected_counts(const uint64_t *table, size_t rows, size_t cols, double *out, size_t out_len, RmStatsErrorDetail *detail); /* Expected counts of a row-major table; out holds rows times cols values. */
+int32_t rm_stats_expected_counts_f32(const uint64_t *table, size_t rows, size_t cols, float *out, size_t out_len, RmStatsErrorDetail *detail); /* Expected counts of a row-major table; out holds rows times cols values. */
+int32_t rm_stats_g_test_gof(const uint64_t *observed, size_t observed_len, const double *expected, size_t expected_len, size_t estimated_parameters, RmStatsCategorical *out, RmStatsErrorDetail *detail); /* G test of goodness of fit of counts to expected counts. */
+int32_t rm_stats_g_test_gof_f32(const uint64_t *observed, size_t observed_len, const float *expected, size_t expected_len, size_t estimated_parameters, RmStatsCategoricalF32 *out, RmStatsErrorDetail *detail); /* G test of goodness of fit of counts to expected counts. */
+int32_t rm_stats_g_test_independence(const uint64_t *table, size_t rows, size_t cols, RmStatsCategorical *out, RmStatsErrorDetail *detail); /* G test of independence of a row-major table. */
+int32_t rm_stats_g_test_independence_f32(const uint64_t *table, size_t rows, size_t cols, RmStatsCategoricalF32 *out, RmStatsErrorDetail *detail); /* G test of independence of a row-major table. */
+int32_t rm_stats_cramers_v(const uint64_t *table, size_t rows, size_t cols, double *out, RmStatsErrorDetail *detail); /* Cramer's V of a row-major table, unitless. */
+int32_t rm_stats_cramers_v_f32(const uint64_t *table, size_t rows, size_t cols, float *out, RmStatsErrorDetail *detail); /* Cramer's V of a row-major table, unitless. */
+int32_t rm_stats_phi_coefficient(uint64_t a, uint64_t b, uint64_t c, uint64_t d, double *out, RmStatsErrorDetail *detail); /* Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless. */
+int32_t rm_stats_phi_coefficient_f32(uint64_t a, uint64_t b, uint64_t c, uint64_t d, float *out, RmStatsErrorDetail *detail); /* Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless. */
+int32_t rm_stats_mcnemar(uint64_t b, uint64_t c, int32_t exact, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Paired-count test of the discordant counts b and c; exact is 0 or 1. */
+int32_t rm_stats_mcnemar_f32(uint64_t b, uint64_t c, int32_t exact, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Paired-count test of the discordant counts b and c; exact is 0 or 1. */
+int32_t rm_stats_p_adjust(const double *p, size_t p_len, int32_t method, double *out, size_t out_len, size_t *work, size_t work_len, RmStatsErrorDetail *detail); /* Adjusted p-values; method is a code 0 to 6: bonferroni, sidak, holm, holm-sidak, hochberg, bh, by. */
+int32_t rm_stats_p_adjust_f32(const float *p, size_t p_len, int32_t method, float *out, size_t out_len, size_t *work, size_t work_len, RmStatsErrorDetail *detail); /* Adjusted p-values; method is a code 0 to 6: bonferroni, sidak, holm, holm-sidak, hochberg, bh, by. */
+int32_t rm_stats_reject(const double *p, size_t p_len, double alpha, int32_t method, uint8_t *flags, size_t flags_len, size_t *work, size_t work_len, size_t *count, RmStatsErrorDetail *detail); /* Rejection flags (0 or 1 bytes) at level alpha; count is the number rejected. */
+int32_t rm_stats_reject_f32(const float *p, size_t p_len, float alpha, int32_t method, uint8_t *flags, size_t flags_len, size_t *work, size_t work_len, size_t *count, RmStatsErrorDetail *detail); /* Rejection flags (0 or 1 bytes) at level alpha; count is the number rejected. */
 int32_t rm_stats_spearman_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Spearman correlation and p-value, both unitless. */
 int32_t rm_stats_spearman_test_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t alternative, float *scratch, size_t scratch_len, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Spearman correlation and p-value, both unitless. */
 int32_t rm_stats_pearson(const double *x, size_t x_len, const double *y, size_t y_len, double *out, RmStatsErrorDetail *detail); /* Pearson correlation, unitless. */

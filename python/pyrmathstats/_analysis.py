@@ -8,6 +8,7 @@ import ctypes as ct
 import importlib
 from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
+from itertools import chain
 
 from . import _native
 from ._errors import check
@@ -340,7 +341,7 @@ class _Binding:
 
     def multi_fit(self, design: Sequence[Sequence[float]], y: Sequence[float]) -> object:
         columns = len(design[0]) if design else 0
-        flat = [v for row in design for v in row]
+        flat = list(chain.from_iterable(design))
         inputs = [_array(self.scalar, flat), len(flat), columns, _array(self.scalar, y), len(y)]
         return self.fitted(
             inputs,

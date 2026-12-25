@@ -161,6 +161,21 @@ impl<T> From<ricemath_descriptive_stats::TestResult<T>> for RmStatsTestResult<T>
         }
     }
 }
+/// Result of a chi-square or G test: statistic, degrees of freedom, p-value, smallest expected count.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsCategorical<T = f64> {
+    /// Unitless test statistic.
+    pub statistic: T,
+    /// Unitless degrees of freedom.
+    pub df: T,
+    /// Unitless p-value.
+    pub p_value: T,
+    /// Smallest expected count, in counts.
+    pub min_expected: T,
+}
+/// Single-precision categorical test result.
+pub type RmStatsCategoricalF32 = RmStatsCategorical<f32>;
 /// Lower and upper bound of a confidence interval.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -194,11 +209,13 @@ macro_rules! abi {
     ($t:ty, kmmean) => { *mut RmStatsKaplanMeierMean<$t> }; ($t:ty, lr) => { *mut RmStatsLogrank<$t> };
     ($t:ty, ck) => { *mut RmStatsCensoredKendall<$t> };
     ($t:ty, table) => { *const u64 }; ($t:ty, pair) => { *mut RmStatsInterval<$t> };
+    ($t:ty, count) => { u64 }; ($t:ty, flags) => { *mut u8 }; ($t:ty, cat) => { *mut RmStatsCategorical<$t> };
     (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
 }
 #[rustfmt::skip]
 macro_rules! null {
     ($p:ident, len) => { false };
+    ($p:ident, count) => { false };
     ($p:ident, option) => { false };
     ($p:ident, scalar) => { false };
     ($p:ident, $kind:ident) => { $p.is_null() };
@@ -212,6 +229,8 @@ macro_rules! names {
 /// The bodies of more than eight C arguments take them as one tuple (see `packed!`);
 /// the other bodies take them one by one.
 macro_rules! call {
+    (reject_x; $($rest:tt)*) => { call!(@tuple reject_x; $($rest)*) };
+    (p_adjust_x; $($rest:tt)*) => { call!(@tuple p_adjust_x; $($rest)*) };
     (hist_weighted_density; $($rest:tt)*) => { call!(@tuple hist_weighted_density; $($rest)*) };
     (hist_equal_counts; $($rest:tt)*) => { call!(@tuple hist_equal_counts; $($rest)*) };
     (hist_density; $($rest:tt)*) => { call!(@tuple hist_density; $($rest)*) };
@@ -407,6 +426,137 @@ macro_rules! packed {
         }
     };
 }
+#[rustfmt::skip]
+mod counts {
+    use super::{Fault, Float, In, Params, RM_STATS_INVALID_INPUT, RmStatsCategorical, RmStatsTestResult, Scratch, choice, fault_of, positioned, put, view, view_mut};
+    use ricemath_descriptive_stats::{AdjustMethod, CategoricalTest, categorical as ca, p_adjust as pa};
+    impl<T> From<CategoricalTest<T>> for RmStatsCategorical<T> {
+        fn from(r: CategoricalTest<T>) -> Self {
+            Self { statistic: r.statistic, df: r.df, p_value: r.p_value, min_expected: r.min_expected }
+        }
+    }
+    const METHODS: [AdjustMethod; 7] = [
+        AdjustMethod::Bonferroni, AdjustMethod::Sidak, AdjustMethod::Holm, AdjustMethod::HolmSidak,
+        AdjustMethod::Hochberg, AdjustMethod::BenjaminiHochberg, AdjustMethod::BenjaminiYekutieli,
+    ];
+    fn flag(v: i32, name: &'static str, params: Params) -> Result<bool, Fault> {
+        match v {
+            0 => Ok(false),
+            1 => Ok(true),
+            _ => Err(Fault::new(positioned(RM_STATS_INVALID_INPUT, params.iter().position(|n| n.contains(&name))), name, "must be 0 or 1")),
+        }
+    }
+    unsafe fn grid<'a>(table: *const u64, rows: usize, cols: usize, params: Params) -> Result<&'a [u64], Fault> {
+        let n = rows.checked_mul(cols).filter(|n| isize::try_from(n.saturating_mul(8)).is_ok())
+            .ok_or_else(|| Fault::new(positioned(RM_STATS_INVALID_INPUT, params.iter().position(|n| n.contains(&"rows"))), "rows", "the table is too large"))?;
+        // SAFETY: the export contract: nonnull, rows * cols values.
+        Ok(unsafe { view(table, n) })
+    }
+    pub(super) unsafe fn gof<T: Float>(o: *const u64, on: usize, e: *const T, en: usize, k: usize, out: *mut RmStatsCategorical<T>, params: Params) -> Result<(), Fault> {
+        // SAFETY: the export contract.
+        let (o, e) = (unsafe { view(o, on) }, unsafe { view(e, en) });
+        let v = ca::chi_square_gof(o, e, k).map_err(|x| fault_of(&x, params))?;
+        // SAFETY: the export contract.
+        unsafe { put(out, v.into()) };
+        Ok(())
+    }
+    pub(super) unsafe fn g_gof<T: Float>(o: *const u64, on: usize, e: *const T, en: usize, k: usize, out: *mut RmStatsCategorical<T>, params: Params) -> Result<(), Fault> {
+        // SAFETY: the export contract.
+        let (o, e) = (unsafe { view(o, on) }, unsafe { view(e, en) });
+        let v = ca::g_test_gof(o, e, k).map_err(|x| fault_of(&x, params))?;
+        // SAFETY: the export contract.
+        unsafe { put(out, v.into()) };
+        Ok(())
+    }
+    pub(super) unsafe fn gof_uniform<T: Float>(o: *const u64, on: usize, out: *mut RmStatsCategorical<T>, params: Params) -> Result<(), Fault> {
+        // SAFETY: the export contract.
+        let o = unsafe { view(o, on) };
+        let v = ca::chi_square_gof_uniform(o).map_err(|x| fault_of(&x, params))?;
+        // SAFETY: the export contract.
+        unsafe { put(out, v.into()) };
+        Ok(())
+    }
+    pub(super) unsafe fn independence<T: Float>(t: *const u64, r: usize, c: usize, yates: i32, out: *mut RmStatsCategorical<T>, params: Params) -> Result<(), Fault> {
+        let y = flag(yates, "yates", params)?;
+        // SAFETY: the export contract.
+        let t = unsafe { grid(t, r, c, params) }?;
+        let v = ca::chi_square_independence(t, r, c, y).map_err(|x| fault_of(&x, params))?;
+        // SAFETY: the export contract.
+        unsafe { put(out, v.into()) };
+        Ok(())
+    }
+    pub(super) unsafe fn g_independence<T: Float>(t: *const u64, r: usize, c: usize, out: *mut RmStatsCategorical<T>, params: Params) -> Result<(), Fault> {
+        // SAFETY: the export contract.
+        let t = unsafe { grid(t, r, c, params) }?;
+        let v = ca::g_test_independence(t, r, c).map_err(|x| fault_of(&x, params))?;
+        // SAFETY: the export contract.
+        unsafe { put(out, v.into()) };
+        Ok(())
+    }
+    pub(super) unsafe fn cramers<T: Float>(t: *const u64, r: usize, c: usize, out: *mut T, params: Params) -> Result<(), Fault> {
+        // SAFETY: the export contract.
+        let t = unsafe { grid(t, r, c, params) }?;
+        let v = ca::cramers_v(t, r, c).map_err(|x| fault_of(&x, params))?;
+        // SAFETY: the export contract.
+        unsafe { put(out, v) };
+        Ok(())
+    }
+    pub(super) unsafe fn expected<T: Float>(t: *const u64, r: usize, c: usize, o: *mut T, on: usize, params: Params) -> Result<(), Fault> {
+        // SAFETY: the export contract.
+        let t = unsafe { grid(t, r, c, params) }?;
+        // SAFETY: the export contract.
+        let o = unsafe { view_mut(o, on) };
+        ca::expected_counts(t, r, c, o).map_err(|x| fault_of(&x, params))
+    }
+    pub(super) unsafe fn phi<T: Float>(a: u64, b: u64, c: u64, d: u64, out: *mut T, params: Params) -> Result<(), Fault> {
+        let v = ca::phi_coefficient(a, b, c, d).map_err(|x| fault_of(&x, params))?;
+        // SAFETY: the export contract.
+        unsafe { put(out, v) };
+        Ok(())
+    }
+    pub(super) unsafe fn mcnemar<T: Float>(b: u64, c: u64, exact: i32, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
+        let x = flag(exact, "exact", params)?;
+        let v = ca::mcnemar(b, c, x).map_err(|e| fault_of(&e, params))?;
+        // SAFETY: the export contract.
+        unsafe { put(out, v.into()) };
+        Ok(())
+    }
+    pub(super) unsafe fn p_adjust_c<T: Float>(p: In<T>, m: i32, o: Scratch<T>, w: Scratch<usize>, params: Params) -> Result<(), Fault> {
+        let m = choice(m, &METHODS, "method", params)?;
+        // SAFETY: the export contract.
+        let (p, o, w) = (unsafe { p.get() }, unsafe { o.get() }, unsafe { w.get() });
+        pa::p_adjust(p, m, o, w).map_err(|x| fault_of(&x, params))
+    }
+    pub(super) unsafe fn reject_c<T: Float>(p: In<T>, alpha: T, m: i32, f: Scratch<u8>, w: Scratch<usize>, count: *mut usize, params: Params) -> Result<(), Fault> {
+        let m = choice(m, &METHODS, "method", params)?;
+        // SAFETY: the export contract.
+        let (p, f, w) = (unsafe { p.get() }, unsafe { f.get() }, unsafe { w.get() });
+        f.fill(0);
+        // SAFETY: every byte is 0 now, a valid bool; u8 and bool have the same size and alignment.
+        let flags = unsafe { view_mut(f.as_mut_ptr().cast::<bool>(), f.len()) };
+        let n = pa::reject(p, alpha, m, flags, w).map_err(|x| fault_of(&x, params))?;
+        // SAFETY: the export contract.
+        unsafe { put(count, n) };
+        Ok(())
+    }
+}
+use counts::{
+    cramers, expected, g_gof, g_independence, gof, gof_uniform, independence, mcnemar, p_adjust_c,
+    phi, reject_c,
+};
+packed!(tuple p_adjust_x, p_adjust_c, (p: *const T, pn: usize, m: i32, o: *mut T, on: usize, w: *mut usize, wn: usize), (In { p, n: pn }, m, Scratch { p: o, n: on }, Scratch { p: w, n: wn }));
+packed!(tuple reject_x, reject_c, (p: *const T, pn: usize, alpha: T, m: i32, f: *mut u8, fnn: usize, w: *mut usize, wn: usize, count: *mut usize), (In { p, n: pn }, alpha, m, Scratch { p: f, n: fnn }, Scratch { p: w, n: wn }, count));
+export!("Chi-square goodness of fit of counts to expected counts.", rm_stats_chi_square_gof, rm_stats_chi_square_gof_f32, (observed: table, observed_len: len, expected: input, expected_len: len, estimated_parameters: len, out: cat), gof);
+export!("Chi-square goodness of fit of counts to equal expected counts.", rm_stats_chi_square_gof_uniform, rm_stats_chi_square_gof_uniform_f32, (observed: table, observed_len: len, out: cat), gof_uniform);
+export!("Chi-square test of independence of a row-major table, with an optional Yates correction (0 or 1).", rm_stats_chi_square_independence, rm_stats_chi_square_independence_f32, (table: table, rows: len, cols: len, yates: option, out: cat), independence);
+export!("Expected counts of a row-major table; out holds rows times cols values.", rm_stats_expected_counts, rm_stats_expected_counts_f32, (table: table, rows: len, cols: len, out: scratch, out_len: len), expected);
+export!("G test of goodness of fit of counts to expected counts.", rm_stats_g_test_gof, rm_stats_g_test_gof_f32, (observed: table, observed_len: len, expected: input, expected_len: len, estimated_parameters: len, out: cat), g_gof);
+export!("G test of independence of a row-major table.", rm_stats_g_test_independence, rm_stats_g_test_independence_f32, (table: table, rows: len, cols: len, out: cat), g_independence);
+export!("Cramer's V of a row-major table, unitless.", rm_stats_cramers_v, rm_stats_cramers_v_f32, (table: table, rows: len, cols: len, out: out), cramers);
+export!("Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless.", rm_stats_phi_coefficient, rm_stats_phi_coefficient_f32, (a: count, b: count, c: count, d: count, out: out), phi);
+export!("Paired-count test of the discordant counts b and c; exact is 0 or 1.", rm_stats_mcnemar, rm_stats_mcnemar_f32, (b: count, c: count, exact: option, out: output), mcnemar);
+export!("Adjusted p-values; method is a code 0 to 6: bonferroni, sidak, holm, holm-sidak, hochberg, bh, by.", rm_stats_p_adjust, rm_stats_p_adjust_f32, (p: input, p_len: len, method: option, out: scratch, out_len: len, work: index, work_len: len), p_adjust_x);
+export!("Rejection flags (0 or 1 bytes) at level alpha; count is the number rejected.", rm_stats_reject, rm_stats_reject_f32, (p: input, p_len: len, alpha: scalar, method: option, flags: flags, flags_len: len, work: index, work_len: len, count: index), reject_x);
 use ricemath_descriptive_stats::{Bias, Method, correlation as co, moments as mo};
 via!(pearson_r, pair, co::pearson, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
 via!(kendall, pair, co::kendall_tau_b, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
