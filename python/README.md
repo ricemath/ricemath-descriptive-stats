@@ -2271,6 +2271,410 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **Method:** Median of all pairwise slopes; the range comes from order statistics of the slopes.
 - **Twin:** `stats.theil_sen_f32` takes the same arguments.
 
+### `t_test_one_sample`
+
+- **In plain words:** Test whether the mean of one sample differs from a target value `mu0`.
+
+- **Call:** `stats.t_test_one_sample(x: Sequence[float], mu0: float, confidence: float = 0.95) -> TTestResult`
+- **Inputs:** `x` is the sample (finite, at least 2 values); `mu0` is the target in the unit of the data; `confidence` is a fraction between 0 and 1 for the interval.
+- **Result:** `TTestResult(statistic, df, p_two_sided, p_less, p_greater, estimate, standard_error, ci_low, ci_high)`. The estimate and the interval are in the unit of the data; the other fields have no unit.
+- **Errors:** `InvalidInputError` names the bad argument (`x`, `mu0` or `confidence`). `NoValueError` when the sample has zero variance.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  data = [12.5, 9.8, 11.2, 14.1, 10.4, 13.0, 9.9]
+  r = stats.t_test_one_sample(data, 10.0)
+  print(round(r.statistic, 4), round(r.p_two_sided, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  2.4667 0.0487
+  ```
+
+- **Method:** Student t statistic with n - 1 degrees of freedom; the tails come from the regularized incomplete beta function.
+- **Twin:** `stats.t_test_one_sample_f32` takes the same arguments.
+
+### `t_test_two_sample`
+
+- **In plain words:** Test whether two samples have the same mean. `"welch"` does not assume equal variances; `"pooled"` does.
+
+- **Call:** `stats.t_test_two_sample(x: Sequence[float], y: Sequence[float], variances: str = "welch", confidence: float = 0.95) -> TTestResult`
+- **Inputs:** `x` and `y` are the samples (finite, at least 2 values each); `variances` is `"pooled"` or `"welch"` (or the code 0 or 1); `confidence` is a fraction.
+- **Result:** `TTestResult`; the estimate is `mean(x) - mean(y)`, in the unit of the data.
+- **Errors:** `InvalidInputError` names the bad argument; a `variances` name that is not known raises `ValueError`. `NoValueError` when both samples have zero variance.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  x = [12.5, 9.8, 11.2, 14.1, 10.4, 13.0, 9.9]
+  y = [11.9, 12.4, 13.8, 15.0, 12.2, 14.6, 13.1]
+  r = stats.t_test_two_sample(x, y)
+  print(round(r.statistic, 4), round(r.df, 4), round(r.p_two_sided, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  -2.2147 10.9583 0.0489
+  ```
+
+- **Method:** Welch statistic with the Welch degrees of freedom, or the pooled statistic with n1 + n2 - 2.
+- **Twin:** `stats.t_test_two_sample_f32` takes the same arguments.
+
+### `t_test_paired`
+
+- **In plain words:** Test whether the mean of the differences `x - y` of paired values is zero.
+
+- **Call:** `stats.t_test_paired(x: Sequence[float], y: Sequence[float], confidence: float = 0.95) -> TTestResult`
+- **Inputs:** `x` and `y` are samples of the same length (finite, at least 2 pairs); `confidence` is a fraction.
+- **Result:** `TTestResult`; the estimate is the mean difference, in the unit of the data.
+- **Errors:** `InvalidInputError` names the bad argument. `NoValueError` when all differences are equal.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  x = [12.5, 9.8, 11.2, 14.1, 10.4, 13.0, 9.9]
+  y = [11.9, 12.4, 13.8, 15.0, 12.2, 14.6, 13.1]
+  r = stats.t_test_paired(x, y)
+  print(round(r.statistic, 4), round(r.p_two_sided, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  -3.5759 0.0117
+  ```
+
+- **Method:** One-sample t test of the differences.
+- **Twin:** `stats.t_test_paired_f32` takes the same arguments.
+
+### `t_test_one_sample_from_summary`
+
+- **In plain words:** The one-sample t test from the mean, the standard deviation and the count, when the raw values are not at hand.
+
+- **Call:** `stats.t_test_one_sample_from_summary(summary: tuple[float, float, int], mu0: float, confidence: float = 0.95) -> TTestResult`
+- **Inputs:** `summary` is `(mean, sd, n)` with a finite mean, a standard deviation of 0 or more, and `n` of at least 2; `mu0` and `confidence` as in `t_test_one_sample`.
+- **Result:** `TTestResult`.
+- **Errors:** `InvalidInputError` names the bad argument (`mean`, `sd`, `n`, `mu0` or `confidence`). `NoValueError` when `sd` is 0.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  r = stats.t_test_one_sample_from_summary((11.557142857142857, 1.8, 7), 10.0)
+  print(round(r.statistic, 4), round(r.p_two_sided, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  2.2888 0.062
+  ```
+
+- **Method:** The same formulas as the raw form, from the summary numbers.
+- **Twin:** `stats.t_test_one_sample_from_summary_f32` takes the same arguments.
+
+### `t_test_two_sample_from_summary`
+
+- **In plain words:** The two-sample t test from the mean, the standard deviation and the count of each sample.
+
+- **Call:** `stats.t_test_two_sample_from_summary(first: tuple[float, float, int], second: tuple[float, float, int], variances: str = "welch", confidence: float = 0.95) -> TTestResult`
+- **Inputs:** `first` and `second` are `(mean, sd, n)`; `variances` and `confidence` as in `t_test_two_sample`.
+- **Result:** `TTestResult`; the estimate is `mean1 - mean2`.
+- **Errors:** `InvalidInputError` names the bad argument (`mean1`, `sd1`, `n1`, `mean2`, `sd2`, `n2` or `confidence`). `NoValueError` when both `sd` are 0.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  r = stats.t_test_two_sample_from_summary((11.5, 1.8, 7), (13.3, 1.1, 7))
+  print(round(r.statistic, 4), round(r.df, 4), round(r.p_two_sided, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  -2.2576 9.933 0.0477
+  ```
+
+- **Method:** The same formulas as the raw form, from the summary numbers.
+- **Twin:** `stats.t_test_two_sample_from_summary_f32` takes the same arguments.
+
+### `cohen_d`
+
+- **In plain words:** The size of the difference of two means in units of the pooled standard deviation.
+
+- **Call:** `stats.cohen_d(x: Sequence[float], y: Sequence[float]) -> float`
+- **Inputs:** `x` and `y` are the samples (finite, at least 2 values each).
+- **Result:** `float`, no unit: `(mean(x) - mean(y)) / sp`.
+- **Errors:** `InvalidInputError` names the bad argument. `NoValueError` when the pooled standard deviation is 0.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  x = [12.5, 9.8, 11.2, 14.1, 10.4, 13.0, 9.9]
+  y = [11.9, 12.4, 13.8, 15.0, 12.2, 14.6, 13.1]
+  print(round(stats.cohen_d(x, y), 4))
+  ```
+
+  The program prints:
+
+  ```text
+  -1.1838
+  ```
+
+- **Method:** Difference of means divided by the pooled standard deviation.
+- **Twin:** `stats.cohen_d_f32` takes the same arguments.
+
+### `hedges_g`
+
+- **In plain words:** Cohen's d with a correction for small samples.
+
+- **Call:** `stats.hedges_g(x: Sequence[float], y: Sequence[float]) -> float`
+- **Inputs:** `x` and `y` are the samples (finite, at least 2 values each).
+- **Result:** `float`, no unit: `cohen_d` times the small-sample factor.
+- **Errors:** `InvalidInputError` names the bad argument. `NoValueError` when the pooled standard deviation is 0.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  x = [12.5, 9.8, 11.2, 14.1, 10.4, 13.0, 9.9]
+  y = [11.9, 12.4, 13.8, 15.0, 12.2, 14.6, 13.1]
+  print(round(stats.hedges_g(x, y), 4))
+  ```
+
+  The program prints:
+
+  ```text
+  -1.1082
+  ```
+
+- **Method:** `cohen_d` times the bias-correction factor of the degrees of freedom.
+- **Twin:** `stats.hedges_g_f32` takes the same arguments.
+
+### `anova_one_way`
+
+- **In plain words:** Test whether several groups have the same mean.
+
+- **Call:** `stats.anova_one_way(groups: Sequence[Sequence[float]]) -> AnovaResult`
+- **Inputs:** `groups` is a list of sequences, at least 2 groups and at least 1 finite value in each (not every group of one value). At most 256 groups.
+- **Result:** `AnovaResult(ss_between, ss_within, ss_total, df_between, df_within, ms_between, ms_within, f, p_value, eta_squared, omega_squared)`.
+- **Errors:** `InvalidInputError` names `groups`. `NoValueError` when all values are equal.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  groups = [[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]]
+  r = stats.anova_one_way(groups)
+  print(round(r.f, 4), round(r.p_value, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  9.5911 0.0032
+  ```
+
+- **Method:** Sums of squares between and within groups; F tail from the regularized incomplete beta function.
+- **Twin:** `stats.anova_one_way_f32` takes the same arguments.
+
+### `anova_one_way_from_summary`
+
+- **In plain words:** One-way analysis of variance from the count, mean and standard deviation of each group.
+
+- **Call:** `stats.anova_one_way_from_summary(n: Sequence[int], mean: Sequence[float], sd: Sequence[float]) -> AnovaResult`
+- **Inputs:** three sequences of the same length (at least 2 groups); each count is at least 1.
+- **Result:** `AnovaResult`.
+- **Errors:** `InvalidInputError` names `n`, `mean` or `sd`.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  r = stats.anova_one_way_from_summary([5, 5, 5], [5.34, 7.72, 8.56], [0.9, 1.1, 1.5])
+  print(round(r.f, 4), round(r.p_value, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  9.8 0.003
+  ```
+
+- **Method:** The same formulas as the raw form, from the summary numbers.
+- **Twin:** `stats.anova_one_way_from_summary_f32` takes the same arguments.
+
+### `kruskal_wallis`
+
+- **In plain words:** Test whether several groups come from the same distribution, from the ranks of the values.
+
+- **Call:** `stats.kruskal_wallis(groups: Sequence[Sequence[float]]) -> KruskalWallisResult`
+- **Inputs:** `groups` is a list of sequences, at least 2 groups with at least 1 finite value each. At most 256 groups.
+- **Result:** `KruskalWallisResult(h, df, p_value, tie_correction)`.
+- **Errors:** `InvalidInputError` names `groups`. `NoValueError` when all values are equal.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  groups = [[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]]
+  r = stats.kruskal_wallis(groups)
+  print(round(r.h, 4), round(r.p_value, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  8.39 0.0151
+  ```
+
+- **Method:** H statistic from mid-ranks with the tie correction; chi-square tail with k - 1 degrees of freedom. The approximation is poor for groups of fewer than 5 values.
+- **Twin:** `stats.kruskal_wallis_f32` takes the same arguments.
+
+### `f_test_variances`
+
+- **In plain words:** Test whether two samples have the same variance.
+
+- **Call:** `stats.f_test_variances(x: Sequence[float], y: Sequence[float]) -> FTestResult`
+- **Inputs:** `x` and `y` are the samples (finite, at least 2 values each).
+- **Result:** `FTestResult(statistic, df1, df2, p_less, p_greater, p_two_sided)`.
+- **Errors:** `InvalidInputError` names the bad argument. `NoValueError` when a variance is 0.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  x = [12.5, 9.8, 11.2, 14.1, 10.4, 13.0, 9.9]
+  y = [11.9, 12.4, 13.8, 15.0, 12.2, 14.6, 13.1]
+  r = stats.f_test_variances(x, y)
+  print(round(r.statistic, 4), round(r.p_two_sided, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  1.8915 0.4575
+  ```
+
+- **Method:** The ratio of the two sample variances; the tails of the F distribution.
+- **Twin:** `stats.f_test_variances_f32` takes the same arguments.
+
+### `levene`
+
+- **In plain words:** Test whether several groups have the same variance. The centre can be the mean, the median or a trimmed mean.
+
+- **Call:** `stats.levene(groups: Sequence[Sequence[float]], centre: str = "mean", trim: float = 0.0) -> LeveneResult`
+- **Inputs:** `groups` is a list of sequences (at least 2 groups, at least 2 values each); `centre` is `"mean"`, `"median"` or `"trimmed"` (or the code 0, 1 or 2); `trim` is the cut fraction at each end for `"trimmed"`, from 0 up to below 0.5.
+- **Result:** `LeveneResult(statistic, df1, df2, p)`.
+- **Errors:** `InvalidInputError` names the bad argument; an unknown `centre` name raises `ValueError`. `NoValueError` when all deviations are 0.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  groups = [[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]]
+  r = stats.levene(groups)
+  print(round(r.statistic, 4), round(r.p, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  0.2288 0.7989
+  ```
+
+- **Method:** One-way ANOVA of the absolute deviations from the centre of each group.
+- **Twin:** `stats.levene_f32` takes the same arguments.
+
+### `brown_forsythe`
+
+- **In plain words:** The Levene test about the median, which resists outliers.
+
+- **Call:** `stats.brown_forsythe(groups: Sequence[Sequence[float]]) -> LeveneResult`
+- **Inputs:** `groups` as in `levene`.
+- **Result:** `LeveneResult(statistic, df1, df2, p)`.
+- **Errors:** The same as `levene`.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  groups = [[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]]
+  r = stats.brown_forsythe(groups)
+  print(round(r.statistic, 4), round(r.p, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  0.0664 0.9361
+  ```
+
+- **Method:** `levene` with the median as the centre.
+- **Twin:** `stats.brown_forsythe_f32` takes the same arguments.
+
+### `bartlett`
+
+- **In plain words:** Test whether several groups have the same variance, when the values are close to normal.
+
+- **Call:** `stats.bartlett(groups: Sequence[Sequence[float]]) -> BartlettResult`
+- **Inputs:** `groups` is a list of sequences (at least 2 groups, at least 2 values each).
+- **Result:** `BartlettResult(statistic, df, p)`.
+- **Errors:** `InvalidInputError` names `groups`. `NoValueError` when a variance is 0.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  groups = [[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]]
+  r = stats.bartlett(groups)
+  print(round(r.statistic, 4), round(r.p, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  0.2337 0.8897
+  ```
+
+- **Method:** The Bartlett statistic with the correction factor; chi-square tail with k - 1 degrees of freedom.
+- **Twin:** `stats.bartlett_f32` takes the same arguments.
+
+### `bartlett_from_summary`
+
+- **In plain words:** The Bartlett test from the count and the variance of each group.
+
+- **Call:** `stats.bartlett_from_summary(n: Sequence[int], variance: Sequence[float]) -> BartlettResult`
+- **Inputs:** two sequences of the same length (at least 2 groups); each count is at least 2; each variance is above 0.
+- **Result:** `BartlettResult`.
+- **Errors:** `InvalidInputError` names `n` or `variance`.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  r = stats.bartlett_from_summary([5, 5, 5], [0.81, 1.21, 2.25])
+  print(round(r.statistic, 4), round(r.p, 4))
+  ```
+
+  The program prints:
+
+  ```text
+  0.9654 0.6171
+  ```
+
+- **Method:** The same formulas as the raw form, from the summary numbers.
+- **Twin:** `stats.bartlett_from_summary_f32` takes the same arguments.
+
 ## Errors
 
 A failed call raises a subclass of `StatsError`. This program shows the attributes that you can read:
