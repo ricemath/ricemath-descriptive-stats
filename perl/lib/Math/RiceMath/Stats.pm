@@ -71,6 +71,7 @@ for my $public ( Math::RiceMath::Stats::Analysis::names() ) {
     *{$public} = \&{ 'Math::RiceMath::Stats::Analysis::' . $public };
 }
 
+require Math::RiceMath::Stats::Streaming;
 require Math::RiceMath::Stats::Samples;
 for my $public ( Math::RiceMath::Stats::Samples::names() ) {
     push @EXPORT_OK, $public;

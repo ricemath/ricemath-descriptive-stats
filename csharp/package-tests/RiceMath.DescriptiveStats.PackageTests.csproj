@@ -4,6 +4,7 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>RiceMath.DescriptiveStats.Tests</RootNamespace>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);PACKAGE_TESTS</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../tests/Program.cs" />
