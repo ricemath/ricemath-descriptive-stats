@@ -128,6 +128,7 @@ final class Native {
             if (values instanceof double[] v) { heap = MemorySegment.ofArray(v); }
             else if (values instanceof float[] v) { heap = MemorySegment.ofArray(v); }
             else if (values instanceof long[] v) { heap = MemorySegment.ofArray(v); }
+            else if (values instanceof byte[] v) { heap = MemorySegment.ofArray(v); }
             else { throw new IllegalArgumentException("Unsupported array"); }
             MemorySegment nativeBuffer = arena.allocate(Math.max(8, heap.byteSize()), 8);
             MemorySegment.copy(heap, 0, nativeBuffer, 0, heap.byteSize());
