@@ -1263,8 +1263,11 @@ macro_rules! stream_bodies {
             other: *const S,
             p: Params,
         ) -> Result<(), Fault> {
-            // SAFETY: nonnull, distinct states.
-            let (a, b) = unsafe { (core_mut(s), *core_ref(other)) };
+            // SAFETY: nonnull state.
+            let a = unsafe { core_mut(s) };
+            // SAFETY: nonnull state.
+            let r = unsafe { core_ref(other) };
+            let b = *r;
             a.merge(&b).map_err(|e| fault_of(&e, p))
         }
     };

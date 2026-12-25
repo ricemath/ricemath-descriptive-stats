@@ -1,9 +1,5 @@
 //! The C exports of the running histogram and quantile sketch agree with the Rust library.
 #![cfg(test)]
-#![expect(
-    clippy::cast_precision_loss,
-    reason = "one test drives many FFI calls in one scope and counts as f64"
-)]
 use core::ptr::{null, null_mut};
 use ricemath_descriptive_stats::streaming::{QuantileSketch, RunningHistogram};
 use ricemath_descriptive_stats_capi as c;
@@ -21,7 +17,8 @@ fn data(n: usize) -> Vec<f64> {
             s = s
                 .wrapping_mul(6_364_136_223_846_793_005)
                 .wrapping_add(1_442_695_040_888_963_407);
-            let u = ((s >> 32) as f64 + 0.5) / 4_294_967_296.0;
+            let hi = u32::try_from(s >> 32).expect("high word fits");
+            let u = (f64::from(hi) + 0.5) / 4_294_967_296.0;
             1.0 + 999.0 * u - 400.0
         })
         .collect()
@@ -31,7 +28,10 @@ fn edges() -> Vec<f64> {
 }
 fn exact(sorted: &[f64], q: f64) -> f64 {
     let n = sorted.len();
-    let rank = (1..=n).find(|&r| r as f64 >= q * n as f64).unwrap_or(n);
+    let nf = f64::from(u32::try_from(n).expect("small length"));
+    let rank = (1..=n)
+        .find(|&r| f64::from(u32::try_from(r).expect("small rank")) >= q * nf)
+        .unwrap_or(n);
     sorted[rank - 1]
 }
 
