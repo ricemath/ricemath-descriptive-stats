@@ -2,3 +2,4 @@ Plan: add src/categorical.rs (chi2/G/cramers/phi/mcnemar), generator tools/oracl
 - 2026-12-25T00:46:35Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-7b4cb74aa0244c3cafcb3bc77f4dc325.md.
 wrote src/categorical.rs; compiling; next generator+tests
 module, generator, fixture, tests pass (12). next: clippy lint-v1 fixes, docs, re-exports, not-in-language lines, go map, gate
+lints ok, fixtures ok; next docs, re-exports, Not-in-language, go map, spec yaml, gate
