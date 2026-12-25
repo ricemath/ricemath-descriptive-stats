@@ -95,11 +95,17 @@ fn fortran_and_matlab_have_the_new_functions() {
     for path in ["docs/matlab.md", "fortran/README.md"] {
         let t = read(path);
         assert!(!t.contains("## Missing: running percentiles"), "{path}");
-        assert!(t.contains("## Running percentiles and histograms"), "{path}");
+        assert!(
+            t.contains("## Running percentiles and histograms"),
+            "{path}"
+        );
     }
     let page = read("docs/pages/functions.md");
     for lang in ["Fortran", "MATLAB"] {
-        assert!(page.contains(&format!("Java, C#, {lang}")) || page.contains(lang), "{lang}");
+        assert!(
+            page.contains(&format!("Java, C#, {lang}")) || page.contains(lang),
+            "{lang}"
+        );
     }
     assert!(page.contains("Python, R, Java, C#, Fortran and MATLAB call it"));
     let readme = read("README.md");
