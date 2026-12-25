@@ -1,4 +1,4 @@
-"""Running statistics for values that arrive one at a time; the state is a C struct owned by the object."""
+"""Running statistics for values that arrive one at a time; the object owns a C struct."""
 
 import ctypes as ct
 from collections.abc import Sequence
@@ -34,15 +34,15 @@ class _Base:
 
     def __init__(self) -> None:
         """Make the state; subclasses call the C `init`."""
-        self._state = _State()
+        self.state = _State()
 
     def _get(self, name: str, *extra: object, kind: type = ct.c_double) -> float:
         out = kind()
-        _call(f"rm_stats_{self._prefix}_{name}", ct.byref(self._state), *extra, ct.byref(out))
+        _call(f"rm_stats_{self._prefix}_{name}", ct.byref(self.state), *extra, ct.byref(out))
         return out.value
 
     def _do(self, name: str, *args: object) -> None:
-        _call(f"rm_stats_{self._prefix}_{name}", ct.byref(self._state), *args)
+        _call(f"rm_stats_{self._prefix}_{name}", ct.byref(self.state), *args)
 
     def _push_pairs(self, first: Sequence[float], second: Sequence[float]) -> None:
         """Push two parallel arrays."""
@@ -51,7 +51,7 @@ class _Base:
 
     def merge(self, other: "_Base") -> None:
         """Add the values of another object of the same class."""
-        self._do("merge", ct.byref(other._state))
+        self._do("merge", ct.byref(other.state))
 
     def count(self) -> int:
         """Return the number of values pushed."""
@@ -89,11 +89,11 @@ class RunningMoments(_Base):
         """Return the population variance (divisor n)."""
         return self._get("variance_population")
 
-    def standard_deviation(self) -> float:  # noqa
+    def standard_deviation(self) -> float:
         """Return the sample standard deviation."""
         return self._get("standard_deviation")
 
-    def standard_error(self) -> float:  # noqa
+    def standard_error(self) -> float:
         """Return the standard error of the mean."""
         return self._get("standard_error")
 
@@ -105,11 +105,11 @@ class RunningMoments(_Base):
         """Return the largest value."""
         return self._get("max")
 
-    def skewness(self, bias: int = 0) -> float:  # noqa
+    def skewness(self, bias: int = 0) -> float:
         """Return the skewness; bias 0 is biased, 1 is corrected."""
         return self._get("skewness", ct.c_int32(bias))
 
-    def kurtosis(self, bias: int = 0) -> float:  # noqa
+    def kurtosis(self, bias: int = 0) -> float:
         """Return the excess kurtosis; bias 0 is biased, 1 is corrected."""
         return self._get("kurtosis", ct.c_int32(bias))
 
@@ -167,7 +167,7 @@ class RunningCovariance(_Base):
         """Return the sample covariance."""
         return self._get("covariance")
 
-    def correlation(self) -> float:  # noqa
+    def correlation(self) -> float:
         """Return the Pearson correlation."""
         return self._get("correlation")
 
@@ -175,7 +175,7 @@ class RunningCovariance(_Base):
         """Return the least squares slope of y on x."""
         return self._get("slope")
 
-    def intercept(self) -> float:  # noqa
+    def intercept(self) -> float:
         """Return the least squares intercept of y on x."""
         return self._get("intercept")
 
@@ -192,7 +192,8 @@ class ExponentialMoments(_Base):
 
     def merge(self, other: "_Base") -> None:
         """Not offered: the exponential state has no merge."""
-        raise NotImplementedError("ExponentialMoments has no merge")
+        msg = "ExponentialMoments has no merge"
+        raise NotImplementedError(msg)
 
     def push(self, x: float) -> None:
         """Add one finite value."""
@@ -211,6 +212,6 @@ class ExponentialMoments(_Base):
         """Return the exponentially weighted variance."""
         return self._get("variance")
 
-    def standard_deviation(self) -> float:  # noqa
+    def standard_deviation(self) -> float:
         """Return the exponentially weighted standard deviation."""
         return self._get("standard_deviation")
