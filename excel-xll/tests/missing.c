@@ -220,6 +220,8 @@ static unsigned replay_line(Any fn, Entry *entry, Buffers *b, char *line) {
     size_t need = entry->format == F_HIST ? 4 : 6;
     if (nf < need || strcmp(f[0], entry->name) != 0) { return 0; }
     if (!read_row(entry, f, b, &row)) { ++entry->bad; fprintf(stderr, "XLL missing: %s row %u cannot be read\n", entry->name, entry->rows + entry->bad); return 1; }
+    /* A design with no column cannot be a range of a sheet; invalid_input covers the error path. */
+    if (entry->kind == K_MF && row.cols == 0) { return 0; }
     const XLOPER12 *out = invoke(entry, fn, b, &row, &ok);
     size_t n = ok ? result_values(out, b->got, CAP) : CAP + 1;
     if (row.error ? is_num_error(out) : row_matches(entry, b, n, row.nwant)) { ++entry->rows; return 0; }
