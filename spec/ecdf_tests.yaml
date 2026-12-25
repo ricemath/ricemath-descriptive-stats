@@ -1,0 +1,42 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: ecdf_tests
+module: ecdf_tests
+status: implemented
+row: STATS-VALIDATION-REPORT-HAS-EVERY-FUNCTION-1
+functions: [kolmogorov_sf, kuiper_sf, ks_one_sample_work_len, ks_one_sample, kolmogorov_exact_sf, ks_two_sample, kuiper_one_sample, kuiper_two_sample, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample]
+no_rows: [kolmogorov_sf, kuiper_sf, ks_one_sample_work_len, ks_one_sample, ks_two_sample, kuiper_one_sample, kuiper_two_sample, anderson_darling_one_sample, anderson_darling_k_sample]
+signatures: |
+  pub fn kolmogorov_sf<T: Float>(x: T) -> Result<T, Error>
+  pub fn kuiper_sf<T: Float>(x: T) -> Result<T, Error>
+  pub fn ks_one_sample_work_len(n: usize) -> usize
+  pub fn ks_one_sample<T: Float>(cdf_values: &mut [T], method: Method, scratch: &mut [T]) -> Result<TestResult<T>, Error>
+  pub fn kolmogorov_exact_sf<T: Float>(len: usize, d: T, scratch: &mut [T]) -> Result<T, Error>
+  pub fn ks_two_sample<T: Float>(x: &[T], y: &[T], method: Method, scratch: &mut [T]) -> Result<TestResult<T>, Error>
+  pub fn kuiper_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>, Error>
+  pub fn kuiper_two_sample<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<TestResult<T>, Error>
+  pub fn anderson_darling_sf<T: Float>(x: T, copies: usize) -> Result<T, Error>
+  pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, Error>
+  pub fn anderson_darling_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>, Error>
+  pub fn anderson_darling_k_sample<T: Float>(data: &[T], sizes: &[usize], scratch: &mut [T]) -> Result<AdKSampleResult<T>, Error>
+summary: "Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests of an empirical distribution function"
+fixture: ecdf_tests.tsv kolmogorov_exact_sf
+formula: "D = max |F_n - F| and the Kuiper V = D+ + D-; p from the Kolmogorov and Kuiper tail series and the exact finite-n tail; the Anderson-Darling tail of the statistic from an asymptotic series; the k-sample statistic from the ranks of the pooled data"
+range_note: "invalid input gives InvalidInput with the argument name (see invalid_inputs_are_errors in the test file)"
+citations:
+  - source: "Definitions of the statistics (standard; no source text was read for this spec)"
+    locator: "missing"
+    read: none
+  - source: "Exact tails through the regularized incomplete gamma and beta functions (standard; not read for this spec; checked against mpmath by the generator)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "gen_ecdf_tests.py rows ks_volume (exact tail) and ad_sf (Anderson-Darling tail); tolerance 1e-12 and 1e-8"
+    test: tests/ecdf_tests.rs
+  - route: X
+    what: "none: no scipy value is stored for these rows in this spec"
+    test: tests/ecdf_tests.rs
+  - route: P
+    what: "the other functions are checked by properties in the test file: Kolmogorov and Kuiper forms agree, enumeration of the two-sample tests, moments of the k-sample statistic by enumeration, the contour constant does not change the tail, invalid inputs"
+    test: tests/ecdf_tests.rs
+types: [f32, f64]

@@ -1,0 +1,28 @@
+# Adjusted p-values and rejection sets for many tests (row P-VALUE-ADJUSTMENTS-RS).
+name: p_adjust
+module: p_adjust
+status: implemented
+row: P-VALUE-ADJUSTMENTS-RS
+functions: [p_adjust, reject]
+signatures: |
+  pub fn p_adjust<T: Float>(p: &[T], method: AdjustMethod, out: &mut [T], work: &mut [usize]) -> Result<(), Error>
+  pub fn reject<T: Float>(p: &[T], alpha: T, method: AdjustMethod, out_flags: &mut [bool], work: &mut [usize]) -> Result<usize, Error>
+summary: "Adjusted p-values in input order for seven methods, and the rejection set at a level alpha"
+fixture: p_adjust_cases.tsv p_adjust
+formula: "m p-values sorted ascending, p_(j) the j-th: Bonferroni min(1, m p); Sidak 1 - (1 - p)^m; Holm (m - j + 1) p_(j) with running maximum; Holm-Sidak 1 - (1 - p_(j))^(m - j + 1) with running maximum; Hochberg (m - j + 1) p_(j) with running minimum from the largest; Benjamini-Hochberg m p_(j) / j with running minimum; Benjamini-Yekutieli m c_m p_(j) / j with running minimum, c_m the sum of 1/i for i up to m; each value cut at 1; reject: adjusted value <= alpha"
+range_note: "p: at least one value, each finite in [0, 1] (InvalidInput p, checked before the sort); out, out_flags and work at least p.len() long (InvalidInput out, out_flags, work); reject: alpha in (0, 1) (InvalidInput alpha); equal p-values get equal adjusted values"
+citations:
+  - source: "Holm (1979); Hochberg (1988); Benjamini and Hochberg (1995); Benjamini and Yekutieli (2001); Sidak (1967); no source text read; the formulas are the definitions"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Given the rows of tests/fixtures/p_adjust_cases.tsv, when rejection_sets_match_exact_step_rules and hand_case_matches_exact_adjusted_values run, then each rejection set equals the exact step rule and the hand case agrees within 1e-12"
+    test: tests/p_adjust.rs
+  - route: X
+    what: "Given the same rows, when the adjusted values are compared with the rejection flags of reject, then both give the same set; no external library value is used"
+    test: tests/p_adjust.rs
+  - route: P
+    what: "Given tied p-values and f32 input, when ties_get_equal_adjusted_values_and_f32_works and one_invalid_input_per_limited_argument run, then ties get equal values and each limited argument names itself in InvalidInput"
+    test: tests/p_adjust.rs
+types: [f32, f64]

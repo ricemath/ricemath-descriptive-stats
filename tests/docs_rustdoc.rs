@@ -3,6 +3,9 @@
 use std::fs;
 use std::path::Path;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn inspect(path: &Path) -> usize {
     let source = fs::read_to_string(path).expect("source");
     let mut docs = String::new();
@@ -61,12 +64,15 @@ fn public_function_guidance() {
         }
     }
     count += inspect(Path::new("src/batch/kernel.rs"));
-    assert_eq!(count, 172, "complete public function inventory");
+    assert_eq!(count, 199, "complete public function inventory");
 }
 
 #[test]
 #[ignore = "requires live Wikipedia access; run explicitly on a connected verifier"]
 fn live_wikipedia_articles() {
+    if !tool_present("node", "--version") {
+        return;
+    }
     let script = r"
 import fs from 'node:fs';
 const paths = ['docs/pages/functions.md', ...fs.readdirSync('src', {recursive:true})

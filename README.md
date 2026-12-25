@@ -19,7 +19,7 @@ The function gives a result or tells you why it cannot give one.
 
 ## Install
 
-For Perl, run `cpanm Math::RiceMath::Stats`. See [docs/perl.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) for the C library setup.
+For Perl, the module is not on CPAN yet. Build it from the source: see [docs/perl.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) for the C library setup.
 
 Run this command in your project:
 
@@ -4593,6 +4593,37 @@ let count = reject(&p, 0.05, AdjustMethod::BenjaminiHochberg, &mut flags, &mut w
 ```
 
 
+### Data that does not fit in memory (module `streaming`)
+
+`RunningHistogram` counts values in fixed bins and gives a density and the bin that holds a percentile.
+`QuantileSketch` gives a percentile of data that you cannot sort, with a stated largest relative error
+(for example 1 %); when your memory cannot hold the range of the data, the result says that the bound
+does not hold. Both use slices of counts that you own, allocate nothing, join parts with `merge`, and
+give equal results for equal data in any order. `push_slice_skipping` on each running type adds the
+finite values of a slice, skips the others and returns how many it skipped.
+
+```rust
+use ricemath_descriptive_stats::streaming::QuantileSketch;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut pos = [0u64; 100];
+    let mut neg = [0u64; 100];
+    let mut s = QuantileSketch::<f64>::new(0.01, 1.0, &mut pos, &mut neg)?;
+    s.push_slice(&[1.0, 2.0, 3.0, 4.0, 5.0])?;
+    let m = s.quantile(0.5)?;
+    println!("{:.1} {}", m.value, m.bound_holds);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+3.0 true
+```
+
+The page [functions](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/functions.md) has a chunk loop in "Data that does not fit in memory".
+
 ## Errors
 
 `Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`.
@@ -4622,9 +4653,9 @@ Sn and Qn use asymptotic normal constants without small-sample corrections.
 ## Accuracy
 
 The crate was compared with reference values that come from exact fractions or from the mpmath library at 60 digits.
-[The validation report](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/validation-report.json) records 2,670 `f32` and 2,849 `f64` value rows. All 396 `f32` and 228 `f64` rows that expect an error matched.
+[The validation report](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/validation-report.json) records 3,027 `f32` and 17,943 `f64` value rows. All 532 `f32` and 364 `f64` rows that expect an error matched.
 A second, independent method checked the reference values.
-The crate was also compared with numpy and scipy (`float64` values): 2,598 `f32` and 2,715 `f64` rows. Sn and Qn have no such reference, and the reports leave out jump cases where the rules differ.
+The crate was also compared with numpy and scipy (`float64` values): 2,619 `f32` and 2,736 `f64` rows. Sn and Qn have no such reference, and the reports leave out jump cases where the rules differ.
 Rust tests check properties too, for example that the result does not change when you permute the data, and that a shift or a scale changes the result as expected.
 The largest error is 0.844 for `f32` and 1.12 for `f64`. The error is measured as |result − reference| / (epsilon × scale), where epsilon is the smallest step of the float type.
 Scale and tolerance are specific to each comparison. Thus these numbers are measured agreements, not universal error bounds.

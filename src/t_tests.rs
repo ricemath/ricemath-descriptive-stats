@@ -1,6 +1,6 @@
 //! Student t tests for one sample, two samples and pairs, with effect sizes.
 //!
-//! Row `STATS-T-TESTS-RS`. Functions: `t_test_one_sample`, `t_test_two_sample`,
+//! Functions: `t_test_one_sample`, `t_test_two_sample`,
 //! `t_test_paired`, `t_test_one_sample_from_summary`, `t_test_two_sample_from_summary`,
 //! `cohen_d`, `hedges_g`. Equations are in `spec/t_tests.yaml` and `docs/expansion/t-tests-rs.md`.
 //!
