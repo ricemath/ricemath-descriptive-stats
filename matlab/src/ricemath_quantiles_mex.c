@@ -1,8 +1,9 @@
 /* MEX gateway for the running histogram and the quantile sketch (double precision).
- * The C state keeps the address of its buffers, so the buffers are persistent memory that the MATLAB
+ * The C state keeps the address of its buffers, so the buffers are memory from calloc that the MATLAB
  * object frees with the command "release". The state is a row of 16 uint64 words that the object owns.
  * bufs is a row of 4 uint64 words: the address of the edges, of the counts (or pos), of neg, and the count length. */
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 #include "mex.h"
 #include "ricemath_descriptive_stats.h"
@@ -29,9 +30,7 @@ static mxArray *rmq_detail(const RmStatsErrorDetail *d)
 
 static void *rmq_keep(size_t count, size_t size)
 {
-    void *p = mxCalloc(count == 0U ? 1U : count, size);
-    mexMakeMemoryPersistent(p);
-    return p;
+    return calloc(count == 0U ? 1U : count, size);
 }
 
 static uint64_t rmq_word(const void *p)
@@ -63,11 +62,20 @@ static int32_t rmq_init(rmq_call *c, int sketch, RmStatsErrorDetail *d)
     uint64_t *first = rmq_keep(len, sizeof *first);
     uint64_t *second = NULL;
     int32_t code;
+    if (first == NULL) {
+        rmq_fail("out of memory");
+    }
     if (sketch) {
         second = rmq_keep(len, sizeof *second);
+        if (second == NULL) {
+            rmq_fail("out of memory");
+        }
         code = rm_stats_running_sketch_init((RmStatsSketch *)c->state, c->a[0], c->a[1], first, len, second, len, d);
     } else {
         edges = rmq_keep(c->na, sizeof *edges);
+        if (edges == NULL) {
+            rmq_fail("out of memory");
+        }
         (void)memcpy(edges, c->a, c->na * sizeof *edges);
         code = rm_stats_running_histogram_init((RmStatsHistogram *)c->state, edges, c->na, first, len, d);
     }
@@ -82,7 +90,7 @@ static void rmq_release(const uint64_t *bufs)
 {
     for (size_t i = 0; i < 3U; i++) {
         if (bufs[i] != 0U) {
-            mxFree(rmq_ptr(bufs[i]));
+            free(rmq_ptr(bufs[i]));
         }
     }
 }
