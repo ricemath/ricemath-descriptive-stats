@@ -1353,7 +1353,6 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_p_adjust_f32` | `PAdjust` (`float` overload) |
 | `rm_stats_reject` | `Reject` |
 | `rm_stats_reject_f32` | `Reject` (`float` overload) |
-
 | `rm_stats_kolmogorov_sf` | `KolmogorovSf` |
 | `rm_stats_kolmogorov_sf_f32` | `KolmogorovSf` |
 | `rm_stats_kuiper_sf` | `KuiperSf` |
@@ -1395,6 +1394,8 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_version` | `Stats.Version()` |
 | `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |
 | `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |
+| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |
+
 ## Count tests and p-value adjustments
 
 These methods take counts and p-values. The plain call comes first. `double` and `float` overloads exist for each; the `float` forms of the tests that return no value end in `F32`.
@@ -1423,9 +1424,6 @@ Output:
 10 2
 0.03 0.06 0.06 0.02
 ```
-
-
-| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |
 
 ## Streaming classes
 

@@ -314,7 +314,9 @@ def write_readme(fns: list[Fn]) -> None:
         key = pascal(c_name).lower()
         section = next(p for p in re.split(r"(?m)^(?=### )", body) if p.startswith("### ") and p.split("\n", 1)[0][4:].strip().lower() == key)
         rest = section.split("\n", 1)[1]
-        sig = re.sub(r"(?m)^`.*`$", lambda _m, text=f"{method}({found[1]})": f"`{text}`", rest, count=1)
+        assert found is not None, method
+        text = f"`{method}({found.group(1)})`"
+        sig = re.sub(r"(?m)^`.*`$", text.replace("\\", "\\\\"), rest, count=1)
         out.append(f"### {method}\n{sig.rstrip()}\n")
         extra_rows += [f"| `rm_stats_{c_name}` | `{method}` |", f"| `rm_stats_{c_name}_f32` | `{method}` (`float` overload) |"]
     table = ["| C function | C# |", "| --- | --- |"]
