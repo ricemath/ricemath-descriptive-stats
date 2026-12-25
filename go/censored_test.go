@@ -35,8 +35,8 @@ func closeRel(t *testing.T, name string, got, want, tol float64) {
 
 func parseData(t *testing.T, s string) ([]float64, []bool) {
 	t.Helper()
-	var v []float64
-	var d []bool
+	v := make([]float64, 0, 16)
+	d := make([]bool, 0, 16)
 	for _, p := range strings.Split(s, ",") {
 		a, b, _ := strings.Cut(p, ":")
 		x, err := strconv.ParseFloat(a, 64)

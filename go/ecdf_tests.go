@@ -41,7 +41,7 @@ func ecdfSeries[T Float](term func(T) T, alternate bool) T {
 		if alternate {
 			sign = -sign
 		}
-		j += 1
+		j++
 	}
 	return s
 }
@@ -110,7 +110,7 @@ func prepareCDF[T Float](u []T) (T, error) {
 		return 0, err
 	}
 	for _, v := range u {
-		if !(v >= 0 && v <= 1) {
+		if !(v >= 0 && v <= 1) { //nolint:staticcheck // the negation also rejects NaN
 			return 0, invalid("cdf_values", "every value must be from 0 to 1")
 		}
 	}
@@ -165,7 +165,7 @@ func KSOneSample[T Float](cdfValues []T, method Method, scratch []T) (TestResult
 // values under the null hypothesis (no unit), by a power of a matrix.
 // scratch needs 3 (2k - 1)^2 entries with k = floor(n d) + 1.
 // InvalidInputError names n, d or scratch.
-func KolmogorovExactSF[T Float](length int, d T, scratch []T) (T, error) {
+func KolmogorovExactSF[T Float](length int, d T, scratch []T) (T, error) { //nolint:funlen // one exact recursion, kept as in the Rust source
 	if length == 0 {
 		return 0, invalid("n", "must be at least 1")
 	}
@@ -415,7 +415,7 @@ func tieBetween[T Float](xs, ys []T) bool {
 }
 
 func countInside[T Float](m, n int, c uint64, row []T) T {
-	mu, nu := uint64(m), uint64(n)
+	mu, nu := uint64(m), uint64(n) //nolint:gosec // m and n are non-negative lengths
 	for i := 0; i <= m; i++ {
 		for j := 0; j <= n; j++ {
 			a, b := uint64(i)*nu, uint64(j)*mu
@@ -453,7 +453,7 @@ func exactOrders[T Float](m, n int) (T, error) {
 	limit := uint64(1) << (mant - 2)
 	count := uint64(1)
 	for i := 1; i <= m; i++ {
-		hi, lo := bits.Mul64(count, uint64(n+i))
+		hi, lo := bits.Mul64(count, uint64(n+i)) //nolint:gosec // n+i is non-negative
 		if hi != 0 {
 			return 0, bad
 		}
@@ -593,7 +593,7 @@ func AndersonDarlingSFAt[T Float](x T, copies int, c T) (T, error) {
 	if copies <= 0 || copies > 1000 {
 		return 0, invalid("copies", "must be from 1 to 1000")
 	}
-	if !(c > 0 && c < 1) {
+	if !(c > 0 && c < 1) { //nolint:staticcheck // the negation also rejects NaN
 		return 0, invalid("c", "must be above 0 and below 1")
 	}
 	return T(adSFAt(toF64(x), copies, toF64(c))), nil
@@ -608,7 +608,7 @@ func AndersonDarlingOneSample[T Float](cdfValues []T) (TestResult[T], error) {
 		return TestResult[T]{}, err
 	}
 	for _, v := range cdfValues {
-		if !(v > 0 && v < 1) {
+		if !(v > 0 && v < 1) { //nolint:staticcheck // the negation also rejects NaN
 			return TestResult[T]{}, invalid("cdf_values", "every value must be above 0 and below 1")
 		}
 	}
@@ -634,7 +634,7 @@ func AndersonDarlingOneSample[T Float](cdfValues []T) (TestResult[T], error) {
 // samples, none empty, at least 4 values). scratch needs 2 len(data) entries.
 // The p-value is approximate. InvalidInputError names data, sizes or scratch.
 // NoValueError means all pooled values are equal.
-func AndersonDarlingKSample[T Float](data []T, sizes []int, scratch []T) (AdKSampleResult[T], error) {
+func AndersonDarlingKSample[T Float](data []T, sizes []int, scratch []T) (AdKSampleResult[T], error) { //nolint:gocyclo,funlen // one routine, kept as in the Rust source
 	var zero AdKSampleResult[T]
 	nt, err := checkData("data", data, 4)
 	if err != nil {

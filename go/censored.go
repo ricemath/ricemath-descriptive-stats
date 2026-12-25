@@ -254,7 +254,7 @@ func KaplanMeierAt[T Float](t T, stepsValues, stepsCDF []T, belowFirst T) (T, er
 // KaplanMeierAt. NoValueError means p <= belowFirst (the quantile lies among
 // the upper limits) or no F(y_j) reaches p (it lies among the lower limits).
 func KaplanMeierQuantile[T Float](p T, stepsValues, stepsCDF []T, belowFirst T) (T, error) {
-	if !(p > 0 && p < 1) {
+	if !(p > 0 && p < 1) { //nolint:staticcheck // the negation also rejects NaN
 		return 0, invalid("p", "must be above 0 and below 1")
 	}
 	if err := kmCheckSteps(stepsValues, stepsCDF, belowFirst); err != nil {
@@ -360,13 +360,13 @@ func normalUpperPoint(q float64) float64 {
 // left limits and P = 1 - cdf for right limits. level is above 0 and below 1.
 // InvalidInputError names cdf, variance or level. NoValueError means P = 0 or P = 1.
 func KaplanMeierInterval[T Float](cdf, variance T, censoring Censoring, level T) (CensoredInterval[T], error) {
-	if !(isFinite(cdf) && cdf >= 0 && cdf <= 1) {
+	if !(isFinite(cdf) && cdf >= 0 && cdf <= 1) { //nolint:staticcheck // the negation also rejects NaN
 		return CensoredInterval[T]{}, invalid("cdf", "must be finite, at least 0 and at most 1")
 	}
-	if !(isFinite(variance) && variance >= 0) {
+	if !(isFinite(variance) && variance >= 0) { //nolint:staticcheck // the negation also rejects NaN
 		return CensoredInterval[T]{}, invalid("variance", "must be finite and not negative")
 	}
-	if !(level > 0 && level < 1) {
+	if !(level > 0 && level < 1) { //nolint:staticcheck // the negation also rejects NaN
 		return CensoredInterval[T]{}, invalid("level", "must be above 0 and below 1")
 	}
 	right := censoring == CensoringRight
@@ -374,7 +374,7 @@ func KaplanMeierInterval[T Float](cdf, variance T, censoring Censoring, level T)
 	if right {
 		p = 1 - cdf
 	}
-	if !(p > 0 && p < 1) {
+	if !(p > 0 && p < 1) { //nolint:staticcheck // the negation also rejects NaN
 		return CensoredInterval[T]{}, noValue("the estimate is 0 or 1")
 	}
 	z := fromF64[T](normalUpperPoint(toF64(T(T(1-level) * fromF64[T](1.0/2.0)))))
@@ -432,7 +432,7 @@ func kmFlags(values, detected int, name string) error {
 }
 
 func censoredTail[T Float](z T, alternative Alternative) T {
-	switch alternative {
+	switch alternative { //nolint:exhaustive // the two-sided case is the fall-through below
 	case AlternativeGreater:
 		return normalSF(z)
 	case AlternativeLess:
@@ -471,9 +471,9 @@ func LogrankTest[T Float](x []T, xDetected []bool, y []T, yDetected []bool, cens
 		return zero, err
 	}
 	var score, variance sum[T]
-	any := false
+	seen := false
 	pool.walk(ord, censoring == CensoringLeft, func(st kmStep[T]) {
-		any = true
+		seen = true
 		n1, n2 := cnt[T](st.n1), cnt[T](st.n2)
 		d1, d := cnt[T](st.d1), cnt[T](st.d1+st.d2)
 		n := n1 + n2
@@ -487,7 +487,7 @@ func LogrankTest[T Float](x []T, xDetected []bool, y []T, yDetected []bool, cens
 		}
 	})
 	l, v := score.value(), variance.value()
-	if !any || isNaN(v) || v <= 0 {
+	if !seen || isNaN(v) || v <= 0 {
 		return zero, noValue("no value is detected or the variance is zero")
 	}
 	root := sqrt(v)
@@ -563,7 +563,7 @@ func GeneralizedKendall[T Float](x []T, xDetected []bool, xCensoring Censoring, 
 	}
 	a2, b2 := a2s.value(), b2s.value()
 	a3, b3 := a3s.value()-a2, b3s.value()-b2
-	if !(a2 > 0 && b2 > 0) {
+	if !(a2 > 0 && b2 > 0) { //nolint:staticcheck // the negation also rejects NaN
 		return zero, noValue("no pair of x or of y has a known order")
 	}
 	score := s.value()
