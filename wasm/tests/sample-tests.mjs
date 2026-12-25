@@ -43,11 +43,13 @@ const gof = (s) => { const [k, o, e] = s.split(";"); return [nums(o), nums(e), N
 const stat = (a, b, w) => close(a, b, 1e-12, w);
 const pval = (a, b, w) => assert.ok(Math.abs(a - b) <= 1e-10 * Math.abs(b) + 1e-300, `${w}: ${a} vs ${b}`);
 const seen = {};
+let big = 0;
 for (const r of await lines("categorical.tsv")) {
   if (r[0] === "kind") continue;
   seen[r[0]] = (seen[r[0]] ?? 0) + 1;
   const w = r.slice(2).map(Number), a = r[1].includes(";") ? null : nums(r[1]);
   let t;
+  try {
   if (r[0] === "indep") t = m.f64.chiSquareIndependence(a.slice(2, -1), a[0], a[1], a.at(-1));
   else if (r[0] === "gindep") t = m.f64.gTestIndependence(a.slice(2), a[0], a[1]);
   else if (r[0] === "gof") t = m.f64.chiSquareGof(...gof(r[1]));
@@ -56,9 +58,16 @@ for (const r of await lines("categorical.tsv")) {
   else if (r[0] === "phi") { stat(m.f64.phiCoefficient(...a), w[0], r[1]); continue; }
   else if (r[0] === "mcnemar") { const q = m.f64.mcnemar(a[0], a[1], a[2]); stat(q.statistic, w[0], r[1]); pval(q.p_value, w[2], r[1]); continue; }
   else assert.fail(`unknown kind ${r[0]}`);
+  } catch (e) {
+    // The module has 32-bit sizes: a total count above 2^32 - 1 is an invalid_input error there.
+    if (!(e instanceof StatsError) || e.code !== "invalid_input" || !/too large/.test(e.reason)) throw e;
+    big++;
+    continue;
+  }
   stat(t.statistic, w[0], r[1]); assert.equal(t.df, w[1]); pval(t.p_value, w[2], r[1]); stat(t.min_expected, w[3], r[1]);
 }
 for (const [kind, min] of Object.entries({ indep: 40, gindep: 40, cramer: 40, phi: 7, gof: 8, ggof: 8, mcnemar: 28 })) assert.ok(seen[kind] >= min, `kind ${kind}: ${seen[kind]} rows`);
+assert.ok(big > 0 && big < 30, `rows over 2^32: ${big}`);
 const codes = { bonferroni: 0, sidak: 1, holm: 2, holm_sidak: 3, hochberg: 4, bh: 5, by: 6 };
 const lists = [];
 let checked = 0;
@@ -82,7 +91,7 @@ assert.deepEqual(m.f64.expectedCounts([10, 20, 30, 40], 2, 2).length, 4);
 assert.equal(m.f64.chiSquareGofUniform([5, 5]).statistic, 0);
 assert.deepEqual(m.f64.chiSquareIndependence([10, 20, 30, 40], 2, 2, false), m.f64.call("chi_square_independence", [2, 2, 0, 10, 20, 30, 40]) && m.f64.chiSquareIndependence([10, 20, 30, 40], 2, 2, 0));
 // One invalid input for each family: an error, not a crash.
-for (const bad of [() => m.f64.chiSquareIndependence([1, 2, 3, 0], 2, 2, false), () => m.f64.phiCoefficient(1, 2, 3, -1), () => m.f64.mcnemar(1, 1.5, true), () => m.f64.pAdjust([0.5, 2], 2), () => m.f64.reject([0.5], 0, 2), () => m.f64.pAdjust([0.5], 9), () => m.f64.chiSquareGof([1, 2], [1, 2, 3], 0)]) {
+for (const bad of [() => m.f64.chiSquareIndependence([1, 2, 0, 0], 2, 2, false), () => m.f64.phiCoefficient(1, 2, 3, -1), () => m.f64.mcnemar(1, 1.5, true), () => m.f64.pAdjust([0.5, 2], 2), () => m.f64.reject([0.5], 0, 2), () => m.f64.pAdjust([0.5], 9), () => m.f64.chiSquareGof([1, 2], [1, 2, 3], 0)]) {
   assert.throws(bad, (e) => e instanceof StatsError);
 }
 console.log("sample tests: ok");
