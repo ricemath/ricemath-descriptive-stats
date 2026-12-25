@@ -22,7 +22,7 @@ func adjustMethod(t *testing.T, name string) AdjustMethod {
 }
 
 func pList(s string) []float64 {
-	var out []float64
+	out := make([]float64, 0, len(s))
 	for _, v := range strings.Fields(s) {
 		out = append(out, num(v))
 	}

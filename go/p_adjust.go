@@ -68,6 +68,8 @@ func rawAdjusted(method AdjustMethod, m, j, pv, cm float64) float64 {
 		return capped(-math.Expm1((m - j + 1) * math.Log1p(-pv)))
 	case AdjustBenjaminiHochberg:
 		return capped(m * pv / j)
+	case AdjustBenjaminiYekutieli:
+		return capped(m * cm * pv / j)
 	}
 	return capped(m * cm * pv / j)
 }
@@ -107,7 +109,7 @@ func PAdjust[T Float](p []T, method AdjustMethod) ([]T, error) {
 			running = math.Min(running, rawAdjusted(method, mf, float64(i+1), toF64(p[k]), cm))
 			out[k] = fromF64[T](running)
 		}
-	default:
+	case AdjustBonferroni, AdjustSidak:
 		for k := range p {
 			out[k] = fromF64[T](rawAdjusted(method, mf, 1, toF64(p[k]), cm))
 		}
@@ -146,6 +148,8 @@ func Reject[T Float](p []T, alpha T, method AdjustMethod) ([]bool, int, error) {
 			return a / (mf + 1 - kf)
 		case AdjustBenjaminiHochberg:
 			return kf * a / mf
+		case AdjustBenjaminiYekutieli:
+			return kf * a / (mf * harmonic(m))
 		}
 		return kf * a / (mf * harmonic(m))
 	}

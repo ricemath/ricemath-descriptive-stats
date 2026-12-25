@@ -22,8 +22,9 @@ func fixtureRows(t *testing.T, name string) [][]string {
 
 func countList(t *testing.T, s string) []uint64 {
 	t.Helper()
-	var out []uint64
-	for _, v := range strings.Split(s, ",") {
+	parts := strings.Split(s, ",")
+	out := make([]uint64, 0, len(parts))
+	for _, v := range parts {
 		n, err := strconv.ParseUint(v, 10, 64)
 		if err != nil {
 			t.Fatal(err)
@@ -49,14 +50,15 @@ func closeP(t *testing.T, got, want float64, what string) {
 
 func tableArgs(t *testing.T, a string) (int, int, []uint64) {
 	v := countList(t, a)
-	return int(v[0]), int(v[1]), v[2:]
+	return int(v[0]&0xffff), int(v[1]&0xffff), v[2:]
 }
 
 func gofArgs(t *testing.T, a string) (int, []uint64, []float64) {
 	p := strings.Split(a, ";")
 	par, _ := strconv.Atoi(p[0])
-	var e []float64
-	for _, s := range strings.Split(p[2], ",") {
+	parts := strings.Split(p[2], ",")
+	e := make([]float64, 0, len(parts))
+	for _, s := range parts {
 		e = append(e, num(s))
 	}
 	return par, countList(t, p[1]), e

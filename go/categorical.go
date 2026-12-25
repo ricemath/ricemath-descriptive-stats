@@ -420,7 +420,7 @@ func binomialHalfCDFExact[T Float](n, m uint64) T {
 		total.Add(total, term)
 	}
 	f, _ := new(big.Float).SetInt(total).Float64()
-	return fromF64[T](math.Ldexp(f, -int(n)))
+	return fromF64[T](math.Ldexp(f, -int(n&0x3ff)))
 }
 
 // McNemar tests paired yes/no data. Not exact: statistic (b-c)^2/(b+c), 1 df, chi-square
