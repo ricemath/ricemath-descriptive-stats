@@ -2300,7 +2300,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `t_test_two_sample`
 
-- **In plain words:** Test whether two samples have the same mean. `"welch"` does not assume equal variances; `"pooled"` does.
+- **In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
 
 - **Call:** `stats.t_test_two_sample(x: Sequence[float], y: Sequence[float], variances: str = "welch", confidence: float = 0.95) -> TTestResult`
 - **Inputs:** `x` and `y` are the samples (finite, at least 2 values each); `variances` is `"pooled"` or `"welch"` (or the code 0 or 1); `confidence` is a fraction.
@@ -2328,7 +2328,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `t_test_paired`
 
-- **In plain words:** Test whether the mean of the differences `x - y` of paired values is zero.
+- **In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
 
 - **Call:** `stats.t_test_paired(x: Sequence[float], y: Sequence[float], confidence: float = 0.95) -> TTestResult`
 - **Inputs:** `x` and `y` are samples of the same length (finite, at least 2 pairs); `confidence` is a fraction.
@@ -2356,7 +2356,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `t_test_one_sample_from_summary`
 
-- **In plain words:** The one-sample t test from the mean, the standard deviation and the count, when the raw values are not at hand.
+- **In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
 
 - **Call:** `stats.t_test_one_sample_from_summary(summary: tuple[float, float, int], mu0: float, confidence: float = 0.95) -> TTestResult`
 - **Inputs:** `summary` is `(mean, sd, n)` with a finite mean, a standard deviation of 0 or more, and `n` of at least 2; `mu0` and `confidence` as in `t_test_one_sample`.
@@ -2382,7 +2382,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `t_test_two_sample_from_summary`
 
-- **In plain words:** The two-sample t test from the mean, the standard deviation and the count of each sample.
+- **In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
 
 - **Call:** `stats.t_test_two_sample_from_summary(first: tuple[float, float, int], second: tuple[float, float, int], variances: str = "welch", confidence: float = 0.95) -> TTestResult`
 - **Inputs:** `first` and `second` are `(mean, sd, n)`; `variances` and `confidence` as in `t_test_two_sample`.
@@ -2408,7 +2408,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `cohen_d`
 
-- **In plain words:** The size of the difference of two means in units of the pooled standard deviation.
+- **In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
 
 - **Call:** `stats.cohen_d(x: Sequence[float], y: Sequence[float]) -> float`
 - **Inputs:** `x` and `y` are the samples (finite, at least 2 values each).
@@ -2435,7 +2435,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `hedges_g`
 
-- **In plain words:** Cohen's d with a correction for small samples.
+- **In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
 
 - **Call:** `stats.hedges_g(x: Sequence[float], y: Sequence[float]) -> float`
 - **Inputs:** `x` and `y` are the samples (finite, at least 2 values each).
@@ -2462,7 +2462,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `anova_one_way`
 
-- **In plain words:** Test whether several groups have the same mean.
+- **In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
 
 - **Call:** `stats.anova_one_way(groups: Sequence[Sequence[float]]) -> AnovaResult`
 - **Inputs:** `groups` is a list of sequences, at least 2 groups and at least 1 finite value in each (not every group of one value). At most 256 groups.
@@ -2489,7 +2489,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `anova_one_way_from_summary`
 
-- **In plain words:** One-way analysis of variance from the count, mean and standard deviation of each group.
+- **In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
 
 - **Call:** `stats.anova_one_way_from_summary(n: Sequence[int], mean: Sequence[float], sd: Sequence[float]) -> AnovaResult`
 - **Inputs:** three sequences of the same length (at least 2 groups); each count is at least 1.
@@ -2515,7 +2515,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `kruskal_wallis`
 
-- **In plain words:** Test whether several groups come from the same distribution, from the ranks of the values.
+- **In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
 
 - **Call:** `stats.kruskal_wallis(groups: Sequence[Sequence[float]]) -> KruskalWallisResult`
 - **Inputs:** `groups` is a list of sequences, at least 2 groups with at least 1 finite value each. At most 256 groups.
@@ -2542,7 +2542,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `f_test_variances`
 
-- **In plain words:** Test whether two samples have the same variance.
+- **In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
 
 - **Call:** `stats.f_test_variances(x: Sequence[float], y: Sequence[float]) -> FTestResult`
 - **Inputs:** `x` and `y` are the samples (finite, at least 2 values each).
@@ -2570,7 +2570,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `levene`
 
-- **In plain words:** Test whether several groups have the same variance. The centre can be the mean, the median or a trimmed mean.
+- **In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
 
 - **Call:** `stats.levene(groups: Sequence[Sequence[float]], centre: str = "mean", trim: float = 0.0) -> LeveneResult`
 - **Inputs:** `groups` is a list of sequences (at least 2 groups, at least 2 values each); `centre` is `"mean"`, `"median"` or `"trimmed"` (or the code 0, 1 or 2); `trim` is the cut fraction at each end for `"trimmed"`, from 0 up to below 0.5.
@@ -2597,7 +2597,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `brown_forsythe`
 
-- **In plain words:** The Levene test about the median, which resists outliers.
+- **In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
 
 - **Call:** `stats.brown_forsythe(groups: Sequence[Sequence[float]]) -> LeveneResult`
 - **Inputs:** `groups` as in `levene`.
@@ -2624,7 +2624,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `bartlett`
 
-- **In plain words:** Test whether several groups have the same variance, when the values are close to normal.
+- **In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
 
 - **Call:** `stats.bartlett(groups: Sequence[Sequence[float]]) -> BartlettResult`
 - **Inputs:** `groups` is a list of sequences (at least 2 groups, at least 2 values each).
@@ -2651,7 +2651,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### `bartlett_from_summary`
 
-- **In plain words:** The Bartlett test from the count and the variance of each group.
+- **In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
 
 - **Call:** `stats.bartlett_from_summary(n: Sequence[int], variance: Sequence[float]) -> BartlettResult`
 - **Inputs:** two sequences of the same length (at least 2 groups); each count is at least 2; each variance is above 0.
