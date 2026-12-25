@@ -118,3 +118,18 @@ func ExampleKaplanMeier() {
 	fmt.Printf("%d %.3f %v\n", r.Steps, cdf[1], err)
 	// Output: 3 0.400 <nil>
 }
+
+func ExampleLogrankTest() {
+	x, y := []float64{1, 2, 3}, []float64{4, 5, 6}
+	d := []bool{true, true, true}
+	r, err := stats.LogrankTest(x, d, y, d, stats.CensoringRight, stats.CensoredWeightLogrank, stats.AlternativeTwoSided, make([]int, 6))
+	fmt.Printf("%.4f %.4f %v\n", r.Statistic, r.PValue, err)
+	// Output: -2.2476 0.0246 <nil>
+}
+
+func ExampleGeneralizedKendall() {
+	d := []bool{true, true, true, true}
+	r, err := stats.GeneralizedKendall([]float64{1, 2, 3, 4}, d, stats.CensoringRight, []float64{1, 3, 2, 4}, d, stats.CensoringRight, stats.AlternativeTwoSided)
+	fmt.Printf("%.4f %v\n", r.Tau, err)
+	// Output: 0.6667 <nil>
+}

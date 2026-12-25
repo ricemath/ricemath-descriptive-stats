@@ -66,6 +66,8 @@ The package is unit-neutral. In the table, U is the input data unit, U² is its 
 | `kaplan_meier_quantile` | `KaplanMeierQuantile` | U; smallest step value with estimate at least p |
 | `kaplan_meier_mean` | `KaplanMeierMean` | U and U²; mean, variance and a restricted flag |
 | `kaplan_meier_interval` | `KaplanMeierInterval` | 1; interval of ln(-ln P) kept inside [0, 1] |
+| `logrank_test` | `LogrankTest` | 1; log-rank or Gehan test of two samples with limits, order len(x)+len(y) |
+| `generalized_kendall` | `GeneralizedKendall` | 1; Kendall association when x, y or both have limits |
 | `wilcoxon` | `Wilcoxon` | 1; positive rank sum T+ and p-value |
 | `fisher_exact` | `FisherExact` | 1; sample odds ratio and p-value of a 2×2 uint64 table |
 | `fisher_conditional_odds_ratio` | `FisherConditionalOddsRatio` | 1; conditional odds estimate |
