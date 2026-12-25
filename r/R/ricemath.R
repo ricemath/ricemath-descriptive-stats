@@ -320,9 +320,10 @@ rm_kolmogorov_sf <- function(x, single = FALSE) {
 rm_kuiper_sf <- function(x, single = FALSE) {
   .run("kuiper_sf", scalar = .one(x, "x"), single = single)
 }
-.exact_room <- function(n) {
+rm_ks_one_sample_work_len <- function(n) {
   as.numeric(.run("ks_one_sample_work_len", opt = .count1(n, "n")))
 }
+.exact_room <- rm_ks_one_sample_work_len
 rm_kolmogorov_exact_sf <- function(n, d, single = FALSE) {
   .run("kolmogorov_exact_sf", scratch = .exact_room(n), scalar = .one(d, "d"),
        opt = .count1(n, "n"), single = single)

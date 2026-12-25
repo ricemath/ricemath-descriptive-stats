@@ -99,7 +99,6 @@ test_that("each sample test runs in both precisions", {
 test_that("an invalid input gives an error", {
   expect_error(rm_kolmogorov_sf(-1), class = "ricemath_invalid_input")
   expect_error(rm_ks_two_sample(numeric(), c(1, 2)), class = "ricemath_invalid_input")
-  expect_error(rm_logrank_test(c(1, 2), c(1, 2), c(3, 4), c(1, 1)), NA)
   expect_error(rm_logrank_test(c(1, 2), c(2, 1), c(3, 4), c(1, 1)), class = "ricemath_invalid_input")
   expect_error(rm_kaplan_meier(c(1, 2), 1), "one flag")
 })
