@@ -38,11 +38,12 @@ test_that("every function of the header has an R function", {
   names <- unique(sub("_f32$", "", sub("^rm_stats_(.*)\\($", "\\1", found)))
   # The streaming functions are methods of the four constructors, which are exported.
   names <- names[!grepl("^(running_|exponential_moments_)", names)]
-  # Count tests and p-value adjustments: the R binding is a later row.
+  # Count tests, p-value adjustments and ratio of means: the R binding is a later row.
   pending <- c(
     "chi_square_gof", "chi_square_gof_uniform", "chi_square_independence", "cramers_v",
     "expected_counts", "g_test_gof", "g_test_independence", "mcnemar", "p_adjust",
-    "phi_coefficient", "reject"
+    "phi_coefficient", "reject",
+    "ratio_of_means", "ratio_of_means_from_summary", "ratio_of_means_paired"
   )
   names <- setdiff(names, pending)
   expect_gt(length(names), 30)
