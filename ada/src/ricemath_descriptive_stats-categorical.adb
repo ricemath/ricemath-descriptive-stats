@@ -97,7 +97,7 @@ is
       end if;
       declare
          Terms : Natural := 32;
-         Prev  : F64 := Ops64.NaN;
+         Prev  : F64 := -1.0;
          Cur   : F64;
          T     : F64;
          Nf, B : F64;
@@ -175,7 +175,7 @@ is
       if U = 1.0 then
          return X;
       elsif U <= 0.0 then
-         return Ops64.NaN;
+         return X;
       end if;
       return Ops64.Ln (U) * X / (U - 1.0);
    end Ln_1P;
@@ -307,7 +307,7 @@ is
    function Min_Expected
      (Table : Counts; Rows, Cols : Natural; Total : Interfaces.Unsigned_64)
       return F64 is
-      M : F64 := Ops64.Infinity;
+      M : F64 := F64'Last;
       procedure Visit (O, E, D, Nt : F64);
       procedure Visit (O, E, D, Nt : F64) is
          pragma Unreferenced (O, D, Nt);
@@ -385,7 +385,7 @@ is
       So, Se : F64 := 0.0;
       K : constant Natural := Observed'Length;
    begin
-      Min_E := Ops64.Infinity;
+      Min_E := F64'Last;
       if K = 0 or else K /= Expected'Length then
          return Invalid
            ("expected", "must have the length of observed, above 0");
