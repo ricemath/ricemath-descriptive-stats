@@ -56,6 +56,22 @@ typedef struct RmStatsFitSummaryF32 { float r_squared; float residual_sd; float 
 /* Theil-Sen line: slope, intercept and a slope range. */
 typedef struct RmStatsTheilSen { double slope; double intercept; double slope_lower; double slope_upper; } RmStatsTheilSen;
 typedef struct RmStatsTheilSenF32 { float slope; float intercept; float slope_lower; float slope_upper; } RmStatsTheilSenF32;
+/* Caller-owned state of a running mean, variance, skewness and kurtosis of `double` values (64 bytes, plain data). */
+typedef struct RmStatsMoments { char words[8]; } RmStatsMoments;
+/* Caller-owned state of a running mean, variance, skewness and kurtosis of `float` values (64 bytes, plain data). */
+typedef struct RmStatsMomentsF32 { char words[8]; } RmStatsMomentsF32;
+/* Caller-owned state of a running weighted mean and variance of `double` values (plain data). */
+typedef struct RmStatsWeighted { char words[8]; } RmStatsWeighted;
+/* Caller-owned state of a running weighted mean and variance of `float` values (plain data). */
+typedef struct RmStatsWeightedF32 { char words[8]; } RmStatsWeightedF32;
+/* Caller-owned state of a running covariance and correlation of `double` pairs (plain data). */
+typedef struct RmStatsCovariance { char words[8]; } RmStatsCovariance;
+/* Caller-owned state of a running covariance and correlation of `float` pairs (plain data). */
+typedef struct RmStatsCovarianceF32 { char words[8]; } RmStatsCovarianceF32;
+/* Caller-owned state of an exponentially weighted mean and variance of `double` values (plain data). */
+typedef struct RmStatsExponential { char words[8]; } RmStatsExponential;
+/* Caller-owned state of an exponentially weighted mean and variance of `float` values (plain data). */
+typedef struct RmStatsExponentialF32 { char words[8]; } RmStatsExponentialF32;
 int32_t rm_stats_pearson_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Pearson correlation and p-value, both unitless. */
 int32_t rm_stats_pearson_test_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t alternative, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Pearson correlation and p-value, both unitless. */
 int32_t rm_stats_spearman_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Spearman correlation and p-value, both unitless. */
@@ -178,6 +194,82 @@ int32_t rm_stats_autocorrelation_unbiased(const double *data, size_t data_len, s
 int32_t rm_stats_autocorrelation_unbiased_f32(const float *data, size_t data_len, size_t max_lag, float *out, size_t out_len, RmStatsErrorDetail *detail); /* Unbiased autocorrelation for lags 0 to `max_lag`, unitless. */
 int32_t rm_stats_ljung_box(const double *data, size_t data_len, size_t max_lag, double *out, RmStatsErrorDetail *detail); /* Ljung-Box statistic for lags 1 to `max_lag`, unitless. */
 int32_t rm_stats_ljung_box_f32(const float *data, size_t data_len, size_t max_lag, float *out, RmStatsErrorDetail *detail); /* Ljung-Box statistic for lags 1 to `max_lag`, unitless. */
+int32_t rm_stats_running_moments_init(RmStatsMoments *state, RmStatsErrorDetail *detail); /* Start a running mean, variance, skewness and kurtosis. Call it before the first push. */
+int32_t rm_stats_running_moments_init_f32(RmStatsMomentsF32 *state, RmStatsErrorDetail *detail); /* Start a running mean, variance, skewness and kurtosis. Call it before the first push. */
+int32_t rm_stats_running_moments_push(RmStatsMoments *state, double x, RmStatsErrorDetail *detail); /* Add one finite value, in the unit of the data. */
+int32_t rm_stats_running_moments_push_f32(RmStatsMomentsF32 *state, float x, RmStatsErrorDetail *detail); /* Add one finite value, in the unit of the data. */
+int32_t rm_stats_running_moments_push_array(RmStatsMoments *state, const double *data, size_t data_len, RmStatsErrorDetail *detail); /* Add `data_len` finite values in order. A failing value stops the call; earlier values stay in the state. */
+int32_t rm_stats_running_moments_push_array_f32(RmStatsMomentsF32 *state, const float *data, size_t data_len, RmStatsErrorDetail *detail); /* Add `data_len` finite values in order. A failing value stops the call; earlier values stay in the state. */
+int32_t rm_stats_running_moments_merge(RmStatsMoments *state, const RmStatsMoments *other, RmStatsErrorDetail *detail); /* Merge the state `other` into `state`, as if its values had been pushed. */
+int32_t rm_stats_running_moments_merge_f32(RmStatsMomentsF32 *state, const RmStatsMomentsF32 *other, RmStatsErrorDetail *detail); /* Merge the state `other` into `state`, as if its values had been pushed. */
+int32_t rm_stats_running_moments_count(const RmStatsMoments *state, uint64_t *out, RmStatsErrorDetail *detail); /* Number of values pushed. */
+int32_t rm_stats_running_moments_count_f32(const RmStatsMomentsF32 *state, uint64_t *out, RmStatsErrorDetail *detail); /* Number of values pushed. */
+int32_t rm_stats_running_moments_mean(const RmStatsMoments *state, double *out, RmStatsErrorDetail *detail); /* Mean, in the unit of the data. */
+int32_t rm_stats_running_moments_mean_f32(const RmStatsMomentsF32 *state, float *out, RmStatsErrorDetail *detail); /* Mean, in the unit of the data. */
+int32_t rm_stats_running_moments_variance(const RmStatsMoments *state, double *out, RmStatsErrorDetail *detail); /* Sample variance (divisor n - 1), in the squared unit. */
+int32_t rm_stats_running_moments_variance_f32(const RmStatsMomentsF32 *state, float *out, RmStatsErrorDetail *detail); /* Sample variance (divisor n - 1), in the squared unit. */
+int32_t rm_stats_running_moments_variance_population(const RmStatsMoments *state, double *out, RmStatsErrorDetail *detail); /* Population variance (divisor n), in the squared unit. */
+int32_t rm_stats_running_moments_variance_population_f32(const RmStatsMomentsF32 *state, float *out, RmStatsErrorDetail *detail); /* Population variance (divisor n), in the squared unit. */
+int32_t rm_stats_running_moments_standard_deviation(const RmStatsMoments *state, double *out, RmStatsErrorDetail *detail); /* Sample standard deviation, in the unit of the data. */
+int32_t rm_stats_running_moments_standard_deviation_f32(const RmStatsMomentsF32 *state, float *out, RmStatsErrorDetail *detail); /* Sample standard deviation, in the unit of the data. */
+int32_t rm_stats_running_moments_standard_error(const RmStatsMoments *state, double *out, RmStatsErrorDetail *detail); /* Standard error of the mean, in the unit of the data. */
+int32_t rm_stats_running_moments_standard_error_f32(const RmStatsMomentsF32 *state, float *out, RmStatsErrorDetail *detail); /* Standard error of the mean, in the unit of the data. */
+int32_t rm_stats_running_moments_min(const RmStatsMoments *state, double *out, RmStatsErrorDetail *detail); /* Smallest value, in the unit of the data. */
+int32_t rm_stats_running_moments_min_f32(const RmStatsMomentsF32 *state, float *out, RmStatsErrorDetail *detail); /* Smallest value, in the unit of the data. */
+int32_t rm_stats_running_moments_max(const RmStatsMoments *state, double *out, RmStatsErrorDetail *detail); /* Largest value, in the unit of the data. */
+int32_t rm_stats_running_moments_max_f32(const RmStatsMomentsF32 *state, float *out, RmStatsErrorDetail *detail); /* Largest value, in the unit of the data. */
+int32_t rm_stats_running_moments_skewness(const RmStatsMoments *state, int32_t bias, double *out, RmStatsErrorDetail *detail); /* Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected. */
+int32_t rm_stats_running_moments_skewness_f32(const RmStatsMomentsF32 *state, int32_t bias, float *out, RmStatsErrorDetail *detail); /* Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected. */
+int32_t rm_stats_running_moments_kurtosis(const RmStatsMoments *state, int32_t bias, double *out, RmStatsErrorDetail *detail); /* Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected. */
+int32_t rm_stats_running_moments_kurtosis_f32(const RmStatsMomentsF32 *state, int32_t bias, float *out, RmStatsErrorDetail *detail); /* Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected. */
+int32_t rm_stats_running_weighted_init(RmStatsWeighted *state, RmStatsErrorDetail *detail); /* Start a running weighted mean and variance. Call it before the first push. */
+int32_t rm_stats_running_weighted_init_f32(RmStatsWeightedF32 *state, RmStatsErrorDetail *detail); /* Start a running weighted mean and variance. Call it before the first push. */
+int32_t rm_stats_running_weighted_push(RmStatsWeighted *state, double x, double w, RmStatsErrorDetail *detail); /* Add one finite value with a finite weight above or equal to zero. */
+int32_t rm_stats_running_weighted_push_f32(RmStatsWeightedF32 *state, float x, float w, RmStatsErrorDetail *detail); /* Add one finite value with a finite weight above or equal to zero. */
+int32_t rm_stats_running_weighted_push_array(RmStatsWeighted *state, const double *x, size_t x_len, const double *w, size_t w_len, RmStatsErrorDetail *detail); /* Add `x_len` values with their weights; the two lengths must be equal. */
+int32_t rm_stats_running_weighted_push_array_f32(RmStatsWeightedF32 *state, const float *x, size_t x_len, const float *w, size_t w_len, RmStatsErrorDetail *detail); /* Add `x_len` values with their weights; the two lengths must be equal. */
+int32_t rm_stats_running_weighted_merge(RmStatsWeighted *state, const RmStatsWeighted *other, RmStatsErrorDetail *detail); /* Merge the state `other` into `state`. */
+int32_t rm_stats_running_weighted_merge_f32(RmStatsWeightedF32 *state, const RmStatsWeightedF32 *other, RmStatsErrorDetail *detail); /* Merge the state `other` into `state`. */
+int32_t rm_stats_running_weighted_count(const RmStatsWeighted *state, uint64_t *out, RmStatsErrorDetail *detail); /* Number of values pushed. */
+int32_t rm_stats_running_weighted_count_f32(const RmStatsWeightedF32 *state, uint64_t *out, RmStatsErrorDetail *detail); /* Number of values pushed. */
+int32_t rm_stats_running_weighted_sum_of_weights(const RmStatsWeighted *state, double *out, RmStatsErrorDetail *detail); /* Sum of the weights. */
+int32_t rm_stats_running_weighted_sum_of_weights_f32(const RmStatsWeightedF32 *state, float *out, RmStatsErrorDetail *detail); /* Sum of the weights. */
+int32_t rm_stats_running_weighted_mean(const RmStatsWeighted *state, double *out, RmStatsErrorDetail *detail); /* Weighted mean, in the unit of the data. */
+int32_t rm_stats_running_weighted_mean_f32(const RmStatsWeightedF32 *state, float *out, RmStatsErrorDetail *detail); /* Weighted mean, in the unit of the data. */
+int32_t rm_stats_running_weighted_variance(const RmStatsWeighted *state, double *out, RmStatsErrorDetail *detail); /* Weighted variance (weighted sum divided by the sum of weights), in the squared unit. */
+int32_t rm_stats_running_weighted_variance_f32(const RmStatsWeightedF32 *state, float *out, RmStatsErrorDetail *detail); /* Weighted variance (weighted sum divided by the sum of weights), in the squared unit. */
+int32_t rm_stats_running_covariance_init(RmStatsCovariance *state, RmStatsErrorDetail *detail); /* Start a running covariance and correlation of pairs. Call it before the first push. */
+int32_t rm_stats_running_covariance_init_f32(RmStatsCovarianceF32 *state, RmStatsErrorDetail *detail); /* Start a running covariance and correlation of pairs. Call it before the first push. */
+int32_t rm_stats_running_covariance_push(RmStatsCovariance *state, double x, double y, RmStatsErrorDetail *detail); /* Add one pair of finite values. */
+int32_t rm_stats_running_covariance_push_f32(RmStatsCovarianceF32 *state, float x, float y, RmStatsErrorDetail *detail); /* Add one pair of finite values. */
+int32_t rm_stats_running_covariance_push_array(RmStatsCovariance *state, const double *x, size_t x_len, const double *y, size_t y_len, RmStatsErrorDetail *detail); /* Add `x_len` pairs; the two lengths must be equal. */
+int32_t rm_stats_running_covariance_push_array_f32(RmStatsCovarianceF32 *state, const float *x, size_t x_len, const float *y, size_t y_len, RmStatsErrorDetail *detail); /* Add `x_len` pairs; the two lengths must be equal. */
+int32_t rm_stats_running_covariance_merge(RmStatsCovariance *state, const RmStatsCovariance *other, RmStatsErrorDetail *detail); /* Merge the state `other` into `state`. */
+int32_t rm_stats_running_covariance_merge_f32(RmStatsCovarianceF32 *state, const RmStatsCovarianceF32 *other, RmStatsErrorDetail *detail); /* Merge the state `other` into `state`. */
+int32_t rm_stats_running_covariance_count(const RmStatsCovariance *state, uint64_t *out, RmStatsErrorDetail *detail); /* Number of pairs pushed. */
+int32_t rm_stats_running_covariance_count_f32(const RmStatsCovarianceF32 *state, uint64_t *out, RmStatsErrorDetail *detail); /* Number of pairs pushed. */
+int32_t rm_stats_running_covariance_covariance(const RmStatsCovariance *state, double *out, RmStatsErrorDetail *detail); /* Sample covariance, in the product of the units of x and y. */
+int32_t rm_stats_running_covariance_covariance_f32(const RmStatsCovarianceF32 *state, float *out, RmStatsErrorDetail *detail); /* Sample covariance, in the product of the units of x and y. */
+int32_t rm_stats_running_covariance_correlation(const RmStatsCovariance *state, double *out, RmStatsErrorDetail *detail); /* Pearson correlation of the pairs, unitless. */
+int32_t rm_stats_running_covariance_correlation_f32(const RmStatsCovarianceF32 *state, float *out, RmStatsErrorDetail *detail); /* Pearson correlation of the pairs, unitless. */
+int32_t rm_stats_running_covariance_slope(const RmStatsCovariance *state, double *out, RmStatsErrorDetail *detail); /* Least squares slope of y on x, in the unit of y per unit of x. */
+int32_t rm_stats_running_covariance_slope_f32(const RmStatsCovarianceF32 *state, float *out, RmStatsErrorDetail *detail); /* Least squares slope of y on x, in the unit of y per unit of x. */
+int32_t rm_stats_running_covariance_intercept(const RmStatsCovariance *state, double *out, RmStatsErrorDetail *detail); /* Least squares intercept of y on x, in the unit of y. */
+int32_t rm_stats_running_covariance_intercept_f32(const RmStatsCovarianceF32 *state, float *out, RmStatsErrorDetail *detail); /* Least squares intercept of y on x, in the unit of y. */
+int32_t rm_stats_exponential_moments_init(RmStatsExponential *state, double alpha, RmStatsErrorDetail *detail); /* Start an exponentially weighted mean and variance with the smoothing factor `alpha`, above 0 and at most 1. */
+int32_t rm_stats_exponential_moments_init_f32(RmStatsExponentialF32 *state, float alpha, RmStatsErrorDetail *detail); /* Start an exponentially weighted mean and variance with the smoothing factor `alpha`, above 0 and at most 1. */
+int32_t rm_stats_exponential_moments_push(RmStatsExponential *state, double x, RmStatsErrorDetail *detail); /* Add one finite value. */
+int32_t rm_stats_exponential_moments_push_f32(RmStatsExponentialF32 *state, float x, RmStatsErrorDetail *detail); /* Add one finite value. */
+int32_t rm_stats_exponential_moments_push_array(RmStatsExponential *state, const double *data, size_t data_len, RmStatsErrorDetail *detail); /* Add `data_len` finite values in order. */
+int32_t rm_stats_exponential_moments_push_array_f32(RmStatsExponentialF32 *state, const float *data, size_t data_len, RmStatsErrorDetail *detail); /* Add `data_len` finite values in order. */
+int32_t rm_stats_exponential_moments_count(const RmStatsExponential *state, uint64_t *out, RmStatsErrorDetail *detail); /* Number of values pushed. */
+int32_t rm_stats_exponential_moments_count_f32(const RmStatsExponentialF32 *state, uint64_t *out, RmStatsErrorDetail *detail); /* Number of values pushed. */
+int32_t rm_stats_exponential_moments_mean(const RmStatsExponential *state, double *out, RmStatsErrorDetail *detail); /* Exponentially weighted mean, in the unit of the data. */
+int32_t rm_stats_exponential_moments_mean_f32(const RmStatsExponentialF32 *state, float *out, RmStatsErrorDetail *detail); /* Exponentially weighted mean, in the unit of the data. */
+int32_t rm_stats_exponential_moments_variance(const RmStatsExponential *state, double *out, RmStatsErrorDetail *detail); /* Exponentially weighted variance, in the squared unit. */
+int32_t rm_stats_exponential_moments_variance_f32(const RmStatsExponentialF32 *state, float *out, RmStatsErrorDetail *detail); /* Exponentially weighted variance, in the squared unit. */
+int32_t rm_stats_exponential_moments_standard_deviation(const RmStatsExponential *state, double *out, RmStatsErrorDetail *detail); /* Exponentially weighted standard deviation, in the unit of the data. */
+int32_t rm_stats_exponential_moments_standard_deviation_f32(const RmStatsExponentialF32 *state, float *out, RmStatsErrorDetail *detail); /* Exponentially weighted standard deviation, in the unit of the data. */
 size_t rm_stats_fit_work_len(size_t n, size_t p); /* Length in values of the work buffer of a polynomial or multiple fit of n points and p columns. */
 size_t rm_stats_theil_sen_work_len(size_t n); /* Length in values of the work buffer of a Theil-Sen fit of n points. */
 int32_t rm_stats_error_kind(int32_t code); /* Extract the error kind from an encoded code. */
