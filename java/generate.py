@@ -30,7 +30,7 @@ def prototypes() -> Iterator[tuple[str, list[tuple[str, str]], str]]:
             if m is None:
                 message = f"Unsupported C argument: {arg}"
                 raise ValueError(message)
-            params.append((m[1].strip(), m[2]))
+            params.append((m[1].strip(), "cc" if m[2] == "c" else m[2]))
         yield name, params, doc
 
 

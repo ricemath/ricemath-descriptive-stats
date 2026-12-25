@@ -390,62 +390,62 @@ public final class Stats {
     /** Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless.
      * @param a option code or value, as described in the user page
      * @param b option code or value, as described in the user page
-     * @param c option code or value, as described in the user page
+     * @param cc option code or value, as described in the user page
      * @param d option code or value, as described in the user page
      * @return Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless.
      */
-    public static double phiCoefficient(long a, long b, long c, long d) {
+    public static double phiCoefficient(long a, long b, long cc, long d) {
         try (Call c = new Call()) {
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_phi_coefficient", I,
                 new MemoryLayout[] {L, L, L, L, P, P},
-                a, b, c, d, outBuffer, c.detail));
+                a, b, cc, d, outBuffer, c.detail));
             return outBuffer.get(D, 0);
         }
     }
     /** Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless.
      * @param a option code or value, as described in the user page
      * @param b option code or value, as described in the user page
-     * @param c option code or value, as described in the user page
+     * @param cc option code or value, as described in the user page
      * @param d option code or value, as described in the user page
      * @return Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless.
      */
-    public static float phiCoefficientF32(long a, long b, long c, long d) {
+    public static float phiCoefficientF32(long a, long b, long cc, long d) {
         try (Call c = new Call()) {
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_phi_coefficient_f32", I,
                 new MemoryLayout[] {L, L, L, L, P, P},
-                a, b, c, d, outBuffer, c.detail));
+                a, b, cc, d, outBuffer, c.detail));
             return outBuffer.get(F, 0);
         }
     }
     /** Paired-count test of the discordant counts b and c; exact is 0 or 1.
      * @param b option code or value, as described in the user page
-     * @param c option code or value, as described in the user page
+     * @param cc option code or value, as described in the user page
      * @param exact option code or value, as described in the user page
      * @return Paired-count test of the discordant counts b and c; exact is 0 or 1.
      */
-    public static TestResult mcnemar(long b, long c, int exact) {
+    public static TestResult mcnemar(long b, long cc, int exact) {
         try (Call c = new Call()) {
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_mcnemar", I,
                 new MemoryLayout[] {L, L, I, P, P},
-                b, c, exact, outBuffer, c.detail));
+                b, cc, exact, outBuffer, c.detail));
             return new TestResult(outBuffer.get(D, 0), outBuffer.get(D, 8));
         }
     }
     /** Paired-count test of the discordant counts b and c; exact is 0 or 1.
      * @param b option code or value, as described in the user page
-     * @param c option code or value, as described in the user page
+     * @param cc option code or value, as described in the user page
      * @param exact option code or value, as described in the user page
      * @return Paired-count test of the discordant counts b and c; exact is 0 or 1.
      */
-    public static TestResultF32 mcnemarF32(long b, long c, int exact) {
+    public static TestResultF32 mcnemarF32(long b, long cc, int exact) {
         try (Call c = new Call()) {
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_mcnemar_f32", I,
                 new MemoryLayout[] {L, L, I, P, P},
-                b, c, exact, outBuffer, c.detail));
+                b, cc, exact, outBuffer, c.detail));
             return new TestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4));
         }
     }
