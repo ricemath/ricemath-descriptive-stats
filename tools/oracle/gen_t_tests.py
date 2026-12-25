@@ -111,13 +111,13 @@ def rows():
             mu0 = mp.mpf(0) - shift * mp.sqrt(sum((a - sum(x) / n) ** 2 for a in x).numerator
                                               / mp.mpf(sum((a - sum(x) / n) ** 2 for a in x).denominator) / (n * (n - 1)))
             mu0 = Fraction(int(mp.nint(mu0 * 16)), 16)
-            out.append(row("one", join(x), "-", fl(mu0), "-", confs[(i + j) % 4],
+            out.append(row("t_test_one_sample", join(x), "-", fl(mu0), "-", confs[(i + j) % 4],
                            one(x, mp.mpf(mu0.numerator) / mu0.denominator)))
     for i, n in enumerate(sizes):
         x = sample(n, i + 3, 2, 0)
         y = [a + Fraction(((k * 5) % 7 - 3), 16) + Fraction(i % 4, 2) for k, a in enumerate(x)]
         d = [a - b for a, b in zip(x, y)]
-        out.append(row("paired", join(x), join(y), "0.0", "-", confs[i % 4], one(d, mp.mpf(0))))
+        out.append(row("t_test_paired", join(x), join(y), "0.0", "-", confs[i % 4], one(d, mp.mpf(0))))
     pairs = [(2, 2), (2, 200), (200, 2), (3, 7), (7, 3), (10, 10), (20, 35), (50, 50), (100, 30),
              (200, 200), (5, 60), (60, 5)]
     for i, (n1, n2) in enumerate(pairs):
@@ -127,15 +127,15 @@ def rows():
             for variances in ("pooled", "welch"):
                 if variances == "pooled" and j == 0 and False:
                     continue
-                out.append(row("two", join(x), join(y), "0.0", variances, confs[(i + j) % 4],
+                out.append(row("t_test_two_sample", join(x), join(y), "0.0", variances, confs[(i + j) % 4],
                                two(x, y, variances)))
-            for kind in ("cohen", "hedges"):
+            for kind in ("cohen_d", "hedges_g"):
                 n1_, m1, v1 = stats(x)
                 n2_, m2, v2 = stats(y)
                 sp = mp.sqrt((mp.mpf(((n1_ - 1) * v1 + (n2_ - 1) * v2).numerator)
                              / ((n1_ - 1) * v1 + (n2_ - 1) * v2).denominator) / (n1_ + n2_ - 2))
                 d = mp.mpf((m1 - m2).numerator) / (m1 - m2).denominator / sp
-                if kind == "hedges":
+                if kind == "hedges_g":
                     d *= 1 - mp.mpf(3) / (4 * (n1_ + n2_) - 9)
                 out.append(row(kind, join(x), join(y), "0.0", "-", "0.95", {"value": d}))
     # summary forms: sd is irrational, written at 40 digits and rounded by the reader
@@ -146,14 +146,14 @@ def rows():
         mean = mp.mpf(m.numerator) / m.denominator
         mu0 = mp.mpf("0.25") * (i + 1)
         t = one(x, mu0)
-        out.append(row("one_sum", f"{mp.nstr(mean, 40)},{mp.nstr(sd, 40)},{n}", "-",
+        out.append(row("t_test_one_sample_from_summary", f"{mp.nstr(mean, 40)},{mp.nstr(sd, 40)},{n}", "-",
                        mp.nstr(mu0, 20), "-", "0.95", t))
         y = sample(n + 3, i + 9, 1, 1)
         _, m2, v2 = stats(y)
         sd2 = mp.sqrt(mp.mpf(v2.numerator) / v2.denominator)
         mean2 = mp.mpf(m2.numerator) / m2.denominator
         for variances in ("pooled", "welch"):
-            out.append(row("two_sum", f"{mp.nstr(mean, 40)},{mp.nstr(sd, 40)},{n}",
+            out.append(row("t_test_two_sample_from_summary", f"{mp.nstr(mean, 40)},{mp.nstr(sd, 40)},{n}",
                            f"{mp.nstr(mean2, 40)},{mp.nstr(sd2, 40)},{n + 3}", "0.0", variances,
                            "0.95", two(x, y, variances)))
     # NIST AUTO83B, summary numbers of the page, pooled and Welch from the same numbers
@@ -167,7 +167,7 @@ def rows():
         else:
             df = mp.mpf(326)
             se = mp.sqrt((248 * a + 78 * b) / df * (mp.mpf(1) / 249 + mp.mpf(1) / 79))
-        out.append(row("two_sum", "20.14458,6.41470,249", "30.48101,6.10771,79", "0.0", variances,
+        out.append(row("t_test_two_sample_from_summary", "20.14458,6.41470,249", "30.48101,6.10771,79", "0.0", variances,
                        "0.95", {"t": est / se, "df": df, "est": est, "se": se}))
     return out
 
@@ -184,7 +184,7 @@ def main():
               f"mpmath {mp.__version__}\n"
               "# O: mpmath 50 digits; p from regularized incomplete beta; quantile by root finding\n"
               "# tolerance: statistic, df 1e-12; p 1e-10 relative; estimate, se, ci 1e-10 (scale |est| + half width)\n"
-              "# kind x y mu0 variances confidence statistic df p_two p_less p_greater est se ci_low ci_high\n")
+              "# function x y mu0 variances confidence statistic df p_two p_less p_greater est se ci_low ci_high\n")
     (root / "t_tests.tsv").write_text(header + "\n".join(rows()) + "\n", encoding="utf-8")
 
 

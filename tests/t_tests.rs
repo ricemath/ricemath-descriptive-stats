@@ -74,14 +74,14 @@ fn rows_agree_with_the_oracle() -> Res {
             Variances::Pooled
         };
         match *kind {
-            "one" => check(&t_test_one_sample(&list(xs)?, mu0, conf)?, rest, line)?,
-            "paired" => check(&t_test_paired(&list(xs)?, &list(ys)?, conf)?, rest, line)?,
-            "two" => check(
+            "t_test_one_sample" => check(&t_test_one_sample(&list(xs)?, mu0, conf)?, rest, line)?,
+            "t_test_paired" => check(&t_test_paired(&list(xs)?, &list(ys)?, conf)?, rest, line)?,
+            "t_test_two_sample" => check(
                 &t_test_two_sample(&list(xs)?, &list(ys)?, v, conf)?,
                 rest,
                 line,
             )?,
-            "one_sum" => {
+            "t_test_one_sample_from_summary" => {
                 let (m, sd, n) = summary(xs)?;
                 check(
                     &t_test_one_sample_from_summary(m, sd, n, mu0, conf)?,
@@ -89,7 +89,7 @@ fn rows_agree_with_the_oracle() -> Res {
                     line,
                 )?;
             }
-            "two_sum" => {
+            "t_test_two_sample_from_summary" => {
                 let ((m1, s1, n1), (m2, s2, n2)) = (summary(xs)?, summary(ys)?);
                 check(
                     &t_test_two_sample_from_summary(m1, s1, n1, m2, s2, n2, v, conf)?,
@@ -99,7 +99,7 @@ fn rows_agree_with_the_oracle() -> Res {
             }
             k => {
                 let want: f64 = rest.first().ok_or("value")?.parse()?;
-                let got = if k == "cohen" {
+                let got = if k == "cohen_d" {
                     cohen_d(&list(xs)?, &list(ys)?)?
                 } else {
                     hedges_g(&list(xs)?, &list(ys)?)?
