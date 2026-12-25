@@ -1,3 +1,4 @@
 start: review failed gate 'no method for chi_square_gof', 'README misses chi_square_gof'. Plan: find which gate check, fix in python/README.
 csharp Program.cs: skip new count fns (pending row 2). next: run gate
 - 2026-12-25T08:10:09Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: csharp/tests/Program.cs, docs/worker-notes/demand-8a20a7a6ff724cbf9f785177b1dbdb09.md.
+- 2026-12-25T08:11:10Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: csharp/tests/Program.cs, docs/worker-notes/demand-8a20a7a6ff724cbf9f785177b1dbdb09.md.
