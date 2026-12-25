@@ -33,7 +33,7 @@ fn num(s: &str) -> f64 {
 
 #[test]
 fn anova_matches_the_generator() {
-    let all = rows("anova");
+    let all = rows("anova_one_way");
     assert!(all.len() >= 30);
     for r in &all {
         let data = parse(&r[1]);
@@ -53,7 +53,7 @@ fn anova_matches_the_generator() {
 
 #[test]
 fn summary_form_agrees_with_the_raw_form() {
-    for r in rows("anova").iter().take(12) {
+    for r in rows("anova_one_way").iter().take(12) {
         let data = parse(&r[1]);
         let groups: Vec<&[f64]> = data.iter().map(Vec::as_slice).collect();
         let raw = anova_one_way(&groups).unwrap();
@@ -74,6 +74,22 @@ fn summary_form_agrees_with_the_raw_form() {
         // Single-value groups carry no sd (0 here), as in the raw form.
         assert!(close(s.f, raw.f, 1e-6), "{} {}", s.f, raw.f);
         assert!(close(s.p_value, raw.p_value, 1e-5) || (s.p_value - raw.p_value).abs() < 1e-12);
+    }
+}
+
+#[test]
+fn summary_rows_match_the_generator() {
+    let all = rows("anova_one_way_from_summary");
+    assert!(all.len() >= 15);
+    for r in &all {
+        let parts: Vec<&str> = r[1].split(';').collect();
+        let n: Vec<usize> = parts[0].split(',').map(|v| v.parse().unwrap()).collect();
+        let list = |s: &str| s.split(',').map(num).collect::<Vec<f64>>();
+        let got = anova_one_way_from_summary(&n, &list(parts[1]), &list(parts[2])).unwrap();
+        assert!(close(got.ss_between, num(&r[2]), 1e-11), "ssb {r:?}");
+        assert!(close(got.ss_within, num(&r[3]), 1e-11), "ssw {r:?}");
+        assert!(close(got.f, num(&r[4]), 1e-11), "f {r:?}");
+        assert!(close(got.p_value, num(&r[5]), 1e-9), "p {r:?}");
     }
 }
 
@@ -151,7 +167,7 @@ fn anova_in_f32() {
 
 #[test]
 fn kruskal_matches_the_generator() {
-    let all = rows("kruskal");
+    let all = rows("kruskal_wallis");
     assert!(all.len() >= 30);
     for r in &all {
         let data = parse(&r[1]);

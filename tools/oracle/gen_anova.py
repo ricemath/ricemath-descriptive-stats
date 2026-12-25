@@ -126,6 +126,18 @@ def text(groups: list[list[Fr]]) -> str:
     return ";".join(",".join(repr(float(v)) for v in g) for g in groups)
 
 
+def summary_text(groups: list[list[Fr]]) -> str:
+    """Counts, means and sample standard deviations as text: 'n,n;mean,mean;sd,sd'."""
+    ns = [len(g) for g in groups]
+    means = [sum(g) / len(g) for g in groups]
+    sds = [
+        mp.sqrt(mpf(sum((y - m) ** 2 for y in g) / (len(g) - 1))) if len(g) > 1 else mp.mpf(0)
+        for g, m in zip(groups, means, strict=True)
+    ]
+    return ";".join([",".join(map(str, ns)), ",".join(repr(float(m)) for m in means),
+                     ",".join(repr(float(s)) for s in sds)])
+
+
 def main() -> None:
     """Write the fixture file and its MANIFEST lines."""
     confirm_identities()
@@ -137,13 +149,17 @@ def main() -> None:
         if ssw and n_all > k:
             p = f_sf(f, k - 1, n_all - k)
             rows.append(
-                ("anova", text(groups), f"{float(ssb):.17g}", f"{float(ssw):.17g}",
+                ("anova_one_way", text(groups), f"{float(ssb):.17g}", f"{float(ssw):.17g}",
                  f"{float(f):.17g}", mp.nstr(p, 17))
             )
+        if ssw and n_all > k and i % 3 != 0:
+            rows.append(("anova_one_way_from_summary", summary_text(groups),
+                         f"{float(ssb):.17g}", f"{float(ssw):.17g}", f"{float(f):.17g}",
+                         mp.nstr(f_sf(f, k - 1, n_all - k), 17)))
         h, corr = kruskal(groups) if len({y for g in groups for y in g}) > 1 else (None, None)
         if h is not None:
             rows.append(
-                ("kruskal", text(groups), f"{float(h):.17g}", f"{float(corr):.17g}",
+                ("kruskal_wallis", text(groups), f"{float(h):.17g}", f"{float(corr):.17g}",
                  mp.nstr(chi_sf(h, k - 1), 17), "-")
             )
     out = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "anova.tsv"
@@ -151,7 +167,7 @@ def main() -> None:
         "# generator: tools/oracle/gen_anova.py 1.0; date 2026-12-25; "
         f"python {platform.python_version()}; mpmath {version('mpmath')}",
         f"# file: anova and kruskal reference rows (exact fractions, mpmath tails); {len(rows)} rows",
-        "kind\tgroups\tv1\tv2\tv3\tv4",
+        "function\tgroups\tv1\tv2\tv3\tv4",
     ]
     out.write_text("".join(t + "\n" for t in head) + "".join("\t".join(r) + "\n" for r in rows))
     manifest = out.parent / "MANIFEST"

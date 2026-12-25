@@ -9,7 +9,7 @@ signatures: |
   pub fn anova_one_way_from_summary<T: Float>(n: &[usize], mean: &[T], sd: &[T]) -> Result<AnovaResult<T>, Error>
   pub fn kruskal_wallis<T: Float>(groups: &[&[T]], scratch: &mut [T], order: &mut [usize]) -> Result<KruskalWallisResult<T>, Error>
 summary: "one-way analysis of variance (raw groups or summaries) and the Kruskal-Wallis rank test of k groups"
-fixture: anova.tsv anova
+fixture: anova.tsv anova_one_way
 formula: "SSB = sum n_i (m_i - m)^2; SSW = sum (y - m_i)^2 = sum (n_i - 1) s_i^2; F = (SSB / (k - 1)) / (SSW / (N - k)); p = upper F tail. H = (N - 1) sum n_i (Rbar_i - Rbar)^2 / sum (r - Rbar)^2 with mid-ranks (derived for the task text; equals the NIST form divided by 1 - sum (t^3 - t) / (N^3 - N)); p = upper chi-square tail with k - 1 df"
 range_note: "k at least 2, each group at least 1 finite value, N > k (ANOVA); zero within variance with different means: F = infinity, p = 0; all values equal: NoValue; kruskal_wallis: scratch at least 2 N, order at least N"
 citations:
