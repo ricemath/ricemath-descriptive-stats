@@ -3,7 +3,13 @@ export type Slice = readonly number[] | Float32Array | Float64Array;
 export type Table = readonly [readonly [number | bigint, number | bigint], readonly [number | bigint, number | bigint]];
 export type TestResult = Readonly<{ statistic: number; p_value: number }>;
 export type Interval = Readonly<{ lower: number; upper: number }>;
-export type Result = number | number[] | TestResult | Interval;
+export type KaplanMeier = Readonly<{ steps: number; below_first: number; below_first_variance: number; values: number[]; cdf: number[]; variance: number[] }>;
+export type KaplanMeierMean = Readonly<{ mean: number; variance: number; restricted: boolean }>;
+export type CensoredInterval = Readonly<{ low: number; high: number }>;
+export type LogrankResult = Readonly<{ score: number; variance: number; statistic: number; p_value: number }>;
+export type CensoredKendall = Readonly<{ tau: number; score: number; variance: number; statistic: number; p_value: number }>;
+export type AdKSampleResult = Readonly<{ statistic: number; mean: number; variance: number; p_value: number }>;
+export type Result = number | number[] | TestResult | Interval | KaplanMeier | KaplanMeierMean | CensoredInterval | LogrankResult | CensoredKendall | AdKSampleResult;
 export type ErrorDetail = Readonly<{ code: number; set: number; field: string; reason: string;
   expected?: bigint; found?: bigint; index?: bigint; expected_value?: number; found_value?: number }>;
 export const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NULL_POINTER: 3;
@@ -55,6 +61,24 @@ export interface Functions {
   sn(data: Slice): number;
   qn(data: Slice): number;
   wilcoxon(data: Slice, zero: number, alternative: number, method: number, continuity: boolean | number): TestResult;
+  kolmogorovSf(x: number): number;
+  kuiperSf(x: number): number;
+  kolmogorovExactSf(n: number, d: number): number;
+  ksOneSample(cdfValues: Slice, method: number): TestResult;
+  ksTwoSample(x: Slice, y: Slice, method: number): TestResult;
+  kuiperOneSample(cdfValues: Slice): TestResult;
+  kuiperTwoSample(x: Slice, y: Slice): TestResult;
+  andersonDarlingSf(x: number, copies: number): number;
+  andersonDarlingSfAt(x: number, copies: number, c: number): number;
+  andersonDarlingOneSample(cdfValues: Slice): TestResult;
+  andersonDarlingKSample(data: Slice, sizes: Slice): AdKSampleResult;
+  kaplanMeier(values: Slice, detected: readonly (boolean | number)[], censoring: number): KaplanMeier;
+  kaplanMeierAt(t: number, stepsValues: Slice, stepsCdf: Slice, belowFirst: number): number;
+  kaplanMeierQuantile(p: number, stepsValues: Slice, stepsCdf: Slice, belowFirst: number): number;
+  kaplanMeierMean(values: Slice, detected: readonly (boolean | number)[], censoring: number): KaplanMeierMean;
+  kaplanMeierInterval(cdf: number, variance: number, censoring: number, level: number): CensoredInterval;
+  logrankTest(x: Slice, xDetected: readonly (boolean | number)[], y: Slice, yDetected: readonly (boolean | number)[], censoring: number, weight: number, alternative: number): LogrankResult;
+  generalizedKendall(x: Slice, xDetected: readonly (boolean | number)[], xCensoring: number, y: Slice, yDetected: readonly (boolean | number)[], yCensoring: number, alternative: number): CensoredKendall;
 }
 /** With no argument, loads the stats.wasm file packaged next to stats.js. */
 export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<{
