@@ -159,7 +159,7 @@ my $page = File::Spec->catfile( $RealBin, '..', '..', 'docs', 'perl.md' );
 open my $doc, '<', $page or croak "Cannot open $page: $!";
 my $text = do { local $/ = undef; <$doc> };
 close $doc or croak "Cannot close $page: $!";
-my $code   = page_block( $text, 'use Math::RiceMath::Stats qw(ks_two_sample', '```perl' );
+my $code   = page_block( $text, "```perl\nuse Math::RiceMath::Stats qw(ks_two_sample", '```perl' );
 my $marker = '<!-- expected output of the sample tests example -->';
 my $want   = page_block( $text, $marker, '```text' );
 ok( defined $code && defined $want, 'documented example and output found' );
