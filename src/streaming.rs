@@ -807,7 +807,7 @@ impl<T: Float> RunningMoments<T> {
     /// The state stays unchanged on an error.
     ///
     /// # References
-    /// Welford (1962), doi:10.1080/00401706.1962.10490022; Chan, Golub and LeVeque (1983), doi:10.1080/00031305.1983.10483115 (update and merge rules; see `spec/streaming_quantiles.yaml`).
+    /// Welford (1962), doi:10.1080/00401706.1962.10490022; Chan, Golub and `LeVeque` (1983), doi:10.1080/00031305.1983.10483115 (update and merge rules; see `spec/streaming_quantiles.yaml`).
     ///
     /// # See also
     /// [`RunningMoments::push_slice`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
@@ -859,7 +859,7 @@ impl<T: Float> RunningCovariance<T> {
     /// `InvalidInput` when the slices differ in length or the count would pass the exact limit of the type. The state stays unchanged on an error.
     ///
     /// # References
-    /// Chan, Golub and LeVeque (1983), doi:10.1080/00031305.1983.10483115 (the pairwise update idea; locator missing, text not read).
+    /// Chan, Golub and `LeVeque` (1983), doi:10.1080/00031305.1983.10483115 (the pairwise update idea; locator missing, text not read).
     ///
     /// # See also
     /// [`RunningCovariance::push`]; reading: [Covariance](https://en.wikipedia.org/wiki/Covariance).
@@ -1166,7 +1166,7 @@ pub struct SketchQuantile<T> {
 /// gives equal states, and a merge of parts equals one pass.
 ///
 /// # References
-/// Masson, Rim and Lee (2019), DDSketch, PVLDB 12(12), 2195-2205, doi:10.14778/3352063.3352135.
+/// Masson, Rim and Lee (2019), `DDSketch`, PVLDB 12(12), 2195-2205, doi:10.14778/3352063.3352135.
 /// The text was not read; the method here is derived in `docs/expansion/quantile-sketch-rs.md` and the paper is named only as the family of methods with bins of constant relative width.
 #[derive(Debug)]
 pub struct QuantileSketch<'a, T: Float> {

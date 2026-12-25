@@ -14,11 +14,11 @@ impl Lcg {
             .0
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         let (a, b) = (self.unit(), self.unit());
-        (-2.0 * a.ln()).sqrt() * (std::f64::consts::TAU * b).cos()
+        (-2.0 * a.ln()).sqrt() * (core::f64::consts::TAU * b).cos()
     }
 }
 
@@ -43,8 +43,9 @@ fn data(kind: &str, n: usize) -> Vec<f64> {
 
 /// Exact quantile: the order statistic of rank `ceil(q n)`.
 fn exact(sorted: &[f64], q: f64) -> f64 {
-    let rank = ((q * sorted.len() as f64).ceil() as usize).clamp(1, sorted.len());
-    sorted[rank - 1]
+    let n = u32::try_from(sorted.len()).unwrap();
+    let rank = (1..=n).find(|&r| f64::from(r) >= q * f64::from(n)).unwrap_or(n);
+    sorted[usize::try_from(rank).unwrap() - 1]
 }
 
 const KINDS: [&str; 5] = ["uniform", "normal", "long-tail", "constant", "two-group"];
