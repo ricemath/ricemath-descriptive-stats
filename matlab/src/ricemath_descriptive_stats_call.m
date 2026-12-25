@@ -47,11 +47,33 @@ function [result, err] = ricemath_descriptive_stats_call(name, fields, table, va
     if use_single
         out = single(out);
     end
-    if isempty(fields)
+    if any(cellfun(@(f) f(end) == '*', fields))
+        result = grouped(out, fields, shape);
+    elseif isempty(fields) && numel(out) ~= prod(shape)
+        result = reshape(out, [size(out, 1) prod(shape)]);
+    elseif isempty(fields)
         result = reshape(out, shape);
     else
         result = cell2struct(cellfun(@(r) reshape(r, shape), num2cell(out, 2), ...
                                      'UniformOutput', false), fields(:), 1);
+    end
+end
+
+function result = grouped(out, fields, shape)
+    % Split one column of values: a field with a star takes an equal share of the rows left.
+    starred = cellfun(@(f) f(end) == '*', fields);
+    width = (size(out, 1) - sum(~starred)) / sum(starred);
+    row = 0;
+    result = struct();
+    for k = 1:numel(fields)
+        name = strrep(fields{k}, '*', '');
+        count = 1 + (width - 1) * starred(k);
+        part = out(row + (1:count), :);
+        if count == 1
+            part = reshape(part, shape);
+        end
+        result.(name) = part;
+        row = row + count;
     end
 end
 
