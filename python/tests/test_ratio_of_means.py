@@ -127,10 +127,6 @@ def test_errors_raise_the_package_error() -> None:
     ]
     for form in FORMS.values():
         for name, args, error in cases:
-            raised = None
-            try:
+            with pytest.raises(Exception) as info:  # the class differs by form
                 form[name](*args)
-            except BaseException as caught:  # the class differs by form
-                raised = caught
-            assert raised is not None
-            assert type(raised).__name__ == error
+            assert type(info.value).__name__ == error
