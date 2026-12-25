@@ -116,7 +116,10 @@ fn split_slices<T: Float>(args: &[f64], slices: usize, scalars: usize) -> Result
 const WORK_LIMIT: usize = 1 << 26;
 /// The numbered functions 48 to 60: histograms, line fits, polynomial and multiple fits, Theil-Sen.
 /// Slices come first (each but the last led by its length), then the scalars; the result is flat.
+/// A least-squares fit run: workspace, coefficients and standard errors in.
+type FitRun<'a, T> = &'a dyn Fn(&mut [T], &mut [T], &mut [T]) -> Result<ricemath_descriptive_stats::regression::FitSummary<T>, ricemath_descriptive_stats::Error>;
 #[rustfmt::skip]
+#[expect(clippy::cast_precision_loss, reason = "bin counts are far below 2^52")]
 fn extra<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     use ricemath_descriptive_stats::{histogram as h, regression as r};
     let (slices, scalars, params): (usize, usize, Params) = match function {
@@ -137,7 +140,7 @@ fn extra<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
     let opt = |i: usize| o.get(i).copied().ok_or(Fault::BadCall("missing option"));
     let real = |i: usize| opt(i).map(T::from_f64);
     let push = |out: &mut Vec<f64>, v: &[T]| out.extend(v.iter().map(|x| x.to_f64()));
-    let fit = |out: &mut Vec<f64>, n: usize, p: usize, work: usize, run: &dyn Fn(&mut [T], &mut [T], &mut [T]) -> Result<r::FitSummary<T>, ricemath_descriptive_stats::Error>| -> Result<(), Fault> {
+    let fit = |out: &mut Vec<f64>, n: usize, p: usize, work: usize, run: FitRun<'_, T>| -> Result<(), Fault> {
         if work > WORK_LIMIT || n > LIMIT { return Err(Fault::BadCall("workspace exceeds limit")); }
         let (mut w, mut coef, mut se) = (vec![T::ZERO; work], vec![T::ZERO; p], vec![T::ZERO; p]);
         let s = run(&mut w, &mut coef, &mut se).map_err(core)?;
@@ -150,15 +153,15 @@ fn extra<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<()
         58 => { let bins = count(opt(2)?)?; let (mut n, mut d) = (vec![0_usize; bins], vec![T::ZERO; bins]); h::histogram_equal_density::<T>(a, real(0)?, real(1)?, bins, &mut n, &mut d).map_err(core)?; push(out, &d); }
         59 => { let mut sums = vec![T::ZERO; c.len().saturating_sub(1)]; let total = h::histogram_weighted::<T>(a, b, c, &mut sums).map_err(core)?; push(out, &sums); out.push(total.to_f64()); }
         60 => { let mut d = vec![T::ZERO; c.len().saturating_sub(1)]; h::histogram_weighted_density::<T>(a, b, c, &mut d).map_err(core)?; push(out, &d); }
-        48 => { let f = r::linear_fit::<T>(a, b).map_err(core)?; out.extend([f.slope, f.intercept, f.slope_se, f.intercept_se, f.covariance, f.r_squared, f.residual_sd, f.t_slope, f.p_slope, f.df].map(|v| v.to_f64())); }
-        49 => { let f = r::linear_fit_weighted::<T>(a, b, c).map_err(core)?; out.extend([f.slope, f.intercept, f.slope_se, f.intercept_se, f.covariance, f.r_squared, f.residual_sd, f.t_slope, f.p_slope, f.df].map(|v| v.to_f64())); }
-        50 => { let f = r::linear_fit_origin::<T>(a, b).map_err(core)?; out.extend([f.slope, f.slope_se, f.r_squared, f.residual_sd, f.t_slope, f.p_slope, f.df].map(|v| v.to_f64())); }
-        51 => { let f = r::linear_band::<T>(a, b, real(0)?, real(1)?).map_err(core)?; out.extend([f.estimate, f.conf_lower, f.conf_upper, f.pred_lower, f.pred_upper].map(|v| v.to_f64())); }
+        48 => { let f = r::linear_fit::<T>(a, b).map_err(core)?; out.extend([f.slope, f.intercept, f.slope_se, f.intercept_se, f.covariance, f.r_squared, f.residual_sd, f.t_slope, f.p_slope, f.df].map(Float::to_f64)); }
+        49 => { let f = r::linear_fit_weighted::<T>(a, b, c).map_err(core)?; out.extend([f.slope, f.intercept, f.slope_se, f.intercept_se, f.covariance, f.r_squared, f.residual_sd, f.t_slope, f.p_slope, f.df].map(Float::to_f64)); }
+        50 => { let f = r::linear_fit_origin::<T>(a, b).map_err(core)?; out.extend([f.slope, f.slope_se, f.r_squared, f.residual_sd, f.t_slope, f.p_slope, f.df].map(Float::to_f64)); }
+        51 => { let f = r::linear_band::<T>(a, b, real(0)?, real(1)?).map_err(core)?; out.extend([f.estimate, f.conf_lower, f.conf_upper, f.pred_lower, f.pred_upper].map(Float::to_f64)); }
         52 => { let p = count(opt(0)?)?.checked_add(1).ok_or(Fault::BadCall("degree overflows"))?; let (degree, center) = (p - 1, real(1)?);
             fit(out, a.len(), p, r::fit_work_len(a.len(), p), &|w, c, s| r::poly_fit::<T>(a, b, degree, center, w, c, s))?; }
         53 => { let p = count(opt(0)?)?; fit(out, b.len(), p, r::fit_work_len(b.len(), p), &|w, c, s| r::multi_fit::<T>(a, p, b, w, c, s))?; }
         54 => { let work = r::theil_sen_work_len(a.len()); if work > WORK_LIMIT { return Err(Fault::BadCall("workspace exceeds limit")); }
-            let mut w = vec![T::ZERO; work]; let f = r::theil_sen::<T>(a, b, real(0)?, &mut w).map_err(core)?; out.extend([f.slope, f.intercept, f.slope_lower, f.slope_upper].map(|v| v.to_f64())); }
+            let mut w = vec![T::ZERO; work]; let f = r::theil_sen::<T>(a, b, real(0)?, &mut w).map_err(core)?; out.extend([f.slope, f.intercept, f.slope_lower, f.slope_upper].map(Float::to_f64)); }
         _ => return Err(Fault::BadCall("unknown function")),
     }
     Ok(())
