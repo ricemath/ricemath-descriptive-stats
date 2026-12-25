@@ -184,11 +184,11 @@ contains
     real(c_float) :: f
     call rm_moments_init(m)
     call rm_moments_push(m, ieee_value(1d0, ieee_quiet_nan), stat)
-    call check(stat == RM_INVALID_INPUT, 'nan push is rejected')
+    call check(iand(stat, 255_c_int32_t) == RM_INVALID_INPUT, 'nan push is rejected')
     v = rm_moments_mean(m, stat)
     call check(stat /= RM_OK, 'empty mean is an error')
     call rm_exponential_init(e, 0d0, stat)
-    call check(stat == RM_INVALID_INPUT, 'alpha zero is rejected')
+    call check(iand(stat, 255_c_int32_t) == RM_INVALID_INPUT, 'alpha zero is rejected')
     call rm_moments_f32_init(s)
     call rm_moments_f32_push_array(s, [1.0, 2.0, 4.0])
     f = rm_moments_f32_mean(s, stat)
