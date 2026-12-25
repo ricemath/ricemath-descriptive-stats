@@ -2107,6 +2107,1034 @@ public final class Stats {
             return outBuffer.get(F, 0);
         }
     }
+    /** Start a running mean, variance, skewness and kurtosis. Call it before the first push.
+     * @param state caller array; mutable native buffers are copied back on success
+     */
+    public static void runningMomentsInit(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_running_moments_init", I,
+                new MemoryLayout[] {P, P},
+                stateBuffer, c.detail));
+        }
+    }
+    /** Start a running mean, variance, skewness and kurtosis. Call it before the first push.
+     * @param state caller array; mutable native buffers are copied back on success
+     */
+    public static void runningMomentsInit(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_running_moments_init_f32", I,
+                new MemoryLayout[] {P, P},
+                stateBuffer, c.detail));
+        }
+    }
+    /** Add one finite value, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param x option code or value, as described in the user page
+     */
+    public static void runningMomentsPush(double[] state, double x) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_running_moments_push", I,
+                new MemoryLayout[] {P, D, P},
+                stateBuffer, x, c.detail));
+        }
+    }
+    /** Add one finite value, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param x option code or value, as described in the user page
+     */
+    public static void runningMomentsPush(double[] state, float x) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_running_moments_push_f32", I,
+                new MemoryLayout[] {P, F, P},
+                stateBuffer, x, c.detail));
+        }
+    }
+    /** Add `data_len` finite values in order. A failing value stops the call; earlier values stay in the state.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param data caller array; mutable native buffers are copied back on success
+     */
+    public static void runningMomentsPushArray(double[] state, double[] data) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment dataBuffer = c.buffer(data, false);
+            c.finish((int) Native.invoke("rm_stats_running_moments_push_array", I,
+                new MemoryLayout[] {P, P, SIZE, P},
+                stateBuffer, dataBuffer, Native.size(data.length), c.detail));
+        }
+    }
+    /** Add `data_len` finite values in order. A failing value stops the call; earlier values stay in the state.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param data caller array; mutable native buffers are copied back on success
+     */
+    public static void runningMomentsPushArray(double[] state, float[] data) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment dataBuffer = c.buffer(data, false);
+            c.finish((int) Native.invoke("rm_stats_running_moments_push_array_f32", I,
+                new MemoryLayout[] {P, P, SIZE, P},
+                stateBuffer, dataBuffer, Native.size(data.length), c.detail));
+        }
+    }
+    /** Merge the state `other` into `state`, as if its values had been pushed.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param other caller array; mutable native buffers are copied back on success
+     */
+    public static void runningMomentsMerge(double[] state, double[] other) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment otherBuffer = c.buffer(other, false);
+            c.finish((int) Native.invoke("rm_stats_running_moments_merge", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, otherBuffer, c.detail));
+        }
+    }
+    /** Merge the state `other` into `state`, as if its values had been pushed.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param other caller array; mutable native buffers are copied back on success
+     */
+    public static void runningMomentsMerge(double[] state, double[] other) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment otherBuffer = c.buffer(other, false);
+            c.finish((int) Native.invoke("rm_stats_running_moments_merge_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, otherBuffer, c.detail));
+        }
+    }
+    /** Number of values pushed.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Number of values pushed.
+     */
+    public static uint64_t runningMomentsCount(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_count", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return new uint64_t(outBuffer.get(D, 0), outBuffer.get(D, 8));
+        }
+    }
+    /** Number of values pushed.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Number of values pushed.
+     */
+    public static uint64_t runningMomentsCount(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_count_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return new uint64_t(outBuffer.get(F, 0), outBuffer.get(F, 4));
+        }
+    }
+    /** Mean, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Mean, in the unit of the data.
+     */
+    public static double runningMomentsMean(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_mean", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Mean, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Mean, in the unit of the data.
+     */
+    public static float runningMomentsMean(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_mean_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Sample variance (divisor n - 1), in the squared unit.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Sample variance (divisor n - 1), in the squared unit.
+     */
+    public static double runningMomentsVariance(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_variance", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Sample variance (divisor n - 1), in the squared unit.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Sample variance (divisor n - 1), in the squared unit.
+     */
+    public static float runningMomentsVariance(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_variance_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Population variance (divisor n), in the squared unit.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Population variance (divisor n), in the squared unit.
+     */
+    public static double runningMomentsVariancePopulation(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_variance_population", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Population variance (divisor n), in the squared unit.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Population variance (divisor n), in the squared unit.
+     */
+    public static float runningMomentsVariancePopulation(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_variance_population_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Sample standard deviation, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Sample standard deviation, in the unit of the data.
+     */
+    public static double runningMomentsStandardDeviation(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_standard_deviation", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Sample standard deviation, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Sample standard deviation, in the unit of the data.
+     */
+    public static float runningMomentsStandardDeviation(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_standard_deviation_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Standard error of the mean, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Standard error of the mean, in the unit of the data.
+     */
+    public static double runningMomentsStandardError(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_standard_error", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Standard error of the mean, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Standard error of the mean, in the unit of the data.
+     */
+    public static float runningMomentsStandardError(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_standard_error_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Smallest value, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Smallest value, in the unit of the data.
+     */
+    public static double runningMomentsMin(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_min", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Smallest value, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Smallest value, in the unit of the data.
+     */
+    public static float runningMomentsMin(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_min_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Largest value, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Largest value, in the unit of the data.
+     */
+    public static double runningMomentsMax(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_max", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Largest value, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Largest value, in the unit of the data.
+     */
+    public static float runningMomentsMax(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_max_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param bias option code or value, as described in the user page
+     * @return Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected.
+     */
+    public static double runningMomentsSkewness(double[] state, int bias) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_skewness", I,
+                new MemoryLayout[] {P, I, P, P},
+                stateBuffer, bias, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param bias option code or value, as described in the user page
+     * @return Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected.
+     */
+    public static float runningMomentsSkewness(double[] state, int bias) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_skewness_f32", I,
+                new MemoryLayout[] {P, I, P, P},
+                stateBuffer, bias, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param bias option code or value, as described in the user page
+     * @return Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected.
+     */
+    public static double runningMomentsKurtosis(double[] state, int bias) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_kurtosis", I,
+                new MemoryLayout[] {P, I, P, P},
+                stateBuffer, bias, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param bias option code or value, as described in the user page
+     * @return Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected.
+     */
+    public static float runningMomentsKurtosis(double[] state, int bias) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_moments_kurtosis_f32", I,
+                new MemoryLayout[] {P, I, P, P},
+                stateBuffer, bias, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Start a running weighted mean and variance. Call it before the first push.
+     * @param state caller array; mutable native buffers are copied back on success
+     */
+    public static void runningWeightedInit(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_init", I,
+                new MemoryLayout[] {P, P},
+                stateBuffer, c.detail));
+        }
+    }
+    /** Start a running weighted mean and variance. Call it before the first push.
+     * @param state caller array; mutable native buffers are copied back on success
+     */
+    public static void runningWeightedInit(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_init_f32", I,
+                new MemoryLayout[] {P, P},
+                stateBuffer, c.detail));
+        }
+    }
+    /** Add one finite value with a finite weight above or equal to zero.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param x option code or value, as described in the user page
+     * @param w option code or value, as described in the user page
+     */
+    public static void runningWeightedPush(double[] state, double x, double w) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_push", I,
+                new MemoryLayout[] {P, D, D, P},
+                stateBuffer, x, w, c.detail));
+        }
+    }
+    /** Add one finite value with a finite weight above or equal to zero.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param x option code or value, as described in the user page
+     * @param w option code or value, as described in the user page
+     */
+    public static void runningWeightedPush(double[] state, float x, float w) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_push_f32", I,
+                new MemoryLayout[] {P, F, F, P},
+                stateBuffer, x, w, c.detail));
+        }
+    }
+    /** Add `x_len` values with their weights; the two lengths must be equal.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param w caller array; mutable native buffers are copied back on success
+     */
+    public static void runningWeightedPushArray(double[] state, double[] x, double[] w) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment wBuffer = c.buffer(w, false);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_push_array", I,
+                new MemoryLayout[] {P, P, SIZE, P, SIZE, P},
+                stateBuffer, xBuffer, Native.size(x.length), wBuffer, Native.size(w.length), c.detail));
+        }
+    }
+    /** Add `x_len` values with their weights; the two lengths must be equal.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param w caller array; mutable native buffers are copied back on success
+     */
+    public static void runningWeightedPushArray(double[] state, float[] x, float[] w) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment wBuffer = c.buffer(w, false);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_push_array_f32", I,
+                new MemoryLayout[] {P, P, SIZE, P, SIZE, P},
+                stateBuffer, xBuffer, Native.size(x.length), wBuffer, Native.size(w.length), c.detail));
+        }
+    }
+    /** Merge the state `other` into `state`.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param other caller array; mutable native buffers are copied back on success
+     */
+    public static void runningWeightedMerge(double[] state, double[] other) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment otherBuffer = c.buffer(other, false);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_merge", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, otherBuffer, c.detail));
+        }
+    }
+    /** Merge the state `other` into `state`.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param other caller array; mutable native buffers are copied back on success
+     */
+    public static void runningWeightedMerge(double[] state, double[] other) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment otherBuffer = c.buffer(other, false);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_merge_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, otherBuffer, c.detail));
+        }
+    }
+    /** Number of values pushed.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Number of values pushed.
+     */
+    public static uint64_t runningWeightedCount(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_count", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return new uint64_t(outBuffer.get(D, 0), outBuffer.get(D, 8));
+        }
+    }
+    /** Number of values pushed.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Number of values pushed.
+     */
+    public static uint64_t runningWeightedCount(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_count_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return new uint64_t(outBuffer.get(F, 0), outBuffer.get(F, 4));
+        }
+    }
+    /** Sum of the weights.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Sum of the weights.
+     */
+    public static double runningWeightedSumOfWeights(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_sum_of_weights", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Sum of the weights.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Sum of the weights.
+     */
+    public static float runningWeightedSumOfWeights(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_sum_of_weights_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Weighted mean, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Weighted mean, in the unit of the data.
+     */
+    public static double runningWeightedMean(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_mean", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Weighted mean, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Weighted mean, in the unit of the data.
+     */
+    public static float runningWeightedMean(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_mean_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Weighted variance (weighted sum divided by the sum of weights), in the squared unit.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Weighted variance (weighted sum divided by the sum of weights), in the squared unit.
+     */
+    public static double runningWeightedVariance(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_variance", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Weighted variance (weighted sum divided by the sum of weights), in the squared unit.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Weighted variance (weighted sum divided by the sum of weights), in the squared unit.
+     */
+    public static float runningWeightedVariance(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_weighted_variance_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Start a running covariance and correlation of pairs. Call it before the first push.
+     * @param state caller array; mutable native buffers are copied back on success
+     */
+    public static void runningCovarianceInit(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_init", I,
+                new MemoryLayout[] {P, P},
+                stateBuffer, c.detail));
+        }
+    }
+    /** Start a running covariance and correlation of pairs. Call it before the first push.
+     * @param state caller array; mutable native buffers are copied back on success
+     */
+    public static void runningCovarianceInit(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_init_f32", I,
+                new MemoryLayout[] {P, P},
+                stateBuffer, c.detail));
+        }
+    }
+    /** Add one pair of finite values.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param x option code or value, as described in the user page
+     * @param y option code or value, as described in the user page
+     */
+    public static void runningCovariancePush(double[] state, double x, double y) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_push", I,
+                new MemoryLayout[] {P, D, D, P},
+                stateBuffer, x, y, c.detail));
+        }
+    }
+    /** Add one pair of finite values.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param x option code or value, as described in the user page
+     * @param y option code or value, as described in the user page
+     */
+    public static void runningCovariancePush(double[] state, float x, float y) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_push_f32", I,
+                new MemoryLayout[] {P, F, F, P},
+                stateBuffer, x, y, c.detail));
+        }
+    }
+    /** Add `x_len` pairs; the two lengths must be equal.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     */
+    public static void runningCovariancePushArray(double[] state, double[] x, double[] y) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_push_array", I,
+                new MemoryLayout[] {P, P, SIZE, P, SIZE, P},
+                stateBuffer, xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), c.detail));
+        }
+    }
+    /** Add `x_len` pairs; the two lengths must be equal.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     */
+    public static void runningCovariancePushArray(double[] state, float[] x, float[] y) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_push_array_f32", I,
+                new MemoryLayout[] {P, P, SIZE, P, SIZE, P},
+                stateBuffer, xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), c.detail));
+        }
+    }
+    /** Merge the state `other` into `state`.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param other caller array; mutable native buffers are copied back on success
+     */
+    public static void runningCovarianceMerge(double[] state, double[] other) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment otherBuffer = c.buffer(other, false);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_merge", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, otherBuffer, c.detail));
+        }
+    }
+    /** Merge the state `other` into `state`.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param other caller array; mutable native buffers are copied back on success
+     */
+    public static void runningCovarianceMerge(double[] state, double[] other) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment otherBuffer = c.buffer(other, false);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_merge_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, otherBuffer, c.detail));
+        }
+    }
+    /** Number of pairs pushed.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Number of pairs pushed.
+     */
+    public static uint64_t runningCovarianceCount(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_count", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return new uint64_t(outBuffer.get(D, 0), outBuffer.get(D, 8));
+        }
+    }
+    /** Number of pairs pushed.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Number of pairs pushed.
+     */
+    public static uint64_t runningCovarianceCount(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_count_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return new uint64_t(outBuffer.get(F, 0), outBuffer.get(F, 4));
+        }
+    }
+    /** Sample covariance, in the product of the units of x and y.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Sample covariance, in the product of the units of x and y.
+     */
+    public static double runningCovarianceCovariance(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_covariance", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Sample covariance, in the product of the units of x and y.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Sample covariance, in the product of the units of x and y.
+     */
+    public static float runningCovarianceCovariance(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_covariance_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Pearson correlation of the pairs, unitless.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Pearson correlation of the pairs, unitless.
+     */
+    public static double runningCovarianceCorrelation(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_correlation", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Pearson correlation of the pairs, unitless.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Pearson correlation of the pairs, unitless.
+     */
+    public static float runningCovarianceCorrelation(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_correlation_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Least squares slope of y on x, in the unit of y per unit of x.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Least squares slope of y on x, in the unit of y per unit of x.
+     */
+    public static double runningCovarianceSlope(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_slope", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Least squares slope of y on x, in the unit of y per unit of x.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Least squares slope of y on x, in the unit of y per unit of x.
+     */
+    public static float runningCovarianceSlope(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_slope_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Least squares intercept of y on x, in the unit of y.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Least squares intercept of y on x, in the unit of y.
+     */
+    public static double runningCovarianceIntercept(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_intercept", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Least squares intercept of y on x, in the unit of y.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Least squares intercept of y on x, in the unit of y.
+     */
+    public static float runningCovarianceIntercept(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_running_covariance_intercept_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Start an exponentially weighted mean and variance with the smoothing factor `alpha`, above 0 and at most 1.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param alpha option code or value, as described in the user page
+     */
+    public static void exponentialMomentsInit(double[] state, double alpha) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_init", I,
+                new MemoryLayout[] {P, D, P},
+                stateBuffer, alpha, c.detail));
+        }
+    }
+    /** Start an exponentially weighted mean and variance with the smoothing factor `alpha`, above 0 and at most 1.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param alpha option code or value, as described in the user page
+     */
+    public static void exponentialMomentsInit(double[] state, float alpha) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_init_f32", I,
+                new MemoryLayout[] {P, F, P},
+                stateBuffer, alpha, c.detail));
+        }
+    }
+    /** Add one finite value.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param x option code or value, as described in the user page
+     */
+    public static void exponentialMomentsPush(double[] state, double x) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_push", I,
+                new MemoryLayout[] {P, D, P},
+                stateBuffer, x, c.detail));
+        }
+    }
+    /** Add one finite value.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param x option code or value, as described in the user page
+     */
+    public static void exponentialMomentsPush(double[] state, float x) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_push_f32", I,
+                new MemoryLayout[] {P, F, P},
+                stateBuffer, x, c.detail));
+        }
+    }
+    /** Add `data_len` finite values in order.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param data caller array; mutable native buffers are copied back on success
+     */
+    public static void exponentialMomentsPushArray(double[] state, double[] data) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment dataBuffer = c.buffer(data, false);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_push_array", I,
+                new MemoryLayout[] {P, P, SIZE, P},
+                stateBuffer, dataBuffer, Native.size(data.length), c.detail));
+        }
+    }
+    /** Add `data_len` finite values in order.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @param data caller array; mutable native buffers are copied back on success
+     */
+    public static void exponentialMomentsPushArray(double[] state, float[] data) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, true);
+            MemorySegment dataBuffer = c.buffer(data, false);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_push_array_f32", I,
+                new MemoryLayout[] {P, P, SIZE, P},
+                stateBuffer, dataBuffer, Native.size(data.length), c.detail));
+        }
+    }
+    /** Number of values pushed.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Number of values pushed.
+     */
+    public static uint64_t exponentialMomentsCount(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_count", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return new uint64_t(outBuffer.get(D, 0), outBuffer.get(D, 8));
+        }
+    }
+    /** Number of values pushed.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Number of values pushed.
+     */
+    public static uint64_t exponentialMomentsCount(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_count_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return new uint64_t(outBuffer.get(F, 0), outBuffer.get(F, 4));
+        }
+    }
+    /** Exponentially weighted mean, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Exponentially weighted mean, in the unit of the data.
+     */
+    public static double exponentialMomentsMean(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_mean", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Exponentially weighted mean, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Exponentially weighted mean, in the unit of the data.
+     */
+    public static float exponentialMomentsMean(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_mean_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Exponentially weighted variance, in the squared unit.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Exponentially weighted variance, in the squared unit.
+     */
+    public static double exponentialMomentsVariance(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_variance", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Exponentially weighted variance, in the squared unit.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Exponentially weighted variance, in the squared unit.
+     */
+    public static float exponentialMomentsVariance(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_variance_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Exponentially weighted standard deviation, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Exponentially weighted standard deviation, in the unit of the data.
+     */
+    public static double exponentialMomentsStandardDeviation(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_standard_deviation", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Exponentially weighted standard deviation, in the unit of the data.
+     * @param state caller array; mutable native buffers are copied back on success
+     * @return Exponentially weighted standard deviation, in the unit of the data.
+     */
+    public static float exponentialMomentsStandardDeviation(double[] state) {
+        try (Call c = new Call()) {
+            MemorySegment stateBuffer = c.buffer(state, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_exponential_moments_standard_deviation_f32", I,
+                new MemoryLayout[] {P, P, P},
+                stateBuffer, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
     /** Length in values of the work buffer of a polynomial or multiple fit.
      * @param n number of points
      * @param p number of columns
