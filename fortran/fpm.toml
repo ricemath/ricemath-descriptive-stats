@@ -21,3 +21,8 @@ main = "test_replay.f90"
 name = "test_functions"
 source-dir = "test"
 main = "test_functions.f90"
+
+[[test]]
+name = "test_counts"
+source-dir = "test"
+main = "test_counts.f90"
