@@ -98,7 +98,9 @@ static int32_t rmx_s_running_moments_mean_f32(void *st, const void *other, const
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_moments_mean_f32((const RmStatsMomentsF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_moments_mean_f32((const RmStatsMomentsF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -114,7 +116,9 @@ static int32_t rmx_s_running_moments_variance_f32(void *st, const void *other, c
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_moments_variance_f32((const RmStatsMomentsF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_moments_variance_f32((const RmStatsMomentsF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -130,7 +134,9 @@ static int32_t rmx_s_running_moments_variance_population_f32(void *st, const voi
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_moments_variance_population_f32((const RmStatsMomentsF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_moments_variance_population_f32((const RmStatsMomentsF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -146,7 +152,9 @@ static int32_t rmx_s_running_moments_standard_deviation_f32(void *st, const void
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_moments_standard_deviation_f32((const RmStatsMomentsF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_moments_standard_deviation_f32((const RmStatsMomentsF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -162,7 +170,9 @@ static int32_t rmx_s_running_moments_standard_error_f32(void *st, const void *ot
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_moments_standard_error_f32((const RmStatsMomentsF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_moments_standard_error_f32((const RmStatsMomentsF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -178,7 +188,9 @@ static int32_t rmx_s_running_moments_min_f32(void *st, const void *other, const 
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_moments_min_f32((const RmStatsMomentsF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_moments_min_f32((const RmStatsMomentsF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -194,7 +206,9 @@ static int32_t rmx_s_running_moments_max_f32(void *st, const void *other, const 
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_moments_max_f32((const RmStatsMomentsF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_moments_max_f32((const RmStatsMomentsF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -210,7 +224,9 @@ static int32_t rmx_s_running_moments_skewness_f32(void *st, const void *other, c
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_moments_skewness_f32((const RmStatsMomentsF32 *)st, (int32_t)a[0], out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_moments_skewness_f32((const RmStatsMomentsF32 *)st, (int32_t)a[0], &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -226,7 +242,9 @@ static int32_t rmx_s_running_moments_kurtosis_f32(void *st, const void *other, c
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_moments_kurtosis_f32((const RmStatsMomentsF32 *)st, (int32_t)a[0], out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_moments_kurtosis_f32((const RmStatsMomentsF32 *)st, (int32_t)a[0], &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -328,7 +346,9 @@ static int32_t rmx_s_running_weighted_sum_of_weights_f32(void *st, const void *o
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_weighted_sum_of_weights_f32((const RmStatsWeightedF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_weighted_sum_of_weights_f32((const RmStatsWeightedF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -344,7 +364,9 @@ static int32_t rmx_s_running_weighted_mean_f32(void *st, const void *other, cons
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_weighted_mean_f32((const RmStatsWeightedF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_weighted_mean_f32((const RmStatsWeightedF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -360,7 +382,9 @@ static int32_t rmx_s_running_weighted_variance_f32(void *st, const void *other, 
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_weighted_variance_f32((const RmStatsWeightedF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_weighted_variance_f32((const RmStatsWeightedF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -462,7 +486,9 @@ static int32_t rmx_s_running_covariance_covariance_f32(void *st, const void *oth
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_covariance_covariance_f32((const RmStatsCovarianceF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_covariance_covariance_f32((const RmStatsCovarianceF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -478,7 +504,9 @@ static int32_t rmx_s_running_covariance_correlation_f32(void *st, const void *ot
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_covariance_correlation_f32((const RmStatsCovarianceF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_covariance_correlation_f32((const RmStatsCovarianceF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -494,7 +522,9 @@ static int32_t rmx_s_running_covariance_slope_f32(void *st, const void *other, c
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_covariance_slope_f32((const RmStatsCovarianceF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_covariance_slope_f32((const RmStatsCovarianceF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -510,7 +540,9 @@ static int32_t rmx_s_running_covariance_intercept_f32(void *st, const void *othe
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_running_covariance_intercept_f32((const RmStatsCovarianceF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_running_covariance_intercept_f32((const RmStatsCovarianceF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -596,7 +628,9 @@ static int32_t rmx_s_exponential_moments_mean_f32(void *st, const void *other, c
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_exponential_moments_mean_f32((const RmStatsExponentialF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_exponential_moments_mean_f32((const RmStatsExponentialF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -612,7 +646,9 @@ static int32_t rmx_s_exponential_moments_variance_f32(void *st, const void *othe
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_exponential_moments_variance_f32((const RmStatsExponentialF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_exponential_moments_variance_f32((const RmStatsExponentialF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 
@@ -628,7 +664,9 @@ static int32_t rmx_s_exponential_moments_standard_deviation_f32(void *st, const 
     double *out, uint64_t *cnt, RmStatsErrorDetail *d)
 {
     (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;
-    const int32_t code = rm_stats_exponential_moments_standard_deviation_f32((const RmStatsExponentialF32 *)st, out, d);
+    float r = 0.0F;
+    const int32_t code = rm_stats_exponential_moments_standard_deviation_f32((const RmStatsExponentialF32 *)st, &r, d);
+    *out = (double)r;
     return code;
 }
 

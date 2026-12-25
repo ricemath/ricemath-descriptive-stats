@@ -44,15 +44,21 @@ def wrapper(name: str, params: list[tuple[str, str]]) -> str:
     if "out" in names:
         out_t = [t for t, n in params if n == "out"][0]
         kind = "count" if "uint64_t" in out_t else "real"
-        call.append("cnt" if kind == "count" else "out")
+        if kind == "real" and f32:
+            body.append("    float r = 0.0F;")
+            call.append("&r")
+        else:
+            call.append("cnt" if kind == "count" else "out")
     call.append("d")
     lines = [f"static int32_t rmx_s_{name}(void *st, const void *other, const double *a, size_t na, size_t nb,",
              "    double *out, uint64_t *cnt, RmStatsErrorDetail *d)", "{"]
     lines += ["    (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;"]
     lines += body
     lines += [f"    const int32_t code = rm_stats_{name}(" + ", ".join(call) + ");"]
-    if body:
+    if any(b.startswith("    for") for b in body):
         lines += ["    mxFree(p);"]
+    if kind == "real" and f32:
+        lines += ["    *out = (double)r;"]
     lines += ["    return code;", "}"]
     return "\n".join(lines), kind
 
