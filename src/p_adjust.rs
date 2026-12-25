@@ -58,7 +58,10 @@ fn check_alpha<T: Float>(alpha: T) -> Result<f64, Error> {
 }
 
 /// The harmonic number `c(m) = sum_{i=1..m} 1/i` of [`AdjustMethod::BenjaminiYekutieli`].
-#[allow(clippy::cast_precision_loss)]
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "a count of tests is small enough to be exact in f64"
+)]
 fn harmonic(m: usize) -> f64 {
     let mut sum = 0.0_f64;
     let mut i = 1_usize;
@@ -71,8 +74,10 @@ fn harmonic(m: usize) -> f64 {
 
 /// Fills `work[..m]` with the indices of `p` in ascending order. Ties keep their input order
 /// (the order is total: the index breaks ties), so the sort is stable.
-// Indices are below `p.len()`, which the callers check against `work.len()` first.
-#[allow(clippy::indexing_slicing)]
+#[expect(
+    clippy::indexing_slicing,
+    reason = "checked lengths: the indices are below p.len()"
+)]
 fn sort_indices<T: Float>(p: &[T], work: &mut [usize]) {
     let m = p.len();
     for (i, w) in work[..m].iter_mut().enumerate() {
@@ -126,8 +131,11 @@ fn raw_adjusted(method: AdjustMethod, m: f64, j: f64, pv: f64, c_m: f64) -> f64 
 /// # See also
 /// [`reject`]; reading: [Holm-Bonferroni method](https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method),
 /// [False discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate).
-// Lengths of `out` and `work` are checked against `p.len()` before any index.
-#[allow(clippy::indexing_slicing, clippy::cast_precision_loss)]
+#[expect(
+    clippy::indexing_slicing,
+    clippy::cast_precision_loss,
+    reason = "checked lengths: the indices are below p.len()"
+)]
 pub fn p_adjust<T: Float>(
     p: &[T],
     method: AdjustMethod,
@@ -148,8 +156,7 @@ pub fn p_adjust<T: Float>(
     match method {
         AdjustMethod::Holm | AdjustMethod::HolmSidak => {
             let mut running = 0.0_f64;
-            for i in 0..m {
-                let idx = work[i];
+            for (i, &idx) in work[..m].iter().enumerate() {
                 let raw = raw_adjusted(method, mf, (i + 1) as f64, p[idx].to_f64(), c_m);
                 if raw > running {
                     running = raw;
@@ -161,8 +168,7 @@ pub fn p_adjust<T: Float>(
         | AdjustMethod::BenjaminiHochberg
         | AdjustMethod::BenjaminiYekutieli => {
             let mut running = 1.0_f64;
-            for i in (0..m).rev() {
-                let idx = work[i];
+            for (i, &idx) in work[..m].iter().enumerate().rev() {
                 let raw = raw_adjusted(method, mf, (i + 1) as f64, p[idx].to_f64(), c_m);
                 if raw < running {
                     running = raw;
@@ -216,8 +222,11 @@ pub fn p_adjust<T: Float>(
 ///
 /// # See also
 /// [`p_adjust`]; reading: [False discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate).
-// Lengths of `out_flags` and `work` are checked against `p.len()` before any index.
-#[allow(clippy::indexing_slicing, clippy::cast_precision_loss)]
+#[expect(
+    clippy::indexing_slicing,
+    clippy::cast_precision_loss,
+    reason = "checked lengths: the indices are below p.len()"
+)]
 pub fn reject<T: Float>(
     p: &[T],
     alpha: T,
@@ -237,28 +246,19 @@ pub fn reject<T: Float>(
         match method {
             AdjustMethod::Bonferroni => a / mf,
             AdjustMethod::Sidak => -libm::expm1(libm::log1p(-a) / mf),
-            AdjustMethod::Holm => a / (mf + 1.0 - kf),
             AdjustMethod::HolmSidak => -libm::expm1(libm::log1p(-a) / (mf + 1.0 - kf)),
-            AdjustMethod::Hochberg => a / (mf + 1.0 - kf),
+            AdjustMethod::Holm | AdjustMethod::Hochberg => a / (mf + 1.0 - kf),
             AdjustMethod::BenjaminiHochberg => kf * a / mf,
             AdjustMethod::BenjaminiYekutieli => kf * a / (mf * harmonic(m)),
         }
     };
     let step_down = matches!(method, AdjustMethod::Holm | AdjustMethod::HolmSidak);
     let mut count = 0_usize;
-    if step_down {
-        for k in 1..=m {
-            if p[work[k - 1]].to_f64() <= threshold(k) {
-                count = k;
-            } else {
-                break;
-            }
-        }
-    } else {
-        for k in 1..=m {
-            if p[work[k - 1]].to_f64() <= threshold(k) {
-                count = k;
-            }
+    for k in 1..=m {
+        if p[work[k - 1]].to_f64() <= threshold(k) {
+            count = k;
+        } else if step_down {
+            break;
         }
     }
     for (r, &idx) in work[..m].iter().enumerate() {
