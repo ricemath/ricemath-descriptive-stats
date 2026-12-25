@@ -14,6 +14,16 @@ RESULT_TYPES = {
     "RmStatsTestResultF32*": "rm_test_result_f32",
     "RmStatsInterval*": "rm_interval",
     "RmStatsIntervalF32*": "rm_interval_f32",
+    "RmStatsLineFit*": "rm_line_fit",
+    "RmStatsLineFitF32*": "rm_line_fit_f32",
+    "RmStatsOriginFit*": "rm_origin_fit",
+    "RmStatsOriginFitF32*": "rm_origin_fit_f32",
+    "RmStatsBand*": "rm_band",
+    "RmStatsBandF32*": "rm_band_f32",
+    "RmStatsFitSummary*": "rm_fit_summary",
+    "RmStatsFitSummaryF32*": "rm_fit_summary_f32",
+    "RmStatsTheilSen*": "rm_theil_sen_fit",
+    "RmStatsTheilSenF32*": "rm_theil_sen_fit_f32",
 }
 RAW = {
     "const double*": "real(c_double), intent(in) :: {n}(*)",
@@ -39,54 +49,57 @@ def split(args: str) -> list[tuple[str, str]]:
     return pairs
 
 
-def raw_decl(ctype: str, name: str) -> str:
+def raw_decl(ctype: str, name: str, scalar: bool = False) -> str:
     """Return the declaration of one argument of the bind(c) interface."""
+    if scalar and ctype in ("double*", "float*", "size_t*"):
+        base = {"double*": "real(c_double)", "float*": "real(c_float)", "size_t*": "integer(c_size_t)"}
+        return f"{base[ctype]}, intent(inout) :: {name}"
     if ctype in RAW:
         return RAW[ctype].format(n=name)
     return f"type({RESULT_TYPES[ctype]}), intent(out) :: {name}"
+
+
+def one_param(
+    params: list[tuple[str, str]], i: int, wp: str, has_out_len: bool
+) -> tuple[int, list[str], list[str], list[str]]:
+    """Return the next index, the arguments, the declarations and the call items of one parameter."""
+    t, n = params[i]
+    nxt = params[i + 1][1] if i + 1 < len(params) else ""
+    if n == "detail":
+        return i + 1, [], [], ["local"]
+    if n == "out_len" and has_out_len:
+        return i + 1, [], [], ["int(size(ranks), c_size_t)"]
+    if nxt == n + "_len":
+        intent = "in" if t.startswith("const") else "inout"
+        base = "integer(c_size_t)" if t == "size_t*" else f"real({wp})"
+        return i + 2, [n], [f"{base}, intent({intent}) :: {n}(:)"], [n, f"int(size({n}), c_size_t)"]
+    if n == "out" and has_out_len:
+        return i + 1, ["ranks"], [f"real({wp}), intent(inout) :: ranks(:)"], ["ranks"]
+    if n == "out":
+        if t in ("double*", "float*"):
+            decl = f"real({wp}), intent(out) :: res"
+        else:
+            decl = raw_decl(t, "res")
+        return i + 1, ["res"], [decl], ["res"]
+    if t == "const uint64_t*":
+        return i + 1, [n], [f"integer(c_int64_t), intent(in) :: {n}(4)"], [n]
+    scalar = n == "inside" and "inside_len" not in [m for _, m in params]
+    decl = raw_decl(t, n, scalar).replace(", value", ", intent(in)")
+    return i + 1, [n], [decl], [n]
 
 
 def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
     """Write the Fortran subroutine that calls one C function."""
     wp = "c_float" if cname.endswith("_f32") else "c_double"
     name = "rm_" + cname[len("rm_stats_") :]
-    has_out_len = any(n == "out_len" for _, n in params)
+    has_out_len = any(n == "out_len" for _, n in params) and "rank" in cname
     args, decls, call = [], [], []
     i = 0
     while i < len(params):
-        t, n = params[i]
-        nxt = params[i + 1][1] if i + 1 < len(params) else ""
-        if n == "detail":
-            call.append("local")
-        elif n == "out_len":
-            call.append("int(size(ranks), c_size_t)")
-        elif nxt == n + "_len":
-            intent = "in" if t.startswith("const") else "inout"
-            base = "integer(c_size_t)" if t == "size_t*" else f"real({wp})"
-            args.append(n)
-            decls.append(f"{base}, intent({intent}) :: {n}(:)")
-            call += [n, f"int(size({n}), c_size_t)"]
-            i += 1
-        elif n == "out" and has_out_len:
-            args.append("ranks")
-            decls.append(f"real({wp}), intent(inout) :: ranks(:)")
-            call.append("ranks")
-        elif n == "out":
-            args.append("res")
-            if t in ("double*", "float*"):
-                decls.append(f"real({wp}), intent(out) :: res")
-            else:
-                decls.append(raw_decl(t, "res"))
-            call.append("res")
-        elif t == "const uint64_t*":
-            args.append(n)
-            decls.append(f"integer(c_int64_t), intent(in) :: {n}(4)")
-            call.append(n)
-        else:
-            args.append(n)
-            decls.append(raw_decl(t, n).replace(", value", ", intent(in)"))
-            call.append(n)
-        i += 1
+        i, a, d, c = one_param(params, i, wp, has_out_len)
+        args += a
+        decls += d
+        call += c
     lines = [f"  subroutine {name}({', '.join([*args, 'status', 'detail'])})"]
     lines += [f"    {d}" for d in decls]
     lines += [
@@ -104,7 +117,10 @@ def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
 def main() -> None:
     """Generate the raw interface and the wrappers."""
     text = HEADER.read_text(encoding="utf-8")
-    funcs = [(m[1], split(m[2])) for m in PROTO.finditer(text)]
+    # rm_error_kind is written by hand in ricemath_stats.f90.
+    funcs = [
+        (m[1], split(m[2])) for m in PROTO.finditer(text) if m[1] != "rm_stats_error_kind"
+    ]
     out = [
         (
             "! Generated by fortran/gen/gen_wrappers.py from "
@@ -126,7 +142,11 @@ def main() -> None:
                 "      import",
             )
         )
-        out += ["      " + raw_decl(t, n) for t, n in params]
+        names = [n for _, n in params]
+        out += [
+            "      " + raw_decl(t, n, n in ("out", "inside") and n + "_len" not in names)
+            for t, n in params
+        ]
         out.extend(
             (
                 f"      integer(c_int32_t) :: c_{cname}",

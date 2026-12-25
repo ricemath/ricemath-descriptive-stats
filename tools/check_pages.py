@@ -17,7 +17,8 @@ LANGUAGES = "**Languages:** " + " | ".join(
         ("Java", "java/README.md"),
         ("Ada", "docs/ada.md"),
         ("Kotlin (under construction)", "docs/pages/under-construction.md#kotlin"),
-        ("Fortran (under construction)", "docs/pages/under-construction.md#fortran"),
+        ("Fortran", "fortran/README.md"),
+        ("COBOL", "cobol/README.md"),
         ("MATLAB and Octave", "docs/matlab.md"),
         ("C# and .NET", "csharp/README.md"),
         ("Excel", "docs/excel.md"),
@@ -186,6 +187,8 @@ def main() -> None:
             "wasm/js/README.md",
             "go/README.md",
             "r/README.md",
+            "fortran/README.md",
+            "cobol/README.md",
         )
     }
     paths.update((ROOT / "docs").glob("*.md"))
