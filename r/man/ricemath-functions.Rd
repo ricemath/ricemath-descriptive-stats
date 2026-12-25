@@ -1,4 +1,19 @@
 \name{ricemath-functions}
+\alias{rm_t_test_one_sample}
+\alias{rm_t_test_two_sample}
+\alias{rm_t_test_paired}
+\alias{rm_t_test_one_sample_from_summary}
+\alias{rm_t_test_two_sample_from_summary}
+\alias{rm_cohen_d}
+\alias{rm_hedges_g}
+\alias{rm_anova_one_way}
+\alias{rm_anova_one_way_from_summary}
+\alias{rm_kruskal_wallis}
+\alias{rm_f_test_variances}
+\alias{rm_levene}
+\alias{rm_brown_forsythe}
+\alias{rm_bartlett}
+\alias{rm_bartlett_from_summary}
 \alias{rm_pearson_test}
 \alias{rm_spearman_test}
 \alias{rm_pearson}
@@ -80,6 +95,21 @@ rm_kendall_tau_b(x, y, single = FALSE)
 rm_kendall_tau_b_merge(x, y, single = FALSE)
 rm_pearson_test(x, y, alternative = "two.sided", single = FALSE)
 rm_spearman_test(x, y, alternative = "two.sided", single = FALSE)
+rm_t_test_one_sample(x, mu = 0, conf.level = 0.95, alternative = "two.sided", single = FALSE)
+rm_t_test_two_sample(x, y, var.equal = FALSE, conf.level = 0.95, alternative = "two.sided", single = FALSE)
+rm_t_test_paired(x, y, conf.level = 0.95, alternative = "two.sided", single = FALSE)
+rm_t_test_one_sample_from_summary(mean, sd, n, mu = 0, conf.level = 0.95, alternative = "two.sided", single = FALSE)
+rm_t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, var.equal = FALSE, conf.level = 0.95, alternative = "two.sided", single = FALSE)
+rm_cohen_d(x, y, single = FALSE)
+rm_hedges_g(x, y, single = FALSE)
+rm_anova_one_way(groups, single = FALSE)
+rm_anova_one_way_from_summary(n, mean, sd, single = FALSE)
+rm_kruskal_wallis(groups, single = FALSE)
+rm_f_test_variances(x, y, alternative = "two.sided", single = FALSE)
+rm_levene(groups, center = "median", trim = 0.1, single = FALSE)
+rm_brown_forsythe(groups, single = FALSE)
+rm_bartlett(groups, single = FALSE)
+rm_bartlett_from_summary(n, variance, single = FALSE)
 rm_version()
 rm_error_kind(code)
 rm_error_kind_name(code)
@@ -99,6 +129,22 @@ rm_error_kind_name(code)
 \item{type}{A quantile rule from 1 to 9.}
 \item{proportion}{The fraction cut or replaced at each end.}
 \item{confidence}{A fraction between 0 and 1.}
+\item{groups}{A list of numeric vectors, one per group.}
+\item{mu}{The mean that the null hypothesis states.}
+\item{conf.level}{The level of the interval, a fraction between 0 and 1.}
+\item{var.equal}{TRUE for the pooled test, FALSE for the Welch test.}
+\item{mean}{The mean of the sample.}
+\item{sd}{The standard deviation of the sample.}
+\item{n}{The count of the sample, or counts of the groups.}
+\item{mean1}{Mean of group 1.}
+\item{sd1}{Standard deviation of group 1.}
+\item{n1}{Count of group 1.}
+\item{mean2}{Mean of group 2.}
+\item{sd2}{Standard deviation of group 2.}
+\item{n2}{Count of group 2.}
+\item{center}{"mean", "median" or "trimmed".}
+\item{trim}{The fraction cut at each end when center is "trimmed".}
+\item{variance}{The variance of each group.}
 \item{single}{Compute in single precision.}
 \item{code}{A return code of the C library.}
 }
