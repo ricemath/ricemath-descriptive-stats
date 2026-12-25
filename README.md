@@ -263,6 +263,8 @@ All functions return `Result<_, Error>`. `()` means that the function returns no
 - [`generalized_kendall`](#generalized_kendall): returns CensoredKendall: tau, score, variance, statistic, p-value (dimensionless); inputs paired x, y (each in its own U) with flags and censoring, alternative. Time n², no work memory.
 - [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio): returns Conditional maximum-likelihood odds ratio (dimensionless); inputs 2×2 u64 counts (dimensionless). Zero or infinity at the support ends; NaN for a zero margin.
 - [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval): returns (lower, upper) odds-ratio bounds (dimensionless); inputs 2×2 u64 counts, confidence (dimensionless), alternative. Exact conditional interval; one-sided bounds for Less or Greater.
+- [`p_adjust`](#p_adjust): returns adjusted p-values (unit-free, each in [0, 1]); inputs p, method, output and work slices. Seven methods; Hochberg needs independent tests or positive dependence.
+- [`reject`](#reject): returns count of rejected tests (integer); inputs p, alpha in (0, 1), method, output flags and work slice. Applies the step rule of the method directly.
 - [`hodges_lehmann_shift`](#hodges_lehmann_shift): returns Two-sample Hodges-Lehmann shift (U); inputs x, y (same U), scratch (U). Median of all x[i] − y[j]; scratch needs mn elements.
 - [`weighted_variance_frequency`](#weighted_variance_frequency): returns Weighted variance (U²); inputs data (U), frequency weights (dimensionless). Divides by the sum of weights minus one.
 - [`weighted_variance_reliability`](#weighted_variance_reliability): returns Weighted variance (U²); inputs data (U), reliability weights (dimensionless). Divides by W − Σw²/W.
@@ -3092,7 +3094,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-### p_adjust
+### `p_adjust`
 
 **In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
 
@@ -3120,7 +3122,7 @@ p_adjust(&p, AdjustMethod::Holm, &mut out, &mut work).unwrap();
 // out is about [0.03, 0.06, 0.06, 0.02]
 ```
 
-### reject
+### `reject`
 
 **In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
 
