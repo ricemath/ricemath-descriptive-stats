@@ -39,11 +39,13 @@ is
       Inv := 1.0 / X;
       I2 := Inv * Inv;
       return
-        (X - 0.5) * Math64.Log (X)
+        (X - 0.5)
+        * Math64.Log (X)
         - X
         + 0.5 * Math64.Log (2.0 * Ada.Numerics.Pi)
         + Inv
-          * (1.0 / 12.0
+          * (1.0
+             / 12.0
              - I2 * (1.0 / 360.0 - I2 * (1.0 / 1260.0 - I2 / 1680.0)))
         - S;
    end Log_Gamma;
@@ -61,8 +63,7 @@ is
             C := M * (B - M) * X / ((A + M + M - 1.0) * (A + M + M));
          else
             C :=
-              -((A + M) * (A + B + M) * X)
-              / ((A + M + M) * (A + M + M + 1.0));
+              -((A + M) * (A + B + M) * X) / ((A + M + M) * (A + M + M + 1.0));
          end if;
          G := 1.0 + C / G;
       end loop;
@@ -159,7 +160,7 @@ is
    function Fieller (P : Parts; Confidence : Real) return Result;
    function Fieller (P : Parts; Confidence : Real) return Result is
       Ratio, T, S, Mx, My, Sx, Sy, C, T2, A, B, Cc, Q, Det, Dh : Real;
-      R    : Roots;
+      R                                                        : Roots;
    begin
       if P.My = 0.0 then
          return
@@ -172,8 +173,7 @@ is
          return Fail (No_Value_Error ("the ratio is not finite"));
       end if;
       T :=
-        Real
-          (Student_Quantile (Long_Float (P.DF), Long_Float (Confidence)));
+        Real (Student_Quantile (Long_Float (P.DF), Long_Float (Confidence)));
       if not Ops.Is_Finite (T) then
          return Fail (No_Value_Error ("the t quantile is not finite"));
       end if;
@@ -258,7 +258,7 @@ is
    --  Welch degrees of freedom at the estimated ratio, from standard errors.
    function Welch_DF (Sx, Sy_Scaled, N1, N2 : Real) return Real;
    function Welch_DF (Sx, Sy_Scaled, N1, N2 : Real) return Real is
-      M              : constant Real := Ops.Max (Sx, Sy_Scaled);
+      M                       : constant Real := Ops.Max (Sx, Sy_Scaled);
       U, W, A, B, Tot, Wa, Wb : Real;
    begin
       if M = 0.0 then
@@ -364,9 +364,9 @@ is
    function Ratio_Of_Means
      (X, Y : Vector; Variance : Variances; Confidence : Real) return Result
    is
-      Fault                  : Error := Check_Sample ("x", X);
-      N1                     : constant Real := Real (X'Length);
-      N2                     : constant Real := Real (Y'Length);
+      Fault          : Error := Check_Sample ("x", X);
+      N1             : constant Real := Real (X'Length);
+      N2             : constant Real := Real (Y'Length);
       M1, S1, M2, S2 : Real;
    begin
       if Fault.Kind = Ok then
@@ -427,10 +427,10 @@ is
    function Ratio_Of_Means_Paired
      (X, Y : Vector; Confidence : Real) return Result
    is
-      Fault          : Error := Check_Sample ("x", X);
-      N              : constant Real := Real (X'Length);
+      Fault                     : Error := Check_Sample ("x", X);
+      N                         : constant Real := Real (X'Length);
       Mx, Sdx, My, Sdy, Rho, Rn : Real;
-      Cov            : Acc.Sum;
+      Cov                       : Acc.Sum;
    begin
       if Fault.Kind = Ok then
          Fault := Check_Sample ("y", Y);
@@ -453,14 +453,17 @@ is
       if Sdx > 0.0 and then Sdy > 0.0 then
          Rho :=
            Ops.Max
-             (-1.0,
-              Ops.Min (1.0, Acc.Value (Cov) / (N - 1.0) / Sdx / Sdy));
+             (-1.0, Ops.Min (1.0, Acc.Value (Cov) / (N - 1.0) / Sdx / Sdy));
       end if;
       Rn := Ops.Sqrt (N);
       return
         Fieller
-          ((Mx => Mx, My => My, Sx => Sdx / Rn, Sy => Sdy / Rn, Rho => Rho,
-            DF => N - 1.0),
+          ((Mx  => Mx,
+            My  => My,
+            Sx  => Sdx / Rn,
+            Sy  => Sdy / Rn,
+            Rho => Rho,
+            DF  => N - 1.0),
            Confidence);
    end Ratio_Of_Means_Paired;
 end Ricemath_Descriptive_Stats.Ratio;
