@@ -331,18 +331,24 @@ is
       return M;
    end Min_Expected;
 
-   function Chi_Square_Independence
-     (Table : Counts; Rows, Cols : Natural; Yates : Boolean) return Test
+   --  The independence sum; G selects the G statistic, and Yates applies only
+   --  to chi-square.
+   function Independence_Test
+     (Table : Counts; Rows, Cols : Natural; Yates, G : Boolean) return Test;
+   function Independence_Test
+     (Table : Counts; Rows, Cols : Natural; Yates, G : Boolean) return Test
    is
       Total : Interfaces.Unsigned_64;
       E     : Error := Check_Table (Table, Rows, Cols, Total);
       S     : Sums64.Sum;
       procedure Visit (O, Ex, D, Nt : F64);
       procedure Visit (O, Ex, D, Nt : F64) is
-         pragma Unreferenced (O);
          Q : F64 := abs (D / Nt);
       begin
-         if Yates then
+         if G then
+            Sums64.Add (S, G_Term (O, Ex, D / Nt));
+            return;
+         elsif Yates then
             Q := Ops64.Max (Q - 0.5, 0.0);
          end if;
          Sums64.Add (S, Q * Q / Ex);
@@ -359,10 +365,14 @@ is
       Each_Cell (Table, Rows, Cols, Total, Visit'Access);
       return
         Make
-          (Sums64.Value (S),
+          ((if G then 2.0 else 1.0) * Sums64.Value (S),
            F64 ((Rows - 1) * (Cols - 1)),
            Min_Expected (Table, Rows, Cols, Total));
-   end Chi_Square_Independence;
+   end Independence_Test;
+
+   function Chi_Square_Independence
+     (Table : Counts; Rows, Cols : Natural; Yates : Boolean) return Test
+   is (Independence_Test (Table, Rows, Cols, Yates, False));
 
    function Expected_Counts
      (Table : Counts; Rows, Cols : Natural; Out_Values : in out Reals)
@@ -440,8 +450,13 @@ is
       return (Kind => Ok);
    end Check_Gof;
 
-   function Chi_Square_Gof
-     (Observed : Counts; Expected : Reals; Estimated : Natural) return Test
+   --  The goodness-of-fit sum; G selects the G statistic over chi-square.
+   function Gof_Test
+     (Observed : Counts; Expected : Reals; Estimated : Natural; G : Boolean)
+      return Test;
+   function Gof_Test
+     (Observed : Counts; Expected : Reals; Estimated : Natural; G : Boolean)
+      return Test
    is
       Min_E : F64;
       E     : constant Error :=
@@ -454,14 +469,22 @@ is
       for I in 0 .. Observed'Length - 1 loop
          declare
             Ex : constant F64 := F64 (Expected (Expected'First + I));
-            D  : constant F64 := To_F (Observed (Observed'First + I)) - Ex;
+            O  : constant F64 := To_F (Observed (Observed'First + I));
+            D  : constant F64 := O - Ex;
          begin
-            Sums64.Add (S, D * D / Ex);
+            Sums64.Add (S, (if G then G_Term (O, Ex, D) + D else D * D / Ex));
          end;
       end loop;
       return
-        Make (Sums64.Value (S), F64 (Observed'Length - 1 - Estimated), Min_E);
-   end Chi_Square_Gof;
+        Make
+          ((if G then 2.0 else 1.0) * Sums64.Value (S),
+           F64 (Observed'Length - 1 - Estimated),
+           Min_E);
+   end Gof_Test;
+
+   function Chi_Square_Gof
+     (Observed : Counts; Expected : Reals; Estimated : Natural) return Test
+   is (Gof_Test (Observed, Expected, Estimated, False));
 
    function Chi_Square_Gof_Uniform (Observed : Counts) return Test is
       Total : Interfaces.Unsigned_64 := 0;
@@ -491,55 +514,11 @@ is
 
    function G_Test_Gof
      (Observed : Counts; Expected : Reals; Estimated : Natural) return Test
-   is
-      Min_E : F64;
-      E     : constant Error :=
-        Check_Gof (Observed, Expected, Estimated, Min_E);
-      S     : Sums64.Sum;
-   begin
-      if E.Kind /= Ok then
-         return (Fault => E, others => <>);
-      end if;
-      for I in 0 .. Observed'Length - 1 loop
-         declare
-            Ex : constant F64 := F64 (Expected (Expected'First + I));
-            O  : constant F64 := To_F (Observed (Observed'First + I));
-         begin
-            Sums64.Add (S, G_Term (O, Ex, O - Ex) + (O - Ex));
-         end;
-      end loop;
-      return
-        Make
-          (2.0 * Sums64.Value (S),
-           F64 (Observed'Length - 1 - Estimated),
-           Min_E);
-   end G_Test_Gof;
+   is (Gof_Test (Observed, Expected, Estimated, True));
 
    function G_Test_Independence
      (Table : Counts; Rows, Cols : Natural) return Test
-   is
-      Total : Interfaces.Unsigned_64;
-      E     : Error := Check_Table (Table, Rows, Cols, Total);
-      S     : Sums64.Sum;
-      procedure Visit (O, Ex, D, Nt : F64);
-      procedure Visit (O, Ex, D, Nt : F64) is
-      begin
-         Sums64.Add (S, G_Term (O, Ex, D / Nt));
-      end Visit;
-   begin
-      if E.Kind = Ok then
-         E := Check_Shape (Rows, Cols);
-      end if;
-      if E.Kind /= Ok then
-         return (Fault => E, others => <>);
-      end if;
-      Each_Cell (Table, Rows, Cols, Total, Visit'Access);
-      return
-        Make
-          (2.0 * Sums64.Value (S),
-           F64 ((Rows - 1) * (Cols - 1)),
-           Min_Expected (Table, Rows, Cols, Total));
-   end G_Test_Independence;
+   is (Independence_Test (Table, Rows, Cols, False, True));
 
    function Cramers_V
      (Table : Counts; Rows, Cols : Natural) return Value_Result
