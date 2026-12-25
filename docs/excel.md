@@ -76,13 +76,14 @@ This complete formula shows an error because a probability cannot exceed one:
 
 ## Functions
 
-All 36 functions use the namespace `STATS` and double precision only.
+All 61 functions use the namespace `STATS` and double precision only.
 `U` means the unit of the sample data; variance has units U². Probabilities,
 correlations, ranks, proportions, weights and option codes are dimensionless.
 Each range is flattened row by row; paired ranges must have equal cell counts.
 Inputs stay unchanged, including workspace ranges. Pass numeric cells for data;
 workspace contents are ignored, but their cell count is checked.
-A vector result spills down a column. Tests spill one row containing statistic
+A vector result spills down a column. Histogram, autocorrelation and regression
+functions spill one row. Tests spill one row containing statistic
 and p-value; the odds-ratio interval spills one row containing lower and upper.
 Leave enough empty cells for these results.
 
@@ -486,6 +487,262 @@ The input tables give all numeric options. The two corrected weighted variances 
 ```
 
 **Method:** Divide the data range by the number of bins from Sturges' rule.
+
+### autocorrelation_biased
+
+**In plain words:** Measure how strongly a series resembles itself shifted by 0 to a chosen number of steps. Use this on time-ordered values; lag 0 is always 1.
+
+**Call:** `=STATS.AUTOCORRELATION_BIASED(data, maxLag)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or time-ordered values | Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `maxLag` | numeric cell | none | Largest lag | Whole unitless number, below the number of values. |
+
+**Result:** One row of maxLag + 1 unitless values, from lag 0 to maxLag. Data stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count, option or limit. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Eight readings are in time order.
+
+```excel
+=STATS.AUTOCORRELATION_BIASED({2,4,4,4,5,5,7,9},3)
+```
+
+```text
+[[1.00000000000, 0.406250000000, 0.125000000000, 0.0312500000000]]
+```
+
+**Method:** Divide the biased autocovariance at each lag by the one at lag 0.
+
+### autocorrelation_unbiased
+
+**In plain words:** Measure how strongly a series resembles itself shifted by 0 to a chosen number of steps, with the unbiased divisor. Use this on time-ordered values.
+
+**Call:** `=STATS.AUTOCORRELATION_UNBIASED(data, maxLag)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or time-ordered values | Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `maxLag` | numeric cell | none | Largest lag | Whole unitless number, below the number of values. |
+
+**Result:** One row of maxLag + 1 unitless values, from lag 0 to maxLag. Data stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count, option or limit. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Eight readings are in time order.
+
+```excel
+=STATS.AUTOCORRELATION_UNBIASED({2,4,4,4,5,5,7,9},3)
+```
+
+```text
+[[1.00000000000, 0.464285714286, 0.166666666667, 0.0500000000000]]
+```
+
+**Method:** Divide the unbiased autocovariance at each lag by the one at lag 0.
+
+### autocovariance_biased
+
+**In plain words:** Measure how much a series varies together with itself shifted by 0 to a chosen number of steps. Use this on time-ordered values.
+
+**Call:** `=STATS.AUTOCOVARIANCE_BIASED(data, maxLag)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or time-ordered values | Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `maxLag` | numeric cell | none | Largest lag | Whole unitless number, below the number of values. |
+
+**Result:** One row of maxLag + 1 values in U², from lag 0 to maxLag. Data stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count, option or limit. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Eight readings are in time order.
+
+```excel
+=STATS.AUTOCOVARIANCE_BIASED({2,4,4,4,5,5,7,9},3)
+```
+
+```text
+[[4.00000000000, 1.62500000000, 0.500000000000, 0.125000000000]]
+```
+
+**Method:** Sum the products of centred values at each lag with compensation and divide by the count n.
+
+### autocovariance_unbiased
+
+**In plain words:** Measure how much a series varies together with itself shifted by 0 to a chosen number of steps, with the unbiased divisor. Use this on time-ordered values.
+
+**Call:** `=STATS.AUTOCOVARIANCE_UNBIASED(data, maxLag)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or time-ordered values | Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+| `maxLag` | numeric cell | none | Largest lag | Whole unitless number, below the number of values. |
+
+**Result:** One row of maxLag + 1 values in U², from lag 0 to maxLag. Data stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count, option or limit. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Eight readings are in time order.
+
+```excel
+=STATS.AUTOCOVARIANCE_UNBIASED({2,4,4,4,5,5,7,9},3)
+```
+
+```text
+[[4.00000000000, 1.85714285714, 0.666666666667, 0.200000000000]]
+```
+
+**Method:** Sum the products of centred values at each lag with compensation and divide by n minus the lag.
+
+### bandwidth_scott
+
+**In plain words:** Choose a smoothing width for a kernel density estimate with Scott's rule. Use it as the bandwidth argument of the kernel functions.
+
+**Call:** `=STATS.BANDWIDTH_SCOTT(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or time-ordered values | Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+
+**Result:** The bandwidth in U. Data stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count, option or limit. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Eight readings are in one column.
+
+```excel
+=STATS.BANDWIDTH_SCOTT({2,4,4,4,5,5,7,9})
+```
+
+```text
+1.41061329179
+```
+
+**Method:** Multiply the sample standard deviation by the count to the power of minus one fifth.
+
+### bandwidth_silverman
+
+**In plain words:** Choose a smoothing width for a kernel density estimate with Silverman's rule. Use it as the bandwidth argument of the kernel functions.
+
+**Call:** `=STATS.BANDWIDTH_SILVERMAN(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or time-ordered values | Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+
+**Result:** The bandwidth in U. Data stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count, option or limit. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Eight readings are in one column.
+
+```excel
+=STATS.BANDWIDTH_SILVERMAN({2,4,4,4,5,5,7,9})
+```
+
+```text
+1.49415522916
+```
+
+**Method:** Multiply the sample standard deviation by the count to the power of minus one fifth and by (4/3) to the power of one fifth.
+
+### bin_width_freedman_diaconis
+
+**In plain words:** Choose a histogram bin width from the spread of the middle half of the data. Use it when a few extreme values should not widen the bins.
+
+**Call:** `=STATS.BIN_WIDTH_FREEDMAN_DIACONIS(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or time-ordered values | Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+
+**Result:** The bin width in U. Data stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count, option or limit. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Eight readings are in one column.
+
+```excel
+=STATS.BIN_WIDTH_FREEDMAN_DIACONIS({2,4,4,4,5,5,7,9})
+```
+
+```text
+1.50000000000
+```
+
+**Method:** Divide twice the interquartile range by the cube root of the count.
+
+### bin_width_scott
+
+**In plain words:** Choose a histogram bin width from the standard deviation of the data.
+
+**Call:** `=STATS.BIN_WIDTH_SCOTT(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or time-ordered values | Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+
+**Result:** The bin width in U. Data stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count, option or limit. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Eight readings are in one column.
+
+```excel
+=STATS.BIN_WIDTH_SCOTT({2,4,4,4,5,5,7,9})
+```
+
+```text
+3.73185447133
+```
+
+**Method:** Divide 3.49 times the sample standard deviation by the cube root of the count.
+
+### bin_width_sturges
+
+**In plain words:** Choose a histogram bin width from the range of the data and a bin count based on the logarithm of the sample size.
+
+**Call:** `=STATS.BIN_WIDTH_STURGES(data)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | numeric cell or rectangular range | U | Measurements or time-ordered values | Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. |
+
+**Result:** The bin width in U. Data stay unchanged. All numbers use double precision.
+
+**Errors:** `#NUM!`: The sample contains a nonfinite value or has an invalid count, option or limit. The calculated result is not finite. Correct the stated limit; rescale values if a calculation overflows. `#VALUE!`: supply numeric data cells and a range that can be read. The Office add-in gives a reason in the cell error details; the XLL gives only the cell error.
+
+**Example:** Eight readings are in one column.
+
+```excel
+=STATS.BIN_WIDTH_STURGES({2,4,4,4,5,5,7,9})
+```
+
+```text
+1.75000000000
+```
+
+**Method:** Divide the data range by the Sturges bin count, which is the base-2 logarithm of the count rounded up, plus one.
 
 ### fisher_conditional_odds_ratio
 
@@ -1048,7 +1305,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 [[1.91428571429, 0.633333333333, 0.0540848413886, 0.210630195758, -0.0102380952381, 0.996817172465, 0.226253124156, 35.3941264343, 0.00000380293431159, 4.00000000000]]
 ```
 
-**Method:** Solve the least-squares problem with centred sums; the p-value uses the Student-t distribution with n − 2 degrees of freedom.
+**Method:** Solve the least-squares problem; the p-value uses the Student-t distribution with n − 2 degrees of freedom.
 
 ### linear_fit_origin
 
@@ -1312,7 +1569,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 [[0.633333333333, 1.91428571429, 0.210630195758, 0.0540848413886, 0.996817172465, 0.226253124156, 4.00000000000]]
 ```
 
-**Method:** Solve the least-squares problem with a QR factorisation of the design matrix.
+**Method:** Solve the least-squares problem for the design matrix and report standard errors from the residual variance.
 
 ### pearson
 
@@ -1402,7 +1659,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 [[7.35937500000, 1.91428571429, -0.00892857142857, 0.162901575692, 0.0619962693633, 0.0424459440143, 0.996863434493, 0.259349001853, 3.00000000000]]
 ```
 
-**Method:** Fit powers of x minus the center by least squares with a QR factorisation.
+**Method:** Fit powers of x minus the center by least squares and report standard errors from the residual variance.
 
 ### qn
 
@@ -1699,7 +1956,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 [[2.00000000000, 0.500000000000, 1.75000000000, 2.00000000000]]
 ```
 
-**Method:** Take the median of pairwise slopes and the median intercept; give a confidence interval of the slope from the ordered slopes.
+**Method:** Take the median of the slopes between all pairs of points, then the median of y minus slope times x; the slope limits come from the ordered pairwise slopes at the stated level.
 
 ### trimmed_mean
 
@@ -2026,13 +2283,6 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Method:** Sort and replace each tail value by the nearest retained value before averaging.
 
-## Functions the add-in does not have
-
-The add-in has no function for autocorrelation, Ljung-Box, histograms, bin widths,
-kernel density estimates, kernel bandwidths and regression fits (25 functions of the
-C library). The add-in calls the WebAssembly module, and this module has no export for
-them yet. The [Excel XLL](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel-xll.md) has all 25.
-
 ## Errors
 
 | Condition | Cell | Message |
@@ -2073,8 +2323,9 @@ The binding replay compares results with the core at the same precision, bit for
 ### Checkout version 0.1.2
 
 Build this integration from a checkout. It has no package-registry release.
-All 36 statistics functions are available. They include weighted percentiles,
-corrected weighted variances, correlation tests and odds-ratio bounds.
+All 61 statistics functions are available. They include weighted percentiles,
+corrected weighted variances, correlation tests, odds-ratio bounds, histograms,
+kernel density estimates, autocorrelation, Ljung-Box and regression fits.
 
 See the [full release notes](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).
 
