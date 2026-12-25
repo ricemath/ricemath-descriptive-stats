@@ -5,16 +5,29 @@ use std::path::PathBuf;
 use std::process::Command;
 
 const WORKS: &str = "[w1]\nkind = \"paper\"\nauthors = [\"A, B.\"]\ntitle = \"T\"\nyear = 1900\nchecked = \"no\"\nread_state = \"none\"\n\n[w2]\nkind = \"paper\"\nauthors = [\"C, D.\"]\ntitle = \"U\"\nyear = 1901\nchecked = \"no\"\nread_state = \"direct\"\n";
-const FUNCS: &str = "[\"alpha\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = []\n";
+const FUNCS: &str =
+    "[\"alpha\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = []\n";
 const METHOD: &str = "# Methods: m\n\n## alpha\n\nIt returns one.\n";
 
 fn sample(name: &str) -> PathBuf {
-    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("bibliography").join(name);
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join("bibliography")
+        .join(name);
     let _ = fs::remove_dir_all(&root);
-    for d in ["src", "docs/bibliography", "docs/methods", "docs/pages", "spec"] {
+    for d in [
+        "src",
+        "docs/bibliography",
+        "docs/methods",
+        "docs/pages",
+        "spec",
+    ] {
         fs::create_dir_all(root.join(d)).unwrap();
     }
-    fs::write(root.join("src/lib.rs"), "/// Doc.\npub fn alpha() -> u8 {\n    1\n}\n").unwrap();
+    fs::write(
+        root.join("src/lib.rs"),
+        "/// Doc.\npub fn alpha() -> u8 {\n    1\n}\n",
+    )
+    .unwrap();
     fs::write(root.join("docs/bibliography/works.toml"), WORKS).unwrap();
     fs::write(root.join("docs/bibliography/functions.toml"), FUNCS).unwrap();
     fs::write(root.join("docs/bibliography/first-gaps.txt"), "").unwrap();
@@ -29,7 +42,10 @@ fn run(root: &PathBuf, flag: &str) -> (bool, String) {
         .arg(root)
         .output()
         .expect("python3");
-    (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 fn ready(name: &str) -> PathBuf {
@@ -62,26 +78,44 @@ fn new_function_without_entry_fails_and_names_it() {
 #[test]
 fn incomplete_function_must_be_in_gap_list() {
     let root = ready("incomplete");
-    append(root.join("docs/bibliography/functions.toml"), "\n[\"alpha2\"]\nkind = \"published\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = [{work = \"w1\", locator = \"missing\", read = \"none\", role = \"formula\"}]\n");
+    append(
+        root.join("docs/bibliography/functions.toml"),
+        "\n[\"alpha2\"]\nkind = \"published\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = [{work = \"w1\", locator = \"missing\", read = \"none\", role = \"formula\"}]\n",
+    );
     append(root.join("src/lib.rs"), "pub fn alpha2() {}\n");
     let (ok, out) = run(&root, "--check");
     assert!(!ok);
-    assert!(out.contains("alpha2: not complete and not in docs/missing-citations.txt"), "{out}");
+    assert!(
+        out.contains("alpha2: not complete and not in docs/missing-citations.txt"),
+        "{out}"
+    );
 }
 
 #[test]
 fn gap_name_not_in_first_gaps_fails() {
     let root = ready("firstgaps");
-    append(root.join("docs/missing-citations.txt"), "alpha\tsome reason\n");
+    append(
+        root.join("docs/missing-citations.txt"),
+        "alpha\tsome reason\n",
+    );
     let (_, out) = run(&root, "--check");
-    assert!(out.contains("alpha: complete function is in docs/missing-citations.txt"), "{out}");
-    assert!(out.contains("alpha: gap name is not in docs/bibliography/first-gaps.txt"), "{out}");
+    assert!(
+        out.contains("alpha: complete function is in docs/missing-citations.txt"),
+        "{out}"
+    );
+    assert!(
+        out.contains("alpha: gap name is not in docs/bibliography/first-gaps.txt"),
+        "{out}"
+    );
 }
 
 #[test]
 fn name_missing_in_src_fails() {
     let root = ready("nosrc");
-    append(root.join("docs/bibliography/functions.toml"), "\n[\"ghost\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = []\n");
+    append(
+        root.join("docs/bibliography/functions.toml"),
+        "\n[\"ghost\"]\nkind = \"definition\"\nmethod = \"docs/methods/m.md#alpha\"\nrefs = []\n",
+    );
     let (ok, out) = run(&root, "--check");
     assert!(!ok);
     assert!(out.contains("ghost: name does not exist in src/"), "{out}");
@@ -105,7 +139,10 @@ fn missing_heading_fails() {
     fs::write(root.join("docs/methods/m.md"), "# Methods: m\n").unwrap();
     let (ok, out) = run(&root, "--check");
     assert!(!ok);
-    assert!(out.contains("alpha: method section 'docs/methods/m.md#alpha' is missing"), "{out}");
+    assert!(
+        out.contains("alpha: method section 'docs/methods/m.md#alpha' is missing"),
+        "{out}"
+    );
 }
 
 #[test]
@@ -120,8 +157,15 @@ fn written_file_that_differs_fails() {
 #[test]
 fn spec_citation_may_not_say_more_than_the_register() {
     let root = ready("spec");
-    fs::write(root.join("spec/s.yaml"), "citations:\n  - source: \"X\"\n    work: w1\n    locator: \"p 1\"\n    read: direct\n").unwrap();
+    fs::write(
+        root.join("spec/s.yaml"),
+        "citations:\n  - source: \"X\"\n    work: w1\n    locator: \"p 1\"\n    read: direct\n",
+    )
+    .unwrap();
     let (ok, out) = run(&root, "--check");
     assert!(!ok);
-    assert!(out.contains("says read direct; the register says none"), "{out}");
+    assert!(
+        out.contains("says read direct; the register says none"),
+        "{out}"
+    );
 }

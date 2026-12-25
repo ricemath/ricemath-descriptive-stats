@@ -31,8 +31,8 @@ power of a `(2k - 1)` square matrix `H`. `d >= 1` gives 0. Scratch `3 (2k - 1)^2
 ## ks_two_sample
 
 `D = max |F(t) - G(t)|` after all pooled values equal to `t` are counted; `D = c/(m n)` with
-`c = max |i n - j m|` in exact whole numbers. Asymptotic: `p = kolmogorov_sf(sqrt(m n/(m+n)) D)`. Exact: a
-count of the lattice paths for the statistic.
+`c = max |i n - j m|` in exact whole numbers. Asymptotic: `p = kolmogorov_sf(sqrt(m n/(m+n)) D)`. Exact: the count `A(i, j)` of orders of the pooled sample with
+`|i n - j m| < c` gives `p = 1 - A(m, n)/C(m+n, m)` in whole numbers; it refuses pooled ties.
 
 ## kuiper_one_sample
 
