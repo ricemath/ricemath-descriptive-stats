@@ -120,8 +120,8 @@ internal static class Program
             Require(readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
         }
 
-        Require(declared.Count == 127, "declaration count " + declared.Count);
-        Require(Replay.Names.Length == 122, "replay entries " + Replay.Names.Length);
+        Require(declared.Count == 157, "declaration count " + declared.Count);
+        Require(Replay.Names.Length == 152, "replay entries " + Replay.Names.Length);
         Console.WriteLine($"Header coverage: {declared.Count} functions");
     }
 
@@ -240,6 +240,7 @@ internal static class Program
             Coverage();
             ReplayFile(false);
             ReplayFile(true);
+            Hypothesis.Run();
             DataReplay.Run();
             Errors();
             Threads();
