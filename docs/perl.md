@@ -1377,7 +1377,7 @@ printf "%.6g\n", $result;
 
 **Method:** Sort paired values and count reversed pairs with merge sorting.
 
-Not in this language: isfinite isnan totalcmp from_number number from_f64 to_f64 abs min max floor mul_add sqrt exp ln ln_gamma erfc kaplan_meier kaplan_meier_at kaplan_meier_quantile kaplan_meier_mean kaplan_meier_interval logrank_test generalized_kendall
+Not in this language: anova_one_way anova_one_way_from_summary kruskal_wallis isfinite isnan totalcmp from_number number from_f64 to_f64 abs min max floor mul_add sqrt exp ln ln_gamma erfc kaplan_meier kaplan_meier_at kaplan_meier_quantile kaplan_meier_mean kaplan_meier_interval logrank_test generalized_kendall
 
 ### `autocovariance_biased`
 

@@ -599,7 +599,7 @@ rm_spearman_test(x, y, alternative = "two.sided", single = FALSE)
 - `rm_error_kind(code)` gives the error kind number of a C library code.
 - `rm_error_kind_name(code)` gives the name of that kind.
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
+Not in this language: anova_one_way anova_one_way_from_summary kruskal_wallis abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
 
 ## Release notes
 

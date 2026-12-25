@@ -1614,6 +1614,139 @@ p-value = 0.15625
 
 **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
 
+### `anova_one_way`
+
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+**Call:**
+
+```rust
+pub fn anova_one_way<T: Float>(groups: &[&[T]]) -> Result<AnovaResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; meaning: k groups of values; limits: k at least 2, each group at least one finite value, total count N above k.
+
+**Result:** type `Result<AnovaResult<T>, Error>`. `ss_between`, `ss_within` and `ss_total` in U squared; `df_between` = k - 1, `df_within` = N - k; `ms_between`, `ms_within`, `f`, `p_value` in [0, 1], `eta_squared` and `omega_squared` (two definitions in common use, not read from a source). With zero within variance and different means, `f` is infinity and `p_value` is 0.
+
+**Errors:**
+
+- Fewer than 2 groups, an empty group, a value that is not finite, or N not above k: an input error named `groups`.
+- All values equal: a no-value error.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::anova_one_way;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = anova_one_way(&[&[1.0_f64, 2.0, 3.0][..], &[2.0, 3.0, 4.0], &[7.0, 8.0, 9.0]])?;
+    println!("F = {}, p-value = {:.6}", r.f, r.p_value);
+    Ok(())
+}
+```
+
+```text
+F = 31, p-value = 0.000687
+```
+
+**Method:** Shift the data by one of their values, sum the mean-centred squares in two passes, and take the upper F tail.
+
+### `anova_one_way_from_summary`
+
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+**Call:**
+
+```rust
+pub fn anova_one_way_from_summary<T: Float>(
+    n: &[usize],
+    mean: &[T],
+    sd: &[T],
+) -> Result<AnovaResult<T>, Error>
+```
+
+**Inputs:**
+
+- `n`: type `&[usize]`; unit none; meaning: group counts; limits: at least 2 groups, each at least 1, total above k.
+- `mean`: type `&[T]`; unit U; meaning: group averages; limits: finite, one for each group.
+- `sd`: type `&[T]`; unit U; meaning: group sample standard deviations; limits: finite, at least 0, one for each group.
+
+**Result:** type `Result<AnovaResult<T>, Error>`, as for `anova_one_way`.
+
+**Errors:**
+
+- `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative.
+- All values equal: a no-value error.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::anova_one_way_from_summary;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = anova_one_way_from_summary(&[3, 3], &[2.0_f64, 5.0], &[1.0, 1.0])?;
+    println!("F = {}", r.f);
+    Ok(())
+}
+```
+
+```text
+F = 13.5
+```
+
+**Method:** Combine the weighted averages for the grand mean, then sum the between and within squares from the summaries.
+
+### `kruskal_wallis`
+
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+**Call:**
+
+```rust
+pub fn kruskal_wallis<T: Float>(
+    groups: &[&[T]],
+    scratch: &mut [T],
+    order: &mut [usize],
+) -> Result<KruskalWallisResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; meaning: k groups of values; limits: k at least 2, each group at least one finite value.
+- `scratch`: type `&mut [T]`; unit U; meaning: writable work space; limits: at least 2 N elements, N the total count.
+- `order`: type `&mut [usize]`; unit none; meaning: writable index storage; limits: at least N elements.
+
+**Result:** type `Result<KruskalWallisResult<T>, Error>`. Unit-free `h`, `df` = k - 1, `p_value` in [0, 1] (chi-square approximation, poor for groups of fewer than 5 values) and `tie_correction` (1 without ties).
+
+**Errors:**
+
+- Fewer than 2 groups, an empty group, or a value that is not finite: an input error named `groups`; a short `scratch` or `order`: an input error with that name.
+- All values equal: a no-value error.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::kruskal_wallis;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let groups: [&[f64]; 3] = [&[1.0, 2.0, 3.0], &[4.0, 5.0, 6.0], &[7.0, 8.0, 9.0]];
+    let r = kruskal_wallis(&groups, &mut [0.0; 18], &mut [0; 9])?;
+    println!("H = {}, p-value = {:.6}", r.h, r.p_value);
+    Ok(())
+}
+```
+
+```text
+H = 7.2, p-value = 0.027324
+```
+
+**Method:** Rank all values with mid-ranks, compare each group's mean rank with (N + 1) / 2, divide by the rank spread, and take the upper chi-square tail.
+
 #### Tables of counts and odds
 
 ### `fisher_exact`
