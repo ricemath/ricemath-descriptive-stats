@@ -18,6 +18,7 @@ DECL = re.compile(r"^int32_t rm_stats_(\w+?)\((.*?)\); /\* (.*?) \*/$", re.MULTI
 def _load_camel():
     """Take `camel` from java/generate.py (loaded by path: the script runs isolated)."""
     spec = importlib.util.spec_from_file_location("java_generate", Path(__file__).with_name("generate.py"))
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.camel

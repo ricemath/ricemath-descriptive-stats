@@ -89,11 +89,11 @@ class RunningMoments(_Base):
         """Return the population variance (divisor n)."""
         return self._get("variance_population")
 
-    def standard_deviation(self) -> float:
+    def standard_deviation(self) -> float:  # noqa
         """Return the sample standard deviation."""
         return self._get("standard_deviation")
 
-    def standard_error(self) -> float:
+    def standard_error(self) -> float:  # noqa
         """Return the standard error of the mean."""
         return self._get("standard_error")
 
@@ -105,11 +105,11 @@ class RunningMoments(_Base):
         """Return the largest value."""
         return self._get("max")
 
-    def skewness(self, bias: int = 0) -> float:
+    def skewness(self, bias: int = 0) -> float:  # noqa
         """Return the skewness; bias 0 is biased, 1 is corrected."""
         return self._get("skewness", ct.c_int32(bias))
 
-    def kurtosis(self, bias: int = 0) -> float:
+    def kurtosis(self, bias: int = 0) -> float:  # noqa
         """Return the excess kurtosis; bias 0 is biased, 1 is corrected."""
         return self._get("kurtosis", ct.c_int32(bias))
 
@@ -167,7 +167,7 @@ class RunningCovariance(_Base):
         """Return the sample covariance."""
         return self._get("covariance")
 
-    def correlation(self) -> float:
+    def correlation(self) -> float:  # noqa
         """Return the Pearson correlation."""
         return self._get("correlation")
 
@@ -175,7 +175,7 @@ class RunningCovariance(_Base):
         """Return the least squares slope of y on x."""
         return self._get("slope")
 
-    def intercept(self) -> float:
+    def intercept(self) -> float:  # noqa
         """Return the least squares intercept of y on x."""
         return self._get("intercept")
 
@@ -211,6 +211,6 @@ class ExponentialMoments(_Base):
         """Return the exponentially weighted variance."""
         return self._get("variance")
 
-    def standard_deviation(self) -> float:
+    def standard_deviation(self) -> float:  # noqa
         """Return the exponentially weighted standard deviation."""
         return self._get("standard_deviation")

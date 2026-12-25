@@ -277,6 +277,18 @@ def _special_entry(info: Entry) -> Entry:
     }
 
 
+def _sort_inputs(entry: Entry, inputs: list[Any]) -> None:
+    """Put each input parameter into the table, vector or scalar list of the entry."""
+    for p in inputs:
+        if p["ptr"] and p["name"] == "table" and p["type"] == "uint64_t":
+            entry["table"] = True
+        elif p["ptr"]:
+            if p["name"] not in ("scratch", "order"):
+                entry["vectors"].append(p)
+        elif not p["name"].endswith("_len"):
+            entry["scalars"].append(p)
+
+
 def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, str]:
     """Return (bound entry, "") or (None, reason)."""
     params = info["params"]
@@ -295,14 +307,7 @@ def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, 
         return None, "caller output buffers"
     entry = {"doc": info["doc"], "table": False, "scalars": [], "vectors": []}
     inputs = params[:-2] if params[-2]["name"] == "out" else params[:-1]
-    for p in inputs:
-        if p["ptr"] and p["name"] == "table" and p["type"] == "uint64_t":
-            entry["table"] = True
-        elif p["ptr"]:
-            if p["name"] not in ("scratch", "order"):
-                entry["vectors"].append(p)
-        elif not p["name"].endswith("_len"):
-            entry["scalars"].append(p)
+    _sort_inputs(entry, inputs)
     entry["fields"] = structs.get(params[-2]["type"], [])
     entry["vector_out"] = params[-2]["name"] != "out" or any(p["name"] == "out_len" for p in params)
     return entry, ""
