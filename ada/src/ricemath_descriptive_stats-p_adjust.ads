@@ -12,7 +12,12 @@ is
    type Flags is array (Positive range <>) of Boolean;
 
    type Adjust_Method is
-     (Bonferroni, Sidak, Holm, Holm_Sidak, Hochberg, Benjamini_Hochberg,
+     (Bonferroni,
+      Sidak,
+      Holm,
+      Holm_Sidak,
+      Hochberg,
+      Benjamini_Hochberg,
       Benjamini_Yekutieli);
 
    --  Writes the adjusted p-values in the order of the input. Errors name

@@ -16,8 +16,7 @@ is
       end if;
       for V of P loop
          if not Ops.Is_Finite (V) or else V < 0.0 or else V > 1.0 then
-            return
-              Invalid ("p", "must be finite, at least 0 and at most 1");
+            return Invalid ("p", "must be finite, at least 0 and at most 1");
          end if;
       end loop;
       return (Kind => Ok);
@@ -44,8 +43,9 @@ is
          Key := I;
          J := I - 1;
          while J >= 1
-           and then Ops.Total_Cmp (P (P'First + Work (J) - 1),
-                                   P (P'First + Key - 1)) > 0
+           and then Ops.Total_Cmp
+                      (P (P'First + Work (J) - 1), P (P'First + Key - 1))
+                    > 0
          loop
             Work (J + 1) := Work (J);
             J := J - 1;
@@ -72,20 +72,19 @@ is
       return (U - 1.0) * X / Ops64.Ln (U);
    end Expm1;
 
-   function Raw
-     (How : Adjust_Method; M, J, Pv, Cm : F64) return F64;
-   function Raw
-     (How : Adjust_Method; M, J, Pv, Cm : F64) return F64
-   is
-      function Capped (V : F64) return F64 is (Ops64.Min (V, 1.0));
+   function Raw (How : Adjust_Method; M, J, Pv, Cm : F64) return F64;
+   function Raw (How : Adjust_Method; M, J, Pv, Cm : F64) return F64 is
+      function Capped (V : F64) return F64
+      is (Ops64.Min (V, 1.0));
    begin
       return
         (case How is
-           when Bonferroni => Capped (M * Pv),
-           when Sidak => Capped (-Expm1 (M * Log1p (-Pv))),
-           when Holm | Hochberg => Capped ((M - J + 1.0) * Pv),
-           when Holm_Sidak => Capped (-Expm1 ((M - J + 1.0) * Log1p (-Pv))),
-           when Benjamini_Hochberg => Capped (M * Pv / J),
+           when Bonferroni          => Capped (M * Pv),
+           when Sidak               => Capped (-Expm1 (M * Log1p (-Pv))),
+           when Holm | Hochberg     => Capped ((M - J + 1.0) * Pv),
+           when Holm_Sidak          =>
+             Capped (-Expm1 ((M - J + 1.0) * Log1p (-Pv))),
+           when Benjamini_Hochberg  => Capped (M * Pv / J),
            when Benjamini_Yekutieli => Capped (M * Cm * Pv / J));
    end Raw;
 
@@ -112,29 +111,30 @@ is
       end if;
       Sort_Indices (P, Work);
       case How is
-         when Holm | Holm_Sidak =>
+         when Holm | Holm_Sidak                                   =>
             Running := 0.0;
             for I in 1 .. M loop
                K := Work (I);
-               Raw_V := Raw (How, F64 (M), F64 (I),
-                             F64 (P (P'First + K - 1)), Cm);
+               Raw_V :=
+                 Raw (How, F64 (M), F64 (I), F64 (P (P'First + K - 1)), Cm);
                Running := Ops64.Max (Running, Raw_V);
                Result (Result'First + K - 1) := Real (Running);
             end loop;
+
          when Hochberg | Benjamini_Hochberg | Benjamini_Yekutieli =>
             Running := 1.0;
             for I in reverse 1 .. M loop
                K := Work (I);
-               Raw_V := Raw (How, F64 (M), F64 (I),
-                             F64 (P (P'First + K - 1)), Cm);
+               Raw_V :=
+                 Raw (How, F64 (M), F64 (I), F64 (P (P'First + K - 1)), Cm);
                Running := Ops64.Min (Running, Raw_V);
                Result (Result'First + K - 1) := Real (Running);
             end loop;
-         when Bonferroni | Sidak =>
+
+         when Bonferroni | Sidak                                  =>
             for I in 1 .. M loop
                Result (Result'First + I - 1) :=
-                 Real (Raw (How, F64 (M), 1.0,
-                            F64 (P (P'First + I - 1)), Cm));
+                 Real (Raw (How, F64 (M), 1.0, F64 (P (P'First + I - 1)), Cm));
             end loop;
       end case;
       return (Kind => Ok);
@@ -159,13 +159,12 @@ is
       begin
          return
            (case How is
-              when Bonferroni => A / Mf,
-              when Sidak =>
-                -Expm1 (Log1p (-A) / Mf),
-              when Holm_Sidak =>
+              when Bonferroni          => A / Mf,
+              when Sidak               => -Expm1 (Log1p (-A) / Mf),
+              when Holm_Sidak          =>
                 -Expm1 (Log1p (-A) / (Mf + 1.0 - Kf)),
-              when Holm | Hochberg => A / (Mf + 1.0 - Kf),
-              when Benjamini_Hochberg => Kf * A / Mf,
+              when Holm | Hochberg     => A / (Mf + 1.0 - Kf),
+              when Benjamini_Hochberg  => Kf * A / Mf,
               when Benjamini_Yekutieli => Kf * A / (Mf * Harmonic (M)));
       end Threshold;
       Step_Down : constant Boolean := How in Holm | Holm_Sidak;
@@ -173,8 +172,7 @@ is
       Count := 0;
       if E.Kind /= Ok then
          return E;
-      elsif not Ops.Is_Finite (Alpha) or else Alpha <= 0.0
-        or else Alpha >= 1.0
+      elsif not Ops.Is_Finite (Alpha) or else Alpha <= 0.0 or else Alpha >= 1.0
       then
          return Invalid ("alpha", "must be above 0 and below 1");
       elsif Result'Length < M then

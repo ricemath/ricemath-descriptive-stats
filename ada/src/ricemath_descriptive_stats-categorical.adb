@@ -10,7 +10,7 @@ is
    package Sums64 is new Ricemath_Descriptive_Stats.Sums (Long_Float);
    subtype F64 is Long_Float;
    type Wide is range -2**127 .. 2**127 - 1;
-   Pi : constant := 3.14159_26535_89793_23846_26433_83279_50288;
+   Pi    : constant := 3.14159_26535_89793_23846_26433_83279_50288;
    Limit : constant F64 := 2.0**Real'Machine_Mantissa;
 
    function Bad (Name, Reason : String) return Test
@@ -52,15 +52,22 @@ is
          Y := Y + 1.0;
       end loop;
       declare
-         Y2 : constant F64 := Y * Y;
+         Y2     : constant F64 := Y * Y;
          Series : constant F64 :=
-           1.0 / (12.0 * Y) - 1.0 / (360.0 * Y * Y2)
+           1.0
+           / (12.0 * Y)
+           - 1.0 / (360.0 * Y * Y2)
            + 1.0 / (1260.0 * Y * Y2 * Y2)
            - 1.0 / (1680.0 * Y * Y2 * Y2 * Y2)
            + 1.0 / (1188.0 * Y * Y2 * Y2 * Y2 * Y2);
       begin
-         return (Y - 0.5) * Ops64.Ln (Y) - Y + 0.5 * Ops64.Ln (2.0 * Pi)
-           + Series - Ops64.Ln (Prod);
+         return
+           (Y - 0.5)
+           * Ops64.Ln (Y)
+           - Y
+           + 0.5 * Ops64.Ln (2.0 * Pi)
+           + Series
+           - Ops64.Ln (Prod);
       end;
    end Ln_Gamma;
 
@@ -110,8 +117,8 @@ is
                T := B - Nf * (Nf - A) / T;
             end loop;
             Cur := Front / T;
-            exit when abs (Cur - Prev) <= 4.0 * Eps * abs (Cur)
-              or else Terms >= 2**20;
+            exit when
+              abs (Cur - Prev) <= 4.0 * Eps * abs (Cur) or else Terms >= 2**20;
             Prev := Cur;
             Terms := Terms * 2;
          end loop;
@@ -122,7 +129,7 @@ is
    --  Regularized incomplete beta I_x (a, b) at x = 1/2.
    function Inc_Beta_Half (A, B : F64) return F64;
    function Inc_Beta_Half (A, B : F64) return F64 is
-      X : constant F64 := 0.5;
+      X     : constant F64 := 0.5;
       function Coefficient (P, Q : F64; K : Natural) return F64;
       function Coefficient (P, Q : F64; K : Natural) return F64 is
          M : constant F64 := F64 (K / 2);
@@ -159,7 +166,9 @@ is
       end Fraction;
       Front : constant F64 :=
         Ops64.Exp
-          (Ln_Gamma (A + B) - Ln_Gamma (A) - Ln_Gamma (B)
+          (Ln_Gamma (A + B)
+           - Ln_Gamma (A)
+           - Ln_Gamma (B)
            + (A + B) * Ops64.Ln (0.5));
    begin
       if X < (A + 1.0) / (A + B + 2.0) then
@@ -213,7 +222,8 @@ is
       return Error;
    function Check_Table
      (Table : Counts; Rows, Cols : Natural; Total : out Interfaces.Unsigned_64)
-      return Error is
+      return Error
+   is
       Row_Sum, Col_Sum : Interfaces.Unsigned_64;
    begin
       Total := 0;
@@ -253,10 +263,11 @@ is
    end Check_Table;
 
    function Check_Shape (Rows, Cols : Natural) return Error
-   is (if Rows < 2 then Invalid ("rows", "must be at least 2")
-       elsif Cols < 2 then Invalid ("cols", "must be at least 2")
+   is (if Rows < 2
+       then Invalid ("rows", "must be at least 2")
+       elsif Cols < 2
+       then Invalid ("cols", "must be at least 2")
        else (Kind => Ok));
-
 
    --  Calls Action per cell with O, E, d = O N - r c (exact), N.
    procedure Each_Cell
@@ -268,10 +279,11 @@ is
      (Table      : Counts;
       Rows, Cols : Natural;
       Total      : Interfaces.Unsigned_64;
-      Action     : not null access procedure (O, E, D, Nt : F64)) is
-      Nt : constant F64 := To_F (Total);
+      Action     : not null access procedure (O, E, D, Nt : F64))
+   is
+      Nt               : constant F64 := To_F (Total);
       Row_Sum, Col_Sum : Wide;
-      Cell : Wide;
+      Cell             : Wide;
    begin
       for I in 0 .. Rows - 1 loop
          Row_Sum := 0;
@@ -293,8 +305,7 @@ is
       end loop;
    end Each_Cell;
 
-   function Make
-     (Stat, Df, Min_E : F64) return Test
+   function Make (Stat, Df, Min_E : F64) return Test
    is (Fault        => (Kind => Ok),
        Statistic    => Real (Stat),
        DF           => Real (Df),
@@ -306,7 +317,8 @@ is
       return F64;
    function Min_Expected
      (Table : Counts; Rows, Cols : Natural; Total : Interfaces.Unsigned_64)
-      return F64 is
+      return F64
+   is
       M : F64 := F64'Last;
       procedure Visit (O, E, D, Nt : F64);
       procedure Visit (O, E, D, Nt : F64) is
@@ -345,15 +357,16 @@ is
          return Bad ("yates", "needs a 2 x 2 table");
       end if;
       Each_Cell (Table, Rows, Cols, Total, Visit'Access);
-      return Make
-        (Sums64.Value (S), F64 ((Rows - 1) * (Cols - 1)),
-         Min_Expected (Table, Rows, Cols, Total));
+      return
+        Make
+          (Sums64.Value (S),
+           F64 ((Rows - 1) * (Cols - 1)),
+           Min_Expected (Table, Rows, Cols, Total));
    end Chi_Square_Independence;
 
    function Expected_Counts
-     (Table      : Counts;
-      Rows, Cols : Natural;
-      Out_Values : in out Reals) return Error
+     (Table : Counts; Rows, Cols : Natural; Out_Values : in out Reals)
+      return Error
    is
       Total : Interfaces.Unsigned_64;
       E     : constant Error := Check_Table (Table, Rows, Cols, Total);
@@ -377,21 +390,27 @@ is
 
    --  Checks a goodness-of-fit input; returns the minimum expected count.
    function Check_Gof
-     (Observed : Counts; Expected : Reals; Estimated : Natural;
-      Min_E : out F64) return Error;
+     (Observed  : Counts;
+      Expected  : Reals;
+      Estimated : Natural;
+      Min_E     : out F64) return Error;
    function Check_Gof
-     (Observed : Counts; Expected : Reals; Estimated : Natural;
-      Min_E : out F64) return Error is
+     (Observed  : Counts;
+      Expected  : Reals;
+      Estimated : Natural;
+      Min_E     : out F64) return Error
+   is
       So, Se : F64 := 0.0;
-      K : constant Natural := Observed'Length;
+      K      : constant Natural := Observed'Length;
    begin
       Min_E := F64'Last;
       if K = 0 or else K /= Expected'Length then
-         return Invalid
-           ("expected", "must have the length of observed, above 0");
+         return
+           Invalid ("expected", "must have the length of observed, above 0");
       elsif Estimated >= K or else K - 1 - Estimated < 1 then
-         return Invalid
-           ("estimated_parameters", "leaves fewer than 1 degree of freedom");
+         return
+           Invalid
+             ("estimated_parameters", "leaves fewer than 1 degree of freedom");
       end if;
       for I in 0 .. K - 1 loop
          declare
@@ -399,11 +418,13 @@ is
             O : constant Interfaces.Unsigned_64 :=
               Observed (Observed'First + I);
          begin
-            if Ops64.Is_NaN (E) or else E <= 0.0
+            if Ops64.Is_NaN (E)
+              or else E <= 0.0
               or else not Ops64.Is_Finite (E)
             then
-               return Invalid
-                 ("expected", "every value must be finite and above 0");
+               return
+                 Invalid
+                   ("expected", "every value must be finite and above 0");
             elsif To_F (O) >= Limit then
                return Invalid ("table", "count is too large for this type");
             end if;
@@ -413,8 +434,8 @@ is
          end;
       end loop;
       if abs (So - Se) > 1.0E-8 * Ops64.Max (abs So, abs Se) then
-         return Invalid
-           ("expected", "must have the sum of observed within 1e-8");
+         return
+           Invalid ("expected", "must have the sum of observed within 1e-8");
       end if;
       return (Kind => Ok);
    end Check_Gof;
@@ -438,8 +459,8 @@ is
             Sums64.Add (S, D * D / Ex);
          end;
       end loop;
-      return Make
-        (Sums64.Value (S), F64 (Observed'Length - 1 - Estimated), Min_E);
+      return
+        Make (Sums64.Value (S), F64 (Observed'Length - 1 - Estimated), Min_E);
    end Chi_Square_Gof;
 
    function Chi_Square_Gof_Uniform (Observed : Counts) return Test is
@@ -487,9 +508,11 @@ is
             Sums64.Add (S, G_Term (O, Ex, O - Ex) + (O - Ex));
          end;
       end loop;
-      return Make
-        (2.0 * Sums64.Value (S), F64 (Observed'Length - 1 - Estimated),
-         Min_E);
+      return
+        Make
+          (2.0 * Sums64.Value (S),
+           F64 (Observed'Length - 1 - Estimated),
+           Min_E);
    end G_Test_Gof;
 
    function G_Test_Independence
@@ -511,9 +534,11 @@ is
          return (Fault => E, others => <>);
       end if;
       Each_Cell (Table, Rows, Cols, Total, Visit'Access);
-      return Make
-        (2.0 * Sums64.Value (S), F64 ((Rows - 1) * (Cols - 1)),
-         Min_Expected (Table, Rows, Cols, Total));
+      return
+        Make
+          (2.0 * Sums64.Value (S),
+           F64 ((Rows - 1) * (Cols - 1)),
+           Min_Expected (Table, Rows, Cols, Total));
    end G_Test_Independence;
 
    function Cramers_V
@@ -539,8 +564,8 @@ is
                  1.0)));
    end Cramers_V;
 
-   function Phi_Coefficient (A, B, C, D : Interfaces.Unsigned_64)
-      return Value_Result
+   function Phi_Coefficient
+     (A, B, C, D : Interfaces.Unsigned_64) return Value_Result
    is
       Wa : constant Wide := Wide (A);
       Wb : constant Wide := Wide (B);
@@ -552,16 +577,18 @@ is
       M4 : constant Wide := Wb + Wd;
    begin
       if M1 = 0 or else M2 = 0 or else M3 = 0 or else M4 = 0 then
-         return (Fault => No_Value_Error ("a margin of the table is 0"),
-                 Value => 0.0);
+         return
+           (Fault => No_Value_Error ("a margin of the table is 0"),
+            Value => 0.0);
       end if;
       declare
          Top : constant F64 := F64 (Wa * Wd - Wb * Wc);
          Den : constant F64 :=
            Ops64.Sqrt (F64 (M1 * M2)) * Ops64.Sqrt (F64 (M3 * M4));
       begin
-         return (Fault => (Kind => Ok),
-                 Value => Real (Ops64.Max (Ops64.Min (Top / Den, 1.0), -1.0)));
+         return
+           (Fault => (Kind => Ok),
+            Value => Real (Ops64.Max (Ops64.Min (Top / Den, 1.0), -1.0)));
       end;
    end Phi_Coefficient;
 
@@ -572,8 +599,7 @@ is
       Total : F64 := Term;
    begin
       for K in 0 .. Natural (M) - 1 loop
-         Term := Term * To_F (N - Interfaces.Unsigned_64 (K))
-           / F64 (K + 1);
+         Term := Term * To_F (N - Interfaces.Unsigned_64 (K)) / F64 (K + 1);
          Total := Total + Term;
       end loop;
       return Total;
@@ -582,8 +608,9 @@ is
    function McNemar
      (B, C : Interfaces.Unsigned_64; Exact : Boolean) return Pair_Result
    is
-      M : constant Interfaces.Unsigned_64 := Interfaces.Unsigned_64'Min (B, C);
-      N : Interfaces.Unsigned_64;
+      M             : constant Interfaces.Unsigned_64 :=
+        Interfaces.Unsigned_64'Min (B, C);
+      N             : Interfaces.Unsigned_64;
       Tail, D, Stat : F64;
    begin
       if B > Interfaces.Unsigned_64'Last - C then
@@ -591,8 +618,8 @@ is
       end if;
       N := B + C;
       if N = 0 then
-         return (Fault => Invalid ("b", "b + c must be above 0"),
-                 others => <>);
+         return
+           (Fault => Invalid ("b", "b + c must be above 0"), others => <>);
       elsif To_F (N) >= Limit then
          return
            (Fault  => Invalid ("table", "count is too large for this type"),
@@ -601,9 +628,10 @@ is
       if not Exact then
          D := To_F (Interfaces.Unsigned_64'Max (B, C)) - To_F (M);
          Stat := D * D / To_F (N);
-         return (Fault     => (Kind => Ok),
-                 Statistic => Real (Stat),
-                 P_Value   => Real (Chi_Square_Sf (Stat, 1.0)));
+         return
+           (Fault     => (Kind => Ok),
+            Statistic => Real (Stat),
+            P_Value   => Real (Chi_Square_Sf (Stat, 1.0)));
       end if;
       if N <= 1000 then
          Tail := Binomial_Half_Cdf (N, M);
@@ -612,8 +640,9 @@ is
       else
          Tail := Inc_Beta_Half (To_F (N) - To_F (M), To_F (M) + 1.0);
       end if;
-      return (Fault     => (Kind => Ok),
-              Statistic => Real (To_F (M)),
-              P_Value   => Real (Ops64.Min (2.0 * Tail, 1.0)));
+      return
+        (Fault     => (Kind => Ok),
+         Statistic => Real (To_F (M)),
+         P_Value   => Real (Ops64.Min (2.0 * Tail, 1.0)));
    end McNemar;
 end Ricemath_Descriptive_Stats.Categorical;

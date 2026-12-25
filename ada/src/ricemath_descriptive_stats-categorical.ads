@@ -42,22 +42,19 @@ is
    --  Writes the counts under independence to Out_Values (row-major).
    --  Errors: those of Chi_Square_Independence, and out when too short.
    function Expected_Counts
-     (Table      : Counts;
-      Rows, Cols : Natural;
-      Out_Values : in out Reals) return Error;
+     (Table : Counts; Rows, Cols : Natural; Out_Values : in out Reals)
+      return Error;
 
    --  df = k-1-Estimated. Errors name expected or estimated_parameters.
    function Chi_Square_Gof
-     (Observed : Counts; Expected : Reals; Estimated : Natural)
-      return Test;
+     (Observed : Counts; Expected : Reals; Estimated : Natural) return Test;
 
    --  Equal expected counts. Errors name observed.
    function Chi_Square_Gof_Uniform (Observed : Counts) return Test;
 
    --  Likelihood-ratio form; a class with O = 0 adds E.
    function G_Test_Gof
-     (Observed : Counts; Expected : Reals; Estimated : Natural)
-      return Test;
+     (Observed : Counts; Expected : Reals; Estimated : Natural) return Test;
 
    function G_Test_Independence
      (Table : Counts; Rows, Cols : Natural) return Test;
@@ -68,8 +65,8 @@ is
 
    --  (ad-bc)/sqrt((a+b)(c+d)(a+c)(b+d)), from -1 to 1; No_Value when a
    --  margin is 0.
-   function Phi_Coefficient (A, B, C, D : Interfaces.Unsigned_64)
-      return Value_Result;
+   function Phi_Coefficient
+     (A, B, C, D : Interfaces.Unsigned_64) return Value_Result;
 
    --  Not exact: (b-c)^2/(b+c), 1 df. Exact: min (b, c) and the two-sided
    --  binomial p-value. Error b when b + c is 0 or too large.
