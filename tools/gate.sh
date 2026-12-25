@@ -570,7 +570,7 @@ diff -u target/wasm/example-expected.txt target/wasm/example-actual.txt
 step "Excel add-in: Node tests of excel/ with the wasm build (a missing tool is an error)"
 command -v node >/dev/null 2>&1 || fail "node is not installed; the tests of excel/ cannot run"
 test -f target/wasm/ricemath_descriptive_stats_wasm.wasm || fail "the wasm build is missing; the tests of excel/ need it"
-RICEMATH_STATS_WASM="$PWD/target/wasm/ricemath_descriptive_stats_wasm.wasm" node --test excel/tests/*.test.ts
+RICEMATH_STATS_RESULTS="$PWD/target/wasm/fixture_results.tsv" RICEMATH_STATS_WASM="$PWD/target/wasm/ricemath_descriptive_stats_wasm.wasm" node --test excel/tests/*.test.ts
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python

@@ -1272,7 +1272,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 The add-in has no function for autocorrelation, Ljung-Box, histograms, bin widths,
 kernel density estimates, kernel bandwidths and regression fits (25 functions of the
 C library). The add-in calls the WebAssembly module, and this module has no export for
-them yet. The [Excel XLL](excel-xll.md) has all 25.
+them yet. The [Excel XLL](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel-xll.md) has all 25.
 
 ## Errors
 
