@@ -187,6 +187,39 @@ pub struct RmStatsInterval<T = f64> {
 }
 /// Single-precision interval.
 pub type RmStatsIntervalF32 = RmStatsInterval<f32>;
+/// The limits are the interval `lower <= r <= upper`.
+pub const RM_STATS_RATIO_BOUNDED: i32 = 0;
+/// The limits are two half-lines: `r <= up_to` and `r >= from`.
+pub const RM_STATS_RATIO_OUTSIDE: i32 = 1;
+/// The limit is one half-line `r <= upper`; the lower limit is absent.
+pub const RM_STATS_RATIO_AT_MOST: i32 = 2;
+/// The limit is one half-line `r >= lower`; the upper limit is absent.
+pub const RM_STATS_RATIO_AT_LEAST: i32 = 3;
+/// Every ratio is accepted; no limit exists.
+pub const RM_STATS_RATIO_UNLIMITED: i32 = 4;
+/// Ratio of two means with Fieller limits. A limit that does not exist is NaN and `kind` says which.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmStatsRatio<T = f64> {
+    /// Estimate: mean of x over mean of y, unitless.
+    pub ratio: T,
+    /// Degrees of freedom, unitless.
+    pub df: T,
+    /// Student quantile used, unitless.
+    pub t_quantile: T,
+    /// Lower limit, or NaN when the kind has none.
+    pub lower: T,
+    /// Upper limit, or NaN when the kind has none.
+    pub upper: T,
+    /// End of the first half-line (kind outside), else NaN.
+    pub up_to: T,
+    /// Start of the second half-line (kind outside), else NaN.
+    pub from: T,
+    /// One of the RM_STATS_RATIO_ kinds.
+    pub kind: i32,
+}
+/// Single-precision ratio result.
+pub type RmStatsRatioF32 = RmStatsRatio<f32>;
 /// Argument rules of every C function (the kinds of the `export!` lines):
 /// `f64` is `double`; the float type `T` gives an f64 function and an `_f32` twin with `float`;
 /// integers keep their width (`u64` is `uint64_t`, `usize` is `size_t`); a `bool` is `int32_t`, 0 or 1;
@@ -218,6 +251,7 @@ macro_rules! abi {
     (f64, covc) => { *const RmStatsCovariance }; (f32, covc) => { *const RmStatsCovarianceF32 };
     (f64, exp) => { *mut RmStatsExponential }; (f32, exp) => { *mut RmStatsExponentialF32 };
     (f64, expc) => { *const RmStatsExponential }; (f32, expc) => { *const RmStatsExponentialF32 };
+    ($t:ty, ratio) => { *mut RmStatsRatio<$t> };
     ($t:ty, count) => { u64 }; ($t:ty, flagsout) => { *mut u8 }; ($t:ty, cat) => { *mut RmStatsCategorical<$t> };
     (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
 }
@@ -250,6 +284,7 @@ macro_rules! call {
     (ad_k; $($rest:tt)*) => { call!(@tuple ad_k; $($rest)*) };
     (km; $($rest:tt)*) => { call!(@tuple km; $($rest)*) };
     (logrank; $($rest:tt)*) => { call!(@tuple logrank; $($rest)*) };
+    (ratio_summary; $($rest:tt)*) => { call!(@tuple ratio_summary; $($rest)*) };
     (gkendall; $($rest:tt)*) => { call!(@tuple gkendall; $($rest)*) };
     (rank_sum; $($rest:tt)*) => { call!(@tuple rank_sum; $($rest)*) };
     (signed_rank; $($rest:tt)*) => { call!(@tuple signed_rank; $($rest)*) };
