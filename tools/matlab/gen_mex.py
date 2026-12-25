@@ -286,6 +286,8 @@ def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, 
         for p in params
     ):
         return None, "caller output buffers"
+    if any(p["ptr"] and p["type"] == "size_t" and p["name"] in ("sizes", "n") for p in params):
+        return None, "group sizes array of size_t"
     entry = {"doc": info["doc"], "table": False, "scalars": [], "vectors": []}
     inputs = params[:-2] if params[-2]["name"] == "out" else params[:-1]
     for p in inputs:
