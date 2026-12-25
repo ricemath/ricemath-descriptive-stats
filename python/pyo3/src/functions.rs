@@ -439,9 +439,7 @@ fn ratio_summary<T: Num>(
         "out",
     ];
     let a = bind(args, kwargs)?;
-    let (m1, s1, n1, m2, s2, n2, v, c) = (
-        &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6], &a[7],
-    );
+    let (m1, s1, n1, m2, s2, n2, v, c) = (&a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6], &a[7]);
     let (m1, s1, m2, s2) = (
         scalar::<T>(m1)?,
         scalar::<T>(s1)?,
@@ -675,6 +673,7 @@ mod py {
         wilcoxon_g,
     };
     use pyo3::prelude::*;
+    use pyo3::types::{PyDict, PyTuple};
 
     // correlation
     twins!(
@@ -950,18 +949,28 @@ mod py {
         (x, y, variances, confidence),
         ratio_raw::<T>(m, (x, y), (variances, confidence))
     );
-    twins!(
-        ratio_of_means_from_summary,
-        ratio_of_means_from_summary_f32,
-        m,
-        (mean1, sd1, n1, mean2, sd2, n2, variances, confidence),
-        ratio_summary::<T>(
-            m,
-            (mean1, sd1, n1),
-            (mean2, sd2, n2),
-            (variances, confidence)
-        )
-    );
+    /// `ratio_of_means_from_summary` in f64; eight parameters, bound by `bind`.
+    #[pyfunction]
+    #[pyo3(pass_module, signature = (*args, **kwargs))]
+    #[pyo3(text_signature = "(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)")]
+    fn ratio_of_means_from_summary(
+        m: &Bound<'_, PyModule>,
+        args: &Bound<'_, PyTuple>,
+        kwargs: Option<&Bound<'_, PyDict>>,
+    ) -> Out {
+        ratio_summary::<f64>(m, args, kwargs)
+    }
+    /// `ratio_of_means_from_summary_f32` in f32; eight parameters, bound by `bind`.
+    #[pyfunction]
+    #[pyo3(pass_module, signature = (*args, **kwargs))]
+    #[pyo3(text_signature = "(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)")]
+    fn ratio_of_means_from_summary_f32(
+        m: &Bound<'_, PyModule>,
+        args: &Bound<'_, PyTuple>,
+        kwargs: Option<&Bound<'_, PyDict>>,
+    ) -> Out {
+        ratio_summary::<f32>(m, args, kwargs)
+    }
     twins!(
         ratio_of_means_paired,
         ratio_of_means_paired_f32,
@@ -1056,6 +1065,16 @@ mod py {
             qn_f32,
             wilcoxon,
             wilcoxon_f32,
+        );
+        add_ratio(module)
+    }
+
+    /// Adds the ratio of means functions to the module.
+    fn add_ratio(module: &Bound<'_, PyModule>) -> PyResult<()> {
+        macro_rules! add {
+            ($($f:ident),* $(,)?) => { $(module.add_function(wrap_pyfunction!($f, module)?)?;)* };
+        }
+        add!(
             ratio_of_means,
             ratio_of_means_f32,
             ratio_of_means_from_summary,

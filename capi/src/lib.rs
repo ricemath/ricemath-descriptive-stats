@@ -215,7 +215,7 @@ pub struct RmStatsRatio<T = f64> {
     pub up_to: T,
     /// Start of the second half-line (kind outside), else NaN.
     pub from: T,
-    /// One of the RM_STATS_RATIO_ kinds.
+    /// One of the `RM_STATS_RATIO_*` kinds.
     pub kind: i32,
 }
 /// Single-precision ratio result.
@@ -1905,8 +1905,11 @@ mod ratio_of_means {
         y: *const T,
         yn: usize,
     ) -> (&'a [T], &'a [T]) {
-        // SAFETY: the export contract: nonnull inputs valid for their lengths.
-        unsafe { (view(x, xn), view(y, yn)) }
+        // SAFETY: the export contract: nonnull input valid for its length.
+        let first = unsafe { view(x, xn) };
+        // SAFETY: the export contract: nonnull input valid for its length.
+        let second = unsafe { view(y, yn) };
+        (first, second)
     }
 }
 #[rustfmt::skip]
