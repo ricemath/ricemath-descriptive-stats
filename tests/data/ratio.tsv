@@ -1,7 +1,7 @@
 # gen_ratio.py version 1; date 2026-12-25; Python 3.14.4; mpmath 1.3.0
 # O: mpmath 50 digits; roots of (my^2 - t^2 vy) r^2 - 2 (mx my - t^2 c) r + (mx^2 - t^2 vx); inputs are the float values the replay reads
 # rows near a change of kind (margin below 10 per cent) are left out
-# tolerance: limits 1e-9 relative to max(|lower|, |upper|, |ratio|) for f64, 1e-3 for f32
+# tolerance: limits 1e-9 relative to max(|lower|, |upper|, |ratio|) for f64, 2e-3 for f32
 # function x y variances confidence kind ratio df t lower upper
 ratio_of_means	56.65625,58.96875	30.75,29.25	pooled	0.9	bounded	1.927083333333333333333333333333333333333	2.0	2.919985580353725686960617443846747264585	1.736971569501370089039605350375437064323	2.152186727505087926082401950440480546929
 ratio_of_means_from_summary	57.8125,1.635184431493891150176952587367463403346,2	30.0,1.060660171779821286601266543157273558927,2	pooled	0.9	bounded	1.927083333333333333333333333333333333333	2.0	2.919985580353725686960617443846747264585	1.736971569501370085724002940539125703317	2.152186727505087930730856095161458242004

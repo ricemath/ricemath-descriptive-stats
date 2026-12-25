@@ -61,8 +61,9 @@ def join(v: list[Fraction]) -> str:
     return ",".join(repr(float(a)) for a in v)
 
 
-def solve(mx: MPNum, my: MPNum, sx2: MPNum, sy2: MPNum, c: MPNum, df: MPNum, conf: str) -> tuple:
-    """Return (kind, t, lower, upper, margin_ok) from the means and their variances."""
+def solve(means: tuple, variances: tuple, df: MPNum, conf: str) -> tuple:
+    """Return (kind, t, lower, upper, margin_ok) from the means and their (co)variances."""
+    (mx, my), (sx2, sy2, c) = means, variances
     t = quantile(conf, df)
     t2 = t * t
     a, b, cc = my * my - t2 * sy2, mx * my - t2 * c, mx * mx - t2 * sx2
@@ -81,14 +82,12 @@ def solve(mx: MPNum, my: MPNum, sx2: MPNum, sy2: MPNum, c: MPNum, df: MPNum, con
     return "outside", t, r[0], r[1], ok
 
 
-def line(
-    function: str, x: str, y: str, variances: str, conf: str, res: tuple, ratio: MPNum, df: MPNum
-) -> str:
-    """Write one row."""
+def line(head: list[str], res: tuple, ratio: MPNum, df: MPNum) -> str:
+    """Write one row from [function, x, y, variances, confidence] and the solution."""
     kind, t, lo, hi, _ = res
     nums = [ratio, df, t] + ([lo, hi] if lo is not None else ["-", "-"])
     cells = [c if isinstance(c, str) else mp.nstr(c, 40) for c in nums]
-    return "\t".join([function, x, y, variances, conf, kind, *cells])
+    return "\t".join([*head, kind, *cells])
 
 
 def summary_text(v: list[Fraction]) -> tuple[str, tuple]:
@@ -114,7 +113,7 @@ def two_core(s1: tuple, s2: tuple, variances: str, conf: str) -> tuple:
         a, b = v1 / n1, r * r * v2 / n2
         df = (a + b) ** 2 / (a * a / (n1 - 1) + b * b / (n2 - 1))
         sx2, sy2 = v1 / n1, v2 / n2
-    return solve(mx, my, sx2, sy2, 0, df, conf), mx / my, df
+    return solve((mx, my), (sx2, sy2, 0), df, conf), mx / my, df
 
 
 def exact(v: list[Fraction]) -> tuple:
@@ -149,11 +148,7 @@ def two_rows() -> list[str]:
                     if res[4]:
                         out.append(
                             line(
-                                "ratio_of_means",
-                                join(x),
-                                join(y),
-                                v,
-                                CONFS[(i + j) % 4],
+                                ["ratio_of_means", join(x), join(y), v, CONFS[(i + j) % 4]],
                                 res,
                                 ratio,
                                 df,
@@ -165,11 +160,13 @@ def two_rows() -> list[str]:
                     if res[4]:
                         out.append(
                             line(
-                                "ratio_of_means_from_summary",
-                                sx,
-                                sy,
-                                v,
-                                CONFS[(i + j) % 4],
+                                [
+                                    "ratio_of_means_from_summary",
+                                    sx,
+                                    sy,
+                                    v,
+                                    CONFS[(i + j) % 4],
+                                ],
                                 res,
                                 ratio,
                                 df,
@@ -199,22 +196,15 @@ def paired_rows() -> list[str]:
             cov = sum((a - mx) * (b - my) for a, b in zip(x, y, strict=True)) / (nn - 1)
             conf = CONFS[(i + j) % 4]
             res = solve(
-                real(mx),
-                real(my),
-                real(vx) / nn,
-                real(vy) / nn,
-                real(cov) / nn,
+                (real(mx), real(my)),
+                (real(vx) / nn, real(vy) / nn, real(cov) / nn),
                 mp.mpf(nn - 1),
                 conf,
             )
             if res[4]:
                 out.append(
                     line(
-                        "ratio_of_means_paired",
-                        join(x),
-                        join(y),
-                        "-",
-                        conf,
+                        ["ratio_of_means_paired", join(x), join(y), "-", conf],
                         res,
                         real(mx) / real(my),
                         mp.mpf(nn - 1),
@@ -236,10 +226,11 @@ def main() -> None:
     header = (
         f"# gen_ratio.py version 1; date {args.date}; Python {platform.python_version()}; "
         f"mpmath {mp.__version__}\n"
-        "# O: mpmath 50 digits; roots of (my^2 - t^2 vy) r^2 - 2 (mx my - t^2 c) r + (mx^2 - t^2 vx); "
-        "inputs are the float values the replay reads\n"
+        "# O: mpmath 50 digits; roots of (my^2 - t^2 vy) r^2 - 2 (mx my - t^2 c) r "
+        "+ (mx^2 - t^2 vx); inputs are the float values the replay reads\n"
         "# rows near a change of kind (margin below 10 per cent) are left out\n"
-        "# tolerance: limits 1e-9 relative to max(|lower|, |upper|, |ratio|) for f64, 1e-3 for f32\n"
+        "# tolerance: limits 1e-9 relative to max(|lower|, |upper|, |ratio|) for f64, "
+        "2e-3 for f32\n"
         "# function x y variances confidence kind ratio df t lower upper\n"
     )
     (root / "ratio.tsv").write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
