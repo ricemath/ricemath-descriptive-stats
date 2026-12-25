@@ -1,5 +1,5 @@
-# generator: tools/oracle/gen_p_adjust.py seed 20261224; exact fractions; stdlib only
-# P: list id and the p-values (shortest float text); R: list id, method, alpha, rejected flags (1 = rejected, input order); H: hand case adjusted values (exact)
+# generator: tools/oracle/gen_p_adjust.py seed 20261224; rows P (p-values), R (rejected flags, 1 = rejected, input order), H (hand case, exact)
+kind	id	fields
 P	0	0.8563823401 0.27569901 0.74159 0.0 0.869781 0.6990806 0.968391640482 0.23222
 R	0	bonferroni	0.001	00010000
 R	0	bonferroni	0.01	00010000

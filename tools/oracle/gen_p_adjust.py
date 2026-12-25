@@ -123,10 +123,9 @@ def random_list(rng):
 def main():
     rng = random.Random(20261224)
     lines = [
-        f"# generator: {GEN} seed 20261224; exact fractions; stdlib only",
-        "# P: list id and the p-values (shortest float text); R: list id, method, alpha, "
-        "rejected flags (1 = rejected, input order); H: hand case adjusted values (exact)",
+        f"# generator: {GEN} seed 20261224; rows P (p-values), R (rejected flags, 1 = rejected, input order), H (hand case, exact)",
     ]
+    lines.append("kind\tid\tfields")
     cases = []
     for lid in range(200):
         p = random_list(rng)
@@ -151,10 +150,9 @@ def main():
     digest = hashlib.sha256(OUT.read_bytes()).hexdigest()
     size = OUT.stat().st_size
     rows = sum(1 for ln in lines if ln.startswith(("P\t", "R\t", "H\t")))
-    entry = f"{digest}  {size}  tests/fixtures/p_adjust_cases.tsv  {rows}\n"
+    entry = f"{digest}  {rows}  tests/fixtures/p_adjust_cases.tsv\n"
     kept = [ln for ln in MANIFEST.read_text(encoding="ascii").splitlines(keepends=True)
-            if not ln.endswith("tests/fixtures/p_adjust_cases.tsv  %d\n" % rows)
-            and "tests/fixtures/p_adjust_cases.tsv" not in ln]
+            if "tests/fixtures/p_adjust_cases.tsv" not in ln]
     kept.append(entry)
     MANIFEST.write_text("".join(kept), encoding="ascii")
     print("wrote", OUT, "rows", rows)
