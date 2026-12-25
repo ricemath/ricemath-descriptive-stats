@@ -7,6 +7,7 @@ with Check_Autocorr;
 with Check_Correlation;
 with Check_Ecdf;
 with Check_Fisher;
+with Check_Categorical;
 with Check_Order;
 with Check_Location;
 with Check_Quantile;
@@ -124,6 +125,7 @@ begin
    Check_Autocorr;
    Check_Correlation;
    Check_Fisher;
+   Check_Categorical;
    Check_Order;
    Check_Location;
    Check_Quantile;
