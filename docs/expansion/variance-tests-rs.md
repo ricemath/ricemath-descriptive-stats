@@ -44,3 +44,7 @@ exact fractions and mpmath at 50 digits: statistics within 1e-11 relative, p-val
   `docs/sources/` does not hold the file, and this run is offline. A later run can fetch it.
 - The page check needs the new names in the `Not in this language:` lines of the language pages;
   they are added. `go/wilcoxon_test.go` needs no change: its module list has no `variance_tests`.
+
+## Languages that have these functions now
+
+C (`rm_stats_*`), Python, C#, Java and R have all of them. The pages of the other languages (Perl, MATLAB and Octave, Fortran, COBOL, Excel) still list the names under `Not in this language:`; a later task adds them.

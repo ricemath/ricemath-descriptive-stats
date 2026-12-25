@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- t tests, one-way ANOVA, Kruskal-Wallis and variance tests in the C library, Python, C#, Java and R (15 functions, `double` and `float`).
 - P-value adjustments: `p_adjust` and `reject` for Bonferroni, Sidak, Holm, Holm-Sidak, Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli (Rust).
 
 Go, C, Perl, MATLAB and Octave, and Excel integrations are available in this checkout.

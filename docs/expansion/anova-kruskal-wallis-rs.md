@@ -52,3 +52,7 @@ Check (b), H = 13.678421052631577 from the handbook rank sums, passes in a unit 
   `go/wilcoxon_test.go` needed no change.
 - The chi-square approximation of the Kruskal-Wallis p-value is poor for groups of fewer than 5 values; no exact
   null distribution was written.
+
+## Languages that have these functions now
+
+C (`rm_stats_*`), Python, C#, Java and R have all of them. The pages of the other languages (Perl, MATLAB and Octave, Fortran, COBOL, Excel) still list the names under `Not in this language:`; a later task adds them.
