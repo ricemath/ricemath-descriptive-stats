@@ -57,7 +57,14 @@ static uint8_t *rmx_flags_d(const double *v, size_t have, size_t want)
         return r;
     }
     for (size_t i = 0; i < want; i++) {
-        r[i] = (uint8_t)((double)v[i] == 0.0 ? 0 : ((double)v[i] == 1.0 ? 1 : 2));
+        const double f = (double)v[i];
+        r[i] = 2;
+        if (f == 0.0) {
+            r[i] = 0;
+        }
+        if (f == 1.0) {
+            r[i] = 1;
+        }
     }
     return r;
 }
@@ -81,7 +88,14 @@ static uint8_t *rmx_flags_f(const float *v, size_t have, size_t want)
         return r;
     }
     for (size_t i = 0; i < want; i++) {
-        r[i] = (uint8_t)((double)v[i] == 0.0 ? 0 : ((double)v[i] == 1.0 ? 1 : 2));
+        const double f = (double)v[i];
+        r[i] = 2;
+        if (f == 0.0) {
+            r[i] = 0;
+        }
+        if (f == 1.0) {
+            r[i] = 1;
+        }
     }
     return r;
 }
