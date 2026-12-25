@@ -54,22 +54,27 @@ fn t_tests_agree_with_the_reference_file() -> Res {
             match *kind {
                 "t_test_one_sample" => {
                     let x = list(xs)?;
+                    // SAFETY: every pointer refers to a live buffer of the stated length.
                     unsafe { c::rm_stats_t_test_one_sample(x.as_ptr(), x.len(), mu0, conf, &raw mut out, &raw mut d) }
                 }
                 "t_test_paired" | "t_test_two_sample" => {
                     let (x, y) = (list(xs)?, list(ys)?);
                     if *kind == "t_test_paired" {
+                        // SAFETY: every pointer refers to a live buffer of the stated length.
                         unsafe { c::rm_stats_t_test_paired(x.as_ptr(), x.len(), y.as_ptr(), y.len(), conf, &raw mut out, &raw mut d) }
                     } else {
+                        // SAFETY: every pointer refers to a live buffer of the stated length.
                         unsafe { c::rm_stats_t_test_two_sample(x.as_ptr(), x.len(), y.as_ptr(), y.len(), v, conf, &raw mut out, &raw mut d) }
                     }
                 }
                 "t_test_one_sample_from_summary" => {
                     let (m, s, n) = summary(xs)?;
+                    // SAFETY: every pointer refers to a live buffer of the stated length.
                     unsafe { c::rm_stats_t_test_one_sample_from_summary(m, s, n, mu0, conf, &raw mut out, &raw mut d) }
                 }
                 "t_test_two_sample_from_summary" => {
                     let ((m1, s1, n1), (m2, s2, n2)) = (summary(xs)?, summary(ys)?);
+                    // SAFETY: every pointer refers to a live buffer of the stated length.
                     unsafe { c::rm_stats_t_test_two_sample_from_summary(m1, s1, n1, m2, s2, n2, v, conf, &raw mut out, &raw mut d) }
                 }
                 k => {
@@ -77,8 +82,10 @@ fn t_tests_agree_with_the_reference_file() -> Res {
                     let want: f64 = rest[0].parse()?;
                     let mut got = 0.0;
                     let code = if k == "cohen_d" {
+                        // SAFETY: every pointer refers to a live buffer of the stated length.
                         unsafe { c::rm_stats_cohen_d(x.as_ptr(), x.len(), y.as_ptr(), y.len(), &raw mut got, &raw mut d) }
                     } else {
+                        // SAFETY: every pointer refers to a live buffer of the stated length.
                         unsafe { c::rm_stats_hedges_g(x.as_ptr(), x.len(), y.as_ptr(), y.len(), &raw mut got, &raw mut d) }
                     };
                     assert_eq!(code, 0, "{line}");
@@ -87,7 +94,7 @@ fn t_tests_agree_with_the_reference_file() -> Res {
                     continue;
                 }
             }
-        };
+        ;
         assert_eq!(code, 0, "{line}");
         let w: Vec<f64> = rest.iter().map(|s| s.parse()).collect::<Result<_, _>>()?;
         let scale = w[5].abs() + (w[8] - w[7]) / 2.0;
