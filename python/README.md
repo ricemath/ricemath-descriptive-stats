@@ -96,8 +96,6 @@ The unit `U` means the unit of your data, for example seconds. A table gives the
 - Spread with less influence from extremes: [`mad`](#mad), [`mad_normal`](#mad_normal), [`sn`](#sn), [`qn`](#qn)
 - Compare groups and paired changes: [`mann_whitney`](#mann_whitney), [`wilcoxon`](#wilcoxon)
 - Tables of counts and odds: [`fisher_exact`](#fisher_exact), [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio), [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval)
-- Chi-square, G and McNemar tests for counts: [`chi_square_gof`](#chi_square_gof), [`chi_square_gof_uniform`](#chi_square_gof_uniform), [`chi_square_independence`](#chi_square_independence), [`expected_counts`](#expected_counts), [`g_test_gof`](#g_test_gof), [`g_test_independence`](#g_test_independence), [`cramers_v`](#cramers_v), [`phi_coefficient`](#phi_coefficient), [`mcnemar`](#mcnemar)
-- Corrections for many tests: [`p_adjust`](#p_adjust), [`reject`](#reject)
 - Association between paired measurements: [`pearson`](#pearson), [`spearman`](#spearman), [`kendall_tau_b`](#kendall_tau_b), [`kendall_tau_b_merge`](#kendall_tau_b_merge), [`pearson_test`](#pearson_test), [`spearman_test`](#spearman_test)
 - Autocorrelation and serial dependence: [`autocovariance_biased`](#autocovariance_biased), [`autocovariance_unbiased`](#autocovariance_unbiased), [`autocorrelation_biased`](#autocorrelation_biased), [`autocorrelation_unbiased`](#autocorrelation_unbiased), [`ljung_box`](#ljung_box)
 - Histograms and bin widths: [`bin_width_sturges`](#bin_width_sturges), [`bin_width_scott`](#bin_width_scott), [`bin_width_freedman_diaconis`](#bin_width_freedman_diaconis), [`bandwidth_scott`](#bandwidth_scott), [`bandwidth_silverman`](#bandwidth_silverman), [`histogram_counts`](#histogram_counts), [`histogram_density`](#histogram_density), [`histogram_equal_counts`](#histogram_equal_counts), [`histogram_equal_density`](#histogram_equal_density), [`histogram_weighted`](#histogram_weighted), [`histogram_weighted_density`](#histogram_weighted_density)
@@ -107,7 +105,7 @@ The unit `U` means the unit of your data, for example seconds. A table gives the
 
 The Rust library also has helper functions for its own float types. Python does not need them.
 
-Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
 
 ### Result classes
 
@@ -2270,31 +2268,15 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **Method:** Median of all pairwise slopes; the range comes from order statistics of the slopes.
 - **Twin:** `stats.theil_sen_f32` takes the same arguments.
 
-<<<<<<< HEAD
-### `kolmogorov_sf`
-
-- **In plain words:** Find the tail probability of the Kolmogorov limit law.
-
-- **Call:** `stats.kolmogorov_sf(x: float) -> float`
-=======
 ### `chi_square_gof`
 
 - **In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
 
 - **Call:** `stats.chi_square_gof(observed: Sequence[int], expected: Sequence[float], estimated_parameters: int = 0) -> CategoricalTest`
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
-  | `x` | `float` | none | The distance, scaled by the square root of the count. | 0 or more |
-
-- **Result:** `float`. Unit: none.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
-  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
-=======
   | `observed` | `Sequence[int]` | none (counts) | The count in each category. | at least 2 counts, each from 0 to 2**64 - 1 |
   | `expected` | `Sequence[float]` | none (counts) | The expected count in each category. | same length as `observed`; each above 0 and finite; the sum is close to the sum of `observed` |
   | `estimated_parameters` | `int` | none | How many parameters of the model were estimated from the data. | 0 or more; the degrees of freedom must stay at least 1 |
@@ -2302,35 +2284,17 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **Result:** `CategoricalTest`: `statistic` is the statistic (no unit), `df` the degrees of freedom, `p_value` the upper-tail p-value from 0 to 1, and `min_expected` the smallest expected count. A value under 5 means the approximation is weak.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Example:**
 
   ```python
   import pyrmathstats as stats
 
-<<<<<<< HEAD
-  print(stats.kolmogorov_sf(1.0))
-=======
   print(stats.chi_square_gof([20, 30, 50], [25.0, 25.0, 50.0]))
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
   ```
 
   The program prints:
 
   ```text
-<<<<<<< HEAD
-  0.26999967167735456
-  ```
-
-- **Method:** Sum of the alternating series, or its theta-function form for small x.
-- **Twin:** `stats.kolmogorov_sf_f32` takes the same arguments.
-
-### `kuiper_sf`
-
-- **In plain words:** Find the tail probability of the Kuiper limit law.
-
-- **Call:** `stats.kuiper_sf(x: float) -> float`
-=======
   CategoricalTest(statistic=2.0, df=2.0, p_value=0.3678794411714422, min_expected=25.0)
   ```
 
@@ -2342,53 +2306,26 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
 
 - **Call:** `stats.chi_square_gof_uniform(observed: Sequence[int]) -> CategoricalTest`
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
-  | `x` | `float` | none | The statistic, scaled by the square root of the count. | 0 or more |
-
-- **Result:** `float`. Unit: none.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
-  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
-=======
   | `observed` | `Sequence[int]` | none (counts) | The count in each category. | at least 2 counts, each from 0 to 2**64 - 1; the sum is above 0 |
 
 - **Result:** `CategoricalTest`: `statistic` is the statistic (no unit), `df` the degrees of freedom, `p_value` the upper-tail p-value from 0 to 1, and `min_expected` the smallest expected count. A value under 5 means the approximation is weak.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Example:**
 
   ```python
   import pyrmathstats as stats
 
-<<<<<<< HEAD
-  print(stats.kuiper_sf(1.0))
-=======
   print(stats.chi_square_gof_uniform([10, 20, 30]))
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
   ```
 
   The program prints:
 
   ```text
-<<<<<<< HEAD
-  0.8220766443569294
-  ```
-
-- **Method:** Series of the limit law of the range of the empirical process.
-- **Twin:** `stats.kuiper_sf_f32` takes the same arguments.
-
-### `kolmogorov_exact_sf`
-
-- **In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
-
-- **Call:** `stats.kolmogorov_exact_sf(n: int, d: float) -> float`
-=======
   CategoricalTest(statistic=10.0, df=2.0, p_value=0.006737946999085467, min_expected=20.0)
   ```
 
@@ -2400,55 +2337,27 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
 
 - **Call:** `stats.chi_square_independence(table: Sequence[Sequence[int]], *, yates: bool = False) -> CategoricalTest`
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
-  | `n` | `int` | none | The count of values. | 1 or more |
-  | `d` | `float` | none | The distance. | 0 to 1 |
-
-- **Result:** `float`. Unit: none.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
-  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
-=======
   | `table` | `Sequence[Sequence[int]]` | none (counts) | The rows of the table; every row has the same length. | at least 2 rows and 2 columns; each count from 0 to 2**64 - 1; no empty row or column |
   | `yates` | `bool` | none | Apply the Yates continuity correction. Use it for a 2 by 2 table only. | keyword only; `False` by default |
 
 - **Result:** `CategoricalTest`: `statistic` is the statistic (no unit), `df` the degrees of freedom, `p_value` the upper-tail p-value from 0 to 1, and `min_expected` the smallest expected count. A value under 5 means the approximation is weak.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Example:**
 
   ```python
   import pyrmathstats as stats
 
-<<<<<<< HEAD
-  print(stats.kolmogorov_exact_sf(5, 0.5))
-=======
   print(stats.chi_square_independence([[12, 5], [7, 16]]))
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
   ```
 
   The program prints:
 
   ```text
-<<<<<<< HEAD
-  0.1120000000000001
-  ```
-
-- **Method:** Exact count of ordered paths inside the band.
-- **Twin:** `stats.kolmogorov_exact_sf_f32` takes the same arguments.
-
-### `anderson_darling_sf`
-
-- **In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
-
-- **Call:** `stats.anderson_darling_sf(x: float, copies: int) -> float`
-=======
   CategoricalTest(statistic=6.3198918011140375, df=1.0, p_value=0.01193909137791228, min_expected=8.075)
   ```
 
@@ -2460,54 +2369,26 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
 
 - **Call:** `stats.expected_counts(table: Sequence[Sequence[int]]) -> list[list[float]]`
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
-  | `x` | `float` | none | The statistic. | 0 or more |
-  | `copies` | `int` | none | The number of independent copies of the law. | 1 to 1000 |
-
-- **Result:** `float`. Unit: none.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
-  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
-=======
   | `table` | `Sequence[Sequence[int]]` | none (counts) | The rows of the table; every row has the same length. | at least 2 rows and 2 columns; each count from 0 to 2**64 - 1 |
 
 - **Result:** A list of rows of expected counts, with the shape of the table.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Example:**
 
   ```python
   import pyrmathstats as stats
 
-<<<<<<< HEAD
-  print(stats.anderson_darling_sf(1.5, 1))
-=======
   print(stats.expected_counts([[10, 20], [30, 40]]))
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
   ```
 
   The program prints:
 
   ```text
-<<<<<<< HEAD
-  0.17647537284204984
-  ```
-
-- **Method:** Contour integral of the Laplace transform of the limit law.
-- **Twin:** `stats.anderson_darling_sf_f32` takes the same arguments.
-
-### `anderson_darling_sf_at`
-
-- **In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
-
-- **Call:** `stats.anderson_darling_sf_at(x: float, copies: int, c: float) -> float`
-=======
   [[12.0, 18.0], [28.0, 42.0]]
   ```
 
@@ -2519,21 +2400,10 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
 
 - **Call:** `stats.g_test_gof(observed: Sequence[int], expected: Sequence[float], estimated_parameters: int = 0) -> CategoricalTest`
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
-  | `x` | `float` | none | The statistic. | 0 or more |
-  | `copies` | `int` | none | The number of independent copies of the law. | 1 to 1000 |
-  | `c` | `float` | none | The contour position. | above 0 |
-
-- **Result:** `float`. Unit: none.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
-  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
-=======
   | `observed` | `Sequence[int]` | none (counts) | The count in each category. | at least 2 counts, each from 0 to 2**64 - 1 |
   | `expected` | `Sequence[float]` | none (counts) | The expected count in each category. | same length as `observed`; each above 0 and finite; the sum is close to the sum of `observed` |
   | `estimated_parameters` | `int` | none | How many parameters of the model were estimated from the data. | 0 or more; the degrees of freedom must stay at least 1 |
@@ -2541,35 +2411,17 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **Result:** `CategoricalTest`: `statistic` is the statistic (no unit), `df` the degrees of freedom, `p_value` the upper-tail p-value from 0 to 1, and `min_expected` the smallest expected count. A value under 5 means the approximation is weak.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Example:**
 
   ```python
   import pyrmathstats as stats
 
-<<<<<<< HEAD
-  print(stats.anderson_darling_sf_at(1.5, 1, 0.5))
-=======
   print(stats.g_test_gof([20, 30, 50], [25.0, 25.0, 50.0]))
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
   ```
 
   The program prints:
 
   ```text
-<<<<<<< HEAD
-  0.17647537284204948
-  ```
-
-- **Method:** As anderson_darling_sf, with the contour on the line c.
-- **Twin:** `stats.anderson_darling_sf_at_f32` takes the same arguments.
-
-### `kuiper_one_sample`
-
-- **In plain words:** Test one sample against a fixed model with the Kuiper test.
-
-- **Call:** `stats.kuiper_one_sample(cdf_values: Sequence[float]) -> TestResult`
-=======
   CategoricalTest(statistic=2.0135513550688877, df=2.0, p_value=0.36539523430296217, min_expected=25.0)
   ```
 
@@ -2581,53 +2433,26 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
 
 - **Call:** `stats.g_test_independence(table: Sequence[Sequence[int]]) -> CategoricalTest`
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
-  | `cdf_values` | `Sequence[float]` | none | Values of a fitted cumulative distribution at the data; each in 0 to 1. | 0 to 1 |
-
-- **Result:** `TestResult` with `statistic` and `p_value`. Unit: none.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
-  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
-=======
   | `table` | `Sequence[Sequence[int]]` | none (counts) | The rows of the table; every row has the same length. | at least 2 rows and 2 columns; each count from 0 to 2**64 - 1; no empty row or column |
 
 - **Result:** `CategoricalTest`: `statistic` is the statistic (no unit), `df` the degrees of freedom, `p_value` the upper-tail p-value from 0 to 1, and `min_expected` the smallest expected count. A value under 5 means the approximation is weak.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Example:**
 
   ```python
   import pyrmathstats as stats
 
-<<<<<<< HEAD
-  print(stats.kuiper_one_sample([0.1, 0.4, 0.8, 0.95]))
-=======
   print(stats.g_test_independence([[12, 5], [7, 16]]))
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
   ```
 
   The program prints:
 
   ```text
-<<<<<<< HEAD
-  TestResult(statistic=0.45000000000000007, p_value=0.9233011448977057)
-  ```
-
-- **Method:** Sum of the largest gaps above and below the empirical function; the input copy is reordered.
-- **Twin:** `stats.kuiper_one_sample_f32` takes the same arguments.
-
-### `anderson_darling_one_sample`
-
-- **In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
-
-- **Call:** `stats.anderson_darling_one_sample(cdf_values: Sequence[float]) -> TestResult`
-=======
   CategoricalTest(statistic=6.487465023454563, df=1.0, p_value=0.010863778553999429, min_expected=8.075)
   ```
 
@@ -2639,53 +2464,26 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
 
 - **Call:** `stats.cramers_v(table: Sequence[Sequence[int]]) -> float`
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
-  | `cdf_values` | `Sequence[float]` | none | Values of a fitted cumulative distribution at the data; each in 0 to 1. | 0 to 1 |
-
-- **Result:** `TestResult` with `statistic` and `p_value`. Unit: none.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
-  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
-=======
   | `table` | `Sequence[Sequence[int]]` | none (counts) | The rows of the table; every row has the same length. | at least 2 rows and 2 columns; each count from 0 to 2**64 - 1; no empty row or column |
 
 - **Result:** A `float`, with no unit.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Example:**
 
   ```python
   import pyrmathstats as stats
 
-<<<<<<< HEAD
-  print(stats.anderson_darling_one_sample([0.1, 0.4, 0.8, 0.95]))
-=======
   print(stats.cramers_v([[12, 5], [7, 16]]))
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
   ```
 
   The program prints:
 
   ```text
-<<<<<<< HEAD
-  TestResult(statistic=0.41048146129786023, p_value=0.8382728733846496)
-  ```
-
-- **Method:** Weighted squared distance between the empirical and fitted functions; the input copy is reordered.
-- **Twin:** `stats.anderson_darling_one_sample_f32` takes the same arguments.
-
-### `ks_one_sample`
-
-- **In plain words:** Find the scratch length that the exact one-sample Kolmogorov-Smirnov test needs for every statistic.
-
-- **Call:** `stats.ks_one_sample(cdf_values: Sequence[float], method: int) -> TestResult`
-=======
   0.39748873572448684
   ```
 
@@ -2697,20 +2495,10 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
 
 - **Call:** `stats.phi_coefficient(a: int, b: int, c: int, d: int) -> float`
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
-  | `cdf_values` | `Sequence[float]` | none | Values of a fitted cumulative distribution at the data; each in 0 to 1. | 0 to 1 |
-  | `method` | `int` | none | 0 exact, 1 asymptotic (`stats.Method`). | 0 or 1 |
-
-- **Result:** `TestResult` with `statistic` and `p_value`. Unit: none.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
-  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
-=======
   | `a` | `int` | none (counts) | The count in cell a of `[[a, b], [c, d]]`. | from 0 to 2**64 - 1; no empty row or column |
   | `b` | `int` | none (counts) | The count in cell b of `[[a, b], [c, d]]`. | from 0 to 2**64 - 1; no empty row or column |
   | `c` | `int` | none (counts) | The count in cell c of `[[a, b], [c, d]]`. | from 0 to 2**64 - 1; no empty row or column |
@@ -2719,35 +2507,17 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **Result:** A `float`, with no unit.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Example:**
 
   ```python
   import pyrmathstats as stats
 
-<<<<<<< HEAD
-  print(stats.ks_one_sample([0.1, 0.4, 0.8, 0.95], 1))
-=======
   print(stats.phi_coefficient(12, 5, 7, 16))
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
   ```
 
   The program prints:
 
   ```text
-<<<<<<< HEAD
-  TestResult(statistic=0.30000000000000004, p_value=0.8642827790506042)
-  ```
-
-- **Method:** Largest distance between the empirical and fitted functions; the input copy is reordered.
-- **Twin:** `stats.ks_one_sample_f32` takes the same arguments.
-
-### `ks_two_sample`
-
-- **In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
-
-- **Call:** `stats.ks_two_sample(x: Sequence[float], y: Sequence[float], method: int) -> TestResult`
-=======
   0.3974887357244869
   ```
 
@@ -2759,21 +2529,10 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
 
 - **Call:** `stats.mcnemar(b: int, c: int, *, exact: bool = False) -> TestResult`
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
-  | `x` | `Sequence[float]` | U | The first sample. | finite values; a broken rule raises `InvalidInputError` |
-  | `y` | `Sequence[float]` | U | The second sample. | finite values; a broken rule raises `InvalidInputError` |
-  | `method` | `int` | none | 0 exact, 1 asymptotic (`stats.Method`). | 0 or 1 |
-
-- **Result:** `TestResult` with `statistic` and `p_value`. Unit: none.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
-  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
-=======
   | `b` | `int` | none (counts) | Pairs that changed from yes to no. | from 0 to 2**64 - 1; `b + c` is above 0 |
   | `c` | `int` | none (counts) | Pairs that changed from no to yes. | from 0 to 2**64 - 1 |
   | `exact` | `bool` | none | Use the exact binomial test instead of the chi-square approximation. | keyword only; `False` by default |
@@ -2781,35 +2540,17 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **Result:** `TestResult`: `statistic` is the test statistic (no unit) and `p_value` is the p-value from 0 to 1.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Example:**
 
   ```python
   import pyrmathstats as stats
 
-<<<<<<< HEAD
-  print(stats.ks_two_sample([1.0, 2.0, 2.5], [3.0, 4.0, 0.5, 2.2], 1))
-=======
   print(stats.mcnemar(3, 12, exact=True))
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
   ```
 
   The program prints:
 
   ```text
-<<<<<<< HEAD
-  TestResult(statistic=0.5, p_value=0.7847698059228019)
-  ```
-
-- **Method:** Largest distance between the two empirical functions.
-- **Twin:** `stats.ks_two_sample_f32` takes the same arguments.
-
-### `kuiper_two_sample`
-
-- **In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
-
-- **Call:** `stats.kuiper_two_sample(x: Sequence[float], y: Sequence[float]) -> TestResult`
-=======
   TestResult(statistic=3.0, p_value=0.03515625)
   ```
 
@@ -2821,55 +2562,27 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
 
 - **Call:** `stats.p_adjust(p: Sequence[float], method: str = "holm") -> list[float]`
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
-  | `x` | `Sequence[float]` | U | The first sample. | finite values; a broken rule raises `InvalidInputError` |
-  | `y` | `Sequence[float]` | U | The second sample. | finite values; a broken rule raises `InvalidInputError` |
-
-- **Result:** `TestResult` with `statistic` and `p_value`. Unit: none.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
-  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
-=======
   | `p` | `Sequence[float]` | none | The p-values. | at least 1 value; each from 0 to 1 |
   | `method` | `str` | none | The correction: `"bonferroni"`, `"sidak"`, `"holm"`, `"holm-sidak"`, `"hochberg"`, `"bh"` or `"by"`. Capitals and `_` for `-` are accepted. | one of these names |
 
 - **Result:** A list of adjusted p-values, from 0 to 1, in the order of the input.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Example:**
 
   ```python
   import pyrmathstats as stats
 
-<<<<<<< HEAD
-  print(stats.kuiper_two_sample([1.0, 2.0, 2.5], [3.0, 4.0, 0.5, 2.2]))
-=======
   print(stats.p_adjust([0.01, 0.04, 0.03, 0.005], "holm"))
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
   ```
 
   The program prints:
 
   ```text
-<<<<<<< HEAD
-  TestResult(statistic=0.75, p_value=0.843487910273151)
-  ```
-
-- **Method:** Sum of the largest gaps of the two empirical functions.
-- **Twin:** `stats.kuiper_two_sample_f32` takes the same arguments.
-
-### `anderson_darling_k_sample`
-
-- **In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
-
-- **Call:** `stats.anderson_darling_k_sample(data: Sequence[float], sizes: Sequence[int]) -> AdKSample`
-=======
   [0.03, 0.06, 0.06, 0.02]
   ```
 
@@ -2881,20 +2594,10 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
 
 - **Call:** `stats.reject(p: Sequence[float], alpha: float, method: str = "holm") -> list[bool]`
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
-  | `data` | `Sequence[float]` | U | All samples, one after the other. | finite values; a broken rule raises `InvalidInputError` |
-  | `sizes` | `Sequence[int]` | none | The length of each sample, in order; they add up to the length of `data`. | each 1 or more; at least two |
-
-- **Result:** `AdKSample` with `statistic`, `mean`, `variance` and `p_value`. Unit: none.
-- **Errors:**
-  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
-  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
-=======
   | `p` | `Sequence[float]` | none | The p-values. | at least 1 value; each from 0 to 1 |
   | `alpha` | `float` | none | The level. | above 0 and below 1 |
   | `method` | `str` | none | The correction, as for `p_adjust`. | one of the names of `p_adjust` |
@@ -2902,23 +2605,378 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - **Result:** A list of flags in the order of the input; `True` means the test is rejected.
 - **Errors:**
   - `InvalidInputError` (also `ValueError`): An input is outside its limits. Correct it: Use the limits in the table.
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 - **Example:**
 
   ```python
   import pyrmathstats as stats
 
-<<<<<<< HEAD
-  print(stats.anderson_darling_k_sample([1.0, 2.0, 3.5, 4.0, 5.0, 0.2, 6.0], [3, 4]))
-=======
   print(stats.reject([0.01, 0.04, 0.03, 0.005], 0.05, "holm"))
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
   ```
 
   The program prints:
 
   ```text
-<<<<<<< HEAD
+  [True, False, False, True]
+  ```
+
+- **Method:** A test is rejected when its adjusted p-value is at most alpha; the step rule gives the same set.
+- **Twin:** `stats.reject_f32` takes the same arguments.
+
+### `kolmogorov_sf`
+
+- **In plain words:** Find the tail probability of the Kolmogorov limit law.
+
+- **Call:** `stats.kolmogorov_sf(x: float) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `float` | none | The distance, scaled by the square root of the count. | 0 or more |
+
+- **Result:** `float`. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.kolmogorov_sf(1.0))
+  ```
+
+  The program prints:
+
+  ```text
+  0.26999967167735456
+  ```
+
+- **Method:** Sum of the alternating series, or its theta-function form for small x.
+- **Twin:** `stats.kolmogorov_sf_f32` takes the same arguments.
+
+### `kuiper_sf`
+
+- **In plain words:** Find the tail probability of the Kuiper limit law.
+
+- **Call:** `stats.kuiper_sf(x: float) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `float` | none | The statistic, scaled by the square root of the count. | 0 or more |
+
+- **Result:** `float`. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.kuiper_sf(1.0))
+  ```
+
+  The program prints:
+
+  ```text
+  0.8220766443569294
+  ```
+
+- **Method:** Series of the limit law of the range of the empirical process.
+- **Twin:** `stats.kuiper_sf_f32` takes the same arguments.
+
+### `kolmogorov_exact_sf`
+
+- **In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
+
+- **Call:** `stats.kolmogorov_exact_sf(n: int, d: float) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | `int` | none | The count of values. | 1 or more |
+  | `d` | `float` | none | The distance. | 0 to 1 |
+
+- **Result:** `float`. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.kolmogorov_exact_sf(5, 0.5))
+  ```
+
+  The program prints:
+
+  ```text
+  0.1120000000000001
+  ```
+
+- **Method:** Exact count of ordered paths inside the band.
+- **Twin:** `stats.kolmogorov_exact_sf_f32` takes the same arguments.
+
+### `anderson_darling_sf`
+
+- **In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
+
+- **Call:** `stats.anderson_darling_sf(x: float, copies: int) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `float` | none | The statistic. | 0 or more |
+  | `copies` | `int` | none | The number of independent copies of the law. | 1 to 1000 |
+
+- **Result:** `float`. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.anderson_darling_sf(1.5, 1))
+  ```
+
+  The program prints:
+
+  ```text
+  0.17647537284204984
+  ```
+
+- **Method:** Contour integral of the Laplace transform of the limit law.
+- **Twin:** `stats.anderson_darling_sf_f32` takes the same arguments.
+
+### `anderson_darling_sf_at`
+
+- **In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
+
+- **Call:** `stats.anderson_darling_sf_at(x: float, copies: int, c: float) -> float`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `float` | none | The statistic. | 0 or more |
+  | `copies` | `int` | none | The number of independent copies of the law. | 1 to 1000 |
+  | `c` | `float` | none | The contour position. | above 0 |
+
+- **Result:** `float`. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.anderson_darling_sf_at(1.5, 1, 0.5))
+  ```
+
+  The program prints:
+
+  ```text
+  0.17647537284204948
+  ```
+
+- **Method:** As anderson_darling_sf, with the contour on the line c.
+- **Twin:** `stats.anderson_darling_sf_at_f32` takes the same arguments.
+
+### `kuiper_one_sample`
+
+- **In plain words:** Test one sample against a fixed model with the Kuiper test.
+
+- **Call:** `stats.kuiper_one_sample(cdf_values: Sequence[float]) -> TestResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cdf_values` | `Sequence[float]` | none | Values of a fitted cumulative distribution at the data; each in 0 to 1. | 0 to 1 |
+
+- **Result:** `TestResult` with `statistic` and `p_value`. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.kuiper_one_sample([0.1, 0.4, 0.8, 0.95]))
+  ```
+
+  The program prints:
+
+  ```text
+  TestResult(statistic=0.45000000000000007, p_value=0.9233011448977057)
+  ```
+
+- **Method:** Sum of the largest gaps above and below the empirical function; the input copy is reordered.
+- **Twin:** `stats.kuiper_one_sample_f32` takes the same arguments.
+
+### `anderson_darling_one_sample`
+
+- **In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
+
+- **Call:** `stats.anderson_darling_one_sample(cdf_values: Sequence[float]) -> TestResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cdf_values` | `Sequence[float]` | none | Values of a fitted cumulative distribution at the data; each in 0 to 1. | 0 to 1 |
+
+- **Result:** `TestResult` with `statistic` and `p_value`. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.anderson_darling_one_sample([0.1, 0.4, 0.8, 0.95]))
+  ```
+
+  The program prints:
+
+  ```text
+  TestResult(statistic=0.41048146129786023, p_value=0.8382728733846496)
+  ```
+
+- **Method:** Weighted squared distance between the empirical and fitted functions; the input copy is reordered.
+- **Twin:** `stats.anderson_darling_one_sample_f32` takes the same arguments.
+
+### `ks_one_sample`
+
+- **In plain words:** Find the scratch length that the exact one-sample Kolmogorov-Smirnov test needs for every statistic.
+
+- **Call:** `stats.ks_one_sample(cdf_values: Sequence[float], method: int) -> TestResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `cdf_values` | `Sequence[float]` | none | Values of a fitted cumulative distribution at the data; each in 0 to 1. | 0 to 1 |
+  | `method` | `int` | none | 0 exact, 1 asymptotic (`stats.Method`). | 0 or 1 |
+
+- **Result:** `TestResult` with `statistic` and `p_value`. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.ks_one_sample([0.1, 0.4, 0.8, 0.95], 1))
+  ```
+
+  The program prints:
+
+  ```text
+  TestResult(statistic=0.30000000000000004, p_value=0.8642827790506042)
+  ```
+
+- **Method:** Largest distance between the empirical and fitted functions; the input copy is reordered.
+- **Twin:** `stats.ks_one_sample_f32` takes the same arguments.
+
+### `ks_two_sample`
+
+- **In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
+
+- **Call:** `stats.ks_two_sample(x: Sequence[float], y: Sequence[float], method: int) -> TestResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Sequence[float]` | U | The first sample. | finite values; a broken rule raises `InvalidInputError` |
+  | `y` | `Sequence[float]` | U | The second sample. | finite values; a broken rule raises `InvalidInputError` |
+  | `method` | `int` | none | 0 exact, 1 asymptotic (`stats.Method`). | 0 or 1 |
+
+- **Result:** `TestResult` with `statistic` and `p_value`. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.ks_two_sample([1.0, 2.0, 2.5], [3.0, 4.0, 0.5, 2.2], 1))
+  ```
+
+  The program prints:
+
+  ```text
+  TestResult(statistic=0.5, p_value=0.7847698059228019)
+  ```
+
+- **Method:** Largest distance between the two empirical functions.
+- **Twin:** `stats.ks_two_sample_f32` takes the same arguments.
+
+### `kuiper_two_sample`
+
+- **In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
+
+- **Call:** `stats.kuiper_two_sample(x: Sequence[float], y: Sequence[float]) -> TestResult`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `x` | `Sequence[float]` | U | The first sample. | finite values; a broken rule raises `InvalidInputError` |
+  | `y` | `Sequence[float]` | U | The second sample. | finite values; a broken rule raises `InvalidInputError` |
+
+- **Result:** `TestResult` with `statistic` and `p_value`. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.kuiper_two_sample([1.0, 2.0, 2.5], [3.0, 4.0, 0.5, 2.2]))
+  ```
+
+  The program prints:
+
+  ```text
+  TestResult(statistic=0.75, p_value=0.843487910273151)
+  ```
+
+- **Method:** Sum of the largest gaps of the two empirical functions.
+- **Twin:** `stats.kuiper_two_sample_f32` takes the same arguments.
+
+### `anderson_darling_k_sample`
+
+- **In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
+
+- **Call:** `stats.anderson_darling_k_sample(data: Sequence[float], sizes: Sequence[int]) -> AdKSample`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `data` | `Sequence[float]` | U | All samples, one after the other. | finite values; a broken rule raises `InvalidInputError` |
+  | `sizes` | `Sequence[int]` | none | The length of each sample, in order; they add up to the length of `data`. | each 1 or more; at least two |
+
+- **Result:** `AdKSample` with `statistic`, `mean`, `variance` and `p_value`. Unit: none.
+- **Errors:**
+  - `InvalidInputError` (also `ValueError`): An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs. Correct it: Pass valid inputs; the error names the field.
+  - `NoValueError` (also `ArithmeticError`): The result is not defined, for example the data have no spread. Correct it: Use data with more variation.
+- **Example:**
+
+  ```python
+  import pyrmathstats as stats
+
+  print(stats.anderson_darling_k_sample([1.0, 2.0, 3.5, 4.0, 5.0, 0.2, 6.0], [3, 4]))
+  ```
+
+  The program prints:
+
+  ```text
   AdKSample(statistic=1.2944444444444445, mean=1.0, variance=0.34750771604938296, p_value=0.20782627499676554)
   ```
 
@@ -3193,13 +3251,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 - **Method:** Sum of pair scores that are decided by the data; the variance counts the ties and the limits.
 - **Twin:** `stats.generalized_kendall_f32` takes the same arguments.
-=======
-  [True, False, False, True]
-  ```
-
-- **Method:** A test is rejected when its adjusted p-value is at most alpha; the step rule gives the same set.
-- **Twin:** `stats.reject_f32` takes the same arguments.
->>>>>>> c0011f6d0a49c923bbbeebad88b95620b328d687
 
 ## Errors
 

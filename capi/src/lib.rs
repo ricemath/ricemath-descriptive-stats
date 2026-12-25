@@ -209,7 +209,7 @@ macro_rules! abi {
     ($t:ty, kmmean) => { *mut RmStatsKaplanMeierMean<$t> }; ($t:ty, lr) => { *mut RmStatsLogrank<$t> };
     ($t:ty, ck) => { *mut RmStatsCensoredKendall<$t> };
     ($t:ty, table) => { *const u64 }; ($t:ty, pair) => { *mut RmStatsInterval<$t> };
-    ($t:ty, count) => { u64 }; ($t:ty, flags) => { *mut u8 }; ($t:ty, cat) => { *mut RmStatsCategorical<$t> };
+    ($t:ty, count) => { u64 }; ($t:ty, flagsout) => { *mut u8 }; ($t:ty, cat) => { *mut RmStatsCategorical<$t> };
     (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
 }
 #[rustfmt::skip]
@@ -556,7 +556,7 @@ export!("Cramer's V of a row-major table, unitless.", rm_stats_cramers_v, rm_sta
 export!("Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless.", rm_stats_phi_coefficient, rm_stats_phi_coefficient_f32, (a: count, b: count, c: count, d: count, out: out), phi);
 export!("Paired-count test of the discordant counts b and c; exact is 0 or 1.", rm_stats_mcnemar, rm_stats_mcnemar_f32, (b: count, c: count, exact: option, out: output), mcnemar);
 export!("Adjusted p-values; method is a code 0 to 6: bonferroni, sidak, holm, holm-sidak, hochberg, bh, by.", rm_stats_p_adjust, rm_stats_p_adjust_f32, (p: input, p_len: len, method: option, out: scratch, out_len: len, work: index, work_len: len), p_adjust_x);
-export!("Rejection flags (0 or 1 bytes) at level alpha; count is the number rejected.", rm_stats_reject, rm_stats_reject_f32, (p: input, p_len: len, alpha: scalar, method: option, flags: flags, flags_len: len, work: index, work_len: len, count: index), reject_x);
+export!("Rejection flags (0 or 1 bytes) at level alpha; count is the number rejected.", rm_stats_reject, rm_stats_reject_f32, (p: input, p_len: len, alpha: scalar, method: option, flags: flagsout, flags_len: len, work: index, work_len: len, count: index), reject_x);
 use ricemath_descriptive_stats::{Bias, Method, correlation as co, moments as mo};
 via!(pearson_r, pair, co::pearson, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
 via!(kendall, pair, co::kendall_tau_b, (x: *const T, xn: usize, y: *const T, yn: usize, out: *mut T));
