@@ -105,6 +105,7 @@ internal static class Program
             ["error_kind_name"] = "ErrorKindName",
             ["fit_work_len"] = "FitWorkLen",
             ["theil_sen_work_len"] = "TheilSenWorkLen",
+            ["ks_one_sample_work_len"] = "KsOneSampleWorkLen",
         };
         var methods = typeof(Stats).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToHashSet();
         foreach (string name in declared)
