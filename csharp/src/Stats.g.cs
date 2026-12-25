@@ -1459,4 +1459,352 @@ public static partial class Stats
     /// <exception cref="StatsException">The library rejects the call.</exception>
     public static float LjungBox(float[] data, nuint maxLag) => LjungBox((ReadOnlySpan<float>)data, maxLag);
 
+    /// <summary>One-sample t test of a mean against mu0; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestOneSample(ReadOnlySpan<double> x, double mu0, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestOneSample(Nn(x), (nuint)x.Length, mu0, confidence, out TTestResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>One-sample t test of a mean against mu0; confidence is a fraction. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestOneSample(double[] x, double mu0, double confidence) => TTestOneSample((ReadOnlySpan<double>)x, mu0, confidence);
+
+    /// <summary>One-sample t test of a mean against mu0; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestOneSample(ReadOnlySpan<float> x, float mu0, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestOneSample(Nn(x), (nuint)x.Length, mu0, confidence, out TTestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>One-sample t test of a mean against mu0; confidence is a fraction. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestOneSample(float[] x, float mu0, float confidence) => TTestOneSample((ReadOnlySpan<float>)x, mu0, confidence);
+
+    /// <summary>Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestTwoSample(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int variances, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestTwoSample(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, variances, confidence, out TTestResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestTwoSample(double[] x, double[] y, int variances, double confidence) => TTestTwoSample((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, variances, confidence);
+
+    /// <summary>Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestTwoSample(ReadOnlySpan<float> x, ReadOnlySpan<float> y, int variances, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestTwoSample(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, variances, confidence, out TTestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestTwoSample(float[] x, float[] y, int variances, float confidence) => TTestTwoSample((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, variances, confidence);
+
+    /// <summary>Paired t test of x minus y; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestPaired(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestPaired(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, confidence, out TTestResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Paired t test of x minus y; confidence is a fraction. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestPaired(double[] x, double[] y, double confidence) => TTestPaired((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y, confidence);
+
+    /// <summary>Paired t test of x minus y; confidence is a fraction.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestPaired(ReadOnlySpan<float> x, ReadOnlySpan<float> y, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestPaired(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, confidence, out TTestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Paired t test of x minus y; confidence is a fraction. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestPaired(float[] x, float[] y, float confidence) => TTestPaired((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y, confidence);
+
+    /// <summary>One-sample t test from the mean, standard deviation and count.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestOneSampleFromSummary(double mean, double sd, nuint n, double mu0, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestOneSampleFromSummary(mean, sd, n, mu0, confidence, out TTestResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>One-sample t test from the mean, standard deviation and count.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestOneSampleFromSummary(float mean, float sd, nuint n, float mu0, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestOneSampleFromSummary(mean, sd, n, mu0, confidence, out TTestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Two-sample t test from the means, standard deviations and counts.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResult TTestTwoSampleFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestTwoSampleFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, out TTestResult result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Two-sample t test from the means, standard deviations and counts.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static TTestResultF32 TTestTwoSampleFromSummary(float mean1, float sd1, nuint n1, float mean2, float sd2, nuint n2, int variances, float confidence)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.TTestTwoSampleFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, out TTestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+
+    /// <summary>Cohen d effect size of two samples, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double CohenD(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.CohenD(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Cohen d effect size of two samples, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double CohenD(double[] x, double[] y) => CohenD((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y);
+
+    /// <summary>Cohen d effect size of two samples, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float CohenD(ReadOnlySpan<float> x, ReadOnlySpan<float> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.CohenD(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Cohen d effect size of two samples, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float CohenD(float[] x, float[] y) => CohenD((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y);
+
+    /// <summary>Hedges g effect size of two samples, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double HedgesG(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HedgesG(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out double result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Hedges g effect size of two samples, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static double HedgesG(double[] x, double[] y) => HedgesG((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y);
+
+    /// <summary>Hedges g effect size of two samples, unitless.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float HedgesG(ReadOnlySpan<float> x, ReadOnlySpan<float> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.HedgesG(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out float result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Hedges g effect size of two samples, unitless. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static float HedgesG(float[] x, float[] y) => HedgesG((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y);
+
+    /// <summary>One-way analysis of variance; values are the groups end to end, sizes their lengths.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AnovaResult AnovaOneWay(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AnovaOneWay(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, out AnovaResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>One-way analysis of variance; values are the groups end to end, sizes their lengths. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AnovaResult AnovaOneWay(double[] values, nuint[] sizes, nuint groupCount) => AnovaOneWay((ReadOnlySpan<double>)values, (ReadOnlySpan<nuint>)sizes, groupCount);
+
+    /// <summary>One-way analysis of variance; values are the groups end to end, sizes their lengths.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AnovaResultF32 AnovaOneWay(ReadOnlySpan<float> values, ReadOnlySpan<nuint> sizes, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AnovaOneWay(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, out AnovaResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>One-way analysis of variance; values are the groups end to end, sizes their lengths. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AnovaResultF32 AnovaOneWay(float[] values, nuint[] sizes, nuint groupCount) => AnovaOneWay((ReadOnlySpan<float>)values, (ReadOnlySpan<nuint>)sizes, groupCount);
+
+    /// <summary>One-way analysis of variance from counts, means and standard deviations.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AnovaResult AnovaOneWayFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<double> mean, ReadOnlySpan<double> sd, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AnovaOneWayFromSummary(Nn(n), Nn(mean), Nn(sd), groupCount, out AnovaResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>One-way analysis of variance from counts, means and standard deviations. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AnovaResult AnovaOneWayFromSummary(nuint[] n, double[] mean, double[] sd, nuint groupCount) => AnovaOneWayFromSummary((ReadOnlySpan<nuint>)n, (ReadOnlySpan<double>)mean, (ReadOnlySpan<double>)sd, groupCount);
+
+    /// <summary>One-way analysis of variance from counts, means and standard deviations.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AnovaResultF32 AnovaOneWayFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<float> mean, ReadOnlySpan<float> sd, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.AnovaOneWayFromSummary(Nn(n), Nn(mean), Nn(sd), groupCount, out AnovaResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>One-way analysis of variance from counts, means and standard deviations. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static AnovaResultF32 AnovaOneWayFromSummary(nuint[] n, float[] mean, float[] sd, nuint groupCount) => AnovaOneWayFromSummary((ReadOnlySpan<nuint>)n, (ReadOnlySpan<float>)mean, (ReadOnlySpan<float>)sd, groupCount);
+
+    /// <summary>Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KruskalWallisResult KruskalWallis(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<double> scratch, Span<nuint> order)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KruskalWallis(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, NnW(scratch), (nuint)scratch.Length, NnW(order), (nuint)order.Length, out KruskalWallisResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KruskalWallisResult KruskalWallis(double[] values, nuint[] sizes, nuint groupCount, double[] scratch, nuint[] order) => KruskalWallis((ReadOnlySpan<double>)values, (ReadOnlySpan<nuint>)sizes, groupCount, (Span<double>)scratch, (Span<nuint>)order);
+
+    /// <summary>Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KruskalWallisResultF32 KruskalWallis(ReadOnlySpan<float> values, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<float> scratch, Span<nuint> order)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.KruskalWallis(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, NnW(scratch), (nuint)scratch.Length, NnW(order), (nuint)order.Length, out KruskalWallisResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static KruskalWallisResultF32 KruskalWallis(float[] values, nuint[] sizes, nuint groupCount, float[] scratch, nuint[] order) => KruskalWallis((ReadOnlySpan<float>)values, (ReadOnlySpan<nuint>)sizes, groupCount, (Span<float>)scratch, (Span<nuint>)order);
+
+    /// <summary>F test of two variances.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FTestResult FTestVariances(ReadOnlySpan<double> x, ReadOnlySpan<double> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.FTestVariances(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out FTestResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>F test of two variances. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FTestResult FTestVariances(double[] x, double[] y) => FTestVariances((ReadOnlySpan<double>)x, (ReadOnlySpan<double>)y);
+
+    /// <summary>F test of two variances.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FTestResultF32 FTestVariances(ReadOnlySpan<float> x, ReadOnlySpan<float> y)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.FTestVariances(Nn(x), (nuint)x.Length, Nn(y), (nuint)y.Length, out FTestResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>F test of two variances. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static FTestResultF32 FTestVariances(float[] x, float[] y) => FTestVariances((ReadOnlySpan<float>)x, (ReadOnlySpan<float>)y);
+
+    /// <summary>Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LeveneResult Levene(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount, int centre, double trim, Span<double> work)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.Levene(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, centre, trim, NnW(work), (nuint)work.Length, out LeveneResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LeveneResult Levene(double[] values, nuint[] sizes, nuint groupCount, int centre, double trim, double[] work) => Levene((ReadOnlySpan<double>)values, (ReadOnlySpan<nuint>)sizes, groupCount, centre, trim, (Span<double>)work);
+
+    /// <summary>Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LeveneResultF32 Levene(ReadOnlySpan<float> values, ReadOnlySpan<nuint> sizes, nuint groupCount, int centre, float trim, Span<float> work)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.Levene(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, centre, trim, NnW(work), (nuint)work.Length, out LeveneResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LeveneResultF32 Levene(float[] values, nuint[] sizes, nuint groupCount, int centre, float trim, float[] work) => Levene((ReadOnlySpan<float>)values, (ReadOnlySpan<nuint>)sizes, groupCount, centre, trim, (Span<float>)work);
+
+    /// <summary>Brown-Forsythe test (Levene about the median); work holds N values.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LeveneResult BrownForsythe(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<double> work)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BrownForsythe(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, NnW(work), (nuint)work.Length, out LeveneResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Brown-Forsythe test (Levene about the median); work holds N values. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LeveneResult BrownForsythe(double[] values, nuint[] sizes, nuint groupCount, double[] work) => BrownForsythe((ReadOnlySpan<double>)values, (ReadOnlySpan<nuint>)sizes, groupCount, (Span<double>)work);
+
+    /// <summary>Brown-Forsythe test (Levene about the median); work holds N values.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LeveneResultF32 BrownForsythe(ReadOnlySpan<float> values, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<float> work)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BrownForsythe(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, NnW(work), (nuint)work.Length, out LeveneResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Brown-Forsythe test (Levene about the median); work holds N values. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static LeveneResultF32 BrownForsythe(float[] values, nuint[] sizes, nuint groupCount, float[] work) => BrownForsythe((ReadOnlySpan<float>)values, (ReadOnlySpan<nuint>)sizes, groupCount, (Span<float>)work);
+
+    /// <summary>Bartlett test of equal variances.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BartlettResult Bartlett(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.Bartlett(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, out BartlettResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Bartlett test of equal variances. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BartlettResult Bartlett(double[] values, nuint[] sizes, nuint groupCount) => Bartlett((ReadOnlySpan<double>)values, (ReadOnlySpan<nuint>)sizes, groupCount);
+
+    /// <summary>Bartlett test of equal variances.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BartlettResultF32 Bartlett(ReadOnlySpan<float> values, ReadOnlySpan<nuint> sizes, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.Bartlett(Nn(values), (nuint)values.Length, Nn(sizes), groupCount, out BartlettResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Bartlett test of equal variances. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BartlettResultF32 Bartlett(float[] values, nuint[] sizes, nuint groupCount) => Bartlett((ReadOnlySpan<float>)values, (ReadOnlySpan<nuint>)sizes, groupCount);
+
+    /// <summary>Bartlett test from counts and variances.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BartlettResult BartlettFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<double> variance, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BartlettFromSummary(Nn(n), Nn(variance), groupCount, out BartlettResult result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Bartlett test from counts and variances. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BartlettResult BartlettFromSummary(nuint[] n, double[] variance, nuint groupCount) => BartlettFromSummary((ReadOnlySpan<nuint>)n, (ReadOnlySpan<double>)variance, groupCount);
+
+    /// <summary>Bartlett test from counts and variances.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BartlettResultF32 BartlettFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<float> variance, nuint groupCount)
+    {
+        var detail = default(ErrorDetail);
+        Check(Native.BartlettFromSummary(Nn(n), Nn(variance), groupCount, out BartlettResultF32 result, ref detail), ref detail);
+        return result;
+    }
+    /// <summary>Bartlett test from counts and variances. This form takes arrays.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
+    public static BartlettResultF32 BartlettFromSummary(nuint[] n, float[] variance, nuint groupCount) => BartlettFromSummary((ReadOnlySpan<nuint>)n, (ReadOnlySpan<float>)variance, groupCount);
+
 }

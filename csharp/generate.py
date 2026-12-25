@@ -14,9 +14,14 @@ SCALARS = {"int32_t": "int", "float": "float", "double": "double", "size_t": "nu
 STRUCTS = {"RmStatsTestResult": "TestResult", "RmStatsTestResultF32": "TestResultF32",
            "RmStatsInterval": "Interval", "RmStatsIntervalF32": "IntervalF32",
            **{f"RmStats{n}{s}": n + s for n in ("LineFit", "OriginFit", "Band", "FitSummary", "TheilSen")
+              for s in ("", "F32")},
+           **{f"RmStats{n}{s}": n + s for n in ("TTestResult", "AnovaResult", "KruskalWallisResult",
+                                                "FTestResult", "LeveneResult", "BartlettResult")
               for s in ("", "F32")}}
 # Functions that the replay of tests/data/*.tsv checks (csharp/tests/DataReplay.cs), not values.tsv.
-DATA_REPLAY = ("linear_", "poly_fit", "multi_fit", "theil_sen", "histogram_", "bin_width_",
+DATA_REPLAY = ("t_test_", "cohen_d", "hedges_g", "anova_", "kruskal_", "f_test_", "levene",
+               "brown_forsythe", "bartlett",
+               "linear_", "poly_fit", "multi_fit", "theil_sen", "histogram_", "bin_width_",
                "bandwidth_", "kde_", "autocovariance_", "autocorrelation_", "ljung_box")
 EXC_DOC = '    /// <exception cref="StatsException">The library rejects the call.</exception>'
 READ_OUT = "                return f => output[int.Parse(f, CultureInfo.InvariantCulture)];"

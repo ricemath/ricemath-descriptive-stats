@@ -1,6 +1,6 @@
 # C# and .NET descriptive statistics
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps programs describe a set of numbers and compare two sets.
 It finds typical values, spread, ranks, correlations and test probabilities.
@@ -854,6 +854,66 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 `double LjungBox(ReadOnlySpan<double> data, nuint maxLag)` Ljung-Box statistic for lags 1 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+### TTestOneSample
+
+`TTestResult TTestOneSample(ReadOnlySpan<double> x, double mu0, double confidence)` One-sample t test of a mean against mu0; confidence is a fraction. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### TTestTwoSample
+
+`TTestResult TTestTwoSample(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int variances, double confidence)` Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### TTestPaired
+
+`TTestResult TTestPaired(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double confidence)` Paired t test of x minus y; confidence is a fraction. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### TTestOneSampleFromSummary
+
+`TTestResult TTestOneSampleFromSummary(double mean, double sd, nuint n, double mu0, double confidence)` One-sample t test from the mean, standard deviation and count. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### TTestTwoSampleFromSummary
+
+`TTestResult TTestTwoSampleFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence)` Two-sample t test from the means, standard deviations and counts. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### CohenD
+
+`double CohenD(ReadOnlySpan<double> x, ReadOnlySpan<double> y)` Cohen d effect size of two samples, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### HedgesG
+
+`double HedgesG(ReadOnlySpan<double> x, ReadOnlySpan<double> y)` Hedges g effect size of two samples, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### AnovaOneWay
+
+`AnovaResult AnovaOneWay(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount)` One-way analysis of variance; values are the groups end to end, sizes their lengths. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### AnovaOneWayFromSummary
+
+`AnovaResult AnovaOneWayFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<double> mean, ReadOnlySpan<double> sd, nuint groupCount)` One-way analysis of variance from counts, means and standard deviations. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KruskalWallis
+
+`KruskalWallisResult KruskalWallis(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<double> scratch, Span<nuint> order)` Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### FTestVariances
+
+`FTestResult FTestVariances(ReadOnlySpan<double> x, ReadOnlySpan<double> y)` F test of two variances. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### Levene
+
+`LeveneResult Levene(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount, int centre, double trim, Span<double> work)` Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### BrownForsythe
+
+`LeveneResult BrownForsythe(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<double> work)` Brown-Forsythe test (Levene about the median); work holds N values. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### Bartlett
+
+`BartlettResult Bartlett(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount)` Bartlett test of equal variances. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### BartlettFromSummary
+
+`BartlettResult BartlettFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<double> variance, nuint groupCount)` Bartlett test from counts and variances. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
 ## C function coverage
 
 Each function of the C header and its C# method. Every function has a method.
@@ -982,6 +1042,36 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_autocorrelation_unbiased_f32` | `AutocorrelationUnbiased` |
 | `rm_stats_ljung_box` | `LjungBox` |
 | `rm_stats_ljung_box_f32` | `LjungBox` |
+| `rm_stats_t_test_one_sample` | `TTestOneSample` |
+| `rm_stats_t_test_one_sample_f32` | `TTestOneSample` |
+| `rm_stats_t_test_two_sample` | `TTestTwoSample` |
+| `rm_stats_t_test_two_sample_f32` | `TTestTwoSample` |
+| `rm_stats_t_test_paired` | `TTestPaired` |
+| `rm_stats_t_test_paired_f32` | `TTestPaired` |
+| `rm_stats_t_test_one_sample_from_summary` | `TTestOneSampleFromSummary` |
+| `rm_stats_t_test_one_sample_from_summary_f32` | `TTestOneSampleFromSummary` |
+| `rm_stats_t_test_two_sample_from_summary` | `TTestTwoSampleFromSummary` |
+| `rm_stats_t_test_two_sample_from_summary_f32` | `TTestTwoSampleFromSummary` |
+| `rm_stats_cohen_d` | `CohenD` |
+| `rm_stats_cohen_d_f32` | `CohenD` |
+| `rm_stats_hedges_g` | `HedgesG` |
+| `rm_stats_hedges_g_f32` | `HedgesG` |
+| `rm_stats_anova_one_way` | `AnovaOneWay` |
+| `rm_stats_anova_one_way_f32` | `AnovaOneWay` |
+| `rm_stats_anova_one_way_from_summary` | `AnovaOneWayFromSummary` |
+| `rm_stats_anova_one_way_from_summary_f32` | `AnovaOneWayFromSummary` |
+| `rm_stats_kruskal_wallis` | `KruskalWallis` |
+| `rm_stats_kruskal_wallis_f32` | `KruskalWallis` |
+| `rm_stats_f_test_variances` | `FTestVariances` |
+| `rm_stats_f_test_variances_f32` | `FTestVariances` |
+| `rm_stats_levene` | `Levene` |
+| `rm_stats_levene_f32` | `Levene` |
+| `rm_stats_brown_forsythe` | `BrownForsythe` |
+| `rm_stats_brown_forsythe_f32` | `BrownForsythe` |
+| `rm_stats_bartlett` | `Bartlett` |
+| `rm_stats_bartlett_f32` | `Bartlett` |
+| `rm_stats_bartlett_from_summary` | `BartlettFromSummary` |
+| `rm_stats_bartlett_from_summary_f32` | `BartlettFromSummary` |
 | `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |
 | `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |
 | `rm_stats_version` | `Stats.Version()` |
