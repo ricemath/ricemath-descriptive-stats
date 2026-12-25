@@ -1,0 +1,385 @@
+*> Replays tests/data/streaming.tsv through the running-statistics states of the C library and
+*> checks rejected input. Argument 1: the data folder (default tests/data).
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STREAMING.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT TSV ASSIGN TO DYNAMIC WS-PATH
+               ORGANIZATION IS LINE SEQUENTIAL FILE STATUS IS WS-FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD TSV.
+       01 TSV-LINE                     PIC X(60000).
+       WORKING-STORAGE SECTION.
+       COPY RMSTATS-CODES.
+       COPY RMSTATS-DETAIL.
+       COPY RMSTATS-STREAMING.
+       01 RM-MOMENTS-B.
+          05 RM-MOMENTS-B-WORD         BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 RM-MOMENTS-C.
+          05 RM-MOMENTS-C-WORD         BINARY-DOUBLE UNSIGNED OCCURS 8.
+       01 WS-PATH                      PIC X(512).
+       01 WS-DIR                       PIC X(480) VALUE "tests/data".
+       01 WS-FS                        PIC XX.
+       01 WS-EOF                       PIC 9 VALUE 0.
+       01 FLD.
+          05 F                         PIC X(60000) OCCURS 10.
+       01 LIST-IN                      PIC X(60000).
+       01 TOK                          PIC X(65).
+       01 LV-TBL.
+          05 LV                        COMP-2 OCCURS 4000.
+       01 LN                           BINARY-LONG.
+       01 A-TBL.
+          05 A-V                       COMP-2 OCCURS 4000.
+       01 A-LEN                        BINARY-DOUBLE UNSIGNED.
+       01 B-TBL.
+          05 B-V                       COMP-2 OCCURS 4000.
+       01 B-LEN                        BINARY-DOUBLE UNSIGNED.
+       01 HALF                         BINARY-DOUBLE UNSIGNED.
+       01 REST                         BINARY-DOUBLE UNSIGNED.
+       01 RES                          COMP-2.
+       01 WANT                         COMP-2.
+       01 N-WANT                       COMP-2.
+       01 M2-WANT                      COMP-2.
+       01 TOL                          COMP-2.
+       01 FLOOR-V                      COMP-2.
+       01 GOT                          COMP-2.
+       01 DIFF                         COMP-2.
+       01 TOL-LIM                        COMP-2.
+       01 COUNT-OUT                    BINARY-DOUBLE UNSIGNED.
+       01 COUNT-NUM                    COMP-2.
+       01 WHAT                         PIC X(40).
+       01 ALPHA                        COMP-2.
+       01 PARSE-IN                     PIC X(65).
+       01 PARSE-OUT                    COMP-2.
+       01 PARSE-RC                     BINARY-LONG.
+       01 PARSE-FMT                    PIC X(4) VALUE "%lf" & X"00".
+       01 PTR                          BINARY-LONG.
+       01 I                            BINARY-LONG.
+       01 PASS                         BINARY-LONG.
+       01 NAN-BITS                     BINARY-DOUBLE UNSIGNED
+                                        VALUE 9221120237041090560.
+       01 NAN-VALUE REDEFINES NAN-BITS COMP-2.
+       01 RC                           BINARY-LONG.
+       01 KIND                         BINARY-LONG.
+       01 FAILURES                     BINARY-LONG VALUE 0.
+       01 REPLAYED                     BINARY-LONG VALUE 0.
+       01 SHOW-COUNT                   PIC Z(8)9.
+       01 SHOW-FAIL                    PIC Z(8)9.
+
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           ACCEPT WS-PATH FROM ARGUMENT-VALUE
+           IF WS-PATH NOT = SPACES
+               MOVE WS-PATH TO WS-DIR
+           END-IF
+           MOVE SPACES TO WS-PATH
+           STRING FUNCTION TRIM(WS-DIR) "/streaming.tsv" DELIMITED BY SIZE
+               INTO WS-PATH
+           PERFORM REPLAY-FILE
+           PERFORM REJECTED-INPUT
+           MOVE REPLAYED TO SHOW-COUNT
+           MOVE FAILURES TO SHOW-FAIL
+           DISPLAY "streaming: replayed " FUNCTION TRIM(SHOW-COUNT)
+               " rows, " FUNCTION TRIM(SHOW-FAIL) " failures"
+           IF REPLAYED < 60
+               DISPLAY "FAIL: too few reference rows were replayed"
+               ADD 1 TO FAILURES
+           END-IF
+           IF FAILURES > 0
+               MOVE 1 TO RETURN-CODE
+           END-IF
+           STOP RUN.
+
+       PARSE-NUM.
+           MOVE LOW-VALUES TO PARSE-IN(65:1)
+           INSPECT PARSE-IN REPLACING FIRST SPACE BY X"00"
+           CALL "sscanf" USING BY REFERENCE PARSE-IN PARSE-FMT
+               BY REFERENCE PARSE-OUT RETURNING PARSE-RC.
+
+       FIELD-NUM.
+           MOVE F(I)(1:64) TO PARSE-IN
+           PERFORM PARSE-NUM.
+
+       PARSE-LIST.
+           MOVE 0 TO LN
+           MOVE 1 TO PTR
+           PERFORM UNTIL PTR > 60000 OR LIST-IN(PTR:) = SPACES
+               MOVE SPACES TO TOK
+               UNSTRING LIST-IN DELIMITED BY "," INTO TOK WITH POINTER PTR
+               MOVE TOK TO PARSE-IN
+               PERFORM PARSE-NUM
+               ADD 1 TO LN
+               MOVE PARSE-OUT TO LV(LN)
+           END-PERFORM.
+
+       LIST-A.
+           MOVE F(3) TO LIST-IN
+           PERFORM PARSE-LIST
+           MOVE LN TO A-LEN
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > LN
+               MOVE LV(I) TO A-V(I)
+           END-PERFORM.
+
+       LIST-B.
+           MOVE F(4) TO LIST-IN
+           PERFORM PARSE-LIST
+           MOVE LN TO B-LEN
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > LN
+               MOVE LV(I) TO B-V(I)
+           END-PERFORM.
+
+*> Relative closeness: |GOT - WANT| <= TOL * max(|WANT|, FLOOR-V).
+       CHECK-CLOSE.
+           COMPUTE DIFF = FUNCTION ABS(GOT - WANT)
+           COMPUTE TOL-LIM = TOL * FUNCTION MAX(FUNCTION ABS(WANT) FLOOR-V)
+           IF DIFF > TOL-LIM
+               ADD 1 TO FAILURES
+               DISPLAY "FAIL: " FUNCTION TRIM(WHAT)
+           END-IF.
+
+       REPLAY-FILE.
+           OPEN INPUT TSV
+           IF WS-FS NOT = "00"
+               DISPLAY "cannot open " FUNCTION TRIM(WS-PATH)
+               MOVE 2 TO RETURN-CODE
+               STOP RUN
+           END-IF
+           MOVE 0 TO WS-EOF
+           PERFORM UNTIL WS-EOF = 1
+               READ TSV AT END MOVE 1 TO WS-EOF END-READ
+               IF WS-EOF = 0 AND TSV-LINE(1:1) NOT = "#"
+                   MOVE SPACES TO FLD
+                   UNSTRING TSV-LINE DELIMITED BY X"09"
+                       INTO F(1) F(2) F(3) F(4) F(5) F(6) F(7) F(8)
+                            F(9) F(10)
+                   EVALUATE FUNCTION TRIM(F(1))
+                   WHEN "moments" PERFORM ROW-MOMENTS
+                   WHEN "weighted" PERFORM ROW-WEIGHTED
+                   WHEN "cov" PERFORM ROW-COVARIANCE
+                   WHEN "ewm" PERFORM ROW-EXPONENTIAL
+                   END-EVALUATE
+                   ADD 1 TO REPLAYED
+               END-IF
+           END-PERFORM
+           CLOSE TSV.
+
+       ROW-MOMENTS.
+           PERFORM LIST-A
+           MOVE 4 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO N-WANT
+           MOVE 6 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO M2-WANT
+           CALL STATIC "rm_stats_running_moments_init" USING
+               BY REFERENCE RM-MOMENTS RM-ERROR-DETAIL RETURNING RC
+           CALL STATIC "rm_stats_running_moments_init" USING
+               BY REFERENCE RM-MOMENTS-B RM-ERROR-DETAIL RETURNING RC
+           CALL STATIC "rm_stats_running_moments_init" USING
+               BY REFERENCE RM-MOMENTS-C RM-ERROR-DETAIL RETURNING RC
+*> One at a time into RM-MOMENTS; halves into RM-MOMENTS-B and RM-MOMENTS-C, then merge.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > A-LEN
+               CALL STATIC "rm_stats_running_moments_push" USING
+                   BY REFERENCE RM-MOMENTS BY VALUE A-V(I)
+                   BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           END-PERFORM
+           COMPUTE HALF = A-LEN / 2
+           COMPUTE REST = A-LEN - HALF
+           CALL STATIC "rm_stats_running_moments_push_array" USING
+               BY REFERENCE RM-MOMENTS-B BY REFERENCE A-TBL
+               BY VALUE HALF BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > REST
+               COMPUTE PTR = HALF + I
+               MOVE A-V(PTR) TO B-V(I)
+           END-PERFORM
+           CALL STATIC "rm_stats_running_moments_push_array" USING
+               BY REFERENCE RM-MOMENTS-C BY REFERENCE B-TBL
+               BY VALUE REST BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           CALL STATIC "rm_stats_running_moments_merge" USING
+               BY REFERENCE RM-MOMENTS-B BY REFERENCE RM-MOMENTS-C
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE 1.0E-12 TO TOL
+           PERFORM CHECK-MOMENTS-ONE
+           MOVE 1.0E-13 TO TOL
+           PERFORM CHECK-MOMENTS-MERGED.
+
+       CHECK-MOMENTS-ONE.
+           CALL STATIC "rm_stats_running_moments_count" USING
+               BY REFERENCE RM-MOMENTS COUNT-OUT
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE COUNT-OUT TO COUNT-NUM
+           MOVE COUNT-NUM TO GOT
+           MOVE N-WANT TO WANT
+           MOVE 0 TO FLOOR-V
+           MOVE "moments count" TO WHAT
+           PERFORM CHECK-CLOSE
+           MOVE 5 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
+           CALL STATIC "rm_stats_running_moments_mean" USING
+               BY REFERENCE RM-MOMENTS RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE RES TO GOT
+           MOVE "moments mean" TO WHAT
+           PERFORM CHECK-CLOSE
+           CALL STATIC "rm_stats_running_moments_variance_population"
+               USING BY REFERENCE RM-MOMENTS RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE RES TO GOT
+           COMPUTE WANT = M2-WANT / N-WANT
+           MOVE "moments variance_population" TO WHAT
+           PERFORM CHECK-CLOSE
+           IF N-WANT >= 2
+               CALL STATIC "rm_stats_running_moments_variance" USING
+                   BY REFERENCE RM-MOMENTS RES
+                   BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+               MOVE RES TO GOT
+               COMPUTE WANT = M2-WANT / (N-WANT - 1)
+               MOVE "moments variance" TO WHAT
+               PERFORM CHECK-CLOSE
+           END-IF
+           MOVE 9 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
+           CALL STATIC "rm_stats_running_moments_min" USING
+               BY REFERENCE RM-MOMENTS RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE RES TO GOT
+           MOVE 0 TO TOL
+           MOVE "moments min" TO WHAT
+           PERFORM CHECK-CLOSE
+           MOVE 10 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
+           CALL STATIC "rm_stats_running_moments_max" USING
+               BY REFERENCE RM-MOMENTS RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE RES TO GOT
+           MOVE "moments max" TO WHAT
+           PERFORM CHECK-CLOSE
+           MOVE 1.0E-12 TO TOL.
+
+       CHECK-MOMENTS-MERGED.
+           MOVE 5 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
+           CALL STATIC "rm_stats_running_moments_mean" USING
+               BY REFERENCE RM-MOMENTS-B RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE RES TO GOT
+           MOVE 0 TO FLOOR-V
+           MOVE "merged mean" TO WHAT
+           PERFORM CHECK-CLOSE
+           CALL STATIC "rm_stats_running_moments_variance_population"
+               USING BY REFERENCE RM-MOMENTS-B RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE RES TO GOT
+           COMPUTE WANT = M2-WANT / N-WANT
+           MOVE "merged variance_population" TO WHAT
+           PERFORM CHECK-CLOSE.
+
+       ROW-WEIGHTED.
+           PERFORM LIST-A
+           PERFORM LIST-B
+           CALL STATIC "rm_stats_running_weighted_init" USING
+               BY REFERENCE RM-WEIGHTED RM-ERROR-DETAIL RETURNING RC
+           CALL STATIC "rm_stats_running_weighted_push_array" USING
+               BY REFERENCE RM-WEIGHTED BY REFERENCE A-TBL
+               BY VALUE A-LEN BY REFERENCE B-TBL
+               BY VALUE B-LEN BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE 0 TO FLOOR-V
+           MOVE 1.0E-13 TO TOL
+           MOVE 5 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO N-WANT
+           CALL STATIC "rm_stats_running_weighted_sum_of_weights" USING
+               BY REFERENCE RM-WEIGHTED RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE RES TO GOT
+           MOVE N-WANT TO WANT
+           MOVE "weighted sum" TO WHAT
+           PERFORM CHECK-CLOSE
+           MOVE 6 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
+           CALL STATIC "rm_stats_running_weighted_mean" USING
+               BY REFERENCE RM-WEIGHTED RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE RES TO GOT
+           MOVE "weighted mean" TO WHAT
+           PERFORM CHECK-CLOSE
+           MOVE 7 TO I PERFORM FIELD-NUM
+           COMPUTE WANT = PARSE-OUT / N-WANT
+           CALL STATIC "rm_stats_running_weighted_variance" USING
+               BY REFERENCE RM-WEIGHTED RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE RES TO GOT
+           MOVE 1.0E-12 TO TOL
+           MOVE "weighted variance" TO WHAT
+           PERFORM CHECK-CLOSE.
+
+       ROW-COVARIANCE.
+           PERFORM LIST-A
+           PERFORM LIST-B
+           CALL STATIC "rm_stats_running_covariance_init" USING
+               BY REFERENCE RM-COVARIANCE RM-ERROR-DETAIL RETURNING RC
+           CALL STATIC "rm_stats_running_covariance_push_array" USING
+               BY REFERENCE RM-COVARIANCE BY REFERENCE A-TBL
+               BY VALUE A-LEN BY REFERENCE B-TBL
+               BY VALUE B-LEN BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE 1 TO FLOOR-V
+           MOVE 1.0E-12 TO TOL
+           MOVE 7 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO M2-WANT
+           MOVE 9 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO N-WANT
+           COMPUTE WANT = N-WANT / M2-WANT
+           CALL STATIC "rm_stats_running_covariance_slope" USING
+               BY REFERENCE RM-COVARIANCE RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE RES TO GOT
+           MOVE "covariance slope" TO WHAT
+           PERFORM CHECK-CLOSE
+           COMPUTE WANT = N-WANT / (A-LEN - 1)
+           CALL STATIC "rm_stats_running_covariance_covariance" USING
+               BY REFERENCE RM-COVARIANCE RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE RES TO GOT
+           MOVE "covariance" TO WHAT
+           PERFORM CHECK-CLOSE.
+
+       ROW-EXPONENTIAL.
+           MOVE 3 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO ALPHA
+           MOVE F(4) TO F(3)
+           PERFORM LIST-A
+           CALL STATIC "rm_stats_exponential_moments_init" USING
+               BY REFERENCE RM-EXPONENTIAL BY VALUE ALPHA
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           CALL STATIC "rm_stats_exponential_moments_push_array" USING
+               BY REFERENCE RM-EXPONENTIAL BY REFERENCE A-TBL
+               BY VALUE A-LEN BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE 5 TO I PERFORM FIELD-NUM MOVE PARSE-OUT TO WANT
+           CALL STATIC "rm_stats_exponential_moments_mean" USING
+               BY REFERENCE RM-EXPONENTIAL RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           MOVE RES TO GOT
+           MOVE 1 TO FLOOR-V
+           MOVE 1.0E-13 TO TOL
+           MOVE "exponential mean" TO WHAT
+           PERFORM CHECK-CLOSE.
+
+       REJECTED-INPUT.
+           CALL STATIC "rm_stats_running_moments_init" USING
+               BY REFERENCE RM-MOMENTS RM-ERROR-DETAIL RETURNING RC
+*> A NaN value is invalid input and the state stays usable.
+           CALL STATIC "rm_stats_running_moments_push" USING
+               BY REFERENCE RM-MOMENTS BY VALUE NAN-VALUE
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           COMPUTE KIND = FUNCTION MOD(RC, 256)
+           IF KIND NOT = RM-STATS-INVALID-INPUT
+               ADD 1 TO FAILURES
+               DISPLAY "FAIL: NaN push is rejected"
+           END-IF
+*> The mean of an empty state is an error.
+           CALL STATIC "rm_stats_running_moments_mean" USING
+               BY REFERENCE RM-MOMENTS RES
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           IF RC = RM-STATS-OK
+               ADD 1 TO FAILURES
+               DISPLAY "FAIL: empty mean is an error"
+           END-IF
+*> A smoothing factor of zero is invalid input.
+           MOVE 0 TO ALPHA
+           CALL STATIC "rm_stats_exponential_moments_init" USING
+               BY REFERENCE RM-EXPONENTIAL BY VALUE ALPHA
+               BY REFERENCE RM-ERROR-DETAIL RETURNING RC
+           COMPUTE KIND = FUNCTION MOD(RC, 256)
+           IF KIND NOT = RM-STATS-INVALID-INPUT
+               ADD 1 TO FAILURES
+               DISPLAY "FAIL: alpha zero is rejected"
+           END-IF
+           ADD 1 TO REPLAYED.

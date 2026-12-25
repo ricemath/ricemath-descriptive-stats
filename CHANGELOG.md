@@ -11,9 +11,10 @@ For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
 Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
 
-- Added to C, C#, Java, Python and R: the Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests, and the statistics for data with upper limits (product-limit estimate, log-rank and Gehan tests, generalized Kendall test).
+- Added to C, C#, Java, Python, Perl and R: the Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests, and the statistics for data with upper limits (product-limit estimate, log-rank and Gehan tests, generalized Kendall test).
 - Added to WebAssembly, JavaScript and the Excel add-in: the 18 functions of `ecdf_tests` and `censored` (Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests; Kaplan-Meier, log-rank and generalized Kendall for data with limits). Ada not yet.
 - Added to Go: `KaplanMeier`, `KaplanMeierAt`, `KaplanMeierQuantile`, `KaplanMeierMean`, `KaplanMeierInterval`, `LogrankTest` and `GeneralizedKendall` for data with upper or lower limits, and the 12 Kolmogorov-Smirnov, Kuiper and Anderson-Darling functions (`KSTwoSample`, `AndersonDarlingKSample` and others). Ada, WebAssembly and Excel do not have these functions yet.
+- Added to the C library and to C#, Java, Python, Perl, MATLAB and Octave, R, Fortran and COBOL: the running statistics of `streaming` (state struct owned by the caller; `init`, `push`, `push_array`, `merge`, getters). Not in Excel: a cell holds no state.
 - Added to Rust: module `streaming` with `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments` (running mean, variance, skewness, kurtosis, covariance; merge of parts).
 - Python: a source package that builds with no prebuilt C library, and wheels for free-threaded Python 3.14t, both built by `wheels.yml` as `extra-` artifacts (not on PyPI).
 - Added `t_tests`: t tests for one sample, two samples (pooled or Welch) and pairs, from data or summary numbers, with confidence intervals, Cohen's d and Hedges' g (Rust only so far).

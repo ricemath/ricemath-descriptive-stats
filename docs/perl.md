@@ -1377,7 +1377,7 @@ printf "%.6g\n", $result;
 
 **Method:** Sort paired values and count reversed pairs with merge sorting.
 
-Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, t_test_one_sample, t_test_two_sample, t_test_paired, t_test_one_sample_from_summary, t_test_two_sample_from_summary, cohen_d, hedges_g, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, t_test_one_sample, t_test_two_sample, t_test_paired, t_test_one_sample_from_summary, t_test_two_sample_from_summary, cohen_d, hedges_g, anova_one_way, anova_one_way_from_summary, kruskal_wallis
 
 ### `chi_square_gof`
 
@@ -2421,6 +2421,241 @@ printf "%.6g %.6g\n", @{$t}{qw(statistic p_value)};
 0.6 0.285714
 -0.66903 0.503476
 ```
+
+### `kaplan_meier`
+
+**In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
+
+**Call:** `use Math::RiceMath::Stats qw(kaplan_meier);` then `kaplan_meier( $values, $detected, $censoring )`. For single precision, call `kaplan_meier_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | array ref of numbers | U | The values and the limits. | finite values; a broken rule raises InvalidInput |
+| `detected` | array ref of 0 and 1 | none | One flag per value of `values`: 1 measured, 0 limit. | each 0 or 1 |
+| `censoring` | number | none | 0 for lower limits, 1 for upper limits (`stats.Censoring`). | 0 or 1 |
+
+**Result:** a hash ref with `values`, `cdf` and `variance` (array refs, one entry per step), `below_first` and `below_first_variance`. Unit: `values` in U, the rest none.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(kaplan_meier);
+my $r = kaplan_meier([1.0, 2.0, 2.0, 3.0, 4.0], [1, 1, 0, 1, 0], 0);
+print join( q{ }, map { ref $r->{$_} ? q{[} . join( q{,}, @{ $r->{$_} } ) . q{]} : $r->{$_} } sort keys %{$r} ), "\n";
+```
+
+```text
+0 0 [0.2,0.4,0.7] [1,2,3] [0.032,0.048,0.057]
+```
+
+**Method:** Product of the survival fractions at each measured value; Greenwood variance.
+
+### `kaplan_meier_at`
+
+**In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
+
+**Call:** `use Math::RiceMath::Stats qw(kaplan_meier_at);` then `kaplan_meier_at( $t, $values, $cdf, $below_first )`. For single precision, call `kaplan_meier_at_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `t` | number | U | The point. | finite |
+| `steps_values` | number | U | The step values, increasing. | finite values; a broken rule raises InvalidInput |
+| `steps_cdf` | number | U | The estimate after each step. | finite values; a broken rule raises InvalidInput |
+| `below_first` | number | none | The estimate below the first step. | 0 to 1 |
+
+**Result:** a number. Unit: none.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(kaplan_meier_at);
+my $r = kaplan_meier_at(1.5, [1.0, 2.0], [0.2, 0.5], 0.0);
+print "$r\n";
+```
+
+```text
+0.2
+```
+
+**Method:** Estimate of P(X < t) read from the steps.
+
+### `kaplan_meier_quantile`
+
+**In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
+
+**Call:** `use Math::RiceMath::Stats qw(kaplan_meier_quantile);` then `kaplan_meier_quantile( $p, $values, $cdf, $below_first )`. For single precision, call `kaplan_meier_quantile_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | number | none | The probability. | 0 to 1 |
+| `steps_values` | number | U | The step values, increasing. | finite values; a broken rule raises InvalidInput |
+| `steps_cdf` | number | U | The estimate after each step. | finite values; a broken rule raises InvalidInput |
+| `below_first` | number | none | The estimate below the first step. | 0 to 1 |
+
+**Result:** a number. Unit: U.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(kaplan_meier_quantile);
+my $r = kaplan_meier_quantile(0.3, [1.0, 2.0], [0.2, 0.5], 0.0);
+print "$r\n";
+```
+
+```text
+2
+```
+
+**Method:** Smallest step value whose estimate reaches p.
+
+### `kaplan_meier_mean`
+
+**In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
+
+**Call:** `use Math::RiceMath::Stats qw(kaplan_meier_mean);` then `kaplan_meier_mean( $values, $detected, $censoring )`. For single precision, call `kaplan_meier_mean_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | array ref of numbers | U | The values and the limits. | finite values; a broken rule raises InvalidInput |
+| `detected` | array ref of 0 and 1 | none | One flag per value of `values`: 1 measured, 0 limit. | each 0 or 1 |
+| `censoring` | number | none | 0 for lower limits, 1 for upper limits (`stats.Censoring`). | 0 or 1 |
+
+**Result:** a hash ref with `mean` (U), `variance` (U squared) and `restricted` (1 or 0).
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(kaplan_meier_mean);
+my $r = kaplan_meier_mean([1.0, 2.0, 2.0, 3.0, 4.0], [1, 1, 0, 1, 0], 0);
+print join( q{ }, map { ref $r->{$_} ? q{[} . join( q{,}, @{ $r->{$_} } ) . q{]} : $r->{$_} } sort keys %{$r} ), "\n";
+```
+
+```text
+2.7 1 0.257
+```
+
+**Method:** Area under the estimate; `restricted` is true when the largest value is a limit.
+
+### `kaplan_meier_interval`
+
+**In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
+
+**Call:** `use Math::RiceMath::Stats qw(kaplan_meier_interval);` then `kaplan_meier_interval( $cdf, $variance, $censoring, $level )`. For single precision, call `kaplan_meier_interval_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `cdf` | array ref of numbers | none | The estimate. | 0 to 1 |
+| `variance` | number | none | Its Greenwood variance. | 0 or more |
+| `censoring` | number | none | 0 for lower limits, 1 for upper limits (`stats.Censoring`). | 0 or 1 |
+| `level` | number | none | The confidence level. | above 0 and below 1 |
+
+**Result:** a hash ref with `lower` and `upper`. Unit: none.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(kaplan_meier_interval);
+my $r = kaplan_meier_interval(0.4, 0.02, 0, 0.5);
+print join( q{ }, map { ref $r->{$_} ? q{[} . join( q{,}, @{ $r->{$_} } ) . q{]} : $r->{$_} } sort keys %{$r} ), "\n";
+```
+
+```text
+0.31216546762102 0.502083140341445
+```
+
+**Method:** Normal interval on a transformed scale, kept inside 0 to 1.
+
+### `logrank_test`
+
+**In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
+
+**Call:** `use Math::RiceMath::Stats qw(logrank_test);` then `logrank_test( $x, $x_detected, $y, $y_detected, $censoring, $weight, $alternative )`. For single precision, call `logrank_test_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | U | The first sample. | finite values; a broken rule raises InvalidInput |
+| `x_detected` | array ref of 0 and 1 | none | One flag per value of `x`: 1 measured, 0 limit. | each 0 or 1 |
+| `y` | array ref of numbers | U | The second sample. | finite values; a broken rule raises InvalidInput |
+| `y_detected` | array ref of 0 and 1 | none | One flag per value of `y`: 1 measured, 0 limit. | each 0 or 1 |
+| `censoring` | number | none | 0 for lower limits, 1 for upper limits (`stats.Censoring`). | 0 or 1 |
+| `weight` | number | none | 0 log-rank, 1 Gehan (`stats.CensoredWeight`). | 0 or 1 |
+| `alternative` | number | none | 0 two-sided, 1 less, 2 greater (`stats.Alternative`). | 0 to 2 |
+
+**Result:** a hash ref with `score`, `variance`, `statistic` and `p_value`. Unit: none.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(logrank_test);
+my $r = logrank_test([2.0, 3.0, 3.0, 5.0, 7.0], [1, 1, 0, 1, 0], [4.0, 6.0, 6.0, 8.0, 9.0, 10.0], [1, 1, 0, 1, 1, 0], 0, 0, 0);
+print join( q{ }, map { ref $r->{$_} ? q{[} . join( q{,}, @{ $r->{$_} } ) . q{]} : $r->{$_} } sort keys %{$r} ), "\n";
+```
+
+```text
+0.152724288952835 1.44307359307359 -1.42997467067187 1.01840440583947
+```
+
+**Method:** Weighted sum of observed minus expected events of the first sample, scaled by its variance.
+
+### `generalized_kendall`
+
+**In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
+
+**Call:** `use Math::RiceMath::Stats qw(generalized_kendall);` then `generalized_kendall( $x, $x_detected, $x_censoring, $y, $y_detected, $y_censoring, $alternative )`. For single precision, call `generalized_kendall_f32` with the same arguments.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | array ref of numbers | U | The first variable. | finite values; a broken rule raises InvalidInput |
+| `x_detected` | array ref of 0 and 1 | none | One flag per value of `x`: 1 measured, 0 limit. | each 0 or 1 |
+| `x_censoring` | number | none | 0 for lower limits, 1 for upper limits (`stats.Censoring`). | 0 or 1 |
+| `y` | array ref of numbers | U | The second variable. | finite values; a broken rule raises InvalidInput |
+| `y_detected` | array ref of 0 and 1 | none | One flag per value of `y`: 1 measured, 0 limit. | each 0 or 1 |
+| `y_censoring` | number | none | 0 for lower limits, 1 for upper limits (`stats.Censoring`). | 0 or 1 |
+| `alternative` | number | none | 0 two-sided, 1 less, 2 greater (`stats.Alternative`). | 0 to 2 |
+
+**Result:** a hash ref with `tau`, `score`, `variance`, `statistic` and `p_value`. Unit: none.
+
+**Errors:** An input is NaN or infinite, too short, of unequal length, or outside the limits in Inputs: Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object. The result is not defined, for example the data have no spread: Perl throws a `Math::RiceMath::Stats::Error::NoValue` object.
+
+**Example:**
+
+```perl
+use Math::RiceMath::Stats qw(generalized_kendall);
+my $r = generalized_kendall([1.0, 2.0, 2.0, 3.0, 4.0, 5.0], [1, 1, 0, 1, 0, 1], 0, [2.0, 1.0, 3.0, 3.0, 5.0, 4.0], [1, 1, 0, 1, 1, 0], 0, 0);
+print join( q{ }, map { ref $r->{$_} ? q{[} . join( q{,}, @{ $r->{$_} } ) . q{]} : $r->{$_} } sort keys %{$r} ), "\n";
+```
+
+```text
+0.040611807710742 16 2.04747154754132 0.762770071396474 61.0666666666667
+```
+
+**Method:** Sum of pair scores that are decided by the data; the variance counts the ties and the limits.
 
 ## Errors
 

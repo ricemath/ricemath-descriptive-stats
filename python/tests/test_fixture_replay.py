@@ -318,7 +318,8 @@ def test_stub_names_equal_all() -> None:
     tree = ast.parse((ROOT / "python/pyrmathstats/__init__.pyi").read_text())
     names = [node.name for node in tree.body if isinstance(node, ast.FunctionDef)]
     assert len(names) == len(set(names)), "a stub name appears twice"
-    assert set(names) == set(stats.__all__)
+    classes = {n for n in stats.__all__ if n[:1].isupper()}
+    assert set(names) == set(stats.__all__) - classes
     assert len(stats.__all__) == len(set(stats.__all__))
 
 

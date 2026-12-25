@@ -22,7 +22,7 @@ def prototypes() -> Iterator[tuple[str, list[tuple[str, str]], str]]:
     """Read declarations, including argument types and parameter names."""
     for match in re.finditer(r"int32_t rm_stats_(\w+)\(([^;]+)\); /\* (.*?) \*/", HEADER):
         name, args, doc = match.groups()
-        if name == "error_kind":
+        if name == "error_kind" or name.startswith(("running_", "exponential_moments")):
             continue
         params = []
         for arg in args.split(", "):
@@ -30,8 +30,10 @@ def prototypes() -> Iterator[tuple[str, list[tuple[str, str]], str]]:
             if m is None:
                 message = f"Unsupported C argument: {arg}"
                 raise ValueError(message)
-            alias = "contour" if name.startswith("anderson_darling") else "cc"
-            params.append((m[1].strip(), alias if m[2] == "c" else m[2]))
+            params.append((m[1].strip(), m[2]))
+        # A lone "c" is the contour option; beside "b" it is a count cell (2 x 2 table), renamed cc.
+        has_b = any(n == "b" for _, n in params)
+        params = [(t, ("cc" if has_b else "contour") if n == "c" else n) for t, n in params]
         yield name, params, doc
 
 
