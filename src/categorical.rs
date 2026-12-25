@@ -1,8 +1,8 @@
-//! Chi-square and G tests for counts, association measures and the McNemar test.
+//! Chi-square and G tests for counts, association measures and the `McNemar` test.
 //!
 //! Tables are row-major slices of `u64` counts. No function allocates: the caller gives the
 //! work memory. Every function is generic over [`Float`], so `f32` calls stay in `f32`.
-//! The Pearson statistic, the Yates correction, G, Cramer's V, phi and McNemar are
+//! The Pearson statistic, the Yates correction, G, Cramer's V, phi and `McNemar` are
 //! definitions in common use; no source text was read for them. The degrees of freedom rule
 //! of the goodness-of-fit test follows the NIST/SEMATECH e-Handbook, section 1.3.5.15
 //! (read: via this task text, locator as named there).
@@ -34,7 +34,7 @@ fn ratio_ok(a: f64, b: f64) -> bool {
 
 /// Upper tail of the chi-square distribution with `df` degrees of freedom.
 fn chi_square_sf<T: Float>(x: T, df: T) -> T {
-    if !(x > T::ZERO) {
+    if x.is_nan() || x <= T::ZERO {
         return T::ONE;
     }
     if !x.is_finite() {
@@ -143,37 +143,37 @@ fn check_table<T: Float>(table: &[u64], rows: usize, cols: usize) -> Result<u64,
     if n == 0 {
         return Err(invalid("table", "total is 0"));
     }
-    for i in 0..rows {
-        if table[i * cols..(i + 1) * cols].iter().all(|&v| v == 0) {
-            return Err(invalid("table", "a row sum is 0"));
-        }
+    if table.chunks(cols).any(|row| row.iter().all(|&v| v == 0)) {
+        return Err(invalid("table", "a row sum is 0"));
     }
-    for j in 0..cols {
-        if (0..rows).all(|i| table[i * cols + j] == 0) {
-            return Err(invalid("table", "a column sum is 0"));
-        }
+    if (0..cols).any(|j| table.iter().skip(j).step_by(cols).all(|&v| v == 0)) {
+        return Err(invalid("table", "a column sum is 0"));
     }
     Ok(n)
 }
 
-fn row_sum(table: &[u64], cols: usize, i: usize) -> u128 {
-    table[i * cols..(i + 1) * cols]
+fn col_sum(table: &[u64], cols: usize, j: usize) -> u128 {
+    table
         .iter()
+        .skip(j)
+        .step_by(cols)
         .map(|&v| u128::from(v))
         .sum()
 }
 
-fn col_sum(table: &[u64], rows: usize, cols: usize, j: usize) -> u128 {
-    (0..rows).map(|i| u128::from(table[i * cols + j])).sum()
-}
-
 fn to_t<T: Float>(v: u128) -> T {
-    #[expect(clippy::cast_precision_loss, reason = "one rounding of an exact integer")]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "one rounding of an exact integer"
+    )]
     T::from_f64(v as f64)
 }
 
 fn signed_to_t<T: Float>(v: i128) -> T {
-    #[expect(clippy::cast_precision_loss, reason = "one rounding of an exact integer")]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "one rounding of an exact integer"
+    )]
     T::from_f64(v as f64)
 }
 
@@ -187,15 +187,15 @@ struct Cells<'a> {
 
 impl Cells<'_> {
     fn each<T: Float>(&self, mut f: impl FnMut(T, T, T, T, T)) {
-        for i in 0..self.rows {
-            let r = row_sum(self.table, self.cols, i);
-            for j in 0..self.cols {
-                let c = col_sum(self.table, self.rows, self.cols, j);
-                let o = u128::from(self.table[i * self.cols + j]);
+        let nt = to_t::<T>(self.n);
+        for (row, _) in self.table.chunks(self.cols).zip(0..self.rows) {
+            let r: u128 = row.iter().map(|&v| u128::from(v)).sum();
+            for (j, &cell) in row.iter().enumerate() {
+                let c = col_sum(self.table, self.cols, j);
+                let o = u128::from(cell);
                 let rc = r * c;
                 let d = i128::try_from(o * self.n).unwrap_or(i128::MAX)
                     - i128::try_from(rc).unwrap_or(i128::MAX);
-                let nt = to_t::<T>(self.n);
                 let rct = to_t::<T>(rc);
                 f(to_t(o), rct / nt, signed_to_t(d), rct, nt);
             }
@@ -250,7 +250,12 @@ pub fn chi_square_independence<T: Float>(
     if yates && (rows != 2 || cols != 2) {
         return Err(invalid("yates", "needs a 2 x 2 table"));
     }
-    let cells = Cells { table, rows, cols, n: u128::from(n) };
+    let cells = Cells {
+        table,
+        rows,
+        cols,
+        n: u128::from(n),
+    };
     let mut sum = Sum::new();
     cells.each::<T>(|_, e, d, rct, nt| {
         let mut q = (d / nt).abs();
@@ -294,28 +299,43 @@ pub fn expected_counts<T: Float>(
     if out.len() < table.len() {
         return Err(invalid("out", "must hold rows * cols values"));
     }
-    let cells = Cells { table, rows, cols, n: u128::from(n) };
-    let mut k = 0;
+    let cells = Cells {
+        table,
+        rows,
+        cols,
+        n: u128::from(n),
+    };
+    let mut slots = out.iter_mut();
     cells.each::<T>(|_, e, _, _, _| {
-        out[k] = e;
-        k += 1;
+        if let Some(slot) = slots.next() {
+            *slot = e;
+        }
     });
     Ok(())
 }
 
 fn check_gof<T: Float>(observed: &[u64], expected: &[T], params: usize) -> Result<(T, T), Error> {
     if observed.is_empty() || observed.len() != expected.len() {
-        return Err(invalid("expected", "must have the length of observed, above 0"));
+        return Err(invalid(
+            "expected",
+            "must have the length of observed, above 0",
+        ));
     }
     let k = observed.len();
     if params >= k || k - 1 - params < 1 {
-        return Err(invalid("estimated_parameters", "leaves fewer than 1 degree of freedom"));
+        return Err(invalid(
+            "estimated_parameters",
+            "leaves fewer than 1 degree of freedom",
+        ));
     }
     let df = count_of::<T>(k - 1 - params).ok_or_else(|| invalid("observed", "too long"))?;
     let (mut so, mut se, mut m) = (0.0_f64, 0.0_f64, T::INFINITY);
     for (&o, &e) in observed.iter().zip(expected) {
-        if !(e > T::ZERO) || !e.is_finite() {
-            return Err(invalid("expected", "every value must be finite and above 0"));
+        if e.is_nan() || e <= T::ZERO || !e.is_finite() {
+            return Err(invalid(
+                "expected",
+                "every value must be finite and above 0",
+            ));
         }
         float_of::<T>(o)?;
         #[expect(clippy::cast_precision_loss, reason = "sum check only")]
@@ -326,7 +346,10 @@ fn check_gof<T: Float>(observed: &[u64], expected: &[T], params: usize) -> Resul
         m = m.min(e);
     }
     if !ratio_ok(so, se) {
-        return Err(invalid("expected", "must have the sum of observed within 1e-8"));
+        return Err(invalid(
+            "expected",
+            "must have the sum of observed within 1e-8",
+        ));
     }
     Ok((df, m))
 }
@@ -359,7 +382,12 @@ pub fn chi_square_gof<T: Float>(
         sum.add(d * d / e);
     }
     let statistic = sum.value();
-    Ok(CategoricalTest { statistic, df, p_value: chi_square_sf(statistic, df), min_expected })
+    Ok(CategoricalTest {
+        statistic,
+        df,
+        p_value: chi_square_sf(statistic, df),
+        min_expected,
+    })
 }
 
 /// Chi-square test against the uniform distribution: `E_i = N / k`, no estimated parameter.
@@ -385,7 +413,12 @@ pub fn chi_square_gof_uniform<T: Float>(observed: &[u64]) -> Result<CategoricalT
     }
     let df = count_of::<T>(observed.len() - 1).ok_or_else(|| invalid("observed", "too long"))?;
     let statistic = sum.value();
-    Ok(CategoricalTest { statistic, df, p_value: chi_square_sf(statistic, df), min_expected: e })
+    Ok(CategoricalTest {
+        statistic,
+        df,
+        p_value: chi_square_sf(statistic, df),
+        min_expected: e,
+    })
 }
 
 fn uniform_expected<T: Float>(observed: &[u64]) -> Result<(T, T), Error> {
@@ -394,7 +427,9 @@ fn uniform_expected<T: Float>(observed: &[u64]) -> Result<(T, T), Error> {
     }
     let mut n = 0_u64;
     for &o in observed {
-        n = n.checked_add(o).ok_or_else(|| invalid("observed", "total overflows"))?;
+        n = n
+            .checked_add(o)
+            .ok_or_else(|| invalid("observed", "total overflows"))?;
     }
     let nt = float_of::<T>(n)?;
     if n == 0 {
@@ -431,7 +466,12 @@ pub fn g_test_gof<T: Float>(
         sum.add(g_term(ot, e, ot - e) + (ot - e));
     }
     let statistic = T::TWO * sum.value();
-    Ok(CategoricalTest { statistic, df, p_value: chi_square_sf(statistic, df), min_expected })
+    Ok(CategoricalTest {
+        statistic,
+        df,
+        p_value: chi_square_sf(statistic, df),
+        min_expected,
+    })
 }
 
 /// G test of independence for a `rows x cols` table; the same `E` and `df` as
@@ -457,7 +497,12 @@ pub fn g_test_independence<T: Float>(
 ) -> Result<CategoricalTest<T>, Error> {
     let n = check_table::<T>(table, rows, cols)?;
     let df = independence_df::<T>(rows, cols)?;
-    let cells = Cells { table, rows, cols, n: u128::from(n) };
+    let cells = Cells {
+        table,
+        rows,
+        cols,
+        n: u128::from(n),
+    };
     let mut sum = Sum::new();
     cells.each::<T>(|o, e, d, _, nt| sum.add(g_term(o, e, d / nt)));
     let statistic = T::TWO * sum.value();
@@ -521,11 +566,19 @@ pub fn phi_coefficient<T: Float>(a: u64, b: u64, c: u64, d: u64) -> Result<T, Er
 
 const LIMBS: usize = 17;
 
+fn big_one() -> [u64; LIMBS] {
+    let mut x = [0_u64; LIMBS];
+    if let Some(l) = x.first_mut() {
+        *l = 1;
+    }
+    x
+}
+
 fn big_mul_small(x: &mut [u64; LIMBS], m: u64) {
     let mut carry = 0_u128;
     for l in x.iter_mut() {
         let v = u128::from(*l) * u128::from(m) + carry;
-        *l = v as u64;
+        *l = u64::try_from(v & u128::from(u64::MAX)).unwrap_or(0);
         carry = v >> 64;
     }
 }
@@ -534,7 +587,7 @@ fn big_div_small(x: &mut [u64; LIMBS], m: u64) {
     let mut rem = 0_u128;
     for l in x.iter_mut().rev() {
         let v = (rem << 64) | u128::from(*l);
-        *l = (v / u128::from(m)) as u64;
+        *l = u64::try_from(v / u128::from(m)).unwrap_or(0);
         rem = v % u128::from(m);
     }
 }
@@ -552,30 +605,33 @@ fn big_add(x: &mut [u64; LIMBS], y: &[u64; LIMBS]) {
 /// `sum_{k <= m} C(n, k) / 2^n` for `n <= 1000`, with exact integers; the one conversion to
 /// a float is the last step.
 fn binomial_half_cdf_exact<T: Float>(n: u64, m: u64) -> T {
-    let mut term = [0_u64; LIMBS];
-    term[0] = 1;
+    let mut term = big_one();
     let mut total = term;
     for k in 0..m {
         big_mul_small(&mut term, n - k);
         big_div_small(&mut term, k + 1);
         big_add(&mut total, &term);
     }
-    let mut h = LIMBS - 1;
-    while h > 0 && total[h] == 0 {
-        h -= 1;
-    }
+    let mut top = total.iter().enumerate().rev().skip_while(|&(_, &l)| l == 0);
+    let (h, hi) = top.next().map_or((0, 0), |(h, &l)| (h, l));
+    let lo = top.next().map_or(0, |(_, &l)| l);
     let (mant, shift) = if h == 0 {
-        (u128::from(total[0]), 0_i32)
+        (u128::from(hi), 0_i32)
     } else {
-        ((u128::from(total[h]) << 64) | u128::from(total[h - 1]), 64 * (h as i32 - 1))
+        (
+            (u128::from(hi) << 64) | u128::from(lo),
+            64 * (i32::try_from(h).unwrap_or(0) - 1),
+        )
     };
-    #[expect(clippy::cast_precision_loss, reason = "one rounding of an exact integer")]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "one rounding of an exact integer"
+    )]
     let v = mant as f64;
-    #[expect(clippy::cast_possible_wrap, reason = "n is at most 1000")]
-    T::from_f64(libm::ldexp(v, shift - n as i32))
+    T::from_f64(libm::ldexp(v, shift - i32::try_from(n).unwrap_or(0)))
 }
 
-/// McNemar test of paired yes/no data; `b` and `c` are the two discordant counts.
+/// `McNemar` test of paired yes/no data; `b` and `c` are the two discordant counts.
 ///
 /// Not exact: statistic `(b - c)^2 / (b + c)`, 1 df, p from the chi-square tail.
 /// Exact: statistic `min(b, c)`, two-sided binomial `p = min(1, 2 P(X <= min(b, c)))` with
@@ -594,7 +650,9 @@ fn binomial_half_cdf_exact<T: Float>(n: u64, m: u64) -> T {
 /// assert_eq!(r.p_value, 0.25);
 /// ```
 pub fn mcnemar<T: Float>(b: u64, c: u64, exact: bool) -> Result<TestResult<T>, Error> {
-    let n = b.checked_add(c).ok_or_else(|| invalid("b", "b + c overflows"))?;
+    let n = b
+        .checked_add(c)
+        .ok_or_else(|| invalid("b", "b + c overflows"))?;
     if n == 0 {
         return Err(invalid("b", "b + c must be above 0"));
     }
@@ -603,7 +661,10 @@ pub fn mcnemar<T: Float>(b: u64, c: u64, exact: bool) -> Result<TestResult<T>, E
     if !exact {
         let d = float_of::<T>(b.max(c))? - float_of::<T>(m)?;
         let statistic = d * d / nt;
-        return Ok(TestResult { statistic, p_value: chi_square_sf(statistic, T::ONE) });
+        return Ok(TestResult {
+            statistic,
+            p_value: chi_square_sf(statistic, T::ONE),
+        });
     }
     let tail: T = if n <= 1000 {
         binomial_half_cdf_exact::<T>(n, m)
@@ -613,5 +674,8 @@ pub fn mcnemar<T: Float>(b: u64, c: u64, exact: bool) -> Result<TestResult<T>, E
         let (a, bb) = (nt - float_of::<T>(m)?, float_of::<T>(m)? + T::ONE);
         inc_beta(a, bb, T::HALF, T::HALF)
     };
-    Ok(TestResult { statistic: float_of::<T>(m)?, p_value: (T::TWO * tail).min(T::ONE) })
+    Ok(TestResult {
+        statistic: float_of::<T>(m)?,
+        p_value: (T::TWO * tail).min(T::ONE),
+    })
 }

@@ -1,4 +1,4 @@
-//! Tests of `categorical`: chi-square and G tests, Cramer's V, phi and McNemar.
+//! Tests of `categorical`: chi-square and G tests, Cramer's V, phi and `McNemar`.
 //! Reference values come from `tools/oracle/gen_categorical.py` (`tests/fixtures/categorical.tsv`);
 //! the properties are checked in this file against closed forms.
 
@@ -9,7 +9,10 @@ use ricemath_descriptive_stats::categorical::{
 };
 
 fn rows(kind: &str) -> Vec<Vec<String>> {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/categorical.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/categorical.tsv"
+    );
     std::fs::read_to_string(path)
         .unwrap()
         .lines()
@@ -28,16 +31,26 @@ fn counts(s: &str) -> Vec<u64> {
 }
 
 fn close_stat(got: f64, want: f64, what: &str) {
-    assert!((got - want).abs() <= 1e-12 * want.abs().max(1e-300), "{what}: {got} vs {want}");
+    assert!(
+        (got - want).abs() <= 1e-12 * want.abs().max(1e-300),
+        "{what}: {got} vs {want}"
+    );
 }
 
 fn close_p(got: f64, want: f64, what: &str) {
-    assert!((got - want).abs() <= 1e-10 * want.abs() + 1e-300, "{what}: {got} vs {want}");
+    assert!(
+        (got - want).abs() <= 1e-10 * want.abs() + 1e-300,
+        "{what}: {got} vs {want}"
+    );
 }
 
 fn table_args(a: &str) -> (usize, usize, Vec<u64>) {
     let v = counts(a);
-    (usize::try_from(v[0]).unwrap(), usize::try_from(v[1]).unwrap(), v[2..].to_vec())
+    (
+        usize::try_from(v[0]).unwrap(),
+        usize::try_from(v[1]).unwrap(),
+        v[2..].to_vec(),
+    )
 }
 
 #[test]
@@ -84,13 +97,21 @@ fn cramer_and_phi_match_reference() {
     }
     for r in rows("phi") {
         let t = counts(&r[1]);
-        close_stat(phi_coefficient::<f64>(t[0], t[1], t[2], t[3]).unwrap(), f(&r[2]), &r[1]);
+        close_stat(
+            phi_coefficient::<f64>(t[0], t[1], t[2], t[3]).unwrap(),
+            f(&r[2]),
+            &r[1],
+        );
     }
 }
 
 fn gof_args(a: &str) -> (usize, Vec<u64>, Vec<f64>) {
     let p: Vec<&str> = a.split(';').collect();
-    (p[0].parse().unwrap(), counts(p[1]), p[2].split(',').map(f).collect())
+    (
+        p[0].parse().unwrap(),
+        counts(p[1]),
+        p[2].split(',').map(f).collect(),
+    )
 }
 
 #[test]
@@ -118,7 +139,11 @@ fn mcnemar_matches_reference() {
         let got = mcnemar::<f64>(a[0], a[1], a[2] == 1).unwrap();
         close_stat(got.statistic, f(&r[2]), &r[1]);
         let tol = if a[0] + a[1] > 1000 { 1e-10 } else { 1e-12 };
-        assert!((got.p_value - f(&r[4])).abs() <= tol * f(&r[4]) + 1e-300, "{}", r[1]);
+        assert!(
+            (got.p_value - f(&r[4])).abs() <= tol * f(&r[4]) + 1e-300,
+            "{}",
+            r[1]
+        );
     }
 }
 
@@ -126,7 +151,11 @@ fn mcnemar_matches_reference() {
 fn mcnemar_exact_extreme_is_a_power_of_two() {
     for n in 1..=60_u64 {
         let p = mcnemar::<f64>(0, n, true).unwrap().p_value;
-        let want = if n == 1 { 1.0 } else { 0.5_f64.powi(i32::try_from(n).unwrap() - 1) };
+        let want = if n == 1 {
+            1.0
+        } else {
+            0.5_f64.powi(i32::try_from(n).unwrap() - 1)
+        };
         assert_eq!(p, want, "n = {n}");
     }
 }
@@ -169,7 +198,7 @@ fn f32_stays_close() {
     assert!((f64::from(p) - mcnemar::<f64>(3, 12, true).unwrap().p_value).abs() < 1e-6);
 }
 
-fn bad(e: Result<impl Sized, Error>, name: &str) {
+fn bad(e: &Result<impl Sized, Error>, name: &str) {
     match e {
         Err(Error::InvalidInput { name: n, .. }) => assert_eq!(n, name),
         Err(other) => panic!("wrong error {other:?}, wanted {name}"),
@@ -179,24 +208,57 @@ fn bad(e: Result<impl Sized, Error>, name: &str) {
 
 #[test]
 fn invalid_inputs_are_errors() {
-    bad(chi_square_gof::<f64>(&[5, 5], &[0.0, 10.0], 0), "expected");
-    bad(chi_square_gof::<f64>(&[5, 5], &[-1.0, 11.0], 0), "expected");
-    bad(chi_square_gof::<f64>(&[5, 5], &[5.0, 6.0], 0), "expected");
-    bad(chi_square_gof::<f64>(&[5, 5], &[5.0], 0), "expected");
-    bad(chi_square_gof::<f64>(&[5, 5, 5], &[5.0, 5.0, 5.0], 2), "estimated_parameters");
-    bad(g_test_gof::<f64>(&[5, 5], &[5.0, 5.0], 1), "estimated_parameters");
-    bad(chi_square_gof_uniform::<f64>(&[5]), "observed");
-    bad(chi_square_gof_uniform::<f64>(&[0, 0]), "observed");
-    bad(chi_square_independence::<f64>(&[1, 2, 3], 2, 2, false), "table");
-    bad(chi_square_independence::<f64>(&[0, 0, 3, 4], 2, 2, false), "table");
-    bad(chi_square_independence::<f64>(&[0, 2, 0, 4], 2, 2, false), "table");
-    bad(chi_square_independence::<f64>(&[1, 2, 3, 4, 5, 6], 2, 3, true), "yates");
-    bad(chi_square_independence::<f64>(&[1, 2, 3], 1, 3, false), "rows");
-    bad(chi_square_independence::<f64>(&[1, 2, 3], 3, 1, false), "cols");
-    bad(g_test_independence::<f64>(&[0, 0, 0, 0], 2, 2), "table");
-    bad(cramers_v::<f64>(&[1, 2, 3, 4], 2, 3), "table");
-    bad(expected_counts::<f64>(&[1, 2, 3, 4], 2, 2, &mut [0.0; 3]), "out");
-    bad(mcnemar::<f64>(0, 0, true), "b");
-    bad(mcnemar::<f64>(0, 0, false), "b");
-    assert!(matches!(phi_coefficient::<f64>(0, 0, 3, 4), Err(Error::NoValue { .. })));
+    bad(&chi_square_gof::<f64>(&[5, 5], &[0.0, 10.0], 0), "expected");
+    bad(
+        &chi_square_gof::<f64>(&[5, 5], &[-1.0, 11.0], 0),
+        "expected",
+    );
+    bad(&chi_square_gof::<f64>(&[5, 5], &[5.0, 6.0], 0), "expected");
+    bad(&chi_square_gof::<f64>(&[5, 5], &[5.0], 0), "expected");
+    bad(
+        &chi_square_gof::<f64>(&[5, 5, 5], &[5.0, 5.0, 5.0], 2),
+        "estimated_parameters",
+    );
+    bad(
+        &g_test_gof::<f64>(&[5, 5], &[5.0, 5.0], 1),
+        "estimated_parameters",
+    );
+    bad(&chi_square_gof_uniform::<f64>(&[5]), "observed");
+    bad(&chi_square_gof_uniform::<f64>(&[0, 0]), "observed");
+    bad(
+        &chi_square_independence::<f64>(&[1, 2, 3], 2, 2, false),
+        "table",
+    );
+    bad(
+        &chi_square_independence::<f64>(&[0, 0, 3, 4], 2, 2, false),
+        "table",
+    );
+    bad(
+        &chi_square_independence::<f64>(&[0, 2, 0, 4], 2, 2, false),
+        "table",
+    );
+    bad(
+        &chi_square_independence::<f64>(&[1, 2, 3, 4, 5, 6], 2, 3, true),
+        "yates",
+    );
+    bad(
+        &chi_square_independence::<f64>(&[1, 2, 3], 1, 3, false),
+        "rows",
+    );
+    bad(
+        &chi_square_independence::<f64>(&[1, 2, 3], 3, 1, false),
+        "cols",
+    );
+    bad(&g_test_independence::<f64>(&[0, 0, 0, 0], 2, 2), "table");
+    bad(&cramers_v::<f64>(&[1, 2, 3, 4], 2, 3), "table");
+    bad(
+        &expected_counts::<f64>(&[1, 2, 3, 4], 2, 2, &mut [0.0; 3]),
+        "out",
+    );
+    bad(&mcnemar::<f64>(0, 0, true), "b");
+    bad(&mcnemar::<f64>(0, 0, false), "b");
+    assert!(matches!(
+        phi_coefficient::<f64>(0, 0, 3, 4),
+        Err(Error::NoValue { .. })
+    ));
 }
