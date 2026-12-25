@@ -1,0 +1,2 @@
+- Plan: resolve 18 conflicted files by keeping both sides (HEAD + dev-001 base 02cb27b).
+- Method: inspect each conflict block, merge both intents, remove markers, verify with grep, commit.

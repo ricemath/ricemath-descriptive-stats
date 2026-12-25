@@ -278,6 +278,11 @@ Two more groups have sections below:
 - Methods of the `Float` trait: [`from_f64`](#from_f64), [`to_f64`](#to_f64), [`abs`](#abs), [`min`](#min), [`max`](#max), [`floor`](#floor), [`mul_add`](#mul_add), [`sqrt`](#sqrt), [`exp`](#exp), [`ln`](#ln), [`ln_gamma`](#ln_gamma), [`erfc`](#erfc), [`total_cmp`](#total_cmp), [`is_nan`](#is_nan), [`is_finite`](#is_finite).
 
 #### Order and ranks
+- [`f_test_variances`](#f_test_variances): returns F statistic, degrees of freedom and three p-values (unit-free); inputs two samples x, y (each in its own U). Tests equal variances; sensitive to data that are not bell-shaped.
+- [`levene`](#levene): returns W, degrees of freedom and p (unit-free); inputs groups (U), centre, work. Tests equal variances with a mean, median or trimmed-mean centre.
+- [`brown_forsythe`](#brown_forsythe): returns W, degrees of freedom and p (unit-free); inputs groups (U), work. The Levene test with the median.
+- [`bartlett`](#bartlett): returns T, degrees of freedom and p (unit-free); inputs groups (U). Tests equal variances; sensitive to data that are not bell-shaped.
+- [`bartlett_from_summary`](#bartlett_from_summary): returns T, degrees of freedom and p (unit-free); inputs sizes n and variances (U squared). Bartlett's test from summaries.
 
 ### `sort_values`
 
@@ -2412,6 +2417,151 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
 ```
 
 **Method:** Sum the products of the pair orders over all ordered pairs, with the exact variance over all pairings and the normal tail. Time N squared, no work memory.
+
+### `f_test_variances`
+
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
+
+**Call:**
+
+```rust
+pub fn f_test_variances<T: Float>(x: &[T], y: &[T]) -> Result<FTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; at least 2 finite values.
+- `y`: type `&[T]`; unit U; at least 2 finite values, not all equal.
+
+**Result:** `FTestResult` with `statistic` F = s1^2/s2^2 (no unit), `df1`, `df2`, `p_less` (lower tail), `p_greater` (upper tail) and `p_two_sided = min(1, 2 min(p_less, p_greater))`. The test is a definition, not read from a source.
+
+**Errors:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0.
+
+**Method:** Divide the two sample variances and read both tails of the F distribution with `n1 - 1` and `n2 - 1` degrees of freedom.
+
+**Example:**
+
+```rust
+let r = ricemath_descriptive_stats::f_test_variances(&[1.0_f64, 2.0, 4.0, 8.0], &[1.0, 2.0, 3.0, 4.0]).unwrap();
+assert!(r.statistic > 1.0);
+```
+
+### `levene`
+
+**In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+**Call:**
+
+```rust
+pub fn levene<T: Float>(groups: &[&[T]], centre: Centre<T>, work: &mut [T]) -> Result<LeveneResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values.
+- `centre`: type `Centre<T>`; `Mean`, `Median` or `Trimmed(fraction)` with fraction in [0, 1/2).
+- `work`: type `&mut [T]`; at least N elements, N the total number of values.
+
+**Result:** `LeveneResult` with `statistic` W, `df1 = k - 1`, `df2 = N - k` and `p`, the upper tail of F. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.10.
+
+**Errors:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal.
+
+**Method:** Replace each value by its distance from the centre of its group, then run a one-way analysis of variance on these distances and read the upper tail of F.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::variance_tests::{Centre, levene};
+let (a, b) = ([1.0_f64, 2.0, 3.0, 4.0], [1.0, 5.0, 9.0, 13.0]);
+let r = levene(&[&a, &b], Centre::Median, &mut [0.0; 8]).unwrap();
+assert_eq!(r.df1, 1.0);
+```
+
+### `brown_forsythe`
+
+**In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
+
+**Call:**
+
+```rust
+pub fn brown_forsythe<T: Float>(groups: &[&[T]], work: &mut [T]) -> Result<LeveneResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values.
+- `work`: type `&mut [T]`; at least N elements, N the total number of values.
+
+**Result:** The same `LeveneResult` as `levene` with the median centre. No unit.
+
+**Errors:** the inputs of `levene` are invalid.
+
+**Method:** Run `levene` with the median as the centre.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::variance_tests::brown_forsythe;
+let (a, b) = ([1.0_f64, 2.0, 3.0, 4.0], [1.0, 5.0, 9.0, 13.0]);
+let r = brown_forsythe(&[&a, &b], &mut [0.0; 8]).unwrap();
+assert!(r.statistic > 0.0);
+```
+
+### `bartlett`
+
+**In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
+
+**Call:**
+
+```rust
+pub fn bartlett<T: Float>(groups: &[&[T]]) -> Result<BartlettResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values, none constant.
+
+**Result:** `BartlettResult` with `statistic` T, `df = k - 1` and `p`, the upper tail of chi-square. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.7.
+
+**Errors:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance.
+
+**Method:** Compare the pooled log variance with the log variances of the groups, divide by the correction term, and read the upper tail of chi-square with `k - 1` degrees of freedom.
+
+**Example:**
+
+```rust
+let (a, b) = ([1.0_f64, 2.0, 3.0, 4.0], [1.0, 5.0, 9.0, 13.0]);
+let r = ricemath_descriptive_stats::bartlett(&[&a, &b]).unwrap();
+assert_eq!(r.df, 1.0);
+```
+
+### `bartlett_from_summary`
+
+**In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+**Call:**
+
+```rust
+pub fn bartlett_from_summary<T: Float>(n: &[usize], variance: &[T]) -> Result<BartlettResult<T>, Error>
+```
+
+**Inputs:**
+
+- `n`: type `&[usize]`; the size of each group, at least 2.
+- `variance`: type `&[T]`; unit U squared; the sample variance of each group (divisor n - 1), finite and above 0.
+
+**Result:** The same `BartlettResult` as `bartlett`. No unit.
+
+**Errors:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0.
+
+**Method:** The same as `bartlett`, from the sizes and variances.
+
+**Example:**
+
+```rust
+let r = ricemath_descriptive_stats::bartlett_from_summary(&[5, 5], &[1.0_f64, 1.0]).unwrap();
+assert_eq!(r.p, 1.0);
+```
 
 #### Choose a quantile rule
 
