@@ -674,7 +674,7 @@ Option choices:
 
 **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
 
-### `p_adjust`
+### p_adjust
 
 **In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
 
@@ -704,7 +704,7 @@ p_adjust(&p, AdjustMethod::Holm, &mut out, &mut work).unwrap();
 // out is about [0.03, 0.06, 0.06, 0.02]
 ```
 
-### `reject`
+### reject
 
 **In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
 
