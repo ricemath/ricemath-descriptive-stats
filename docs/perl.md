@@ -18,7 +18,14 @@ The module needs Perl 5.20 or newer and `FFI::Platypus` 2.00 or newer (the only 
 
 The module needs the C shared library. Get a prebuilt library from the releases page: `https://github.com/ricemath/ricemath-descriptive-stats/releases`. Or install it into a system path. Then set `RICEMATH_STATS_LIB` to the absolute path of the library file.
 
-Install the module from CPAN with `cpanm`:
+Until then, build it from the source. Build the C library with `cargo build --release -p ricemath-descriptive-stats-capi` in a copy of this repository. Add `perl/lib` to `PERL5LIB`. Set `RICEMATH_STATS_LIB` to the library file. For example:
+
+```sh
+export PERL5LIB="$PWD/perl/lib"
+export RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so"
+```
+
+The package is not on CPAN yet. When the package is on CPAN, this command installs it:
 
 ```sh
 cpanm Math::RiceMath::Stats

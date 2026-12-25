@@ -8,9 +8,9 @@ for it.
 ## Sources
 
 - Source: the draft `docs/sverif/proposed/online_moments.yaml` names the papers of Welford (1962)
-  and Pebay (2008). `read: via`, via: that draft (the task STATS-STREAMING-MOMENTS-RS named it as
+  and Pebay (2008). `read: via`, via: that draft (the text that asked for this function named it as
   the way). Locator: missing. The papers were not read; no formula is taken from them.
-- Source: the task text STATS-STREAMING-MOMENTS-RS, `read: direct`; it gives the definition
+- Source: the text that asked for this function, `read: direct`; it gives the definition
   `M_k = sum (x_i - mean)^k` and the rule of the exponential moments (derived, see below).
 - Every formula below is **derived** in this file from the definition. None is "not read".
 

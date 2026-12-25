@@ -1,6 +1,6 @@
 //! Autocovariance, autocorrelation and the Ljung-Box statistic of a series.
 //!
-//! Row `STATS-HISTOGRAM-DENSITY-AUTOCORRELATION-RS`. Spec: `spec/autocorr.yaml`; tests:
+//! The specification is in `spec/autocorr.yaml` and the tests are in
 //! `tests/autocorr.rs`.
 //!
 //! With the mean `m` of `x_0 .. x_(n-1)`, the autocovariance at lag `k` is

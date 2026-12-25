@@ -9,11 +9,26 @@ All calculations are in the static class `Stats`.
 
 ## Install
 
-Use .NET 10 or later. Add the package. It has no other package dependency and no library to install:
+Use .NET 10 or later.
+
+Until then, build it from the source. Run these steps in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-descriptive-stats-capi
+dotnet build csharp/src/RiceMath.DescriptiveStats.csproj
+dotnet add reference csharp/src/RiceMath.DescriptiveStats.csproj
+export RICEMATH_DESCRIPTIVE_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so"
+```
+
+Run `dotnet add reference` inside your own project folder, and give the path of the project file in the copy. The environment variable `RICEMATH_DESCRIPTIVE_STATS_LIB` names the C library file.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.DescriptiveStats
 ```
+
+The package is not on NuGet yet.
 
 The package holds the C library for these platforms, in `runtimes/<rid>/native/`:
 linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
@@ -30,14 +45,6 @@ The loader looks for it in this order:
 When none works, the error names the variable and the file name to expect:
 `libricemath_descriptive_stats_capi.so` on Linux, `libricemath_descriptive_stats_capi.dylib` on macOS
 and `ricemath_descriptive_stats_capi.dll` on Windows.
-
-To build from the sources, build the native library and then the assembly:
-
-```sh
-cargo build --release -p ricemath-descriptive-stats-capi
-dotnet build csharp/src/RiceMath.DescriptiveStats.csproj
-export RICEMATH_DESCRIPTIVE_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so"
-```
 
 ## Complete example
 
@@ -1353,7 +1360,6 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_p_adjust_f32` | `PAdjust` (`float` overload) |
 | `rm_stats_reject` | `Reject` |
 | `rm_stats_reject_f32` | `Reject` (`float` overload) |
-
 | `rm_stats_kolmogorov_sf` | `KolmogorovSf` |
 | `rm_stats_kolmogorov_sf_f32` | `KolmogorovSf` |
 | `rm_stats_kuiper_sf` | `KuiperSf` |
@@ -1395,6 +1401,8 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_version` | `Stats.Version()` |
 | `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |
 | `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |
+| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |
+
 ## Count tests and p-value adjustments
 
 These methods take counts and p-values. The plain call comes first. `double` and `float` overloads exist for each; the `float` forms of the tests that return no value end in `F32`.
@@ -1423,9 +1431,6 @@ Output:
 10 2
 0.03 0.06 0.06 0.02
 ```
-
-
-| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |
 
 ## Streaming classes
 

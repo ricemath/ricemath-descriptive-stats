@@ -15,7 +15,24 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["order", "quantile", "moments", "location", "scale", "mann_whitney", "wilcoxon",
            "fisher", "correlation", "regression", "histogram", "autocorr", "t_tests", "anova",
-           "ratio"]
+           "categorical", "censored", "ecdf_tests", "variance_tests", "p_adjust", "ratio"]
+# Fixture files whose first column names a kind of row, not a function: kind -> functions.
+KINDS = {
+    "categorical.tsv": {
+        "indep": ["chi_square_independence"], "gindep": ["g_test_independence"],
+        "gof": ["chi_square_gof"], "ggof": ["g_test_gof"], "cramer": ["cramers_v"],
+        "phi": ["phi_coefficient"], "mcnemar": ["mcnemar"]},
+    "variance_tests.tsv": {
+        "levene": ["levene", "brown_forsythe"], "bartlett": ["bartlett", "bartlett_from_summary"],
+        "ftest": ["f_test_variances"]},
+    "ecdf_tests.tsv": {
+        "ad_sf": ["anderson_darling_sf", "anderson_darling_sf_at"],
+        "ks_volume": ["kolmogorov_exact_sf"]},
+    "p_adjust_cases.tsv": {"P": [], "R": ["p_adjust", "reject"], "H": ["p_adjust"]},
+    "censored.tsv": {
+        "km": ["kaplan_meier", "kaplan_meier_at", "kaplan_meier_quantile", "kaplan_meier_mean"],
+        "iv": ["kaplan_meier_interval"], "lr": ["logrank_test"], "gk": ["generalized_kendall"]},
+}
 KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
         "formula", "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
@@ -26,11 +43,14 @@ def keys_of(fixture_file: str) -> set[str] | None:
     path = ROOT / "tests" / "fixtures" / fixture_file
     if not path.is_file():
         return None
-    return {
-        line.split("\t", 1)[0]
-        for line in path.read_text(encoding="utf-8").splitlines()
-        if not line.startswith("#")
-    }
+    kinds = KINDS.get(fixture_file, {})
+    names: set[str] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            continue
+        first = line.split("\t", 1)[0]
+        names.update(kinds.get(first, [first]) if kinds else [first])
+    return names - {"kind"} if kinds else names
 
 
 def public_functions(errors: list[str]) -> dict[str, str]:
@@ -70,7 +90,9 @@ def check_spec(spec: pathlib.Path, fns: dict, owner: dict, fixture_functions: se
         owner[f] = where
         if f"pub fn {f}<" not in text and f"pub fn {f}(" not in text:
             errors.append(f"{where}: signatures do not name pub fn {f}")
-    errors += check_fixture(where, top["fixture"], listed, fixture_functions)
+    no_rows = [f.strip() for f in top.get("no_rows", "[]").strip("[]").split(",") if f.strip()]
+    errors += check_fixture(where, top["fixture"], [f for f in listed if f not in no_rows],
+                            fixture_functions)
     errors += check_sources(where, text)
     errors += check_status(where, status, [fns.get(f) == mod for f in listed], listed, text)
     return errors
