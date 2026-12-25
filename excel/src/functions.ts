@@ -1121,3 +1121,159 @@ export function histogramWeighted(data: number[][], weights: number[][], edges: 
 export function histogramWeightedDensity(data: number[][], weights: number[][], edges: number[][]): number[][] {
   return call((): number[][] => [engine().f64.histogramWeightedDensity(cells(data), cells(weights), cells(edges))]);
 }
+
+/** Names of the p-value adjustment codes: 0 to 6. */
+const ADJUST_METHODS: readonly string[] = Object.freeze([
+  "bonferroni",
+  "sidak",
+  "holm",
+  "holm_sidak",
+  "hochberg",
+  "benjamini_hochberg",
+  "benjamini_yekutieli",
+]);
+
+/** The shape of a table range as rows and columns; every row must have the same length. */
+function tableShape(table: number[][]): { rows: number; cols: number } {
+  const cols = table[0]?.length ?? 0;
+  if (table.some((r: number[]): boolean => r.length !== cols)) {
+    throw new StatsError(STATUS.INVALID_INPUT, "invalid_input", "table", "rows have different lengths");
+  }
+  return { rows: table.length, cols };
+}
+
+/** Cut a flat list into rows of the shape of a range. */
+function reshape(values: readonly number[], rows: number, cols: number): number[][] {
+  const out: number[][] = [];
+  for (let i = 0; i < rows; i++) out.push(values.slice(i * cols, (i + 1) * cols));
+  return out;
+}
+
+function categorical(r: { statistic: number; df: number; p_value: number; min_expected: number }): number[][] {
+  return [[r.statistic, r.df, r.p_value, r.min_expected]];
+}
+
+/** Chi-square test of independence of the rows and columns of a table of counts.
+ * @customfunction CHI_SQUARE_INDEPENDENCE
+ * @param table Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0.
+ * @param yates Continuity correction, unitless: 1 applies it (2 by 2 table only), 0 does not.
+ * @returns One row: statistic, df, p_value, min_expected (all unitless).
+ */
+export function chiSquareIndependence(table: number[][], yates: number): number[][] {
+  const { rows, cols } = tableShape(table);
+  return call((): number[][] => categorical(engine().f64.chiSquareIndependence(cells(table), rows, cols, yates)));
+}
+
+/** Counts that a table would hold if its rows and columns were independent.
+ * @customfunction EXPECTED_COUNTS
+ * @param table Counts, one range with a row for each group and a column for each class. Whole numbers.
+ * @returns An array of the same shape as table, in the unit of the counts.
+ */
+export function expectedCounts(table: number[][]): number[][] {
+  const { rows, cols } = tableShape(table);
+  return call((): number[][] => reshape(engine().f64.expectedCounts(cells(table), rows, cols), rows, cols));
+}
+
+/** Chi-square test of counts in classes against expected counts.
+ * @customfunction CHI_SQUARE_GOF
+ * @param observed Counts in the classes, whole numbers.
+ * @param expected Expected counts, in the unit of the counts, above 0. Same number of cells as observed.
+ * @param estimated_parameters Parameters fitted from the data, unitless whole number, 0 or more.
+ * @returns One row: statistic, df, p_value, min_expected (all unitless).
+ */
+export function chiSquareGof(observed: number[][], expected: number[][], estimated_parameters: number): number[][] {
+  return call((): number[][] => categorical(engine().f64.chiSquareGof(cells(observed), cells(expected), estimated_parameters)));
+}
+
+/** Chi-square test that counts in classes are spread evenly.
+ * @customfunction CHI_SQUARE_GOF_UNIFORM
+ * @param observed Counts in at least two classes, whole numbers.
+ * @returns One row: statistic, df, p_value, min_expected (all unitless).
+ */
+export function chiSquareGofUniform(observed: number[][]): number[][] {
+  return call((): number[][] => categorical(engine().f64.chiSquareGofUniform(cells(observed))));
+}
+
+/** G test of counts in classes against expected counts.
+ * @customfunction G_TEST_GOF
+ * @param observed Counts in the classes, whole numbers.
+ * @param expected Expected counts, in the unit of the counts, above 0. Same number of cells as observed.
+ * @param estimated_parameters Parameters fitted from the data, unitless whole number, 0 or more.
+ * @returns One row: statistic, df, p_value, min_expected (all unitless).
+ */
+export function gTestGof(observed: number[][], expected: number[][], estimated_parameters: number): number[][] {
+  return call((): number[][] => categorical(engine().f64.gTestGof(cells(observed), cells(expected), estimated_parameters)));
+}
+
+/** G test of independence of the rows and columns of a table of counts.
+ * @customfunction G_TEST_INDEPENDENCE
+ * @param table Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0.
+ * @returns One row: statistic, df, p_value, min_expected (all unitless).
+ */
+export function gTestIndependence(table: number[][]): number[][] {
+  const { rows, cols } = tableShape(table);
+  return call((): number[][] => categorical(engine().f64.gTestIndependence(cells(table), rows, cols)));
+}
+
+/** Cramer's V, the strength of the association in a table of counts.
+ * @customfunction CRAMERS_V
+ * @param table Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0.
+ * @returns The unitless value, 0 to 1.
+ */
+export function cramersV(table: number[][]): number {
+  const { rows, cols } = tableShape(table);
+  return call((): number => engine().f64.cramersV(cells(table), rows, cols));
+}
+
+/** Phi coefficient of a 2 by 2 table of counts.
+ * @customfunction PHI_COEFFICIENT
+ * @param a Count in the first row and first column, whole number.
+ * @param b Count in the first row and second column, whole number.
+ * @param c Count in the second row and first column, whole number.
+ * @param d Count in the second row and second column, whole number.
+ * @returns The unitless value, -1 to 1.
+ */
+export function phiCoefficient(a: number, b: number, c: number, d: number): number {
+  return call((): number => engine().f64.phiCoefficient(a, b, c, d));
+}
+
+/** McNemar test of paired yes/no results.
+ * @customfunction MCNEMAR
+ * @param b Count of pairs that changed in one direction, whole number.
+ * @param c Count of pairs that changed in the other direction, whole number. b + c is above 0.
+ * @param exact Form of the test, unitless: 1 exact binomial p-value, 0 chi-square form.
+ * @returns One row: statistic, p_value (both unitless).
+ */
+export function mcnemar(b: number, c: number, exact: number): number[][] {
+  return call((): number[][] => row(engine().f64.mcnemar(b, c, exact)));
+}
+
+/** Adjusted p-values for many tests at once.
+ * @customfunction P_ADJUST
+ * @param p P-values, unitless, each 0 to 1. One range.
+ * @param method Method, unitless: 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 Benjamini-Hochberg, 6 Benjamini-Yekutieli.
+ * @returns An array of the same shape as p with the adjusted p-values, unitless.
+ */
+export function pAdjust(p: number[][], method: number): number[][] {
+  const { rows, cols } = tableShape(p);
+  return call((): number[][] => {
+    option(method, ADJUST_METHODS, "method");
+    return reshape(engine().f64.pAdjust(cells(p), method), rows, cols);
+  });
+}
+
+/** Decide which tests stay significant after the correction for many tests.
+ * @customfunction REJECT
+ * @param p P-values, unitless, each 0 to 1. One range.
+ * @param alpha Level, unitless, above 0 and below 1.
+ * @param method Method, unitless: 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 Benjamini-Hochberg, 6 Benjamini-Yekutieli.
+ * @returns An array of the same shape as p: 1 for a rejected test, 0 otherwise. The sum is the count of rejections.
+ */
+export function reject(p: number[][], alpha: number, method: number): number[][] {
+  const { rows, cols } = tableShape(p);
+  return call((): number[][] => {
+    option(method, ADJUST_METHODS, "method");
+    const r = engine().f64.reject(cells(p), alpha, method);
+    return reshape(r.rejected.map((f: boolean): number => (f ? 1 : 0)), rows, cols);
+  });
+}
