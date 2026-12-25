@@ -329,6 +329,9 @@ fn run<T: Float>(ty: &str, s: &Spec, out: &mut String, failures: &mut Vec<String
 
 fn main() -> ExitCode {
     let samples = samples();
+    // Rows of the functions 48 and up go out only with the argument `all`; the Python and Perl
+    // replays know the older functions only.
+    let all = std::env::args().nth(1).as_deref() == Some("all");
     let files = fixtures! {
         "fixtures"/"values" => Kind::Values, false; "fixtures"/"values_f32" => Kind::Values, true;
         "data"/"correlation_tests" => Kind::Corr, false; "data"/"correlation_tests_f32" => Kind::Corr, true;
@@ -359,6 +362,9 @@ fn main() -> ExitCode {
                 failures.push(format!("{name}:{index}: unknown function"));
                 continue;
             };
+            if spec.function >= 48 && !all {
+                continue;
+            }
             if spec.error.ends_with("scratch") {
                 continue;
             }
