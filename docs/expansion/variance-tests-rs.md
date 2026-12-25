@@ -47,4 +47,4 @@ exact fractions and mpmath at 50 digits: statistics within 1e-11 relative, p-val
 
 ## Languages that have these functions now
 
-C (`rm_stats_*`), Python, C#, Java and R have all of them. The pages of the other languages (Perl, MATLAB and Octave, Fortran, COBOL, Excel) still list the names under `Not in this language:`; a later task adds them.
+C (`rm_stats_*`), Python, C#, Java and R have all of them. MATLAB and Octave have the F test only (the other tests take group sizes). The pages of the other languages (Perl, Fortran, COBOL, Excel) still list the names under `Not in this language:`; a later task adds them.

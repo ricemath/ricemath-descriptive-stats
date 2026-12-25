@@ -187,6 +187,8 @@ Inputs stay unchanged. Use fewer than 2^24 values with single or 2^53 with doubl
 
 </details>
 
+The functions that take groups as one flat array plus an array of group sizes (analysis of variance, Kruskal-Wallis, Levene, Brown-Forsythe and Bartlett) are not in this language, because the MEX gateway cannot pass an integer size array.
+
 Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, anova_one_way, anova_one_way_from_summary, kruskal_wallis
 
 - [`cohen_d`](#cohen_d)
@@ -488,7 +490,8 @@ disp(mat2str([r.statistic r.df1 r.df2], 12));
 ```
 
 ```text
-@@F@@```
+[2.07627118644 4 4]
+```
 
 **Method:** Ratio of the sample variances against the F distribution.
 
