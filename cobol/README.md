@@ -467,11 +467,7 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 ## Not in this language
 
-<<<<<<< HEAD
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, generalized_kendall, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, ln, ln_gamma, logrank_test, max, min, mul_add, number, p_adjust, reject, sqrt, to_f64, total_cmp, bartlett, bartlett_from_summary, brown_forsythe, f_test_variances, levene, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary
-=======
-Not in this language: abs, anova_one_way, anova_one_way_from_summary, bartlett, bartlett_from_summary, brown_forsythe, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, erfc, exp, expected_counts, f_test_variances, floor, from_f64, from_number, g_test_gof, g_test_independence, generalized_kendall, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, kruskal_wallis, levene, ln, ln_gamma, logrank_test, max, mcnemar, min, mul_add, number, p_adjust, phi_coefficient, reject, sqrt, to_f64, total_cmp
->>>>>>> origin/dev-001
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, generalized_kendall, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, ln, ln_gamma, logrank_test, max, min, mul_add, number, p_adjust, reject, sqrt, to_f64, total_cmp, bartlett, bartlett_from_summary, brown_forsythe, f_test_variances, levene, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
 
 The reason: the C library does not export these. They are Rust helpers or need a Rust type, so a program in this language cannot call them.
 
