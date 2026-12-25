@@ -133,6 +133,14 @@ internal static class CountsReplay
         Program.Assert<StatsException>(() => Stats.ChiSquareIndependence(new ulong[] { 5 }, 1, 1));
         Program.Assert<StatsException>(() => Stats.PAdjust(new double[] { 0.5, 1.5 }, AdjustMethod.Holm, new double[2]));
         Program.Assert<StatsException>(() => Stats.Reject(new double[] { 0.5 }, 2.0, AdjustMethod.Holm, new byte[1]));
+        string shown = "10 2\n0.03 0.06 0.06 0.02";
+        var page = File.ReadAllText("csharp/README.md").Replace("\r", string.Empty, StringComparison.Ordinal);
+        var t = Stats.ChiSquareGofUniform([10, 20, 30]);
+        var adjusted = new double[4];
+        Stats.PAdjust([0.01, 0.04, 0.03, 0.005], AdjustMethod.Holm, adjusted);
+        string got = FormattableString.Invariant($"{t.Statistic:0.####} {t.Df:0.####}") + "\n"
+            + string.Join(" ", adjusted.Select(a => a.ToString("0.####", CultureInfo.InvariantCulture)));
+        Program.Require(got == shown && page.Contains(shown, StringComparison.Ordinal), "README count example: " + got);
         Console.WriteLine($"counts: {checkedRows} adjustment rows checked");
     }
 }

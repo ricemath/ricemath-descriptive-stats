@@ -1,6 +1,6 @@
 # C# and .NET descriptive statistics
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/under-construction.md#vb)
 
 This library helps programs describe a set of numbers and compare two sets.
 It finds typical values, spread, ranks, correlations and test probabilities.
@@ -131,7 +131,7 @@ These codes replace the Rust enum names used in the input descriptions below.
 NaN and infinity in data are rejected. Data counts must be below `2^24` for float
 and `2^53` for double. See each method for its minimum length and scratch size.
 
-Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar
+Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary
 
 ### PearsonTest
 
@@ -987,6 +987,35 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_version` | `Stats.Version()` |
 | `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |
 | `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |
+## Count tests and p-value adjustments
+
+These methods take counts and p-values. The plain call comes first. `double` and `float` overloads exist for each; the `float` forms of the tests that return no value end in `F32`.
+
+- `Stats.ChiSquareGof(observed, expected, estimatedParameters)`, `Stats.ChiSquareGofUniform(observed)`, `Stats.ChiSquareIndependence(table, rows, cols, yates)`: chi-square tests of counts. Result: `CategoricalTest` with `Statistic`, `Df`, `PValue` and `MinExpected`, all unitless.
+- `Stats.GTestGof(observed, expected, estimatedParameters)`, `Stats.GTestIndependence(table, rows, cols)`: G tests, same result.
+- `Stats.ExpectedCounts(table, rows, cols, output)`: expected counts, written to `output` (rows times cols values).
+- `Stats.CramersV(table, rows, cols)`, `Stats.PhiCoefficient(a, b, c, d)`: association measures, unitless.
+- `Stats.Mcnemar(b, c, exact)`: McNemar test of the discordant counts. Result: `TestResult`.
+- `Stats.PAdjust(p, method, output)`: adjusted p-values. `method` is an `AdjustMethod`: `Bonferroni`, `Sidak`, `Holm`, `HolmSidak`, `Hochberg`, `BenjaminiHochberg`, `BenjaminiYekutieli`.
+- `Stats.Reject(p, alpha, method, flags)`: writes 1 or 0 to `flags` and returns the number of rejected tests.
+
+A table is a flat row-major `ulong` span with its row and column counts. Each method throws `StatsException` when the library rejects the call (for example a p-value above 1, or a table with one row).
+
+```csharp
+var t = Stats.ChiSquareGofUniform([10, 20, 30]);
+Console.WriteLine($"{t.Statistic:0.####} {t.Df:0.####}");
+var adjusted = new double[4];
+Stats.PAdjust([0.01, 0.04, 0.03, 0.005], AdjustMethod.Holm, adjusted);
+Console.WriteLine(string.Join(" ", adjusted.Select(a => a.ToString("0.####", CultureInfo.InvariantCulture))));
+```
+
+Output:
+
+```text
+10 2
+0.03 0.06 0.06 0.02
+```
+
 
 ## Release notes
 
