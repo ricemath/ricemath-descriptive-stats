@@ -4468,7 +4468,7 @@ Printed result:
 3.0 true
 ```
 
-The page [functions](docs/pages/functions.md) has a chunk loop in "Data that does not fit in memory".
+The page [functions](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/functions.md) has a chunk loop in "Data that does not fit in memory".
 
 ## Errors
 
