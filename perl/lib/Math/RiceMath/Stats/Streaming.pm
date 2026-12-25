@@ -14,19 +14,19 @@ my %classes = (
     RunningMoments => [
         'running_moments',
         undef,
-        [   [ push                => 'x',  q{} ],
-            [ push_array          => 'a',  q{} ],
-            [ merge               => 'o',  q{} ],
-            [ count               => q{},  'u' ],
-            [ mean                => q{},  'r' ],
-            [ variance            => q{},  'r' ],
-            [ variance_population => q{},  'r' ],
-            [ standard_deviation  => q{},  'r' ],
-            [ standard_error      => q{},  'r' ],
-            [ min                 => q{},  'r' ],
-            [ max                 => q{},  'r' ],
-            [ skewness            => 'b',  'r' ],
-            [ kurtosis            => 'b',  'r' ],
+        [   [ push                => 'x', q{} ],
+            [ push_array          => 'a', q{} ],
+            [ merge               => 'o', q{} ],
+            [ count               => q{}, 'u' ],
+            [ mean                => q{}, 'r' ],
+            [ variance            => q{}, 'r' ],
+            [ variance_population => q{}, 'r' ],
+            [ standard_deviation  => q{}, 'r' ],
+            [ standard_error      => q{}, 'r' ],
+            [ min                 => q{}, 'r' ],
+            [ max                 => q{}, 'r' ],
+            [ skewness            => 'b', 'r' ],
+            [ kurtosis            => 'b', 'r' ],
         ]
     ],
     RunningWeighted => [
@@ -44,14 +44,14 @@ my %classes = (
     RunningCovariance => [
         'running_covariance',
         undef,
-        [   [ push       => 'xx', q{} ],
-            [ push_array => 'aa', q{} ],
-            [ merge      => 'o',  q{} ],
-            [ count      => q{},  'u' ],
-            [ covariance => q{},  'r' ],
-            [ correlation => q{}, 'r' ],
-            [ slope      => q{},  'r' ],
-            [ intercept  => q{},  'r' ],
+        [   [ push        => 'xx', q{} ],
+            [ push_array  => 'aa', q{} ],
+            [ merge       => 'o',  q{} ],
+            [ count       => q{},  'u' ],
+            [ covariance  => q{},  'r' ],
+            [ correlation => q{},  'r' ],
+            [ slope       => q{},  'r' ],
+            [ intercept   => q{},  'r' ],
         ]
     ],
     ExponentialMoments => [
@@ -71,7 +71,7 @@ sub _types {
     my ( $code, $type ) = @_;
     my %map = (
         x  => [$type],
-        xx => [ $type, $type ],
+        xx => [ $type,       $type ],
         a  => [ "$type\[\]", 'size_t' ],
         aa => [ "$type\[\]", 'size_t', "$type\[\]", 'size_t' ],
         b  => ['sint32'],
@@ -83,11 +83,10 @@ sub _types {
 sub _arguments {
     my ( $code, $values ) = @_;
     my %count = ( x => 1, xx => 2, a => 1, aa => 2, b => 1, o => 1 );
-    croak 'Wrong argument count' if @{$values} != ( $count{$code} // 0 );
-    return @{$values} if $code =~ /\A(?:x|xx|b)\z/xms;
+    croak 'Wrong argument count'   if @{$values} != ( $count{$code} // 0 );
+    return @{$values}              if $code =~ /\A(?:x|xx|b)\z/xms;
     return ( $values->[0]{state} ) if $code eq 'o';
     my @args;
-    my @lengths;
     for my $value ( @{$values} ) {
         croak 'array reference required' if ref $value ne 'ARRAY';
         push @args, ( @{$value} ? [ @{$value} ] : [0] ), scalar @{$value};
@@ -101,15 +100,16 @@ sub _install {
     my $type   = $single ? 'float' : 'double';
     my $suffix = $single ? '_f32'  : q{};
     my $full   = "Math::RiceMath::Stats::$class" . ( $single ? 'F32' : q{} );
-    my $ffi    = Math::RiceMath::Stats::FFI::library();
     my $detail = 'record(Math::RiceMath::Stats::FFI::Detail)*';
     my %native;
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public methods.
     my $init;
     *{"${full}::new"} = sub {
         my ( $invocant, @args ) = @_;
-        $init //= $ffi->function(
-            "rm_stats_${prefix}_init$suffix" => [ 'uint64[8]', _types( $init_code // q{}, $type ), $detail ] => 'sint32' );
+        $init
+            //= Math::RiceMath::Stats::FFI::library()
+            ->function( "rm_stats_${prefix}_init$suffix" =>
+                [ 'uint64[8]', _types( $init_code // q{}, $type ), $detail ] => 'sint32' );
         my $self   = bless { state => [ (0) x 8 ] }, ref $invocant || $invocant;
         my $error  = Math::RiceMath::Stats::FFI::Detail->new;
         my $status = $init->call( $self->{state}, _arguments( $init_code // q{}, \@args ), $error );
@@ -121,12 +121,19 @@ sub _install {
         my $result_type = $result eq 'u' ? 'uint64*' : $result eq 'r' ? "$type*" : ();
         *{"${full}::$name"} = sub {
             my ( $self, @args ) = @_;
-            $native{$name} //= $ffi->function( "rm_stats_${prefix}_$name$suffix" =>
-                    [ 'uint64[8]', _types( $code, $type ), ( $result ? $result_type : () ), $detail ] => 'sint32' );
+            $native{$name} //= Math::RiceMath::Stats::FFI::library()->function(
+                "rm_stats_${prefix}_$name$suffix" => [
+                    'uint64[8]',                     _types( $code, $type ),
+                    ( $result ? $result_type : () ), $detail
+                ] => 'sint32'
+            );
             my $out    = 0;
             my $error  = Math::RiceMath::Stats::FFI::Detail->new;
-            my $status = $native{$name}->call( $self->{state}, _arguments( $code, \@args ),
-                ( $result ? \$out : () ), $error );
+            my $status = $native{$name}->call(
+                $self->{state},
+                _arguments( $code, \@args ),
+                ( $result ? \$out : () ), $error
+            );
             Math::RiceMath::Stats::Error->new( $status, $error )->throw if $status;
             return $result ? $out : $self;
         };
@@ -141,7 +148,9 @@ sub import_all {
     return;
 }
 
-sub class_names { return map { ( $_, $_ . 'F32' ) } sort keys %classes; }
+sub class_names {
+    return map { ( $_, $_ . 'F32' ) } sort keys %classes;
+}
 
 import_all();
 1;

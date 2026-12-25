@@ -21,3 +21,5 @@ README.md
 t/01-smoke.t
 lib/Math/RiceMath/Stats/Analysis.pm
 t/04-analysis.t
+t/05-streaming.t
+lib/Math/RiceMath/Stats/Streaming.pm
