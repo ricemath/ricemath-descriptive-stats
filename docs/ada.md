@@ -448,9 +448,185 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **Example:** `P := Normal_Sf (1.96);`
 
+### Weighted_Mean
+
+**In plain words:** Find an average when observations have different weights. Use this when some measurements must contribute more than others.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Weighted`: `function Weighted_Mean (Data, Weights : Vector) return Result`
+
+**Inputs:** `Data` and `Weights`: same length; weights finite, not negative, with a positive sum.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data or weights are not valid, or the result is not finite.
+
+**Example:** `R := Weighted_Mean ([1.0, 3.0], [1.0, 3.0]);` gives 2.5.
+
+### Weighted_Variance
+
+**In plain words:** Measure spread when observations have different weights. Use this to describe the supplied weighted data without a sample correction.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Weighted`: `function Weighted_Variance (Data, Weights : Vector) return Result`
+
+**Inputs:** `Data` and `Weights`: same length; weights finite, not negative, with a positive sum.
+
+**Units:** Data unit squared.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data or weights are not valid, or the result is not finite.
+
+**Example:** `R := Weighted_Variance ([1.0, 3.0], [1.0, 1.0]);` gives 1.0.
+
+### Weighted_Variance_Frequency
+
+**In plain words:** Estimate spread when weights describe how often observations occur. Use this for data collected as values and counts.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Weighted`: `function Weighted_Variance_Frequency (Data, Weights : Vector) return Result`
+
+**Inputs:** `Data` and `Weights`: same length; weights finite, not negative, with a positive sum.
+
+**Units:** Data unit squared.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data or weights are not valid, or the result is not finite. It gives no value when the sum of weights is 1 or less.
+
+**Example:** `R := Weighted_Variance_Frequency ([1.0, 3.0], [1.0, 1.0]);` gives 2.0.
+
+### Weighted_Variance_Reliability
+
+**In plain words:** Estimate spread when weights describe the relative reliability of measurements. Use this when more reliable measurements have more influence.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Weighted`: `function Weighted_Variance_Reliability (Data, Weights : Vector) return Result`
+
+**Inputs:** `Data` and `Weights`: same length; weights finite, not negative, with a positive sum.
+
+**Units:** Data unit squared.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data or weights are not valid, or the result is not finite. It gives no value when the corrected denominator is not positive.
+
+**Example:** `R := Weighted_Variance_Reliability ([1.0, 3.0], [1.0, 3.0]);` gives 2.0.
+
+### Skewness
+
+**In plain words:** Check whether one side of your measurements stretches farther than the other. Use this to describe an uneven distribution.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Moments`: `function Skewness (Data : Vector; Mode : Bias) return Result`
+
+**Inputs:** `Data`: 1 value (`Corrected`: 3). `Mode`: `Biased` or `Corrected`.
+
+**Units:** No unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data is not valid, the spread is 0, or the result is not finite.
+
+**Example:** `R := Skewness ([1.0, 2.0, 4.0], Biased);` gives 0.381802.
+
+### Kurtosis
+
+**In plain words:** Measure how strongly the tails of your measurements differ from a bell-shaped distribution. Use this to describe the influence of unusually distant values.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Moments`: `function Kurtosis (Data : Vector; Mode : Bias) return Result`
+
+**Inputs:** `Data`: 1 value (`Corrected`: 4). `Mode`: `Biased` or `Corrected`.
+
+**Units:** No unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Same as `Skewness`.
+
+**Example:** `R := Kurtosis ([1.0, 2.0, 4.0, 8.0], Biased);` gives -1.098979 (Long_Float).
+
+### Bin_Width_Sturges
+
+**In plain words:** Pick a histogram bin width from the number of values. Use this for a first look at roughly normal data.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Bin_Width_Sturges (Data : Vector) return Result`
+
+**Inputs:** `Data`: the values (kept unchanged).
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data has no value or a nonfinite value, or all values are equal.
+
+**Example:** `R := Bin_Width_Sturges ([0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]);` gives 1.75 (checked by `ada/tests/check_histogram.adb`).
+
+### Bin_Width_Scott
+
+**In plain words:** Pick a bin width from the standard deviation. Use this for smooth, roughly normal data.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Bin_Width_Scott (Data : Vector) return Result`
+
+**Inputs:** `Data`: at least 2 values.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data has fewer than 2 values or a nonfinite value, or all values are equal.
+
+**Example:** `R := Bin_Width_Scott ([1.0, 2.0, 3.0, 4.0, 5.0]);` gives 3.227816.
+
+### Bin_Width_Freedman_Diaconis
+
+**In plain words:** Pick a bin width from the interquartile range. Use this when outliers may be present.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Bin_Width_Freedman_Diaconis (Data : in out Vector) return Result`
+
+**Inputs:** `Data`: at least 2 values; sorted in place.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data has fewer than 2 values or a nonfinite value, or the interquartile range is 0.
+
+**Example:** `R := Bin_Width_Freedman_Diaconis (D);   --  D = 1 .. 8` gives 3.5.
+
+### Bandwidth_Scott
+
+**In plain words:** Pick a kernel smoothing width by the rule of Scott.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Bandwidth_Scott (Data : Vector) return Result`
+
+**Inputs:** `Data`: at least 2 values.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data has fewer than 2 values or a nonfinite value, or all values are equal.
+
+**Example:** `R := Bandwidth_Scott ([1.0, 2.0, 3.0, 4.0, 5.0]);` gives 1.145977.
+
+### Bandwidth_Silverman
+
+**In plain words:** Pick a kernel smoothing width by the normal-reference rule of Silverman.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Bandwidth_Silverman (Data : Vector) return Result`
+
+**Inputs:** `Data`: at least 2 values.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Same as `Bandwidth_Scott`.
+
+**Example:** `R := Bandwidth_Silverman ([1.0, 2.0, 3.0, 4.0, 5.0]);` gives 1.213846.
+
 ## Not in this language
 
-Not in this language: abs, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, erfc, exp, expected_counts, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, g_test_gof, g_test_independence, generalized_kendall, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, kurtosis, ln, ln_gamma, logrank_test, mann_whitney, max, mcnemar, mean, min, mul_add, number, phi_coefficient, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_median, weighted_quantile, weighted_quantile_sorted, weighted_variance, weighted_variance_frequency, weighted_variance_reliability
+Not in this language: abs, erfc, exp, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, mann_whitney, max, mean, min, mul_add, number, sqrt, to_f64, total_cmp, variance, weighted_median, weighted_quantile, weighted_quantile_sorted, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, histogram_counts, histogram_density, histogram_equal_counts, histogram_equal_density, histogram_weighted, histogram_weighted_density, kde_gaussian, kde_gaussian_cdf, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient
 
 ## Example
 
