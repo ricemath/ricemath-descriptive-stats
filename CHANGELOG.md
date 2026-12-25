@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- P-value adjustments: `p_adjust` and `reject` for Bonferroni, Sidak, Holm, Holm-Sidak, Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli (Rust).
+
 Go, C, Perl, MATLAB and Octave, and Excel integrations are available in this checkout.
 They have no package-registry release. Build them from a checkout.
 For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
