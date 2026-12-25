@@ -3,7 +3,7 @@
 ## Unreleased
 
 - P-value adjustments: `p_adjust` and `reject` for Bonferroni, Sidak, Holm, Holm-Sidak, Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli (Rust).
-- C library and Python: exports and ctypes functions for the chi-square, G and McNemar count tests, `cramers_v`, `phi_coefficient`, `expected_counts`, `p_adjust` and `reject`. C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet; each language page names them under "Not in this language".
+- C library, Python, C#, Java and Perl: exports and wrapper functions for the chi-square, G and McNemar count tests, `cramers_v`, `phi_coefficient`, `expected_counts`, `p_adjust` and `reject`. MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet; each language page names them under "Not in this language".
 
 Go, C, Perl, MATLAB and Octave, and Excel integrations are available in this checkout.
 They have no package-registry release. Build them from a checkout.
@@ -11,7 +11,7 @@ For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
 Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
 
-- Added to C, C#, Java, Python and R: the Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests, and the statistics for data with upper limits (product-limit estimate, log-rank and Gehan tests, generalized Kendall test).
+- Added to C, C#, Java, Python, Perl and R: the Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests, and the statistics for data with upper limits (product-limit estimate, log-rank and Gehan tests, generalized Kendall test).
 - Added to WebAssembly, JavaScript and the Excel add-in: the 18 functions of `ecdf_tests` and `censored` (Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests; Kaplan-Meier, log-rank and generalized Kendall for data with limits). Ada not yet.
 - Added to Go: `KaplanMeier`, `KaplanMeierAt`, `KaplanMeierQuantile`, `KaplanMeierMean`, `KaplanMeierInterval`, `LogrankTest` and `GeneralizedKendall` for data with upper or lower limits, and the 12 Kolmogorov-Smirnov, Kuiper and Anderson-Darling functions (`KSTwoSample`, `AndersonDarlingKSample` and others). Ada, WebAssembly and Excel do not have these functions yet.
 - Added to the C library and to C#, Java, Python, Perl, MATLAB and Octave, R, Fortran and COBOL: the running statistics of `streaming` (state struct owned by the caller; `init`, `push`, `push_array`, `merge`, getters). Not in Excel: a cell holds no state.
