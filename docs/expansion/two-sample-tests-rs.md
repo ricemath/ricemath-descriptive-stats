@@ -63,4 +63,4 @@ let r = ks_two_sample(&[1.0_f64, 2.0], &[3.0, 4.0], Method::Exact, &mut [0.0; 9]
 
 ## Languages that have these functions now
 
-Go has all the functions of this note (`go/ecdf_tests.go`). Ada, WebAssembly and JavaScript, and the Excel add-in do not have them yet; the C library and Python are not part of this step.
+Go (`go/ecdf_tests.go`) and WebAssembly with JavaScript (`wasm/src/more.rs`, `wasm/js/stats.js`) have all the functions of this note. Ada and the Excel add-in do not have them yet; the C library and Python are not part of this step.
