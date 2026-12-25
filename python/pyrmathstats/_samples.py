@@ -78,18 +78,14 @@ class _Sample:
         return _array(self.scalar, values), len(values)
 
     def _flags(self, values: Sequence[int]) -> tuple[ct.Array, int]:
-        return (ct.c_uint8 * max(len(values), 1))(*[int(v) for v in values]), len(
-            values
-        )
+        return (ct.c_uint8 * max(len(values), 1))(*[int(v) for v in values]), len(values)
 
     def _work_len(self, n: int) -> int:
         function = _native.LIB.rm_stats_ks_one_sample_work_len
         function.restype, function.argtypes = _N, [_N]
         return function(n)
 
-    def _result(
-        self, fields: str, slots: list[tuple[type, object]], factory: type
-    ) -> object:
+    def _result(self, fields: str, slots: list[tuple[type, object]], factory: type) -> object:
         out = _record("Out", self.scalar, fields)()
         self._run(self.name, [*slots, (ct.c_void_p, ct.byref(out))])
         return factory(*(getattr(out, f) for f in fields.split()))
@@ -102,9 +98,7 @@ class _Sample:
         self._run(self.name, [*slots, (self.pointer, ct.byref(out))])
         return out.value
 
-    def _pair(
-        self, x: Sequence[float], y: Sequence[float]
-    ) -> list[tuple[type, object]]:
+    def _pair(self, x: Sequence[float], y: Sequence[float]) -> list[tuple[type, object]]:
         (xa, xn), (ya, yn) = self._vec(x), self._vec(y)
         return [(self.pointer, xa), (_N, xn), (self.pointer, ya), (_N, yn)]
 
@@ -146,9 +140,7 @@ class _Sample:
         ]
         return self._test(slots)
 
-    def ks_two_sample(
-        self, x: Sequence[float], y: Sequence[float], method: int
-    ) -> object:
+    def ks_two_sample(self, x: Sequence[float], y: Sequence[float], method: int) -> object:
         slots = [
             *self._pair(x, y),
             (_I, int(method)),
@@ -159,9 +151,7 @@ class _Sample:
     def kuiper_two_sample(self, x: Sequence[float], y: Sequence[float]) -> object:
         return self._test([*self._pair(x, y), *self._scratch(len(x) + len(y))])
 
-    def anderson_darling_k_sample(
-        self, data: Sequence[float], sizes: Sequence[int]
-    ) -> object:
+    def anderson_darling_k_sample(self, data: Sequence[float], sizes: Sequence[int]) -> object:
         array, n = self._vec(data)
         count = (_N * max(len(sizes), 1))(*sizes)
         slots = [
@@ -199,9 +189,7 @@ class _Sample:
         v, c, w = (list(o)[:steps] for o in outs)
         return KaplanMeier(v, c, w, record.below_first, record.below_first_variance)
 
-    def _steps(
-        self, values: Sequence[float], cdf: Sequence[float]
-    ) -> list[tuple[type, object]]:
+    def _steps(self, values: Sequence[float], cdf: Sequence[float]) -> list[tuple[type, object]]:
         return [
             (self.pointer, _array(self.scalar, values)),
             (self.pointer, _array(self.scalar, cdf)),
@@ -301,9 +289,7 @@ class _Sample:
             (_I, int(y_censoring)),
             (_I, int(alternative)),
         ]
-        return self._result(
-            "tau score variance statistic p_value", slots, CensoredKendall
-        )
+        return self._result("tau score variance statistic p_value", slots, CensoredKendall)
 
 
 NAMES = [
