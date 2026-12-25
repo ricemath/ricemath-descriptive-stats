@@ -73,4 +73,10 @@ is
      (Data, Weights, Edges : Vector;
       Density              : in out Vector;
       Fault                : out Error);
+   --  Gaussian kernel density at X, in 1 per unit of the data.
+   --  Errors: data, bandwidth (finite, above 0), then x (finite).
+   function Kde_Gaussian (Data : Vector; Bandwidth, X : Real) return Result;
+   --  Gaussian kernel distribution function at X, unitless, in [0,1].
+   --  Same errors.
+   function Kde_Gaussian_Cdf (Data : Vector; Bandwidth, X : Real) return Result;
 end Ricemath_Descriptive_Stats.Histogram;

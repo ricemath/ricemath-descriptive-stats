@@ -1,6 +1,7 @@
 with Ada.Numerics;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ricemath_Descriptive_Stats.Float_Ops;
+with Ricemath_Descriptive_Stats.Wilcoxon;
 
 package body Ricemath_Descriptive_Stats.Histogram
   with
@@ -9,6 +10,7 @@ is
    use Support;
    use Ada.Numerics.Long_Elementary_Functions;
    package Ops64 is new Ricemath_Descriptive_Stats.Float_Ops (Long_Float);
+   package Normal is new Ricemath_Descriptive_Stats.Wilcoxon (Real);
    function Failed (E : Error) return Result
    is (Fault => E, others => <>);
    function Constant_Data (Data : Vector) return Boolean
@@ -474,4 +476,58 @@ is
          end loop;
       end;
    end Histogram_Weighted_Density;
+   function Check_Kde (Data : Vector; Bandwidth, X : Real) return Error;
+   function Check_Kde (Data : Vector; Bandwidth, X : Real) return Error is
+      E : constant Error := Check_Data (Data, 1);
+   begin
+      if E.Kind /= Ok then
+         return E;
+      elsif not (Bandwidth > 0.0 and then Bandwidth <= Real'Last) then
+         return Invalid ("bandwidth", "must be finite and above 0");
+      elsif not (X in -Real'Last .. Real'Last) then
+         return Invalid ("at", "must be finite");
+      end if;
+      return (Kind => Ok);
+   end Check_Kde;
+   function Kde_Gaussian (Data : Vector; Bandwidth, X : Real) return Result is
+      E   : constant Error := Check_Kde (Data, Bandwidth, X);
+      H   : constant Long_Float := Long_Float (Bandwidth);
+      Sum : Long_Float := 0.0;
+      Z   : Long_Float;
+   begin
+      if E.Kind /= Ok then
+         return Failed (E);
+      end if;
+      for V of Data loop
+         Z := (Long_Float (X) - Long_Float (V)) / H;
+         Sum := Sum + Ops64.Exp (-0.5 * Z * Z);
+      end loop;
+      return
+        Finite_Value
+          (Real
+             (Sum
+              / (Long_Float (Data'Length)
+                 * H
+                 * Ops64.Sqrt (2.0 * Ada.Numerics.Pi))));
+   end Kde_Gaussian;
+   function Kde_Gaussian_Cdf (Data : Vector; Bandwidth, X : Real) return Result
+   is
+      E   : constant Error := Check_Kde (Data, Bandwidth, X);
+      H   : constant Long_Float := Long_Float (Bandwidth);
+      Sum : Long_Float := 0.0;
+      Z   : Long_Float;
+   begin
+      if E.Kind /= Ok then
+         return Failed (E);
+      end if;
+      for V of Data loop
+         Z := (Long_Float (X) - Long_Float (V)) / H;
+         Sum := Sum + Long_Float (Normal.Normal_Sf (Real (-Z)));
+      end loop;
+      return
+        Finite_Value
+          (Real
+             (Long_Float'Min
+                (1.0, Long_Float'Max (0.0, Sum / Long_Float (Data'Length)))));
+   end Kde_Gaussian_Cdf;
 end Ricemath_Descriptive_Stats.Histogram;

@@ -165,6 +165,17 @@ procedure Check_Histogram with SPARK_Mode => Off is --  Test arithmetic and inpu
                   for I in 1 .. Bins loop
                      Same (Dens (I), Want (I));
                   end loop;
+               elsif Name = "kde_gaussian" or else Name = "kde_gaussian_cdf" then
+                  declare
+                     B : constant Real := Real (Parse (Aux (F (3), "bandwidth")).Value);
+                     A : constant Real := Real (Parse (Aux (F (3), "at")).Value);
+                     K : constant Result :=
+                       (if Name = "kde_gaussian" then H.Kde_Gaussian (D, B, A)
+                        else H.Kde_Gaussian_Cdf (D, B, A));
+                  begin
+                     pragma Assert (K.Fault.Kind = Ok, Name);
+                     Same (K.Value, Want (1));
+                  end;
                else
                   Count := Count - 1;
                end if;
@@ -195,6 +206,9 @@ procedure Check_Histogram with SPARK_Mode => Off is --  Test arithmetic and inpu
          pragma Assert (E.Kind = Invalid_Input and then Image (E.Name) = "weights");
          H.Histogram_Weighted_Density ([0.5], [0.0], [0.0, 1.0], Dens, E);
          pragma Assert (E.Kind = No_Value);
+         pragma Assert (H.Kde_Gaussian ([1.0], 0.0, 1.0).Fault.Kind = Invalid_Input);
+         pragma Assert (H.Kde_Gaussian_Cdf ([1.0], 1.0, Ops.Infinity).Fault.Kind = Invalid_Input);
+         pragma Assert (H.Kde_Gaussian ([], 1.0, 1.0).Fault.Kind = Invalid_Input);
          H.Histogram_Counts ([1.0, Ops.Infinity], [0.0, 1.0], Cnt, N, E);
          pragma Assert (E.Kind = Invalid_Input and then Image (E.Name) = "data");
       end Bin_Invalid;
