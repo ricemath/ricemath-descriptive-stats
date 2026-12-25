@@ -247,6 +247,13 @@ All functions return `Result<_, Error>`. `()` means that the function returns no
 - [`qn`](#qn): returns Rousseeuw-Croux Qn scale (U); inputs data (U), scratch (U). Asymptotic normal constant; scratch needs n(n − 1)/2 elements.
 - [`mann_whitney`](#mann_whitney): returns TestResult: U of first sample, p-value (both dimensionless); inputs x, y (same U), alternative, method, continuity, scratch (U). Independent samples; exact or tie-corrected normal approximation.
 - [`wilcoxon`](#wilcoxon): returns TestResult: T+, p-value (both dimensionless); inputs differences (U), zero rule, alternative, method, continuity, scratch (U). Paired differences; Wilcox, Pratt or Zsplit zeros; T+ for every alternative.
+- [`t_test_one_sample`](#t_test_one_sample): returns TTestResult; inputs x, mu0, confidence. Student t tests with confidence intervals.
+- [`t_test_paired`](#t_test_paired): returns TTestResult; inputs x, y, confidence. Student t tests with confidence intervals.
+- [`t_test_two_sample`](#t_test_two_sample): returns TTestResult; inputs x, y, variances, confidence. Student t tests with confidence intervals.
+- [`t_test_one_sample_from_summary`](#t_test_one_sample_from_summary): returns TTestResult; inputs mean, sd, n, mu0, confidence. Student t tests with confidence intervals.
+- [`t_test_two_sample_from_summary`](#t_test_two_sample_from_summary): returns TTestResult; inputs mean1, sd1, n1, mean2, sd2, n2, variances, confidence. Student t tests with confidence intervals.
+- [`cohen_d`](#cohen_d): returns a unit-free effect size; inputs x, y. Student t tests with confidence intervals.
+- [`hedges_g`](#hedges_g): returns a unit-free effect size; inputs x, y. Student t tests with confidence intervals.
 - [`fisher_exact`](#fisher_exact): returns TestResult: sample odds ratio, p-value (both dimensionless); inputs 2×2 u64 counts (dimensionless), alternative. Fixed margins; zero cells can give an infinite or NaN odds ratio.
 - [`pearson`](#pearson): returns Pearson r (dimensionless); inputs paired x, y (each in its own U). Coefficient only; see `pearson_test` for a p-value.
 - [`spearman`](#spearman): returns Spearman rho (dimensionless); inputs paired x, y (each in its own U), scratch. Pearson of tie-averaged ranks; scratch needs 3n elements.
@@ -1613,6 +1620,404 @@ p-value = 0.15625
 ```
 
 **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
+
+### `t_test_one_sample`
+
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
+
+**Call:**
+
+```rust
+pub fn t_test_one_sample<T: Float>(
+    x: &[T],
+    mu0: T,
+    confidence: T,
+) -> Result<TTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; meaning: finite measurements, at least 2, under the common count limit; limits: none beyond the common input rules.
+- `mu0`: type `T`; unit U; meaning: the mean that the null hypothesis states; finite; limits: none beyond the common input rules.
+- `confidence`: type ``T``; unit none; meaning: the level of the interval: finite, above 0 and below 1; limits: none beyond the common input rules.
+
+**Result:** type `Result<TTestResult<T>, Error>`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is the mean.
+
+**Errors:**
+
+- `x` has fewer than 2 values or a value that is not finite (name `x`).
+- `mu0` is not finite (name `mu0`).
+- `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
+- All values of `x` are equal, so the statistic is not defined (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{t_test_one_sample};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [4.8_f64, 5.1, 5.3, 4.9, 5.2, 5.0];
+    let r = t_test_one_sample(&x, 5.0, 0.95)?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = 0.6547
+df = 5.0000
+p = 0.5416
+interval = (4.8537, 5.2463)
+```
+
+**Method:** t = (mean - mu0) / (s / sqrt(n)) with s the sample standard deviation (divisor n - 1) and df = n - 1. The p-values come from the Student t distribution; the interval is the mean plus and minus the t quantile at (1 + confidence) / 2 times s / sqrt(n).
+
+### `t_test_paired`
+
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
+
+**Call:**
+
+```rust
+pub fn t_test_paired<T: Float>(
+    x: &[T],
+    y: &[T],
+    confidence: T,
+) -> Result<TTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; meaning: finite values, at least 2; limits: none beyond the common input rules.
+- `y`: type `&[T]`; unit U; meaning: finite values with the length of `x`; limits: none beyond the common input rules.
+- `confidence`: type ``T``; unit none; meaning: the level of the interval: finite, above 0 and below 1; limits: none beyond the common input rules.
+
+**Result:** type `Result<TTestResult<T>, Error>`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is the mean of x_i - y_i.
+
+**Errors:**
+
+- `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`).
+- `y` has another length than `x` (name `y`).
+- `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
+- All differences are equal (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{t_test_paired};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [12.1_f64, 11.4, 13.0, 12.7, 11.9];
+    let y = [11.2_f64, 11.0, 12.1, 12.5, 11.1];
+    let r = t_test_paired(&x, &y, 0.95)?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = 4.4591
+df = 4.0000
+p = 0.0112
+interval = (0.2415, 1.0385)
+```
+
+**Method:** The one-sample test of the differences x_i - y_i against 0.
+
+### `t_test_two_sample`
+
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
+
+**Call:**
+
+```rust
+pub fn t_test_two_sample<T: Float>(
+    x: &[T],
+    y: &[T],
+    variances: Variances,
+    confidence: T,
+) -> Result<TTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; meaning: finite values of the first group, at least 2; limits: none beyond the common input rules.
+- `y`: type `&[T]`; unit U; meaning: finite values of the second group, at least 2; limits: none beyond the common input rules.
+- `variances`: type `Variances`; unit none; meaning: `Pooled` for equal variances, `Welch` for unequal variances; limits: none beyond the common input rules.
+- `confidence`: type ``T``; unit none; meaning: the level of the interval: finite, above 0 and below 1; limits: none beyond the common input rules.
+
+**Result:** type `Result<TTestResult<T>, Error>`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is mean(x) - mean(y). `df` is a float; the Welch value is not a whole number in general.
+
+**Errors:**
+
+- `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`).
+- `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
+- Both groups have zero variance, so the statistic is not defined (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Variances, t_test_two_sample};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [5.1_f64, 4.9, 5.6, 5.2, 5.0];
+    let y = [6.0, 6.4, 5.8, 6.9, 6.1, 6.5];
+    let r = t_test_two_sample(&x, &y, Variances::Welch, 0.95)?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = -5.5560
+df = 8.7306
+p = 0.0004
+interval = (-1.5829, -0.6638)
+```
+
+**Method:** Welch: t = (m1 - m2) / sqrt(s1^2/n1 + s2^2/n2) with the Welch-Satterthwaite degrees of freedom. Pooled: sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2), t = (m1 - m2) / (sp sqrt(1/n1 + 1/n2)), df = n1 + n2 - 2. Source: NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.3.
+
+### `t_test_one_sample_from_summary`
+
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
+
+**Call:**
+
+```rust
+pub fn t_test_one_sample_from_summary<T: Float>(
+    mean: T,
+    sd: T,
+    n: usize,
+    mu0: T,
+    confidence: T,
+) -> Result<TTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `mean`: type `T`; unit U; meaning: the sample mean; finite; limits: none beyond the common input rules.
+- `sd`: type `T`; unit U; meaning: the sample standard deviation with divisor n - 1; finite, not negative; limits: none beyond the common input rules.
+- `n`: type `usize`; unit none; meaning: the count, at least 2; limits: none beyond the common input rules.
+- `mu0`: type `T`; unit U; meaning: the mean that the null hypothesis states; finite; limits: none beyond the common input rules.
+- `confidence`: type ``T``; unit none; meaning: the level of the interval: finite, above 0 and below 1; limits: none beyond the common input rules.
+
+**Result:** type `Result<TTestResult<T>, Error>`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data.
+
+**Errors:**
+
+- `mean`, `sd` or `mu0` is not finite, or `sd` is negative (names `mean`, `sd`, `mu0`).
+- `n` is below 2 (name `n`).
+- `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
+- `sd` is 0 (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{t_test_one_sample_from_summary};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = t_test_one_sample_from_summary(5.2_f64, 0.8, 25, 5.0, 0.95)?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = 1.2500
+df = 24.0000
+p = 0.2234
+interval = (4.8698, 5.5302)
+```
+
+**Method:** The formulas of `t_test_one_sample` with the given mean, standard deviation and count.
+
+### `t_test_two_sample_from_summary`
+
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Call:**
+
+```rust
+pub fn t_test_two_sample_from_summary<T: Float>(
+    mean1: T,
+    sd1: T,
+    n1: usize,
+    mean2: T,
+    sd2: T,
+    n2: usize,
+    variances: Variances,
+    confidence: T,
+) -> Result<TTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `mean1`: type `T`; unit U; meaning: mean of the first group; finite; limits: none beyond the common input rules.
+- `sd1`: type `T`; unit U; meaning: standard deviation (divisor n - 1) of the first group; finite, not negative; limits: none beyond the common input rules.
+- `n1`: type `usize`; unit none; meaning: count of the first group, at least 2; limits: none beyond the common input rules.
+- `mean2`: type `T`; unit U; meaning: mean of the second group; finite; limits: none beyond the common input rules.
+- `sd2`: type `T`; unit U; meaning: standard deviation of the second group; finite, not negative; limits: none beyond the common input rules.
+- `n2`: type `usize`; unit none; meaning: count of the second group, at least 2; limits: none beyond the common input rules.
+- `variances`: type `Variances`; unit none; meaning: `Pooled` or `Welch`; limits: none beyond the common input rules.
+- `confidence`: type ``T``; unit none; meaning: the level of the interval: finite, above 0 and below 1; limits: none beyond the common input rules.
+
+**Result:** type `Result<TTestResult<T>, Error>`. A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data.
+
+**Errors:**
+
+- A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`).
+- A count is below 2 (names `n1`, `n2`).
+- `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`).
+- Both standard deviations are 0 (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Variances, t_test_two_sample_from_summary};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = t_test_two_sample_from_summary(
+        20.14458_f64, 6.4147, 249, 30.48101, 6.10771, 79, Variances::Pooled, 0.95,
+    )?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = -12.6206
+df = 326.0000
+p = 0.0000
+interval = (-11.9476, -8.7252)
+```
+
+**Method:** The formulas of `t_test_two_sample` with the given summary numbers.
+
+### `cohen_d`
+
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
+
+**Call:**
+
+```rust
+pub fn cohen_d<T: Float>(
+    x: &[T],
+    y: &[T],
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; meaning: finite values of the first group, at least 2; limits: none beyond the common input rules.
+- `y`: type `&[T]`; unit U; meaning: finite values of the second group, at least 2; limits: none beyond the common input rules.
+
+**Result:** type `Result<T, Error>`. Cohen's d, unit-free: (mean(x) - mean(y)) / sp with the pooled standard deviation sp. This is a definition in common use; it was not read from a source.
+
+**Errors:**
+
+- `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`).
+- Both groups have zero variance (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{cohen_d};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [5.1_f64, 4.9, 5.6, 5.2, 5.0];
+    let y = [6.0, 6.4, 5.8, 6.9, 6.1, 6.5];
+    let d = cohen_d(&x, &y)?;
+    println!("d = {:.4}", d);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+d = -3.2423
+```
+
+**Method:** (m1 - m2) / sp with sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2).
+
+### `hedges_g`
+
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
+
+**Call:**
+
+```rust
+pub fn hedges_g<T: Float>(
+    x: &[T],
+    y: &[T],
+) -> Result<T, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; meaning: finite values of the first group, at least 2; limits: none beyond the common input rules.
+- `y`: type `&[T]`; unit U; meaning: finite values of the second group, at least 2; limits: none beyond the common input rules.
+
+**Result:** type `Result<T, Error>`. Hedges' g, unit-free: `cohen_d` times (1 - 3 / (4 (n1 + n2) - 9)). This is a definition in common use; it was not read from a source.
+
+**Errors:**
+
+- `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`).
+- Both groups have zero variance (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{hedges_g};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [5.1_f64, 4.9, 5.6, 5.2, 5.0];
+    let y = [6.0, 6.4, 5.8, 6.9, 6.1, 6.5];
+    let g = hedges_g(&x, &y)?;
+    println!("g = {:.4}", g);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+g = -2.9644
+```
+
+**Method:** cohen_d * (1 - 3 / (4 (n1 + n2) - 9)).
 
 #### Tables of counts and odds
 
