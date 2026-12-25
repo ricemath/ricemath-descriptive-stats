@@ -17,26 +17,36 @@ the pooled t statistic of the two Z samples.
 
 import hashlib
 import importlib
+from collections.abc import Iterable
 from fractions import Fraction as Fr
 from pathlib import Path
+from typing import Any
 
 # The oracle package is a runtime-only dependency, absent from the gate environment.
-mp = importlib.import_module("mpmath")
-mp.mp.dps = 50
+mp: Any = importlib.import_module("mpmath")
+setattr(mp.mp, "dps", 50)  # noqa: B010
 
 
-def f_sf(w: object, d1: int, d2: int) -> object:
+def fsum(xs: Iterable[Fr]) -> Fr:
+    """Exact sum of fractions."""
+    t = Fr(0)
+    for x in xs:
+        t += x
+    return t
+
+
+def f_sf(w: Any, d1: int, d2: int) -> Any:
     """Upper tail of F: I_x(d2/2, d1/2) with x = d2 / (d2 + d1 w)."""
     x = mp.mpf(d2) / (d2 + d1 * w)
     return mp.betainc(mp.mpf(d2) / 2, mp.mpf(d1) / 2, 0, x, regularized=True)
 
 
-def chi_sf(t: object, df: int) -> object:
+def chi_sf(t: Any, df: int) -> Any:
     """Upper tail of chi-square: Q(df/2, t/2)."""
     return mp.gammainc(mp.mpf(df) / 2, t / 2, mp.inf, regularized=True)
 
 
-def t_two_sided(t: object, df: int) -> object:
+def t_two_sided(t: Any, df: int) -> Any:
     """Two-sided tail of Student t: I_x(df/2, 1/2) with x = df / (df + t^2)."""
     return mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True)
 
@@ -69,30 +79,30 @@ def levene_w(groups: list[list[int]], centre: str) -> tuple[Fr, list[list[Fr]]]:
     z = [[abs(Fr(v) - centre_of(g, centre)) for v in g] for g in groups]
     k = len(groups)
     n = sum(len(g) for g in groups)
-    zi = [sum(a) / len(a) for a in z]
-    zb = sum(sum(a) for a in z) / n
-    between = sum(len(a) * (m - zb) ** 2 for a, m in zip(z, zi, strict=True))
-    within = sum(sum((v - m) ** 2 for v in a) for a, m in zip(z, zi, strict=True))
+    zi = [fsum(a) / len(a) for a in z]
+    zb = fsum(fsum(a) for a in z) / n
+    between = fsum(len(a) * (m - zb) ** 2 for a, m in zip(z, zi, strict=True))
+    within = fsum(fsum((v - m) ** 2 for v in a) for a, m in zip(z, zi, strict=True))
     return Fr(n - k, k - 1) * between / within, z
 
 
 def svar(g: list[int]) -> Fr:
     """Sample variance, divisor n - 1."""
     m = Fr(sum(g), len(g))
-    return sum((Fr(v) - m) ** 2 for v in g) / (len(g) - 1)
+    return fsum((Fr(v) - m) ** 2 for v in g) / (len(g) - 1)
 
 
-def mpf_of(x: Fr) -> object:
+def mpf_of(x: Fr) -> Any:
     """Convert an exact fraction to an mpmath number."""
     return mp.mpf(x.numerator) / x.denominator
 
 
-def bartlett_t(groups: list[list[int]]) -> object:
+def bartlett_t(groups: list[list[int]]) -> Any:
     """Bartlett T with mpmath logarithms."""
     k = len(groups)
     n = sum(len(g) for g in groups)
     v = [svar(g) for g in groups]
-    sp2 = sum((len(g) - 1) * s for g, s in zip(groups, v, strict=True)) / (n - k)
+    sp2 = fsum((len(g) - 1) * s for g, s in zip(groups, v, strict=True)) / (n - k)
     top = (n - k) * mp.log(mpf_of(sp2)) - sum(
         (len(g) - 1) * mp.log(mpf_of(s)) for g, s in zip(groups, v, strict=True)
     )
@@ -138,8 +148,7 @@ def main() -> None:
         size = (2, 3, 5, 8, 13, 21, 34, 50)[idx % 8]
         spread = ([5, 5], [5, 500], [3, 30, 300], [100, 1, 10000])[idx % 4]
         cases.append(make_groups(rng, k, spread, size))
-    cases.append([[1, 2], [3, 5]])
-    cases.append([[0, 1, 2, 3], [10, 11, 12, 13]])
+    cases.extend(([[1, 2], [3, 5]], [[0, 1, 2, 3], [10, 11, 12, 13]]))
     for idx, groups in enumerate(cases):
         text = ";".join(",".join(str(v) for v in g) for g in groups)
         centre = ("mean", "median", "trim:1/4", "trim:1/10")[idx % 4]
@@ -152,8 +161,8 @@ def main() -> None:
             # F = t^2 for two groups: W equals the square of the pooled t of the Z samples.
             a, b = z
             na, nb = len(a), len(b)
-            ma, mb = sum(a) / na, sum(b) / nb
-            ss = sum((v - ma) ** 2 for v in a) + sum((v - mb) ** 2 for v in b)
+            ma, mb = fsum(a) / na, fsum(b) / nb
+            ss = fsum((v - ma) ** 2 for v in a) + fsum((v - mb) ** 2 for v in b)
             sp2 = ss / (na + nb - 2)
             t2 = (ma - mb) ** 2 / (sp2 * (Fr(1, na) + Fr(1, nb)))
             assert t2 == w, (t2, w)
