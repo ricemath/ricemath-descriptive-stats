@@ -7,7 +7,10 @@ use ricemath_descriptive_stats_capi as c;
 type Res = Result<(), Box<dyn core::error::Error>>;
 
 fn file(name: &str) -> Result<String, std::io::Error> {
-    std::fs::read_to_string(format!("{}/../tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR")))
+    std::fs::read_to_string(format!(
+        "{}/../tests/fixtures/{name}",
+        env!("CARGO_MANIFEST_DIR")
+    ))
 }
 
 fn rows(text: &str, kind: &str) -> Vec<Vec<String>> {
@@ -32,7 +35,11 @@ fn p_ok(got: f64, want: f64) -> bool {
 
 fn table(a: &str) -> Result<(usize, usize, Vec<u64>), Box<dyn core::error::Error>> {
     let v = counts(a)?;
-    Ok((usize::try_from(v[0])?, usize::try_from(v[1])?, v[2..].to_vec()))
+    Ok((
+        usize::try_from(v[0])?,
+        usize::try_from(v[1])?,
+        v[2..].to_vec(),
+    ))
 }
 
 #[test]
@@ -45,7 +52,14 @@ fn tables_match_reference() -> Res {
         let mut out = c::RmStatsCategorical::<f64>::default();
         // SAFETY: valid buffers of the stated lengths; detail may be null.
         let code = unsafe {
-            c::rm_stats_chi_square_independence(t.as_ptr(), nr, nc, i32::try_from(yates)?, &raw mut out, null_mut())
+            c::rm_stats_chi_square_independence(
+                t.as_ptr(),
+                nr,
+                nc,
+                i32::try_from(yates)?,
+                &raw mut out,
+                null_mut(),
+            )
         };
         assert_eq!(code, 0, "{}", r[1]);
         assert!(stat_ok(out.statistic, r[2].parse()?), "{}", r[1]);
@@ -56,9 +70,15 @@ fn tables_match_reference() -> Res {
         let (nr, nc, t) = table(&r[1])?;
         let mut out = c::RmStatsCategorical::<f64>::default();
         // SAFETY: as above.
-        let code = unsafe { c::rm_stats_g_test_independence(t.as_ptr(), nr, nc, &raw mut out, null_mut()) };
+        let code = unsafe {
+            c::rm_stats_g_test_independence(t.as_ptr(), nr, nc, &raw mut out, null_mut())
+        };
         assert_eq!(code, 0);
-        assert!(stat_ok(out.statistic, r[2].parse()?) && p_ok(out.p_value, r[4].parse()?), "{}", r[1]);
+        assert!(
+            stat_ok(out.statistic, r[2].parse()?) && p_ok(out.p_value, r[4].parse()?),
+            "{}",
+            r[1]
+        );
     }
     for r in rows(&text, "cramer") {
         let (nr, nc, t) = table(&r[1])?;
@@ -72,7 +92,8 @@ fn tables_match_reference() -> Res {
         let t = counts(&r[1])?;
         let mut v = 0.0_f64;
         // SAFETY: as above.
-        let code = unsafe { c::rm_stats_phi_coefficient(t[0], t[1], t[2], t[3], &raw mut v, null_mut()) };
+        let code =
+            unsafe { c::rm_stats_phi_coefficient(t[0], t[1], t[2], t[3], &raw mut v, null_mut()) };
         assert_eq!(code, 0);
         assert!(stat_ok(v, r[2].parse()?), "{}", r[1]);
     }
@@ -84,10 +105,14 @@ fn expected_counts_of_a_table() -> Res {
     let t = [10_u64, 20, 30, 40];
     let mut out = [0.0_f64; 4];
     // SAFETY: valid buffers of the stated lengths.
-    let code = unsafe { c::rm_stats_expected_counts(t.as_ptr(), 2, 2, out.as_mut_ptr(), 4, null_mut()) };
+    let code =
+        unsafe { c::rm_stats_expected_counts(t.as_ptr(), 2, 2, out.as_mut_ptr(), 4, null_mut()) };
     assert_eq!(code, 0);
     let want = [12.0, 18.0, 28.0, 42.0];
-    assert!(out.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-12), "{out:?}");
+    assert!(
+        out.iter().zip(want).all(|(a, b)| (a - b).abs() < 1e-12),
+        "{out:?}"
+    );
     Ok(())
 }
 
@@ -99,15 +124,34 @@ fn gof_and_mcnemar_match_reference() -> Res {
             let p: Vec<&str> = r[1].split(';').collect();
             let par: usize = p[0].parse()?;
             let o = counts(p[1])?;
-            let e = p[2].split(',').map(str::parse).collect::<Result<Vec<f64>, _>>()?;
+            let e = p[2]
+                .split(',')
+                .map(str::parse)
+                .collect::<Result<Vec<f64>, _>>()?;
             let mut out = c::RmStatsCategorical::<f64>::default();
             // SAFETY: valid buffers of the stated lengths.
             let code = unsafe {
-                let f = if g { c::rm_stats_g_test_gof } else { c::rm_stats_chi_square_gof };
-                f(o.as_ptr(), o.len(), e.as_ptr(), e.len(), par, &raw mut out, null_mut())
+                let f = if g {
+                    c::rm_stats_g_test_gof
+                } else {
+                    c::rm_stats_chi_square_gof
+                };
+                f(
+                    o.as_ptr(),
+                    o.len(),
+                    e.as_ptr(),
+                    e.len(),
+                    par,
+                    &raw mut out,
+                    null_mut(),
+                )
             };
             assert_eq!(code, 0);
-            assert!(stat_ok(out.statistic, r[2].parse()?) && p_ok(out.p_value, r[4].parse()?), "{}", r[1]);
+            assert!(
+                stat_ok(out.statistic, r[2].parse()?) && p_ok(out.p_value, r[4].parse()?),
+                "{}",
+                r[1]
+            );
             assert_eq!(out.df, r[3].parse::<f64>()?);
         }
     }
@@ -115,12 +159,18 @@ fn gof_and_mcnemar_match_reference() -> Res {
         let a = counts(&r[1])?;
         let mut out = c::RmStatsTestResult::<f64>::default();
         // SAFETY: valid output.
-        let code = unsafe { c::rm_stats_mcnemar(a[0], a[1], i32::try_from(a[2])?, &raw mut out, null_mut()) };
+        let code = unsafe {
+            c::rm_stats_mcnemar(a[0], a[1], i32::try_from(a[2])?, &raw mut out, null_mut())
+        };
         assert_eq!(code, 0);
         let tol = if a[0] + a[1] > 1000 { 1e-10 } else { 1e-12 };
         let want: f64 = r[4].parse()?;
         assert!(stat_ok(out.statistic, r[2].parse()?), "{}", r[1]);
-        assert!((out.p_value - want).abs() <= tol * want + 1e-300, "{}", r[1]);
+        assert!(
+            (out.p_value - want).abs() <= tol * want + 1e-300,
+            "{}",
+            r[1]
+        );
     }
     Ok(())
 }
@@ -163,7 +213,11 @@ fn p_adjust_and_reject_match_reference() -> Res {
     for line in text.lines() {
         let f: Vec<&str> = line.split('\t').collect();
         match f[0] {
-            "P" => lists.push(f[2].split_whitespace().map(str::parse).collect::<Result<_, _>>()?),
+            "P" => lists.push(
+                f[2].split_whitespace()
+                    .map(str::parse)
+                    .collect::<Result<_, _>>()?,
+            ),
             "R" => {
                 let p = &lists[f[1].parse::<usize>()?];
                 let (m, alpha, code) = (p.len(), f[3].parse::<f64>()?, code_of(f[2]));
@@ -171,7 +225,16 @@ fn p_adjust_and_reject_match_reference() -> Res {
                 let (mut adj, mut work) = (vec![0.0_f64; m], vec![0_usize; m]);
                 // SAFETY: valid buffers of the stated lengths.
                 let rc = unsafe {
-                    c::rm_stats_p_adjust(p.as_ptr(), m, code, adj.as_mut_ptr(), m, work.as_mut_ptr(), m, null_mut())
+                    c::rm_stats_p_adjust(
+                        p.as_ptr(),
+                        m,
+                        code,
+                        adj.as_mut_ptr(),
+                        m,
+                        work.as_mut_ptr(),
+                        m,
+                        null_mut(),
+                    )
                 };
                 assert_eq!(rc, 0);
                 let by_adjusted: Vec<u8> = adj.iter().map(|&a| u8::from(a <= alpha)).collect();
@@ -179,7 +242,18 @@ fn p_adjust_and_reject_match_reference() -> Res {
                 let (mut flags, mut n) = (vec![7_u8; m], 0_usize);
                 // SAFETY: valid buffers; the flags start with garbage bytes on purpose.
                 let rc = unsafe {
-                    c::rm_stats_reject(p.as_ptr(), m, alpha, code, flags.as_mut_ptr(), m, work.as_mut_ptr(), m, &raw mut n, null_mut())
+                    c::rm_stats_reject(
+                        p.as_ptr(),
+                        m,
+                        alpha,
+                        code,
+                        flags.as_mut_ptr(),
+                        m,
+                        work.as_mut_ptr(),
+                        m,
+                        &raw mut n,
+                        null_mut(),
+                    )
                 };
                 assert_eq!(rc, 0);
                 assert_eq!(flags, want);
@@ -191,7 +265,16 @@ fn p_adjust_and_reject_match_reference() -> Res {
                 let (mut out, mut work) = ([0.0_f64; 4], [0_usize; 4]);
                 // SAFETY: valid buffers.
                 let rc = unsafe {
-                    c::rm_stats_p_adjust(p.as_ptr(), 4, code_of(&f[1].replace('-', "_")), out.as_mut_ptr(), 4, work.as_mut_ptr(), 4, null_mut())
+                    c::rm_stats_p_adjust(
+                        p.as_ptr(),
+                        4,
+                        code_of(&f[1].replace('-', "_")),
+                        out.as_mut_ptr(),
+                        4,
+                        work.as_mut_ptr(),
+                        4,
+                        null_mut(),
+                    )
                 };
                 assert_eq!(rc, 0);
                 for (got, w) in out.iter().zip(f[2].split_whitespace()) {
@@ -212,22 +295,57 @@ fn invalid_input_gives_codes_not_crashes() {
     // A 1 by 1 table is invalid.
     let t = [5_u64];
     // SAFETY: valid buffers.
-    let rc = unsafe { c::rm_stats_chi_square_independence(t.as_ptr(), 1, 1, 0, &raw mut out, &raw mut d) };
+    let rc = unsafe {
+        c::rm_stats_chi_square_independence(t.as_ptr(), 1, 1, 0, &raw mut out, &raw mut d)
+    };
     assert_eq!(rc & 0xff, c::RM_STATS_INVALID_INPUT);
     // A p-value above 1 is invalid.
     let p = [0.5_f64, 1.5];
     let (mut o, mut w) = ([0.0_f64; 2], [0_usize; 2]);
     // SAFETY: valid buffers.
-    let rc = unsafe { c::rm_stats_p_adjust(p.as_ptr(), 2, 0, o.as_mut_ptr(), 2, w.as_mut_ptr(), 2, &raw mut d) };
+    let rc = unsafe {
+        c::rm_stats_p_adjust(
+            p.as_ptr(),
+            2,
+            0,
+            o.as_mut_ptr(),
+            2,
+            w.as_mut_ptr(),
+            2,
+            &raw mut d,
+        )
+    };
     assert_eq!(rc & 0xff, c::RM_STATS_INVALID_INPUT);
     // An unknown method code is invalid.
     let ok = [0.5_f64, 0.25];
     // SAFETY: valid buffers.
-    let rc = unsafe { c::rm_stats_p_adjust(ok.as_ptr(), 2, 99, o.as_mut_ptr(), 2, w.as_mut_ptr(), 2, &raw mut d) };
+    let rc = unsafe {
+        c::rm_stats_p_adjust(
+            ok.as_ptr(),
+            2,
+            99,
+            o.as_mut_ptr(),
+            2,
+            w.as_mut_ptr(),
+            2,
+            &raw mut d,
+        )
+    };
     assert_eq!(rc & 0xff, c::RM_STATS_INVALID_INPUT);
     // A null pointer is reported, not followed.
     // SAFETY: the null input is checked before use.
-    let rc = unsafe { c::rm_stats_p_adjust(null(), 2, 0, o.as_mut_ptr(), 2, w.as_mut_ptr(), 2, &raw mut d) };
+    let rc = unsafe {
+        c::rm_stats_p_adjust(
+            null(),
+            2,
+            0,
+            o.as_mut_ptr(),
+            2,
+            w.as_mut_ptr(),
+            2,
+            &raw mut d,
+        )
+    };
     assert_eq!(rc & 0xff, c::RM_STATS_NULL_POINTER);
     // McNemar with no discordant pair has no value.
     let mut r = c::RmStatsTestResult::<f64>::default();

@@ -530,7 +530,10 @@ mod counts {
         Ok(())
     }
 }
-use counts::{cramers, expected, g_gof, g_independence, gof, gof_uniform, independence, mcnemar, p_adjust_c, phi, reject_c};
+use counts::{
+    cramers, expected, g_gof, g_independence, gof, gof_uniform, independence, mcnemar, p_adjust_c,
+    phi, reject_c,
+};
 packed!(tuple p_adjust_x, p_adjust_c, (p: *const T, pn: usize, m: i32, o: *mut T, on: usize, w: *mut usize, wn: usize), (In { p, n: pn }, m, Scratch { p: o, n: on }, Scratch { p: w, n: wn }));
 packed!(tuple reject_x, reject_c, (p: *const T, pn: usize, alpha: T, m: i32, f: *mut u8, fnn: usize, w: *mut usize, wn: usize, count: *mut usize), (In { p, n: pn }, alpha, m, Scratch { p: f, n: fnn }, Scratch { p: w, n: wn }, count));
 export!("Chi-square goodness of fit of counts to expected counts.", rm_stats_chi_square_gof, rm_stats_chi_square_gof_f32, (observed: table, observed_len: len, expected: input, expected_len: len, estimated_parameters: len, out: cat), gof);
