@@ -68,6 +68,8 @@ def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, 
     params = info["params"]
     if params is None:
         return None, "callback"
+    if any(p["name"] == "state" for p in params):
+        return None, "running state: see matlab/src/ricemath_streaming_mex.c"
     if not params or params[-1]["name"] != "detail":
         return None, "no out argument"
     if any(
