@@ -27,8 +27,7 @@ pub enum RatioKind<T> {
         upper: T,
     },
     /// The mean below the line may be zero and the data are informative: every `r` with
-    /// `r <= up_to` and every `r` with `r >= from`. The two half-lines do not meet
-    /// (`up_to <= from`) and the ratio estimate is inside neither gap.
+    /// `r <= up_to` and every `r` with `r >= from` (`up_to <= from`).
     Outside {
         /// The first half-line is `(-infinity, up_to]`.
         up_to: T,

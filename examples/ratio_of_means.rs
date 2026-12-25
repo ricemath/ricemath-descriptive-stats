@@ -1,5 +1,7 @@
 //! A treated and a control group: the ratio of the means with honest limits.
-use ricemath_descriptive_stats::{RatioKind, Variances, ratio_of_means};
+use ricemath_descriptive_stats::{
+    RatioKind, Variances, ratio_of_means, ratio_of_means_from_summary, ratio_of_means_paired,
+};
 
 fn main() -> Result<(), ricemath_descriptive_stats::Error> {
     let treated = [12.1_f64, 13.4, 11.8, 12.9, 13.1, 12.5];
@@ -19,5 +21,11 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
             _ => println!("  any ratio fits the data"),
         }
     }
+    let r = ratio_of_means_from_summary(12.5_f64, 0.7, 5, 6.0, 0.3, 5, Variances::Welch, 0.95)?;
+    println!("summary: ratio = {:.4}, df = {:.2}, {:?}", r.ratio, r.df, r.kind);
+    let before = [10.0_f64, 12.0, 9.5, 11.0, 10.5, 12.5];
+    let after = [5.2_f64, 6.1, 4.6, 5.8, 5.1, 6.4];
+    let r = ratio_of_means_paired(&before, &after, 0.95)?;
+    println!("paired: ratio = {:.4}, {:?}", r.ratio, r.kind);
     Ok(())
 }
