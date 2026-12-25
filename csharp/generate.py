@@ -62,8 +62,8 @@ def prototypes() -> list[tuple[str, list[tuple[str, str]], str]]:
     found = []
     for m in re.finditer(r"int32_t rm_stats_(\w+)\(([^;]+)\); /\* (.*?) \*/", HEADER):
         name, args, doc = m.groups()
-        if name == "error_kind":
-            continue
+        if name == "error_kind" or name.startswith(("running_", "exponential_moments")):
+            continue  # the streaming functions are written by csharp/generate_streaming.py
         params = []
         for arg in args.split(", "):
             pm = re.fullmatch(r"(.+?)(\w+)", arg)
