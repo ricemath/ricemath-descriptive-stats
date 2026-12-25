@@ -86,7 +86,9 @@ def test_native_pyo3_module_imports() -> None:
     native = _native()
     assert native.__name__ == "pyrmathstats._native_pyo3"
     assert importlib.import_module("pyrmathstats._native_pyo3") is native
-    public = sorted(n for n in vars(native) if n.endswith("Error") and not n.startswith("_"))
+    public = sorted(
+        n for n in vars(native) if n.endswith("Error") and not n.startswith("_")
+    )
     assert public == sorted(NAMES)
 
 
@@ -96,8 +98,12 @@ def test_pyo3_exception_classes_match_the_ctypes_error_classes() -> None:
     for name in NAMES:
         ours, theirs = getattr(native, name), getattr(_errors, name)
         assert ours.__name__ == theirs.__name__ == name
-        assert [b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__]
-        assert [b.__name__ for b in ours.__mro__] == [b.__name__ for b in theirs.__mro__]
+        assert [b.__name__ for b in ours.__bases__] == [
+            b.__name__ for b in theirs.__bases__
+        ]
+        assert [b.__name__ for b in ours.__mro__] == [
+            b.__name__ for b in theirs.__mro__
+        ]
     for status in range(1, 6):
         ours, theirs = _raise(native, status), _ctypes_error(status)
         assert sorted(_fields(ours)) == sorted(_fields(theirs))

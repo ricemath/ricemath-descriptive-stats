@@ -1022,7 +1022,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
   x = [12.1, 9.8, 11.4, 10.2]
   y = [13.5, 14.2, 12.9, 15.0, 11.9]
-  print(stats.mann_whitney(x, y, stats.Alternative.TWO_SIDED, stats.Method.EXACT, 0, [0.0] * 20))
+  print(
+      stats.mann_whitney(
+          x, y, stats.Alternative.TWO_SIDED, stats.Method.EXACT, 0, [0.0] * 20
+      )
+  )
   ```
 
   The program prints:
@@ -1063,7 +1067,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   import pyrmathstats as stats
 
   diffs = [1.5, -0.4, 2.2, 0.9, -1.1, 3.0]
-  print(stats.wilcoxon(diffs, 0, stats.Alternative.TWO_SIDED, stats.Method.EXACT, 0, [0.0] * 50))
+  print(
+      stats.wilcoxon(
+          diffs, 0, stats.Alternative.TWO_SIDED, stats.Method.EXACT, 0, [0.0] * 50
+      )
+  )
   ```
 
   The program prints:
@@ -1819,7 +1827,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.histogram_counts([1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0], [0.0, 3.0, 6.0, 9.0]))
+  print(
+      stats.histogram_counts(
+          [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0], [0.0, 3.0, 6.0, 9.0]
+      )
+  )
   ```
 
   The program prints:
@@ -1852,7 +1864,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.histogram_density([1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0], [0.0, 3.0, 6.0, 9.0]))
+  print(
+      stats.histogram_density(
+          [1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0], [0.0, 3.0, 6.0, 9.0]
+      )
+  )
   ```
 
   The program prints:
@@ -1887,7 +1903,9 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.histogram_equal_counts([1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0], 0.0, 9.0, 3))
+  print(
+      stats.histogram_equal_counts([1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0], 0.0, 9.0, 3)
+  )
   ```
 
   The program prints:
@@ -1922,7 +1940,9 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.histogram_equal_density([1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0], 0.0, 9.0, 3))
+  print(
+      stats.histogram_equal_density([1.5, 2.5, 3.0, 4.0, 5.5, 6.0, 7.5, 8.0], 0.0, 9.0, 3)
+  )
   ```
 
   The program prints:
@@ -2141,7 +2161,9 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.linear_band([1.0, 2.0, 3.0, 4.0, 5.0], [2.1, 3.9, 6.2, 7.8, 10.1], 3.5, 0.95))
+  print(
+      stats.linear_band([1.0, 2.0, 3.0, 4.0, 5.0], [2.1, 3.9, 6.2, 7.8, 10.1], 3.5, 0.95)
+  )
   ```
 
   The program prints:
@@ -2211,7 +2233,8 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
   print(
       stats.multi_fit(
-          [[1.0, 1.0], [1.0, 2.0], [1.0, 3.0], [1.0, 4.0], [1.0, 5.0]], [2.1, 3.9, 6.2, 7.8, 10.1]
+          [[1.0, 1.0], [1.0, 2.0], [1.0, 3.0], [1.0, 4.0], [1.0, 5.0]],
+          [2.1, 3.9, 6.2, 7.8, 10.1],
       )
   )
   ```

@@ -35,7 +35,11 @@ else:
 
     for _module in (_native, _errors, _functions):
         globals().update(
-            {n: v for n, v in vars(_module).items() if n.endswith("Error") or n in _types}
+            {
+                n: v
+                for n, v in vars(_module).items()
+                if n.endswith("Error") or n in _types
+            }
         )
     from . import _analysis as _extra
 

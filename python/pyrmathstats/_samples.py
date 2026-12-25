@@ -17,7 +17,9 @@ from ._functions import Interval, TestResult
 Censoring = IntEnum("Censoring", {"RIGHT": 0, "LEFT": 1})
 CensoredWeight = IntEnum("CensoredWeight", {"LOGRANK": 0, "GEHAN": 1})
 AdKSample = make_dataclass(
-    "AdKSample", [(f, float) for f in ("statistic", "mean", "variance", "p_value")], frozen=True
+    "AdKSample",
+    [(f, float) for f in ("statistic", "mean", "variance", "p_value")],
+    frozen=True,
 )
 KaplanMeier = make_dataclass(
     "KaplanMeier",
@@ -31,10 +33,14 @@ KaplanMeier = make_dataclass(
     frozen=True,
 )
 KaplanMeierMean = make_dataclass(
-    "KaplanMeierMean", [("mean", float), ("variance", float), ("restricted", bool)], frozen=True
+    "KaplanMeierMean",
+    [("mean", float), ("variance", float), ("restricted", bool)],
+    frozen=True,
 )
 LogrankResult = make_dataclass(
-    "LogrankResult", [(f, float) for f in ("score", "variance", "statistic", "p_value")], frozen=True
+    "LogrankResult",
+    [(f, float) for f in ("score", "variance", "statistic", "p_value")],
+    frozen=True,
 )
 CensoredKendall = make_dataclass(
     "CensoredKendall",
@@ -47,7 +53,11 @@ _N, _I = ct.c_size_t, ct.c_int32
 def _record(name: str, scalar: type, fields: str, first: type | None = None) -> type:
     """Return a C result record; `first` is a leading size_t field when given."""
     columns = [("steps", first)] if first else []
-    return type(name, (ct.Structure,), {"_fields_": [*columns, *((f, scalar) for f in fields.split())]})
+    return type(
+        name,
+        (ct.Structure,),
+        {"_fields_": [*columns, *((f, scalar) for f in fields.split())]},
+    )
 
 
 class _Sample:
@@ -55,7 +65,11 @@ class _Sample:
 
     def __init__(self, base: str, suffix: str, scalar: type) -> None:
         """Remember the C name and the float type."""
-        self.name, self.scalar, self.pointer = f"rm_stats_{base}{suffix}", scalar, ct.POINTER(scalar)
+        self.name, self.scalar, self.pointer = (
+            f"rm_stats_{base}{suffix}",
+            scalar,
+            ct.POINTER(scalar),
+        )
 
     def _run(self, name: str, slots: list[tuple[type, object]]) -> None:
         _call(name, [k for k, _ in slots], [v for _, v in slots])
@@ -64,14 +78,18 @@ class _Sample:
         return _array(self.scalar, values), len(values)
 
     def _flags(self, values: Sequence[int]) -> tuple[ct.Array, int]:
-        return (ct.c_uint8 * max(len(values), 1))(*[int(v) for v in values]), len(values)
+        return (ct.c_uint8 * max(len(values), 1))(*[int(v) for v in values]), len(
+            values
+        )
 
     def _work_len(self, n: int) -> int:
-        function = getattr(_native.LIB, "rm_stats_ks_one_sample_work_len")
+        function = _native.LIB.rm_stats_ks_one_sample_work_len
         function.restype, function.argtypes = _N, [_N]
         return function(n)
 
-    def _result(self, fields: str, slots: list[tuple[type, object]], factory: type) -> object:
+    def _result(
+        self, fields: str, slots: list[tuple[type, object]], factory: type
+    ) -> object:
         out = _record("Out", self.scalar, fields)()
         self._run(self.name, [*slots, (ct.c_void_p, ct.byref(out))])
         return factory(*(getattr(out, f) for f in fields.split()))
@@ -84,7 +102,9 @@ class _Sample:
         self._run(self.name, [*slots, (self.pointer, ct.byref(out))])
         return out.value
 
-    def _pair(self, x: Sequence[float], y: Sequence[float]) -> list[tuple[type, object]]:
+    def _pair(
+        self, x: Sequence[float], y: Sequence[float]
+    ) -> list[tuple[type, object]]:
         (xa, xn), (ya, yn) = self._vec(x), self._vec(y)
         return [(self.pointer, xa), (_N, xn), (self.pointer, ya), (_N, yn)]
 
@@ -119,34 +139,59 @@ class _Sample:
 
     def ks_one_sample(self, cdf_values: Sequence[float], method: int) -> object:
         n = len(cdf_values)
-        slots = [*self._cdf(cdf_values), (_I, int(method)), *self._scratch(self._work_len(n))]
+        slots = [
+            *self._cdf(cdf_values),
+            (_I, int(method)),
+            *self._scratch(self._work_len(n)),
+        ]
         return self._test(slots)
 
-    def ks_two_sample(self, x: Sequence[float], y: Sequence[float], method: int) -> object:
-        slots = [*self._pair(x, y), (_I, int(method)), *self._scratch(len(x) + 2 * len(y) + 1)]
+    def ks_two_sample(
+        self, x: Sequence[float], y: Sequence[float], method: int
+    ) -> object:
+        slots = [
+            *self._pair(x, y),
+            (_I, int(method)),
+            *self._scratch(len(x) + 2 * len(y) + 1),
+        ]
         return self._test(slots)
 
     def kuiper_two_sample(self, x: Sequence[float], y: Sequence[float]) -> object:
         return self._test([*self._pair(x, y), *self._scratch(len(x) + len(y))])
 
-    def anderson_darling_k_sample(self, data: Sequence[float], sizes: Sequence[int]) -> object:
+    def anderson_darling_k_sample(
+        self, data: Sequence[float], sizes: Sequence[int]
+    ) -> object:
         array, n = self._vec(data)
         count = (_N * max(len(sizes), 1))(*sizes)
-        slots = [(self.pointer, array), (_N, n), (ct.POINTER(_N), count), (_N, len(sizes))]
+        slots = [
+            (self.pointer, array),
+            (_N, n),
+            (ct.POINTER(_N), count),
+            (_N, len(sizes)),
+        ]
         slots += self._scratch(2 * len(data))
         return self._result("statistic mean variance p_value", slots, AdKSample)
 
-    def _censored(self, values: Sequence[float], detected: Sequence[int]) -> list[tuple[type, object]]:
+    def _censored(
+        self, values: Sequence[float], detected: Sequence[int]
+    ) -> list[tuple[type, object]]:
         (array, n), (flags, _) = self._vec(values), self._flags(detected)
         return [(self.pointer, array), (_N, n), (ct.POINTER(ct.c_uint8), flags)]
 
     def _order(self, length: int) -> list[tuple[type, object]]:
         return [(ct.POINTER(_N), (_N * max(length, 1))()), (_N, length)]
 
-    def kaplan_meier(self, values: Sequence[float], detected: Sequence[int], censoring: int) -> object:
+    def kaplan_meier(
+        self, values: Sequence[float], detected: Sequence[int], censoring: int
+    ) -> object:
         n = len(values)
         outs = [_array(self.scalar, [0.0] * n) for _ in range(3)]
-        slots = [*self._censored(values, detected), (_I, int(censoring)), *self._order(n)]
+        slots = [
+            *self._censored(values, detected),
+            (_I, int(censoring)),
+            *self._order(n),
+        ]
         slots += [(self.pointer, o) for o in outs] + [(_N, n)]
         record = _record("Out", self.scalar, "below_first below_first_variance", _N)()
         self._run(self.name, [*slots, (ct.c_void_p, ct.byref(record))])
@@ -154,39 +199,133 @@ class _Sample:
         v, c, w = (list(o)[:steps] for o in outs)
         return KaplanMeier(v, c, w, record.below_first, record.below_first_variance)
 
-    def _steps(self, values: Sequence[float], cdf: Sequence[float]) -> list[tuple[type, object]]:
-        return [(self.pointer, _array(self.scalar, values)), (self.pointer, _array(self.scalar, cdf)), (_N, len(values))]
+    def _steps(
+        self, values: Sequence[float], cdf: Sequence[float]
+    ) -> list[tuple[type, object]]:
+        return [
+            (self.pointer, _array(self.scalar, values)),
+            (self.pointer, _array(self.scalar, cdf)),
+            (_N, len(values)),
+        ]
 
-    def kaplan_meier_at(self, t: float, values: Sequence[float], cdf: Sequence[float], below_first: float) -> float:
-        slots = [(self.scalar, t), *self._steps(values, cdf), (self.scalar, below_first)]
+    def kaplan_meier_at(
+        self,
+        t: float,
+        values: Sequence[float],
+        cdf: Sequence[float],
+        below_first: float,
+    ) -> float:
+        slots = [
+            (self.scalar, t),
+            *self._steps(values, cdf),
+            (self.scalar, below_first),
+        ]
         return self._scalar(slots)
 
-    def kaplan_meier_quantile(self, p: float, values: Sequence[float], cdf: Sequence[float], below_first: float) -> float:
+    def kaplan_meier_quantile(
+        self,
+        p: float,
+        values: Sequence[float],
+        cdf: Sequence[float],
+        below_first: float,
+    ) -> float:
         return self.kaplan_meier_at(p, values, cdf, below_first)
 
-    def kaplan_meier_mean(self, values: Sequence[float], detected: Sequence[int], censoring: int) -> object:
-        slots = [*self._censored(values, detected), (_I, int(censoring)), *self._order(len(values))]
-        out = type("Out", (ct.Structure,), {"_fields_": [("mean", self.scalar), ("variance", self.scalar), ("restricted", _I)]})()
+    def kaplan_meier_mean(
+        self, values: Sequence[float], detected: Sequence[int], censoring: int
+    ) -> object:
+        slots = [
+            *self._censored(values, detected),
+            (_I, int(censoring)),
+            *self._order(len(values)),
+        ]
+        out = type(
+            "Out",
+            (ct.Structure,),
+            {
+                "_fields_": [
+                    ("mean", self.scalar),
+                    ("variance", self.scalar),
+                    ("restricted", _I),
+                ]
+            },
+        )()
         self._run(self.name, [*slots, (ct.c_void_p, ct.byref(out))])
         return KaplanMeierMean(out.mean, out.variance, bool(out.restricted))
 
-    def kaplan_meier_interval(self, cdf: float, variance: float, censoring: int, level: float) -> object:
-        slots = [(self.scalar, cdf), (self.scalar, variance), (_I, int(censoring)), (self.scalar, level)]
+    def kaplan_meier_interval(
+        self, cdf: float, variance: float, censoring: int, level: float
+    ) -> object:
+        slots = [
+            (self.scalar, cdf),
+            (self.scalar, variance),
+            (_I, int(censoring)),
+            (self.scalar, level),
+        ]
         return self._result("lower upper", slots, Interval)
 
-    def logrank_test(self, x: Sequence[float], x_detected: Sequence[int], y: Sequence[float], y_detected: Sequence[int], censoring: int, weight: int, alternative: int) -> object:
-        slots = [*self._censored(x, x_detected), *self._censored(y, y_detected), (_I, int(censoring)), (_I, int(weight)), (_I, int(alternative)), *self._order(len(x) + len(y))]
+    def logrank_test(
+        self,
+        x: Sequence[float],
+        x_detected: Sequence[int],
+        y: Sequence[float],
+        y_detected: Sequence[int],
+        censoring: int,
+        weight: int,
+        alternative: int,
+    ) -> object:
+        slots = [
+            *self._censored(x, x_detected),
+            *self._censored(y, y_detected),
+            (_I, int(censoring)),
+            (_I, int(weight)),
+            (_I, int(alternative)),
+            *self._order(len(x) + len(y)),
+        ]
         return self._result("score variance statistic p_value", slots, LogrankResult)
 
-    def generalized_kendall(self, x: Sequence[float], x_detected: Sequence[int], x_censoring: int, y: Sequence[float], y_detected: Sequence[int], y_censoring: int, alternative: int) -> object:
-        slots = [*self._censored(x, x_detected), (_I, int(x_censoring)), *self._censored(y, y_detected), (_I, int(y_censoring)), (_I, int(alternative))]
-        return self._result("tau score variance statistic p_value", slots, CensoredKendall)
+    def generalized_kendall(
+        self,
+        x: Sequence[float],
+        x_detected: Sequence[int],
+        x_censoring: int,
+        y: Sequence[float],
+        y_detected: Sequence[int],
+        y_censoring: int,
+        alternative: int,
+    ) -> object:
+        slots = [
+            *self._censored(x, x_detected),
+            (_I, int(x_censoring)),
+            *self._censored(y, y_detected),
+            (_I, int(y_censoring)),
+            (_I, int(alternative)),
+        ]
+        return self._result(
+            "tau score variance statistic p_value", slots, CensoredKendall
+        )
 
 
-NAMES = """kolmogorov_sf kuiper_sf kolmogorov_exact_sf anderson_darling_sf anderson_darling_sf_at
-kuiper_one_sample anderson_darling_one_sample ks_one_sample ks_two_sample kuiper_two_sample
-anderson_darling_k_sample kaplan_meier kaplan_meier_at kaplan_meier_quantile kaplan_meier_mean
-kaplan_meier_interval logrank_test generalized_kendall""".split()
+NAMES = [
+    "kolmogorov_sf",
+    "kuiper_sf",
+    "kolmogorov_exact_sf",
+    "anderson_darling_sf",
+    "anderson_darling_sf_at",
+    "kuiper_one_sample",
+    "anderson_darling_one_sample",
+    "ks_one_sample",
+    "ks_two_sample",
+    "kuiper_two_sample",
+    "anderson_darling_k_sample",
+    "kaplan_meier",
+    "kaplan_meier_at",
+    "kaplan_meier_quantile",
+    "kaplan_meier_mean",
+    "kaplan_meier_interval",
+    "logrank_test",
+    "generalized_kendall",
+]
 
 
 def _make(base: str, suffix: str, scalar: type) -> Callable[..., object]:
@@ -198,7 +337,9 @@ def _make(base: str, suffix: str, scalar: type) -> Callable[..., object]:
         return function(*args)
 
     public.__name__ = public.__qualname__ = base + suffix
-    public.__doc__ = f"Call {sample.name}; inputs are copied and a failure raises the package error."
+    public.__doc__ = (
+        f"Call {sample.name}; inputs are copied and a failure raises the package error."
+    )
     return public
 
 

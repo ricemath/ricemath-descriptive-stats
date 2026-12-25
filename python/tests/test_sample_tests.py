@@ -46,13 +46,19 @@ def test_ks_volume(row: list[str]) -> None:
 @pytest.mark.parametrize("row", rows("ecdf_tests.tsv", "ad_sf"))
 def test_ad_sf(row: list[str]) -> None:
     close(stats.anderson_darling_sf(float(row[2]), int(row[1])), float(row[3]), 1e-8)
-    close(stats.anderson_darling_sf_at(float(row[2]), int(row[1]), 0.5), float(row[3]), 1e-8)
+    close(
+        stats.anderson_darling_sf_at(float(row[2]), int(row[1]), 0.5),
+        float(row[3]),
+        1e-8,
+    )
 
 
 @pytest.mark.parametrize("row", rows("censored.tsv", "iv"))
 def test_interval(row: list[str]) -> None:
     option, level = row[2].split("|")
-    got = stats.kaplan_meier_interval(float(row[3]), float(row[4]), side(option), float(level))
+    got = stats.kaplan_meier_interval(
+        float(row[3]), float(row[4]), side(option), float(level)
+    )
     close(got.lower if row[5] == "low" else got.upper, float(row[6]), 1e-12)
 
 
@@ -123,7 +129,12 @@ def test_tests_and_limits() -> None:
     assert stats.anderson_darling_one_sample(cdf).p_value > 0
     assert stats.ks_one_sample(cdf, 0).statistic > 0
     assert cdf == [0.1, 0.4, 0.8, 0.95]
-    assert stats.anderson_darling_k_sample([1.0, 2.0, 3.5, 4.0, 5.0, 0.2, 6.0], [3, 4]).variance > 0
+    assert (
+        stats.anderson_darling_k_sample(
+            [1.0, 2.0, 3.5, 4.0, 5.0, 0.2, 6.0], [3, 4]
+        ).variance
+        > 0
+    )
     assert stats.kolmogorov_sf(1.0) > 0
     assert stats.kuiper_sf_f32(1.0) > 0
     assert stats.kaplan_meier_at(1.5, [1.0, 2.0], [0.2, 0.5], 0.0) == 0.2

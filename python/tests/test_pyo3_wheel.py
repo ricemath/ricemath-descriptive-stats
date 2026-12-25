@@ -47,7 +47,9 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 def test_wheel_holds_both_layers() -> None:
     """Given the wheel, when its file list is read, then it holds both layers and is abi3."""
     path = wheel()
-    assert re.fullmatch(r"pyrmathstats-0\.1\.2-cp311-abi3-[^-]+\.whl", path.name), path.name
+    assert re.fullmatch(r"pyrmathstats-0\.1\.2-cp311-abi3-[^-]+\.whl", path.name), (
+        path.name
+    )
     with zipfile.ZipFile(path) as archive:
         names = set(archive.namelist())
         tags = archive.read("pyrmathstats-0.1.2.dist-info/WHEEL").decode()
