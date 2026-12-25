@@ -28,3 +28,4 @@ Fixed ruff + README contents line for count tests; rerunning gate.
 - 2026-12-25T12:27:55Z launcher: no commit for 60 s; 1721 s elapsed. Files changed so far: docs/worker-notes/demand-1ec6b039f07c4eb9a69693f2ea5ad8a5.md, python/README.md, python/pyrmathstats/_hypothesis.py.
 - 2026-12-25T12:28:57Z launcher: no commit for 61 s; 1782 s elapsed. Files changed so far: docs/worker-notes/demand-1ec6b039f07c4eb9a69693f2ea5ad8a5.md, python/README.md, python/pyrmathstats/_hypothesis.py.
 - 2026-12-25T12:30:27Z launcher: no commit for 60 s; 1873 s elapsed. Files changed so far: docs/worker-notes/demand-1ec6b039f07c4eb9a69693f2ea5ad8a5.md, python/README.md, python/pyo3/src/keep.rs, python/pyrmathstats/_hypothesis.py.
+- 2026-12-25T12:31:30Z launcher: no commit for 61 s; 1935 s elapsed. Files changed so far: docs/worker-notes/demand-1ec6b039f07c4eb9a69693f2ea5ad8a5.md, python/README.md, python/pyo3/src/keep.rs, python/pyrmathstats/_hypothesis.py.
