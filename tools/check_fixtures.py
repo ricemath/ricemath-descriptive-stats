@@ -24,6 +24,7 @@ HEADERS = (
     "# generator: tools/oracle/gen_buffers.py ",
     "# generator: tools/oracle/gen_ecdf_tests.py ",
     "# generator: tools/oracle/gen_censored.py ",
+    "# generator: tools/oracle/gen_variance_tests.py ",
 )
 
 

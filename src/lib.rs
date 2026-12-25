@@ -72,6 +72,7 @@ pub mod quantile;
 pub mod regression;
 pub mod scale;
 pub mod streaming;
+pub mod variance_tests;
 pub mod wilcoxon;
 
 pub use error::Error;
@@ -96,6 +97,8 @@ pub use order::{median, rank, sort_values};
 pub use quantile::{iqr, quantile, quantile_sorted};
 pub use quantile::{weighted_median, weighted_quantile, weighted_quantile_sorted};
 pub use scale::{mad, mad_normal, qn, sn};
+pub use variance_tests::{bartlett, bartlett_from_summary, brown_forsythe};
+pub use variance_tests::{f_test_variances, levene};
 pub use wilcoxon::wilcoxon;
 
 /// The crate version, from `Cargo.toml`.
