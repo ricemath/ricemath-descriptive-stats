@@ -1,6 +1,7 @@
 """Replay tests/data/ratio.tsv through the Python ratio of means (ctypes form and compiled form)."""
 
 import importlib.util
+import itertools
 import os
 import sys
 from pathlib import Path
@@ -11,9 +12,7 @@ from pyrmathstats import _ratio
 
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data" / "ratio.tsv"
 ROWS = [
-    line.split("\t")
-    for line in DATA.read_text().splitlines()
-    if line and not line.startswith("#")
+    line.split("\t") for line in DATA.read_text().splitlines() if line and not line.startswith("#")
 ]
 
 
@@ -93,21 +92,25 @@ def test_absent_limit_is_none_and_kinds_are_named() -> None:
     for form in FORMS.values():
         result = form["ratio_of_means_from_summary"](10.0, 40.0, 3, 5.0, 40.0, 3, 0, 0.95)
         assert result.kind == "unlimited"
-        assert result.lower is None and result.upper is None
-        assert result.up_to is None and result.from_ is None
+        assert (result.lower, result.upper, result.up_to, result.from_) == (None,) * 4
 
 
 def test_summary_and_raw_forms_agree() -> None:
     """Given the same data, when raw and summary forms run, then the limits agree."""
     pairs = 0
-    for first, second in zip(ROWS, ROWS[1:], strict=False):
+    for first, second in itertools.pairwise(ROWS):
         if first[0] != "ratio_of_means" or second[0] != "ratio_of_means_from_summary":
             continue
         if first[3:6] != second[3:6]:
             continue
         a, b = call(_ratio.RATIO, first), call(_ratio.RATIO, second)
         assert a.kind == b.kind
-        for g, h in ((a.lower, b.lower), (a.upper, b.upper), (a.up_to, b.up_to), (a.from_, b.from_)):
+        for g, h in (
+            (a.lower, b.lower),
+            (a.upper, b.upper),
+            (a.up_to, b.up_to),
+            (a.from_, b.from_),
+        ):
             assert (g is None) == (h is None)
             if g is not None:
                 assert g == pytest.approx(h, rel=1e-7)
@@ -117,10 +120,13 @@ def test_summary_and_raw_forms_agree() -> None:
 
 def test_errors_raise_the_package_error() -> None:
     """Given a zero mean or a bad code, when the ratio runs, then the package error is raised."""
+    cases = [
+        ("ratio_of_means_from_summary", (1.0, 1.0, 5, 0.0, 1.0, 5, 0, 0.95), "NoValueError"),
+        ("ratio_of_means_from_summary", (1.0, 1.0, 5, 2.0, 1.0, 5, 9, 0.95), "InvalidInputError"),
+        ("ratio_of_means_paired", ([1.0, 2.0, 3.0], [1.0, 2.0], 0.95), "InvalidInputError"),
+    ]
     for form in FORMS.values():
-        with pytest.raises(stats.NoValueError):
-            form["ratio_of_means_from_summary"](1.0, 1.0, 5, 0.0, 1.0, 5, 0, 0.95)
-        with pytest.raises(stats.InvalidInputError):
-            form["ratio_of_means_from_summary"](1.0, 1.0, 5, 2.0, 1.0, 5, 9, 0.95)
-        with pytest.raises(stats.InvalidInputError):
-            form["ratio_of_means_paired"]([1.0, 2.0, 3.0], [1.0, 2.0], 0.95)
+        for name, args, error in cases:
+            with pytest.raises(Exception) as raised:  # noqa: PT011 - the class differs by form
+                form[name](*args)
+            assert type(raised.value).__name__ == error
