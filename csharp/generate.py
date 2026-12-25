@@ -290,7 +290,8 @@ def write_readme(fns: list[Fn]) -> None:
               "| `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |",
               "| `rm_stats_version` | `Stats.Version()` |",
               "| `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |",
-              "| `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |"]
+              "| `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |",
+              "| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |"]
     tpl = ROOT / "csharp/templates"
     languages = (tpl / "languages.txt").read_text().strip()
     head = (tpl / "head.md").read_text().replace("@@LANGUAGES@@", languages)

@@ -854,6 +854,78 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 `double LjungBox(ReadOnlySpan<double> data, nuint maxLag)` Ljung-Box statistic for lags 1 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+### KolmogorovSf
+
+`double KolmogorovSf(double x)` Kolmogorov limit-law tail probability, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KuiperSf
+
+`double KuiperSf(double x)` Kuiper limit-law tail probability, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KolmogorovExactSf
+
+`double KolmogorovExactSf(nuint n, double d, Span<double> scratch)` Exact Kolmogorov tail probability of n values at distance d, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### AndersonDarlingSf
+
+`double AndersonDarlingSf(double x, nuint copies)` Anderson-Darling limit-law tail probability, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### AndersonDarlingSfAt
+
+`double AndersonDarlingSfAt(double x, nuint copies, double c)` Anderson-Darling limit-law tail probability on a chosen contour position, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KuiperOneSample
+
+`TestResult KuiperOneSample(Span<double> cdfValues)` Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### AndersonDarlingOneSample
+
+`TestResult AndersonDarlingOneSample(Span<double> cdfValues)` Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KsOneSample
+
+`TestResult KsOneSample(Span<double> cdfValues, int method, Span<double> scratch)` Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KsTwoSample
+
+`TestResult KsTwoSample(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int method, Span<double> scratch)` Kolmogorov-Smirnov two-sample test: statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KuiperTwoSample
+
+`TestResult KuiperTwoSample(ReadOnlySpan<double> x, ReadOnlySpan<double> y, Span<double> scratch)` Kuiper two-sample test: statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### AndersonDarlingKSample
+
+`AdK AndersonDarlingKSample(ReadOnlySpan<double> data, ReadOnlySpan<nuint> sizes, Span<double> scratch)` Anderson-Darling k-sample test of pooled data cut into samples by sizes. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KaplanMeier
+
+`KaplanMeier KaplanMeier(ReadOnlySpan<double> values, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order, Span<double> outValues, Span<double> outCdf, Span<double> outVariance)` Product-limit estimate: steps written to the three output buffers and a summary. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KaplanMeierAt
+
+`double KaplanMeierAt(double t, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, double belowFirst)` Product-limit estimate of P(X < t), unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KaplanMeierQuantile
+
+`double KaplanMeierQuantile(double p, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, double belowFirst)` Quantile of the product-limit estimate, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KaplanMeierMean
+
+`KaplanMeierMean KaplanMeierMean(ReadOnlySpan<double> values, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order)` Mean of the product-limit estimate and the variance of the mean. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### KaplanMeierInterval
+
+`Interval KaplanMeierInterval(double cdf, double variance, int censoring, double level)` Confidence interval of a product-limit value, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### LogrankTest
+
+`Logrank LogrankTest(ReadOnlySpan<double> x, ReadOnlySpan<byte> xDetected, ReadOnlySpan<double> y, ReadOnlySpan<byte> yDetected, int censoring, int weight, int alternative, Span<nuint> order)` Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+### GeneralizedKendall
+
+`CensoredKendall GeneralizedKendall(ReadOnlySpan<double> x, ReadOnlySpan<byte> xDetected, int xCensoring, ReadOnlySpan<double> y, ReadOnlySpan<byte> yDetected, int yCensoring, int alternative)` Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
 ## C function coverage
 
 Each function of the C header and its C# method. Every function has a method.
@@ -982,11 +1054,48 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_autocorrelation_unbiased_f32` | `AutocorrelationUnbiased` |
 | `rm_stats_ljung_box` | `LjungBox` |
 | `rm_stats_ljung_box_f32` | `LjungBox` |
+| `rm_stats_kolmogorov_sf` | `KolmogorovSf` |
+| `rm_stats_kolmogorov_sf_f32` | `KolmogorovSf` |
+| `rm_stats_kuiper_sf` | `KuiperSf` |
+| `rm_stats_kuiper_sf_f32` | `KuiperSf` |
+| `rm_stats_kolmogorov_exact_sf` | `KolmogorovExactSf` |
+| `rm_stats_kolmogorov_exact_sf_f32` | `KolmogorovExactSf` |
+| `rm_stats_anderson_darling_sf` | `AndersonDarlingSf` |
+| `rm_stats_anderson_darling_sf_f32` | `AndersonDarlingSf` |
+| `rm_stats_anderson_darling_sf_at` | `AndersonDarlingSfAt` |
+| `rm_stats_anderson_darling_sf_at_f32` | `AndersonDarlingSfAt` |
+| `rm_stats_kuiper_one_sample` | `KuiperOneSample` |
+| `rm_stats_kuiper_one_sample_f32` | `KuiperOneSample` |
+| `rm_stats_anderson_darling_one_sample` | `AndersonDarlingOneSample` |
+| `rm_stats_anderson_darling_one_sample_f32` | `AndersonDarlingOneSample` |
+| `rm_stats_ks_one_sample` | `KsOneSample` |
+| `rm_stats_ks_one_sample_f32` | `KsOneSample` |
+| `rm_stats_ks_two_sample` | `KsTwoSample` |
+| `rm_stats_ks_two_sample_f32` | `KsTwoSample` |
+| `rm_stats_kuiper_two_sample` | `KuiperTwoSample` |
+| `rm_stats_kuiper_two_sample_f32` | `KuiperTwoSample` |
+| `rm_stats_anderson_darling_k_sample` | `AndersonDarlingKSample` |
+| `rm_stats_anderson_darling_k_sample_f32` | `AndersonDarlingKSample` |
+| `rm_stats_kaplan_meier` | `KaplanMeier` |
+| `rm_stats_kaplan_meier_f32` | `KaplanMeier` |
+| `rm_stats_kaplan_meier_at` | `KaplanMeierAt` |
+| `rm_stats_kaplan_meier_at_f32` | `KaplanMeierAt` |
+| `rm_stats_kaplan_meier_quantile` | `KaplanMeierQuantile` |
+| `rm_stats_kaplan_meier_quantile_f32` | `KaplanMeierQuantile` |
+| `rm_stats_kaplan_meier_mean` | `KaplanMeierMean` |
+| `rm_stats_kaplan_meier_mean_f32` | `KaplanMeierMean` |
+| `rm_stats_kaplan_meier_interval` | `KaplanMeierInterval` |
+| `rm_stats_kaplan_meier_interval_f32` | `KaplanMeierInterval` |
+| `rm_stats_logrank_test` | `LogrankTest` |
+| `rm_stats_logrank_test_f32` | `LogrankTest` |
+| `rm_stats_generalized_kendall` | `GeneralizedKendall` |
+| `rm_stats_generalized_kendall_f32` | `GeneralizedKendall` |
 | `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |
 | `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |
 | `rm_stats_version` | `Stats.Version()` |
 | `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |
 | `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |
+| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |
 
 ## Release notes
 
