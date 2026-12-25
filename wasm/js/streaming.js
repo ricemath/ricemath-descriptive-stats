@@ -245,3 +245,185 @@ export class ExponentialMoments {
   standardDeviation() { return Math.sqrt(this.variance()); }
   reset() { this.n = 0; this.mean_ = 0; this.var_ = 0; }
 }
+
+/** @param {number} q */
+const unit = (q) => {
+  if (!(q >= 0 && q <= 1)) throw invalid("q", "must be in [0, 1]");
+};
+/** @param {ArrayLike<number>} xs @returns {number} how many values are not finite */
+const countBad = (xs) => {
+  let bad = 0;
+  for (let i = 0; i < xs.length; i++) if (!Number.isFinite(xs[i])) bad++;
+  return bad;
+};
+
+/** Counts in fixed bins: edges[i] <= x < edges[i+1], the last bin also holds the last edge. Values outside go to below and above. */
+export class RunningHistogram {
+  /** @param {ArrayLike<number>} edges finite, strictly increasing, at least two */
+  constructor(edges) {
+    const e = Float64Array.from(edges);
+    if (e.length < 2) throw invalid("edges", "must have at least two values");
+    for (let i = 0; i < e.length; i++) {
+      if (!Number.isFinite(e[i]) || (i > 0 && !(e[i - 1] < e[i]))) throw invalid("edges", "must be finite and strictly increasing");
+    }
+    this.edges = e; this.counts_ = new Array(e.length - 1).fill(0); this.below_ = 0; this.above_ = 0;
+  }
+  /** @param {number} x */
+  add_(x) {
+    const e = this.edges;
+    if (x < e[0]) { this.below_++; return; }
+    if (x > e[e.length - 1]) { this.above_++; return; }
+    let lo = 0, hi = e.length;
+    while (lo < hi) { const mid = (lo + hi) >>> 1; if (e[mid] <= x) lo = mid + 1; else hi = mid; }
+    this.counts_[Math.min(Math.max(lo - 1, 0), this.counts_.length - 1)]++;
+  }
+  /** Adds one value. Throws InvalidInput (x) for NaN or infinity. @param {number} x */
+  push(x) { finite("x", x); room(this.count() + 1); this.add_(x); }
+  /** Adds every value; all are checked first, so an error leaves the state as it was. @param {ArrayLike<number>} xs */
+  pushSlice(xs) {
+    for (let i = 0; i < xs.length; i++) finite("x", xs[i]);
+    room(this.count() + xs.length);
+    for (let i = 0; i < xs.length; i++) this.add_(xs[i]);
+  }
+  /** Adds the finite values and skips the others. @param {ArrayLike<number>} xs @returns {number} the number skipped */
+  pushSliceSkipping(xs) {
+    const bad = countBad(xs);
+    room(this.count() + xs.length - bad);
+    for (let i = 0; i < xs.length; i++) if (Number.isFinite(xs[i])) this.add_(xs[i]);
+    return bad;
+  }
+  /** @param {RunningHistogram} other */
+  merge(other) {
+    const a = this.edges, b = other.edges;
+    if (a.length !== b.length || a.some((v, i) => v !== b[i])) throw invalid("other", "must have equal edges");
+    room(this.count() + other.count());
+    this.below_ += other.below_; this.above_ += other.above_;
+    other.counts_.forEach((c, i) => { this.counts_[i] += c; });
+  }
+  /** @returns {number} all values pushed, the ones outside the edges included */
+  count() { return this.below_ + this.above_ + this.counts_.reduce((s, c) => s + c, 0); }
+  /** @returns {number} values under the first edge */
+  below() { return this.below_; }
+  /** @returns {number} values over the last edge */
+  above() { return this.above_; }
+  /** @returns {number[]} a copy of the bin counts */
+  counts() { return this.counts_.slice(); }
+  /** @returns {number[]} count / (total * width) for each bin, in the inverse of the data unit */
+  density() {
+    const n = this.count();
+    need(n, 1);
+    return this.counts_.map((c, i) => c / (n * (this.edges[i + 1] - this.edges[i])));
+  }
+  /** @param {number} q @returns {[number, number]} the two edges of the bin that holds quantile q */
+  quantileBins(q) {
+    unit(q);
+    const n = this.count();
+    need(n, 1);
+    const target = q * n;
+    let cum = this.below_;
+    if (cum > 0 && cum >= target) throw noValue("the quantile is under the first edge");
+    for (let i = 0; i < this.counts_.length; i++) {
+      cum += this.counts_[i];
+      if (cum > 0 && cum >= target) return [this.edges[i], this.edges[i + 1]];
+    }
+    throw noValue("the quantile is over the last edge");
+  }
+  /** Sets all counts to zero. */
+  reset() { this.counts_.fill(0); this.below_ = 0; this.above_ = 0; }
+}
+
+/** Quantile sketch with bins of constant relative width, for positive, negative and zero values. */
+export class QuantileSketch {
+  /** @param {number} relativeError in (0, 1) @param {number} minAbs finite, above 0 @param {number} bins at least 1 for each sign */
+  constructor(relativeError, minAbs, bins) {
+    if (!(relativeError > 0 && relativeError < 1)) throw invalid("relative_error", "must be in (0, 1)");
+    if (!Number.isFinite(minAbs) || minAbs <= 0) throw invalid("min_abs", "must be finite and above 0");
+    if (!Number.isInteger(bins) || bins < 1) throw invalid("bins", "must be an integer, at least 1");
+    const gamma = (1 + relativeError) / (1 - relativeError);
+    const logGamma = Math.log(gamma);
+    if (!Number.isFinite(gamma) || !Number.isFinite(logGamma) || logGamma <= 0) throw invalid("relative_error", "is too small or too large for the type");
+    this.alpha = relativeError; this.gamma = gamma; this.logGamma = logGamma; this.minAbs = minAbs;
+    this.pos = new Array(bins).fill(0); this.neg = new Array(bins).fill(0);
+    this.zeros = 0; this.posLow = 0; this.posHigh = 0; this.negLow = 0; this.negHigh = 0;
+    const top = this.bound(bins - 1);
+    if (!Number.isFinite(top) || top <= 0) throw invalid("bins", "covers a range that the type cannot hold");
+  }
+  /** @param {number} k @returns {number} upper end of bin k */
+  bound(k) { return this.minAbs * Math.exp(k * this.logGamma); }
+  /** @param {number} k */
+  estimate(k) { return 2 * this.bound(k) / (this.gamma + 1); }
+  /** @param {number[]} arr @param {number} a @param {string} low @param {string} high */
+  place(arr, a, low, high) {
+    const last = arr.length - 1;
+    if (a < this.minAbs) { this[low]++; return; }
+    if (a > this.bound(last)) { this[high]++; return; }
+    let lo = 0, hi = last;
+    while (lo < hi) { const mid = lo + ((hi - lo) >>> 1); if (a <= this.bound(mid)) hi = mid; else lo = mid + 1; }
+    arr[lo]++;
+  }
+  /** @param {number} x */
+  add_(x) {
+    if (x > 0) this.place(this.pos, x, "posLow", "posHigh");
+    else if (x < 0) this.place(this.neg, -x, "negLow", "negHigh");
+    else this.zeros++;
+  }
+  /** Adds one value. Throws InvalidInput (x) for NaN or infinity. @param {number} x */
+  push(x) { finite("x", x); room(this.count() + 1); this.add_(x); }
+  /** Adds every value; all are checked first. @param {ArrayLike<number>} xs */
+  pushSlice(xs) {
+    for (let i = 0; i < xs.length; i++) finite("x", xs[i]);
+    room(this.count() + xs.length);
+    for (let i = 0; i < xs.length; i++) this.add_(xs[i]);
+  }
+  /** Adds the finite values and skips the others. @param {ArrayLike<number>} xs @returns {number} the number skipped */
+  pushSliceSkipping(xs) {
+    const bad = countBad(xs);
+    room(this.count() + xs.length - bad);
+    for (let i = 0; i < xs.length; i++) if (Number.isFinite(xs[i])) this.add_(xs[i]);
+    return bad;
+  }
+  /** @param {QuantileSketch} other */
+  merge(other) {
+    if (this.alpha !== other.alpha || this.minAbs !== other.minAbs || this.pos.length !== other.pos.length) {
+      throw invalid("other", "must have the same error, range and length");
+    }
+    room(this.count() + other.count());
+    other.pos.forEach((c, i) => { this.pos[i] += c; });
+    other.neg.forEach((c, i) => { this.neg[i] += c; });
+    this.zeros += other.zeros; this.posLow += other.posLow; this.posHigh += other.posHigh;
+    this.negLow += other.negLow; this.negHigh += other.negHigh;
+  }
+  /** @returns {number} */
+  count() {
+    const sum = (a) => a.reduce((s, c) => s + c, 0);
+    return this.zeros + this.posLow + this.posHigh + this.negLow + this.negHigh + sum(this.pos) + sum(this.neg);
+  }
+  /** @returns {number} */
+  relativeError() { return this.alpha; }
+  /** @returns {[number, number]} smallest and largest absolute value that the bins cover */
+  coveredRange() { return [this.minAbs, this.bound(this.pos.length - 1)]; }
+  /** @returns {number} nonzero values outside the covered range */
+  outsideCount() { return this.posLow + this.posHigh + this.negLow + this.negHigh; }
+  /** @param {number} q @returns {{value: number, boundHolds: boolean}} */
+  quantile(q) {
+    unit(q);
+    const n = this.count();
+    need(n, 1);
+    const target = q * n;
+    const [lo, hi] = this.coveredRange();
+    let cum = 0;
+    const reached = (c) => { cum += c; return cum > 0 && cum >= target; };
+    if (reached(this.negHigh)) return { value: -hi, boundHolds: false };
+    for (let k = this.neg.length - 1; k >= 0; k--) if (reached(this.neg[k])) return { value: -this.estimate(k), boundHolds: true };
+    if (reached(this.negLow)) return { value: -lo, boundHolds: false };
+    if (reached(this.zeros)) return { value: 0, boundHolds: true };
+    if (reached(this.posLow)) return { value: lo, boundHolds: false };
+    for (let k = 0; k < this.pos.length; k++) if (reached(this.pos[k])) return { value: this.estimate(k), boundHolds: true };
+    return { value: hi, boundHolds: false };
+  }
+  /** Sets all counts to zero. */
+  reset() {
+    this.pos.fill(0); this.neg.fill(0);
+    this.zeros = 0; this.posLow = 0; this.posHigh = 0; this.negLow = 0; this.negHigh = 0;
+  }
+}
