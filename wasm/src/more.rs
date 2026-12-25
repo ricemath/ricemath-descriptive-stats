@@ -17,13 +17,33 @@ pub(crate) const NAMES: [&core::ffi::CStr; 18] = [
     c"kaplan_meier_interval", c"logrank_test", c"generalized_kendall",
 ];
 const METHODS: [Method; 2] = [Method::Exact, Method::Asymptotic];
-const ALTS: [Alternative; 3] = [Alternative::TwoSided, Alternative::Less, Alternative::Greater];
+const ALTS: [Alternative; 3] = [
+    Alternative::TwoSided,
+    Alternative::Less,
+    Alternative::Greater,
+];
 const CENS: [Censoring; 2] = [Censoring::Right, Censoring::Left];
 const WEIGHTS: [CensoredWeight; 2] = [CensoredWeight::Logrank, CensoredWeight::Gehan];
 const PARAMS: Params = &[
-    &["x", "cdf_values", "data", "values", "t"], &["y", "sizes", "detected", "steps_values"], &["method", "copies", "d", "n", "c"],
-    &["alternative", "censoring", "weight", "level"], &["scratch", "order", "steps_cdf", "below_first", "cdf", "variance"],
-    &["x_detected", "y_detected", "x_censoring", "y_censoring", "p"],
+    &["x", "cdf_values", "data", "values", "t"],
+    &["y", "sizes", "detected", "steps_values"],
+    &["method", "copies", "d", "n", "c"],
+    &["alternative", "censoring", "weight", "level"],
+    &[
+        "scratch",
+        "order",
+        "steps_cdf",
+        "below_first",
+        "cdf",
+        "variance",
+    ],
+    &[
+        "x_detected",
+        "y_detected",
+        "x_censoring",
+        "y_censoring",
+        "p",
+    ],
 ];
 
 #[rustfmt::skip]
@@ -31,7 +51,9 @@ fn core<R>(r: Result<R, Error>) -> Result<R, Fault> { r.map_err(|e| Fault::Core(
 #[rustfmt::skip]
 fn bad<R>(reason: &'static str) -> Result<R, Fault> { Err(Fault::BadCall(reason)) }
 /// Cursor over the packed arguments.
-struct Args<'a> { rest: &'a [f64] }
+struct Args<'a> {
+    rest: &'a [f64],
+}
 #[rustfmt::skip]
 impl<'a> Args<'a> {
     fn one(&mut self) -> Result<f64, Fault> { let (v, r) = self.rest.split_first().ok_or(Fault::BadCall("missing arguments"))?; self.rest = r; Ok(*v) }
