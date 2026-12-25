@@ -528,7 +528,7 @@ Printed result:
 - `x`: a finite value in U.
 - `w`: a finite weight above zero, without unit.
 
-**Result:** `mean` in U; `variance` and `variance_reliability` in U squared; `sum_of_weights` without unit.
+**Result:** `mean` in U; `variance` in U squared; `sum_of_weights` without unit.
 
 **It fails when:** A value is NaN or infinite, a weight is not finite or not above zero, or the sum of weights is not finite. The state is empty when a result is read. The corrected denominator of `variance_reliability` is not above zero.
 

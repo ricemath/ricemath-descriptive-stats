@@ -502,24 +502,6 @@ impl<T: Float> RunningWeighted<T> {
         value(self.m2 / self.sw)
     }
 
-    /// The variance for reliability weights, `sum w (x - mean)^2 / (W - sum w^2 / W)`. Use it when the weights show how much to trust each value.
-    /// # Errors
-    /// `InvalidInput` for an empty state; `NoValue` when the denominator is not above zero
-    /// or the result is not finite.
-    ///
-    /// # See also
-    /// [`RunningWeighted::new`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
-    pub fn variance_reliability(&self) -> Result<T, Error> {
-        need(self.n, 1)?;
-        let den = self.sw - self.sw2 / self.sw;
-        if den <= T::ZERO || !den.is_finite() {
-            return Err(no_value(
-                "the corrected weight denominator must be positive and finite",
-            ));
-        }
-        value(self.m2 / den)
-    }
-
     /// Makes the state empty. Use it to start again with an empty state.
     ///
     /// # See also
@@ -763,15 +745,6 @@ impl<T: Float> ExponentialMoments<T> {
     #[must_use]
     pub fn count(&self) -> u64 {
         self.n
-    }
-
-    /// The smoothing factor. Use it to read the smoothing factor.
-    ///
-    /// # See also
-    /// [`ExponentialMoments::new`]; reading: [Moving average](https://en.wikipedia.org/wiki/Moving_average).
-    #[must_use]
-    pub fn alpha(&self) -> T {
-        self.alpha
     }
 
     /// The exponentially weighted mean, in the unit of the data. Use it to read the centre of the values.

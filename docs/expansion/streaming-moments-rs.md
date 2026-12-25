@@ -13,10 +13,10 @@ RunningMoments<T>: new() -> Self; push(&mut self, x: T) -> Result<(), Error>;
   count() -> u64; mean(), variance(), variance_population(), standard_deviation(), standard_error(),
   min(), max() -> Result<T, Error>; skewness(bias: Bias), kurtosis(bias: Bias) -> Result<T, Error>; reset()
 RunningWeighted<T>: new(); push(x: T, w: T) -> Result<(), Error>; merge(&other); count(); sum_of_weights() -> T;
-  mean(), variance(), variance_reliability() -> Result<T, Error>; reset()
+  mean(), variance(); reset()
 RunningCovariance<T>: new(); push(x: T, y: T) -> Result<(), Error>; merge(&other); count();
   covariance(), correlation(), slope(), intercept() -> Result<T, Error>; reset()
-ExponentialMoments<T>: new(alpha: T) -> Result<Self, Error>; push(x: T) -> Result<(), Error>; count(); alpha();
+ExponentialMoments<T>: new(alpha: T) -> Result<Self, Error>; push(x: T) -> Result<(), Error>; count();
   mean(), variance(), standard_deviation() -> Result<T, Error>; reset()
 ```
 
