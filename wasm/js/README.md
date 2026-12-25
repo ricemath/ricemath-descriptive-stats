@@ -2009,7 +2009,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.chiSquareIndependence([10, 20, 30, 40], 2, 2, false)));
   // => {"statistic":0.7936507936507936,"df":1,"p_value":0.37299848361348714,"min_expected":12}
   ```
-- **Method:** Form each expected count from the integer margins, sum (O - E)^2 / E, and take the upper tail of the chi-square distribution.
 
 ### `expectedCounts`
 
@@ -2024,7 +2023,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.expectedCounts([10, 20, 30, 40], 2, 2)));
   // => [12,18,28,42]
   ```
-- **Method:** Each value is the row sum times the column sum divided by the total.
 
 ### `chiSquareGof`
 
@@ -2039,7 +2037,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.chiSquareGof([6, 4], [5, 5], 0)));
   // => {"statistic":0.4,"df":1,"p_value":0.5270892568655381,"min_expected":5}
   ```
-- **Method:** Sum (O - E)^2 / E over the classes and take the chi-square upper tail.
 
 ### `chiSquareGofUniform`
 
@@ -2054,7 +2051,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.chiSquareGofUniform([5, 5])));
   // => {"statistic":0,"df":1,"p_value":1,"min_expected":5}
   ```
-- **Method:** Use the mean count as every expected count, then run the chi-square test.
 
 ### `gTestGof`
 
@@ -2069,7 +2065,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.gTestGof([5, 5], [5, 5], 0)));
   // => {"statistic":0,"df":1,"p_value":1,"min_expected":5}
   ```
-- **Method:** Sum 2 O ln(O / E) over the classes, with the sum of (O - E) added back, and take the chi-square upper tail.
 
 ### `gTestIndependence`
 
@@ -2084,7 +2079,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.gTestIndependence([10, 20, 30, 40], 2, 2)));
   // => {"statistic":0.8043486460964864,"df":1,"p_value":0.36979636792989545,"min_expected":12}
   ```
-- **Method:** Sum 2 O ln(O / E) over the cells and take the chi-square upper tail.
 
 ### `cramersV`
 
@@ -2099,7 +2093,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.cramersV([10, 20, 30, 40], 2, 2)));
   // => 0.0890870806374748
   ```
-- **Method:** Take the square root of chi-square / (N min(rows - 1, cols - 1)).
 
 ### `phiCoefficient`
 
@@ -2114,7 +2107,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.phiCoefficient(10, 20, 30, 40)));
   // => -0.08908708063747481
   ```
-- **Method:** Compute (a d - b c) / sqrt((a + b)(c + d)(a + c)(b + d)) from exact integers.
 
 ### `mcnemar`
 
@@ -2129,7 +2121,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.mcnemar(3, 9, true)));
   // => {"statistic":3,"p_value":0.14599609375}
   ```
-- **Method:** The plain form uses (b - c)^2 / (b + c) with 1 degree of freedom; the exact form sums the binomial law with probability 1/2.
 
 ### `pAdjust`
 
@@ -2144,7 +2135,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.pAdjust([0.01, 0.04, 0.03, 0.005], 2)));
   // => [0.03,0.06,0.06,0.02]
   ```
-- **Method:** Bonferroni and Sidak use the count of tests; the step methods take running maxima or minima over the sorted p-values.
 
 ### `reject`
 
@@ -2159,7 +2149,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.reject([0.01, 0.04, 0.03, 0.005], 0.05, 5)));
   // => {"count":4,"rejected":[true,true,true,true]}
   ```
-- **Method:** Apply the step rule of the method at the level alpha.
 
 The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Interval`, `KaplanMeier`, `KaplanMeierMean`,
 `CensoredInterval`, `LogrankResult`, `CensoredKendall`, `AdKSampleResult`, `CategoricalTest`, `RejectResult`, `Result`, `ErrorDetail` and `Functions`.
