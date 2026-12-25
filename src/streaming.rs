@@ -739,7 +739,7 @@ impl<T: Float> ExponentialMoments<T> {
     /// `InvalidInput` for a nonfinite `x` or a count past the exact limit of the type.
     ///
     /// # See also
-    /// [`ExponentialMoments::merge`]; reading: [Moving average](https://en.wikipedia.org/wiki/Moving_average).
+    /// [`ExponentialMoments::mean`]; reading: [Moving average](https://en.wikipedia.org/wiki/Moving_average).
     pub fn push(&mut self, x: T) -> Result<(), Error> {
         finite("x", x)?;
         let n = self.n + 1;
