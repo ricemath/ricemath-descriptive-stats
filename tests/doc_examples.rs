@@ -77,7 +77,7 @@ fn readme_indexes_every_root_function() {
         }
     }
     assert!(checked >= 30);
-    assert_eq!(index.matches("\n- [`").count(), 69);
+    assert_eq!(index.matches("\n- [`").count(), 72);
 }
 
 // Given README.md, when compared with the public functions, then each has a full section.
@@ -308,6 +308,18 @@ fn fisher_exact_test_block_1() -> Result<(), ricemath_descriptive_stats::Error> 
     println!("odds ratio {}, p {}", result.statistic, result.p_value);
     assert!((result.statistic - 9.0).abs() < 1e-12);
     assert!((result.p_value - 34.0 / 70.0).abs() < 1e-12);
+    Ok(())
+}
+
+// Given the ratio of means page, when its block runs, then its assertions pass.
+#[test]
+fn ratio_of_means_block_1() -> Result<(), ricemath_descriptive_stats::Error> {
+    use ricemath_descriptive_stats::{RatioKind, Variances, ratio_of_means};
+    let treated = [12.1_f64, 13.4, 11.8, 12.9, 13.1, 12.5];
+    let control = [6.1_f64, 5.8, 6.4, 6.0, 5.7, 6.2];
+    let r = ratio_of_means(&treated, &control, Variances::Pooled, 0.95)?;
+    assert!(matches!(r.kind, RatioKind::Bounded { .. }));
+    println!("ratio {:.4}", r.ratio);
     Ok(())
 }
 
