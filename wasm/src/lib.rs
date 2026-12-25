@@ -380,5 +380,5 @@ mod tests {
         let all = FUNCTION_NAMES.map(|n| n.to_str().unwrap());
         let order = |part: &[&str]| names.iter().copied().filter(|n| part.contains(n)).collect::<Vec<_>>();
         assert_eq!(order(&all[..48]), all[..48]); assert_eq!(order(&all[48..]), all[48..]);
-        assert_eq!(rm_stats_wasm_function_count(), 79); assert_ne!(rm_stats_wasm_function_name(61), 0); assert_ne!(rm_stats_wasm_function_name(78), 0); assert_eq!(rm_stats_wasm_function_name(79), 0);
+        assert_eq!(rm_stats_wasm_function_count(), 82); assert_ne!(rm_stats_wasm_function_name(61), 0); assert_ne!(rm_stats_wasm_function_name(81), 0); assert_eq!(rm_stats_wasm_function_name(82), 0);
         assert_eq!(size_of::<capi::RmStatsErrorDetail>(), 208); assert_eq!(core::mem::offset_of!(capi::RmStatsErrorDetail, field), 48); } }
