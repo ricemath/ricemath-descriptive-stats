@@ -188,7 +188,7 @@ static int read_reg_row(const Entry *entry, char **f, Buffers *b, Row *row) {
         const char *bar = strchr(f[3], '|');
         if (bar == NULL) { return 0; }
         row->cols = (size_t)strtoul(f[3], NULL, 10); row->nx = parse_list(bar + 1, b->x, CAP);
-        return row->cols > 0 && row->nx <= CAP; }
+        return row->nx <= CAP; }
     default: return 1;
     }
 }
