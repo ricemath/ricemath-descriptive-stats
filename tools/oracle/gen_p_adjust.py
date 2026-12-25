@@ -12,7 +12,6 @@ Sidak thresholds are irrational: the rule `p <= 1 - (1 - a)^(1/n)` is tested as
 
 import hashlib
 import pathlib
-import random
 from fractions import Fraction
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -26,6 +25,35 @@ ALPHAS = [0.001, 0.01, 0.05, 0.1, 0.2]
 ONE = Fraction(1)
 SEED = 20261224
 SKIPPED: list[tuple[int, str, float]] = []
+MASK64 = (1 << 64) - 1
+
+
+class Rng:
+    """A splitmix64 generator: fixed by the seed, with the few calls this generator needs."""
+
+    def __init__(self, seed: int) -> None:
+        """Start the state at the seed."""
+        self.state = seed & MASK64
+
+    def next_u64(self) -> int:
+        """Return the next 64-bit value."""
+        self.state = (self.state + 0x9E3779B97F4A7C15) & MASK64
+        z = self.state
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & MASK64
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & MASK64
+        return z ^ (z >> 31)
+
+    def random(self) -> float:
+        """Return a float in [0, 1) with 53 bits."""
+        return (self.next_u64() >> 11) / float(1 << 53)
+
+    def randint(self, lo: int, hi: int) -> int:
+        """Return an integer in [lo, hi]."""
+        return lo + self.next_u64() % (hi - lo + 1)
+
+    def choice(self, seq: list[float]) -> float:
+        """Return one element of seq."""
+        return seq[self.randint(0, len(seq) - 1)]
 
 
 def harmonic(m: int) -> Fraction:
@@ -145,7 +173,7 @@ def near_boundary(p: list[float], alpha: float, method: str) -> bool:
     return any(abs(float(v) - alpha) < 1e-12 for v in adj)
 
 
-def random_list(rng: random.Random) -> list[float]:
+def random_list(rng: Rng) -> list[float]:
     """Return a random list of 1 to 60 p-values with ties, zeros and ones."""
     m = rng.randint(1, 60)
     pool = [0.0, 1.0, 0.05, 0.01, 0.2, 0.001]
@@ -161,7 +189,7 @@ def random_list(rng: random.Random) -> list[float]:
     return vals
 
 
-def case_lines(rng: random.Random, lid: int) -> list[str]:
+def case_lines(rng: Rng, lid: int) -> list[str]:
     """Return the P and R rows of one random list, skipping boundary alphas."""
     p = random_list(rng)
     lines = [f"P\t{lid}\t" + " ".join(repr(float(v)) for v in p)]
@@ -209,7 +237,7 @@ def write_manifest(rows: int) -> None:
 
 def main() -> None:
     """Write the fixture file and its manifest line."""
-    rng = random.Random(SEED)
+    rng = Rng(SEED)
     lines = [
         (
             f"# generator: {GEN} seed {SEED}; "
