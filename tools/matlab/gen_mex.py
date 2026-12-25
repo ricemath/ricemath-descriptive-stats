@@ -263,6 +263,18 @@ def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
 BUFFERS = ("counts", "inside", "density", "sums", "work", "coef", "se")
 
 
+def unbound_reason(params: list[Entry]) -> str:
+    """Return why a parameter list cannot be bound, or an empty string."""
+    if any(
+        p["name"] in BUFFERS or (p["name"] == "out_len" and params[-2]["name"] != "out")
+        for p in params
+    ):
+        return "caller output buffers"
+    if any(p["ptr"] and p["type"] == "size_t" and p["name"] in ("sizes", "n") for p in params):
+        return "group sizes array of size_t"
+    return ""
+
+
 def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, str]:
     """Return (bound entry, "") or (None, reason)."""
     params = info["params"]
