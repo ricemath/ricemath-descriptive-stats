@@ -1362,6 +1362,7 @@ unsafe fn cut<'a, 'b, T>(values: In<T>, sizes: In<usize>, buf: &'b mut [&'a [T];
     buf.get(..sizes.len()).ok_or_else(|| bad(params, "sizes", "has more than 256 groups"))
 }
 /// Writes a successful result to `out`, or turns the core error into a fault.
+#[rustfmt::skip]
 unsafe fn emit_from<V, O: From<V>>(out: *mut O, r: Result<V, Error>, params: Params) -> Result<(), Fault> {
     let v = r.map_err(|e| fault_of(&e, params))?;
     // SAFETY: the export contract.
@@ -1404,7 +1405,8 @@ unsafe fn t_two_summary<T: Float>((mean1, sd1, n1, mean2, sd2, n2, variances, co
 #[rustfmt::skip]
 unsafe fn anova_run<T: Float>((values, vn, sizes, k, out): (*const T, usize, *const usize, usize, *mut RmStatsAnovaResult<T>), params: Params) -> Result<(), Fault> {
     let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
-    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?; // SAFETY: the export contract.
+    // SAFETY: the export contract.
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
     // SAFETY: the export contract.
     unsafe { emit_from(out, rm::anova_one_way(g), params) }
 }
@@ -1418,7 +1420,8 @@ unsafe fn anova_summary<T: Float>((n, mean, sd, k, out): (*const usize, *const T
 #[rustfmt::skip]
 unsafe fn kruskal_run<T: Float>((values, vn, sizes, k, scratch, sn, order, on, out): (*const T, usize, *const usize, usize, *mut T, usize, *mut usize, usize, *mut RmStatsKruskalWallisResult<T>), params: Params) -> Result<(), Fault> {
     let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
-    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?; // SAFETY: the export contract.
+    // SAFETY: the export contract.
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
     // SAFETY: the export contract.
     let (s, o) = (unsafe { view_mut(scratch, sn) }, unsafe { view_mut(order, on) });
     // SAFETY: the export contract.
@@ -1440,7 +1443,8 @@ unsafe fn levene_run<T: Float>((values, vn, sizes, k, centre, trim, work, wn, ou
         _ => return Err(bad(params, "centre", "is not a valid code")),
     };
     let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
-    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?; // SAFETY: the export contract.
+    // SAFETY: the export contract.
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
     // SAFETY: the export contract.
     let w = unsafe { view_mut(work, wn) };
     // SAFETY: the export contract.
@@ -1449,7 +1453,8 @@ unsafe fn levene_run<T: Float>((values, vn, sizes, k, centre, trim, work, wn, ou
 #[rustfmt::skip]
 unsafe fn brown_run<T: Float>((values, vn, sizes, k, work, wn, out): (*const T, usize, *const usize, usize, *mut T, usize, *mut RmStatsLeveneResult<T>), params: Params) -> Result<(), Fault> {
     let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
-    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?; // SAFETY: the export contract.
+    // SAFETY: the export contract.
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
     // SAFETY: the export contract.
     let w = unsafe { view_mut(work, wn) };
     // SAFETY: the export contract.
@@ -1458,7 +1463,8 @@ unsafe fn brown_run<T: Float>((values, vn, sizes, k, work, wn, out): (*const T, 
 #[rustfmt::skip]
 unsafe fn bartlett_run<T: Float>((values, vn, sizes, k, out): (*const T, usize, *const usize, usize, *mut RmStatsBartlettResult<T>), params: Params) -> Result<(), Fault> {
     let mut buf: [&[T]; MAX_GROUPS] = [&[]; MAX_GROUPS];
-    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?; // SAFETY: the export contract.
+    // SAFETY: the export contract.
+    let g = unsafe { cut(In { p: values, n: vn }, In { p: sizes, n: k }, &mut buf, params) }?;
     // SAFETY: the export contract.
     unsafe { emit_from(out, rm::bartlett(g), params) }
 }
