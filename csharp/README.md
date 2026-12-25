@@ -1665,6 +1665,87 @@ Output:
 ```
 
 
+## Streaming classes
+
+Four classes hold a running state that the object owns (a C struct of 64 bytes, no handle): `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`, each with an `F32` twin for `float`. The constructor calls `init`; `Push`, `PushArray`, `Merge` and one getter per result follow. They are made by `csharp/generate_streaming.py`. A bad value raises `StatsException`.
+
+- `rm_stats_running_moments_init`
+- `rm_stats_running_moments_init_f32`
+- `rm_stats_running_moments_push`
+- `rm_stats_running_moments_push_f32`
+- `rm_stats_running_moments_push_array`
+- `rm_stats_running_moments_push_array_f32`
+- `rm_stats_running_moments_merge`
+- `rm_stats_running_moments_merge_f32`
+- `rm_stats_running_moments_count`
+- `rm_stats_running_moments_count_f32`
+- `rm_stats_running_moments_mean`
+- `rm_stats_running_moments_mean_f32`
+- `rm_stats_running_moments_variance`
+- `rm_stats_running_moments_variance_f32`
+- `rm_stats_running_moments_variance_population`
+- `rm_stats_running_moments_variance_population_f32`
+- `rm_stats_running_moments_standard_deviation`
+- `rm_stats_running_moments_standard_deviation_f32`
+- `rm_stats_running_moments_standard_error`
+- `rm_stats_running_moments_standard_error_f32`
+- `rm_stats_running_moments_min`
+- `rm_stats_running_moments_min_f32`
+- `rm_stats_running_moments_max`
+- `rm_stats_running_moments_max_f32`
+- `rm_stats_running_moments_skewness`
+- `rm_stats_running_moments_skewness_f32`
+- `rm_stats_running_moments_kurtosis`
+- `rm_stats_running_moments_kurtosis_f32`
+- `rm_stats_running_weighted_init`
+- `rm_stats_running_weighted_init_f32`
+- `rm_stats_running_weighted_push`
+- `rm_stats_running_weighted_push_f32`
+- `rm_stats_running_weighted_push_array`
+- `rm_stats_running_weighted_push_array_f32`
+- `rm_stats_running_weighted_merge`
+- `rm_stats_running_weighted_merge_f32`
+- `rm_stats_running_weighted_count`
+- `rm_stats_running_weighted_count_f32`
+- `rm_stats_running_weighted_sum_of_weights`
+- `rm_stats_running_weighted_sum_of_weights_f32`
+- `rm_stats_running_weighted_mean`
+- `rm_stats_running_weighted_mean_f32`
+- `rm_stats_running_weighted_variance`
+- `rm_stats_running_weighted_variance_f32`
+- `rm_stats_running_covariance_init`
+- `rm_stats_running_covariance_init_f32`
+- `rm_stats_running_covariance_push`
+- `rm_stats_running_covariance_push_f32`
+- `rm_stats_running_covariance_push_array`
+- `rm_stats_running_covariance_push_array_f32`
+- `rm_stats_running_covariance_merge`
+- `rm_stats_running_covariance_merge_f32`
+- `rm_stats_running_covariance_count`
+- `rm_stats_running_covariance_count_f32`
+- `rm_stats_running_covariance_covariance`
+- `rm_stats_running_covariance_covariance_f32`
+- `rm_stats_running_covariance_correlation`
+- `rm_stats_running_covariance_correlation_f32`
+- `rm_stats_running_covariance_slope`
+- `rm_stats_running_covariance_slope_f32`
+- `rm_stats_running_covariance_intercept`
+- `rm_stats_running_covariance_intercept_f32`
+- `rm_stats_exponential_moments_init`
+- `rm_stats_exponential_moments_init_f32`
+- `rm_stats_exponential_moments_push`
+- `rm_stats_exponential_moments_push_f32`
+- `rm_stats_exponential_moments_push_array`
+- `rm_stats_exponential_moments_push_array_f32`
+- `rm_stats_exponential_moments_count`
+- `rm_stats_exponential_moments_count_f32`
+- `rm_stats_exponential_moments_mean`
+- `rm_stats_exponential_moments_mean_f32`
+- `rm_stats_exponential_moments_variance`
+- `rm_stats_exponential_moments_variance_f32`
+- `rm_stats_exponential_moments_standard_deviation`
+- `rm_stats_exponential_moments_standard_deviation_f32`
+
 ## Release notes
 
 Version 0.1.2 provides all 36 statistical operations in double and float precision,
