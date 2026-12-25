@@ -31,7 +31,7 @@ fn data(n: usize) -> Vec<f64> {
         .collect()
 }
 fn edges() -> Vec<f64> {
-    (0..=64).map(|i| -400.0 + 10.0 * f64::from(i)).collect()
+    (0..=100).map(|i| -400.0 + 10.0 * f64::from(i)).collect()
 }
 fn exact(sorted: &[f64], q: f64) -> f64 {
     let n = sorted.len();
@@ -216,7 +216,8 @@ fn empty_and_invalid_input_give_the_rust_result() {
     let rust_kind = {
         let (mut p, mut n) = (vec![0u64; BINS], vec![0u64; BINS]);
         let r = QuantileSketch::new(ALPHA, MIN_ABS, &mut p, &mut n).unwrap();
-        c::rm_stats_error_kind(rust_code(&r.quantile(0.5).unwrap_err()))
+        assert!(matches!(r.quantile(0.5), Err(ricemath_descriptive_stats::Error::InvalidInput { .. })));
+        c::RM_STATS_INVALID_INPUT
     };
     // SAFETY: valid state and output, null detail.
     let code = unsafe { c::rm_stats_running_sketch_quantile(&raw const s.state, 0.5, &raw mut out, null_mut()) };
@@ -250,8 +251,4 @@ fn empty_and_invalid_input_give_the_rust_result() {
     // SAFETY: a null input is checked by the export.
     let code = unsafe { c::rm_stats_running_histogram_push_array(&raw mut h.state, null(), 0, null_mut()) };
     assert_eq!(c::rm_stats_error_kind(code), c::RM_STATS_NULL_POINTER);
-}
-
-fn rust_code(e: &ricemath_descriptive_stats::Error) -> i32 {
-    c::fault_of(e, &[&["state"], &["q"]]).code()
 }
