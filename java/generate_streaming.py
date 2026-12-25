@@ -1,4 +1,5 @@
 """Generate the streaming classes of Java from the C header (standard library only)."""
+import importlib.util
 import re
 from pathlib import Path
 
@@ -11,13 +12,18 @@ CLASSES = [
     ("RunningCovariance", "running_covariance", "Running covariance, correlation and line of pairs that arrive one at a time."),
     ("ExponentialMoments", "exponential_moments", "Exponentially weighted mean and variance of values that arrive one at a time."),
 ]
-DECL = re.compile(r"^int32_t rm_stats_(\w+?)\((.*?)\); /\* (.*?) \*/$", re.M)
+DECL = re.compile(r"^int32_t rm_stats_(\w+?)\((.*?)\); /\* (.*?) \*/$", re.MULTILINE)
 
 
-def camel(name: str) -> str:
-    """Use the Java spelling of a C name."""
-    first, *rest = name.split("_")
-    return first + "".join(s.title() for s in rest)
+def _load_camel():
+    """Take `camel` from java/generate.py (loaded by path: the script runs isolated)."""
+    spec = importlib.util.spec_from_file_location("java_generate", Path(__file__).with_name("generate.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.camel
+
+
+camel = _load_camel()
 
 
 def declarations() -> dict[str, tuple[list[tuple[str, str]], str]]:
@@ -34,9 +40,55 @@ def declarations() -> dict[str, tuple[list[tuple[str, str]], str]]:
     return found
 
 
+def _param(t: str, n: str, cls: str, real: str, layout: str) -> tuple[str | None, str, str, str | None, str | None]:
+    """Map one C parameter to (java arg, layout, value, pre-statement, result type)."""
+    if n in ("detail", "state"):
+        return None, "P", "c.detail" if n == "detail" else "state", None, None
+    if n == "other":
+        return f"{cls} other", "P", "other.state", None, None
+    if n.endswith("_len"):
+        return None, "SIZE", f"Native.size({n[:-4]}.length)", None, None
+    if "*" in t and n == "out":
+        return None, "P", "outBuffer", None, "long" if "uint64" in t else real
+    if "*" in t:
+        pre = f"            MemorySegment {n}Buffer = c.buffer({n}, false);"
+        return f"{real}[] {n}", "P", n + "Buffer", pre, None
+    jt = {"int32_t": "int", "double": real, "float": real}[t]
+    return f"{jt} {n}", {"int32_t": "I", "double": layout, "float": layout}[t], n, None, None
+
+
+def _method(name: str, params: list, cdoc: str, short: str, cls: str, real: str, layout: str) -> list[str]:
+    """Render one method or constructor."""
+    args, layouts, values, pre, result = [], [], [], [], None
+    for t, n in params:
+        arg, lay, val, stmt, res = _param(t, n, cls, real, layout)
+        args += [arg] if arg else []
+        layouts.append(lay)
+        values.append(val)
+        pre += [stmt] if stmt else []
+        result = res or result
+    sig = ", ".join(args)
+    out = [f"    /** {cdoc}"]
+    out += [f"     * @param {a.split()[-1]} argument, as described on the user page" for a in args]
+    out += (["     * @return the result"] if result else []) + ["     */"]
+    if short == "init":
+        out.append(f"    public {cls}({sig}) {{")
+    else:
+        out.append(f"    public {'void' if result is None else result} {camel(short)}({sig}) {{")
+    out += ["        try (Call c = new Call()) {"] + pre
+    if result:
+        out.append("            MemorySegment outBuffer = c.arena.allocate(16, 8);")
+    out += [f'            c.finish((int) Native.invoke("rm_stats_{name}", I,',
+            "                new MemoryLayout[] {" + ", ".join(layouts) + "},",
+            "                " + ", ".join(values) + "));"]
+    if result:
+        get = "outBuffer.get(L, 0)" if result == "long" else f"outBuffer.get({layout}, 0)"
+        out.append(f"            return {get};")
+    return out + ["        }", "    }", ""]
+
+
 def build(cname: str, prefix: str, doc: str, f32: bool, decls: dict) -> str:
     """Render one class."""
-    sfx = "_f32" if f32 else ""
     real = "float" if f32 else "double"
     layout = "F" if f32 else "D"
     cls = cname + ("F32" if f32 else "")
@@ -48,55 +100,9 @@ def build(cname: str, prefix: str, doc: str, f32: bool, decls: dict) -> str:
            f"public final class {cls} {{",
            "    private final MemorySegment state = Arena.ofAuto().allocate(64, 8);", ""]
     for name, (params, cdoc) in sorted(decls.items()):
-        if not name.startswith(prefix + "_") or name.endswith("_f32") != f32:
-            continue
-        short = name[len(prefix) + 1:]
-        short = short.removesuffix("_f32")
-        method = camel(short)
-        args, layouts, values, pre = [], [], [], []
-        result = None
-        for t, n in params:
-            if n == "detail":
-                layouts.append("P"); values.append("c.detail")
-            elif n == "state":
-                layouts.append("P"); values.append("state")
-            elif n == "other":
-                args.append(f"{cls} other"); layouts.append("P"); values.append("other.state")
-            elif n.endswith("_len"):
-                layouts.append("SIZE"); values.append(f"Native.size({n[:-4]}.length)")
-            elif "*" in t and n == "out":
-                result = "long" if "uint64" in t else real
-                layouts.append("P"); values.append("outBuffer")
-            elif "*" in t:
-                args.append(f"{real}[] {n}"); layouts.append("P")
-                pre.append(f"            MemorySegment {n}Buffer = c.buffer({n}, false);")
-                values.append(n + "Buffer")
-            else:
-                jt = {"int32_t": "int", "double": real, "float": real}[t]
-                args.append(f"{jt} {n}"); layouts.append({"int32_t": "I", "double": layout, "float": layout}[t])
-                values.append(n)
-        is_init = short == "init"
-        sig = ", ".join(args)
-        docs = [f"    /** {cdoc}"]
-        for a in args:
-            docs.append(f"     * @param {a.split()[-1]} argument, as described on the user page")
-        if result:
-            docs.append(f"     * @return the result")
-        docs.append("     */")
-        out += docs
-        head = f"    public {cls}({sig}) {{" if is_init else f"    public {'void' if result is None else result} {method}({sig}) {{"
-        out.append(head)
-        out.append("        try (Call c = new Call()) {")
-        out += pre
-        if result:
-            out.append("            MemorySegment outBuffer = c.arena.allocate(16, 8);")
-        out.append(f'            c.finish((int) Native.invoke("rm_stats_{name}", I,')
-        out.append("                new MemoryLayout[] {" + ", ".join(layouts) + "},")
-        out.append("                " + ", ".join(values) + "));")
-        if result:
-            get = "outBuffer.get(L, 0)" if result == "long" else f"outBuffer.get({layout}, 0)"
-            out.append(f"            return {get};")
-        out += ["        }", "    }", ""]
+        if name.startswith(prefix + "_") and name.endswith("_f32") == f32:
+            short = name[len(prefix) + 1:].removesuffix("_f32")
+            out += _method(name, params, cdoc, short, cls, real, layout)
     out[-1] = "}"
     return "\n".join(out) + "\n"
 
