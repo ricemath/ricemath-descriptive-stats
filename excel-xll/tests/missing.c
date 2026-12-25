@@ -2,12 +2,13 @@
  * density-estimate and regression functions, and test one invalid input for each. The rows are read in place
  * at the tolerance of the Rust tests; no value is typed here. */
 #include "xll_abi.h"
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include <minwindef.h>
-#include <libloaderapi.h>
 
 typedef void (WINAPI *Any)(void);
 typedef XLOPER12 *(WINAPI *FnX)(XLOPER12 *);
@@ -104,26 +105,35 @@ static int is_num_error(const XLOPER12 *r) { return r != NULL && r->xltype == xl
 typedef struct { double x[CAP]; double y[CAP]; double w[CAP]; double e[CAP]; double got[CAP]; double want[CAP]; double tol[CAP]; } Buffers;
 /* Call the UDF of a row; the buffers are filled by the row reader. */
 typedef struct { size_t nx, ny, nw, ne, nwant, cols; double p[4]; } Row;
-static XLOPER12 *invoke(const Entry *entry, Any fn, Buffers *b, const Row *row, int *ok) {
-    Range rx = {0}; Range ry = {0}; Range rw = {0}; XLOPER12 *out = NULL; *ok = 0;
-    switch (entry->kind) {
-    case K_X: *ok = range_row(&rx, b->x, row->nx); if (*ok) { out = ((FnX)fn)(&rx.op); } break;
-    case K_XL: *ok = range_row(&rx, b->x, row->nx); if (*ok) { out = ((FnXd)fn)(&rx.op, row->p[0]); } break;
-    case K_XBA: *ok = range_row(&rx, b->x, row->nx); if (*ok) { out = ((FnXdd)fn)(&rx.op, row->p[0], row->p[1]); } break;
-    case K_HC: *ok = range_row(&rx, b->x, row->nx) && range_row(&ry, b->e, row->ne); if (*ok) { out = ((FnXX)fn)(&rx.op, &ry.op); } break;
-    case K_HE: *ok = range_row(&rx, b->x, row->nx); if (*ok) { out = ((FnXddd)fn)(&rx.op, row->p[0], row->p[1], row->p[2]); } break;
-    case K_HW: *ok = range_row(&rx, b->x, row->nx) && range_row(&ry, b->w, row->nw) && range_row(&rw, b->e, row->ne);
-        if (*ok) { out = ((FnXXX)fn)(&rx.op, &ry.op, &rw.op); } break;
-    case K_LF: *ok = range_row(&rx, b->x, row->nx) && range_row(&ry, b->y, row->ny); if (*ok) { out = ((FnXX)fn)(&rx.op, &ry.op); } break;
-    case K_LFW: *ok = range_row(&rx, b->x, row->nx) && range_row(&ry, b->y, row->ny) && range_row(&rw, b->w, row->nw);
-        if (*ok) { out = ((FnXXX)fn)(&rx.op, &ry.op, &rw.op); } break;
-    case K_LB: case K_PF: *ok = range_row(&rx, b->x, row->nx) && range_row(&ry, b->y, row->ny);
-        if (*ok) { out = ((FnXXdd)fn)(&rx.op, &ry.op, row->p[0], row->p[1]); } break;
-    case K_TS: *ok = range_row(&rx, b->x, row->nx) && range_row(&ry, b->y, row->ny); if (*ok) { out = ((FnXXd)fn)(&rx.op, &ry.op, row->p[0]); } break;
-    case K_MF: *ok = range_make(&rx, b->x, row->nx, row->cols == 0 ? 0 : row->nx / row->cols, row->cols) && range_row(&ry, b->y, row->ny);
-        if (*ok) { out = ((FnXX)fn)(&rx.op, &ry.op); } break;
+/* Build the ranges of a row for the kind of the function; returns 0 when memory is short. */
+static int make_args(Kind kind, Buffers *b, const Row *row, Range *r) {
+    switch (kind) {
+    case K_HC: return range_row(&r[0], b->x, row->nx) && range_row(&r[1], b->e, row->ne);
+    case K_HW: return range_row(&r[0], b->x, row->nx) && range_row(&r[1], b->w, row->nw) && range_row(&r[2], b->e, row->ne);
+    case K_LF: case K_LB: case K_TS: case K_PF: return range_row(&r[0], b->x, row->nx) && range_row(&r[1], b->y, row->ny);
+    case K_LFW: return range_row(&r[0], b->x, row->nx) && range_row(&r[1], b->y, row->ny) && range_row(&r[2], b->w, row->nw);
+    case K_MF: return range_make(&r[0], b->x, row->nx, row->cols == 0 ? 0 : row->nx / row->cols, row->cols) && range_row(&r[1], b->y, row->ny);
+    default: return range_row(&r[0], b->x, row->nx);
     }
-    range_free(&rx); range_free(&ry); range_free(&rw);
+}
+static XLOPER12 *call_fn(Kind kind, Any fn, Range *r, const double *p) {
+    switch (kind) {
+    case K_X: return ((FnX)fn)(&r[0].op);
+    case K_XL: return ((FnXd)fn)(&r[0].op, p[0]);
+    case K_XBA: return ((FnXdd)fn)(&r[0].op, p[0], p[1]);
+    case K_HC: case K_LF: case K_MF: return ((FnXX)fn)(&r[0].op, &r[1].op);
+    case K_HE: return ((FnXddd)fn)(&r[0].op, p[0], p[1], p[2]);
+    case K_HW: case K_LFW: return ((FnXXX)fn)(&r[0].op, &r[1].op, &r[2].op);
+    case K_LB: case K_PF: return ((FnXXdd)fn)(&r[0].op, &r[1].op, p[0], p[1]);
+    case K_TS: return ((FnXXd)fn)(&r[0].op, &r[1].op, p[0]);
+    }
+    return NULL;
+}
+static XLOPER12 *invoke(const Entry *entry, Any fn, Buffers *b, const Row *row, int *ok) {
+    Range r[3] = {{0}, {0}, {0}}; XLOPER12 *out = NULL;
+    *ok = make_args(entry->kind, b, row, r);
+    if (*ok) { out = call_fn(entry->kind, fn, r, row->p); }
+    range_free(&r[0]); range_free(&r[1]); range_free(&r[2]);
     return out;
 }
 /* The expected list of a regression row: name:value:scale:k;... */
@@ -143,26 +153,26 @@ static size_t parse_regression(const char *text, Buffers *b) {
     }
     return n;
 }
-/* Fill the row from the fields of one line; returns 0 when the line is not a case of the entry. */
-static int read_row(const Entry *entry, char **f, Buffers *b, Row *row) {
-    memset(row, 0, sizeof *row);
-    if (entry->format == F_HIST) {
-        size_t m = parse_list(f[3], b->want, CAP);
-        row->nx = parse_list(f[1], b->x, CAP);
-        if (m > CAP || row->nx > CAP) { return 0; }
-        for (size_t i = 0; i < m; ++i) { b->tol[i] = 1e-12 * (1.0 + fabs(b->want[i])); }
-        row->nwant = m;
-        const char *aux = f[2]; double v = 0;
-        switch (entry->kind) {
-        case K_XL: return aux_scalar(aux, "max_lag", &row->p[0]);
-        case K_XBA: return aux_scalar(aux, "bandwidth", &row->p[0]) && aux_scalar(aux, "at", &row->p[1]);
-        case K_HE: return aux_scalar(aux, "lo", &row->p[0]) && aux_scalar(aux, "hi", &row->p[1]) && aux_scalar(aux, "bins", &row->p[2]);
-        case K_HC: case K_HW: { size_t e = aux_list(aux, "edges", b->e, CAP);
-            row->nw = entry->kind == K_HW ? aux_list(aux, "weights", b->w, CAP) : 0;
-            row->ne = e > CAP ? 0 : e; (void)v; return e <= CAP && row->nw <= CAP; }
-        default: return 1;
-        }
+static int read_hist_row(const Entry *entry, char **f, Buffers *b, Row *row) {
+    size_t m = parse_list(f[3], b->want, CAP);
+    row->nx = parse_list(f[1], b->x, CAP);
+    if (m > CAP || row->nx > CAP) { return 0; }
+    for (size_t i = 0; i < m; ++i) { b->tol[i] = 1e-12 * (1.0 + fabs(b->want[i])); }
+    row->nwant = m;
+    const char *aux = f[2];
+    switch (entry->kind) {
+    case K_XL: return aux_scalar(aux, "max_lag", &row->p[0]);
+    case K_XBA: return aux_scalar(aux, "bandwidth", &row->p[0]) && aux_scalar(aux, "at", &row->p[1]);
+    case K_HE: return aux_scalar(aux, "lo", &row->p[0]) && aux_scalar(aux, "hi", &row->p[1]) && aux_scalar(aux, "bins", &row->p[2]);
+    case K_HC: case K_HW: {
+        size_t e = aux_list(aux, "edges", b->e, CAP);
+        row->nw = entry->kind == K_HW ? aux_list(aux, "weights", b->w, CAP) : 0;
+        row->ne = e > CAP ? 0 : e;
+        return e <= CAP && row->nw <= CAP; }
+    default: return 1;
     }
+}
+static int read_reg_row(const Entry *entry, char **f, Buffers *b, Row *row) {
     /* regression: function, x, y, extra, -, expected */
     size_t m = parse_regression(f[5], b);
     if (m > CAP) { return 0; }
@@ -173,31 +183,53 @@ static int read_row(const Entry *entry, char **f, Buffers *b, Row *row) {
     case K_LFW: row->nw = parse_list(f[3], b->w, CAP); return row->nw <= CAP;
     case K_LB: case K_PF: return parse_list(f[3], row->p, 2) == 2;
     case K_TS: return parse_list(f[3], row->p, 1) == 1;
-    case K_MF: { char *bar = strchr(f[3], '|'); if (bar == NULL) { return 0; }
-        row->cols = (size_t)strtoul(f[3], NULL, 10); row->nx = parse_list(bar + 1, b->x, CAP); return row->cols > 0 && row->nx <= CAP; }
+    case K_MF: {
+        char *bar = strchr(f[3], '|');
+        if (bar == NULL) { return 0; }
+        row->cols = (size_t)strtoul(f[3], NULL, 10); row->nx = parse_list(bar + 1, b->x, CAP);
+        return row->cols > 0 && row->nx <= CAP; }
     default: return 1;
     }
+}
+/* Fill the row from the fields of one line; returns 0 when the line is not a case of the entry. */
+static int read_row(const Entry *entry, char **f, Buffers *b, Row *row) {
+    memset(row, 0, sizeof *row);
+    return entry->format == F_HIST ? read_hist_row(entry, f, b, row) : read_reg_row(entry, f, b, row);
+}
+/* Split a line at tabs (at most 8 fields); returns the field count. */
+static size_t split_fields(char *line, char **f) {
+    size_t nf = 0; char *p = line;
+    char *nl = strpbrk(line, "\r\n");
+    if (nl != NULL) { *nl = '\0'; }
+    for (f[nf++] = p; nf < 8 && (p = strchr(p, '\t')) != NULL; f[nf++] = p) { *p++ = '\0'; }
+    return nf;
+}
+/* Compare the result of a row with the reference values; histogram functions may add the outside count. */
+static int row_matches(const Entry *entry, const Buffers *b, size_t n, size_t want) {
+    int extra = strstr(entry->name, "histogram") != NULL && strstr(entry->name, "density") == NULL;
+    size_t fine = extra ? want - 1 : want;
+    int good = n <= CAP && (n == want || (extra && n + 1 == want));
+    for (size_t i = 0; good && i < fine; ++i) { good = fabs(b->got[i] - b->want[i]) <= b->tol[i]; }
+    return good;
+}
+/* Replay one reference line; returns 1 on a failure. */
+static unsigned replay_line(Any fn, Entry *entry, Buffers *b, char *line) {
+    char *f[8] = {0}; Row row; int ok = 0;
+    size_t nf = split_fields(line, f);
+    size_t need = entry->format == F_HIST ? 4 : 6;
+    if (nf < need || strcmp(f[0], entry->name) != 0) { return 0; }
+    if (!read_row(entry, f, b, &row)) { ++entry->bad; return 1; }
+    XLOPER12 *out = invoke(entry, fn, b, &row, &ok);
+    size_t n = ok ? result_values(out, b->got, CAP) : CAP + 1;
+    if (row_matches(entry, b, n, row.nwant)) { ++entry->rows; return 0; }
+    ++entry->bad; fprintf(stderr, "XLL missing: %s row %u differs\n", entry->name, entry->rows + entry->bad);
+    return 1;
 }
 static unsigned replay_entry(Any fn, Entry *entry, Buffers *b, char *line) {
     FILE *file = fopen(entry->file, "r"); unsigned failures = 0;
     if (file == NULL) { fprintf(stderr, "XLL missing: cannot open %s\n", entry->file); return 1; }
     while (fgets(line, 1 << 22, file) != NULL) {
-        char *f[8] = {0}; size_t nf = 0; char *p = line;
-        if (line[0] == '#') { continue; }
-        line[strcspn(line, "\r\n")] = '\0';
-        for (f[nf++] = p; nf < 8 && (p = strchr(p, '\t')) != NULL; f[nf++] = p) { *p++ = '\0'; }
-        size_t need = entry->format == F_HIST ? 4 : 6;
-        if (nf < need || strcmp(f[0], entry->name) != 0) { continue; }
-        Row row; int ok = 0;
-        if (!read_row(entry, f, b, &row)) { ++entry->bad; ++failures; continue; }
-        size_t want = row.nwant;
-        XLOPER12 *out = invoke(entry, fn, b, &row, &ok);
-        size_t n = ok ? result_values(out, b->got, CAP) : CAP + 1;
-        int extra = strstr(entry->name, "histogram") != NULL && strstr(entry->name, "density") == NULL;
-        size_t fine = extra ? want - 1 : want;
-        int good = n <= CAP && (n == want || (extra && n + 1 == want));
-        for (size_t i = 0; good && i < fine; ++i) { good = fabs(b->got[i] - b->want[i]) <= b->tol[i]; }
-        if (good) { ++entry->rows; } else { ++entry->bad; ++failures; fprintf(stderr, "XLL missing: %s row %u differs\n", entry->name, entry->rows + entry->bad); }
+        if (line[0] != '#') { failures += replay_line(fn, entry, b, line); }
     }
     (void)fclose(file); return failures;
 }
