@@ -10,37 +10,35 @@ Rows: kind, groups (values joined by ',' and groups by ';'), then the reference 
 import hashlib
 from fractions import Fraction as Fr
 from importlib.metadata import version
+from itertools import chain
 from pathlib import Path
+from typing import Any
 
+import gen_regression as gr
 import mpmath as mp
 
-mp.mp.dps = 60
-STATE = [20261225]
+# gen_regression sets the working precision (60 digits) when it is imported.
+gr.STATE[0] = 20261225
+randint = gr.randint
 
 
-def randint(lo: int, hi: int) -> int:
-    """Draw a deterministic integer in [lo, hi] (64-bit linear congruential generator)."""
-    STATE[0] = (STATE[0] * 6364136223846793005 + 1442695040888963407) % (1 << 64)
-    return lo + (STATE[0] >> 20) % (hi - lo + 1)
-
-
-def mpf(q: Fr) -> mp.mpf:
+def mpf(q: Fr) -> Any:
     """Convert a rational to an mpf."""
     return mp.mpf(q.numerator) / q.denominator
 
 
-def f_sf(f: Fr, d1: int, d2: int) -> mp.mpf:
+def f_sf(f: Fr, d1: int, d2: int) -> Any:
     """Upper tail of F: I_x(d2/2, d1/2) with x = d2 / (d2 + d1 f)."""
     x = mp.mpf(d2) / (d2 + d1 * mpf(f))
     return mp.betainc(mp.mpf(d2) / 2, mp.mpf(d1) / 2, 0, x, regularized=True)
 
 
-def chi_sf(h: Fr, df: int) -> mp.mpf:
+def chi_sf(h: Fr, df: int) -> Any:
     """Upper tail of chi-square: Q(df/2, h/2)."""
     return mp.gammainc(mp.mpf(df) / 2, mpf(h) / 2, mp.inf, regularized=True)
 
 
-def t_two_sided(t: mp.mpf, df: int) -> mp.mpf:
+def t_two_sided(t: Any, df: int) -> Any:
     """Two-sided Student t tail: I_{df/(df+t^2)}(df/2, 1/2)."""
     return mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True)
 
@@ -56,11 +54,12 @@ def confirm_identities() -> None:
 
 def anova(groups: list[list[Fr]]) -> tuple[Fr, Fr, Fr]:
     """Exact (SSB, SSW, F) of the groups."""
+    zero = Fr(0)
     k, n_all = len(groups), sum(len(g) for g in groups)
-    means = [sum(g) / len(g) for g in groups]
-    grand = sum(sum(g) for g in groups) / n_all
-    ssb = sum(len(g) * (m - grand) ** 2 for g, m in zip(groups, means, strict=True))
-    ssw = sum(sum((y - m) ** 2 for y in g) for g, m in zip(groups, means, strict=True))
+    means = [sum(g, zero) / len(g) for g in groups]
+    grand = sum((sum(g, zero) for g in groups), zero) / n_all
+    ssb = sum((len(g) * (m - grand) ** 2 for g, m in zip(groups, means, strict=True)), zero)
+    ssw = sum((sum(((y - m) ** 2 for y in g), zero) for g, m in zip(groups, means, strict=True)), zero)
     f = (ssb / (k - 1)) / (ssw / (n_all - k)) if ssw else Fr(-1)
     return ssb, ssw, f
 
@@ -77,21 +76,22 @@ def midranks(values: list[Fr]) -> list[Fr]:
 
 def kruskal(groups: list[list[Fr]]) -> tuple[Fr, Fr]:
     """Exact (H with ties, tie correction); confirms the statements about H."""
-    pooled = [y for g in groups for y in g]
+    zero = Fr(0)
+    pooled = list(chain.from_iterable(groups))
     n_all = len(pooled)
     ranks = midranks(pooled)
     sums, at = [], 0
     for g in groups:
-        sums.append(sum(ranks[at : at + len(g)]))
+        sums.append(sum(ranks[at : at + len(g)], zero))
         at += len(g)
     mid = Fr(n_all + 1, 2)
     num = (n_all - 1) * sum(
-        len(g) * (s / len(g) - mid) ** 2 for g, s in zip(groups, sums, strict=True)
+        (len(g) * (s / len(g) - mid) ** 2 for g, s in zip(groups, sums, strict=True)), zero
     )
-    den = sum((r - mid) ** 2 for r in ranks)
+    den = sum(((r - mid) ** 2 for r in ranks), zero)
     h = num / den
     nist = Fr(12, n_all * (n_all + 1)) * sum(
-        s * s / len(g) for g, s in zip(groups, sums, strict=True)
+        (s * s / len(g) for g, s in zip(groups, sums, strict=True)), zero
     ) - 3 * (n_all + 1)
     ties = 0
     for v in set(pooled):
@@ -127,9 +127,12 @@ def text(groups: list[list[Fr]]) -> str:
 def summary_text(groups: list[list[Fr]]) -> str:
     """Write counts, means and sample standard deviations as 'n,n;mean,mean;sd,sd'."""
     ns = [len(g) for g in groups]
-    means = [sum(g) / len(g) for g in groups]
+    zero = Fr(0)
+    means = [sum(g, zero) / len(g) for g in groups]
     sds = [
-        mp.sqrt(mpf(sum((y - m) ** 2 for y in g) / (len(g) - 1))) if len(g) > 1 else mp.mpf(0)
+        mp.sqrt(mpf(sum(((y - m) ** 2 for y in g), zero) / (len(g) - 1)))
+        if len(g) > 1
+        else mp.mpf(0)
         for g, m in zip(groups, means, strict=True)
     ]
     return ";".join(
@@ -172,8 +175,8 @@ def main() -> None:
                     mp.nstr(f_sf(f, k - 1, n_all - k), 17),
                 )
             )
-        h, corr = kruskal(groups) if len({y for g in groups for y in g}) > 1 else (None, None)
-        if h is not None:
+        if len(set(chain.from_iterable(groups))) > 1:
+            h, corr = kruskal(groups)
             rows.append(
                 (
                     "kruskal_wallis",
