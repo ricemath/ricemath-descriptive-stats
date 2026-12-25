@@ -247,6 +247,9 @@ All functions return `Result<_, Error>`. `()` means that the function returns no
 - [`qn`](#qn): returns Rousseeuw-Croux Qn scale (U); inputs data (U), scratch (U). Asymptotic normal constant; scratch needs n(n − 1)/2 elements.
 - [`mann_whitney`](#mann_whitney): returns TestResult: U of first sample, p-value (both dimensionless); inputs x, y (same U), alternative, method, continuity, scratch (U). Independent samples; exact or tie-corrected normal approximation.
 - [`wilcoxon`](#wilcoxon): returns TestResult: T+, p-value (both dimensionless); inputs differences (U), zero rule, alternative, method, continuity, scratch (U). Paired differences; Wilcox, Pratt or Zsplit zeros; T+ for every alternative.
+- [`anova_one_way`](#anova_one_way): returns AnovaResult: sums of squares (U squared), degrees of freedom, mean squares, F, p-value, effect sizes; inputs groups (same U). One-way analysis of variance; infinite F with zero within variance and different means.
+- [`anova_one_way_from_summary`](#anova_one_way_from_summary): returns AnovaResult as for `anova_one_way`; inputs counts, means, standard deviations (U). The same test from a table of summaries.
+- [`kruskal_wallis`](#kruskal_wallis): returns KruskalWallisResult: H, degrees of freedom, p-value, tie correction (all dimensionless); inputs groups (same U), scratch (U), order. Rank test of k groups; scratch needs 2N elements, order N.
 - [`fisher_exact`](#fisher_exact): returns TestResult: sample odds ratio, p-value (both dimensionless); inputs 2×2 u64 counts (dimensionless), alternative. Fixed margins; zero cells can give an infinite or NaN odds ratio.
 - [`pearson`](#pearson): returns Pearson r (dimensionless); inputs paired x, y (each in its own U). Coefficient only; see `pearson_test` for a p-value.
 - [`spearman`](#spearman): returns Spearman rho (dimensionless); inputs paired x, y (each in its own U), scratch. Pearson of tie-averaged ranks; scratch needs 3n elements.
