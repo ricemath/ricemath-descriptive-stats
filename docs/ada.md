@@ -8,13 +8,19 @@ This library describes measurements, compares groups and measures how values var
 
 ## Install
 
-With Alire:
+The library is not in the Alire index yet. Use a copy of this repository:
 
 ```sh
-alr with ricemath_descriptive_stats
+git clone https://github.com/ricemath/ricemath-descriptive-stats.git
 ```
 
-From a clone, build the project file `ada/ricemath_descriptive_stats.gpr` with `gprbuild`:
+Then, in your own crate, add the library with Alire and the path of the copy:
+
+```sh
+alr with ricemath_descriptive_stats --use=<path of the copy>/ada
+```
+
+Or build the project file `ada/ricemath_descriptive_stats.gpr` with `gprbuild` in the copy:
 
 ```sh
 gprbuild -P ada/ricemath_descriptive_stats.gpr
@@ -624,6 +630,150 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **Example:** `R := Bandwidth_Silverman ([1.0, 2.0, 3.0, 4.0, 5.0]);` gives 1.213846.
 
+### Kolmogorov_Sf
+
+**In plain words:** Find the tail probability of the Kolmogorov limit law.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Kolmogorov_Sf (X : Real) return Result`
+
+**Inputs:** `X`: at least 0, no unit.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Result.Value` is the upper tail P(K > x) of the Kolmogorov limit law.
+
+**It fails when:** Invalid input names `x` when it is negative or not finite.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kolmogorov_Sf (1.0);` gives about 0.27.
+
+### Kuiper_Sf
+
+**In plain words:** Find the tail probability of the Kuiper limit law.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Kuiper_Sf (X : Real) return Result`
+
+**Inputs:** `X`: at least 0, no unit.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Result.Value` is the upper tail of the Kuiper limit law.
+
+**It fails when:** Invalid input names `x` when it is negative or not finite.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kuiper_Sf (1.5);`
+
+### Kolmogorov_Exact_Sf
+
+**In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Kolmogorov_Exact_Sf (N : Natural; D : Real; Scratch : in out Vector) return Result`
+
+**Inputs:** `N`: the number of values. `D`: the distance, at least 0. `Scratch`: work space of 3 (2k - 1)^2 values.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Result.Value` is P(D_n >= d); 0 when d is at least 1.
+
+**It fails when:** Invalid input names `n`, `d` or `scratch`.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kolmogorov_Exact_Sf (1, 0.75, Work);` gives 0.5.
+
+### Ks_One_Sample_Work_Len
+
+**In plain words:** Find the scratch length that the exact one-sample Kolmogorov-Smirnov test needs for every statistic.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Ks_One_Sample_Work_Len (N : Natural) return Natural`
+
+**Inputs:** `N`: the number of values.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** The scratch length 3 (2n - 1)^2.
+
+**It fails when:** It does not fail.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `L := Ks_One_Sample_Work_Len (1);` gives 3.
+
+### Ks_One_Sample
+
+**In plain words:** Test one sample against a fixed model with the Kolmogorov-Smirnov test.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Ks_One_Sample (Cdf_Values : in out Vector; How : Method; Scratch : in out Vector) return Outcome`
+
+**Inputs:** `Cdf_Values`: model distribution values from 0 to 1, sorted in place. `How`: `Exact` or `Asymptotic`. `Scratch`: used by `Exact` only.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Outcome.Value` has the statistic D and the p-value, both without unit.
+
+**It fails when:** Invalid input names `cdf_values` or `scratch`.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Ks_One_Sample (U, Exact, Work);`
+
+### Ks_Two_Sample
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Ks_Two_Sample (X, Y : Vector; How : Method; Scratch : in out Vector) return Outcome`
+
+**Inputs:** `X`, `Y`: the samples. `Scratch`: sorted copies; `Exact` needs Length (Y) + 1 more values and no pooled ties.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Outcome.Value` has the statistic D and the p-value.
+
+**It fails when:** Invalid input names `x`, `y`, `scratch` or `method`.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Ks_Two_Sample (A, B, Exact, Work);`
+
+### Kuiper_One_Sample
+
+**In plain words:** Test one sample against a fixed model with the Kuiper test.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Kuiper_One_Sample (Cdf_Values : in out Vector) return Outcome`
+
+**Inputs:** `Cdf_Values`: model distribution values from 0 to 1, sorted in place.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Outcome.Value` has the Kuiper statistic and the p-value.
+
+**It fails when:** Invalid input names `cdf_values`.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kuiper_One_Sample (U);`
+
+### Kuiper_Two_Sample
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Kuiper_Two_Sample (X, Y : Vector; Scratch : in out Vector) return Outcome`
+
+**Inputs:** `X`, `Y`: the samples. `Scratch`: Length (X) + Length (Y) values.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Outcome.Value` has the Kuiper statistic and the p-value.
+
+**It fails when:** Invalid input names `x`, `y` or `scratch`.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kuiper_Two_Sample (A, B, Work);`
+
 ## Running statistics
 
 The generic package `Ricemath_Descriptive_Stats.Streaming (Real)` holds four record types for values that arrive one at a time: `Running_Moments`, `Running_Weighted`, `Running_Covariance` and `Exponential_Moments`. A record has a default value that is an empty state. `Push (S, X, Fault)` adds one value (`X, Y` for the covariance, `X, W` for the weighted type) and sets `Fault`; a failed push leaves the state as it was. `Merge (S, Other, Fault)` joins two parts (not for the exponential type). `Create (S, Alpha, Fault)` makes an exponential state. The getters return a `Result`: `Size`, `Mean`, `Variance`, `Variance_Population`, `Standard_Deviation`, `Standard_Error`, `Skewness (S, Mode)`, `Kurtosis (S, Mode)`, `Minimum` and `Maximum` for `Running_Moments`; `Sum_Of_Weights`, `Mean` and `Variance` for `Running_Weighted`; `Covariance`, `Correlation`, `Slope` and `Intercept` for `Running_Covariance`; `Mean`, `Variance` and `Standard_Deviation` for `Exponential_Moments`. `Reset` empties a state.
@@ -634,7 +784,7 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 ## Not in this language
 
-Not in this language: abs, erfc, exp, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, mann_whitney, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_median, weighted_quantile, weighted_quantile_sorted, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, histogram_counts, histogram_density, histogram_equal_counts, histogram_equal_density, histogram_weighted, histogram_weighted_density, kde_gaussian, kde_gaussian_cdf, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: abs, erfc, exp, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, mann_whitney, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_median, weighted_quantile, weighted_quantile_sorted, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, histogram_counts, histogram_density, histogram_equal_counts, histogram_equal_density, histogram_weighted, histogram_weighted_density, kde_gaussian, kde_gaussian_cdf, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
 
 ## Example
 
@@ -700,6 +850,7 @@ error: invalid input data: has too few values
 ## Release notes
 
 - 0.1.1: the first Ada release. It has the order, quantile, location, scale, correlation, Fisher and Wilcoxon functions.
+- Unreleased: the `Ecdf` package. It has `Kolmogorov_Sf`, `Kuiper_Sf`, `Kolmogorov_Exact_Sf`, `Ks_One_Sample`, `Ks_Two_Sample`, `Kuiper_One_Sample` and `Kuiper_Two_Sample`. The four Anderson-Darling functions are not written yet.
 
 ## Licence
 

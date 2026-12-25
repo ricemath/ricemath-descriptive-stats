@@ -7,6 +7,8 @@ set -euo pipefail
 export PATH="$HOME/.local/go/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
+# Missing programs make the tests that start them fail, not skip (see tests/tool_present/mod.rs).
+export RICEMATH_REPO_TESTS=1
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
@@ -40,6 +42,10 @@ step() { printf '\n== %s\n' "$*"; }
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+
+step "user text: no plan row, task name or Row/task STATS- word in the pages, citations and doc comments"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 step "exact numbers: no rounded decimal text in the files of tools/exact_scope.txt"
 python3 -I tools/check_exact_numbers.py --self-test
@@ -268,6 +274,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user text: no plan row, task name or task name after Row or task (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -338,7 +348,6 @@ step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
