@@ -26,3 +26,8 @@ main = "test_functions.f90"
 name = "test_counts"
 source-dir = "test"
 main = "test_counts.f90"
+
+[[test]]
+name = "test_samples"
+source-dir = "test"
+main = "test_samples.f90"
