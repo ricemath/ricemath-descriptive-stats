@@ -76,7 +76,7 @@ This complete formula shows an error because a probability cannot exceed one:
 
 ## Functions
 
-All 79 functions use the namespace `STATS` and double precision only.
+All 90 functions use the namespace `STATS` and double precision only.
 `U` means the unit of the sample data; variance has units U². Probabilities,
 correlations, ranks, proportions, weights and option codes are dimensionless.
 Each range is flattened row by row; paired ranges must have equal cell counts.
@@ -109,10 +109,17 @@ weibull, linear, median_unbiased and normal_unbiased.
 | `STATS.BIN_WIDTH_FREEDMAN_DIACONIS` [details](#bin_width_freedman_diaconis) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. | `bin_width_freedman_diaconis` |
 | `STATS.BIN_WIDTH_SCOTT` [details](#bin_width_scott) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. | `bin_width_scott` |
 | `STATS.BIN_WIDTH_STURGES` [details](#bin_width_sturges) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range. | `bin_width_sturges` |
+| `STATS.CHI_SQUARE_GOF` [details](#chi_square_gof) | `observed`: Counts in the classes, whole numbers.; `expected`: Expected counts, in the unit of the counts, above 0. Same number of cells as observed.; `estimated_parameters`: Parameters fitted from the data, unitless whole number, 0 or more. | `chi_square_gof` |
+| `STATS.CHI_SQUARE_GOF_UNIFORM` [details](#chi_square_gof_uniform) | `observed`: Counts in at least two classes, whole numbers. | `chi_square_gof_uniform` |
+| `STATS.CHI_SQUARE_INDEPENDENCE` [details](#chi_square_independence) | `table`: Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0.; `yates`: Continuity correction, unitless: 1 applies it (2 by 2 table only), 0 does not. | `chi_square_independence` |
+| `STATS.CRAMERS_V` [details](#cramers_v) | `table`: Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0. | `cramers_v` |
+| `STATS.EXPECTED_COUNTS` [details](#expected_counts) | `table`: Counts, one range with a row for each group and a column for each class. Whole numbers. | `expected_counts` |
 | `STATS.FISHER_CONDITIONAL_ODDS_RATIO` [details](#fisher_conditional_odds_ratio) | `table`: 2 by 2 nonnegative integer counts; total below 2^53. | `fisher_conditional_odds_ratio` |
 | `STATS.FISHER_EXACT` [details](#fisher_exact) | `table`: 2 by 2 nonnegative integer counts; total below 2^53.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater. | `fisher_exact` |
 | `STATS.FISHER_ODDS_RATIO_INTERVAL` [details](#fisher_odds_ratio_interval) | `table`: 2 by 2 nonnegative integer counts; total below 2^53.; `confidence`: Unitless confidence, finite and strictly between zero and one.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater. | `fisher_odds_ratio_interval` |
 | `STATS.GENERALIZED_KENDALL` [details](#generalized_kendall) | `x`: First variable in the data unit. Finite.; `x_detected`: One flag for each value of x: 1 measured, 0 limit.; `x_censoring`: Side of the limits of x, unitless: 0 right, 1 left.; `y`: Second variable in the data unit. Finite. Same length as x.; `y_detected`: One flag for each value of y: 1 measured, 0 limit.; `y_censoring`: Side of the limits of y, unitless: 0 right, 1 left.; `alternative`: Alternative, unitless: 0 two-sided, 1 less, 2 greater. | `generalized_kendall` |
+| `STATS.G_TEST_GOF` [details](#g_test_gof) | `observed`: Counts in the classes, whole numbers.; `expected`: Expected counts, in the unit of the counts, above 0. Same number of cells as observed.; `estimated_parameters`: Parameters fitted from the data, unitless whole number, 0 or more. | `g_test_gof` |
+| `STATS.G_TEST_INDEPENDENCE` [details](#g_test_independence) | `table`: Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0. | `g_test_independence` |
 | `STATS.HISTOGRAM_COUNTS` [details](#histogram_counts) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `edges`: At least two finite values in the data unit, strictly increasing. | `histogram_counts` |
 | `STATS.HISTOGRAM_DENSITY` [details](#histogram_density) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `edges`: At least two finite values in the data unit, strictly increasing. | `histogram_density` |
 | `STATS.HISTOGRAM_EQUAL_COUNTS` [details](#histogram_equal_counts) | `data`: Finite values in the data unit; nonempty. Fewer than 2^53 values; XLL: at most 2^22 cells per range.; `lo`: Finite, in the data unit, below hi.; `hi`: Finite, in the data unit, above lo.; `bins`: Whole unitless number, at least 1. | `histogram_equal_counts` |
@@ -148,16 +155,20 @@ weibull, linear, median_unbiased and normal_unbiased.
 | `STATS.MAD` [details](#mad) | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least data.length cells. | `mad` |
 | `STATS.MAD_NORMAL` [details](#mad_normal) | `data`: Nonempty finite values in the data unit.; `scratch`: Workspace, unitless; at least data.length cells. | `mad_normal` |
 | `STATS.MANN_WHITNEY` [details](#mann_whitney) | `x`: Sample values in the data unit; nonempty and finite.; `y`: Sample values in the data unit; nonempty and finite.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater.; `method`: Unitless code: 0 exact (no pooled ties, C(m+n,m) <= 2^51), 1 asymptotic.; `continuity`: Unitless flag: 0 false, 1 true; ignored for exact probabilities.; `scratch`: Workspace, unitless; at least m+n cells, exact also floor(m*n/2)+1. | `mann_whitney` |
+| `STATS.MCNEMAR` [details](#mcnemar) | `b`: Count of pairs that changed in one direction, whole number.; `c`: Count of pairs that changed in the other direction, whole number. b + c is above 0.; `exact`: Form of the test, unitless: 1 exact binomial p-value, 0 chi-square form. | `mcnemar` |
 | `STATS.MEAN` [details](#mean) | `data`: Finite values in the data unit; nonempty. | `mean` |
 | `STATS.MEDIAN` [details](#median) | `data`: Nonempty finite values in the data unit. | `median` |
 | `STATS.MULTI_FIT` [details](#multi_fit) | `design`: Finite values; one row per y value; full column rank.; `y`: Finite values, same length as x. | `multi_fit` |
 | `STATS.PEARSON` [details](#pearson) | `x`: Sample values in the data unit. At least two finite values.; `y`: Sample values in the data unit. Equal length to x. At least two finite values. | `pearson` |
 | `STATS.PEARSON_TEST` [details](#pearson_test) | `x`: Sample values in the data unit. At least three finite values.; `y`: Sample values in the data unit. Equal length to x. At least three finite values.; `alternative`: Alternative, unitless: 0 two-sided, 1 less, 2 greater. | `pearson_test` |
+| `STATS.PHI_COEFFICIENT` [details](#phi_coefficient) | `a`: Count in the first row and first column, whole number.; `b`: Count in the first row and second column, whole number.; `c`: Count in the second row and first column, whole number.; `d`: Count in the second row and second column, whole number. | `phi_coefficient` |
 | `STATS.POLY_FIT` [details](#poly_fit) | `x`: At least two finite values; not all equal.; `y`: Finite values, same length as x.; `degree`: Whole unitless number below the number of pairs.; `center`: Finite, in the unit of x. | `poly_fit` |
+| `STATS.P_ADJUST` [details](#p_adjust) | `p`: P-values, unitless, each 0 to 1. One range.; `method`: Method, unitless: 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 Benjamini-Hochberg, 6 Benjamini-Yekutieli. | `p_adjust` |
 | `STATS.QN` [details](#qn) | `data`: At least two finite values in the data unit.; `scratch`: Workspace, unitless; at least n * (n - 1) / 2 cells, n = data.length. | `qn` |
 | `STATS.QUANTILE` [details](#quantile) | `data`: Nonempty finite values in the data unit.; `p`: Unitless finite probability in [0, 1].; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `quantile` |
 | `STATS.QUANTILE_SORTED` [details](#quantile_sorted) | `sorted`: Nonempty finite values in ascending order, in the data unit.; `p`: Unitless finite probability in [0, 1].; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `quantile_sorted` |
 | `STATS.RANK` [details](#rank) | `data`: Nonempty finite values in the data unit.; `method`: Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal.; `order`: Workspace, unitless; at least data.length cells.; `out`: Output workspace, unitless; at least data.length cells. | `rank` |
+| `STATS.REJECT` [details](#reject) | `p`: P-values, unitless, each 0 to 1. One range.; `alpha`: Level, unitless, above 0 and below 1.; `method`: Method, unitless: 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 Benjamini-Hochberg, 6 Benjamini-Yekutieli. | `reject` |
 | `STATS.SKEWNESS` [details](#skewness) | `data`: Finite values in the data unit; at least one value, corrected three.; `bias`: Unitless code: 0 biased, 1 corrected. | `skewness` |
 | `STATS.SN` [details](#sn) | `data`: At least two finite values in the data unit.; `scratch`: Workspace, unitless; at least 2 * data.length cells. | `sn` |
 | `STATS.SORT_VALUES` [details](#sort_values) | `data`: Finite values in the data unit; empty is allowed. | `sort_values` |
@@ -242,7 +253,7 @@ probability and the sample count; results can differ at jumps from other package
 
 </details>
 
-Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
 
 A finite number is neither infinity nor NaN (undefined). Each data range must have fewer than 2^53 cells.
 The XLL has a further limit of 2^22 cells per range.
@@ -2846,6 +2857,327 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** Sum the products of the pair orders over all ordered pairs, with the exact variance over all pairings and the normal tail. Time N squared, no work memory.
 
+### chi_square_gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**Call:** `=STATS.CHI_SQUARE_GOF(observed, expected, estimated_parameters)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `observed` | numeric cell or rectangular range | none | observed | Counts in the classes, whole numbers. Fewer than 2^53 values; XLL: not available. |
+| `expected` | numeric cell or rectangular range | none | expected | Expected counts, in the unit of the counts, above 0. Same number of cells as observed. Fewer than 2^53 values; XLL: not available. |
+| `estimated_parameters` | numeric cell or scalar | none | estimated parameters | Parameters fitted from the data, unitless whole number, 0 or more. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A row of `statistic`, `df`, `p_value` in [0, 1] and `min_expected`, all unitless. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: the ranges differ in length or are too short, an expected count is not above 0, or the degrees of freedom are below 1. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Counts are whole numbers; p-values are unitless.
+
+```excel
+=STATS.CHI_SQUARE_GOF({6,4},{5,5},0)
+```
+
+```text
+[[0.400000000000, 1.00000000000, 0.527089256866, 5.00000000000]]
+```
+
+**Method:** Sum (O - E)^2 / E over the classes and take the chi-square upper tail.
+
+### chi_square_gof_uniform
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**Call:** `=STATS.CHI_SQUARE_GOF_UNIFORM(observed)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `observed` | numeric cell or rectangular range | none | observed | Counts in at least two classes, whole numbers. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A row of `statistic`, `df`, `p_value` in [0, 1] and `min_expected`, all unitless. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: there are fewer than two classes or the total is 0. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Counts are whole numbers; p-values are unitless.
+
+```excel
+=STATS.CHI_SQUARE_GOF_UNIFORM({5,5})
+```
+
+```text
+[[0.00000000000, 1.00000000000, 1.00000000000, 5.00000000000]]
+```
+
+**Method:** Use the mean count as every expected count, then run the chi-square test.
+
+### chi_square_independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**Call:** `=STATS.CHI_SQUARE_INDEPENDENCE(table, yates)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | numeric cell or rectangular range | none | table | Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0. Fewer than 2^53 values; XLL: not available. |
+| `yates` | numeric cell or scalar | none | yates | Continuity correction, unitless: 1 applies it (2 by 2 table only), 0 does not. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A row of `statistic`, `df`, `p_value` in [0, 1] and `min_expected`, all unitless. An independent table gives 0 and 1. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: the table has a zero row or column sum, a zero total, a count the module cannot hold (above 2^32 - 1 in total) or fewer than 2 rows or columns, or `yates` is set for a table that is not 2 by 2. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Counts are whole numbers; p-values are unitless.
+
+```excel
+=STATS.CHI_SQUARE_INDEPENDENCE({10,20;30,40},0)
+```
+
+```text
+[[0.793650793651, 1.00000000000, 0.372998483613, 12.0000000000]]
+```
+
+**Method:** Form each expected count from the integer margins, sum (O - E)^2 / E, and take the upper tail of the chi-square distribution.
+
+### cramers_v
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**Call:** `=STATS.CRAMERS_V(table)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | numeric cell or rectangular range | none | table | Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A unitless number in [0, 1]. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: the table is rejected for the reasons of `CHI_SQUARE_INDEPENDENCE`. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Counts are whole numbers; p-values are unitless.
+
+```excel
+=STATS.CRAMERS_V({10,20;30,40})
+```
+
+```text
+0.0890870806375
+```
+
+**Method:** Take the square root of chi-square / (N min(rows - 1, cols - 1)).
+
+### expected_counts
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**Call:** `=STATS.EXPECTED_COUNTS(table)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | numeric cell or rectangular range | none | table | Counts, one range with a row for each group and a column for each class. Whole numbers. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** An array of the same shape as `table`: the expected counts, in the unit of the counts. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: the table is rejected for the reasons of `CHI_SQUARE_INDEPENDENCE`. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Counts are whole numbers; p-values are unitless.
+
+```excel
+=STATS.EXPECTED_COUNTS({10,20;30,40})
+```
+
+```text
+[[12.0000000000, 18.0000000000], [28.0000000000, 42.0000000000]]
+```
+
+**Method:** Each value is the row sum times the column sum divided by the total.
+
+### g_test_gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:** `=STATS.G_TEST_GOF(observed, expected, estimated_parameters)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `observed` | numeric cell or rectangular range | none | observed | Counts in the classes, whole numbers. Fewer than 2^53 values; XLL: not available. |
+| `expected` | numeric cell or rectangular range | none | expected | Expected counts, in the unit of the counts, above 0. Same number of cells as observed. Fewer than 2^53 values; XLL: not available. |
+| `estimated_parameters` | numeric cell or scalar | none | estimated parameters | Parameters fitted from the data, unitless whole number, 0 or more. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A row of `statistic`, `df`, `p_value` in [0, 1] and `min_expected`, all unitless. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: the ranges differ in length, an expected count is not above 0, or the degrees of freedom are below 1. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Counts are whole numbers; p-values are unitless.
+
+```excel
+=STATS.G_TEST_GOF({5,5},{5,5},0)
+```
+
+```text
+[[0.00000000000, 1.00000000000, 1.00000000000, 5.00000000000]]
+```
+
+**Method:** Sum 2 O ln(O / E) over the classes and take the chi-square upper tail.
+
+### g_test_independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:** `=STATS.G_TEST_INDEPENDENCE(table)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | numeric cell or rectangular range | none | table | Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A row of `statistic`, `df`, `p_value` in [0, 1] and `min_expected`, all unitless. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: the table is rejected for the reasons of `CHI_SQUARE_INDEPENDENCE`. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Counts are whole numbers; p-values are unitless.
+
+```excel
+=STATS.G_TEST_INDEPENDENCE({10,20;30,40})
+```
+
+```text
+[[0.804348646096, 1.00000000000, 0.369796367930, 12.0000000000]]
+```
+
+**Method:** Sum 2 O ln(O / E) over the cells and take the chi-square upper tail.
+
+### mcnemar
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**Call:** `=STATS.MCNEMAR(b, c, exact)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | numeric cell or scalar | none | b | Count of pairs that changed in one direction, whole number. Fewer than 2^53 values; XLL: not available. |
+| `c` | numeric cell or scalar | none | c | Count of pairs that changed in the other direction, whole number. b + c is above 0. Fewer than 2^53 values; XLL: not available. |
+| `exact` | numeric cell or scalar | none | exact | Form of the test, unitless: 1 exact binomial p-value, 0 chi-square form. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A row of the unitless `statistic` and the `p_value` in [0, 1]. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: b + c is 0, a count is negative or not a whole number, or b + c is too large. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Counts are whole numbers; p-values are unitless.
+
+```excel
+=STATS.MCNEMAR(3,9,1)
+```
+
+```text
+[[3.00000000000, 0.145996093750]]
+```
+
+**Method:** The plain form uses (b - c)^2 / (b + c) with 1 degree of freedom; the exact form sums the binomial law with probability 1/2.
+
+### phi_coefficient
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**Call:** `=STATS.PHI_COEFFICIENT(a, b, c, d)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | numeric cell or scalar | none | a | Count in the first row and first column, whole number. Fewer than 2^53 values; XLL: not available. |
+| `b` | numeric cell or scalar | none | b | Count in the first row and second column, whole number. Fewer than 2^53 values; XLL: not available. |
+| `c` | numeric cell or scalar | none | c | Count in the second row and first column, whole number. Fewer than 2^53 values; XLL: not available. |
+| `d` | numeric cell or scalar | none | d | Count in the second row and second column, whole number. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** A unitless number in [-1, 1], with the sign of a d - b c. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: a row or column sum is 0, or a count is negative or not a whole number. `#VALUE!`: a count is not a whole number the module can read. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Counts are whole numbers; p-values are unitless.
+
+```excel
+=STATS.PHI_COEFFICIENT(10,20,30,40)
+```
+
+```text
+-0.0890870806375
+```
+
+**Method:** Compute (a d - b c) / sqrt((a + b)(c + d)(a + c)(b + d)) from exact integers.
+
+### p_adjust
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**Call:** `=STATS.P_ADJUST(p, method)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | numeric cell or rectangular range | none | p | P-values, unitless, each 0 to 1. One range. Fewer than 2^53 values; XLL: not available. |
+| `method` | numeric cell or scalar | none | method | Method, unitless: 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 Benjamini-Hochberg, 6 Benjamini-Yekutieli. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** An array of the same shape as `p`: the adjusted p-values in the input order, each in [0, 1]. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: `p` is empty or holds a NaN, an infinite value or a value outside [0, 1], or `method` is not a code from 0 to 6. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Counts are whole numbers; p-values are unitless.
+
+```excel
+=STATS.P_ADJUST({0.01,0.04;0.03,0.005},2)
+```
+
+```text
+[[0.0300000000000, 0.0600000000000], [0.0600000000000, 0.0200000000000]]
+```
+
+**Method:** Bonferroni and Sidak use the count of tests; the step methods take running maxima or minima over the sorted p-values.
+
+### reject
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**Call:** `=STATS.REJECT(p, alpha, method)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | numeric cell or rectangular range | none | p | P-values, unitless, each 0 to 1. One range. Fewer than 2^53 values; XLL: not available. |
+| `alpha` | numeric cell or scalar | none | alpha | Level, unitless, above 0 and below 1. Fewer than 2^53 values; XLL: not available. |
+| `method` | numeric cell or scalar | none | method | Method, unitless: 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 Benjamini-Hochberg, 6 Benjamini-Yekutieli. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** An array of the same shape as `p`: 1 for a rejected test, 0 otherwise. The sum is the number of rejections. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: `p` is empty or has a bad value, `alpha` is not in (0, 1), or `method` is not a code from 0 to 6. Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Counts are whole numbers; p-values are unitless.
+
+```excel
+=STATS.REJECT({0.01,0.04;0.03,0.005},0.05,5)
+```
+
+```text
+[[1.00000000000, 1.00000000000], [1.00000000000, 1.00000000000]]
+```
+
+**Method:** Apply the step rule of the method at the level alpha.
+
 ## Errors
 
 | Condition | Cell | Message |
@@ -2890,7 +3222,7 @@ The running statistics (`RunningMoments`, `RunningWeighted`, `RunningCovariance`
 ### Checkout version 0.1.2
 
 Build this integration from a checkout. It has no package-registry release.
-All 79 statistics functions are available. They include weighted percentiles,
+All 90 statistics functions are available. They include weighted percentiles,
 corrected weighted variances, correlation tests, odds-ratio bounds, histograms,
 kernel density estimates, autocorrelation, Ljung-Box, regression fits, survival
 and distribution tests.
