@@ -4,6 +4,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[path = "../../tests/tool_present/mod.rs"]
+mod tool_present;
+use tool_present::tool_present;
+
 type Check<T> = Result<T, String>;
 
 fn root() -> PathBuf {
@@ -55,6 +59,7 @@ fn pairs(text: &str, indent: usize) -> Vec<(String, String)> {
     out
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn build_library() -> Check<PathBuf> {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let status = Command::new(cargo)
@@ -77,6 +82,7 @@ fn build_library() -> Check<PathBuf> {
     Ok(target.join("release/libricemath_descriptive_stats_capi.a"))
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn run_c(name: &str, source: &str) -> Check<String> {
     let library = build_library()?;
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
@@ -108,7 +114,11 @@ fn section<'a>(text: &'a str, from: &str, to: &str) -> Check<&'a str> {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn quick_start_programs_print_the_output_on_the_page() -> Check<()> {
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let text = page()?;
     let start = section(&text, "\n## Quick start\n", "\n### A larger program\n")?;
     let programs = pairs(start, 0);
@@ -129,7 +139,11 @@ fn quick_start_programs_print_the_output_on_the_page() -> Check<()> {
 }
 
 #[test]
+#[cfg(all(unix, not(target_env = "musl")))]
 fn every_function_example_prints_the_output_on_the_page() -> Check<()> {
+    if !tool_present("cc", "--version") {
+        return Ok(());
+    }
     let text = page()?;
     let functions = section(&text, "\n## Functions\n", "\n## Errors\n")?;
     let mut examples = Vec::new();
