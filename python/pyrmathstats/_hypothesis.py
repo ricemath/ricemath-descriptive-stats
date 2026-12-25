@@ -8,11 +8,13 @@ with several values is a frozen dataclass.
 import ctypes as ct
 from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
-from typing import Any
+from typing import Any, TypeAlias
 
 from . import _native
 from ._errors import check
 from ._native import ErrorDetail
+
+Dyn: TypeAlias = Any
 
 _T_FIELDS = "statistic df p_two_sided p_less p_greater estimate standard_error ci_low ci_high"
 _RECORDS = {
@@ -30,14 +32,14 @@ RECORDS = {
 }
 _VARIANCES = {"pooled": 0, "welch": 1}
 _CENTRES = {"mean": 0, "median": 1, "trimmed": 2}
-_Z: Any = ct.c_size_t
-_S: Any = ct.POINTER(ct.c_size_t)
-_I: Any = ct.c_int32
+_Z: Dyn = ct.c_size_t
+_S: Dyn = ct.POINTER(ct.c_size_t)
+_I: Dyn = ct.c_int32
 Groups = Sequence[Sequence[float]]
 Summary = tuple[float, float, int]
 
 
-def _code(table: dict[str, int], value: Any, name: str) -> int:
+def _code(table: dict[str, int], value: Dyn, name: str) -> int:
     """Return the C code of a name, or an integer code unchanged."""
     if isinstance(value, str):
         if value not in table:
@@ -50,24 +52,26 @@ def _code(table: dict[str, int], value: Any, name: str) -> int:
 class _Binding:
     """The C functions of this module over one float type."""
 
-    def __init__(self, suffix: str, scalar: Any) -> None:
+    def __init__(self, suffix: str, scalar: Dyn) -> None:
         """Remember the C name suffix and the float type."""
         self.suffix, self.scalar, self.pointer = suffix, scalar, ct.POINTER(scalar)
 
-    def array(self, kind: Any, values: Sequence[float]) -> Any:
+    def array(self, kind: Dyn, values: Sequence[float]) -> Dyn:
         """Return a per-call C copy of a sequence; an empty one still gives a valid pointer."""
         return (kind * max(len(values), 1))(*values)
 
-    def flat(self, groups: Groups) -> list[Any]:
+    def flat(self, groups: Groups) -> list[Dyn]:
         """Return the flat values, their count, the group sizes and the number of groups."""
         values = [v for g in groups for v in g]
         sizes = [len(g) for g in groups]
         return [self.array(self.scalar, values), len(values), self.array(_Z, sizes), len(sizes)]
 
-    def run(self, base: str, record: str | None, kinds: list[Any], arguments: list[Any]) -> Any:
+    def run(self, base: str, record: str | None, kinds: list[Dyn], arguments: list[Dyn]) -> Dyn:
         """Call one C function with a fresh result and detail; a failure raises."""
         fields = [(f, self.scalar) for f in _RECORDS[record].split()] if record else None
-        out: Any = type(record, (ct.Structure,), {"_fields_": fields})() if record else self.scalar()
+        out: Dyn = (
+            type(record, (ct.Structure,), {"_fields_": fields})() if record else self.scalar()
+        )
         function = getattr(_native.LIB, f"rm_stats_{base}{self.suffix}")
         function.restype = ct.c_int32
         function.argtypes = [*kinds, ct.POINTER(type(out)), ct.POINTER(ErrorDetail)]
@@ -77,77 +81,77 @@ class _Binding:
             return out.value
         return RECORDS[record](*(getattr(out, f) for f in _RECORDS[record].split()))
 
-    def two(self, x: Sequence[float], y: Sequence[float]) -> tuple[list[Any], list[Any]]:
+    def two(self, x: Sequence[float], y: Sequence[float]) -> tuple[list[Dyn], list[Dyn]]:
         """Return the C types and values of two samples."""
         kinds = [self.pointer, _Z, self.pointer, _Z]
         return kinds, [self.array(self.scalar, x), len(x), self.array(self.scalar, y), len(y)]
 
-    def work(self, groups: Groups) -> tuple[list[Any], list[Any]]:
+    def work(self, groups: Groups) -> tuple[list[Dyn], list[Dyn]]:
         """Return the types and values of groups plus a scratch buffer of the total size."""
         values, count, sizes, k = self.flat(groups)
         kinds = [self.pointer, _Z, _S, _Z, self.pointer, _Z]
         return kinds, [values, count, sizes, k, self.array(self.scalar, [0.0] * count), count]
 
 
-def _one_sample(b: Any, x: Sequence[float], mu0: float, confidence: float = 0.95) -> Any:
+def _one_sample(b: Dyn, x: Sequence[float], mu0: float, confidence: float = 0.95) -> Dyn:
     kinds = [b.pointer, _Z, b.scalar, b.scalar]
     arguments = [b.array(b.scalar, x), len(x), mu0, confidence]
     return b.run("t_test_one_sample", "TTestResult", kinds, arguments)
 
 
-def _two_sample(b: Any, x: Any, y: Any, variances: Any = "welch", confidence: float = 0.95) -> Any:
+def _two_sample(b: Dyn, x: Dyn, y: Dyn, variances: Dyn = "welch", confidence: float = 0.95) -> Dyn:
     kinds, arguments = b.two(x, y)
     kinds += [_I, b.scalar]
     arguments += [_code(_VARIANCES, variances, "variances"), confidence]
     return b.run("t_test_two_sample", "TTestResult", kinds, arguments)
 
 
-def _paired(b: Any, x: Any, y: Any, confidence: float = 0.95) -> Any:
+def _paired(b: Dyn, x: Dyn, y: Dyn, confidence: float = 0.95) -> Dyn:
     kinds, arguments = b.two(x, y)
     return b.run("t_test_paired", "TTestResult", [*kinds, b.scalar], [*arguments, confidence])
 
 
-def _one_summary(b: Any, summary: Summary, mu0: float, confidence: float = 0.95) -> Any:
+def _one_summary(b: Dyn, summary: Summary, mu0: float, confidence: float = 0.95) -> Dyn:
     kinds = [b.scalar, b.scalar, _Z, b.scalar, b.scalar]
     arguments = [*summary, mu0, confidence]
     return b.run("t_test_one_sample_from_summary", "TTestResult", kinds, arguments)
 
 
 def _two_summary(
-    b: Any, first: Summary, second: Summary, variances: Any = "welch", confidence: float = 0.95
-) -> Any:
+    b: Dyn, first: Summary, second: Summary, variances: Dyn = "welch", confidence: float = 0.95
+) -> Dyn:
     kinds = [b.scalar, b.scalar, _Z, b.scalar, b.scalar, _Z, _I, b.scalar]
     arguments = [*first, *second, _code(_VARIANCES, variances, "variances"), confidence]
     return b.run("t_test_two_sample_from_summary", "TTestResult", kinds, arguments)
 
 
-def _effect(base: str) -> Callable[..., Any]:
-    def call(b: Any, x: Any, y: Any) -> Any:
+def _effect(base: str) -> Callable[..., Dyn]:
+    def call(b: Dyn, x: Dyn, y: Dyn) -> Dyn:
         kinds, arguments = b.two(x, y)
         return b.run(base, None, kinds, arguments)
 
     return call
 
 
-def _f_test(b: Any, x: Any, y: Any) -> Any:
+def _f_test(b: Dyn, x: Dyn, y: Dyn) -> Dyn:
     kinds, arguments = b.two(x, y)
     return b.run("f_test_variances", "FTestResult", kinds, arguments)
 
 
-def _groups(base: str, record: str) -> Callable[..., Any]:
-    def call(b: Any, groups: Groups) -> Any:
+def _groups(base: str, record: str) -> Callable[..., Dyn]:
+    def call(b: Dyn, groups: Groups) -> Dyn:
         return b.run(base, record, [b.pointer, _Z, _S, _Z], b.flat(groups))
 
     return call
 
 
-def _anova_summary(b: Any, n: Sequence[int], mean: Sequence[float], sd: Sequence[float]) -> Any:
+def _anova_summary(b: Dyn, n: Sequence[int], mean: Sequence[float], sd: Sequence[float]) -> Dyn:
     arguments = [b.array(_Z, n), b.array(b.scalar, mean), b.array(b.scalar, sd), len(n)]
     kinds = [_S, b.pointer, b.pointer, _Z]
     return b.run("anova_one_way_from_summary", "AnovaResult", kinds, arguments)
 
 
-def _kruskal(b: Any, groups: Groups) -> Any:
+def _kruskal(b: Dyn, groups: Groups) -> Dyn:
     values, count, sizes, k = b.flat(groups)
     scratch = b.array(b.scalar, [0.0] * (2 * count))
     order = b.array(_Z, [0] * count)
@@ -156,7 +160,7 @@ def _kruskal(b: Any, groups: Groups) -> Any:
     return b.run("kruskal_wallis", "KruskalWallisResult", kinds, arguments)
 
 
-def _levene(b: Any, groups: Groups, centre: Any = "mean", trim: float = 0.0) -> Any:
+def _levene(b: Dyn, groups: Groups, centre: Dyn = "mean", trim: float = 0.0) -> Dyn:
     kinds, arguments = b.work(groups)
     kinds.insert(4, _I)
     kinds.insert(5, b.scalar)
@@ -164,18 +168,18 @@ def _levene(b: Any, groups: Groups, centre: Any = "mean", trim: float = 0.0) -> 
     return b.run("levene", "LeveneResult", kinds, arguments)
 
 
-def _brown_forsythe(b: Any, groups: Groups) -> Any:
+def _brown_forsythe(b: Dyn, groups: Groups) -> Dyn:
     kinds, arguments = b.work(groups)
     return b.run("brown_forsythe", "LeveneResult", kinds, arguments)
 
 
-def _bartlett_summary(b: Any, n: Sequence[int], variance: Sequence[float]) -> Any:
+def _bartlett_summary(b: Dyn, n: Sequence[int], variance: Sequence[float]) -> Dyn:
     arguments = [b.array(_Z, n), b.array(b.scalar, variance), len(n)]
     kinds = [_S, b.pointer, _Z]
     return b.run("bartlett_from_summary", "BartlettResult", kinds, arguments)
 
 
-FUNCTIONS: dict[str, Callable[..., Any]] = {
+FUNCTIONS: dict[str, Callable[..., Dyn]] = {
     "t_test_one_sample": _one_sample,
     "t_test_two_sample": _two_sample,
     "t_test_paired": _paired,
@@ -194,11 +198,11 @@ FUNCTIONS: dict[str, Callable[..., Any]] = {
 }
 
 
-def _make(base: str, suffix: str, scalar: Any) -> Callable[..., Any]:
+def _make(base: str, suffix: str, scalar: Dyn) -> Callable[..., Dyn]:
     """Return the public function of one name and one float type."""
     binding, function = _Binding(suffix, scalar), FUNCTIONS[base]
 
-    def public(*args: Any, **kwargs: Any) -> Any:
+    def public(*args: Dyn, **kwargs: Dyn) -> Dyn:
         return function(binding, *args, **kwargs)
 
     public.__name__ = base + suffix
