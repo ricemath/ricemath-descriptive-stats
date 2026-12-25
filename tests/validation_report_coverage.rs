@@ -62,6 +62,18 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
         "theil_sen_work_len",
         "helper: returns a buffer length, no reference values",
     ),
+    (
+        "ratio_of_means",
+        "not in the report: checked by oracle rows in tests/data/ratio.tsv and by seeded coverage",
+    ),
+    (
+        "ratio_of_means_from_summary",
+        "not in the report: checked by oracle rows in tests/data/ratio.tsv and by seeded coverage",
+    ),
+    (
+        "ratio_of_means_paired",
+        "not in the report: checked by oracle rows in tests/data/ratio.tsv and by seeded coverage",
+    ),
 ];
 
 fn text(path: &str) -> String {
