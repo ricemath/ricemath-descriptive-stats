@@ -1023,7 +1023,8 @@ mod more {
                 _ => continue,
             };
             if r[5] != "-" {
-                error_row(table, name, kind, &got, &r[5]);
+                let want = if r[5] == "NoValue" { r[5].clone() } else { format!("InvalidInput:{}", r[5]) };
+                error_row(table, name, kind, &got, &want);
                 continue;
             }
             let got = got?;
