@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- C library and Python (ctypes): running histogram and quantile sketch (`rm_stats_running_histogram_*`, `rm_stats_running_sketch_*`, with `_f32` twins and skip forms; `RunningHistogram` and `QuantileSketch` in Python). One call adds a whole array. The compiled Python form, R, Java, C#, Fortran and MATLAB do not have them yet.
 - Added `ratio`: `ratio_of_means`, `ratio_of_means_from_summary` and `ratio_of_means_paired` give honest limits for the ratio of two sample means (Fieller's method). The result says if the limits are an interval, two half-lines, one half-line or no limit at all (Rust only so far). See the [guide](docs/guide/ratio-of-means.md).
 - Added to Ada: `Weighted_Quantile`, `Weighted_Quantile_Sorted`, `Weighted_Median`, `Histogram_Counts`, `Histogram_Density`, `Histogram_Equal_Counts`, `Histogram_Equal_Density`, `Histogram_Weighted`, `Histogram_Weighted_Density`, `Kde_Gaussian` and `Kde_Gaussian_Cdf`, each with a replay test.
 - Added to Ada: `Fisher_Conditional_Odds_Ratio`, `Fisher_Odds_Ratio_Interval`, `Mann_Whitney`, the package `Censored` with `Kaplan_Meier`, `Kaplan_Meier_At`, `Kaplan_Meier_Quantile`, `Kaplan_Meier_Mean`, `Kaplan_Meier_Interval`, `Logrank_Test` and `Generalized_Kendall`, each with a replay test. These were the last of the 21 functions that the Ada page listed as missing.
