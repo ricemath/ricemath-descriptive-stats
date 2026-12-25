@@ -77,7 +77,11 @@ fn readme_indexes_every_root_function() {
         }
     }
     assert!(checked >= 30);
+<<<<<<< HEAD
     assert_eq!(index.matches("\n- [`").count(), 66);
+=======
+    assert_eq!(index.matches("\n- [`").count(), 62);
+>>>>>>> origin/dev-001
 }
 
 // Given README.md, when compared with the public functions, then each has a full section.
@@ -1842,4 +1846,78 @@ fn readme_example_is_finite() {
     });
     let printed = PRINTED.lock().map(|text| text.clone()).unwrap_or_default();
     check_example("### `is_finite`\n", 0, &printed);
+}
+
+// Given the README example anova_one_way, when it runs, then it prints the README result.
+#[rustfmt::skip]
+#[test]
+fn readme_example_anova_one_way() {
+    static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+    macro_rules! println {
+        ($($arg:tt)*) => {{
+            use core::fmt::Write as _;
+            if let Ok(mut printed) = PRINTED.lock() {
+                let _ = writeln!(printed, $($arg)*);
+            }
+        }};
+    }
+    use ricemath_descriptive_stats::anova_one_way;
+
+    fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+        let r = anova_one_way(&[&[1.0_f64, 2.0, 3.0][..], &[2.0, 3.0, 4.0], &[7.0, 8.0, 9.0]])?;
+        println!("F = {}, p-value = {:.6}", r.f, r.p_value);
+        Ok(())
+    }
+    assert!(main().is_ok());
+    let printed = PRINTED.lock().map(|text| text.clone()).unwrap_or_default();
+    check_example("### `anova_one_way`\n", 0, &printed);
+}
+
+// Given the README example anova_one_way_from_summary, when it runs, then it prints the README result.
+#[test]
+fn readme_example_anova_one_way_from_summary() {
+    static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+    macro_rules! println {
+        ($($arg:tt)*) => {{
+            use core::fmt::Write as _;
+            if let Ok(mut printed) = PRINTED.lock() {
+                let _ = writeln!(printed, $($arg)*);
+            }
+        }};
+    }
+    use ricemath_descriptive_stats::anova_one_way_from_summary;
+
+    fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+        let r = anova_one_way_from_summary(&[3, 3], &[2.0_f64, 5.0], &[1.0, 1.0])?;
+        println!("F = {}", r.f);
+        Ok(())
+    }
+    assert!(main().is_ok());
+    let printed = PRINTED.lock().map(|text| text.clone()).unwrap_or_default();
+    check_example("### `anova_one_way_from_summary`\n", 0, &printed);
+}
+
+// Given the README example kruskal_wallis, when it runs, then it prints the README result.
+#[test]
+fn readme_example_kruskal_wallis() {
+    static PRINTED: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+    macro_rules! println {
+        ($($arg:tt)*) => {{
+            use core::fmt::Write as _;
+            if let Ok(mut printed) = PRINTED.lock() {
+                let _ = writeln!(printed, $($arg)*);
+            }
+        }};
+    }
+    use ricemath_descriptive_stats::kruskal_wallis;
+
+    fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+        let groups: [&[f64]; 3] = [&[1.0, 2.0, 3.0], &[4.0, 5.0, 6.0], &[7.0, 8.0, 9.0]];
+        let r = kruskal_wallis(&groups, &mut [0.0; 18], &mut [0; 9])?;
+        println!("H = {}, p-value = {:.6}", r.h, r.p_value);
+        Ok(())
+    }
+    assert!(main().is_ok());
+    let printed = PRINTED.lock().map(|text| text.clone()).unwrap_or_default();
+    check_example("### `kruskal_wallis`\n", 0, &printed);
 }

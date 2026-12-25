@@ -61,7 +61,11 @@ fn public_function_guidance() {
         }
     }
     count += inspect(Path::new("src/batch/kernel.rs"));
+<<<<<<< HEAD
     assert_eq!(count, 166, "complete public function inventory");
+=======
+    assert_eq!(count, 162, "complete public function inventory");
+>>>>>>> origin/dev-001
 }
 
 #[test]
