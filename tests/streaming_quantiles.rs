@@ -254,3 +254,31 @@ fn chunk_loop_stays_in_fixed_memory() {
     }
     assert_eq!(s.count(), 30_000);
 }
+
+#[test]
+fn page_examples_print_their_results() {
+    let (mut p, mut n) = ([0u64; 100], [0u64; 100]);
+    let mut s = QuantileSketch::<f64>::new(0.01, 1.0, &mut p, &mut n).unwrap();
+    s.push_slice(&[1.0, 2.0, 3.0, 4.0, 5.0]).unwrap();
+    let m = s.quantile(0.5).unwrap();
+    assert_eq!(format!("{:.1} {}", m.value, m.bound_holds), "3.0 true");
+    let edges = [0.0, 10.0, 20.0];
+    let mut counts = [0u64; 2];
+    let mut h = RunningHistogram::new(&edges, &mut counts).unwrap();
+    h.push_slice(&[1.0, 5.0, 12.0, 30.0]).unwrap();
+    assert_eq!(
+        format!("{:?} {} {}", h.counts(), h.above(), h.count()),
+        "[2, 1] 1 4"
+    );
+    let (mut p, mut n) = ([0u64; 2000], [0u64; 2000]);
+    let mut s = QuantileSketch::<f64>::new(0.01, 1e-3, &mut p, &mut n).unwrap();
+    let mut chunk = [0.0f64; 4];
+    for start in 0..3u32 {
+        for (slot, k) in chunk.iter_mut().zip(1..) {
+            *slot = f64::from(start * 4 + k);
+        }
+        assert_eq!(s.push_slice_skipping(&chunk).unwrap(), 0);
+    }
+    let m = s.quantile(0.5).unwrap();
+    assert_eq!(format!("{:.1} {}", m.value, m.bound_holds), "5.9 true");
+}

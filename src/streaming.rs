@@ -807,7 +807,7 @@ impl<T: Float> RunningMoments<T> {
     /// The state stays unchanged on an error.
     ///
     /// # References
-    /// Welford (1962), doi:10.1080/00401706.1962.10490022; Chan, Golub and `LeVeque` (1983), doi:10.1080/00031305.1983.10483115 (update and merge rules; see `spec/streaming_quantiles.yaml`).
+    /// Welford (1962), doi:10.1080/00401706.1962.10490022; Chan, Golub and `LeVeque` (1983), doi:10.1080/00031305.1983.10483115 (update and merge rules; see `spec/derivations/streaming_quantiles.md`).
     ///
     /// # See also
     /// [`RunningMoments::push_slice`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
@@ -922,7 +922,7 @@ impl<T: Float> ExponentialMoments<T> {
 /// over the last edge in `above`. Counts are exact integers, so a merge of parts equals one pass.
 ///
 /// # References
-/// No source was read; the counting rule is the definition of a histogram. See `spec/streaming_quantiles.yaml`.
+/// No source was read; the counting rule is the definition of a histogram. See `spec/derivations/streaming_quantiles.md`.
 #[derive(Debug)]
 pub struct RunningHistogram<'a, T: Float> {
     edges: &'a [T],
