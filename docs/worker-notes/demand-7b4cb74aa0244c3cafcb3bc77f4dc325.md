@@ -1,0 +1,1 @@
+Plan: add src/categorical.rs (chi2/G/cramers/phi/mcnemar), generator tools/oracle/gen_categorical.py -> fixture, tests/categorical.rs, docs, re-exports, Not-in-language lines, go rustOnlyForNow. Start 00:45:19
