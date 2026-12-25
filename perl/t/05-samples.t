@@ -145,4 +145,28 @@ for my $case (
     my $err = dies { $case->[1]->() };
     isa_ok( $err, ['Math::RiceMath::Stats::Error::InvalidInput'], "$case->[0] invalid input" );
 }
+
+# The documented example runs and prints the documented output.
+sub page_block {
+    my ( $text, $start, $fence ) = @_;
+    my $at = index $text, $start;
+    return if $at < 0;
+    my $from = index $text, "\n",    index $text, $fence, $at;
+    my $to   = index $text, "\n```", $from;
+    return substr $text, $from + 1, $to - $from;
+}
+my $page = File::Spec->catfile( $RealBin, '..', '..', 'docs', 'perl.md' );
+open my $doc, '<', $page or croak "Cannot open $page: $!";
+my $text = do { local $/ = undef; <$doc> };
+close $doc or croak "Cannot close $page: $!";
+my $code   = page_block( $text, 'use Math::RiceMath::Stats qw(ks_two_sample', '```perl' );
+my $marker = '<!-- expected output of the sample tests example -->';
+my $want   = page_block( $text, $marker, '```text' );
+ok( defined $code && defined $want, 'documented example and output found' );
+open my $run, '-|', $^X, "-I$RealBin/../lib", '-e', $code // q{} or croak "Cannot run example: $!";
+my $got = do { local $/ = undef; <$run> };
+ok( close($run), 'documented example runs' );
+is( $got, $want, 'documented output equals the real output' );
 done_testing;
+
+1;

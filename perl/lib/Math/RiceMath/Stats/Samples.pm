@@ -1,4 +1,4 @@
-package Math::RiceMath::Stats::Samples;
+package Math::RiceMath::Stats::Samples;    ## no critic (Modules::ProhibitMultiplePackages) -- Back to the module package.
 use 5.020;
 use strict;
 use warnings;
@@ -28,7 +28,7 @@ package Math::RiceMath::Stats::Samples::KmMeanF32 {    ## no critic (Modules::Pr
     record_layout_1(qw(float mean float variance sint32 restricted));
 }
 
-package Math::RiceMath::Stats::Samples;
+package Math::RiceMath::Stats::Samples;                ## no critic (Modules::ProhibitMultiplePackages) -- Back to the module package.
 
 my %FIELDS = (
     test     => [qw(statistic p_value)],
@@ -189,7 +189,7 @@ my %handler = (
         my ( $order, $olen ) = order_args($n);
         my @outs   = map { [ (0) x ( $n || 1 ) ] } 1 .. 3;
         my $class  = 'Math::RiceMath::Stats::Samples::Km' . ( $t eq 'float' ? 'F32' : q{} );
-        my $record = $class->new;
+        my $result = $class->new;
         invoke(
             $c,
             [   censored_types($t), 'sint32', 'size_t[]', 'size_t',
@@ -197,16 +197,16 @@ my %handler = (
             ],
             censored( $values, $detected ),
             $censoring,
-            $order, $olen, @outs, $n, $record
+            $order, $olen, @outs, $n, $result
         );
-        my $steps = $record->steps;
+        my $steps = $result->steps;
         my ( $v, $f, $w ) = map { [ @{$_}[ 0 .. $steps - 1 ] ] } @outs;
         return {
             values               => $v,
             cdf                  => $f,
             variance             => $w,
-            below_first          => $record->below_first,
-            below_first_variance => $record->below_first_variance,
+            below_first          => $result->below_first,
+            below_first_variance => $result->below_first_variance,
         };
     },
     km_at => sub {
@@ -223,17 +223,17 @@ my %handler = (
         my ( $c, $t, $values, $detected, $censoring ) = @_;
         my ( $order, $olen ) = order_args( scalar @{$values} );
         my $class  = 'Math::RiceMath::Stats::Samples::KmMean' . ( $t eq 'float' ? 'F32' : q{} );
-        my $record = $class->new;
+        my $result = $class->new;
         invoke(
             $c,
             [ censored_types($t), 'sint32', 'size_t[]', 'size_t', "record($class)*" ],
             censored( $values, $detected ),
-            $censoring, $order, $olen, $record
+            $censoring, $order, $olen, $result
         );
         return {
-            mean       => $record->mean,
-            variance   => $record->variance,
-            restricted => $record->restricted ? 1 : 0,
+            mean       => $result->mean,
+            variance   => $result->variance,
+            restricted => $result->restricted ? 1 : 0,
         };
     },
     km_interval => sub {

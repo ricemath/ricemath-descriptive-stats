@@ -2188,6 +2188,48 @@ print "$text\n";
 
 **Method:** Median of all pairwise slopes; the range comes from order statistics of the slopes.
 
+## Sample tests and data with upper limits
+
+These functions test whether samples come from one law, and estimate a distribution from data that have upper limits (a value that is only known to be below a bound). Each has an `_f32` twin for single precision. Sample arrays are array references of numbers. A flag array holds 1 for a measured value and 0 for a limit; any other flag throws `Math::RiceMath::Stats::Error::InvalidInput` with the field name, for example `x_detected`. `censoring` is 0 for right-hand limits and 1 for left-hand limits. `method` is 0 for the exact law and 1 for the normal or asymptotic one. `weight` is 0 for log-rank and 1 for Gehan. The input arrays are never changed. A result with several values is a hash reference. A broken input throws `Math::RiceMath::Stats::Error::InvalidInput`; a result that is not defined throws `Math::RiceMath::Stats::Error::NoValue`.
+
+| Function | Arguments | What it does |
+|---|---|---|
+| `kolmogorov_sf` / `kolmogorov_sf_f32` | `x` | Tail probability of the Kolmogorov limit law. |
+| `kuiper_sf` / `kuiper_sf_f32` | `x` | Tail probability of the Kuiper limit law. |
+| `kolmogorov_exact_sf` / `kolmogorov_exact_sf_f32` | `n, d` | Exact tail probability of the Kolmogorov statistic `d` for `n` values. |
+| `anderson_darling_sf` / `anderson_darling_sf_f32` | `x, copies` | Tail probability of the Anderson-Darling limit law. |
+| `anderson_darling_sf_at` / `anderson_darling_sf_at_f32` | `x, copies, c` | The same, with the contour position `c`. |
+| `ks_one_sample` / `ks_one_sample_f32` | `cdf, method` | Kolmogorov-Smirnov test of CDF values; result `statistic`, `p_value`. |
+| `kuiper_one_sample` / `kuiper_one_sample_f32` | `cdf` | Kuiper test of CDF values; result `statistic`, `p_value`. |
+| `anderson_darling_one_sample` / `anderson_darling_one_sample_f32` | `cdf` | Anderson-Darling test of CDF values; result `statistic`, `p_value`. |
+| `ks_two_sample` / `ks_two_sample_f32` | `x, y, method` | Kolmogorov-Smirnov test of two samples; result `statistic`, `p_value`. |
+| `kuiper_two_sample` / `kuiper_two_sample_f32` | `x, y` | Kuiper test of two samples; result `statistic`, `p_value`. |
+| `anderson_darling_k_sample` / `anderson_darling_k_sample_f32` | `data, sizes` | Anderson-Darling test of pooled data cut into samples by `sizes`; result `statistic`, `mean`, `variance`, `p_value`. |
+| `kaplan_meier` / `kaplan_meier_f32` | `values, detected, censoring` | Product-limit estimate for data with upper limits; result `values`, `cdf`, `variance`, `below_first`, `below_first_variance`. |
+| `kaplan_meier_at` / `kaplan_meier_at_f32` | `t, values, cdf, below_first` | Product-limit estimate of P(X < t). |
+| `kaplan_meier_quantile` / `kaplan_meier_quantile_f32` | `p, values, cdf, below_first` | Quantile of the product-limit estimate. |
+| `kaplan_meier_mean` / `kaplan_meier_mean_f32` | `values, detected, censoring` | Mean of the estimate; result `mean`, `variance`, `restricted`. |
+| `kaplan_meier_interval` / `kaplan_meier_interval_f32` | `cdf, variance, censoring, level` | Confidence interval; result `lower`, `upper`. |
+| `logrank_test` / `logrank_test_f32` | `x, x_detected, y, y_detected, censoring, weight, alternative` | Two-sample test with limits; result `score`, `variance`, `statistic`, `p_value`. |
+| `generalized_kendall` / `generalized_kendall_f32` | `x, x_detected, x_censoring, y, y_detected, y_censoring, alternative` | Kendall test with limits; result `tau`, `score`, `variance`, `statistic`, `p_value`. |
+
+**Example:** the plain call comes first and the options come after it.
+
+```perl
+use Math::RiceMath::Stats qw(ks_two_sample logrank_test);
+my $r = ks_two_sample( [ 1.0, 2.0, 3.0, 4.0 ], [ 2.5, 3.5, 5.0, 6.0, 7.0 ], 0 );
+printf "%.6g %.6g\n", @{$r}{qw(statistic p_value)};
+my $t = logrank_test( [ 1, 3, 5, 8 ], [ 1, 1, 0, 1 ], [ 2, 4, 6, 9 ], [ 1, 0, 1, 1 ], 0, 0, 0 );
+printf "%.6g %.6g\n", @{$t}{qw(statistic p_value)};
+```
+
+<!-- expected output of the sample tests example -->
+
+```text
+0.6 0.285714
+-0.66903 0.503476
+```
+
 ## Errors
 
 A failed call throws a `Math::RiceMath::Stats::Error` object. Catch it with `eval`, then test it with `->isa` or `->kind`. Do not match the explanation text. The subclasses are `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError` and `LibraryNotFound`, all under `Math::RiceMath::Stats::Error::`.
