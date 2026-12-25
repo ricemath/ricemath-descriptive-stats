@@ -17,22 +17,6 @@ procedure Check_Categorical with SPARK_Mode => Off is  --  Test input.
 
    function Num (S : String) return Long_Float is (Parse (S).Value);
 
-   --  The fields of Text between the separator characters.
-   function Fields (Text : String; Sep : Character) return U64_List is
-      Result : U64_List (1 .. Text'Length + 1);
-      Count  : Natural := 0;
-      Start  : Positive := Text'First;
-   begin
-      for I in Text'First .. Text'Last + 1 loop
-         if I > Text'Last or else Text (I) = Sep then
-            Count := Count + 1;
-            Result (Count) := U64'Value (Text (Start .. I - 1));
-            Start := I + 1;
-         end if;
-      end loop;
-      return Result (1 .. Count);
-   end Fields;
-
    function Parse_List (S : String; Sep : Character := ' ') return A.Vector is
       Result : A.Vector (1 .. S'Length);
       Count  : Natural := 0;
@@ -49,6 +33,13 @@ procedure Check_Categorical with SPARK_Mode => Off is  --  Test input.
       end loop;
       return Result (1 .. Count);
    end Parse_List;
+
+   --  The fields of Text between the separator characters.
+   function Fields (Text : String; Sep : Character) return U64_List is
+      L : constant A.Vector := Parse_List (Text, Sep);
+   begin
+      return [for X of L => U64 (X)];
+   end Fields;
 
    function Close (Got, Want, Tol : Long_Float) return Boolean
    is (abs (Got - Want) <= Tol * abs (Want) + 1.0E-300);
