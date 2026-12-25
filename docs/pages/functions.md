@@ -719,7 +719,7 @@ Printed result:
 
 **More detail:** The sketch counts values in bins whose width grows by a constant factor, so a bin is as wide as a fixed fraction of the values in it. It has bins for positive values, for negative values and a count of zeros. A percentile is the bin where the running count reaches the wanted rank, and the bin gives a value within the stated relative error of the exact percentile. If your values need more range than your memory covers, the result says that the bound does not hold; see [Quantile](https://en.wikipedia.org/wiki/Quantile).
 
-**How it fits:** Use [`quantile`](#quantile) when you hold the whole sample. Use [`RunningHistogram`](#runninghistogram) when you know good bin edges and want counts or a density.
+**How it fits:** Use [`quantile`](#quantile) when you hold the whole sample. Use [`RunningHistogram`](#RunningHistogram) when you know good bin edges and want counts or a density.
 
 **Inputs:**
 
