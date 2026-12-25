@@ -24,4 +24,60 @@ is
    function Bandwidth_Scott (Data : Vector) return Result;
    --  h = (4/3)^(1/5) s n^(-1/5), in data units. Same errors.
    function Bandwidth_Silverman (Data : Vector) return Result;
+   --  Bin counts. Counts have no unit.
+   type Count_Vector is array (Positive range <>) of Natural;
+   --  Counts of data in the bins of strictly increasing Edges (the last bin
+   --  includes its upper edge). Inside is the number of values inside.
+   --  Errors: data, edges, then counts (too short). Counts is overwritten.
+   procedure Histogram_Counts
+     (Data, Edges : Vector;
+      Counts      : in out Count_Vector;
+      Inside      : out Natural;
+      Fault       : out Error);
+   --  Counts / (Inside * width), in 1 per unit of the data. Same errors,
+   --  then density too short, then No_Value when no value is inside.
+   procedure Histogram_Density
+     (Data, Edges : Vector;
+      Counts      : in out Count_Vector;
+      Density     : in out Vector;
+      Fault       : out Error);
+   --  Counts for Bins equal bins from Lo to Hi. Errors: data, lo, hi, bins,
+   --  then counts (too short).
+   procedure Histogram_Equal_Counts
+     (Data   : Vector;
+      Lo, Hi : Real;
+      Bins   : Natural;
+      Counts : in out Count_Vector;
+      Inside : out Natural;
+      Fault  : out Error);
+   --  Density for equal bins, in 1 per unit of the data. Same errors, then
+   --  density too short, then No_Value when no value is inside.
+   procedure Histogram_Equal_Density
+     (Data    : Vector;
+      Lo, Hi  : Real;
+      Bins    : Natural;
+      Counts  : in out Count_Vector;
+      Density : in out Vector;
+      Fault   : out Error);
+   --  Sums of Weights per bin, in the unit of the weights; Total is the
+   --  weight inside. Errors: data, weights (length, nonnegative), edges,
+   --  then sums (too short).
+   procedure Histogram_Weighted
+     (Data, Weights, Edges : Vector;
+      Sums                 : in out Vector;
+      Total                : out Real;
+      Fault                : out Error);
+   --  Weighted density, in 1 per unit of the data. Same errors, then
+   --  No_Value when the weight inside is not positive.
+   procedure Histogram_Weighted_Density
+     (Data, Weights, Edges : Vector;
+      Density              : in out Vector;
+      Fault                : out Error);
+   --  Gaussian kernel density at X, in 1 per unit of the data.
+   --  Errors: data, bandwidth (finite, above 0), then x (finite).
+   function Kde_Gaussian (Data : Vector; Bandwidth, X : Real) return Result;
+   --  Gaussian kernel distribution function at X, unitless, in [0,1].
+   --  Same errors.
+   function Kde_Gaussian_Cdf
+     (Data : Vector; Bandwidth, X : Real) return Result;
 end Ricemath_Descriptive_Stats.Histogram;
