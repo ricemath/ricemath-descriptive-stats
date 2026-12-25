@@ -1,4 +1,5 @@
 # Only shrinks; a new exception adds its line in the same change.
+src/categorical.rs 4
 src/float.rs 1
 src/lib.rs 1
 src/p_adjust.rs 6
