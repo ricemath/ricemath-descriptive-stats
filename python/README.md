@@ -103,6 +103,7 @@ The unit `U` means the unit of your data, for example seconds. A table gives the
 - t tests and effect sizes: [`t_test_one_sample`](#t_test_one_sample), [`t_test_two_sample`](#t_test_two_sample), [`t_test_paired`](#t_test_paired), [`t_test_one_sample_from_summary`](#t_test_one_sample_from_summary), [`t_test_two_sample_from_summary`](#t_test_two_sample_from_summary), [`cohen_d`](#cohen_d), [`hedges_g`](#hedges_g)
 - Analysis of variance and Kruskal-Wallis: [`anova_one_way`](#anova_one_way), [`anova_one_way_from_summary`](#anova_one_way_from_summary), [`kruskal_wallis`](#kruskal_wallis)
 - Tests of equal variances: [`f_test_variances`](#f_test_variances), [`levene`](#levene), [`brown_forsythe`](#brown_forsythe), [`bartlett`](#bartlett), [`bartlett_from_summary`](#bartlett_from_summary)
+- Count tests and p value adjustment: [`chi_square_gof`](#chi_square_gof), [`chi_square_gof_uniform`](#chi_square_gof_uniform), [`chi_square_independence`](#chi_square_independence), [`expected_counts`](#expected_counts), [`g_test_gof`](#g_test_gof), [`g_test_independence`](#g_test_independence), [`cramers_v`](#cramers_v), [`phi_coefficient`](#phi_coefficient), [`mcnemar`](#mcnemar), [`p_adjust`](#p_adjust), [`reject`](#reject)
 - Fit lines and curves: [`linear_fit`](#linear_fit), [`linear_fit_origin`](#linear_fit_origin), [`linear_fit_weighted`](#linear_fit_weighted), [`linear_band`](#linear_band), [`poly_fit`](#poly_fit), [`multi_fit`](#multi_fit), [`theil_sen`](#theil_sen)
 
 The Rust library also has helper functions for its own float types. Python does not need them.
