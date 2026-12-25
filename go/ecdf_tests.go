@@ -654,15 +654,9 @@ func AndersonDarlingKSample[T Float](data []T, sizes []int, scratch []T) (AdKSam
 	if k < 2 || slices.Contains(sizes, 0) {
 		return zero, invalid("sizes", "needs at least 2 samples, each nonempty")
 	}
-	total := 0
-	for _, s := range sizes {
-		if s < 0 || total+s < total {
-			return zero, invalid("sizes", "sum overflows")
-		}
-		total += s
-	}
-	if total != len(data) {
-		return zero, invalid("sizes", "must add up to the length of data")
+	total, err := sizesTotal(sizes, len(data))
+	if err != nil {
+		return zero, err
 	}
 	if err := checkLen("scratch", len(scratch), 2*total); err != nil {
 		return zero, err
@@ -694,6 +688,20 @@ func AndersonDarlingKSample[T Float](data []T, sizes []int, scratch []T) (AdKSam
 		return zero, err
 	}
 	return AdKSampleResult[T]{Statistic: a2, Mean: mean, Variance: v, PValue: p}, nil
+}
+
+func sizesTotal(sizes []int, want int) (int, error) {
+	total := 0
+	for _, s := range sizes {
+		if s < 0 || total+s < total {
+			return 0, invalid("sizes", "sum overflows")
+		}
+		total += s
+	}
+	if total != want {
+		return 0, invalid("sizes", "must add up to the length of data")
+	}
+	return total, nil
 }
 
 func adKSum[T Float](pooled, per []T, sizes []int, nt T) (T, error) {
