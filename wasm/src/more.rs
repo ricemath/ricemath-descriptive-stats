@@ -99,3 +99,82 @@ pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) ->
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[rustfmt::skip]
+mod tests {
+    use super::*;
+    const ECDF: &str = include_str!("../../tests/fixtures/ecdf_tests.tsv");
+    const CENS_TSV: &str = include_str!("../../tests/fixtures/censored.tsv");
+    fn rows(text: &str, kind: &str) -> Vec<Vec<String>> {
+        text.lines().filter(|l| !l.starts_with('#')).map(|l| l.split('\t').map(str::to_owned).collect::<Vec<_>>()).filter(|r| r[0] == kind).collect()
+    }
+    fn frac(s: &str) -> f64 { let (a, b) = s.split_once('/').unwrap(); a.parse::<f64>().unwrap() / b.parse::<f64>().unwrap() }
+    fn data(s: &str) -> (Vec<f64>, Vec<f64>) { s.split(',').map(|p| { let (v, f) = p.split_once(':').unwrap(); (v.parse::<f64>().unwrap(), f.parse::<f64>().unwrap()) }).unzip() }
+    fn run(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> { let mut out = Vec::new(); call::<f64>(id, args, &mut out).map(|()| out) }
+    fn n(v: usize) -> f64 { f64::from(u32::try_from(v).unwrap()) }
+    #[test] fn exact_law_matches_the_reference_rows() {
+        let rs = rows(ECDF, "ks_volume"); assert!(rs.len() >= 10);
+        for r in rs { let got = run(38, &[r[1].parse().unwrap(), frac(&r[2])]).unwrap()[0]; let want: f64 = r[3].parse().unwrap(); assert!((1.0 - got - want).abs() < 1e-12, "{r:?}"); }
+    }
+    #[test] fn anderson_darling_sf_matches_the_reference_rows() {
+        let rs = rows(ECDF, "ad_sf"); assert!(rs.len() >= 8);
+        for r in rs { let got = run(43, &[r[2].parse().unwrap(), r[1].parse().unwrap()]).unwrap()[0]; let want: f64 = r[3].parse().unwrap(); assert!((got - want).abs() < 1e-8, "{r:?}"); }
+    }
+    #[test] fn kaplan_meier_matches_the_reference_rows() {
+        let rs = rows(CENS_TSV, "km"); let mut seen = 0;
+        for r in rs.iter().filter(|r| r[5] == "value[0]") {
+            let (v, d) = data(&r[3]); let c = if r[2].starts_with("left") { 1.0 } else { 0.0 };
+            let mut args = vec![n(v.len())]; args.extend(&v); args.extend(&d); args.push(c);
+            let out = run(47, &args).unwrap(); let steps = out[0] as usize;
+            for (j, field) in ["value", "cdf", "var"].iter().enumerate() { for i in 0..steps {
+                let want: f64 = rs.iter().find(|q| q[1] == r[1] && q[5] == format!("{field}[{i}]")).unwrap()[6].parse().unwrap();
+                let got = out[3 + j * steps + i]; assert!((got - want).abs() <= 1e-13 * (1.0 + want.abs()), "{} {field}[{i}]", r[1]); } }
+            seen += 1;
+        }
+        assert!(seen > 0);
+    }
+    #[test] fn logrank_matches_the_reference_rows() {
+        let rs = rows(CENS_TSV, "lr");
+        for r in rs.iter().filter(|r| r[5] == "score") {
+            let (x, xd) = data(&r[3]); let (y, yd) = data(&r[4]);
+            let c = if r[2].starts_with("left") { 1.0 } else { 0.0 }; let w = if r[2].ends_with("gehan") { 1.0 } else { 0.0 };
+            let mut args = vec![n(x.len())]; args.extend(&x); args.extend(&xd); args.push(n(y.len())); args.extend(&y); args.extend(&yd); args.extend([c, w, 0.0]);
+            let out = run(52, &args).unwrap();
+            for (i, f) in ["score", "variance", "statistic", "p_two"].iter().enumerate() {
+                let want: f64 = rs.iter().find(|q| q[1] == r[1] && q[2] == r[2] && q[5] == *f).unwrap()[6].parse().unwrap();
+                assert!((out[i] - want).abs() <= 1e-12 * (1.0 + want.abs()), "{} {f}", r[1]); }
+        }
+    }
+    #[test] fn other_numbers_equal_the_core_bits() {
+        let x = [1.25, 2.5, 4.75, 8.125, 0.5]; let y = [1.0, 3.0, 6.0, 7.0, 9.5, 2.25];
+        let bits = |v: &[f64]| v.iter().map(|b| b.to_bits()).collect::<Vec<_>>();
+        let two = |id: u32, extra: &[f64]| { let mut a = vec![n(x.len())]; a.extend(x); a.push(n(y.len())); a.extend(y); a.extend(extra); run(id, &a).unwrap() };
+        let r = ecdf::ks_two_sample::<f64>(&x, &y, Method::Exact, &mut [0.0; 32]).unwrap(); assert_eq!(bits(&two(40, &[0.0])), bits(&[r.statistic, r.p_value]));
+        let r = ecdf::ks_two_sample::<f64>(&x, &y, Method::Asymptotic, &mut [0.0; 32]).unwrap(); assert_eq!(bits(&two(40, &[1.0])), bits(&[r.statistic, r.p_value]));
+        let r = ecdf::kuiper_two_sample::<f64>(&x, &y, &mut [0.0; 32]).unwrap(); assert_eq!(bits(&two(42, &[])), bits(&[r.statistic, r.p_value]));
+        let u = [0.9, 0.1, 0.5, 0.3, 0.7]; let one = |id: u32, extra: &[f64]| { let mut a = vec![n(u.len())]; a.extend(u); a.extend(extra); run(id, &a).unwrap() };
+        let r = ecdf::ks_one_sample::<f64>(&mut u.clone(), Method::Exact, &mut [0.0; 256]).unwrap(); assert_eq!(bits(&one(39, &[0.0])), bits(&[r.statistic, r.p_value]));
+        let r = ecdf::kuiper_one_sample::<f64>(&mut u.clone()).unwrap(); assert_eq!(bits(&one(41, &[])), bits(&[r.statistic, r.p_value]));
+        let r = ecdf::anderson_darling_one_sample::<f64>(&mut u.clone()).unwrap(); assert_eq!(bits(&one(45, &[])), bits(&[r.statistic, r.p_value]));
+        assert_eq!(run(36, &[1.2]).unwrap()[0].to_bits(), ecdf::kolmogorov_sf::<f64>(1.2).unwrap().to_bits());
+        assert_eq!(run(37, &[1.2]).unwrap()[0].to_bits(), ecdf::kuiper_sf::<f64>(1.2).unwrap().to_bits());
+        assert_eq!(run(44, &[2.0, 3.0, 0.7]).unwrap()[0].to_bits(), ecdf::anderson_darling_sf_at::<f64>(2.0, 3.0_f64 as usize, 0.7).unwrap().to_bits());
+        let all = [x.as_slice(), y.as_slice()].concat(); let r = ecdf::anderson_darling_k_sample::<f64>(&all, &[5, 6], &mut [0.0; 32]).unwrap();
+        let mut a = vec![2.0, 5.0, 6.0]; a.extend(&all); assert_eq!(bits(&run(46, &a).unwrap()), bits(&[r.statistic, r.mean, r.variance, r.p_value]));
+        let km = |extra: &[f64]| { let mut a = vec![5.0]; a.extend(x); a.extend([1.0, 1.0, 0.0, 1.0, 0.0]); a.extend(extra); a };
+        let r = censored::kaplan_meier_mean::<f64>(&x, &[true, true, false, true, false], Censoring::Right, &mut [0; 5]).unwrap(); assert_eq!(bits(&run(50, &km(&[0.0])).unwrap()), bits(&[r.mean, r.variance, f64::from(u8::from(r.restricted))]));
+        let r = censored::kaplan_meier_interval::<f64>(0.4, 0.02, Censoring::Right, 0.9).unwrap(); assert_eq!(bits(&run(51, &[0.4, 0.02, 0.0, 0.9]).unwrap()), bits(&[r.low, r.high]));
+        let (sv, sc) = ([1.0, 2.0, 3.0], [0.2, 0.5, 0.9]); let st = |t: f64| vec![t, 0.0, 3.0, 1.0, 2.0, 3.0, 0.2, 0.5, 0.9];
+        assert_eq!(run(48, &st(2.5)).unwrap()[0].to_bits(), censored::kaplan_meier_at::<f64>(2.5, &sv, &sc, 0.0).unwrap().to_bits());
+        assert_eq!(run(49, &st(0.4)).unwrap()[0].to_bits(), censored::kaplan_meier_quantile::<f64>(0.4, &sv, &sc, 0.0).unwrap().to_bits());
+        let (xd, yd) = ([true, true, false, true, false], [true, false, true, true, true]);
+        let r = censored::generalized_kendall::<f64>(&x, &xd, Censoring::Right, &y[..5], &yd, Censoring::Right, Alternative::TwoSided).unwrap();
+        assert_eq!(bits(&run(53, &[vec![5.0], x.to_vec(), vec![1.0, 1.0, 0.0, 1.0, 0.0], vec![5.0], y[..5].to_vec(), vec![1.0, 0.0, 1.0, 1.0, 1.0], vec![0.0, 0.0, 0.0]].concat()).unwrap()), bits(&[r.tau, r.score, r.variance, r.statistic, r.p_value]));
+    }
+    #[test] fn invalid_input_gives_an_error_and_clears_the_result() {
+        for (id, args) in [(36, vec![f64::NAN]), (39, vec![2.0, 0.5, f64::NAN, 0.0]), (47, vec![2.0, 1.0, 2.0, 1.0, 2.0, 0.0]), (52, vec![1.0, 1.0, 1.0, 1.0, 1.0]), (53, vec![]), (40, vec![1.0, 1.0, 1.0, 1.0, 7.0])] {
+            let mut out = vec![99.0]; assert!(call::<f64>(id, &args, &mut out).is_err(), "number {id}"); }
+        let e = run(39, &[2.0, 0.5, f64::NAN, 0.0]); assert!(matches!(e, Err(Fault::Core(_))));
+    }
+}
