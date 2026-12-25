@@ -218,7 +218,7 @@ static unsigned replay_line(Any fn, Entry *entry, Buffers *b, char *line) {
     size_t nf = split_fields(line, f);
     size_t need = entry->format == F_HIST ? 4 : 6;
     if (nf < need || strcmp(f[0], entry->name) != 0) { return 0; }
-    if (!read_row(entry, f, b, &row)) { ++entry->bad; return 1; }
+    if (!read_row(entry, f, b, &row)) { ++entry->bad; fprintf(stderr, "XLL missing: %s row %u cannot be read\n", entry->name, entry->rows + entry->bad); return 1; }
     const XLOPER12 *out = invoke(entry, fn, b, &row, &ok);
     size_t n = ok ? result_values(out, b->got, CAP) : CAP + 1;
     if (row_matches(entry, b, n, row.nwant)) { ++entry->rows; return 0; }
