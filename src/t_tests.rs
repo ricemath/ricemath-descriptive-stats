@@ -92,7 +92,7 @@ fn mean_var<T: Float, I: Iterator<Item = T> + Clone>(it: I, n: T) -> (T, T) {
         c.add(d);
     }
     let corr = c.value();
-    ((m), (q.value() - corr * corr / n) / (n - T::ONE))
+    (m, (q.value() - corr * corr / n) / (n - T::ONE))
 }
 
 /// Builds the result from the statistic, degrees of freedom, estimate and standard error.
@@ -113,9 +113,13 @@ fn finish<T: Float>(
     } else {
         (T::ONE - half, half)
     };
-    // F_t(-t) for the greater side: the tail at -|t| is `half`, so for t < 0 the greater
-    // value is the complement of that tail.
-    let p_two = T::TWO * if p_less < p_greater { p_less } else { p_greater };
+    // The tail at -|t| is `half`; the other side is its complement (no other way exists).
+    let p_two = T::TWO
+        * if p_less < p_greater {
+            p_less
+        } else {
+            p_greater
+        };
     let q = student_quantile(df, confidence);
     Ok(TTestResult {
         statistic: t,
@@ -141,17 +145,18 @@ fn one_sample_core<T: Float>(
         return Err(no_value("the standard deviation is zero"));
     }
     let se = (var / n).sqrt();
-    finish(mean, se, n - T::ONE, confidence, mu0).map(|mut r| {
-        r.estimate = mean;
-        r
-    })
+    finish(mean, se, n - T::ONE, confidence, mu0)
 }
 
 /// One-sample t test of the mean of `x` against `mu0`.
 ///
 /// `t = (mean - mu0) / (s / sqrt(n))`, `df = n - 1`, `s` with divisor `n - 1`. The interval is
 /// the mean plus and minus the Student quantile at `(1 + confidence) / 2` times `s / sqrt(n)`.
-/// Units: the unit of `x`. Errors: `InvalidInput` for `x` (fewer than 2 values, not finite),
+/// Units: the unit of `x`.
+///
+/// # Errors
+///
+/// `InvalidInput` for `x` (fewer than 2 values, not finite),
 /// `mu0` (not finite) and `confidence` (outside `(0, 1)`); `NoValue` when `x` is constant.
 ///
 /// # Examples
@@ -161,7 +166,11 @@ fn one_sample_core<T: Float>(
 /// assert!((r.df - 3.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
-pub fn t_test_one_sample<T: Float>(x: &[T], mu0: T, confidence: T) -> Result<TTestResult<T>, Error> {
+pub fn t_test_one_sample<T: Float>(
+    x: &[T],
+    mu0: T,
+    confidence: T,
+) -> Result<TTestResult<T>, Error> {
     let n = check_data("x", x, 2)?;
     check_finite("mu0", mu0)?;
     check_confidence(confidence)?;
@@ -171,7 +180,11 @@ pub fn t_test_one_sample<T: Float>(x: &[T], mu0: T, confidence: T) -> Result<TTe
 
 /// Paired t test: the one-sample test of the differences `x_i - y_i` against 0.
 ///
-/// Units: the unit of the data. Errors: as [`t_test_one_sample`]; `InvalidInput` for `y` when
+/// Units: the unit of the data.
+///
+/// # Errors
+///
+/// as [`t_test_one_sample`]; `InvalidInput` for `y` when
 /// its length differs from that of `x`.
 ///
 /// # Examples
@@ -195,7 +208,9 @@ pub fn t_test_paired<T: Float>(x: &[T], y: &[T], confidence: T) -> Result<TTestR
 
 /// One-sample t test from the mean, the standard deviation (divisor `n - 1`) and the count.
 ///
-/// Errors: `InvalidInput` for `mean`, `sd` (not finite or negative), `n` (below 2), `mu0` and
+/// # Errors
+///
+/// `InvalidInput` for `mean`, `sd` (not finite or negative), `n` (below 2), `mu0` and
 /// `confidence`; `NoValue` when `sd` is 0.
 ///
 /// # Examples
@@ -220,14 +235,9 @@ pub fn t_test_one_sample_from_summary<T: Float>(
     one_sample_core(mean, sd * sd, nf, mu0, confidence)
 }
 
-#[allow(clippy::too_many_arguments)]
 fn two_core<T: Float>(
-    m1: T,
-    v1: T,
-    n1: T,
-    m2: T,
-    v2: T,
-    n2: T,
+    (m1, v1, n1): (T, T, T),
+    (m2, v2, n2): (T, T, T),
     variances: Variances,
     confidence: T,
 ) -> Result<TTestResult<T>, Error> {
@@ -239,7 +249,10 @@ fn two_core<T: Float>(
             let a = v1 / n1;
             let b = v2 / n2;
             let s = a + b;
-            (s.sqrt(), s * s / (a * a / (n1 - T::ONE) + b * b / (n2 - T::ONE)))
+            (
+                s.sqrt(),
+                s * s / (a * a / (n1 - T::ONE) + b * b / (n2 - T::ONE)),
+            )
         }
         Variances::Pooled => {
             let df = n1 + n2 - T::TWO;
@@ -254,7 +267,9 @@ fn two_core<T: Float>(
 ///
 /// `variances` chooses the pooled form (`df = n1 + n2 - 2`) or the Welch form (`df` is a float
 /// that is not a whole number in general). The estimate is `mean(x) - mean(y)`.
-/// Errors: `InvalidInput` for `x` or `y` (fewer than 2 values, not finite) and `confidence`;
+/// # Errors
+///
+/// `InvalidInput` for `x` or `y` (fewer than 2 values, not finite) and `confidence`;
 /// `NoValue` when both samples are constant.
 ///
 /// # Examples
@@ -275,12 +290,14 @@ pub fn t_test_two_sample<T: Float>(
     check_confidence(confidence)?;
     let (m1, v1) = mean_var(x.iter().copied(), n1);
     let (m2, v2) = mean_var(y.iter().copied(), n2);
-    two_core(m1, v1, n1, m2, v2, n2, variances, confidence)
+    two_core((m1, v1, n1), (m2, v2, n2), variances, confidence)
 }
 
 /// Two-sample t test from the mean, standard deviation (divisor `n - 1`) and count of each group.
 ///
-/// Errors: `InvalidInput` for a mean, a standard deviation (not finite or negative), a count
+/// # Errors
+///
+/// `InvalidInput` for a mean, a standard deviation (not finite or negative), a count
 /// below 2, and `confidence`; `NoValue` when both standard deviations are 0.
 ///
 /// # Examples
@@ -291,7 +308,10 @@ pub fn t_test_two_sample<T: Float>(
 /// assert!((r.statistic + 12.620585).abs() < 1e-5);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the signature is fixed by the task: two groups of three summary numbers"
+)]
 pub fn t_test_two_sample_from_summary<T: Float>(
     mean1: T,
     sd1: T,
@@ -309,7 +329,12 @@ pub fn t_test_two_sample_from_summary<T: Float>(
     check_sd("sd2", sd2)?;
     let b = check_count("n2", n2)?;
     check_confidence(confidence)?;
-    two_core(mean1, sd1 * sd1, a, mean2, sd2 * sd2, b, variances, confidence)
+    two_core(
+        (mean1, sd1 * sd1, a),
+        (mean2, sd2 * sd2, b),
+        variances,
+        confidence,
+    )
 }
 
 /// The pooled standard deviation and the difference of means of two samples.
@@ -327,7 +352,11 @@ fn pooled_parts<T: Float>(x: &[T], y: &[T]) -> Result<(T, T, T, T), Error> {
 
 /// Cohen's d: `(mean(x) - mean(y)) / sp` with the pooled standard deviation `sp`.
 ///
-/// A definition in common use, not read from a source. Dimensionless. Errors: `InvalidInput`
+/// A definition in common use, not read from a source. Dimensionless.
+///
+/// # Errors
+///
+/// `InvalidInput`
 /// for `x` or `y` (fewer than 2 values, not finite); `NoValue` when both samples are constant.
 ///
 /// # Examples
@@ -344,7 +373,11 @@ pub fn cohen_d<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
 
 /// Hedges' g: `cohen_d * (1 - 3 / (4 (n1 + n2) - 9))`.
 ///
-/// A definition in common use, not read from a source. Dimensionless. Errors as [`cohen_d`].
+/// A definition in common use, not read from a source. Dimensionless.
+///
+/// # Errors
+///
+/// As [`cohen_d`].
 ///
 /// # Examples
 /// ```

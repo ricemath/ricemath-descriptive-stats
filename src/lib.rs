@@ -71,6 +71,7 @@ pub mod order;
 pub mod quantile;
 pub mod regression;
 pub mod scale;
+pub mod t_tests;
 pub mod wilcoxon;
 
 pub use error::Error;
@@ -95,6 +96,9 @@ pub use order::{median, rank, sort_values};
 pub use quantile::{iqr, quantile, quantile_sorted};
 pub use quantile::{weighted_median, weighted_quantile, weighted_quantile_sorted};
 pub use scale::{mad, mad_normal, qn, sn};
+pub use t_tests::{TTestResult, Variances};
+pub use t_tests::{cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary};
+pub use t_tests::{t_test_paired, t_test_two_sample, t_test_two_sample_from_summary};
 pub use wilcoxon::wilcoxon;
 
 /// The crate version, from `Cargo.toml`.
