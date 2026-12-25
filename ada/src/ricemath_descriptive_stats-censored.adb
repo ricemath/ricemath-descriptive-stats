@@ -145,7 +145,7 @@ is
       S     : Real := 1.0;
       G     : Real := 0.0;
       K     : Natural := 0;
-      procedure Count (St : Step) is
+      procedure Count (Unused : Step) is
       begin
          R := R + 1;
       end Count;
@@ -327,7 +327,7 @@ is
       Order    : in out Order_Array) return Mean_Result
    is
       E    : Error := Single_Check (Values, Detected);
-      Left : constant Boolean := Kind = Left;
+      Is_Left : constant Boolean := Kind = Left;
       Top  : Real := -Ops.Infinity;
       Tot, Var : Sum;
       First, Last_S, Ignored_First, Ignored_S : Real;
