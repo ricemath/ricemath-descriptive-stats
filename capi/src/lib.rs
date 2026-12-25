@@ -1524,13 +1524,22 @@ held!(RmStatsSketch, sm::QuantileSketch<'static, f64>, 16);
 held!(RmStatsSketchF32, sm::QuantileSketch<'static, f32>, 16);
 fn not_started(params: Params) -> Fault {
     Fault::new(
-        positioned(RM_STATS_INVALID_INPUT, params.iter().position(|n| n.contains(&"state"))),
+        positioned(
+            RM_STATS_INVALID_INPUT,
+            params.iter().position(|n| n.contains(&"state")),
+        ),
         "state",
         "was not started with its init function",
     )
 }
 unsafe fn held_ready<S: Held>(p: *const S) -> bool {
-    const { assert!(size_of::<S::Core>() <= (S::WORDS - 1) * 8 && align_of::<S::Core>() <= align_of::<u64>() && size_of::<S>() == S::WORDS * 8) };
+    const {
+        assert!(
+            size_of::<S::Core>() <= (S::WORDS - 1) * 8
+                && align_of::<S::Core>() <= align_of::<u64>()
+                && size_of::<S>() == S::WORDS * 8
+        )
+    };
     // SAFETY: nonnull, aligned state of `WORDS` plain words; every bit pattern of a word is valid.
     unsafe { p.cast::<u64>().add(S::WORDS - 1).read() == HELD_TAG }
 }

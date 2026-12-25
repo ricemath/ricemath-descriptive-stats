@@ -218,7 +218,7 @@ class ExponentialMoments(_Base):
 
 
 class RunningHistogram(_Base):
-    """Counts in fixed bins; one call adds a whole array. The object keeps the edge and count buffers."""
+    """Counts in fixed bins; one call adds a whole array. The object keeps its buffers."""
 
     _prefix = "running_histogram"
 
@@ -310,5 +310,7 @@ class QuantileSketch(_Base):
     def quantile(self, q: float) -> tuple[float, bool]:
         """Return the quantile `q` and whether the relative error bound holds for it."""
         out = _Quantile()
-        _call("rm_stats_running_sketch_quantile", ct.byref(self.state), ct.c_double(q), ct.byref(out))
+        _call(
+            "rm_stats_running_sketch_quantile", ct.byref(self.state), ct.c_double(q), ct.byref(out)
+        )
         return out.value, bool(out.bound_holds)

@@ -35,9 +35,7 @@ fn edges() -> Vec<f64> {
 }
 fn exact(sorted: &[f64], q: f64) -> f64 {
     let n = sorted.len();
-    let rank = (1..=n)
-        .find(|&r| r as f64 >= q * n as f64)
-        .unwrap_or(n);
+    let rank = (1..=n).find(|&r| r as f64 >= q * n as f64).unwrap_or(n);
     sorted[rank - 1]
 }
 
@@ -95,18 +93,24 @@ fn quantile(s: &Sketch, q: f64) -> c::RmStatsSketchQuantile {
     let mut out = c::RmStatsSketchQuantile::default();
     // SAFETY: valid state and output, null detail.
     assert_eq!(
-        unsafe { c::rm_stats_running_sketch_quantile(&raw const s.state, q, &raw mut out, null_mut()) },
+        unsafe {
+            c::rm_stats_running_sketch_quantile(&raw const s.state, q, &raw mut out, null_mut())
+        },
         0
     );
     out
 }
 fn add_hist(h: &mut Hist, d: &[f64]) -> i32 {
     // SAFETY: valid state and input, null detail.
-    unsafe { c::rm_stats_running_histogram_push_array(&raw mut h.state, d.as_ptr(), d.len(), null_mut()) }
+    unsafe {
+        c::rm_stats_running_histogram_push_array(&raw mut h.state, d.as_ptr(), d.len(), null_mut())
+    }
 }
 fn add_sketch(s: &mut Sketch, d: &[f64]) -> i32 {
     // SAFETY: valid state and input, null detail.
-    unsafe { c::rm_stats_running_sketch_push_array(&raw mut s.state, d.as_ptr(), d.len(), null_mut()) }
+    unsafe {
+        c::rm_stats_running_sketch_push_array(&raw mut s.state, d.as_ptr(), d.len(), null_mut())
+    }
 }
 
 #[test]
@@ -130,7 +134,11 @@ fn c_replays_the_oracle_rows() {
         let got = quantile(&s, q);
         let want = exact(&sorted, q);
         assert_eq!(got.bound_holds, 1);
-        assert!((got.value - want).abs() <= ALPHA * want.abs(), "{q}: {} {want}", got.value);
+        assert!(
+            (got.value - want).abs() <= ALPHA * want.abs(),
+            "{q}: {} {want}",
+            got.value
+        );
         let (mut lo_hi, want_bin) = (c::RmStatsInterval::<f64>::default(), {
             let mut tmp = vec![0u64; e.len() - 1];
             let mut r = RunningHistogram::new(&e, &mut tmp).unwrap();
@@ -138,7 +146,14 @@ fn c_replays_the_oracle_rows() {
             r.quantile_bins(q).unwrap()
         });
         // SAFETY: valid state and output, null detail.
-        let code = unsafe { c::rm_stats_running_histogram_quantile_bins(&raw const h.state, q, &raw mut lo_hi, null_mut()) };
+        let code = unsafe {
+            c::rm_stats_running_histogram_quantile_bins(
+                &raw const h.state,
+                q,
+                &raw mut lo_hi,
+                null_mut(),
+            )
+        };
         assert_eq!(code, 0);
         assert_eq!((lo_hi.lower, lo_hi.upper), want_bin);
     }
@@ -154,15 +169,32 @@ fn merge_is_equal_to_one_pass() {
     add_hist(&mut left, a);
     add_hist(&mut right, b);
     // SAFETY: two valid distinct states, null detail.
-    assert_eq!(unsafe { c::rm_stats_running_histogram_merge(&raw mut left.state, &raw const right.state, null_mut()) }, 0);
+    assert_eq!(
+        unsafe {
+            c::rm_stats_running_histogram_merge(
+                &raw mut left.state,
+                &raw const right.state,
+                null_mut(),
+            )
+        },
+        0
+    );
     assert_eq!(left.counts, whole.counts);
     let (mut sw, mut sl, mut sr) = (sketch(), sketch(), sketch());
     add_sketch(&mut sw, &d);
     add_sketch(&mut sl, a);
     add_sketch(&mut sr, b);
     // SAFETY: two valid distinct states, null detail.
-    assert_eq!(unsafe { c::rm_stats_running_sketch_merge(&raw mut sl.state, &raw const sr.state, null_mut()) }, 0);
-    assert_eq!((sl.pos.clone(), sl.neg.clone()), (sw.pos.clone(), sw.neg.clone()));
+    assert_eq!(
+        unsafe {
+            c::rm_stats_running_sketch_merge(&raw mut sl.state, &raw const sr.state, null_mut())
+        },
+        0
+    );
+    assert_eq!(
+        (sl.pos.clone(), sl.neg.clone()),
+        (sw.pos.clone(), sw.neg.clone())
+    );
     for q in PROBS {
         assert_eq!(quantile(&sl, q), quantile(&sw, q));
     }
@@ -186,10 +218,21 @@ fn skip_forms_ignore_missing_values() {
     let (mut usual, mut skipping) = (hist(&e), hist(&e));
     add_hist(&mut usual, &clean);
     // The usual form refuses a missing value.
-    assert_eq!(add_hist(&mut skipping, &dirty) & 255, c::RM_STATS_INVALID_INPUT);
+    assert_eq!(
+        add_hist(&mut skipping, &dirty) & 255,
+        c::RM_STATS_INVALID_INPUT
+    );
     let mut skipped = 0usize;
     // SAFETY: valid state, input and output, null detail.
-    let code = unsafe { c::rm_stats_running_histogram_push_array_skipping(&raw mut skipping.state, dirty.as_ptr(), dirty.len(), &raw mut skipped, null_mut()) };
+    let code = unsafe {
+        c::rm_stats_running_histogram_push_array_skipping(
+            &raw mut skipping.state,
+            dirty.as_ptr(),
+            dirty.len(),
+            &raw mut skipped,
+            null_mut(),
+        )
+    };
     assert_eq!(code, 0);
     assert_eq!(skipped, skipped_want);
     assert_eq!(skipping.counts, usual.counts);
@@ -197,10 +240,21 @@ fn skip_forms_ignore_missing_values() {
     add_sketch(&mut su, &clean);
     skipped = 0;
     // SAFETY: valid state, input and output, null detail.
-    let code = unsafe { c::rm_stats_running_sketch_push_array_skipping(&raw mut ss.state, dirty.as_ptr(), dirty.len(), &raw mut skipped, null_mut()) };
+    let code = unsafe {
+        c::rm_stats_running_sketch_push_array_skipping(
+            &raw mut ss.state,
+            dirty.as_ptr(),
+            dirty.len(),
+            &raw mut skipped,
+            null_mut(),
+        )
+    };
     assert_eq!(code, 0);
     assert_eq!(skipped, skipped_want);
-    assert_eq!((ss.pos.clone(), ss.neg.clone()), (su.pos.clone(), su.neg.clone()));
+    assert_eq!(
+        (ss.pos.clone(), ss.neg.clone()),
+        (su.pos.clone(), su.neg.clone())
+    );
 }
 
 #[test]
@@ -216,39 +270,78 @@ fn empty_and_invalid_input_give_the_rust_result() {
     let rust_kind = {
         let (mut p, mut n) = (vec![0u64; BINS], vec![0u64; BINS]);
         let r = QuantileSketch::new(ALPHA, MIN_ABS, &mut p, &mut n).unwrap();
-        assert!(matches!(r.quantile(0.5), Err(ricemath_descriptive_stats::Error::InvalidInput { .. })));
+        assert!(matches!(
+            r.quantile(0.5),
+            Err(ricemath_descriptive_stats::Error::InvalidInput { .. })
+        ));
         c::RM_STATS_INVALID_INPUT
     };
     // SAFETY: valid state and output, null detail.
-    let code = unsafe { c::rm_stats_running_sketch_quantile(&raw const s.state, 0.5, &raw mut out, null_mut()) };
+    let code = unsafe {
+        c::rm_stats_running_sketch_quantile(&raw const s.state, 0.5, &raw mut out, null_mut())
+    };
     assert_eq!(c::rm_stats_error_kind(code), rust_kind);
     assert_ne!(code, 0);
     // A bad probability.
     // SAFETY: valid state and output, null detail.
-    let code = unsafe { c::rm_stats_running_sketch_quantile(&raw const s.state, 2.0, &raw mut out, null_mut()) };
+    let code = unsafe {
+        c::rm_stats_running_sketch_quantile(&raw const s.state, 2.0, &raw mut out, null_mut())
+    };
     assert_eq!(c::rm_stats_error_kind(code), c::RM_STATS_INVALID_INPUT);
     // A non-finite value.
-    assert_eq!(add_sketch(&mut s, &[f64::NAN]) & 255, c::RM_STATS_INVALID_INPUT);
-    assert_eq!(add_hist(&mut h, &[f64::NAN]) & 255, c::RM_STATS_INVALID_INPUT);
+    assert_eq!(
+        add_sketch(&mut s, &[f64::NAN]) & 255,
+        c::RM_STATS_INVALID_INPUT
+    );
+    assert_eq!(
+        add_hist(&mut h, &[f64::NAN]) & 255,
+        c::RM_STATS_INVALID_INPUT
+    );
     // Bad edges and a bad error bound.
     let (mut state, mut counts) = (c::RmStatsHistogram::default(), vec![0u64; 2]);
     let bad = [1.0, 1.0, 2.0];
     // SAFETY: valid state and buffers, null detail.
-    let code = unsafe { c::rm_stats_running_histogram_init(&raw mut state, bad.as_ptr(), 3, counts.as_mut_ptr(), 2, null_mut()) };
+    let code = unsafe {
+        c::rm_stats_running_histogram_init(
+            &raw mut state,
+            bad.as_ptr(),
+            3,
+            counts.as_mut_ptr(),
+            2,
+            null_mut(),
+        )
+    };
     assert_eq!(c::rm_stats_error_kind(code), c::RM_STATS_INVALID_INPUT);
     let (mut st, mut p, mut n) = (c::RmStatsSketch::default(), vec![0u64; 4], vec![0u64; 4]);
     // SAFETY: valid state and buffers, null detail.
-    let code = unsafe { c::rm_stats_running_sketch_init(&raw mut st, 1.5, MIN_ABS, p.as_mut_ptr(), 4, n.as_mut_ptr(), 4, null_mut()) };
+    let code = unsafe {
+        c::rm_stats_running_sketch_init(
+            &raw mut st,
+            1.5,
+            MIN_ABS,
+            p.as_mut_ptr(),
+            4,
+            n.as_mut_ptr(),
+            4,
+            null_mut(),
+        )
+    };
     assert_eq!(c::rm_stats_error_kind(code), c::RM_STATS_INVALID_INPUT);
     // A state that was not started is refused, and a null pointer is refused.
     let blank = c::RmStatsSketch::default();
     // SAFETY: valid state and output, null detail.
-    let code = unsafe { c::rm_stats_running_sketch_quantile(&raw const blank, 0.5, &raw mut out, null_mut()) };
+    let code = unsafe {
+        c::rm_stats_running_sketch_quantile(&raw const blank, 0.5, &raw mut out, null_mut())
+    };
     assert_eq!(c::rm_stats_error_kind(code), c::RM_STATS_INVALID_INPUT);
     // SAFETY: a null state is checked by the export.
-    let code = unsafe { c::rm_stats_running_histogram_push_array(null_mut(), [1.0].as_ptr(), 1, null_mut()) };
+    let code = unsafe {
+        c::rm_stats_running_histogram_push_array(null_mut(), [1.0].as_ptr(), 1, null_mut())
+    };
     assert_eq!(c::rm_stats_error_kind(code), c::RM_STATS_NULL_POINTER);
     // SAFETY: a null input is checked by the export.
-    let code = unsafe { c::rm_stats_running_histogram_push_array(&raw mut h.state, null(), 0, null_mut()) };
+    let code = unsafe {
+        c::rm_stats_running_histogram_push_array(&raw mut h.state, null(), 0, null_mut())
+    };
     assert_eq!(c::rm_stats_error_kind(code), c::RM_STATS_NULL_POINTER);
 }
