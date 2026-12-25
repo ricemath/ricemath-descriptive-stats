@@ -1344,9 +1344,7 @@ impl<'a, T: Float> QuantileSketch<'a, T> {
             return Err(invalid("other", "must have the same error, range and length"));
         }
         let over = || invalid("data", "has too many values for this type");
-        let mut sum = self.count();
-        sum = sum.checked_add(other.count()).ok_or_else(over)?;
-        let _ = sum;
+        self.count().checked_add(other.count()).ok_or_else(over)?;
         for (a, b) in self.pos.iter_mut().zip(other.pos.iter()) {
             *a = a.checked_add(*b).ok_or_else(over)?;
         }
