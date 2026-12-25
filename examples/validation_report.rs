@@ -1052,6 +1052,60 @@ mod more {
         Ok(())
     }
 
+
+    /// Rows of `p_adjust_cases.tsv`: `P` lists, `R` rejection sets and `H` exact adjusted values.
+    fn p_adjust_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::{AdjustMethod as M, p_adjust, reject};
+        let method = |name: &str| -> Fallible<M> {
+            Ok(match name {
+                "bonferroni" => M::Bonferroni,
+                "sidak" => M::Sidak,
+                "holm" => M::Holm,
+                "holm_sidak" => M::HolmSidak,
+                "hochberg" => M::Hochberg,
+                "bh" => M::BenjaminiHochberg,
+                "by" => M::BenjaminiYekutieli,
+                _ => return Err("unknown method".into()),
+            })
+        };
+        let parse = |t: &str| -> Fallible<Vec<f64>> {
+            t.split_whitespace().map(|v| Ok(v.parse()?)).collect()
+        };
+        let eps = f64::EPSILON;
+        let mut lists: Vec<Vec<f64>> = Vec::new();
+        for f in tsv(&fixtures.join("p_adjust_cases.tsv"))? {
+            match f[0].as_str() {
+                "P" => lists.push(parse(&f[2])?),
+                "R" => {
+                    let p = &lists[f[1].parse::<usize>()?];
+                    let (m, alpha) = (method(&f[2])?, num(&f[3])?);
+                    let want: Vec<bool> = f[4].bytes().map(|b| b == b'1').collect();
+                    let (mut adj, mut work) = (vec![0.0; p.len()], vec![0_usize; p.len()]);
+                    p_adjust(p, m, &mut adj, &mut work)?;
+                    let set: Vec<bool> = adj.iter().map(|&a| a <= alpha).collect();
+                    assert_eq!(set, want, "p_adjust set {}", f[2]);
+                    let mut flags = vec![false; p.len()];
+                    let count = reject(p, alpha, m, &mut flags, &mut work)?;
+                    assert_eq!(flags, want, "reject set {}", f[2]);
+                    assert_eq!(count, want.iter().filter(|&&b| b).count());
+                    entry(table, "p_adjust", "f64");
+                    entry(table, "reject", "f64");
+                }
+                "H" => {
+                    let p = [0.01_f64, 0.04, 0.03, 0.005];
+                    let (mut out, mut work) = ([0.0; 4], [0_usize; 4]);
+                    p_adjust(&p, method(&f[1])?, &mut out, &mut work)?;
+                    let a = entry(table, "p_adjust", "f64");
+                    for (g, w) in out.iter().zip(parse(&f[2])?) {
+                        a.near(*g, w, 1.0, 1e-12, eps, &f[1]);
+                    }
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
     /// Entries for the functions added after the first release. They follow the old entries,
     /// so no old line of the report moves.
     pub(super) fn extra(fixtures: &Path) -> Fallible<Table> {
@@ -1069,6 +1123,7 @@ mod more {
         kendall_merge_rows::<f32>(&rd("kendall_merge_f32.tsv")?, "f32", &mut table)?;
         regression_rows::<f64>(&rd("regression.tsv")?, "f64", &mut table)?;
         regression_rows::<f32>(&rd("regression.tsv")?, "f32", &mut table)?;
+        p_adjust_rows(fixtures, &mut table)?;
         t_test_rows(&data, &mut table)?;
         weighted_rows::<f64>(&fs::read_to_string(data.join("weighted_quantile.tsv"))?, "f64", true, &mut table)?;
         weighted_rows::<f32>(&fs::read_to_string(data.join("weighted_quantile_f32.tsv"))?, "f32", true, &mut table)?;
