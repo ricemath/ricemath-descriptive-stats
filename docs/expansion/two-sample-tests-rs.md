@@ -60,3 +60,7 @@ let r = ks_two_sample(&[1.0_f64, 2.0], &[3.0, 4.0], Method::Exact, &mut [0.0; 9]
   first-order rule exists for a maximum over a step function, a p-value of a limit law or an
   exact count. The crate has no `docs/uncertainty-scope.md`.
 - Other languages (`capi/`, Go, Python and others): later tasks.
+
+## Languages that have these functions now
+
+Go (`go/ecdf_tests.go`) and WebAssembly with JavaScript (`wasm/src/more.rs`, `wasm/js/stats.js`) have all the functions of this note. the Excel add-in (`excel/src/functions.ts`, ids `STATS.*`) has them as well. Ada does not have them yet; the C library and Python are not part of this step.

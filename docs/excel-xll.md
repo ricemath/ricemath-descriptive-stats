@@ -74,6 +74,33 @@ the XLL, not by worksheet formulas. See the [C API](https://github.com/ricemath/
 | `STATS.WEIGHTED_VARIANCE_RELIABILITY` | `data`: Nonempty finite values in the data unit.; `weights`: Unitless finite nonnegative weights, same length as data, positive sum; real weights allowed. | `rm_stats_weighted_variance_reliability` |
 | `STATS.WILCOXON` | `data`: Nonempty finite paired differences in the data unit.; `zero`: Unitless code: 0 wilcox, 1 pratt, 2 zsplit.; `alternative`: Unitless code: 0 two-sided, 1 less, 2 greater.; `method`: Unitless code: 0 exact (no ranked zeros or tied magnitudes, r < 53), 1 asymptotic.; `continuity`: Unitless code: 0 false, 1 true; applies to the approximation.; `scratch`: Workspace, unitless; at least n cells, exact also floor(r * (r + 1) / 4) + 1; r excludes zeros only for wilcox. | `rm_stats_wilcoxon` |
 | `STATS.WINSORIZED_MEAN` | `data`: Nonempty finite values in the data unit.; `proportion`: Unitless finite cut proportion in [0, 0.5). | `rm_stats_winsorized_mean` |
+| `STATS.AUTOCORRELATION_BIASED` | `data`: finite values in the data unit; `max_lag`: whole lag, unitless. One row of max_lag + 1 unitless values. | `rm_stats_autocorrelation_biased` |
+| `STATS.AUTOCORRELATION_UNBIASED` | `data`: finite values in the data unit; `max_lag`: whole lag, unitless. One row of max_lag + 1 unitless values. | `rm_stats_autocorrelation_unbiased` |
+| `STATS.AUTOCOVARIANCE_BIASED` | `data`: finite values in the data unit; `max_lag`: whole lag, unitless. One row of max_lag + 1 values in squared data units. | `rm_stats_autocovariance_biased` |
+| `STATS.AUTOCOVARIANCE_UNBIASED` | `data`: finite values in the data unit; `max_lag`: whole lag, unitless. One row of max_lag + 1 values in squared data units. | `rm_stats_autocovariance_unbiased` |
+| `STATS.LJUNG_BOX` | `data`: finite values in the data unit; `max_lag`: whole lag, unitless. One unitless statistic. | `rm_stats_ljung_box` |
+| `STATS.BANDWIDTH_SCOTT` | `data`: finite values in the data unit. Bandwidth in data units. | `rm_stats_bandwidth_scott` |
+| `STATS.BANDWIDTH_SILVERMAN` | `data`: finite values in the data unit. Bandwidth in data units. | `rm_stats_bandwidth_silverman` |
+| `STATS.BIN_WIDTH_STURGES` | `data`: finite values in the data unit. Width in data units. | `rm_stats_bin_width_sturges` |
+| `STATS.BIN_WIDTH_SCOTT` | `data`: finite values in the data unit. Width in data units. | `rm_stats_bin_width_scott` |
+| `STATS.BIN_WIDTH_FREEDMAN_DIACONIS` | `data`: finite values in the data unit. Width in data units. | `rm_stats_bin_width_freedman_diaconis` |
+| `STATS.KDE_GAUSSIAN` | `data`: values in the data unit; `bandwidth`: positive, data unit; `at`: point in the data unit. Density in 1 per data unit. | `rm_stats_kde_gaussian` |
+| `STATS.KDE_GAUSSIAN_CDF` | `data`: values in the data unit; `bandwidth`: positive, data unit; `at`: point in the data unit. Unitless. | `rm_stats_kde_gaussian_cdf` |
+| `STATS.HISTOGRAM_COUNTS` | `data`: values; `edges`: increasing bin edges. One row of edges - 1 counts. | `rm_stats_histogram_counts` |
+| `STATS.HISTOGRAM_DENSITY` | `data`: values; `edges`: increasing bin edges. One row of densities in 1 per data unit. | `rm_stats_histogram_density` |
+| `STATS.HISTOGRAM_EQUAL_COUNTS` | `data`: values; `lo`, `hi`: range; `bins`: whole number of bins. One row of counts. | `rm_stats_histogram_equal_counts` |
+| `STATS.HISTOGRAM_EQUAL_DENSITY` | `data`: values; `lo`, `hi`: range; `bins`: whole number of bins. One row of densities in 1 per data unit. | `rm_stats_histogram_equal_density` |
+| `STATS.HISTOGRAM_WEIGHTED` | `data`: values; `weights`: nonnegative, same length; `edges`: bin edges. One row of weight sums. | `rm_stats_histogram_weighted` |
+| `STATS.HISTOGRAM_WEIGHTED_DENSITY` | `data`: values; `weights`: nonnegative, same length; `edges`: bin edges. One row of densities in 1 per data unit. | `rm_stats_histogram_weighted_density` |
+| `STATS.LINEAR_FIT` | `x`, `y`: equal length. One row: slope, intercept, slope_se, intercept_se, covariance, r_squared, residual_sd, t_slope, p_slope, df. | `rm_stats_linear_fit` |
+| `STATS.LINEAR_FIT_WEIGHTED` | `x`, `y`, `weights`: equal length. Same ten values as `STATS.LINEAR_FIT`. | `rm_stats_linear_fit_weighted` |
+| `STATS.LINEAR_FIT_ORIGIN` | `x`, `y`: equal length. One row: slope, slope_se, r_squared, residual_sd, t_slope, p_slope, df. | `rm_stats_linear_fit_origin` |
+| `STATS.LINEAR_BAND` | `x`, `y`: equal length; `at`: x value; `level`: confidence in (0, 1). One row: estimate, conf_lower, conf_upper, pred_lower, pred_upper in the unit of y. | `rm_stats_linear_band` |
+| `STATS.THEIL_SEN` | `x`, `y`: equal length; `level`: confidence in (0, 1). One row: slope, intercept, slope_lower, slope_upper. | `rm_stats_theil_sen` |
+| `STATS.POLY_FIT` | `x`, `y`: equal length; `degree`: whole number; `center`: x offset. One row: degree + 1 coefficients, degree + 1 standard errors, r_squared, residual_sd, df. | `rm_stats_poly_fit` |
+| `STATS.MULTI_FIT` | `design`: one row per y, one column per term; `y`: one value per design row. One row: coefficients, standard errors, r_squared, residual_sd, df. | `rm_stats_multi_fit` |
+
+The 25 functions from `STATS.AUTOCORRELATION_BIASED` to `STATS.MULTI_FIT` return one row of numbers. Histogram counts return one value per bin; the count of values inside the edges is not returned. Lags, bins and degree are whole unitless numbers. Invalid input gives `#NUM!`; a text cell gives `#VALUE!`. Example: `STATS.LJUNG_BOX(data, 6)` gives one unitless number.
 
 Locations, quantiles and robust scales return U; variances return U².
 Skewness, excess kurtosis, correlations, odds ratios and test outputs are
