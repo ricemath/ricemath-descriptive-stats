@@ -1106,6 +1106,89 @@ mod more {
         Ok(())
     }
 
+
+    /// Mean, interval and log-rank rows of `censored.tsv`, and the exact Kolmogorov rows.
+    fn censored_more_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::{self as stats, CensoredWeight, Censoring};
+        let eps = f64::EPSILON;
+        let rows = tsv(&fixtures.join("censored.tsv"))?;
+        let pairs = |s: &str| -> Fallible<(Vec<f64>, Vec<bool>)> {
+            let mut out = (Vec::new(), Vec::new());
+            for p in s.split(',') {
+                let (v, f) = p.split_once(':').ok_or("pair")?;
+                out.0.push(v.parse()?);
+                out.1.push(f == "1");
+            }
+            Ok(out)
+        };
+        let cens = |s: &str| if s.starts_with("left") { Censoring::Left } else { Censoring::Right };
+        let field = |kind: &str, r: &[String], name: &str| -> Fallible<f64> {
+            let q = rows
+                .iter()
+                .find(|q| q[0] == kind && q[1] == r[1] && q[2] == r[2] && q[5] == name)
+                .ok_or("field")?;
+            num(&q[6])
+        };
+        let mut seen: Vec<String> = Vec::new();
+        for r in rows.iter().filter(|r| r[0] == "km") {
+            if seen.contains(&r[1]) {
+                continue;
+            }
+            seen.push(r[1].clone());
+            let (v, d) = pairs(&r[3])?;
+            let mut o = vec![0; v.len()];
+            let m = stats::kaplan_meier_mean(&v, &d, cens(&r[2]), &mut o)?;
+            let a = entry(table, "kaplan_meier_mean", "f64");
+            for (got, name) in [(m.mean, "mean"), (m.variance, "mean_var")] {
+                let w = field("km", r, name)?;
+                a.near(got, w, 1.0 + w.abs(), 1e-13 * (1.0 + w.abs()), eps, &r[1]);
+            }
+            assert_eq!(m.restricted, field("km", r, "restricted")? > 0.5, "{}", r[1]);
+        }
+        for r in rows.iter().filter(|r| r[0] == "iv") {
+            let (c, level) = r[2].split_once('|').ok_or("options")?;
+            let i = stats::kaplan_meier_interval(num(&r[3])?, num(&r[4])?, cens(c), num(level)?)?;
+            let w = num(&r[6])?;
+            let got = if r[5] == "low" { i.low } else { i.high };
+            entry(table, "kaplan_meier_interval", "f64").near(
+                got, w, 1.0 + w.abs(), 1e-12 * (1.0 + w.abs()), eps, &r[1],
+            );
+        }
+        for r in rows.iter().filter(|r| r[0] == "lr" && r[5] == "score") {
+            let (x, xd) = pairs(&r[3])?;
+            let (y, yd) = pairs(&r[4])?;
+            let weight = if r[2].ends_with("gehan") { CensoredWeight::Gehan } else { CensoredWeight::Logrank };
+            let run = |alt| {
+                stats::logrank_test(&x, &xd, &y, &yd, cens(&r[2]), weight, alt, &mut vec![0; x.len() + y.len()])
+            };
+            let t = run(TwoSided)?;
+            let a = entry(table, "logrank_test", "f64");
+            for (got, name, bound) in [
+                (t.score, "score", 1e-13),
+                (t.variance, "variance", 1e-13),
+                (t.statistic, "statistic", 1e-13),
+                (t.p_value, "p_two", 1e-12),
+                (run(Less)?.p_value, "p_less", 1e-12),
+                (run(Greater)?.p_value, "p_greater", 1e-12),
+            ] {
+                let w = field("lr", r, name)?;
+                a.near(got, w, 1.0 + w.abs(), bound * (1.0 + w.abs()), eps, &r[1]);
+            }
+        }
+        for r in tsv(&fixtures.join("ecdf_tests.tsv"))? {
+            if r[0] != "ks_volume" {
+                continue;
+            }
+            let n: usize = r[1].parse()?;
+            let (a, b) = r[2].split_once('/').ok_or("fraction")?;
+            let d = num(a)? / num(b)?;
+            let mut scratch = vec![0.0_f64; stats::ecdf_tests::ks_one_sample_work_len(n)];
+            let p = stats::ecdf_tests::kolmogorov_exact_sf(n, d, &mut scratch)?;
+            entry(table, "kolmogorov_exact_sf", "f64").near(1.0 - p, num(&r[3])?, 1.0, 1e-12, eps, &r[2]);
+        }
+        Ok(())
+    }
+
     /// Entries for the functions added after the first release. They follow the old entries,
     /// so no old line of the report moves.
     pub(super) fn extra(fixtures: &Path) -> Fallible<Table> {
@@ -1124,6 +1207,7 @@ mod more {
         regression_rows::<f64>(&rd("regression.tsv")?, "f64", &mut table)?;
         regression_rows::<f32>(&rd("regression.tsv")?, "f32", &mut table)?;
         p_adjust_rows(fixtures, &mut table)?;
+        censored_more_rows(fixtures, &mut table)?;
         t_test_rows(&data, &mut table)?;
         weighted_rows::<f64>(&fs::read_to_string(data.join("weighted_quantile.tsv"))?, "f64", true, &mut table)?;
         weighted_rows::<f32>(&fs::read_to_string(data.join("weighted_quantile_f32.tsv"))?, "f32", true, &mut table)?;
