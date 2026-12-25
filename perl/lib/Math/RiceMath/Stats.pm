@@ -76,6 +76,7 @@ for my $public ( Math::RiceMath::Stats::Counts::names() ) {
     push @EXPORT_OK, $public;
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the count functions.
     *{$public} = \&{ 'Math::RiceMath::Stats::Counts::' . $public };
+}
 
 require Math::RiceMath::Stats::Samples;
 for my $public ( Math::RiceMath::Stats::Samples::names() ) {
