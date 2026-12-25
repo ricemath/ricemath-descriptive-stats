@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_descriptive_stats.h"
 OUT = ROOT / "matlab" / "generated" / "ricemath_streaming_table.h"
+OUT_R = ROOT / "r" / "src" / "streaming_table.h"
 DECL = re.compile(r"^int32_t rm_stats_((?:running_\w+?|exponential_moments_\w+?))\((.*?)\); /\* .*? \*/$")
 PREFIXES = ("running_moments_", "running_weighted_", "running_covariance_", "exponential_moments_")
 
@@ -92,8 +93,10 @@ def main() -> int:
     """Write the file, or compare it with --check."""
     text = build()
     if "--check" in sys.argv:
-        return 0 if OUT.exists() and OUT.read_text() == text else 1
+        same = all(f.exists() and f.read_text() == text for f in (OUT, OUT_R))
+        return 0 if same else 1
     OUT.write_text(text)
+    OUT_R.write_text(text)
     return 0
 
 
