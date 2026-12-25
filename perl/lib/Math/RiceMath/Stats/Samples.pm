@@ -40,24 +40,24 @@ my %FIELDS = (
 
 # Each row: name, kind of the handler.
 my @table = (
-    [ kolmogorov_sf             => 'scalar' ],
-    [ kuiper_sf                 => 'scalar' ],
-    [ kolmogorov_exact_sf       => 'exact' ],
-    [ anderson_darling_sf       => 'ad_sf' ],
-    [ anderson_darling_sf_at    => 'ad_sf_at' ],
-    [ ks_one_sample             => 'ks_one' ],
-    [ kuiper_one_sample         => 'cdf' ],
+    [ kolmogorov_sf               => 'scalar' ],
+    [ kuiper_sf                   => 'scalar' ],
+    [ kolmogorov_exact_sf         => 'exact' ],
+    [ anderson_darling_sf         => 'ad_sf' ],
+    [ anderson_darling_sf_at      => 'ad_sf_at' ],
+    [ ks_one_sample               => 'ks_one' ],
+    [ kuiper_one_sample           => 'cdf' ],
     [ anderson_darling_one_sample => 'cdf' ],
-    [ ks_two_sample             => 'ks_two' ],
-    [ kuiper_two_sample         => 'kuiper_two' ],
-    [ anderson_darling_k_sample => 'ad_k' ],
-    [ kaplan_meier              => 'km' ],
-    [ kaplan_meier_at           => 'km_at' ],
-    [ kaplan_meier_quantile     => 'km_at' ],
-    [ kaplan_meier_mean         => 'km_mean' ],
-    [ kaplan_meier_interval     => 'km_interval' ],
-    [ logrank_test              => 'logrank' ],
-    [ generalized_kendall       => 'kendall' ],
+    [ ks_two_sample               => 'ks_two' ],
+    [ kuiper_two_sample           => 'kuiper_two' ],
+    [ anderson_darling_k_sample   => 'ad_k' ],
+    [ kaplan_meier                => 'km' ],
+    [ kaplan_meier_at             => 'km_at' ],
+    [ kaplan_meier_quantile       => 'km_at' ],
+    [ kaplan_meier_mean           => 'km_mean' ],
+    [ kaplan_meier_interval       => 'km_interval' ],
+    [ logrank_test                => 'logrank' ],
+    [ generalized_kendall         => 'kendall' ],
 );
 
 sub names {
@@ -85,15 +85,18 @@ sub zeros {
 
 sub work_len {
     my ($n) = @_;
-    my $native = Math::RiceMath::Stats::FFI::library()->function( rm_stats_ks_one_sample_work_len => ['size_t'] => 'size_t' );
+    my $native = Math::RiceMath::Stats::FFI::library()
+        ->function( rm_stats_ks_one_sample_work_len => ['size_t'] => 'size_t' );
     return $native->call($n);
 }
 
 # Calls the C function; a nonzero status throws the package error.
 sub invoke {
     my ( $cname, $types, @args ) = @_;
-    my $native = Math::RiceMath::Stats::FFI::library()
-        ->function( $cname => [ @{$types}, 'record(Math::RiceMath::Stats::FFI::Detail)*' ] => 'sint32' );
+    my $native
+        = Math::RiceMath::Stats::FFI::library()
+        ->function(
+        $cname => [ @{$types}, 'record(Math::RiceMath::Stats::FFI::Detail)*' ] => 'sint32' );
     my $detail = Math::RiceMath::Stats::FFI::Detail->new;
     my $status = $native->call( @args, $detail );
     Math::RiceMath::Stats::Error->new( $status, $detail )->throw if $status;
@@ -128,7 +131,7 @@ sub censored_types { my ($t) = @_; return ( "$t\[]", 'size_t', 'uint8[]' ); }
 
 sub censored {
     my ( $values, $detected ) = @_;
-    my ( $copy, $n ) = slice($values);
+    my ( $copy,   $n )        = slice($values);
     return ( $copy, $n, flags($detected) );
 }
 
@@ -184,13 +187,17 @@ my %handler = (
         my ( $c, $t, $values, $detected, $censoring ) = @_;
         my $n = @{$values};
         my ( $order, $olen ) = order_args($n);
-        my @outs = map { [ (0) x ( $n || 1 ) ] } 1 .. 3;
-        my $class = 'Math::RiceMath::Stats::Samples::Km' . ( $t eq 'float' ? 'F32' : q{} );
+        my @outs   = map { [ (0) x ( $n || 1 ) ] } 1 .. 3;
+        my $class  = 'Math::RiceMath::Stats::Samples::Km' . ( $t eq 'float' ? 'F32' : q{} );
         my $record = $class->new;
         invoke(
             $c,
-            [ censored_types($t), 'sint32', 'size_t[]', 'size_t', ("$t\[]") x 3, 'size_t', "record($class)*" ],
-            censored( $values, $detected ), $censoring, $order, $olen, @outs, $n, $record
+            [   censored_types($t), 'sint32', 'size_t[]', 'size_t',
+                ("$t\[]") x 3,      'size_t', "record($class)*"
+            ],
+            censored( $values, $detected ),
+            $censoring,
+            $order, $olen, @outs, $n, $record
         );
         my $steps = $record->steps;
         my ( $v, $f, $w ) = map { [ @{$_}[ 0 .. $steps - 1 ] ] } @outs;
@@ -206,16 +213,23 @@ my %handler = (
         my ( $c, $t, $at, $values, $cdf, $below ) = @_;
         croak 'steps requires equal array references' if @{$values} != @{$cdf};
         my ( $v, $n ) = slice($values);
-        return with_scalar( $c, $t, [ $t, "$t\[]", "$t\[]", 'size_t', $t ],
-            $at, $v, ( slice($cdf) )[0], $n, $below );
+        return with_scalar(
+            $c,  $t, [ $t, "$t\[]", "$t\[]", 'size_t', $t ],
+            $at, $v, ( slice($cdf) )[0],
+            $n,  $below
+        );
     },
     km_mean => sub {
         my ( $c, $t, $values, $detected, $censoring ) = @_;
         my ( $order, $olen ) = order_args( scalar @{$values} );
-        my $class = 'Math::RiceMath::Stats::Samples::KmMean' . ( $t eq 'float' ? 'F32' : q{} );
+        my $class  = 'Math::RiceMath::Stats::Samples::KmMean' . ( $t eq 'float' ? 'F32' : q{} );
         my $record = $class->new;
-        invoke( $c, [ censored_types($t), 'sint32', 'size_t[]', 'size_t', "record($class)*" ],
-            censored( $values, $detected ), $censoring, $order, $olen, $record );
+        invoke(
+            $c,
+            [ censored_types($t), 'sint32', 'size_t[]', 'size_t', "record($class)*" ],
+            censored( $values, $detected ),
+            $censoring, $order, $olen, $record
+        );
         return {
             mean       => $record->mean,
             variance   => $record->variance,
@@ -231,9 +245,17 @@ my %handler = (
         my ( $c, $t, $x, $xd, $y, $yd, $censoring, $weight, $alternative ) = @_;
         my ( $order, $olen ) = order_args( @{$x} + @{$y} );
         return with_record(
-            $c, $t, 'logrank',
-            [ censored_types($t), censored_types($t), 'sint32', 'sint32', 'sint32', 'size_t[]', 'size_t' ],
-            censored( $x, $xd ), censored( $y, $yd ), $censoring, $weight, $alternative, $order, $olen
+            $c, $t,
+            'logrank',
+            [   censored_types($t), censored_types($t), 'sint32', 'sint32',
+                'sint32',           'size_t[]',         'size_t'
+            ],
+            censored( $x, $xd ),
+            censored( $y, $yd ),
+            $censoring,
+            $weight,
+            $alternative,
+            $order, $olen
         );
     },
     kendall => sub {
@@ -241,7 +263,9 @@ my %handler = (
         return with_record(
             $c, $t, 'kendall',
             [ censored_types($t), 'sint32', censored_types($t), 'sint32', 'sint32' ],
-            censored( $x, $xd ), $xc, censored( $y, $yd ), $yc, $alternative
+            censored( $x, $xd ),
+            $xc, censored( $y, $yd ),
+            $yc, $alternative
         );
     },
 );
