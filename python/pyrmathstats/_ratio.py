@@ -59,6 +59,7 @@ def _make(base: str, suffix: str, scalar: type) -> Callable[..., Any]:
     name, pointer, record = f"rm_stats_{base}{suffix}", ct.POINTER(scalar), _result(scalar)
 
     def public(*args: Any) -> Any:
+        """Call the C function; a limit that does not exist is None."""
         out = record()
         if base == "ratio_of_means_from_summary":
             m1, s1, n1, m2, s2, n2, variances, confidence = args
@@ -76,10 +77,6 @@ def _make(base: str, suffix: str, scalar: type) -> Callable[..., Any]:
         return _wrap(out)
 
     public.__name__ = base + suffix
-    public.__doc__ = (
-        f"Call {name}; inputs are copied, a failure raises the package error and a limit that "
-        "does not exist is None."
-    )
     return public
 
 
