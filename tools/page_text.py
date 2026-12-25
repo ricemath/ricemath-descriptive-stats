@@ -14,19 +14,13 @@ GROUP_NOTE = ("The groups are one flat array `values` of all groups end to end a
               "with the length of each group; `group_count` is the number of groups.")
 
 
-def new_names() -> list[str]:
-    """C base names of the new functions, double form only, in header order."""
-    names = re.findall(r"int32_t rm_stats_(\w+)\(", HEADER)
-    return [n for n in names if n.startswith(NEW) and not n.endswith("_f32")]
-
-
 def struct_fields(c_name: str) -> list[str]:
     """Field names of the result struct of one function, or an empty list for a scalar."""
     m = re.search(rf"int32_t rm_stats_{c_name}\([^;]*?RmStats(\w+Result)\s*\*out", HEADER)
     if m is None:
         return []
-    body = re.search(rf"typedef struct RmStats{m[1]} \{{ (.*?) \}}", HEADER)[1]
-    return re.findall(r"\w+ (\w+);", body)
+    body = re.search(rf"typedef struct RmStats{m[1]} \{{ (.*?) \}}", HEADER)
+    return re.findall(r"\w+ (\w+);", body[1]) if body else []
 
 
 def struct_name(c_name: str) -> str:
@@ -37,18 +31,20 @@ def struct_name(c_name: str) -> str:
 
 def section(rust: str) -> str:
     """The text of one function in docs/pages/functions.md."""
-    m = re.search(rf"^### {rust}\n(.*?)(?=^#{{1,3}} )", FUNCTIONS, re.M | re.S)
-    return m[1]
+    m = re.search(rf"^### {rust}\n(.*?)(?=^#{{1,3}} )", FUNCTIONS, re.MULTILINE | re.DOTALL)
+    return m[1] if m else ""
 
 
 def plain(rust: str) -> str:
     """The In plain words paragraph, exactly."""
-    return re.search(r"\*\*In plain words:\*\*[ \t]*(\S.*?)(?=\n\s*\n)", section(rust), re.S)[1].strip()
+    m = re.search(r"\*\*In plain words:\*\*[ \t]*(\S.*?)(?=\n\s*\n)", section(rust), re.DOTALL)
+    return m[1].strip() if m else ""
 
 
 def fails(rust: str) -> str:
     """The It fails when paragraph of the Rust page."""
-    return re.search(r"\*\*It fails when:\*\*[ \t]*(\S.*?)(?=\n\s*\n)", section(rust), re.S)[1].strip()
+    m = re.search(r"\*\*It fails when:\*\*[ \t]*(\S.*?)(?=\n\s*\n)", section(rust), re.DOTALL)
+    return m[1].strip() if m else ""
 
 
 def block(heading: str, signature: str, c_name: str, inputs: str, result: str, error: str) -> str:
@@ -62,7 +58,7 @@ def block(heading: str, signature: str, c_name: str, inputs: str, result: str, e
 def inputs_text(c_name: str) -> str:
     """Plain description of the inputs, from the C parameters."""
     m = re.search(rf"int32_t rm_stats_{c_name}\(([^;]*?)\);", HEADER)
-    params = [p for p in m[1].split(", ") if not re.search(r"(_len|detail|out)\b", p)]
+    params = [p for p in (m[1] if m else "").split(", ") if not re.search(r"(_len|detail|out)\b", p)]
     text = "; ".join(f"`{p.split()[-1].lstrip('*')}`" for p in params)
     note = f" {GROUP_NOTE}" if "sizes" in text else ""
     extra = ""
@@ -73,4 +69,3 @@ def inputs_text(c_name: str) -> str:
     if "scratch" in text or "work" in text:
         extra += " `scratch`, `order` and `work` are buffers that you own; see the Rust page for their sizes."
     return f"{text}. Units are those of your data; `confidence` is a fraction.{extra}{note}"
-    return f"{text}. Units are those of your data; `confidence` is a fraction.{note}"

@@ -2,6 +2,7 @@
 
 Standard library only. Reads capi/include/ricemath_descriptive_stats.h and java/README.md.
 """
+import importlib
 import re
 import sys
 from itertools import starmap
@@ -9,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-import page_text  # noqa: E402
+page_text = importlib.import_module("page_text")
 HEADER = (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text()
 SRC = ROOT / "csharp/src"
 TESTS = ROOT / "csharp/tests"
