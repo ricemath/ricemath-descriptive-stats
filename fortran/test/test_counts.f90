@@ -5,6 +5,7 @@ program test_counts
   use, intrinsic :: iso_c_binding
   use ricemath_stats_types
   use ricemath_stats_counts
+  use ricemath_stats, only: rm_error_kind
   implicit none
 
   integer :: failures = 0, replayed = 0
@@ -182,7 +183,7 @@ contains
     case ('bonferroni'); c = 0
     case ('sidak'); c = 1
     case ('holm'); c = 2
-    case ('holm-sidak'); c = 3
+    case ('holm-sidak', 'holm_sidak'); c = 3
     case ('hochberg'); c = 4
     case ('bh'); c = 5
     case ('by'); c = 6
@@ -260,15 +261,15 @@ contains
     integer(c_int64_t) :: t(4)
     t = [10_c_int64_t, 20_c_int64_t, 30_c_int64_t, 40_c_int64_t]
     call rm_chi_square_independence(t, 3, 2, .false., r, status, detail)
-    if (status /= RM_INVALID_INPUT) call fail('table of wrong size')
+    if (rm_error_kind(status) /= RM_INVALID_INPUT) call fail('table of wrong size')
     call rm_mcnemar(0_c_int64_t, 0_c_int64_t, .true., m, status, detail)
     if (status == 0) call fail('mcnemar with no discordant pairs')
     call rm_cramers_v(t, 0, 2, v, status)
     if (status == 0) call fail('table with no rows')
     call rm_p_adjust([0.5d0, 2.0d0], 2, out, work, status, detail)
-    if (status /= RM_INVALID_INPUT) call fail('p-value above one')
+    if (rm_error_kind(status) /= RM_INVALID_INPUT) call fail('p-value above one')
     call rm_p_adjust([0.5d0, 0.1d0], 9, out, work, status, detail)
-    if (status /= RM_INVALID_INPUT) call fail('unknown method code')
+    if (rm_error_kind(status) /= RM_INVALID_INPUT) call fail('unknown method code')
     replayed = replayed + 1
   end subroutine rejected_inputs
 
