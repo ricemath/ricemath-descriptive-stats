@@ -126,4 +126,62 @@ module ricemath_stats_types
     real(c_float) :: slope_lower = 0
     real(c_float) :: slope_upper = 0
   end type rm_theil_sen_fit_f32
+  type, bind(c) :: rm_ad_k_result
+    real(c_double) :: statistic = 0
+    real(c_double) :: mean = 0
+    real(c_double) :: variance = 0
+    real(c_double) :: p_value = 0
+  end type rm_ad_k_result
+  type, bind(c) :: rm_kaplan_meier_fit
+    integer(c_size_t) :: steps = 0
+    real(c_double) :: below_first = 0
+    real(c_double) :: below_first_variance = 0
+  end type rm_kaplan_meier_fit
+  type, bind(c) :: rm_kaplan_meier_mean_fit
+    real(c_double) :: mean = 0
+    real(c_double) :: variance = 0
+    integer(c_int32_t) :: restricted = 0
+  end type rm_kaplan_meier_mean_fit
+  type, bind(c) :: rm_logrank_result
+    real(c_double) :: score = 0
+    real(c_double) :: variance = 0
+    real(c_double) :: statistic = 0
+    real(c_double) :: p_value = 0
+  end type rm_logrank_result
+  type, bind(c) :: rm_censored_kendall_result
+    real(c_double) :: tau = 0
+    real(c_double) :: score = 0
+    real(c_double) :: variance = 0
+    real(c_double) :: statistic = 0
+    real(c_double) :: p_value = 0
+  end type rm_censored_kendall_result
+  type, bind(c) :: rm_ad_k_result_f32
+    real(c_float) :: statistic = 0
+    real(c_float) :: mean = 0
+    real(c_float) :: variance = 0
+    real(c_float) :: p_value = 0
+  end type rm_ad_k_result_f32
+  type, bind(c) :: rm_kaplan_meier_fit_f32
+    integer(c_size_t) :: steps = 0
+    real(c_float) :: below_first = 0
+    real(c_float) :: below_first_variance = 0
+  end type rm_kaplan_meier_fit_f32
+  type, bind(c) :: rm_kaplan_meier_mean_fit_f32
+    real(c_float) :: mean = 0
+    real(c_float) :: variance = 0
+    integer(c_int32_t) :: restricted = 0
+  end type rm_kaplan_meier_mean_fit_f32
+  type, bind(c) :: rm_logrank_result_f32
+    real(c_float) :: score = 0
+    real(c_float) :: variance = 0
+    real(c_float) :: statistic = 0
+    real(c_float) :: p_value = 0
+  end type rm_logrank_result_f32
+  type, bind(c) :: rm_censored_kendall_result_f32
+    real(c_float) :: tau = 0
+    real(c_float) :: score = 0
+    real(c_float) :: variance = 0
+    real(c_float) :: statistic = 0
+    real(c_float) :: p_value = 0
+  end type rm_censored_kendall_result_f32
 end module ricemath_stats_types

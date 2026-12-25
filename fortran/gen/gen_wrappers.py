@@ -24,6 +24,16 @@ RESULT_TYPES = {
     "RmStatsFitSummaryF32*": "rm_fit_summary_f32",
     "RmStatsTheilSen*": "rm_theil_sen_fit",
     "RmStatsTheilSenF32*": "rm_theil_sen_fit_f32",
+    "RmStatsAdK*": "rm_ad_k_result",
+    "RmStatsAdKF32*": "rm_ad_k_result_f32",
+    "RmStatsKaplanMeier*": "rm_kaplan_meier_fit",
+    "RmStatsKaplanMeierF32*": "rm_kaplan_meier_fit_f32",
+    "RmStatsKaplanMeierMean*": "rm_kaplan_meier_mean_fit",
+    "RmStatsKaplanMeierMeanF32*": "rm_kaplan_meier_mean_fit_f32",
+    "RmStatsLogrank*": "rm_logrank_result",
+    "RmStatsLogrankF32*": "rm_logrank_result_f32",
+    "RmStatsCensoredKendall*": "rm_censored_kendall_result",
+    "RmStatsCensoredKendallF32*": "rm_censored_kendall_result_f32",
 }
 RAW = {
     "const double*": "real(c_double), intent(in) :: {n}(*)",
@@ -31,6 +41,8 @@ RAW = {
     "const float*": "real(c_float), intent(in) :: {n}(*)",
     "float*": "real(c_float), intent(inout) :: {n}(*)",
     "const uint64_t*": "integer(c_int64_t), intent(in) :: {n}(*)",
+    "const size_t*": "integer(c_size_t), intent(in) :: {n}(*)",
+    "const uint8_t*": "integer(c_int8_t), intent(in) :: {n}(*)",
     "size_t*": "integer(c_size_t), intent(inout) :: {n}(*)",
     "size_t": "integer(c_size_t), value :: {n}",
     "int32_t": "integer(c_int32_t), value :: {n}",
@@ -71,7 +83,7 @@ def one_param(
         return i + 1, [], [], ["int(size(ranks), c_size_t)"]
     if nxt == n + "_len":
         intent = "in" if t.startswith("const") else "inout"
-        base = "integer(c_size_t)" if t == "size_t*" else f"real({wp})"
+        base = "integer(c_size_t)" if t.endswith("size_t*") else f"real({wp})"
         return i + 2, [n], [f"{base}, intent({intent}) :: {n}(:)"], [n, f"int(size({n}), c_size_t)"]
     if n == "out" and has_out_len:
         return i + 1, ["ranks"], [f"real({wp}), intent(inout) :: ranks(:)"], ["ranks"]
@@ -81,11 +93,29 @@ def one_param(
         else:
             decl = raw_decl(t, "res")
         return i + 1, ["res"], [decl], ["res"]
+    if t == "const uint8_t*":
+        return i + 1, [n], [f"integer(c_int8_t), intent(in) :: {n}(:)"], [n]
     if t == "const uint64_t*":
         return i + 1, [n], [f"integer(c_int64_t), intent(in) :: {n}(4)"], [n]
     scalar = n == "inside" and "inside_len" not in [m for _, m in params]
     decl = raw_decl(t, n, scalar).replace(", value", ", intent(in)")
     return i + 1, [n], [decl], [n]
+
+
+def flag_checks(params: list[tuple[str, str]]) -> list[str]:
+    """Return the lines that reject a flag array whose length differs from its sample."""
+    lines = []
+    for t, n in params:
+        if t == "const uint8_t*":
+            sample = n.replace("detected", "").rstrip("_") or "values"
+            lines += [
+                f"    if (size({n}) /= size({sample})) then",
+                "      status = RM_INVALID_INPUT",
+                "      if (present(detail)) detail = local",
+                "      return",
+                "    end if",
+            ]
+    return lines
 
 
 def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
@@ -102,11 +132,13 @@ def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
         call += c
     lines = [f"  subroutine {name}({', '.join([*args, 'status', 'detail'])})"]
     lines += [f"    {d}" for d in decls]
+    lines += [f"    {d}" for d in ()]
     lines += [
         "    integer(c_int32_t), intent(out) :: status",
         "    type(rm_error_detail), intent(out), optional :: detail",
         "    type(rm_error_detail) :: local",
         "    local = rm_error_detail()",
+        *flag_checks(params),
         f"    status = c_{cname}({', '.join(call)})",
         "    if (present(detail)) detail = local",
         f"  end subroutine {name}",
