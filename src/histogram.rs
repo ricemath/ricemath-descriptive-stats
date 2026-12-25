@@ -1,6 +1,6 @@
 //! Histograms, bin-width rules and Gaussian kernel density estimates.
 //!
-//! Row `STATS-HISTOGRAM-DENSITY-AUTOCORRELATION-RS`. Spec: `spec/histogram.yaml`; tests:
+//! The specification is in `spec/histogram.yaml` and the tests are in
 //! `tests/histogram.rs`.
 //!
 //! Bin rule (every function here): bin `i` of the edges `e_0 < e_1 < ... < e_m` is the

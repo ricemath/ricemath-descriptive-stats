@@ -16,11 +16,11 @@ citations:
   - source: "NIST/SEMATECH e-Handbook of Statistical Methods, section 7.4.3.3 The ANOVA table and tests of hypotheses about means, https://www.itl.nist.gov/div898/handbook/prc/section4/prc433.htm"
     locator: "section 7.4.3.3"
     read: via
-    via: "work packet of the row STATS-ANOVA-AND-KRUSKAL-WALLIS-RS (read on 2026-12-24)"
+    via: "the text that asked for this function; the source was not read"
   - source: "NIST/SEMATECH e-Handbook of Statistical Methods, section 7.4.1, https://www.itl.nist.gov/div898/handbook/prc/section4/prc41.htm"
     locator: "section 7.4.1"
     read: via
-    via: "work packet of the row STATS-ANOVA-AND-KRUSKAL-WALLIS-RS (read on 2026-12-24)"
+    via: "the text that asked for this function; the source was not read"
   - source: "The tie form of H with the mean-centred rank sums (derived for the task text; confirmed in exact fractions by tools/oracle/gen_anova.py)"
     locator: "missing"
     read: none

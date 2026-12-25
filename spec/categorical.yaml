@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: categorical
+module: categorical
+status: implemented
+row: STATS-VALIDATION-REPORT-HAS-EVERY-FUNCTION-1
+functions: [chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar]
+no_rows: [expected_counts, chi_square_gof_uniform]
+signatures: |
+  pub fn chi_square_independence<T: Float>(table: &[u64], rows: usize, cols: usize, yates: bool) -> Result<CategoricalTest<T>, Error>
+  pub fn expected_counts<T: Float>(table: &[u64], rows: usize, cols: usize, out: &mut [T]) -> Result<(), Error>
+  pub fn chi_square_gof<T: Float>(observed: &[u64], expected: &[T], estimated_parameters: usize) -> Result<CategoricalTest<T>, Error>
+  pub fn chi_square_gof_uniform<T: Float>(observed: &[u64]) -> Result<CategoricalTest<T>, Error>
+  pub fn g_test_gof<T: Float>(observed: &[u64], expected: &[T], estimated_parameters: usize) -> Result<CategoricalTest<T>, Error>
+  pub fn g_test_independence<T: Float>(table: &[u64], rows: usize, cols: usize) -> Result<CategoricalTest<T>, Error>
+  pub fn cramers_v<T: Float>(table: &[u64], rows: usize, cols: usize) -> Result<T, Error>
+  pub fn phi_coefficient<T: Float>(a: u64, b: u64, c: u64, d: u64) -> Result<T, Error>
+  pub fn mcnemar<T: Float>(b: u64, c: u64, exact: bool) -> Result<TestResult<T>, Error>
+summary: "chi-square and G tests of counts, expected counts, Cramer's V, phi and McNemar"
+fixture: categorical.tsv chi_square_independence
+formula: "chi-square = sum (O - E)^2 / E and G = 2 sum O ln(O / E) with E = row total * column total / N (Yates correction optional for a 2 by 2 table); degrees of freedom (r - 1)(c - 1), or k - 1 - estimated parameters; p = upper chi-square tail; V = sqrt(chi-square / (N min(r - 1, c - 1))); McNemar uses the discordant pairs b and c"
+range_note: "counts are whole numbers; invalid input gives InvalidInput with the argument name (see invalid_inputs_are_errors in the test file)"
+citations:
+  - source: "Definitions of the statistics (standard; no source text was read for this spec)"
+    locator: "missing"
+    read: none
+  - source: "Exact tails through the regularized incomplete gamma and beta functions (standard; not read for this spec; checked against mpmath by the generator)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "gen_categorical.py exact fractions with mpmath tails; rows kinds indep, gindep, gof, ggof, cramer, phi, mcnemar; tolerance 1e-12 relative (statistics) and 1e-10 (p)"
+    test: tests/categorical.rs
+  - route: X
+    what: "none: no scipy value is stored for these rows in this spec"
+    test: tests/categorical.rs
+  - route: P
+    what: "hand case 50/63, transpose agreement, G and chi-square agree for large expected counts, the uniform form is gof with equal expected counts, f32 stays close, invalid inputs"
+    test: tests/categorical.rs
+types: [f32, f64]

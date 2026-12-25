@@ -2874,7 +2874,7 @@ There is no single-precision formula. Counts must be nonnegative whole numbers w
 The core results were compared with exact rational calculations, 60-digit mpmath
 calculations and a second independent method. NumPy and SciPy double-precision
 results were also compared where their definitions agree.
-The [accuracy report](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/validation-report.json) covers the original 25 functions.
+The [accuracy report](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/validation-report.json) covers each function that has reference rows; `tests/validation_report_coverage.rs` lists the functions that it leaves out, each with a reason.
 Its largest error is 1.12 times epsilon times the problem scale, for double-precision kurtosis.
 Epsilon is the spacing of stored numbers near one; scale uses the size and sensitivity of the inputs.
 The largest single-precision error in that report is 0.844 on this scale.
