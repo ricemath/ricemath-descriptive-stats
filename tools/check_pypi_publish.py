@@ -131,7 +131,7 @@ def check_extra_jobs(text: str) -> None:
         if block is None:
             fail(f"job {name} is missing")
         body = "\n".join(block)
-        names = re.findall(r"^\s+name: (\S+)$", body, re.MULTILINE)
+        names = re.findall(r"^\s+name: (.+)$", body, re.MULTILINE)
         uploads = [n for n in names if n.startswith(("extra-", "wheels-"))]
         if not uploads or any(not n.startswith("extra-") for n in uploads):
             fail(f"the artifacts of job {name} must be named extra-*")
