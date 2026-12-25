@@ -16,7 +16,9 @@ fn header_names(header: &str, prefixes: &[&str]) -> Vec<String> {
         let Some((name, rest)) = part.split_once('(') else {
             continue;
         };
-        let plain = name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
+        let plain = name
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
         if plain
             && rest.len() > 1
             && !name.ends_with("_f32")
@@ -39,7 +41,11 @@ fn missing(
     names
         .iter()
         .filter(|n| !text.contains(&spell(n)))
-        .filter(|n| !exceptions.iter().any(|(e, reason)| e == n && !reason.is_empty()))
+        .filter(|n| {
+            !exceptions
+                .iter()
+                .any(|(e, reason)| e == n && !reason.is_empty())
+        })
         .cloned()
         .collect()
 }
@@ -62,8 +68,14 @@ fn header_text() -> String {
 }
 
 const ADA_PREFIXES: [&str; 4] = ["anderson_darling", "kolmogorov", "ks_", "kuiper"];
-const COBOL_PREFIXES: [&str; 6] =
-    ["linear_", "poly_fit", "multi_fit", "theil_sen", "fit_work_len", "theil_sen_work_len"];
+const COBOL_PREFIXES: [&str; 6] = [
+    "linear_",
+    "poly_fit",
+    "multi_fit",
+    "theil_sen",
+    "fit_work_len",
+    "theil_sen_work_len",
+];
 
 /// Ada names are not case sensitive: the spec holds `Ks_One_Sample` for `ks_one_sample`.
 fn ada_spelling(name: &str) -> String {
@@ -76,17 +88,28 @@ fn cobol_spelling(name: &str) -> String {
 
 /// Ada functions that the folder cannot offer yet, each with its reason.
 const ADA_EXCEPTIONS: [(&str, &str); 4] = [
-    ("anderson_darling_sf", "the limit law is a contour integral of complex numbers; the Ada port of the complex part is a separate continuation row"),
-    ("anderson_darling_sf_at", "same contour integral as anderson_darling_sf"),
+    (
+        "anderson_darling_sf",
+        "the limit law is a contour integral of complex numbers; the Ada port of the complex part is a separate continuation row",
+    ),
+    (
+        "anderson_darling_sf_at",
+        "same contour integral as anderson_darling_sf",
+    ),
     ("anderson_darling_one_sample", "uses anderson_darling_sf"),
-    ("anderson_darling_k_sample", "uses the limit law of anderson_darling_sf"),
+    (
+        "anderson_darling_k_sample",
+        "uses the limit law of anderson_darling_sf",
+    ),
 ];
 
 #[test]
 fn ada_folder_has_the_ecdf_functions() {
     let names = header_names(&header_text(), &ADA_PREFIXES);
     assert!(names.len() >= 12, "header names: {names:?}");
-    let specs = read_folder("ada/src", "ads").to_ascii_lowercase().replace('\n', " ");
+    let specs = read_folder("ada/src", "ads")
+        .to_ascii_lowercase()
+        .replace('\n', " ");
     let gaps = missing(&names, &specs, ada_spelling, &ADA_EXCEPTIONS);
     assert!(gaps.is_empty(), "Ada folder lacks: {gaps:?}");
 }
@@ -105,8 +128,13 @@ fn a_folder_copy_without_a_function_fails_and_names_it() {
     let names = header_names(&header_text(), &COBOL_PREFIXES);
     let tests = read_folder("cobol/tests", "cob");
     let without = tests.replace("\"rm_stats_theil_sen\"", "\"rm_stats_other\"");
-    assert_eq!(missing(&names, &without, cobol_spelling, &[]), ["theil_sen".to_owned()]);
-    let specs = read_folder("ada/src", "ads").to_ascii_lowercase().replace('\n', " ");
+    assert_eq!(
+        missing(&names, &without, cobol_spelling, &[]),
+        ["theil_sen".to_owned()]
+    );
+    let specs = read_folder("ada/src", "ads")
+        .to_ascii_lowercase()
+        .replace('\n', " ");
     let ada_names = header_names(&header_text(), &ADA_PREFIXES);
     let cut = specs.replace(" kuiper_two_sample", " renamed");
     assert_eq!(
