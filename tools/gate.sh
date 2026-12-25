@@ -41,6 +41,10 @@ step() { printf '\n== %s\n' "$*"; }
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
+step "user text: no plan row, task name or Row/task STATS- word in the pages, citations and doc comments"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "exact numbers: no rounded decimal text in the files of tools/exact_scope.txt"
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
