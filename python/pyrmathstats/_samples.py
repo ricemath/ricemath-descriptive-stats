@@ -247,16 +247,9 @@ class _Sample:
         ]
         return self._result("lower upper", slots, Interval)
 
-    def logrank_test(
-        self,
-        x: Sequence[float],
-        x_detected: Sequence[int],
-        y: Sequence[float],
-        y_detected: Sequence[int],
-        censoring: int,
-        weight: int,
-        alternative: int,
-    ) -> object:
+    def logrank_test(self, *args: object) -> object:
+        """Take (x, x_detected, y, y_detected, censoring, weight, alternative)."""
+        x, x_detected, y, y_detected, censoring, weight, alternative = args
         slots = [
             *self._censored(x, x_detected),
             *self._censored(y, y_detected),
@@ -267,16 +260,9 @@ class _Sample:
         ]
         return self._result("score variance statistic p_value", slots, LogrankResult)
 
-    def generalized_kendall(
-        self,
-        x: Sequence[float],
-        x_detected: Sequence[int],
-        x_censoring: int,
-        y: Sequence[float],
-        y_detected: Sequence[int],
-        y_censoring: int,
-        alternative: int,
-    ) -> object:
+    def generalized_kendall(self, *args: object) -> object:
+        """Take (x, x_detected, x_censoring, y, y_detected, y_censoring, alternative)."""
+        x, x_detected, x_censoring, y, y_detected, y_censoring, alternative = args
         slots = [
             *self._censored(x, x_detected),
             (_I, x_censoring),
