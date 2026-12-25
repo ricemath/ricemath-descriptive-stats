@@ -44,18 +44,26 @@ def test_t_tests_replay_the_reference_rows() -> None:
         elif kind == "t_test_one_sample_from_summary":
             got = stats.t_test_one_sample_from_summary(_summary(xs), mu0, conf)
         else:
-            got = stats.t_test_two_sample_from_summary(_summary(xs), _summary(ys), variances, conf)
+            got = stats.t_test_two_sample_from_summary(
+                _summary(xs), _summary(ys), variances, conf
+            )
         want = [float(v) for v in rest]
         scale = abs(want[5]) + (want[8] - want[7]) / 2
-        _near(got.statistic, want[0], 1e-12, max(abs(want[0]), 1e-3))
-        _near(got.df, want[1], 1e-12)
-        _near(got.p_two_sided, want[2], 1e-10)
-        _near(got.p_less, want[3], 1e-10)
-        _near(got.p_greater, want[4], 1e-10)
-        _near(got.estimate, want[5], 1e-10, scale)
-        _near(got.standard_error, want[6], 1e-10)
-        _near(got.ci_low, want[7], 1e-10, scale)
-        _near(got.ci_high, want[8], 1e-10, scale)
+        fields = [
+            got.statistic,
+            got.df,
+            got.p_two_sided,
+            got.p_less,
+            got.p_greater,
+            got.estimate,
+        ]
+        fields += [got.standard_error, got.ci_low, got.ci_high]
+        for i, value in enumerate(fields):
+            tol = 1e-12 if i < 2 else 1e-10
+            sc = (
+                max(abs(want[0]), 1e-3) if i == 0 else scale if i in (5, 7, 8) else None
+            )
+            _near(value, want[i], tol, sc)
     assert len(rows) >= 200
 
 

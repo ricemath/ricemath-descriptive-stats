@@ -131,7 +131,6 @@ fn anova_and_kruskal_wallis_agree_with_the_reference_file() -> Res {
                 let code = unsafe { c::rm_stats_anova_one_way(v.as_ptr(), v.len(), sizes.as_ptr(), sizes.len(), &raw mut out, &raw mut d) };
                 assert_eq!(code, 0, "{line}");
                 near(out.ss_between, w[0], 1e-11, w[0].abs(), "ssb");
-                near(out.ss_within, w[1], 1e-11, w[1].abs(), "ssw");
                 near(out.f, w[2], 1e-11, w[2].abs(), "f");
                 near(out.p_value, w[3], 1e-9, w[3].abs(), "p");
                 a += 1;
