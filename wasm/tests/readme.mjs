@@ -111,7 +111,7 @@ test("every function example runs and prints the output that the page shows", as
   const m = await load(readFileSync(wasm));
   const section = readme.split("\n## Functions\n")[1].split("\n## Errors\n")[0];
   const blocks = [...section.matchAll(/^### `(\w+)`\n[\s\S]*?^ {2}```js\n([\s\S]*?)^ {2}```$/gm)];
-  assert.equal(blocks.length, 79, "each of the 79 functions needs one js example");
+  assert.equal(blocks.length, 82, "each of the 82 functions needs one js example");
   const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
   for (const [, name, indented] of blocks) {
     const code = indented.replace(/^ {2}/gm, "");

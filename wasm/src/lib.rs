@@ -295,7 +295,7 @@ mod exports {
     export!(rm_stats_wasm_result_ptr() -> u32, "Result buffer address.", STATE.with(|s| address(s.borrow().result.as_ptr())));
     export!(rm_stats_wasm_result_len() -> u32, "Result count.", STATE.with(|s| u32::try_from(s.borrow().result.len()).unwrap_or(0)));
     export!(rm_stats_wasm_error_ptr() -> u32, "Error record address.", STATE.with(|s| address(core::ptr::from_ref(&s.borrow().detail))));
-    export!(rm_stats_wasm_function_count() -> u32, "Number of functions.", 79);
+    export!(rm_stats_wasm_function_count() -> u32, "Number of functions.", 82);
     export!(rm_stats_wasm_function_name(function: u32) -> u32, "Static name address, zero for unknown.", usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n).or_else(|| n.checked_sub(super::more::FIRST as usize).and_then(|m| super::more::NAMES.get(m)))).map_or(0, |s| address(s.as_ptr())));
     export!(rm_stats_wasm_status_name(status: i32) -> u32, "Static status name address.", if status == RM_STATS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_stats_error_kind_name(status)) });
     export!(rm_stats_wasm_version() -> u32, "Static version address.", address(capi::rm_stats_version()));
@@ -380,5 +380,5 @@ mod tests {
         let all = FUNCTION_NAMES.map(|n| n.to_str().unwrap());
         let order = |part: &[&str]| names.iter().copied().filter(|n| part.contains(n)).collect::<Vec<_>>();
         assert_eq!(order(&all[..48]), all[..48]); assert_eq!(order(&all[48..]), all[48..]);
-        assert_eq!(rm_stats_wasm_function_count(), 79); assert_ne!(rm_stats_wasm_function_name(61), 0); assert_ne!(rm_stats_wasm_function_name(78), 0); assert_eq!(rm_stats_wasm_function_name(79), 0);
+        assert_eq!(rm_stats_wasm_function_count(), 82); assert_ne!(rm_stats_wasm_function_name(61), 0); assert_ne!(rm_stats_wasm_function_name(81), 0); assert_eq!(rm_stats_wasm_function_name(82), 0);
         assert_eq!(size_of::<capi::RmStatsErrorDetail>(), 208); assert_eq!(core::mem::offset_of!(capi::RmStatsErrorDetail, field), 48); } }

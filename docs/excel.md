@@ -76,7 +76,7 @@ This complete formula shows an error because a probability cannot exceed one:
 
 ## Functions
 
-All 79 functions use the namespace `STATS` and double precision only.
+All 82 functions use the namespace `STATS` and double precision only.
 `U` means the unit of the sample data; variance has units U². Probabilities,
 correlations, ranks, proportions, weights and option codes are dimensionless.
 Each range is flattened row by row; paired ranges must have equal cell counts.
@@ -158,6 +158,9 @@ weibull, linear, median_unbiased and normal_unbiased.
 | `STATS.QUANTILE` [details](#quantile) | `data`: Nonempty finite values in the data unit.; `p`: Unitless finite probability in [0, 1].; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `quantile` |
 | `STATS.QUANTILE_SORTED` [details](#quantile_sorted) | `sorted`: Nonempty finite values in ascending order, in the data unit.; `p`: Unitless finite probability in [0, 1].; `kind`: Unitless code 0 to 8: inverted_cdf, averaged_inverted_cdf, closest_observation, interpolated_inverted_cdf, hazen, weibull, linear, median_unbiased, normal_unbiased (types 1 to 9). | `quantile_sorted` |
 | `STATS.RANK` [details](#rank) | `data`: Nonempty finite values in the data unit.; `method`: Unitless code: 0 average, 1 min, 2 max, 3 dense, 4 ordinal.; `order`: Workspace, unitless; at least data.length cells.; `out`: Output workspace, unitless; at least data.length cells. | `rank` |
+| `STATS.RATIO_OF_MEANS` [details](#ratio_of_means) | `x`: First sample in the data unit U. At least two finite values.; `y`: Second sample in the data unit V. At least two finite values.; `variances`: Variances, unitless: 0 pooled, 1 welch.; `confidence`: Confidence level, unitless, between 0 and 1. | `ratio_of_means` |
+| `STATS.RATIO_OF_MEANS_FROM_SUMMARY` [details](#ratio_of_means_from_summary) | `mean1`: Mean of the first sample, in the data unit U.; `sd1`: Standard deviation of the first sample, in U, 0 or more.; `n1`: Count of the first sample, at least 2.; `mean2`: Mean of the second sample, in the data unit V. Not zero.; `sd2`: Standard deviation of the second sample, in V, 0 or more.; `n2`: Count of the second sample, at least 2.; `variances`: Variances, unitless: 0 pooled, 1 welch.; `confidence`: Confidence level, unitless, between 0 and 1. | `ratio_of_means_from_summary` |
+| `STATS.RATIO_OF_MEANS_PAIRED` [details](#ratio_of_means_paired) | `x`: First sample in the data unit U. At least two finite values.; `y`: Second sample in the data unit V. Same length as x.; `confidence`: Confidence level, unitless, between 0 and 1. | `ratio_of_means_paired` |
 | `STATS.SKEWNESS` [details](#skewness) | `data`: Finite values in the data unit; at least one value, corrected three.; `bias`: Unitless code: 0 biased, 1 corrected. | `skewness` |
 | `STATS.SN` [details](#sn) | `data`: At least two finite values in the data unit.; `scratch`: Workspace, unitless; at least 2 * data.length cells. | `sn` |
 | `STATS.SORT_VALUES` [details](#sort_values) | `data`: Finite values in the data unit; empty is allowed. | `sort_values` |
@@ -1799,6 +1802,102 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 **Method:** Sort input positions and assign ranks to each group of equal values.
 
+### ratio_of_means
+
+**In plain words:** Find the limits of the ratio of two sample means from raw samples. Use this when you want a confidence set for mean(x) / mean(y).
+
+**Call:** `=STATS.RATIO_OF_MEANS(x, y, variances, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | x | x | First sample in the data unit U. At least two finite values. Fewer than 2^53 values; XLL: not available. |
+| `y` | numeric cell or rectangular range | V | y | y | Second sample in the data unit V. At least two finite values. Fewer than 2^53 values; XLL: not available. |
+| `variances` | numeric cell or scalar | none | variances | variances | Variances, unitless: 0 pooled, 1 welch. Fewer than 2^53 values; XLL: not available. |
+| `confidence` | numeric cell or scalar | none | confidence | confidence | Confidence level, unitless, between 0 and 1. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** One row of eight cells: `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` and `status`. The last cell is the name of the status: `bounded`, `outside`, `at_most`, `at_least` or `unlimited`. A limit that does not exist is the `#N/A` error in its cell; it is never a number. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: The mean of y is zero, a value is not finite, a count is too small or the confidence is outside (0, 1). Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.RATIO_OF_MEANS({12,13.5,11.8,12.9,13.1},{6.1,5.8,6.4,6,5.7},0,0.95)
+```
+
+```text
+[[2.11000000000, 8.00000000000, 2.30600413520, 1.90601996951, 2.35222300647, #N/A, #N/A, bounded]]
+```
+
+**Method:** Fieller set: the ratios that a t test does not refuse, from the roots of a quadratic in the ratio. Time N, no work memory.
+
+### ratio_of_means_from_summary
+
+**In plain words:** Find the limits of the ratio of two means from the means, standard deviations and counts. Use this when you do not have the samples.
+
+**Call:** `=STATS.RATIO_OF_MEANS_FROM_SUMMARY(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean1` | numeric cell or scalar | U | mean1 | mean1 | Mean of the first sample, in the data unit U. Fewer than 2^53 values; XLL: not available. |
+| `sd1` | numeric cell or scalar | U | sd1 | sd1 | Standard deviation of the first sample, in U, 0 or more. Fewer than 2^53 values; XLL: not available. |
+| `n1` | numeric cell or scalar | none | n1 | n1 | Count of the first sample, at least 2. Fewer than 2^53 values; XLL: not available. |
+| `mean2` | numeric cell or scalar | V | mean2 | mean2 | Mean of the second sample, in the data unit V. Not zero. Fewer than 2^53 values; XLL: not available. |
+| `sd2` | numeric cell or scalar | V | sd2 | sd2 | Standard deviation of the second sample, in V, 0 or more. Fewer than 2^53 values; XLL: not available. |
+| `n2` | numeric cell or scalar | none | n2 | n2 | Count of the second sample, at least 2. Fewer than 2^53 values; XLL: not available. |
+| `variances` | numeric cell or scalar | none | variances | variances | Variances, unitless: 0 pooled, 1 welch. Fewer than 2^53 values; XLL: not available. |
+| `confidence` | numeric cell or scalar | none | confidence | confidence | Confidence level, unitless, between 0 and 1. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** One row of eight cells: `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` and `status`. The last cell is the name of the status: `bounded`, `outside`, `at_most`, `at_least` or `unlimited`. A limit that does not exist is the `#N/A` error in its cell; it is never a number. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: The mean of y is zero, a value is not finite, a count is too small or the confidence is outside (0, 1). Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.RATIO_OF_MEANS_FROM_SUMMARY(12.5,0.7,5,6,0.3,5,1,0.95)
+```
+
+```text
+[[2.08333333333, 7.89940723042, 2.31112554865, 1.92694705308, 2.25087712244, #N/A, #N/A, bounded]]
+```
+
+**Method:** Fieller set: the ratios that a t test does not refuse, from the roots of a quadratic in the ratio. Time N, no work memory.
+
+### ratio_of_means_paired
+
+**In plain words:** Find the limits of the ratio of two means for paired samples. Use this when each x has one y.
+
+**Call:** `=STATS.RATIO_OF_MEANS_PAIRED(x, y, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | numeric cell or rectangular range | U | x | x | First sample in the data unit U. At least two finite values. Fewer than 2^53 values; XLL: not available. |
+| `y` | numeric cell or rectangular range | V | y | y | Second sample in the data unit V. Same length as x. Fewer than 2^53 values; XLL: not available. |
+| `confidence` | numeric cell or scalar | none | confidence | confidence | Confidence level, unitless, between 0 and 1. Fewer than 2^53 values; XLL: not available. |
+
+**Result:** One row of eight cells: `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` and `status`. The last cell is the name of the status: `bounded`, `outside`, `at_most`, `at_least` or `unlimited`. A limit that does not exist is the `#N/A` error in its cell; it is never a number. All numbers use double precision. The XLL does not have this function.
+
+**Errors:** `#NUM!`: The mean of y is zero, a value is not finite, a count is too small or the confidence is outside (0, 1). Correct the stated limit. `#VALUE!`: supply numeric cells and ranges that can be read.
+
+**Example:** Values are in days.
+
+```excel
+=STATS.RATIO_OF_MEANS_PAIRED({10,12,9.5,11,10.5,12.5},{5.2,6.1,4.6,5.8,5.1,6.4},0.95)
+```
+
+```text
+[[1.97289156627, 5.00000000000, 2.57058183564, 1.90903704324, 2.04767998631, #N/A, #N/A, bounded]]
+```
+
+**Method:** Fieller set: the ratios that a t test does not refuse, from the roots of a quadratic in the ratio. Time N, no work memory.
+
 ### skewness
 
 **In plain words:** Check whether one side of your measurements stretches farther than the other. Use this to describe an uneven distribution.
@@ -2890,7 +2989,7 @@ The running statistics (`RunningMoments`, `RunningWeighted`, `RunningCovariance`
 ### Checkout version 0.1.2
 
 Build this integration from a checkout. It has no package-registry release.
-All 79 statistics functions are available. They include weighted percentiles,
+All 82 statistics functions are available. They include weighted percentiles,
 corrected weighted variances, correlation tests, odds-ratio bounds, histograms,
 kernel density estimates, autocorrelation, Ljung-Box, regression fits, survival
 and distribution tests.
