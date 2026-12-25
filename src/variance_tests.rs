@@ -173,7 +173,14 @@ pub fn f_test_variances<T: Float>(x: &[T], y: &[T]) -> Result<FTestResult<T>, Er
     let df2 = num::<T>(y.len())? - T::ONE;
     let (p_less, p_greater) = f_tails(statistic, df1, df2);
     let p_two_sided = (T::TWO * p_less.min(p_greater)).min(T::ONE);
-    Ok(FTestResult { statistic, df1, df2, p_less, p_greater, p_two_sided })
+    Ok(FTestResult {
+        statistic,
+        df1,
+        df2,
+        p_less,
+        p_greater,
+        p_two_sided,
+    })
 }
 
 /// Tests whether `k` groups have equal variances with the Levene test.
@@ -261,7 +268,12 @@ pub fn levene<T: Float>(
     let df2 = n - k;
     let statistic = value(df2 / df1 * between.value() / within)?;
     let (_, p) = f_tails(statistic, df1, df2);
-    Ok(LeveneResult { statistic, df1, df2, p })
+    Ok(LeveneResult {
+        statistic,
+        df1,
+        df2,
+        p,
+    })
 }
 
 /// The Brown-Forsythe test: [`levene`] with the median as the centre.
@@ -302,11 +314,14 @@ fn bartlett_core<T: Float>(
     let kf = num::<T>(k)?;
     let dfw = num::<T>(total)? - kf;
     let numerator = dfw * (pooled.value() / dfw).ln() - logs.value();
-    let correction = T::ONE
-        + (recips.value() - T::ONE / dfw) / (T::from_f64(3.0) * (kf - T::ONE));
+    let correction = T::ONE + (recips.value() - T::ONE / dfw) / (T::from_f64(3.0) * (kf - T::ONE));
     let statistic = value(numerator / correction)?.max(T::ZERO);
     let df = kf - T::ONE;
-    Ok(BartlettResult { statistic, df, p: chi_square_sf(statistic, df) })
+    Ok(BartlettResult {
+        statistic,
+        df,
+        p: chi_square_sf(statistic, df),
+    })
 }
 
 /// Bartlett's test of equal variances for `k` groups of data.
@@ -369,7 +384,10 @@ pub fn bartlett_from_summary<T: Float>(
         return Err(invalid("variance", "must have the length of n"));
     }
     bartlett_core(n.len(), |i| {
-        let (ni, vi) = (n.get(i).copied().unwrap_or(0), variance.get(i).copied().unwrap_or(T::NAN));
+        let (ni, vi) = (
+            n.get(i).copied().unwrap_or(0),
+            variance.get(i).copied().unwrap_or(T::NAN),
+        );
         if ni < 2 {
             return Err(invalid("n", "every size must be at least 2"));
         }

@@ -198,7 +198,7 @@ probability and the sample count; results can differ at jumps from other package
 
 </details>
 
-Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
+Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall f_test_variances levene brown_forsythe bartlett bartlett_from_summary
 
 A finite number is neither infinity nor NaN (undefined). Each data range must have fewer than 2^53 cells.
 The XLL has a further limit of 2^22 cells per range.

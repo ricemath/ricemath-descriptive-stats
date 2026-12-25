@@ -14,7 +14,10 @@ struct Row {
 }
 
 fn rows() -> Vec<Row> {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/variance_tests.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/variance_tests.tsv"
+    );
     let text = std::fs::read_to_string(path).unwrap();
     text.lines()
         .filter(|l| !l.starts_with('#') && !l.starts_with("kind"))
@@ -69,7 +72,10 @@ fn levene_matches_the_oracle() {
 
 #[test]
 fn brown_forsythe_is_levene_with_the_median() {
-    for r in rows().iter().filter(|r| r.kind == "levene" && r.centre == "median") {
+    for r in rows()
+        .iter()
+        .filter(|r| r.kind == "levene" && r.centre == "median")
+    {
         let refs: Vec<&[f64]> = r.groups.iter().map(Vec::as_slice).collect();
         let mut work = vec![0.0; r.groups.iter().map(Vec::len).sum()];
         let a = brown_forsythe(&refs, &mut work).unwrap();
@@ -131,30 +137,75 @@ fn invalid_inputs_give_errors() {
     let (a, b) = ([1.0_f64, 2.0, 3.0], [4.0, 6.0, 9.0]);
     let mut work = [0.0; 6];
     let one: [&[f64]; 1] = [&a];
-    assert!(matches!(levene(&one, Centre::Mean, &mut work), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        levene(&one, Centre::Mean, &mut work),
+        Err(Error::InvalidInput { .. })
+    ));
     assert!(matches!(bartlett(&one), Err(Error::InvalidInput { .. })));
     let short = [1.0_f64];
-    assert!(matches!(levene(&[&a, &short], Centre::Mean, &mut work), Err(Error::InvalidInput { .. })));
-    assert!(matches!(bartlett(&[&a, &short]), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        levene(&[&a, &short], Centre::Mean, &mut work),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        bartlett(&[&a, &short]),
+        Err(Error::InvalidInput { .. })
+    ));
     let nan = [1.0, f64::NAN];
-    assert!(matches!(levene(&[&a, &nan], Centre::Mean, &mut work), Err(Error::InvalidInput { .. })));
-    assert!(matches!(f_test_variances(&a, &nan), Err(Error::InvalidInput { .. })));
-    assert!(matches!(f_test_variances(&short, &a), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        levene(&[&a, &nan], Centre::Mean, &mut work),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        f_test_variances(&a, &nan),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        f_test_variances(&short, &a),
+        Err(Error::InvalidInput { .. })
+    ));
     // A work slice that is too short, and a bad trim fraction.
     assert_eq!(
         levene(&[&a, &b], Centre::Mean, &mut work[..5]),
-        Err(Error::InvalidInput { name: "work", reason: "is too short" })
+        Err(Error::InvalidInput {
+            name: "work",
+            reason: "is too short"
+        })
     );
-    assert!(matches!(levene(&[&a, &b], Centre::Trimmed(0.5), &mut work), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        levene(&[&a, &b], Centre::Trimmed(0.5), &mut work),
+        Err(Error::InvalidInput { .. })
+    ));
     // Zero variance and equal Z values.
     let flat = [2.0, 2.0, 2.0];
     assert!(matches!(bartlett(&[&a, &flat]), Err(Error::NoValue { .. })));
-    assert!(matches!(f_test_variances(&a, &flat), Err(Error::NoValue { .. })));
-    assert!(matches!(levene(&[&flat, &flat], Centre::Mean, &mut work), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        f_test_variances(&a, &flat),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        levene(&[&flat, &flat], Centre::Mean, &mut work),
+        Err(Error::NoValue { .. })
+    ));
     // Summary form.
-    assert!(matches!(bartlett_from_summary(&[5], &[1.0]), Err(Error::InvalidInput { .. })));
-    assert!(matches!(bartlett_from_summary(&[5, 5], &[1.0]), Err(Error::InvalidInput { .. })));
-    assert!(matches!(bartlett_from_summary(&[5, 1], &[1.0, 1.0]), Err(Error::InvalidInput { .. })));
-    assert!(matches!(bartlett_from_summary(&[5, 5], &[1.0, 0.0]), Err(Error::InvalidInput { .. })));
-    assert!(matches!(bartlett_from_summary(&[5, 5], &[1.0, f64::NAN]), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        bartlett_from_summary(&[5], &[1.0]),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        bartlett_from_summary(&[5, 5], &[1.0]),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        bartlett_from_summary(&[5, 1], &[1.0, 1.0]),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        bartlett_from_summary(&[5, 5], &[1.0, 0.0]),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        bartlett_from_summary(&[5, 5], &[1.0, f64::NAN]),
+        Err(Error::InvalidInput { .. })
+    ));
 }
