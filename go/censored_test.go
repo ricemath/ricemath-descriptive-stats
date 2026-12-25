@@ -12,10 +12,7 @@ import (
 // censoredRows reads the reference rows of tests/fixtures/censored.tsv in place.
 func censoredRows(t *testing.T, kind string) [][]string {
 	t.Helper()
-	raw, err := os.ReadFile("../tests/fixtures/censored.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := repoFile(t, "tests/fixtures/censored.tsv")
 	var rows [][]string
 	for _, line := range strings.Split(string(raw), "\n") {
 		f := strings.Split(line, "\t")

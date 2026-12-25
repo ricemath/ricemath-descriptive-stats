@@ -12,10 +12,7 @@ import (
 // ecdfRows reads the reference rows of tests/fixtures/ecdf_tests.tsv in place.
 func ecdfRows(t *testing.T, kind string) [][]string {
 	t.Helper()
-	raw, err := os.ReadFile("../tests/fixtures/ecdf_tests.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := repoFile(t, "tests/fixtures/ecdf_tests.tsv")
 	var rows [][]string
 	for _, line := range strings.Split(string(raw), "\n") {
 		f := strings.Split(line, "\t")
