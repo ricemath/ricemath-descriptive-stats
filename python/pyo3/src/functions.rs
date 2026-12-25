@@ -408,7 +408,7 @@ fn bind<'py>(
     }
     for (key, value) in kwargs
         .into_iter()
-        .flat_map(pyo3::types::PyDictMethods::iter)
+        .flat_map(PyDictMethods::iter)
     {
         let key: String = key.extract()?;
         let at = SUMMARY.iter().position(|n| *n == key);
