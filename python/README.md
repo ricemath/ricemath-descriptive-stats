@@ -21,6 +21,14 @@ pip install pyrmathstats
 - Python 3.11 or later is required.
 - The wheel is one file for each platform: Linux (x86_64 and aarch64), macOS (x86_64 and aarch64) and Windows (x64).
 - The wheel has no dependency.
+- What exists for each platform:
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows | wheel (abi3, Python 3.11 or later) | on PyPI |
+| Other systems with Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel for Linux, macOS and Windows | built by the wheels workflow, not on PyPI yet |
+
 - Import the package with this line:
 
 ```python

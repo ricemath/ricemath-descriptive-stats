@@ -28,7 +28,9 @@ def render(names: list[str]) -> str:
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(names)}] = [",
     ]
-    lines += [f"    AtomicPtr::new(ricemath_descriptive_stats_capi::{n} as *mut ())," for n in names]
+    lines += [
+        f"    AtomicPtr::new(ricemath_descriptive_stats_capi::{n} as *mut ())," for n in names
+    ]
     lines += ["];", ""]
     return "\n".join(lines)
 
@@ -37,14 +39,16 @@ def main(argv: list[str]) -> None:
     """Write keep.rs, or with --check compare it."""
     names = sorted(set(FUNCTION_RE.findall(HEADER.read_text(encoding="utf-8"))))
     if not names:
-        raise SystemExit("gate: ERROR: gen_keep: no exported function found in the C header")
+        msg = "gate: ERROR: gen_keep: no exported function found in the C header"
+        raise SystemExit(msg)
     text = render(names)
     if "--check" in argv:
         found = TARGET.read_text(encoding="utf-8") if TARGET.is_file() else ""
         missing = [n for n in names if f"::{n} as" not in found]
         if missing or found != text:
             hint = f"missing {missing[:3]}" if missing else "differs"
-            raise SystemExit(f"gate: ERROR: python/pyo3/src/keep.rs {hint}; run tools/gen_keep.py")
+            msg = f"gate: ERROR: python/pyo3/src/keep.rs {hint}; run tools/gen_keep.py"
+            raise SystemExit(msg)
         print(f"gen_keep: ok ({len(names)} functions)")
     else:
         TARGET.write_text(text, encoding="utf-8")
