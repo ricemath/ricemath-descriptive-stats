@@ -1,0 +1,3 @@
+STATS-RUNNING-HISTOGRAM-AND-QUANTILES-C-BINDINGS-1: split unsafe merge block, drop test lint exception
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
