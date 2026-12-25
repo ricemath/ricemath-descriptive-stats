@@ -37,6 +37,10 @@ internal static class Hypothesis
         return (double.Parse(p[0], CultureInfo.InvariantCulture), double.Parse(p[1], CultureInfo.InvariantCulture), nuint.Parse(p[2], CultureInfo.InvariantCulture));
     }
 
+    private static readonly double[] OneValue = [1.0];
+    private static readonly double[] TwoValues = [1.0, 2.0];
+    private static readonly nuint[] OneGroup = [2];
+
     internal static void Run()
     {
         TTests();
@@ -110,7 +114,7 @@ internal static class Hypothesis
             {
                 string[] p = r[1].Split(';');
                 nuint[] n = List(p[0]).Select(v => (nuint)v).ToArray();
-                var got = Stats.AnovaOneWayFromSummary(n, List(p[1]), List(p[2]));
+                var got = Stats.AnovaOneWayFromSummary(n, List(p[1]), List(p[2]), (nuint)n.Length);
                 Near("anova summary ss", got.SsBetween, w[0], 1e-11);
                 Near("anova summary f", got.F, w[2], 1e-11);
                 Near("anova summary p", got.PValue, w[3], 1e-9);
@@ -179,9 +183,9 @@ internal static class Hypothesis
 
     private static void Invalid()
     {
-        Program.Require(Throws(() => Stats.TTestOneSample(new[] { 1.0 }, 0.0, 0.95)), "t test of one value");
-        Program.Require(Throws(() => Stats.AnovaOneWay(new[] { 1.0, 2.0 }, new nuint[] { 2 }, 1)), "anova of one group");
-        Program.Require(Throws(() => Stats.Bartlett(new[] { 1.0, 2.0 }, new nuint[] { 2 }, 1)), "bartlett of one group");
+        Program.Require(Throws(() => Stats.TTestOneSample(OneValue, 0.0, 0.95)), "t test of one value");
+        Program.Require(Throws(() => Stats.AnovaOneWay(TwoValues, OneGroup, 1)), "anova of one group");
+        Program.Require(Throws(() => Stats.Bartlett(TwoValues, OneGroup, 1)), "bartlett of one group");
     }
 
     private static bool Throws(Action call)
