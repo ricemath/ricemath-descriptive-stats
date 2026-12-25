@@ -170,14 +170,14 @@ fn data() -> (Vec<f64>, Vec<f64>) {
         .collect();
     let y: Vec<f64> = x
         .iter()
-        .enumerate()
-        .map(|(i, a)| a / 2.0 + f64::from(((i * 5) % 7) as i32 - 3) / 9.0)
+        .zip(0_u32..)
+        .map(|(a, i)| a / 2.0 + (f64::from((i * 5) % 7) - 3.0) / 9.0)
         .collect();
     (x, y)
 }
 
 #[test]
-fn y_not_refused_means_not_bounded() -> Res {
+fn y_not_refused_means_not_bounded() {
     // Paired data: the t test of `mean(y) = 0` is the one-sample test of y, with the same df.
     let (x, _) = data();
     for (shift, conf) in [
@@ -202,7 +202,6 @@ fn y_not_refused_means_not_bounded() -> Res {
             "shift {shift}"
         );
     }
-    Ok(())
 }
 
 #[test]
@@ -223,7 +222,7 @@ fn paired_test_accepts_inside_and_refuses_outside() -> Res {
         r.ratio,
         lower + width / 20.0,
         upper - width / 20.0,
-        lower * 1.0000001 + upper * 0.0000001,
+        lower + width * 1e-6,
     ] {
         assert!(test(q)?, "inside {q}");
         assert!(r.kind.contains(q));
@@ -267,7 +266,7 @@ fn same_kind_of(a: &RatioKind<f64>, b: &RatioKind<f64>) -> bool {
 }
 
 #[test]
-fn errors_and_degenerate_cases() -> Res {
+fn invalid_inputs() {
     let ok = [1.0_f64, 2.0, 3.0];
     assert!(matches!(
         ratio_of_means(&ok, &ok, Variances::Pooled, 1.0),
@@ -296,6 +295,11 @@ fn errors_and_degenerate_cases() -> Res {
         ratio_of_means_from_summary(1.0, 1.0, 1, 1.0, 1.0, 4, Variances::Pooled, 0.9),
         Err(Error::InvalidInput { name: "n1", .. })
     ));
+}
+
+#[test]
+fn degenerate_cases() -> Res {
+    let ok = [1.0_f64, 2.0, 3.0];
     // Both variances 0: the limits equal the ratio; the mean below the line 0 is an error.
     let r = ratio_of_means(&[6.0_f64, 6.0, 6.0], &[2.0, 2.0], Variances::Welch, 0.95)?;
     assert_eq!(
@@ -331,7 +335,7 @@ impl Rng {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
+        (f64::from(u32::try_from(self.0 >> 32).unwrap_or(0)) + 0.5) / 4_294_967_296.0
     }
     fn normal(&mut self) -> f64 {
         (-2.0 * self.unit().ln()).sqrt() * (core::f64::consts::TAU * self.unit()).cos()
@@ -339,7 +343,7 @@ impl Rng {
 }
 
 #[test]
-fn seeded_coverage_for_normal_data() -> Res {
+fn seeded_coverage_for_normal_data() {
     // Equal-variance normal data: the set must hold the true ratio in about 95 per cent of runs,
     // also when the mean of y is small and the set is not an interval.
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
@@ -361,5 +365,4 @@ fn seeded_coverage_for_normal_data() -> Res {
         );
         assert_eq!(open > 0, expect_open, "unbounded sets: {open}");
     }
-    Ok(())
 }
