@@ -116,7 +116,7 @@ fn every_documented_function_is_reported_or_listed_with_a_reason() {
         assert!(places >= 1, "{name} is not in the report or NOT_IN_REPORT");
         assert!(places == 1, "{name} is in the report and in NOT_IN_REPORT");
     }
-    for name in not_in.iter() {
+    for name in &not_in {
         assert!(
             docs.contains(*name),
             "{name} is listed but has no section on the page"

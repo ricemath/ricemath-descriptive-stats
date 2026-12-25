@@ -1332,7 +1332,7 @@ mod more {
         Ok(())
     }
 
-    /// Kruskal-Wallis, Ljung-Box, McNemar, phi and Levene rows.
+    /// Rows of the Kruskal-Wallis, Ljung-Box, `McNemar`, phi and Levene functions.
     fn test_rows(fixtures: &Path, data: &Path, table: &mut Table) -> Fallible<()> {
         use ricemath_descriptive_stats::{self as stats, categorical as c, variance_tests::Centre};
         let eps = f64::EPSILON;
