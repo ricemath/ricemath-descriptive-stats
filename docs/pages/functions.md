@@ -1337,6 +1337,8 @@ between 1.9090 and 2.0477
 
 **Sources:** Fieller, E. C. (1954), Some Problems in Interval Estimation, Journal of the Royal Statistical Society Series B 16(2), 175-185, doi:10.1111/j.2517-6161.1954.tb00159.x (the method of the interval). The derivation of the quadratic and of its discriminant is in `docs/expansion/ratio-of-means-rs.md`. These works were not read for this function (locator missing, `read: none`); see `spec/ratio.yaml`.
 
+**In other languages:** The three forms are in Go (`RatioOfMeans`, `RatioOfMeansFromSummary`, `RatioOfMeansPaired`), Ada (`Ratio_Of_Means`, `Ratio_Of_Means_From_Summary`, `Ratio_Of_Means_Paired`, in the generic package `Ratio`), JavaScript (`ratioOfMeans`, `ratioOfMeansFromSummary`, `ratioOfMeansPaired`) and Excel (`STATS.RATIO_OF_MEANS`, `STATS.RATIO_OF_MEANS_FROM_SUMMARY`, `STATS.RATIO_OF_MEANS_PAIRED`). A limit that does not exist is shown as NaN in Go, as a missing record component in Ada (read `Kind`), as `null` in JavaScript and as `#N/A` in an Excel cell; the kind or status name (`bounded`, `outside`, `at_most`, `at_least`, `unlimited`) tells the shape. The XLL does not have these functions.
+
 ### cohen_d
 
 **In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.

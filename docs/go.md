@@ -61,6 +61,9 @@ The package is unit-neutral. In the table, U is the input data unit, U² is its 
 | `sn` | `Sn` | U; scratch 2n, asymptotic constant |
 | `qn` | `Qn` | U; scratch n(n−1)/2, asymptotic constant |
 | `mann_whitney` | `MannWhitney` | 1; U of x and p-value |
+| `ratio_of_means` | `RatioOfMeans` | `RatioResult`; ratio, df, t quantile are 1; limits of mean(x)/mean(y); an absent limit is NaN |
+| `ratio_of_means_from_summary` | `RatioOfMeansFromSummary` | `RatioResult`; same, from mean, sd and count of each group |
+| `ratio_of_means_paired` | `RatioOfMeansPaired` | `RatioResult`; same, for paired samples |
 | `kaplan_meier` | `KaplanMeier` | steps, U and 1; product-limit estimate with Greenwood variance, order len(values) |
 | `kaplan_meier_at` | `KaplanMeierAt` | 1; estimate at one point |
 | `kaplan_meier_quantile` | `KaplanMeierQuantile` | U; smallest step value with estimate at least p |
@@ -115,6 +118,12 @@ Public types, variants, helpers, and constants map as follows. Option constants 
 | Cargo package version | `Version` | Library version string |
 
 All six option types implement `String()`. Go uses `int` for slice indexes, including the caller’s `order` buffer. Functions needing scratch use caller storage of the stated length. For Mann-Whitney it is m+n for the approximation, or max(m+n, floor(mn/2)+1) for exact. Wilcoxon needs n for the approximation, or max(n, floor(r(r+1)/4)+1) for exact, where r excludes zeros under Wilcox. Exact methods reject ties and counts outside the float type’s exact range. Data must be finite. Signed zeros compare equal for ties; sorting puts −0 first. See each function’s Go doc comment for input limits and error order.
+
+## Ratio of means
+
+`RatioOfMeans(x, y, v, confidence)`, `RatioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, v, confidence)` and `RatioOfMeansPaired(x, y, confidence)` give honest limits for mean(x) / mean(y) (Fieller's method). `v` is `VariancesPooled` or `VariancesWelch`. The result is a `RatioResult[T]` with `Ratio`, `DF`, `TQuantile`, `Kind`, `Lower` and `Upper`.
+
+`Kind` is `RatioBounded`, `RatioOutside`, `RatioAtMost`, `RatioAtLeast` or `RatioUnlimited`. A limit that does not exist is NaN, never a number: `RatioAtMost` has no `Lower`, `RatioAtLeast` has no `Upper`, and `RatioUnlimited` has neither. Test `HasLower()` and `HasUpper()`, or read `Kind`. See the [guide](guide/ratio-of-means.md).
 
 ## Errors
 

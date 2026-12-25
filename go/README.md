@@ -141,6 +141,9 @@ Each name in the index links to its section. Every function takes slices of `flo
 | [`Sn`](#sn) | U; scratch 2n, asymptotic constant |
 | [`Qn`](#qn) | U; scratch n(n−1)/2, asymptotic constant |
 | [`MannWhitney`](#mannwhitney) | 1; U of x and p-value |
+| [`RatioOfMeans`](#ratio-of-means-functions) | `RatioResult`; limits of mean(x)/mean(y); an absent limit is NaN |
+| [`RatioOfMeansFromSummary`](#ratio-of-means-functions) | `RatioResult`; the same from mean, sd and count |
+| [`RatioOfMeansPaired`](#ratio-of-means-functions) | `RatioResult`; the same for paired samples |
 | [`Wilcoxon`](#wilcoxon) | 1; positive rank sum T+ and p-value |
 | [`FisherExact`](#fisherexact) | 1; sample odds ratio and p-value of a 2×2 uint64 table |
 | [`FisherConditionalOddsRatio`](#fisherconditionaloddsratio) | 1; conditional odds estimate |
@@ -1041,6 +1044,12 @@ fmt.Printf("%.6g\n", result)
 
 
 **Method:** Select pair distance number h * (h - 1) / 2, with h = floor(n / 2) + 1, and multiply by QN_NORMAL.
+
+### Ratio of means functions
+
+`RatioOfMeans(x, y, v, confidence)`, `RatioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, v, confidence)` and `RatioOfMeansPaired(x, y, confidence)` give honest limits for mean(x) / mean(y). `v` is `VariancesPooled` or `VariancesWelch`. Each returns a `RatioResult[T]` (`Ratio`, `DF`, `TQuantile`, `Kind`, `Lower`, `Upper`) and an error.
+
+A limit that does not exist is NaN. `Kind` names the shape: `RatioBounded`, `RatioOutside`, `RatioAtMost` (no `Lower`), `RatioAtLeast` (no `Upper`) or `RatioUnlimited` (neither). `HasLower()` and `HasUpper()` tell if a limit is a number.
 
 ### `MannWhitney`
 

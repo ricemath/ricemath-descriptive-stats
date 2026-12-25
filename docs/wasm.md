@@ -178,6 +178,9 @@ Each named member uses the following argument order (scratch is module-owned):
 | `fisherConditionalOddsRatio` | table |
 | `fisherOddsRatioInterval` | table, confidence, alternative |
 | `mannWhitney` | x, y, alternative, method, continuity |
+| `ratioOfMeans` | x, y, variances, confidence |
+| `ratioOfMeansFromSummary` | mean1, sd1, n1, mean2, sd2, n2, variances, confidence |
+| `ratioOfMeansPaired` | x, y, confidence |
 | `mean` | data |
 | `variance` | data, bias |
 | `skewness` | data, bias |
@@ -345,6 +348,10 @@ for (const source of [padded.subarray(8,-8), bytes.buffer.slice(bytes.byteOffset
 console.log('PASS: 122 member calls, errors, declaration parity, memory growth, load sources');
 JS
 ```
+
+## Ratio of means
+
+`ratioOfMeans`, `ratioOfMeansFromSummary` and `ratioOfMeansPaired` give honest limits for mean(x) / mean(y). `variances` is `"pooled"`, `"welch"` or a number code. The result is an object with `ratio`, `df`, `t_quantile`, `kind`, `status`, `lower`, `upper`, `up_to`, `from`, `has_lower` and `has_upper`. `kind` and `status` are `bounded`, `outside`, `at_most`, `at_least` or `unlimited`. A limit that does not exist is `null`, never a number. The module ABI returns NaN for it; the wrapper turns NaN into `null`. See the [guide](guide/ratio-of-means.md).
 
 ## Running statistics
 

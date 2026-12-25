@@ -492,6 +492,18 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **Example:** `O := Mann_Whitney (X, Y, Two_Sided, Exact, False, Scratch);`
 
+### Ratio_Of_Means, Ratio_Of_Means_From_Summary and Ratio_Of_Means_Paired
+
+**In plain words:** Give honest limits for the ratio of two sample means, mean(X) / mean(Y), from raw samples, from summary numbers or from paired samples. Use them when `ratio +/- error` could mislead.
+
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Ratio`: `function Ratio_Of_Means (X, Y : Vector; Variance : Variances; Confidence : Real) return Result`, `function Ratio_Of_Means_From_Summary (Mean1, SD1 : Real; N1 : Natural; Mean2, SD2 : Real; N2 : Natural; Variance : Variances; Confidence : Real) return Result` and `function Ratio_Of_Means_Paired (X, Y : Vector; Confidence : Real) return Result`. `Variances` is `Pooled` or `Welch`.
+
+**Result:** `Result.Kind` is `Bounded`, `Outside`, `At_Most`, `At_Least`, `Unlimited` or `Failed` (then `Fault` says why). A limit that does not exist has no component in the record: `At_Most` has only `At_Most_Value`, `At_Least` has only `At_Least_Value`, `Unlimited` has none. `Bounded` and `Outside` have `Lower` and `Upper`. Read `Kind` first.
+
+**It fails when:** a sample has fewer than 2 finite values, paired samples differ in length, `Confidence` is not in (0, 1), or the mean of Y is zero.
+
+**Example:** `R := Ratio_Of_Means (X, Y, Pooled, 0.95);` then `case R.Kind is when Bounded => ... R.Lower ... R.Upper`.
+
 ### Normal_Sf
 
 **In plain words:** Find the chance that a standard normal value is larger than Z. Use this to turn a z score into a p value.
