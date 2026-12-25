@@ -2163,7 +2163,7 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
 Printed result:
 
 ```text
-phi = -0.08908708063747478
+phi = -0.08908708063747481
 ```
 
 **Method:** Form a d - b c from exact integers and divide by the root of the product of the margins.

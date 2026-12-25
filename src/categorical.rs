@@ -219,7 +219,7 @@ fn min_expected<T: Float>(cells: &Cells<'_>) -> T {
     m
 }
 
-/// Pearson chi-square test of independence for a `rows x cols` table (row-major counts).
+/// Tests whether the rows and columns of a table of counts are independent. Use it for counts in groups.
 ///
 /// `E_ij = (row i)(column j) / N`, `chi2 = sum (O - E)^2 / E`, `df = (r - 1)(c - 1)`.
 /// With `yates` (2 x 2 only) each term is `max(0, |O - E| - 1/2)^2 / E`.
@@ -239,6 +239,9 @@ fn min_expected<T: Float>(cells: &Cells<'_>) -> T {
 /// assert!((r.statistic - 50.0 / 63.0).abs() < 1e-15);
 /// assert_eq!(r.df, 1.0);
 /// ```
+///
+/// # See also
+/// [`cramers_v`](crate::cramers_v) and [`fisher_exact`](crate::fisher_exact); reading: [chi-squared test](https://en.wikipedia.org/wiki/Chi-squared_test).
 pub fn chi_square_independence<T: Float>(
     table: &[u64],
     rows: usize,
@@ -274,7 +277,7 @@ pub fn chi_square_independence<T: Float>(
     })
 }
 
-/// Writes the expected counts `E_ij = (row i)(column j) / N` into `out` (row-major).
+/// Writes the counts that a table would hold under independence. Use it to see which cells differ most.
 ///
 /// # Errors
 ///
@@ -289,6 +292,9 @@ pub fn chi_square_independence<T: Float>(
 /// expected_counts(&[10, 20, 30, 40], 2, 2, &mut out).unwrap();
 /// assert_eq!(out, [12.0, 18.0, 28.0, 42.0]);
 /// ```
+///
+/// # See also
+/// [`chi_square_independence`](crate::chi_square_independence); reading: [chi-squared test](https://en.wikipedia.org/wiki/Chi-squared_test).
 pub fn expected_counts<T: Float>(
     table: &[u64],
     rows: usize,
@@ -354,7 +360,7 @@ fn check_gof<T: Float>(observed: &[u64], expected: &[T], params: usize) -> Resul
     Ok((df, m))
 }
 
-/// Chi-square goodness-of-fit test: `chi2 = sum (O - E)^2 / E`,
+/// Tests whether counts in classes match expected counts. Use it to test a model for class shares.
 /// `df = k - 1 - estimated_parameters`.
 ///
 /// # Errors
@@ -368,8 +374,11 @@ fn check_gof<T: Float>(observed: &[u64], expected: &[T], params: usize) -> Resul
 /// ```
 /// use ricemath_descriptive_stats::categorical::chi_square_gof;
 /// let r = chi_square_gof::<f64>(&[6, 4], &[5.0, 5.0], 0).unwrap();
-/// assert!((r.statistic - 0.8).abs() < 1e-12);
+/// assert!((r.statistic - 0.4).abs() < 1e-12);
 /// ```
+///
+/// # See also
+/// [`chi_square_gof_uniform`](crate::chi_square_gof_uniform) and [`g_test_gof`](crate::g_test_gof); reading: [chi-squared test](https://en.wikipedia.org/wiki/Chi-squared_test).
 pub fn chi_square_gof<T: Float>(
     observed: &[u64],
     expected: &[T],
@@ -390,7 +399,7 @@ pub fn chi_square_gof<T: Float>(
     })
 }
 
-/// Chi-square test against the uniform distribution: `E_i = N / k`, no estimated parameter.
+/// Tests whether counts in classes are equal. Use it for equal shares, for example the faces of a die.
 ///
 /// # Errors
 ///
@@ -403,6 +412,9 @@ pub fn chi_square_gof<T: Float>(
 /// let r = chi_square_gof_uniform::<f64>(&[6, 4]).unwrap();
 /// assert_eq!(r.min_expected, 5.0);
 /// ```
+///
+/// # See also
+/// [`chi_square_gof`](crate::chi_square_gof); reading: [chi-squared test](https://en.wikipedia.org/wiki/Chi-squared_test).
 pub fn chi_square_gof_uniform<T: Float>(observed: &[u64]) -> Result<CategoricalTest<T>, Error> {
     let (n, e) = uniform_expected::<T>(observed)?;
     let _ = n;
@@ -439,7 +451,7 @@ fn uniform_expected<T: Float>(observed: &[u64]) -> Result<(T, T), Error> {
     Ok((nt, nt / k))
 }
 
-/// G test (log-likelihood ratio) of goodness of fit: `G = 2 sum O ln(O / E)`, a term with
+/// Tests whether counts in classes match expected counts, with the likelihood-ratio statistic. Use it when you prefer G to chi-square.
 /// `O = 0` is 0; `df = k - 1 - estimated_parameters`.
 ///
 /// # Errors
@@ -453,6 +465,9 @@ fn uniform_expected<T: Float>(observed: &[u64]) -> Result<(T, T), Error> {
 /// let r = g_test_gof::<f64>(&[5, 5], &[5.0, 5.0], 0).unwrap();
 /// assert_eq!(r.statistic, 0.0);
 /// ```
+///
+/// # See also
+/// [`chi_square_gof`](crate::chi_square_gof); reading: [G-test](https://en.wikipedia.org/wiki/G-test).
 pub fn g_test_gof<T: Float>(
     observed: &[u64],
     expected: &[T],
@@ -474,7 +489,7 @@ pub fn g_test_gof<T: Float>(
     })
 }
 
-/// G test of independence for a `rows x cols` table; the same `E` and `df` as
+/// Tests independence in a table of counts, with the likelihood-ratio statistic. Use it when you prefer G to chi-square.
 /// [`chi_square_independence`]. Each term is `O ln(O / E) - (O - E)`: the total is the same
 /// because the sums of `O` and `E` agree, and the terms do not cancel for a near-independent
 /// table. A cell with `O = 0` gives `E`.
@@ -490,6 +505,9 @@ pub fn g_test_gof<T: Float>(
 /// let r = g_test_independence::<f64>(&[10, 20, 30, 40], 2, 2).unwrap();
 /// assert!(r.statistic > 0.0 && r.p_value < 1.0);
 /// ```
+///
+/// # See also
+/// [`chi_square_independence`](crate::chi_square_independence); reading: [G-test](https://en.wikipedia.org/wiki/G-test).
 pub fn g_test_independence<T: Float>(
     table: &[u64],
     rows: usize,
@@ -514,7 +532,7 @@ pub fn g_test_independence<T: Float>(
     })
 }
 
-/// Cramer's V: `sqrt(chi2 / (N min(r - 1, c - 1)))`, `chi2` without Yates. In `[0, 1]`.
+/// Measures the strength of association in a table of counts, from 0 to 1. Use it to compare tables of different sizes.
 ///
 /// # Errors
 ///
@@ -526,6 +544,9 @@ pub fn g_test_independence<T: Float>(
 /// use ricemath_descriptive_stats::categorical::cramers_v;
 /// assert!((cramers_v::<f64>(&[10, 0, 0, 10], 2, 2).unwrap() - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+/// [`chi_square_independence`](crate::chi_square_independence) and [`phi_coefficient`](crate::phi_coefficient); reading: [Cramer's V](https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V).
 pub fn cramers_v<T: Float>(table: &[u64], rows: usize, cols: usize) -> Result<T, Error> {
     let r = chi_square_independence::<T>(table, rows, cols, false)?;
     let n = float_of::<T>(table.iter().sum())?;
@@ -533,7 +554,7 @@ pub fn cramers_v<T: Float>(table: &[u64], rows: usize, cols: usize) -> Result<T,
     Ok((r.statistic / (n * m)).sqrt().min(T::ONE))
 }
 
-/// Phi coefficient of the table `[[a, b], [c, d]]`:
+/// Measures the association of two yes/no variables, from -1 to 1. Use it for a 2 x 2 table of counts.
 /// `(a d - b c) / sqrt((a + b)(c + d)(a + c)(b + d))`, in `[-1, 1]`.
 ///
 /// # Errors
@@ -546,6 +567,9 @@ pub fn cramers_v<T: Float>(table: &[u64], rows: usize, cols: usize) -> Result<T,
 /// use ricemath_descriptive_stats::categorical::phi_coefficient;
 /// assert_eq!(phi_coefficient::<f64>(5, 0, 0, 5).unwrap(), 1.0);
 /// ```
+///
+/// # See also
+/// [`cramers_v`](crate::cramers_v); reading: [phi coefficient](https://en.wikipedia.org/wiki/Phi_coefficient).
 pub fn phi_coefficient<T: Float>(a: u64, b: u64, c: u64, d: u64) -> Result<T, Error> {
     let (a, b, c, d) = (u128::from(a), u128::from(b), u128::from(c), u128::from(d));
     let margins = [(a + b), (c + d), (a + c), (b + d)];
@@ -554,13 +578,7 @@ pub fn phi_coefficient<T: Float>(a: u64, b: u64, c: u64, d: u64) -> Result<T, Er
     }
     let top = i128::try_from(a * d).map_err(|_| invalid("table", "too large"))?
         - i128::try_from(b * c).map_err(|_| invalid("table", "too large"))?;
-    let (m0, m1, m2, m3) = (
-        to_t::<T>(margins[0]),
-        to_t::<T>(margins[1]),
-        to_t::<T>(margins[2]),
-        to_t::<T>(margins[3]),
-    );
-    let den = (m0.sqrt() * m1.sqrt()) * (m2.sqrt() * m3.sqrt());
+    let den = to_t::<T>(margins[0] * margins[1]).sqrt() * to_t::<T>(margins[2] * margins[3]).sqrt();
     Ok((signed_to_t::<T>(top) / den).max(-T::ONE).min(T::ONE))
 }
 
@@ -631,7 +649,7 @@ fn binomial_half_cdf_exact<T: Float>(n: u64, m: u64) -> T {
     T::from_f64(libm::ldexp(v, shift - i32::try_from(n).unwrap_or(0)))
 }
 
-/// `McNemar` test of paired yes/no data; `b` and `c` are the two discordant counts.
+/// Tests paired yes/no data for a change in one direction. Use it for before-and-after counts on the same subjects.
 ///
 /// Not exact: statistic `(b - c)^2 / (b + c)`, 1 df, p from the chi-square tail.
 /// Exact: statistic `min(b, c)`, two-sided binomial `p = min(1, 2 P(X <= min(b, c)))` with
@@ -649,6 +667,9 @@ fn binomial_half_cdf_exact<T: Float>(n: u64, m: u64) -> T {
 /// let r = mcnemar::<f64>(0, 3, true).unwrap();
 /// assert_eq!(r.p_value, 0.25);
 /// ```
+///
+/// # See also
+/// [`fisher_exact`](crate::fisher_exact); reading: [McNemar's test](https://en.wikipedia.org/wiki/McNemar%27s_test).
 pub fn mcnemar<T: Float>(b: u64, c: u64, exact: bool) -> Result<TestResult<T>, Error> {
     let n = b
         .checked_add(c)
