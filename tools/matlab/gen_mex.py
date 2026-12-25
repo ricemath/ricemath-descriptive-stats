@@ -281,13 +281,9 @@ def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, 
         }, ""
     if not params or params[-1]["name"] != "detail":
         return None, "no out argument"
-    if any(
-        p["name"] in BUFFERS or (p["name"] == "out_len" and params[-2]["name"] != "out")
-        for p in params
-    ):
-        return None, "caller output buffers"
-    if any(p["ptr"] and p["type"] == "size_t" and p["name"] in ("sizes", "n") for p in params):
-        return None, "group sizes array of size_t"
+    reason = unbound_reason(params)
+    if reason:
+        return None, reason
     entry = {"doc": info["doc"], "table": False, "scalars": [], "vectors": []}
     inputs = params[:-2] if params[-2]["name"] == "out" else params[:-1]
     for p in inputs:
