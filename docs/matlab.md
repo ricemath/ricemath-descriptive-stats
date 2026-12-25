@@ -2425,7 +2425,7 @@ printf('%.6g %.6g %.6g %.6g\n', r.statistic, r.mean, r.variance, r.p_value);
 
 ### kaplan_meier
 
-**In plain words:** Estimate the distribution of data that have upper limits (product-limit estimate). Use the plain form first; add `single` data to compute in single precision.
+**In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
 
 **Call:** `ricemath.stats.kaplan_meier(values, detected, censoring)`
 
@@ -2457,7 +2457,7 @@ printf('%d %.6g %.6g\n', r.steps, r.cdf(1), r.below_first);
 
 ### kaplan_meier_at
 
-**In plain words:** Read the product-limit estimate of P(X < t) from its steps. Use the plain form first; add `single` data to compute in single precision.
+**In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
 
 **Call:** `ricemath.stats.kaplan_meier_at(steps_values, steps_cdf, t, below_first)`
 
@@ -2489,7 +2489,7 @@ printf('%.6g\n', ricemath.stats.kaplan_meier_at([1 2], [0.2 0.5], 1.5, 0));
 
 ### kaplan_meier_quantile
 
-**In plain words:** Read a quantile of the product-limit estimate from its steps. Use the plain form first; add `single` data to compute in single precision.
+**In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
 
 **Call:** `ricemath.stats.kaplan_meier_quantile(steps_values, steps_cdf, p, below_first)`
 
@@ -2521,7 +2521,7 @@ printf('%.6g\n', ricemath.stats.kaplan_meier_quantile([1 2], [0.2 0.5], 0.3, 0))
 
 ### kaplan_meier_mean
 
-**In plain words:** Find the mean of the product-limit estimate and its variance. Use the plain form first; add `single` data to compute in single precision.
+**In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
 
 **Call:** `ricemath.stats.kaplan_meier_mean(values, detected, censoring)`
 
@@ -2553,7 +2553,7 @@ printf('%.6g %.6g %d\n', r.mean, r.variance, r.restricted);
 
 ### kaplan_meier_interval
 
-**In plain words:** Find a confidence interval of a product-limit value. Use the plain form first; add `single` data to compute in single precision.
+**In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
 
 **Call:** `ricemath.stats.kaplan_meier_interval(cdf, variance, censoring, level)`
 
@@ -2586,7 +2586,7 @@ printf('%.6g %.6g\n', r.lower, r.upper);
 
 ### logrank_test
 
-**In plain words:** Compare two samples that have upper limits (log-rank or Gehan). Use the plain form first; add `single` data to compute in single precision.
+**In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
 
 **Call:** `ricemath.stats.logrank_test(x, x_detected, y, y_detected, censoring, weight, alternative)`
 
@@ -2622,7 +2622,7 @@ printf('%.6g %.6g\n', r.statistic, r.p_value);
 
 ### generalized_kendall
 
-**In plain words:** Find the Kendall correlation of two samples that have upper limits. Use the plain form first; add `single` data to compute in single precision.
+**In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
 
 **Call:** `ricemath.stats.generalized_kendall(x, x_detected, y, y_detected, x_censoring, y_censoring, alternative)`
 
