@@ -1868,13 +1868,6 @@
         {
           "name": "x",
           "description": "First sample in the data unit U. At least two finite values.",
-      "id": "REJECT",
-      "name": "REJECT",
-      "description": "Decide which tests stay significant after the correction for many tests.",
-      "parameters": [
-        {
-          "name": "p",
-          "description": "P-values, unitless, each 0 to 1. One range.",
           "type": "number",
           "dimensionality": "matrix"
         },
@@ -1887,8 +1880,6 @@
         {
           "name": "variances",
           "description": "Variances, unitless: 0 pooled, 1 welch.",
-          "name": "alpha",
-          "description": "Level, unitless, above 0 and below 1.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -1983,6 +1974,33 @@
         {
           "name": "confidence",
           "description": "Confidence level, unitless, between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REJECT",
+      "name": "REJECT",
+      "description": "Decide which tests stay significant after the correction for many tests.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "P-values, unitless, each 0 to 1. One range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "Level, unitless, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
           "name": "method",
           "description": "Method, unitless: 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 Benjamini-Hochberg, 6 Benjamini-Yekutieli.",
           "type": "number",
