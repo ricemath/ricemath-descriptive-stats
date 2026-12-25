@@ -808,7 +808,6 @@ mod more {
         Ok(())
     }
 
-
     fn error_row<V>(table: &mut Table, name: &str, kind: &str, got: &Result<V, Error>, want: &str) {
         let label = match got {
             Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
@@ -833,7 +832,11 @@ mod more {
         for r in tsv_text(text) {
             let (mut x, mut w) = (list::<T>(&r[1])?, list::<T>(&r[2])?);
             let at = usize::from(has_p);
-            let p = if has_p { T::from_f64(num(&r[3])?) } else { T::NAN };
+            let p = if has_p {
+                T::from_f64(num(&r[3])?)
+            } else {
+                T::NAN
+            };
             let name = r[0].as_str();
             let got = match name {
                 "weighted_quantile" => quantile::weighted_quantile(&mut x, &mut w, p),
@@ -884,13 +887,41 @@ mod more {
         let scale = v[5].abs() + hw;
         let a = entry(table, name, "f64");
         let t = |want: f64, floor: f64| want.abs().max(floor);
-        a.near(got.statistic, v[0], t(v[0], 1e-3), 1e-12 * t(v[0], 1e-3), eps, name);
+        a.near(
+            got.statistic,
+            v[0],
+            t(v[0], 1e-3),
+            1e-12 * t(v[0], 1e-3),
+            eps,
+            name,
+        );
         a.near(got.df, v[1], v[1].abs(), 1e-12 * v[1].abs(), eps, name);
-        a.near(got.p_two_sided, v[2], v[2].abs(), 1e-10 * v[2].abs(), eps, name);
+        a.near(
+            got.p_two_sided,
+            v[2],
+            v[2].abs(),
+            1e-10 * v[2].abs(),
+            eps,
+            name,
+        );
         a.near(got.p_less, v[3], v[3].abs(), 1e-10 * v[3].abs(), eps, name);
-        a.near(got.p_greater, v[4], v[4].abs(), 1e-10 * v[4].abs(), eps, name);
+        a.near(
+            got.p_greater,
+            v[4],
+            v[4].abs(),
+            1e-10 * v[4].abs(),
+            eps,
+            name,
+        );
         a.near(got.estimate, v[5], scale, 1e-10 * scale, eps, name);
-        a.near(got.standard_error, v[6], v[6].abs(), 1e-10 * v[6].abs(), eps, name);
+        a.near(
+            got.standard_error,
+            v[6],
+            v[6].abs(),
+            1e-10 * v[6].abs(),
+            eps,
+            name,
+        );
         a.near(got.ci_low, v[7], scale, 1e-10 * scale, eps, name);
         a.near(got.ci_high, v[8], scale, 1e-10 * scale, eps, name);
         Ok(())
@@ -900,7 +931,11 @@ mod more {
         use ricemath_descriptive_stats::{self as stats, Variances};
         for r in tsv(&data.join("t_tests.tsv"))? {
             let (mu0, conf): (f64, f64) = (num(&r[3])?, num(&r[5])?);
-            let v = if r[4] == "welch" { Variances::Welch } else { Variances::Pooled };
+            let v = if r[4] == "welch" {
+                Variances::Welch
+            } else {
+                Variances::Pooled
+            };
             let rest = &r[6..];
             let got = match r[0].as_str() {
                 "t_test_one_sample" => stats::t_test_one_sample(&list64(&r[1])?, mu0, conf)?,
@@ -923,7 +958,6 @@ mod more {
         Ok(())
     }
 
-
     /// Rows of `regression.tsv`: `function, x, y, aux, error, name:o:scale:k;...`.
     fn regression_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> {
         use ricemath_descriptive_stats::regression as rg;
@@ -931,24 +965,48 @@ mod more {
         for r in tsv_text(text) {
             let (x, y) = (list::<T>(&r[1])?, list::<T>(&r[2])?);
             let parts: Vec<&str> = r[3].split([',', '|']).collect();
-            let at = |i: usize| parts.get(i).and_then(|v| v.parse::<f64>().ok()).unwrap_or(f64::NAN);
-            let degree = parts.first().and_then(|d| d.parse::<usize>().ok()).unwrap_or(0);
+            let at = |i: usize| {
+                parts
+                    .get(i)
+                    .and_then(|v| v.parse::<f64>().ok())
+                    .unwrap_or(f64::NAN)
+            };
+            let degree = parts
+                .first()
+                .and_then(|d| d.parse::<usize>().ok())
+                .unwrap_or(0);
             let line = |f: &rg::LineFit<T>| {
                 vec![
-                    ("slope", f.slope), ("intercept", f.intercept), ("slope_se", f.slope_se),
-                    ("intercept_se", f.intercept_se), ("covariance", f.covariance),
-                    ("r_squared", f.r_squared), ("residual_sd", f.residual_sd),
-                    ("t_slope", f.t_slope), ("p_slope", f.p_slope), ("df", f.df),
+                    ("slope", f.slope),
+                    ("intercept", f.intercept),
+                    ("slope_se", f.slope_se),
+                    ("intercept_se", f.intercept_se),
+                    ("covariance", f.covariance),
+                    ("r_squared", f.r_squared),
+                    ("residual_sd", f.residual_sd),
+                    ("t_slope", f.t_slope),
+                    ("p_slope", f.p_slope),
+                    ("df", f.df),
                 ]
             };
             let qr = |s: &rg::FitSummary<T>, c: &[T], se: &[T]| {
-                let names = [("c0", "se0"), ("c1", "se1"), ("c2", "se2"), ("c3", "se3"), ("c4", "se4")];
+                let names = [
+                    ("c0", "se0"),
+                    ("c1", "se1"),
+                    ("c2", "se2"),
+                    ("c3", "se3"),
+                    ("c4", "se4"),
+                ];
                 let mut out = Vec::new();
                 for (i, (a, b)) in names.iter().enumerate().take(c.len()) {
                     out.push((*a, c[i]));
                     out.push((*b, se[i]));
                 }
-                out.extend([("r_squared", s.r_squared), ("residual_sd", s.residual_sd), ("df", s.df)]);
+                out.extend([
+                    ("r_squared", s.r_squared),
+                    ("residual_sd", s.residual_sd),
+                    ("df", s.df),
+                ]);
                 out
             };
             let name = r[0].as_str();
@@ -959,24 +1017,39 @@ mod more {
                 }
                 "linear_fit_origin" => rg::linear_fit_origin(&x, &y).map(|f| {
                     vec![
-                        ("slope", f.slope), ("slope_se", f.slope_se), ("r_squared", f.r_squared),
-                        ("residual_sd", f.residual_sd), ("t_slope", f.t_slope),
-                        ("p_slope", f.p_slope), ("df", f.df),
+                        ("slope", f.slope),
+                        ("slope_se", f.slope_se),
+                        ("r_squared", f.r_squared),
+                        ("residual_sd", f.residual_sd),
+                        ("t_slope", f.t_slope),
+                        ("p_slope", f.p_slope),
+                        ("df", f.df),
                     ]
                 }),
-                "linear_band" => rg::linear_band(&x, &y, T::from_f64(at(0)), T::from_f64(at(1))).map(|b| {
-                    vec![
-                        ("estimate", b.estimate), ("conf_lower", b.conf_lower),
-                        ("conf_upper", b.conf_upper), ("pred_lower", b.pred_lower),
-                        ("pred_upper", b.pred_upper),
-                    ]
-                }),
+                "linear_band" => rg::linear_band(&x, &y, T::from_f64(at(0)), T::from_f64(at(1)))
+                    .map(|b| {
+                        vec![
+                            ("estimate", b.estimate),
+                            ("conf_lower", b.conf_lower),
+                            ("conf_upper", b.conf_upper),
+                            ("pred_lower", b.pred_lower),
+                            ("pred_upper", b.pred_upper),
+                        ]
+                    }),
                 "poly_fit" => {
                     let p = degree + 1;
                     let mut work = vec![T::ZERO; rg::fit_work_len(x.len(), p)];
                     let (mut c, mut se) = (vec![T::ZERO; p], vec![T::ZERO; p]);
-                    rg::poly_fit(&x, &y, degree, T::from_f64(at(1)), &mut work, &mut c, &mut se)
-                        .map(|s| qr(&s, &c, &se))
+                    rg::poly_fit(
+                        &x,
+                        &y,
+                        degree,
+                        T::from_f64(at(1)),
+                        &mut work,
+                        &mut c,
+                        &mut se,
+                    )
+                    .map(|s| qr(&s, &c, &se))
                 }
                 "multi_fit" => {
                     let (cols, flat) = r[3].split_once('|').unwrap_or(("0", "-"));
@@ -984,14 +1057,17 @@ mod more {
                     let design = list::<T>(flat)?;
                     let mut work = vec![T::ZERO; rg::fit_work_len(y.len(), p)];
                     let (mut c, mut se) = (vec![T::ZERO; p], vec![T::ZERO; p]);
-                    rg::multi_fit(&design, p, &y, &mut work, &mut c, &mut se).map(|s| qr(&s, &c, &se))
+                    rg::multi_fit(&design, p, &y, &mut work, &mut c, &mut se)
+                        .map(|s| qr(&s, &c, &se))
                 }
                 "theil_sen" => {
                     let mut work = vec![T::ZERO; rg::theil_sen_work_len(x.len())];
                     rg::theil_sen(&x, &y, T::from_f64(at(0)), &mut work).map(|t| {
                         vec![
-                            ("slope", t.slope), ("intercept", t.intercept),
-                            ("slope_lower", t.slope_lower), ("slope_upper", t.slope_upper),
+                            ("slope", t.slope),
+                            ("intercept", t.intercept),
+                            ("slope_lower", t.slope_lower),
+                            ("slope_upper", t.slope_upper),
                         ]
                     })
                 }
@@ -1013,7 +1089,6 @@ mod more {
         Ok(())
     }
 
-
     fn correlation_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> {
         use ricemath_descriptive_stats::correlation as c;
         let eps = T::EPSILON.to_f64();
@@ -1031,15 +1106,33 @@ mod more {
                 _ => continue,
             };
             if r[5] != "-" {
-                let want = if r[5] == "NoValue" { r[5].clone() } else { format!("InvalidInput:{}", r[5]) };
+                let want = if r[5] == "NoValue" {
+                    r[5].clone()
+                } else {
+                    format!("InvalidInput:{}", r[5])
+                };
                 error_row(table, name, kind, &got, &want);
                 continue;
             }
             let got = got?;
             let (scale, k) = (num(&r[8])?, num(&r[9])?);
             let a = entry(table, name, kind);
-            a.near(got.p_value.to_f64(), T::from_f64(num(&r[7])?).to_f64(), scale, k * eps * scale, eps, name);
-            a.near(got.statistic.to_f64(), num(&r[6])?, 1.0, 64.0 * eps, eps, name);
+            a.near(
+                got.p_value.to_f64(),
+                T::from_f64(num(&r[7])?).to_f64(),
+                scale,
+                k * eps * scale,
+                eps,
+                name,
+            );
+            a.near(
+                got.statistic.to_f64(),
+                num(&r[6])?,
+                1.0,
+                64.0 * eps,
+                eps,
+                name,
+            );
         }
         Ok(())
     }
@@ -1049,17 +1142,24 @@ mod more {
         for r in tsv_text(text) {
             let (x, y) = (list::<T>(&r[1])?, list::<T>(&r[2])?);
             let mut scratch = vec![T::NAN; r[3].parse()?];
-            let got = ricemath_descriptive_stats::correlation::kendall_tau_b_merge(&x, &y, &mut scratch);
+            let got =
+                ricemath_descriptive_stats::correlation::kendall_tau_b_merge(&x, &y, &mut scratch);
             if r[4] != "-" {
                 error_row(table, &r[0], kind, &got, &r[4]);
                 continue;
             }
             let (oracle, scale, k) = (num(&r[5])?, num(&r[6])?, num(&r[7])?);
-            entry(table, &r[0], kind).near(got?.to_f64(), oracle, scale, k * eps * scale, eps, &r[1]);
+            entry(table, &r[0], kind).near(
+                got?.to_f64(),
+                oracle,
+                scale,
+                k * eps * scale,
+                eps,
+                &r[1],
+            );
         }
         Ok(())
     }
-
 
     /// Rows of `p_adjust_cases.tsv`: `P` lists, `R` rejection sets and `H` exact adjusted values.
     fn p_adjust_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
@@ -1114,7 +1214,6 @@ mod more {
         Ok(())
     }
 
-
     /// Mean, interval and log-rank rows of `censored.tsv`, and the exact Kolmogorov rows.
     fn censored_more_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
         use ricemath_descriptive_stats::{self as stats, CensoredWeight, Censoring};
@@ -1129,7 +1228,13 @@ mod more {
             }
             Ok(out)
         };
-        let cens = |s: &str| if s.starts_with("left") { Censoring::Left } else { Censoring::Right };
+        let cens = |s: &str| {
+            if s.starts_with("left") {
+                Censoring::Left
+            } else {
+                Censoring::Right
+            }
+        };
         let field = |kind: &str, r: &[String], name: &str| -> Fallible<f64> {
             let q = rows
                 .iter()
@@ -1151,7 +1256,12 @@ mod more {
                 let w = field("km", r, name)?;
                 a.near(got, w, 1.0 + w.abs(), 1e-13 * (1.0 + w.abs()), eps, &r[1]);
             }
-            assert_eq!(m.restricted, field("km", r, "restricted")? > 0.5, "{}", r[1]);
+            assert_eq!(
+                m.restricted,
+                field("km", r, "restricted")? > 0.5,
+                "{}",
+                r[1]
+            );
         }
         for r in rows.iter().filter(|r| r[0] == "iv") {
             let (c, level) = r[2].split_once('|').ok_or("options")?;
@@ -1159,15 +1269,33 @@ mod more {
             let w = num(&r[6])?;
             let got = if r[5] == "low" { i.low } else { i.high };
             entry(table, "kaplan_meier_interval", "f64").near(
-                got, w, 1.0 + w.abs(), 1e-12 * (1.0 + w.abs()), eps, &r[1],
+                got,
+                w,
+                1.0 + w.abs(),
+                1e-12 * (1.0 + w.abs()),
+                eps,
+                &r[1],
             );
         }
         for r in rows.iter().filter(|r| r[0] == "lr" && r[5] == "score") {
             let (x, xd) = pairs(&r[3])?;
             let (y, yd) = pairs(&r[4])?;
-            let weight = if r[2].ends_with("gehan") { CensoredWeight::Gehan } else { CensoredWeight::Logrank };
+            let weight = if r[2].ends_with("gehan") {
+                CensoredWeight::Gehan
+            } else {
+                CensoredWeight::Logrank
+            };
             let run = |alt| {
-                stats::logrank_test(&x, &xd, &y, &yd, cens(&r[2]), weight, alt, &mut vec![0; x.len() + y.len()])
+                stats::logrank_test(
+                    &x,
+                    &xd,
+                    &y,
+                    &yd,
+                    cens(&r[2]),
+                    weight,
+                    alt,
+                    &mut vec![0; x.len() + y.len()],
+                )
             };
             let t = run(TwoSided)?;
             let a = entry(table, "logrank_test", "f64");
@@ -1192,11 +1320,17 @@ mod more {
             let d = num(a)? / num(b)?;
             let mut scratch = vec![0.0_f64; stats::ecdf_tests::ks_one_sample_work_len(n)];
             let p = stats::ecdf_tests::kolmogorov_exact_sf(n, d, &mut scratch)?;
-            entry(table, "kolmogorov_exact_sf", "f64").near(1.0 - p, num(&r[3])?, 1.0, 1e-12, eps, &r[2]);
+            entry(table, "kolmogorov_exact_sf", "f64").near(
+                1.0 - p,
+                num(&r[3])?,
+                1.0,
+                1e-12,
+                eps,
+                &r[2],
+            );
         }
         Ok(())
     }
-
 
     /// Kruskal-Wallis, Ljung-Box, McNemar, phi and Levene rows.
     fn test_rows(fixtures: &Path, data: &Path, table: &mut Table) -> Fallible<()> {
@@ -1213,9 +1347,34 @@ mod more {
             let a = entry(table, "kruskal_wallis", "f64");
             let (h, tc, p) = (num(&r[2])?, num(&r[3])?, num(&r[4])?);
             // The test also accepts an exact zero statistic and an absolute 1e-14 on the p value.
-            a.near(got.h, h, h.abs(), if got.h == 0.0 { f64::INFINITY } else { 1e-11 * h.abs() }, eps, &r[1]);
-            a.near(got.tie_correction, tc, tc.abs(), 1e-11 * tc.abs(), eps, &r[1]);
-            a.near(got.p_value, p, p.abs().max(1.0), (1e-9 * p.abs()).max(1e-14), eps, &r[1]);
+            a.near(
+                got.h,
+                h,
+                h.abs(),
+                if got.h == 0.0 {
+                    f64::INFINITY
+                } else {
+                    1e-11 * h.abs()
+                },
+                eps,
+                &r[1],
+            );
+            a.near(
+                got.tie_correction,
+                tc,
+                tc.abs(),
+                1e-11 * tc.abs(),
+                eps,
+                &r[1],
+            );
+            a.near(
+                got.p_value,
+                p,
+                p.abs().max(1.0),
+                (1e-9 * p.abs()).max(1e-14),
+                eps,
+                &r[1],
+            );
         }
         ljung_rows::<f64>(data, 1e-12, "f64", table)?;
         ljung_rows::<f32>(data, 2e-6, "f32", table)?;
@@ -1255,7 +1414,14 @@ mod more {
             let mut work = vec![0.0; g.iter().map(Vec::len).sum()];
             let got = stats::levene(&refs, centre, &mut work)?;
             let a = entry(table, "levene", "f64");
-            a.rel(got.statistic, num(&r[3])?, 1e-11, f64::MIN_POSITIVE, eps, &r[2]);
+            a.rel(
+                got.statistic,
+                num(&r[3])?,
+                1e-11,
+                f64::MIN_POSITIVE,
+                eps,
+                &r[2],
+            );
             a.rel(got.df1, num(&r[4])?, 0.0, f64::MIN_POSITIVE, eps, &r[2]);
             a.rel(got.df2, num(&r[5])?, 0.0, f64::MIN_POSITIVE, eps, &r[2]);
             a.rel(got.p, num(&r[6])?, 1e-9, f64::MIN_POSITIVE, eps, &r[2]);
@@ -1278,14 +1444,39 @@ mod more {
 
     /// The functions that part 2 of the report added.
     const PART_TWO: &[&str] = &[
-        "kruskal_wallis", "ljung_box", "mcnemar", "phi_coefficient", "kaplan_meier_interval",
-        "kaplan_meier_mean", "logrank_test", "kendall_tau_b_merge", "pearson_test", "spearman_test",
-        "kolmogorov_exact_sf", "kde_gaussian", "kde_gaussian_cdf", "weighted_variance_frequency",
-        "weighted_variance_reliability", "p_adjust", "reject", "weighted_median",
-        "weighted_quantile", "weighted_quantile_sorted", "linear_band", "linear_fit",
-        "linear_fit_origin", "linear_fit_weighted", "multi_fit", "poly_fit", "theil_sen",
-        "t_test_one_sample", "t_test_one_sample_from_summary", "t_test_paired",
-        "t_test_two_sample", "t_test_two_sample_from_summary", "levene",
+        "kruskal_wallis",
+        "ljung_box",
+        "mcnemar",
+        "phi_coefficient",
+        "kaplan_meier_interval",
+        "kaplan_meier_mean",
+        "logrank_test",
+        "kendall_tau_b_merge",
+        "pearson_test",
+        "spearman_test",
+        "kolmogorov_exact_sf",
+        "kde_gaussian",
+        "kde_gaussian_cdf",
+        "weighted_variance_frequency",
+        "weighted_variance_reliability",
+        "p_adjust",
+        "reject",
+        "weighted_median",
+        "weighted_quantile",
+        "weighted_quantile_sorted",
+        "linear_band",
+        "linear_fit",
+        "linear_fit_origin",
+        "linear_fit_weighted",
+        "multi_fit",
+        "poly_fit",
+        "theil_sen",
+        "t_test_one_sample",
+        "t_test_one_sample_from_summary",
+        "t_test_paired",
+        "t_test_two_sample",
+        "t_test_two_sample_from_summary",
+        "levene",
     ];
 
     /// Entries for the functions added after the first release. They follow the old entries,
@@ -1309,10 +1500,30 @@ mod more {
         censored_more_rows(fixtures, &mut table)?;
         test_rows(fixtures, &data, &mut table)?;
         t_test_rows(&data, &mut table)?;
-        weighted_rows::<f64>(&fs::read_to_string(data.join("weighted_quantile.tsv"))?, "f64", true, &mut table)?;
-        weighted_rows::<f32>(&fs::read_to_string(data.join("weighted_quantile_f32.tsv"))?, "f32", true, &mut table)?;
-        weighted_rows::<f64>(&fs::read_to_string(data.join("weighted_variance.tsv"))?, "f64", false, &mut table)?;
-        weighted_rows::<f32>(&fs::read_to_string(data.join("weighted_variance_f32.tsv"))?, "f32", false, &mut table)?;
+        weighted_rows::<f64>(
+            &fs::read_to_string(data.join("weighted_quantile.tsv"))?,
+            "f64",
+            true,
+            &mut table,
+        )?;
+        weighted_rows::<f32>(
+            &fs::read_to_string(data.join("weighted_quantile_f32.tsv"))?,
+            "f32",
+            true,
+            &mut table,
+        )?;
+        weighted_rows::<f64>(
+            &fs::read_to_string(data.join("weighted_variance.tsv"))?,
+            "f64",
+            false,
+            &mut table,
+        )?;
+        weighted_rows::<f32>(
+            &fs::read_to_string(data.join("weighted_variance_f32.tsv"))?,
+            "f32",
+            false,
+            &mut table,
+        )?;
         censored_rows(fixtures, &mut table)?;
         autocorr_rows::<f64>(&data, 1e-12, "f64", &mut table)?;
         autocorr_rows::<f32>(&data, 2e-6, "f32", &mut table)?;
@@ -1349,7 +1560,12 @@ fn generate(root: &Path) -> Fallible<String> {
     let (added, later) = extra(root)?;
     let total = report.len() + added.len() + later.len();
     let mut json = String::from("{\n");
-    for (i, (key, r)) in report.iter().chain(added.iter()).chain(later.iter()).enumerate() {
+    for (i, (key, r)) in report
+        .iter()
+        .chain(added.iter())
+        .chain(later.iter())
+        .enumerate()
+    {
         // Scientific notation with two fractional digits gives three significant digits.
         write!(
             json,

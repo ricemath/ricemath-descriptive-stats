@@ -22,16 +22,46 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
         "anderson_darling_k_sample",
         "no reference rows: checked by properties and error cases",
     ),
-    ("kolmogorov_sf", "no reference rows: checked against direct series sums in the test"),
-    ("kuiper_sf", "no reference rows: checked against direct series sums in the test"),
-    ("ks_one_sample", "no reference rows: checked by exact cases and enumeration"),
-    ("ks_two_sample", "no reference rows: checked by enumeration of all orders"),
-    ("kuiper_one_sample", "no reference rows: checked by phase invariance and exact cases"),
-    ("kuiper_two_sample", "no reference rows: checked by enumeration and ties"),
-    ("ks_one_sample_work_len", "helper: returns a buffer length, no reference values"),
-    ("kaplan_meier_quantile", "no reference rows: checked by hand cases on the estimate"),
-    ("fit_work_len", "helper: returns a buffer length, no reference values"),
-    ("theil_sen_work_len", "helper: returns a buffer length, no reference values"),
+    (
+        "kolmogorov_sf",
+        "no reference rows: checked against direct series sums in the test",
+    ),
+    (
+        "kuiper_sf",
+        "no reference rows: checked against direct series sums in the test",
+    ),
+    (
+        "ks_one_sample",
+        "no reference rows: checked by exact cases and enumeration",
+    ),
+    (
+        "ks_two_sample",
+        "no reference rows: checked by enumeration of all orders",
+    ),
+    (
+        "kuiper_one_sample",
+        "no reference rows: checked by phase invariance and exact cases",
+    ),
+    (
+        "kuiper_two_sample",
+        "no reference rows: checked by enumeration and ties",
+    ),
+    (
+        "ks_one_sample_work_len",
+        "helper: returns a buffer length, no reference values",
+    ),
+    (
+        "kaplan_meier_quantile",
+        "no reference rows: checked by hand cases on the estimate",
+    ),
+    (
+        "fit_work_len",
+        "helper: returns a buffer length, no reference values",
+    ),
+    (
+        "theil_sen_work_len",
+        "helper: returns a buffer length, no reference values",
+    ),
 ];
 
 fn text(path: &str) -> String {
@@ -82,16 +112,9 @@ fn every_documented_function_is_reported_or_listed_with_a_reason() {
     }
     for name in &docs {
         let n = name.as_str();
-        let places = usize::from(report.contains(n))
-            + usize::from(not_in.contains(n));
-        assert!(
-            places >= 1,
-            "{name} is not in the report or NOT_IN_REPORT"
-        );
-        assert!(
-            places == 1,
-            "{name} is in the report and in NOT_IN_REPORT"
-        );
+        let places = usize::from(report.contains(n)) + usize::from(not_in.contains(n));
+        assert!(places >= 1, "{name} is not in the report or NOT_IN_REPORT");
+        assert!(places == 1, "{name} is in the report and in NOT_IN_REPORT");
     }
     for name in not_in.iter() {
         assert!(
