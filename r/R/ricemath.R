@@ -304,15 +304,15 @@ rm_error_kind <- function(code) .Call(rm_kind_call, as.integer(code))
 rm_error_kind_name <- function(code) .Call(rm_kind_name_call, as.integer(code))
 
 # Count tests and p-value adjustments. A table is a matrix of whole counts; C gets it row by row.
-.methods <- c("bonferroni", "sidak", "holm", "holm-sidak", "hochberg", "bh", "by")
+.adjust_methods <- c("bonferroni", "sidak", "holm", "holm-sidak", "hochberg", "bh", "by")
 
 .method <- function(method) {
   if (!is.character(method) || length(method) != 1L || is.na(method)) {
     stop("method must be one name", call. = FALSE)
   }
-  code <- match(gsub("_", "-", tolower(method), fixed = TRUE), .methods)
+  code <- match(gsub("_", "-", tolower(method), fixed = TRUE), .adjust_methods)
   if (is.na(code)) {
-    stop(sprintf("method must be one of: %s", paste(.methods, collapse = ", ")), call. = FALSE)
+    stop(sprintf("method must be one of: %s", paste(.adjust_methods, collapse = ", ")), call. = FALSE)
   }
   code - 1L
 }

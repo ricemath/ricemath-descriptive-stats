@@ -55,6 +55,17 @@ Calculations of the ricemath C library. Invalid input raises an error of class
 \code{ricemath_error}.
 }
 \usage{
+rm_chi_square_gof(observed, expected, estimated_parameters = 0, single = FALSE)
+rm_chi_square_gof_uniform(observed, single = FALSE)
+rm_chi_square_independence(table, yates = FALSE, single = FALSE)
+rm_g_test_gof(observed, expected, estimated_parameters = 0, single = FALSE)
+rm_g_test_independence(table, single = FALSE)
+rm_expected_counts(table, single = FALSE)
+rm_cramers_v(table, single = FALSE)
+rm_phi_coefficient(a, b, c, d, single = FALSE)
+rm_mcnemar(b, c, exact = FALSE, single = FALSE)
+rm_p_adjust(p, method = "holm", single = FALSE)
+rm_reject(p, alpha = 0.05, method = "holm", single = FALSE)
 rm_sort_values(x, single = FALSE)
 rm_median(x, single = FALSE)
 rm_rank(x, ties = "average", single = FALSE)
@@ -101,7 +112,7 @@ rm_error_kind_name(code)
 \item{weights}{One non-negative weight for each value.}
 \item{table}{A 2 by 2 matrix of whole counts.}
 \item{alternative}{"two.sided", "less" or "greater".}
-\item{method}{"exact" or "asymptotic".}
+\item{method}{"exact" or "asymptotic"; for rm_p_adjust and rm_reject one of "bonferroni", "sidak", "holm", "holm-sidak", "hochberg", "bh", "by" (capitals work, so "BH" and "BY" too).}
 \item{correct}{Use the continuity correction.}
 \item{zero}{"wilcox", "pratt" or "zsplit".}
 \item{ties}{"average", "min", "max", "dense" or "ordinal".}
@@ -110,6 +121,14 @@ rm_error_kind_name(code)
 \item{type}{A quantile rule from 1 to 9.}
 \item{proportion}{The fraction cut or replaced at each end.}
 \item{confidence}{A fraction between 0 and 1.}
+\item{observed}{A vector of counts.}
+\item{expected}{A vector of expected counts, as long as observed.}
+\item{estimated_parameters}{The number of parameters estimated from the data.}
+\item{table}{A matrix of whole counts (any size for the count tests; 2 by 2 for rm_fisher_exact).}
+\item{yates}{Apply the Yates correction.}
+\item{a, b, c, d}{Whole counts of a 2 by 2 table, in row order (rm_mcnemar takes b and c).}
+\item{exact}{Use the exact binomial form.}
+\item{alpha}{The level for rm_reject, above 0 and below 1.}
 \item{single}{Compute in single precision.}
 \item{code}{A return code of the C library.}
 }
