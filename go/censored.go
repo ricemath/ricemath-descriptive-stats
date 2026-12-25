@@ -2,6 +2,7 @@ package stats
 
 import (
 	"cmp"
+	"math"
 	"slices"
 )
 
@@ -52,7 +53,7 @@ type kmPool[T Float] struct {
 func cnt[T Float](n int) T {
 	v, ok := countOf[T](n)
 	if !ok {
-		return T(nan64())
+		return T(math.NaN())
 	}
 	return v
 }
@@ -306,7 +307,7 @@ func KaplanMeierMean[T Float](values []T, detected []bool, censoring Censoring, 
 		return KaplanMeierMeanResult[T]{}, err
 	}
 	left := censoring == CensoringLeft
-	top := T(negInf64())
+	top := T(math.Inf(-1))
 	for _, v := range values {
 		if left {
 			v = -v
