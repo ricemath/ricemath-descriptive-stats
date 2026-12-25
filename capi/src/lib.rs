@@ -1558,7 +1558,7 @@ unsafe fn held_put<S: Held>(p: *mut S, core: S::Core) {
     }
 }
 #[rustfmt::skip]
-unsafe fn histogram_init<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float>(s: *mut S, e: *const N, en: usize, c: *mut u64, cn: usize, p: Params) -> Result<(), Fault> {
+unsafe fn histogram_init<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float + 'static>(s: *mut S, e: *const N, en: usize, c: *mut u64, cn: usize, p: Params) -> Result<(), Fault> {
     // SAFETY: nonnull buffers valid for their lengths; the caller keeps them while the state is in use.
     let (edges, counts) = unsafe { (view(e, en), view_mut(c, cn)) };
     let core = sm::RunningHistogram::new(edges, counts).map_err(|e| fault_of(&e, p))?;
@@ -1567,13 +1567,13 @@ unsafe fn histogram_init<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Fl
     Ok(())
 }
 #[rustfmt::skip]
-unsafe fn histogram_array<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float>(s: *mut S, d: *const N, n: usize, p: Params) -> Result<(), Fault> {
+unsafe fn histogram_array<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float + 'static>(s: *mut S, d: *const N, n: usize, p: Params) -> Result<(), Fault> {
     // SAFETY: nonnull state and input.
     let (c, d) = unsafe { (held_mut(s, p)?, view(d, n)) };
     c.push_slice(d).map_err(|e| fault_of(&e, p))
 }
 #[rustfmt::skip]
-unsafe fn histogram_skip<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float>(s: *mut S, d: *const N, n: usize, skipped: *mut usize, p: Params) -> Result<(), Fault> {
+unsafe fn histogram_skip<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float + 'static>(s: *mut S, d: *const N, n: usize, skipped: *mut usize, p: Params) -> Result<(), Fault> {
     // SAFETY: nonnull state and input.
     let (c, d) = unsafe { (held_mut(s, p)?, view(d, n)) };
     let k = c.push_slice_skipping(d).map_err(|e| fault_of(&e, p))?;
@@ -1582,13 +1582,13 @@ unsafe fn histogram_skip<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Fl
     Ok(())
 }
 #[rustfmt::skip]
-unsafe fn histogram_merge<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float>(s: *mut S, other: *const S, p: Params) -> Result<(), Fault> {
+unsafe fn histogram_merge<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float + 'static>(s: *mut S, other: *const S, p: Params) -> Result<(), Fault> {
     // SAFETY: nonnull, distinct states.
     let (a, b) = unsafe { (held_mut(s, p)?, held_ref(other, p)?) };
     a.merge(b).map_err(|e| fault_of(&e, p))
 }
 #[rustfmt::skip]
-unsafe fn histogram_quantile<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float>(s: *const S, q: N, out: *mut RmStatsInterval<N>, p: Params) -> Result<(), Fault> {
+unsafe fn histogram_quantile<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float + 'static>(s: *const S, q: N, out: *mut RmStatsInterval<N>, p: Params) -> Result<(), Fault> {
     // SAFETY: nonnull state.
     let c = unsafe { held_ref(s, p)? };
     let (lower, upper) = c.quantile_bins(q).map_err(|e| fault_of(&e, p))?;
@@ -1597,7 +1597,8 @@ unsafe fn histogram_quantile<S: Held<Core = sm::RunningHistogram<'static, N>>, N
     Ok(())
 }
 #[rustfmt::skip]
-unsafe fn sketch_init<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float>((s, relative_error, min_abs, pos, pn, neg, nn), p): ((*mut S, N, N, *mut u64, usize, *mut u64, usize), Params)) -> Result<(), Fault> {
+unsafe fn sketch_init<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float + 'static>(a: (*mut S, N, N, *mut u64, usize, *mut u64, usize), p: Params) -> Result<(), Fault> {
+    let (s, relative_error, min_abs, pos, pn, neg, nn) = a;
     // SAFETY: nonnull buffers valid for their lengths, not overlapping; the caller keeps them while the state is in use.
     let (pos, neg) = unsafe { (view_mut(pos, pn), view_mut(neg, nn)) };
     let core = sm::QuantileSketch::new(relative_error, min_abs, pos, neg).map_err(|e| fault_of(&e, p))?;
@@ -1606,13 +1607,13 @@ unsafe fn sketch_init<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float>(
     Ok(())
 }
 #[rustfmt::skip]
-unsafe fn sketch_array<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float>(s: *mut S, d: *const N, n: usize, p: Params) -> Result<(), Fault> {
+unsafe fn sketch_array<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float + 'static>(s: *mut S, d: *const N, n: usize, p: Params) -> Result<(), Fault> {
     // SAFETY: nonnull state and input.
     let (c, d) = unsafe { (held_mut(s, p)?, view(d, n)) };
     c.push_slice(d).map_err(|e| fault_of(&e, p))
 }
 #[rustfmt::skip]
-unsafe fn sketch_skip<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float>(s: *mut S, d: *const N, n: usize, skipped: *mut usize, p: Params) -> Result<(), Fault> {
+unsafe fn sketch_skip<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float + 'static>(s: *mut S, d: *const N, n: usize, skipped: *mut usize, p: Params) -> Result<(), Fault> {
     // SAFETY: nonnull state and input.
     let (c, d) = unsafe { (held_mut(s, p)?, view(d, n)) };
     let k = c.push_slice_skipping(d).map_err(|e| fault_of(&e, p))?;
@@ -1621,13 +1622,13 @@ unsafe fn sketch_skip<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float>(
     Ok(())
 }
 #[rustfmt::skip]
-unsafe fn sketch_merge<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float>(s: *mut S, other: *const S, p: Params) -> Result<(), Fault> {
+unsafe fn sketch_merge<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float + 'static>(s: *mut S, other: *const S, p: Params) -> Result<(), Fault> {
     // SAFETY: nonnull, distinct states.
     let (a, b) = unsafe { (held_mut(s, p)?, held_ref(other, p)?) };
     a.merge(b).map_err(|e| fault_of(&e, p))
 }
 #[rustfmt::skip]
-unsafe fn sketch_quantile<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float>(s: *const S, q: N, out: *mut RmStatsSketchQuantile<N>, p: Params) -> Result<(), Fault> {
+unsafe fn sketch_quantile<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float + 'static>(s: *const S, q: N, out: *mut RmStatsSketchQuantile<N>, p: Params) -> Result<(), Fault> {
     // SAFETY: nonnull state.
     let c = unsafe { held_ref(s, p)? };
     let r = c.quantile(q).map_err(|e| fault_of(&e, p))?;
