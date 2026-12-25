@@ -2,8 +2,8 @@
 //! reference rows of `tests/fixtures/`, then they agree with the rows and an invalid input
 //! gives an error code and detail.
 #![cfg(test)]
+use core::ptr::{null, null_mut};
 use ricemath_descriptive_stats_capi as c;
-use std::ptr::{null, null_mut};
 
 type Row = Vec<String>;
 
@@ -59,7 +59,7 @@ fn exact_and_limit_law_tails_match_the_reference_rows() {
                 frac(&r[2]),
                 scratch.as_mut_ptr(),
                 scratch.len(),
-                &mut out,
+                &raw mut out,
                 null_mut(),
             )
         };
@@ -73,19 +73,19 @@ fn exact_and_limit_law_tails_match_the_reference_rows() {
             r[3].parse().unwrap(),
         );
         let (mut a, mut b) = (0.0, 0.0);
-        // SAFETY: the outputs are valid.
-        let codes = unsafe {
-            (
-                c::rm_stats_anderson_darling_sf(x, copies, &mut a, null_mut()),
-                c::rm_stats_anderson_darling_sf_at(x, copies, 0.5, &mut b, null_mut()),
-            )
-        };
+        let codes = (
+            // SAFETY: the output is valid.
+            unsafe { c::rm_stats_anderson_darling_sf(x, copies, &raw mut a, null_mut()) },
+            // SAFETY: the output is valid.
+            unsafe { c::rm_stats_anderson_darling_sf_at(x, copies, 0.5, &raw mut b, null_mut()) },
+        );
         assert_eq!(codes, (0, 0));
         assert!((a - want).abs() < 1e-8 && (b - want).abs() < 1e-8);
     }
 }
 
 #[test]
+#[expect(clippy::too_many_lines, reason = "one reference table per test")]
 fn the_ecdf_tests_agree_with_the_crate_and_reject_bad_input() {
     use ricemath_descriptive_stats::{Method, ecdf_tests as ec};
     let (x, y) = ([1.0_f64, 2.0, 2.5], [3.0, 4.0, 0.5, 2.2]);
@@ -101,7 +101,7 @@ fn the_ecdf_tests_agree_with_the_crate_and_reject_bad_input() {
             1,
             s.as_mut_ptr(),
             16,
-            &mut out,
+            &raw mut out,
             null_mut(),
         )
     };
@@ -119,7 +119,7 @@ fn the_ecdf_tests_agree_with_the_crate_and_reject_bad_input() {
             4,
             s.as_mut_ptr(),
             16,
-            &mut out,
+            &raw mut out,
             null_mut(),
         )
     };
@@ -128,7 +128,7 @@ fn the_ecdf_tests_agree_with_the_crate_and_reject_bad_input() {
     let mut cdf = [0.1, 0.4, 0.8, 0.95];
     // SAFETY: the buffers are valid for the stated lengths.
     let code = unsafe {
-        c::rm_stats_anderson_darling_one_sample(cdf.as_mut_ptr(), 4, &mut out, null_mut())
+        c::rm_stats_anderson_darling_one_sample(cdf.as_mut_ptr(), 4, &raw mut out, null_mut())
     };
     let want = ec::anderson_darling_one_sample(&mut [0.1, 0.4, 0.8, 0.95]).unwrap();
     assert_eq!((code, out.p_value), (0, want.p_value));
@@ -144,7 +144,7 @@ fn the_ecdf_tests_agree_with_the_crate_and_reject_bad_input() {
             2,
             s2.as_mut_ptr(),
             14,
-            &mut k,
+            &raw mut k,
             null_mut(),
         )
     };
@@ -162,8 +162,8 @@ fn the_ecdf_tests_agree_with_the_crate_and_reject_bad_input() {
             9,
             s.as_mut_ptr(),
             16,
-            &mut out,
-            &mut d,
+            &raw mut out,
+            &raw mut d,
         )
     };
     assert_eq!(code & 0xff, c::RM_STATS_INVALID_INPUT);
@@ -178,17 +178,18 @@ fn the_ecdf_tests_agree_with_the_crate_and_reject_bad_input() {
             4,
             s.as_mut_ptr(),
             16,
-            &mut out,
+            &raw mut out,
             null_mut(),
         )
     };
     assert_eq!(code & 0xff, c::RM_STATS_NULL_POINTER);
     // SAFETY: the output is valid.
-    let code = unsafe { c::rm_stats_kolmogorov_sf(-1.0, &mut s[0], null_mut()) };
+    let code = unsafe { c::rm_stats_kolmogorov_sf(-1.0, &raw mut s[0], null_mut()) };
     assert_eq!(code & 0xff, c::RM_STATS_INVALID_INPUT);
 }
 
 #[test]
+#[expect(clippy::too_many_lines, reason = "one reference table per test")]
 fn product_limit_exports_match_the_reference_rows() {
     let rs = rows("censored.tsv", "km");
     let mut seen: Vec<String> = Vec::new();
@@ -216,7 +217,7 @@ fn product_limit_exports_match_the_reference_rows() {
                 of.as_mut_ptr(),
                 ova.as_mut_ptr(),
                 n,
-                &mut km,
+                &raw mut km,
                 null_mut(),
             )
         };
@@ -242,7 +243,7 @@ fn product_limit_exports_match_the_reference_rows() {
                 cn,
                 o.as_mut_ptr(),
                 n,
-                &mut m,
+                &raw mut m,
                 null_mut(),
             )
         };
@@ -260,7 +261,7 @@ fn product_limit_exports_match_the_reference_rows() {
                 of.as_ptr(),
                 km.steps,
                 km.below_first,
-                &mut at,
+                &raw mut at,
                 null_mut(),
             )
         };
@@ -276,7 +277,7 @@ fn product_limit_exports_match_the_reference_rows() {
                 r[4].parse().unwrap(),
                 cens(cn),
                 level.parse().unwrap(),
-                &mut i,
+                &raw mut i,
                 null_mut(),
             )
         };
@@ -290,6 +291,7 @@ fn product_limit_exports_match_the_reference_rows() {
 }
 
 #[test]
+#[expect(clippy::too_many_lines, reason = "one reference table per test")]
 fn two_sample_limit_exports_match_the_reference_rows() {
     let rs = rows("censored.tsv", "lr");
     for r in rs.iter().filter(|r| r[5] == "score") {
@@ -319,7 +321,7 @@ fn two_sample_limit_exports_match_the_reference_rows() {
                 0,
                 o.as_mut_ptr(),
                 o.len(),
-                &mut out,
+                &raw mut out,
                 null_mut(),
             )
         };
@@ -346,15 +348,15 @@ fn two_sample_limit_exports_match_the_reference_rows() {
                 0,
                 o.as_mut_ptr(),
                 o.len(),
-                &mut out,
-                &mut d,
+                &raw mut out,
+                &raw mut d,
             )
         };
         assert_eq!(code & 0xff, c::RM_STATS_INVALID_INPUT);
         assert_eq!(
             d.field[..10]
                 .iter()
-                .map(|&b| b as u8 as char)
+                .map(|&b| b.cast_unsigned() as char)
                 .collect::<String>(),
             "x_detected"
         );
@@ -377,7 +379,7 @@ fn two_sample_limit_exports_match_the_reference_rows() {
                 yd.as_ptr(),
                 cens(yc),
                 0,
-                &mut out,
+                &raw mut out,
                 null_mut(),
             )
         };
