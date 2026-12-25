@@ -89,4 +89,3 @@ RATIO = {
     for base in NAMES
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float))
 }
-assert _native.LIB is not None
