@@ -8,13 +8,19 @@ This library describes measurements, compares groups and measures how values var
 
 ## Install
 
-With Alire:
+The library is not in the Alire index yet. Use a copy of this repository:
 
 ```sh
-alr with ricemath_descriptive_stats
+git clone https://github.com/ricemath/ricemath-descriptive-stats.git
 ```
 
-From a clone, build the project file `ada/ricemath_descriptive_stats.gpr` with `gprbuild`:
+Then, in your own crate, add the library with Alire and the path of the copy:
+
+```sh
+alr with ricemath_descriptive_stats --use=<path of the copy>/ada
+```
+
+Or build the project file `ada/ricemath_descriptive_stats.gpr` with `gprbuild` in the copy:
 
 ```sh
 gprbuild -P ada/ricemath_descriptive_stats.gpr
