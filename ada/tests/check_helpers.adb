@@ -5,6 +5,7 @@ with Ada.Strings.Unbounded;
 with Fixture_Reader;
 with Check_Autocorr;
 with Check_Correlation;
+with Check_Ecdf;
 with Check_Fisher;
 with Check_Order;
 with Check_Location;
@@ -126,5 +127,6 @@ begin
    Check_Quantile;
    Check_Scale;
    Check_Wilcoxon;
+   Check_Ecdf;
    Ada.Text_IO.Put_Line ("Ada reader, replay, and float checks passed");
 end Check_Helpers;
