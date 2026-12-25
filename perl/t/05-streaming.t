@@ -1,16 +1,19 @@
+package main;
 use 5.020;
 use strict;
 use warnings;
 use Test2::V0;
+use Carp qw(croak);
 use File::Spec;
 use FindBin qw($RealBin);
 use Math::RiceMath::Stats;
 
 my $path = File::Spec->catfile( $RealBin, File::Spec->updir, File::Spec->updir, 'tests', 'data',
     'streaming.tsv' );
-open my $handle, '<', $path or die "cannot open $path: $!";
-my @lines = grep { !/\A\#/xms } map { chomp; $_ } <$handle>;
-close $handle or die 'cannot close';
+open my $handle, '<', $path or croak "cannot open $path: $!";
+chomp( my @all = <$handle> );
+my @lines = grep { !/\A\#/xms } @all;
+close $handle or croak 'cannot close';
 
 sub rows {
     my ($kind) = @_;
@@ -18,7 +21,8 @@ sub rows {
 }
 
 sub list {
-    return [ map { $_ + 0 } split /,/xms, $_[0] ];
+    my ($text) = @_;
+    return [ map { $_ + 0 } split /,/xms, $text ];
 }
 
 sub near {
@@ -35,13 +39,13 @@ for my $row ( rows('moments') ) {
     my $one = Math::RiceMath::Stats::RunningMoments->new;
     $one->push($_) for @{$xs};
     my $half = int( @{$xs} / 2 );
-    my $left
+    my $front
         = Math::RiceMath::Stats::RunningMoments->new->push_array( [ @{$xs}[ 0 .. $half - 1 ] ] );
-    my $right
+    my $back
         = Math::RiceMath::Stats::RunningMoments->new->push_array( [ @{$xs}[ $half .. $#{$xs} ] ] );
-    $left->merge($right);
+    $front->merge($back);
 
-    for my $pair ( [ $one, 1e-12 ], [ $left, 1e-13 ] ) {
+    for my $pair ( [ $one, 1e-12 ], [ $front, 1e-13 ] ) {
         my ( $m, $tol ) = @{$pair};
         is( $m->count, $n, 'count' );
         near( $m->mean,                $mean,    $tol, 0, 'mean' );
@@ -83,3 +87,5 @@ isa_ok(
 );
 
 done_testing;
+
+1;

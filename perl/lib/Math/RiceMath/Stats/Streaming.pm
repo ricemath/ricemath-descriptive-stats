@@ -94,6 +94,13 @@ sub _arguments {
     return @args;
 }
 
+sub _define {
+    my ( $name, $code ) = @_;
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public methods.
+    *{$name} = $code;
+    return;
+}
+
 sub _install {
     my ( $class, $single ) = @_;
     my ( $prefix, $init_code, $methods ) = @{ $classes{$class} };
@@ -102,41 +109,47 @@ sub _install {
     my $full   = "Math::RiceMath::Stats::$class" . ( $single ? 'F32' : q{} );
     my $detail = 'record(Math::RiceMath::Stats::FFI::Detail)*';
     my %native;
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven public methods.
     my $init;
-    *{"${full}::new"} = sub {
-        my ( $invocant, @args ) = @_;
-        $init
-            //= Math::RiceMath::Stats::FFI::library()
-            ->function( "rm_stats_${prefix}_init$suffix" =>
-                [ 'uint64[8]', _types( $init_code // q{}, $type ), $detail ] => 'sint32' );
-        my $self   = bless { state => [ (0) x 8 ] }, ref $invocant || $invocant;
-        my $error  = Math::RiceMath::Stats::FFI::Detail->new;
-        my $status = $init->call( $self->{state}, _arguments( $init_code // q{}, \@args ), $error );
-        Math::RiceMath::Stats::Error->new( $status, $error )->throw if $status;
-        return $self;
-    };
+    _define(
+        "${full}::new",
+        sub {
+            my ( $invocant, @args ) = @_;
+            $init
+                //= Math::RiceMath::Stats::FFI::library()
+                ->function( "rm_stats_${prefix}_init$suffix" =>
+                    [ 'uint64[8]', _types( $init_code // q{}, $type ), $detail ] => 'sint32' );
+            my $self  = bless { state => [ (0) x 8 ] }, ref $invocant || $invocant;
+            my $error = Math::RiceMath::Stats::FFI::Detail->new;
+            my $status
+                = $init->call( $self->{state}, _arguments( $init_code // q{}, \@args ), $error );
+            Math::RiceMath::Stats::Error->new( $status, $error )->throw if $status;
+            return $self;
+        }
+    );
     for my $row ( @{$methods} ) {
         my ( $name, $code, $result ) = @{$row};
         my $result_type = $result eq 'u' ? 'uint64*' : $result eq 'r' ? "$type*" : ();
-        *{"${full}::$name"} = sub {
-            my ( $self, @args ) = @_;
-            $native{$name} //= Math::RiceMath::Stats::FFI::library()->function(
-                "rm_stats_${prefix}_$name$suffix" => [
-                    'uint64[8]',                     _types( $code, $type ),
-                    ( $result ? $result_type : () ), $detail
-                ] => 'sint32'
-            );
-            my $out    = 0;
-            my $error  = Math::RiceMath::Stats::FFI::Detail->new;
-            my $status = $native{$name}->call(
-                $self->{state},
-                _arguments( $code, \@args ),
-                ( $result ? \$out : () ), $error
-            );
-            Math::RiceMath::Stats::Error->new( $status, $error )->throw if $status;
-            return $result ? $out : $self;
-        };
+        _define(
+            "${full}::$name",
+            sub {
+                my ( $self, @args ) = @_;
+                $native{$name} //= Math::RiceMath::Stats::FFI::library()->function(
+                    "rm_stats_${prefix}_$name$suffix" => [
+                        'uint64[8]',                     _types( $code, $type ),
+                        ( $result ? $result_type : () ), $detail
+                    ] => 'sint32'
+                );
+                my $out    = 0;
+                my $error  = Math::RiceMath::Stats::FFI::Detail->new;
+                my $status = $native{$name}->call(
+                    $self->{state},
+                    _arguments( $code, \@args ),
+                    ( $result ? \$out : () ), $error
+                );
+                Math::RiceMath::Stats::Error->new( $status, $error )->throw if $status;
+                return $result ? $out : $self;
+            }
+        );
     }
     return;
 }
