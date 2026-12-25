@@ -574,7 +574,11 @@ def check(files: dict[Path, str]) -> int:
             bad = True
             old_l, new_l = old.splitlines(keepends=True), text.splitlines(keepends=True)
             sys.stdout.writelines(difflib.unified_diff(old_l, new_l, str(path), "generated"))
-    for path in (p for p in OUT.rglob("*") if p.is_file() and p not in files and p.name != "ricemath_streaming_table.h"):
+    for path in (
+        p
+        for p in OUT.rglob("*")
+        if p.is_file() and p not in files and p.name != "ricemath_streaming_table.h"
+    ):
         bad = True
         print(f"stale file: {path}")
     return int(bad)
