@@ -9,8 +9,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyInt, PyList};
 use ricemath_descriptive_stats::{
     Alternative, Bias, Error, Float, Method, QuantileType, TestResult, TieMethod, ZeroMethod,
-    correlation as co, fisher as fi, location as lo, mann_whitney as mw, moments as mo,
-    order as od, quantile as qu, scale as sc, wilcoxon as wi,
+    Variances, correlation as co, fisher as fi, location as lo, mann_whitney as mw,
+    moments as mo, order as od, quantile as qu, ratio as ra, scale as sc, wilcoxon as wi,
 };
 
 use crate::raise;
@@ -330,6 +330,96 @@ fn fisher_interval<T: Num>(
     Ok(m.getattr("Interval")?.call1((lower, upper))?.unbind())
 }
 
+// --- ratio of means ---
+
+/// The variance models in code order.
+const VARIANCES: [Variances; 2] = [Variances::Pooled, Variances::Welch];
+
+/// A `RatioResult` of the module: a limit that does not exist is `None`.
+fn ratio_result<T: Num>(
+    m: Module<'_, '_>,
+    result: Result<ra::RatioResult<T>, Error>,
+    params: Params,
+) -> Out {
+    let r = done(m, result, params)?;
+    let g = |v: T| -> f64 { v.into() };
+    let none: Option<f64> = None;
+    let (kind, lower, upper, up_to, from) = match r.kind {
+        ra::RatioKind::Bounded { lower, upper } => {
+            ("bounded", Some(g(lower)), Some(g(upper)), none, none)
+        }
+        ra::RatioKind::Outside { up_to, from } => {
+            ("outside", none, none, Some(g(up_to)), Some(g(from)))
+        }
+        ra::RatioKind::AtMost(v) => ("at_most", none, Some(g(v)), none, none),
+        ra::RatioKind::AtLeast(v) => ("at_least", Some(g(v)), none, none, none),
+        _ => ("unlimited", none, none, none, none),
+    };
+    let args = (
+        g(r.ratio),
+        g(r.df),
+        g(r.t_quantile),
+        kind,
+        lower,
+        upper,
+        up_to,
+        from,
+    );
+    Ok(m.getattr("RatioResult")?.call1(args)?.unbind())
+}
+
+/// `ratio_of_means`: Fieller limits of the ratio of two sample means.
+fn ratio_raw<T: Num>(
+    m: Module<'_, '_>,
+    (x, y): (Arg<'_, '_>, Arg<'_, '_>),
+    (v, c): (Arg<'_, '_>, Arg<'_, '_>),
+) -> Out {
+    const P: Params = &["x", "x_len", "y", "y_len", "variances", "confidence", "out"];
+    let (x, y, c) = (vals::<T>(x)?, vals::<T>(y)?, scalar::<T>(c)?);
+    let v = code(m, v, &VARIANCES, ("variances", NOT_A_CODE), P)?;
+    let r = m.py().detach(move || ra::ratio_of_means(&x, &y, v, c));
+    ratio_result(m, r, P)
+}
+
+/// `ratio_of_means_from_summary`: the same from means, standard deviations and counts.
+fn ratio_summary<T: Num>(
+    m: Module<'_, '_>,
+    (m1, s1, n1): (Arg<'_, '_>, Arg<'_, '_>, Arg<'_, '_>),
+    (m2, s2, n2): (Arg<'_, '_>, Arg<'_, '_>, Arg<'_, '_>),
+    (v, c): (Arg<'_, '_>, Arg<'_, '_>),
+) -> Out {
+    const P: Params = &[
+        "mean1",
+        "sd1",
+        "n1",
+        "mean2",
+        "sd2",
+        "n2",
+        "variances",
+        "confidence",
+        "out",
+    ];
+    let (m1, s1, m2, s2) = (scalar::<T>(m1)?, scalar::<T>(s1)?, scalar::<T>(m2)?, scalar::<T>(s2)?);
+    let (n1, n2, c) = (n1.extract::<usize>()?, n2.extract::<usize>()?, scalar::<T>(c)?);
+    let v = code(m, v, &VARIANCES, ("variances", NOT_A_CODE), P)?;
+    let r = m
+        .py()
+        .detach(move || ra::ratio_of_means_from_summary(m1, s1, n1, m2, s2, n2, v, c));
+    ratio_result(m, r, P)
+}
+
+/// `ratio_of_means_paired`: the same for paired samples.
+fn ratio_pair<T: Num>(
+    m: Module<'_, '_>,
+    (x, y): (Arg<'_, '_>, Arg<'_, '_>),
+    c: Arg<'_, '_>,
+) -> Out {
+    const P: Params = &["x", "x_len", "y", "y_len", "confidence", "out"];
+    let (x, y, c) = (vals::<T>(x)?, vals::<T>(y)?, scalar::<T>(c)?);
+    let r = m.py().detach(move || ra::ratio_of_means_paired(&x, &y, c));
+    ratio_result(m, r, P)
+}
+
 // --- mann_whitney ---
 
 /// `mann_whitney`: U statistic and p-value.
@@ -528,8 +618,9 @@ mod py {
     use super::{
         DS, DW, Out, XY, XYS, biased, co, edit_scratch, fisher_exact_g, fisher_interval,
         fisher_odds, iqr_g, keep_scratch, lo, mann_whitney_g, median_g, mo, one, pair,
-        pair_scratch, pearson_test_g, proportion_g, quantile_g, rank_g, sc, sort_values_g,
-        spearman_test_g, weighted_median_g, weighted_quantile_g, wilcoxon_g,
+        pair_scratch, pearson_test_g, proportion_g, quantile_g, rank_g, ratio_pair, ratio_raw,
+        ratio_summary, sc, sort_values_g, spearman_test_g, weighted_median_g,
+        weighted_quantile_g, wilcoxon_g,
     };
     use pyo3::prelude::*;
 
@@ -799,6 +890,33 @@ mod py {
         (data, scratch),
         keep_scratch::<T>(m, (data, scratch), sc::qn, DS)
     );
+    // ratio of means
+    twins!(
+        ratio_of_means,
+        ratio_of_means_f32,
+        m,
+        (x, y, variances, confidence),
+        ratio_raw::<T>(m, (x, y), (variances, confidence))
+    );
+    twins!(
+        ratio_of_means_from_summary,
+        ratio_of_means_from_summary_f32,
+        m,
+        (mean1, sd1, n1, mean2, sd2, n2, variances, confidence),
+        ratio_summary::<T>(
+            m,
+            (mean1, sd1, n1),
+            (mean2, sd2, n2),
+            (variances, confidence)
+        )
+    );
+    twins!(
+        ratio_of_means_paired,
+        ratio_of_means_paired_f32,
+        m,
+        (x, y, confidence),
+        ratio_pair::<T>(m, (x, y), confidence)
+    );
     // wilcoxon
     twins!(
         wilcoxon,
@@ -886,6 +1004,12 @@ mod py {
             qn_f32,
             wilcoxon,
             wilcoxon_f32,
+            ratio_of_means,
+            ratio_of_means_f32,
+            ratio_of_means_from_summary,
+            ratio_of_means_from_summary_f32,
+            ratio_of_means_paired,
+            ratio_of_means_paired_f32,
         );
         Ok(())
     }
