@@ -32,7 +32,8 @@ is
    --  Conditional maximum likelihood odds ratio (unitless).
    --  Solved in Long_Float, rounded once to Real. Support ends give 0 or
    --  infinity; a zero margin gives NaN. Invalid table: as Fisher_Exact.
-   function Fisher_Conditional_Odds_Ratio (Cells : Table) return Estimate_Result;
+   function Fisher_Conditional_Odds_Ratio
+     (Cells : Table) return Estimate_Result;
    --  Exact conditional confidence interval of the odds ratio (unitless).
    --  Tails are (1-Confidence)/2 for Two_Sided, else 1-Confidence.
    --  Less starts at 0, Greater ends at infinity. A zero margin gives

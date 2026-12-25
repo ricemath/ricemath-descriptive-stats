@@ -44,12 +44,12 @@ is
    --  Counts for Bins equal bins from Lo to Hi. Errors: data, lo, hi, bins,
    --  then counts (too short).
    procedure Histogram_Equal_Counts
-     (Data    : Vector;
-      Lo, Hi  : Real;
-      Bins    : Natural;
-      Counts  : in out Count_Vector;
-      Inside  : out Natural;
-      Fault   : out Error);
+     (Data   : Vector;
+      Lo, Hi : Real;
+      Bins   : Natural;
+      Counts : in out Count_Vector;
+      Inside : out Natural;
+      Fault  : out Error);
    --  Density for equal bins, in 1 per unit of the data. Same errors, then
    --  density too short, then No_Value when no value is inside.
    procedure Histogram_Equal_Density
@@ -78,5 +78,6 @@ is
    function Kde_Gaussian (Data : Vector; Bandwidth, X : Real) return Result;
    --  Gaussian kernel distribution function at X, unitless, in [0,1].
    --  Same errors.
-   function Kde_Gaussian_Cdf (Data : Vector; Bandwidth, X : Real) return Result;
+   function Kde_Gaussian_Cdf
+     (Data : Vector; Bandwidth, X : Real) return Result;
 end Ricemath_Descriptive_Stats.Histogram;

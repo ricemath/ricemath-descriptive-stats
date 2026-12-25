@@ -16,8 +16,8 @@ is
    function Cnt (N : Natural) return Real
    is (Real (N));
 
-   function Check_Named (Name : String; V : Vector; Minimum : Natural)
-      return Error
+   function Check_Named
+     (Name : String; V : Vector; Minimum : Natural) return Error
    is (if V'Length < Minimum
        then Invalid (Name, "has too few values")
        elsif (for some E of V => not Ops.Is_Finite (E))
@@ -26,9 +26,10 @@ is
        then Invalid (Name, "has too many values for this type")
        else (Kind => Ok));
 
-   function Check_Flags (Values, Detected : Natural; Name : String)
-      return Error
-   is (if Values = Detected then (Kind => Ok)
+   function Check_Flags
+     (Values, Detected : Natural; Name : String) return Error
+   is (if Values = Detected
+       then (Kind => Ok)
        else Invalid (Name, "must have the length of the values"));
 
    --  One pooled sample: the first M entries are the x sample.
@@ -60,9 +61,14 @@ is
    procedure Sort_Pool (P : Pool; Order : in out Order_Array) is
       F : constant Positive := Order'First;
       function Before (A, B : Natural) return Boolean
-      is (P.Vals (A) < P.Vals (B) or else (P.Vals (A) = P.Vals (B) and then A < B));
-      procedure Sort is new Ada.Containers.Generic_Array_Sort
-        (Positive, Natural, Order_Array, Before);
+      is (P.Vals (A) < P.Vals (B)
+          or else (P.Vals (A) = P.Vals (B) and then A < B));
+      procedure Sort is new
+        Ada.Containers.Generic_Array_Sort
+          (Positive,
+           Natural,
+           Order_Array,
+           Before);
    begin
       for I in 1 .. P.Total loop
          Order (F + I - 1) := I;
@@ -76,18 +82,21 @@ is
       Left  : Boolean;
       Visit : not null access procedure (St : Step))
    is
-      F      : constant Positive := Order'First;
-      N      : constant Natural := P.Total;
+      F                : constant Positive := Order'First;
+      N                : constant Natural := P.Total;
       function At_Pos (Q : Natural) return Natural
       is (Order (F + (if Left then N - 1 - Q else Q)));
       Passed1, Passed2 : Natural := 0;
-      Q, Pos : Natural := 0;
-      V      : Real;
-      C1, C2, D1, D2 : Natural;
+      Q, Pos           : Natural := 0;
+      V                : Real;
+      C1, C2, D1, D2   : Natural;
    begin
       while Pos < N loop
          V := P.Vals (At_Pos (Pos));
-         C1 := 0; C2 := 0; D1 := 0; D2 := 0;
+         C1 := 0;
+         C2 := 0;
+         D1 := 0;
+         D2 := 0;
          Q := Pos;
          while Q < N and then P.Vals (At_Pos (Q)) = V loop
             declare
@@ -95,9 +104,11 @@ is
                Det : constant Natural := (if P.Det (I) then 1 else 0);
             begin
                if I <= P.M then
-                  C1 := C1 + 1; D1 := D1 + Det;
+                  C1 := C1 + 1;
+                  D1 := D1 + Det;
                else
-                  C2 := C2 + 1; D2 := D2 + Det;
+                  C2 := C2 + 1;
+                  D2 := D2 + Det;
                end if;
             end;
             Q := Q + 1;
@@ -122,12 +133,15 @@ is
    function Single_Check (Values : Vector; Detected : Flags) return Error is
       E : constant Error := Check_Named ("values", Values, 1);
    begin
-      return (if E.Kind /= Ok then E
-              else Check_Flags (Values'Length, Detected'Length, "detected"));
+      return
+        (if E.Kind /= Ok
+         then E
+         else Check_Flags (Values'Length, Detected'Length, "detected"));
    end Single_Check;
 
    function Order_Check (Order : Order_Array; Need : Natural) return Error
-   is (if Order'Length >= Need then (Kind => Ok)
+   is (if Order'Length >= Need
+       then (Kind => Ok)
        else Invalid ("order", "is too short"));
 
    function Kaplan_Meier
@@ -139,12 +153,12 @@ is
       Out_Cdf      : in out Vector;
       Out_Variance : in out Vector) return Step_Result
    is
-      E     : Error := Single_Check (Values, Detected);
+      E       : Error := Single_Check (Values, Detected);
       Is_Left : constant Boolean := Kind = Left;
-      R     : Natural := 0;
-      S     : Real := 1.0;
-      G     : Real := 0.0;
-      K     : Natural := 0;
+      R       : Natural := 0;
+      S       : Real := 1.0;
+      G       : Real := 0.0;
+      K       : Natural := 0;
       procedure Count (Unused : Step) is
       begin
          R := R + 1;
@@ -177,18 +191,24 @@ is
          return (Fault => E, others => <>);
       end if;
       declare
-         P : constant Pool := Make (Values, Detected, [1 .. 0 => 0.0], [1 .. 0 => False]);
+         P : constant Pool :=
+           Make (Values, Detected, [1 .. 0 => 0.0], [1 .. 0 => False]);
       begin
          Sort_Pool (P, Order);
          Walk (P, Order, Is_Left, Count'Access);
          if R = 0 then
-            return (Fault => No_Value_Error ("no value is detected"), others => <>);
+            return
+              (Fault => No_Value_Error ("no value is detected"), others => <>);
          elsif Out_Values'Length < R then
-            return (Fault => Invalid ("out_values", "is too short"), others => <>);
+            return
+              (Fault => Invalid ("out_values", "is too short"), others => <>);
          elsif Out_Cdf'Length < R then
-            return (Fault => Invalid ("out_cdf", "is too short"), others => <>);
+            return
+              (Fault => Invalid ("out_cdf", "is too short"), others => <>);
          elsif Out_Variance'Length < R then
-            return (Fault => Invalid ("out_variance", "is too short"), others => <>);
+            return
+              (Fault  => Invalid ("out_variance", "is too short"),
+               others => <>);
          end if;
          Walk (P, Order, Is_Left, Fill'Access);
          return
@@ -235,7 +255,9 @@ is
       return
         (Fault => (Kind => Ok),
          Value =>
-           (if K = 0 then Below_First else Steps_Cdf (Steps_Cdf'First + K - 1)));
+           (if K = 0
+            then Below_First
+            else Steps_Cdf (Steps_Cdf'First + K - 1)));
    end Kaplan_Meier_At;
 
    function Kaplan_Meier_Quantile
@@ -246,14 +268,16 @@ is
    begin
       if not (P > 0.0 and then P < 1.0) then
          return
-           (Fault => Invalid ("p", "must be above 0 and below 1"), others => <>);
+           (Fault  => Invalid ("p", "must be above 0 and below 1"),
+            others => <>);
       end if;
       E := Check_Steps (Steps_Values, Steps_Cdf, Below_First);
       if E.Kind /= Ok then
          return (Fault => E, others => <>);
       elsif P <= Below_First then
          return
-           (Fault => No_Value_Error ("the quantile lies among the upper limits"),
+           (Fault  =>
+              No_Value_Error ("the quantile lies among the upper limits"),
             others => <>);
       end if;
       for J in 0 .. Steps_Cdf'Length - 1 loop
@@ -264,7 +288,7 @@ is
          end if;
       end loop;
       return
-        (Fault => No_Value_Error ("the quantile lies among the lower limits"),
+        (Fault  => No_Value_Error ("the quantile lies among the lower limits"),
          others => <>);
    end Kaplan_Meier_Quantile;
 
@@ -281,9 +305,9 @@ is
       Last_S   : out Real;
       Found    : out Boolean)
    is
-      S       : Real := 1.0;
-      Part    : Real := 0.0;
-      Pending : Boolean := False;
+      S          : Real := 1.0;
+      Part       : Real := 0.0;
+      Pending    : Boolean := False;
       PY, PS, PH : Real := 0.0;
       procedure Emit (Sv, Width, H : Real) is
          A : constant Real := Total - Part;
@@ -326,12 +350,14 @@ is
       Kind     : Censoring;
       Order    : in out Order_Array) return Mean_Result
    is
-      E    : Error := Single_Check (Values, Detected);
-      Is_Left : constant Boolean := Kind = Left;
-      Top  : Real := -Ops.Infinity;
-      Tot, Var : Sum;
+      E                                       : Error :=
+        Single_Check (Values, Detected);
+      Is_Left                                 : constant Boolean :=
+        Kind = Left;
+      Top                                     : Real := -Ops.Infinity;
+      Tot, Var                                : Sum;
       First, Last_S, Ignored_First, Ignored_S : Real;
-      Found, Ignored_Found : Boolean;
+      Found, Ignored_Found                    : Boolean;
    begin
       if E.Kind = Ok then
          E := Order_Check (Order, Values'Length);
@@ -340,9 +366,10 @@ is
          return (Fault => E, others => <>);
       end if;
       declare
-         P : constant Pool := Make (Values, Detected, [1 .. 0 => 0.0], [1 .. 0 => False]);
-         T : Real;
-         Mean : Real;
+         P      : constant Pool :=
+           Make (Values, Detected, [1 .. 0 => 0.0], [1 .. 0 => False]);
+         T      : Real;
+         Mean   : Real;
          R1, R2 : Support.Result;
       begin
          Sort_Pool (P, Order);
@@ -351,10 +378,21 @@ is
          end loop;
          Terms (P, Order, Is_Left, Top, False, 0.0, Tot, First, Last_S, Found);
          if not Found then
-            return (Fault => No_Value_Error ("no value is detected"), others => <>);
+            return
+              (Fault => No_Value_Error ("no value is detected"), others => <>);
          end if;
          T := Value (Tot);
-         Terms (P, Order, Is_Left, Top, True, T, Var, Ignored_First, Ignored_S, Ignored_Found);
+         Terms
+           (P,
+            Order,
+            Is_Left,
+            Top,
+            True,
+            T,
+            Var,
+            Ignored_First,
+            Ignored_S,
+            Ignored_Found);
          Mean := First + T;
          R1 := Support.Finite_Value (Mean);
          if R1.Fault.Kind /= Ok then
@@ -374,8 +412,8 @@ is
 
    --  Upper normal point z with P(Z > z) = Q, by bisection in Long_Float.
    function Normal_Upper_Point (Q : Long_Float) return Long_Float is
-      Lo : Long_Float := 0.0;
-      Hi : Long_Float := 40.0;
+      Lo  : Long_Float := 0.0;
+      Hi  : Long_Float := 40.0;
       Mid : Long_Float;
    begin
       for I in 1 .. 200 loop
@@ -393,20 +431,21 @@ is
      (Cdf, Variance : Real; Kind : Censoring; Level : Real)
       return Interval_Result
    is
-      Is_Right : constant Boolean := Kind = Right;
+      Is_Right                     : constant Boolean := Kind = Right;
       P, Z, Ln_P, U, Shrunk, Grown : Real;
    begin
       if not (Ops.Is_Finite (Cdf) and then Cdf >= 0.0 and then Cdf <= 1.0) then
          return
-           (Fault => Invalid ("cdf", "must be finite, at least 0 and at most 1"),
+           (Fault  =>
+              Invalid ("cdf", "must be finite, at least 0 and at most 1"),
             others => <>);
       elsif not (Ops.Is_Finite (Variance) and then Variance >= 0.0) then
          return
-           (Fault => Invalid ("variance", "must be finite and not negative"),
+           (Fault  => Invalid ("variance", "must be finite and not negative"),
             others => <>);
       elsif not (Level > 0.0 and then Level < 1.0) then
          return
-           (Fault => Invalid ("level", "must be above 0 and below 1"),
+           (Fault  => Invalid ("level", "must be above 0 and below 1"),
             others => <>);
       end if;
       P := (if Is_Right then 1.0 - Cdf else Cdf);
@@ -414,8 +453,8 @@ is
          return
            (Fault => No_Value_Error ("the estimate is 0 or 1"), others => <>);
       end if;
-      Z := Ops.From_F64
-             (Normal_Upper_Point (Ops.To_F64 ((1.0 - Level) * 0.5)));
+      Z :=
+        Ops.From_F64 (Normal_Upper_Point (Ops.To_F64 ((1.0 - Level) * 0.5)));
       Ln_P := Ops.Ln (P);
       U := Z * Ops.Sqrt (Variance) / (P * abs Ln_P);
       Shrunk := Ops.Exp (Ops.Exp (U) * Ln_P);
@@ -440,9 +479,9 @@ is
       Alt                    : Alternative;
       Order                  : in out Order_Array) return Logrank_Result
    is
-      E : Error := Check_Named ("x", X, 1);
+      E               : Error := Check_Named ("x", X, 1);
       Score, Variance : Sum;
-      Any : Boolean := False;
+      Any             : Boolean := False;
       procedure Visit (St : Step) is
          N1 : constant Real := Cnt (St.N1);
          N2 : constant Real := Cnt (St.N2);
@@ -454,7 +493,9 @@ is
          Any := True;
          Add (Score, Wt * (D1 - D * N1 / N));
          if N > 1.0 then
-            Add (Variance, Wt * Wt * D * (N1 / N) * (N2 / N) * (N - D) / (N - 1.0));
+            Add
+              (Variance,
+               Wt * Wt * D * (N1 / N) * (N2 / N) * (N - D) / (N - 1.0));
          end if;
       end Visit;
    begin
@@ -484,14 +525,15 @@ is
          begin
             if not Any or else Ops.Is_NaN (V) or else V <= 0.0 then
                return
-                 (Fault =>
+                 (Fault  =>
                     No_Value_Error
                       ("no value is detected or the variance is zero"),
                   others => <>);
             end if;
             declare
                Root : constant Real := Ops.Sqrt (V);
-               Stat : constant Real := (if Kind = Right then -L / Root else L / Root);
+               Stat : constant Real :=
+                 (if Kind = Right then -L / Root else L / Root);
             begin
                return
                  (Fault     => (Kind => Ok),
@@ -510,7 +552,7 @@ is
       X_Kind, Y_Kind         : Censoring;
       Alt                    : Alternative) return Kendall_Result
    is
-      E : Error := Check_Named ("x", X, 3);
+      E                                : Error := Check_Named ("x", X, 3);
       function Certain
         (V : Vector; D : Flags; Left : Boolean; I, J : Natural) return Real
       is
@@ -522,11 +564,15 @@ is
          S1 : constant Boolean := Smaller (I, J);
          S2 : constant Boolean := Smaller (J, I);
       begin
-         return (if S1 and then not S2 then 1.0
-                 elsif S2 and then not S1 then -1.0 else 0.0);
+         return
+           (if S1 and then not S2
+            then 1.0
+            elsif S2 and then not S1
+            then -1.0
+            else 0.0);
       end Certain;
-      S, A2, B2, A3, B3 : Sum;
-      N, N1, Score, Variance, Stat : Real;
+      S, A2, B2, A3, B3                : Sum;
+      N, N1, Score, Variance, Stat     : Real;
       A, B, RA, RB, SA2, SB2, SA3, SB3 : Real;
    begin
       if E.Kind = Ok then
@@ -566,7 +612,7 @@ is
       SB3 := Value (B3) - SB2;
       if not (SA2 > 0.0 and then SB2 > 0.0) then
          return
-           (Fault =>
+           (Fault  =>
               No_Value_Error ("no pair of x or of y has a known order"),
             others => <>);
       end if;
@@ -576,7 +622,7 @@ is
         4.0 * SA3 * SB3 / (N * N1 * (N - 2.0)) + 2.0 * SA2 * SB2 / (N * N1);
       if Ops.Is_NaN (Variance) or else Variance <= 0.0 then
          return
-           (Fault => No_Value_Error ("the variance of the score is zero"),
+           (Fault  => No_Value_Error ("the variance of the score is zero"),
             others => <>);
       end if;
       Stat := Score / Ops.Sqrt (Variance);

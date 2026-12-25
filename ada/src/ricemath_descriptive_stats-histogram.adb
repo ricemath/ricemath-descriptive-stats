@@ -180,8 +180,7 @@ is
       end loop;
       Bins := Edges'Length - 1;
    end Check_Edges;
-   procedure Check_Equal
-     (Lo, Hi : Real; Bins : Natural; E : out Error);
+   procedure Check_Equal (Lo, Hi : Real; Bins : Natural; E : out Error);
    procedure Check_Equal (Lo, Hi : Real; Bins : Natural; E : out Error) is
    begin
       E := (Kind => Ok);
@@ -209,19 +208,19 @@ is
       end if;
    end Check_Weights;
    procedure Count_Into
-     (Data    : Vector;
-      G       : Grid;
-      Edges   : Vector;
-      Counts  : in out Count_Vector;
-      Inside  : out Natural;
-      Fault   : out Error);
+     (Data   : Vector;
+      G      : Grid;
+      Edges  : Vector;
+      Counts : in out Count_Vector;
+      Inside : out Natural;
+      Fault  : out Error);
    procedure Count_Into
-     (Data    : Vector;
-      G       : Grid;
-      Edges   : Vector;
-      Counts  : in out Count_Vector;
-      Inside  : out Natural;
-      Fault   : out Error)
+     (Data   : Vector;
+      G      : Grid;
+      Edges  : Vector;
+      Counts : in out Count_Vector;
+      Inside : out Natural;
+      Fault  : out Error)
    is
       B : Integer;
    begin
@@ -321,12 +320,12 @@ is
       end;
    end Histogram_Density;
    procedure Histogram_Equal_Counts
-     (Data    : Vector;
-      Lo, Hi  : Real;
-      Bins    : Natural;
-      Counts  : in out Count_Vector;
-      Inside  : out Natural;
-      Fault   : out Error)
+     (Data   : Vector;
+      Lo, Hi : Real;
+      Bins   : Natural;
+      Counts : in out Count_Vector;
+      Inside : out Natural;
+      Fault  : out Error)
    is
       None : constant Vector (1 .. 0) := [];
    begin
@@ -342,7 +341,10 @@ is
              Lo    => Long_Float (Lo),
              Hi    => Long_Float (Hi),
              Bins  => Bins),
-            None, Counts, Inside, Fault);
+            None,
+            Counts,
+            Inside,
+            Fault);
       end if;
    end Histogram_Equal_Counts;
    procedure Histogram_Equal_Density

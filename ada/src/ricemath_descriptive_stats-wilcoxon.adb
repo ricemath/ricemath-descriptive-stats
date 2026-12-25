@@ -298,8 +298,8 @@ is
       Total := 0.0;
       Fit := True;
       for I in 1 .. M loop
-         Count := Count * Long_Long_Long_Integer (N + I)
-                  / Long_Long_Long_Integer (I);
+         Count :=
+           Count * Long_Long_Long_Integer (N + I) / Long_Long_Long_Integer (I);
          if Count > Limit then
             Fit := False;
             return;
@@ -308,7 +308,7 @@ is
       Total := Real (Count);
    end Exact_Total;
    function Mann_Whitney
-     (X, Y      : Vector;
+     (X, Y       : Vector;
       Alt        : Alternative;
       How        : Method;
       Continuity : Boolean;
@@ -370,8 +370,9 @@ is
          begin
             if How = Exact then
                declare
-                  Freq  : Vector renames Scratch (F .. F + (Natural (Half) - 1));
-                  Prod  : constant Real := RM * RN;
+                  Freq              : Vector renames
+                    Scratch (F .. F + (Natural (Half) - 1));
+                  Prod              : constant Real := RM * RN;
                   Less_P, Greater_P : Real;
                begin
                   Freq := [others => 0.0];
@@ -397,7 +398,9 @@ is
                declare
                   RS       : constant Real := Real (Size);
                   Variance : constant Real :=
-                    RM * RN / 12.0
+                    RM
+                    * RN
+                    / 12.0
                     * (RS + 1.0 - Tie_Sum (Pooled) / (RS * (RS - 1.0)));
                begin
                   if Variance <= 0.0 then
@@ -407,8 +410,9 @@ is
                             ("the pooled ranks have zero variance"));
                   end if;
                   declare
-                     Diff : constant Real := Stat - RM * RN * 0.5;
-                     C     : constant Real := (if Continuity then 0.5 else 0.0);
+                     Diff  : constant Real := Stat - RM * RN * 0.5;
+                     C     : constant Real :=
+                       (if Continuity then 0.5 else 0.0);
                      Sigma : constant Real := Ops.Sqrt (Variance);
                   begin
                      P :=

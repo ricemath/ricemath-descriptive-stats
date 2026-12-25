@@ -16,10 +16,10 @@ is
    type Weight is (Logrank, Gehan);
 
    type Step_Result is record
-      Fault                       : Error;
-      Steps                       : Natural := 0;
-      Below_First                 : Real := 0.0;
-      Below_First_Variance        : Real := 0.0;
+      Fault                : Error;
+      Steps                : Natural := 0;
+      Below_First          : Real := 0.0;
+      Below_First_Variance : Real := 0.0;
    end record;
    type Value_Result is record
       Fault : Error;
@@ -36,12 +36,12 @@ is
       Low, High : Real := 0.0;
    end record;
    type Logrank_Result is record
-      Fault                                 : Error;
-      Score, Variance, Statistic, P_Value   : Real := 0.0;
+      Fault                               : Error;
+      Score, Variance, Statistic, P_Value : Real := 0.0;
    end record;
    type Kendall_Result is record
-      Fault                                        : Error;
-      Tau, Score, Variance, Statistic, P_Value     : Real := 0.0;
+      Fault                                    : Error;
+      Tau, Score, Variance, Statistic, P_Value : Real := 0.0;
    end record;
 
    --  Product-limit estimate. Values and Detected have equal length (detected
@@ -88,12 +88,12 @@ is
    --  Two-sample log-rank (or Gehan) test; Order needs m+n slots.
    --  Score and Variance are unitless; Statistic is z; P_Value in [0,1].
    function Logrank_Test
-     (X, Y                 : Vector;
+     (X, Y                   : Vector;
       X_Detected, Y_Detected : Flags;
-      Kind                 : Censoring;
-      How                  : Weight;
-      Alt                  : Alternative;
-      Order                : in out Order_Array) return Logrank_Result;
+      Kind                   : Censoring;
+      How                    : Weight;
+      Alt                    : Alternative;
+      Order                  : in out Order_Array) return Logrank_Result;
 
    --  Generalized Kendall tau for two samples with limits (at least 3 pairs).
    function Generalized_Kendall

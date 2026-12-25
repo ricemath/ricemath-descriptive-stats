@@ -161,8 +161,8 @@ is
       for W of Weights loop
          if not Ops.Is_Finite (W) or else W < 0.0 then
             E :=
-           Invalid
-             ("weights", "must match data and be finite and nonnegative");
+              Invalid
+                ("weights", "must match data and be finite and nonnegative");
             return;
          end if;
          Sums.Add (S, W);
@@ -197,10 +197,10 @@ is
    function Weighted_Select
      (Sorted, Weights : Vector; Total, P : Real) return Result
    is
-      Hi : constant Real := P * Total;
-      Lo : constant Real := Product_Residual (P, Total, Hi);
-      S  : Sums.Sum;
-      C  : Real;
+      Hi   : constant Real := P * Total;
+      Lo   : constant Real := Product_Residual (P, Total, Hi);
+      S    : Sums.Sum;
+      C    : Real;
       Last : Real := 0.0;  --  always set: the total is positive
    begin
       for I in Sorted'Range loop

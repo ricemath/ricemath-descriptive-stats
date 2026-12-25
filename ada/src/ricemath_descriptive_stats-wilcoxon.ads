@@ -34,7 +34,7 @@ is
    --  pooled tie, count of tables within 2**(mantissa-2)), then No_Value for
    --  zero variance. Scratch is overwritten. Continuity has no effect on Exact.
    function Mann_Whitney
-     (X, Y      : Vector;
+     (X, Y       : Vector;
       Alt        : Alternative;
       How        : Method;
       Continuity : Boolean;
