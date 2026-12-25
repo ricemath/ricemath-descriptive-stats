@@ -1,0 +1,105 @@
+"""Replay tests/data/ratio.tsv through the Python ratio of means (ctypes form and compiled form)."""
+
+from pathlib import Path
+
+import pyrmathstats as stats
+import pytest
+from pyrmathstats import _ratio
+
+DATA = Path(__file__).resolve().parents[2] / "tests" / "data" / "ratio.tsv"
+ROWS = [
+    line.split("\t")
+    for line in DATA.read_text().splitlines()
+    if line and not line.startswith("#")
+]
+FORMS = {"ctypes": _ratio.RATIO, "public": vars(stats)}
+
+
+def numbers(text: str) -> list[float]:
+    """Read a comma list."""
+    return [float(p) for p in text.split(",")]
+
+
+def call(table: dict, fields: list[str], suffix: str = "") -> object:
+    """Call the function of the row in one form."""
+    x, y = numbers(fields[1]), numbers(fields[2])
+    confidence, variances = float(fields[4]), int(fields[3] == "welch")
+    name = fields[0] + suffix
+    if fields[0] == "ratio_of_means_paired":
+        return table[name](x, y, confidence)
+    if fields[0] == "ratio_of_means":
+        return table[name](x, y, variances, confidence)
+    return table[name](x[0], x[1], int(x[2]), y[0], y[1], int(y[2]), variances, confidence)
+
+
+def check(got: object, fields: list[str], tol: float) -> None:
+    """Compare kind and limits with the oracle row."""
+    assert got.kind == fields[5]
+    ratio = float(fields[6])
+    assert got.ratio == pytest.approx(ratio, rel=1e-6 if tol > 1e-6 else 1e-12)
+    if fields[5] == "unlimited":
+        assert (got.lower, got.upper, got.up_to, got.from_) == (None, None, None, None)
+        return
+    want = float(fields[9]), float(fields[10])
+    have = (got.lower, got.upper) if fields[5] == "bounded" else (got.up_to, got.from_)
+    absent = (got.up_to, got.from_) if fields[5] == "bounded" else (got.lower, got.upper)
+    assert absent == (None, None)
+    scale = max(abs(want[0]), abs(want[1]), abs(ratio))
+    for g, w in zip(have, want, strict=True):
+        assert abs(g - w) <= tol * scale, (g, w, fields)
+
+
+@pytest.mark.parametrize("form", ["ctypes", "public"])
+def test_oracle_rows_f64(form: str) -> None:
+    """Given each oracle row, when it is replayed in Python, then the limits agree."""
+    for fields in ROWS:
+        check(call(FORMS[form], fields), fields, 1e-9)
+
+
+@pytest.mark.parametrize("form", ["ctypes", "public"])
+def test_oracle_rows_f32(form: str) -> None:
+    """Given each oracle row of ordinary size, when it is replayed in f32, then it agrees."""
+    for fields in ROWS:
+        if any(abs(v) > 1e15 for col in fields[1:3] for v in numbers(col)):
+            continue
+        check(call(FORMS[form], fields, "_f32"), fields, 2e-3)
+
+
+def test_absent_limit_is_none_and_kinds_are_named() -> None:
+    """Given a case with no limit, when Python returns it, then the limit is None."""
+    seen = {fields[5] for fields in ROWS}
+    assert "unlimited" in seen
+    for form in FORMS.values():
+        result = form["ratio_of_means_from_summary"](10.0, 40.0, 3, 5.0, 40.0, 3, 0, 0.95)
+        assert result.kind == "unlimited"
+        assert result.lower is None and result.upper is None
+        assert result.up_to is None and result.from_ is None
+
+
+def test_summary_and_raw_forms_agree() -> None:
+    """Given the same data, when raw and summary forms run, then the limits agree."""
+    pairs = 0
+    for first, second in zip(ROWS, ROWS[1:], strict=False):
+        if first[0] != "ratio_of_means" or second[0] != "ratio_of_means_from_summary":
+            continue
+        if first[3:6] != second[3:6]:
+            continue
+        a, b = call(_ratio.RATIO, first), call(_ratio.RATIO, second)
+        assert a.kind == b.kind
+        for g, h in ((a.lower, b.lower), (a.upper, b.upper), (a.up_to, b.up_to), (a.from_, b.from_)):
+            assert (g is None) == (h is None)
+            if g is not None:
+                assert g == pytest.approx(h, rel=1e-7)
+        pairs += 1
+    assert pairs > 0
+
+
+def test_errors_raise_the_package_error() -> None:
+    """Given a zero mean or a bad code, when the ratio runs, then the package error is raised."""
+    for form in FORMS.values():
+        with pytest.raises(stats.NoValueError):
+            form["ratio_of_means_from_summary"](1.0, 1.0, 5, 0.0, 1.0, 5, 0, 0.95)
+        with pytest.raises(stats.InvalidInputError):
+            form["ratio_of_means_from_summary"](1.0, 1.0, 5, 2.0, 1.0, 5, 9, 0.95)
+        with pytest.raises(stats.InvalidInputError):
+            form["ratio_of_means_paired"]([1.0, 2.0, 3.0], [1.0, 2.0], 0.95)
