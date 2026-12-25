@@ -123,6 +123,6 @@ await test("Given invalid input, when the count functions run, then each gives a
     (): unknown => functions.phiCoefficient(1, 2, 3, -1),
   ];
   for (const f of bad) {
-    assert.throws(f, (e: unknown): boolean => e instanceof Error && /invalid_input|bad_call/.test(e.message));
+    assert.throws(f, (e: unknown): boolean => e instanceof Error && /^#(NUM|VALUE)!/.test(e.message));
   }
 });
