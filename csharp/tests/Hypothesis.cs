@@ -91,15 +91,12 @@ internal static class Hypothesis
 
             double[] w = r.Skip(6).Select(Num).ToArray();
             double scale = Math.Abs(w[5]) + ((w[8] - w[7]) / 2);
-            Near(kind + " statistic", got.Statistic, w[0], 1e-12, Math.Max(Math.Abs(w[0]), 1e-3));
-            Near(kind + " df", got.Df, w[1], 1e-12);
-            Near(kind + " p", got.PTwoSided, w[2], 1e-10);
-            Near(kind + " p_less", got.PLess, w[3], 1e-10);
-            Near(kind + " p_greater", got.PGreater, w[4], 1e-10);
-            Near(kind + " estimate", got.Estimate, w[5], 1e-10, scale);
-            Near(kind + " se", got.StandardError, w[6], 1e-10);
-            Near(kind + " ci_low", got.CiLow, w[7], 1e-10, scale);
-            Near(kind + " ci_high", got.CiHigh, w[8], 1e-10, scale);
+            double[] values = [got.Statistic, got.Df, got.PTwoSided, got.PLess, got.PGreater, got.Estimate, got.StandardError, got.CiLow, got.CiHigh];
+            for (int i = 0; i < 9; i++)
+            {
+                double? sc = i == 0 ? Math.Max(Math.Abs(w[0]), 1e-3) : i is 5 or 7 or 8 ? scale : null;
+                Near($"{kind} field {i}", values[i], w[i], i < 2 ? 1e-12 : 1e-10, sc);
+            }
         }
 
         Program.Require(rows >= 200, "t test rows " + rows);

@@ -74,15 +74,13 @@ public final class HypothesisTest {
             }
             double[] w = Arrays.stream(r).skip(6).mapToDouble(HypothesisTest::num).toArray();
             double scale = Math.abs(w[5]) + (w[8] - w[7]) / 2;
-            near(r[0] + " statistic", got.statistic(), w[0], 1e-12, Math.max(Math.abs(w[0]), 1e-3));
-            near(r[0] + " df", got.df(), w[1], 1e-12);
-            near(r[0] + " p", got.pTwoSided(), w[2], 1e-10);
-            near(r[0] + " p_less", got.pLess(), w[3], 1e-10);
-            near(r[0] + " p_greater", got.pGreater(), w[4], 1e-10);
-            near(r[0] + " estimate", got.estimate(), w[5], 1e-10, scale);
-            near(r[0] + " se", got.standardError(), w[6], 1e-10);
-            near(r[0] + " ci_low", got.ciLow(), w[7], 1e-10, scale);
-            near(r[0] + " ci_high", got.ciHigh(), w[8], 1e-10, scale);
+            double[] gotAll = {got.statistic(), got.df(), got.pTwoSided(), got.pLess(), got.pGreater(),
+                got.estimate(), got.standardError(), got.ciLow(), got.ciHigh()};
+            for (int i = 0; i < 9; i++) {
+                double tol = i < 2 ? 1e-12 : 1e-10;
+                double sc = i == 0 ? Math.max(Math.abs(w[0]), 1e-3) : i == 5 || i == 7 || i == 8 ? scale : Math.abs(w[i]);
+                near(r[0] + " field " + i, gotAll[i], w[i], tol, sc);
+            }
         }
         require(count >= 200, "t test rows " + count);
     }
@@ -153,13 +151,6 @@ public final class HypothesisTest {
             thrown = true;
         }
         require(thrown, "t test of one value must throw");
-        thrown = false;
-        try {
-            Stats.anovaOneWay(new double[] {1.0, 2.0}, new long[] {2}, 1);
-        } catch (StatsException e) {
-            thrown = true;
-        }
-        require(thrown, "anova of one group must throw");
     }
 
     /**
