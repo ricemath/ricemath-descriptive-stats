@@ -137,12 +137,12 @@ func ExampleGeneralizedKendall() {
 func ExampleKSTwoSample() {
 	r, err := stats.KSTwoSample([]float64{1, 2}, []float64{3, 4}, stats.MethodAsymptotic, make([]float64, 4))
 	fmt.Printf("%.4f %.4f %v\n", r.Statistic, r.PValue, err)
-	// Output: x
+	// Output: 1.0000 0.2700 <nil>
 }
 
 func ExampleAndersonDarlingKSample() {
 	data := []float64{1, 2, 3, 4, 5, 6, 7, 8, 2.5, 6.5}
 	r, err := stats.AndersonDarlingKSample(data, []int{5, 5}, make([]float64, 20))
 	fmt.Printf("%.4f %.4f %v\n", r.Statistic, r.PValue, err)
-	// Output: x
+	// Output: 2.3917 0.0408 <nil>
 }
