@@ -129,7 +129,7 @@ static XLOPER12 *call_fn(Kind kind, Any fn, Range *r, const double *p) {
     }
     return NULL;
 }
-static XLOPER12 *invoke(const Entry *entry, Any fn, Buffers *b, const Row *row, int *ok) {
+static XLOPER12 *invoke(const Entry *entry, Any fn, const Buffers *b, const Row *row, int *ok) {
     Range r[3] = {{0}, {0}, {0}}; XLOPER12 *out = NULL;
     *ok = make_args(entry->kind, b, row, r);
     if (*ok) { out = call_fn(entry->kind, fn, r, row->p); }
