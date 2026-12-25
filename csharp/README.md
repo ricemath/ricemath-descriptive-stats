@@ -1513,6 +1513,10 @@ Four classes hold a running state that the object owns (a C struct of 64 bytes, 
 - `rm_stats_exponential_moments_standard_deviation`
 - `rm_stats_exponential_moments_standard_deviation_f32`
 
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+
 ## Release notes
 
 Version 0.1.2 provides all 36 statistical operations in double and float precision,
@@ -1526,7 +1530,3 @@ More about C# and .NET: https://github.com/ricemath/ricemath-descriptive-stats/t
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Missing: running percentiles and histograms
-
-This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.

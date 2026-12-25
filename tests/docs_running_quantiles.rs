@@ -49,7 +49,7 @@ fn readme_and_changelog_name_the_new_types() {
 fn user_pages_have_the_example() {
     for (path, out) in [
         ("docs/go.md", "ExampleQuantileSketch"),
-        ("docs/wasm.md", "running quantile example"),
+        ("docs/wasm.md", "the running quantile example"),
     ] {
         let t = read(path);
         assert!(
