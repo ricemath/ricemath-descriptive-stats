@@ -97,15 +97,16 @@ fn t_tests_agree_with_the_reference_file() -> Res {
         assert_eq!(code, 0, "{line}");
         let w: Vec<f64> = rest.iter().map(|s| s.parse()).collect::<Result<_, _>>()?;
         let scale = w[5].abs() + (w[8] - w[7]) / 2.0;
-        near(out.statistic, w[0], 1e-12, w[0].abs().max(1e-3), "statistic");
-        near(out.df, w[1], 1e-12, w[1].abs(), "df");
-        near(out.p_two_sided, w[2], 1e-10, w[2].abs(), "p_two_sided");
-        near(out.p_less, w[3], 1e-10, w[3].abs(), "p_less");
-        near(out.p_greater, w[4], 1e-10, w[4].abs(), "p_greater");
-        near(out.estimate, w[5], 1e-10, scale, "estimate");
-        near(out.standard_error, w[6], 1e-10, w[6].abs(), "standard_error");
-        near(out.ci_low, w[7], 1e-10, scale, "ci_low");
-        near(out.ci_high, w[8], 1e-10, scale, "ci_high");
+        let checks = [
+            (out.statistic, w[0], 1e-12, w[0].abs().max(1e-3)), (out.df, w[1], 1e-12, w[1].abs()),
+            (out.p_two_sided, w[2], 1e-10, w[2].abs()), (out.p_less, w[3], 1e-10, w[3].abs()),
+            (out.p_greater, w[4], 1e-10, w[4].abs()), (out.estimate, w[5], 1e-10, scale),
+            (out.standard_error, w[6], 1e-10, w[6].abs()), (out.ci_low, w[7], 1e-10, scale),
+            (out.ci_high, w[8], 1e-10, scale),
+        ];
+        for (i, (got, want, tol, sc)) in checks.into_iter().enumerate() {
+            near(got, want, tol, sc, &format!("field {i}"));
+        }
         count += 1;
     }
     assert!(count >= 200, "rows: {count}");

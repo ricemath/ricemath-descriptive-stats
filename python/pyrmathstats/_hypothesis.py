@@ -11,6 +11,7 @@ from dataclasses import make_dataclass
 from typing import Any, TypeAlias
 
 from . import _native
+from ._analysis import _array
 from ._errors import check
 from ._native import ErrorDetail
 
@@ -56,15 +57,11 @@ class _Binding:
         """Remember the C name suffix and the float type."""
         self.suffix, self.scalar, self.pointer = suffix, scalar, ct.POINTER(scalar)
 
-    def array(self, kind: Dyn, values: Sequence[float]) -> Dyn:
-        """Return a per-call C copy of a sequence; an empty one still gives a valid pointer."""
-        return (kind * max(len(values), 1))(*values)
-
     def flat(self, groups: Groups) -> list[Dyn]:
         """Return the flat values, their count, the group sizes and the number of groups."""
         values = [v for g in groups for v in g]
         sizes = [len(g) for g in groups]
-        return [self.array(self.scalar, values), len(values), self.array(_Z, sizes), len(sizes)]
+        return [_array(self.scalar, values), len(values), _array(_Z, sizes), len(sizes)]
 
     def run(self, base: str, record: str | None, kinds: list[Dyn], arguments: list[Dyn]) -> Dyn:
         """Call one C function with a fresh result and detail; a failure raises."""
@@ -84,18 +81,18 @@ class _Binding:
     def two(self, x: Sequence[float], y: Sequence[float]) -> tuple[list[Dyn], list[Dyn]]:
         """Return the C types and values of two samples."""
         kinds = [self.pointer, _Z, self.pointer, _Z]
-        return kinds, [self.array(self.scalar, x), len(x), self.array(self.scalar, y), len(y)]
+        return kinds, [_array(self.scalar, x), len(x), _array(self.scalar, y), len(y)]
 
     def work(self, groups: Groups) -> tuple[list[Dyn], list[Dyn]]:
         """Return the types and values of groups plus a scratch buffer of the total size."""
         values, count, sizes, k = self.flat(groups)
         kinds = [self.pointer, _Z, _S, _Z, self.pointer, _Z]
-        return kinds, [values, count, sizes, k, self.array(self.scalar, [0.0] * count), count]
+        return kinds, [values, count, sizes, k, _array(self.scalar, [0.0] * count), count]
 
 
 def _one_sample(b: Dyn, x: Sequence[float], mu0: float, confidence: float = 0.95) -> Dyn:
     kinds = [b.pointer, _Z, b.scalar, b.scalar]
-    arguments = [b.array(b.scalar, x), len(x), mu0, confidence]
+    arguments = [_array(b.scalar, x), len(x), mu0, confidence]
     return b.run("t_test_one_sample", "TTestResult", kinds, arguments)
 
 
@@ -125,17 +122,12 @@ def _two_summary(
     return b.run("t_test_two_sample_from_summary", "TTestResult", kinds, arguments)
 
 
-def _effect(base: str) -> Callable[..., Dyn]:
+def _effect(base: str, record: str | None = None) -> Callable[..., Dyn]:
     def call(b: Dyn, x: Dyn, y: Dyn) -> Dyn:
         kinds, arguments = b.two(x, y)
-        return b.run(base, None, kinds, arguments)
+        return b.run(base, record, kinds, arguments)
 
     return call
-
-
-def _f_test(b: Dyn, x: Dyn, y: Dyn) -> Dyn:
-    kinds, arguments = b.two(x, y)
-    return b.run("f_test_variances", "FTestResult", kinds, arguments)
 
 
 def _groups(base: str, record: str) -> Callable[..., Dyn]:
@@ -146,15 +138,15 @@ def _groups(base: str, record: str) -> Callable[..., Dyn]:
 
 
 def _anova_summary(b: Dyn, n: Sequence[int], mean: Sequence[float], sd: Sequence[float]) -> Dyn:
-    arguments = [b.array(_Z, n), b.array(b.scalar, mean), b.array(b.scalar, sd), len(n)]
+    arguments = [_array(_Z, n), _array(b.scalar, mean), _array(b.scalar, sd), len(n)]
     kinds = [_S, b.pointer, b.pointer, _Z]
     return b.run("anova_one_way_from_summary", "AnovaResult", kinds, arguments)
 
 
 def _kruskal(b: Dyn, groups: Groups) -> Dyn:
     values, count, sizes, k = b.flat(groups)
-    scratch = b.array(b.scalar, [0.0] * (2 * count))
-    order = b.array(_Z, [0] * count)
+    scratch = _array(b.scalar, [0.0] * (2 * count))
+    order = _array(_Z, [0] * count)
     kinds = [b.pointer, _Z, _S, _Z, b.pointer, _Z, _S, _Z]
     arguments = [values, count, sizes, k, scratch, 2 * count, order, count]
     return b.run("kruskal_wallis", "KruskalWallisResult", kinds, arguments)
@@ -174,7 +166,7 @@ def _brown_forsythe(b: Dyn, groups: Groups) -> Dyn:
 
 
 def _bartlett_summary(b: Dyn, n: Sequence[int], variance: Sequence[float]) -> Dyn:
-    arguments = [b.array(_Z, n), b.array(b.scalar, variance), len(n)]
+    arguments = [_array(_Z, n), _array(b.scalar, variance), len(n)]
     kinds = [_S, b.pointer, _Z]
     return b.run("bartlett_from_summary", "BartlettResult", kinds, arguments)
 
@@ -190,7 +182,7 @@ FUNCTIONS: dict[str, Callable[..., Dyn]] = {
     "anova_one_way": _groups("anova_one_way", "AnovaResult"),
     "anova_one_way_from_summary": _anova_summary,
     "kruskal_wallis": _kruskal,
-    "f_test_variances": _f_test,
+    "f_test_variances": _effect("f_test_variances", "FTestResult"),
     "levene": _levene,
     "brown_forsythe": _brown_forsythe,
     "bartlett": _groups("bartlett", "BartlettResult"),
