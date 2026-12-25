@@ -737,7 +737,7 @@ pub fn anderson_darling_sf<T: Float>(x: T, copies: usize) -> Result<T, Error> {
 fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
     let half = count_f64(copies) * 0.5;
     // The aliasing error of the trapezoidal rule is about exp(-2 pi (1 - c) / h).
-    let h = (PI * (1.0 - c) / 20.0).min(0.1);
+    let h = (PI * (1.0 - c) / 20.0).min(1.0 / 10.0);
     let ln_2pi = libm::log(2.0 * PI);
     let mut sum = 0.0;
     let mut prev_phase = 0.0_f64;
@@ -777,7 +777,7 @@ fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
         sum += if k == 0 { 0.5 * f } else { f };
         if k == 0 {
             env0 = env;
-        } else if env < 1e-18 * env0 && y > 1.0 {
+        } else if env < env0 / 1e18 && y > 1.0 {
             break;
         }
     }

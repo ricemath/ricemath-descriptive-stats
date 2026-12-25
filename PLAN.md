@@ -91,6 +91,7 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
     Statistics for data with limits (Rust, module `censored`: Kaplan-Meier estimate, mean, interval,
     log-rank and Gehan test, generalized Kendall) were taken out of the later list; see
     `docs/expansion/censored-data-rs.md`.
+    Exact numbers of those files are fractions and the gate checks it; see `docs/expansion/exact-numbers-rs.md`.
 
 ## Design points
 

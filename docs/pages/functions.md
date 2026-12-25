@@ -113,6 +113,10 @@ One late delivery of 9 days pulls the mean up but leaves the median at 4.
 
 ![Mean and median of five delivery times; the late value pulls the mean up](../images/mean-median.svg)
 
+## Exact numbers
+
+The formulas of the newer functions (`ecdf_tests`, `censored`) hold exact numbers such as 1/10 or 4/405. The library keeps each as two integers and one division, so the result is rounded once to `f32` or `f64`, never from rounded decimal text. The gate checks this.
+
 ## Common input rules
 
 Unless a section says otherwise, data values must be finite.
