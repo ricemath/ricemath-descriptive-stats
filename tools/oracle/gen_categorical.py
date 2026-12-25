@@ -13,7 +13,7 @@ with (9, 90) and (2, 12) df, and the F upper tail at 9.59 with (2, 12) df.
 
 import hashlib
 import importlib
-import random
+import math
 from fractions import Fraction as Fr
 from pathlib import Path
 
@@ -22,18 +22,18 @@ mp = importlib.import_module("mpmath")
 mp.mp.dps = 50
 
 
-def chi2_sf(x, df):
+def chi2_sf(x: object, df: int) -> mp.mpf:
     """Upper tail of chi-square: regularized upper incomplete gamma."""
     return mp.gammainc(mp.mpf(df) / 2, mp.mpf(x) / 2, mp.inf, regularized=True)
 
 
-def f_sf(x, d1, d2):
+def f_sf(x: object, d1: int, d2: int) -> mp.mpf:
     """Upper tail of F: regularized incomplete beta in d2 / (d2 + d1 x)."""
     z = mp.mpf(d2) / (d2 + d1 * mp.mpf(x))
     return mp.betainc(mp.mpf(d2) / 2, mp.mpf(d1) / 2, 0, z, regularized=True)
 
 
-def t_two_sided(t, df):
+def t_two_sided(t: object, df: int) -> mp.mpf:
     """Two-sided tail of Student t: regularized incomplete beta in df / (df + t^2)."""
     z = mp.mpf(df) / (df + mp.mpf(t) ** 2)
     return mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, z, regularized=True)
@@ -52,7 +52,7 @@ def confirm_identities() -> None:
     assert abs(float(f_sf("9.59", 2, 12)) - 0.00325) < 1.5e-5
 
 
-def pearson(obs, exp, yates=False):
+def pearson(obs: list[int], exp: list[Fr], *, yates: bool = False) -> Fr:
     """Exact Pearson statistic as a Fraction."""
     s = Fr(0)
     for o, e in zip(obs, exp, strict=True):
@@ -63,15 +63,15 @@ def pearson(obs, exp, yates=False):
     return s
 
 
-def expected(table, r, c):
-    """Expected counts of a row-major table, exact."""
+def expected(table: list[int], r: int, c: int) -> list[Fr]:
+    """Return the expected counts of a row-major table, exact."""
     n = sum(table)
-    rs = [sum(table[i * c:(i + 1) * c]) for i in range(r)]
+    rs = [sum(table[i * c : (i + 1) * c]) for i in range(r)]
     cs = [sum(table[i * c + j] for i in range(r)) for j in range(c)]
     return [Fr(rs[i] * cs[j], n) for i in range(r) for j in range(c)]
 
 
-def g_stat(obs, exp):
+def g_stat(obs: list[int], exp: list[Fr]) -> mp.mpf:
     """G = 2 sum O ln(O/E) at 50 digits."""
     s = mp.mpf(0)
     for o, e in zip(obs, exp, strict=True):
@@ -80,17 +80,41 @@ def g_stat(obs, exp):
     return 2 * s
 
 
-def fmt(v) -> str:
+def fmt(v: object) -> str:
     """17 significant digits."""
     return mp.nstr(mp.mpf(v), 17) if not isinstance(v, float) else repr(v)
 
 
-def tables(rng):
-    """The table cases: sizes 2 x 2 to 6 x 8, a zero cell, 1e9 counts, independence."""
+class Lcg:
+    """A fixed linear congruential generator: the same cases on every run."""
+
+    def __init__(self, seed: int) -> None:
+        """Start from a seed."""
+        self.state = seed
+
+    def randint(self, lo: int, hi: int) -> int:
+        """Return an integer in [lo, hi]."""
+        self.state = (6364136223846793005 * self.state + 1442695040888963407) % 2**64
+        return lo + (self.state >> 33) % (hi - lo + 1)
+
+
+def tables(rng: "Lcg") -> list[tuple[int, int, list[int]]]:
+    """Return the table cases: sizes 2 x 2 to 6 x 8, a zero cell, 1e9 counts, independence."""
     out = []
-    for r, c in [(2, 2), (2, 3), (3, 2), (3, 3), (2, 5), (4, 4), (3, 6), (5, 5), (6, 8), (2, 8), (6, 2)]:
-        for _ in range(3):
-            out.append((r, c, [rng.randint(1, 60) for _ in range(r * c)]))
+    for r, c in [
+        (2, 2),
+        (2, 3),
+        (3, 2),
+        (3, 3),
+        (2, 5),
+        (4, 4),
+        (3, 6),
+        (5, 5),
+        (6, 8),
+        (2, 8),
+        (6, 2),
+    ]:
+        out.extend((r, c, [rng.randint(1, 60) for _ in range(r * c)]) for _ in range(3))
     out.append((2, 2, [10, 20, 30, 40]))
     out.append((2, 3, [0, 7, 12, 9, 3, 11]))
     out.append((3, 3, [5, 0, 9, 4, 8, 0, 2, 6, 7]))
@@ -102,10 +126,55 @@ def tables(rng):
     return out
 
 
+def mcnemar_rows() -> list[tuple[str, str, object, object, object, object]]:
+    """Return the McNemar rows: chi-square form and exact form."""
+    rows: list[tuple[str, str, object, object, object, object]] = []
+    for n, m in [
+        (0, 1),
+        (0, 5),
+        (1, 7),
+        (2, 10),
+        (5, 5),
+        (3, 40),
+        (30, 70),
+        (100, 400),
+        (480, 520),
+        (0, 1000),
+        (400, 600),
+        (480, 521),
+        (450, 600),
+        (700, 800),
+    ]:
+        b, c = m, n
+        tot = b + c
+        s = (b - c) ** 2 / Fr(tot)
+        rows.append(
+            (
+                "mcnemar",
+                f"{b},{c},0",
+                float(s),
+                1,
+                chi2_sf(mp.mpf(s.numerator) / s.denominator, 1),
+                0,
+            )
+        )
+        k = min(b, c)
+        if tot <= 1000:
+            tail = Fr(sum(math.comb(tot, i) for i in range(k + 1)), 2**tot)
+            p = min(Fr(1), 2 * tail)
+            rows.append(
+                ("mcnemar", f"{b},{c},1", float(k), 0, mp.mpf(p.numerator) / p.denominator, 0)
+            )
+        else:
+            p = min(mp.mpf(1), 2 * mp.betainc(tot - k, k + 1, 0, mp.mpf(1) / 2, regularized=True))
+            rows.append(("mcnemar", f"{b},{c},1", float(k), 0, p, 0))
+    return rows
+
+
 def main() -> None:
     """Write the fixture file."""
     confirm_identities()
-    rng = random.Random(20261224)
+    rng = Lcg(20261224)
     rows = []
     for r, c, t in tables(rng):
         exp = expected(t, r, c)
@@ -114,10 +183,28 @@ def main() -> None:
         x2 = pearson(t, exp)
         df = (r - 1) * (c - 1)
         me = min(exp)
-        rows.append(("indep", args + ",0", float(x2), df, chi2_sf(mp.mpf(x2.numerator) / x2.denominator, df), float(me)))
+        rows.append(
+            (
+                "indep",
+                args + ",0",
+                float(x2),
+                df,
+                chi2_sf(mp.mpf(x2.numerator) / x2.denominator, df),
+                float(me),
+            )
+        )
         if r == 2 and c == 2:
-            xy = pearson(t, exp, True)
-            rows.append(("indep", args + ",1", float(xy), df, chi2_sf(mp.mpf(xy.numerator) / xy.denominator, df), float(me)))
+            xy = pearson(t, exp, yates=True)
+            rows.append(
+                (
+                    "indep",
+                    args + ",1",
+                    float(xy),
+                    df,
+                    chi2_sf(mp.mpf(xy.numerator) / xy.denominator, df),
+                    float(me),
+                )
+            )
             a, b, cc, d = t
             phi = mp.mpf(a * d - b * cc) / mp.sqrt(mp.mpf((a + b) * (cc + d) * (a + cc) * (b + d)))
             rows.append(("phi", ",".join(map(str, t)), phi, 0, 0, 0))
@@ -140,22 +227,19 @@ def main() -> None:
             x2 = pearson(obs, ef)
             df = k - 1 - par
             args = f"{par};" + ",".join(map(str, obs)) + ";" + ",".join(repr(e) for e in exp)
-            rows.append(("gof", args, float(x2), df, chi2_sf(mp.mpf(x2.numerator) / x2.denominator, df), min(exp)))
+            rows.append(
+                (
+                    "gof",
+                    args,
+                    float(x2),
+                    df,
+                    chi2_sf(mp.mpf(x2.numerator) / x2.denominator, df),
+                    min(exp),
+                )
+            )
             g = g_stat(obs, ef)
             rows.append(("ggof", args, g, df, chi2_sf(g, df), min(exp)))
-    for n, m in [(0, 1), (0, 5), (1, 7), (2, 10), (5, 5), (3, 40), (30, 70), (100, 400), (480, 520), (0, 1000), (400, 600), (480, 521), (450, 600), (700, 800)]:
-        b, c = m, n
-        tot = b + c
-        s = (b - c) ** 2 / Fr(tot)
-        rows.append(("mcnemar", f"{b},{c},0", float(s), 1, chi2_sf(mp.mpf(s.numerator) / s.denominator, 1), 0))
-        k = min(b, c)
-        if tot <= 1000:
-            tail = Fr(sum(int(mp.binomial(tot, i)) for i in range(k + 1)), 2**tot)
-            p = min(Fr(1), 2 * tail)
-            rows.append(("mcnemar", f"{b},{c},1", float(k), 0, mp.mpf(p.numerator) / p.denominator, 0))
-        else:
-            p = min(mp.mpf(1), 2 * mp.betainc(tot - k, k + 1, 0, mp.mpf(1) / 2, regularized=True))
-            rows.append(("mcnemar", f"{b},{c},1", float(k), 0, p, 0))
+    rows.extend(mcnemar_rows())
     out = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "categorical.tsv"
     head = [
         "# generator: tools/oracle/gen_categorical.py 1.0; date 2026-12-24",
@@ -168,8 +252,11 @@ def main() -> None:
     me = "tools/oracle/gen_categorical.py"
     root = out.parents[2]
     names = {"tests/fixtures/categorical.tsv", me}
-    keep = [t for t in manifest.read_text().splitlines()
-            if t.startswith("#") or t.split(None, 2)[-1] not in names]
+    keep = [
+        t
+        for t in manifest.read_text().splitlines()
+        if t.startswith("#") or t.split(None, 2)[-1] not in names
+    ]
     for path, n in ((out, len(rows)), (root / me, 0)):
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         keep.append(f"{digest}  {n}  {path.relative_to(root).as_posix()}")

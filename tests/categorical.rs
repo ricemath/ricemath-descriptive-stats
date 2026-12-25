@@ -200,7 +200,7 @@ fn f32_stays_close() {
 
 fn bad(e: &Result<impl Sized, Error>, name: &str) {
     match e {
-        Err(Error::InvalidInput { name: n, .. }) => assert_eq!(n, name),
+        Err(Error::InvalidInput { name: n, .. }) => assert_eq!(*n, name),
         Err(other) => panic!("wrong error {other:?}, wanted {name}"),
         Ok(_) => panic!("no error, wanted {name}"),
     }
