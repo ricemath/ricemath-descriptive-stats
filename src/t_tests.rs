@@ -46,7 +46,7 @@ pub struct TTestResult<T> {
     pub ci_high: T,
 }
 
-fn check_confidence<T: Float>(c: T) -> Result<(), Error> {
+pub(crate) fn check_confidence<T: Float>(c: T) -> Result<(), Error> {
     if c.is_finite() && c > T::ZERO && c < T::ONE {
         Ok(())
     } else {
@@ -54,7 +54,7 @@ fn check_confidence<T: Float>(c: T) -> Result<(), Error> {
     }
 }
 
-fn check_finite<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
+pub(crate) fn check_finite<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     if v.is_finite() {
         Ok(())
     } else {
@@ -62,14 +62,14 @@ fn check_finite<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
     }
 }
 
-fn check_count<T: Float>(name: &'static str, n: usize) -> Result<T, Error> {
+pub(crate) fn check_count<T: Float>(name: &'static str, n: usize) -> Result<T, Error> {
     if n < 2 {
         return Err(invalid(name, "has too few values (at least 2)"));
     }
     count_of(n).ok_or_else(|| invalid(name, "has too many values for this type"))
 }
 
-fn check_sd<T: Float>(name: &'static str, sd: T) -> Result<(), Error> {
+pub(crate) fn check_sd<T: Float>(name: &'static str, sd: T) -> Result<(), Error> {
     if sd.is_finite() && sd >= T::ZERO {
         Ok(())
     } else {
