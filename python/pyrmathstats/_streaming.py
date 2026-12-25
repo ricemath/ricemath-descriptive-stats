@@ -23,7 +23,7 @@ def _call(name: str, *args: object) -> None:
 
 def _array(values: Sequence[float]) -> tuple[ct.Array, int]:
     """Copy the values to C double storage."""
-    items = [float(v) for v in values]
+    items = list(values)
     return (ct.c_double * len(items))(*items), len(items)
 
 
@@ -36,13 +36,18 @@ class _Base:
         """Make the state; subclasses call the C `init`."""
         self._state = _State()
 
-    def _get(self, name: str, *extra: int, kind: type = ct.c_double) -> float:
+    def _get(self, name: str, *extra: object, kind: type = ct.c_double) -> float:
         out = kind()
         _call(f"rm_stats_{self._prefix}_{name}", ct.byref(self._state), *extra, ct.byref(out))
         return out.value
 
     def _do(self, name: str, *args: object) -> None:
         _call(f"rm_stats_{self._prefix}_{name}", ct.byref(self._state), *args)
+
+    def _push_pairs(self, first: Sequence[float], second: Sequence[float]) -> None:
+        """Push two parallel arrays."""
+        (b1, n1), (b2, n2) = _array(first), _array(second)
+        self._do("push_array", b1, n1, b2, n2)
 
     def merge(self, other: "_Base") -> None:
         """Add the values of another object of the same class."""
@@ -102,11 +107,11 @@ class RunningMoments(_Base):
 
     def skewness(self, bias: int = 0) -> float:
         """Return the skewness; bias 0 is biased, 1 is corrected."""
-        return self._get("skewness", ct.c_int32(int(bias)))
+        return self._get("skewness", ct.c_int32(bias))
 
     def kurtosis(self, bias: int = 0) -> float:
         """Return the excess kurtosis; bias 0 is biased, 1 is corrected."""
-        return self._get("kurtosis", ct.c_int32(int(bias)))
+        return self._get("kurtosis", ct.c_int32(bias))
 
 
 class RunningWeighted(_Base):
@@ -125,8 +130,7 @@ class RunningWeighted(_Base):
 
     def push_array(self, x: Sequence[float], w: Sequence[float]) -> None:
         """Add values with their weights."""
-        (bx, nx), (bw, nw) = _array(x), _array(w)
-        self._do("push_array", bx, nx, bw, nw)
+        self._push_pairs(x, w)
 
     def sum_of_weights(self) -> float:
         """Return the sum of the weights."""
@@ -157,8 +161,7 @@ class RunningCovariance(_Base):
 
     def push_array(self, x: Sequence[float], y: Sequence[float]) -> None:
         """Add pairs."""
-        (bx, nx), (by, ny) = _array(x), _array(y)
-        self._do("push_array", bx, nx, by, ny)
+        self._push_pairs(x, y)
 
     def covariance(self) -> float:
         """Return the sample covariance."""

@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-import pyrmathstats as stats
 import pytest
+from pyrmathstats import _streaming as stats
 
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data" / "streaming.tsv"
 
