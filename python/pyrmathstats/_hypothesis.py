@@ -153,7 +153,9 @@ class _Binding:
         values, count, sizes, k = self.flat(groups)
         work = self.array(self.scalar, [0.0] * count)
         kinds = [self.pointer, _Z, _S, _Z, self.pointer, _Z]
-        return self.run("brown_forsythe", "LeveneResult", kinds, [values, count, sizes, k, work, count])
+        return self.run(
+            "brown_forsythe", "LeveneResult", kinds, [values, count, sizes, k, work, count]
+        )
 
     def bartlett(self, groups: Groups):
         kinds = [self.pointer, _Z, _S, _Z]
@@ -161,7 +163,9 @@ class _Binding:
 
     def bartlett_from_summary(self, n: Sequence[int], variance: Sequence[float]):
         arguments = [self.array(_Z, n), self.array(self.scalar, variance), len(n)]
-        return self.run("bartlett_from_summary", "BartlettResult", [_S, self.pointer, _Z], arguments)
+        return self.run(
+            "bartlett_from_summary", "BartlettResult", [_S, self.pointer, _Z], arguments
+        )
 
 
 NAMES = [

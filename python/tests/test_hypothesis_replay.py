@@ -27,9 +27,10 @@ def _summary(text: str) -> tuple[float, float, int]:
 
 
 def test_t_tests_replay_the_reference_rows() -> None:
+    """Given the t test rows, when each function runs, then it agrees with the oracle."""
     rows = _lines("tests/data/t_tests.tsv")
-    for kind, xs, ys, mu0, variances, conf, *rest in rows:
-        mu0, conf = float(mu0), float(conf)
+    for kind, xs, ys, mu0_text, variances, conf_text, *rest in rows:
+        mu0, conf = float(mu0_text), float(conf_text)
         if kind in ("cohen_d", "hedges_g"):
             got = getattr(stats, kind)(_list(xs), _list(ys))
             _near(got, float(rest[0]), 1e-12)
@@ -41,11 +42,9 @@ def test_t_tests_replay_the_reference_rows() -> None:
         elif kind == "t_test_two_sample":
             got = stats.t_test_two_sample(_list(xs), _list(ys), variances, conf)
         elif kind == "t_test_one_sample_from_summary":
-            got = stats.t_test_one_sample_from_summary(*_summary(xs), mu0, conf)
+            got = stats.t_test_one_sample_from_summary(_summary(xs), mu0, conf)
         else:
-            got = stats.t_test_two_sample_from_summary(
-                *_summary(xs), *_summary(ys), variances, conf
-            )
+            got = stats.t_test_two_sample_from_summary(_summary(xs), _summary(ys), variances, conf)
         want = [float(v) for v in rest]
         scale = abs(want[5]) + (want[8] - want[7]) / 2
         _near(got.statistic, want[0], 1e-12, max(abs(want[0]), 1e-3))
@@ -61,6 +60,7 @@ def test_t_tests_replay_the_reference_rows() -> None:
 
 
 def test_anova_and_kruskal_wallis_replay_the_reference_rows() -> None:
+    """Given the ANOVA rows, when each function runs, then it agrees with the oracle."""
     for kind, groups, *rest in _lines("tests/fixtures/anova.tsv")[1:]:
         want = [float(v) if v != "-" else float("nan") for v in rest]
         if kind == "anova_one_way_from_summary":
@@ -80,6 +80,7 @@ def test_anova_and_kruskal_wallis_replay_the_reference_rows() -> None:
 
 
 def test_variance_tests_replay_the_reference_rows() -> None:
+    """Given the variance test rows, when each function runs, then it agrees with the oracle."""
     centres = {"mean": ("mean", 0.0), "median": ("median", 0.0)}
     centres |= {"trim:1/4": ("trimmed", 0.25), "trim:1/10": ("trimmed", 0.1)}
     for kind, centre, groups, *rest in _lines("tests/fixtures/variance_tests.tsv")[1:]:
@@ -104,6 +105,7 @@ def test_variance_tests_replay_the_reference_rows() -> None:
 
 
 def test_invalid_input_raises_the_package_error() -> None:
+    """Given invalid input, when a function runs, then the package error is raised."""
     with pytest.raises(stats.InvalidInputError):
         stats.t_test_one_sample([1.0], 0.0)
     with pytest.raises(stats.InvalidInputError):
