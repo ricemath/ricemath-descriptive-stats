@@ -6,3 +6,4 @@ wasm README done and passes; next excel functions.ts/register/functions.json/doc
 excel src + functions.json done; next docs/excel.md sections (page-examples test), excel replay test, language_coverage/docs tests check
 docs/excel.md added; fixing excel tests (count 79, replay.test.ts, part3)
 excel ratio.test.ts passes; next tsc/eslint, cargo tests (wasm, language_coverage, docs)
+wasm/tests/ratio.rs passes; final checks (check-types, sample-tests, docs counts)

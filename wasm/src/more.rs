@@ -3,7 +3,9 @@
 use super::{Fault, Params, choice, count};
 use ricemath_descriptive_stats::censored::{self, CensoredWeight, Censoring};
 use ricemath_descriptive_stats::ecdf_tests as ecdf;
-use ricemath_descriptive_stats::{Alternative, Error, Float, Method, RatioKind, RatioResult, Variances};
+use ricemath_descriptive_stats::{
+    Alternative, Error, Float, Method, RatioKind, RatioResult, Variances,
+};
 use ricemath_descriptive_stats_capi as capi;
 
 /// First public number handled here (the numbers 36 to 60 belong to the histogram, fit and series members).
