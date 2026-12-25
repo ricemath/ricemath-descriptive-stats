@@ -16,7 +16,9 @@ CategoricalTest = make_dataclass(
     [("statistic", float), ("df", float), ("p_value", float), ("min_expected", float)],
     frozen=True,
 )
-TestResult = make_dataclass("TestResult", [("statistic", float), ("p_value", float)], frozen=True)
+TestResult = make_dataclass(
+    "TestResult", [("statistic", float), ("p_value", float)], frozen=True
+)
 _METHODS = {
     "bonferroni": 0,
     "sidak": 1,
@@ -46,7 +48,10 @@ def _array(kind: type, values: Sequence) -> ct.Array:
 
 def _counts(values: Sequence[int]) -> ct.Array:
     """Copy counts; a value that is not an integer from 0 to 2^64 - 1 is an error."""
-    if any(not isinstance(v, int) or isinstance(v, bool) or not 0 <= v < 2**64 for v in values):
+    if any(
+        not isinstance(v, int) or isinstance(v, bool) or not 0 <= v < 2**64
+        for v in values
+    ):
         message = "counts must be integers from 0 to 2^64 - 1"
         raise ValueError(message)
     return _array(_U64, values)
@@ -80,7 +85,11 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
     """Build one public function of the base name for one float type."""
     name, ptr = f"rm_stats_{base}{suffix}", ct.POINTER(scalar)
 
-    def gof(observed: Sequence[int], expected: Sequence[float], estimated_parameters: int = 0):
+    def gof(
+        observed: Sequence[int],
+        expected: Sequence[float],
+        estimated_parameters: int = 0,
+    ):
         o, e = _counts(observed), _array(scalar, expected)
         struct, pointer = _result(_FIELDS, scalar)
         out = struct()
@@ -100,7 +109,12 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
         t, r, c = _grid(table)
         struct, pointer = _result(_FIELDS, scalar)
         out = struct()
-        args = [t, r, c, *([int(bool(yates))] if base == "chi_square_independence" else [])]
+        args = [
+            t,
+            r,
+            c,
+            *([int(bool(yates))] if base == "chi_square_independence" else []),
+        ]
         types = [ct.POINTER(_U64), _SIZE, _SIZE]
         types += [_I32] if base == "chi_square_independence" else []
         _call(name, scalar, [*args, ct.byref(out)], [*types, pointer])
@@ -109,13 +123,23 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
     def scalar_of_table(table: Sequence[Sequence[int]]):
         t, r, c = _grid(table)
         out = scalar()
-        _call(name, scalar, [t, r, c, ct.byref(out)], [ct.POINTER(_U64), _SIZE, _SIZE, ptr])
+        _call(
+            name,
+            scalar,
+            [t, r, c, ct.byref(out)],
+            [ct.POINTER(_U64), _SIZE, _SIZE, ptr],
+        )
         return out.value
 
     def expected_counts(table: Sequence[Sequence[int]]):
         t, r, c = _grid(table)
         out = _array(scalar, [0] * (r * c))
-        _call(name, scalar, [t, r, c, out, r * c], [ct.POINTER(_U64), _SIZE, _SIZE, ptr, _SIZE])
+        _call(
+            name,
+            scalar,
+            [t, r, c, out, r * c],
+            [ct.POINTER(_U64), _SIZE, _SIZE, ptr, _SIZE],
+        )
         return [[out[i * c + j] for j in range(c)] for i in range(r)]
 
     def phi(a: int, b: int, c: int, d: int):
@@ -126,7 +150,12 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
     def mcnemar(b: int, c: int, exact: bool = False):
         struct, pointer = _result(("statistic", "p_value"), scalar)
         out = struct()
-        _call(name, scalar, [b, c, int(bool(exact)), ct.byref(out)], [_U64, _U64, _I32, pointer])
+        _call(
+            name,
+            scalar,
+            [b, c, int(bool(exact)), ct.byref(out)],
+            [_U64, _U64, _I32, pointer],
+        )
         return TestResult(out.statistic, out.p_value)
 
     def p_adjust(p: Sequence[float], method: str = "holm"):
@@ -138,7 +167,11 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
 
     def reject(p: Sequence[float], alpha: float, method: str = "holm"):
         code, pv = method_code(method), _array(scalar, p)
-        flags, work, count = _array(ct.c_uint8, [0] * len(p)), _array(_SIZE, [0] * len(p)), _SIZE()
+        flags, work, count = (
+            _array(ct.c_uint8, [0] * len(p)),
+            _array(_SIZE, [0] * len(p)),
+            _SIZE(),
+        )
         types = [ptr, _SIZE, scalar, _I32, ct.POINTER(ct.c_uint8), _SIZE]
         types += [ct.POINTER(_SIZE), _SIZE, ct.POINTER(_SIZE)]
         args = [pv, len(p), alpha, code, flags, len(p), work, len(p), ct.byref(count)]
@@ -160,7 +193,9 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
     }
     public = table[base]
     public.__name__ = f"{base}{suffix}"
-    public.__doc__ = f"Call {name}; inputs are copied and a failure raises the package error."
+    public.__doc__ = (
+        f"Call {name}; inputs are copied and a failure raises the package error."
+    )
     return public
 
 
