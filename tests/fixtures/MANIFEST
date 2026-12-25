@@ -11,5 +11,5 @@ b305112913db9351186cceb45c394813df084694d1d927f9441f57db12d89f2b  25  tests/fixt
 bb96efb0f4fd6c639ab154a564f6dc338586f37a697a2059ae65bd6594b9837a  0  tools/oracle/gen_ecdf_tests.py
 ae6d6d614ac0b6ccade8f857209e94d5f1775445748c9a795b7dd62c1549c052  263  tests/fixtures/censored.tsv
 b63f5f30b810fd6fad6c024f0c56ef02926ba95409687e9b5fb88e3e61a27b96  0  tools/oracle/gen_censored.py
-f66df7552c319a3bab18bb71a199887ebc472b39c5e3437760e91b36b9c886a1  106  tests/fixtures/anova.tsv
-f60ce39dee3b30b3f28daf3c79d7ac1bbf75f26365cd4c2144c773df14d82c35  0  tools/oracle/gen_anova.py
+95ab4d98523d12e4952b9bb3fba8937147a1b0e11917ba9a04ef274a6aa94790  106  tests/fixtures/anova.tsv
+e9969c0ba3391a6eac259615030a18bbbd202367f2ce9f8509d1477e4f6a36e7  0  tools/oracle/gen_anova.py

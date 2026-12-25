@@ -8,7 +8,6 @@ Rows: kind, groups (values joined by ',' and groups by ';'), then the reference 
 """
 
 import hashlib
-import platform
 from fractions import Fraction as Fr
 from importlib.metadata import version
 from pathlib import Path
@@ -116,26 +115,30 @@ def make_case(i: int) -> list[list[Fr]]:
         sizes[0] += 2
     shifts = [Fr(randint(0, 40), 16) for _ in range(k)]
     return [
-        [offset + shifts[j] + Fr(randint(0, spread), 16) for _ in range(sizes[j])]
-        for j in range(k)
+        [offset + shifts[j] + Fr(randint(0, spread), 16) for _ in range(sizes[j])] for j in range(k)
     ]
 
 
 def text(groups: list[list[Fr]]) -> str:
-    """Groups as text: floats exact in binary, ',' inside a group and ';' between groups."""
+    """Write groups as text: exact binary floats, ',' inside a group, ';' between groups."""
     return ";".join(",".join(repr(float(v)) for v in g) for g in groups)
 
 
 def summary_text(groups: list[list[Fr]]) -> str:
-    """Counts, means and sample standard deviations as text: 'n,n;mean,mean;sd,sd'."""
+    """Write counts, means and sample standard deviations as 'n,n;mean,mean;sd,sd'."""
     ns = [len(g) for g in groups]
     means = [sum(g) / len(g) for g in groups]
     sds = [
         mp.sqrt(mpf(sum((y - m) ** 2 for y in g) / (len(g) - 1))) if len(g) > 1 else mp.mpf(0)
         for g, m in zip(groups, means, strict=True)
     ]
-    return ";".join([",".join(map(str, ns)), ",".join(repr(float(m)) for m in means),
-                     ",".join(repr(float(s)) for s in sds)])
+    return ";".join(
+        [
+            ",".join(map(str, ns)),
+            ",".join(repr(float(m)) for m in means),
+            ",".join(repr(float(s)) for s in sds),
+        ]
+    )
 
 
 def main() -> None:
@@ -149,24 +152,42 @@ def main() -> None:
         if ssw and n_all > k:
             p = f_sf(f, k - 1, n_all - k)
             rows.append(
-                ("anova_one_way", text(groups), f"{float(ssb):.17g}", f"{float(ssw):.17g}",
-                 f"{float(f):.17g}", mp.nstr(p, 17))
+                (
+                    "anova_one_way",
+                    text(groups),
+                    f"{float(ssb):.17g}",
+                    f"{float(ssw):.17g}",
+                    f"{float(f):.17g}",
+                    mp.nstr(p, 17),
+                )
             )
         if ssw and n_all > k and i % 3 != 0:
-            rows.append(("anova_one_way_from_summary", summary_text(groups),
-                         f"{float(ssb):.17g}", f"{float(ssw):.17g}", f"{float(f):.17g}",
-                         mp.nstr(f_sf(f, k - 1, n_all - k), 17)))
+            rows.append(
+                (
+                    "anova_one_way_from_summary",
+                    summary_text(groups),
+                    f"{float(ssb):.17g}",
+                    f"{float(ssw):.17g}",
+                    f"{float(f):.17g}",
+                    mp.nstr(f_sf(f, k - 1, n_all - k), 17),
+                )
+            )
         h, corr = kruskal(groups) if len({y for g in groups for y in g}) > 1 else (None, None)
         if h is not None:
             rows.append(
-                ("kruskal_wallis", text(groups), f"{float(h):.17g}", f"{float(corr):.17g}",
-                 mp.nstr(chi_sf(h, k - 1), 17), "-")
+                (
+                    "kruskal_wallis",
+                    text(groups),
+                    f"{float(h):.17g}",
+                    f"{float(corr):.17g}",
+                    mp.nstr(chi_sf(h, k - 1), 17),
+                    "-",
+                )
             )
     out = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "anova.tsv"
     head = [
-        "# generator: tools/oracle/gen_anova.py 1.0; date 2026-12-25; "
-        f"python {platform.python_version()}; mpmath {version('mpmath')}",
-        f"# file: anova and kruskal reference rows (exact fractions, mpmath tails); {len(rows)} rows",
+        f"# generator: tools/oracle/gen_anova.py 1.0; date 2026-12-25; mpmath {version('mpmath')}",
+        f"# file: anova and kruskal reference rows (exact fractions, mpmath); {len(rows)} rows",
         "function\tgroups\tv1\tv2\tv3\tv4",
     ]
     out.write_text("".join(t + "\n" for t in head) + "".join("\t".join(r) + "\n" for r in rows))
@@ -174,8 +195,11 @@ def main() -> None:
     me = "tools/oracle/gen_anova.py"
     root = out.parents[2]
     names = {"tests/fixtures/anova.tsv", me}
-    keep = [t for t in manifest.read_text().splitlines()
-            if t.startswith("#") or t.split(None, 2)[-1] not in names]
+    keep = [
+        t
+        for t in manifest.read_text().splitlines()
+        if t.startswith("#") or t.split(None, 2)[-1] not in names
+    ]
     for path, n in ((out, len(rows)), (root / me, 0)):
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         keep.append(f"{digest}  {n}  {path.relative_to(root).as_posix()}")
