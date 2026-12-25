@@ -7,6 +7,7 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
 
 - Added to Rust: module `streaming` with `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments` (running mean, variance, skewness, kurtosis, covariance; merge of parts).
+- Added `categorical`: chi-square and G tests for counts and tables, Cramer's V, phi and the McNemar test (Rust only so far).
 - Added to Fortran and COBOL: the autocorrelation, histogram, kernel and regression functions, tests of both folders in the gate, and a user page for each language.
 - C release: archives for Windows on ARM64, and for x86-64-v3 and x86-64-v4 on Linux and Windows (built with `-fma` off and replayed against the baseline results).
 - Added to Ada: `weighted_mean`, three weighted variances, `skewness`, `kurtosis`, three bin-width rules and two kernel bandwidths. Ada still lacks histograms, kernel density, regression fits, `mann_whitney` and the Fisher odds-ratio functions.
