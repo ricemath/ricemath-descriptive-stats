@@ -3,7 +3,6 @@ package stats
 import (
 	"errors"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
