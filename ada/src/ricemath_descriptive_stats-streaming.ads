@@ -90,12 +90,12 @@ is
 
    --  Covariance, correlation and the least-squares line of y on x.
    type Running_Covariance is record
-      N    : Count := 0;
-      Mx   : Real := 0.0;
-      My   : Real := 0.0;
-      Sxx  : Real := 0.0;
-      Syy  : Real := 0.0;
-      Sxy  : Real := 0.0;
+      N   : Count := 0;
+      Mx  : Real := 0.0;
+      My  : Real := 0.0;
+      Sxx : Real := 0.0;
+      Syy : Real := 0.0;
+      Sxy : Real := 0.0;
    end record;
 
    --  Invalid_Input (x or y) for a nonfinite value.

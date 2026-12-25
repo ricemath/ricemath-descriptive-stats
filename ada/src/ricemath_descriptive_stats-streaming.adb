@@ -36,10 +36,10 @@ is
    end Add_To_Mean;
 
    procedure Push (S : in out Running_Moments; X : Real; Fault : out Error) is
-      N                  : constant Count := S.N + 1;
-      Nf                 : constant Real := Real (N);
-      D, Sd, S2, Term    : Real;
-      Old2, Old3         : Real;
+      N               : constant Count := S.N + 1;
+      Nf              : constant Real := Real (N);
+      D, Sd, S2, Term : Real;
+      Old2, Old3      : Real;
    begin
       Fault := (Kind => Ok);
       if not Ops.Is_Finite (X) then
@@ -56,7 +56,9 @@ is
          Old2 := S.M2;
          Old3 := S.M3;
          S.M4 :=
-           S.M4 - 4.0 * Sd * Old3 + 6.0 * S2 * Old2
+           S.M4
+           - 4.0 * Sd * Old3
+           + 6.0 * S2 * Old2
            + Term * S2 * (Nf * Nf - 3.0 * Nf + 3.0);
          S.M3 := S.M3 - 3.0 * Sd * Old2 + Term * Sd * (Nf - 2.0);
          S.M2 := Old2 + Term;
@@ -120,8 +122,11 @@ is
       B2 := Other.M2;
       B3 := Other.M3;
       S.M4 :=
-        S.M4 + Other.M4 + 4.0 * (Q * B3 - P * A3)
-        + 6.0 * (P2 * A2 + Q2 * B2) + (Na * P2 * P2 + Nb * Q2 * Q2);
+        S.M4
+        + Other.M4
+        + 4.0 * (Q * B3 - P * A3)
+        + 6.0 * (P2 * A2 + Q2 * B2)
+        + (Na * P2 * P2 + Nb * Q2 * Q2);
       S.M3 := A3 + B3 + 3.0 * (Q * B2 - P * A2) + (Nb * Q2 * Q - Na * P2 * P);
       S.M2 := A2 + B2 + Na * P2 + Nb * Q2;
       Add_To_Mean (S.Mean, S.Low, P);
@@ -139,9 +144,7 @@ is
        else Support.Finite_Value (S.M2 / (Real (S.N) - 1.0)));
 
    function Variance_Population (S : Running_Moments) return Result
-   is (if S.N < 1
-       then Too_Few
-       else Support.Finite_Value (S.M2 / Real (S.N)));
+   is (if S.N < 1 then Too_Few else Support.Finite_Value (S.M2 / Real (S.N)));
 
    function Standard_Deviation (S : Running_Moments) return Result is
       V : constant Result := Variance (S);
@@ -212,11 +215,10 @@ is
       S := (others => <>);
    end Reset;
 
-   procedure Push
-     (S : in out Running_Weighted; X, W : Real; Fault : out Error)
+   procedure Push (S : in out Running_Weighted; X, W : Real; Fault : out Error)
    is
-      N              : constant Count := S.N + 1;
-      Sw, Sw2, D, M  : Real;
+      N             : constant Count := S.N + 1;
+      Sw, Sw2, D, M : Real;
    begin
       Fault := (Kind => Ok);
       if not Ops.Is_Finite (X) then
@@ -269,7 +271,8 @@ is
       end if;
       Shift := Other.Mean - S.Mean;
       S.M2 :=
-        S.M2 + Other.M2
+        S.M2
+        + Other.M2
         + Shift * Shift * (S.Sum_Weights * (Other.Sum_Weights / Sw));
       S.Mean := S.Mean + Shift * (Other.Sum_Weights / Sw);
       S.Sum_Weights2 := S.Sum_Weights2 + Other.Sum_Weights2;
@@ -321,9 +324,9 @@ is
       Other : Running_Covariance;
       Fault : out Error)
    is
-      Total          : Count;
-      N, Na, Nb, F   : Real;
-      Dx, Dy         : Real;
+      Total        : Count;
+      N, Na, Nb, F : Real;
+      Dx, Dy       : Real;
    begin
       Fault := (Kind => Ok);
       if Other.N = 0 then
@@ -398,8 +401,7 @@ is
       Fault := (Kind => Ok);
       if not Ops.Is_Finite (Alpha) or else Alpha <= 0.0 or else Alpha > 1.0
       then
-         Fault :=
-           Invalid ("alpha", "must be finite, above 0 and at most 1");
+         Fault := Invalid ("alpha", "must be finite, above 0 and at most 1");
       else
          S.Alpha := Alpha;
       end if;

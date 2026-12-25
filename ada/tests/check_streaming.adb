@@ -187,7 +187,7 @@ procedure Check_Streaming with SPARK_Mode => Off is --  Test arithmetic and inpu
          C : S.Running_Covariance;
          W : S.Running_Weighted;
          X : S.Exponential_Moments;
-         NaN : Real := Ops.NaN;
+         NaN : constant Real := Ops.NaN;
          R : S.Result;
       begin
          S.Push (M, 1.0, E);
