@@ -6,9 +6,11 @@ use ricemath_descriptive_stats::ecdf_tests as ecdf;
 use ricemath_descriptive_stats::{Alternative, Error, Float, Method};
 use ricemath_descriptive_stats_capi as capi;
 
-/// First number handled here.
-pub(crate) const FIRST: u32 = 36;
-/// Names of the numbers 36 to 53 in order.
+/// First public number handled here (the numbers 36 to 60 belong to the histogram, fit and series members).
+pub(crate) const FIRST: u32 = 61;
+/// Difference between a public number (61 to 78) and the local number (36 to 53) used inside this module.
+pub(crate) const SHIFT: u32 = FIRST - 36;
+/// Names of the public numbers 61 to 78 in order (local numbers 36 to 53).
 #[rustfmt::skip]
 pub(crate) const NAMES: [&core::ffi::CStr; 18] = [
     c"kolmogorov_sf", c"kuiper_sf", c"kolmogorov_exact_sf", c"ks_one_sample", c"ks_two_sample", c"kuiper_one_sample",
