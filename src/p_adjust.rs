@@ -100,6 +100,11 @@ fn raw_adjusted(method: AdjustMethod, m: f64, j: f64, pv: f64, c_m: f64) -> f64 
     }
 }
 
+#[expect(
+    clippy::indexing_slicing,
+    clippy::cast_precision_loss,
+    reason = "checked lengths: the indices are below p.len()"
+)]
 /// Writes the adjusted p-values, in the order of the input, to `out`. Use it when many tests
 /// need a corrected p-value each.
 ///
@@ -131,11 +136,6 @@ fn raw_adjusted(method: AdjustMethod, m: f64, j: f64, pv: f64, c_m: f64) -> f64 
 /// # See also
 /// [`reject`]; reading: [Holm-Bonferroni method](https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method),
 /// [False discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate).
-#[expect(
-    clippy::indexing_slicing,
-    clippy::cast_precision_loss,
-    reason = "checked lengths: the indices are below p.len()"
-)]
 pub fn p_adjust<T: Float>(
     p: &[T],
     method: AdjustMethod,
@@ -186,6 +186,11 @@ pub fn p_adjust<T: Float>(
     Ok(())
 }
 
+#[expect(
+    clippy::indexing_slicing,
+    clippy::cast_precision_loss,
+    reason = "checked lengths: the indices are below p.len()"
+)]
 /// Applies the step rule of the method at level `alpha` and writes the rejections to
 /// `out_flags` (true for a rejected test, in the order of the input). Returns the number of
 /// rejections. It uses the p-values directly, not the adjusted ones.
@@ -222,11 +227,6 @@ pub fn p_adjust<T: Float>(
 ///
 /// # See also
 /// [`p_adjust`]; reading: [False discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate).
-#[expect(
-    clippy::indexing_slicing,
-    clippy::cast_precision_loss,
-    reason = "checked lengths: the indices are below p.len()"
-)]
 pub fn reject<T: Float>(
     p: &[T],
     alpha: T,
