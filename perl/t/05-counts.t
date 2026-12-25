@@ -1,4 +1,4 @@
-package main;
+package main;    ## no critic (Modules::ProhibitExcessMainComplexity) -- A flat replay script.
 use 5.020;
 use strict;
 use warnings;
@@ -15,13 +15,20 @@ use Math::RiceMath::Stats qw(
 my $fixtures
     = File::Spec->catdir( $RealBin, File::Spec->updir, File::Spec->updir, 'tests', 'fixtures' );
 
+sub lines_of {
+    my ($file) = @_;
+    open my $in, '<', File::Spec->catfile( $fixtures, $file ) or croak "open $file: $!";
+    my @lines = <$in>;
+    close $in or croak "close $file: $!";
+    chomp @lines;
+    return @lines;
+}
+
+sub fields { return [ split /\t/xms, shift ] }
+
 sub rows {
     my ( $file, $kind ) = @_;
-    open my $in, '<', File::Spec->catfile( $fixtures, $file ) or croak "open $file: $!";
-    my @out = grep { $_->[0] eq $kind }
-        map { [ split /\t/xms ] } grep { !/\A\#/xms } map { chomp; $_ } <$in>;
-    close $in or croak "close $file: $!";
-    return @out;
+    return grep { $_->[0] eq $kind } map { fields($_) } grep { !/\A\#/xms } lines_of($file);
 }
 
 sub counts { return [ split /,/xms, shift ] }
@@ -29,7 +36,7 @@ sub counts { return [ split /,/xms, shift ] }
 sub table {
     my ($v) = @_;
     my ( $r, $c, @cells ) = @{$v};
-    return [ map { my $i = $_; [ @cells[ $i * $c .. ( $i + 1 ) * $c - 1 ] ] } 0 .. $r - 1 ];
+    return [ map { [ splice @cells, 0, $c ] } 1 .. $r ];
 }
 
 sub stat_ok { my ( $got, $want ) = @_; return abs( $got - $want ) <= 1e-12 * abs($want) + 1e-300 }
@@ -71,27 +78,23 @@ is( $bad, 0, 'every categorical reference row matches within the Rust tolerances
 # Given the adjustment file, when each method runs by name, then the sets and hand values match.
 my ( @lists, $checked, $wrong );
 my %name = ( holm_sidak => 'holm-sidak' );
-open my $in, '<', File::Spec->catfile( $fixtures, 'p_adjust_cases.tsv' ) or croak "open: $!";
-while ( my $line = <$in> ) {
-    chomp $line;
-    my @f = split /\t/xms, $line;
-    if    ( $f[0] eq 'P' ) { push @lists, [ split /\s+/xms, $f[2] ] }
-    elsif ( $f[0] eq 'R' && $f[1] < 40 ) {
-        my $m    = $name{ $f[2] } // $f[2];
-        my @want = split //xms, $f[4];
-        my $found = reject( $lists[ $f[1] ], $f[3], uc $m );
-        my $adj  = p_adjust( $lists[ $f[1] ], $m );
+for my $f ( map { fields($_) } lines_of('p_adjust_cases.tsv') ) {
+    if    ( $f->[0] eq 'P' ) { push @lists, [ split /\s+/xms, $f->[2] ] }
+    elsif ( $f->[0] eq 'R' && $f->[1] < 40 ) {
+        my $m     = $name{ $f->[2] } // $f->[2];
+        my @want  = split //xms, $f->[4];
+        my $found = reject( $lists[ $f->[1] ], $f->[3], uc $m );
+        my $adj   = p_adjust( $lists[ $f->[1] ], $m );
         $wrong++ if "@{$found->{flags}}" ne "@want";
-        $wrong++ if join( q{ }, map { $_ <= $f[3] ? 1 : 0 } @{$adj} ) ne "@want";
+        $wrong++ if join( q{ }, map { $_ <= $f->[3] ? 1 : 0 } @{$adj} ) ne "@want";
         $checked++;
     }
-    elsif ( $f[0] eq 'H' ) {
-        my $adj  = p_adjust( [ 0.01, 0.04, 0.03, 0.005 ], $name{ $f[1] } // $f[1] );
-        my @want = split /\s+/xms, $f[2];
+    elsif ( $f->[0] eq 'H' ) {
+        my $adj  = p_adjust( [ 0.01, 0.04, 0.03, 0.005 ], $name{ $f->[1] } // $f->[1] );
+        my @want = split /\s+/xms, $f->[2];
         $wrong++ if grep { abs( $adj->[$_] - $want[$_] ) > 1e-12 } 0 .. 3;
     }
 }
-close $in or croak 'close';
 is( $wrong, undef, 'no adjustment row differs' );
 ok( $checked > 100, "rows checked: $checked" );
 
@@ -123,3 +126,5 @@ isa_ok(
 like( dies { p_adjust( [0.5], 'nope' ) }, qr/unknown\ method/xms, 'unknown method name' );
 
 done_testing;
+
+1;
