@@ -7,6 +7,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+MPNum = Any  # mpmath numbers are untyped
+
 mp: Any = importlib.import_module("mpmath")
 mp.mp.__setattr__("dps", 50)
 CONFS = ["0.9", "0.95", "0.99", "0.5"]
@@ -27,27 +29,27 @@ PAIRS = [
 ]
 
 
-def real(f: Fraction) -> Any:
+def real(f: Fraction) -> MPNum:
     """Return an exact fraction as an mpmath number."""
     return mp.mpf(f.numerator) / f.denominator
 
 
-def two_sided(t: Any, df: Any) -> Any:
+def two_sided(t: MPNum, df: MPNum) -> MPNum:
     """P(|T| >= |t|) from the regularized incomplete beta I_{df/(df+t^2)}(df/2, 1/2)."""
     t, df = mp.mpf(t), mp.mpf(df)
     return mp.betainc(df / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True)
 
 
 def tails(
-    t: Any, df: Any
-) -> tuple[Any, Any, Any]:
+    t: MPNum, df: MPNum
+) -> tuple[MPNum, MPNum, MPNum]:
     """Return p_two_sided, p_less and p_greater without subtracting a tiny tail from 1."""
     half = two_sided(t, df) / 2
     less, greater = (half, 1 - half) if t < 0 else (1 - half, half)
     return 2 * min(less, greater), less, greater
 
 
-def quantile(conf: str, df: Any) -> Any:
+def quantile(conf: str, df: MPNum) -> MPNum:
     """Return the t quantile at (1 + conf)/2 by root finding on the two-sided tail."""
     target = 1 - mp.mpf(conf)
     return mp.findroot(
@@ -63,10 +65,10 @@ def confirm_handbook() -> None:
     """Check the identities against the NIST/SEMATECH values read on 2026-12-24."""
     assert abs(quantile("0.95", 326) - mp.mpf("1.9673")) < 5e-5
 
-    def chi2_cdf(x: Any, k: int) -> Any:
+    def chi2_cdf(x: MPNum, k: int) -> MPNum:
         return mp.gammainc(mp.mpf(k) / 2, 0, mp.mpf(x) / 2, regularized=True)
 
-    def f_cdf(x: Any, a: int, b: int) -> Any:
+    def f_cdf(x: MPNum, a: int, b: int) -> MPNum:
         x = mp.mpf(x)
         return mp.betainc(mp.mpf(a) / 2, mp.mpf(b) / 2, 0, a * x / (a * x + b), regularized=True)
 
@@ -85,7 +87,7 @@ def sample(n: int, seed: int, spread: int, shift: int) -> list[Fraction]:
     return [Fraction(((i * 37 + seed * 11) % 61 - 30) * spread + shift * 16, 16) for i in range(n)]
 
 
-def stats(v: list[Fraction]) -> tuple[int, Any, Any]:
+def stats(v: list[Fraction]) -> tuple[int, MPNum, MPNum]:
     """Return the count, the mean and the variance with divisor n - 1, as exact fractions."""
     n = len(v)
     m = sum(v) / n
@@ -120,14 +122,14 @@ def row(function: str, inputs: tuple[str, str, str, str], conf: str, out: dict) 
     return "\t".join(fields)
 
 
-def one(x: list[Fraction], mu0: Any) -> dict:
+def one(x: list[Fraction], mu0: MPNum) -> dict:
     """Return the reference values of the one-sample test."""
     n, m, v = stats(x)
     se = mp.sqrt(real(v) / n)
     return {"t": (real(m) - mu0) / se, "df": mp.mpf(n - 1), "est": real(m), "se": se}
 
 
-def pooled_sd(x: list[Fraction], y: list[Fraction]) -> Any:
+def pooled_sd(x: list[Fraction], y: list[Fraction]) -> MPNum:
     """Return the pooled standard deviation."""
     n1, _, v1 = stats(x)
     n2, _, v2 = stats(y)
