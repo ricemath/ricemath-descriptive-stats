@@ -67,3 +67,7 @@ state is a 64-byte struct of `uint64_t words[8]` owned by the caller), Python (c
 Tests: `capi/tests/streaming.rs`, `python/tests/test_streaming.py`, `fortran/test/test_streaming.f90`,
 `cobol/tests/streaming.cob` and the test of each other language folder. The Excel XLL is left out on
 purpose: a worksheet cell holds no state.
+
+## Languages (native ports task)
+
+Now also available: Go (`go/streaming.go`, generic types with methods; test `go/streaming_test.go`), Ada (`Ricemath_Descriptive_Stats.Streaming`, `ada/src/ricemath_descriptive_stats-streaming.ads`; test `ada/tests/check_streaming.adb`) and JavaScript (`wasm/js/streaming.js`, classes in plain JavaScript; test `wasm/tests/streaming.mjs`). The Excel add-in (`excel/`) is left out on purpose: a worksheet cell holds no state, and its page says so.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go, Ada and JavaScript: running statistics for values that arrive one at a time (`RunningMoments`, `RunningWeighted`, `RunningCovariance`, `ExponentialMoments`); the Excel add-in does not have them.
 - P-value adjustments: `p_adjust` and `reject` for Bonferroni, Sidak, Holm, Holm-Sidak, Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli (Rust).
 - C library, Python, C#, Java and Perl: exports and wrapper functions for the chi-square, G and McNemar count tests, `cramers_v`, `phi_coefficient`, `expected_counts`, `p_adjust` and `reject`. MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet; each language page names them under "Not in this language".
 
