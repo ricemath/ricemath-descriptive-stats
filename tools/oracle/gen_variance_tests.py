@@ -24,7 +24,8 @@ from typing import Any
 
 # The oracle package is a runtime-only dependency, absent from the gate environment.
 mp: Any = importlib.import_module("mpmath")
-setattr(mp.mp, "dps", 50)  # noqa: B010
+mp.mp.dps = 50
+_ = mp.mp.dps
 
 
 def fsum(xs: Iterable[Fr]) -> Fr:
