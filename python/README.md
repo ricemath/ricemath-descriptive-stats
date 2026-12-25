@@ -2820,7 +2820,17 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.logrank_test([2.0, 3.0, 3.0, 5.0, 7.0], [1, 1, 0, 1, 0], [4.0, 6.0, 6.0, 8.0, 9.0, 10.0], [1, 1, 0, 1, 1, 0], 0, 0, 0))
+  print(
+      stats.logrank_test(
+          [2.0, 3.0, 3.0, 5.0, 7.0],
+          [1, 1, 0, 1, 0],
+          [4.0, 6.0, 6.0, 8.0, 9.0, 10.0],
+          [1, 1, 0, 1, 1, 0],
+          0,
+          0,
+          0,
+      )
+  )
   ```
 
   The program prints:
@@ -2858,7 +2868,17 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  print(stats.generalized_kendall([1.0, 2.0, 2.0, 3.0, 4.0, 5.0], [1, 1, 0, 1, 0, 1], 0, [2.0, 1.0, 3.0, 3.0, 5.0, 4.0], [1, 1, 0, 1, 1, 0], 0, 0))
+  print(
+      stats.generalized_kendall(
+          [1.0, 2.0, 2.0, 3.0, 4.0, 5.0],
+          [1, 1, 0, 1, 0, 1],
+          0,
+          [2.0, 1.0, 3.0, 3.0, 5.0, 4.0],
+          [1, 1, 0, 1, 1, 0],
+          0,
+          0,
+      )
+  )
   ```
 
   The program prints:
