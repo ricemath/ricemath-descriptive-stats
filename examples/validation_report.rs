@@ -361,11 +361,17 @@ fn categorical_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
             "indep" => {
                 let (nr, nc, rest) = split(&r[1])?;
                 let (yates, t) = (rest[rest.len() - 1] == 1, &rest[..rest.len() - 1]);
-                ("chi_square_independence", c::chi_square_independence::<f64>(t, nr, nc, yates)?)
+                (
+                    "chi_square_independence",
+                    c::chi_square_independence::<f64>(t, nr, nc, yates)?,
+                )
             }
             "gindep" => {
                 let (nr, nc, t) = split(&r[1])?;
-                ("g_test_independence", c::g_test_independence::<f64>(&t, nr, nc)?)
+                (
+                    "g_test_independence",
+                    c::g_test_independence::<f64>(&t, nr, nc)?,
+                )
             }
             "gof" | "ggof" => {
                 let p: Vec<&str> = r[1].split(';').collect();
@@ -404,8 +410,14 @@ fn variance_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
             "levene" if r[1] == "median" => {
                 let mut work = vec![0.0; data.iter().map(Vec::len).sum()];
                 let got = stats::brown_forsythe(&refs, &mut work)?;
-                entry(table, "brown_forsythe", "f64")
-                    .rel(got.statistic, num(&r[3])?, 1e-11, 1e-300, eps, &r[2]);
+                entry(table, "brown_forsythe", "f64").rel(
+                    got.statistic,
+                    num(&r[3])?,
+                    1e-11,
+                    1e-300,
+                    eps,
+                    &r[2],
+                );
             }
             "bartlett" => {
                 let got = stats::bartlett(&refs)?;
@@ -421,8 +433,14 @@ fn variance_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
                     })
                     .collect();
                 let s = stats::bartlett_from_summary(&n, &v)?;
-                entry(table, "bartlett_from_summary", "f64")
-                    .rel(s.statistic, num(&r[3])?, 1e-10, 1e-300, eps, &r[2]);
+                entry(table, "bartlett_from_summary", "f64").rel(
+                    s.statistic,
+                    num(&r[3])?,
+                    1e-10,
+                    1e-300,
+                    eps,
+                    &r[2],
+                );
             }
             "ftest" => {
                 let got = stats::f_test_variances(&data[0], &data[1])?;
@@ -447,7 +465,9 @@ fn hl_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> 
             &y,
             &mut vec![T::ZERO; f[3].parse()?],
         );
-        let a = table.entry(format!("hodges_lehmann_shift.{kind}")).or_default();
+        let a = table
+            .entry(format!("hodges_lehmann_shift.{kind}"))
+            .or_default();
         if f[4] == "-" {
             a.value_rows += 1;
             let (oracle, scale, k) = (num(f[5])?, num(f[6])?, num(f[7])?);
@@ -499,7 +519,10 @@ fn fisher_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<
                     assert!((g - x).abs() <= bound + (o - x).abs(), "{line}: route X");
                     a.route_x_rows += 1;
                 } else {
-                    assert!(g.to_bits() == o.to_bits() || (g.is_nan() && o.is_nan()), "{line}");
+                    assert!(
+                        g.to_bits() == o.to_bits() || (g.is_nan() && o.is_nan()),
+                        "{line}"
+                    );
                 }
                 Ok(())
             };
@@ -542,9 +565,23 @@ fn ad_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
         }
         let (copies, x, want) = (r[1].parse()?, num(&r[2])?, num(&r[3])?);
         let a = entry(table, "anderson_darling_sf", "f64");
-        a.near(stats::ecdf_tests::anderson_darling_sf(x, copies)?, want, 1.0, 1e-8, f64::EPSILON, &r[2]);
+        a.near(
+            stats::ecdf_tests::anderson_darling_sf(x, copies)?,
+            want,
+            1.0,
+            1e-8,
+            f64::EPSILON,
+            &r[2],
+        );
         let a = entry(table, "anderson_darling_sf_at", "f64");
-        a.near(stats::ecdf_tests::anderson_darling_sf_at(x, copies, 0.5)?, want, 1.0, 1e-8, f64::EPSILON, &r[2]);
+        a.near(
+            stats::ecdf_tests::anderson_darling_sf_at(x, copies, 0.5)?,
+            want,
+            1.0,
+            1e-8,
+            f64::EPSILON,
+            &r[2],
+        );
     }
     Ok(())
 }
@@ -593,17 +630,35 @@ fn censored_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
             let k = stats::kaplan_meier(&v, &d, c, &mut o, &mut ov, &mut of, &mut va)?;
             let a = entry(table, "kaplan_meier", "f64");
             for j in 0..k.steps {
-                let (wc, wv) = (field(&r[1], "km", &format!("cdf[{j}]"))?, field(&r[1], "km", &format!("var[{j}]"))?);
-                a.near(ov[j], field(&r[1], "km", &format!("value[{j}]"))?, 1.0, 0.0, eps, &r[1]);
+                let (wc, wv) = (
+                    field(&r[1], "km", &format!("cdf[{j}]"))?,
+                    field(&r[1], "km", &format!("var[{j}]"))?,
+                );
+                a.near(
+                    ov[j],
+                    field(&r[1], "km", &format!("value[{j}]"))?,
+                    1.0,
+                    0.0,
+                    eps,
+                    &r[1],
+                );
                 a.near(of[j], wc, 1.0 + wc.abs(), tol(of[j], wc), eps, &r[1]);
                 a.near(va[j], wv, 1.0 + wv.abs(), tol(va[j], wv), eps, &r[1]);
             }
             let wb = field(&r[1], "km", "below")?;
-            a.near(k.below_first, wb, 1.0 + wb.abs(), tol(k.below_first, wb), eps, &r[1]);
+            a.near(
+                k.below_first,
+                wb,
+                1.0 + wb.abs(),
+                tol(k.below_first, wb),
+                eps,
+                &r[1],
+            );
             let at = entry(table, "kaplan_meier_at", "f64");
             for j in 0..k.steps {
                 let want = field(&r[1], "km", &format!("cdf[{j}]"))?;
-                let got = stats::kaplan_meier_at(ov[j], &ov[..k.steps], &of[..k.steps], k.below_first)?;
+                let got =
+                    stats::kaplan_meier_at(ov[j], &ov[..k.steps], &of[..k.steps], k.below_first)?;
                 at.near(got, want, 1.0 + want.abs(), tol(got, want), eps, &r[1]);
             }
         } else {
@@ -638,7 +693,10 @@ fn histogram_rows<T: Float>(data: &Path, rel: f64, kind: &str, table: &mut Table
         if r.len() < 4 {
             continue;
         }
-        let aux: BTreeMap<&str, &str> = r[2].split(';').filter_map(|kv| kv.split_once('=')).collect();
+        let aux: BTreeMap<&str, &str> = r[2]
+            .split(';')
+            .filter_map(|kv| kv.split_once('='))
+            .collect();
         let get = |k: &str| -> Fallible<Vec<T>> { list(aux.get(k).ok_or("aux key")?) };
         let one = |k: &str| -> Fallible<T> { Ok(get(k)?[0]) };
         let bins = || -> Fallible<usize> { Ok(aux.get("bins").ok_or("bins")?.parse()?) };
@@ -659,7 +717,8 @@ fn histogram_rows<T: Float>(data: &Path, rel: f64, kind: &str, table: &mut Table
             }
             "histogram_equal_counts" => {
                 let mut c = vec![0_usize; bins()?];
-                let inside = h::histogram_equal_counts(&d, one("lo")?, one("hi")?, bins()?, &mut c)?;
+                let inside =
+                    h::histogram_equal_counts(&d, one("lo")?, one("hi")?, bins()?, &mut c)?;
                 (c.iter().chain([&inside]).map(|&v| v as f64).collect(), true)
             }
             "histogram_equal_density" => {
@@ -681,9 +740,10 @@ fn histogram_rows<T: Float>(data: &Path, rel: f64, kind: &str, table: &mut Table
             }
             "bin_width_sturges" => (vec![h::bin_width_sturges(&d)?.to_f64()], false),
             "bin_width_scott" => (vec![h::bin_width_scott(&d)?.to_f64()], false),
-            "bin_width_freedman_diaconis" => {
-                (vec![h::bin_width_freedman_diaconis(&mut d.clone())?.to_f64()], false)
-            }
+            "bin_width_freedman_diaconis" => (
+                vec![h::bin_width_freedman_diaconis(&mut d.clone())?.to_f64()],
+                false,
+            ),
             "bandwidth_scott" => (vec![h::bandwidth_scott(&d)?.to_f64()], false),
             "bandwidth_silverman" => (vec![h::bandwidth_silverman(&d)?.to_f64()], false),
             _ => continue,
