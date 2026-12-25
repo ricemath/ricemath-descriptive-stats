@@ -1,7 +1,7 @@
 //! Linear regression: simple, weighted and through the origin; confidence and prediction bands;
 //! polynomial and multiple regression by Householder QR; the Theil-Sen line.
 //!
-//! Row: `STATS-LINEAR-REGRESSION-RS`. The equations are derived from the definition of least
+//! The equations are derived from the definition of least
 //! squares (minimise the sum of squared residuals); no source text was read. Simple fits use
 //! the centred two-pass sums (design points C4 and C6). Polynomial and multiple fits factor the
 //! design matrix with Householder reflections and never form the normal equations. The caller
