@@ -19,4 +19,27 @@ is
    --  A zero denominator gives infinity or NaN, as in Rust.
    --  Invalid table: u64 total overflow, then total >= 2**mantissa bits.
    function Fisher_Exact (Cells : Table; Alt : Alternative) return Result;
+
+   type Estimate_Result is record
+      Fault : Error;
+      Value : Real := 0.0;
+   end record;
+   type Interval_Result is record
+      Fault : Error;
+      Lower : Real := 0.0;
+      Upper : Real := 0.0;
+   end record;
+   --  Conditional maximum likelihood odds ratio (unitless).
+   --  Solved in Long_Float, rounded once to Real. Support ends give 0 or
+   --  infinity; a zero margin gives NaN. Invalid table: as Fisher_Exact.
+   function Fisher_Conditional_Odds_Ratio
+     (Cells : Table) return Estimate_Result;
+   --  Exact conditional confidence interval of the odds ratio (unitless).
+   --  Tails are (1-Confidence)/2 for Two_Sided, else 1-Confidence.
+   --  Less starts at 0, Greater ends at infinity. A zero margin gives
+   --  (0, infinity). Invalid table first, then "confidence" unless finite
+   --  and strictly between 0 and 1.
+   function Fisher_Odds_Ratio_Interval
+     (Cells : Table; Confidence : Real; Alt : Alternative)
+      return Interval_Result;
 end Ricemath_Descriptive_Stats.Fisher;

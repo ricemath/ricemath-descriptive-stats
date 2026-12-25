@@ -259,4 +259,176 @@ is
          end;
       end;
    end Wilcoxon;
+
+   --  Exact CDF P(U <= U0) of the null counts; reflection above the middle.
+   function Mw_Cdf (Freq : Vector; U, Product, Total : Real) return Real;
+   function Mw_Cdf (Freq : Vector; U, Product, Total : Real) return Real is
+      Reflected : constant Boolean := U > Product * 0.5;
+      Cutoff    : constant Real :=
+        (if Reflected then Product - U - 1.0 else U);
+      S         : Sum;
+      K         : Real := 0.0;
+   begin
+      for Frequency of Freq loop
+         exit when K > Cutoff;
+         Add (S, Frequency);
+         K := K + 1.0;
+      end loop;
+      return
+        (if Reflected then (Total - Value (S)) / Total else Value (S) / Total);
+   end Mw_Cdf;
+   --  Data checks of Rust check_data for a named sample (at least one value).
+   function Check_Sample (Name : String; V : Vector) return Error;
+   function Check_Sample (Name : String; V : Vector) return Error
+   is (if V'Length < 1
+       then Invalid (Name, "has too few values")
+       elsif (for some E of V => not Ops.Is_Finite (E))
+       then Invalid (Name, "every value must be finite (no NaN, no infinity)")
+       elsif Long_Long_Integer (V'Length) >= 2**Real'Machine_Mantissa
+       then Invalid (Name, "has too many values for this type")
+       else (Kind => Ok));
+   --  C(n+m, m) when it is at most 2**(mantissa-2); False when it is above.
+   procedure Exact_Total (M, N : Natural; Total : out Real; Fit : out Boolean);
+   procedure Exact_Total (M, N : Natural; Total : out Real; Fit : out Boolean)
+   is
+      Limit : constant Long_Long_Long_Integer :=
+        2**(Real'Machine_Mantissa - 2);
+      Count : Long_Long_Long_Integer := 1;
+   begin
+      Total := 0.0;
+      Fit := True;
+      for I in 1 .. M loop
+         Count :=
+           Count * Long_Long_Long_Integer (N + I) / Long_Long_Long_Integer (I);
+         if Count > Limit then
+            Fit := False;
+            return;
+         end if;
+      end loop;
+      Total := Real (Count);
+   end Exact_Total;
+   function Mann_Whitney
+     (X, Y       : Vector;
+      Alt        : Alternative;
+      How        : Method;
+      Continuity : Boolean;
+      Scratch    : in out Vector) return Outcome
+   is
+      EX    : constant Error := Check_Sample ("x", X);
+      EY    : constant Error := Check_Sample ("y", Y);
+      M     : constant Natural := X'Length;
+      N     : constant Natural := Y'Length;
+      Size  : constant Natural := M + N;
+      Half  : constant Long_Long_Integer :=
+        (if How = Exact
+         then Long_Long_Integer (M) * Long_Long_Integer (N) / 2 + 1
+         else 0);
+      F     : constant Positive := Scratch'First;
+      RM    : constant Real := Real (M);
+      RN    : constant Real := Real (N);
+      Total : Real := 0.0;
+      Fit   : Boolean := True;
+      Ranks : Sum;
+      P     : Real;
+   begin
+      if EX.Kind /= Ok then
+         return Failed (EX);
+      elsif EY.Kind /= Ok then
+         return Failed (EY);
+      elsif Scratch'Length < Size
+        or else Long_Long_Integer (Scratch'Length) < Half
+      then
+         return Failed (Invalid ("scratch", "is too short"));
+      end if;
+      declare
+         Pooled : Vector renames Scratch (F .. F + (Size - 1));
+      begin
+         Pooled (F .. F + (M - 1)) := X;
+         Pooled (F + M .. F + (Size - 1)) := Y;
+         Sort (Pooled);
+         if How = Exact then
+            if (for some I in F + 1 .. F + (Size - 1) =>
+                  Pooled (I - 1) = Pooled (I))
+            then
+               return
+                 Failed
+                   (Invalid ("method", "exact tests require no pooled ties"));
+            end if;
+            Exact_Total (M, N, Total, Fit);
+            if not Fit then
+               return
+                 Failed
+                   (Invalid
+                      ("method", "exact null counts exceed the type's limit"));
+            end if;
+         end if;
+         for V of X loop
+            Add (Ranks, Sorted_Rank (Pooled, V));
+         end loop;
+         declare
+            Stat : constant Real := Value (Ranks) - RM * (RM + 1.0) * 0.5;
+         begin
+            if How = Exact then
+               declare
+                  Freq              : Vector renames
+                    Scratch (F .. F + (Natural (Half) - 1));
+                  Prod              : constant Real := RM * RN;
+                  Less_P, Greater_P : Real;
+               begin
+                  Freq := [others => 0.0];
+                  Freq (F) := 1.0;
+                  for I in 1 .. M loop
+                     for K in reverse F + N + I .. Freq'Last loop
+                        Freq (K) := Freq (K) - Freq (K - N - I);
+                     end loop;
+                     for K in F + I .. Freq'Last loop
+                        Freq (K) := Freq (K) + Freq (K - I);
+                     end loop;
+                  end loop;
+                  Less_P := Mw_Cdf (Freq, Stat, Prod, Total);
+                  Greater_P := Mw_Cdf (Freq, Prod - Stat, Prod, Total);
+                  P :=
+                    (case Alt is
+                       when Less      => Less_P,
+                       when Greater   => Greater_P,
+                       when Two_Sided =>
+                         Ops.Min (2.0 * Ops.Min (Less_P, Greater_P), 1.0));
+               end;
+            else
+               declare
+                  RS       : constant Real := Real (Size);
+                  Variance : constant Real :=
+                    RM
+                    * RN
+                    / 12.0
+                    * (RS + 1.0 - Tie_Sum (Pooled) / (RS * (RS - 1.0)));
+               begin
+                  if Variance <= 0.0 then
+                     return
+                       Failed
+                         (No_Value_Error
+                            ("the pooled ranks have zero variance"));
+                  end if;
+                  declare
+                     Diff  : constant Real := Stat - RM * RN * 0.5;
+                     C     : constant Real :=
+                       (if Continuity then 0.5 else 0.0);
+                     Sigma : constant Real := Ops.Sqrt (Variance);
+                  begin
+                     P :=
+                       (case Alt is
+                          when Less      => Normal_Sf (-(Diff + C) / Sigma),
+                          when Greater   => Normal_Sf ((Diff - C) / Sigma),
+                          when Two_Sided =>
+                            Ops.Min
+                              (2.0 * Normal_Sf ((abs Diff - C) / Sigma), 1.0));
+                  end;
+               end;
+            end if;
+            return
+              (Fault => (Kind => Ok),
+               Value => (Statistic => Stat, P_Value => P));
+         end;
+      end;
+   end Mann_Whitney;
 end Ricemath_Descriptive_Stats.Wilcoxon;

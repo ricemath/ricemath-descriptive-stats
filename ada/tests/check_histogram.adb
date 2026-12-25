@@ -70,6 +70,148 @@ procedure Check_Histogram with SPARK_Mode => Off is --  Test arithmetic and inpu
          pragma Assert (Count > 0);
          Ada.Text_IO.Put_Line ("histogram rows" & Suffix & ":" & Count'Image);
       end Replay;
+      --  Value of "Key=" in a semicolon list; empty when absent.
+      function Aux (S, Key : String) return String is
+         Start : Natural := 0;
+      begin
+         for I in S'First .. S'Last - Key'Length loop
+            if S (I .. I + Key'Length) = Key & "="
+              and then (I = S'First or else S (I - 1) = ';')
+            then
+               Start := I + Key'Length + 1;
+               exit;
+            end if;
+         end loop;
+         if Start = 0 then
+            return "";
+         end if;
+         for I in Start .. S'Last loop
+            if S (I) = ';' then
+               return S (Start .. I - 1);
+            end if;
+         end loop;
+         return S (Start .. S'Last);
+      end Aux;
+      --  Rows of the binned functions: counts, densities and sums.
+      procedure Replay_Bins is
+         Rows  : constant Read_Result := Read ("tests/data/histogram.tsv");
+         Count : Natural := 0;
+      begin
+         pragma Assert (Rows.Status = Read_Ok);
+         for Row of Rows.Data.Rows loop
+            declare
+               function F (I : Positive) return String is (To_String (Row (I)));
+               Name  : constant String := F (1);
+               D     : constant Vector := List (F (2));
+               Want  : constant Vector := List (F (4));
+               Bins  : constant Natural := Want'Length;
+               Cnt   : H.Count_Vector (1 .. 64);
+               Dens  : Vector (1 .. 64);
+               E     : Error;
+               Inside : Natural := 0;
+               Total  : Real := 0.0;
+               Edges  : constant String := Aux (F (3), "edges");
+               Lo, Hi : Real := 0.0;
+               procedure Same (Got, Expect : Real) is
+               begin
+                  pragma Assert
+                    (abs (Long_Float (Got) - Long_Float (Expect))
+                     <= Rel * Long_Float'Max (abs Long_Float (Expect), 1.0),
+                     Name & F (4));
+               end Same;
+            begin
+               if Aux (F (3), "lo") /= "" then
+                  Lo := Real (Parse (Aux (F (3), "lo")).Value);
+                  Hi := Real (Parse (Aux (F (3), "hi")).Value);
+               end if;
+               if Name = "histogram_counts" then
+                  H.Histogram_Counts (D, List (Edges), Cnt, Inside, E);
+                  pragma Assert (E.Kind = Ok and Inside = Natural (Want (Bins)));
+                  for I in 1 .. Bins - 1 loop
+                     pragma Assert (Real (Cnt (I)) = Want (I), Name);
+                  end loop;
+               elsif Name = "histogram_equal_counts" then
+                  H.Histogram_Equal_Counts
+                    (D, Lo, Hi, Natural'Value (Aux (F (3), "bins")), Cnt, Inside, E);
+                  pragma Assert (E.Kind = Ok and Inside = Natural (Want (Bins)));
+                  for I in 1 .. Bins - 1 loop
+                     pragma Assert (Real (Cnt (I)) = Want (I), Name);
+                  end loop;
+               elsif Name = "histogram_density" then
+                  H.Histogram_Density (D, List (Edges), Cnt, Dens, E);
+                  pragma Assert (E.Kind = Ok, Name);
+                  for I in 1 .. Bins loop
+                     Same (Dens (I), Want (I));
+                  end loop;
+               elsif Name = "histogram_equal_density" then
+                  H.Histogram_Equal_Density
+                    (D, Lo, Hi, Natural'Value (Aux (F (3), "bins")), Cnt, Dens, E);
+                  pragma Assert (E.Kind = Ok, Name);
+                  for I in 1 .. Bins loop
+                     Same (Dens (I), Want (I));
+                  end loop;
+               elsif Name = "histogram_weighted" then
+                  H.Histogram_Weighted
+                    (D, List (Aux (F (3), "weights")), List (Edges), Dens, Total, E);
+                  pragma Assert (E.Kind = Ok, Name);
+                  for I in 1 .. Bins - 1 loop
+                     Same (Dens (I), Want (I));
+                  end loop;
+                  Same (Total, Want (Bins));
+               elsif Name = "histogram_weighted_density" then
+                  H.Histogram_Weighted_Density
+                    (D, List (Aux (F (3), "weights")), List (Edges), Dens, E);
+                  pragma Assert (E.Kind = Ok, Name);
+                  for I in 1 .. Bins loop
+                     Same (Dens (I), Want (I));
+                  end loop;
+               elsif Name = "kde_gaussian" or else Name = "kde_gaussian_cdf" then
+                  declare
+                     B : constant Real := Real (Parse (Aux (F (3), "bandwidth")).Value);
+                     A : constant Real := Real (Parse (Aux (F (3), "at")).Value);
+                     K : constant Result :=
+                       (if Name = "kde_gaussian" then H.Kde_Gaussian (D, B, A)
+                        else H.Kde_Gaussian_Cdf (D, B, A));
+                  begin
+                     pragma Assert (K.Fault.Kind = Ok, Name);
+                     Same (K.Value, Want (1));
+                  end;
+               else
+                  Count := Count - 1;
+               end if;
+               Count := Count + 1;
+            end;
+         end loop;
+         pragma Assert (Count > 0);
+         Ada.Text_IO.Put_Line ("histogram bin rows" & Suffix & ":" & Count'Image);
+      end Replay_Bins;
+      procedure Bin_Invalid is
+         Cnt  : H.Count_Vector (1 .. 2);
+         Dens : Vector (1 .. 2);
+         E    : Error;
+         N    : Natural;
+         T    : Real;
+      begin
+         H.Histogram_Counts ([1.0, 2.0], [0.0, 1.0, 1.0], Cnt, N, E);
+         pragma Assert (E.Kind = Invalid_Input and then Image (E.Name) = "edges");
+         H.Histogram_Counts ([1.0, 2.0], [0.0, 1.0, 2.0, 3.0], Cnt, N, E);
+         pragma Assert (E.Kind = Invalid_Input and then Image (E.Name) = "counts");
+         H.Histogram_Equal_Counts ([1.0], 2.0, 1.0, 2, Cnt, N, E);
+         pragma Assert (E.Kind = Invalid_Input and then Image (E.Name) = "hi");
+         H.Histogram_Equal_Counts ([1.0], 0.0, 1.0, 0, Cnt, N, E);
+         pragma Assert (E.Kind = Invalid_Input and then Image (E.Name) = "bins");
+         H.Histogram_Density ([5.0], [0.0, 1.0], Cnt, Dens, E);
+         pragma Assert (E.Kind = No_Value);
+         H.Histogram_Weighted ([0.5], [-1.0], [0.0, 1.0], Dens, T, E);
+         pragma Assert (E.Kind = Invalid_Input and then Image (E.Name) = "weights");
+         H.Histogram_Weighted_Density ([0.5], [0.0], [0.0, 1.0], Dens, E);
+         pragma Assert (E.Kind = No_Value);
+         pragma Assert (H.Kde_Gaussian ([1.0], 0.0, 1.0).Fault.Kind = Invalid_Input);
+         pragma Assert (H.Kde_Gaussian_Cdf ([1.0], 1.0, Ops.Infinity).Fault.Kind = Invalid_Input);
+         pragma Assert (H.Kde_Gaussian ([], 1.0, 1.0).Fault.Kind = Invalid_Input);
+         H.Histogram_Counts ([1.0, Ops.Infinity], [0.0, 1.0], Cnt, N, E);
+         pragma Assert (E.Kind = Invalid_Input and then Image (E.Name) = "data");
+      end Bin_Invalid;
       procedure Invalid_Inputs is
          One : Vector := [1.0];
          Same : constant Vector := [2.0, 2.0, 2.0];
@@ -90,7 +232,7 @@ procedure Check_Histogram with SPARK_Mode => Off is --  Test arithmetic and inpu
          pragma Assert (R.Fault.Kind = Ok and R.Value = 1.75);
       end Invalid_Inputs;
    begin
-      Replay; Invalid_Inputs;
+      Replay; Replay_Bins; Bin_Invalid; Invalid_Inputs;
    end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);
