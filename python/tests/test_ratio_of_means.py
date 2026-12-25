@@ -1,5 +1,8 @@
 """Replay tests/data/ratio.tsv through the Python ratio of means (ctypes form and compiled form)."""
 
+import importlib.util
+import os
+import sys
 from pathlib import Path
 
 import pyrmathstats as stats
@@ -12,7 +15,25 @@ ROWS = [
     for line in DATA.read_text().splitlines()
     if line and not line.startswith("#")
 ]
+
+
+def _compiled() -> dict:
+    """Return the functions of the compiled (pyo3) module that the gate built."""
+    path = os.environ.get("RICEMATH_STATS_PYO3_LIB")
+    if path is None:
+        return {}
+    name = "pyrmathstats._native_pyo3"
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return vars(sys.modules[name])
+
+
 FORMS = {"ctypes": _ratio.RATIO, "public": vars(stats)}
+if _compiled():
+    FORMS["compiled"] = _compiled()
 
 
 def numbers(text: str) -> list[float]:
@@ -49,14 +70,14 @@ def check(got: object, fields: list[str], tol: float) -> None:
         assert abs(g - w) <= tol * scale, (g, w, fields)
 
 
-@pytest.mark.parametrize("form", ["ctypes", "public"])
+@pytest.mark.parametrize("form", list(FORMS))
 def test_oracle_rows_f64(form: str) -> None:
     """Given each oracle row, when it is replayed in Python, then the limits agree."""
     for fields in ROWS:
         check(call(FORMS[form], fields), fields, 1e-9)
 
 
-@pytest.mark.parametrize("form", ["ctypes", "public"])
+@pytest.mark.parametrize("form", list(FORMS))
 def test_oracle_rows_f32(form: str) -> None:
     """Given each oracle row of ordinary size, when it is replayed in f32, then it agrees."""
     for fields in ROWS:
