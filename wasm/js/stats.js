@@ -98,6 +98,7 @@ function flags(v, name, n) {
   if (a.length !== n) return bad(`${name} needs one flag for each value`);
   return Array.from(a, f => (f === true ? 1 : f === false ? 0 : Number(f)));
 }
+/** @param {number[]} v */ const categorical = v => Object.freeze({statistic: v[0], df: v[1], p_value: v[2], min_expected: v[3]});
 /** @param {readonly number[]} a */ const withLength = a => [a.length, ...a];
 /** @param {number[]} values @param {string[]} keys */
 const record = (values, keys) => Object.freeze(Object.fromEntries(keys.map((k, i) => [k, values[i]])));
@@ -128,6 +129,17 @@ const extras = [
   ["generalizedKendall", "generalized_kendall", a => { const x = list(a[0], "x"), y = list(a[3], "y");
     return [...withLength(x), ...flags(a[1], "x_detected", x.length), ...withLength(y), ...flags(a[4], "y_detected", y.length), Number(a[2]), Number(a[5]), Number(a[6])]; }
     , v => record(v, ["tau", "score", "variance", "statistic", "p_value"])],
+  ["chiSquareIndependence", "chi_square_independence", a => [Number(a[1]), Number(a[2]), Number(a[3]), ...list(a[0], "table")], v => categorical(v)],
+  ["expectedCounts", "expected_counts", a => [Number(a[1]), Number(a[2]), ...list(a[0], "table")], v => v],
+  ["chiSquareGof", "chi_square_gof", a => { const o = list(a[0], "observed"); return [...withLength(o), ...list(a[1], "expected"), Number(a[2])]; }, v => categorical(v)],
+  ["chiSquareGofUniform", "chi_square_gof_uniform", a => withLength(list(a[0], "observed")), v => categorical(v)],
+  ["gTestGof", "g_test_gof", a => { const o = list(a[0], "observed"); return [...withLength(o), ...list(a[1], "expected"), Number(a[2])]; }, v => categorical(v)],
+  ["gTestIndependence", "g_test_independence", a => [Number(a[1]), Number(a[2]), ...list(a[0], "table")], v => categorical(v)],
+  ["cramersV", "cramers_v", a => [Number(a[1]), Number(a[2]), ...list(a[0], "table")], v => v[0]],
+  ["phiCoefficient", "phi_coefficient", a => a.map(Number), v => v[0]],
+  ["mcnemar", "mcnemar", a => [Number(a[0]), Number(a[1]), Number(a[2])], v => record(v, ["statistic", "p_value"])],
+  ["pAdjust", "p_adjust", a => [...withLength(list(a[0], "p")), Number(a[1])], v => v],
+  ["reject", "reject", a => [...withLength(list(a[0], "p")), Number(a[1]), Number(a[2])], v => Object.freeze({count: v[0], rejected: v.slice(1).map(f => f === 1)})],
 ];
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new StatsError(STATUS.BAD_CALL, "bad_call", "", reason); }
