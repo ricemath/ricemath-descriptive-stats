@@ -406,10 +406,7 @@ fn bind<'py>(
     for (slot, item) in slots.iter_mut().zip(args.iter()) {
         *slot = Some(item);
     }
-    for (key, value) in kwargs
-        .into_iter()
-        .flat_map(PyDictMethods::iter)
-    {
+    for (key, value) in kwargs.into_iter().flat_map(PyDictMethods::iter) {
         let key: String = key.extract()?;
         let at = SUMMARY.iter().position(|n| *n == key);
         match at.and_then(|i| slots.get_mut(i)) {
