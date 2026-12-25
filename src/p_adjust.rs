@@ -191,9 +191,9 @@ pub fn p_adjust<T: Float>(
     clippy::cast_precision_loss,
     reason = "checked lengths: the indices are below p.len()"
 )]
-/// Applies the step rule of the method at level `alpha` and writes the rejections to
-/// `out_flags` (true for a rejected test, in the order of the input). Returns the number of
-/// rejections. It uses the p-values directly, not the adjusted ones.
+/// Use it to decide which tests are rejected at level `alpha`. It applies the step rule of the
+/// method and writes the rejections to `out_flags` (true for a rejected test, in the order of the
+/// input). It returns the number of rejections and uses the p-values directly, not the adjusted ones.
 ///
 /// Rules (`p_(1) <= ... <= p_(m)`, `k` is the sorted position, 1-based):
 /// - Bonferroni: reject `p_(k) <= alpha / m`.
