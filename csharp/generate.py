@@ -286,7 +286,6 @@ def write_readme(fns: list[Fn]) -> None:
             res = (f"A `{sn}` record with `" + "`, `".join(fields) + "`." if fields
                    else "A `double` effect size, unitless.")
             out.append(page_text.block(f.method, f.signature(), f.c_name,
-                                       page_text.inputs_text(f.c_name),
                                        res + " The `float` overload gives single precision.",
                                        "The method throws `StatsException`.").rstrip() + "\n")
             continue

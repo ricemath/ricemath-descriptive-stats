@@ -7,11 +7,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FUNCTIONS = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
-HEADER = (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text(encoding="utf-8")
+HEADER_FILE = ROOT / "capi/include/ricemath_descriptive_stats.h"
+HEADER = HEADER_FILE.read_text(encoding="utf-8")
 NEW = ("t_test_", "cohen_d", "hedges_g", "anova_one_way", "kruskal_wallis", "f_test_variances",
        "levene", "brown_forsythe", "bartlett")
-GROUP_NOTE = ("The groups are one flat array `values` of all groups end to end and an array `sizes` "
-              "with the length of each group; `group_count` is the number of groups.")
+GROUP_NOTE = ("The groups are one flat array `values` of all groups end to end and an array "
+              "`sizes` with the length of each group; `group_count` is the number of groups.")
 
 
 def struct_fields(c_name: str) -> list[str]:
@@ -30,27 +31,28 @@ def struct_name(c_name: str) -> str:
 
 
 def section(rust: str) -> str:
-    """The text of one function in docs/pages/functions.md."""
+    """Return the text of one function in docs/pages/functions.md."""
     m = re.search(rf"^### {rust}\n(.*?)(?=^#{{1,3}} )", FUNCTIONS, re.MULTILINE | re.DOTALL)
     return m[1] if m else ""
 
 
 def plain(rust: str) -> str:
-    """The In plain words paragraph, exactly."""
+    """Return the In plain words paragraph, exactly."""
     m = re.search(r"\*\*In plain words:\*\*[ \t]*(\S.*?)(?=\n\s*\n)", section(rust), re.DOTALL)
     return m[1].strip() if m else ""
 
 
 def fails(rust: str) -> str:
-    """The It fails when paragraph of the Rust page."""
+    """Return the It fails when paragraph of the Rust page."""
     m = re.search(r"\*\*It fails when:\*\*[ \t]*(\S.*?)(?=\n\s*\n)", section(rust), re.DOTALL)
     return m[1].strip() if m else ""
 
 
-def block(heading: str, signature: str, c_name: str, inputs: str, result: str, error: str) -> str:
+def block(heading: str, signature: str, c_name: str, result: str, error: str) -> str:
     """One function section of a language page."""
     return (f"### {heading}\n\n`{signature}`\n\n**In plain words:** {plain(c_name)}\n\n"
-            f"**Inputs:** {inputs}\n\n**Result:** {result}\n\n**It fails when:** {fails(c_name)} "
+            f"**Inputs:** {inputs_text(c_name)}\n\n**Result:** {result}\n\n"
+            f"**It fails when:** {fails(c_name)} "
             f"{error}\n\n**Method:** The same method as the Rust function `{c_name}`; "
             "see the function reference.\n\n")
 
@@ -58,7 +60,8 @@ def block(heading: str, signature: str, c_name: str, inputs: str, result: str, e
 def inputs_text(c_name: str) -> str:
     """Plain description of the inputs, from the C parameters."""
     m = re.search(rf"int32_t rm_stats_{c_name}\(([^;]*?)\);", HEADER)
-    params = [p for p in (m[1] if m else "").split(", ") if not re.search(r"(_len|detail|out)\b", p)]
+    names = (m[1] if m else "").split(", ")
+    params = [p for p in names if not re.search(r"(_len|detail|out)\b", p)]
     text = "; ".join(f"`{p.split()[-1].lstrip('*')}`" for p in params)
     note = f" {GROUP_NOTE}" if "sizes" in text else ""
     extra = ""
@@ -67,5 +70,6 @@ def inputs_text(c_name: str) -> str:
     if "centre" in text:
         extra += " `centre`: 0 mean, 1 median, 2 trimmed by the fraction `trim`."
     if "scratch" in text or "work" in text:
-        extra += " `scratch`, `order` and `work` are buffers that you own; see the Rust page for their sizes."
+        extra += " `scratch`, `order` and `work` are buffers that you own;"
+        extra += " see the Rust page for their sizes."
     return f"{text}. Units are those of your data; `confidence` is a fraction.{extra}{note}"
