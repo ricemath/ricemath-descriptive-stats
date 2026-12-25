@@ -60,7 +60,11 @@ def test_every_function_has_a_complete_section() -> None:
     """Given the public functions, when the page is read, then each has a full section."""
     public = [n for n in pyrmathstats.__all__ if callable(getattr(pyrmathstats, n))]
     functions = sorted(n for n in public if not n.endswith("_f32") and n[0].islower())
+<<<<<<< HEAD
     assert len(functions) == 87
+=======
+    assert len(functions) == 90
+>>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
     for name in functions:
         match = re.search(rf"^### `{name}`\n(.*?)(?=^#{{1,3}} )", README, re.DOTALL | re.MULTILINE)
         assert match, name

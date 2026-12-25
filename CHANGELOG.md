@@ -12,6 +12,7 @@ For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
 Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
 
+- Added to C, C#, Java, Python and R: the Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests, and the statistics for data with upper limits (product-limit estimate, log-rank and Gehan tests, generalized Kendall test).
 - Added to WebAssembly, JavaScript and the Excel add-in: the 18 functions of `ecdf_tests` and `censored` (Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests; Kaplan-Meier, log-rank and generalized Kendall for data with limits). Ada not yet.
 - Added to Go: `KaplanMeier`, `KaplanMeierAt`, `KaplanMeierQuantile`, `KaplanMeierMean`, `KaplanMeierInterval`, `LogrankTest` and `GeneralizedKendall` for data with upper or lower limits, and the 12 Kolmogorov-Smirnov, Kuiper and Anderson-Darling functions (`KSTwoSample`, `AndersonDarlingKSample` and others). Ada, WebAssembly and Excel do not have these functions yet.
 - Added to Rust: module `streaming` with `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments` (running mean, variance, skewness, kurtosis, covariance; merge of parts).
@@ -23,6 +24,7 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 - Added to Ada: `weighted_mean`, three weighted variances, `skewness`, `kurtosis`, three bin-width rules and two kernel bandwidths. Ada still lacks histograms, kernel density, regression fits, `mann_whitney` and the Fisher odds-ratio functions.
 - Exact numbers of `ecdf_tests` and `censored` are fractions, not rounded decimal text; the gate checks it with `tools/check_exact_numbers.py`.
 - Added to the C library: histograms, density estimates, bin widths, kernel bandwidths, autocorrelation and the Ljung-Box statistic, each for `double` and `float`.
+- Added to the C library: the Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests and the functions for data with limits (product-limit estimate, mean, interval, log-rank and Gehan test, generalized Kendall), each for `double` and `float`.
 - Added `anova`: one-way analysis of variance (raw groups or summaries) and the Kruskal-Wallis test (Rust only so far).
 - Added `ecdf_tests`: Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests (Rust only so far).
 - Added `variance_tests`: F test of two variances, Levene, Brown-Forsythe and Bartlett tests (Rust only so far).

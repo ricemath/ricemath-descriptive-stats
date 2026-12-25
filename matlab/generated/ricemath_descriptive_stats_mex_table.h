@@ -87,6 +87,54 @@ static size_t rmx_len_autocorrelation_unbiased(const mxArray *v, const double *s
     (void)v;
     return rmx_count(s[0]) + 1;
 }
+static size_t rmx_len_kolmogorov_exact_sf(const mxArray *v, const double *s)
+{
+    (void)v;
+    (void)s;
+    return 1;
+}
+static size_t rmx_len_anderson_darling_k_sample(const mxArray *v, const double *s)
+{
+    (void)v;
+    (void)s;
+    return 4;
+}
+static size_t rmx_len_kaplan_meier(const mxArray *v, const double *s)
+{
+    const size_t values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+    (void)s;
+    return 3 * values_len + 3;
+}
+static size_t rmx_len_kaplan_meier_at(const mxArray *v, const double *s)
+{
+    (void)v;
+    (void)s;
+    return 1;
+}
+static size_t rmx_len_kaplan_meier_quantile(const mxArray *v, const double *s)
+{
+    (void)v;
+    (void)s;
+    return 1;
+}
+static size_t rmx_len_kaplan_meier_mean(const mxArray *v, const double *s)
+{
+    (void)v;
+    (void)s;
+    return 3;
+}
+static size_t rmx_len_logrank_test(const mxArray *v, const double *s)
+{
+    (void)v;
+    (void)s;
+    return 4;
+}
+static size_t rmx_len_generalized_kendall(const mxArray *v, const double *s)
+{
+    (void)v;
+    (void)s;
+    return 5;
+}
 
 static int32_t rmx_pearson_test(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
@@ -2186,6 +2234,7 @@ static int32_t rmx_t_test_paired(int single, const uint64_t *table,
 }
 
 static int32_t rmx_t_test_one_sample_from_summary(int single, const uint64_t *table,
+static int32_t rmx_kolmogorov_sf(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
 {
     int32_t code;
@@ -2215,11 +2264,19 @@ static int32_t rmx_t_test_one_sample_from_summary(int single, const uint64_t *ta
         o[6] = r.standard_error;
         o[7] = r.ci_low;
         o[8] = r.ci_high;
+        float r = {0};
+        code = rm_stats_kolmogorov_sf_f32((float)s[0], &r, d);
+        o[0] = (double)r;
+    } else {
+        double r = {0};
+        code = rm_stats_kolmogorov_sf(s[0], &r, d);
+        o[0] = r;
     }
     return code;
 }
 
 static int32_t rmx_t_test_two_sample_from_summary(int single, const uint64_t *table,
+static int32_t rmx_kuiper_sf(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
 {
     int32_t code;
@@ -2279,11 +2336,19 @@ static int32_t rmx_cohen_d(int single, const uint64_t *table,
         o[0] = r;
         mxFree(x);
         mxFree(y);
+        float r = {0};
+        code = rm_stats_kuiper_sf_f32((float)s[0], &r, d);
+        o[0] = (double)r;
+    } else {
+        double r = {0};
+        code = rm_stats_kuiper_sf(s[0], &r, d);
+        o[0] = r;
     }
     return code;
 }
 
 static int32_t rmx_hedges_g(int single, const uint64_t *table,
+static int32_t rmx_kolmogorov_exact_sf(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
 {
     int32_t code;
@@ -2299,6 +2364,167 @@ static int32_t rmx_hedges_g(int single, const uint64_t *table,
         o[0] = (double)r;
         mxFree(x);
         mxFree(y);
+    (void)v;
+    if (single != 0) {
+        const size_t work_len = rm_stats_ks_one_sample_work_len(rmx_count(s[0]));
+        float *work = rmx_alloc(work_len, sizeof *work);
+        float r = 0;
+        code = rm_stats_kolmogorov_exact_sf_f32(rmx_count(s[0]), (float)s[1], work, work_len, &r, d);
+        if (code == 0) {
+            o[0] = (double)r;
+        }
+        mxFree(work);
+    } else {
+        const size_t work_len = rm_stats_ks_one_sample_work_len(rmx_count(s[0]));
+        double *work = rmx_alloc(work_len, sizeof *work);
+        double r = 0;
+        code = rm_stats_kolmogorov_exact_sf(rmx_count(s[0]), (double)s[1], work, work_len, &r, d);
+        if (code == 0) {
+            o[0] = r;
+        }
+        mxFree(work);
+    }
+    return code;
+}
+
+static int32_t rmx_anderson_darling_sf(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)v;
+    if (single != 0) {
+        float r = {0};
+        code = rm_stats_anderson_darling_sf_f32((float)s[0], (size_t)s[1], &r, d);
+        o[0] = (double)r;
+    } else {
+        double r = {0};
+        code = rm_stats_anderson_darling_sf(s[0], (size_t)s[1], &r, d);
+        o[0] = r;
+    }
+    return code;
+}
+
+static int32_t rmx_anderson_darling_sf_at(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)v;
+    if (single != 0) {
+        float r = {0};
+        code = rm_stats_anderson_darling_sf_at_f32((float)s[0], (size_t)s[1], (float)s[2], &r, d);
+        o[0] = (double)r;
+    } else {
+        double r = {0};
+        code = rm_stats_anderson_darling_sf_at(s[0], (size_t)s[1], s[2], &r, d);
+        o[0] = r;
+    }
+    return code;
+}
+
+static int32_t rmx_kuiper_one_sample(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)s;
+    if (single != 0) {
+        const size_t cdf_values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *cdf_values = rmx_load_f(mxGetCell(v, 0), cdf_values_len);
+        RmStatsTestResultF32 r = {0};
+        code = rm_stats_kuiper_one_sample_f32(cdf_values, cdf_values_len, &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.p_value;
+        mxFree(cdf_values);
+    } else {
+        const size_t cdf_values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *cdf_values = rmx_load_d(mxGetCell(v, 0), cdf_values_len);
+        RmStatsTestResult r = {0};
+        code = rm_stats_kuiper_one_sample(cdf_values, cdf_values_len, &r, d);
+        o[0] = r.statistic;
+        o[1] = r.p_value;
+        mxFree(cdf_values);
+    }
+    return code;
+}
+
+static int32_t rmx_anderson_darling_one_sample(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)s;
+    if (single != 0) {
+        const size_t cdf_values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *cdf_values = rmx_load_f(mxGetCell(v, 0), cdf_values_len);
+        RmStatsTestResultF32 r = {0};
+        code = rm_stats_anderson_darling_one_sample_f32(cdf_values, cdf_values_len, &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.p_value;
+        mxFree(cdf_values);
+    } else {
+        const size_t cdf_values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *cdf_values = rmx_load_d(mxGetCell(v, 0), cdf_values_len);
+        RmStatsTestResult r = {0};
+        code = rm_stats_anderson_darling_one_sample(cdf_values, cdf_values_len, &r, d);
+        o[0] = r.statistic;
+        o[1] = r.p_value;
+        mxFree(cdf_values);
+    }
+    return code;
+}
+
+static int32_t rmx_ks_one_sample(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t cdf_values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *cdf_values = rmx_load_f(mxGetCell(v, 0), cdf_values_len);
+        const size_t scratch_len = rm_stats_ks_one_sample_work_len(cdf_values_len);
+        float *scratch = rmx_alloc(scratch_len, sizeof *scratch);
+        RmStatsTestResultF32 r = {0};
+        code = rm_stats_ks_one_sample_f32(cdf_values, cdf_values_len, (int32_t)s[0], scratch, scratch_len, &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.p_value;
+        mxFree(cdf_values);
+        mxFree(scratch);
+    } else {
+        const size_t cdf_values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *cdf_values = rmx_load_d(mxGetCell(v, 0), cdf_values_len);
+        const size_t scratch_len = rm_stats_ks_one_sample_work_len(cdf_values_len);
+        double *scratch = rmx_alloc(scratch_len, sizeof *scratch);
+        RmStatsTestResult r = {0};
+        code = rm_stats_ks_one_sample(cdf_values, cdf_values_len, (int32_t)s[0], scratch, scratch_len, &r, d);
+        o[0] = r.statistic;
+        o[1] = r.p_value;
+        mxFree(cdf_values);
+        mxFree(scratch);
+    }
+    return code;
+}
+
+static int32_t rmx_ks_two_sample(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *y = rmx_load_f(mxGetCell(v, 1), y_len);
+        const size_t scratch_len = rmx_product(1, x_len + 2 * y_len + 1);
+        float *scratch = rmx_alloc(scratch_len, sizeof *scratch);
+        RmStatsTestResultF32 r = {0};
+        code = rm_stats_ks_two_sample_f32(x, x_len, y, y_len, (int32_t)s[0], scratch, scratch_len, &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.p_value;
+        mxFree(x);
+        mxFree(y);
+        mxFree(scratch);
     } else {
         const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
         double *x = rmx_load_d(mxGetCell(v, 0), x_len);
@@ -2309,11 +2535,21 @@ static int32_t rmx_hedges_g(int single, const uint64_t *table,
         o[0] = r;
         mxFree(x);
         mxFree(y);
+        const size_t scratch_len = rmx_product(1, x_len + 2 * y_len + 1);
+        double *scratch = rmx_alloc(scratch_len, sizeof *scratch);
+        RmStatsTestResult r = {0};
+        code = rm_stats_ks_two_sample(x, x_len, y, y_len, (int32_t)s[0], scratch, scratch_len, &r, d);
+        o[0] = r.statistic;
+        o[1] = r.p_value;
+        mxFree(x);
+        mxFree(y);
+        mxFree(scratch);
     }
     return code;
 }
 
 static int32_t rmx_f_test_variances(int single, const uint64_t *table,
+static int32_t rmx_kuiper_two_sample(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
 {
     int32_t code;
@@ -2334,6 +2570,15 @@ static int32_t rmx_f_test_variances(int single, const uint64_t *table,
         o[5] = (double)r.p_two_sided;
         mxFree(x);
         mxFree(y);
+        const size_t scratch_len = rmx_product(1, x_len + y_len);
+        float *scratch = rmx_alloc(scratch_len, sizeof *scratch);
+        RmStatsTestResultF32 r = {0};
+        code = rm_stats_kuiper_two_sample_f32(x, x_len, y, y_len, scratch, scratch_len, &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.p_value;
+        mxFree(x);
+        mxFree(y);
+        mxFree(scratch);
     } else {
         const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
         double *x = rmx_load_d(mxGetCell(v, 0), x_len);
@@ -2349,6 +2594,395 @@ static int32_t rmx_f_test_variances(int single, const uint64_t *table,
         o[5] = r.p_two_sided;
         mxFree(x);
         mxFree(y);
+        const size_t scratch_len = rmx_product(1, x_len + y_len);
+        double *scratch = rmx_alloc(scratch_len, sizeof *scratch);
+        RmStatsTestResult r = {0};
+        code = rm_stats_kuiper_two_sample(x, x_len, y, y_len, scratch, scratch_len, &r, d);
+        o[0] = r.statistic;
+        o[1] = r.p_value;
+        mxFree(x);
+        mxFree(y);
+        mxFree(scratch);
+    }
+    return code;
+}
+
+static int32_t rmx_anderson_darling_k_sample(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)s;
+    if (single != 0) {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *data = rmx_load_f(mxGetCell(v, 0), data_len);
+        const size_t sizes_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *sizes = rmx_load_f(mxGetCell(v, 1), sizes_len);
+        size_t *cuts = rmx_sizes_f(sizes, sizes_len);
+        const size_t work_len = rmx_product(2, data_len);
+        float *work = rmx_alloc(work_len, sizeof *work);
+        RmStatsAdKF32 r = {0};
+        code = rm_stats_anderson_darling_k_sample_f32(data, data_len, cuts, sizes_len, work, work_len, &r, d);
+        if (code == 0) {
+            o[0] = (double)r.statistic;
+            o[1] = (double)r.mean;
+            o[2] = (double)r.variance;
+            o[3] = (double)r.p_value;
+        }
+        mxFree(work);
+        mxFree(cuts);
+        mxFree(sizes);
+        mxFree(data);
+    } else {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *data = rmx_load_d(mxGetCell(v, 0), data_len);
+        const size_t sizes_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *sizes = rmx_load_d(mxGetCell(v, 1), sizes_len);
+        size_t *cuts = rmx_sizes_d(sizes, sizes_len);
+        const size_t work_len = rmx_product(2, data_len);
+        double *work = rmx_alloc(work_len, sizeof *work);
+        RmStatsAdK r = {0};
+        code = rm_stats_anderson_darling_k_sample(data, data_len, cuts, sizes_len, work, work_len, &r, d);
+        if (code == 0) {
+            o[0] = r.statistic;
+            o[1] = r.mean;
+            o[2] = r.variance;
+            o[3] = r.p_value;
+        }
+        mxFree(work);
+        mxFree(cuts);
+        mxFree(sizes);
+        mxFree(data);
+    }
+    return code;
+}
+
+static int32_t rmx_kaplan_meier(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *values = rmx_load_f(mxGetCell(v, 0), values_len);
+        const size_t detected_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *detected = rmx_load_f(mxGetCell(v, 1), detected_len);
+        const size_t n = values_len;
+        uint8_t *flags = rmx_flags_f(detected, detected_len, n);
+        size_t *order = rmx_alloc(n, sizeof *order);
+        float *ov = rmx_alloc(n, sizeof *ov);
+        float *oc = rmx_alloc(n, sizeof *oc);
+        float *ow = rmx_alloc(n, sizeof *ow);
+        RmStatsKaplanMeierF32 r = {0};
+        code = rm_stats_kaplan_meier_f32(values, n, flags, (int32_t)s[0], order, n, ov, oc, ow, n, &r, d);
+        if (code == 0) {
+            for (size_t i = 0; i < n; i++) {
+                o[i] = (double)ov[i];
+                o[n + i] = (double)oc[i];
+                o[2 * n + i] = (double)ow[i];
+            }
+            o[3 * n] = (double)r.steps;
+            o[3 * n + 1] = (double)r.below_first;
+            o[3 * n + 2] = (double)r.below_first_variance;
+        }
+        mxFree(flags);
+        mxFree(order);
+        mxFree(ov);
+        mxFree(oc);
+        mxFree(ow);
+        mxFree(detected);
+        mxFree(values);
+    } else {
+        const size_t values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *values = rmx_load_d(mxGetCell(v, 0), values_len);
+        const size_t detected_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *detected = rmx_load_d(mxGetCell(v, 1), detected_len);
+        const size_t n = values_len;
+        uint8_t *flags = rmx_flags_d(detected, detected_len, n);
+        size_t *order = rmx_alloc(n, sizeof *order);
+        double *ov = rmx_alloc(n, sizeof *ov);
+        double *oc = rmx_alloc(n, sizeof *oc);
+        double *ow = rmx_alloc(n, sizeof *ow);
+        RmStatsKaplanMeier r = {0};
+        code = rm_stats_kaplan_meier(values, n, flags, (int32_t)s[0], order, n, ov, oc, ow, n, &r, d);
+        if (code == 0) {
+            for (size_t i = 0; i < n; i++) {
+                o[i] = ov[i];
+                o[n + i] = oc[i];
+                o[2 * n + i] = ow[i];
+            }
+            o[3 * n] = (double)r.steps;
+            o[3 * n + 1] = r.below_first;
+            o[3 * n + 2] = r.below_first_variance;
+        }
+        mxFree(flags);
+        mxFree(order);
+        mxFree(ov);
+        mxFree(oc);
+        mxFree(ow);
+        mxFree(detected);
+        mxFree(values);
+    }
+    return code;
+}
+
+static int32_t rmx_kaplan_meier_at(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t steps_values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *steps_values = rmx_load_f(mxGetCell(v, 0), steps_values_len);
+        const size_t steps_cdf_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *steps_cdf = rmx_load_f(mxGetCell(v, 1), steps_cdf_len);
+        const size_t steps_len = rmx_same(steps_values_len, steps_cdf_len);
+        float r = 0;
+        code = rm_stats_kaplan_meier_at_f32((float)s[0], steps_values, steps_cdf, steps_len, (float)s[1], &r, d);
+        if (code == 0) {
+            o[0] = (double)r;
+        }
+        mxFree(steps_cdf);
+        mxFree(steps_values);
+    } else {
+        const size_t steps_values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *steps_values = rmx_load_d(mxGetCell(v, 0), steps_values_len);
+        const size_t steps_cdf_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *steps_cdf = rmx_load_d(mxGetCell(v, 1), steps_cdf_len);
+        const size_t steps_len = rmx_same(steps_values_len, steps_cdf_len);
+        double r = 0;
+        code = rm_stats_kaplan_meier_at((double)s[0], steps_values, steps_cdf, steps_len, (double)s[1], &r, d);
+        if (code == 0) {
+            o[0] = r;
+        }
+        mxFree(steps_cdf);
+        mxFree(steps_values);
+    }
+    return code;
+}
+
+static int32_t rmx_kaplan_meier_quantile(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t steps_values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *steps_values = rmx_load_f(mxGetCell(v, 0), steps_values_len);
+        const size_t steps_cdf_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *steps_cdf = rmx_load_f(mxGetCell(v, 1), steps_cdf_len);
+        const size_t steps_len = rmx_same(steps_values_len, steps_cdf_len);
+        float r = 0;
+        code = rm_stats_kaplan_meier_quantile_f32((float)s[0], steps_values, steps_cdf, steps_len, (float)s[1], &r, d);
+        if (code == 0) {
+            o[0] = (double)r;
+        }
+        mxFree(steps_cdf);
+        mxFree(steps_values);
+    } else {
+        const size_t steps_values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *steps_values = rmx_load_d(mxGetCell(v, 0), steps_values_len);
+        const size_t steps_cdf_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *steps_cdf = rmx_load_d(mxGetCell(v, 1), steps_cdf_len);
+        const size_t steps_len = rmx_same(steps_values_len, steps_cdf_len);
+        double r = 0;
+        code = rm_stats_kaplan_meier_quantile((double)s[0], steps_values, steps_cdf, steps_len, (double)s[1], &r, d);
+        if (code == 0) {
+            o[0] = r;
+        }
+        mxFree(steps_cdf);
+        mxFree(steps_values);
+    }
+    return code;
+}
+
+static int32_t rmx_kaplan_meier_mean(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *values = rmx_load_f(mxGetCell(v, 0), values_len);
+        const size_t detected_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *detected = rmx_load_f(mxGetCell(v, 1), detected_len);
+        uint8_t *flags = rmx_flags_f(detected, detected_len, values_len);
+        size_t *order = rmx_alloc(values_len, sizeof *order);
+        RmStatsKaplanMeierMeanF32 r = {0};
+        code = rm_stats_kaplan_meier_mean_f32(values, values_len, flags, (int32_t)s[0], order, values_len, &r, d);
+        if (code == 0) {
+            o[0] = (double)r.mean;
+            o[1] = (double)r.variance;
+            o[2] = (double)r.restricted;
+        }
+        mxFree(flags);
+        mxFree(order);
+        mxFree(detected);
+        mxFree(values);
+    } else {
+        const size_t values_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *values = rmx_load_d(mxGetCell(v, 0), values_len);
+        const size_t detected_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *detected = rmx_load_d(mxGetCell(v, 1), detected_len);
+        uint8_t *flags = rmx_flags_d(detected, detected_len, values_len);
+        size_t *order = rmx_alloc(values_len, sizeof *order);
+        RmStatsKaplanMeierMean r = {0};
+        code = rm_stats_kaplan_meier_mean(values, values_len, flags, (int32_t)s[0], order, values_len, &r, d);
+        if (code == 0) {
+            o[0] = r.mean;
+            o[1] = r.variance;
+            o[2] = (double)r.restricted;
+        }
+        mxFree(flags);
+        mxFree(order);
+        mxFree(detected);
+        mxFree(values);
+    }
+    return code;
+}
+
+static int32_t rmx_kaplan_meier_interval(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)v;
+    if (single != 0) {
+        RmStatsIntervalF32 r = {0};
+        code = rm_stats_kaplan_meier_interval_f32((float)s[0], (float)s[1], (int32_t)s[2], (float)s[3], &r, d);
+        o[0] = (double)r.lower;
+        o[1] = (double)r.upper;
+    } else {
+        RmStatsInterval r = {0};
+        code = rm_stats_kaplan_meier_interval(s[0], s[1], (int32_t)s[2], s[3], &r, d);
+        o[0] = r.lower;
+        o[1] = r.upper;
+    }
+    return code;
+}
+
+static int32_t rmx_logrank_test(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        const size_t x_detected_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *x_detected = rmx_load_f(mxGetCell(v, 1), x_detected_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 2));
+        float *y = rmx_load_f(mxGetCell(v, 2), y_len);
+        const size_t y_detected_len = mxGetNumberOfElements(mxGetCell(v, 3));
+        float *y_detected = rmx_load_f(mxGetCell(v, 3), y_detected_len);
+        uint8_t *xf = rmx_flags_f(x_detected, x_detected_len, x_len);
+        uint8_t *yf = rmx_flags_f(y_detected, y_detected_len, y_len);
+        const size_t order_len = rmx_product(1, x_len + y_len);
+        size_t *order = rmx_alloc(order_len, sizeof *order);
+        RmStatsLogrankF32 r = {0};
+        code = rm_stats_logrank_test_f32(x, x_len, xf, y, y_len, yf, (int32_t)s[0], (int32_t)s[1], (int32_t)s[2], order, order_len, &r, d);
+        if (code == 0) {
+            o[0] = (double)r.score;
+            o[1] = (double)r.variance;
+            o[2] = (double)r.statistic;
+            o[3] = (double)r.p_value;
+        }
+        mxFree(xf);
+        mxFree(yf);
+        mxFree(order);
+        mxFree(y_detected);
+        mxFree(y);
+        mxFree(x_detected);
+        mxFree(x);
+    } else {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *x = rmx_load_d(mxGetCell(v, 0), x_len);
+        const size_t x_detected_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *x_detected = rmx_load_d(mxGetCell(v, 1), x_detected_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 2));
+        double *y = rmx_load_d(mxGetCell(v, 2), y_len);
+        const size_t y_detected_len = mxGetNumberOfElements(mxGetCell(v, 3));
+        double *y_detected = rmx_load_d(mxGetCell(v, 3), y_detected_len);
+        uint8_t *xf = rmx_flags_d(x_detected, x_detected_len, x_len);
+        uint8_t *yf = rmx_flags_d(y_detected, y_detected_len, y_len);
+        const size_t order_len = rmx_product(1, x_len + y_len);
+        size_t *order = rmx_alloc(order_len, sizeof *order);
+        RmStatsLogrank r = {0};
+        code = rm_stats_logrank_test(x, x_len, xf, y, y_len, yf, (int32_t)s[0], (int32_t)s[1], (int32_t)s[2], order, order_len, &r, d);
+        if (code == 0) {
+            o[0] = r.score;
+            o[1] = r.variance;
+            o[2] = r.statistic;
+            o[3] = r.p_value;
+        }
+        mxFree(xf);
+        mxFree(yf);
+        mxFree(order);
+        mxFree(y_detected);
+        mxFree(y);
+        mxFree(x_detected);
+        mxFree(x);
+    }
+    return code;
+}
+
+static int32_t rmx_generalized_kendall(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        const size_t x_detected_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *x_detected = rmx_load_f(mxGetCell(v, 1), x_detected_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 2));
+        float *y = rmx_load_f(mxGetCell(v, 2), y_len);
+        const size_t y_detected_len = mxGetNumberOfElements(mxGetCell(v, 3));
+        float *y_detected = rmx_load_f(mxGetCell(v, 3), y_detected_len);
+        uint8_t *xf = rmx_flags_f(x_detected, x_detected_len, x_len);
+        uint8_t *yf = rmx_flags_f(y_detected, y_detected_len, y_len);
+        RmStatsCensoredKendallF32 r = {0};
+        code = rm_stats_generalized_kendall_f32(x, x_len, xf, (int32_t)s[0], y, y_len, yf, (int32_t)s[1], (int32_t)s[2], &r, d);
+        if (code == 0) {
+            o[0] = (double)r.tau;
+            o[1] = (double)r.score;
+            o[2] = (double)r.variance;
+            o[3] = (double)r.statistic;
+            o[4] = (double)r.p_value;
+        }
+        mxFree(xf);
+        mxFree(yf);
+        mxFree(y_detected);
+        mxFree(y);
+        mxFree(x_detected);
+        mxFree(x);
+    } else {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *x = rmx_load_d(mxGetCell(v, 0), x_len);
+        const size_t x_detected_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *x_detected = rmx_load_d(mxGetCell(v, 1), x_detected_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 2));
+        double *y = rmx_load_d(mxGetCell(v, 2), y_len);
+        const size_t y_detected_len = mxGetNumberOfElements(mxGetCell(v, 3));
+        double *y_detected = rmx_load_d(mxGetCell(v, 3), y_detected_len);
+        uint8_t *xf = rmx_flags_d(x_detected, x_detected_len, x_len);
+        uint8_t *yf = rmx_flags_d(y_detected, y_detected_len, y_len);
+        RmStatsCensoredKendall r = {0};
+        code = rm_stats_generalized_kendall(x, x_len, xf, (int32_t)s[0], y, y_len, yf, (int32_t)s[1], (int32_t)s[2], &r, d);
+        if (code == 0) {
+            o[0] = r.tau;
+            o[1] = r.score;
+            o[2] = r.variance;
+            o[3] = r.statistic;
+            o[4] = r.p_value;
+        }
+        mxFree(xf);
+        mxFree(yf);
+        mxFree(y_detected);
+        mxFree(y);
+        mxFree(x_detected);
+        mxFree(x);
     }
     return code;
 }
@@ -2423,6 +3057,24 @@ static const rmx_entry rmx_table[] = {
     {"cohen_d", rmx_cohen_d, 0, 0, "", 1, 2, 0, NULL},
     {"hedges_g", rmx_hedges_g, 0, 0, "", 1, 2, 0, NULL},
     {"f_test_variances", rmx_f_test_variances, 0, 0, "", 6, 2, 0, NULL},
+    {"kolmogorov_sf", rmx_kolmogorov_sf, 0, 1, "f", 1, 0, 0, NULL},
+    {"kuiper_sf", rmx_kuiper_sf, 0, 1, "f", 1, 0, 0, NULL},
+    {"kolmogorov_exact_sf", rmx_kolmogorov_exact_sf, 0, 2, "if", 1, 0, 0, rmx_len_kolmogorov_exact_sf},
+    {"anderson_darling_sf", rmx_anderson_darling_sf, 0, 2, "fi", 1, 0, 0, NULL},
+    {"anderson_darling_sf_at", rmx_anderson_darling_sf_at, 0, 3, "fif", 1, 0, 0, NULL},
+    {"kuiper_one_sample", rmx_kuiper_one_sample, 0, 0, "", 2, 1, 0, NULL},
+    {"anderson_darling_one_sample", rmx_anderson_darling_one_sample, 0, 0, "", 2, 1, 0, NULL},
+    {"ks_one_sample", rmx_ks_one_sample, 0, 1, "i", 2, 1, 0, NULL},
+    {"ks_two_sample", rmx_ks_two_sample, 0, 1, "i", 2, 2, 0, NULL},
+    {"kuiper_two_sample", rmx_kuiper_two_sample, 0, 0, "", 2, 2, 0, NULL},
+    {"anderson_darling_k_sample", rmx_anderson_darling_k_sample, 0, 0, "", 4, 2, 0, rmx_len_anderson_darling_k_sample},
+    {"kaplan_meier", rmx_kaplan_meier, 0, 1, "i", 6, 2, 0, rmx_len_kaplan_meier},
+    {"kaplan_meier_at", rmx_kaplan_meier_at, 0, 2, "ff", 1, 2, 0, rmx_len_kaplan_meier_at},
+    {"kaplan_meier_quantile", rmx_kaplan_meier_quantile, 0, 2, "ff", 1, 2, 0, rmx_len_kaplan_meier_quantile},
+    {"kaplan_meier_mean", rmx_kaplan_meier_mean, 0, 1, "i", 3, 2, 0, rmx_len_kaplan_meier_mean},
+    {"kaplan_meier_interval", rmx_kaplan_meier_interval, 0, 4, "ffif", 2, 0, 0, NULL},
+    {"logrank_test", rmx_logrank_test, 0, 3, "iii", 4, 4, 0, rmx_len_logrank_test},
+    {"generalized_kendall", rmx_generalized_kendall, 0, 3, "iii", 5, 4, 0, rmx_len_generalized_kendall},
 };
 #define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])
 #endif

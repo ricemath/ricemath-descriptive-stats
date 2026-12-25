@@ -299,6 +299,114 @@ rm_ljung_box <- function(data, max_lag, single = FALSE) {
   .run("ljung_box", data, opt = .count(max_lag, "max_lag"), single = single)
 }
 
+# Sample tests and data with limits. A flag is TRUE (measured) or FALSE (limit), or 1 or 0.
+.sides_of_limit <- c("right", "left")
+.count1 <- function(value, name) {
+  value <- .one(value, name)
+  if (!is.finite(value) || value < 0 || value != floor(value)) {
+    stop(sprintf("%s must be a whole number from 0", name), call. = FALSE)
+  }
+  as.integer(value)
+}
+.same <- function(values, flags, name) {
+  if (length(values) != length(flags)) {
+    stop(sprintf("%s must have one flag per value", name), call. = FALSE)
+  }
+  .numbers(flags, name)
+}
+rm_kolmogorov_sf <- function(x, single = FALSE) {
+  .run("kolmogorov_sf", scalar = .one(x, "x"), single = single)
+}
+rm_kuiper_sf <- function(x, single = FALSE) {
+  .run("kuiper_sf", scalar = .one(x, "x"), single = single)
+}
+rm_ks_one_sample_work_len <- function(n) {
+  as.numeric(.run("ks_one_sample_work_len", opt = .count1(n, "n")))
+}
+.exact_room <- rm_ks_one_sample_work_len
+rm_kolmogorov_exact_sf <- function(n, d, single = FALSE) {
+  .run("kolmogorov_exact_sf", scratch = .exact_room(n), scalar = .one(d, "d"),
+       opt = .count1(n, "n"), single = single)
+}
+rm_anderson_darling_sf <- function(x, copies = 1, single = FALSE) {
+  .run("anderson_darling_sf", scalar = .one(x, "x"), opt = .count1(copies, "copies"),
+       single = single)
+}
+rm_anderson_darling_sf_at <- function(x, copies, c, single = FALSE) {
+  .run("anderson_darling_sf_at", scalar = .one(x, "x"), scalar2 = .one(c, "c"),
+       opt = .count1(copies, "copies"), single = single)
+}
+rm_kuiper_one_sample <- function(cdf_values, single = FALSE) {
+  .test(.run("kuiper_one_sample", cdf_values, single = single))
+}
+rm_anderson_darling_one_sample <- function(cdf_values, single = FALSE) {
+  .test(.run("anderson_darling_one_sample", cdf_values, single = single))
+}
+rm_ks_one_sample <- function(cdf_values, method = "exact", single = FALSE) {
+  m <- .choice(method, .methods)
+  .test(.run("ks_one_sample", cdf_values, scratch = .exact_room(length(cdf_values)),
+             opt = m, single = single))
+}
+rm_ks_two_sample <- function(x, y, method = "exact", single = FALSE) {
+  .test(.run("ks_two_sample", x, y, scratch = length(x) + 2 * length(y) + 1,
+             opt = .choice(method, .methods), single = single))
+}
+rm_kuiper_two_sample <- function(x, y, single = FALSE) {
+  .test(.run("kuiper_two_sample", x, y, scratch = length(x) + length(y), single = single))
+}
+rm_anderson_darling_k_sample <- function(data, sizes, single = FALSE) {
+  value <- .run("anderson_darling_k_sample", data, z = sizes, scratch = 2 * length(data),
+                single = single)
+  list(statistic = value[1L], mean = value[2L], variance = value[3L], p_value = value[4L])
+}
+rm_kaplan_meier <- function(values, detected, censoring = "right", single = FALSE) {
+  value <- .run("kaplan_meier", values, z = .same(values, detected, "detected"),
+                opt = .choice(censoring, .sides_of_limit), cap = 2 * length(values) + 8,
+                single = single)
+  k <- as.integer(value[1L])
+  at <- function(part) value[3L + part * k + seq_len(k)]
+  list(values = at(0L), cdf = at(1L), variance = at(2L), below_first = value[2L],
+       below_first_variance = value[3L])
+}
+rm_kaplan_meier_at <- function(t, steps_values, steps_cdf, below_first = 0, single = FALSE) {
+  .run("kaplan_meier_at", steps_values, steps_cdf, scalar = .one(t, "t"),
+       scalar2 = .one(below_first, "below_first"), single = single)
+}
+rm_kaplan_meier_quantile <- function(p, steps_values, steps_cdf, below_first = 0,
+                                     single = FALSE) {
+  .run("kaplan_meier_quantile", steps_values, steps_cdf, scalar = .one(p, "p"),
+       scalar2 = .one(below_first, "below_first"), single = single)
+}
+rm_kaplan_meier_mean <- function(values, detected, censoring = "right", single = FALSE) {
+  value <- .run("kaplan_meier_mean", values, z = .same(values, detected, "detected"),
+                opt = .choice(censoring, .sides_of_limit), single = single)
+  list(mean = value[1L], variance = value[2L], restricted = value[3L] != 0)
+}
+rm_kaplan_meier_interval <- function(cdf, variance, censoring = "right", level = 0.95,
+                                     single = FALSE) {
+  value <- .run("kaplan_meier_interval", scalar = .one(cdf, "cdf"),
+                scalar2 = .one(variance, "variance"), z = .one(level, "level"),
+                opt = .choice(censoring, .sides_of_limit), single = single)
+  list(lower = value[1L], upper = value[2L])
+}
+rm_logrank_test <- function(x, x_detected, y, y_detected, censoring = "right",
+                            weight = "logrank", alternative = "two.sided", single = FALSE) {
+  flags <- c(.same(x, x_detected, "x_detected"), .same(y, y_detected, "y_detected"))
+  value <- .run("logrank_test", x, y, z = flags,
+                opt = c(.choice(censoring, .sides_of_limit), .choice(weight, c("logrank", "gehan")),
+                        .choice(alternative, .sides)), single = single)
+  list(score = value[1L], variance = value[2L], statistic = value[3L], p_value = value[4L])
+}
+rm_generalized_kendall <- function(x, x_detected, x_censoring, y, y_detected, y_censoring,
+                                   alternative = "two.sided", single = FALSE) {
+  flags <- c(.same(x, x_detected, "x_detected"), .same(y, y_detected, "y_detected"))
+  value <- .run("generalized_kendall", x, y, z = flags,
+                opt = c(.choice(x_censoring, .sides_of_limit), .choice(y_censoring, .sides_of_limit),
+                        .choice(alternative, .sides)), single = single)
+  list(tau = value[1L], score = value[2L], variance = value[3L], statistic = value[4L],
+       p_value = value[5L])
+}
+
 rm_version <- function() .Call(rm_version_call)
 rm_error_kind <- function(code) .Call(rm_kind_call, as.integer(code))
 rm_error_kind_name <- function(code) .Call(rm_kind_name_call, as.integer(code))

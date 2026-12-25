@@ -61,6 +61,8 @@ let r = ks_two_sample(&[1.0_f64, 2.0], &[3.0, 4.0], Method::Exact, &mut [0.0; 9]
   exact count. The crate has no `docs/uncertainty-scope.md`.
 - Other languages (`capi/`, Go, Python and others): later tasks.
 
-## Languages that have these functions now
+## Languages
 
-Go (`go/ecdf_tests.go`) and WebAssembly with JavaScript (`wasm/src/more.rs`, `wasm/js/stats.js`) have all the functions of this note. the Excel add-in (`excel/src/functions.ts`, ids `STATS.*`) has them as well. Ada does not have them yet; the C library and Python are not part of this step.
+Have the two-sample tests now: C (`rm_stats_` exports for `double` and an `_f32` twin; a flag array is `uint8_t` with values 0 or 1, another value is an invalid input named by its argument), C#, Java, Python (the ctypes module; the pyo3 module takes the same functions from it) and R (`rm_` functions, `single = TRUE` for the `float` twin). Not yet in Perl, MATLAB and Octave, Fortran, COBOL, the Excel XLL: later tasks.
+
+Also: Go (`go/ecdf_tests.go`) and WebAssembly with JavaScript (`wasm/src/more.rs`, `wasm/js/stats.js`) have all the functions of this note. the Excel add-in (`excel/src/functions.ts`, ids `STATS.*`) has them as well. Ada does not have them yet.

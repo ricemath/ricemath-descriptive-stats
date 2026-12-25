@@ -175,7 +175,11 @@ public final class BindingTest {
             require(readme.contains("`rm_stats_" + name + "`"), "Missing C mapping " + name);
             count++;
         }
+<<<<<<< HEAD
         require(count == 157, "Unexpected declaration count " + count);
+=======
+        require(count == 164, "Unexpected declaration count " + count);
+>>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
         System.out.println("Header coverage: " + count + " functions");
     }
 

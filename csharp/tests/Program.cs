@@ -117,6 +117,7 @@ internal static class Program
             ["error_kind_name"] = "ErrorKindName",
             ["fit_work_len"] = "FitWorkLen",
             ["theil_sen_work_len"] = "TheilSenWorkLen",
+            ["ks_one_sample_work_len"] = "KsOneSampleWorkLen",
         };
         var methods = typeof(Stats).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToHashSet();
         foreach (string name in declared)
@@ -132,8 +133,13 @@ internal static class Program
             Require(exceptions.Contains(name) || readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
         }
 
+<<<<<<< HEAD
         Require(declared.Count == 179, "declaration count " + declared.Count);
         Require(Replay.Names.Length == 152, "replay entries " + Replay.Names.Length);
+=======
+        Require(declared.Count == 186, "declaration count " + declared.Count);
+        Require(Replay.Names.Length == 158, "replay entries " + Replay.Names.Length);
+>>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
         Console.WriteLine($"Header coverage: {declared.Count} functions");
     }
 
@@ -254,6 +260,7 @@ internal static class Program
             ReplayFile(true);
             Hypothesis.Run();
             DataReplay.Run();
+            SampleReplay.Run();
             Errors();
             Threads();
         }
