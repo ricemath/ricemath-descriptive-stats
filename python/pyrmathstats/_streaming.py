@@ -215,3 +215,86 @@ class ExponentialMoments(_Base):
     def standard_deviation(self) -> float:
         """Return the exponentially weighted standard deviation."""
         return self._get("standard_deviation")
+
+
+class RunningHistogram(_Base):
+    """Counts in fixed bins; one call adds a whole array. The object keeps the edge and count buffers."""
+
+    _prefix = "running_histogram"
+
+    def __init__(self, edges: Sequence[float]) -> None:
+        """Start a histogram with strictly increasing `edges` (one more than the number of bins)."""
+        super().__init__()
+        self._edges, n = _array(edges)
+        self.counts_buffer = (ct.c_uint64 * max(n - 1, 0))()
+        self._do("init", self._edges, n, self.counts_buffer, len(self.counts_buffer))
+
+    def push_array(self, data: Sequence[float]) -> None:
+        """Add finite values; a non-finite value raises and adds nothing."""
+        buffer, n = _array(data)
+        self._do("push_array", buffer, n)
+
+    def push_array_skipping(self, data: Sequence[float]) -> int:
+        """Add the finite values and return the number of values that were not finite."""
+        buffer, n = _array(data)
+        skipped = ct.c_size_t()
+        self._do("push_array_skipping", buffer, n, ct.byref(skipped))
+        return int(skipped.value)
+
+    def counts(self) -> list[int]:
+        """Return the count of each bin."""
+        return [int(c) for c in self.counts_buffer]
+
+    def quantile_bins(self, q: float) -> tuple[float, float]:
+        """Return the lower and upper edge of the bin that holds the quantile `q`."""
+        out = (ct.c_double * 2)()
+        _call("rm_stats_running_histogram_quantile_bins", ct.byref(self.state), q, out)
+        return out[0], out[1]
+
+    def count(self) -> int:
+        """Return the number of values in the bins."""
+        return sum(self.counts())
+
+
+class _SketchState(ct.Structure):
+    """A C state of 128 bytes: opaque words."""
+
+    _fields_ = [("words", ct.c_uint64 * 16)]
+
+
+class _Quantile(ct.Structure):
+    """The C result of a sketch quantile."""
+
+    _fields_ = [("value", ct.c_double), ("bound_holds", ct.c_int32)]
+
+
+class QuantileSketch(_Base):
+    """Quantiles with a relative error bound; one call adds a whole array."""
+
+    _prefix = "running_sketch"
+
+    def __init__(self, relative_error: float, min_abs: float, bins: int) -> None:
+        """Start a sketch with `bins` bins for each sign."""
+        super().__init__()
+        self.state = _SketchState()
+        self._pos = (ct.c_uint64 * bins)()
+        self._neg = (ct.c_uint64 * bins)()
+        self._do("init", relative_error, min_abs, self._pos, bins, self._neg, bins)
+
+    def push_array(self, data: Sequence[float]) -> None:
+        """Add finite values; a non-finite value raises and adds nothing."""
+        buffer, n = _array(data)
+        self._do("push_array", buffer, n)
+
+    def push_array_skipping(self, data: Sequence[float]) -> int:
+        """Add the finite values and return the number of values that were not finite."""
+        buffer, n = _array(data)
+        skipped = ct.c_size_t()
+        self._do("push_array_skipping", buffer, n, ct.byref(skipped))
+        return int(skipped.value)
+
+    def quantile(self, q: float) -> tuple[float, bool]:
+        """Return the quantile `q` and whether the relative error bound holds for it."""
+        out = _Quantile()
+        _call("rm_stats_running_sketch_quantile", ct.byref(self.state), q, ct.byref(out))
+        return out.value, bool(out.bound_holds)
