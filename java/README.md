@@ -1335,6 +1335,30 @@ The C functions that the classes call:
 - `rm_stats_exponential_moments_variance_f32`
 - `rm_stats_exponential_moments_standard_deviation`
 - `rm_stats_exponential_moments_standard_deviation_f32`
+- `rm_stats_running_histogram_init`
+- `rm_stats_running_histogram_init_f32`
+- `rm_stats_running_histogram_merge`
+- `rm_stats_running_histogram_merge_f32`
+- `rm_stats_running_histogram_push_array`
+- `rm_stats_running_histogram_push_array_f32`
+- `rm_stats_running_histogram_push_array_skipping`
+- `rm_stats_running_histogram_push_array_skipping_f32`
+- `rm_stats_running_histogram_quantile_bins`
+- `rm_stats_running_histogram_quantile_bins_f32`
+- `rm_stats_running_sketch_init`
+- `rm_stats_running_sketch_init_f32`
+- `rm_stats_running_sketch_merge`
+- `rm_stats_running_sketch_merge_f32`
+- `rm_stats_running_sketch_push_array`
+- `rm_stats_running_sketch_push_array_f32`
+- `rm_stats_running_sketch_push_array_skipping`
+- `rm_stats_running_sketch_push_array_skipping_f32`
+- `rm_stats_running_sketch_quantile`
+- `rm_stats_running_sketch_quantile_f32`
+
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
 
 ## Release notes
 

@@ -145,6 +145,17 @@ Each name in the index links to its section. Every function takes slices of `flo
 | [`FisherExact`](#fisherexact) | 1; sample odds ratio and p-value of a 2×2 uint64 table |
 | [`FisherConditionalOddsRatio`](#fisherconditionaloddsratio) | 1; conditional odds estimate |
 | [`FisherOddsRatioInterval`](#fisheroddsratiointerval) | 1; conditional odds confidence bounds |
+| [`ChiSquareIndependence`](#chisquareindependence) | 1; Check whether the rows and the columns of a table of counts are independent |
+| [`ExpectedCounts`](#expectedcounts) | 1; Compute the counts that a table would hold if its rows and columns were independent |
+| [`ChiSquareGof`](#chisquaregof) | 1; Check whether counts in classes match the counts that you expected |
+| [`ChiSquareGofUniform`](#chisquaregofuniform) | 1; Check whether counts in classes are spread evenly |
+| [`GTestGof`](#gtestgof) | 1; Check whether counts in classes match the counts that you expected, with the likelihood-ratio form |
+| [`GTestIndependence`](#gtestindependence) | 1; Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form |
+| [`CramersV`](#cramersv) | 1; Measure how strongly the rows and the columns of a table of counts are associated |
+| [`PhiCoefficient`](#phicoefficient) | 1; Measure the association of two yes/no variables, with a sign |
+| [`McNemar`](#mcnemar) | 1; Check whether paired yes/no results changed in one direction more than in the other |
+| [`PAdjust`](#padjust) | 1; Correct many p-values at once, so that false findings stay under control |
+| [`Reject`](#reject) | 1; Decide which tests stay significant after the correction, at a level you choose |
 | [`Pearson`](#pearson) | 1; coefficient |
 | [`PearsonTest`](#pearsontest) | 1; coefficient and Student-t p-value |
 | [`Spearman`](#spearman) | 1; coefficient, scratch 3n |
@@ -1440,7 +1451,399 @@ fmt.Printf("%.6g\n", result)
 
 **Method:** Sort paired values and count reversed pairs with merge sorting.
 
-Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, t_test_one_sample, t_test_two_sample, t_test_paired, t_test_one_sample_from_summary, t_test_two_sample_from_summary, cohen_d, hedges_g, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+### `ChiSquareIndependence`
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**Call:** `func ChiSquareIndependence[T Float](table []uint64, rows, cols int, yates bool) (CategoricalTest[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | see call | none | counts, row by row, `rows * cols` values of type u64; each row and each column sum above 0; total below 2^24 for f32 or 2^53 for f64. | common input rules |
+| `rows` | see call | none | unit-free sizes, each at least 2. | common input rules |
+| `cols` | see call | none | unit-free sizes, each at least 2. | common input rules |
+| `yates` | see call | none | true applies the continuity correction; allowed for 2 x 2 only. | common input rules |
+
+**Result:** CategoricalTest[T]: Statistic, DF, PValue, MinExpected (all T). A `CategoricalTest` with the unit-free statistic, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. An independent table gives 0 and 1.
+
+**Errors:** The table has the wrong length, a zero row or column sum, a zero total or a count the type cannot hold; rows or cols is below 2; yates is set for a table that is not 2 x 2. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+r, err := stats.ChiSquareIndependence[float64]([]uint64{10, 20, 30, 40}, 2, 2, false)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+fmt.Printf("%.6g %g %.6g %g\n", r.Statistic, r.DF, r.PValue, r.MinExpected)
+```
+
+```text
+0.793651 1 0.372998 12
+```
+
+**Method:** Form each expected count from the integer margins and each difference from exact integers, sum the terms, and take the upper tail of the chi-square distribution with the incomplete gamma function.
+
+### `ExpectedCounts`
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**Call:** `func ExpectedCounts[T Float](table []uint64, rows, cols int) ([]T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | see call | none | counts, row by row, `rows * cols` values of type u64; no zero row or column sum. | common input rules |
+| `rows` | see call | none | unit-free sizes, each at least 1. | common input rules |
+| `cols` | see call | none | unit-free sizes, each at least 1. | common input rules |
+| `out` | see call | none | output slice of at least `rows * cols` values of type T. | common input rules |
+
+**Result:** a new slice of rows*cols values of T, row by row. Nothing; the first `rows * cols` values of `out` hold the expected counts, row by row.
+
+**Errors:** The table has the wrong length, a zero row or column sum or a zero total; out is shorter than rows * cols. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+r, err := stats.ExpectedCounts[float64]([]uint64{10, 20, 30, 40}, 2, 2)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+fmt.Println(r)
+```
+
+```text
+[12 18 28 42]
+```
+
+**Method:** Divide the product of the integer margins by the total in the type T.
+
+### `ChiSquareGof`
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**Call:** `func ChiSquareGof[T Float](observed []uint64, expected []T, estimatedParameters int) (CategoricalTest[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `observed` | see call | none | counts per class, u64 values; total below 2^24 for f32 or 2^53 for f64. | common input rules |
+| `expected` | see call | none | expected counts, finite values above 0, the length of `observed`, with the same sum within 1e-8 relative. | common input rules |
+| `estimated_parameters` | see call | none | unit-free count of parameters estimated from the data. | common input rules |
+
+**Result:** CategoricalTest[T]. A `CategoricalTest` with the statistic, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**Errors:** An expected value is not above 0 or not finite; the lengths differ; the sums differ by more than 1e-8 relative; the degrees of freedom are below 1. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+r, err := stats.ChiSquareGof([]uint64{6, 4}, []float64{5, 5}, 0)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+fmt.Printf("%.6g %g %.6g %g\n", r.Statistic, r.DF, r.PValue, r.MinExpected)
+```
+
+```text
+0.4 1 0.527089 5
+```
+
+**Method:** Sum the terms with compensation and take the upper tail of the chi-square distribution.
+
+### `ChiSquareGofUniform`
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**Call:** `func ChiSquareGofUniform[T Float](observed []uint64) (CategoricalTest[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `observed` | see call | none | counts per class, at least 2 u64 values with a total above 0; total below 2^24 for f32 or 2^53 for f64. | common input rules |
+
+**Result:** CategoricalTest[T]. A `CategoricalTest` with the statistic, k - 1 degrees of freedom, the upper-tail p-value in [0, 1] and the expected count N / k.
+
+**Errors:** There are fewer than 2 classes, the total is 0, or the total overflows or is too large for the type. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+r, err := stats.ChiSquareGofUniform[float64]([]uint64{6, 4})
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+fmt.Printf("%.6g %g %.6g %g\n", r.Statistic, r.DF, r.PValue, r.MinExpected)
+```
+
+```text
+0.4 1 0.527089 5
+```
+
+**Method:** Set E = N / k for every class, sum (O - E)^2 / E and take the chi-square tail.
+
+### `GTestGof`
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:** `func GTestGof[T Float](observed []uint64, expected []T, estimatedParameters int) (CategoricalTest[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `observed` | see call | none | counts per class, u64 values. | common input rules |
+| `expected` | see call | none | expected counts, finite values above 0, with the same sum as `observed` within 1e-8 relative. | common input rules |
+| `estimated_parameters` | see call | none | unit-free count of parameters estimated from the data. | common input rules |
+
+**Result:** CategoricalTest[T]. A `CategoricalTest` with G, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**Errors:** The same inputs as `chi_square_gof` are rejected. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+r, err := stats.GTestGof([]uint64{6, 4}, []float64{5, 5}, 0)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+fmt.Printf("%.6g %g %.6g %g\n", r.Statistic, r.DF, r.PValue, r.MinExpected)
+```
+
+```text
+0.40271 1 0.525693 5
+```
+
+**Method:** Sum each term as O (ln(1 + x) - x) + (O - E)^2 / E with x = (O - E) / E, which is equal and does not cancel, add back the sum of O - E, and take the chi-square tail.
+
+### `GTestIndependence`
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:** `func GTestIndependence[T Float](table []uint64, rows, cols int) (CategoricalTest[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | see call | none | counts, row by row, `rows * cols` values of type u64; no zero row or column sum; total below 2^24 for f32 or 2^53 for f64. | common input rules |
+| `rows` | see call | none | unit-free sizes, each at least 2. | common input rules |
+| `cols` | see call | none | unit-free sizes, each at least 2. | common input rules |
+
+**Result:** CategoricalTest[T]. A `CategoricalTest` with G, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**Errors:** The table is rejected for the reasons of `chi_square_independence`. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+r, err := stats.GTestIndependence[float64]([]uint64{10, 20, 30, 40}, 2, 2)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+fmt.Printf("%.6g %g %.6g %g\n", r.Statistic, r.DF, r.PValue, r.MinExpected)
+```
+
+```text
+0.804349 1 0.369796 12
+```
+
+**Method:** Sum each cell as O ln(O / E) - (O - E), which has the same total because the sums of O and E are equal, double it and take the chi-square tail.
+
+### `CramersV`
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**Call:** `func CramersV[T Float](table []uint64, rows, cols int) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `table` | see call | none | counts, row by row, `rows * cols` values of type u64; no zero row or column sum. | common input rules |
+| `rows` | see call | none | unit-free sizes, each at least 2. | common input rules |
+| `cols` | see call | none | unit-free sizes, each at least 2. | common input rules |
+
+**Result:** a `T` from 0 to 1, no unit. A unit-free value in [0, 1].
+
+**Errors:** The table is rejected for the reasons of `chi_square_independence`. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+r, err := stats.CramersV[float64]([]uint64{10, 0, 0, 10}, 2, 2)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+fmt.Printf("%.6g\n", r)
+```
+
+```text
+1
+```
+
+**Method:** Divide the chi-square statistic by N times min(rows - 1, cols - 1) and take the square root.
+
+### `PhiCoefficient`
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**Call:** `func PhiCoefficient[T Float](a, b, c, d uint64) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `a` | see call | none | the four cells of [[a, b], [c, d]], u64 counts; no margin is 0. | common input rules |
+| `b` | see call | none | the four cells of [[a, b], [c, d]], u64 counts; no margin is 0. | common input rules |
+| `c` | see call | none | the four cells of [[a, b], [c, d]], u64 counts; no margin is 0. | common input rules |
+| `d` | see call | none | the four cells of [[a, b], [c, d]], u64 counts; no margin is 0. | common input rules |
+
+**Result:** a `T` from -1 to 1, no unit. A unit-free value in [-1, 1].
+
+**Errors:** A margin of the table is 0 (no value), or a product of counts is too large. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+r, err := stats.PhiCoefficient[float64](5, 0, 0, 5)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+fmt.Printf("%.6g\n", r)
+```
+
+```text
+1
+```
+
+**Method:** Form a d - b c from exact integers and divide by the root of the product of the margins.
+
+### `McNemar`
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**Call:** `func McNemar[T Float](b, c uint64, exact bool) (TestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `b` | see call | none | the two discordant counts, u64; b + c above 0 and below 2^24 for f32 or 2^53 for f64. | common input rules |
+| `c` | see call | none | the two discordant counts, u64; b + c above 0 and below 2^24 for f32 or 2^53 for f64. | common input rules |
+| `exact` | see call | none | true for the exact binomial p-value, false for the chi-square form. | common input rules |
+
+**Result:** a `TestResult[T]`: `Statistic` and `PValue`. A TestResult with the unit-free statistic ((b - c)^2 / (b + c), or min(b, c) when exact) and the p-value in [0, 1].
+
+**Errors:** b + c is 0, or it overflows or is too large for the type. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+r, err := stats.McNemar[float64](0, 3, true)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+fmt.Printf("%.6g %.6g\n", r.Statistic, r.PValue)
+```
+
+```text
+0 0.25
+```
+
+**Method:** Exact: p = min(1, 2 P(X <= min(b, c))) with X binomial(b + c, 1/2); beyond 1000 use the regularised incomplete beta function.
+
+### `PAdjust`
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**Call:** `func PAdjust[T Float](p []T, method AdjustMethod) ([]T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | see call | none | unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices. | common input rules |
+| `alpha` | see call | none | unit-free level, above 0 and below 1. | common input rules |
+| `reject` | see call | none | unit-free level, above 0 and below 1. | common input rules |
+| `out` | see call | none | writable slices of at least `p.len()` elements each; the crate does not allocate. | common input rules |
+| `out_flags` | see call | none | writable slices of at least `p.len()` elements each; the crate does not allocate. | common input rules |
+| `work` | see call | none | writable slices of at least `p.len()` elements each; the crate does not allocate. | common input rules |
+
+**Result:** a new `[]T` of adjusted p-values in the input order, each in [0, 1]. `p_adjust` writes the adjusted p-values, in the input order, each in [0, 1]. `reject` writes the flags and returns the number of rejections.
+
+**Errors:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+r, err := stats.PAdjust([]float64{0.01, 0.04, 0.03, 0.005}, stats.AdjustHolm)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+fmt.Printf("%.6g\n", r)
+```
+
+```text
+[0.03 0.06 0.06 0.02]
+```
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+### `Reject`
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**Call:** `func Reject[T Float](p []T, alpha T, method AdjustMethod) ([]bool, int, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `p` | see call | none | unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices. | common input rules |
+| `alpha` | see call | none | unit-free level, above 0 and below 1. | common input rules |
+| `reject` | see call | none | unit-free level, above 0 and below 1. | common input rules |
+| `out` | see call | none | writable slices of at least `p.len()` elements each; the crate does not allocate. | common input rules |
+| `out_flags` | see call | none | writable slices of at least `p.len()` elements each; the crate does not allocate. | common input rules |
+| `work` | see call | none | writable slices of at least `p.len()` elements each; the crate does not allocate. | common input rules |
+
+**Result:** a `[]bool` with true for a rejected test, in the input order, and the number of rejections. `reject` writes one flag per p-value, in the input order: 1 for a rejected test, 0 otherwise; it returns the number of rejections.
+
+**Errors:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`. The error satisfies `errors.Is(err, stats.ErrInvalidInput)`. When the inputs are valid but no finite result exists, it satisfies `errors.Is(err, stats.ErrNoValue)`. Correct the input that the error text names.
+
+**Example:**
+
+```go
+flags, count, err := stats.Reject([]float64{0.01, 0.04, 0.03, 0.005}, 0.05, stats.AdjustBenjaminiHochberg)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+fmt.Println(flags, count)
+```
+
+```text
+[true true true true] 4
+```
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, t_test_one_sample, t_test_two_sample, t_test_paired, t_test_one_sample_from_summary, t_test_two_sample_from_summary, cohen_d, hedges_g, anova_one_way, anova_one_way_from_summary, kruskal_wallis
 
 ## Errors
 

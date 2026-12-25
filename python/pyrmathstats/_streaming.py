@@ -58,7 +58,23 @@ class _Base:
         return int(self._get("count", kind=ct.c_uint64))
 
 
-class RunningMoments(_Base):
+class _OneArray(_Base):
+    """A stream of single values: one call adds a whole array."""
+
+    def push_array(self, data: Sequence[float]) -> None:
+        """Add the values in order; a non-finite value raises."""
+        buffer, n = _array(data)
+        self._do("push_array", buffer, ct.c_size_t(n))
+
+    def push_array_skipping(self, data: Sequence[float]) -> int:
+        """Add the finite values and return the number of values that were not finite."""
+        buffer, n = _array(data)
+        skipped = ct.c_size_t()
+        self._do("push_array_skipping", buffer, ct.c_size_t(n), ct.byref(skipped))
+        return int(skipped.value)
+
+
+class RunningMoments(_OneArray):
     """Running mean, variance, skewness, kurtosis, minimum and maximum."""
 
     _prefix = "running_moments"
@@ -71,11 +87,6 @@ class RunningMoments(_Base):
     def push(self, x: float) -> None:
         """Add one finite value."""
         self._do("push", ct.c_double(x))
-
-    def push_array(self, data: Sequence[float]) -> None:
-        """Add the values in order."""
-        buffer, n = _array(data)
-        self._do("push_array", buffer, n)
 
     def mean(self) -> float:
         """Return the mean."""
@@ -180,7 +191,7 @@ class RunningCovariance(_Base):
         return self._get("intercept")
 
 
-class ExponentialMoments(_Base):
+class ExponentialMoments(_OneArray):
     """Exponentially weighted mean and variance."""
 
     _prefix = "exponential_moments"
@@ -199,11 +210,6 @@ class ExponentialMoments(_Base):
         """Add one finite value."""
         self._do("push", ct.c_double(x))
 
-    def push_array(self, data: Sequence[float]) -> None:
-        """Add the values in order."""
-        buffer, n = _array(data)
-        self._do("push_array", buffer, n)
-
     def mean(self) -> float:
         """Return the exponentially weighted mean."""
         return self._get("mean")
@@ -215,3 +221,74 @@ class ExponentialMoments(_Base):
     def standard_deviation(self) -> float:
         """Return the exponentially weighted standard deviation."""
         return self._get("standard_deviation")
+
+
+class RunningHistogram(_OneArray):
+    """Counts in fixed bins; one call adds a whole array. The object keeps its buffers."""
+
+    _prefix = "running_histogram"
+
+    def __init__(self, edges: Sequence[float]) -> None:
+        """Start a histogram with strictly increasing `edges` (one more than the number of bins)."""
+        super().__init__()
+        self._edges, n = _array(edges)
+        self.counts_buffer = (ct.c_uint64 * max(n - 1, 0))()
+        self._do(
+            "init",
+            self._edges,
+            ct.c_size_t(n),
+            self.counts_buffer,
+            ct.c_size_t(len(self.counts_buffer)),
+        )
+
+    def counts(self) -> list[int]:
+        """Return the count of each bin."""
+        return list(self.counts_buffer)
+
+    def quantile_bins(self, q: float) -> tuple[float, float]:
+        """Return the lower and upper edge of the bin that holds the quantile `q`."""
+        out = (ct.c_double * 2)()
+        _call("rm_stats_running_histogram_quantile_bins", ct.byref(self.state), ct.c_double(q), out)
+        return out[0], out[1]
+
+
+class _SketchState(ct.Structure):
+    """A C state of 128 bytes: opaque words."""
+
+    _fields_ = [("words", ct.c_uint64 * 16)]
+
+
+class _Quantile(ct.Structure):
+    """The C result of a sketch quantile."""
+
+    _fields_ = [("value", ct.c_double), ("bound_holds", ct.c_int32)]
+
+
+class QuantileSketch(_OneArray):
+    """Quantiles with a relative error bound; one call adds a whole array."""
+
+    _prefix = "running_sketch"
+
+    def __init__(self, relative_error: float, min_abs: float, bins: int) -> None:
+        """Start a sketch with `bins` bins for each sign."""
+        super().__init__()
+        self.state = _SketchState()
+        self._pos = (ct.c_uint64 * bins)()
+        self._neg = (ct.c_uint64 * bins)()
+        self._do(
+            "init",
+            ct.c_double(relative_error),
+            ct.c_double(min_abs),
+            self._pos,
+            ct.c_size_t(bins),
+            self._neg,
+            ct.c_size_t(bins),
+        )
+
+    def quantile(self, q: float) -> tuple[float, bool]:
+        """Return the quantile `q` and whether the relative error bound holds for it."""
+        out = _Quantile()
+        _call(
+            "rm_stats_running_sketch_quantile", ct.byref(self.state), ct.c_double(q), ct.byref(out)
+        )
+        return out.value, bool(out.bound_holds)

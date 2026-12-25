@@ -192,7 +192,14 @@ def test_fixture_rows_replay_pyo3() -> None:
     assert not differences, "\n".join(differences[:10]) + f"\n{len(differences)} differences"
 
 
-STREAMING = {"RunningMoments", "RunningWeighted", "RunningCovariance", "ExponentialMoments"}
+STREAMING = {
+    "RunningMoments",
+    "RunningWeighted",
+    "RunningCovariance",
+    "ExponentialMoments",
+    "QuantileSketch",
+    "RunningHistogram",
+}
 
 
 def test_every_function_covered() -> None:
