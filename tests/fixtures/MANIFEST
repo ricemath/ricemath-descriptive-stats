@@ -11,3 +11,4 @@ b305112913db9351186cceb45c394813df084694d1d927f9441f57db12d89f2b  25  tests/fixt
 bb96efb0f4fd6c639ab154a564f6dc338586f37a697a2059ae65bd6594b9837a  0  tools/oracle/gen_ecdf_tests.py
 ae6d6d614ac0b6ccade8f857209e94d5f1775445748c9a795b7dd62c1549c052  263  tests/fixtures/censored.tsv
 b63f5f30b810fd6fad6c024f0c56ef02926ba95409687e9b5fb88e3e61a27b96  0  tools/oracle/gen_censored.py
+81eafbc5ff4fcc22c0d510eebe575819880f0344b120734fbecfa42697aa2440  408495  tests/fixtures/p_adjust_cases.tsv  7203
