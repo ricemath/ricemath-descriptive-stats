@@ -301,7 +301,6 @@ def write_readme(fns: list[Fn]) -> None:
     for f in fns:
         if f.f32 or f.method.lower() in done:
             continue
-<<<<<<< HEAD
         if f.c_name.startswith(page_text.NEW):
             sn = page_text.struct_name(f.c_name)
             fields = [pascal(x) for x in page_text.struct_fields(f.c_name)]
@@ -311,10 +310,8 @@ def write_readme(fns: list[Fn]) -> None:
                                        res + " The `float` overload gives single precision.",
                                        "The method throws `StatsException`.").rstrip() + "\n")
             continue
-=======
         plain = plain_words(f.c_name)
         extra = f"\n**In plain words:** {plain}\n" if plain else ""
->>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
         out.append(f"### {f.method}\n\n`{f.signature()}` {f.doc} Throws `StatsException` when "
                    "the library rejects the call; the `float` overload gives single precision.\n"
                    + extra)

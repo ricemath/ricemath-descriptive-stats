@@ -133,13 +133,8 @@ internal static class Program
             Require(exceptions.Contains(name) || readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
         }
 
-<<<<<<< HEAD
-        Require(declared.Count == 179, "declaration count " + declared.Count);
-        Require(Replay.Names.Length == 152, "replay entries " + Replay.Names.Length);
-=======
-        Require(declared.Count == 186, "declaration count " + declared.Count);
-        Require(Replay.Names.Length == 158, "replay entries " + Replay.Names.Length);
->>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
+        Require(declared.Count == 216, "declaration count " + declared.Count);
+        Require(Replay.Names.Length == 188, "replay entries " + Replay.Names.Length);
         Console.WriteLine($"Header coverage: {declared.Count} functions");
     }
 

@@ -144,14 +144,6 @@ final class Native {
                 if (SIZE.byteSize() == 8) { result.setAtIndex(L, i, values[i]); }
                 else { result.setAtIndex(I, i, (int) values[i]); }
             }
-<<<<<<< HEAD
-            copies.add(() -> {
-                for (int i = 0; i < Math.min(count, values.length); i++) {
-                    values[i] = SIZE.byteSize() == 8 ? result.getAtIndex(L, i)
-                        : Integer.toUnsignedLong(result.getAtIndex(I, i));
-                }
-            });
-=======
             if (mutable) {
                 copies.add(() -> {
                     for (int i = 0; i < values.length; i++) {
@@ -160,7 +152,17 @@ final class Native {
                     }
                 });
             }
->>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
+            return result;
+        }
+
+        MemorySegment indices(long[] values, int count) {
+            MemorySegment result = indices(values, false);
+            copies.add(() -> {
+                for (int i = 0; i < Math.min(count, values.length); i++) {
+                    values[i] = SIZE.byteSize() == 8 ? result.getAtIndex(L, i)
+                        : Integer.toUnsignedLong(result.getAtIndex(I, i));
+                }
+            });
             return result;
         }
 
