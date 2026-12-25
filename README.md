@@ -3132,7 +3132,7 @@ p_adjust(&p, AdjustMethod::Holm, &mut out, &mut work).unwrap();
 - `alpha` (for `reject` only): unit-free level, above 0 and below 1.
 - `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
 
-**Result:** `p_adjust` writes the adjusted p-values, in the input order, each in [0, 1]. `reject` writes the flags and returns the number of rejections.
+**Result:** `reject` writes one flag per p-value, in the input order: 1 for a rejected test, 0 otherwise; it returns the number of rejections.
 
 **It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
 

@@ -1,1 +1,2 @@
 - Start: check branch state, src/p_adjust.rs, tests/p_adjust.rs, gate. Plan: fix gate rules (lib.rs re-export, doc sections, Not in this language lines, go test map), then run gate.
+- Added p_adjust/reject sections to functions.md, Not-in-language names to 12 files. Next: rerun gate, Go test map.
