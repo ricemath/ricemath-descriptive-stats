@@ -23,8 +23,7 @@ export type Sums = Readonly<{ sums: number[]; total: number }>;
 /** A limit that does not exist is null (never a finite number); `status` names the shape. */
 export type RatioKindName = "bounded" | "outside" | "at_most" | "at_least" | "unlimited";
 export type RatioOfMeansResult = Readonly<{ ratio: number; df: number; t_quantile: number; kind: RatioKindName; status: RatioKindName; lower: number | null; upper: number | null; up_to: number | null; from: number | null; has_lower: boolean; has_upper: boolean }>;
-export type Result = RatioOfMeansResult | number | number[] | TestResult | Interval | KaplanMeier | KaplanMeierMean | CensoredInterval | LogrankResult | CensoredKendall | AdKSampleResult | LineFit | OriginFit | Band | Fit | TheilSen | Counts | Sums;
-export type Result = number | number[] | TestResult | Interval | KaplanMeier | KaplanMeierMean | CensoredInterval | CategoricalTest | RejectResult | LogrankResult | CensoredKendall | AdKSampleResult | LineFit | OriginFit | Band | Fit | TheilSen | Counts | Sums;
+export type Result = number | number[] | TestResult | Interval | KaplanMeier | KaplanMeierMean | CensoredInterval | RatioOfMeansResult | CategoricalTest | RejectResult | LogrankResult | CensoredKendall | AdKSampleResult | LineFit | OriginFit | Band | Fit | TheilSen | Counts | Sums;
 export type ErrorDetail = Readonly<{ code: number; set: number; field: string; reason: string;
   expected?: bigint; found?: bigint; index?: bigint; expected_value?: number; found_value?: number }>;
 export const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NULL_POINTER: 3;
