@@ -3,6 +3,9 @@
 use std::fs;
 use std::path::Path;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn inspect(path: &Path) -> usize {
     let source = fs::read_to_string(path).expect("source");
     let mut docs = String::new();

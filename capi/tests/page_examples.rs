@@ -59,6 +59,7 @@ fn pairs(text: &str, indent: usize) -> Vec<(String, String)> {
     out
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn build_library() -> Check<PathBuf> {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
     let status = Command::new(cargo)
