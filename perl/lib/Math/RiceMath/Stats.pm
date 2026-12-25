@@ -71,6 +71,8 @@ for my $public ( Math::RiceMath::Stats::Analysis::names() ) {
     *{$public} = \&{ 'Math::RiceMath::Stats::Analysis::' . $public };
 }
 
+require Math::RiceMath::Stats::Streaming;
+
 sub library_names {
     my ($os) = @_;
     return qw(ricemath_descriptive_stats_capi.dll libricemath_descriptive_stats_capi.dll)
