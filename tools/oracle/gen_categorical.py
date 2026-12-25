@@ -16,24 +16,25 @@ import importlib
 import math
 from fractions import Fraction as Fr
 from pathlib import Path
+from typing import Any
 
 # The oracle package is a runtime-only dependency, absent from the gate environment.
 mp = importlib.import_module("mpmath")
-mp.mp.dps = 50
+setattr(mp.mp, "dps", 50)  # noqa: B010
 
 
-def chi2_sf(x: object, df: int) -> mp.mpf:
+def chi2_sf(x: object, df: int) -> Any:
     """Upper tail of chi-square: regularized upper incomplete gamma."""
     return mp.gammainc(mp.mpf(df) / 2, mp.mpf(x) / 2, mp.inf, regularized=True)
 
 
-def f_sf(x: object, d1: int, d2: int) -> mp.mpf:
+def f_sf(x: object, d1: int, d2: int) -> Any:
     """Upper tail of F: regularized incomplete beta in d2 / (d2 + d1 x)."""
     z = mp.mpf(d2) / (d2 + d1 * mp.mpf(x))
     return mp.betainc(mp.mpf(d2) / 2, mp.mpf(d1) / 2, 0, z, regularized=True)
 
 
-def t_two_sided(t: object, df: int) -> mp.mpf:
+def t_two_sided(t: object, df: int) -> Any:
     """Two-sided tail of Student t: regularized incomplete beta in df / (df + t^2)."""
     z = mp.mpf(df) / (df + mp.mpf(t) ** 2)
     return mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, z, regularized=True)
@@ -71,7 +72,7 @@ def expected(table: list[int], r: int, c: int) -> list[Fr]:
     return [Fr(rs[i] * cs[j], n) for i in range(r) for j in range(c)]
 
 
-def g_stat(obs: list[int], exp: list[Fr]) -> mp.mpf:
+def g_stat(obs: list[int], exp: list[Fr]) -> Any:
     """G = 2 sum O ln(O/E) at 50 digits."""
     s = mp.mpf(0)
     for o, e in zip(obs, exp, strict=True):
@@ -101,7 +102,7 @@ class Lcg:
 def tables(rng: "Lcg") -> list[tuple[int, int, list[int]]]:
     """Return the table cases: sizes 2 x 2 to 6 x 8, a zero cell, 1e9 counts, independence."""
     out = []
-    for r, c in [
+    for r, c in (
         (2, 2),
         (2, 3),
         (3, 2),
@@ -113,23 +114,27 @@ def tables(rng: "Lcg") -> list[tuple[int, int, list[int]]]:
         (6, 8),
         (2, 8),
         (6, 2),
-    ]:
+    ):
         out.extend((r, c, [rng.randint(1, 60) for _ in range(r * c)]) for _ in range(3))
-    out.append((2, 2, [10, 20, 30, 40]))
-    out.append((2, 3, [0, 7, 12, 9, 3, 11]))
-    out.append((3, 3, [5, 0, 9, 4, 8, 0, 2, 6, 7]))
-    out.append((2, 2, [10**9, 10**9 + 7000, 10**9 + 3000, 10**9 - 1000]))
-    out.append((3, 3, [10**9 + k * 1000 for k in range(9)]))
-    out.append((2, 2, [10, 20, 20, 40]))
-    out.append((3, 3, [2, 4, 6, 4, 8, 12, 6, 12, 18]))
-    out.append((2, 2, [1000, 2000, 3000, 6000]))
+    out.extend(
+        (
+            (2, 2, [10, 20, 30, 40]),
+            (2, 3, [0, 7, 12, 9, 3, 11]),
+            (3, 3, [5, 0, 9, 4, 8, 0, 2, 6, 7]),
+            (2, 2, [10**9, 10**9 + 7000, 10**9 + 3000, 10**9 - 1000]),
+            (3, 3, [10**9 + k * 1000 for k in range(9)]),
+            (2, 2, [10, 20, 20, 40]),
+            (3, 3, [2, 4, 6, 4, 8, 12, 6, 12, 18]),
+            (2, 2, [1000, 2000, 3000, 6000]),
+        )
+    )
     return out
 
 
 def mcnemar_rows() -> list[tuple[str, str, object, object, object, object]]:
     """Return the McNemar rows: chi-square form and exact form."""
     rows: list[tuple[str, str, object, object, object, object]] = []
-    for n, m in [
+    for n, m in (
         (0, 1),
         (0, 5),
         (1, 7),
@@ -144,7 +149,7 @@ def mcnemar_rows() -> list[tuple[str, str, object, object, object, object]]:
         (480, 521),
         (450, 600),
         (700, 800),
-    ]:
+    ):
         b, c = m, n
         tot = b + c
         s = (b - c) ** 2 / Fr(tot)
@@ -193,7 +198,7 @@ def main() -> None:
                 float(me),
             )
         )
-        if r == 2 and c == 2:
+        if r == c == 2:
             xy = pearson(t, exp, yates=True)
             rows.append(
                 (
