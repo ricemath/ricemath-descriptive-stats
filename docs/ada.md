@@ -626,7 +626,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Weighted_Quantile
 
-**In plain words:** Find the first value whose cumulative weight reaches `P` times the total weight. The function sorts both inputs together.
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Quantile`: `function Weighted_Quantile (Data, Weights : in out Vector; P : Real) return Result`
 
@@ -640,7 +640,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Weighted_Quantile_Sorted
 
-**In plain words:** Find the weighted quantile of data that is already sorted. Nothing is changed.
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Quantile`: `function Weighted_Quantile_Sorted (Sorted, Weights : Vector; P : Real) return Result`
 
@@ -654,7 +654,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Weighted_Median
 
-**In plain words:** Find the weighted median. It is `Weighted_Quantile` with `P` = 0.5, without averaging.
+**In plain words:** Find a middle value when observations have different weights. Use this when some observations must count more than others.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Quantile`: `function Weighted_Median (Data, Weights : in out Vector) return Result`
 
