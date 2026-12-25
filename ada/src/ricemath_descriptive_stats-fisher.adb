@@ -181,7 +181,7 @@ is
       end loop;
    end Solve;
 
-   function Conditional_Odds_Ratio (Cells : Table) return Estimate_Result is
+   function Fisher_Conditional_Odds_Ratio (Cells : Table) return Estimate_Result is
       E : constant Error := Check_Table (Cells);
       H : Margins;
       A, Low, High, R : Long_Float;
@@ -206,9 +206,9 @@ is
          R := Solve (H, A, Low, High, Mean, 0.0);
       end if;
       return (Fault => (Kind => Ok), Value => Ops.From_F64 (R));
-   end Conditional_Odds_Ratio;
+   end Fisher_Conditional_Odds_Ratio;
 
-   function Odds_Ratio_Interval
+   function Fisher_Odds_Ratio_Interval
      (Cells : Table; Confidence : Real; Alt : Alternative)
       return Interval_Result
    is
@@ -247,5 +247,5 @@ is
       return
         (Fault => (Kind => Ok), Lower => Ops.From_F64 (Lo),
          Upper => Ops.From_F64 (Up));
-   end Odds_Ratio_Interval;
+   end Fisher_Odds_Ratio_Interval;
 end Ricemath_Descriptive_Stats.Fisher;

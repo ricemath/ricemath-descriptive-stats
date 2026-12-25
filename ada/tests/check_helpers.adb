@@ -11,6 +11,7 @@ with Check_Order;
 with Check_Location;
 with Check_Quantile;
 with Check_Scale;
+with Check_Censored;
 with Check_Wilcoxon;
 with Ricemath_Descriptive_Stats.Float_Ops;
 
@@ -126,6 +127,7 @@ begin
    Check_Location;
    Check_Quantile;
    Check_Scale;
+   Check_Censored;
    Check_Wilcoxon;
    Check_Ecdf;
    Ada.Text_IO.Put_Line ("Ada reader, replay, and float checks passed");

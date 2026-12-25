@@ -79,7 +79,7 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
          begin
             if S (1) = "fisher_conditional_odds_ratio" then
                declare
-                  R : constant Estimate_Result := Conditional_Odds_Ratio (T);
+                  R : constant Estimate_Result := Fisher_Conditional_Odds_Ratio (T);
                begin
                   if S (8) /= "ok" then
                      Counts (3) := Counts (3) + 1;
@@ -94,7 +94,7 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
                end;
             else
                declare
-                  R : constant Interval_Result := Odds_Ratio_Interval
+                  R : constant Interval_Result := Fisher_Odds_Ratio_Interval
                     (T, Real (V (6)), Alt);
                begin
                   if S (8) /= "ok" then
@@ -122,22 +122,22 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
       --  Given a swapped table, estimate and bounds invert; given bad confidence, the error names it.
       procedure Odds_Properties is
          type Real_Array is array (Positive range <>) of Real;
-         Est : constant Estimate_Result := Conditional_Odds_Ratio ([8, 2, 1, 5]);
-         Swp : constant Estimate_Result := Conditional_Odds_Ratio ([1, 5, 8, 2]);
+         Est : constant Estimate_Result := Fisher_Conditional_Odds_Ratio ([8, 2, 1, 5]);
+         Swp : constant Estimate_Result := Fisher_Conditional_Odds_Ratio ([1, 5, 8, 2]);
          Bad : Interval_Result;
       begin
          Near (Est.Value * Swp.Value, 1.0);
          for Alt in Alternative loop
             declare
-               I : constant Interval_Result := Odds_Ratio_Interval ([8, 2, 1, 5], 0.95, Alt);
-               W : constant Interval_Result := Odds_Ratio_Interval ([8, 2, 1, 5], 0.99, Alt);
+               I : constant Interval_Result := Fisher_Odds_Ratio_Interval ([8, 2, 1, 5], 0.95, Alt);
+               W : constant Interval_Result := Fisher_Odds_Ratio_Interval ([8, 2, 1, 5], 0.99, Alt);
             begin
                pragma Assert (I.Lower <= Est.Value and then Est.Value <= I.Upper);
                pragma Assert (W.Lower <= I.Lower and then W.Upper >= I.Upper);
             end;
          end loop;
          for C of Real_Array'[-1.0, 0.0, 1.0, Ops.NaN, Ops.Infinity] loop
-            Bad := Odds_Ratio_Interval ([1, 2, 3, 4], C, Less);
+            Bad := Fisher_Odds_Ratio_Interval ([1, 2, 3, 4], C, Less);
             pragma Assert (Bad.Fault.Kind = Invalid_Input and then
               Image (Bad.Fault.Name) = "confidence");
          end loop;
