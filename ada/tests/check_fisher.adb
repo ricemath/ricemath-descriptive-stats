@@ -53,6 +53,95 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
          pragma Assert (Values = (if Real'Machine_Mantissa = 24 then 67 else 73));
          pragma Assert (Errors = (if Real'Machine_Mantissa = 24 then 6 else 3));
       end Replay;
+      --  Given odds_ratio fixtures, both functions match the oracle and give the errors.
+      procedure Odds_Replay is
+         Rows : constant Read_Result :=
+           Read ("tests/data/odds_ratio" & Suffix & ".tsv");
+         Counts : array (1 .. 4) of Natural := [others => 0];
+         procedure Row_Check (Row : Field_Vectors.Vector) is
+            function S (I : Positive) return String is (To_String (Row (I)));
+            function V (I : Positive) return Long_Float is (Parse (S (I)).Value);
+            function U (I : Positive) return Interfaces.Unsigned_64
+            is (Interfaces.Unsigned_64 (V (I)));
+            function Cell (I : Positive) return Interfaces.Unsigned_64 is
+              (if S (I) = "18446744073709551615"
+               then Interfaces.Unsigned_64'Last else U (I));
+            T : constant F.Table := [Cell (2), Cell (3), Cell (4), Cell (5)];
+            Alt : constant Alternative :=
+              (if S (7) = "less" then Less
+               elsif S (7) = "greater" then Greater else Two_Sided);
+            Eps : constant Long_Float := Long_Float (Real'Model_Epsilon);
+            --  A non-finite oracle value must match exactly (NaN equals NaN).
+            function Match (Got, Want, Scale : Long_Float; X : String) return Boolean is
+              (if Want = Want and then abs Want <= Long_Float'Last
+               then Replay_Value (Got, Want, Scale, 64.0, Eps, Parse (X))
+               else Same_Or_Within (Got, Want, Scale, 64.0, Eps));
+         begin
+            if S (1) = "fisher_conditional_odds_ratio" then
+               declare
+                  R : constant Estimate_Result := Fisher_Conditional_Odds_Ratio (T);
+               begin
+                  if S (8) /= "ok" then
+                     Counts (3) := Counts (3) + 1;
+                     pragma Assert (R.Fault.Kind = Invalid_Input and then
+                       S (8) = Image (R.Fault.Name));
+                  else
+                     Counts (1) := Counts (1) + 1;
+                     pragma Assert (R.Fault.Kind = Ok);
+                     pragma Assert (Match (Long_Float (R.Value),
+                       V (9), V (10), S (13)));
+                  end if;
+               end;
+            else
+               declare
+                  R : constant Interval_Result := Fisher_Odds_Ratio_Interval
+                    (T, Real (V (6)), Alt);
+               begin
+                  if S (8) /= "ok" then
+                     Counts (4) := Counts (4) + 1;
+                     pragma Assert (R.Fault.Kind = Invalid_Input and then
+                       S (8) = Image (R.Fault.Name));
+                  else
+                     Counts (2) := Counts (2) + 1;
+                     pragma Assert (R.Fault.Kind = Ok);
+                     pragma Assert (Match (Long_Float (R.Lower),
+                       V (9), V (10), S (13)));
+                     pragma Assert (Match (Long_Float (R.Upper),
+                       V (11), V (12), S (14)));
+                  end if;
+               end;
+            end if;
+         end Row_Check;
+      begin
+         pragma Assert (Rows.Status = Read_Ok);
+         --  The file has no header line: the reader takes the first data row as columns.
+         Row_Check (Rows.Data.Columns);
+         for Row of Rows.Data.Rows loop Row_Check (Row); end loop;
+         pragma Assert (Counts = [10, 10, 2, 5]);
+      end Odds_Replay;
+      --  Given a swapped table, estimate and bounds invert; given bad confidence, the error names it.
+      procedure Odds_Properties is
+         type Real_Array is array (Positive range <>) of Real;
+         Est : constant Estimate_Result := Fisher_Conditional_Odds_Ratio ([8, 2, 1, 5]);
+         Swp : constant Estimate_Result := Fisher_Conditional_Odds_Ratio ([1, 5, 8, 2]);
+         Bad : Interval_Result;
+      begin
+         Near (Est.Value * Swp.Value, 1.0);
+         for Alt in Alternative loop
+            declare
+               I : constant Interval_Result := Fisher_Odds_Ratio_Interval ([8, 2, 1, 5], 0.95, Alt);
+               W : constant Interval_Result := Fisher_Odds_Ratio_Interval ([8, 2, 1, 5], 0.99, Alt);
+            begin
+               pragma Assert (I.Lower <= Est.Value and then Est.Value <= I.Upper);
+               pragma Assert (W.Lower <= I.Lower and then W.Upper >= I.Upper);
+            end;
+         end loop;
+         for C of Real_Array'[-1.0, 0.0, 1.0, Ops.NaN, Ops.Infinity] loop
+            Bad := Fisher_Odds_Ratio_Interval ([1, 2, 3, 4], C, Less);
+            pragma Assert (Bad.Fault.Kind = Invalid_Input and then
+              Image (Bad.Fault.Name) = "confidence");
+         end loop;
+      end Odds_Properties;
       procedure Properties is
          L, G, Previous, T : Result;
       begin
@@ -104,7 +193,7 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
          pragma Assert (R.Fault.Kind = Ok and then R.P_Value = 1.0);
       end Limits;
    begin
-      Replay; Properties; Limits; Sum_Properties;
+      Replay; Odds_Replay; Odds_Properties; Properties; Limits; Sum_Properties;
    end Check;
    procedure Check64 is new Check (Long_Float);
    procedure Check32 is new Check (Float);
