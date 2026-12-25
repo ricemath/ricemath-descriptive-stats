@@ -189,6 +189,10 @@ macro_rules! abi {
     ($t:ty, line) => { *mut RmStatsLineFit<$t> }; ($t:ty, origin) => { *mut RmStatsOriginFit<$t> };
     ($t:ty, band) => { *mut RmStatsBand<$t> }; ($t:ty, summary) => { *mut RmStatsFitSummary<$t> };
     ($t:ty, sen) => { *mut RmStatsTheilSen<$t> };
+    ($t:ty, flags) => { *const u8 }; ($t:ty, sizes) => { *const usize };
+    ($t:ty, adk) => { *mut RmStatsAdK<$t> }; ($t:ty, km) => { *mut RmStatsKaplanMeier<$t> };
+    ($t:ty, kmmean) => { *mut RmStatsKaplanMeierMean<$t> }; ($t:ty, lr) => { *mut RmStatsLogrank<$t> };
+    ($t:ty, ck) => { *mut RmStatsCensoredKendall<$t> };
     ($t:ty, table) => { *const u64 }; ($t:ty, pair) => { *mut RmStatsInterval<$t> };
     (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
 }
@@ -213,6 +217,12 @@ macro_rules! call {
     (hist_density; $($rest:tt)*) => { call!(@tuple hist_density; $($rest)*) };
     (theil_sen_h; $($rest:tt)*) => { call!(@tuple theil_sen_h; $($rest)*) };
     (spearman_p; $($rest:tt)*) => { call!(@tuple spearman_p; $($rest)*) };
+    (ks_two; $($rest:tt)*) => { call!(@tuple ks_two; $($rest)*) };
+    (kuiper_two; $($rest:tt)*) => { call!(@tuple kuiper_two; $($rest)*) };
+    (ad_k; $($rest:tt)*) => { call!(@tuple ad_k; $($rest)*) };
+    (km; $($rest:tt)*) => { call!(@tuple km; $($rest)*) };
+    (logrank; $($rest:tt)*) => { call!(@tuple logrank; $($rest)*) };
+    (gkendall; $($rest:tt)*) => { call!(@tuple gkendall; $($rest)*) };
     (rank_sum; $($rest:tt)*) => { call!(@tuple rank_sum; $($rest)*) };
     (signed_rank; $($rest:tt)*) => { call!(@tuple signed_rank; $($rest)*) };
     (poly_fit_h; $($rest:tt)*) => { call!(@tuple poly_fit_h; $($rest)*) };
@@ -1012,6 +1022,288 @@ static VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), "\0");
 pub extern "C" fn rm_stats_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
+/// Statistic, mean, variance and approximate p-value of the Anderson-Darling k-sample test.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsAdK<T = f64> {
+    /// Unitless statistic.
+    pub statistic: T,
+    /// Unitless mean of the statistic.
+    pub mean: T,
+    /// Unitless variance of the statistic.
+    pub variance: T,
+    /// Unitless approximate p-value.
+    pub p_value: T,
+}
+/// Single-precision Anderson-Darling k-sample result.
+pub type RmStatsAdKF32 = RmStatsAdK<f32>;
+/// Step count and mass below the first step of a product-limit estimate.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsKaplanMeier<T = f64> {
+    /// Number of distinct detected values written to the output buffers.
+    pub steps: usize,
+    /// Estimated probability below the first step.
+    pub below_first: T,
+    /// Greenwood variance of that probability.
+    pub below_first_variance: T,
+}
+/// Single-precision product-limit summary.
+pub type RmStatsKaplanMeierF32 = RmStatsKaplanMeier<f32>;
+/// Mean of a product-limit estimate and its variance.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsKaplanMeierMean<T = f64> {
+    /// Mean, in the unit of the data.
+    pub mean: T,
+    /// Variance of the mean, in the squared unit of the data.
+    pub variance: T,
+    /// 1 when the mean is a bound, else 0.
+    pub restricted: i32,
+}
+/// Single-precision product-limit mean.
+pub type RmStatsKaplanMeierMeanF32 = RmStatsKaplanMeierMean<f32>;
+/// Score, variance, statistic and p-value of a two-sample test with limits.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsLogrank<T = f64> {
+    /// Weighted score.
+    pub score: T,
+    /// Variance of the score.
+    pub variance: T,
+    /// Unitless standardized statistic.
+    pub statistic: T,
+    /// Unitless p-value.
+    pub p_value: T,
+}
+/// Single-precision two-sample result with limits.
+pub type RmStatsLogrankF32 = RmStatsLogrank<f32>;
+/// Coefficient, score, variance, statistic and p-value of the Kendall test with limits.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsCensoredKendall<T = f64> {
+    /// Unitless coefficient.
+    pub tau: T,
+    /// Score.
+    pub score: T,
+    /// Variance of the score.
+    pub variance: T,
+    /// Unitless standardized statistic.
+    pub statistic: T,
+    /// Unitless p-value.
+    pub p_value: T,
+}
+/// Single-precision Kendall result with limits.
+pub type RmStatsCensoredKendallF32 = RmStatsCensoredKendall<f32>;
+use ricemath_descriptive_stats::censored as ce;
+use ricemath_descriptive_stats::ecdf_tests as ec;
+fn index_of(params: Params, name: &str) -> Option<usize> {
+    params.iter().position(|names| names.contains(&name))
+}
+/// The 0 or 1 bytes of a C flag array as booleans; any other byte is an invalid input.
+unsafe fn flags_of<'a>(p: *const u8, n: usize, name: &'static str, params: Params) -> Result<&'a [bool], Fault> {
+    // SAFETY: the export contract: nonnull, valid for n bytes.
+    let bytes = unsafe { view(p, n) };
+    if bytes.iter().any(|&b| b > 1) {
+        return Err(Fault::new(positioned(RM_STATS_INVALID_INPUT, index_of(params, name)), name, "must hold only 0 or 1"));
+    }
+    // SAFETY: every byte is 0 or 1, the two valid values of bool, which has the size and alignment of u8.
+    Ok(unsafe { core::slice::from_raw_parts(p.cast::<bool>(), n) })
+}
+fn censoring(v: i32, params: Params) -> Result<ce::Censoring, Fault> {
+    choice(v, &[ce::Censoring::Right, ce::Censoring::Left], "censoring", params)
+}
+#[rustfmt::skip]
+unsafe fn sf1<T: Float>(x: T, out: *mut T, f: fn(T) -> Result<T, Error>, params: Params) -> Result<(), Fault> {
+    let v = f(x).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v) };
+    Ok(())
+}
+via!(kolmogorov_sf, sf1, ec::kolmogorov_sf, (x: T, out: *mut T));
+via!(kuiper_sf, sf1, ec::kuiper_sf, (x: T, out: *mut T));
+export!("Kolmogorov limit-law tail probability, unitless.", rm_stats_kolmogorov_sf, rm_stats_kolmogorov_sf_f32, (x: scalar, out: out), kolmogorov_sf);
+export!("Kuiper limit-law tail probability, unitless.", rm_stats_kuiper_sf, rm_stats_kuiper_sf_f32, (x: scalar, out: out), kuiper_sf);
+/// Scratch length that `rm_stats_ks_one_sample` needs for n values with the exact method.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_stats_ks_one_sample_work_len(n: usize) -> usize {
+    ec::ks_one_sample_work_len(n)
+}
+#[rustfmt::skip]
+unsafe fn exact_sf<T: Float>(n: usize, d: T, s: *mut T, sn: usize, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let s = unsafe { view_mut(s, sn) };
+    let v = ec::kolmogorov_exact_sf(n, d, s).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v) };
+    Ok(())
+}
+export!("Exact Kolmogorov tail probability of n values at distance d, unitless.", rm_stats_kolmogorov_exact_sf, rm_stats_kolmogorov_exact_sf_f32, (n: len, d: scalar, scratch: scratch, scratch_len: len, out: out), exact_sf);
+#[rustfmt::skip]
+unsafe fn ad_sf<T: Float>(x: T, copies: usize, out: *mut T, params: Params) -> Result<(), Fault> {
+    let v = ec::anderson_darling_sf(x, copies).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v) };
+    Ok(())
+}
+export!("Anderson-Darling limit-law tail probability, unitless.", rm_stats_anderson_darling_sf, rm_stats_anderson_darling_sf_f32, (x: scalar, copies: len, out: out), ad_sf);
+#[rustfmt::skip]
+unsafe fn ad_sf_at<T: Float>(x: T, copies: usize, c: T, out: *mut T, params: Params) -> Result<(), Fault> {
+    let v = ec::anderson_darling_sf_at(x, copies, c).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v) };
+    Ok(())
+}
+export!("Anderson-Darling limit-law tail probability on a chosen contour position, unitless.", rm_stats_anderson_darling_sf_at, rm_stats_anderson_darling_sf_at_f32, (x: scalar, copies: len, c: scalar, out: out), ad_sf_at);
+type CdfTest<T> = fn(&mut [T]) -> Result<ricemath_descriptive_stats::TestResult<T>, Error>;
+#[rustfmt::skip]
+unsafe fn cdf_test<T: Float>(v: *mut T, n: usize, out: *mut RmStatsTestResult<T>, f: CdfTest<T>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract: nonnull, valid for n values, not aliased.
+    let v = unsafe { view_mut(v, n) };
+    let r = f(v).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, r.into()) };
+    Ok(())
+}
+via!(kuiper_one, cdf_test, ec::kuiper_one_sample, (v: *mut T, n: usize, out: *mut RmStatsTestResult<T>));
+via!(ad_one, cdf_test, ec::anderson_darling_one_sample, (v: *mut T, n: usize, out: *mut RmStatsTestResult<T>));
+export!("Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value.", rm_stats_kuiper_one_sample, rm_stats_kuiper_one_sample_f32, (cdf_values: scratch, cdf_values_len: len, out: output), kuiper_one);
+export!("Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value.", rm_stats_anderson_darling_one_sample, rm_stats_anderson_darling_one_sample_f32, (cdf_values: scratch, cdf_values_len: len, out: output), ad_one);
+#[rustfmt::skip]
+unsafe fn ks_one<T: Float>(v: *mut T, n: usize, m: i32, s: *mut T, sn: usize, out: *mut RmStatsTestResult<T>, params: Params) -> Result<(), Fault> {
+    let m = choice(m, &[Method::Exact, Method::Asymptotic], "method", params)?;
+    // SAFETY: the export contract.
+    let (v, s) = (unsafe { view_mut(v, n) }, unsafe { view_mut(s, sn) });
+    let r = ec::ks_one_sample(v, m, s).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, r.into()) };
+    Ok(())
+}
+export!("Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value.", rm_stats_ks_one_sample, rm_stats_ks_one_sample_f32, (cdf_values: scratch, cdf_values_len: len, method: option, scratch: scratch, scratch_len: len, out: output), ks_one);
+#[rustfmt::skip]
+unsafe fn ks_two<T: Float>((x, xn, y, yn, m, s, sn, out): (*const T, usize, *const T, usize, i32, *mut T, usize, *mut RmStatsTestResult<T>), params: Params) -> Result<(), Fault> {
+    let m = choice(m, &[Method::Exact, Method::Asymptotic], "method", params)?;
+    // SAFETY: the export contract.
+    let (x, y, s) = (unsafe { view(x, xn) }, unsafe { view(y, yn) }, unsafe { view_mut(s, sn) });
+    let r = ec::ks_two_sample(x, y, m, s).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, r.into()) };
+    Ok(())
+}
+export!("Kolmogorov-Smirnov two-sample test: statistic and p-value.", rm_stats_ks_two_sample, rm_stats_ks_two_sample_f32, (x: input, x_len: len, y: input, y_len: len, method: option, scratch: scratch, scratch_len: len, out: output), ks_two);
+#[rustfmt::skip]
+unsafe fn kuiper_two<T: Float>((x, xn, y, yn, s, sn, out): (*const T, usize, *const T, usize, *mut T, usize, *mut RmStatsTestResult<T>), params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y, s) = (unsafe { view(x, xn) }, unsafe { view(y, yn) }, unsafe { view_mut(s, sn) });
+    let r = ec::kuiper_two_sample(x, y, s).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, r.into()) };
+    Ok(())
+}
+export!("Kuiper two-sample test: statistic and p-value.", rm_stats_kuiper_two_sample, rm_stats_kuiper_two_sample_f32, (x: input, x_len: len, y: input, y_len: len, scratch: scratch, scratch_len: len, out: output), kuiper_two);
+#[rustfmt::skip]
+unsafe fn ad_k<T: Float>((d, n, sizes, k, s, sn, out): (*const T, usize, *const usize, usize, *mut T, usize, *mut RmStatsAdK<T>), params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (d, z, s) = (unsafe { view(d, n) }, unsafe { view(sizes, k) }, unsafe { view_mut(s, sn) });
+    let r = ec::anderson_darling_k_sample(d, z, s).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, RmStatsAdK { statistic: r.statistic, mean: r.mean, variance: r.variance, p_value: r.p_value }) };
+    Ok(())
+}
+export!("Anderson-Darling k-sample test of pooled data cut into samples by sizes.", rm_stats_anderson_darling_k_sample, rm_stats_anderson_darling_k_sample_f32, (data: input, data_len: len, sizes: sizes, sizes_len: len, scratch: scratch, scratch_len: len, out: adk), ad_k);
+#[rustfmt::skip]
+unsafe fn km<T: Float>((v, n, det, c, order, on, ov, oc, oe, outn, out): (*const T, usize, *const u8, i32, *mut usize, usize, *mut T, *mut T, *mut T, usize, *mut RmStatsKaplanMeier<T>), params: Params) -> Result<(), Fault> {
+    let c = censoring(c, params)?;
+    // SAFETY: the export contract.
+    let (v, order) = (unsafe { view(v, n) }, unsafe { view_mut(order, on) });
+    // SAFETY: the export contract.
+    let det = unsafe { flags_of(det, n, "detected", params) }?;
+    // SAFETY: the export contract.
+    let (ov, oc, oe) = (unsafe { view_mut(ov, outn) }, unsafe { view_mut(oc, outn) }, unsafe { view_mut(oe, outn) });
+    let r = ce::kaplan_meier(v, det, c, order, ov, oc, oe).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, RmStatsKaplanMeier { steps: r.steps, below_first: r.below_first, below_first_variance: r.below_first_variance }) };
+    Ok(())
+}
+export!("Product-limit estimate: steps written to the three output buffers and a summary.", rm_stats_kaplan_meier, rm_stats_kaplan_meier_f32, (values: input, values_len: len, detected: flags, censoring: option, order: index, order_len: len, out_values: scratch, out_cdf: scratch, out_variance: scratch, out_len: len, out: km), km);
+#[rustfmt::skip]
+unsafe fn km_at<T: Float>((t, sv, sc, n, below, out, quantile): (T, *const T, *const T, usize, T, *mut T, bool), params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (sv, sc) = (unsafe { view(sv, n) }, unsafe { view(sc, n) });
+    let r = if quantile { ce::kaplan_meier_quantile(t, sv, sc, below) } else { ce::kaplan_meier_at(t, sv, sc, below) };
+    let v = r.map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn km_value<T: Float>(t: T, sv: *const T, sc: *const T, n: usize, below: T, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: forwards the export contract unchanged.
+    unsafe { km_at((t, sv, sc, n, below, out, false), params) }
+}
+#[rustfmt::skip]
+unsafe fn km_quantile<T: Float>(p: T, sv: *const T, sc: *const T, n: usize, below: T, out: *mut T, params: Params) -> Result<(), Fault> {
+    // SAFETY: forwards the export contract unchanged.
+    unsafe { km_at((p, sv, sc, n, below, out, true), params) }
+}
+export!("Product-limit estimate of P(X < t), unitless.", rm_stats_kaplan_meier_at, rm_stats_kaplan_meier_at_f32, (t: scalar, steps_values: input, steps_cdf: input, steps_len: len, below_first: scalar, out: out), km_value);
+export!("Quantile of the product-limit estimate, in the unit of the data.", rm_stats_kaplan_meier_quantile, rm_stats_kaplan_meier_quantile_f32, (p: scalar, steps_values: input, steps_cdf: input, steps_len: len, below_first: scalar, out: out), km_quantile);
+#[rustfmt::skip]
+unsafe fn km_mean<T: Float>(v: *const T, n: usize, det: *const u8, c: i32, order: *mut usize, on: usize, out: *mut RmStatsKaplanMeierMean<T>, params: Params) -> Result<(), Fault> {
+    let c = censoring(c, params)?;
+    // SAFETY: the export contract.
+    let (v, order) = (unsafe { view(v, n) }, unsafe { view_mut(order, on) });
+    // SAFETY: the export contract.
+    let det = unsafe { flags_of(det, n, "detected", params) }?;
+    let r = ce::kaplan_meier_mean(v, det, c, order).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, RmStatsKaplanMeierMean { mean: r.mean, variance: r.variance, restricted: i32::from(r.restricted) }) };
+    Ok(())
+}
+export!("Mean of the product-limit estimate and the variance of the mean.", rm_stats_kaplan_meier_mean, rm_stats_kaplan_meier_mean_f32, (values: input, values_len: len, detected: flags, censoring: option, order: index, order_len: len, out: kmmean), km_mean);
+#[rustfmt::skip]
+unsafe fn km_interval<T: Float>(cdf: T, variance: T, c: i32, level: T, out: *mut RmStatsInterval<T>, params: Params) -> Result<(), Fault> {
+    let c = censoring(c, params)?;
+    let r = ce::kaplan_meier_interval(cdf, variance, c, level).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, RmStatsInterval { lower: r.low, upper: r.high }) };
+    Ok(())
+}
+export!("Confidence interval of a product-limit value, unitless.", rm_stats_kaplan_meier_interval, rm_stats_kaplan_meier_interval_f32, (cdf: scalar, variance: scalar, censoring: option, level: scalar, out: pair), km_interval);
+#[rustfmt::skip]
+unsafe fn logrank<T: Float>((x, xn, xd, y, yn, yd, c, w, a, order, on, out): (*const T, usize, *const u8, *const T, usize, *const u8, i32, i32, i32, *mut usize, usize, *mut RmStatsLogrank<T>), params: Params) -> Result<(), Fault> {
+    let c = censoring(c, params)?;
+    let w = choice(w, &[ce::CensoredWeight::Logrank, ce::CensoredWeight::Gehan], "weight", params)?;
+    let a = alt(a, params)?;
+    // SAFETY: the export contract.
+    let (x, y, order) = (unsafe { view(x, xn) }, unsafe { view(y, yn) }, unsafe { view_mut(order, on) });
+    // SAFETY: the export contract.
+    let xd = unsafe { flags_of(xd, xn, "x_detected", params) }?;
+    // SAFETY: the export contract.
+    let yd = unsafe { flags_of(yd, yn, "y_detected", params) }?;
+    let r = ce::logrank_test(x, xd, y, yd, c, w, a, order).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, RmStatsLogrank { score: r.score, variance: r.variance, statistic: r.statistic, p_value: r.p_value }) };
+    Ok(())
+}
+export!("Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value.", rm_stats_logrank_test, rm_stats_logrank_test_f32, (x: input, x_len: len, x_detected: flags, y: input, y_len: len, y_detected: flags, censoring: option, weight: option, alternative: option, order: index, order_len: len, out: lr), logrank);
+#[rustfmt::skip]
+unsafe fn gkendall<T: Float>((x, xn, xd, xc, y, yn, yd, yc, a, out): (*const T, usize, *const u8, i32, *const T, usize, *const u8, i32, i32, *mut RmStatsCensoredKendall<T>), params: Params) -> Result<(), Fault> {
+    let xc = choice(xc, &[ce::Censoring::Right, ce::Censoring::Left], "x_censoring", params)?;
+    let yc = choice(yc, &[ce::Censoring::Right, ce::Censoring::Left], "y_censoring", params)?;
+    let a = alt(a, params)?;
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    // SAFETY: the export contract.
+    let xd = unsafe { flags_of(xd, xn, "x_detected", params) }?;
+    // SAFETY: the export contract.
+    let yd = unsafe { flags_of(yd, yn, "y_detected", params) }?;
+    let r = ce::generalized_kendall(x, xd, xc, y, yd, yc, a).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, RmStatsCensoredKendall { tau: r.tau, score: r.score, variance: r.variance, statistic: r.statistic, p_value: r.p_value }) };
+    Ok(())
+}
+export!("Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value.", rm_stats_generalized_kendall, rm_stats_generalized_kendall_f32, (x: input, x_len: len, x_detected: flags, x_censoring: option, y: input, y_len: len, y_detected: flags, y_censoring: option, alternative: option, out: ck), gkendall);
 #[cfg(test)]
 mod tests {
     use super::*;
