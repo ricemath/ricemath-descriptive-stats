@@ -100,11 +100,14 @@ The unit `U` means the unit of your data, for example seconds. A table gives the
 - Autocorrelation and serial dependence: [`autocovariance_biased`](#autocovariance_biased), [`autocovariance_unbiased`](#autocovariance_unbiased), [`autocorrelation_biased`](#autocorrelation_biased), [`autocorrelation_unbiased`](#autocorrelation_unbiased), [`ljung_box`](#ljung_box)
 - Histograms and bin widths: [`bin_width_sturges`](#bin_width_sturges), [`bin_width_scott`](#bin_width_scott), [`bin_width_freedman_diaconis`](#bin_width_freedman_diaconis), [`bandwidth_scott`](#bandwidth_scott), [`bandwidth_silverman`](#bandwidth_silverman), [`histogram_counts`](#histogram_counts), [`histogram_density`](#histogram_density), [`histogram_equal_counts`](#histogram_equal_counts), [`histogram_equal_density`](#histogram_equal_density), [`histogram_weighted`](#histogram_weighted), [`histogram_weighted_density`](#histogram_weighted_density)
 - Kernel density estimates: [`kde_gaussian`](#kde_gaussian), [`kde_gaussian_cdf`](#kde_gaussian_cdf)
+- t tests and effect sizes: [`t_test_one_sample`](#t_test_one_sample), [`t_test_two_sample`](#t_test_two_sample), [`t_test_paired`](#t_test_paired), [`t_test_one_sample_from_summary`](#t_test_one_sample_from_summary), [`t_test_two_sample_from_summary`](#t_test_two_sample_from_summary), [`cohen_d`](#cohen_d), [`hedges_g`](#hedges_g)
+- Analysis of variance and Kruskal-Wallis: [`anova_one_way`](#anova_one_way), [`anova_one_way_from_summary`](#anova_one_way_from_summary), [`kruskal_wallis`](#kruskal_wallis)
+- Tests of equal variances: [`f_test_variances`](#f_test_variances), [`levene`](#levene), [`brown_forsythe`](#brown_forsythe), [`bartlett`](#bartlett), [`bartlett_from_summary`](#bartlett_from_summary)
 - Fit lines and curves: [`linear_fit`](#linear_fit), [`linear_fit_origin`](#linear_fit_origin), [`linear_fit_weighted`](#linear_fit_weighted), [`linear_band`](#linear_band), [`poly_fit`](#poly_fit), [`multi_fit`](#multi_fit), [`theil_sen`](#theil_sen)
 
 The Rust library also has helper functions for its own float types. Python does not need them.
 
-Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar
 
 ### Result classes
 
@@ -113,6 +116,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 - `LineFit`, `OriginFit`, `Band` and `TheilSen`: frozen dataclasses of the fit results; the fields are listed in each function section.
 - `PolyFit(coef, se, r_squared, residual_sd, df)`: a frozen dataclass; `coef` and `se` are lists with one value per coefficient.
 - `HistogramCounts(counts, inside)`, `HistogramDensity(counts, density)` and `WeightedHistogram(sums, total)`: frozen dataclasses of the histogram results.
+- `TTestResult`, `AnovaResult`, `KruskalWallisResult`, `FTestResult`, `LeveneResult` and `BartlettResult`: frozen dataclasses of the test results; the fields are listed in each function section. Groups are a list of sequences; they cross to C as one flat array of values and an array of group sizes.
 - `Alternative`: `TWO_SIDED` (0) checks both directions. `LESS` (1) checks that the first sample is lower, or that the association is negative. `GREATER` (2) checks that the first sample is higher, or that the association is positive.
 - `Bias`: `BIASED` (0) describes the sample. `CORRECTED` (1) adjusts for estimating a population.
 - `Method`: `EXACT` (0) counts all possible outcomes. `ASYMPTOTIC` (1) uses a normal approximation.
