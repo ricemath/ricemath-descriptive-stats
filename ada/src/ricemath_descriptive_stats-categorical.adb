@@ -571,8 +571,9 @@ is
       Term  : F64 := 2.0**(-Integer (N));
       Total : F64 := Term;
    begin
-      for K in 0 .. M - 1 loop
-         Term := Term * To_F (N - K) / To_F (K + 1);
+      for K in 0 .. Natural (M) - 1 loop
+         Term := Term * To_F (N - Interfaces.Unsigned_64 (K))
+           / F64 (K + 1);
          Total := Total + Term;
       end loop;
       return Total;
