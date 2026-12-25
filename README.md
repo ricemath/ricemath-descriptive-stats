@@ -272,6 +272,8 @@ All functions return `Result<_, Error>`. `()` means that the function returns no
 - [`generalized_kendall`](#generalized_kendall): returns CensoredKendall: tau, score, variance, statistic, p-value (dimensionless); inputs paired x, y (each in its own U) with flags and censoring, alternative. Time n², no work memory.
 - [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio): returns Conditional maximum-likelihood odds ratio (dimensionless); inputs 2×2 u64 counts (dimensionless). Zero or infinity at the support ends; NaN for a zero margin.
 - [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval): returns (lower, upper) odds-ratio bounds (dimensionless); inputs 2×2 u64 counts, confidence (dimensionless), alternative. Exact conditional interval; one-sided bounds for Less or Greater.
+- [`p_adjust`](#p_adjust): returns adjusted p-values (unit-free, each in [0, 1]); inputs p, method, output and work slices. Seven methods; Hochberg needs independent tests or positive dependence.
+- [`reject`](#reject): returns count of rejected tests (integer); inputs p, alpha in (0, 1), method, output flags and work slice. Applies the step rule of the method directly.
 - [`hodges_lehmann_shift`](#hodges_lehmann_shift): returns Two-sample Hodges-Lehmann shift (U); inputs x, y (same U), scratch (U). Median of all x[i] − y[j]; scratch needs mn elements.
 - [`weighted_variance_frequency`](#weighted_variance_frequency): returns Weighted variance (U²); inputs data (U), frequency weights (dimensionless). Divides by the sum of weights minus one.
 - [`weighted_variance_reliability`](#weighted_variance_reliability): returns Weighted variance (U²); inputs data (U), reliability weights (dimensionless). Divides by W − Σw²/W.
@@ -3826,6 +3828,75 @@ Printed result:
 ```text
 2 1
 ```
+
+### `p_adjust`
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**More detail:** Pass the p-values of one family of tests and one method. The adjusted values keep the input order, and each is cut at 1.
+
+**Call:**
+
+```rust
+pub fn p_adjust<T: Float>(p: &[T], method: AdjustMethod, out: &mut [T], work: &mut [usize]) -> Result<(), Error>
+```
+
+**Inputs:**
+
+- `p`: unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices.
+- `alpha` (for `reject` only): unit-free level, above 0 and below 1.
+- `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
+
+**Result:** `p_adjust` writes the adjusted p-values, in the input order, each in [0, 1]. `reject` writes the flags and returns the number of rejections.
+
+**Errors:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{AdjustMethod, p_adjust};
+let p = [0.01_f64, 0.04, 0.03, 0.005];
+let (mut out, mut work) = ([0.0_f64; 4], [0_usize; 4]);
+p_adjust(&p, AdjustMethod::Holm, &mut out, &mut work).unwrap();
+// out is about [0.03, 0.06, 0.06, 0.02]
+```
+
+### `reject`
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**More detail:** The rule is the step rule of the method (for example `alpha / m` for Bonferroni, or the largest `k` with `p_(k) <= k alpha / m` for Benjamini-Hochberg); the flags follow the input order.
+
+**Call:**
+
+```rust
+pub fn reject<T: Float>(p: &[T], alpha: T, method: AdjustMethod, out_flags: &mut [bool], work: &mut [usize]) -> Result<usize, Error>
+```
+
+**Inputs:**
+
+- `p`: unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices.
+- `alpha` (for `reject` only): unit-free level, above 0 and below 1.
+- `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
+
+**Result:** `reject` writes one flag per p-value, in the input order: 1 for a rejected test, 0 otherwise; it returns the number of rejections.
+
+**Errors:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{AdjustMethod, reject};
+let p = [0.01_f64, 0.04, 0.03, 0.005];
+let (mut flags, mut work) = ([false; 4], [0_usize; 4]);
+let count = reject(&p, 0.05, AdjustMethod::BenjaminiHochberg, &mut flags, &mut work).unwrap();
+// count is 4
+```
+
 
 ## Errors
 

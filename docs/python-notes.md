@@ -202,3 +202,7 @@ Rust takes enums for the options and a `bool` for `continuity`.
 Python takes integer codes, with 0 for false and 1 for true.
 A Rust function returns `Result<T, Error>`.
 A Python function returns the value or raises an exception.
+
+The source package holds the Rust sources and no built C library; the install builds the module, and the ctypes layer loads the C functions from the module file.
+The wheels for free-threaded Python 3.14t use the feature `free-threaded` without `abi3`, and the module declares that it does not need the GIL.
+The workflow `wheels.yml` names both artifacts `extra-...`, so the publish job does not take them.
