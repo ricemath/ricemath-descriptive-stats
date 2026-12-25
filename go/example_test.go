@@ -116,5 +116,5 @@ func ExampleKaplanMeier() {
 	ys, cdf, variance := make([]float64, 5), make([]float64, 5), make([]float64, 5)
 	r, err := stats.KaplanMeier(values, detected, stats.CensoringRight, make([]int, 5), ys, cdf, variance)
 	fmt.Printf("%d %.3f %v\n", r.Steps, cdf[1], err)
-	// Output: 3 0.4 <nil>
+	// Output: 3 0.400 <nil>
 }
