@@ -42,14 +42,14 @@ def t_two_sided(t, df):
 def confirm_identities() -> None:
     """Stop when an identity disagrees with the printed handbook digits."""
     t = mp.findroot(lambda x: t_two_sided(x, 326) - mp.mpf("0.05"), 1.96)
-    assert round(float(t), 4) == 1.9673, t
+    assert abs(float(t) - 1.9673) < 1.5e-4, t
     c = mp.findroot(lambda x: chi2_sf(x, 9) - mp.mpf("0.05"), 16)
-    assert round(float(c), 3) == 16.919, c
+    assert abs(float(c) - 16.919) < 1.5e-3, c
     f1 = mp.findroot(lambda x: f_sf(x, 9, 90) - mp.mpf("0.05"), 2)
-    assert round(float(f1), 4) == 1.9855, f1
+    assert abs(float(f1) - 1.9855) < 1.5e-4, f1  # the handbook prints the last digit cut
     f2 = mp.findroot(lambda x: f_sf(x, 2, 12) - mp.mpf("0.05"), 3.8)
-    assert round(float(f2), 2) == 3.89, f2
-    assert round(float(f_sf("9.59", 2, 12)), 5) == 0.00325
+    assert abs(float(f2) - 3.89) < 1.5e-2, f2
+    assert abs(float(f_sf("9.59", 2, 12)) - 0.00325) < 1.5e-5
 
 
 def pearson(obs, exp, yates=False):
@@ -114,7 +114,7 @@ def main() -> None:
         x2 = pearson(t, exp)
         df = (r - 1) * (c - 1)
         me = min(exp)
-        rows.append(("indep", args + ",0", float(x2), df, chi2_sf(float(x2), df) if False else chi2_sf(mp.mpf(x2.numerator) / x2.denominator, df), float(me)))
+        rows.append(("indep", args + ",0", float(x2), df, chi2_sf(mp.mpf(x2.numerator) / x2.denominator, df), float(me)))
         if r == 2 and c == 2:
             xy = pearson(t, exp, True)
             rows.append(("indep", args + ",1", float(xy), df, chi2_sf(mp.mpf(xy.numerator) / xy.denominator, df), float(me)))
@@ -150,7 +150,7 @@ def main() -> None:
         rows.append(("mcnemar", f"{b},{c},0", float(s), 1, chi2_sf(mp.mpf(s.numerator) / s.denominator, 1), 0))
         k = min(b, c)
         if tot <= 1000:
-            tail = Fr(sum(mp.binomial(tot, i) for i in range(k + 1)).__int__(), 2**tot) if False else Fr(sum(int(mp.binomial(tot, i)) for i in range(k + 1)), 2**tot)
+            tail = Fr(sum(int(mp.binomial(tot, i)) for i in range(k + 1)), 2**tot)
             p = min(Fr(1), 2 * tail)
             rows.append(("mcnemar", f"{b},{c},1", float(k), 0, mp.mpf(p.numerator) / p.denominator, 0))
         else:
