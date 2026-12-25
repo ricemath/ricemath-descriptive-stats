@@ -30,24 +30,19 @@ def prototypes() -> Iterator[tuple[str, list[tuple[str, str]], str]]:
             if m is None:
                 message = f"Unsupported C argument: {arg}"
                 raise ValueError(message)
-<<<<<<< HEAD
-            params.append((m[1].strip(), "cc" if m[2] == "c" else m[2]))
-=======
-            params.append((m[1].strip(), "contour" if m[2] == "c" else m[2]))
->>>>>>> origin/dev-001
+            params.append((m[1].strip(), m[2]))
+        # A lone "c" is the contour option; beside "b" it is a count cell (2 x 2 table), renamed cc.
+        has_b = any(n == "b" for _, n in params)
+        params = [(t, ("cc" if has_b else "contour") if n == "c" else n) for t, n in params]
         yield name, params, doc
 
 
 def java_type(t: str) -> str:
     """Map a C input type to a Java scalar or caller array."""
     if "*" in t:
-<<<<<<< HEAD
-        return ("long" if "size_t" in t or "uint64_t" in t else "byte" if "uint8_t" in t else
-=======
         if "uint8_t" in t:
             return "byte[]"
         return ("long" if "size_t" in t or "uint64_t" in t else
->>>>>>> origin/dev-001
                 "float" if "float" in t else "double") + "[]"
     return {"int32_t": "int", "float": "float", "double": "double", "size_t": "long",
             "uint64_t": "long"}[t]
@@ -207,13 +202,8 @@ def method_lines(name: str, params: list[tuple[str, str]], doc: str) -> list[str
     method = camel(base)
     if f32 and base in F32_SUFFIX:
         method += "F32"
-<<<<<<< HEAD
-    vector = any(n == "out_len" for _, n in params)
     outtype = next((t for t, n in params if n in ("out", "count")), None)
-=======
-    outtype = next((t for t, n in params if n == "out"), None)
     vector = any(n == "out_len" for _, n in params) and outtype is not None and "RmStats" not in outtype
->>>>>>> origin/dev-001
     result = "void" if vector or outtype is None else outtype.replace("*", "").strip()
     result = result.replace("RmStats", "")
     inputs = [(t, n) for t, n in params if not n.endswith("_len")
