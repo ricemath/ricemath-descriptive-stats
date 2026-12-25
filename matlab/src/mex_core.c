@@ -133,6 +133,27 @@ static mxArray *rmx_detail(const RmStatsErrorDetail *d)
     return r;
 }
 
+static size_t rmx_out_length(const rmx_entry *e, const mxArray *prhs[], const double *s0)
+{
+    if (e->outlen != NULL) {
+        return e->outlen(prhs[3], s0);
+    }
+    return e->vector_out != 0 ? mxGetNumberOfElements(mxGetCell(prhs[3], 0)) : e->nout;
+}
+
+static void rmx_check_column(const rmx_entry *e, const mxArray *prhs[], const double *col, size_t nout)
+{
+    for (size_t k = 0; k < e->nscalar; k++) {
+        const double v = col[k];
+        if (e->kinds[k] == 'i' && (!(v >= -2147483648.0 && v <= 2147483647.0) || v != floor(v))) {
+            rmx_fail("an integer argument is not an integer or is out of range");
+        }
+    }
+    if (e->outlen != NULL && e->outlen(prhs[3], col) != nout) {
+        rmx_fail("the output length differs between the broadcast columns");
+    }
+}
+
 static mxArray *rmx_call(const mxArray *prhs[], mxArray **detail)
 {
     const rmx_entry *e = rmx_find(prhs[1]);
@@ -143,26 +164,13 @@ static mxArray *rmx_call(const mxArray *prhs[], mxArray **detail)
     const size_t n = mxGetN(prhs[4]);
     const size_t n0 = e->nscalar == 0 || n == 0 ? 0 : e->nscalar;
     const double *s0 = n0 == 0 ? NULL : mxGetPr(prhs[4]);
-    size_t nout = e->nout;
-    if (e->outlen != NULL) {
-        nout = e->outlen(prhs[3], s0);
-    } else if (e->vector_out != 0) {
-        nout = mxGetNumberOfElements(mxGetCell(prhs[3], 0));
-    }
+    const size_t nout = rmx_out_length(e, prhs, s0);
     mxArray *res = mxCreateDoubleMatrix((mwSize)nout, (mwSize)n, mxREAL);
     double empty = 0.0;
     const double *s = e->nscalar == 0 ? &empty : mxGetPr(prhs[4]);
     double *o = nout == 0 ? &empty : mxGetPr(res);
     for (size_t j = 0; j < n; j++) {
-        for (size_t k = 0; k < e->nscalar; k++) {
-            const double v = s[(j * e->nscalar) + k];
-            if (e->kinds[k] == 'i' && (!(v >= -2147483648.0 && v <= 2147483647.0) || v != floor(v))) {
-                rmx_fail("an integer argument is not an integer or is out of range");
-            }
-        }
-        if (e->outlen != NULL && e->outlen(prhs[3], s + j * e->nscalar) != nout) {
-            rmx_fail("the output length differs between the broadcast columns");
-        }
+        rmx_check_column(e, prhs, s + j * e->nscalar, nout);
         RmStatsErrorDetail d;
         (void)memset(&d, 0, sizeof d);
         const int single = mxGetScalar(prhs[2]) != 0.0;
