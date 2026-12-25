@@ -284,6 +284,10 @@ fn put<T: Copy>(slice: &mut [T], i: usize, v: T) {
 ///
 /// # See also
 /// [`kaplan_meier_at()`]; reading: [Kaplan-Meier estimator](https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator).
+///
+/// # References
+///
+/// Method: `docs/methods/censored.md#kaplan_meier`.
 pub fn kaplan_meier<T: Float>(
     values: &[T],
     detected: &[bool],
@@ -365,6 +369,10 @@ fn check_steps<T: Float>(values: &[T], cdf: &[T], below: T) -> Result<(), Error>
 ///
 /// # See also
 /// [`kaplan_meier()`], [`kaplan_meier_quantile()`]; reading: [Step function](https://en.wikipedia.org/wiki/Step_function).
+///
+/// # References
+///
+/// Method: `docs/methods/censored.md#kaplan_meier_at`.
 pub fn kaplan_meier_at<T: Float>(
     t: T,
     steps_values: &[T],
@@ -401,6 +409,10 @@ pub fn kaplan_meier_at<T: Float>(
 ///
 /// # See also
 /// [`kaplan_meier()`], [`kaplan_meier_at()`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+///
+/// # References
+///
+/// Method: `docs/methods/censored.md#kaplan_meier_quantile`.
 pub fn kaplan_meier_quantile<T: Float>(
     p: T,
     steps_values: &[T],
@@ -448,6 +460,10 @@ pub fn kaplan_meier_quantile<T: Float>(
 ///
 /// # See also
 /// [`kaplan_meier()`]; reading: [Kaplan-Meier estimator](https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator).
+///
+/// # References
+///
+/// Method: `docs/methods/censored.md#kaplan_meier_mean`.
 pub fn kaplan_meier_mean<T: Float>(
     values: &[T],
     detected: &[bool],
@@ -548,6 +564,10 @@ fn normal_upper_point(q: f64) -> f64 {
 ///
 /// # See also
 /// [`kaplan_meier()`]; reading: [Confidence interval](https://en.wikipedia.org/wiki/Confidence_interval).
+///
+/// # References
+///
+/// Method: `docs/methods/censored.md#kaplan_meier_interval`.
 pub fn kaplan_meier_interval<T: Float>(
     cdf: T,
     variance: T,
@@ -621,6 +641,10 @@ fn tail<T: Float>(z: T, alternative: Alternative) -> T {
 ///
 /// # See also
 /// [`kaplan_meier()`], [`crate::mann_whitney::mann_whitney()`]; reading: [Logrank test](https://en.wikipedia.org/wiki/Logrank_test).
+///
+/// # References
+///
+/// Method: `docs/methods/censored.md#logrank_test`.
 pub fn logrank_test<T: Float>(
     x: &[T],
     x_detected: &[bool],
@@ -724,6 +748,10 @@ fn certain<T: Float>(v: &[T], d: &[bool], left: bool, i: usize, j: usize) -> T {
 ///
 /// # See also
 /// [`crate::kendall_tau_b()`]; reading: [Kendall rank correlation](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient).
+///
+/// # References
+///
+/// Method: `docs/methods/censored.md#generalized_kendall`.
 pub fn generalized_kendall<T: Float>(
     x: &[T],
     x_detected: &[bool],

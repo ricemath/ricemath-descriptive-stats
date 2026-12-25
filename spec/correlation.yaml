@@ -17,6 +17,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Kendall, M. G. (1945). The treatment of ties in ranking problems. Biometrika 33 (paper; not read)"
+    work: kendall1945
     locator: "missing"
     read: none
   - source: "scipy 1.18.1 scipy.stats.pearsonr, spearmanr, kendalltau(variant='b') (BSD-3-Clause)"
