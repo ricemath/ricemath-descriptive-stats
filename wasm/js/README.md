@@ -114,11 +114,7 @@ Rules for all functions:
 - Each section gives its own minimum length. The unit `U` of the data stays the unit of the result, unless the section says otherwise.
 - An option is a number code. The codes start at 0. A section names the codes of its options.
 
-<<<<<<< HEAD
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp
-=======
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall f_test_variances levene brown_forsythe bartlett bartlett_from_summary
->>>>>>> origin/dev-001
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary
 
 | Function | Call | Result type |
 |---|---|---|
@@ -158,7 +154,6 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`sn`](#sn) | `m.f64.sn(data)` | `number` |
 | [`qn`](#qn) | `m.f64.qn(data)` | `number` |
 | [`wilcoxon`](#wilcoxon) | `m.f64.wilcoxon(data, zero, alternative, method, continuity)` | `TestResult` |
-<<<<<<< HEAD
 | [`kolmogorovSf`](#kolmogorovsf) | `m.f64.kolmogorovSf(x)` | `number` |
 | [`kuiperSf`](#kuipersf) | `m.f64.kuiperSf(x)` | `number` |
 | [`kolmogorovExactSf`](#kolmogorovexactsf) | `m.f64.kolmogorovExactSf(n, d)` | `number` |
@@ -177,7 +172,6 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`kaplanMeierInterval`](#kaplanmeierinterval) | `m.f64.kaplanMeierInterval(cdf, variance, censoring, level)` | `CensoredInterval` |
 | [`logrankTest`](#logranktest) | `m.f64.logrankTest(x, xDetected, y, yDetected, censoring, weight, alternative)` | `LogrankResult` |
 | [`generalizedKendall`](#generalizedkendall) | `m.f64.generalizedKendall(x, xDetected, xCensoring, y, yDetected, yCensoring, alternative)` | `CensoredKendall` |
-=======
 | [`binWidthSturges`](#binwidthsturges) | `m.f64.binWidthSturges(data)` | `number` |
 | [`binWidthScott`](#binwidthscott) | `m.f64.binWidthScott(data)` | `number` |
 | [`binWidthFreedmanDiaconis`](#binwidthfreedmandiaconis) | `m.f64.binWidthFreedmanDiaconis(data)` | `number` |
@@ -190,7 +184,6 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`autocorrelationBiased`](#autocorrelationbiased) | `m.f64.autocorrelationBiased(data, max_lag)` | `number[]` |
 | [`autocorrelationUnbiased`](#autocorrelationunbiased) | `m.f64.autocorrelationUnbiased(data, max_lag)` | `number[]` |
 | [`ljungBox`](#ljungbox) | `m.f64.ljungBox(data, max_lag)` | `number` |
->>>>>>> origin/dev-001
 
 ### `sortValues`
 
