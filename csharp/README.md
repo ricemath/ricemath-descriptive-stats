@@ -9,26 +9,11 @@ All calculations are in the static class `Stats`.
 
 ## Install
 
-Use .NET 10 or later.
-
-Until then, build it from the source. Run these steps in a copy of this repository:
-
-```sh
-cargo build --release -p ricemath-descriptive-stats-capi
-dotnet build csharp/src/RiceMath.DescriptiveStats.csproj
-dotnet add reference csharp/src/RiceMath.DescriptiveStats.csproj
-export RICEMATH_DESCRIPTIVE_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so"
-```
-
-Run `dotnet add reference` inside your own project folder, and give the path of the project file in the copy. The environment variable `RICEMATH_DESCRIPTIVE_STATS_LIB` names the C library file.
-
-When the package is on NuGet, this command installs it:
+Use .NET 10 or later. Add the package. It has no other package dependency and no library to install:
 
 ```sh
 dotnet add package RiceMath.DescriptiveStats
 ```
-
-The package is not on NuGet yet.
 
 The package holds the C library for these platforms, in `runtimes/<rid>/native/`:
 linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
@@ -45,6 +30,14 @@ The loader looks for it in this order:
 When none works, the error names the variable and the file name to expect:
 `libricemath_descriptive_stats_capi.so` on Linux, `libricemath_descriptive_stats_capi.dylib` on macOS
 and `ricemath_descriptive_stats_capi.dll` on Windows.
+
+To build from the sources, build the native library and then the assembly:
+
+```sh
+cargo build --release -p ricemath-descriptive-stats-capi
+dotnet build csharp/src/RiceMath.DescriptiveStats.csproj
+export RICEMATH_DESCRIPTIVE_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so"
+```
 
 ## Complete example
 
@@ -1700,6 +1693,82 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_autocorrelation_unbiased_f32` | `AutocorrelationUnbiased` |
 | `rm_stats_ljung_box` | `LjungBox` |
 | `rm_stats_ljung_box_f32` | `LjungBox` |
+| `rm_stats_running_moments_init` | `RunningMomentsInit` |
+| `rm_stats_running_moments_init_f32` | `RunningMomentsInit` |
+| `rm_stats_running_moments_push` | `RunningMomentsPush` |
+| `rm_stats_running_moments_push_f32` | `RunningMomentsPush` |
+| `rm_stats_running_moments_push_array` | `RunningMomentsPushArray` |
+| `rm_stats_running_moments_push_array_f32` | `RunningMomentsPushArray` |
+| `rm_stats_running_moments_merge` | `RunningMomentsMerge` |
+| `rm_stats_running_moments_merge_f32` | `RunningMomentsMerge` |
+| `rm_stats_running_moments_count` | `RunningMomentsCount` |
+| `rm_stats_running_moments_count_f32` | `RunningMomentsCount` |
+| `rm_stats_running_moments_mean` | `RunningMomentsMean` |
+| `rm_stats_running_moments_mean_f32` | `RunningMomentsMean` |
+| `rm_stats_running_moments_variance` | `RunningMomentsVariance` |
+| `rm_stats_running_moments_variance_f32` | `RunningMomentsVariance` |
+| `rm_stats_running_moments_variance_population` | `RunningMomentsVariancePopulation` |
+| `rm_stats_running_moments_variance_population_f32` | `RunningMomentsVariancePopulation` |
+| `rm_stats_running_moments_standard_deviation` | `RunningMomentsStandardDeviation` |
+| `rm_stats_running_moments_standard_deviation_f32` | `RunningMomentsStandardDeviation` |
+| `rm_stats_running_moments_standard_error` | `RunningMomentsStandardError` |
+| `rm_stats_running_moments_standard_error_f32` | `RunningMomentsStandardError` |
+| `rm_stats_running_moments_min` | `RunningMomentsMin` |
+| `rm_stats_running_moments_min_f32` | `RunningMomentsMin` |
+| `rm_stats_running_moments_max` | `RunningMomentsMax` |
+| `rm_stats_running_moments_max_f32` | `RunningMomentsMax` |
+| `rm_stats_running_moments_skewness` | `RunningMomentsSkewness` |
+| `rm_stats_running_moments_skewness_f32` | `RunningMomentsSkewness` |
+| `rm_stats_running_moments_kurtosis` | `RunningMomentsKurtosis` |
+| `rm_stats_running_moments_kurtosis_f32` | `RunningMomentsKurtosis` |
+| `rm_stats_running_weighted_init` | `RunningWeightedInit` |
+| `rm_stats_running_weighted_init_f32` | `RunningWeightedInit` |
+| `rm_stats_running_weighted_push` | `RunningWeightedPush` |
+| `rm_stats_running_weighted_push_f32` | `RunningWeightedPush` |
+| `rm_stats_running_weighted_push_array` | `RunningWeightedPushArray` |
+| `rm_stats_running_weighted_push_array_f32` | `RunningWeightedPushArray` |
+| `rm_stats_running_weighted_merge` | `RunningWeightedMerge` |
+| `rm_stats_running_weighted_merge_f32` | `RunningWeightedMerge` |
+| `rm_stats_running_weighted_count` | `RunningWeightedCount` |
+| `rm_stats_running_weighted_count_f32` | `RunningWeightedCount` |
+| `rm_stats_running_weighted_sum_of_weights` | `RunningWeightedSumOfWeights` |
+| `rm_stats_running_weighted_sum_of_weights_f32` | `RunningWeightedSumOfWeights` |
+| `rm_stats_running_weighted_mean` | `RunningWeightedMean` |
+| `rm_stats_running_weighted_mean_f32` | `RunningWeightedMean` |
+| `rm_stats_running_weighted_variance` | `RunningWeightedVariance` |
+| `rm_stats_running_weighted_variance_f32` | `RunningWeightedVariance` |
+| `rm_stats_running_covariance_init` | `RunningCovarianceInit` |
+| `rm_stats_running_covariance_init_f32` | `RunningCovarianceInit` |
+| `rm_stats_running_covariance_push` | `RunningCovariancePush` |
+| `rm_stats_running_covariance_push_f32` | `RunningCovariancePush` |
+| `rm_stats_running_covariance_push_array` | `RunningCovariancePushArray` |
+| `rm_stats_running_covariance_push_array_f32` | `RunningCovariancePushArray` |
+| `rm_stats_running_covariance_merge` | `RunningCovarianceMerge` |
+| `rm_stats_running_covariance_merge_f32` | `RunningCovarianceMerge` |
+| `rm_stats_running_covariance_count` | `RunningCovarianceCount` |
+| `rm_stats_running_covariance_count_f32` | `RunningCovarianceCount` |
+| `rm_stats_running_covariance_covariance` | `RunningCovarianceCovariance` |
+| `rm_stats_running_covariance_covariance_f32` | `RunningCovarianceCovariance` |
+| `rm_stats_running_covariance_correlation` | `RunningCovarianceCorrelation` |
+| `rm_stats_running_covariance_correlation_f32` | `RunningCovarianceCorrelation` |
+| `rm_stats_running_covariance_slope` | `RunningCovarianceSlope` |
+| `rm_stats_running_covariance_slope_f32` | `RunningCovarianceSlope` |
+| `rm_stats_running_covariance_intercept` | `RunningCovarianceIntercept` |
+| `rm_stats_running_covariance_intercept_f32` | `RunningCovarianceIntercept` |
+| `rm_stats_exponential_moments_init` | `ExponentialMomentsInit` |
+| `rm_stats_exponential_moments_init_f32` | `ExponentialMomentsInit` |
+| `rm_stats_exponential_moments_push` | `ExponentialMomentsPush` |
+| `rm_stats_exponential_moments_push_f32` | `ExponentialMomentsPush` |
+| `rm_stats_exponential_moments_push_array` | `ExponentialMomentsPushArray` |
+| `rm_stats_exponential_moments_push_array_f32` | `ExponentialMomentsPushArray` |
+| `rm_stats_exponential_moments_count` | `ExponentialMomentsCount` |
+| `rm_stats_exponential_moments_count_f32` | `ExponentialMomentsCount` |
+| `rm_stats_exponential_moments_mean` | `ExponentialMomentsMean` |
+| `rm_stats_exponential_moments_mean_f32` | `ExponentialMomentsMean` |
+| `rm_stats_exponential_moments_variance` | `ExponentialMomentsVariance` |
+| `rm_stats_exponential_moments_variance_f32` | `ExponentialMomentsVariance` |
+| `rm_stats_exponential_moments_standard_deviation` | `ExponentialMomentsStandardDeviation` |
+| `rm_stats_exponential_moments_standard_deviation_f32` | `ExponentialMomentsStandardDeviation` |
 | `rm_stats_t_test_one_sample` | `TTestOneSample` |
 | `rm_stats_t_test_one_sample_f32` | `TTestOneSample` |
 | `rm_stats_t_test_two_sample` | `TTestTwoSample` |
@@ -1794,7 +1863,6 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |
 | `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |
 | `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |
-
 ## Count tests and p-value adjustments
 
 These methods take counts and p-values. The plain call comes first. `double` and `float` overloads exist for each; the `float` forms of the tests that return no value end in `F32`.
@@ -1824,86 +1892,6 @@ Output:
 0.03 0.06 0.06 0.02
 ```
 
-## Streaming classes
-
-Four classes hold a running state that the object owns (a C struct of 64 bytes, no handle): `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`, each with an `F32` twin for `float`. The constructor calls `init`; `Push`, `PushArray`, `Merge` and one getter per result follow. They are made by `csharp/generate_streaming.py`. A bad value raises `StatsException`.
-
-- `rm_stats_running_moments_init`
-- `rm_stats_running_moments_init_f32`
-- `rm_stats_running_moments_push`
-- `rm_stats_running_moments_push_f32`
-- `rm_stats_running_moments_push_array`
-- `rm_stats_running_moments_push_array_f32`
-- `rm_stats_running_moments_merge`
-- `rm_stats_running_moments_merge_f32`
-- `rm_stats_running_moments_count`
-- `rm_stats_running_moments_count_f32`
-- `rm_stats_running_moments_mean`
-- `rm_stats_running_moments_mean_f32`
-- `rm_stats_running_moments_variance`
-- `rm_stats_running_moments_variance_f32`
-- `rm_stats_running_moments_variance_population`
-- `rm_stats_running_moments_variance_population_f32`
-- `rm_stats_running_moments_standard_deviation`
-- `rm_stats_running_moments_standard_deviation_f32`
-- `rm_stats_running_moments_standard_error`
-- `rm_stats_running_moments_standard_error_f32`
-- `rm_stats_running_moments_min`
-- `rm_stats_running_moments_min_f32`
-- `rm_stats_running_moments_max`
-- `rm_stats_running_moments_max_f32`
-- `rm_stats_running_moments_skewness`
-- `rm_stats_running_moments_skewness_f32`
-- `rm_stats_running_moments_kurtosis`
-- `rm_stats_running_moments_kurtosis_f32`
-- `rm_stats_running_weighted_init`
-- `rm_stats_running_weighted_init_f32`
-- `rm_stats_running_weighted_push`
-- `rm_stats_running_weighted_push_f32`
-- `rm_stats_running_weighted_push_array`
-- `rm_stats_running_weighted_push_array_f32`
-- `rm_stats_running_weighted_merge`
-- `rm_stats_running_weighted_merge_f32`
-- `rm_stats_running_weighted_count`
-- `rm_stats_running_weighted_count_f32`
-- `rm_stats_running_weighted_sum_of_weights`
-- `rm_stats_running_weighted_sum_of_weights_f32`
-- `rm_stats_running_weighted_mean`
-- `rm_stats_running_weighted_mean_f32`
-- `rm_stats_running_weighted_variance`
-- `rm_stats_running_weighted_variance_f32`
-- `rm_stats_running_covariance_init`
-- `rm_stats_running_covariance_init_f32`
-- `rm_stats_running_covariance_push`
-- `rm_stats_running_covariance_push_f32`
-- `rm_stats_running_covariance_push_array`
-- `rm_stats_running_covariance_push_array_f32`
-- `rm_stats_running_covariance_merge`
-- `rm_stats_running_covariance_merge_f32`
-- `rm_stats_running_covariance_count`
-- `rm_stats_running_covariance_count_f32`
-- `rm_stats_running_covariance_covariance`
-- `rm_stats_running_covariance_covariance_f32`
-- `rm_stats_running_covariance_correlation`
-- `rm_stats_running_covariance_correlation_f32`
-- `rm_stats_running_covariance_slope`
-- `rm_stats_running_covariance_slope_f32`
-- `rm_stats_running_covariance_intercept`
-- `rm_stats_running_covariance_intercept_f32`
-- `rm_stats_exponential_moments_init`
-- `rm_stats_exponential_moments_init_f32`
-- `rm_stats_exponential_moments_push`
-- `rm_stats_exponential_moments_push_f32`
-- `rm_stats_exponential_moments_push_array`
-- `rm_stats_exponential_moments_push_array_f32`
-- `rm_stats_exponential_moments_count`
-- `rm_stats_exponential_moments_count_f32`
-- `rm_stats_exponential_moments_mean`
-- `rm_stats_exponential_moments_mean_f32`
-- `rm_stats_exponential_moments_variance`
-- `rm_stats_exponential_moments_variance_f32`
-- `rm_stats_exponential_moments_standard_deviation`
-- `rm_stats_exponential_moments_standard_deviation_f32`
 
 ## Release notes
 
