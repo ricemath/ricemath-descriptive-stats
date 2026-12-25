@@ -158,14 +158,17 @@ fn nist_auto83b_summary_numbers() -> Res {
     Ok(())
 }
 
-#[test]
-fn invalid_inputs_name_the_argument() {
-    let x = [1.0_f64, 2.0, 4.0];
-    let name = |r: Result<TTestResult<f64>, Error>| match r {
+fn name(r: Result<TTestResult<f64>, Error>) -> &'static str {
+    match r {
         Err(Error::InvalidInput { name, .. }) => name,
         Err(Error::NoValue { .. }) => "NoValue",
         _ => "ok",
-    };
+    }
+}
+
+#[test]
+fn invalid_one_sample_and_paired_inputs_name_the_argument() {
+    let x = [1.0_f64, 2.0, 4.0];
     assert_eq!(name(t_test_one_sample(&[1.0], 0.0, 0.95)), "x");
     assert_eq!(name(t_test_one_sample(&[1.0, f64::NAN], 0.0, 0.95)), "x");
     assert_eq!(name(t_test_one_sample(&x, f64::INFINITY, 0.95)), "mu0");
@@ -175,6 +178,12 @@ fn invalid_inputs_name_the_argument() {
     assert_eq!(name(t_test_one_sample(&[2.0, 2.0], 0.0, 0.9)), "NoValue");
     assert_eq!(name(t_test_paired(&x, &[1.0, 2.0], 0.9)), "y");
     assert_eq!(name(t_test_paired(&x, &x, 0.9)), "NoValue");
+}
+
+#[test]
+fn invalid_two_sample_inputs_name_the_argument() {
+    let x = [1.0_f64, 2.0, 4.0];
+    let c = [3.0, 3.0];
     assert_eq!(
         name(t_test_two_sample(&x, &[1.0], Variances::Welch, 0.9)),
         "y"
@@ -187,27 +196,21 @@ fn invalid_inputs_name_the_argument() {
         name(t_test_two_sample(&x, &x, Variances::Pooled, 1.5)),
         "confidence"
     );
-    let c = [3.0, 3.0];
     assert_eq!(
         name(t_test_two_sample(&c, &c, Variances::Welch, 0.9)),
         "NoValue"
     );
-    assert_eq!(
-        name(t_test_one_sample_from_summary(1.0, 1.0, 1, 0.0, 0.9)),
-        "n"
-    );
-    assert_eq!(
-        name(t_test_one_sample_from_summary(1.0, -1.0, 5, 0.0, 0.9)),
-        "sd"
-    );
-    assert_eq!(
-        name(t_test_one_sample_from_summary(f64::NAN, 1.0, 5, 0.0, 0.9)),
-        "mean"
-    );
-    assert_eq!(
-        name(t_test_one_sample_from_summary(1.0, 0.0, 5, 0.0, 0.9)),
-        "NoValue"
-    );
+    assert!(cohen_d(&x, &[1.0]).is_err());
+    assert!(hedges_g(&c, &c).is_err());
+}
+
+#[test]
+fn invalid_summary_inputs_name_the_argument() {
+    let one = |m, s, n, c| name(t_test_one_sample_from_summary(m, s, n, 0.0, c));
+    assert_eq!(one(1.0, 1.0, 1, 0.9), "n");
+    assert_eq!(one(1.0, -1.0, 5, 0.9), "sd");
+    assert_eq!(one(f64::NAN, 1.0, 5, 0.9), "mean");
+    assert_eq!(one(1.0, 0.0, 5, 0.9), "NoValue");
     let two = |m1, s1, n1, m2, s2, n2, c| {
         name(t_test_two_sample_from_summary(
             m1,
@@ -228,8 +231,6 @@ fn invalid_inputs_name_the_argument() {
     assert_eq!(two(1.0, 1.0, 5, 2.0, -1.0, 5, 0.9), "sd2");
     assert_eq!(two(1.0, 1.0, 5, 2.0, 1.0, 5, 2.0), "confidence");
     assert_eq!(two(1.0, 0.0, 5, 2.0, 0.0, 5, 0.9), "NoValue");
-    assert!(cohen_d(&x, &[1.0]).is_err());
-    assert!(hedges_g(&c, &c).is_err());
 }
 
 #[test]
