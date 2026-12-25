@@ -498,6 +498,430 @@ internal static partial class Native
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int LjungBox(ReadOnlySpan<float> data, nuint data_len, nuint maxLag, out float result, ref ErrorDetail detail);
 
+    [LibraryImport(Lib, EntryPoint = "rm_stats_t_test_one_sample")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int TTestOneSample(ReadOnlySpan<double> x, nuint x_len, double mu0, double confidence, out TTestResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_t_test_one_sample_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int TTestOneSample(ReadOnlySpan<float> x, nuint x_len, float mu0, float confidence, out TTestResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_t_test_two_sample")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int TTestTwoSample(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, int variances, double confidence, out TTestResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_t_test_two_sample_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int TTestTwoSample(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, int variances, float confidence, out TTestResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_t_test_paired")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int TTestPaired(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, double confidence, out TTestResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_t_test_paired_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int TTestPaired(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, float confidence, out TTestResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_t_test_one_sample_from_summary")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int TTestOneSampleFromSummary(double mean, double sd, nuint n, double mu0, double confidence, out TTestResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_t_test_one_sample_from_summary_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int TTestOneSampleFromSummary(float mean, float sd, nuint n, float mu0, float confidence, out TTestResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_t_test_two_sample_from_summary")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int TTestTwoSampleFromSummary(double mean1, double sd1, nuint n1, double mean2, double sd2, nuint n2, int variances, double confidence, out TTestResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_t_test_two_sample_from_summary_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int TTestTwoSampleFromSummary(float mean1, float sd1, nuint n1, float mean2, float sd2, nuint n2, int variances, float confidence, out TTestResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_cohen_d")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int CohenD(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_cohen_d_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int CohenD(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_hedges_g")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HedgesG(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_hedges_g_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int HedgesG(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_anova_one_way")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AnovaOneWay(ReadOnlySpan<double> values, nuint values_len, ReadOnlySpan<nuint> sizes, nuint groupCount, out AnovaResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_anova_one_way_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AnovaOneWay(ReadOnlySpan<float> values, nuint values_len, ReadOnlySpan<nuint> sizes, nuint groupCount, out AnovaResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_anova_one_way_from_summary")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AnovaOneWayFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<double> mean, ReadOnlySpan<double> sd, nuint groupCount, out AnovaResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_anova_one_way_from_summary_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int AnovaOneWayFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<float> mean, ReadOnlySpan<float> sd, nuint groupCount, out AnovaResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kruskal_wallis")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KruskalWallis(ReadOnlySpan<double> values, nuint values_len, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<double> scratch, nuint scratch_len, Span<nuint> order, nuint order_len, out KruskalWallisResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_kruskal_wallis_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int KruskalWallis(ReadOnlySpan<float> values, nuint values_len, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<float> scratch, nuint scratch_len, Span<nuint> order, nuint order_len, out KruskalWallisResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_f_test_variances")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int FTestVariances(ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, out FTestResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_f_test_variances_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int FTestVariances(ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, out FTestResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_levene")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int Levene(ReadOnlySpan<double> values, nuint values_len, ReadOnlySpan<nuint> sizes, nuint groupCount, int centre, double trim, Span<double> work, nuint work_len, out LeveneResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_levene_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int Levene(ReadOnlySpan<float> values, nuint values_len, ReadOnlySpan<nuint> sizes, nuint groupCount, int centre, float trim, Span<float> work, nuint work_len, out LeveneResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_brown_forsythe")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BrownForsythe(ReadOnlySpan<double> values, nuint values_len, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<double> work, nuint work_len, out LeveneResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_brown_forsythe_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BrownForsythe(ReadOnlySpan<float> values, nuint values_len, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<float> work, nuint work_len, out LeveneResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bartlett")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int Bartlett(ReadOnlySpan<double> values, nuint values_len, ReadOnlySpan<nuint> sizes, nuint groupCount, out BartlettResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bartlett_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int Bartlett(ReadOnlySpan<float> values, nuint values_len, ReadOnlySpan<nuint> sizes, nuint groupCount, out BartlettResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bartlett_from_summary")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BartlettFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<double> variance, nuint groupCount, out BartlettResult result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_bartlett_from_summary_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int BartlettFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<float> variance, nuint groupCount, out BartlettResultF32 result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_init")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsInit(Span<double> state, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_init_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsInit(Span<double> state, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_push")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsPush(Span<double> state, double x, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_push_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsPush(Span<double> state, float x, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_push_array")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsPushArray(Span<double> state, ReadOnlySpan<double> data, nuint data_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_push_array_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsPushArray(Span<double> state, ReadOnlySpan<float> data, nuint data_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_merge")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsMerge(Span<double> state, ReadOnlySpan<double> other, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_merge_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsMerge(Span<double> state, ReadOnlySpan<double> other, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_count")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsCount(ReadOnlySpan<double> state, out uint64_t result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_count_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsCount(ReadOnlySpan<double> state, out uint64_t result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_mean")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsMean(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_mean_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsMean(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_variance")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsVariance(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_variance_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsVariance(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_variance_population")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsVariancePopulation(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_variance_population_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsVariancePopulation(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_standard_deviation")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsStandardDeviation(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_standard_deviation_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsStandardDeviation(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_standard_error")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsStandardError(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_standard_error_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsStandardError(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_min")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsMin(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_min_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsMin(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_max")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsMax(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_max_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsMax(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_skewness")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsSkewness(ReadOnlySpan<double> state, int bias, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_skewness_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsSkewness(ReadOnlySpan<double> state, int bias, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_kurtosis")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsKurtosis(ReadOnlySpan<double> state, int bias, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_moments_kurtosis_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningMomentsKurtosis(ReadOnlySpan<double> state, int bias, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_init")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedInit(Span<double> state, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_init_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedInit(Span<double> state, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_push")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedPush(Span<double> state, double x, double w, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_push_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedPush(Span<double> state, float x, float w, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_push_array")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedPushArray(Span<double> state, ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> w, nuint w_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_push_array_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedPushArray(Span<double> state, ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> w, nuint w_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_merge")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedMerge(Span<double> state, ReadOnlySpan<double> other, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_merge_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedMerge(Span<double> state, ReadOnlySpan<double> other, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_count")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedCount(ReadOnlySpan<double> state, out uint64_t result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_count_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedCount(ReadOnlySpan<double> state, out uint64_t result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_sum_of_weights")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedSumOfWeights(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_sum_of_weights_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedSumOfWeights(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_mean")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedMean(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_mean_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedMean(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_variance")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedVariance(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_weighted_variance_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningWeightedVariance(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_init")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceInit(Span<double> state, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_init_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceInit(Span<double> state, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_push")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovariancePush(Span<double> state, double x, double y, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_push_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovariancePush(Span<double> state, float x, float y, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_push_array")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovariancePushArray(Span<double> state, ReadOnlySpan<double> x, nuint x_len, ReadOnlySpan<double> y, nuint y_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_push_array_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovariancePushArray(Span<double> state, ReadOnlySpan<float> x, nuint x_len, ReadOnlySpan<float> y, nuint y_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_merge")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceMerge(Span<double> state, ReadOnlySpan<double> other, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_merge_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceMerge(Span<double> state, ReadOnlySpan<double> other, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_count")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceCount(ReadOnlySpan<double> state, out uint64_t result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_count_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceCount(ReadOnlySpan<double> state, out uint64_t result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_covariance")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceCovariance(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_covariance_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceCovariance(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_correlation")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceCorrelation(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_correlation_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceCorrelation(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_slope")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceSlope(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_slope_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceSlope(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_intercept")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceIntercept(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_running_covariance_intercept_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int RunningCovarianceIntercept(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_init")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsInit(Span<double> state, double alpha, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_init_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsInit(Span<double> state, float alpha, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_push")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsPush(Span<double> state, double x, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_push_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsPush(Span<double> state, float x, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_push_array")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsPushArray(Span<double> state, ReadOnlySpan<double> data, nuint data_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_push_array_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsPushArray(Span<double> state, ReadOnlySpan<float> data, nuint data_len, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_count")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsCount(ReadOnlySpan<double> state, out uint64_t result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_count_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsCount(ReadOnlySpan<double> state, out uint64_t result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_mean")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsMean(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_mean_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsMean(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_variance")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsVariance(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_variance_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsVariance(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_standard_deviation")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsStandardDeviation(ReadOnlySpan<double> state, out double result, ref ErrorDetail detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_stats_exponential_moments_standard_deviation_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int ExponentialMomentsStandardDeviation(ReadOnlySpan<double> state, out float result, ref ErrorDetail detail);
+
     [LibraryImport(Lib, EntryPoint = "rm_stats_kolmogorov_sf")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int KolmogorovSf(double x, out double result, ref ErrorDetail detail);

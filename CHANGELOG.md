@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- t tests, one-way ANOVA, Kruskal-Wallis and variance tests in the C library, Python, C#, Java and R (15 functions, `double` and `float`).
 - Added to Ada: `Weighted_Quantile`, `Weighted_Quantile_Sorted`, `Weighted_Median`, `Histogram_Counts`, `Histogram_Density`, `Histogram_Equal_Counts`, `Histogram_Equal_Density`, `Histogram_Weighted`, `Histogram_Weighted_Density`, `Kde_Gaussian` and `Kde_Gaussian_Cdf`, each with a replay test.
 - Added to Ada: `Fisher_Conditional_Odds_Ratio`, `Fisher_Odds_Ratio_Interval`, `Mann_Whitney`, the package `Censored` with `Kaplan_Meier`, `Kaplan_Meier_At`, `Kaplan_Meier_Quantile`, `Kaplan_Meier_Mean`, `Kaplan_Meier_Interval`, `Logrank_Test` and `Generalized_Kendall`, each with a replay test. These were the last of the 21 functions that the Ada page listed as missing.
 - Added to Ada: the package `Ecdf` with `Kolmogorov_Sf`, `Kuiper_Sf`, `Kolmogorov_Exact_Sf`, `Ks_One_Sample`, `Ks_Two_Sample`, `Kuiper_One_Sample` and `Kuiper_Two_Sample` (the four Anderson-Darling functions are open). Added to COBOL: the copybook `RMSTATS-REGRESSION` and a replay test for `linear_fit`, `linear_fit_weighted`, `linear_fit_origin`, `linear_band`, `poly_fit`, `multi_fit` and `theil_sen`. A new test, `tests/language_coverage.rs`, compares the C header with both folders.

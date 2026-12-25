@@ -2104,6 +2104,136 @@ static int32_t rmx_ljung_box(int single, const uint64_t *table,
     return code;
 }
 
+static int32_t rmx_t_test_one_sample(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        RmStatsTTestResultF32 r = {0};
+        code = rm_stats_t_test_one_sample_f32(x, x_len, (float)s[0], (float)s[1], &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.df;
+        o[2] = (double)r.p_two_sided;
+        o[3] = (double)r.p_less;
+        o[4] = (double)r.p_greater;
+        o[5] = (double)r.estimate;
+        o[6] = (double)r.standard_error;
+        o[7] = (double)r.ci_low;
+        o[8] = (double)r.ci_high;
+        mxFree(x);
+    } else {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *x = rmx_load_d(mxGetCell(v, 0), x_len);
+        RmStatsTTestResult r = {0};
+        code = rm_stats_t_test_one_sample(x, x_len, s[0], s[1], &r, d);
+        o[0] = r.statistic;
+        o[1] = r.df;
+        o[2] = r.p_two_sided;
+        o[3] = r.p_less;
+        o[4] = r.p_greater;
+        o[5] = r.estimate;
+        o[6] = r.standard_error;
+        o[7] = r.ci_low;
+        o[8] = r.ci_high;
+        mxFree(x);
+    }
+    return code;
+}
+
+static int32_t rmx_t_test_two_sample(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *y = rmx_load_f(mxGetCell(v, 1), y_len);
+        RmStatsTTestResultF32 r = {0};
+        code = rm_stats_t_test_two_sample_f32(x, x_len, y, y_len, (int32_t)s[0], (float)s[1], &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.df;
+        o[2] = (double)r.p_two_sided;
+        o[3] = (double)r.p_less;
+        o[4] = (double)r.p_greater;
+        o[5] = (double)r.estimate;
+        o[6] = (double)r.standard_error;
+        o[7] = (double)r.ci_low;
+        o[8] = (double)r.ci_high;
+        mxFree(x);
+        mxFree(y);
+    } else {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *x = rmx_load_d(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *y = rmx_load_d(mxGetCell(v, 1), y_len);
+        RmStatsTTestResult r = {0};
+        code = rm_stats_t_test_two_sample(x, x_len, y, y_len, (int32_t)s[0], s[1], &r, d);
+        o[0] = r.statistic;
+        o[1] = r.df;
+        o[2] = r.p_two_sided;
+        o[3] = r.p_less;
+        o[4] = r.p_greater;
+        o[5] = r.estimate;
+        o[6] = r.standard_error;
+        o[7] = r.ci_low;
+        o[8] = r.ci_high;
+        mxFree(x);
+        mxFree(y);
+    }
+    return code;
+}
+
+static int32_t rmx_t_test_paired(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *y = rmx_load_f(mxGetCell(v, 1), y_len);
+        RmStatsTTestResultF32 r = {0};
+        code = rm_stats_t_test_paired_f32(x, x_len, y, y_len, (float)s[0], &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.df;
+        o[2] = (double)r.p_two_sided;
+        o[3] = (double)r.p_less;
+        o[4] = (double)r.p_greater;
+        o[5] = (double)r.estimate;
+        o[6] = (double)r.standard_error;
+        o[7] = (double)r.ci_low;
+        o[8] = (double)r.ci_high;
+        mxFree(x);
+        mxFree(y);
+    } else {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *x = rmx_load_d(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *y = rmx_load_d(mxGetCell(v, 1), y_len);
+        RmStatsTTestResult r = {0};
+        code = rm_stats_t_test_paired(x, x_len, y, y_len, s[0], &r, d);
+        o[0] = r.statistic;
+        o[1] = r.df;
+        o[2] = r.p_two_sided;
+        o[3] = r.p_less;
+        o[4] = r.p_greater;
+        o[5] = r.estimate;
+        o[6] = r.standard_error;
+        o[7] = r.ci_low;
+        o[8] = r.ci_high;
+        mxFree(x);
+        mxFree(y);
+    }
+    return code;
+}
+
+static int32_t rmx_t_test_one_sample_from_summary(int single, const uint64_t *table,
 static int32_t rmx_kolmogorov_sf(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
 {
@@ -2111,6 +2241,29 @@ static int32_t rmx_kolmogorov_sf(int single, const uint64_t *table,
     (void)table;
     (void)v;
     if (single != 0) {
+        RmStatsTTestResultF32 r = {0};
+        code = rm_stats_t_test_one_sample_from_summary_f32((float)s[0], (float)s[1], (size_t)s[2], (float)s[3], (float)s[4], &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.df;
+        o[2] = (double)r.p_two_sided;
+        o[3] = (double)r.p_less;
+        o[4] = (double)r.p_greater;
+        o[5] = (double)r.estimate;
+        o[6] = (double)r.standard_error;
+        o[7] = (double)r.ci_low;
+        o[8] = (double)r.ci_high;
+    } else {
+        RmStatsTTestResult r = {0};
+        code = rm_stats_t_test_one_sample_from_summary(s[0], s[1], (size_t)s[2], s[3], s[4], &r, d);
+        o[0] = r.statistic;
+        o[1] = r.df;
+        o[2] = r.p_two_sided;
+        o[3] = r.p_less;
+        o[4] = r.p_greater;
+        o[5] = r.estimate;
+        o[6] = r.standard_error;
+        o[7] = r.ci_low;
+        o[8] = r.ci_high;
         float r = {0};
         code = rm_stats_kolmogorov_sf_f32((float)s[0], &r, d);
         o[0] = (double)r;
@@ -2122,6 +2275,7 @@ static int32_t rmx_kolmogorov_sf(int single, const uint64_t *table,
     return code;
 }
 
+static int32_t rmx_t_test_two_sample_from_summary(int single, const uint64_t *table,
 static int32_t rmx_kuiper_sf(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
 {
@@ -2129,6 +2283,59 @@ static int32_t rmx_kuiper_sf(int single, const uint64_t *table,
     (void)table;
     (void)v;
     if (single != 0) {
+        RmStatsTTestResultF32 r = {0};
+        code = rm_stats_t_test_two_sample_from_summary_f32((float)s[0], (float)s[1], (size_t)s[2], (float)s[3], (float)s[4], (size_t)s[5], (int32_t)s[6], (float)s[7], &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.df;
+        o[2] = (double)r.p_two_sided;
+        o[3] = (double)r.p_less;
+        o[4] = (double)r.p_greater;
+        o[5] = (double)r.estimate;
+        o[6] = (double)r.standard_error;
+        o[7] = (double)r.ci_low;
+        o[8] = (double)r.ci_high;
+    } else {
+        RmStatsTTestResult r = {0};
+        code = rm_stats_t_test_two_sample_from_summary(s[0], s[1], (size_t)s[2], s[3], s[4], (size_t)s[5], (int32_t)s[6], s[7], &r, d);
+        o[0] = r.statistic;
+        o[1] = r.df;
+        o[2] = r.p_two_sided;
+        o[3] = r.p_less;
+        o[4] = r.p_greater;
+        o[5] = r.estimate;
+        o[6] = r.standard_error;
+        o[7] = r.ci_low;
+        o[8] = r.ci_high;
+    }
+    return code;
+}
+
+static int32_t rmx_cohen_d(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)s;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *y = rmx_load_f(mxGetCell(v, 1), y_len);
+        float r = {0};
+        code = rm_stats_cohen_d_f32(x, x_len, y, y_len, &r, d);
+        o[0] = (double)r;
+        mxFree(x);
+        mxFree(y);
+    } else {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *x = rmx_load_d(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *y = rmx_load_d(mxGetCell(v, 1), y_len);
+        double r = {0};
+        code = rm_stats_cohen_d(x, x_len, y, y_len, &r, d);
+        o[0] = r;
+        mxFree(x);
+        mxFree(y);
         float r = {0};
         code = rm_stats_kuiper_sf_f32((float)s[0], &r, d);
         o[0] = (double)r;
@@ -2140,11 +2347,23 @@ static int32_t rmx_kuiper_sf(int single, const uint64_t *table,
     return code;
 }
 
+static int32_t rmx_hedges_g(int single, const uint64_t *table,
 static int32_t rmx_kolmogorov_exact_sf(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
 {
     int32_t code;
     (void)table;
+    (void)s;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *y = rmx_load_f(mxGetCell(v, 1), y_len);
+        float r = {0};
+        code = rm_stats_hedges_g_f32(x, x_len, y, y_len, &r, d);
+        o[0] = (double)r;
+        mxFree(x);
+        mxFree(y);
     (void)v;
     if (single != 0) {
         const size_t work_len = rm_stats_ks_one_sample_work_len(rmx_count(s[0]));
@@ -2311,6 +2530,11 @@ static int32_t rmx_ks_two_sample(int single, const uint64_t *table,
         double *x = rmx_load_d(mxGetCell(v, 0), x_len);
         const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
         double *y = rmx_load_d(mxGetCell(v, 1), y_len);
+        double r = {0};
+        code = rm_stats_hedges_g(x, x_len, y, y_len, &r, d);
+        o[0] = r;
+        mxFree(x);
+        mxFree(y);
         const size_t scratch_len = rmx_product(1, x_len + 2 * y_len + 1);
         double *scratch = rmx_alloc(scratch_len, sizeof *scratch);
         RmStatsTestResult r = {0};
@@ -2324,6 +2548,7 @@ static int32_t rmx_ks_two_sample(int single, const uint64_t *table,
     return code;
 }
 
+static int32_t rmx_f_test_variances(int single, const uint64_t *table,
 static int32_t rmx_kuiper_two_sample(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
 {
@@ -2335,6 +2560,16 @@ static int32_t rmx_kuiper_two_sample(int single, const uint64_t *table,
         float *x = rmx_load_f(mxGetCell(v, 0), x_len);
         const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
         float *y = rmx_load_f(mxGetCell(v, 1), y_len);
+        RmStatsFTestResultF32 r = {0};
+        code = rm_stats_f_test_variances_f32(x, x_len, y, y_len, &r, d);
+        o[0] = (double)r.statistic;
+        o[1] = (double)r.df1;
+        o[2] = (double)r.df2;
+        o[3] = (double)r.p_less;
+        o[4] = (double)r.p_greater;
+        o[5] = (double)r.p_two_sided;
+        mxFree(x);
+        mxFree(y);
         const size_t scratch_len = rmx_product(1, x_len + y_len);
         float *scratch = rmx_alloc(scratch_len, sizeof *scratch);
         RmStatsTestResultF32 r = {0};
@@ -2349,6 +2584,16 @@ static int32_t rmx_kuiper_two_sample(int single, const uint64_t *table,
         double *x = rmx_load_d(mxGetCell(v, 0), x_len);
         const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
         double *y = rmx_load_d(mxGetCell(v, 1), y_len);
+        RmStatsFTestResult r = {0};
+        code = rm_stats_f_test_variances(x, x_len, y, y_len, &r, d);
+        o[0] = r.statistic;
+        o[1] = r.df1;
+        o[2] = r.df2;
+        o[3] = r.p_less;
+        o[4] = r.p_greater;
+        o[5] = r.p_two_sided;
+        mxFree(x);
+        mxFree(y);
         const size_t scratch_len = rmx_product(1, x_len + y_len);
         double *scratch = rmx_alloc(scratch_len, sizeof *scratch);
         RmStatsTestResult r = {0};
@@ -2804,6 +3049,14 @@ static const rmx_entry rmx_table[] = {
     {"autocorrelation_biased", rmx_autocorrelation_biased, 0, 1, "i", 1, 1, 0, rmx_len_autocorrelation_biased},
     {"autocorrelation_unbiased", rmx_autocorrelation_unbiased, 0, 1, "i", 1, 1, 0, rmx_len_autocorrelation_unbiased},
     {"ljung_box", rmx_ljung_box, 0, 1, "i", 1, 1, 0, NULL},
+    {"t_test_one_sample", rmx_t_test_one_sample, 0, 2, "ff", 9, 1, 0, NULL},
+    {"t_test_two_sample", rmx_t_test_two_sample, 0, 2, "if", 9, 2, 0, NULL},
+    {"t_test_paired", rmx_t_test_paired, 0, 1, "f", 9, 2, 0, NULL},
+    {"t_test_one_sample_from_summary", rmx_t_test_one_sample_from_summary, 0, 5, "ffiff", 9, 0, 0, NULL},
+    {"t_test_two_sample_from_summary", rmx_t_test_two_sample_from_summary, 0, 8, "ffiffiif", 9, 0, 0, NULL},
+    {"cohen_d", rmx_cohen_d, 0, 0, "", 1, 2, 0, NULL},
+    {"hedges_g", rmx_hedges_g, 0, 0, "", 1, 2, 0, NULL},
+    {"f_test_variances", rmx_f_test_variances, 0, 0, "", 6, 2, 0, NULL},
     {"kolmogorov_sf", rmx_kolmogorov_sf, 0, 1, "f", 1, 0, 0, NULL},
     {"kuiper_sf", rmx_kuiper_sf, 0, 1, "f", 1, 0, 0, NULL},
     {"kolmogorov_exact_sf", rmx_kolmogorov_exact_sf, 0, 2, "if", 1, 0, 0, rmx_len_kolmogorov_exact_sf},

@@ -477,6 +477,7 @@ require_tool javadoc
 mkdir -p target/java/classes target/java/doc
 javac --release 22 -Xlint:all -Werror -parameters -d target/java/classes $(find java/src -name '*.java' | sort)
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.BindingTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.HypothesisTest
 cc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include java/src/test/c/reference.c -L target/release -lricemath_descriptive_stats_capi -Wl,-rpath,"$PWD/target/release" -o target/java/reference
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.AdditionalTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.SampleTest

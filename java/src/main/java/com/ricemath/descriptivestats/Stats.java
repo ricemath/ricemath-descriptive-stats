@@ -111,6 +111,114 @@ public final class Stats {
     public record TheilSenF32(float slope, float intercept, float slopeLower, float slopeUpper) { }
     /** Immutable native result.
      * @param statistic statistic component
+     * @param df df component
+     * @param pTwoSided pTwoSided component
+     * @param pLess pLess component
+     * @param pGreater pGreater component
+     * @param estimate estimate component
+     * @param standardError standardError component
+     * @param ciLow ciLow component
+     * @param ciHigh ciHigh component
+     */
+    public record TTestResult(double statistic, double df, double pTwoSided, double pLess, double pGreater, double estimate, double standardError, double ciLow, double ciHigh) { }
+    /** Immutable native result.
+     * @param statistic statistic component
+     * @param df df component
+     * @param pTwoSided pTwoSided component
+     * @param pLess pLess component
+     * @param pGreater pGreater component
+     * @param estimate estimate component
+     * @param standardError standardError component
+     * @param ciLow ciLow component
+     * @param ciHigh ciHigh component
+     */
+    public record TTestResultF32(float statistic, float df, float pTwoSided, float pLess, float pGreater, float estimate, float standardError, float ciLow, float ciHigh) { }
+    /** Immutable native result.
+     * @param ssBetween ssBetween component
+     * @param ssWithin ssWithin component
+     * @param ssTotal ssTotal component
+     * @param dfBetween dfBetween component
+     * @param dfWithin dfWithin component
+     * @param msBetween msBetween component
+     * @param msWithin msWithin component
+     * @param f f component
+     * @param pValue pValue component
+     * @param etaSquared etaSquared component
+     * @param omegaSquared omegaSquared component
+     */
+    public record AnovaResult(double ssBetween, double ssWithin, double ssTotal, double dfBetween, double dfWithin, double msBetween, double msWithin, double f, double pValue, double etaSquared, double omegaSquared) { }
+    /** Immutable native result.
+     * @param ssBetween ssBetween component
+     * @param ssWithin ssWithin component
+     * @param ssTotal ssTotal component
+     * @param dfBetween dfBetween component
+     * @param dfWithin dfWithin component
+     * @param msBetween msBetween component
+     * @param msWithin msWithin component
+     * @param f f component
+     * @param pValue pValue component
+     * @param etaSquared etaSquared component
+     * @param omegaSquared omegaSquared component
+     */
+    public record AnovaResultF32(float ssBetween, float ssWithin, float ssTotal, float dfBetween, float dfWithin, float msBetween, float msWithin, float f, float pValue, float etaSquared, float omegaSquared) { }
+    /** Immutable native result.
+     * @param h h component
+     * @param df df component
+     * @param pValue pValue component
+     * @param tieCorrection tieCorrection component
+     */
+    public record KruskalWallisResult(double h, double df, double pValue, double tieCorrection) { }
+    /** Immutable native result.
+     * @param h h component
+     * @param df df component
+     * @param pValue pValue component
+     * @param tieCorrection tieCorrection component
+     */
+    public record KruskalWallisResultF32(float h, float df, float pValue, float tieCorrection) { }
+    /** Immutable native result.
+     * @param statistic statistic component
+     * @param df1 df1 component
+     * @param df2 df2 component
+     * @param pLess pLess component
+     * @param pGreater pGreater component
+     * @param pTwoSided pTwoSided component
+     */
+    public record FTestResult(double statistic, double df1, double df2, double pLess, double pGreater, double pTwoSided) { }
+    /** Immutable native result.
+     * @param statistic statistic component
+     * @param df1 df1 component
+     * @param df2 df2 component
+     * @param pLess pLess component
+     * @param pGreater pGreater component
+     * @param pTwoSided pTwoSided component
+     */
+    public record FTestResultF32(float statistic, float df1, float df2, float pLess, float pGreater, float pTwoSided) { }
+    /** Immutable native result.
+     * @param statistic statistic component
+     * @param df1 df1 component
+     * @param df2 df2 component
+     * @param p p component
+     */
+    public record LeveneResult(double statistic, double df1, double df2, double p) { }
+    /** Immutable native result.
+     * @param statistic statistic component
+     * @param df1 df1 component
+     * @param df2 df2 component
+     * @param p p component
+     */
+    public record LeveneResultF32(float statistic, float df1, float df2, float p) { }
+    /** Immutable native result.
+     * @param statistic statistic component
+     * @param df df component
+     * @param p p component
+     */
+    public record BartlettResult(double statistic, double df, double p) { }
+    /** Immutable native result.
+     * @param statistic statistic component
+     * @param df df component
+     * @param p p component
+     */
+    public record BartlettResultF32(float statistic, float df, float p) { }
      * @param mean mean component
      * @param variance variance component
      * @param pValue pValue component
@@ -2547,6 +2655,538 @@ public final class Stats {
             return outBuffer.get(F, 0);
         }
     }
+    /** One-sample t test of a mean against mu0; confidence is a fraction.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param mu0 option code or value, as described in the user page
+     * @param confidence option code or value, as described in the user page
+     * @return One-sample t test of a mean against mu0; confidence is a fraction.
+     */
+    public static TTestResult tTestOneSample(double[] x, double mu0, double confidence) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment outBuffer = c.arena.allocate(72, 8);
+            c.finish((int) Native.invoke("rm_stats_t_test_one_sample", I,
+                new MemoryLayout[] {P, SIZE, D, D, P, P},
+                xBuffer, Native.size(x.length), mu0, confidence, outBuffer, c.detail));
+            return new TTestResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(D, 56), outBuffer.get(D, 64));
+        }
+    }
+    /** One-sample t test of a mean against mu0; confidence is a fraction.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param mu0 option code or value, as described in the user page
+     * @param confidence option code or value, as described in the user page
+     * @return One-sample t test of a mean against mu0; confidence is a fraction.
+     */
+    public static TTestResultF32 tTestOneSample(float[] x, float mu0, float confidence) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment outBuffer = c.arena.allocate(72, 8);
+            c.finish((int) Native.invoke("rm_stats_t_test_one_sample_f32", I,
+                new MemoryLayout[] {P, SIZE, F, F, P, P},
+                xBuffer, Native.size(x.length), mu0, confidence, outBuffer, c.detail));
+            return new TTestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(F, 28), outBuffer.get(F, 32));
+        }
+    }
+    /** Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param variances option code or value, as described in the user page
+     * @param confidence option code or value, as described in the user page
+     * @return Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction.
+     */
+    public static TTestResult tTestTwoSample(double[] x, double[] y, int variances, double confidence) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(72, 8);
+            c.finish((int) Native.invoke("rm_stats_t_test_two_sample", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, I, D, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), variances, confidence, outBuffer, c.detail));
+            return new TTestResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(D, 56), outBuffer.get(D, 64));
+        }
+    }
+    /** Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param variances option code or value, as described in the user page
+     * @param confidence option code or value, as described in the user page
+     * @return Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction.
+     */
+    public static TTestResultF32 tTestTwoSample(float[] x, float[] y, int variances, float confidence) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(72, 8);
+            c.finish((int) Native.invoke("rm_stats_t_test_two_sample_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, I, F, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), variances, confidence, outBuffer, c.detail));
+            return new TTestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(F, 28), outBuffer.get(F, 32));
+        }
+    }
+    /** Paired t test of x minus y; confidence is a fraction.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param confidence option code or value, as described in the user page
+     * @return Paired t test of x minus y; confidence is a fraction.
+     */
+    public static TTestResult tTestPaired(double[] x, double[] y, double confidence) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(72, 8);
+            c.finish((int) Native.invoke("rm_stats_t_test_paired", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, D, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), confidence, outBuffer, c.detail));
+            return new TTestResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(D, 56), outBuffer.get(D, 64));
+        }
+    }
+    /** Paired t test of x minus y; confidence is a fraction.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param confidence option code or value, as described in the user page
+     * @return Paired t test of x minus y; confidence is a fraction.
+     */
+    public static TTestResultF32 tTestPaired(float[] x, float[] y, float confidence) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(72, 8);
+            c.finish((int) Native.invoke("rm_stats_t_test_paired_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, F, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), confidence, outBuffer, c.detail));
+            return new TTestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(F, 28), outBuffer.get(F, 32));
+        }
+    }
+    /** One-sample t test from the mean, standard deviation and count.
+     * @param mean option code or value, as described in the user page
+     * @param sd option code or value, as described in the user page
+     * @param n option code or value, as described in the user page
+     * @param mu0 option code or value, as described in the user page
+     * @param confidence option code or value, as described in the user page
+     * @return One-sample t test from the mean, standard deviation and count.
+     */
+    public static TTestResult tTestOneSampleFromSummary(double mean, double sd, long n, double mu0, double confidence) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(72, 8);
+            c.finish((int) Native.invoke("rm_stats_t_test_one_sample_from_summary", I,
+                new MemoryLayout[] {D, D, SIZE, D, D, P, P},
+                mean, sd, Native.size(n), mu0, confidence, outBuffer, c.detail));
+            return new TTestResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(D, 56), outBuffer.get(D, 64));
+        }
+    }
+    /** One-sample t test from the mean, standard deviation and count.
+     * @param mean option code or value, as described in the user page
+     * @param sd option code or value, as described in the user page
+     * @param n option code or value, as described in the user page
+     * @param mu0 option code or value, as described in the user page
+     * @param confidence option code or value, as described in the user page
+     * @return One-sample t test from the mean, standard deviation and count.
+     */
+    public static TTestResultF32 tTestOneSampleFromSummary(float mean, float sd, long n, float mu0, float confidence) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(72, 8);
+            c.finish((int) Native.invoke("rm_stats_t_test_one_sample_from_summary_f32", I,
+                new MemoryLayout[] {F, F, SIZE, F, F, P, P},
+                mean, sd, Native.size(n), mu0, confidence, outBuffer, c.detail));
+            return new TTestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(F, 28), outBuffer.get(F, 32));
+        }
+    }
+    /** Two-sample t test from the means, standard deviations and counts.
+     * @param mean1 option code or value, as described in the user page
+     * @param sd1 option code or value, as described in the user page
+     * @param n1 option code or value, as described in the user page
+     * @param mean2 option code or value, as described in the user page
+     * @param sd2 option code or value, as described in the user page
+     * @param n2 option code or value, as described in the user page
+     * @param variances option code or value, as described in the user page
+     * @param confidence option code or value, as described in the user page
+     * @return Two-sample t test from the means, standard deviations and counts.
+     */
+    public static TTestResult tTestTwoSampleFromSummary(double mean1, double sd1, long n1, double mean2, double sd2, long n2, int variances, double confidence) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(72, 8);
+            c.finish((int) Native.invoke("rm_stats_t_test_two_sample_from_summary", I,
+                new MemoryLayout[] {D, D, SIZE, D, D, SIZE, I, D, P, P},
+                mean1, sd1, Native.size(n1), mean2, sd2, Native.size(n2), variances, confidence, outBuffer, c.detail));
+            return new TTestResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(D, 56), outBuffer.get(D, 64));
+        }
+    }
+    /** Two-sample t test from the means, standard deviations and counts.
+     * @param mean1 option code or value, as described in the user page
+     * @param sd1 option code or value, as described in the user page
+     * @param n1 option code or value, as described in the user page
+     * @param mean2 option code or value, as described in the user page
+     * @param sd2 option code or value, as described in the user page
+     * @param n2 option code or value, as described in the user page
+     * @param variances option code or value, as described in the user page
+     * @param confidence option code or value, as described in the user page
+     * @return Two-sample t test from the means, standard deviations and counts.
+     */
+    public static TTestResultF32 tTestTwoSampleFromSummary(float mean1, float sd1, long n1, float mean2, float sd2, long n2, int variances, float confidence) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(72, 8);
+            c.finish((int) Native.invoke("rm_stats_t_test_two_sample_from_summary_f32", I,
+                new MemoryLayout[] {F, F, SIZE, F, F, SIZE, I, F, P, P},
+                mean1, sd1, Native.size(n1), mean2, sd2, Native.size(n2), variances, confidence, outBuffer, c.detail));
+            return new TTestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(F, 28), outBuffer.get(F, 32));
+        }
+    }
+    /** Cohen d effect size of two samples, unitless.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @return Cohen d effect size of two samples, unitless.
+     */
+    public static double cohenD(double[] x, double[] y) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_cohen_d", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Cohen d effect size of two samples, unitless.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @return Cohen d effect size of two samples, unitless.
+     */
+    public static float cohenD(float[] x, float[] y) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_cohen_d_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Hedges g effect size of two samples, unitless.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @return Hedges g effect size of two samples, unitless.
+     */
+    public static double hedgesG(double[] x, double[] y) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_hedges_g", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Hedges g effect size of two samples, unitless.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @return Hedges g effect size of two samples, unitless.
+     */
+    public static float hedgesG(float[] x, float[] y) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_hedges_g_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** One-way analysis of variance; values are the groups end to end, sizes their lengths.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param sizes caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @return One-way analysis of variance; values are the groups end to end, sizes their lengths.
+     */
+    public static AnovaResult anovaOneWay(double[] values, long[] sizes, long group_count) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment outBuffer = c.arena.allocate(88, 8);
+            c.finish((int) Native.invoke("rm_stats_anova_one_way", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), sizesBuffer, Native.size(group_count), outBuffer, c.detail));
+            return new AnovaResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(D, 56), outBuffer.get(D, 64), outBuffer.get(D, 72), outBuffer.get(D, 80));
+        }
+    }
+    /** One-way analysis of variance; values are the groups end to end, sizes their lengths.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param sizes caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @return One-way analysis of variance; values are the groups end to end, sizes their lengths.
+     */
+    public static AnovaResultF32 anovaOneWay(float[] values, long[] sizes, long group_count) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment outBuffer = c.arena.allocate(88, 8);
+            c.finish((int) Native.invoke("rm_stats_anova_one_way_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), sizesBuffer, Native.size(group_count), outBuffer, c.detail));
+            return new AnovaResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(F, 28), outBuffer.get(F, 32), outBuffer.get(F, 36), outBuffer.get(F, 40));
+        }
+    }
+    /** One-way analysis of variance from counts, means and standard deviations.
+     * @param n caller array; mutable native buffers are copied back on success
+     * @param mean caller array; mutable native buffers are copied back on success
+     * @param sd caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @return One-way analysis of variance from counts, means and standard deviations.
+     */
+    public static AnovaResult anovaOneWayFromSummary(long[] n, double[] mean, double[] sd, long group_count) {
+        try (Call c = new Call()) {
+            MemorySegment nBuffer = c.indices(n, n.length);
+            MemorySegment meanBuffer = c.buffer(mean, false);
+            MemorySegment sdBuffer = c.buffer(sd, false);
+            MemorySegment outBuffer = c.arena.allocate(88, 8);
+            c.finish((int) Native.invoke("rm_stats_anova_one_way_from_summary", I,
+                new MemoryLayout[] {P, P, P, SIZE, P, P},
+                nBuffer, meanBuffer, sdBuffer, Native.size(group_count), outBuffer, c.detail));
+            return new AnovaResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40), outBuffer.get(D, 48), outBuffer.get(D, 56), outBuffer.get(D, 64), outBuffer.get(D, 72), outBuffer.get(D, 80));
+        }
+    }
+    /** One-way analysis of variance from counts, means and standard deviations.
+     * @param n caller array; mutable native buffers are copied back on success
+     * @param mean caller array; mutable native buffers are copied back on success
+     * @param sd caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @return One-way analysis of variance from counts, means and standard deviations.
+     */
+    public static AnovaResultF32 anovaOneWayFromSummary(long[] n, float[] mean, float[] sd, long group_count) {
+        try (Call c = new Call()) {
+            MemorySegment nBuffer = c.indices(n, n.length);
+            MemorySegment meanBuffer = c.buffer(mean, false);
+            MemorySegment sdBuffer = c.buffer(sd, false);
+            MemorySegment outBuffer = c.arena.allocate(88, 8);
+            c.finish((int) Native.invoke("rm_stats_anova_one_way_from_summary_f32", I,
+                new MemoryLayout[] {P, P, P, SIZE, P, P},
+                nBuffer, meanBuffer, sdBuffer, Native.size(group_count), outBuffer, c.detail));
+            return new AnovaResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20), outBuffer.get(F, 24), outBuffer.get(F, 28), outBuffer.get(F, 32), outBuffer.get(F, 36), outBuffer.get(F, 40));
+        }
+    }
+    /** Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param sizes caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @param scratch caller array; mutable native buffers are copied back on success
+     * @param order caller array; mutable native buffers are copied back on success
+     * @return Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes.
+     */
+    public static KruskalWallisResult kruskalWallis(double[] values, long[] sizes, long group_count, double[] scratch, long[] order) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment scratchBuffer = c.buffer(scratch, true);
+            MemorySegment orderBuffer = c.indices(order, order.length);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_kruskal_wallis", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), sizesBuffer, Native.size(group_count), scratchBuffer, Native.size(scratch.length), orderBuffer, Native.size(order.length), outBuffer, c.detail));
+            return new KruskalWallisResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24));
+        }
+    }
+    /** Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param sizes caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @param scratch caller array; mutable native buffers are copied back on success
+     * @param order caller array; mutable native buffers are copied back on success
+     * @return Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes.
+     */
+    public static KruskalWallisResultF32 kruskalWallis(float[] values, long[] sizes, long group_count, float[] scratch, long[] order) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment scratchBuffer = c.buffer(scratch, true);
+            MemorySegment orderBuffer = c.indices(order, order.length);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_kruskal_wallis_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), sizesBuffer, Native.size(group_count), scratchBuffer, Native.size(scratch.length), orderBuffer, Native.size(order.length), outBuffer, c.detail));
+            return new KruskalWallisResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12));
+        }
+    }
+    /** F test of two variances.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @return F test of two variances.
+     */
+    public static FTestResult fTestVariances(double[] x, double[] y) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(48, 8);
+            c.finish((int) Native.invoke("rm_stats_f_test_variances", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), outBuffer, c.detail));
+            return new FTestResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32), outBuffer.get(D, 40));
+        }
+    }
+    /** F test of two variances.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @return F test of two variances.
+     */
+    public static FTestResultF32 fTestVariances(float[] x, float[] y) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment outBuffer = c.arena.allocate(48, 8);
+            c.finish((int) Native.invoke("rm_stats_f_test_variances_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), outBuffer, c.detail));
+            return new FTestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16), outBuffer.get(F, 20));
+        }
+    }
+    /** Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param sizes caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @param centre option code or value, as described in the user page
+     * @param trim option code or value, as described in the user page
+     * @param work caller array; mutable native buffers are copied back on success
+     * @return Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values.
+     */
+    public static LeveneResult levene(double[] values, long[] sizes, long group_count, int centre, double trim, double[] work) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment workBuffer = c.buffer(work, true);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_levene", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, I, D, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), sizesBuffer, Native.size(group_count), centre, trim, workBuffer, Native.size(work.length), outBuffer, c.detail));
+            return new LeveneResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24));
+        }
+    }
+    /** Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param sizes caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @param centre option code or value, as described in the user page
+     * @param trim option code or value, as described in the user page
+     * @param work caller array; mutable native buffers are copied back on success
+     * @return Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values.
+     */
+    public static LeveneResultF32 levene(float[] values, long[] sizes, long group_count, int centre, float trim, float[] work) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment workBuffer = c.buffer(work, true);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_levene_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, I, F, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), sizesBuffer, Native.size(group_count), centre, trim, workBuffer, Native.size(work.length), outBuffer, c.detail));
+            return new LeveneResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12));
+        }
+    }
+    /** Brown-Forsythe test (Levene about the median); work holds N values.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param sizes caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @param work caller array; mutable native buffers are copied back on success
+     * @return Brown-Forsythe test (Levene about the median); work holds N values.
+     */
+    public static LeveneResult brownForsythe(double[] values, long[] sizes, long group_count, double[] work) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment workBuffer = c.buffer(work, true);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_brown_forsythe", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), sizesBuffer, Native.size(group_count), workBuffer, Native.size(work.length), outBuffer, c.detail));
+            return new LeveneResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24));
+        }
+    }
+    /** Brown-Forsythe test (Levene about the median); work holds N values.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param sizes caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @param work caller array; mutable native buffers are copied back on success
+     * @return Brown-Forsythe test (Levene about the median); work holds N values.
+     */
+    public static LeveneResultF32 brownForsythe(float[] values, long[] sizes, long group_count, float[] work) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment workBuffer = c.buffer(work, true);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_brown_forsythe_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), sizesBuffer, Native.size(group_count), workBuffer, Native.size(work.length), outBuffer, c.detail));
+            return new LeveneResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12));
+        }
+    }
+    /** Bartlett test of equal variances.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param sizes caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @return Bartlett test of equal variances.
+     */
+    public static BartlettResult bartlett(double[] values, long[] sizes, long group_count) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            c.finish((int) Native.invoke("rm_stats_bartlett", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), sizesBuffer, Native.size(group_count), outBuffer, c.detail));
+            return new BartlettResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16));
+        }
+    }
+    /** Bartlett test of equal variances.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param sizes caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @return Bartlett test of equal variances.
+     */
+    public static BartlettResultF32 bartlett(float[] values, long[] sizes, long group_count) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment sizesBuffer = c.indices(sizes, sizes.length);
+            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            c.finish((int) Native.invoke("rm_stats_bartlett_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), sizesBuffer, Native.size(group_count), outBuffer, c.detail));
+            return new BartlettResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8));
+        }
+    }
+    /** Bartlett test from counts and variances.
+     * @param n caller array; mutable native buffers are copied back on success
+     * @param variance caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @return Bartlett test from counts and variances.
+     */
+    public static BartlettResult bartlettFromSummary(long[] n, double[] variance, long group_count) {
+        try (Call c = new Call()) {
+            MemorySegment nBuffer = c.indices(n, n.length);
+            MemorySegment varianceBuffer = c.buffer(variance, false);
+            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            c.finish((int) Native.invoke("rm_stats_bartlett_from_summary", I,
+                new MemoryLayout[] {P, P, SIZE, P, P},
+                nBuffer, varianceBuffer, Native.size(group_count), outBuffer, c.detail));
+            return new BartlettResult(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16));
+        }
+    }
+    /** Bartlett test from counts and variances.
+     * @param n caller array; mutable native buffers are copied back on success
+     * @param variance caller array; mutable native buffers are copied back on success
+     * @param group_count option code or value, as described in the user page
+     * @return Bartlett test from counts and variances.
+     */
+    public static BartlettResultF32 bartlettFromSummary(long[] n, float[] variance, long group_count) {
+        try (Call c = new Call()) {
+            MemorySegment nBuffer = c.indices(n, n.length);
+            MemorySegment varianceBuffer = c.buffer(variance, false);
+            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            c.finish((int) Native.invoke("rm_stats_bartlett_from_summary_f32", I,
+                new MemoryLayout[] {P, P, SIZE, P, P},
+                nBuffer, varianceBuffer, Native.size(group_count), outBuffer, c.detail));
+            return new BartlettResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8));
     /** Kolmogorov limit-law tail probability, unitless.
      * @param x option code or value, as described in the user page
      * @return Kolmogorov limit-law tail probability, unitless.

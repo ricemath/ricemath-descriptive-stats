@@ -75,6 +75,24 @@ typedef struct RmStatsCovarianceF32 { uint64_t words[8]; } RmStatsCovarianceF32;
 typedef struct RmStatsExponential { uint64_t words[8]; } RmStatsExponential;
 /* Caller-owned state of an exponentially weighted mean and variance of `float` values (plain data). */
 typedef struct RmStatsExponentialF32 { uint64_t words[8]; } RmStatsExponentialF32;
+/* A t test result: statistic, degrees of freedom, three p-values, estimate, error and interval. */
+typedef struct RmStatsTTestResult { double statistic; double df; double p_two_sided; double p_less; double p_greater; double estimate; double standard_error; double ci_low; double ci_high; } RmStatsTTestResult;
+typedef struct RmStatsTTestResultF32 { float statistic; float df; float p_two_sided; float p_less; float p_greater; float estimate; float standard_error; float ci_low; float ci_high; } RmStatsTTestResultF32;
+/* One-way analysis of variance table and effect sizes. */
+typedef struct RmStatsAnovaResult { double ss_between; double ss_within; double ss_total; double df_between; double df_within; double ms_between; double ms_within; double f; double p_value; double eta_squared; double omega_squared; } RmStatsAnovaResult;
+typedef struct RmStatsAnovaResultF32 { float ss_between; float ss_within; float ss_total; float df_between; float df_within; float ms_between; float ms_within; float f; float p_value; float eta_squared; float omega_squared; } RmStatsAnovaResultF32;
+/* Kruskal-Wallis statistic, degrees of freedom, p-value and tie correction. */
+typedef struct RmStatsKruskalWallisResult { double h; double df; double p_value; double tie_correction; } RmStatsKruskalWallisResult;
+typedef struct RmStatsKruskalWallisResultF32 { float h; float df; float p_value; float tie_correction; } RmStatsKruskalWallisResultF32;
+/* F test of two variances. */
+typedef struct RmStatsFTestResult { double statistic; double df1; double df2; double p_less; double p_greater; double p_two_sided; } RmStatsFTestResult;
+typedef struct RmStatsFTestResultF32 { float statistic; float df1; float df2; float p_less; float p_greater; float p_two_sided; } RmStatsFTestResultF32;
+/* Levene or Brown-Forsythe test. */
+typedef struct RmStatsLeveneResult { double statistic; double df1; double df2; double p; } RmStatsLeveneResult;
+typedef struct RmStatsLeveneResultF32 { float statistic; float df1; float df2; float p; } RmStatsLeveneResultF32;
+/* Bartlett test. */
+typedef struct RmStatsBartlettResult { double statistic; double df; double p; } RmStatsBartlettResult;
+typedef struct RmStatsBartlettResultF32 { float statistic; float df; float p; } RmStatsBartlettResultF32;
 /* Statistic, mean, variance and approximate p-value of the Anderson-Darling k-sample test. */
 typedef struct RmStatsAdK { double statistic; double mean; double variance; double p_value; } RmStatsAdK;
 typedef struct RmStatsAdKF32 { float statistic; float mean; float variance; float p_value; } RmStatsAdKF32;
@@ -310,6 +328,36 @@ int32_t rm_stats_exponential_moments_variance(const RmStatsExponential *state, d
 int32_t rm_stats_exponential_moments_variance_f32(const RmStatsExponentialF32 *state, float *out, RmStatsErrorDetail *detail); /* Exponentially weighted variance, in the squared unit. */
 int32_t rm_stats_exponential_moments_standard_deviation(const RmStatsExponential *state, double *out, RmStatsErrorDetail *detail); /* Exponentially weighted standard deviation, in the unit of the data. */
 int32_t rm_stats_exponential_moments_standard_deviation_f32(const RmStatsExponentialF32 *state, float *out, RmStatsErrorDetail *detail); /* Exponentially weighted standard deviation, in the unit of the data. */
+int32_t rm_stats_t_test_one_sample(const double *x, size_t x_len, double mu0, double confidence, RmStatsTTestResult *out, RmStatsErrorDetail *detail); /* One-sample t test of a mean against mu0; confidence is a fraction. */
+int32_t rm_stats_t_test_one_sample_f32(const float *x, size_t x_len, float mu0, float confidence, RmStatsTTestResultF32 *out, RmStatsErrorDetail *detail); /* One-sample t test of a mean against mu0; confidence is a fraction. */
+int32_t rm_stats_t_test_two_sample(const double *x, size_t x_len, const double *y, size_t y_len, int32_t variances, double confidence, RmStatsTTestResult *out, RmStatsErrorDetail *detail); /* Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction. */
+int32_t rm_stats_t_test_two_sample_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t variances, float confidence, RmStatsTTestResultF32 *out, RmStatsErrorDetail *detail); /* Two-sample t test; variances 0 pooled, 1 Welch; confidence is a fraction. */
+int32_t rm_stats_t_test_paired(const double *x, size_t x_len, const double *y, size_t y_len, double confidence, RmStatsTTestResult *out, RmStatsErrorDetail *detail); /* Paired t test of x minus y; confidence is a fraction. */
+int32_t rm_stats_t_test_paired_f32(const float *x, size_t x_len, const float *y, size_t y_len, float confidence, RmStatsTTestResultF32 *out, RmStatsErrorDetail *detail); /* Paired t test of x minus y; confidence is a fraction. */
+int32_t rm_stats_t_test_one_sample_from_summary(double mean, double sd, size_t n, double mu0, double confidence, RmStatsTTestResult *out, RmStatsErrorDetail *detail); /* One-sample t test from the mean, standard deviation and count. */
+int32_t rm_stats_t_test_one_sample_from_summary_f32(float mean, float sd, size_t n, float mu0, float confidence, RmStatsTTestResultF32 *out, RmStatsErrorDetail *detail); /* One-sample t test from the mean, standard deviation and count. */
+int32_t rm_stats_t_test_two_sample_from_summary(double mean1, double sd1, size_t n1, double mean2, double sd2, size_t n2, int32_t variances, double confidence, RmStatsTTestResult *out, RmStatsErrorDetail *detail); /* Two-sample t test from the means, standard deviations and counts. */
+int32_t rm_stats_t_test_two_sample_from_summary_f32(float mean1, float sd1, size_t n1, float mean2, float sd2, size_t n2, int32_t variances, float confidence, RmStatsTTestResultF32 *out, RmStatsErrorDetail *detail); /* Two-sample t test from the means, standard deviations and counts. */
+int32_t rm_stats_cohen_d(const double *x, size_t x_len, const double *y, size_t y_len, double *out, RmStatsErrorDetail *detail); /* Cohen d effect size of two samples, unitless. */
+int32_t rm_stats_cohen_d_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *out, RmStatsErrorDetail *detail); /* Cohen d effect size of two samples, unitless. */
+int32_t rm_stats_hedges_g(const double *x, size_t x_len, const double *y, size_t y_len, double *out, RmStatsErrorDetail *detail); /* Hedges g effect size of two samples, unitless. */
+int32_t rm_stats_hedges_g_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *out, RmStatsErrorDetail *detail); /* Hedges g effect size of two samples, unitless. */
+int32_t rm_stats_anova_one_way(const double *values, size_t values_len, const size_t *sizes, size_t group_count, RmStatsAnovaResult *out, RmStatsErrorDetail *detail); /* One-way analysis of variance; values are the groups end to end, sizes their lengths. */
+int32_t rm_stats_anova_one_way_f32(const float *values, size_t values_len, const size_t *sizes, size_t group_count, RmStatsAnovaResultF32 *out, RmStatsErrorDetail *detail); /* One-way analysis of variance; values are the groups end to end, sizes their lengths. */
+int32_t rm_stats_anova_one_way_from_summary(const size_t *n, const double *mean, const double *sd, size_t group_count, RmStatsAnovaResult *out, RmStatsErrorDetail *detail); /* One-way analysis of variance from counts, means and standard deviations. */
+int32_t rm_stats_anova_one_way_from_summary_f32(const size_t *n, const float *mean, const float *sd, size_t group_count, RmStatsAnovaResultF32 *out, RmStatsErrorDetail *detail); /* One-way analysis of variance from counts, means and standard deviations. */
+int32_t rm_stats_kruskal_wallis(const double *values, size_t values_len, const size_t *sizes, size_t group_count, double *scratch, size_t scratch_len, size_t *order, size_t order_len, RmStatsKruskalWallisResult *out, RmStatsErrorDetail *detail); /* Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes. */
+int32_t rm_stats_kruskal_wallis_f32(const float *values, size_t values_len, const size_t *sizes, size_t group_count, float *scratch, size_t scratch_len, size_t *order, size_t order_len, RmStatsKruskalWallisResultF32 *out, RmStatsErrorDetail *detail); /* Kruskal-Wallis test; scratch holds 2 N values and order holds N indexes. */
+int32_t rm_stats_f_test_variances(const double *x, size_t x_len, const double *y, size_t y_len, RmStatsFTestResult *out, RmStatsErrorDetail *detail); /* F test of two variances. */
+int32_t rm_stats_f_test_variances_f32(const float *x, size_t x_len, const float *y, size_t y_len, RmStatsFTestResultF32 *out, RmStatsErrorDetail *detail); /* F test of two variances. */
+int32_t rm_stats_levene(const double *values, size_t values_len, const size_t *sizes, size_t group_count, int32_t centre, double trim, double *work, size_t work_len, RmStatsLeveneResult *out, RmStatsErrorDetail *detail); /* Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values. */
+int32_t rm_stats_levene_f32(const float *values, size_t values_len, const size_t *sizes, size_t group_count, int32_t centre, float trim, float *work, size_t work_len, RmStatsLeveneResultF32 *out, RmStatsErrorDetail *detail); /* Levene test; centre 0 mean, 1 median, 2 trimmed by trim; work holds N values. */
+int32_t rm_stats_brown_forsythe(const double *values, size_t values_len, const size_t *sizes, size_t group_count, double *work, size_t work_len, RmStatsLeveneResult *out, RmStatsErrorDetail *detail); /* Brown-Forsythe test (Levene about the median); work holds N values. */
+int32_t rm_stats_brown_forsythe_f32(const float *values, size_t values_len, const size_t *sizes, size_t group_count, float *work, size_t work_len, RmStatsLeveneResultF32 *out, RmStatsErrorDetail *detail); /* Brown-Forsythe test (Levene about the median); work holds N values. */
+int32_t rm_stats_bartlett(const double *values, size_t values_len, const size_t *sizes, size_t group_count, RmStatsBartlettResult *out, RmStatsErrorDetail *detail); /* Bartlett test of equal variances. */
+int32_t rm_stats_bartlett_f32(const float *values, size_t values_len, const size_t *sizes, size_t group_count, RmStatsBartlettResultF32 *out, RmStatsErrorDetail *detail); /* Bartlett test of equal variances. */
+int32_t rm_stats_bartlett_from_summary(const size_t *n, const double *variance, size_t group_count, RmStatsBartlettResult *out, RmStatsErrorDetail *detail); /* Bartlett test from counts and variances. */
+int32_t rm_stats_bartlett_from_summary_f32(const size_t *n, const float *variance, size_t group_count, RmStatsBartlettResultF32 *out, RmStatsErrorDetail *detail); /* Bartlett test from counts and variances. */
 int32_t rm_stats_kolmogorov_sf(double x, double *out, RmStatsErrorDetail *detail); /* Kolmogorov limit-law tail probability, unitless. */
 int32_t rm_stats_kolmogorov_sf_f32(float x, float *out, RmStatsErrorDetail *detail); /* Kolmogorov limit-law tail probability, unitless. */
 int32_t rm_stats_kuiper_sf(double x, double *out, RmStatsErrorDetail *detail); /* Kuiper limit-law tail probability, unitless. */
