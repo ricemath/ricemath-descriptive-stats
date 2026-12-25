@@ -248,6 +248,15 @@ All functions return `Result<_, Error>`. `()` means that the function returns no
 - [`mann_whitney`](#mann_whitney): returns TestResult: U of first sample, p-value (both dimensionless); inputs x, y (same U), alternative, method, continuity, scratch (U). Independent samples; exact or tie-corrected normal approximation.
 - [`wilcoxon`](#wilcoxon): returns TestResult: T+, p-value (both dimensionless); inputs differences (U), zero rule, alternative, method, continuity, scratch (U). Paired differences; Wilcox, Pratt or Zsplit zeros; T+ for every alternative.
 - [`fisher_exact`](#fisher_exact): returns TestResult: sample odds ratio, p-value (both dimensionless); inputs 2×2 u64 counts (dimensionless), alternative. Fixed margins; zero cells can give an infinite or NaN odds ratio.
+- [`chi_square_independence`](#chi_square_independence): returns CategoricalTest: statistic, df, p-value, min_expected (dimensionless); inputs row-major u64 counts, rows, cols, yates. Pearson test; Yates for 2 x 2 only.
+- [`expected_counts`](#expected_counts): returns nothing; writes the expected counts into out; inputs row-major u64 counts, rows, cols, out (T).
+- [`chi_square_gof`](#chi_square_gof): returns CategoricalTest: statistic, df, p-value, min_expected (dimensionless); inputs u64 observed counts, expected counts (T), estimated_parameters.
+- [`chi_square_gof_uniform`](#chi_square_gof_uniform): returns CategoricalTest: statistic, df, p-value, min_expected (dimensionless); inputs u64 observed counts. Expected counts N / k.
+- [`g_test_gof`](#g_test_gof): returns CategoricalTest: G, df, p-value, min_expected (dimensionless); inputs u64 observed counts, expected counts (T), estimated_parameters.
+- [`g_test_independence`](#g_test_independence): returns CategoricalTest: G, df, p-value, min_expected (dimensionless); inputs row-major u64 counts, rows, cols.
+- [`cramers_v`](#cramers_v): returns Cramer's V (dimensionless, 0 to 1); inputs row-major u64 counts, rows, cols.
+- [`phi_coefficient`](#phi_coefficient): returns phi (dimensionless, -1 to 1); inputs four u64 counts a, b, c, d of [[a, b], [c, d]].
+- [`mcnemar`](#mcnemar): returns TestResult: statistic, p-value (both dimensionless); inputs discordant counts b, c, exact. Chi-square or exact binomial form.
 - [`pearson`](#pearson): returns Pearson r (dimensionless); inputs paired x, y (each in its own U). Coefficient only; see `pearson_test` for a p-value.
 - [`spearman`](#spearman): returns Spearman rho (dimensionless); inputs paired x, y (each in its own U), scratch. Pearson of tie-averaged ranks; scratch needs 3n elements.
 - [`kendall_tau_b`](#kendall_tau_b): returns Kendall tau-b (dimensionless); inputs paired x, y (each in its own U). Tie-adjusted coefficient; quadratic pair counting; no scratch.
@@ -276,6 +285,11 @@ Two more groups have sections below:
 - Methods of the `Float` trait: [`from_f64`](#from_f64), [`to_f64`](#to_f64), [`abs`](#abs), [`min`](#min), [`max`](#max), [`floor`](#floor), [`mul_add`](#mul_add), [`sqrt`](#sqrt), [`exp`](#exp), [`ln`](#ln), [`ln_gamma`](#ln_gamma), [`erfc`](#erfc), [`total_cmp`](#total_cmp), [`is_nan`](#is_nan), [`is_finite`](#is_finite).
 
 #### Order and ranks
+- [`f_test_variances`](#f_test_variances): returns F statistic, degrees of freedom and three p-values (unit-free); inputs two samples x, y (each in its own U). Tests equal variances; sensitive to data that are not bell-shaped.
+- [`levene`](#levene): returns W, degrees of freedom and p (unit-free); inputs groups (U), centre, work. Tests equal variances with a mean, median or trimmed-mean centre.
+- [`brown_forsythe`](#brown_forsythe): returns W, degrees of freedom and p (unit-free); inputs groups (U), work. The Levene test with the median.
+- [`bartlett`](#bartlett): returns T, degrees of freedom and p (unit-free); inputs groups (U). Tests equal variances; sensitive to data that are not bell-shaped.
+- [`bartlett_from_summary`](#bartlett_from_summary): returns T, degrees of freedom and p (unit-free); inputs sizes n and variances (U squared). Bartlett's test from summaries.
 
 ### `sort_values`
 
@@ -1765,6 +1779,444 @@ upper = 626.2435305888133
 
 **Method:** Invert inclusive fixed-margin probability tails by searching log odds.
 
+#### Tests of counts in classes and tables
+
+### `chi_square_independence`
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**Call:**
+
+```rust
+pub fn chi_square_independence<T: Float>(
+    table: &[u64],
+    rows: usize,
+    cols: usize,
+    yates: bool,
+) -> Result<CategoricalTest<T>, Error>
+```
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; each row and each column sum above 0; total below 2^24 for f32 or 2^53 for f64.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+- `yates`: true applies the continuity correction; allowed for 2 x 2 only.
+
+**Result:** A `CategoricalTest` with the unit-free statistic, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. An independent table gives 0 and 1.
+
+**Errors:**
+
+- The table has the wrong length, a zero row or column sum, a zero total or a count the type cannot hold; rows or cols is below 2; yates is set for a table that is not 2 x 2.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{chi_square_independence};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let table = [10_u64, 20, 30, 40];
+    let r = chi_square_independence::<f64>(&table, 2, 2, false)?;
+    println!("chi-square = {}", r.statistic);
+    println!("df = {}", r.df);
+    println!("p-value = {}", r.p_value);
+    println!("smallest expected count = {}", r.min_expected);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+chi-square = 0.7936507936507936
+df = 1
+p-value = 0.37299848361348714
+smallest expected count = 12
+```
+
+**Method:** Form each expected count from the integer margins and each difference from exact integers, sum the terms, and take the upper tail of the chi-square distribution with the incomplete gamma function.
+
+### `expected_counts`
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**Call:**
+
+```rust
+pub fn expected_counts<T: Float>(
+    table: &[u64],
+    rows: usize,
+    cols: usize,
+    out: &mut [T],
+) -> Result<(), Error>
+```
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum.
+- `rows`, `cols`: unit-free sizes, each at least 1.
+- `out`: output slice of at least `rows * cols` values of type T.
+
+**Result:** Nothing; the first `rows * cols` values of `out` hold the expected counts, row by row.
+
+**Errors:**
+
+- The table has the wrong length, a zero row or column sum or a zero total; out is shorter than rows * cols.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{expected_counts};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let table = [10_u64, 20, 30, 40];
+    let mut out = [0.0_f64; 4];
+    expected_counts(&table, 2, 2, &mut out)?;
+    println!("expected = {out:?}");
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+expected = [12.0, 18.0, 28.0, 42.0]
+```
+
+**Method:** Divide the product of the integer margins by the total in the type T.
+
+### `chi_square_gof`
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**Call:**
+
+```rust
+pub fn chi_square_gof<T: Float>(
+    observed: &[u64],
+    expected: &[T],
+    estimated_parameters: usize,
+) -> Result<CategoricalTest<T>, Error>
+```
+
+**Inputs:**
+
+- `observed`: counts per class, u64 values; total below 2^24 for f32 or 2^53 for f64.
+- `expected`: expected counts, finite values above 0, the length of `observed`, with the same sum within 1e-8 relative.
+- `estimated_parameters`: unit-free count of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with the statistic, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**Errors:**
+
+- An expected value is not above 0 or not finite; the lengths differ; the sums differ by more than 1e-8 relative; the degrees of freedom are below 1.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{chi_square_gof};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let observed = [6_u64, 4];
+    let r = chi_square_gof::<f64>(&observed, &[5.0, 5.0], 0)?;
+    println!("chi-square = {}", r.statistic);
+    println!("df = {}", r.df);
+    println!("p-value = {}", r.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+chi-square = 0.4
+df = 1
+p-value = 0.5270892568655381
+```
+
+**Method:** Sum the terms with compensation and take the upper tail of the chi-square distribution.
+
+### `chi_square_gof_uniform`
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**Call:**
+
+```rust
+pub fn chi_square_gof_uniform<T: Float>(
+    observed: &[u64],
+) -> Result<CategoricalTest<T>, Error>
+```
+
+**Inputs:**
+
+- `observed`: counts per class, at least 2 u64 values with a total above 0; total below 2^24 for f32 or 2^53 for f64.
+
+**Result:** A `CategoricalTest` with the statistic, k - 1 degrees of freedom, the upper-tail p-value in [0, 1] and the expected count N / k.
+
+**Errors:**
+
+- There are fewer than 2 classes, the total is 0, or the total overflows or is too large for the type.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{chi_square_gof_uniform};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let observed = [12_u64, 8, 9, 11];
+    let r = chi_square_gof_uniform::<f64>(&observed)?;
+    println!("chi-square = {}", r.statistic);
+    println!("df = {}", r.df);
+    println!("p-value = {}", r.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+chi-square = 1
+df = 3
+p-value = 0.8012519569012008
+```
+
+**Method:** Set E = N / k for every class, sum (O - E)^2 / E and take the chi-square tail.
+
+### `g_test_gof`
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:**
+
+```rust
+pub fn g_test_gof<T: Float>(
+    observed: &[u64],
+    expected: &[T],
+    estimated_parameters: usize,
+) -> Result<CategoricalTest<T>, Error>
+```
+
+**Inputs:**
+
+- `observed`: counts per class, u64 values.
+- `expected`: expected counts, finite values above 0, with the same sum as `observed` within 1e-8 relative.
+- `estimated_parameters`: unit-free count of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**Errors:**
+
+- The same inputs as `chi_square_gof` are rejected.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{g_test_gof};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let observed = [6_u64, 4];
+    let r = g_test_gof::<f64>(&observed, &[5.0, 5.0], 0)?;
+    println!("G = {}", r.statistic);
+    println!("df = {}", r.df);
+    println!("p-value = {}", r.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+G = 0.40271027101377754
+df = 1
+p-value = 0.5256928691118512
+```
+
+**Method:** Sum each term as O (ln(1 + x) - x) + (O - E)^2 / E with x = (O - E) / E, which is equal and does not cancel, add back the sum of O - E, and take the chi-square tail.
+
+### `g_test_independence`
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:**
+
+```rust
+pub fn g_test_independence<T: Float>(
+    table: &[u64],
+    rows: usize,
+    cols: usize,
+) -> Result<CategoricalTest<T>, Error>
+```
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum; total below 2^24 for f32 or 2^53 for f64.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**Errors:**
+
+- The table is rejected for the reasons of `chi_square_independence`.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{g_test_independence};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let table = [10_u64, 20, 30, 40];
+    let r = g_test_independence::<f64>(&table, 2, 2)?;
+    println!("G = {}", r.statistic);
+    println!("df = {}", r.df);
+    println!("p-value = {}", r.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+G = 0.8043486460964864
+df = 1
+p-value = 0.36979636792989545
+```
+
+**Method:** Sum each cell as O ln(O / E) - (O - E), which has the same total because the sums of O and E are equal, double it and take the chi-square tail.
+
+### `cramers_v`
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**Call:**
+
+```rust
+pub fn cramers_v<T: Float>(table: &[u64], rows: usize, cols: usize) -> Result<T, Error>
+```
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+
+**Result:** A unit-free value in [0, 1].
+
+**Errors:**
+
+- The table is rejected for the reasons of `chi_square_independence`.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{cramers_v};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let table = [10_u64, 20, 30, 40];
+    let v = cramers_v::<f64>(&table, 2, 2)?;
+    println!("V = {v}");
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+V = 0.0890870806374748
+```
+
+**Method:** Divide the chi-square statistic by N times min(rows - 1, cols - 1) and take the square root.
+
+### `phi_coefficient`
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**Call:**
+
+```rust
+pub fn phi_coefficient<T: Float>(a: u64, b: u64, c: u64, d: u64) -> Result<T, Error>
+```
+
+**Inputs:**
+
+- `a`, `b`, `c`, `d`: the four cells of [[a, b], [c, d]], u64 counts; no margin is 0.
+
+**Result:** A unit-free value in [-1, 1].
+
+**Errors:**
+
+- A margin of the table is 0 (no value), or a product of counts is too large.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{phi_coefficient};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let phi = phi_coefficient::<f64>(10, 20, 30, 40)?;
+    println!("phi = {phi}");
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+phi = -0.08908708063747481
+```
+
+**Method:** Form a d - b c from exact integers and divide by the root of the product of the margins.
+
+### `mcnemar`
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**Call:**
+
+```rust
+pub fn mcnemar<T: Float>(b: u64, c: u64, exact: bool) -> Result<TestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `b`, `c`: the two discordant counts, u64; b + c above 0 and below 2^24 for f32 or 2^53 for f64.
+- `exact`: true for the exact binomial p-value, false for the chi-square form.
+
+**Result:** A TestResult with the unit-free statistic ((b - c)^2 / (b + c), or min(b, c) when exact) and the p-value in [0, 1].
+
+**Errors:**
+
+- b + c is 0, or it overflows or is too large for the type.
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{mcnemar};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = mcnemar::<f64>(2, 10, true)?;
+    println!("statistic = {}", r.statistic);
+    println!("p-value = {}", r.p_value);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+statistic = 2
+p-value = 0.03857421875
+```
+
+**Method:** Exact: p = min(1, 2 P(X <= min(b, c))) with X binomial(b + c, 1/2); beyond 1000 use the regularised incomplete beta function.
+
 #### Association between paired measurements
 
 ### `pearson`
@@ -2410,6 +2862,151 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
 ```
 
 **Method:** Sum the products of the pair orders over all ordered pairs, with the exact variance over all pairings and the normal tail. Time N squared, no work memory.
+
+### `f_test_variances`
+
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
+
+**Call:**
+
+```rust
+pub fn f_test_variances<T: Float>(x: &[T], y: &[T]) -> Result<FTestResult<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: type `&[T]`; unit U; at least 2 finite values.
+- `y`: type `&[T]`; unit U; at least 2 finite values, not all equal.
+
+**Result:** `FTestResult` with `statistic` F = s1^2/s2^2 (no unit), `df1`, `df2`, `p_less` (lower tail), `p_greater` (upper tail) and `p_two_sided = min(1, 2 min(p_less, p_greater))`. The test is a definition, not read from a source.
+
+**Errors:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0.
+
+**Method:** Divide the two sample variances and read both tails of the F distribution with `n1 - 1` and `n2 - 1` degrees of freedom.
+
+**Example:**
+
+```rust
+let r = ricemath_descriptive_stats::f_test_variances(&[1.0_f64, 2.0, 4.0, 8.0], &[1.0, 2.0, 3.0, 4.0]).unwrap();
+assert!(r.statistic > 1.0);
+```
+
+### `levene`
+
+**In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+**Call:**
+
+```rust
+pub fn levene<T: Float>(groups: &[&[T]], centre: Centre<T>, work: &mut [T]) -> Result<LeveneResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values.
+- `centre`: type `Centre<T>`; `Mean`, `Median` or `Trimmed(fraction)` with fraction in [0, 1/2).
+- `work`: type `&mut [T]`; at least N elements, N the total number of values.
+
+**Result:** `LeveneResult` with `statistic` W, `df1 = k - 1`, `df2 = N - k` and `p`, the upper tail of F. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.10.
+
+**Errors:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal.
+
+**Method:** Replace each value by its distance from the centre of its group, then run a one-way analysis of variance on these distances and read the upper tail of F.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::variance_tests::{Centre, levene};
+let (a, b) = ([1.0_f64, 2.0, 3.0, 4.0], [1.0, 5.0, 9.0, 13.0]);
+let r = levene(&[&a, &b], Centre::Median, &mut [0.0; 8]).unwrap();
+assert_eq!(r.df1, 1.0);
+```
+
+### `brown_forsythe`
+
+**In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
+
+**Call:**
+
+```rust
+pub fn brown_forsythe<T: Float>(groups: &[&[T]], work: &mut [T]) -> Result<LeveneResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values.
+- `work`: type `&mut [T]`; at least N elements, N the total number of values.
+
+**Result:** The same `LeveneResult` as `levene` with the median centre. No unit.
+
+**Errors:** the inputs of `levene` are invalid.
+
+**Method:** Run `levene` with the median as the centre.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::variance_tests::brown_forsythe;
+let (a, b) = ([1.0_f64, 2.0, 3.0, 4.0], [1.0, 5.0, 9.0, 13.0]);
+let r = brown_forsythe(&[&a, &b], &mut [0.0; 8]).unwrap();
+assert!(r.statistic > 0.0);
+```
+
+### `bartlett`
+
+**In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
+
+**Call:**
+
+```rust
+pub fn bartlett<T: Float>(groups: &[&[T]]) -> Result<BartlettResult<T>, Error>
+```
+
+**Inputs:**
+
+- `groups`: type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values, none constant.
+
+**Result:** `BartlettResult` with `statistic` T, `df = k - 1` and `p`, the upper tail of chi-square. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.7.
+
+**Errors:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance.
+
+**Method:** Compare the pooled log variance with the log variances of the groups, divide by the correction term, and read the upper tail of chi-square with `k - 1` degrees of freedom.
+
+**Example:**
+
+```rust
+let (a, b) = ([1.0_f64, 2.0, 3.0, 4.0], [1.0, 5.0, 9.0, 13.0]);
+let r = ricemath_descriptive_stats::bartlett(&[&a, &b]).unwrap();
+assert_eq!(r.df, 1.0);
+```
+
+### `bartlett_from_summary`
+
+**In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+**Call:**
+
+```rust
+pub fn bartlett_from_summary<T: Float>(n: &[usize], variance: &[T]) -> Result<BartlettResult<T>, Error>
+```
+
+**Inputs:**
+
+- `n`: type `&[usize]`; the size of each group, at least 2.
+- `variance`: type `&[T]`; unit U squared; the sample variance of each group (divisor n - 1), finite and above 0.
+
+**Result:** The same `BartlettResult` as `bartlett`. No unit.
+
+**Errors:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0.
+
+**Method:** The same as `bartlett`, from the sizes and variances.
+
+**Example:**
+
+```rust
+let r = ricemath_descriptive_stats::bartlett_from_summary(&[5, 5], &[1.0_f64, 1.0]).unwrap();
+assert_eq!(r.p, 1.0);
+```
 
 #### Choose a quantile rule
 

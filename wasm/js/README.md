@@ -114,7 +114,7 @@ Rules for all functions:
 - Each section gives its own minimum length. The unit `U` of the data stays the unit of the result, unless the section says otherwise.
 - An option is a number code. The codes start at 0. A section names the codes of its options.
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary
 
 | Function | Call | Result type |
 |---|---|---|
@@ -154,6 +154,18 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`sn`](#sn) | `m.f64.sn(data)` | `number` |
 | [`qn`](#qn) | `m.f64.qn(data)` | `number` |
 | [`wilcoxon`](#wilcoxon) | `m.f64.wilcoxon(data, zero, alternative, method, continuity)` | `TestResult` |
+| [`binWidthSturges`](#binwidthsturges) | `m.f64.binWidthSturges(data)` | `number` |
+| [`binWidthScott`](#binwidthscott) | `m.f64.binWidthScott(data)` | `number` |
+| [`binWidthFreedmanDiaconis`](#binwidthfreedmandiaconis) | `m.f64.binWidthFreedmanDiaconis(data)` | `number` |
+| [`bandwidthScott`](#bandwidthscott) | `m.f64.bandwidthScott(data)` | `number` |
+| [`bandwidthSilverman`](#bandwidthsilverman) | `m.f64.bandwidthSilverman(data)` | `number` |
+| [`kdeGaussian`](#kdegaussian) | `m.f64.kdeGaussian(data, bandwidth, at)` | `number` |
+| [`kdeGaussianCdf`](#kdegaussiancdf) | `m.f64.kdeGaussianCdf(data, bandwidth, at)` | `number` |
+| [`autocovarianceBiased`](#autocovariancebiased) | `m.f64.autocovarianceBiased(data, max_lag)` | `number[]` |
+| [`autocovarianceUnbiased`](#autocovarianceunbiased) | `m.f64.autocovarianceUnbiased(data, max_lag)` | `number[]` |
+| [`autocorrelationBiased`](#autocorrelationbiased) | `m.f64.autocorrelationBiased(data, max_lag)` | `number[]` |
+| [`autocorrelationUnbiased`](#autocorrelationunbiased) | `m.f64.autocorrelationUnbiased(data, max_lag)` | `number[]` |
+| [`ljungBox`](#ljungbox) | `m.f64.ljungBox(data, max_lag)` | `number` |
 
 ### `sortValues`
 
@@ -859,6 +871,481 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 
 - **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
 
+### `binWidthSturges`
+
+- **In plain words:** Suggest a histogram bin width from the range and the count (Sturges rule). Use it for a quick first look at roughly normal data.
+
+- **Call:** `m.f64.binWidthSturges(data)` for double precision. `m.f32.binWidthSturges(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.binWidthSturges([2, 4, 4, 4, 5, 5, 7, 9])));
+  // => 1.75
+  ```
+
+### `binWidthScott`
+
+- **In plain words:** Suggest a histogram bin width from the standard deviation (Scott rule). Use it for smooth, roughly normal data.
+
+- **Call:** `m.f64.binWidthScott(data)` for double precision. `m.f32.binWidthScott(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.binWidthScott([2, 4, 4, 4, 5, 5, 7, 9])));
+  // => 3.7318544713256534
+  ```
+
+### `binWidthFreedmanDiaconis`
+
+- **In plain words:** Suggest a histogram bin width from the interquartile range (Freedman and Diaconis rule). Use it when outliers may be present.
+
+- **Call:** `m.f64.binWidthFreedmanDiaconis(data)` for double precision. `m.f32.binWidthFreedmanDiaconis(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.binWidthFreedmanDiaconis([2, 4, 4, 4, 5, 5, 7, 9])));
+  // => 1.5
+  ```
+
+### `bandwidthScott`
+
+- **In plain words:** Suggest a kernel bandwidth by the rule of Scott.
+
+- **Call:** `m.f64.bandwidthScott(data)` for double precision. `m.f32.bandwidthScott(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.bandwidthScott([2, 4, 4, 4, 5, 5, 7, 9])));
+  // => 1.4106132917857288
+  ```
+
+### `bandwidthSilverman`
+
+- **In plain words:** Suggest a kernel bandwidth by the normal-reference rule of Silverman.
+
+- **Call:** `m.f64.bandwidthSilverman(data)` for double precision. `m.f32.bandwidthSilverman(data)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.bandwidthSilverman([2, 4, 4, 4, 5, 5, 7, 9])));
+  // => 1.4941552291597884
+  ```
+
+### `kdeGaussian`
+
+- **In plain words:** Estimate the probability density at one point with a Gaussian kernel.
+
+- **Call:** `m.f64.kdeGaussian(data, bandwidth, at)` for double precision. `m.f32.kdeGaussian(data, bandwidth, at)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in 1 / unit of the data. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kdeGaussian([2, 4, 4, 4, 5, 5, 7, 9], 1.5, 5)));
+  // => 0.16546880038190842
+  ```
+
+### `kdeGaussianCdf`
+
+- **In plain words:** Estimate the cumulative probability at one point with a Gaussian kernel.
+
+- **Call:** `m.f64.kdeGaussianCdf(data, bandwidth, at)` for double precision. `m.f32.kdeGaussianCdf(data, bandwidth, at)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in none (0 to 1). `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.kdeGaussianCdf([2, 4, 4, 4, 5, 5, 7, 9], 1.5, 5)));
+  // => 0.5393517319630637
+  ```
+
+### `autocovarianceBiased`
+
+- **In plain words:** Covariance of the series with itself at lags 0 to max_lag, divided by n.
+
+- **Call:** `m.f64.autocovarianceBiased(data, max_lag)` for double precision. `m.f32.autocovarianceBiased(data, max_lag)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data squared. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** an array of max_lag + 1 numbers.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.autocovarianceBiased([2, 4, 4, 4, 5, 5, 7, 9], 3)));
+  // => [4,1.625,0.5,0.125]
+  ```
+
+### `autocovarianceUnbiased`
+
+- **In plain words:** Covariance of the series with itself at lags 0 to max_lag, divided by n - lag.
+
+- **Call:** `m.f64.autocovarianceUnbiased(data, max_lag)` for double precision. `m.f32.autocovarianceUnbiased(data, max_lag)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in unit of the data squared. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** an array of max_lag + 1 numbers.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.autocovarianceUnbiased([2, 4, 4, 4, 5, 5, 7, 9], 3)));
+  // => [4,1.8571428571428572,0.6666666666666666,0.2]
+  ```
+
+### `autocorrelationBiased`
+
+- **In plain words:** Autocorrelation at lags 0 to max_lag, with the biased covariance. Lag 0 is 1.
+
+- **Call:** `m.f64.autocorrelationBiased(data, max_lag)` for double precision. `m.f32.autocorrelationBiased(data, max_lag)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in none. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** an array of max_lag + 1 numbers.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.autocorrelationBiased([2, 4, 4, 4, 5, 5, 7, 9], 3)));
+  // => [1,0.40625,0.125,0.03125]
+  ```
+
+### `autocorrelationUnbiased`
+
+- **In plain words:** Autocorrelation at lags 0 to max_lag, with the unbiased covariance. Lag 0 is 1.
+
+- **Call:** `m.f64.autocorrelationUnbiased(data, max_lag)` for double precision. `m.f32.autocorrelationUnbiased(data, max_lag)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in none. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** an array of max_lag + 1 numbers.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.autocorrelationUnbiased([2, 4, 4, 4, 5, 5, 7, 9], 3)));
+  // => [1,0.4642857142857143,0.16666666666666666,0.05]
+  ```
+
+### `ljungBox`
+
+- **In plain words:** Ljung-Box statistic for the first max_lag autocorrelations. Use it to check a series for serial correlation.
+
+- **Call:** `m.f64.ljungBox(data, max_lag)` for double precision. `m.f32.ljungBox(data, max_lag)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; the result is in none. `bandwidth` must be above 0, `at` is finite, `max_lag` is a whole number below the count of values (ljungBox: at least 1).
+
+- **Result:** a number.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `bandwidth`, `at` or `max_lag`).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.ljungBox([2, 4, 4, 4, 5, 5, 7, 9], 3)));
+  // => 2.1101190476190474
+  ```
+
+### `linearFit`
+
+- **In plain words:** Straight-line fit of y on x: slope, intercept, their errors, r squared and the slope test.
+
+- **Call:** `m.f64.linearFit(x, y)` for double precision. `m.f32.linearFit(x, y)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `x` and `y` are `Slice`s of finite numbers with the same length, at least 3, and `x` not constant. `slope` is in y per x, `intercept` and `residual_sd` in the unit of y, `r_squared` has no unit, `df` is the count of residual degrees of freedom.
+
+- **Result:** an object with `slope`, `intercept`, `slope_se`, `intercept_se`, `covariance`, `r_squared`, `residual_sd`, `t_slope`, `p_slope` and `df`.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`x` or `y`; `no_value` for a constant `y`.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.linearFit([1, 2, 3, 4, 5, 6], [2.5, 4.5, 6.5, 8, 10.5, 12])));
+  // => {"slope":1.9142857142857144,"intercept":0.6333333333333329,"slope_se":0.05408484138857404,"intercept_se":0.21063019575806166,"covariance":-0.01023809523809524,"r_squared":0.9968171724648408,"residual_sd":0.2262531241562781,"t_slope":35.39412643429007,"p_slope":0.000003802934311591657,"df":4}
+  ```
+
+### `linearFitWeighted`
+
+- **In plain words:** Weighted straight-line fit of y on x. The weights are non-negative.
+
+- **Call:** `m.f64.linearFitWeighted(x, y, weights)` for double precision. `m.f32.linearFitWeighted(x, y, weights)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** As `linearFit`; `weights` is a `Slice` of non-negative finite numbers with the length of `x`, not all 0.
+
+- **Result:** an object with the fields of `linearFit`.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`x`, `y` or `weights`.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.linearFitWeighted([1, 2, 3, 4, 5, 6], [2.5, 4.5, 6.5, 8, 10.5, 12], [1, 1, 2, 2, 1, 1])));
+  // => {"slope":1.9027777777777777,"intercept":0.6527777777777786,"slope_se":0.0644001284409424,"intercept_se":0.2452283830973552,"covariance":-0.014515817901234568,"r_squared":0.9954388756298064,"residual_sd":0.27322660517925,"t_slope":29.54617985774212,"p_slope":0.000007813337465812345,"df":4}
+  ```
+
+### `linearFitOrigin`
+
+- **In plain words:** Fit of a line through the origin: slope, error, r squared and the slope test.
+
+- **Call:** `m.f64.linearFitOrigin(x, y)` for double precision. `m.f32.linearFitOrigin(x, y)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `x` and `y` are `Slice`s of finite numbers with the same length, at least 2; `x` is not all 0. `slope` is in y per x.
+
+- **Result:** an object with `slope`, `slope_se`, `r_squared`, `residual_sd`, `t_slope`, `p_slope` and `df`.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`x` or `y`; `no_value` when `y` is all 0.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.linearFitOrigin([1, 2, 3, 4, 5, 6], [2.5, 4.5, 6.5, 8, 10.5, 12])));
+  // => {"slope":2.0604395604395602,"slope_se":0.03830423089655687,"r_squared":0.9982749808331204,"residual_sd":0.3653990743235176,"t_slope":53.791435363991894,"p_slope":4.1988601465824997e-8,"df":5}
+  ```
+
+### `linearBand`
+
+- **In plain words:** Fitted value at one x with confidence and prediction limits.
+
+- **Call:** `m.f64.linearBand(x, y, at, level)` for double precision. `m.f32.linearBand(x, y, at, level)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `x` and `y` as in `linearFit`; `at` is a finite number in the unit of x; `level` is above 0 and below 1. The results are in the unit of y.
+
+- **Result:** an object with `estimate`, `conf_lower`, `conf_upper`, `pred_lower` and `pred_upper`.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`x`, `y`, `at` or `level`.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.linearBand([1, 2, 3, 4, 5, 6], [2.5, 4.5, 6.5, 8, 10.5, 12], 3.5, 0.95)));
+  // => {"estimate":7.333333333333333,"conf_lower":7.0768801757113495,"conf_upper":7.5897864909553165,"pred_lower":6.6548220553283155,"pred_upper":8.01184461133835}
+  ```
+
+### `polyFit`
+
+- **In plain words:** Polynomial fit in powers of x minus the center.
+
+- **Call:** `m.f64.polyFit(x, y, degree, center)` for double precision. `m.f32.polyFit(x, y, degree, center)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `x` and `y` as in `linearFit` with more than `degree + 1` points; `degree` is a whole number; `center` is finite, in the unit of x. `coef[k]` is in y per x to the power k.
+
+- **Result:** an object with `coef` and `se` (arrays of degree + 1 numbers, lowest power first), `r_squared`, `residual_sd` and `df`.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`x`, `y`, `degree` or `center`; `no_value` for a rank deficient design.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.polyFit([1, 2, 3, 4, 5, 6], [2.5, 4.5, 6.5, 8, 10.5, 12], 2, 3.5)));
+  // => {"coef":[7.359375,1.914285714285713,-0.008928571428571393],"se":[0.16290157569248745,0.06199626936329299,0.04244594401430252],"r_squared":0.9968634344929682,"residual_sd":0.2593490018525321,"df":3}
+  ```
+
+### `multiFit`
+
+- **In plain words:** Multiple linear fit of a row-major design matrix.
+
+- **Call:** `m.f64.multiFit(design, y, columns)` for double precision. `m.f32.multiFit(design, y, columns)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `design` is a `Slice` of n times `columns` finite numbers, row by row; `y` has n values with n above `columns`; `columns` is a whole number above 0. Add a column of 1 for an intercept.
+
+- **Result:** an object with `coef` and `se` (arrays of `columns` numbers), `r_squared`, `residual_sd` and `df`.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`design`, `y` or `columns`; `no_value` for a rank deficient design.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.multiFit([1, 1, 1, 2, 1, 3, 1, 4, 1, 5, 1, 6], [2.5, 4.5, 6.5, 8, 10.5, 12], 2)));
+  // => {"coef":[0.633333333333331,1.9142857142857146],"se":[0.21063019575806186,0.054084841388574084],"r_squared":0.9968171724648408,"residual_sd":0.22625312415627824,"df":4}
+  ```
+
+### `theilSen`
+
+- **In plain words:** Theil-Sen line with a slope range at a confidence level.
+
+- **Call:** `m.f64.theilSen(x, y, level)` for double precision. `m.f32.theilSen(x, y, level)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `x` and `y` as in `linearFit`, at least 2 points, `x` not constant; `level` is above 0 and below 1. `slope`, `slope_lower` and `slope_upper` are in y per x.
+
+- **Result:** an object with `slope`, `intercept`, `slope_lower` and `slope_upper`.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`x`, `y` or `level`.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.theilSen([1, 2, 3, 4, 5, 6], [2.5, 4.5, 6.5, 8, 10.5, 12], 0.9)));
+  // => {"slope":2,"intercept":0.5,"slope_lower":1.8333333333333333,"slope_upper":2}
+  ```
+
+### `histogramCounts`
+
+- **In plain words:** Histogram counts for the bin edges.
+
+- **Call:** `m.f64.histogramCounts(data, edges)` for double precision. `m.f32.histogramCounts(data, edges)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; `edges` is a `Slice` of at least 2 increasing finite numbers. A bin holds its lower edge and not its upper edge, except the last bin, which holds both.
+
+- **Result:** an object with `counts` (one count per bin) and `inside`, the number of values inside the edges.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data` or `edges`.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.histogramCounts([0.5, 1.5, 1.5, 2.5, 3.5, 4.5, 2, 3], [0, 1, 2, 3, 5])));
+  // => {"counts":[1,2,2,3],"inside":8}
+  ```
+
+### `histogramDensity`
+
+- **In plain words:** Histogram density for the bin edges.
+
+- **Call:** `m.f64.histogramDensity(data, edges)` for double precision. `m.f32.histogramDensity(data, edges)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** As `histogramCounts`. The density is in 1 per unit of the data.
+
+- **Result:** an array with one density per bin.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data` or `edges`.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.histogramDensity([0.5, 1.5, 1.5, 2.5, 3.5, 4.5, 2, 3], [0, 1, 2, 3, 5])));
+  // => [0.125,0.25,0.25,0.1875]
+  ```
+
+### `histogramEqualCounts`
+
+- **In plain words:** Histogram counts for equal bins from lo to hi.
+
+- **Call:** `m.f64.histogramEqualCounts(data, lo, hi, bins)` for double precision. `m.f32.histogramEqualCounts(data, lo, hi, bins)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** `data` is a `Slice` of finite numbers; `lo` and `hi` are finite with `lo` below `hi`; `bins` is a whole number above 0.
+
+- **Result:** an object with `counts` (one count per bin) and `inside`.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `lo`, `hi` or `bins`.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.histogramEqualCounts([0.5, 1.5, 1.5, 2.5, 3.5, 4.5, 2, 3], 0, 5, 5)));
+  // => {"counts":[1,2,2,2,1],"inside":8}
+  ```
+
+### `histogramEqualDensity`
+
+- **In plain words:** Histogram density for equal bins from lo to hi.
+
+- **Call:** `m.f64.histogramEqualDensity(data, lo, hi, bins)` for double precision. `m.f32.histogramEqualDensity(data, lo, hi, bins)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** As `histogramEqualCounts`. The density is in 1 per unit of the data.
+
+- **Result:** an array with one density per bin.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `lo`, `hi` or `bins`.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.histogramEqualDensity([0.5, 1.5, 1.5, 2.5, 3.5, 4.5, 2, 3], 0, 5, 5)));
+  // => [0.125,0.25,0.25,0.25,0.125]
+  ```
+
+### `histogramWeighted`
+
+- **In plain words:** Weighted histogram sums for the bin edges.
+
+- **Call:** `m.f64.histogramWeighted(data, weights, edges)` for double precision. `m.f32.histogramWeighted(data, weights, edges)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** As `histogramCounts`; `weights` is a `Slice` of non-negative finite numbers with the length of `data`. The sums are in the unit of the weights.
+
+- **Result:** an object with `sums` (one sum per bin) and `total`, the weight inside the edges.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `weights` or `edges`.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.histogramWeighted([0.5, 1.5, 1.5, 2.5, 3.5, 4.5, 2, 3], [1, 2, 1, 2, 1, 2, 1, 2], [0, 1, 2, 3, 5])));
+  // => {"sums":[1,3,3,5],"total":12}
+  ```
+
+### `histogramWeightedDensity`
+
+- **In plain words:** Weighted histogram density for the bin edges.
+
+- **Call:** `m.f64.histogramWeightedDensity(data, weights, edges)` for double precision. `m.f32.histogramWeightedDensity(data, weights, edges)` takes the same arguments and rounds the result to single precision (`f32`).
+
+- **Inputs and unit:** As `histogramWeighted`. The density is in 1 per unit of the data.
+
+- **Result:** an array with one density per bin.
+
+- **Errors:** The call throws a `StatsError` with `code` `invalid_input` or `no_value`; `input` names the argument (`data`, `weights` or `edges`.).
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.histogramWeightedDensity([0.5, 1.5, 1.5, 2.5, 3.5, 4.5, 2, 3], [1, 2, 1, 2, 1, 2, 1, 2], [0, 1, 2, 3, 5])));
+  // => [0.08333333333333333,0.25,0.25,0.20833333333333334]
+  ```
+
 ### `fisherExact`
 
 - **In plain words:** Check whether two categories are associated in a table of counts. Use this to compare event rates in two groups, including small groups.
@@ -1153,7 +1640,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 ### 0.1.1 (2026-12-12)
 
 - Released `@ricemath/stats` on npm for JavaScript and TypeScript programs.
-- The package gives access to all 36 statistics functions through WebAssembly.
+- The package gives access to 48 statistics functions (the histogram and regression functions are not yet included) through WebAssembly.
 - Functions cover typical values, spread, percentiles, ranks, group comparisons and correlations.
 
 ## Help

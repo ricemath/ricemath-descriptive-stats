@@ -187,7 +187,7 @@ Inputs stay unchanged. Use fewer than 2^24 values with single or 2^53 with doubl
 
 </details>
 
-Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
+Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary
 
 - [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio)
 - [`fisher_exact`](#fisher_exact)
@@ -1648,9 +1648,442 @@ disp(ricemath.stats.version());
 
 **Method:** Read the version from the loaded library.
 
-### Functions that MATLAB and Octave do not offer
+### histogram_counts
 
-These functions need storage that the caller gives to the C library, with a result whose length depends on an input. The gateway does not build such calls, so they are not offered here: `histogram_counts`, `histogram_density`, `histogram_equal_counts`, `histogram_equal_density`, `histogram_weighted`, `histogram_weighted_density`, `autocovariance_biased`, `autocovariance_unbiased`, `autocorrelation_biased`, `autocorrelation_unbiased`, `poly_fit`, `multi_fit` and `theil_sen`. Use the Python, R or C interface for them.
+**In plain words:** Count the values in each bin of a list of edges. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.histogram_counts(data, edges)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Values | Finite numbers. |
+| `edges` | real numeric vector | unit of data | Increasing bin edges | At least 2 finite numbers in increasing order. A bin holds its lower edge; the last bin holds both edges. |
+
+**Result:** A struct with `counts` (a column vector, one count per bin) and `inside` (the number of values inside the edges). A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+h = ricemath.stats.histogram_counts([0.5 1.5 1.5 2.5 3.5 4.5 2 3], [0 1 2 3 5]);
+disp(h.counts.');
+disp(h.inside);
+```
+
+Output:
+
+```text
+   1   2   2   3
+8
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_histogram_counts`; the MATLAB name is `histogram_counts`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
+
+### histogram_density
+
+**In plain words:** Give the histogram density for a list of edges, in 1 per unit of the data. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.histogram_density(data, edges)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Values | Finite numbers. |
+| `edges` | real numeric vector | unit of data | Increasing bin edges | At least 2 finite numbers in increasing order. A bin holds its lower edge; the last bin holds both edges. |
+
+**Result:** A column vector with one density per bin, in 1 per unit of the data. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+d = ricemath.stats.histogram_density([0.5 1.5 1.5 2.5 3.5 4.5 2 3], [0 1 2 3 5]);
+disp(d.');
+```
+
+Output:
+
+```text
+   0.1250   0.2500   0.2500   0.1875
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_histogram_density`; the MATLAB name is `histogram_density`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
+
+### histogram_equal_counts
+
+**In plain words:** Count the values in equal bins from lo to hi. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.histogram_equal_counts(data, lo, hi, bins)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Values | Finite numbers. |
+| `lo` | real numeric scalar | unit of data | Lower edge | Finite, below hi. |
+| `hi` | real numeric scalar | unit of data | Upper edge | Finite, above lo. |
+| `bins` | real numeric scalar | none | Number of bins | A whole number above 0. |
+
+**Result:** A struct with `counts` (a column vector, one count per bin) and `inside`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+h = ricemath.stats.histogram_equal_counts([0.5 1.5 1.5 2.5 3.5 4.5 2 3], 0, 5, 5);
+disp(h.counts.');
+disp(h.inside);
+```
+
+Output:
+
+```text
+   1   2   2   2   1
+8
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_histogram_equal_counts`; the MATLAB name is `histogram_equal_counts`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
+
+### histogram_equal_density
+
+**In plain words:** Give the density in equal bins from lo to hi, in 1 per unit of the data. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.histogram_equal_density(data, lo, hi, bins)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Values | Finite numbers. |
+| `lo` | real numeric scalar | unit of data | Lower edge | Finite, below hi. |
+| `hi` | real numeric scalar | unit of data | Upper edge | Finite, above lo. |
+| `bins` | real numeric scalar | none | Number of bins | A whole number above 0. |
+
+**Result:** A column vector with one density per bin. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+d = ricemath.stats.histogram_equal_density([0.5 1.5 1.5 2.5 3.5 4.5 2 3], 0, 5, 5);
+disp(d.');
+```
+
+Output:
+
+```text
+   0.1250   0.2500   0.2500   0.2500   0.1250
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_histogram_equal_density`; the MATLAB name is `histogram_equal_density`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
+
+### histogram_weighted
+
+**In plain words:** Add up the weights of the values in each bin of a list of edges. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.histogram_weighted(data, weights, edges)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Values | Finite numbers. |
+| `weights` | real numeric vector | unit of the weights | One weight per value | Finite and not negative; same length as `data`. |
+| `edges` | real numeric vector | unit of data | Increasing bin edges | At least 2 finite numbers in increasing order. A bin holds its lower edge; the last bin holds both edges. |
+
+**Result:** A struct with `sums` (a column vector, one sum per bin) and `total` (the weight inside the edges). A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+h = ricemath.stats.histogram_weighted([0.5 1.5 1.5 2.5 3.5 4.5 2 3], [1 2 1 2 1 2 1 2], [0 1 2 3 5]);
+disp(h.sums.');
+disp(h.total);
+```
+
+Output:
+
+```text
+   1   3   3   5
+12
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_histogram_weighted`; the MATLAB name is `histogram_weighted`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
+
+### histogram_weighted_density
+
+**In plain words:** Give the weighted histogram density for a list of edges, in 1 per unit of the data. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.histogram_weighted_density(data, weights, edges)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Values | Finite numbers. |
+| `weights` | real numeric vector | unit of the weights | One weight per value | Finite and not negative; same length as `data`. |
+| `edges` | real numeric vector | unit of data | Increasing bin edges | At least 2 finite numbers in increasing order. A bin holds its lower edge; the last bin holds both edges. |
+
+**Result:** A column vector with one density per bin. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+d = ricemath.stats.histogram_weighted_density([0.5 1.5 1.5 2.5 3.5 4.5 2 3], [1 2 1 2 1 2 1 2], [0 1 2 3 5]);
+disp(d.');
+```
+
+Output:
+
+```text
+   0.083333   0.250000   0.250000   0.208333
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_histogram_weighted_density`; the MATLAB name is `histogram_weighted_density`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
+
+### autocovariance_biased
+
+**In plain words:** Give the autocovariance for lags 0 to max_lag with the divisor n. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.autocovariance_biased(data, max_lag)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Time-ordered values | Finite numbers. |
+| `max_lag` | real numeric scalar | none | Largest lag, a whole number | Below the number of values. |
+
+**Result:** A column vector of max_lag + 1 values, in the squared unit of the data. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+c = ricemath.stats.autocovariance_biased([2 4 4 4 5 5 7 9], 3);
+disp(c.');
+```
+
+Output:
+
+```text
+   4.0000   1.6250   0.5000   0.1250
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_autocovariance_biased`; the MATLAB name is `autocovariance_biased`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
+
+### autocovariance_unbiased
+
+**In plain words:** Give the autocovariance for lags 0 to max_lag with the divisor n minus the lag. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.autocovariance_unbiased(data, max_lag)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Time-ordered values | Finite numbers. |
+| `max_lag` | real numeric scalar | none | Largest lag, a whole number | Below the number of values. |
+
+**Result:** A column vector of max_lag + 1 values, in the squared unit of the data. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+c = ricemath.stats.autocovariance_unbiased([2 4 4 4 5 5 7 9], 3);
+disp(c.');
+```
+
+Output:
+
+```text
+   4.0000   1.8571   0.6667   0.2000
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_autocovariance_unbiased`; the MATLAB name is `autocovariance_unbiased`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
+
+### autocorrelation_biased
+
+**In plain words:** Give the autocorrelation for lags 0 to max_lag from the biased autocovariance. Lag 0 is 1. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.autocorrelation_biased(data, max_lag)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Time-ordered values | Finite numbers. |
+| `max_lag` | real numeric scalar | none | Largest lag, a whole number | Below the number of values. |
+
+**Result:** A column vector of max_lag + 1 values, without unit. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+r = ricemath.stats.autocorrelation_biased([2 4 4 4 5 5 7 9], 3);
+disp(r.');
+```
+
+Output:
+
+```text
+   1.000000   0.406250   0.125000   0.031250
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_autocorrelation_biased`; the MATLAB name is `autocorrelation_biased`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
+
+### autocorrelation_unbiased
+
+**In plain words:** Give the autocorrelation for lags 0 to max_lag from the unbiased autocovariance. Lag 0 is 1. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.autocorrelation_unbiased(data, max_lag)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `data` | real numeric vector | unit of data | Time-ordered values | Finite numbers. |
+| `max_lag` | real numeric scalar | none | Largest lag, a whole number | Below the number of values. |
+
+**Result:** A column vector of max_lag + 1 values, without unit. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+r = ricemath.stats.autocorrelation_unbiased([2 4 4 4 5 5 7 9], 3);
+disp(r.');
+```
+
+Output:
+
+```text
+   1.000000   0.464286   0.166667   0.050000
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_autocorrelation_unbiased`; the MATLAB name is `autocorrelation_unbiased`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
+
+### poly_fit
+
+**In plain words:** Fit a polynomial in powers of x minus the center. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.poly_fit(x, y, degree, center)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | unit of x | Predictor values | Finite numbers; same length as `y`. |
+| `y` | real numeric vector | unit of y | Response values | Finite numbers; not constant. |
+| `degree` | real numeric scalar | none | Degree of the polynomial | A whole number from 0; fewer than the number of points minus 1. |
+| `center` | real numeric scalar | unit of x | Centre of the powers | Finite number. |
+
+**Result:** A struct with `coef` and `se` (column vectors of degree + 1 values, lowest power first; coefficient k is in the unit of y per unit of x to the power k), `r_squared`, `residual_sd` (unit of y) and `df`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+f = ricemath.stats.poly_fit([1 2 3 4 5 6], [2.5 4.5 6.5 8 10.5 12], 2, 3.5);
+disp(f.coef.');
+disp(f.df);
+```
+
+Output:
+
+```text
+   7.3594e+00   1.9143e+00  -8.9286e-03
+3
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_poly_fit`; the MATLAB name is `poly_fit`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
+
+### multi_fit
+
+**In plain words:** Fit a linear model to a design matrix that is given row by row. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.multi_fit(design, y, columns)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `design` | real numeric vector | unit of the columns | Design matrix in row-major order: n rows of `columns` values. Use `reshape(A.', 1, [])` for a matrix A. | Finite numbers; n times columns values. |
+| `y` | real numeric vector | unit of y | Response values | Finite numbers; n values with n above columns. |
+| `columns` | real numeric scalar | none | Number of columns of the design | A whole number above 0. |
+
+**Result:** A struct with `coef` and `se` (column vectors of `columns` values), `r_squared`, `residual_sd` (unit of y) and `df`. A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+A = [ones(6, 1), (1:6).'];
+f = ricemath.stats.multi_fit(reshape(A.', 1, []), [2.5 4.5 6.5 8 10.5 12], 2);
+disp(f.coef.');
+disp(f.df);
+```
+
+Output:
+
+```text
+   0.6333   1.9143
+4
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_multi_fit`; the MATLAB name is `multi_fit`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
+
+### theil_sen
+
+**In plain words:** Fit the Theil-Sen line, with a range for the slope at a confidence level. Use it in the plain form first; add `single` to compute in single precision.
+
+**Call:** `ricemath.stats.theil_sen(x, y, level)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | unit of x | Predictor values | Finite numbers; same length as `y`. |
+| `y` | real numeric vector | unit of y | Response values | Finite numbers; not constant. |
+| `level` | real numeric scalar | none | Confidence level | Above 0 and below 1. |
+
+**Result:** A struct with `slope`, `slope_lower` and `slope_upper` (unit of y per unit of x) and `intercept` (unit of y). A call with two outputs returns the error detail instead of throwing.
+
+**Errors:** `ricemath:stats:invalid_input`: an input is empty, has a different length, or is outside the limits above. `ricemath:stats:no_value`: a constant `y` or a rank deficient design gives no fit. Use `try/catch`, or request `[value, err]`.
+
+**Example:**
+
+```matlab
+t = ricemath.stats.theil_sen([1 2 3 4 5 6], [2.5 4.5 6.5 8 10.5 12], 0.9);
+disp([t.slope t.intercept t.slope_lower t.slope_upper]);
+```
+
+Output:
+
+```text
+   2.0000   0.5000   1.8333   2.0000
+```
+
+**Method:** Computed by the ricemath C library function `rm_stats_theil_sen`; the MATLAB name is `theil_sen`. The gateway allocates the buffers of the C call and returns the values in the fields named above.
 
 ## Errors
 
