@@ -51,8 +51,14 @@ _STREAMING = ("ExponentialMoments", "RunningCovariance", "RunningMoments", "Runn
 try:
     from ._streaming import (
         ExponentialMoments as ExponentialMoments,
+    )
+    from ._streaming import (
         RunningCovariance as RunningCovariance,
+    )
+    from ._streaming import (
         RunningMoments as RunningMoments,
+    )
+    from ._streaming import (
         RunningWeighted as RunningWeighted,
     )
 except OSError:  # the C library is absent
