@@ -9,7 +9,7 @@ import (
 type AdjustMethod int
 
 const (
-	// AdjustBonferroni is min(1, m p); it controls the family-wise error rate.
+	// AdjustBonferroni is min(1, m p).
 	AdjustBonferroni AdjustMethod = iota + 1
 	// AdjustSidak is 1-(1-p)^m; it is exact for independent tests.
 	AdjustSidak
@@ -74,12 +74,10 @@ func rawAdjusted(method AdjustMethod, m, j, pv, cm float64) float64 {
 	return capped(m * cm * pv / j)
 }
 
-// PAdjust returns the adjusted p-values in the order of the input. Holm-type values are
-// running maxima over the sorted p-values (step-down); Hochberg and the Benjamini rules take
-// running minima from the largest p-value (step-up). Each value is cut at 1 and equal
-// p-values get equal values. The formulas run in float64. p and the result are
-// probabilities with no unit. InvalidInputError names p for an empty slice or a value that
-// is NaN, infinite or outside [0,1], and method for an unknown method.
+// PAdjust returns the adjusted p-values in the order of the input (probabilities, no unit).
+// Holm-type values are running maxima (step-down); Hochberg and the Benjamini rules are
+// running minima from the largest p-value (step-up). Values are cut at 1. InvalidInputError
+// names p (empty, NaN, infinite or outside [0,1]) or method (unknown).
 func PAdjust[T Float](p []T, method AdjustMethod) ([]T, error) {
 	if err := checkP(p); err != nil {
 		return nil, err
@@ -118,9 +116,8 @@ func PAdjust[T Float](p []T, method AdjustMethod) ([]T, error) {
 }
 
 // Reject applies the step rule of the method at level alpha. It returns a flag per test (true
-// for a rejected test, in the order of the input) and the number of rejections. It uses the
-// p-values directly. InvalidInputError names p as PAdjust does, alpha when it is not finite
-// or not in (0,1), and method for an unknown method.
+// for a rejected test) and the number of rejections. InvalidInputError names p and method as
+// PAdjust does, and alpha when it is not finite or not in (0,1).
 func Reject[T Float](p []T, alpha T, method AdjustMethod) ([]bool, int, error) {
 	if err := checkP(p); err != nil {
 		return nil, 0, err

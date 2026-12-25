@@ -190,8 +190,7 @@ func minExpected[T Float](table []uint64, rows, cols int, n uint64) T {
 }
 
 // ChiSquareIndependence tests whether rows and columns of a table of counts are independent.
-// The table is row-major. E=(row)(column)/N, chi2=sum (O-E)^2/E, df=(r-1)(c-1); with yates
-// (2 x 2 only) each term is max(0,|O-E|-1/2)^2/E. The statistic has no unit.
+// The table is row-major; df=(r-1)(c-1); yates (2 x 2 only) applies the continuity correction.
 // InvalidInputError names table (wrong length, total 0 or too large, a zero row or column
 // sum), rows or cols (under 2), or yates (table not 2 x 2).
 func ChiSquareIndependence[T Float](table []uint64, rows, cols int, yates bool) (CategoricalTest[T], error) {
@@ -399,8 +398,8 @@ func binomialHalfCDFExact[T Float](n, m uint64) T {
 	return fromF64[T](math.Ldexp(f, -int(n&0x3ff)))
 }
 
-// McNemar tests paired yes/no data. Not exact: statistic (b-c)^2/(b+c), 1 df, chi-square
-// tail. Exact: statistic min(b,c) and p=min(1, 2 P(X<=min(b,c))) with X~Binomial(b+c,1/2).
+// McNemar tests paired yes/no data: statistic (b-c)^2/(b+c), or exact with min(b,c) and a
+// binomial(b+c,1/2) p-value.
 // InvalidInputError names b when b+c is 0, overflows or is too large for the type.
 func McNemar[T Float](b, c uint64, exact bool) (TestResult[T], error) {
 	if b > math.MaxUint64-c {
