@@ -17,3 +17,4 @@ Lint fixes done (wasm tests cfg(test), gen_mex.py ruff); rerunning gate in backg
 gate reached Go golangci-lint: env permission error on ~/.cache/golangci-lint (not my change); rerun with GOLANGCI_LINT_CACHE=/tmp
 - 2026-12-25T00:33:00Z launcher: no commit for 61 s; 1043 s elapsed. Files changed so far: docs/worker-notes/demand-2a8acf6aba89467cb36cf42072f80ec4.md, tools/matlab/gen_mex.py, wasm/src/lib.rs, wasm/tests/extra_functions.rs, wasm/tests/new_functions.rs.
 - 2026-12-25T00:34:02Z launcher: no commit for 60 s; 1106 s elapsed. Files changed so far: docs/worker-notes/demand-2a8acf6aba89467cb36cf42072f80ec4.md, tools/matlab/gen_mex.py, wasm/src/lib.rs, wasm/tests/extra_functions.rs, wasm/tests/new_functions.rs.
+- 2026-12-25T00:35:05Z launcher: no commit for 61 s; 1169 s elapsed. Files changed so far: docs/worker-notes/demand-2a8acf6aba89467cb36cf42072f80ec4.md, tools/matlab/gen_mex.py, wasm/src/lib.rs, wasm/tests/extra_functions.rs, wasm/tests/new_functions.rs.
