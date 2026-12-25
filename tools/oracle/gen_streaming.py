@@ -129,12 +129,13 @@ def ewm_row(idx: int, alpha: float, xs: list[float]) -> str:
         rm = rm + a * d
         rv = (1 - a) * (rv + a * d * d)
     assert (rm, rv) == (mean, var)
-    return "\t".join(["ewm", str(idx), repr(alpha), ",".join(map(repr, xs)), repr(float(mean)), repr(float(var))])
+    cols = [repr(alpha), ",".join(map(repr, xs)), repr(float(mean)), repr(float(var))]
+    return "\t".join(["ewm", str(idx), *cols])
 
 
 def build(*, f32: bool) -> list[str]:
     """All rows of one file."""
-    rng = random.Random(20261224 + int(f32))
+    rng = random.Random(20261224 + int(f32))  # noqa: S311 reproducible test data
     rows = []
     if f32:
         for i, kind in enumerate(["uniform", "uniform", "skewed", "skewed", "heavy", "heavy"]):
