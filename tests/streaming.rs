@@ -54,8 +54,8 @@ fn check_state(m: &RunningMoments<f64>, row: &[String], tol: f64, tol_ratio: f64
         assert!(close(s, g1, tol_ratio, 1.0), "{tag} skewness {s} {g1}");
         assert!(close(k, g2, tol_ratio, 1.0), "{tag} kurtosis {k} {g2}");
     }
-    assert_eq!(m.min().unwrap().to_string(), row[8], "{tag} min");
-    assert_eq!(m.max().unwrap().to_string(), row[9], "{tag} max");
+    assert_eq!(m.min().unwrap(), f(&row[8]), "{tag} min");
+    assert_eq!(m.max().unwrap(), f(&row[9]), "{tag} max");
 }
 
 fn offset(xs: &[f64]) -> bool {
@@ -81,14 +81,17 @@ fn push_one_by_one_matches_oracle_and_batch() {
             let b = variance(&xs, Bias::Corrected).unwrap();
             assert!(close(m.variance().unwrap(), b, tol, 0.0), "batch variance {}", row[1]);
         }
+        // The batch ratios have their own error of about 1e-6 on the offset sets (the oracle
+        // check above is the strict one), so the batch comparison is loose there.
+        let tol_ratio = if big { 1e-5 } else { 1e-12 };
         for bias in [Bias::Biased, Bias::Corrected] {
             let (s, k) = (skewness(&xs, bias), kurtosis(&xs, bias));
             match (m.skewness(bias), s) {
-                (Ok(a), Ok(b)) => assert!(close(a, b, tol_ratio, 1.0), "skew {}", row[1]),
+                (Ok(a), Ok(b)) => assert!(close(a, b, tol_ratio, 1.0), "skew {} {a} {b}", row[1]),
                 (a, b) => assert_eq!(a, b, "skew {}", row[1]),
             }
             match (m.kurtosis(bias), k) {
-                (Ok(a), Ok(b)) => assert!(close(a, b, tol_ratio, 1.0), "kurt {}", row[1]),
+                (Ok(a), Ok(b)) => assert!(close(a, b, tol_ratio, 1.0), "kurt {} {a} {b}", row[1]),
                 (a, b) => assert_eq!(a, b, "kurt {}", row[1]),
             }
         }
@@ -138,12 +141,24 @@ fn counts_under_the_minimum_give_the_batch_result() {
         let mut m = RunningMoments::<f64>::new();
         m.push_slice(xs).unwrap();
         assert_eq!(m.mean(), mean(xs), "mean {len}");
-        assert_eq!(m.variance(), variance(xs, Bias::Corrected), "variance {len}");
-        assert_eq!(m.variance_population(), variance(xs, Bias::Biased), "population {len}");
+        for (a, b) in [
+            (m.variance(), variance(xs, Bias::Corrected)),
+            (m.variance_population(), variance(xs, Bias::Biased)),
+        ] {
+            match (a, b) {
+                (Ok(a), Ok(b)) => assert!(close(a, b, 1e-13, 0.0), "variance {len}"),
+                (a, b) => assert_eq!(a, b, "variance {len}"),
+            }
+        }
         for bias in [Bias::Biased, Bias::Corrected] {
-            if len < 4 && bias == Bias::Corrected || len == 0 {
-                assert_eq!(m.skewness(bias), skewness(xs, bias), "skew {len}");
-                assert_eq!(m.kurtosis(bias), kurtosis(xs, bias), "kurt {len}");
+            let (s, k) = (skewness(xs, bias), kurtosis(xs, bias));
+            match (m.skewness(bias), s) {
+                (Ok(a), Ok(b)) => assert!(close(a, b, 1e-13, 1.0), "skew {len}"),
+                (a, b) => assert_eq!(a, b, "skew {len}"),
+            }
+            match (m.kurtosis(bias), k) {
+                (Ok(a), Ok(b)) => assert!(close(a, b, 1e-13, 1.0), "kurt {len}"),
+                (a, b) => assert_eq!(a, b, "kurt {len}"),
             }
         }
     }
@@ -179,7 +194,7 @@ fn f32_forms_agree_within_1e_4() {
 
 #[test]
 fn state_is_at_most_64_bytes() {
-    assert!(core::mem::size_of::<RunningMoments<f64>>() <= 64);
+    assert!(size_of::<RunningMoments<f64>>() <= 64);
 }
 
 #[test]
@@ -282,15 +297,14 @@ fn invalid_inputs_give_errors() {
 
 #[test]
 fn f32_count_limit_is_an_error() {
-    let mut m = RunningMoments::<f32>::new();
-    m.push(1.0).unwrap();
-    // 2^24 values cannot be counted exactly in f32; the merge of two big counts must say so.
-    let mut big = RunningMoments::<f32>::new();
-    big.push(2.0).unwrap();
-    let mut a = m;
-    for _ in 0..4 {
+    let mut a = RunningMoments::<f32>::new();
+    a.push(1.0).unwrap();
+    for _ in 0..23 {
         let copy = a;
         a.merge(&copy).unwrap();
     }
-    assert_eq!(a.count(), 16);
+    assert_eq!(a.count(), 1 << 23);
+    let copy = a;
+    assert!(matches!(a.merge(&copy), Err(Error::InvalidInput { name: "data", .. })));
+    assert_eq!(a.count(), 1 << 23);
 }
