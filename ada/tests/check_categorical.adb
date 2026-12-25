@@ -33,6 +33,23 @@ procedure Check_Categorical with SPARK_Mode => Off is  --  Test input.
       return Result (1 .. Count);
    end Fields;
 
+   function Parse_List (S : String; Sep : Character := ' ') return A.Vector is
+      Result : A.Vector (1 .. S'Length);
+      Count  : Natural := 0;
+      Start  : Positive := S'First;
+   begin
+      for I in S'First .. S'Last + 1 loop
+         if I > S'Last or else S (I) = Sep then
+            if I > Start then
+               Count := Count + 1;
+               Result (Count) := Num (S (Start .. I - 1));
+            end if;
+            Start := I + 1;
+         end if;
+      end loop;
+      return Result (1 .. Count);
+   end Parse_List;
+
    function Close (Got, Want, Tol : Long_Float) return Boolean
    is (abs (Got - Want) <= Tol * abs (Want) + 1.0E-300);
 
@@ -103,22 +120,10 @@ procedure Check_Categorical with SPARK_Mode => Off is  --  Test input.
                  Fields (Rest (Rest'First .. Rest'First + Semi2 - 2), ',');
                Exp_Text : constant String :=
                  Rest (Rest'First + Semi2 .. Rest'Last);
-               E    : C.Reals (Obs'Range);
-               Pos  : Positive := Exp_Text'First;
+               E    : constant C.Reals :=
+                 C.Reals (Parse_List (Exp_Text, ','));
                Par  : constant Natural := Natural'Value (Args (Args'First .. Semi - 1));
             begin
-               for I in E'Range loop
-                  declare
-                     Stop : Positive := Pos;
-                  begin
-                     while Stop <= Exp_Text'Last and then Exp_Text (Stop) /= ','
-                     loop
-                        Stop := Stop + 1;
-                     end loop;
-                     E (I) := Num (Exp_Text (Pos .. Stop - 1));
-                     Pos := Stop + 1;
-                  end;
-               end loop;
                declare
                   Ob : constant C.Counts (1 .. Obs'Length) := C.Counts (Obs);
                   R  : constant C.Test :=
@@ -162,23 +167,6 @@ procedure Check_Categorical with SPARK_Mode => Off is  --  Test input.
 
    type Vector_Access is access A.Vector;
    type List_Array is array (0 .. 255) of Vector_Access;
-
-   function Parse_List (S : String) return A.Vector is
-      Result : A.Vector (1 .. S'Length);
-      Count  : Natural := 0;
-      Start  : Positive := S'First;
-   begin
-      for I in S'First .. S'Last + 1 loop
-         if I > S'Last or else S (I) = ' ' then
-            if I > Start then
-               Count := Count + 1;
-               Result (Count) := Num (S (Start .. I - 1));
-            end if;
-            Start := I + 1;
-         end if;
-      end loop;
-      return Result (1 .. Count);
-   end Parse_List;
 
    procedure Check_Adjust is
       File  : Ada.Text_IO.File_Type;
