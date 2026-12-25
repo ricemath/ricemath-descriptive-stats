@@ -1,6 +1,6 @@
 from collections.abc import Sequence
-from enum import IntEnum
 from dataclasses import dataclass
+from enum import IntEnum
 from typing import TypeAlias
 
 from ._errors import InvalidInputError as InvalidInputError
