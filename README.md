@@ -4096,6 +4096,144 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+### Running statistics (module `streaming`)
+
+These types hold a few numbers, allocate nothing and take one value at a time.
+
+### `RunningMoments`
+
+**In plain words:** Keep the count, mean, spread, skewness and kurtosis of values that arrive one at a time. Use this when you cannot store every value, for example on a logger.
+
+**Inputs:**
+
+- `x`: a finite value in U, given to `push`; `push_slice` takes a slice and `merge` takes another state.
+- `bias`: `Bias::Biased` or `Bias::Corrected`, for `skewness` and `kurtosis`.
+
+**Result:** `mean`, `min`, `max`, `standard_deviation` and `standard_error` in U; `variance` and `variance_population` in U squared; `skewness` and `kurtosis` without unit; `count` as a number.
+
+**Errors:** A pushed value is NaN or infinite, or the count passes the exact limit of the type. A result needs more values than the state holds (variance 2, corrected skewness 3, corrected kurtosis 4). The spread is zero for a skewness or a kurtosis. The result is not finite.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::RunningMoments;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut m = RunningMoments::<f64>::new();
+    m.push_slice(&[1.0, 2.0, 4.0, 8.0])?;
+    println!("{} {}", m.count(), m.mean()?);
+    println!("{}", m.variance()?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+4 3.75
+9.583333333333334
+```
+
+### `RunningWeighted`
+
+**In plain words:** Keep a weighted mean and weighted variance of values that arrive one at a time with a weight each. Use this when each reading has its own positive weight.
+
+**Inputs:**
+
+- `x`: a finite value in U.
+- `w`: a finite weight above zero, without unit.
+
+**Result:** `mean` in U; `variance` in U squared; `sum_of_weights` without unit.
+
+**Errors:** A value is NaN or infinite, a weight is not finite or not above zero, or the sum of weights is not finite. The state is empty when a result is read. The corrected denominator of `variance_reliability` is not above zero.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::RunningWeighted;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut r = RunningWeighted::<f64>::new();
+    r.push(1.0, 1.0)?;
+    r.push(3.0, 3.0)?;
+    println!("{} {}", r.mean()?, r.variance()?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2.5 0.75
+```
+
+### `RunningCovariance`
+
+**In plain words:** Keep the covariance, correlation and best-fit line of pairs that arrive one at a time. Use this to follow how two measurements move together without storing them.
+
+**Inputs:**
+
+- `x`: a finite value in the unit of x.
+- `y`: a finite value in the unit of y.
+
+**Result:** `covariance` in the unit of x times the unit of y; `correlation` without unit; `slope` in the unit of y per unit of x; `intercept` in the unit of y.
+
+**Errors:** A value is NaN or infinite, or the count passes the exact limit of the type. Fewer than two pairs are in the state. A correlation needs x and y that both vary, and a slope needs x that varies.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::RunningCovariance;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut c = RunningCovariance::<f64>::new();
+    for (x, y) in [(1.0, 2.0), (2.0, 4.0), (3.0, 6.0)] {
+        c.push(x, y)?;
+    }
+    println!("{} {}", c.covariance()?, c.slope()?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2 2
+```
+
+### `ExponentialMoments`
+
+**In plain words:** Keep a mean and a variance that give more weight to recent values. Use this to follow a signal that drifts.
+
+**Inputs:**
+
+- `alpha`: a finite number above 0 and at most 1, without unit, given to `new`.
+- `x`: a finite value in U.
+
+**Result:** `mean` and `standard_deviation` in U; `variance` in U squared.
+
+**Errors:** Alpha is not finite, not above 0 or above 1. A value is NaN or infinite. The state is empty when a result is read.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::ExponentialMoments;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut e = ExponentialMoments::<f64>::new(0.5)?;
+    e.push(1.0)?;
+    e.push(3.0)?;
+    println!("{} {}", e.mean()?, e.variance()?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2 1
+```
+
 ### `p_adjust`
 
 **In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.

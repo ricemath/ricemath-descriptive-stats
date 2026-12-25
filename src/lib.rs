@@ -73,6 +73,7 @@ pub mod p_adjust;
 pub mod quantile;
 pub mod regression;
 pub mod scale;
+pub mod streaming;
 pub mod t_tests;
 pub mod variance_tests;
 pub mod wilcoxon;
