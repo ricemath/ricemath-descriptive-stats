@@ -789,3 +789,693 @@ impl<T: Float> ExponentialMoments<T> {
         self.var = T::ZERO;
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Skip forms: `push_slice_skipping` adds the finite values and counts the others.
+// ---------------------------------------------------------------------------------------------
+
+/// The number of finite values in `xs`.
+fn finite_count<T: Float>(xs: &[T]) -> usize {
+    xs.iter().filter(|x| x.is_finite()).count()
+}
+
+impl<T: Float> RunningMoments<T> {
+    /// Adds the finite values of `xs` in order and skips the others. Use it for data that can hold NaN or infinite values.
+    /// Returns how many values were skipped. The strict [`RunningMoments::push_slice`] is not changed.
+    /// # Errors
+    /// `InvalidInput` (argument `data`) when the count would pass the exact limit of the type.
+    /// The state stays unchanged on an error.
+    ///
+    /// # References
+    /// Welford (1962), doi:10.1080/00401706.1962.10490022; Chan, Golub and `LeVeque` (1983), doi:10.1080/00031305.1983.10483115 (update and merge rules; see `spec/derivations/streaming_quantiles.md`).
+    ///
+    /// # See also
+    /// [`RunningMoments::push_slice`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
+    pub fn push_slice_skipping(&mut self, xs: &[T]) -> Result<usize, Error> {
+        let good = finite_count(xs);
+        let total = u64::try_from(good)
+            .ok()
+            .and_then(|k| self.n.checked_add(k))
+            .ok_or_else(|| invalid("data", "has too many values for this type"))?;
+        count_float::<T>(total)?;
+        for &x in xs.iter().filter(|x| x.is_finite()) {
+            self.push(x)?;
+        }
+        Ok(xs.len() - good)
+    }
+}
+
+impl<T: Float> RunningWeighted<T> {
+    /// Adds each pair `(x, w)` of two slices and skips a pair when `x` or `w` is not finite. Use it for data that can hold NaN or infinite values.
+    /// Returns how many pairs were skipped.
+    /// # Errors
+    /// `InvalidInput` (argument `w`) when the slices differ in length or a finite `w` is not above 0; `NoValue` when the sum of weights is not finite; `InvalidInput` for a count past the limit. The pairs before the fault are added.
+    ///
+    /// # References
+    /// West (weighted update) is not cited: no source was read. The update rule is derived in `spec/derivations/streaming.md`.
+    ///
+    /// # See also
+    /// [`RunningWeighted::push`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
+    pub fn push_slice_skipping(&mut self, xs: &[T], ws: &[T]) -> Result<usize, Error> {
+        if xs.len() != ws.len() {
+            return Err(invalid("w", "must have the length of x"));
+        }
+        let mut skipped = 0;
+        for (&x, &w) in xs.iter().zip(ws) {
+            if x.is_finite() && w.is_finite() {
+                self.push(x, w)?;
+            } else {
+                skipped += 1;
+            }
+        }
+        Ok(skipped)
+    }
+}
+
+impl<T: Float> RunningCovariance<T> {
+    /// Adds each pair `(x, y)` of two slices and skips a pair when `x` or `y` is not finite. Use it for paired data that can hold NaN or infinite values.
+    /// Returns how many pairs were skipped.
+    /// # Errors
+    /// `InvalidInput` when the slices differ in length or the count would pass the exact limit of the type. The state stays unchanged on an error.
+    ///
+    /// # References
+    /// Chan, Golub and `LeVeque` (1983), doi:10.1080/00031305.1983.10483115 (the pairwise update idea; locator missing, text not read).
+    ///
+    /// # See also
+    /// [`RunningCovariance::push`]; reading: [Covariance](https://en.wikipedia.org/wiki/Covariance).
+    pub fn push_slice_skipping(&mut self, xs: &[T], ys: &[T]) -> Result<usize, Error> {
+        if xs.len() != ys.len() {
+            return Err(invalid("y", "must have the length of x"));
+        }
+        let good = xs
+            .iter()
+            .zip(ys)
+            .filter(|(x, y)| x.is_finite() && y.is_finite())
+            .count();
+        let total = u64::try_from(good)
+            .ok()
+            .and_then(|k| self.n.checked_add(k))
+            .ok_or_else(|| invalid("data", "has too many values for this type"))?;
+        count_float::<T>(total)?;
+        for (&x, &y) in xs.iter().zip(ys) {
+            if x.is_finite() && y.is_finite() {
+                self.push(x, y)?;
+            }
+        }
+        Ok(xs.len() - good)
+    }
+}
+
+impl<T: Float> ExponentialMoments<T> {
+    /// Adds the finite values of `xs` in order and skips the others. Use it for data that can hold NaN or infinite values.
+    /// Returns how many values were skipped.
+    /// # Errors
+    /// `InvalidInput` for a count past the exact limit of the type. The values before the fault are added.
+    ///
+    /// # References
+    /// No source was read; the update rule is the definition of the exponential average.
+    ///
+    /// # See also
+    /// [`ExponentialMoments::push`]; reading: [Moving average](https://en.wikipedia.org/wiki/Moving_average).
+    pub fn push_slice_skipping(&mut self, xs: &[T]) -> Result<usize, Error> {
+        let mut skipped = 0;
+        for &x in xs {
+            if x.is_finite() {
+                self.push(x)?;
+            } else {
+                skipped += 1;
+            }
+        }
+        Ok(skipped)
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// RunningHistogram: counts in fixed bins, memory from the caller.
+// ---------------------------------------------------------------------------------------------
+
+/// A histogram with fixed edges that counts values one at a time. Use it for data that is too large for memory.
+///
+/// The caller owns the memory: `edges` (strictly increasing, `bins + 1` values) and `counts`
+/// (`bins` values). A value `x` is in bin `i` when `edges[i] <= x < edges[i+1]`; the last bin
+/// also holds `x == edges[bins]`. Values under the first edge are counted in `below`, values
+/// over the last edge in `above`. Counts are exact integers, so a merge of parts equals one pass.
+///
+/// # References
+/// No source was read; the counting rule is the definition of a histogram. See `spec/derivations/streaming_quantiles.md`.
+#[derive(Debug)]
+pub struct RunningHistogram<'a, T: Float> {
+    edges: &'a [T],
+    counts: &'a mut [u64],
+    below: u64,
+    above: u64,
+}
+
+impl<'a, T: Float> RunningHistogram<'a, T> {
+    /// Makes a histogram over the edges and clears the counts. Use it before the first value.
+    /// # Errors
+    /// `InvalidInput` (argument `edges`) unless the edges are finite, strictly increasing and one more than `counts`; `InvalidInput` (argument `counts`) when `counts` is empty.
+    ///
+    /// # See also
+    /// [`RunningHistogram::push`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+    pub fn new(edges: &'a [T], counts: &'a mut [u64]) -> Result<Self, Error> {
+        if counts.is_empty() {
+            return Err(invalid("counts", "must hold at least one bin"));
+        }
+        if edges.len() != counts.len() + 1 {
+            return Err(invalid("edges", "must have one more value than counts"));
+        }
+        if edges.iter().any(|e| !e.is_finite())
+            || edges.windows(2).any(|w| !matches!(w, [a, b] if a < b))
+        {
+            return Err(invalid("edges", "must be finite and strictly increasing"));
+        }
+        counts.fill(0);
+        Ok(Self {
+            edges,
+            counts,
+            below: 0,
+            above: 0,
+        })
+    }
+
+    /// Adds one value. Use it for each value as it arrives.
+    /// # Errors
+    /// `InvalidInput` (argument `x`) for a NaN or infinite `x`.
+    ///
+    /// # See also
+    /// [`RunningHistogram::merge`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+    pub fn push(&mut self, x: T) -> Result<(), Error> {
+        finite("x", x)?;
+        let (Some(&first), Some(&last)) = (self.edges.first(), self.edges.last()) else {
+            return Ok(());
+        };
+        if x < first {
+            self.below += 1;
+        } else if x > last {
+            self.above += 1;
+        } else {
+            let after = self.edges.partition_point(|&e| e <= x);
+            let bin = after.saturating_sub(1).min(self.counts.len() - 1);
+            if let Some(c) = self.counts.get_mut(bin) {
+                *c += 1;
+            }
+        }
+        Ok(())
+    }
+
+    /// Adds every value of `xs`. Use it to add a block of values at once.
+    /// # Errors
+    /// `InvalidInput` when a value is not finite. All values are checked first, so the state is unchanged on an error.
+    ///
+    /// # See also
+    /// [`RunningHistogram::push_slice_skipping`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+    pub fn push_slice(&mut self, xs: &[T]) -> Result<(), Error> {
+        for &x in xs {
+            finite("x", x)?;
+        }
+        for &x in xs {
+            self.push(x)?;
+        }
+        Ok(())
+    }
+
+    /// Adds the finite values of `xs` and skips the others. Use it for data that can hold NaN or infinite values.
+    /// Returns how many values were skipped.
+    /// # Errors
+    /// None in practice; the result type matches the other skip forms.
+    ///
+    /// # See also
+    /// [`RunningHistogram::push_slice`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+    pub fn push_slice_skipping(&mut self, xs: &[T]) -> Result<usize, Error> {
+        let good = finite_count(xs);
+        for &x in xs.iter().filter(|x| x.is_finite()) {
+            self.push(x)?;
+        }
+        Ok(xs.len() - good)
+    }
+
+    /// Joins another histogram into this one. Use it to join two parts that were collected apart.
+    /// # Errors
+    /// `InvalidInput` (argument `other`) unless the edges are equal; `InvalidInput` (argument `data`) when a count overflows.
+    ///
+    /// # See also
+    /// [`RunningHistogram::new`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+    pub fn merge(&mut self, other: &RunningHistogram<'_, T>) -> Result<(), Error> {
+        if self.edges != other.edges {
+            return Err(invalid("other", "must have equal edges"));
+        }
+        let over = || invalid("data", "has too many values for this type");
+        let below = self.below.checked_add(other.below).ok_or_else(over)?;
+        let above = self.above.checked_add(other.above).ok_or_else(over)?;
+        let mut sum = below.checked_add(above).ok_or_else(over)?;
+        for (a, b) in self.counts.iter().zip(other.counts.iter()) {
+            let c = a.checked_add(*b).ok_or_else(over)?;
+            sum = sum.checked_add(c).ok_or_else(over)?;
+        }
+        for (a, b) in self.counts.iter_mut().zip(other.counts.iter()) {
+            *a += *b;
+        }
+        self.below = below;
+        self.above = above;
+        Ok(())
+    }
+
+    /// The number of values pushed, the ones under and over the edges included. Use it to read the total.
+    ///
+    /// # See also
+    /// [`RunningHistogram::below`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+    #[must_use]
+    pub fn count(&self) -> u64 {
+        self.below + self.above + self.counts.iter().sum::<u64>()
+    }
+
+    /// The number of values under the first edge. Use it to see how much data the bins miss.
+    ///
+    /// # See also
+    /// [`RunningHistogram::above`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+    #[must_use]
+    pub fn below(&self) -> u64 {
+        self.below
+    }
+
+    /// The number of values over the last edge. Use it to see how much data the bins miss.
+    ///
+    /// # See also
+    /// [`RunningHistogram::below`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+    #[must_use]
+    pub fn above(&self) -> u64 {
+        self.above
+    }
+
+    /// The counts of the bins. Use it to read the histogram.
+    ///
+    /// # See also
+    /// [`RunningHistogram::density`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+    #[must_use]
+    pub fn counts(&self) -> &[u64] {
+        self.counts
+    }
+
+    /// Writes the density of each bin: `count / (total * width)`, where the total includes the values under and over the edges. Use it to compare with a probability density.
+    /// The unit is the inverse of the unit of the data.
+    /// # Errors
+    /// `InvalidInput` (argument `data`) when no value was pushed or the count is not exact in the type; `InvalidInput` (argument `out`) when `out` is shorter than the bins.
+    ///
+    /// # See also
+    /// [`RunningHistogram::counts`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+    pub fn density(&self, out: &mut [T]) -> Result<(), Error> {
+        if out.len() < self.counts.len() {
+            return Err(invalid("out", "is shorter than the number of bins"));
+        }
+        let n = self.count();
+        need(n, 1)?;
+        let nf = count_float::<T>(n)?;
+        for ((o, w), &c) in out
+            .iter_mut()
+            .zip(self.edges.windows(2))
+            .zip(self.counts.iter())
+        {
+            if let [a, b] = w {
+                *o = count_float::<T>(c)? / (nf * (*b - *a));
+            }
+        }
+        Ok(())
+    }
+
+    /// The two edges of the bin that holds the quantile `q` (the smallest value whose cumulative count reaches `q * count`). Use it to bound a percentile to one bin.
+    /// # Errors
+    /// `InvalidInput` (argument `q`) outside `[0, 1]`; `InvalidInput` (argument `data`) when no value was pushed; `NoValue` when the quantile is under the first edge or over the last edge (the bins cannot bound it).
+    ///
+    /// # See also
+    /// [`RunningHistogram::density`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+    pub fn quantile_bins(&self, q: T) -> Result<(T, T), Error> {
+        if !(q >= T::ZERO && q <= T::ONE) {
+            return Err(invalid("q", "must be in [0, 1]"));
+        }
+        let n = self.count();
+        need(n, 1)?;
+        let target = q * count_float::<T>(n)?;
+        let reached =
+            |cum: u64| -> Result<bool, Error> { Ok(cum > 0 && count_float::<T>(cum)? >= target) };
+        let mut cum = self.below;
+        if reached(cum)? {
+            return Err(no_value("the quantile is under the first edge"));
+        }
+        for (w, &c) in self.edges.windows(2).zip(self.counts.iter()) {
+            cum += c;
+            if reached(cum)? {
+                if let [a, b] = w {
+                    return Ok((*a, *b));
+                }
+            }
+        }
+        Err(no_value("the quantile is over the last edge"))
+    }
+
+    /// Sets all counts to zero. Use it to start a new stream with the same edges.
+    ///
+    /// # See also
+    /// [`RunningHistogram::new`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+    pub fn reset(&mut self) {
+        self.counts.fill(0);
+        self.below = 0;
+        self.above = 0;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// QuantileSketch: bins of constant relative width, memory from the caller.
+// ---------------------------------------------------------------------------------------------
+
+/// A quantile read from a [`QuantileSketch`], with the mark for the error bound.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SketchQuantile<T> {
+    /// The estimate. When `bound_holds` is false it is the nearest edge of the covered range (or 0 for no range).
+    pub value: T,
+    /// True when the value is within the relative error of the sketch of the exact quantile. False when the quantile lies in a value that the memory does not cover.
+    pub bound_holds: bool,
+}
+
+/// A quantile sketch with bins of constant relative width, for positive, negative and zero values. Use it for percentiles of data that is too large for memory.
+///
+/// With relative error `a`, let `g = (1 + a) / (1 - a)` and `m` be the smallest absolute value
+/// that the memory covers. Bin `k` holds absolute values in `(m g^(k-1), m g^k]` (bin 0 holds
+/// `m`). The estimate of bin `k` is `2 m g^k / (g + 1)`, so for each value `x` of the bin
+/// `|estimate - x| <= a |x|` (derivation: `docs/expansion/quantile-sketch-rs.md`). The caller
+/// gives one slice of counts for the positive values and one for the negative values; both have
+/// the same length. Absolute values under `m` or over `m g^(len-1)` are counted apart (four
+/// counters) and a quantile that falls there is marked `bound_holds = false`. Zero has its own
+/// counter. No random number is used and the counts are integers, so equal data in any order
+/// gives equal states, and a merge of parts equals one pass.
+///
+/// # References
+/// Masson, Rim and Lee (2019), `DDSketch`, PVLDB 12(12), 2195-2205, doi:10.14778/3352063.3352135.
+/// The text was not read; the method here is derived in `docs/expansion/quantile-sketch-rs.md` and the paper is named only as the family of methods with bins of constant relative width.
+#[derive(Debug)]
+pub struct QuantileSketch<'a, T: Float> {
+    alpha: T,
+    gamma: T,
+    log_gamma: T,
+    min_abs: T,
+    pos: &'a mut [u64],
+    neg: &'a mut [u64],
+    zeros: u64,
+    pos_low: u64,
+    pos_high: u64,
+    neg_low: u64,
+    neg_high: u64,
+}
+
+enum Place {
+    Low,
+    Bin(usize),
+    High,
+}
+
+impl<'a, T: Float> QuantileSketch<'a, T> {
+    /// Makes a sketch and clears the counts. Use it before the first value.
+    /// `relative_error` is the largest relative error of a quantile (for example 0.01), `min_abs` the smallest absolute value that is covered, `pos` and `neg` the memory (equal length, at least 1).
+    /// # Errors
+    /// `InvalidInput` for a `relative_error` outside `(0, 1)`, a `min_abs` that is not finite and above 0, slices of different or zero length, or a covered range that is not finite.
+    ///
+    /// # See also
+    /// [`QuantileSketch::push`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+    pub fn new(
+        relative_error: T,
+        min_abs: T,
+        pos: &'a mut [u64],
+        neg: &'a mut [u64],
+    ) -> Result<Self, Error> {
+        if !(relative_error > T::ZERO && relative_error < T::ONE) {
+            return Err(invalid("relative_error", "must be in (0, 1)"));
+        }
+        if !min_abs.is_finite() || min_abs <= T::ZERO {
+            return Err(invalid("min_abs", "must be finite and above 0"));
+        }
+        if pos.is_empty() || pos.len() != neg.len() {
+            return Err(invalid(
+                "pos",
+                "and neg must have the same length, at least 1",
+            ));
+        }
+        let gamma = (T::ONE + relative_error) / (T::ONE - relative_error);
+        let log_gamma = gamma.ln();
+        if !gamma.is_finite() || !log_gamma.is_finite() || log_gamma <= T::ZERO {
+            return Err(invalid(
+                "relative_error",
+                "is too small or too large for the type",
+            ));
+        }
+        pos.fill(0);
+        neg.fill(0);
+        let sketch = Self {
+            alpha: relative_error,
+            gamma,
+            log_gamma,
+            min_abs,
+            pos,
+            neg,
+            zeros: 0,
+            pos_low: 0,
+            pos_high: 0,
+            neg_low: 0,
+            neg_high: 0,
+        };
+        let top = sketch.bound(sketch.pos.len() - 1)?;
+        if !top.is_finite() || top <= T::ZERO {
+            return Err(invalid("pos", "covers a range that the type cannot hold"));
+        }
+        Ok(sketch)
+    }
+
+    /// Upper end of bin `k`: `m g^k`.
+    fn bound(&self, k: usize) -> Result<T, Error> {
+        let kf = count_of::<T>(k).ok_or_else(|| invalid("pos", "is too long for this type"))?;
+        Ok(self.min_abs * (kf * self.log_gamma).exp())
+    }
+
+    fn locate(&self, a: T) -> Result<Place, Error> {
+        if a < self.min_abs {
+            return Ok(Place::Low);
+        }
+        let last = self.pos.len() - 1;
+        if a > self.bound(last)? {
+            return Ok(Place::High);
+        }
+        let (mut lo, mut hi) = (0, last);
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2;
+            if a <= self.bound(mid)? {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        Ok(Place::Bin(lo))
+    }
+
+    /// Adds one value. Use it for each value as it arrives.
+    /// # Errors
+    /// `InvalidInput` (argument `x`) for a NaN or infinite `x`.
+    ///
+    /// # See also
+    /// [`QuantileSketch::quantile`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+    pub fn push(&mut self, x: T) -> Result<(), Error> {
+        finite("x", x)?;
+        if x > T::ZERO {
+            match self.locate(x)? {
+                Place::Low => self.pos_low += 1,
+                Place::High => self.pos_high += 1,
+                Place::Bin(k) => {
+                    if let Some(c) = self.pos.get_mut(k) {
+                        *c += 1;
+                    }
+                }
+            }
+        } else if x < T::ZERO {
+            match self.locate(-x)? {
+                Place::Low => self.neg_low += 1,
+                Place::High => self.neg_high += 1,
+                Place::Bin(k) => {
+                    if let Some(c) = self.neg.get_mut(k) {
+                        *c += 1;
+                    }
+                }
+            }
+        } else {
+            self.zeros += 1;
+        }
+        Ok(())
+    }
+
+    /// Adds every value of `xs`. Use it to add a block of values at once.
+    /// # Errors
+    /// `InvalidInput` when a value is not finite. All values are checked first, so the state is unchanged on an error.
+    ///
+    /// # See also
+    /// [`QuantileSketch::push_slice_skipping`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+    pub fn push_slice(&mut self, xs: &[T]) -> Result<(), Error> {
+        for &x in xs {
+            finite("x", x)?;
+        }
+        for &x in xs {
+            self.push(x)?;
+        }
+        Ok(())
+    }
+
+    /// Adds the finite values of `xs` and skips the others. Use it for data that can hold NaN or infinite values.
+    /// Returns how many values were skipped.
+    /// # Errors
+    /// None in practice; the result type matches the other skip forms.
+    ///
+    /// # See also
+    /// [`QuantileSketch::push_slice`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+    pub fn push_slice_skipping(&mut self, xs: &[T]) -> Result<usize, Error> {
+        let good = finite_count(xs);
+        for &x in xs.iter().filter(|x| x.is_finite()) {
+            self.push(x)?;
+        }
+        Ok(xs.len() - good)
+    }
+
+    /// Joins another sketch into this one. Use it to join two parts that were collected apart. The result equals one pass over all data.
+    /// # Errors
+    /// `InvalidInput` (argument `other`) unless the relative error, the smallest absolute value and the length are equal; `InvalidInput` (argument `data`) when a count overflows.
+    ///
+    /// # See also
+    /// [`QuantileSketch::new`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+    pub fn merge(&mut self, other: &QuantileSketch<'_, T>) -> Result<(), Error> {
+        let same = self.alpha.total_cmp(&other.alpha).is_eq()
+            && self.min_abs.total_cmp(&other.min_abs).is_eq()
+            && self.pos.len() == other.pos.len();
+        if !same {
+            return Err(invalid(
+                "other",
+                "must have the same error, range and length",
+            ));
+        }
+        let over = || invalid("data", "has too many values for this type");
+        self.count().checked_add(other.count()).ok_or_else(over)?;
+        for (a, b) in self.pos.iter_mut().zip(other.pos.iter()) {
+            *a = a.checked_add(*b).ok_or_else(over)?;
+        }
+        for (a, b) in self.neg.iter_mut().zip(other.neg.iter()) {
+            *a = a.checked_add(*b).ok_or_else(over)?;
+        }
+        self.zeros += other.zeros;
+        self.pos_low += other.pos_low;
+        self.pos_high += other.pos_high;
+        self.neg_low += other.neg_low;
+        self.neg_high += other.neg_high;
+        Ok(())
+    }
+
+    /// The number of values pushed. Use it to read the total.
+    ///
+    /// # See also
+    /// [`QuantileSketch::quantile`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+    #[must_use]
+    pub fn count(&self) -> u64 {
+        self.zeros
+            + self.pos_low
+            + self.pos_high
+            + self.neg_low
+            + self.neg_high
+            + self.pos.iter().sum::<u64>()
+            + self.neg.iter().sum::<u64>()
+    }
+
+    /// The stated largest relative error of a quantile whose `bound_holds` is true. Use it to read the bound.
+    ///
+    /// # See also
+    /// [`QuantileSketch::quantile`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+    #[must_use]
+    pub fn relative_error(&self) -> T {
+        self.alpha
+    }
+
+    /// The range of absolute values that the memory covers, as `(smallest, largest)`. Use it to choose the memory.
+    /// # Errors
+    /// `InvalidInput` when the length of the memory is not exact in the type.
+    ///
+    /// # See also
+    /// [`QuantileSketch::new`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+    pub fn covered_range(&self) -> Result<(T, T), Error> {
+        Ok((self.min_abs, self.bound(self.pos.len() - 1)?))
+    }
+
+    /// The number of nonzero values whose absolute value is outside the covered range. Use it to see whether the bound can fail.
+    ///
+    /// # See also
+    /// [`QuantileSketch::covered_range`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+    #[must_use]
+    pub fn outside_count(&self) -> u64 {
+        self.pos_low + self.pos_high + self.neg_low + self.neg_high
+    }
+
+    /// The quantile `q`: the smallest value whose cumulative count reaches `q * count` (the first order statistic for `q = 0`). Use it for a percentile of data that was never stored.
+    /// When the quantile lies in a value outside the covered range the result has `bound_holds = false`; otherwise the value is within the relative error of the exact quantile.
+    /// # Errors
+    /// `InvalidInput` (argument `q`) outside `[0, 1]`; `InvalidInput` (argument `data`) when no value was pushed or the count is not exact in the type.
+    ///
+    /// # See also
+    /// [`QuantileSketch::relative_error`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+    pub fn quantile(&self, q: T) -> Result<SketchQuantile<T>, Error> {
+        if !(q >= T::ZERO && q <= T::ONE) {
+            return Err(invalid("q", "must be in [0, 1]"));
+        }
+        let n = self.count();
+        need(n, 1)?;
+        let target = q * count_float::<T>(n)?;
+        let (lo, hi) = self.covered_range()?;
+        let mut cum = 0u64;
+        let mut reached = |c: u64| -> Result<bool, Error> {
+            cum += c;
+            Ok(cum > 0 && count_float::<T>(cum)? >= target)
+        };
+        let out = |value: T, bound_holds: bool| Ok(SketchQuantile { value, bound_holds });
+        if reached(self.neg_high)? {
+            return out(-hi, false);
+        }
+        for (k, &c) in self.neg.iter().enumerate().rev() {
+            if reached(c)? {
+                return out(-self.estimate(k)?, true);
+            }
+        }
+        if reached(self.neg_low)? {
+            return out(-lo, false);
+        }
+        if reached(self.zeros)? {
+            return out(T::ZERO, true);
+        }
+        if reached(self.pos_low)? {
+            return out(lo, false);
+        }
+        for (k, &c) in self.pos.iter().enumerate() {
+            if reached(c)? {
+                return out(self.estimate(k)?, true);
+            }
+        }
+        out(hi, false)
+    }
+
+    fn estimate(&self, k: usize) -> Result<T, Error> {
+        Ok(T::TWO * self.bound(k)? / (self.gamma + T::ONE))
+    }
+
+    /// Sets all counts to zero. Use it to start a new stream with the same memory.
+    ///
+    /// # See also
+    /// [`QuantileSketch::new`]; reading: [Quantile](https://en.wikipedia.org/wiki/Quantile).
+    pub fn reset(&mut self) {
+        self.pos.fill(0);
+        self.neg.fill(0);
+        self.zeros = 0;
+        self.pos_low = 0;
+        self.pos_high = 0;
+        self.neg_low = 0;
+        self.neg_high = 0;
+    }
+}
