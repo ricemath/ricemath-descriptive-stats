@@ -32,7 +32,6 @@ func TestStreamingMomentsReplay(t *testing.T) {
 		if math.Abs(xs[0]) > 1e8 {
 			tolR = 1e-9
 		}
-		n, meanO, m2, m3, m4 := num(r[3]), num(r[4]), num(r[5]), num(r[6]), num(r[7])
 		a, b := NewRunningMoments[float64](), NewRunningMoments[float64]()
 		whole := NewRunningMoments[float64]()
 		for i, x := range xs {
@@ -56,37 +55,43 @@ func TestStreamingMomentsReplay(t *testing.T) {
 					tolR = 1e-9
 				}
 			}
-			if float64(m.Count()) != n {
-				t.Fatalf("%s %s count", r[1], tag)
-			}
-			if v, _ := m.Mean(); !sClose(v, meanO, 1e-12, 0) {
-				t.Errorf("%s %s mean %v %v", r[1], tag, v, meanO)
-			}
-			if v, _ := m.VariancePopulation(); !sClose(v, m2/n, 1e-12, 0) {
-				t.Errorf("%s %s varp", r[1], tag)
-			}
-			if n >= 2 {
-				if v, _ := m.Variance(); !sClose(v, m2/(n-1), 1e-12, 0) {
-					t.Errorf("%s %s var", r[1], tag)
-				}
-			}
-			if m2 > 0 {
-				p2, p3, p4 := m2/n, m3/n, m4/n
-				g1, g2 := p3/(p2*math.Sqrt(p2)), p4/p2/p2-3
-				if s, _ := m.Skewness(BiasBiased); !sClose(s, g1, math.Max(tolR, tl), 1) {
-					t.Errorf("%s %s skew %v %v", r[1], tag, s, g1)
-				}
-				if k, _ := m.Kurtosis(BiasBiased); !sClose(k, g2, math.Max(tolR, tl), 1) {
-					t.Errorf("%s %s kurt %v %v", r[1], tag, k, g2)
-				}
-			}
-			if v, _ := m.Min(); v != num(r[8]) {
-				t.Errorf("%s min", r[1])
-			}
-			if v, _ := m.Max(); v != num(r[9]) {
-				t.Errorf("%s max", r[1])
-			}
+			checkMomentsRow(t, r, tag, m, math.Max(tolR, tl))
 		}
+	}
+}
+
+func checkMomentsRow(t *testing.T, r []string, tag string, m *RunningMoments[float64], tolR float64) {
+	t.Helper()
+	n, meanO, m2, m3, m4 := num(r[3]), num(r[4]), num(r[5]), num(r[6]), num(r[7])
+	if float64(m.Count()) != n {
+		t.Fatalf("%s %s count", r[1], tag)
+	}
+	if v, _ := m.Mean(); !sClose(v, meanO, 1e-12, 0) {
+		t.Errorf("%s %s mean %v %v", r[1], tag, v, meanO)
+	}
+	if v, _ := m.VariancePopulation(); !sClose(v, m2/n, 1e-12, 0) {
+		t.Errorf("%s %s varp", r[1], tag)
+	}
+	if n >= 2 {
+		if v, _ := m.Variance(); !sClose(v, m2/(n-1), 1e-12, 0) {
+			t.Errorf("%s %s var", r[1], tag)
+		}
+	}
+	if m2 > 0 {
+		p2, p3, p4 := m2/n, m3/n, m4/n
+		g1, g2 := p3/(p2*math.Sqrt(p2)), p4/p2/p2-3
+		if s, _ := m.Skewness(BiasBiased); !sClose(s, g1, tolR, 1) {
+			t.Errorf("%s %s skew %v %v", r[1], tag, s, g1)
+		}
+		if k, _ := m.Kurtosis(BiasBiased); !sClose(k, g2, tolR, 1) {
+			t.Errorf("%s %s kurt %v %v", r[1], tag, k, g2)
+		}
+	}
+	if v, _ := m.Min(); v != num(r[8]) {
+		t.Errorf("%s min", r[1])
+	}
+	if v, _ := m.Max(); v != num(r[9]) {
+		t.Errorf("%s max", r[1])
 	}
 }
 

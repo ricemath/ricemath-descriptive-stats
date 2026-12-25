@@ -24,8 +24,8 @@ func countFloat[T Float](n uint64) (T, error) {
 	return 0, invalid("data", "has too many values for this type")
 }
 
-func need(n, min uint64) error {
-	if n < min {
+func need(n, least uint64) error {
+	if n < least {
 		return tooFew()
 	}
 	return nil
@@ -190,11 +190,11 @@ func (r *RunningMoments[T]) StandardError() (T, error) {
 
 // Skewness returns g1 = m3 / m2^(3/2); BiasCorrected applies the factor of the batch Skewness.
 func (r *RunningMoments[T]) Skewness(bias Bias) (T, error) {
-	min := uint64(1)
+	least := uint64(1)
 	if bias == BiasCorrected {
-		min = 3
+		least = 3
 	}
-	if err := need(r.n, min); err != nil {
+	if err := need(r.n, least); err != nil {
 		return 0, err
 	}
 	if r.m2 <= 0 {
@@ -214,11 +214,11 @@ func (r *RunningMoments[T]) Skewness(bias Bias) (T, error) {
 
 // Kurtosis returns the excess kurtosis g2 = m4 / m2^2 - 3; BiasCorrected applies the factor of the batch Kurtosis.
 func (r *RunningMoments[T]) Kurtosis(bias Bias) (T, error) {
-	min := uint64(1)
+	least := uint64(1)
 	if bias == BiasCorrected {
-		min = 4
+		least = 4
 	}
-	if err := need(r.n, min); err != nil {
+	if err := need(r.n, least); err != nil {
 		return 0, err
 	}
 	if r.m2 <= 0 {
