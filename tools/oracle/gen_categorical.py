@@ -20,7 +20,8 @@ from typing import Any
 
 # The oracle package is a runtime-only dependency, absent from the gate environment.
 mp = importlib.import_module("mpmath")
-setattr(mp.mp, "dps", 50)  # noqa: B010
+mp.mp.dps = 50
+_ = mp.mp.dps
 
 
 def chi2_sf(x: object, df: int) -> Any:
