@@ -146,7 +146,6 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
         out = scalar()
         _call(
             name,
-            scalar,
             [t, r, c, ct.byref(out)],
             [ct.POINTER(_U64), _SIZE, _SIZE, ptr],
         )
@@ -157,7 +156,6 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
         out = _array(scalar, [0] * (r * c))
         _call(
             name,
-            scalar,
             [t, r, c, out, r * c],
             [ct.POINTER(_U64), _SIZE, _SIZE, ptr, _SIZE],
         )
@@ -174,7 +172,6 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
         out = struct()
         _call(
             name,
-            scalar,
             [b, c, int(bool(exact)), ct.byref(out)],
             [_U64, _U64, _I32, pointer],
         )
