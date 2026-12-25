@@ -1,1 +1,0 @@
-- 2026-12-25T08:01:02Z no conflict markers in python/README.md; base is ancestor of HEAD; refurb finding is a tool report error (ValueError), no code issue. No change.
