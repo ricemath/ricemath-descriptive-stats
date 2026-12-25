@@ -678,7 +678,7 @@ Option choices:
 
 **In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
 
-**More detail:** t = (mean - mu0) / (s / sqrt(n)) with s the sample standard deviation (divisor n - 1) and df = n - 1. The p-values come from the Student t distribution; the interval is the mean plus and minus the t quantile at (1 + confidence) / 2 times s / sqrt(n).
+**More detail:** The result holds the t statistic, the degrees of freedom, three p-values and a confidence interval for the mean. The test is the one-sample [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test). The interval is more useful than the p-value when you need the size of the gap.
 
 **How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
 
@@ -723,7 +723,7 @@ interval = (4.8537, 5.2463)
 
 **In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
 
-**More detail:** The one-sample test of the differences x_i - y_i against 0.
+**More detail:** The result is the one-sample [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test) applied to the differences of the pairs. It holds the t statistic, three p-values and a confidence interval for the mean change. Use it only when each value of the first list belongs to the same item as the value of the second list.
 
 **How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
 
@@ -769,7 +769,7 @@ interval = (0.2415, 1.0385)
 
 **In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
 
-**More detail:** Welch: t = (m1 - m2) / sqrt(s1^2/n1 + s2^2/n2) with the Welch-Satterthwaite degrees of freedom. Pooled: sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2), t = (m1 - m2) / (sp sqrt(1/n1 + 1/n2)), df = n1 + n2 - 2. Source: NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.3.
+**More detail:** The result holds the t statistic, the degrees of freedom, three p-values and a confidence interval for the difference of means. The Welch form is [Welch's t-test](https://en.wikipedia.org/wiki/Welch%27s_t-test) and does not assume equal variances. The pooled form is the classic [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test).
 
 **How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
 
@@ -816,7 +816,7 @@ interval = (-1.5829, -0.6638)
 
 **In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
 
-**More detail:** The formulas of `t_test_one_sample` with the given mean, standard deviation and count.
+**More detail:** The result is the same as `t_test_one_sample` would give for data with this mean, standard deviation and count. The test is the one-sample [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test). Use it when only the summary numbers of a paper are known.
 
 **How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
 
@@ -862,7 +862,7 @@ interval = (4.8698, 5.5302)
 
 **In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
 
-**More detail:** The formulas of `t_test_two_sample` with the given summary numbers.
+**More detail:** The result is the same as `t_test_two_sample` would give for data with these summary numbers. The test is the two-sample [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test), in the pooled or the [Welch's t-test](https://en.wikipedia.org/wiki/Welch%27s_t-test) form. Use it when only the summary numbers of a paper are known.
 
 **How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
 
@@ -913,7 +913,7 @@ interval = (-11.9476, -8.7252)
 
 **In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
 
-**More detail:** (m1 - m2) / sp with sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2).
+**More detail:** The result is the difference of the two means divided by the pooled standard deviation. It is an [effect size](https://en.wikipedia.org/wiki/Effect_size) that does not depend on the unit of the data. The definition is in common use and was not read from a source.
 
 **How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
 
@@ -952,7 +952,7 @@ d = -3.2423
 
 **In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
 
-**More detail:** cohen_d * (1 - 3 / (4 (n1 + n2) - 9)).
+**More detail:** The result is Cohen's d times a factor that is a little below 1 and removes most of the bias of d in small samples. It is an [effect size](https://en.wikipedia.org/wiki/Effect_size) that does not depend on the unit of the data. The definition is in common use and was not read from a source.
 
 **How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
 
