@@ -22,7 +22,7 @@ require_target() {
   [ "$found" -eq 1 ] || fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown; do
@@ -426,6 +426,10 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-descriptive-stats-capi
 mkdir -p target/capi
+step "Fortran: build and run all tests of fortran/ against the C library (fpm)"
+bash fortran/test/run.sh
+step "COBOL: build and run all tests of cobol/ against the C library (cobc)"
+bash cobol/run-tests.sh
 step "C library: header names equal the exported symbols"
 grep -oE 'rm_stats_[a-z0-9_]+\(' capi/include/ricemath_descriptive_stats.h | tr -d '(' | sort > target/capi/declared.txt
 nm -D --defined-only target/release/libricemath_descriptive_stats_capi.so | awk '{print $NF}' | grep '^rm_stats_' | sort > target/capi/exported.txt
