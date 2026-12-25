@@ -82,7 +82,7 @@ class _Binding:
         arguments = [self.array(self.scalar, x), len(x), self.array(self.scalar, y), len(y)]
         return self.run(base, record, kinds, arguments)
 
-    def t_test_one_sample(self, x: Sequence[float], mu0: float, confidence: float = 0.95):
+    def t_test_one_sample(self, x: Sequence[float], mu0: float, confidence: float = 0.95) -> object:
         kinds = [self.pointer, _Z, self.scalar, self.scalar]
         arguments = [self.array(self.scalar, x), len(x), mu0, confidence]
         return self.run("t_test_one_sample", "TTestResult", kinds, arguments)
@@ -169,11 +169,11 @@ class _Binding:
             "brown_forsythe", "LeveneResult", kinds, [values, count, sizes, k, work, count]
         )
 
-    def bartlett(self, groups: Groups):
+    def bartlett(self, groups: Groups) -> object:
         kinds = [self.pointer, _Z, _S, _Z]
         return self.run("bartlett", "BartlettResult", kinds, self.flat(groups))
 
-    def bartlett_from_summary(self, n: Sequence[int], variance: Sequence[float]):
+    def bartlett_from_summary(self, n: Sequence[int], variance: Sequence[float]) -> object:
         arguments = [self.array(_Z, n), self.array(self.scalar, variance), len(n)]
         return self.run(
             "bartlett_from_summary", "BartlettResult", [_S, self.pointer, _Z], arguments
