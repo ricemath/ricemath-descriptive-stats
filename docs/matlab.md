@@ -2116,7 +2116,7 @@ printf('%.6g\n', ricemath.stats.kolmogorov_sf(1));
 0.27
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_kolmogorov_sf`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_kolmogorov_sf`; the MATLAB name is `kolmogorov_sf`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### kuiper_sf
 
@@ -2145,7 +2145,7 @@ printf('%.6g\n', ricemath.stats.kuiper_sf(1));
 0.822077
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_kuiper_sf`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_kuiper_sf`; the MATLAB name is `kuiper_sf`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### kolmogorov_exact_sf
 
@@ -2175,7 +2175,7 @@ printf('%.6g\n', ricemath.stats.kolmogorov_exact_sf(10, 0.3));
 0.270536
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_kolmogorov_exact_sf`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_kolmogorov_exact_sf`; the MATLAB name is `kolmogorov_exact_sf`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### anderson_darling_sf
 
@@ -2205,7 +2205,7 @@ printf('%.6g\n', ricemath.stats.anderson_darling_sf(1.5, 1));
 0.176475
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_anderson_darling_sf`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_anderson_darling_sf`; the MATLAB name is `anderson_darling_sf`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### anderson_darling_sf_at
 
@@ -2236,7 +2236,7 @@ printf('%.6g\n', ricemath.stats.anderson_darling_sf_at(1.5, 1, 0.5));
 0.176475
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_anderson_darling_sf_at`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_anderson_darling_sf_at`; the MATLAB name is `anderson_darling_sf_at`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### ks_one_sample
 
@@ -2267,7 +2267,7 @@ printf('%.6g %.6g\n', r.statistic, r.p_value);
 0.3 0.7708
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_ks_one_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_ks_one_sample`; the MATLAB name is `ks_one_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### kuiper_one_sample
 
@@ -2297,7 +2297,7 @@ printf('%.6g %.6g\n', r.statistic, r.p_value);
 0.45 0.923301
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_kuiper_one_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_kuiper_one_sample`; the MATLAB name is `kuiper_one_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### anderson_darling_one_sample
 
@@ -2327,7 +2327,7 @@ printf('%.6g %.6g\n', r.statistic, r.p_value);
 0.410481 0.838273
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_anderson_darling_one_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_anderson_darling_one_sample`; the MATLAB name is `anderson_darling_one_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### ks_two_sample
 
@@ -2359,7 +2359,7 @@ printf('%.6g %.6g\n', r.statistic, r.p_value);
 0.6 0.285714
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_ks_two_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_ks_two_sample`; the MATLAB name is `ks_two_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### kuiper_two_sample
 
@@ -2390,7 +2390,7 @@ printf('%.6g %.6g\n', r.statistic, r.p_value);
 0.6 0.927588
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_kuiper_two_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_kuiper_two_sample`; the MATLAB name is `kuiper_two_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### anderson_darling_k_sample
 
@@ -2421,7 +2421,7 @@ printf('%.6g %.6g %.6g %.6g\n', r.statistic, r.mean, r.variance, r.p_value);
 1.29444 1 0.347508 0.207826
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_anderson_darling_k_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_anderson_darling_k_sample`; the MATLAB name is `anderson_darling_k_sample`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### kaplan_meier
 
@@ -2453,7 +2453,7 @@ printf('%d %.6g %.6g\n', r.steps, r.cdf(1), r.below_first);
 3 0.25 0
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier`; the MATLAB name is `kaplan_meier`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### kaplan_meier_at
 
@@ -2485,7 +2485,7 @@ printf('%.6g\n', ricemath.stats.kaplan_meier_at([1 2], [0.2 0.5], 1.5, 0));
 0.2
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier_at`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier_at`; the MATLAB name is `kaplan_meier_at`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### kaplan_meier_quantile
 
@@ -2517,7 +2517,7 @@ printf('%.6g\n', ricemath.stats.kaplan_meier_quantile([1 2], [0.2 0.5], 0.3, 0))
 2
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier_quantile`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier_quantile`; the MATLAB name is `kaplan_meier_quantile`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### kaplan_meier_mean
 
@@ -2549,7 +2549,7 @@ printf('%.6g %.6g %d\n', r.mean, r.variance, r.restricted);
 2.875 0.363281 0
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier_mean`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier_mean`; the MATLAB name is `kaplan_meier_mean`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### kaplan_meier_interval
 
@@ -2582,7 +2582,7 @@ printf('%.6g %.6g\n', r.lower, r.upper);
 0.186804 0.716888
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier_interval`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_kaplan_meier_interval`; the MATLAB name is `kaplan_meier_interval`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### logrank_test
 
@@ -2618,7 +2618,7 @@ printf('%.6g %.6g\n', r.statistic, r.p_value);
 -0.66903 0.503476
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_logrank_test`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_logrank_test`; the MATLAB name is `logrank_test`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ### generalized_kendall
 
@@ -2654,7 +2654,7 @@ printf('%.6g %.6g\n', r.tau, r.p_value);
 0.625 0.145515
 ```
 
-**Method:** Computed by the ricemath C library function `rm_stats_generalized_kendall`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+**Method:** Computed by the ricemath C library function `rm_stats_generalized_kendall`; the MATLAB name is `generalized_kendall`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
 
 ## Errors
 
