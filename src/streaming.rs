@@ -97,7 +97,10 @@ impl<T: Float> Default for RunningMoments<T> {
 }
 
 impl<T: Float> RunningMoments<T> {
-    /// Makes an empty state.
+    /// Makes an empty state. Use it to start a new stream.
+    ///
+    /// # See also
+    /// [`RunningMoments::push`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -112,10 +115,13 @@ impl<T: Float> RunningMoments<T> {
         }
     }
 
-    /// Adds one value.
+    /// Adds one value. Use it for each value as it arrives.
     /// # Errors
     /// `InvalidInput` (argument `x`) when `x` is NaN or infinite; `InvalidInput` (argument
     /// `data`) when the count would pass the exact limit of the type. The state stays unchanged.
+    ///
+    /// # See also
+    /// [`RunningMoments::merge`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn push(&mut self, x: T) -> Result<(), Error> {
         finite("x", x)?;
         let n = self.n + 1;
@@ -147,10 +153,13 @@ impl<T: Float> RunningMoments<T> {
         Ok(())
     }
 
-    /// Adds every value of `xs` in order. All values are checked first: on an error the
+    /// Adds every value of `xs` in order. All values are checked first: on an error the Use it to add a block of values at once.
     /// state is unchanged.
     /// # Errors
     /// As [`RunningMoments::push`].
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn push_slice(&mut self, xs: &[T]) -> Result<(), Error> {
         for &x in xs {
             finite("x", x)?;
@@ -166,10 +175,13 @@ impl<T: Float> RunningMoments<T> {
         Ok(())
     }
 
-    /// Joins another state into this one, as if its values had been pushed here.
+    /// Joins another state into this one, as if its values had been pushed here. Use it to join two parts that were collected apart.
     /// The rule shifts the deviations of each part by its distance to the joint mean.
     /// # Errors
     /// `InvalidInput` when the joint count passes the exact limit of the type.
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn merge(&mut self, other: &Self) -> Result<(), Error> {
         if other.n == 0 {
             return Ok(());
@@ -205,56 +217,77 @@ impl<T: Float> RunningMoments<T> {
         Ok(())
     }
 
-    /// The number of values pushed.
+    /// The number of values pushed. Use it to read how many values the state holds.
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     #[must_use]
     pub fn count(&self) -> u64 {
         self.n
     }
 
-    /// The mean, in the unit of the data.
+    /// The mean, in the unit of the data. Use it to read the centre of the values.
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` for a nonfinite result.
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn mean(&self) -> Result<T, Error> {
         need(self.n, 1)?;
         value(self.mean)
     }
 
-    /// The sample variance (divisor `n - 1`), in the unit squared.
+    /// The sample variance (divisor `n - 1`), in the unit squared. Use it to read the spread of a sample.
     /// # Errors
     /// `InvalidInput` for fewer than two values; `NoValue` for a nonfinite result.
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn variance(&self) -> Result<T, Error> {
         need(self.n, 2)?;
         value(self.m2 / (count_float::<T>(self.n)? - T::ONE))
     }
 
-    /// The population variance (divisor `n`), in the unit squared.
+    /// The population variance (divisor `n`), in the unit squared. Use it when the values are the whole population.
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` for a nonfinite result.
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn variance_population(&self) -> Result<T, Error> {
         need(self.n, 1)?;
         value(self.m2 / count_float::<T>(self.n)?)
     }
 
-    /// The sample standard deviation, the square root of [`RunningMoments::variance`].
+    /// The sample standard deviation, the square root of [`RunningMoments::variance`]. Use it to read the spread in the unit of the data.
     /// # Errors
     /// As [`RunningMoments::variance`].
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn standard_deviation(&self) -> Result<T, Error> {
         Ok(self.variance()?.sqrt())
     }
 
-    /// The Type A standard uncertainty of the mean, `sqrt(variance / n)`.
+    /// The Type A standard uncertainty of the mean, `sqrt(variance / n)`. Use it to state the uncertainty of the mean.
     /// # Errors
     /// As [`RunningMoments::variance`].
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn standard_error(&self) -> Result<T, Error> {
         let v = self.variance()?;
         value((v / count_float::<T>(self.n)?).sqrt())
     }
 
-    /// The skewness `g1 = m3 / m2^(3/2)`; `Bias::Corrected` multiplies by
+    /// The skewness `g1 = m3 / m2^(3/2)`; `Bias::Corrected` multiplies by Use it to describe the asymmetry of the values.
     /// `sqrt(n (n - 1)) / (n - 2)`, as the batch function `skewness` does.
     /// # Errors
     /// `InvalidInput` for fewer than one value (corrected: three); `NoValue` for zero spread
     /// or a nonfinite result.
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn skewness(&self, bias: Bias) -> Result<T, Error> {
         need(self.n, if bias == Bias::Corrected { 3 } else { 1 })?;
         if self.m2 <= T::ZERO {
@@ -270,11 +303,14 @@ impl<T: Float> RunningMoments<T> {
         })
     }
 
-    /// The excess kurtosis `g2 = m4 / m2^2 - 3`; `Bias::Corrected` applies
+    /// The excess kurtosis `g2 = m4 / m2^2 - 3`; `Bias::Corrected` applies Use it to describe the weight of the tails.
     /// `((n + 1) g2 + 6) (n - 1) / ((n - 2) (n - 3))`, as the batch function `kurtosis` does.
     /// # Errors
     /// `InvalidInput` for fewer than one value (corrected: four); `NoValue` for zero spread
     /// or a nonfinite result.
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn kurtosis(&self, bias: Bias) -> Result<T, Error> {
         need(self.n, if bias == Bias::Corrected { 4 } else { 1 })?;
         if self.m2 <= T::ZERO {
@@ -291,23 +327,32 @@ impl<T: Float> RunningMoments<T> {
         })
     }
 
-    /// The smallest value pushed.
+    /// The smallest value pushed. Use it to read the smallest value.
     /// # Errors
     /// `InvalidInput` for an empty state.
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn min(&self) -> Result<T, Error> {
         need(self.n, 1)?;
         Ok(self.min)
     }
 
-    /// The largest value pushed.
+    /// The largest value pushed. Use it to read the largest value.
     /// # Errors
     /// `InvalidInput` for an empty state.
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn max(&self) -> Result<T, Error> {
         need(self.n, 1)?;
         Ok(self.max)
     }
 
-    /// Makes the state empty.
+    /// Makes the state empty. Use it to start again with an empty state.
+    ///
+    /// # See also
+    /// [`RunningMoments::new`]; reading: [Algorithms for calculating variance](https://en.wikipedia.org/wiki/Algorithms_for_calculating_variance).
     pub fn reset(&mut self) {
         *self = Self::new();
     }
@@ -340,7 +385,10 @@ impl<T: Float> Default for RunningWeighted<T> {
 }
 
 impl<T: Float> RunningWeighted<T> {
-    /// Makes an empty state.
+    /// Makes an empty state. Use it to start a new stream.
+    ///
+    /// # See also
+    /// [`RunningWeighted::push`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -352,10 +400,13 @@ impl<T: Float> RunningWeighted<T> {
         }
     }
 
-    /// Adds the value `x` with the weight `w`.
+    /// Adds the value `x` with the weight `w`. Use it for each value as it arrives.
     /// # Errors
     /// `InvalidInput` (argument `x`) for a nonfinite `x`; `InvalidInput` (argument `w`) unless
     /// `w` is finite and above zero; `NoValue` when the sum of weights is not finite.
+    ///
+    /// # See also
+    /// [`RunningWeighted::merge`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
     pub fn push(&mut self, x: T, w: T) -> Result<(), Error> {
         finite("x", x)?;
         if !w.is_finite() || w <= T::ZERO {
@@ -378,10 +429,13 @@ impl<T: Float> RunningWeighted<T> {
         Ok(())
     }
 
-    /// Joins another state into this one.
+    /// Joins another state into this one. Use it to join two parts that were collected apart.
     /// # Errors
     /// `InvalidInput` when the joint count passes the exact limit of the type; `NoValue` when
     /// the sum of weights is not finite.
+    ///
+    /// # See also
+    /// [`RunningWeighted::new`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
     pub fn merge(&mut self, other: &Self) -> Result<(), Error> {
         if other.n == 0 {
             return Ok(());
@@ -408,38 +462,53 @@ impl<T: Float> RunningWeighted<T> {
         Ok(())
     }
 
-    /// The number of values pushed.
+    /// The number of values pushed. Use it to read how many values the state holds.
+    ///
+    /// # See also
+    /// [`RunningWeighted::new`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
     #[must_use]
     pub fn count(&self) -> u64 {
         self.n
     }
 
-    /// The sum of the weights (no unit).
+    /// The sum of the weights (no unit). Use it to read the total weight.
+    ///
+    /// # See also
+    /// [`RunningWeighted::new`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
     #[must_use]
     pub fn sum_of_weights(&self) -> T {
         self.sw
     }
 
-    /// The weighted mean, in the unit of the data.
+    /// The weighted mean, in the unit of the data. Use it to read the centre of the values.
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` for a nonfinite result.
+    ///
+    /// # See also
+    /// [`RunningWeighted::new`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
     pub fn mean(&self) -> Result<T, Error> {
         need(self.n, 1)?;
         value(self.mean)
     }
 
-    /// The weighted variance `sum w (x - mean)^2 / sum w`, in the unit squared.
+    /// The weighted variance `sum w (x - mean)^2 / sum w`, in the unit squared. Use it to read the spread of a sample.
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` for a nonfinite result.
+    ///
+    /// # See also
+    /// [`RunningWeighted::new`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
     pub fn variance(&self) -> Result<T, Error> {
         need(self.n, 1)?;
         value(self.m2 / self.sw)
     }
 
-    /// The variance for reliability weights, `sum w (x - mean)^2 / (W - sum w^2 / W)`.
+    /// The variance for reliability weights, `sum w (x - mean)^2 / (W - sum w^2 / W)`. Use it when the weights show how much to trust each value.
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` when the denominator is not above zero
     /// or the result is not finite.
+    ///
+    /// # See also
+    /// [`RunningWeighted::new`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
     pub fn variance_reliability(&self) -> Result<T, Error> {
         need(self.n, 1)?;
         let den = self.sw - self.sw2 / self.sw;
@@ -451,7 +520,10 @@ impl<T: Float> RunningWeighted<T> {
         value(self.m2 / den)
     }
 
-    /// Makes the state empty.
+    /// Makes the state empty. Use it to start again with an empty state.
+    ///
+    /// # See also
+    /// [`RunningWeighted::new`]; reading: [Weighted arithmetic mean](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean).
     pub fn reset(&mut self) {
         *self = Self::new();
     }
@@ -484,7 +556,10 @@ impl<T: Float> Default for RunningCovariance<T> {
 }
 
 impl<T: Float> RunningCovariance<T> {
-    /// Makes an empty state.
+    /// Makes an empty state. Use it to start a new stream.
+    ///
+    /// # See also
+    /// [`RunningCovariance::push`]; reading: [Covariance](https://en.wikipedia.org/wiki/Covariance).
     #[must_use]
     pub fn new() -> Self {
         Self {
@@ -497,10 +572,13 @@ impl<T: Float> RunningCovariance<T> {
         }
     }
 
-    /// Adds the pair `(x, y)`.
+    /// Adds the pair `(x, y)`. Use it for each value as it arrives.
     /// # Errors
     /// `InvalidInput` (argument `x` or `y`) for a nonfinite value, or when the count passes
     /// the exact limit of the type.
+    ///
+    /// # See also
+    /// [`RunningCovariance::merge`]; reading: [Covariance](https://en.wikipedia.org/wiki/Covariance).
     pub fn push(&mut self, x: T, y: T) -> Result<(), Error> {
         finite("x", x)?;
         finite("y", y)?;
@@ -517,9 +595,12 @@ impl<T: Float> RunningCovariance<T> {
         Ok(())
     }
 
-    /// Joins another state into this one.
+    /// Joins another state into this one. Use it to join two parts that were collected apart.
     /// # Errors
     /// `InvalidInput` when the joint count passes the exact limit of the type.
+    ///
+    /// # See also
+    /// [`RunningCovariance::new`]; reading: [Covariance](https://en.wikipedia.org/wiki/Covariance).
     pub fn merge(&mut self, other: &Self) -> Result<(), Error> {
         if other.n == 0 {
             return Ok(());
@@ -545,23 +626,32 @@ impl<T: Float> RunningCovariance<T> {
         Ok(())
     }
 
-    /// The number of pairs pushed.
+    /// The number of pairs pushed. Use it to read how many values the state holds.
+    ///
+    /// # See also
+    /// [`RunningCovariance::new`]; reading: [Covariance](https://en.wikipedia.org/wiki/Covariance).
     #[must_use]
     pub fn count(&self) -> u64 {
         self.n
     }
 
-    /// The sample covariance (divisor `n - 1`), in the unit of `x` times the unit of `y`.
+    /// The sample covariance (divisor `n - 1`), in the unit of `x` times the unit of `y`. Use it to read how x and y vary together.
     /// # Errors
     /// `InvalidInput` for fewer than two pairs; `NoValue` for a nonfinite result.
+    ///
+    /// # See also
+    /// [`RunningCovariance::new`]; reading: [Covariance](https://en.wikipedia.org/wiki/Covariance).
     pub fn covariance(&self) -> Result<T, Error> {
         need(self.n, 2)?;
         value(self.sxy / (count_float::<T>(self.n)? - T::ONE))
     }
 
-    /// The Pearson correlation (no unit), in `[-1, 1]`.
+    /// The Pearson correlation (no unit), in `[-1, 1]`. Use it to read the strength of the linear link.
     /// # Errors
     /// `InvalidInput` for fewer than two pairs; `NoValue` when `x` or `y` is constant.
+    ///
+    /// # See also
+    /// [`RunningCovariance::new`]; reading: [Covariance](https://en.wikipedia.org/wiki/Covariance).
     pub fn correlation(&self) -> Result<T, Error> {
         need(self.n, 2)?;
         if self.sxx <= T::ZERO || self.syy <= T::ZERO {
@@ -571,9 +661,12 @@ impl<T: Float> RunningCovariance<T> {
         value(r.min(T::ONE).max(T::ZERO - T::ONE))
     }
 
-    /// The slope of the least-squares line of `y` on `x`, in the unit of `y` per unit of `x`.
+    /// The slope of the least-squares line of `y` on `x`, in the unit of `y` per unit of `x`. Use it to read the rate of change of y with x.
     /// # Errors
     /// `InvalidInput` for fewer than two pairs; `NoValue` when `x` is constant.
+    ///
+    /// # See also
+    /// [`RunningCovariance::new`]; reading: [Covariance](https://en.wikipedia.org/wiki/Covariance).
     pub fn slope(&self) -> Result<T, Error> {
         need(self.n, 2)?;
         if self.sxx <= T::ZERO {
@@ -582,15 +675,21 @@ impl<T: Float> RunningCovariance<T> {
         value(self.sxy / self.sxx)
     }
 
-    /// The intercept of the least-squares line of `y` on `x`, in the unit of `y`.
+    /// The intercept of the least-squares line of `y` on `x`, in the unit of `y`. Use it to read the value of y at x = 0.
     /// # Errors
     /// As [`RunningCovariance::slope`].
+    ///
+    /// # See also
+    /// [`RunningCovariance::new`]; reading: [Covariance](https://en.wikipedia.org/wiki/Covariance).
     pub fn intercept(&self) -> Result<T, Error> {
         let slope = self.slope()?;
         value(self.my - slope * self.mx)
     }
 
-    /// Makes the state empty.
+    /// Makes the state empty. Use it to start again with an empty state.
+    ///
+    /// # See also
+    /// [`RunningCovariance::new`]; reading: [Covariance](https://en.wikipedia.org/wiki/Covariance).
     pub fn reset(&mut self) {
         *self = Self::new();
     }
@@ -617,9 +716,12 @@ pub struct ExponentialMoments<T: Float> {
 }
 
 impl<T: Float> ExponentialMoments<T> {
-    /// Makes an empty state with the smoothing factor `alpha` (no unit).
+    /// Makes an empty state with the smoothing factor `alpha` (no unit). Use it to start a new stream.
     /// # Errors
     /// `InvalidInput` (argument `alpha`) unless `0 < alpha <= 1` and `alpha` is finite.
+    ///
+    /// # See also
+    /// [`ExponentialMoments::push`]; reading: [Moving average](https://en.wikipedia.org/wiki/Moving_average).
     pub fn new(alpha: T) -> Result<Self, Error> {
         if !alpha.is_finite() || alpha <= T::ZERO || alpha > T::ONE {
             return Err(invalid("alpha", "must be finite, above 0 and at most 1"));
@@ -632,9 +734,12 @@ impl<T: Float> ExponentialMoments<T> {
         })
     }
 
-    /// Adds one value.
+    /// Adds one value. Use it for each value as it arrives.
     /// # Errors
     /// `InvalidInput` for a nonfinite `x` or a count past the exact limit of the type.
+    ///
+    /// # See also
+    /// [`ExponentialMoments::merge`]; reading: [Moving average](https://en.wikipedia.org/wiki/Moving_average).
     pub fn push(&mut self, x: T) -> Result<(), Error> {
         finite("x", x)?;
         let n = self.n + 1;
@@ -651,42 +756,60 @@ impl<T: Float> ExponentialMoments<T> {
         Ok(())
     }
 
-    /// The number of values pushed.
+    /// The number of values pushed. Use it to read how many values the state holds.
+    ///
+    /// # See also
+    /// [`ExponentialMoments::new`]; reading: [Moving average](https://en.wikipedia.org/wiki/Moving_average).
     #[must_use]
     pub fn count(&self) -> u64 {
         self.n
     }
 
-    /// The smoothing factor.
+    /// The smoothing factor. Use it to read the smoothing factor.
+    ///
+    /// # See also
+    /// [`ExponentialMoments::new`]; reading: [Moving average](https://en.wikipedia.org/wiki/Moving_average).
     #[must_use]
     pub fn alpha(&self) -> T {
         self.alpha
     }
 
-    /// The exponentially weighted mean, in the unit of the data.
+    /// The exponentially weighted mean, in the unit of the data. Use it to read the centre of the values.
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` for a nonfinite result.
+    ///
+    /// # See also
+    /// [`ExponentialMoments::new`]; reading: [Moving average](https://en.wikipedia.org/wiki/Moving_average).
     pub fn mean(&self) -> Result<T, Error> {
         need(self.n, 1)?;
         value(self.mean)
     }
 
-    /// The exponentially weighted variance, in the unit squared.
+    /// The exponentially weighted variance, in the unit squared. Use it to read the spread of a sample.
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` for a nonfinite result.
+    ///
+    /// # See also
+    /// [`ExponentialMoments::new`]; reading: [Moving average](https://en.wikipedia.org/wiki/Moving_average).
     pub fn variance(&self) -> Result<T, Error> {
         need(self.n, 1)?;
         value(self.var)
     }
 
-    /// The square root of [`ExponentialMoments::variance`].
+    /// The square root of [`ExponentialMoments::variance`]. Use it to read the spread in the unit of the data.
     /// # Errors
     /// As [`ExponentialMoments::variance`].
+    ///
+    /// # See also
+    /// [`ExponentialMoments::new`]; reading: [Moving average](https://en.wikipedia.org/wiki/Moving_average).
     pub fn standard_deviation(&self) -> Result<T, Error> {
         Ok(self.variance()?.sqrt())
     }
 
-    /// Makes the state empty; `alpha` stays.
+    /// Makes the state empty; `alpha` stays. Use it to start again with an empty state.
+    ///
+    /// # See also
+    /// [`ExponentialMoments::new`]; reading: [Moving average](https://en.wikipedia.org/wiki/Moving_average).
     pub fn reset(&mut self) {
         self.n = 0;
         self.mean = T::ZERO;
