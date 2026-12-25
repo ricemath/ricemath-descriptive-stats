@@ -60,14 +60,14 @@ fn summary_form_agrees_with_the_raw_form() {
         let n: Vec<usize> = data.iter().map(Vec::len).collect();
         let mean: Vec<f64> = data
             .iter()
-            .map(|g| g.iter().sum::<f64>() / g.len() as f64)
+            .map(|g| g.iter().sum::<f64>() / cnt(g.len()))
             .collect();
         let sd: Vec<f64> = data
             .iter()
             .zip(&mean)
             .map(|(g, m)| {
                 let ss: f64 = g.iter().map(|y| (y - m) * (y - m)).sum();
-                (ss / (g.len() - 1).max(1) as f64).sqrt()
+                (ss / cnt((g.len() - 1).max(1))).sqrt()
             })
             .collect();
         let s = anova_one_way_from_summary(&n, &mean, &sd).unwrap();
@@ -101,9 +101,9 @@ fn handbook_example_of_the_work_packet() {
         [8.0, 10.5, 8.1, 6.9, 9.3],
     );
     let r = anova_one_way(&[&a[..], &b, &c]).unwrap();
-    assert!(close(r.ss_between, 27.897333333333, 1e-11));
+    assert!(close(r.ss_between, 27.897_333_333_333, 1e-11));
     assert!(close(r.ss_within, 17.452, 1e-11));
-    assert!(close(r.f, 9.591107036442809, 1e-11));
+    assert!(close(r.f, 9.591_107_036_442_809, 1e-11));
     assert!((r.p_value - 0.00325).abs() < 5e-6);
     assert_eq!((r.df_between, r.df_within), (2.0, 12.0));
     assert!(close(r.eta_squared, r.ss_between / r.ss_total, 1e-14));
@@ -186,7 +186,7 @@ fn kruskal_matches_the_generator() {
             got.p_value,
             r[4]
         );
-        assert_eq!(got.df, (groups.len() - 1) as f64);
+        assert_eq!(got.df, cnt(groups.len() - 1));
     }
 }
 
@@ -223,4 +223,8 @@ fn kruskal_without_ties_and_errors() {
         kruskal_wallis(&same, &mut [0.0; 6], &mut [0; 3]),
         Err(Error::NoValue { .. })
     ));
+}
+
+fn cnt(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
 }
