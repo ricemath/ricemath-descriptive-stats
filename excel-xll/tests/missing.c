@@ -104,7 +104,7 @@ static size_t result_values(const XLOPER12 *r, double *out, size_t cap) {
 static int is_num_error(const XLOPER12 *r) { return r != NULL && r->xltype == xltypeErr && r->val.err == xlerrNum; }
 typedef struct { double x[CAP]; double y[CAP]; double w[CAP]; double e[CAP]; double got[CAP]; double want[CAP]; double tol[CAP]; } Buffers;
 /* Call the UDF of a row; the buffers are filled by the row reader. */
-typedef struct { size_t nx, ny, nw, ne, nwant, cols; double p[4]; } Row;
+typedef struct { size_t nx, ny, nw, ne, nwant, cols; int error; double p[4]; } Row;
 /* Build the ranges of a row for the kind of the function; returns 0 when memory is short. */
 static int make_args(Kind kind, const Buffers *b, const Row *row, Range *r) {
     switch (kind) {
@@ -174,7 +174,8 @@ static int read_hist_row(const Entry *entry, char **f, Buffers *b, Row *row) {
 }
 static int read_reg_row(const Entry *entry, char **f, Buffers *b, Row *row) {
     /* regression: function, x, y, extra, -, expected */
-    size_t m = parse_regression(f[5], b);
+    row->error = strcmp(f[5], "-") == 0;
+    size_t m = row->error ? 0 : parse_regression(f[5], b);
     if (m > CAP) { return 0; }
     row->nwant = m;
     row->nx = parse_list(f[1], b->x, CAP); row->ny = parse_list(f[2], b->y, CAP);
@@ -221,7 +222,7 @@ static unsigned replay_line(Any fn, Entry *entry, Buffers *b, char *line) {
     if (!read_row(entry, f, b, &row)) { ++entry->bad; fprintf(stderr, "XLL missing: %s row %u cannot be read\n", entry->name, entry->rows + entry->bad); return 1; }
     const XLOPER12 *out = invoke(entry, fn, b, &row, &ok);
     size_t n = ok ? result_values(out, b->got, CAP) : CAP + 1;
-    if (row_matches(entry, b, n, row.nwant)) { ++entry->rows; return 0; }
+    if (row.error ? is_num_error(out) : row_matches(entry, b, n, row.nwant)) { ++entry->rows; return 0; }
     ++entry->bad; fprintf(stderr, "XLL missing: %s row %u differs\n", entry->name, entry->rows + entry->bad);
     return 1;
 }
