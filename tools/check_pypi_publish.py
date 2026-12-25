@@ -124,6 +124,23 @@ def check_manylinux(text: str) -> None:
             fail(f"the matrix entry of runner {found.group()} has no manylinux or musllinux image")
 
 
+def check_extra_jobs(text: str) -> None:
+    """Jobs sdist and freethreaded exist, and each artifact they upload is named extra-*."""
+    for name in ("sdist", "freethreaded"):
+        block = job_block(text, name)
+        if block is None:
+            fail(f"job {name} is missing")
+        body = "\n".join(block)
+        names = re.findall(r"^\s+name: (\S+)$", body, re.MULTILINE)
+        uploads = [n for n in names if n.startswith(("extra-", "wheels-"))]
+        if not uploads or any(not n.startswith("extra-") for n in uploads):
+            fail(f"the artifacts of job {name} must be named extra-*")
+        if "id-token" in body:
+            fail(f"job {name} must not have id-token")
+    if "pattern: wheels-*" not in text:
+        fail("job publish must take only wheels-* artifacts")
+
+
 def check(text: str) -> None:
     """Run every check of the publish job and the Linux builds on the text of wheels.yml."""
     check_triggers(text)
@@ -131,6 +148,7 @@ def check(text: str) -> None:
     check_permissions(text)
     check_pins(text)
     check_manylinux(text)
+    check_extra_jobs(text)
 
 
 def self_test(text: str) -> None:
@@ -144,6 +162,10 @@ def self_test(text: str) -> None:
         "id-token in build job": text.replace(
             "permissions:\n  contents: read", "permissions:\n  id-token: write\n  contents: read", 1
         ),
+        "with an artifact of job sdist not named extra-": text.replace(
+            "name: extra-sdist", "name: wheels-sdist", 1
+        ),
+        "without job freethreaded": text.replace("  freethreaded:\n", "  freethreaded-x:\n", 1),
         "with --compatibility linux": text.replace(
             "maturin build --release", "maturin build --compatibility linux --release", 1
         ),
