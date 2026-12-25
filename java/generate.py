@@ -104,7 +104,7 @@ def buffer_lines(inputs: list[tuple[str, str]], result: str) -> list[str]:
                 ]
             writable = str(not t.startswith("const")).lower()
             expression = (
-                f"c.indices({n}, {'data' if n == 'order' else n}.length)" if "size_t" in t else f"c.buffer({n}, {writable})"
+                f"c.indices({n}, {'data' if n == 'order' and any(m == 'data' for _, m in inputs) else n}.length)" if "size_t" in t else f"c.buffer({n}, {writable})"
             )
             lines += [f"            MemorySegment {n}Buffer = {expression};"]
     if result != "void":
