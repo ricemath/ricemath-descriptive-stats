@@ -5,6 +5,7 @@ never changed. A result with several values is a frozen dataclass.
 """
 
 import ctypes as ct
+import importlib
 from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
 from itertools import chain
@@ -441,3 +442,8 @@ ANALYSIS = {
     for base in NAMES
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float))
 }
+
+# _samples needs this module's helpers, so it is loaded after they exist.
+_samples = importlib.import_module("._samples", __package__)
+ANALYSIS.update(_samples.SAMPLES)
+RECORDS.update(_samples.RECORDS)

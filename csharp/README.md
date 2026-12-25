@@ -758,102 +758,151 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 `LineFit LinearFit(ReadOnlySpan<double> x, ReadOnlySpan<double> y)` Straight-line fit of y on x: slope, intercept, errors, r squared and slope test. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+**In plain words:** Draw the best straight line through paired points, with how sure the line is. Use this for a trend of `y` against `x`.
+
 ### LinearFitWeighted
 
 `LineFit LinearFitWeighted(ReadOnlySpan<double> x, ReadOnlySpan<double> y, ReadOnlySpan<double> weights)` Weighted straight-line fit of y on x; the weights are not negative. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Fit the best straight line when some points count more than others. Use this when each point has its own reliability.
 
 ### LinearFitOrigin
 
 `OriginFit LinearFitOrigin(ReadOnlySpan<double> x, ReadOnlySpan<double> y)` Fit of a line through the origin: slope, error, r squared and slope test. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+**In plain words:** Fit a straight line that must pass through the point (0, 0). Use this when zero input must give zero output.
+
 ### LinearBand
 
 `Band LinearBand(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double at, double level)` Fitted value at one x with confidence and prediction limits, in the unit of y. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Give the range around the line at one `x`. Use this to show where the line, or a new observation, is likely to fall.
 
 ### PolyFit
 
 `FitSummary PolyFit(ReadOnlySpan<double> x, ReadOnlySpan<double> y, nuint degree, double center, Span<double> work, Span<double> coef, Span<double> se)` Polynomial fit in powers of x minus the center; the caller gives the work, coefficient and error buffers. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+**In plain words:** Fit a curve of chosen degree through paired points. Use this for a curved trend.
+
 ### MultiFit
 
 `FitSummary MultiFit(ReadOnlySpan<double> design, nuint columns, ReadOnlySpan<double> y, Span<double> work, Span<double> coef, Span<double> se)` Multiple linear fit of a row-major design matrix; the caller gives the work, coefficient and error buffers. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Fit several predictors at once. Use this when `y` depends on more than one measurement.
 
 ### TheilSen
 
 `TheilSen TheilSen(ReadOnlySpan<double> x, ReadOnlySpan<double> y, double level, Span<double> work)` Theil-Sen line with a slope range at a confidence level; the work buffer is overwritten. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+**In plain words:** Fit a line that outliers hardly move, with a range for the slope. Use this when some points may be wrong.
+
 ### HistogramCounts
 
 `nuint HistogramCounts(ReadOnlySpan<double> data, ReadOnlySpan<double> edges, Span<nuint> counts)` Histogram counts for the bin edges; inside is the number of values inside the edges. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Count how many values fall in each interval you choose. Use this to see how data spread over your own bins.
 
 ### HistogramDensity
 
 `void HistogramDensity(ReadOnlySpan<double> data, ReadOnlySpan<double> edges, Span<nuint> counts, Span<double> density)` Histogram density for the bin edges, in 1 per unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+**In plain words:** Turn bin counts into a density that adds up to 1. Use this to compare data with a density curve.
+
 ### HistogramEqualCounts
 
 `nuint HistogramEqualCounts(ReadOnlySpan<double> data, double lo, double hi, nuint bins, Span<nuint> counts)` Histogram counts for equal bins from lo to hi; inside is the number of values inside. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Count values in bins of equal width between two limits. Use this for a quick histogram of a known range.
 
 ### HistogramEqualDensity
 
 `void HistogramEqualDensity(ReadOnlySpan<double> data, double lo, double hi, nuint bins, Span<nuint> counts, Span<double> density)` Histogram density for equal bins from lo to hi, in 1 per unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+**In plain words:** Turn counts in equal bins into a density that adds up to 1. Use this to plot a density from a known range.
+
 ### HistogramWeighted
 
 `double HistogramWeighted(ReadOnlySpan<double> data, ReadOnlySpan<double> weights, ReadOnlySpan<double> edges, Span<double> sums)` Weighted histogram sums; the result is the total weight inside the edges. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Add up the weights of the values in each interval. Use this when every value stands for several observations.
 
 ### HistogramWeightedDensity
 
 `void HistogramWeightedDensity(ReadOnlySpan<double> data, ReadOnlySpan<double> weights, ReadOnlySpan<double> edges, Span<double> density)` Weighted histogram density for the bin edges, in 1 per unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+**In plain words:** Turn weighted bin totals into a density that adds up to 1. Use this for weighted data and a density plot.
+
 ### BinWidthSturges
 
 `double BinWidthSturges(ReadOnlySpan<double> data)` Sturges bin width, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Suggest a bin width from the number of values. Use this for a first look at roughly normal data.
 
 ### BinWidthScott
 
 `double BinWidthScott(ReadOnlySpan<double> data)` Scott bin width, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+**In plain words:** Suggest a bin width from the spread of the data. Use this for smooth, roughly normal data.
+
 ### BinWidthFreedmanDiaconis
 
 `double BinWidthFreedmanDiaconis(Span<double> data)` Freedman-Diaconis bin width, in the unit of the data; sorts the data in place. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Suggest a bin width from the interquartile range. Use this when outliers may be present.
 
 ### BandwidthScott
 
 `double BandwidthScott(ReadOnlySpan<double> data)` Scott kernel bandwidth, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+**In plain words:** Choose how much to smooth a density estimate, by the rule of Scott. Use this as the default smoothing.
+
 ### BandwidthSilverman
 
 `double BandwidthSilverman(ReadOnlySpan<double> data)` Silverman kernel bandwidth, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Choose how much to smooth a density estimate, by the normal-reference rule. Use this for smooth, roughly normal data.
 
 ### KdeGaussian
 
 `double KdeGaussian(ReadOnlySpan<double> data, double bandwidth, double at)` Gaussian kernel density at one point, in 1 per unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+**In plain words:** Estimate the density of the data at a point with a smooth bump on every value. Use this for a smooth density curve.
+
 ### KdeGaussianCdf
 
 `double KdeGaussianCdf(ReadOnlySpan<double> data, double bandwidth, double at)` Gaussian kernel cumulative distribution at one point, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Estimate the share of the data below a point, smoothed. Use this for a smooth cumulative curve.
 
 ### AutocovarianceBiased
 
 `void AutocovarianceBiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)` Biased autocovariance for lags 0 to `max_lag`, in the squared unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+**In plain words:** How a series moves with its own past, dividing by `n`. Use this for the usual autocovariance function.
+
 ### AutocovarianceUnbiased
 
 `void AutocovarianceUnbiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)` Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** How a series moves with its own past, dividing by `n - k`. Use this for short lags when bias matters more than a positive semidefinite result.
 
 ### AutocorrelationBiased
 
 `void AutocorrelationBiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)` Biased autocorrelation for lags 0 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+**In plain words:** How strongly a series follows its own past, from -1 to 1. Use this for the usual autocorrelation function.
+
 ### AutocorrelationUnbiased
 
 `void AutocorrelationUnbiased(ReadOnlySpan<double> data, nuint maxLag, Span<double> output)` Unbiased autocorrelation for lags 0 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** How strongly a series follows its own past, with divisor `n - k`. Use this when the lag is a large share of the length.
 
 ### LjungBox
 
 `double LjungBox(ReadOnlySpan<double> data, nuint maxLag)` Ljung-Box statistic for lags 1 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+<<<<<<< HEAD
 ### ChiSquareGof
 
 `ChiSquareGof(ReadOnlySpan<ulong> observed, ReadOnlySpan<double> expected, nuint estimatedParameters = 0)`
@@ -1044,6 +1093,117 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 **It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
 
 **Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+=======
+**In plain words:** Test whether a series has autocorrelation at any of the first lags. Use this to check that residuals look like noise.
+
+### KolmogorovSf
+
+`double KolmogorovSf(double x)` Kolmogorov limit-law tail probability, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Find the tail probability of the Kolmogorov limit law.
+
+### KuiperSf
+
+`double KuiperSf(double x)` Kuiper limit-law tail probability, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Find the tail probability of the Kuiper limit law.
+
+### KolmogorovExactSf
+
+`double KolmogorovExactSf(nuint n, double d, Span<double> scratch)` Exact Kolmogorov tail probability of n values at distance d, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
+
+### AndersonDarlingSf
+
+`double AndersonDarlingSf(double x, nuint copies)` Anderson-Darling limit-law tail probability, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
+
+### AndersonDarlingSfAt
+
+`double AndersonDarlingSfAt(double x, nuint copies, double c)` Anderson-Darling limit-law tail probability on a chosen contour position, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
+
+### KuiperOneSample
+
+`TestResult KuiperOneSample(Span<double> cdfValues)` Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Test one sample against a fixed model with the Kuiper test.
+
+### AndersonDarlingOneSample
+
+`TestResult AndersonDarlingOneSample(Span<double> cdfValues)` Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
+
+### KsOneSample
+
+`TestResult KsOneSample(Span<double> cdfValues, int method, Span<double> scratch)` Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Find the scratch length that the exact one-sample Kolmogorov-Smirnov test needs for every statistic.
+
+### KsTwoSample
+
+`TestResult KsTwoSample(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int method, Span<double> scratch)` Kolmogorov-Smirnov two-sample test: statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
+
+### KuiperTwoSample
+
+`TestResult KuiperTwoSample(ReadOnlySpan<double> x, ReadOnlySpan<double> y, Span<double> scratch)` Kuiper two-sample test: statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
+
+### AndersonDarlingKSample
+
+`AdK AndersonDarlingKSample(ReadOnlySpan<double> data, ReadOnlySpan<nuint> sizes, Span<double> scratch)` Anderson-Darling k-sample test of pooled data cut into samples by sizes. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
+
+### KaplanMeier
+
+`KaplanMeier KaplanMeier(ReadOnlySpan<double> values, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order, Span<double> outValues, Span<double> outCdf, Span<double> outVariance)` Product-limit estimate: steps written to the three output buffers and a summary. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
+
+### KaplanMeierAt
+
+`double KaplanMeierAt(double t, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, double belowFirst)` Product-limit estimate of P(X &lt; t), unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
+
+### KaplanMeierQuantile
+
+`double KaplanMeierQuantile(double p, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, double belowFirst)` Quantile of the product-limit estimate, in the unit of the data. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
+
+### KaplanMeierMean
+
+`KaplanMeierMean KaplanMeierMean(ReadOnlySpan<double> values, ReadOnlySpan<byte> detected, int censoring, Span<nuint> order)` Mean of the product-limit estimate and the variance of the mean. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
+
+### KaplanMeierInterval
+
+`Interval KaplanMeierInterval(double cdf, double variance, int censoring, double level)` Confidence interval of a product-limit value, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
+
+### LogrankTest
+
+`Logrank LogrankTest(ReadOnlySpan<double> x, ReadOnlySpan<byte> xDetected, ReadOnlySpan<double> y, ReadOnlySpan<byte> yDetected, int censoring, int weight, int alternative, Span<nuint> order)` Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
+
+### GeneralizedKendall
+
+`CensoredKendall GeneralizedKendall(ReadOnlySpan<double> x, ReadOnlySpan<byte> xDetected, int xCensoring, ReadOnlySpan<double> y, ReadOnlySpan<byte> yDetected, int yCensoring, int alternative)` Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+
+**In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
+>>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
 
 ## C function coverage
 
@@ -1173,6 +1333,7 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_autocorrelation_unbiased_f32` | `AutocorrelationUnbiased` |
 | `rm_stats_ljung_box` | `LjungBox` |
 | `rm_stats_ljung_box_f32` | `LjungBox` |
+<<<<<<< HEAD
 | `rm_stats_chi_square_gof` | `ChiSquareGof` |
 | `rm_stats_chi_square_gof_f32` | `ChiSquareGof` (`float` overload) |
 | `rm_stats_chi_square_gof_uniform` | `ChiSquareGofUniform` |
@@ -1195,11 +1356,50 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_p_adjust_f32` | `PAdjust` (`float` overload) |
 | `rm_stats_reject` | `Reject` |
 | `rm_stats_reject_f32` | `Reject` (`float` overload) |
+=======
+| `rm_stats_kolmogorov_sf` | `KolmogorovSf` |
+| `rm_stats_kolmogorov_sf_f32` | `KolmogorovSf` |
+| `rm_stats_kuiper_sf` | `KuiperSf` |
+| `rm_stats_kuiper_sf_f32` | `KuiperSf` |
+| `rm_stats_kolmogorov_exact_sf` | `KolmogorovExactSf` |
+| `rm_stats_kolmogorov_exact_sf_f32` | `KolmogorovExactSf` |
+| `rm_stats_anderson_darling_sf` | `AndersonDarlingSf` |
+| `rm_stats_anderson_darling_sf_f32` | `AndersonDarlingSf` |
+| `rm_stats_anderson_darling_sf_at` | `AndersonDarlingSfAt` |
+| `rm_stats_anderson_darling_sf_at_f32` | `AndersonDarlingSfAt` |
+| `rm_stats_kuiper_one_sample` | `KuiperOneSample` |
+| `rm_stats_kuiper_one_sample_f32` | `KuiperOneSample` |
+| `rm_stats_anderson_darling_one_sample` | `AndersonDarlingOneSample` |
+| `rm_stats_anderson_darling_one_sample_f32` | `AndersonDarlingOneSample` |
+| `rm_stats_ks_one_sample` | `KsOneSample` |
+| `rm_stats_ks_one_sample_f32` | `KsOneSample` |
+| `rm_stats_ks_two_sample` | `KsTwoSample` |
+| `rm_stats_ks_two_sample_f32` | `KsTwoSample` |
+| `rm_stats_kuiper_two_sample` | `KuiperTwoSample` |
+| `rm_stats_kuiper_two_sample_f32` | `KuiperTwoSample` |
+| `rm_stats_anderson_darling_k_sample` | `AndersonDarlingKSample` |
+| `rm_stats_anderson_darling_k_sample_f32` | `AndersonDarlingKSample` |
+| `rm_stats_kaplan_meier` | `KaplanMeier` |
+| `rm_stats_kaplan_meier_f32` | `KaplanMeier` |
+| `rm_stats_kaplan_meier_at` | `KaplanMeierAt` |
+| `rm_stats_kaplan_meier_at_f32` | `KaplanMeierAt` |
+| `rm_stats_kaplan_meier_quantile` | `KaplanMeierQuantile` |
+| `rm_stats_kaplan_meier_quantile_f32` | `KaplanMeierQuantile` |
+| `rm_stats_kaplan_meier_mean` | `KaplanMeierMean` |
+| `rm_stats_kaplan_meier_mean_f32` | `KaplanMeierMean` |
+| `rm_stats_kaplan_meier_interval` | `KaplanMeierInterval` |
+| `rm_stats_kaplan_meier_interval_f32` | `KaplanMeierInterval` |
+| `rm_stats_logrank_test` | `LogrankTest` |
+| `rm_stats_logrank_test_f32` | `LogrankTest` |
+| `rm_stats_generalized_kendall` | `GeneralizedKendall` |
+| `rm_stats_generalized_kendall_f32` | `GeneralizedKendall` |
+>>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
 | `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |
 | `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |
 | `rm_stats_version` | `Stats.Version()` |
 | `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |
 | `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |
+<<<<<<< HEAD
 ## Count tests and p-value adjustments
 
 These methods take counts and p-values. The plain call comes first. `double` and `float` overloads exist for each; the `float` forms of the tests that return no value end in `F32`.
@@ -1229,6 +1429,9 @@ Output:
 0.03 0.06 0.06 0.02
 ```
 
+=======
+| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |
+>>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
 
 ## Release notes
 

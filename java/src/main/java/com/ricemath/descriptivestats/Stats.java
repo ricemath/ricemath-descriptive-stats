@@ -111,6 +111,74 @@ public final class Stats {
     public record TheilSenF32(float slope, float intercept, float slopeLower, float slopeUpper) { }
     /** Immutable native result.
      * @param statistic statistic component
+     * @param mean mean component
+     * @param variance variance component
+     * @param pValue pValue component
+     */
+    public record AdK(double statistic, double mean, double variance, double pValue) { }
+    /** Immutable native result.
+     * @param statistic statistic component
+     * @param mean mean component
+     * @param variance variance component
+     * @param pValue pValue component
+     */
+    public record AdKF32(float statistic, float mean, float variance, float pValue) { }
+    /** Immutable native result.
+     * @param steps steps component
+     * @param belowFirst belowFirst component
+     * @param belowFirstVariance belowFirstVariance component
+     */
+    public record KaplanMeier(long steps, double belowFirst, double belowFirstVariance) { }
+    /** Immutable native result.
+     * @param steps steps component
+     * @param belowFirst belowFirst component
+     * @param belowFirstVariance belowFirstVariance component
+     */
+    public record KaplanMeierF32(long steps, float belowFirst, float belowFirstVariance) { }
+    /** Immutable native result.
+     * @param mean mean component
+     * @param variance variance component
+     * @param restricted restricted component
+     */
+    public record KaplanMeierMean(double mean, double variance, int restricted) { }
+    /** Immutable native result.
+     * @param mean mean component
+     * @param variance variance component
+     * @param restricted restricted component
+     */
+    public record KaplanMeierMeanF32(float mean, float variance, int restricted) { }
+    /** Immutable native result.
+     * @param score score component
+     * @param variance variance component
+     * @param statistic statistic component
+     * @param pValue pValue component
+     */
+    public record Logrank(double score, double variance, double statistic, double pValue) { }
+    /** Immutable native result.
+     * @param score score component
+     * @param variance variance component
+     * @param statistic statistic component
+     * @param pValue pValue component
+     */
+    public record LogrankF32(float score, float variance, float statistic, float pValue) { }
+    /** Immutable native result.
+     * @param tau tau component
+     * @param score score component
+     * @param variance variance component
+     * @param statistic statistic component
+     * @param pValue pValue component
+     */
+    public record CensoredKendall(double tau, double score, double variance, double statistic, double pValue) { }
+    /** Immutable native result.
+     * @param tau tau component
+     * @param score score component
+     * @param variance variance component
+     * @param statistic statistic component
+     * @param pValue pValue component
+     */
+    public record CensoredKendallF32(float tau, float score, float variance, float statistic, float pValue) { }
+    /** Immutable native result.
+     * @param statistic statistic component
      * @param pValue pValue component
      */
     public record TestResult(double statistic, double pValue) { }
@@ -1138,7 +1206,7 @@ public final class Stats {
     public static void rank(double[] data, int method, long[] order, double[] out) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment orderBuffer = c.indices(order, data.length);
+            MemorySegment orderBuffer = c.indices(order, true);
             MemorySegment outBuffer = c.buffer(out, true);
             c.finish((int) Native.invoke("rm_stats_rank", I,
                 new MemoryLayout[] {P, SIZE, I, P, SIZE, SIZE, P, P},
@@ -1154,7 +1222,7 @@ public final class Stats {
     public static void rank(float[] data, int method, long[] order, float[] out) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment orderBuffer = c.indices(order, data.length);
+            MemorySegment orderBuffer = c.indices(order, true);
             MemorySegment outBuffer = c.buffer(out, true);
             c.finish((int) Native.invoke("rm_stats_rank_f32", I,
                 new MemoryLayout[] {P, SIZE, I, P, SIZE, SIZE, P, P},
@@ -1676,7 +1744,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment xBuffer = c.buffer(x, false);
             MemorySegment yBuffer = c.buffer(y, false);
-            MemorySegment outBuffer = c.arena.allocate(80, 8);
+            MemorySegment outBuffer = c.arena.allocate(40, 8);
             c.finish((int) Native.invoke("rm_stats_linear_fit_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
                 xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), outBuffer, c.detail));
@@ -1712,7 +1780,7 @@ public final class Stats {
             MemorySegment xBuffer = c.buffer(x, false);
             MemorySegment yBuffer = c.buffer(y, false);
             MemorySegment weightsBuffer = c.buffer(weights, false);
-            MemorySegment outBuffer = c.arena.allocate(80, 8);
+            MemorySegment outBuffer = c.arena.allocate(40, 8);
             c.finish((int) Native.invoke("rm_stats_linear_fit_weighted_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
                 xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), weightsBuffer, Native.size(weights.length), outBuffer, c.detail));
@@ -1744,7 +1812,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment xBuffer = c.buffer(x, false);
             MemorySegment yBuffer = c.buffer(y, false);
-            MemorySegment outBuffer = c.arena.allocate(56, 8);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
             c.finish((int) Native.invoke("rm_stats_linear_fit_origin_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, P},
                 xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), outBuffer, c.detail));
@@ -1780,7 +1848,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment xBuffer = c.buffer(x, false);
             MemorySegment yBuffer = c.buffer(y, false);
-            MemorySegment outBuffer = c.arena.allocate(40, 8);
+            MemorySegment outBuffer = c.arena.allocate(24, 8);
             c.finish((int) Native.invoke("rm_stats_linear_band_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, F, F, P, P},
                 xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), at, level, outBuffer, c.detail));
@@ -1828,7 +1896,7 @@ public final class Stats {
             MemorySegment workBuffer = c.buffer(work, true);
             MemorySegment coefBuffer = c.buffer(coef, true);
             MemorySegment seBuffer = c.buffer(se, true);
-            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_poly_fit_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, SIZE, F, P, SIZE, P, SIZE, P, SIZE, P, P},
                 xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), Native.size(degree), center, workBuffer, Native.size(work.length), coefBuffer, Native.size(coef.length), seBuffer, Native.size(se.length), outBuffer, c.detail));
@@ -1874,7 +1942,7 @@ public final class Stats {
             MemorySegment workBuffer = c.buffer(work, true);
             MemorySegment coefBuffer = c.buffer(coef, true);
             MemorySegment seBuffer = c.buffer(se, true);
-            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_multi_fit_f32", I,
                 new MemoryLayout[] {P, SIZE, SIZE, P, SIZE, P, SIZE, P, SIZE, P, SIZE, P, P},
                 designBuffer, Native.size(design.length), Native.size(columns), yBuffer, Native.size(y.length), workBuffer, Native.size(work.length), coefBuffer, Native.size(coef.length), seBuffer, Native.size(se.length), outBuffer, c.detail));
@@ -1912,7 +1980,7 @@ public final class Stats {
             MemorySegment xBuffer = c.buffer(x, false);
             MemorySegment yBuffer = c.buffer(y, false);
             MemorySegment workBuffer = c.buffer(work, true);
-            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_theil_sen_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, F, P, SIZE, P, P},
                 xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), level, workBuffer, Native.size(work.length), outBuffer, c.detail));
@@ -1929,8 +1997,8 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
             MemorySegment edgesBuffer = c.buffer(edges, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
-            MemorySegment insideBuffer = c.indices(inside, inside.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
+            MemorySegment insideBuffer = c.indices(inside, true);
             c.finish((int) Native.invoke("rm_stats_histogram_counts", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
                 dataBuffer, Native.size(data.length), edgesBuffer, Native.size(edges.length), countsBuffer, Native.size(counts.length), insideBuffer, c.detail));
@@ -1946,8 +2014,8 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
             MemorySegment edgesBuffer = c.buffer(edges, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
-            MemorySegment insideBuffer = c.indices(inside, inside.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
+            MemorySegment insideBuffer = c.indices(inside, true);
             c.finish((int) Native.invoke("rm_stats_histogram_counts_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
                 dataBuffer, Native.size(data.length), edgesBuffer, Native.size(edges.length), countsBuffer, Native.size(counts.length), insideBuffer, c.detail));
@@ -1963,7 +2031,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
             MemorySegment edgesBuffer = c.buffer(edges, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
             MemorySegment densityBuffer = c.buffer(density, true);
             c.finish((int) Native.invoke("rm_stats_histogram_density", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P},
@@ -1980,7 +2048,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
             MemorySegment edgesBuffer = c.buffer(edges, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
             MemorySegment densityBuffer = c.buffer(density, true);
             c.finish((int) Native.invoke("rm_stats_histogram_density_f32", I,
                 new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, SIZE, P},
@@ -1998,8 +2066,8 @@ public final class Stats {
     public static void histogramEqualCounts(double[] data, double lo, double hi, long bins, long[] counts, long[] inside) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
-            MemorySegment insideBuffer = c.indices(inside, inside.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
+            MemorySegment insideBuffer = c.indices(inside, true);
             c.finish((int) Native.invoke("rm_stats_histogram_equal_counts", I,
                 new MemoryLayout[] {P, SIZE, D, D, SIZE, P, SIZE, P, P},
                 dataBuffer, Native.size(data.length), lo, hi, Native.size(bins), countsBuffer, Native.size(counts.length), insideBuffer, c.detail));
@@ -2016,8 +2084,8 @@ public final class Stats {
     public static void histogramEqualCounts(float[] data, float lo, float hi, long bins, long[] counts, long[] inside) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
-            MemorySegment insideBuffer = c.indices(inside, inside.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
+            MemorySegment insideBuffer = c.indices(inside, true);
             c.finish((int) Native.invoke("rm_stats_histogram_equal_counts_f32", I,
                 new MemoryLayout[] {P, SIZE, F, F, SIZE, P, SIZE, P, P},
                 dataBuffer, Native.size(data.length), lo, hi, Native.size(bins), countsBuffer, Native.size(counts.length), insideBuffer, c.detail));
@@ -2034,7 +2102,7 @@ public final class Stats {
     public static void histogramEqualDensity(double[] data, double lo, double hi, long bins, long[] counts, double[] density) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
             MemorySegment densityBuffer = c.buffer(density, true);
             c.finish((int) Native.invoke("rm_stats_histogram_equal_density", I,
                 new MemoryLayout[] {P, SIZE, D, D, SIZE, P, SIZE, P, SIZE, P},
@@ -2052,7 +2120,7 @@ public final class Stats {
     public static void histogramEqualDensity(float[] data, float lo, float hi, long bins, long[] counts, float[] density) {
         try (Call c = new Call()) {
             MemorySegment dataBuffer = c.buffer(data, false);
-            MemorySegment countsBuffer = c.indices(counts, counts.length);
+            MemorySegment countsBuffer = c.indices(counts, true);
             MemorySegment densityBuffer = c.buffer(density, true);
             c.finish((int) Native.invoke("rm_stats_histogram_equal_density_f32", I,
                 new MemoryLayout[] {P, SIZE, F, F, SIZE, P, SIZE, P, SIZE, P},
@@ -2479,6 +2547,636 @@ public final class Stats {
             return outBuffer.get(F, 0);
         }
     }
+    /** Kolmogorov limit-law tail probability, unitless.
+     * @param x option code or value, as described in the user page
+     * @return Kolmogorov limit-law tail probability, unitless.
+     */
+    public static double kolmogorovSf(double x) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kolmogorov_sf", I,
+                new MemoryLayout[] {D, P, P},
+                x, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Kolmogorov limit-law tail probability, unitless.
+     * @param x option code or value, as described in the user page
+     * @return Kolmogorov limit-law tail probability, unitless.
+     */
+    public static float kolmogorovSf(float x) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kolmogorov_sf_f32", I,
+                new MemoryLayout[] {F, P, P},
+                x, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Kuiper limit-law tail probability, unitless.
+     * @param x option code or value, as described in the user page
+     * @return Kuiper limit-law tail probability, unitless.
+     */
+    public static double kuiperSf(double x) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kuiper_sf", I,
+                new MemoryLayout[] {D, P, P},
+                x, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Kuiper limit-law tail probability, unitless.
+     * @param x option code or value, as described in the user page
+     * @return Kuiper limit-law tail probability, unitless.
+     */
+    public static float kuiperSf(float x) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kuiper_sf_f32", I,
+                new MemoryLayout[] {F, P, P},
+                x, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Exact Kolmogorov tail probability of n values at distance d, unitless.
+     * @param n option code or value, as described in the user page
+     * @param d option code or value, as described in the user page
+     * @param scratch caller array; mutable native buffers are copied back on success
+     * @return Exact Kolmogorov tail probability of n values at distance d, unitless.
+     */
+    public static double kolmogorovExactSf(long n, double d, double[] scratch) {
+        try (Call c = new Call()) {
+            MemorySegment scratchBuffer = c.buffer(scratch, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kolmogorov_exact_sf", I,
+                new MemoryLayout[] {SIZE, D, P, SIZE, P, P},
+                Native.size(n), d, scratchBuffer, Native.size(scratch.length), outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Exact Kolmogorov tail probability of n values at distance d, unitless.
+     * @param n option code or value, as described in the user page
+     * @param d option code or value, as described in the user page
+     * @param scratch caller array; mutable native buffers are copied back on success
+     * @return Exact Kolmogorov tail probability of n values at distance d, unitless.
+     */
+    public static float kolmogorovExactSf(long n, float d, float[] scratch) {
+        try (Call c = new Call()) {
+            MemorySegment scratchBuffer = c.buffer(scratch, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kolmogorov_exact_sf_f32", I,
+                new MemoryLayout[] {SIZE, F, P, SIZE, P, P},
+                Native.size(n), d, scratchBuffer, Native.size(scratch.length), outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Anderson-Darling limit-law tail probability, unitless.
+     * @param x option code or value, as described in the user page
+     * @param copies option code or value, as described in the user page
+     * @return Anderson-Darling limit-law tail probability, unitless.
+     */
+    public static double andersonDarlingSf(double x, long copies) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_anderson_darling_sf", I,
+                new MemoryLayout[] {D, SIZE, P, P},
+                x, Native.size(copies), outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Anderson-Darling limit-law tail probability, unitless.
+     * @param x option code or value, as described in the user page
+     * @param copies option code or value, as described in the user page
+     * @return Anderson-Darling limit-law tail probability, unitless.
+     */
+    public static float andersonDarlingSf(float x, long copies) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_anderson_darling_sf_f32", I,
+                new MemoryLayout[] {F, SIZE, P, P},
+                x, Native.size(copies), outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Anderson-Darling limit-law tail probability on a chosen contour position, unitless.
+     * @param x option code or value, as described in the user page
+     * @param copies option code or value, as described in the user page
+     * @param contour option code or value, as described in the user page
+     * @return Anderson-Darling limit-law tail probability on a chosen contour position, unitless.
+     */
+    public static double andersonDarlingSfAt(double x, long copies, double contour) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_anderson_darling_sf_at", I,
+                new MemoryLayout[] {D, SIZE, D, P, P},
+                x, Native.size(copies), contour, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Anderson-Darling limit-law tail probability on a chosen contour position, unitless.
+     * @param x option code or value, as described in the user page
+     * @param copies option code or value, as described in the user page
+     * @param contour option code or value, as described in the user page
+     * @return Anderson-Darling limit-law tail probability on a chosen contour position, unitless.
+     */
+    public static float andersonDarlingSfAt(float x, long copies, float contour) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_anderson_darling_sf_at_f32", I,
+                new MemoryLayout[] {F, SIZE, F, P, P},
+                x, Native.size(copies), contour, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value.
+     * @param cdf_values caller array; mutable native buffers are copied back on success
+     * @return Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value.
+     */
+    public static TestResult kuiperOneSample(double[] cdf_values) {
+        try (Call c = new Call()) {
+            MemorySegment cdf_valuesBuffer = c.buffer(cdf_values, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kuiper_one_sample", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                cdf_valuesBuffer, Native.size(cdf_values.length), outBuffer, c.detail));
+            return new TestResult(outBuffer.get(D, 0), outBuffer.get(D, 8));
+        }
+    }
+    /** Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value.
+     * @param cdf_values caller array; mutable native buffers are copied back on success
+     * @return Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value.
+     */
+    public static TestResultF32 kuiperOneSample(float[] cdf_values) {
+        try (Call c = new Call()) {
+            MemorySegment cdf_valuesBuffer = c.buffer(cdf_values, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kuiper_one_sample_f32", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                cdf_valuesBuffer, Native.size(cdf_values.length), outBuffer, c.detail));
+            return new TestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4));
+        }
+    }
+    /** Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value.
+     * @param cdf_values caller array; mutable native buffers are copied back on success
+     * @return Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value.
+     */
+    public static TestResult andersonDarlingOneSample(double[] cdf_values) {
+        try (Call c = new Call()) {
+            MemorySegment cdf_valuesBuffer = c.buffer(cdf_values, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_anderson_darling_one_sample", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                cdf_valuesBuffer, Native.size(cdf_values.length), outBuffer, c.detail));
+            return new TestResult(outBuffer.get(D, 0), outBuffer.get(D, 8));
+        }
+    }
+    /** Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value.
+     * @param cdf_values caller array; mutable native buffers are copied back on success
+     * @return Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value.
+     */
+    public static TestResultF32 andersonDarlingOneSample(float[] cdf_values) {
+        try (Call c = new Call()) {
+            MemorySegment cdf_valuesBuffer = c.buffer(cdf_values, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_anderson_darling_one_sample_f32", I,
+                new MemoryLayout[] {P, SIZE, P, P},
+                cdf_valuesBuffer, Native.size(cdf_values.length), outBuffer, c.detail));
+            return new TestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4));
+        }
+    }
+    /** Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value.
+     * @param cdf_values caller array; mutable native buffers are copied back on success
+     * @param method option code or value, as described in the user page
+     * @param scratch caller array; mutable native buffers are copied back on success
+     * @return Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value.
+     */
+    public static TestResult ksOneSample(double[] cdf_values, int method, double[] scratch) {
+        try (Call c = new Call()) {
+            MemorySegment cdf_valuesBuffer = c.buffer(cdf_values, true);
+            MemorySegment scratchBuffer = c.buffer(scratch, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_ks_one_sample", I,
+                new MemoryLayout[] {P, SIZE, I, P, SIZE, P, P},
+                cdf_valuesBuffer, Native.size(cdf_values.length), method, scratchBuffer, Native.size(scratch.length), outBuffer, c.detail));
+            return new TestResult(outBuffer.get(D, 0), outBuffer.get(D, 8));
+        }
+    }
+    /** Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value.
+     * @param cdf_values caller array; mutable native buffers are copied back on success
+     * @param method option code or value, as described in the user page
+     * @param scratch caller array; mutable native buffers are copied back on success
+     * @return Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value.
+     */
+    public static TestResultF32 ksOneSample(float[] cdf_values, int method, float[] scratch) {
+        try (Call c = new Call()) {
+            MemorySegment cdf_valuesBuffer = c.buffer(cdf_values, true);
+            MemorySegment scratchBuffer = c.buffer(scratch, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_ks_one_sample_f32", I,
+                new MemoryLayout[] {P, SIZE, I, P, SIZE, P, P},
+                cdf_valuesBuffer, Native.size(cdf_values.length), method, scratchBuffer, Native.size(scratch.length), outBuffer, c.detail));
+            return new TestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4));
+        }
+    }
+    /** Kolmogorov-Smirnov two-sample test: statistic and p-value.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param method option code or value, as described in the user page
+     * @param scratch caller array; mutable native buffers are copied back on success
+     * @return Kolmogorov-Smirnov two-sample test: statistic and p-value.
+     */
+    public static TestResult ksTwoSample(double[] x, double[] y, int method, double[] scratch) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment scratchBuffer = c.buffer(scratch, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_ks_two_sample", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, I, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), method, scratchBuffer, Native.size(scratch.length), outBuffer, c.detail));
+            return new TestResult(outBuffer.get(D, 0), outBuffer.get(D, 8));
+        }
+    }
+    /** Kolmogorov-Smirnov two-sample test: statistic and p-value.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param method option code or value, as described in the user page
+     * @param scratch caller array; mutable native buffers are copied back on success
+     * @return Kolmogorov-Smirnov two-sample test: statistic and p-value.
+     */
+    public static TestResultF32 ksTwoSample(float[] x, float[] y, int method, float[] scratch) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment scratchBuffer = c.buffer(scratch, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_ks_two_sample_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, I, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), method, scratchBuffer, Native.size(scratch.length), outBuffer, c.detail));
+            return new TestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4));
+        }
+    }
+    /** Kuiper two-sample test: statistic and p-value.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param scratch caller array; mutable native buffers are copied back on success
+     * @return Kuiper two-sample test: statistic and p-value.
+     */
+    public static TestResult kuiperTwoSample(double[] x, double[] y, double[] scratch) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment scratchBuffer = c.buffer(scratch, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kuiper_two_sample", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), scratchBuffer, Native.size(scratch.length), outBuffer, c.detail));
+            return new TestResult(outBuffer.get(D, 0), outBuffer.get(D, 8));
+        }
+    }
+    /** Kuiper two-sample test: statistic and p-value.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param scratch caller array; mutable native buffers are copied back on success
+     * @return Kuiper two-sample test: statistic and p-value.
+     */
+    public static TestResultF32 kuiperTwoSample(float[] x, float[] y, float[] scratch) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment scratchBuffer = c.buffer(scratch, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kuiper_two_sample_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), yBuffer, Native.size(y.length), scratchBuffer, Native.size(scratch.length), outBuffer, c.detail));
+            return new TestResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4));
+        }
+    }
+    /** Anderson-Darling k-sample test of pooled data cut into samples by sizes.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param sizes caller array; mutable native buffers are copied back on success
+     * @param scratch caller array; mutable native buffers are copied back on success
+     * @return Anderson-Darling k-sample test of pooled data cut into samples by sizes.
+     */
+    public static AdK andersonDarlingKSample(double[] data, long[] sizes, double[] scratch) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
+            MemorySegment scratchBuffer = c.buffer(scratch, true);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_anderson_darling_k_sample", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), sizesBuffer, Native.size(sizes.length), scratchBuffer, Native.size(scratch.length), outBuffer, c.detail));
+            return new AdK(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24));
+        }
+    }
+    /** Anderson-Darling k-sample test of pooled data cut into samples by sizes.
+     * @param data caller array; mutable native buffers are copied back on success
+     * @param sizes caller array; mutable native buffers are copied back on success
+     * @param scratch caller array; mutable native buffers are copied back on success
+     * @return Anderson-Darling k-sample test of pooled data cut into samples by sizes.
+     */
+    public static AdKF32 andersonDarlingKSample(float[] data, long[] sizes, float[] scratch) {
+        try (Call c = new Call()) {
+            MemorySegment dataBuffer = c.buffer(data, false);
+            MemorySegment sizesBuffer = c.indices(sizes, false);
+            MemorySegment scratchBuffer = c.buffer(scratch, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_anderson_darling_k_sample_f32", I,
+                new MemoryLayout[] {P, SIZE, P, SIZE, P, SIZE, P, P},
+                dataBuffer, Native.size(data.length), sizesBuffer, Native.size(sizes.length), scratchBuffer, Native.size(scratch.length), outBuffer, c.detail));
+            return new AdKF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12));
+        }
+    }
+    /** Product-limit estimate: steps written to the three output buffers and a summary.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param detected caller array; mutable native buffers are copied back on success
+     * @param censoring option code or value, as described in the user page
+     * @param order caller array; mutable native buffers are copied back on success
+     * @param out_values caller array; mutable native buffers are copied back on success
+     * @param out_cdf caller array; mutable native buffers are copied back on success
+     * @param out_variance caller array; mutable native buffers are copied back on success
+     * @return Product-limit estimate: steps written to the three output buffers and a summary.
+     */
+    public static KaplanMeier kaplanMeier(double[] values, byte[] detected, int censoring, long[] order, double[] out_values, double[] out_cdf, double[] out_variance) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment detectedBuffer = c.buffer(detected, false);
+            MemorySegment orderBuffer = c.indices(order, true);
+            MemorySegment out_valuesBuffer = c.buffer(out_values, true);
+            MemorySegment out_cdfBuffer = c.buffer(out_cdf, true);
+            MemorySegment out_varianceBuffer = c.buffer(out_variance, true);
+            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            c.finish((int) Native.invoke("rm_stats_kaplan_meier", I,
+                new MemoryLayout[] {P, SIZE, P, I, P, SIZE, P, P, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), detectedBuffer, censoring, orderBuffer, Native.size(order.length), out_valuesBuffer, out_cdfBuffer, out_varianceBuffer, Native.size(out_values.length), outBuffer, c.detail));
+            return new KaplanMeier(outBuffer.get(L, 0), outBuffer.get(D, 8), outBuffer.get(D, 16));
+        }
+    }
+    /** Product-limit estimate: steps written to the three output buffers and a summary.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param detected caller array; mutable native buffers are copied back on success
+     * @param censoring option code or value, as described in the user page
+     * @param order caller array; mutable native buffers are copied back on success
+     * @param out_values caller array; mutable native buffers are copied back on success
+     * @param out_cdf caller array; mutable native buffers are copied back on success
+     * @param out_variance caller array; mutable native buffers are copied back on success
+     * @return Product-limit estimate: steps written to the three output buffers and a summary.
+     */
+    public static KaplanMeierF32 kaplanMeier(float[] values, byte[] detected, int censoring, long[] order, float[] out_values, float[] out_cdf, float[] out_variance) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment detectedBuffer = c.buffer(detected, false);
+            MemorySegment orderBuffer = c.indices(order, true);
+            MemorySegment out_valuesBuffer = c.buffer(out_values, true);
+            MemorySegment out_cdfBuffer = c.buffer(out_cdf, true);
+            MemorySegment out_varianceBuffer = c.buffer(out_variance, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kaplan_meier_f32", I,
+                new MemoryLayout[] {P, SIZE, P, I, P, SIZE, P, P, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), detectedBuffer, censoring, orderBuffer, Native.size(order.length), out_valuesBuffer, out_cdfBuffer, out_varianceBuffer, Native.size(out_values.length), outBuffer, c.detail));
+            return new KaplanMeierF32(outBuffer.get(L, 0), outBuffer.get(F, 8), outBuffer.get(F, 12));
+        }
+    }
+    /** Product-limit estimate of P(X &lt; t), unitless.
+     * @param t option code or value, as described in the user page
+     * @param steps_values caller array; mutable native buffers are copied back on success
+     * @param steps_cdf caller array; mutable native buffers are copied back on success
+     * @param below_first option code or value, as described in the user page
+     * @return Product-limit estimate of P(X &lt; t), unitless.
+     */
+    public static double kaplanMeierAt(double t, double[] steps_values, double[] steps_cdf, double below_first) {
+        try (Call c = new Call()) {
+            MemorySegment steps_valuesBuffer = c.buffer(steps_values, false);
+            MemorySegment steps_cdfBuffer = c.buffer(steps_cdf, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kaplan_meier_at", I,
+                new MemoryLayout[] {D, P, P, SIZE, D, P, P},
+                t, steps_valuesBuffer, steps_cdfBuffer, Native.size(steps_values.length), below_first, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Product-limit estimate of P(X &lt; t), unitless.
+     * @param t option code or value, as described in the user page
+     * @param steps_values caller array; mutable native buffers are copied back on success
+     * @param steps_cdf caller array; mutable native buffers are copied back on success
+     * @param below_first option code or value, as described in the user page
+     * @return Product-limit estimate of P(X &lt; t), unitless.
+     */
+    public static float kaplanMeierAt(float t, float[] steps_values, float[] steps_cdf, float below_first) {
+        try (Call c = new Call()) {
+            MemorySegment steps_valuesBuffer = c.buffer(steps_values, false);
+            MemorySegment steps_cdfBuffer = c.buffer(steps_cdf, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kaplan_meier_at_f32", I,
+                new MemoryLayout[] {F, P, P, SIZE, F, P, P},
+                t, steps_valuesBuffer, steps_cdfBuffer, Native.size(steps_values.length), below_first, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Quantile of the product-limit estimate, in the unit of the data.
+     * @param p option code or value, as described in the user page
+     * @param steps_values caller array; mutable native buffers are copied back on success
+     * @param steps_cdf caller array; mutable native buffers are copied back on success
+     * @param below_first option code or value, as described in the user page
+     * @return Quantile of the product-limit estimate, in the unit of the data.
+     */
+    public static double kaplanMeierQuantile(double p, double[] steps_values, double[] steps_cdf, double below_first) {
+        try (Call c = new Call()) {
+            MemorySegment steps_valuesBuffer = c.buffer(steps_values, false);
+            MemorySegment steps_cdfBuffer = c.buffer(steps_cdf, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kaplan_meier_quantile", I,
+                new MemoryLayout[] {D, P, P, SIZE, D, P, P},
+                p, steps_valuesBuffer, steps_cdfBuffer, Native.size(steps_values.length), below_first, outBuffer, c.detail));
+            return outBuffer.get(D, 0);
+        }
+    }
+    /** Quantile of the product-limit estimate, in the unit of the data.
+     * @param p option code or value, as described in the user page
+     * @param steps_values caller array; mutable native buffers are copied back on success
+     * @param steps_cdf caller array; mutable native buffers are copied back on success
+     * @param below_first option code or value, as described in the user page
+     * @return Quantile of the product-limit estimate, in the unit of the data.
+     */
+    public static float kaplanMeierQuantile(float p, float[] steps_values, float[] steps_cdf, float below_first) {
+        try (Call c = new Call()) {
+            MemorySegment steps_valuesBuffer = c.buffer(steps_values, false);
+            MemorySegment steps_cdfBuffer = c.buffer(steps_cdf, false);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kaplan_meier_quantile_f32", I,
+                new MemoryLayout[] {F, P, P, SIZE, F, P, P},
+                p, steps_valuesBuffer, steps_cdfBuffer, Native.size(steps_values.length), below_first, outBuffer, c.detail));
+            return outBuffer.get(F, 0);
+        }
+    }
+    /** Mean of the product-limit estimate and the variance of the mean.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param detected caller array; mutable native buffers are copied back on success
+     * @param censoring option code or value, as described in the user page
+     * @param order caller array; mutable native buffers are copied back on success
+     * @return Mean of the product-limit estimate and the variance of the mean.
+     */
+    public static KaplanMeierMean kaplanMeierMean(double[] values, byte[] detected, int censoring, long[] order) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment detectedBuffer = c.buffer(detected, false);
+            MemorySegment orderBuffer = c.indices(order, true);
+            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            c.finish((int) Native.invoke("rm_stats_kaplan_meier_mean", I,
+                new MemoryLayout[] {P, SIZE, P, I, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), detectedBuffer, censoring, orderBuffer, Native.size(order.length), outBuffer, c.detail));
+            return new KaplanMeierMean(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(I, 16));
+        }
+    }
+    /** Mean of the product-limit estimate and the variance of the mean.
+     * @param values caller array; mutable native buffers are copied back on success
+     * @param detected caller array; mutable native buffers are copied back on success
+     * @param censoring option code or value, as described in the user page
+     * @param order caller array; mutable native buffers are copied back on success
+     * @return Mean of the product-limit estimate and the variance of the mean.
+     */
+    public static KaplanMeierMeanF32 kaplanMeierMean(float[] values, byte[] detected, int censoring, long[] order) {
+        try (Call c = new Call()) {
+            MemorySegment valuesBuffer = c.buffer(values, false);
+            MemorySegment detectedBuffer = c.buffer(detected, false);
+            MemorySegment orderBuffer = c.indices(order, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kaplan_meier_mean_f32", I,
+                new MemoryLayout[] {P, SIZE, P, I, P, SIZE, P, P},
+                valuesBuffer, Native.size(values.length), detectedBuffer, censoring, orderBuffer, Native.size(order.length), outBuffer, c.detail));
+            return new KaplanMeierMeanF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(I, 8));
+        }
+    }
+    /** Confidence interval of a product-limit value, unitless.
+     * @param cdf option code or value, as described in the user page
+     * @param variance option code or value, as described in the user page
+     * @param censoring option code or value, as described in the user page
+     * @param level option code or value, as described in the user page
+     * @return Confidence interval of a product-limit value, unitless.
+     */
+    public static Interval kaplanMeierInterval(double cdf, double variance, int censoring, double level) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kaplan_meier_interval", I,
+                new MemoryLayout[] {D, D, I, D, P, P},
+                cdf, variance, censoring, level, outBuffer, c.detail));
+            return new Interval(outBuffer.get(D, 0), outBuffer.get(D, 8));
+        }
+    }
+    /** Confidence interval of a product-limit value, unitless.
+     * @param cdf option code or value, as described in the user page
+     * @param variance option code or value, as described in the user page
+     * @param censoring option code or value, as described in the user page
+     * @param level option code or value, as described in the user page
+     * @return Confidence interval of a product-limit value, unitless.
+     */
+    public static IntervalF32 kaplanMeierInterval(float cdf, float variance, int censoring, float level) {
+        try (Call c = new Call()) {
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_kaplan_meier_interval_f32", I,
+                new MemoryLayout[] {F, F, I, F, P, P},
+                cdf, variance, censoring, level, outBuffer, c.detail));
+            return new IntervalF32(outBuffer.get(F, 0), outBuffer.get(F, 4));
+        }
+    }
+    /** Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param x_detected caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param y_detected caller array; mutable native buffers are copied back on success
+     * @param censoring option code or value, as described in the user page
+     * @param weight option code or value, as described in the user page
+     * @param alternative option code or value, as described in the user page
+     * @param order caller array; mutable native buffers are copied back on success
+     * @return Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value.
+     */
+    public static Logrank logrankTest(double[] x, byte[] x_detected, double[] y, byte[] y_detected, int censoring, int weight, int alternative, long[] order) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment x_detectedBuffer = c.buffer(x_detected, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment y_detectedBuffer = c.buffer(y_detected, false);
+            MemorySegment orderBuffer = c.indices(order, true);
+            MemorySegment outBuffer = c.arena.allocate(32, 8);
+            c.finish((int) Native.invoke("rm_stats_logrank_test", I,
+                new MemoryLayout[] {P, SIZE, P, P, SIZE, P, I, I, I, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), x_detectedBuffer, yBuffer, Native.size(y.length), y_detectedBuffer, censoring, weight, alternative, orderBuffer, Native.size(order.length), outBuffer, c.detail));
+            return new Logrank(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24));
+        }
+    }
+    /** Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param x_detected caller array; mutable native buffers are copied back on success
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param y_detected caller array; mutable native buffers are copied back on success
+     * @param censoring option code or value, as described in the user page
+     * @param weight option code or value, as described in the user page
+     * @param alternative option code or value, as described in the user page
+     * @param order caller array; mutable native buffers are copied back on success
+     * @return Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value.
+     */
+    public static LogrankF32 logrankTest(float[] x, byte[] x_detected, float[] y, byte[] y_detected, int censoring, int weight, int alternative, long[] order) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment x_detectedBuffer = c.buffer(x_detected, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment y_detectedBuffer = c.buffer(y_detected, false);
+            MemorySegment orderBuffer = c.indices(order, true);
+            MemorySegment outBuffer = c.arena.allocate(16, 8);
+            c.finish((int) Native.invoke("rm_stats_logrank_test_f32", I,
+                new MemoryLayout[] {P, SIZE, P, P, SIZE, P, I, I, I, P, SIZE, P, P},
+                xBuffer, Native.size(x.length), x_detectedBuffer, yBuffer, Native.size(y.length), y_detectedBuffer, censoring, weight, alternative, orderBuffer, Native.size(order.length), outBuffer, c.detail));
+            return new LogrankF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12));
+        }
+    }
+    /** Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param x_detected caller array; mutable native buffers are copied back on success
+     * @param x_censoring option code or value, as described in the user page
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param y_detected caller array; mutable native buffers are copied back on success
+     * @param y_censoring option code or value, as described in the user page
+     * @param alternative option code or value, as described in the user page
+     * @return Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value.
+     */
+    public static CensoredKendall generalizedKendall(double[] x, byte[] x_detected, int x_censoring, double[] y, byte[] y_detected, int y_censoring, int alternative) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment x_detectedBuffer = c.buffer(x_detected, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment y_detectedBuffer = c.buffer(y_detected, false);
+            MemorySegment outBuffer = c.arena.allocate(40, 8);
+            c.finish((int) Native.invoke("rm_stats_generalized_kendall", I,
+                new MemoryLayout[] {P, SIZE, P, I, P, SIZE, P, I, I, P, P},
+                xBuffer, Native.size(x.length), x_detectedBuffer, x_censoring, yBuffer, Native.size(y.length), y_detectedBuffer, y_censoring, alternative, outBuffer, c.detail));
+            return new CensoredKendall(outBuffer.get(D, 0), outBuffer.get(D, 8), outBuffer.get(D, 16), outBuffer.get(D, 24), outBuffer.get(D, 32));
+        }
+    }
+    /** Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value.
+     * @param x caller array; mutable native buffers are copied back on success
+     * @param x_detected caller array; mutable native buffers are copied back on success
+     * @param x_censoring option code or value, as described in the user page
+     * @param y caller array; mutable native buffers are copied back on success
+     * @param y_detected caller array; mutable native buffers are copied back on success
+     * @param y_censoring option code or value, as described in the user page
+     * @param alternative option code or value, as described in the user page
+     * @return Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value.
+     */
+    public static CensoredKendallF32 generalizedKendall(float[] x, byte[] x_detected, int x_censoring, float[] y, byte[] y_detected, int y_censoring, int alternative) {
+        try (Call c = new Call()) {
+            MemorySegment xBuffer = c.buffer(x, false);
+            MemorySegment x_detectedBuffer = c.buffer(x_detected, false);
+            MemorySegment yBuffer = c.buffer(y, false);
+            MemorySegment y_detectedBuffer = c.buffer(y_detected, false);
+            MemorySegment outBuffer = c.arena.allocate(24, 8);
+            c.finish((int) Native.invoke("rm_stats_generalized_kendall_f32", I,
+                new MemoryLayout[] {P, SIZE, P, I, P, SIZE, P, I, I, P, P},
+                xBuffer, Native.size(x.length), x_detectedBuffer, x_censoring, yBuffer, Native.size(y.length), y_detectedBuffer, y_censoring, alternative, outBuffer, c.detail));
+            return new CensoredKendallF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8), outBuffer.get(F, 12), outBuffer.get(F, 16));
+        }
+    }
     /** Length in values of the work buffer of a polynomial or multiple fit.
      * @param n number of points
      * @param p number of columns
@@ -2493,6 +3191,13 @@ public final class Stats {
      */
     public static long theilSenWorkLen(long n) {
         return ((Number) Native.invoke("rm_stats_theil_sen_work_len", SIZE, new MemoryLayout[] {SIZE}, Native.size(n))).longValue();
+    }
+    /** Length in values of the scratch buffer of the exact one-sample KS test.
+     * @param n number of values
+     * @return scratch buffer length
+     */
+    public static long ksOneSampleWorkLen(long n) {
+        return ((Number) Native.invoke("rm_stats_ks_one_sample_work_len", SIZE, new MemoryLayout[] {SIZE}, Native.size(n))).longValue();
     }
     /** Classify an encoded C error.
      * @param code encoded C error

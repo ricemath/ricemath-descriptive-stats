@@ -20,6 +20,11 @@ LICENSE
 README.md
 t/01-smoke.t
 lib/Math/RiceMath/Stats/Analysis.pm
+<<<<<<< HEAD
 lib/Math/RiceMath/Stats/Counts.pm
 t/05-counts.t
+=======
+lib/Math/RiceMath/Stats/Samples.pm
+>>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
 t/04-analysis.t
+t/05-samples.t
