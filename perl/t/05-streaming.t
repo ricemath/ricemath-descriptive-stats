@@ -10,6 +10,7 @@ use Math::RiceMath::Stats;
 
 my $path = File::Spec->catfile( $RealBin, File::Spec->updir, File::Spec->updir, 'tests', 'data',
     'streaming.tsv' );
+plan skip_all => 'repository reference data required' if !-f $path;
 open my $handle, '<', $path or croak "cannot open $path: $!";
 chomp( my @all = <$handle> );
 my @lines = grep { !/\A\#/xms } @all;
