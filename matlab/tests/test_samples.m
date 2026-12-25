@@ -19,7 +19,8 @@ end
 function rows = read_rows(path)
     lines = strsplit(fileread(path), "\n");
     lines = lines(~cellfun(@isempty, lines) & ~strncmp(lines, '#', 1));
-    rows = cellfun(@(l) strsplit(l, "\t", 'collapsedelimiters', false), lines, 'UniformOutput', false);
+    rows = cellfun(@(l) strsplit(l, "\t", 'collapsedelimiters', false), lines, ...
+                   'UniformOutput', false);
 end
 
 function rows = of_kind(all_rows, kind)
@@ -60,7 +61,8 @@ function ecdf_rows(all_rows)
         copies = str2double(row{2});
         x = str2double(row{3});
         close_to(ricemath.stats.anderson_darling_sf(x, copies), str2double(row{4}), 1e-8, 'ad_sf');
-        close_to(ricemath.stats.anderson_darling_sf_at(x, copies, 0.5), str2double(row{4}), 1e-8, 'ad_sf_at');
+        close_to(ricemath.stats.anderson_darling_sf_at(x, copies, 0.5), ...
+                 str2double(row{4}), 1e-8, 'ad_sf_at');
     end
 end
 
