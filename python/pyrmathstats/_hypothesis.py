@@ -13,8 +13,9 @@ from . import _native
 from ._errors import check
 from ._native import ErrorDetail
 
+_T_FIELDS = "statistic df p_two_sided p_less p_greater estimate standard_error ci_low ci_high"
 _RECORDS = {
-    "TTestResult": "statistic df p_two_sided p_less p_greater estimate standard_error ci_low ci_high",
+    "TTestResult": _T_FIELDS,
     "AnovaResult": "ss_between ss_within ss_total df_between df_within ms_between ms_within f "
     "p_value eta_squared omega_squared",
     "KruskalWallisResult": "h df p_value tie_correction",
@@ -29,11 +30,8 @@ RECORDS = {
 _VARIANCES = {"pooled": 0, "welch": 1}
 _CENTRES = {"mean": 0, "median": 1, "trimmed": 2}
 _Z, _S, _I = ct.c_size_t, ct.POINTER(ct.c_size_t), ct.c_int32
-
-
-def _array(kind: type, values: Sequence[float]) -> ct.Array:
-    """Return a per-call C copy of a sequence; an empty one still gives a valid pointer."""
-    return (kind * max(len(values), 1))(*values)
+Groups = Sequence[Sequence[float]]
+Summary = tuple[float, float, int]
 
 
 def _code(table: dict[str, int], value: object, name: str) -> int:
@@ -46,134 +44,124 @@ def _code(table: dict[str, int], value: object, name: str) -> int:
     return int(value)
 
 
-def _flat(groups: Sequence[Sequence[float]], scalar: type) -> tuple[ct.Array, int, ct.Array, int]:
-    """Return the flat values, their count, the group sizes and the number of groups."""
-    values = [v for g in groups for v in g]
-    sizes = [len(g) for g in groups]
-    return _array(scalar, values), len(values), _array(_Z, sizes), len(sizes)
+class _Binding:
+    """The C functions of this module over one float type; each method is one public function."""
 
+    def __init__(self, suffix: str, scalar: type) -> None:
+        """Remember the C name suffix and the float type."""
+        self.suffix, self.scalar, self.pointer = suffix, scalar, ct.POINTER(scalar)
 
-def _struct(scalar: type, name: str) -> type:
-    """Return the C record of one result type and float type."""
-    fields = [(f, scalar) for f in _RECORDS[name].split()]
-    return type(name, (ct.Structure,), {"_fields_": fields})
+    def array(self, kind: type, values: Sequence[float]) -> ct.Array:
+        """Return a per-call C copy of a sequence; an empty one still gives a valid pointer."""
+        return (kind * max(len(values), 1))(*values)
 
+    def flat(self, groups: Groups) -> list[object]:
+        """Return the flat values, their count, the group sizes and the number of groups."""
+        values = [v for g in groups for v in g]
+        sizes = [len(g) for g in groups]
+        return [self.array(self.scalar, values), len(values), self.array(_Z, sizes), len(sizes)]
 
-def _make(base: str, suffix: str, scalar: type) -> Callable:
-    """Return the public function of one C export and one float type."""
-    pointer, record = ct.POINTER(scalar), None
-    result_name = {
-        "t_test": "TTestResult",
-        "anova": "AnovaResult",
-        "kruskal": "KruskalWallisResult",
-        "f_test": "FTestResult",
-        "levene": "LeveneResult",
-        "brown": "LeveneResult",
-        "bartlett": "BartlettResult",
-    }
-    key = next((k for k in result_name if base.startswith(k)), None)
-    if key is not None:
-        record = result_name[key]
-    out_type = _struct(scalar, record) if record else scalar
-    out_kind = ct.POINTER(out_type)
-
-    def call(kinds: list[type], arguments: list[object]) -> object:
-        out = out_type()
-        function = getattr(_native.LIB, f"rm_stats_{base}{suffix}")
+    def run(self, base: str, record: str | None, kinds: list[type], arguments: list[object]):
+        """Call one C function with a fresh result and detail; a failure raises."""
+        fields = [(f, self.scalar) for f in _RECORDS[record].split()] if record else None
+        out = type(record, (ct.Structure,), {"_fields_": fields})() if record else self.scalar()
+        function = getattr(_native.LIB, f"rm_stats_{base}{self.suffix}")
         function.restype = ct.c_int32
-        function.argtypes = [*kinds, out_kind, ct.POINTER(ErrorDetail)]
+        function.argtypes = [*kinds, ct.POINTER(type(out)), ct.POINTER(ErrorDetail)]
         detail = ErrorDetail()
         check(function(*arguments, ct.byref(out), ct.byref(detail)), detail)
         if record is None:
             return out.value
-        return RECORDS[record](*(getattr(out, f) for f, _ in out_type._fields_))
+        return RECORDS[record](*(getattr(out, f) for f, _ in out._fields_))
 
-    def two(x: Sequence[float], y: Sequence[float], *rest: object) -> tuple:
-        return (_array(scalar, x), len(x), _array(scalar, y), len(y), *rest)
+    def xy(self, base: str, record: str | None, x: Sequence[float], y: Sequence[float]) -> object:
+        """Run a function of two samples."""
+        kinds = [self.pointer, _Z, self.pointer, _Z]
+        arguments = [self.array(self.scalar, x), len(x), self.array(self.scalar, y), len(y)]
+        return self.run(base, record, kinds, arguments)
 
-    kinds_xy = [pointer, _Z, pointer, _Z]
-    if base == "t_test_one_sample":
+    def t_test_one_sample(self, x: Sequence[float], mu0: float, confidence: float = 0.95):
+        kinds = [self.pointer, _Z, self.scalar, self.scalar]
+        arguments = [self.array(self.scalar, x), len(x), mu0, confidence]
+        return self.run("t_test_one_sample", "TTestResult", kinds, arguments)
 
-        def public(x: Sequence[float], mu0: float, confidence: float = 0.95) -> object:
-            return call([pointer, _Z, scalar, scalar], [_array(scalar, x), len(x), mu0, confidence])
+    def t_test_two_sample(
+        self, x: Sequence[float], y: Sequence[float], variances: object = "welch", confidence=0.95
+    ):
+        kinds = [self.pointer, _Z, self.pointer, _Z, _I, self.scalar]
+        arguments = [self.array(self.scalar, x), len(x), self.array(self.scalar, y), len(y)]
+        arguments += [_code(_VARIANCES, variances, "variances"), confidence]
+        return self.run("t_test_two_sample", "TTestResult", kinds, arguments)
 
-    elif base == "t_test_two_sample":
+    def t_test_paired(self, x: Sequence[float], y: Sequence[float], confidence: float = 0.95):
+        kinds = [self.pointer, _Z, self.pointer, _Z, self.scalar]
+        arguments = [self.array(self.scalar, x), len(x), self.array(self.scalar, y), len(y)]
+        return self.run("t_test_paired", "TTestResult", kinds, [*arguments, confidence])
 
-        def public(x, y, variances: object = "welch", confidence: float = 0.95) -> object:
-            code = _code(_VARIANCES, variances, "variances")
-            return call([*kinds_xy, _I, scalar], [*two(x, y), code, confidence])
+    def t_test_one_sample_from_summary(
+        self, summary: Summary, mu0: float, confidence: float = 0.95
+    ):
+        kinds = [self.scalar, self.scalar, _Z, self.scalar, self.scalar]
+        return self.run(
+            "t_test_one_sample_from_summary", "TTestResult", kinds, [*summary, mu0, confidence]
+        )
 
-    elif base == "t_test_paired":
+    def t_test_two_sample_from_summary(
+        self, first: Summary, second: Summary, variances: object = "welch", confidence=0.95
+    ):
+        kinds = [self.scalar, self.scalar, _Z, self.scalar, self.scalar, _Z, _I, self.scalar]
+        arguments = [*first, *second, _code(_VARIANCES, variances, "variances"), confidence]
+        return self.run("t_test_two_sample_from_summary", "TTestResult", kinds, arguments)
 
-        def public(x, y, confidence: float = 0.95) -> object:
-            return call([*kinds_xy, scalar], [*two(x, y), confidence])
+    def cohen_d(self, x: Sequence[float], y: Sequence[float]) -> float:
+        return self.xy("cohen_d", None, x, y)
 
-    elif base == "t_test_one_sample_from_summary":
+    def hedges_g(self, x: Sequence[float], y: Sequence[float]) -> float:
+        return self.xy("hedges_g", None, x, y)
 
-        def public(mean: float, sd: float, n: int, mu0: float, confidence: float = 0.95) -> object:
-            return call([scalar, scalar, _Z, scalar, scalar], [mean, sd, n, mu0, confidence])
+    def f_test_variances(self, x: Sequence[float], y: Sequence[float]):
+        return self.xy("f_test_variances", "FTestResult", x, y)
 
-    elif base == "t_test_two_sample_from_summary":
+    def anova_one_way(self, groups: Groups):
+        kinds = [self.pointer, _Z, _S, _Z]
+        return self.run("anova_one_way", "AnovaResult", kinds, self.flat(groups))
 
-        def public(mean1, sd1, n1, mean2, sd2, n2, variances="welch", confidence=0.95) -> object:
-            code = _code(_VARIANCES, variances, "variances")
-            kinds = [scalar, scalar, _Z, scalar, scalar, _Z, _I, scalar]
-            return call(kinds, [mean1, sd1, n1, mean2, sd2, n2, code, confidence])
+    def anova_one_way_from_summary(
+        self, n: Sequence[int], mean: Sequence[float], sd: Sequence[float]
+    ):
+        arguments = [self.array(_Z, n), self.array(self.scalar, mean)]
+        arguments += [self.array(self.scalar, sd), len(n)]
+        kinds = [_S, self.pointer, self.pointer, _Z]
+        return self.run("anova_one_way_from_summary", "AnovaResult", kinds, arguments)
 
-    elif base in ("cohen_d", "hedges_g", "f_test_variances"):
+    def kruskal_wallis(self, groups: Groups):
+        values, count, sizes, k = self.flat(groups)
+        scratch = self.array(self.scalar, [0.0] * (2 * count))
+        order = self.array(_Z, [0] * count)
+        kinds = [self.pointer, _Z, _S, _Z, self.pointer, _Z, _S, _Z]
+        arguments = [values, count, sizes, k, scratch, 2 * count, order, count]
+        return self.run("kruskal_wallis", "KruskalWallisResult", kinds, arguments)
 
-        def public(x: Sequence[float], y: Sequence[float]) -> object:
-            return call(kinds_xy, two(x, y))
+    def levene(self, groups: Groups, centre: object = "mean", trim: float = 0.0):
+        values, count, sizes, k = self.flat(groups)
+        work = self.array(self.scalar, [0.0] * count)
+        kinds = [self.pointer, _Z, _S, _Z, _I, self.scalar, self.pointer, _Z]
+        arguments = [values, count, sizes, k, _code(_CENTRES, centre, "centre"), trim, work, count]
+        return self.run("levene", "LeveneResult", kinds, arguments)
 
-    elif base == "anova_one_way":
+    def brown_forsythe(self, groups: Groups):
+        values, count, sizes, k = self.flat(groups)
+        work = self.array(self.scalar, [0.0] * count)
+        kinds = [self.pointer, _Z, _S, _Z, self.pointer, _Z]
+        return self.run("brown_forsythe", "LeveneResult", kinds, [values, count, sizes, k, work, count])
 
-        def public(groups: Sequence[Sequence[float]]) -> object:
-            return call([pointer, _Z, _S, _Z], list(_flat(groups, scalar)))
+    def bartlett(self, groups: Groups):
+        kinds = [self.pointer, _Z, _S, _Z]
+        return self.run("bartlett", "BartlettResult", kinds, self.flat(groups))
 
-    elif base == "anova_one_way_from_summary":
-
-        def public(n: Sequence[int], mean: Sequence[float], sd: Sequence[float]) -> object:
-            arguments = [_array(_Z, n), _array(scalar, mean), _array(scalar, sd), len(n)]
-            return call([_S, pointer, pointer, _Z], arguments)
-
-    elif base == "kruskal_wallis":
-
-        def public(groups: Sequence[Sequence[float]]) -> object:
-            values, count, sizes, k = _flat(groups, scalar)
-            scratch, order = _array(scalar, [0.0] * (2 * count)), _array(_Z, [0] * count)
-            kinds = [pointer, _Z, _S, _Z, pointer, _Z, _S, _Z]
-            return call(kinds, [values, count, sizes, k, scratch, 2 * count, order, count])
-
-    elif base == "levene":
-
-        def public(groups: Sequence[Sequence[float]], centre: object = "mean", trim: float = 0.0):
-            values, count, sizes, k = _flat(groups, scalar)
-            work = _array(scalar, [0.0] * count)
-            code = _code(_CENTRES, centre, "centre")
-            kinds = [pointer, _Z, _S, _Z, _I, scalar, pointer, _Z]
-            return call(kinds, [values, count, sizes, k, code, trim, work, count])
-
-    elif base == "brown_forsythe":
-
-        def public(groups: Sequence[Sequence[float]]) -> object:
-            values, count, sizes, k = _flat(groups, scalar)
-            work = _array(scalar, [0.0] * count)
-            return call([pointer, _Z, _S, _Z, pointer, _Z], [values, count, sizes, k, work, count])
-
-    elif base == "bartlett":
-
-        def public(groups: Sequence[Sequence[float]]) -> object:
-            return call([pointer, _Z, _S, _Z], list(_flat(groups, scalar)))
-
-    else:
-
-        def public(n: Sequence[int], variance: Sequence[float]) -> object:
-            arguments = [_array(_Z, n), _array(scalar, variance), len(n)]
-            return call([_S, pointer, _Z], arguments)
-
-    public.__name__ = base + suffix
-    public.__doc__ = f"Call rm_stats_{base}{suffix}; inputs are copied and a failure raises."
-    return public
+    def bartlett_from_summary(self, n: Sequence[int], variance: Sequence[float]):
+        arguments = [self.array(_Z, n), self.array(self.scalar, variance), len(n)]
+        return self.run("bartlett_from_summary", "BartlettResult", [_S, self.pointer, _Z], arguments)
 
 
 NAMES = [
@@ -193,6 +181,15 @@ NAMES = [
     "bartlett",
     "bartlett_from_summary",
 ]
+
+
+def _make(base: str, suffix: str, scalar: type) -> Callable[..., object]:
+    """Return the public function of one name and one float type."""
+    public = getattr(_Binding(suffix, scalar), base)
+    public.__func__.__doc__ = f"Call rm_stats_{base}; inputs are copied and a failure raises."
+    return public
+
+
 HYPOTHESIS = {
     base + suffix: _make(base, suffix, scalar)
     for base in NAMES
