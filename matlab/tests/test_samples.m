@@ -19,7 +19,7 @@ end
 function rows = read_rows(path)
     lines = strsplit(fileread(path), "\n");
     lines = lines(~cellfun(@isempty, lines) & ~strncmp(lines, '#', 1));
-    rows = cellfun(@(l) strsplit(l, "\t"), lines, 'UniformOutput', false);
+    rows = cellfun(@(l) strsplit(l, "\t", 'collapsedelimiters', false), lines, 'UniformOutput', false);
 end
 
 function rows = of_kind(all_rows, kind)
@@ -121,7 +121,7 @@ function logrank_group(row, want)
     close_to(got.variance, want.variance, 1e-13, 'logrank variance');
     close_to(got.statistic, want.statistic, 1e-13, 'logrank statistic');
     close_to(got.p_value, want.p_two, 1e-12, 'logrank p');
-    [~, err] = ricemath.stats.logrank_test(x, [2; xd(2:end)], y, yd, 0, 0, 0);
+    [~, err] = ricemath.stats.logrank_test(x, [2, xd(2:end)], y, yd, 0, 0, 0);
     assert(strcmp(err.field, 'x_detected'));
 end
 
@@ -143,13 +143,18 @@ function smoke()
         r = ricemath.stats.ks_two_sample(a, b, method);
         assert(r.p_value > 0 && r.p_value <= 1);
     end
-    assert(ricemath.stats.kuiper_two_sample(a, b).statistic > 0);
+    r = ricemath.stats.kuiper_two_sample(a, b);
+    assert(r.statistic > 0);
     cdf = [0.1 0.4 0.8 0.95];
-    assert(ricemath.stats.kuiper_one_sample(cdf).statistic > 0);
-    assert(ricemath.stats.anderson_darling_one_sample(cdf).p_value > 0);
-    assert(ricemath.stats.ks_one_sample(cdf, 0).statistic > 0);
+    r = ricemath.stats.kuiper_one_sample(cdf);
+    assert(r.statistic > 0);
+    r = ricemath.stats.anderson_darling_one_sample(cdf);
+    assert(r.p_value > 0);
+    r = ricemath.stats.ks_one_sample(cdf, 0);
+    assert(r.statistic > 0);
     assert(isequal(cdf, [0.1 0.4 0.8 0.95]));
-    assert(ricemath.stats.anderson_darling_k_sample([1 2 3.5 4 5 0.2 6], [3 4]).variance > 0);
+    r = ricemath.stats.anderson_darling_k_sample([1 2 3.5 4 5 0.2 6], [3 4]);
+    assert(r.variance > 0);
     assert(ricemath.stats.kolmogorov_sf(1) > 0);
     assert(ricemath.stats.kuiper_sf(single(1)) > 0);
     assert(ricemath.stats.kaplan_meier_at(1.5, [1 2], [0.2 0.5], 0) == 0.2);
