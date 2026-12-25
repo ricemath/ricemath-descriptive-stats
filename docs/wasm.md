@@ -346,6 +346,24 @@ console.log('PASS: 122 member calls, errors, declaration parity, memory growth, 
 JS
 ```
 
+## Running statistics
+
+`wasm/js/streaming.js` (the path `@ricemath/stats/streaming`) has four classes for values that arrive one at a time: `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments(alpha)`. They are plain JavaScript and call no WebAssembly function: a state is held in the class, not in the module. Each has `push` (`push(x, y)` for the covariance, `push(x, w)` for the weighted class), `count`, getters and `reset`. `RunningMoments` has `pushSlice`, `merge`, `mean`, `variance`, `variancePopulation`, `standardDeviation`, `standardError`, `skewness(corrected)`, `kurtosis(corrected)`, `min` and `max`. `RunningWeighted` has `merge`, `sumOfWeights`, `mean` and `variance`. `RunningCovariance` has `merge`, `covariance`, `correlation`, `slope` and `intercept`. `ExponentialMoments` has `mean`, `variance` and `standardDeviation`.
+
+Units: a mean, minimum, maximum and standard deviation are in the unit of the data; a variance is in the unit squared; a skewness, a kurtosis and a correlation have no unit. Every error is thrown as a `StatsError` (`InvalidInput` for a value that is not finite or too few values, `NoValue` for zero spread). A failed `push` leaves the state as it was. `wasm/tests/streaming.mjs` replays `tests/data/streaming.tsv` with the tolerance of the Rust test.
+
+```js
+import { RunningMoments } from "@ricemath/stats/streaming";
+const m = new RunningMoments();
+m.pushSlice([1, 2, 4]);
+console.log(m.count(), m.mean().toFixed(4), m.variance().toFixed(4));
+```
+
+<!-- expected output of the running statistics example -->
+```text
+3 2.3333 2.3333
+```
+
 ## Tests and proof of equal bits
 
 The gate builds the module when Node and `wasm32-unknown-unknown` are installed.
