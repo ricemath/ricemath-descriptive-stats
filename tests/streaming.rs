@@ -37,7 +37,7 @@ fn ratios(n: f64, m2: f64, m3: f64, m4: f64) -> (f64, f64) {
 
 fn check_state(m: &RunningMoments<f64>, row: &[String], tol: f64, tol_ratio: f64, tag: &str) {
     let (n, mean_o, m2, m3, m4) = (f(&row[3]), f(&row[4]), f(&row[5]), f(&row[6]), f(&row[7]));
-    assert_eq!(m.count() as f64, n, "{tag}");
+    assert_eq!(f64::from(u32::try_from(m.count()).unwrap()), n, "{tag}");
     assert!(close(m.mean().unwrap(), mean_o, tol, 0.0), "{tag} mean");
     assert!(
         close(m.variance_population().unwrap(), m2 / n, tol, 0.0),
@@ -280,7 +280,7 @@ fn covariance_matches_oracle_and_merge() {
     for row in &rows("tests/data/streaming.tsv", "cov") {
         let (xs, ys) = (list::<f64>(&row[2]), list::<f64>(&row[3]));
         let (mx, my, sxx, syy, sxy) = (f(&row[4]), f(&row[5]), f(&row[6]), f(&row[7]), f(&row[8]));
-        let n = xs.len() as f64;
+        let n = f64::from(u32::try_from(xs.len()).unwrap());
         let k = xs.len() / 2;
         let (mut whole, mut a, mut b) = (
             RunningCovariance::<f64>::new(),
@@ -386,6 +386,10 @@ fn invalid_inputs_give_errors() {
     c.push(1.0, 3.0).unwrap();
     assert!(matches!(c.slope(), Err(Error::NoValue { .. })));
     assert!(matches!(c.correlation(), Err(Error::NoValue { .. })));
+}
+
+#[test]
+fn invalid_exponential_inputs_give_errors() {
     for bad in [0.0, -0.5, 1.5, f64::NAN, f64::INFINITY] {
         assert!(matches!(
             ExponentialMoments::<f64>::new(bad),
