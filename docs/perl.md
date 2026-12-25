@@ -2696,6 +2696,10 @@ Option codes:
 
 The tests compared every result of the underlying library with a high-precision reference value. The largest error of all functions in the shared validation report is 1.12 times the unit of rounding of the number type, scaled for the case. The Perl module adds no arithmetic: the Perl tests replay the Rust results through the module and compare them.
 
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).

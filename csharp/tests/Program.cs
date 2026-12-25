@@ -124,7 +124,9 @@ internal static class Program
         string text = File.ReadAllText(Header);
         string readme = File.ReadAllText("csharp/README.md");
         var declared = Regex.Matches(text, @"rm_stats_(\w+)\(").Select(m => m.Groups[1].Value).ToList();
-        var exceptions = new HashSet<string>();
+        // Bound in a later part; the C names exist and the README lists them.
+        var exceptions = declared.Where(n => n.StartsWith("running_histogram_", StringComparison.Ordinal)
+            || n.StartsWith("running_sketch_", StringComparison.Ordinal)).ToHashSet();
         var helpers = new Dictionary<string, string>
         {
             ["version"] = "Version",
@@ -161,7 +163,7 @@ internal static class Program
             Require(readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
         }
 
-        Require(declared.Count == 268, "declaration count " + declared.Count);
+        Require(declared.Count == 288, "declaration count " + declared.Count);
         Require(Replay.Names.Length == 164, "replay entries " + Replay.Names.Length);
         Console.WriteLine($"Header coverage: {declared.Count} functions");
     }

@@ -54,13 +54,26 @@ else:
     )
     __version__ = _native.LIB.rm_stats_version().decode()
 
-_STREAMING = ("ExponentialMoments", "RunningCovariance", "RunningMoments", "RunningWeighted")
+_STREAMING = (
+    "ExponentialMoments",
+    "QuantileSketch",
+    "RunningCovariance",
+    "RunningHistogram",
+    "RunningMoments",
+    "RunningWeighted",
+)
 try:
     from ._streaming import (
         ExponentialMoments as ExponentialMoments,
     )
     from ._streaming import (
+        QuantileSketch as QuantileSketch,
+    )
+    from ._streaming import (
         RunningCovariance as RunningCovariance,
+    )
+    from ._streaming import (
+        RunningHistogram as RunningHistogram,
     )
     from ._streaming import (
         RunningMoments as RunningMoments,

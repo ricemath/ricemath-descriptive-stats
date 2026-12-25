@@ -270,6 +270,109 @@
       }
     },
     {
+      "id": "CHI_SQUARE_GOF",
+      "name": "CHI_SQUARE_GOF",
+      "description": "Chi-square test of counts in classes against expected counts.",
+      "parameters": [
+        {
+          "name": "observed",
+          "description": "Counts in the classes, whole numbers.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "expected",
+          "description": "Expected counts, in the unit of the counts, above 0. Same number of cells as observed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "estimated_parameters",
+          "description": "Parameters fitted from the data, unitless whole number, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHI_SQUARE_GOF_UNIFORM",
+      "name": "CHI_SQUARE_GOF_UNIFORM",
+      "description": "Chi-square test that counts in classes are spread evenly.",
+      "parameters": [
+        {
+          "name": "observed",
+          "description": "Counts in at least two classes, whole numbers.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHI_SQUARE_INDEPENDENCE",
+      "name": "CHI_SQUARE_INDEPENDENCE",
+      "description": "Names of the p-value adjustment codes: 0 to 6. */ const ADJUST_METHODS: readonly string[] = Object.freeze([ \"bonferroni\", \"sidak\", \"holm\", \"holm_sidak\", \"hochberg\", \"benjamini_hochberg\", \"benjamini_yekutieli\", ]);  /** The shape of a table range as rows and columns; every row must have the same length. */ function tableShape(table: number[][]): { rows: number; cols: number } { const cols = table[0]?.length ?? 0; if (table.some((r: number[]): boolean => r.length !== cols)) { throw new StatsError(STATUS.INVALID_INPUT, \"invalid_input\", \"table\", \"rows have different lengths\"); } return { rows: table.length, cols }; }  /** Cut a flat list into rows of the shape of a range. */ function reshape(values: readonly number[], rows: number, cols: number): number[][] { const out: number[][] = []; for (let i = 0; i < rows; i++) out.push(values.slice(i * cols, (i + 1) * cols)); return out; }  function categorical(r: { statistic: number; df: number; p_value: number; min_expected: number }): number[][] { return [[r.statistic, r.df, r.p_value, r.min_expected]]; }  /** Chi-square test of independence of the rows and columns of a table of counts.",
+      "parameters": [
+        {
+          "name": "table",
+          "description": "Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "yates",
+          "description": "Continuity correction, unitless: 1 applies it (2 by 2 table only), 0 does not.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRAMERS_V",
+      "name": "CRAMERS_V",
+      "description": "Cramer's V, the strength of the association in a table of counts.",
+      "parameters": [
+        {
+          "name": "table",
+          "description": "Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPECTED_COUNTS",
+      "name": "EXPECTED_COUNTS",
+      "description": "Counts that a table would hold if its rows and columns were independent.",
+      "parameters": [
+        {
+          "name": "table",
+          "description": "Counts, one range with a row for each group and a column for each class. Whole numbers.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FISHER_CONDITIONAL_ODDS_RATIO",
       "name": "FISHER_CONDITIONAL_ODDS_RATIO",
       "description": "Conditional maximum likelihood odds ratio with fixed margins.",
@@ -384,6 +487,52 @@
           "description": "Alternative, unitless: 0 two-sided, 1 less, 2 greater.",
           "type": "number",
           "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "G_TEST_GOF",
+      "name": "G_TEST_GOF",
+      "description": "G test of counts in classes against expected counts.",
+      "parameters": [
+        {
+          "name": "observed",
+          "description": "Counts in the classes, whole numbers.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "expected",
+          "description": "Expected counts, in the unit of the counts, above 0. Same number of cells as observed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "estimated_parameters",
+          "description": "Parameters fitted from the data, unitless whole number, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "G_TEST_INDEPENDENCE",
+      "name": "G_TEST_INDEPENDENCE",
+      "description": "G test of independence of the rows and columns of a table of counts.",
+      "parameters": [
+        {
+          "name": "table",
+          "description": "Counts, one range with a row for each group and a column for each class. Whole numbers, each row and column sum above 0.",
+          "type": "number",
+          "dimensionality": "matrix"
         }
       ],
       "result": {
@@ -1365,6 +1514,35 @@
       }
     },
     {
+      "id": "MCNEMAR",
+      "name": "MCNEMAR",
+      "description": "McNemar test of paired yes/no results.",
+      "parameters": [
+        {
+          "name": "b",
+          "description": "Count of pairs that changed in one direction, whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Count of pairs that changed in the other direction, whole number. b + c is above 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exact",
+          "description": "Form of the test, unitless: 1 exact binomial p-value, 0 chi-square form.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "MEAN",
       "name": "MEAN",
       "description": "Corrected two-pass arithmetic mean.",
@@ -1474,6 +1652,41 @@
       }
     },
     {
+      "id": "PHI_COEFFICIENT",
+      "name": "PHI_COEFFICIENT",
+      "description": "Phi coefficient of a 2 by 2 table of counts.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Count in the first row and first column, whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Count in the first row and second column, whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Count in the second row and first column, whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Count in the second row and second column, whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "POLY_FIT",
       "name": "POLY_FIT",
       "description": "Polynomial fit in powers of x minus center. One row: degree + 1 coefficients, degree + 1 standard errors, r_squared, residual_sd, df.",
@@ -1499,6 +1712,29 @@
         {
           "name": "center",
           "description": "Centre subtracted from x, in the x unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "P_ADJUST",
+      "name": "P_ADJUST",
+      "description": "Adjusted p-values for many tests at once.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "P-values, unitless, each 0 to 1. One range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "method",
+          "description": "Method, unitless: 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 Benjamini-Hochberg, 6 Benjamini-Yekutieli.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -1617,6 +1853,35 @@
           "description": "Output workspace, unitless; at least data.length cells.",
           "type": "number",
           "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REJECT",
+      "name": "REJECT",
+      "description": "Decide which tests stay significant after the correction for many tests.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "P-values, unitless, each 0 to 1. One range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "alpha",
+          "description": "Level, unitless, above 0 and below 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "method",
+          "description": "Method, unitless: 0 Bonferroni, 1 Sidak, 2 Holm, 3 Holm-Sidak, 4 Hochberg, 5 Benjamini-Hochberg, 6 Benjamini-Yekutieli.",
+          "type": "number",
+          "dimensionality": "scalar"
         }
       ],
       "result": {

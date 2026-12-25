@@ -83,6 +83,17 @@ typedef struct RmStatsCovarianceF32 { uint64_t words[8]; } RmStatsCovarianceF32;
 typedef struct RmStatsExponential { uint64_t words[8]; } RmStatsExponential;
 /* Caller-owned state of an exponentially weighted mean and variance of `float` values (plain data). */
 typedef struct RmStatsExponentialF32 { uint64_t words[8]; } RmStatsExponentialF32;
+/* Caller-owned state of a running histogram of `double` values (plain data). It keeps pointers to the edge and count buffers: those stay valid and unchanged until the last call that uses the state. */
+typedef struct RmStatsHistogram { uint64_t words[8]; } RmStatsHistogram;
+/* Caller-owned state of a running histogram of `float` values (plain data). It keeps pointers to the edge and count buffers: those stay valid and unchanged until the last call that uses the state. */
+typedef struct RmStatsHistogramF32 { uint64_t words[8]; } RmStatsHistogramF32;
+/* Caller-owned state of a running quantile sketch of `double` values (plain data). It keeps pointers to the two count buffers: those stay valid and unchanged until the last call that uses the state. */
+typedef struct RmStatsSketch { uint64_t words[16]; } RmStatsSketch;
+/* Caller-owned state of a running quantile sketch of `float` values (plain data). It keeps pointers to the two count buffers: those stay valid and unchanged until the last call that uses the state. */
+typedef struct RmStatsSketchF32 { uint64_t words[16]; } RmStatsSketchF32;
+/* A sketch quantile: the value, and 1 when the stated relative error holds for it, else 0. */
+typedef struct RmStatsSketchQuantile { double value; int32_t bound_holds; } RmStatsSketchQuantile;
+typedef struct RmStatsSketchQuantileF32 { float value; int32_t bound_holds; } RmStatsSketchQuantileF32;
 /* Statistic, mean, variance and approximate p-value of the Anderson-Darling k-sample test. */
 typedef struct RmStatsAdK { double statistic; double mean; double variance; double p_value; } RmStatsAdK;
 typedef struct RmStatsAdKF32 { float statistic; float mean; float variance; float p_value; } RmStatsAdKF32;
@@ -318,6 +329,26 @@ int32_t rm_stats_exponential_moments_variance(const RmStatsExponential *state, d
 int32_t rm_stats_exponential_moments_variance_f32(const RmStatsExponentialF32 *state, float *out, RmStatsErrorDetail *detail); /* Exponentially weighted variance, in the squared unit. */
 int32_t rm_stats_exponential_moments_standard_deviation(const RmStatsExponential *state, double *out, RmStatsErrorDetail *detail); /* Exponentially weighted standard deviation, in the unit of the data. */
 int32_t rm_stats_exponential_moments_standard_deviation_f32(const RmStatsExponentialF32 *state, float *out, RmStatsErrorDetail *detail); /* Exponentially weighted standard deviation, in the unit of the data. */
+int32_t rm_stats_running_histogram_init(RmStatsHistogram *state, const double *edges, size_t edges_len, uint64_t *counts, size_t counts_len, RmStatsErrorDetail *detail); /* Start a running histogram with bin `edges` (strictly increasing, `edges_len` = `counts_len` + 1). The state keeps both pointers: do not free or change the buffers until the last call. `counts` receives the count of each bin. */
+int32_t rm_stats_running_histogram_init_f32(RmStatsHistogramF32 *state, const float *edges, size_t edges_len, uint64_t *counts, size_t counts_len, RmStatsErrorDetail *detail); /* Start a running histogram with bin `edges` (strictly increasing, `edges_len` = `counts_len` + 1). The state keeps both pointers: do not free or change the buffers until the last call. `counts` receives the count of each bin. */
+int32_t rm_stats_running_histogram_push_array(RmStatsHistogram *state, const double *data, size_t data_len, RmStatsErrorDetail *detail); /* Add `data_len` finite values to the histogram. A failing value stops the call before any change. */
+int32_t rm_stats_running_histogram_push_array_f32(RmStatsHistogramF32 *state, const float *data, size_t data_len, RmStatsErrorDetail *detail); /* Add `data_len` finite values to the histogram. A failing value stops the call before any change. */
+int32_t rm_stats_running_histogram_push_array_skipping(RmStatsHistogram *state, const double *data, size_t data_len, size_t *skipped, RmStatsErrorDetail *detail); /* Add the finite values of `data_len` values to the histogram; `skipped` is the number of values that were not finite. */
+int32_t rm_stats_running_histogram_push_array_skipping_f32(RmStatsHistogramF32 *state, const float *data, size_t data_len, size_t *skipped, RmStatsErrorDetail *detail); /* Add the finite values of `data_len` values to the histogram; `skipped` is the number of values that were not finite. */
+int32_t rm_stats_running_histogram_merge(RmStatsHistogram *state, const RmStatsHistogram *other, RmStatsErrorDetail *detail); /* Merge the histogram `other` into `state`; the edges must be equal. */
+int32_t rm_stats_running_histogram_merge_f32(RmStatsHistogramF32 *state, const RmStatsHistogramF32 *other, RmStatsErrorDetail *detail); /* Merge the histogram `other` into `state`; the edges must be equal. */
+int32_t rm_stats_running_histogram_quantile_bins(const RmStatsHistogram *state, double q, RmStatsInterval *out, RmStatsErrorDetail *detail); /* Bin that holds the quantile `q` in [0, 1]: its lower and upper edge, in the unit of the data. */
+int32_t rm_stats_running_histogram_quantile_bins_f32(const RmStatsHistogramF32 *state, float q, RmStatsIntervalF32 *out, RmStatsErrorDetail *detail); /* Bin that holds the quantile `q` in [0, 1]: its lower and upper edge, in the unit of the data. */
+int32_t rm_stats_running_sketch_init(RmStatsSketch *state, double relative_error, double min_abs, uint64_t *pos, size_t pos_len, uint64_t *neg, size_t neg_len, RmStatsErrorDetail *detail); /* Start a running quantile sketch with a relative error in (0, 1) and the smallest absolute value `min_abs` above 0; `pos` and `neg` are count buffers of the same length. The state keeps both pointers: do not free or change the buffers until the last call. */
+int32_t rm_stats_running_sketch_init_f32(RmStatsSketchF32 *state, float relative_error, float min_abs, uint64_t *pos, size_t pos_len, uint64_t *neg, size_t neg_len, RmStatsErrorDetail *detail); /* Start a running quantile sketch with a relative error in (0, 1) and the smallest absolute value `min_abs` above 0; `pos` and `neg` are count buffers of the same length. The state keeps both pointers: do not free or change the buffers until the last call. */
+int32_t rm_stats_running_sketch_push_array(RmStatsSketch *state, const double *data, size_t data_len, RmStatsErrorDetail *detail); /* Add `data_len` finite values to the sketch. A failing value stops the call before any change. */
+int32_t rm_stats_running_sketch_push_array_f32(RmStatsSketchF32 *state, const float *data, size_t data_len, RmStatsErrorDetail *detail); /* Add `data_len` finite values to the sketch. A failing value stops the call before any change. */
+int32_t rm_stats_running_sketch_push_array_skipping(RmStatsSketch *state, const double *data, size_t data_len, size_t *skipped, RmStatsErrorDetail *detail); /* Add the finite values of `data_len` values to the sketch; `skipped` is the number of values that were not finite. */
+int32_t rm_stats_running_sketch_push_array_skipping_f32(RmStatsSketchF32 *state, const float *data, size_t data_len, size_t *skipped, RmStatsErrorDetail *detail); /* Add the finite values of `data_len` values to the sketch; `skipped` is the number of values that were not finite. */
+int32_t rm_stats_running_sketch_merge(RmStatsSketch *state, const RmStatsSketch *other, RmStatsErrorDetail *detail); /* Merge the sketch `other` into `state`; the error, range and length must be equal. */
+int32_t rm_stats_running_sketch_merge_f32(RmStatsSketchF32 *state, const RmStatsSketchF32 *other, RmStatsErrorDetail *detail); /* Merge the sketch `other` into `state`; the error, range and length must be equal. */
+int32_t rm_stats_running_sketch_quantile(const RmStatsSketch *state, double q, RmStatsSketchQuantile *out, RmStatsErrorDetail *detail); /* Quantile `q` in [0, 1] of the values: the value, and whether the relative error bound holds for it. */
+int32_t rm_stats_running_sketch_quantile_f32(const RmStatsSketchF32 *state, float q, RmStatsSketchQuantileF32 *out, RmStatsErrorDetail *detail); /* Quantile `q` in [0, 1] of the values: the value, and whether the relative error bound holds for it. */
 int32_t rm_stats_kolmogorov_sf(double x, double *out, RmStatsErrorDetail *detail); /* Kolmogorov limit-law tail probability, unitless. */
 int32_t rm_stats_kolmogorov_sf_f32(float x, float *out, RmStatsErrorDetail *detail); /* Kolmogorov limit-law tail probability, unitless. */
 int32_t rm_stats_kuiper_sf(double x, double *out, RmStatsErrorDetail *detail); /* Kuiper limit-law tail probability, unitless. */
