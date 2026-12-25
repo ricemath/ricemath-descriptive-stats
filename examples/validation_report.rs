@@ -915,6 +915,96 @@ mod more {
         Ok(())
     }
 
+
+    /// Rows of `regression.tsv`: `function, x, y, aux, error, name:o:scale:k;...`.
+    fn regression_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::regression as rg;
+        let eps = T::EPSILON.to_f64();
+        for r in tsv_text(text) {
+            let (x, y) = (list::<T>(&r[1])?, list::<T>(&r[2])?);
+            let parts: Vec<&str> = r[3].split([',', '|']).collect();
+            let at = |i: usize| parts.get(i).and_then(|v| v.parse::<f64>().ok()).unwrap_or(f64::NAN);
+            let degree = parts.first().and_then(|d| d.parse::<usize>().ok()).unwrap_or(0);
+            let line = |f: &rg::LineFit<T>| {
+                vec![
+                    ("slope", f.slope), ("intercept", f.intercept), ("slope_se", f.slope_se),
+                    ("intercept_se", f.intercept_se), ("covariance", f.covariance),
+                    ("r_squared", f.r_squared), ("residual_sd", f.residual_sd),
+                    ("t_slope", f.t_slope), ("p_slope", f.p_slope), ("df", f.df),
+                ]
+            };
+            let qr = |s: &rg::FitSummary<T>, c: &[T], se: &[T]| {
+                let names = [("c0", "se0"), ("c1", "se1"), ("c2", "se2"), ("c3", "se3"), ("c4", "se4")];
+                let mut out = Vec::new();
+                for (i, (a, b)) in names.iter().enumerate().take(c.len()) {
+                    out.push((*a, c[i]));
+                    out.push((*b, se[i]));
+                }
+                out.extend([("r_squared", s.r_squared), ("residual_sd", s.residual_sd), ("df", s.df)]);
+                out
+            };
+            let name = r[0].as_str();
+            let got: Result<Vec<(&str, T)>, Error> = match name {
+                "linear_fit" => rg::linear_fit(&x, &y).map(|f| line(&f)),
+                "linear_fit_weighted" => {
+                    rg::linear_fit_weighted(&x, &y, &list::<T>(&r[3])?).map(|f| line(&f))
+                }
+                "linear_fit_origin" => rg::linear_fit_origin(&x, &y).map(|f| {
+                    vec![
+                        ("slope", f.slope), ("slope_se", f.slope_se), ("r_squared", f.r_squared),
+                        ("residual_sd", f.residual_sd), ("t_slope", f.t_slope),
+                        ("p_slope", f.p_slope), ("df", f.df),
+                    ]
+                }),
+                "linear_band" => rg::linear_band(&x, &y, T::from_f64(at(0)), T::from_f64(at(1))).map(|b| {
+                    vec![
+                        ("estimate", b.estimate), ("conf_lower", b.conf_lower),
+                        ("conf_upper", b.conf_upper), ("pred_lower", b.pred_lower),
+                        ("pred_upper", b.pred_upper),
+                    ]
+                }),
+                "poly_fit" => {
+                    let p = degree + 1;
+                    let mut work = vec![T::ZERO; rg::fit_work_len(x.len(), p)];
+                    let (mut c, mut se) = (vec![T::ZERO; p], vec![T::ZERO; p]);
+                    rg::poly_fit(&x, &y, degree, T::from_f64(at(1)), &mut work, &mut c, &mut se)
+                        .map(|s| qr(&s, &c, &se))
+                }
+                "multi_fit" => {
+                    let (cols, flat) = r[3].split_once('|').unwrap_or(("0", "-"));
+                    let p = cols.parse::<usize>().unwrap_or(0);
+                    let design = list::<T>(flat)?;
+                    let mut work = vec![T::ZERO; rg::fit_work_len(y.len(), p)];
+                    let (mut c, mut se) = (vec![T::ZERO; p], vec![T::ZERO; p]);
+                    rg::multi_fit(&design, p, &y, &mut work, &mut c, &mut se).map(|s| qr(&s, &c, &se))
+                }
+                "theil_sen" => {
+                    let mut work = vec![T::ZERO; rg::theil_sen_work_len(x.len())];
+                    rg::theil_sen(&x, &y, T::from_f64(at(0)), &mut work).map(|t| {
+                        vec![
+                            ("slope", t.slope), ("intercept", t.intercept),
+                            ("slope_lower", t.slope_lower), ("slope_upper", t.slope_upper),
+                        ]
+                    })
+                }
+                _ => continue,
+            };
+            if r[4] != "-" {
+                error_row(table, name, kind, &got, &r[4]);
+                continue;
+            }
+            let out = got?;
+            let a = entry(table, name, kind);
+            for item in r[5].split(';') {
+                let q: Vec<&str> = item.split(':').collect();
+                let (o, scale, k) = (num(q[1])?, num(q[2])?, num(q[3])?);
+                let v = out.iter().find(|(n, _)| *n == q[0]).ok_or("output name")?.1;
+                a.near(v.to_f64(), o, scale, k * eps * scale, eps, name);
+            }
+        }
+        Ok(())
+    }
+
     /// Entries for the functions added after the first release. They follow the old entries,
     /// so no old line of the report moves.
     pub(super) fn extra(fixtures: &Path) -> Fallible<Table> {
@@ -925,6 +1015,9 @@ mod more {
         variance_rows(fixtures, &mut table)?;
         t_rows(&data, &mut table)?;
         ad_rows(fixtures, &mut table)?;
+        let regression = fs::read_to_string(data.join("regression.tsv"))?;
+        regression_rows::<f64>(&regression, "f64", &mut table)?;
+        regression_rows::<f32>(&regression, "f32", &mut table)?;
         t_test_rows(&data, &mut table)?;
         weighted_rows::<f64>(&fs::read_to_string(data.join("weighted_quantile.tsv"))?, "f64", true, &mut table)?;
         weighted_rows::<f32>(&fs::read_to_string(data.join("weighted_quantile_f32.tsv"))?, "f32", true, &mut table)?;
