@@ -30,3 +30,4 @@ gate stops at Python ctypes tests (python/, out of scope, env); running matlab a
 - 2026-12-25T00:45:48Z launcher: no commit for 61 s; 1811 s elapsed. Files changed so far: docs/worker-notes/demand-2a8acf6aba89467cb36cf42072f80ec4.md, tools/matlab/gen_mex.py, wasm/src/lib.rs, wasm/tests/extra_functions.rs, wasm/tests/new_functions.rs.
 - 2026-12-25T00:46:51Z launcher: no commit for 61 s; 1874 s elapsed. Files changed so far: docs/worker-notes/demand-2a8acf6aba89467cb36cf42072f80ec4.md, tools/matlab/gen_mex.py, wasm/src/lib.rs, wasm/tests/extra_functions.rs, wasm/tests/new_functions.rs.
 - 2026-12-25T00:47:53Z launcher: no commit for 60 s; 1936 s elapsed. Files changed so far: docs/worker-notes/demand-2a8acf6aba89467cb36cf42072f80ec4.md, tools/matlab/gen_mex.py, wasm/src/lib.rs, wasm/tests/extra_functions.rs, wasm/tests/new_functions.rs.
+matlab octave tests pass; now wasm/js steps
