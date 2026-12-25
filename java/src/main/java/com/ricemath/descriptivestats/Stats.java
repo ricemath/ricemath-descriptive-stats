@@ -527,7 +527,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment pBuffer = c.buffer(p, false);
             MemorySegment outBuffer = c.buffer(out, true);
-            MemorySegment workBuffer = c.indices(work, work.length);
+            MemorySegment workBuffer = c.indices(work, true);
             c.finish((int) Native.invoke("rm_stats_p_adjust", I,
                 new MemoryLayout[] {P, SIZE, I, P, SIZE, P, SIZE, P},
                 pBuffer, Native.size(p.length), method, outBuffer, Native.size(out.length), workBuffer, Native.size(work.length), c.detail));
@@ -543,7 +543,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment pBuffer = c.buffer(p, false);
             MemorySegment outBuffer = c.buffer(out, true);
-            MemorySegment workBuffer = c.indices(work, work.length);
+            MemorySegment workBuffer = c.indices(work, true);
             c.finish((int) Native.invoke("rm_stats_p_adjust_f32", I,
                 new MemoryLayout[] {P, SIZE, I, P, SIZE, P, SIZE, P},
                 pBuffer, Native.size(p.length), method, outBuffer, Native.size(out.length), workBuffer, Native.size(work.length), c.detail));
@@ -561,7 +561,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment pBuffer = c.buffer(p, false);
             MemorySegment flagsBuffer = c.buffer(flags, true);
-            MemorySegment workBuffer = c.indices(work, work.length);
+            MemorySegment workBuffer = c.indices(work, true);
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_reject", I,
                 new MemoryLayout[] {P, SIZE, D, I, P, SIZE, P, SIZE, P, P},
@@ -581,7 +581,7 @@ public final class Stats {
         try (Call c = new Call()) {
             MemorySegment pBuffer = c.buffer(p, false);
             MemorySegment flagsBuffer = c.buffer(flags, true);
-            MemorySegment workBuffer = c.indices(work, work.length);
+            MemorySegment workBuffer = c.indices(work, true);
             MemorySegment outBuffer = c.arena.allocate(16, 8);
             c.finish((int) Native.invoke("rm_stats_reject_f32", I,
                 new MemoryLayout[] {P, SIZE, F, I, P, SIZE, P, SIZE, P, P},
