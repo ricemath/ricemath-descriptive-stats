@@ -403,8 +403,9 @@ mod tests {
         };
         let up = fieller(&p(4.0), 0.9).unwrap();
         let down = fieller(&p(-4.0), 0.9).unwrap();
-        assert!(matches!(up.kind, RatioKind::AtLeast(_)) || matches!(up.kind, RatioKind::Bounded { .. }));
-        assert!(matches!(down.kind, RatioKind::AtMost(_)) || matches!(down.kind, RatioKind::Bounded { .. }));
+        // The scale is 4, a power of two, so `a` is exactly zero.
+        assert!(matches!(up.kind, RatioKind::AtLeast(_)));
+        assert!(matches!(down.kind, RatioKind::AtMost(_)));
     }
 
     #[test]
