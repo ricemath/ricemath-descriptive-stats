@@ -168,13 +168,33 @@ is
          E := Invalid ("weights", "sum must be positive and finite");
       end if;
    end Check_Weights;
+   --  Exact residual A*B-H of the rounded product H, by operand splitting.
+   --  Zero when the split would overflow.
+   function Product_Residual (A, B, H : Real) return Real;
+   function Product_Residual (A, B, H : Real) return Real is
+      Factor : constant Real := 2.0**((Real'Machine_Mantissa + 1) / 2) + 1.0;
+      Ca     : constant Real := Factor * A;
+      Cb     : constant Real := Factor * B;
+   begin
+      if abs Cb > Real'Last / 4.0 or else abs H < Real'Model_Small * 4.0 then
+         return 0.0;
+      end if;
+      declare
+         Ah : constant Real := Ca - (Ca - A);
+         Al : constant Real := A - Ah;
+         Bh : constant Real := Cb - (Cb - B);
+         Bl : constant Real := B - Bh;
+      begin
+         return ((Ah * Bh - H) + Ah * Bl + Al * Bh) + Al * Bl;
+      end;
+   end Product_Residual;
    function Weighted_Select
      (Sorted, Weights : Vector; Total, P : Real) return Result;
    function Weighted_Select
      (Sorted, Weights : Vector; Total, P : Real) return Result
    is
       Hi : constant Real := P * Total;
-      Lo : constant Real := Ops.Mul_Add (P, Total, -Hi);
+      Lo : constant Real := Product_Residual (P, Total, Hi);
       S  : Sums.Sum;
       C  : Real;
       Last : Real := 0.0;  --  always set: the total is positive
