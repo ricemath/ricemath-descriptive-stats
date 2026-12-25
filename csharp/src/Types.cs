@@ -17,6 +17,46 @@ public readonly record struct TestResult(double Statistic, double PValue);
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct TestResultF32(float Statistic, float PValue);
 
+/// <summary>Result of AdK, double precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct AdK(double Statistic, double Mean, double Variance, double PValue);
+
+/// <summary>Result of AdK, single precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct AdKF32(float Statistic, float Mean, float Variance, float PValue);
+
+/// <summary>Result of KaplanMeier, double precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct KaplanMeier(nuint Steps, double BelowFirst, double BelowFirstVariance);
+
+/// <summary>Result of KaplanMeier, single precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct KaplanMeierF32(nuint Steps, float BelowFirst, float BelowFirstVariance);
+
+/// <summary>Result of KaplanMeierMean, double precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct KaplanMeierMean(double Mean, double Variance, int Restricted);
+
+/// <summary>Result of KaplanMeierMean, single precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct KaplanMeierMeanF32(float Mean, float Variance, int Restricted);
+
+/// <summary>Result of Logrank, double precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct Logrank(double Score, double Variance, double Statistic, double PValue);
+
+/// <summary>Result of Logrank, single precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct LogrankF32(float Score, float Variance, float Statistic, float PValue);
+
+/// <summary>Result of CensoredKendall, double precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct CensoredKendall(double Tau, double Score, double Variance, double Statistic, double PValue);
+
+/// <summary>Result of CensoredKendall, single precision; the fields follow the C structure.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct CensoredKendallF32(float Tau, float Score, float Variance, float Statistic, float PValue);
+
 /// <summary>Lower and upper bound of an interval, double precision.</summary>
 /// <param name="Lower">The lower bound.</param>
 /// <param name="Upper">The upper bound.</param>
@@ -226,6 +266,9 @@ public static partial class Stats
     /// <param name="p">The number of columns.</param>
     /// <returns>The length in values.</returns>
     public static nuint FitWorkLen(nuint n, nuint p) => Native.FitWorkLen(n, p);
+
+    /// <summary>Scratch length that KsOneSample needs for n values with the exact method.</summary>
+    public static nuint KsOneSampleWorkLen(nuint n) => Native.KsOneSampleWorkLen(n);
 
     /// <summary>The length of the work buffer of a Theil-Sen fit.</summary>
     /// <param name="n">The number of points.</param>

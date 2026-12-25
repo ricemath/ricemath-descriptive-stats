@@ -188,6 +188,87 @@ static int32_t DISPATCH(const char *f, const Args *a, double *res, size_t *res_l
         *res_len = 4;
         return code;
     }
+    /* Sample tests and data with limits. A flag or size sequence travels in z (as doubles). */
+    if (IS(kolmogorov_sf)) VALUE(N(kolmogorov_sf)(p, &v, d));
+    if (IS(kuiper_sf)) VALUE(N(kuiper_sf)(p, &v, d));
+    if (IS(kolmogorov_exact_sf)) VALUE(N(kolmogorov_exact_sf)(k0, p, s, ns, &v, d));
+    if (IS(anderson_darling_sf)) VALUE(N(anderson_darling_sf)(p, k0, &v, d));
+    if (IS(anderson_darling_sf_at)) VALUE(N(anderson_darling_sf_at)(p, k0, p2, &v, d));
+    if (IS(ks_one_sample_work_len)) { res[0] = (double)rm_stats_ks_one_sample_work_len(k0); return 0; }
+    if (IS(kuiper_one_sample)) TEST(N(kuiper_one_sample)(x, nx, &t, d));
+    if (IS(anderson_darling_one_sample)) TEST(N(anderson_darling_one_sample)(x, nx, &t, d));
+    if (IS(ks_one_sample)) TEST(N(ks_one_sample)(x, nx, o[0], s, ns, &t, d));
+    if (IS(ks_two_sample)) TEST(N(ks_two_sample)(x, nx, y, ny, o[0], s, ns, &t, d));
+    if (IS(kuiper_two_sample)) TEST(N(kuiper_two_sample)(x, nx, y, ny, s, ns, &t, d));
+    if (IS(anderson_darling_k_sample)) {
+        size_t *sizes = (size_t *)R_alloc(nz + 1, sizeof(size_t));
+        ADK r;
+        memset(&r, 0, sizeof r);
+        for (size_t i = 0; i < nz; i++) sizes[i] = (size_t)a->z[i];
+        code = N(anderson_darling_k_sample)(x, nx, sizes, nz, s, ns, &r, d);
+        res[0] = (double)r.statistic; res[1] = (double)r.mean; res[2] = (double)r.variance;
+        res[3] = (double)r.p_value;
+        *res_len = 4;
+        return code;
+    }
+    if (IS(kaplan_meier) || IS(kaplan_meier_mean) || IS(logrank_test) ||
+        IS(generalized_kendall)) {
+        uint8_t *fl = (uint8_t *)R_alloc(nz + 1, 1);
+        for (size_t i = 0; i < nz; i++) fl[i] = a->z[i] == 0 ? 0 : (a->z[i] == 1 ? 1 : 2);
+        size_t *order = (size_t *)R_alloc(nx + ny + 1, sizeof(size_t));
+        if (IS(kaplan_meier)) {
+            T *ov = (T *)R_alloc(nx + 1, sizeof(T));
+            T *oc = (T *)R_alloc(nx + 1, sizeof(T));
+            T *ovar = (T *)R_alloc(nx + 1, sizeof(T));
+            KMS r;
+            memset(&r, 0, sizeof r);
+            code = N(kaplan_meier)(x, nx, fl, o[0], order, nx, ov, oc, ovar, nx, &r, d);
+            res[0] = (double)r.steps; res[1] = (double)r.below_first;
+            res[2] = (double)r.below_first_variance;
+            for (size_t i = 0; i < r.steps && i < nx; i++) {
+                res[3 + i] = (double)ov[i];
+                res[3 + r.steps + i] = (double)oc[i];
+                res[3 + 2 * r.steps + i] = (double)ovar[i];
+            }
+            *res_len = 3 + 3 * r.steps;
+            return code;
+        }
+        if (IS(kaplan_meier_mean)) {
+            KMM r;
+            memset(&r, 0, sizeof r);
+            code = N(kaplan_meier_mean)(x, nx, fl, o[0], order, nx, &r, d);
+            res[0] = (double)r.mean; res[1] = (double)r.variance; res[2] = (double)r.restricted;
+            *res_len = 3;
+            return code;
+        }
+        if (IS(logrank_test)) {
+            LRK r;
+            memset(&r, 0, sizeof r);
+            code = N(logrank_test)(x, nx, fl, y, ny, fl + nx, o[0], o[1], o[2], order, nx + ny,
+                                   &r, d);
+            res[0] = (double)r.score; res[1] = (double)r.variance; res[2] = (double)r.statistic;
+            res[3] = (double)r.p_value;
+            *res_len = 4;
+            return code;
+        }
+        GKT r;
+        memset(&r, 0, sizeof r);
+        code = N(generalized_kendall)(x, nx, fl, o[0], y, ny, fl + nx, o[1], o[2], &r, d);
+        res[0] = (double)r.tau; res[1] = (double)r.score; res[2] = (double)r.variance;
+        res[3] = (double)r.statistic; res[4] = (double)r.p_value;
+        *res_len = 5;
+        return code;
+    }
+    if (IS(kaplan_meier_at)) VALUE(N(kaplan_meier_at)(p, x, y, nx, p2, &v, d));
+    if (IS(kaplan_meier_quantile)) VALUE(N(kaplan_meier_quantile)(p, x, y, nx, p2, &v, d));
+    if (IS(kaplan_meier_interval)) {
+        /* scalar = cdf, scalar2 = variance, opt = censoring and nothing else; level in z[0]. */
+        code = N(kaplan_meier_interval)(p, p2, o[0], nz ? z[0] : 0, &ci, d);
+        res[0] = (double)ci.lower;
+        res[1] = (double)ci.upper;
+        *res_len = 2;
+        return code;
+    }
     if (IS(fit_work_len)) { res[0] = (double)rm_stats_fit_work_len(k0, k1); return 0; }
     if (IS(theil_sen_work_len)) { res[0] = (double)rm_stats_theil_sen_work_len(k0); return 0; }
 #undef IS

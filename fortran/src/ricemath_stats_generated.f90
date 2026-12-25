@@ -1294,6 +1294,400 @@ module ricemath_stats_generated
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_ljung_box_f32
     end function c_rm_stats_ljung_box_f32
+    function c_rm_stats_kolmogorov_sf(x, out, detail) bind(c, name='rm_stats_kolmogorov_sf')
+      import
+      real(c_double), value :: x
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kolmogorov_sf
+    end function c_rm_stats_kolmogorov_sf
+    function c_rm_stats_kolmogorov_sf_f32(x, out, detail) bind(c, name='rm_stats_kolmogorov_sf_f32')
+      import
+      real(c_float), value :: x
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kolmogorov_sf_f32
+    end function c_rm_stats_kolmogorov_sf_f32
+    function c_rm_stats_kuiper_sf(x, out, detail) bind(c, name='rm_stats_kuiper_sf')
+      import
+      real(c_double), value :: x
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kuiper_sf
+    end function c_rm_stats_kuiper_sf
+    function c_rm_stats_kuiper_sf_f32(x, out, detail) bind(c, name='rm_stats_kuiper_sf_f32')
+      import
+      real(c_float), value :: x
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kuiper_sf_f32
+    end function c_rm_stats_kuiper_sf_f32
+    function c_rm_stats_kolmogorov_exact_sf(n, d, scratch, scratch_len, out, detail) bind(c, name='rm_stats_kolmogorov_exact_sf')
+      import
+      integer(c_size_t), value :: n
+      real(c_double), value :: d
+      real(c_double), intent(inout) :: scratch(*)
+      integer(c_size_t), value :: scratch_len
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kolmogorov_exact_sf
+    end function c_rm_stats_kolmogorov_exact_sf
+    function c_rm_stats_kolmogorov_exact_sf_f32(n, d, scratch, scratch_len, out, detail) bind(c, name='rm_stats_kolmogorov_exact_sf_f32')
+      import
+      integer(c_size_t), value :: n
+      real(c_float), value :: d
+      real(c_float), intent(inout) :: scratch(*)
+      integer(c_size_t), value :: scratch_len
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kolmogorov_exact_sf_f32
+    end function c_rm_stats_kolmogorov_exact_sf_f32
+    function c_rm_stats_anderson_darling_sf(x, copies, out, detail) bind(c, name='rm_stats_anderson_darling_sf')
+      import
+      real(c_double), value :: x
+      integer(c_size_t), value :: copies
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_anderson_darling_sf
+    end function c_rm_stats_anderson_darling_sf
+    function c_rm_stats_anderson_darling_sf_f32(x, copies, out, detail) bind(c, name='rm_stats_anderson_darling_sf_f32')
+      import
+      real(c_float), value :: x
+      integer(c_size_t), value :: copies
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_anderson_darling_sf_f32
+    end function c_rm_stats_anderson_darling_sf_f32
+    function c_rm_stats_anderson_darling_sf_at(x, copies, c, out, detail) bind(c, name='rm_stats_anderson_darling_sf_at')
+      import
+      real(c_double), value :: x
+      integer(c_size_t), value :: copies
+      real(c_double), value :: c
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_anderson_darling_sf_at
+    end function c_rm_stats_anderson_darling_sf_at
+    function c_rm_stats_anderson_darling_sf_at_f32(x, copies, c, out, detail) bind(c, name='rm_stats_anderson_darling_sf_at_f32')
+      import
+      real(c_float), value :: x
+      integer(c_size_t), value :: copies
+      real(c_float), value :: c
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_anderson_darling_sf_at_f32
+    end function c_rm_stats_anderson_darling_sf_at_f32
+    function c_rm_stats_kuiper_one_sample(cdf_values, cdf_values_len, out, detail) bind(c, name='rm_stats_kuiper_one_sample')
+      import
+      real(c_double), intent(inout) :: cdf_values(*)
+      integer(c_size_t), value :: cdf_values_len
+      type(rm_test_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kuiper_one_sample
+    end function c_rm_stats_kuiper_one_sample
+    function c_rm_stats_kuiper_one_sample_f32(cdf_values, cdf_values_len, out, detail) bind(c, name='rm_stats_kuiper_one_sample_f32')
+      import
+      real(c_float), intent(inout) :: cdf_values(*)
+      integer(c_size_t), value :: cdf_values_len
+      type(rm_test_result_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kuiper_one_sample_f32
+    end function c_rm_stats_kuiper_one_sample_f32
+    function c_rm_stats_anderson_darling_one_sample(cdf_values, cdf_values_len, out, detail) bind(c, name='rm_stats_anderson_darling_one_sample')
+      import
+      real(c_double), intent(inout) :: cdf_values(*)
+      integer(c_size_t), value :: cdf_values_len
+      type(rm_test_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_anderson_darling_one_sample
+    end function c_rm_stats_anderson_darling_one_sample
+    function c_rm_stats_anderson_darling_one_sample_f32(cdf_values, cdf_values_len, out, detail) bind(c, name='rm_stats_anderson_darling_one_sample_f32')
+      import
+      real(c_float), intent(inout) :: cdf_values(*)
+      integer(c_size_t), value :: cdf_values_len
+      type(rm_test_result_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_anderson_darling_one_sample_f32
+    end function c_rm_stats_anderson_darling_one_sample_f32
+    function c_rm_stats_ks_one_sample(cdf_values, cdf_values_len, method, scratch, scratch_len, out, detail) bind(c, name='rm_stats_ks_one_sample')
+      import
+      real(c_double), intent(inout) :: cdf_values(*)
+      integer(c_size_t), value :: cdf_values_len
+      integer(c_int32_t), value :: method
+      real(c_double), intent(inout) :: scratch(*)
+      integer(c_size_t), value :: scratch_len
+      type(rm_test_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_ks_one_sample
+    end function c_rm_stats_ks_one_sample
+    function c_rm_stats_ks_one_sample_f32(cdf_values, cdf_values_len, method, scratch, scratch_len, out, detail) bind(c, name='rm_stats_ks_one_sample_f32')
+      import
+      real(c_float), intent(inout) :: cdf_values(*)
+      integer(c_size_t), value :: cdf_values_len
+      integer(c_int32_t), value :: method
+      real(c_float), intent(inout) :: scratch(*)
+      integer(c_size_t), value :: scratch_len
+      type(rm_test_result_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_ks_one_sample_f32
+    end function c_rm_stats_ks_one_sample_f32
+    function c_rm_stats_ks_two_sample(x, x_len, y, y_len, method, scratch, scratch_len, out, detail) bind(c, name='rm_stats_ks_two_sample')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      integer(c_int32_t), value :: method
+      real(c_double), intent(inout) :: scratch(*)
+      integer(c_size_t), value :: scratch_len
+      type(rm_test_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_ks_two_sample
+    end function c_rm_stats_ks_two_sample
+    function c_rm_stats_ks_two_sample_f32(x, x_len, y, y_len, method, scratch, scratch_len, out, detail) bind(c, name='rm_stats_ks_two_sample_f32')
+      import
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      integer(c_int32_t), value :: method
+      real(c_float), intent(inout) :: scratch(*)
+      integer(c_size_t), value :: scratch_len
+      type(rm_test_result_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_ks_two_sample_f32
+    end function c_rm_stats_ks_two_sample_f32
+    function c_rm_stats_kuiper_two_sample(x, x_len, y, y_len, scratch, scratch_len, out, detail) bind(c, name='rm_stats_kuiper_two_sample')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_double), intent(inout) :: scratch(*)
+      integer(c_size_t), value :: scratch_len
+      type(rm_test_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kuiper_two_sample
+    end function c_rm_stats_kuiper_two_sample
+    function c_rm_stats_kuiper_two_sample_f32(x, x_len, y, y_len, scratch, scratch_len, out, detail) bind(c, name='rm_stats_kuiper_two_sample_f32')
+      import
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_float), intent(inout) :: scratch(*)
+      integer(c_size_t), value :: scratch_len
+      type(rm_test_result_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kuiper_two_sample_f32
+    end function c_rm_stats_kuiper_two_sample_f32
+    function c_rm_stats_anderson_darling_k_sample(data, data_len, sizes, sizes_len, scratch, scratch_len, out, detail) bind(c, name='rm_stats_anderson_darling_k_sample')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), intent(in) :: sizes(*)
+      integer(c_size_t), value :: sizes_len
+      real(c_double), intent(inout) :: scratch(*)
+      integer(c_size_t), value :: scratch_len
+      type(rm_ad_k_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_anderson_darling_k_sample
+    end function c_rm_stats_anderson_darling_k_sample
+    function c_rm_stats_anderson_darling_k_sample_f32(data, data_len, sizes, sizes_len, scratch, scratch_len, out, detail) bind(c, name='rm_stats_anderson_darling_k_sample_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), intent(in) :: sizes(*)
+      integer(c_size_t), value :: sizes_len
+      real(c_float), intent(inout) :: scratch(*)
+      integer(c_size_t), value :: scratch_len
+      type(rm_ad_k_result_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_anderson_darling_k_sample_f32
+    end function c_rm_stats_anderson_darling_k_sample_f32
+    function c_rm_stats_kaplan_meier(values, values_len, detected, censoring, order, order_len, out_values, out_cdf, out_variance, out_len, out, detail) bind(c, name='rm_stats_kaplan_meier')
+      import
+      real(c_double), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      integer(c_int8_t), intent(in) :: detected(*)
+      integer(c_int32_t), value :: censoring
+      integer(c_size_t), intent(inout) :: order(*)
+      integer(c_size_t), value :: order_len
+      real(c_double), intent(inout) :: out_values(*)
+      real(c_double), intent(inout) :: out_cdf(*)
+      real(c_double), intent(inout) :: out_variance(*)
+      integer(c_size_t), value :: out_len
+      type(rm_kaplan_meier_fit), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kaplan_meier
+    end function c_rm_stats_kaplan_meier
+    function c_rm_stats_kaplan_meier_f32(values, values_len, detected, censoring, order, order_len, out_values, out_cdf, out_variance, out_len, out, detail) bind(c, name='rm_stats_kaplan_meier_f32')
+      import
+      real(c_float), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      integer(c_int8_t), intent(in) :: detected(*)
+      integer(c_int32_t), value :: censoring
+      integer(c_size_t), intent(inout) :: order(*)
+      integer(c_size_t), value :: order_len
+      real(c_float), intent(inout) :: out_values(*)
+      real(c_float), intent(inout) :: out_cdf(*)
+      real(c_float), intent(inout) :: out_variance(*)
+      integer(c_size_t), value :: out_len
+      type(rm_kaplan_meier_fit_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kaplan_meier_f32
+    end function c_rm_stats_kaplan_meier_f32
+    function c_rm_stats_kaplan_meier_at(t, steps_values, steps_cdf, steps_len, below_first, out, detail) bind(c, name='rm_stats_kaplan_meier_at')
+      import
+      real(c_double), value :: t
+      real(c_double), intent(in) :: steps_values(*)
+      real(c_double), intent(in) :: steps_cdf(*)
+      integer(c_size_t), value :: steps_len
+      real(c_double), value :: below_first
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kaplan_meier_at
+    end function c_rm_stats_kaplan_meier_at
+    function c_rm_stats_kaplan_meier_at_f32(t, steps_values, steps_cdf, steps_len, below_first, out, detail) bind(c, name='rm_stats_kaplan_meier_at_f32')
+      import
+      real(c_float), value :: t
+      real(c_float), intent(in) :: steps_values(*)
+      real(c_float), intent(in) :: steps_cdf(*)
+      integer(c_size_t), value :: steps_len
+      real(c_float), value :: below_first
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kaplan_meier_at_f32
+    end function c_rm_stats_kaplan_meier_at_f32
+    function c_rm_stats_kaplan_meier_quantile(p, steps_values, steps_cdf, steps_len, below_first, out, detail) bind(c, name='rm_stats_kaplan_meier_quantile')
+      import
+      real(c_double), value :: p
+      real(c_double), intent(in) :: steps_values(*)
+      real(c_double), intent(in) :: steps_cdf(*)
+      integer(c_size_t), value :: steps_len
+      real(c_double), value :: below_first
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kaplan_meier_quantile
+    end function c_rm_stats_kaplan_meier_quantile
+    function c_rm_stats_kaplan_meier_quantile_f32(p, steps_values, steps_cdf, steps_len, below_first, out, detail) bind(c, name='rm_stats_kaplan_meier_quantile_f32')
+      import
+      real(c_float), value :: p
+      real(c_float), intent(in) :: steps_values(*)
+      real(c_float), intent(in) :: steps_cdf(*)
+      integer(c_size_t), value :: steps_len
+      real(c_float), value :: below_first
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kaplan_meier_quantile_f32
+    end function c_rm_stats_kaplan_meier_quantile_f32
+    function c_rm_stats_kaplan_meier_mean(values, values_len, detected, censoring, order, order_len, out, detail) bind(c, name='rm_stats_kaplan_meier_mean')
+      import
+      real(c_double), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      integer(c_int8_t), intent(in) :: detected(*)
+      integer(c_int32_t), value :: censoring
+      integer(c_size_t), intent(inout) :: order(*)
+      integer(c_size_t), value :: order_len
+      type(rm_kaplan_meier_mean_fit), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kaplan_meier_mean
+    end function c_rm_stats_kaplan_meier_mean
+    function c_rm_stats_kaplan_meier_mean_f32(values, values_len, detected, censoring, order, order_len, out, detail) bind(c, name='rm_stats_kaplan_meier_mean_f32')
+      import
+      real(c_float), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      integer(c_int8_t), intent(in) :: detected(*)
+      integer(c_int32_t), value :: censoring
+      integer(c_size_t), intent(inout) :: order(*)
+      integer(c_size_t), value :: order_len
+      type(rm_kaplan_meier_mean_fit_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kaplan_meier_mean_f32
+    end function c_rm_stats_kaplan_meier_mean_f32
+    function c_rm_stats_kaplan_meier_interval(cdf, variance, censoring, level, out, detail) bind(c, name='rm_stats_kaplan_meier_interval')
+      import
+      real(c_double), value :: cdf
+      real(c_double), value :: variance
+      integer(c_int32_t), value :: censoring
+      real(c_double), value :: level
+      type(rm_interval), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kaplan_meier_interval
+    end function c_rm_stats_kaplan_meier_interval
+    function c_rm_stats_kaplan_meier_interval_f32(cdf, variance, censoring, level, out, detail) bind(c, name='rm_stats_kaplan_meier_interval_f32')
+      import
+      real(c_float), value :: cdf
+      real(c_float), value :: variance
+      integer(c_int32_t), value :: censoring
+      real(c_float), value :: level
+      type(rm_interval_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kaplan_meier_interval_f32
+    end function c_rm_stats_kaplan_meier_interval_f32
+    function c_rm_stats_logrank_test(x, x_len, x_detected, y, y_len, y_detected, censoring, weight, alternative, order, order_len, out, detail) bind(c, name='rm_stats_logrank_test')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      integer(c_int8_t), intent(in) :: x_detected(*)
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      integer(c_int8_t), intent(in) :: y_detected(*)
+      integer(c_int32_t), value :: censoring
+      integer(c_int32_t), value :: weight
+      integer(c_int32_t), value :: alternative
+      integer(c_size_t), intent(inout) :: order(*)
+      integer(c_size_t), value :: order_len
+      type(rm_logrank_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_logrank_test
+    end function c_rm_stats_logrank_test
+    function c_rm_stats_logrank_test_f32(x, x_len, x_detected, y, y_len, y_detected, censoring, weight, alternative, order, order_len, out, detail) bind(c, name='rm_stats_logrank_test_f32')
+      import
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      integer(c_int8_t), intent(in) :: x_detected(*)
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      integer(c_int8_t), intent(in) :: y_detected(*)
+      integer(c_int32_t), value :: censoring
+      integer(c_int32_t), value :: weight
+      integer(c_int32_t), value :: alternative
+      integer(c_size_t), intent(inout) :: order(*)
+      integer(c_size_t), value :: order_len
+      type(rm_logrank_result_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_logrank_test_f32
+    end function c_rm_stats_logrank_test_f32
+    function c_rm_stats_generalized_kendall(x, x_len, x_detected, x_censoring, y, y_len, y_detected, y_censoring, alternative, out, detail) bind(c, name='rm_stats_generalized_kendall')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      integer(c_int8_t), intent(in) :: x_detected(*)
+      integer(c_int32_t), value :: x_censoring
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      integer(c_int8_t), intent(in) :: y_detected(*)
+      integer(c_int32_t), value :: y_censoring
+      integer(c_int32_t), value :: alternative
+      type(rm_censored_kendall_result), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_generalized_kendall
+    end function c_rm_stats_generalized_kendall
+    function c_rm_stats_generalized_kendall_f32(x, x_len, x_detected, x_censoring, y, y_len, y_detected, y_censoring, alternative, out, detail) bind(c, name='rm_stats_generalized_kendall_f32')
+      import
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      integer(c_int8_t), intent(in) :: x_detected(*)
+      integer(c_int32_t), value :: x_censoring
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      integer(c_int8_t), intent(in) :: y_detected(*)
+      integer(c_int32_t), value :: y_censoring
+      integer(c_int32_t), value :: alternative
+      type(rm_censored_kendall_result_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_generalized_kendall_f32
+    end function c_rm_stats_generalized_kendall_f32
   end interface
   public :: rm_pearson_test
   public :: rm_pearson_test_f32
@@ -1417,6 +1811,42 @@ module ricemath_stats_generated
   public :: rm_autocorrelation_unbiased_f32
   public :: rm_ljung_box
   public :: rm_ljung_box_f32
+  public :: rm_kolmogorov_sf
+  public :: rm_kolmogorov_sf_f32
+  public :: rm_kuiper_sf
+  public :: rm_kuiper_sf_f32
+  public :: rm_kolmogorov_exact_sf
+  public :: rm_kolmogorov_exact_sf_f32
+  public :: rm_anderson_darling_sf
+  public :: rm_anderson_darling_sf_f32
+  public :: rm_anderson_darling_sf_at
+  public :: rm_anderson_darling_sf_at_f32
+  public :: rm_kuiper_one_sample
+  public :: rm_kuiper_one_sample_f32
+  public :: rm_anderson_darling_one_sample
+  public :: rm_anderson_darling_one_sample_f32
+  public :: rm_ks_one_sample
+  public :: rm_ks_one_sample_f32
+  public :: rm_ks_two_sample
+  public :: rm_ks_two_sample_f32
+  public :: rm_kuiper_two_sample
+  public :: rm_kuiper_two_sample_f32
+  public :: rm_anderson_darling_k_sample
+  public :: rm_anderson_darling_k_sample_f32
+  public :: rm_kaplan_meier
+  public :: rm_kaplan_meier_f32
+  public :: rm_kaplan_meier_at
+  public :: rm_kaplan_meier_at_f32
+  public :: rm_kaplan_meier_quantile
+  public :: rm_kaplan_meier_quantile_f32
+  public :: rm_kaplan_meier_mean
+  public :: rm_kaplan_meier_mean_f32
+  public :: rm_kaplan_meier_interval
+  public :: rm_kaplan_meier_interval_f32
+  public :: rm_logrank_test
+  public :: rm_logrank_test_f32
+  public :: rm_generalized_kendall
+  public :: rm_generalized_kendall_f32
 contains
   subroutine rm_pearson_test(x, y, alternative, res, status, detail)
     real(c_double), intent(in) :: x(:)
@@ -2834,4 +3264,520 @@ contains
     status = c_rm_stats_ljung_box_f32(data, int(size(data), c_size_t), max_lag, res, local)
     if (present(detail)) detail = local
   end subroutine rm_ljung_box_f32
+  subroutine rm_kolmogorov_sf(x, res, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kolmogorov_sf(x, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kolmogorov_sf
+  subroutine rm_kolmogorov_sf_f32(x, res, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kolmogorov_sf_f32(x, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kolmogorov_sf_f32
+  subroutine rm_kuiper_sf(x, res, status, detail)
+    real(c_double), intent(in) :: x
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kuiper_sf(x, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kuiper_sf
+  subroutine rm_kuiper_sf_f32(x, res, status, detail)
+    real(c_float), intent(in) :: x
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kuiper_sf_f32(x, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kuiper_sf_f32
+  subroutine rm_kolmogorov_exact_sf(n, d, scratch, res, status, detail)
+    integer(c_size_t), intent(in) :: n
+    real(c_double), intent(in) :: d
+    real(c_double), intent(inout) :: scratch(:)
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kolmogorov_exact_sf(n, d, scratch, int(size(scratch), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kolmogorov_exact_sf
+  subroutine rm_kolmogorov_exact_sf_f32(n, d, scratch, res, status, detail)
+    integer(c_size_t), intent(in) :: n
+    real(c_float), intent(in) :: d
+    real(c_float), intent(inout) :: scratch(:)
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kolmogorov_exact_sf_f32(n, d, scratch, int(size(scratch), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kolmogorov_exact_sf_f32
+  subroutine rm_anderson_darling_sf(x, copies, res, status, detail)
+    real(c_double), intent(in) :: x
+    integer(c_size_t), intent(in) :: copies
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_anderson_darling_sf(x, copies, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_anderson_darling_sf
+  subroutine rm_anderson_darling_sf_f32(x, copies, res, status, detail)
+    real(c_float), intent(in) :: x
+    integer(c_size_t), intent(in) :: copies
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_anderson_darling_sf_f32(x, copies, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_anderson_darling_sf_f32
+  subroutine rm_anderson_darling_sf_at(x, copies, c, res, status, detail)
+    real(c_double), intent(in) :: x
+    integer(c_size_t), intent(in) :: copies
+    real(c_double), intent(in) :: c
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_anderson_darling_sf_at(x, copies, c, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_anderson_darling_sf_at
+  subroutine rm_anderson_darling_sf_at_f32(x, copies, c, res, status, detail)
+    real(c_float), intent(in) :: x
+    integer(c_size_t), intent(in) :: copies
+    real(c_float), intent(in) :: c
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_anderson_darling_sf_at_f32(x, copies, c, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_anderson_darling_sf_at_f32
+  subroutine rm_kuiper_one_sample(cdf_values, res, status, detail)
+    real(c_double), intent(inout) :: cdf_values(:)
+    type(rm_test_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kuiper_one_sample(cdf_values, int(size(cdf_values), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kuiper_one_sample
+  subroutine rm_kuiper_one_sample_f32(cdf_values, res, status, detail)
+    real(c_float), intent(inout) :: cdf_values(:)
+    type(rm_test_result_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kuiper_one_sample_f32(cdf_values, int(size(cdf_values), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kuiper_one_sample_f32
+  subroutine rm_anderson_darling_one_sample(cdf_values, res, status, detail)
+    real(c_double), intent(inout) :: cdf_values(:)
+    type(rm_test_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_anderson_darling_one_sample(cdf_values, int(size(cdf_values), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_anderson_darling_one_sample
+  subroutine rm_anderson_darling_one_sample_f32(cdf_values, res, status, detail)
+    real(c_float), intent(inout) :: cdf_values(:)
+    type(rm_test_result_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_anderson_darling_one_sample_f32(cdf_values, int(size(cdf_values), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_anderson_darling_one_sample_f32
+  subroutine rm_ks_one_sample(cdf_values, method, scratch, res, status, detail)
+    real(c_double), intent(inout) :: cdf_values(:)
+    integer(c_int32_t), intent(in) :: method
+    real(c_double), intent(inout) :: scratch(:)
+    type(rm_test_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_ks_one_sample(cdf_values, int(size(cdf_values), c_size_t), method, scratch, int(size(scratch), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_ks_one_sample
+  subroutine rm_ks_one_sample_f32(cdf_values, method, scratch, res, status, detail)
+    real(c_float), intent(inout) :: cdf_values(:)
+    integer(c_int32_t), intent(in) :: method
+    real(c_float), intent(inout) :: scratch(:)
+    type(rm_test_result_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_ks_one_sample_f32(cdf_values, int(size(cdf_values), c_size_t), method, scratch, int(size(scratch), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_ks_one_sample_f32
+  subroutine rm_ks_two_sample(x, y, method, scratch, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    integer(c_int32_t), intent(in) :: method
+    real(c_double), intent(inout) :: scratch(:)
+    type(rm_test_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_ks_two_sample(x, int(size(x), c_size_t), y, int(size(y), c_size_t), method, scratch, int(size(scratch), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_ks_two_sample
+  subroutine rm_ks_two_sample_f32(x, y, method, scratch, res, status, detail)
+    real(c_float), intent(in) :: x(:)
+    real(c_float), intent(in) :: y(:)
+    integer(c_int32_t), intent(in) :: method
+    real(c_float), intent(inout) :: scratch(:)
+    type(rm_test_result_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_ks_two_sample_f32(x, int(size(x), c_size_t), y, int(size(y), c_size_t), method, scratch, int(size(scratch), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_ks_two_sample_f32
+  subroutine rm_kuiper_two_sample(x, y, scratch, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    real(c_double), intent(inout) :: scratch(:)
+    type(rm_test_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kuiper_two_sample(x, int(size(x), c_size_t), y, int(size(y), c_size_t), scratch, int(size(scratch), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kuiper_two_sample
+  subroutine rm_kuiper_two_sample_f32(x, y, scratch, res, status, detail)
+    real(c_float), intent(in) :: x(:)
+    real(c_float), intent(in) :: y(:)
+    real(c_float), intent(inout) :: scratch(:)
+    type(rm_test_result_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kuiper_two_sample_f32(x, int(size(x), c_size_t), y, int(size(y), c_size_t), scratch, int(size(scratch), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kuiper_two_sample_f32
+  subroutine rm_anderson_darling_k_sample(data, sizes, scratch, res, status, detail)
+    real(c_double), intent(in) :: data(:)
+    integer(c_size_t), intent(in) :: sizes(:)
+    real(c_double), intent(inout) :: scratch(:)
+    type(rm_ad_k_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_anderson_darling_k_sample(data, int(size(data), c_size_t), sizes, int(size(sizes), c_size_t), scratch, int(size(scratch), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_anderson_darling_k_sample
+  subroutine rm_anderson_darling_k_sample_f32(data, sizes, scratch, res, status, detail)
+    real(c_float), intent(in) :: data(:)
+    integer(c_size_t), intent(in) :: sizes(:)
+    real(c_float), intent(inout) :: scratch(:)
+    type(rm_ad_k_result_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_anderson_darling_k_sample_f32(data, int(size(data), c_size_t), sizes, int(size(sizes), c_size_t), scratch, int(size(scratch), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_anderson_darling_k_sample_f32
+  subroutine rm_kaplan_meier(values, detected, censoring, order, out_values, out_cdf, out_variance, out_len, res, status, detail)
+    real(c_double), intent(in) :: values(:)
+    integer(c_int8_t), intent(in) :: detected(:)
+    integer(c_int32_t), intent(in) :: censoring
+    integer(c_size_t), intent(inout) :: order(:)
+    real(c_double), intent(inout) :: out_values(*)
+    real(c_double), intent(inout) :: out_cdf(*)
+    real(c_double), intent(inout) :: out_variance(*)
+    integer(c_size_t), intent(in) :: out_len
+    type(rm_kaplan_meier_fit), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    if (size(detected) /= size(values)) then
+      status = RM_INVALID_INPUT
+      if (present(detail)) detail = local
+      return
+    end if
+    status = c_rm_stats_kaplan_meier(values, int(size(values), c_size_t), detected, censoring, order, int(size(order), c_size_t), out_values, out_cdf, out_variance, out_len, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kaplan_meier
+  subroutine rm_kaplan_meier_f32(values, detected, censoring, order, out_values, out_cdf, out_variance, out_len, res, status, detail)
+    real(c_float), intent(in) :: values(:)
+    integer(c_int8_t), intent(in) :: detected(:)
+    integer(c_int32_t), intent(in) :: censoring
+    integer(c_size_t), intent(inout) :: order(:)
+    real(c_float), intent(inout) :: out_values(*)
+    real(c_float), intent(inout) :: out_cdf(*)
+    real(c_float), intent(inout) :: out_variance(*)
+    integer(c_size_t), intent(in) :: out_len
+    type(rm_kaplan_meier_fit_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    if (size(detected) /= size(values)) then
+      status = RM_INVALID_INPUT
+      if (present(detail)) detail = local
+      return
+    end if
+    status = c_rm_stats_kaplan_meier_f32(values, int(size(values), c_size_t), detected, censoring, order, int(size(order), c_size_t), out_values, out_cdf, out_variance, out_len, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kaplan_meier_f32
+  subroutine rm_kaplan_meier_at(t, steps_values, steps_cdf, steps_len, below_first, res, status, detail)
+    real(c_double), intent(in) :: t
+    real(c_double), intent(in) :: steps_values(*)
+    real(c_double), intent(in) :: steps_cdf(*)
+    integer(c_size_t), intent(in) :: steps_len
+    real(c_double), intent(in) :: below_first
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kaplan_meier_at(t, steps_values, steps_cdf, steps_len, below_first, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kaplan_meier_at
+  subroutine rm_kaplan_meier_at_f32(t, steps_values, steps_cdf, steps_len, below_first, res, status, detail)
+    real(c_float), intent(in) :: t
+    real(c_float), intent(in) :: steps_values(*)
+    real(c_float), intent(in) :: steps_cdf(*)
+    integer(c_size_t), intent(in) :: steps_len
+    real(c_float), intent(in) :: below_first
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kaplan_meier_at_f32(t, steps_values, steps_cdf, steps_len, below_first, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kaplan_meier_at_f32
+  subroutine rm_kaplan_meier_quantile(p, steps_values, steps_cdf, steps_len, below_first, res, status, detail)
+    real(c_double), intent(in) :: p
+    real(c_double), intent(in) :: steps_values(*)
+    real(c_double), intent(in) :: steps_cdf(*)
+    integer(c_size_t), intent(in) :: steps_len
+    real(c_double), intent(in) :: below_first
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kaplan_meier_quantile(p, steps_values, steps_cdf, steps_len, below_first, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kaplan_meier_quantile
+  subroutine rm_kaplan_meier_quantile_f32(p, steps_values, steps_cdf, steps_len, below_first, res, status, detail)
+    real(c_float), intent(in) :: p
+    real(c_float), intent(in) :: steps_values(*)
+    real(c_float), intent(in) :: steps_cdf(*)
+    integer(c_size_t), intent(in) :: steps_len
+    real(c_float), intent(in) :: below_first
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kaplan_meier_quantile_f32(p, steps_values, steps_cdf, steps_len, below_first, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kaplan_meier_quantile_f32
+  subroutine rm_kaplan_meier_mean(values, detected, censoring, order, res, status, detail)
+    real(c_double), intent(in) :: values(:)
+    integer(c_int8_t), intent(in) :: detected(:)
+    integer(c_int32_t), intent(in) :: censoring
+    integer(c_size_t), intent(inout) :: order(:)
+    type(rm_kaplan_meier_mean_fit), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    if (size(detected) /= size(values)) then
+      status = RM_INVALID_INPUT
+      if (present(detail)) detail = local
+      return
+    end if
+    status = c_rm_stats_kaplan_meier_mean(values, int(size(values), c_size_t), detected, censoring, order, int(size(order), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kaplan_meier_mean
+  subroutine rm_kaplan_meier_mean_f32(values, detected, censoring, order, res, status, detail)
+    real(c_float), intent(in) :: values(:)
+    integer(c_int8_t), intent(in) :: detected(:)
+    integer(c_int32_t), intent(in) :: censoring
+    integer(c_size_t), intent(inout) :: order(:)
+    type(rm_kaplan_meier_mean_fit_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    if (size(detected) /= size(values)) then
+      status = RM_INVALID_INPUT
+      if (present(detail)) detail = local
+      return
+    end if
+    status = c_rm_stats_kaplan_meier_mean_f32(values, int(size(values), c_size_t), detected, censoring, order, int(size(order), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kaplan_meier_mean_f32
+  subroutine rm_kaplan_meier_interval(cdf, variance, censoring, level, res, status, detail)
+    real(c_double), intent(in) :: cdf
+    real(c_double), intent(in) :: variance
+    integer(c_int32_t), intent(in) :: censoring
+    real(c_double), intent(in) :: level
+    type(rm_interval), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kaplan_meier_interval(cdf, variance, censoring, level, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kaplan_meier_interval
+  subroutine rm_kaplan_meier_interval_f32(cdf, variance, censoring, level, res, status, detail)
+    real(c_float), intent(in) :: cdf
+    real(c_float), intent(in) :: variance
+    integer(c_int32_t), intent(in) :: censoring
+    real(c_float), intent(in) :: level
+    type(rm_interval_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kaplan_meier_interval_f32(cdf, variance, censoring, level, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kaplan_meier_interval_f32
+  subroutine rm_logrank_test(x, x_detected, y, y_detected, censoring, weight, alternative, order, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    integer(c_int8_t), intent(in) :: x_detected(:)
+    real(c_double), intent(in) :: y(:)
+    integer(c_int8_t), intent(in) :: y_detected(:)
+    integer(c_int32_t), intent(in) :: censoring
+    integer(c_int32_t), intent(in) :: weight
+    integer(c_int32_t), intent(in) :: alternative
+    integer(c_size_t), intent(inout) :: order(:)
+    type(rm_logrank_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    if (size(x_detected) /= size(x)) then
+      status = RM_INVALID_INPUT
+      if (present(detail)) detail = local
+      return
+    end if
+    if (size(y_detected) /= size(y)) then
+      status = RM_INVALID_INPUT
+      if (present(detail)) detail = local
+      return
+    end if
+    status = c_rm_stats_logrank_test(x, int(size(x), c_size_t), x_detected, y, int(size(y), c_size_t), y_detected, censoring, weight, alternative, order, int(size(order), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_logrank_test
+  subroutine rm_logrank_test_f32(x, x_detected, y, y_detected, censoring, weight, alternative, order, res, status, detail)
+    real(c_float), intent(in) :: x(:)
+    integer(c_int8_t), intent(in) :: x_detected(:)
+    real(c_float), intent(in) :: y(:)
+    integer(c_int8_t), intent(in) :: y_detected(:)
+    integer(c_int32_t), intent(in) :: censoring
+    integer(c_int32_t), intent(in) :: weight
+    integer(c_int32_t), intent(in) :: alternative
+    integer(c_size_t), intent(inout) :: order(:)
+    type(rm_logrank_result_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    if (size(x_detected) /= size(x)) then
+      status = RM_INVALID_INPUT
+      if (present(detail)) detail = local
+      return
+    end if
+    if (size(y_detected) /= size(y)) then
+      status = RM_INVALID_INPUT
+      if (present(detail)) detail = local
+      return
+    end if
+    status = c_rm_stats_logrank_test_f32(x, int(size(x), c_size_t), x_detected, y, int(size(y), c_size_t), y_detected, censoring, weight, alternative, order, int(size(order), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_logrank_test_f32
+  subroutine rm_generalized_kendall(x, x_detected, x_censoring, y, y_detected, y_censoring, alternative, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    integer(c_int8_t), intent(in) :: x_detected(:)
+    integer(c_int32_t), intent(in) :: x_censoring
+    real(c_double), intent(in) :: y(:)
+    integer(c_int8_t), intent(in) :: y_detected(:)
+    integer(c_int32_t), intent(in) :: y_censoring
+    integer(c_int32_t), intent(in) :: alternative
+    type(rm_censored_kendall_result), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    if (size(x_detected) /= size(x)) then
+      status = RM_INVALID_INPUT
+      if (present(detail)) detail = local
+      return
+    end if
+    if (size(y_detected) /= size(y)) then
+      status = RM_INVALID_INPUT
+      if (present(detail)) detail = local
+      return
+    end if
+    status = c_rm_stats_generalized_kendall(x, int(size(x), c_size_t), x_detected, x_censoring, y, int(size(y), c_size_t), y_detected, y_censoring, alternative, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_generalized_kendall
+  subroutine rm_generalized_kendall_f32(x, x_detected, x_censoring, y, y_detected, y_censoring, alternative, res, status, detail)
+    real(c_float), intent(in) :: x(:)
+    integer(c_int8_t), intent(in) :: x_detected(:)
+    integer(c_int32_t), intent(in) :: x_censoring
+    real(c_float), intent(in) :: y(:)
+    integer(c_int8_t), intent(in) :: y_detected(:)
+    integer(c_int32_t), intent(in) :: y_censoring
+    integer(c_int32_t), intent(in) :: alternative
+    type(rm_censored_kendall_result_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    if (size(x_detected) /= size(x)) then
+      status = RM_INVALID_INPUT
+      if (present(detail)) detail = local
+      return
+    end if
+    if (size(y_detected) /= size(y)) then
+      status = RM_INVALID_INPUT
+      if (present(detail)) detail = local
+      return
+    end if
+    status = c_rm_stats_generalized_kendall_f32(x, int(size(x), c_size_t), x_detected, x_censoring, y, int(size(y), c_size_t), y_detected, y_censoring, alternative, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_generalized_kendall_f32
 end module ricemath_stats_generated
