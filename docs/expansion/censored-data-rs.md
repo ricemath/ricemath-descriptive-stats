@@ -70,4 +70,4 @@ exchange of samples, the shift of the data, the Gehan score `m n - 2 U` without 
 
 ## Languages that have these functions now
 
-Go (`go/censored.go`) and WebAssembly with JavaScript (`wasm/src/more.rs`, `wasm/js/stats.js`) have all the functions of this note. Ada and the Excel add-in do not have them yet; the C library and Python are not part of this step.
+Go (`go/censored.go`) and WebAssembly with JavaScript (`wasm/src/more.rs`, `wasm/js/stats.js`) have all the functions of this note. the Excel add-in (`excel/src/functions.ts`, ids `STATS.*`) has them as well. Ada does not have them yet; the C library and Python are not part of this step.
