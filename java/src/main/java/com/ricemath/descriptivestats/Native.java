@@ -139,6 +139,10 @@ final class Native {
 
         MemorySegment indices(long[] values, int count) {
             MemorySegment result = arena.allocate(Math.max(1, values.length) * SIZE.byteSize(), SIZE.byteAlignment());
+            for (int i = 0; i < values.length; i++) {
+                if (SIZE.byteSize() == 8) { result.setAtIndex(L, i, values[i]); }
+                else { result.setAtIndex(I, i, (int) values[i]); }
+            }
             copies.add(() -> {
                 for (int i = 0; i < Math.min(count, values.length); i++) {
                     values[i] = SIZE.byteSize() == 8 ? result.getAtIndex(L, i)
