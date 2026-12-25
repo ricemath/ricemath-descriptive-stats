@@ -232,7 +232,7 @@ contains
   ! Functions that the fixture rows above do not cover: results must agree with each other.
   subroutine identities()
     real(c_double) :: data(5), sorted(5), q1, q2, m, wm, fm, r
-    real(c_double) :: weights(5), scratch(15), ranks(5)
+    real(c_double) :: weights(5), scratch(15), ranks(5), orig(5)
     integer(c_size_t) :: order(5)
     integer(c_int64_t) :: table(4)
     type(rm_test_result) :: test
@@ -240,6 +240,7 @@ contains
     integer(c_int32_t) :: status
     data = [4.0_c_double, 1.0_c_double, 3.0_c_double, 5.0_c_double, 2.0_c_double]
     weights = 1.0_c_double
+    orig = data
     sorted = data
     call rm_sort_values(sorted, status)
     if (status /= RM_OK .or. any(sorted /= [1.0_c_double, 2.0_c_double, 3.0_c_double, &
@@ -250,10 +251,11 @@ contains
     call rm_mean(data, m, status)
     call rm_weighted_mean(data, weights, wm, status)
     if (status /= RM_OK .or. abs(m - wm) > 1.0e-14_c_double) call fail('weighted_mean with equal weights')
-    call rm_median(data, fm, status)
+    scratch(1:5) = data
+    call rm_median(scratch(1:5), fm, status)
     call rm_weighted_median(sorted, weights, wm, status)
     if (status /= RM_OK .or. fm /= 3.0_c_double .or. wm /= fm) call fail('weighted_median with equal weights')
-    call rm_rank(data, 0_c_int32_t, order, ranks, status)
+    call rm_rank(orig, 0_c_int32_t, order, ranks, status)
     if (status /= RM_OK .or. any(ranks /= [4.0_c_double, 1.0_c_double, 3.0_c_double, &
                                            5.0_c_double, 2.0_c_double])) call fail('rank')
     call rm_spearman(data, sorted, scratch, r, status)
