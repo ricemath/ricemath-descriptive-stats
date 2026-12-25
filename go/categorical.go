@@ -279,12 +279,9 @@ func checkGof[T Float](observed []uint64, expected []T, params int) (df, minE T,
 	return df, minE, nil
 }
 
-// ChiSquareGof tests whether counts in classes match expected counts. df=k-1-estimatedParameters.
-// InvalidInputError names expected (not above 0, not finite, a length that differs, or a sum
-// that differs from the sum of observed by more than 1e-8 relative) or estimated_parameters
-// (df under 1).
-func ChiSquareGof[T Float](observed []uint64, expected []T, estimatedParameters int) (CategoricalTest[T], error) {
-	df, minE, err := checkGof(observed, expected, estimatedParameters)
+// gofTest runs the goodness-of-fit sum; g selects the G statistic over chi-square.
+func gofTest[T Float](observed []uint64, expected []T, params int, g bool) (CategoricalTest[T], error) {
+	df, minE, err := checkGof(observed, expected, params)
 	if err != nil {
 		return CategoricalTest[T]{}, err
 	}
@@ -292,10 +289,26 @@ func ChiSquareGof[T Float](observed []uint64, expected []T, estimatedParameters 
 	for i, o := range observed {
 		ot, _ := floatOf[T](o)
 		d := ot - expected[i]
-		s.add(T(d*d) / expected[i])
+		if g {
+			// The sum of (O-E) is added back: it is 0 when the sums agree exactly.
+			s.add(gTerm(ot, expected[i], d) + d)
+		} else {
+			s.add(T(d*d) / expected[i])
+		}
 	}
 	stat := s.value()
+	if g {
+		stat *= 2
+	}
 	return CategoricalTest[T]{stat, df, chiSquareSF(stat, df), minE}, nil
+}
+
+// ChiSquareGof tests whether counts in classes match expected counts. df=k-1-estimatedParameters.
+// InvalidInputError names expected (not above 0, not finite, a length that differs, or a sum
+// that differs from the sum of observed by more than 1e-8 relative) or estimated_parameters
+// (df under 1).
+func ChiSquareGof[T Float](observed []uint64, expected []T, estimatedParameters int) (CategoricalTest[T], error) {
+	return gofTest(observed, expected, estimatedParameters, false)
 }
 
 // ChiSquareGofUniform tests whether counts in classes are equal.
@@ -328,18 +341,7 @@ func ChiSquareGofUniform[T Float](observed []uint64) (CategoricalTest[T], error)
 // GTestGof tests counts in classes against expected counts with the likelihood-ratio
 // statistic G. A cell with O=0 adds E. It returns the errors of ChiSquareGof.
 func GTestGof[T Float](observed []uint64, expected []T, estimatedParameters int) (CategoricalTest[T], error) {
-	df, minE, err := checkGof(observed, expected, estimatedParameters)
-	if err != nil {
-		return CategoricalTest[T]{}, err
-	}
-	var s sum[T]
-	for i, o := range observed {
-		ot, _ := floatOf[T](o)
-		// The sum of (O-E) is added back: it is 0 when the sums agree exactly.
-		s.add(gTerm(ot, expected[i], ot-expected[i]) + (ot - expected[i]))
-	}
-	stat := 2 * s.value()
-	return CategoricalTest[T]{stat, df, chiSquareSF(stat, df), minE}, nil
+	return gofTest(observed, expected, estimatedParameters, true)
 }
 
 // GTestIndependence tests independence in a table of counts with the likelihood-ratio
