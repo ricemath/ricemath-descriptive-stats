@@ -1,0 +1,6 @@
+STATS-T-ANOVA-VARIANCE-TESTS-C-BINDINGS: regenerate capi header with tools/gen_capi.py
+
+The header was not current against capi/src/lib.rs after the merge reordered
+the sources. Output of `python3 -I tools/gen_capi.py`; `--check` now passes.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
