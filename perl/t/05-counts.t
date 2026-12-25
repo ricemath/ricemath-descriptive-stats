@@ -2,6 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use File::Spec;
 use FindBin               qw($RealBin);
@@ -16,10 +17,10 @@ my $fixtures
 
 sub rows {
     my ( $file, $kind ) = @_;
-    open my $in, '<', File::Spec->catfile( $fixtures, $file ) or die "open $file: $!";
+    open my $in, '<', File::Spec->catfile( $fixtures, $file ) or croak "open $file: $!";
     my @out = grep { $_->[0] eq $kind }
         map { [ split /\t/xms ] } grep { !/\A\#/xms } map { chomp; $_ } <$in>;
-    close $in or die "close $file: $!";
+    close $in or croak "close $file: $!";
     return @out;
 }
 
@@ -70,7 +71,7 @@ is( $bad, 0, 'every categorical reference row matches within the Rust tolerances
 # Given the adjustment file, when each method runs by name, then the sets and hand values match.
 my ( @lists, $checked, $wrong );
 my %name = ( holm_sidak => 'holm-sidak' );
-open my $in, '<', File::Spec->catfile( $fixtures, 'p_adjust_cases.tsv' ) or die "open: $!";
+open my $in, '<', File::Spec->catfile( $fixtures, 'p_adjust_cases.tsv' ) or croak "open: $!";
 while ( my $line = <$in> ) {
     chomp $line;
     my @f = split /\t/xms, $line;
@@ -78,9 +79,9 @@ while ( my $line = <$in> ) {
     elsif ( $f[0] eq 'R' && $f[1] < 40 ) {
         my $m    = $name{ $f[2] } // $f[2];
         my @want = split //xms, $f[4];
-        my $set  = reject( $lists[ $f[1] ], $f[3], uc $m );
+        my $found = reject( $lists[ $f[1] ], $f[3], uc $m );
         my $adj  = p_adjust( $lists[ $f[1] ], $m );
-        $wrong++ if "@{$set->{flags}}" ne "@want";
+        $wrong++ if "@{$found->{flags}}" ne "@want";
         $wrong++ if join( q{ }, map { $_ <= $f[3] ? 1 : 0 } @{$adj} ) ne "@want";
         $checked++;
     }
@@ -90,7 +91,7 @@ while ( my $line = <$in> ) {
         $wrong++ if grep { abs( $adj->[$_] - $want[$_] ) > 1e-12 } 0 .. 3;
     }
 }
-close $in or die 'close';
+close $in or croak 'close';
 is( $wrong, undef, 'no adjustment row differs' );
 ok( $checked > 100, "rows checked: $checked" );
 
