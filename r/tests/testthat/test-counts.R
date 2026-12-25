@@ -89,3 +89,11 @@ test_that("invalid input stops with a package error", {
   expect_error(rm_p_adjust(0.5, "nope"), "method must be one of")
   expect_error(rm_mcnemar(-1, 2), "whole counts")
 })
+
+test_that("the page example shows the output", {
+  page <- paste(readLines(file.path(repo_root(), "r/README.md")), collapse = "\n")
+  shown <- paste(utils::capture.output(print(rm_p_adjust(c(0.01, 0.04, 0.03, 0.005), "holm"))),
+                 collapse = "\n")
+  expect_identical(shown, "[1] 0.03 0.06 0.06 0.02")
+  expect_true(grepl(shown, page, fixed = TRUE))
+})

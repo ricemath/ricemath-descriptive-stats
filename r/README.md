@@ -599,7 +599,31 @@ rm_spearman_test(x, y, alternative = "two.sided", single = FALSE)
 - `rm_error_kind(code)` gives the error kind number of a C library code.
 - `rm_error_kind_name(code)` gives the name of that kind.
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary
+
+## Count tests and p-value adjustments
+
+These functions take counts and p-values. Each takes `single = TRUE` for single precision. The plain call comes first.
+
+- `rm_chi_square_gof(observed, expected, estimated_parameters = 0)`, `rm_chi_square_gof_uniform(observed)`, `rm_chi_square_independence(table, yates = FALSE)`: chi-square tests of counts. Result: a list with `statistic`, `df`, `p_value` and `min_expected`, all unitless.
+- `rm_g_test_gof(observed, expected, estimated_parameters = 0)`, `rm_g_test_independence(table)`: G tests, same result.
+- `rm_expected_counts(table)`: the expected counts, as a matrix.
+- `rm_cramers_v(table)`, `rm_phi_coefficient(a, b, c, d)`: association measures, unitless.
+- `rm_mcnemar(b, c, exact = FALSE)`: McNemar test of the discordant counts. Result: `statistic` and `p_value`.
+- `rm_p_adjust(p, method = "holm")`: adjusted p-values in the input order. `method` is a name: "bonferroni", "sidak", "holm", "holm-sidak", "hochberg", "bh", "by". Capitals work ("BH", "BY").
+- `rm_reject(p, alpha = 0.05, method = "holm")`: a list with `count` (rejected tests) and `flags` (logical, input order).
+
+A table is a matrix of whole counts. The package sends it to the C library row by row, with its row and column counts. A broken input rule stops with an error of class `ricemath_invalid_input`.
+
+```r
+rm_p_adjust(c(0.01, 0.04, 0.03, 0.005), "holm")
+```
+
+Output:
+
+```text
+[1] 0.03 0.06 0.06 0.02
+```
 
 ## Release notes
 
