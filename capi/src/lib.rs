@@ -218,6 +218,11 @@ macro_rules! abi {
     (f64, covc) => { *const RmStatsCovariance }; (f32, covc) => { *const RmStatsCovarianceF32 };
     (f64, exp) => { *mut RmStatsExponential }; (f32, exp) => { *mut RmStatsExponentialF32 };
     (f64, expc) => { *const RmStatsExponential }; (f32, expc) => { *const RmStatsExponentialF32 };
+    (f64, hist) => { *mut RmStatsHistogram }; (f32, hist) => { *mut RmStatsHistogramF32 };
+    (f64, histc) => { *const RmStatsHistogram }; (f32, histc) => { *const RmStatsHistogramF32 };
+    (f64, sketch) => { *mut RmStatsSketch }; (f32, sketch) => { *mut RmStatsSketchF32 };
+    (f64, sketchc) => { *const RmStatsSketch }; (f32, sketchc) => { *const RmStatsSketchF32 };
+    ($t:ty, skq) => { *mut RmStatsSketchQuantile<$t> };
     ($t:ty, count) => { u64 }; ($t:ty, flagsout) => { *mut u8 }; ($t:ty, cat) => { *mut RmStatsCategorical<$t> };
     (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
 }
