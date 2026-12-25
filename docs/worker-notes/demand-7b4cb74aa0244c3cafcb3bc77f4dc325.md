@@ -4,3 +4,4 @@ wrote src/categorical.rs; compiling; next generator+tests
 module, generator, fixture, tests pass (12). next: clippy lint-v1 fixes, docs, re-exports, not-in-language lines, go map, gate
 lints ok, fixtures ok; next docs, re-exports, Not-in-language, go map, spec yaml, gate
 docs/readme/pages/lang lines done+committed; next go map, spec yaml, expansion doc, PLAN, CHANGELOG, gate
+notes/plan/changelog done; running gate
