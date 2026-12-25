@@ -14,9 +14,11 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 - Exact numbers of `ecdf_tests` and `censored` are fractions, not rounded decimal text; the gate checks it with `tools/check_exact_numbers.py`.
 - Added to the C library: histograms, density estimates, bin widths, kernel bandwidths, autocorrelation and the Ljung-Box statistic, each for `double` and `float`.
 - Added `ecdf_tests`: Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests (Rust only so far).
+- Added `variance_tests`: F test of two variances, Levene, Brown-Forsythe and Bartlett tests (Rust only so far).
 - Added `censored`: Kaplan-Meier estimate, mean and interval, log-rank and Gehan test, and generalized Kendall association for data with limits (Rust only so far).
 - Added `regression`: linear, weighted, origin, band, polynomial, multiple (QR) and Theil-Sen fits (Rust, C and Go; Ada, WebAssembly and Excel not yet).
 - Added to Python and Perl the 25 histogram, kernel density, autocorrelation, Ljung-Box and regression functions of the C library, each with an `_f32` twin.
+- Added to the WebAssembly module and the JavaScript package 12 functions of the C library: `binWidthSturges`, `binWidthScott`, `binWidthFreedmanDiaconis`, `bandwidthScott`, `bandwidthSilverman`, `kdeGaussian`, `kdeGaussianCdf`, the four autocovariance and autocorrelation forms and `ljungBox`. The 13 functions with caller buffers (six histogram forms, `linearFit`, `linearFitWeighted`, `linearFitOrigin`, `linearBand`, `polyFit`, `multiFit` and `theilSen`) are now in JavaScript too, and in MATLAB and Octave (`autocovariance_*`, `autocorrelation_*`, the six `histogram_*` functions, `poly_fit`, `multi_fit`, `theil_sen`).
 
 ## Rust and Python 0.1.2 — 2026-12-14
 

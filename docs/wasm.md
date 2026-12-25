@@ -69,7 +69,11 @@ Build with `cargo build --offline --locked --release --target wasm32-unknown-unk
 `rm_stats_wasm_args(count) -> address` allocates arguments (zero above 16777216).
 `rm_stats_wasm_call(function) -> status` computes in f64; `rm_stats_wasm_call_f32(function) -> status` computes in f32.
 `rm_stats_wasm_result_ptr() -> address`, `rm_stats_wasm_result_len() -> count`, and `rm_stats_wasm_error_ptr() -> address` expose buffers.
+<<<<<<< HEAD
 `rm_stats_wasm_function_count() -> 54` returns the count (numbers 0 to 35 follow the C exports; numbers 36 to 53 exist only in this module). `rm_stats_wasm_function_name(function) -> address` (zero if unknown), `rm_stats_wasm_status_name(status) -> address`, and `rm_stats_wasm_version() -> address` return static NUL-terminated strings.
+=======
+`rm_stats_wasm_function_count() -> 61` returns the count. `rm_stats_wasm_function_name(function) -> address` (zero if unknown), `rm_stats_wasm_status_name(status) -> address`, and `rm_stats_wasm_version() -> address` return static NUL-terminated strings.
+>>>>>>> origin/dev-001
 Call order: allocate arguments, refresh the memory view, write argument slots, call a precision entry point, then read status and results or detail. Refresh views after any call that can grow memory. Buffers belong to the module and may be reallocated on the next allocation or call. Calls on one instance are synchronous; consume the result before another call. Failure clears the result list. Status zero clears the entire error record.
 Inputs follow Rust parameter order, omitting scratch, order and output buffers. A single slice consumes the remaining slots before trailing scalars. For two slices, encode `length(first), first..., second..., trailing scalars...`. Scalar options use the zero-based C codes in [the C API](c-api.md). Scratch is allocated internally; an unrepresentable workspace or failed reservation is a bad call. Each table count is a u64 bit pattern in an f64 slot, including small integers: use a DataView or BigUint64Array to write bits, rather than numeric conversion. The f32 call preserves table bits and length/option metadata. Results are widened exactly to f64; records follow core field order. Sorting returns sorted values; ranking returns ranks in input order.
 Status is zero, the full C error code (including the C parameter position), or 100 (`bad_call`). Wrong fixed counts, missing options, invalid slice lengths, unknown function numbers and argument lists above 16777216 slots are bad calls. Invalid options are C invalid-input errors. An empty statistical slice reaches core validation. A failed oversized allocation returns zero.
@@ -123,6 +127,31 @@ Total size: 208 bytes, alignment: 8. Presence bits and truncation rules match th
 | 33 | `sn` | data... | value |
 | 34 | `qn` | data... | value |
 | 35 | `wilcoxon` | data..., zero, alternative, method, continuity | statistic, p_value |
+| 36 | `bin_width_sturges` | data... | value |
+| 37 | `bin_width_scott` | data... | value |
+| 38 | `bin_width_freedman_diaconis` | data... | value |
+| 39 | `bandwidth_scott` | data... | value |
+| 40 | `bandwidth_silverman` | data... | value |
+| 41 | `kde_gaussian` | data..., bandwidth, at | value |
+| 42 | `kde_gaussian_cdf` | data..., bandwidth, at | value |
+| 43 | `autocovariance_biased` | data..., max_lag | array of max_lag + 1 values |
+| 44 | `autocovariance_unbiased` | data..., max_lag | array of max_lag + 1 values |
+| 45 | `autocorrelation_biased` | data..., max_lag | array of max_lag + 1 values |
+| 46 | `autocorrelation_unbiased` | data..., max_lag | array of max_lag + 1 values |
+| 47 | `ljung_box` | data..., max_lag | value |
+| 48 | `linear_fit` | length(x), x..., y... | slope, intercept, slope_se, intercept_se, covariance, r_squared, residual_sd, t_slope, p_slope, df |
+| 49 | `linear_fit_weighted` | length(x), x..., length(y), y..., weights... | the 10 values of `linear_fit` |
+| 50 | `linear_fit_origin` | length(x), x..., y... | slope, slope_se, r_squared, residual_sd, t_slope, p_slope, df |
+| 51 | `linear_band` | length(x), x..., y..., at, level | estimate, conf_lower, conf_upper, pred_lower, pred_upper |
+| 52 | `poly_fit` | length(x), x..., y..., degree, center | degree + 1 coefficients, degree + 1 errors, r_squared, residual_sd, df |
+| 53 | `multi_fit` | length(design), design..., y..., columns | columns coefficients, columns errors, r_squared, residual_sd, df |
+| 54 | `theil_sen` | length(x), x..., y..., level | slope, intercept, slope_lower, slope_upper |
+| 55 | `histogram_counts` | length(data), data..., edges... | one count per bin, then inside |
+| 56 | `histogram_density` | length(data), data..., edges... | one density per bin |
+| 57 | `histogram_equal_counts` | data..., lo, hi, bins | one count per bin, then inside |
+| 58 | `histogram_equal_density` | data..., lo, hi, bins | one density per bin |
+| 59 | `histogram_weighted` | length(data), data..., length(weights), weights..., edges... | one sum per bin, then total |
+| 60 | `histogram_weighted_density` | length(data), data..., length(weights), weights..., edges... | one density per bin |
 
 ## JavaScript wrapper
 
@@ -179,6 +208,7 @@ Each named member uses the following argument order (scratch is module-owned):
 | `sn` | data |
 | `qn` | data |
 | `wilcoxon` | data, zero, alternative, method, continuity |
+<<<<<<< HEAD
 | `kolmogorovSf` | x |
 | `kuiperSf` | x |
 | `kolmogorovExactSf` | n, d |
@@ -205,10 +235,40 @@ slots: `kaplan_meier` is `n, values, detected, censoring`; `ks_two_sample` is `n
 results are frozen records, for example `{steps, below_first, below_first_variance, values, cdf, variance}`.
 The Rust test `more::tests` and `wasm/tests/sample-tests.mjs` compare them with `tests/fixtures/ecdf_tests.tsv`
 and `tests/fixtures/censored.tsv`.
+=======
+| `binWidthSturges` | data |
+| `binWidthScott` | data |
+| `binWidthFreedmanDiaconis` | data |
+| `bandwidthScott` | data |
+| `bandwidthSilverman` | data |
+| `kdeGaussian` | data, bandwidth, at |
+| `kdeGaussianCdf` | data, bandwidth, at |
+| `autocovarianceBiased` | data, max_lag |
+| `autocovarianceUnbiased` | data, max_lag |
+| `autocorrelationBiased` | data, max_lag |
+| `autocorrelationUnbiased` | data, max_lag |
+| `ljungBox` | data, max_lag |
+| `linearFit` | x, y |
+| `linearFitWeighted` | x, y, weights |
+| `linearFitOrigin` | x, y |
+| `linearBand` | x, y, at, level |
+| `polyFit` | x, y, degree, center |
+| `multiFit` | design, y, columns |
+| `theilSen` | x, y, level |
+| `histogramCounts` | data, edges |
+| `histogramDensity` | data, edges |
+| `histogramEqualCounts` | data, lo, hi, bins |
+| `histogramEqualDensity` | data, lo, hi, bins |
+| `histogramWeighted` | data, weights, edges |
+| `histogramWeightedDensity` | data, weights, edges |
+>>>>>>> origin/dev-001
 
 Scalar results are numbers; sorting and ranking return independent number arrays.
 Test results are frozen `{statistic, p_value}` objects; intervals are frozen
-`{lower, upper}` objects. Every result value comes from the module. Views are
+`{lower, upper}` objects. Line fits, bands and Theil-Sen results are frozen objects of named numbers;
+`polyFit` and `multiFit` give `{coef, se, r_squared, residual_sd, df}`; the counting histograms give
+`{counts, inside}` and the weighted histogram `{sums, total}`; the density functions give an array.
+For these functions every slice but the last is led by its length in the packed call. Every result value comes from the module. Views are
 refreshed after exports, including calls that grow memory.
 `StatsError` has full numeric `status`, string kind name `code`, `input` from the
 C detail field, and `reason`. Its frozen `detail` preserves `code`, `set`, `field`,
@@ -246,6 +306,14 @@ const cases = {
   quantile: [x,.4,6], quantile_sorted: [x,.4,6], iqr: [x,6], weighted_quantile: [x,y,.4],
   weighted_quantile_sorted: [x,y,.4], weighted_median: [x,y], mad: [x], mad_normal: [x],
   sn: [x], qn: [x], wilcoxon: [x,1,2,1,1],
+  bin_width_sturges: [x], bin_width_scott: [x], bin_width_freedman_diaconis: [x],
+  bandwidth_scott: [x], bandwidth_silverman: [x], kde_gaussian: [x,1.5,3], kde_gaussian_cdf: [x,1.5,3],
+  autocovariance_biased: [x,2], autocovariance_unbiased: [x,2], autocorrelation_biased: [x,2],
+  autocorrelation_unbiased: [x,2], ljung_box: [x,2],
+  linear_fit: [x,y], linear_fit_weighted: [x,y,[...y]], linear_fit_origin: [x,y], linear_band: [x,y,3,.9],
+  poly_fit: [x,y,1,0], multi_fit: [[1,1.25,1,2.5,1,4.75,1,8.125],y,2], theil_sen: [x,y,.9],
+  histogram_counts: [x,[0,3,9]], histogram_density: [x,[0,3,9]], histogram_equal_counts: [x,0,9,3],
+  histogram_equal_density: [x,0,9,3], histogram_weighted: [x,y,[0,3,9]], histogram_weighted_density: [x,y,[0,3,9]],
 };
 assert.deepEqual(Object.keys(m).sort(), ['exports','f32','f64','functionNames','version']);
 assert.deepEqual([...m.functionNames].sort(), Object.keys(cases).sort());
@@ -254,13 +322,13 @@ for (const [precision, invoke] of [[m.f64,'rm_stats_wasm_call'],[m.f32,'rm_stats
     const member = name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
     const actual = precision[member](...args);
     const packed = name.startsWith('fisher_') ? [...args[0].flat(), ...args.slice(1)]
-      : [...(Array.isArray(args[1]) ? [args[0].length] : []), ...args.flat()];
+      : args.flatMap((a, i, all) => !Array.isArray(a) ? [a] : all.findLast(Array.isArray) === a || all.filter(Array.isArray).length < 2 ? a : [a.length, ...a]);
     const e = m.exports, ptr = e.rm_stats_wasm_args(packed.length), view = new DataView(e.memory.buffer);
     packed.forEach((v,i) => typeof v === 'bigint' ? view.setBigUint64(ptr+8*i,v,true) : view.setFloat64(ptr+8*i,v,true));
     assert.equal(e[invoke](m.functionNames.indexOf(name)), 0);
     const rp = e.rm_stats_wasm_result_ptr(), len = e.rm_stats_wasm_result_len(), rv = new DataView(e.memory.buffer);
     const expected = Array.from({length:len}, (_,i) => rv.getFloat64(rp+8*i,true));
-    assert.deepEqual(typeof actual === 'number' ? [actual] : Object.values(actual), expected);
+    assert.deepEqual([actual].flat(Infinity).flatMap(v => typeof v === 'object' ? Object.values(v).flat() : v), expected);
     if (typeof actual === 'object' && !Array.isArray(actual)) assert(Object.isFrozen(actual));
   }
   assert.throws(() => precision.mean([NaN]), e => e instanceof StatsError && e.status === 257 && e.code === 'invalid_input' && e.input === 'data' && !!e.reason);
@@ -281,7 +349,7 @@ const padded = new Uint8Array(bytes.length+16); padded.set(bytes,8);
 for (const source of [padded.subarray(8,-8), bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength), await WebAssembly.compile(bytes)]) {
   assert.equal((await load(source)).f64.mean([3]), 3);
 }
-console.log('PASS: 72 member calls, errors, declaration parity, memory growth, load sources');
+console.log('PASS: 122 member calls, errors, declaration parity, memory growth, load sources');
 JS
 ```
 
