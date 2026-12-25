@@ -128,7 +128,7 @@ These codes replace the Rust enum names used in the input descriptions below.
 NaN and infinity in data are rejected. Data counts must be below `2^24` for float
 and `2^53` for double. See each method for its minimum length and scratch size.
 
-Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar
+Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary
 
 ### pearsonTest
 
@@ -943,6 +943,32 @@ All other precision pairs use overloads with the same lowerCamelCase name.
 | `rm_stats_error_kind` | `errorKind(int code)` returns the error enum |
 | `rm_stats_error_kind_name` | `errorKindName(int code)` returns its native name |
 | `rm_stats_version` | `version()` returns the native version |
+
+## Count tests and p-value adjustments
+
+These methods take counts and p-values. The plain call comes first. Each has a `double` form and a `float` form. The `float` form of a method with no `float` argument ends in `F32`.
+
+- `chiSquareGof(observed, expected, estimatedParameters)`, `chiSquareGofUniform(observed)`, `chiSquareIndependence(table, rows, cols, yates)`: chi-square tests of counts. Result: a record with `statistic`, `df`, `pValue` and `minExpected`, all unitless. `yates` is 0 or 1.
+- `gTestGof(observed, expected, estimatedParameters)`, `gTestIndependence(table, rows, cols)`: G tests, same result.
+- `expectedCounts(table, rows, cols, out)`: expected counts, written to `out` (rows times cols values).
+- `cramersV(table, rows, cols)`, `phiCoefficient(a, b, c, d)`: association measures, unitless.
+- `mcnemar(b, c, exact)`: McNemar test of the discordant counts; `exact` is 0 or 1. Result: `TestResult`.
+- `pAdjust(p, method, out, work)`: adjusted p-values. `method` is a code: 0 bonferroni, 1 sidak, 2 holm, 3 holm-sidak, 4 hochberg, 5 bh, 6 by. `work` holds as many values as `p`.
+- `reject(p, alpha, method, flags, work)`: writes 1 or 0 to `flags` and returns the number of rejected tests.
+
+A table is a flat row-major `long[]` with its row and column counts. Each method throws `StatsException` when the library rejects the call (for example a p-value above 1, or a table with one row).
+
+```java
+double[] out = new double[4];
+Stats.pAdjust(new double[] {0.01, 0.04, 0.03, 0.005}, 2, out, new long[4]);
+System.out.println(Arrays.toString(out));
+```
+
+Output:
+
+```text
+[0.03, 0.06, 0.06, 0.02]
+```
 
 ## Release notes
 
