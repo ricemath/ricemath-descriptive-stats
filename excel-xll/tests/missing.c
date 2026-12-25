@@ -106,7 +106,7 @@ typedef struct { double x[CAP]; double y[CAP]; double w[CAP]; double e[CAP]; dou
 /* Call the UDF of a row; the buffers are filled by the row reader. */
 typedef struct { size_t nx, ny, nw, ne, nwant, cols; double p[4]; } Row;
 /* Build the ranges of a row for the kind of the function; returns 0 when memory is short. */
-static int make_args(Kind kind, Buffers *b, const Row *row, Range *r) {
+static int make_args(Kind kind, const Buffers *b, const Row *row, Range *r) {
     switch (kind) {
     case K_HC: return range_row(&r[0], b->x, row->nx) && range_row(&r[1], b->e, row->ne);
     case K_HW: return range_row(&r[0], b->x, row->nx) && range_row(&r[1], b->w, row->nw) && range_row(&r[2], b->e, row->ne);
@@ -184,7 +184,7 @@ static int read_reg_row(const Entry *entry, char **f, Buffers *b, Row *row) {
     case K_LB: case K_PF: return parse_list(f[3], row->p, 2) == 2;
     case K_TS: return parse_list(f[3], row->p, 1) == 1;
     case K_MF: {
-        char *bar = strchr(f[3], '|');
+        const char *bar = strchr(f[3], '|');
         if (bar == NULL) { return 0; }
         row->cols = (size_t)strtoul(f[3], NULL, 10); row->nx = parse_list(bar + 1, b->x, CAP);
         return row->cols > 0 && row->nx <= CAP; }
@@ -219,7 +219,7 @@ static unsigned replay_line(Any fn, Entry *entry, Buffers *b, char *line) {
     size_t need = entry->format == F_HIST ? 4 : 6;
     if (nf < need || strcmp(f[0], entry->name) != 0) { return 0; }
     if (!read_row(entry, f, b, &row)) { ++entry->bad; return 1; }
-    XLOPER12 *out = invoke(entry, fn, b, &row, &ok);
+    const XLOPER12 *out = invoke(entry, fn, b, &row, &ok);
     size_t n = ok ? result_values(out, b->got, CAP) : CAP + 1;
     if (row_matches(entry, b, n, row.nwant)) { ++entry->rows; return 0; }
     ++entry->bad; fprintf(stderr, "XLL missing: %s row %u differs\n", entry->name, entry->rows + entry->bad);
@@ -235,7 +235,7 @@ static unsigned replay_entry(Any fn, Entry *entry, Buffers *b, char *line) {
 }
 /* One invalid input per function: too little data or a bad option is #NUM!. */
 static unsigned invalid_input(Any fn, const Entry *entry) {
-    static const double one[3] = {1.0, 1.0, 1.0}; Range a = {0}; Range c = {0}; Range d = {0}; XLOPER12 *out = NULL;
+    static const double one[3] = {1.0, 1.0, 1.0}; Range a = {0}; Range c = {0}; Range d = {0}; const XLOPER12 *out = NULL;
     if (!range_row(&a, one, 1) || !range_row(&c, one, 1) || !range_row(&d, one, 1)) {
         range_free(&a); range_free(&c); range_free(&d); return 1;
     }
