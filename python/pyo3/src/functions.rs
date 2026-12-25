@@ -1035,6 +1035,21 @@ pub(crate) fn add_types(module: &Bound<'_, PyModule>) -> PyResult<()> {
         class.setattr("__module__", "pyrmathstats._native_pyo3")?;
         module.add(name, class)?;
     }
+    let optional = py.import("typing")?.getattr("Optional")?.get_item(float.clone())?;
+    let str_type = py.import("builtins")?.getattr("str")?;
+    let ratio_fields: Vec<(&str, Bound<'_, PyAny>)> = vec![
+        ("ratio", float.clone()),
+        ("df", float.clone()),
+        ("t_quantile", float.clone()),
+        ("kind", str_type),
+        ("lower", optional.clone()),
+        ("upper", optional.clone()),
+        ("up_to", optional.clone()),
+        ("from_", optional),
+    ];
+    let class = make.call(("RatioResult", ratio_fields), Some(&frozen))?;
+    class.setattr("__module__", "pyrmathstats._native_pyo3")?;
+    module.add("RatioResult", class)?;
     let enum_type = py.import("enum")?.getattr("IntEnum")?;
     let enums: [(&str, &[&str]); 3] = [
         ("Alternative", &["TWO_SIDED", "LESS", "GREATER"]),
