@@ -783,6 +783,14 @@ mod more {
                     vec![h::bin_width_freedman_diaconis(&mut d.clone())?.to_f64()],
                     false,
                 ),
+                "kde_gaussian" => (
+                    vec![h::kde_gaussian(&d, one("bandwidth")?, one("at")?)?.to_f64()],
+                    false,
+                ),
+                "kde_gaussian_cdf" => (
+                    vec![h::kde_gaussian_cdf(&d, one("bandwidth")?, one("at")?)?.to_f64()],
+                    false,
+                ),
                 "bandwidth_scott" => (vec![h::bandwidth_scott(&d)?.to_f64()], false),
                 "bandwidth_silverman" => (vec![h::bandwidth_silverman(&d)?.to_f64()], false),
                 _ => continue,
@@ -800,9 +808,680 @@ mod more {
         Ok(())
     }
 
+    fn error_row<V>(table: &mut Table, name: &str, kind: &str, got: &Result<V, Error>, want: &str) {
+        let label = match got {
+            Err(Error::InvalidInput { name, .. }) => format!("InvalidInput:{name}"),
+            Err(Error::NoValue { .. }) => "NoValue".to_owned(),
+            _ => "unexpected result".to_owned(),
+        };
+        let a = table.entry(format!("{name}.{kind}")).or_default();
+        a.error_rows += 1;
+        a.errors_matched += usize::from(label == want);
+        assert_eq!(label, want, "{name}: error row");
+    }
+
+    /// Rows with the shape `function, data, weights, [p,] error, oracle, scale, k, x`.
+    fn weighted_rows<T: Float>(
+        text: &str,
+        kind: &str,
+        has_p: bool,
+        table: &mut Table,
+    ) -> Fallible<()> {
+        use ricemath_descriptive_stats::{moments, quantile};
+        let eps = T::EPSILON.to_f64();
+        for r in tsv_text(text) {
+            let (mut x, mut w) = (list::<T>(&r[1])?, list::<T>(&r[2])?);
+            let at = usize::from(has_p);
+            let p = if has_p {
+                T::from_f64(num(&r[3])?)
+            } else {
+                T::NAN
+            };
+            let name = r[0].as_str();
+            let got = match name {
+                "weighted_quantile" => quantile::weighted_quantile(&mut x, &mut w, p),
+                "weighted_quantile_sorted" => quantile::weighted_quantile_sorted(&x, &w, p),
+                "weighted_median" => quantile::weighted_median(&mut x, &mut w),
+                "weighted_variance_frequency" => moments::weighted_variance_frequency(&x, &w),
+                "weighted_variance_reliability" => moments::weighted_variance_reliability(&x, &w),
+                _ => continue,
+            };
+            if r[3 + at] != "-" {
+                error_row(table, name, kind, &got, &r[3 + at]);
+                continue;
+            }
+            let (oracle, scale, k) = (num(&r[4 + at])?, num(&r[5 + at])?, num(&r[6 + at])?);
+            entry(table, name, kind).near(
+                got?.to_f64(),
+                oracle,
+                scale,
+                k * eps * scale,
+                eps,
+                &r[1],
+            );
+        }
+        Ok(())
+    }
+
+    fn tsv_text(text: &str) -> Vec<Vec<String>> {
+        text.lines()
+            .filter(|l| !l.starts_with('#'))
+            .map(|l| l.split('\t').map(str::to_owned).collect())
+            .collect()
+    }
+
+    fn t_summary(s: &str) -> Fallible<(f64, f64, usize)> {
+        let p: Vec<&str> = s.split(',').collect();
+        Ok((p[0].parse()?, p[1].parse()?, p[2].parse()?))
+    }
+
+    fn t_check(
+        table: &mut Table,
+        name: &str,
+        got: &ricemath_descriptive_stats::TTestResult<f64>,
+        f: &[String],
+    ) -> Fallible<()> {
+        let v: Vec<f64> = f.iter().map(|s| s.parse()).collect::<Result<_, _>>()?;
+        let eps = f64::EPSILON;
+        let hw = (v[8] - v[7]) / 2.0;
+        let scale = v[5].abs() + hw;
+        let a = entry(table, name, "f64");
+        let t = |want: f64, floor: f64| want.abs().max(floor);
+        a.near(
+            got.statistic,
+            v[0],
+            t(v[0], 1e-3),
+            1e-12 * t(v[0], 1e-3),
+            eps,
+            name,
+        );
+        a.near(got.df, v[1], v[1].abs(), 1e-12 * v[1].abs(), eps, name);
+        a.near(
+            got.p_two_sided,
+            v[2],
+            v[2].abs(),
+            1e-10 * v[2].abs(),
+            eps,
+            name,
+        );
+        a.near(got.p_less, v[3], v[3].abs(), 1e-10 * v[3].abs(), eps, name);
+        a.near(
+            got.p_greater,
+            v[4],
+            v[4].abs(),
+            1e-10 * v[4].abs(),
+            eps,
+            name,
+        );
+        a.near(got.estimate, v[5], scale, 1e-10 * scale, eps, name);
+        a.near(
+            got.standard_error,
+            v[6],
+            v[6].abs(),
+            1e-10 * v[6].abs(),
+            eps,
+            name,
+        );
+        a.near(got.ci_low, v[7], scale, 1e-10 * scale, eps, name);
+        a.near(got.ci_high, v[8], scale, 1e-10 * scale, eps, name);
+        Ok(())
+    }
+
+    fn t_test_rows(data: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::{self as stats, Variances};
+        for r in tsv(&data.join("t_tests.tsv"))? {
+            let (mu0, conf): (f64, f64) = (num(&r[3])?, num(&r[5])?);
+            let v = if r[4] == "welch" {
+                Variances::Welch
+            } else {
+                Variances::Pooled
+            };
+            let rest = &r[6..];
+            let got = match r[0].as_str() {
+                "t_test_one_sample" => stats::t_test_one_sample(&list64(&r[1])?, mu0, conf)?,
+                "t_test_paired" => stats::t_test_paired(&list64(&r[1])?, &list64(&r[2])?, conf)?,
+                "t_test_two_sample" => {
+                    stats::t_test_two_sample(&list64(&r[1])?, &list64(&r[2])?, v, conf)?
+                }
+                "t_test_one_sample_from_summary" => {
+                    let (m, sd, n) = t_summary(&r[1])?;
+                    stats::t_test_one_sample_from_summary(m, sd, n, mu0, conf)?
+                }
+                "t_test_two_sample_from_summary" => {
+                    let ((m1, s1, n1), (m2, s2, n2)) = (t_summary(&r[1])?, t_summary(&r[2])?);
+                    stats::t_test_two_sample_from_summary(m1, s1, n1, m2, s2, n2, v, conf)?
+                }
+                _ => continue,
+            };
+            t_check(table, &r[0], &got, rest)?;
+        }
+        Ok(())
+    }
+
+    /// Rows of `regression.tsv`: `function, x, y, aux, error, name:o:scale:k;...`.
+    fn regression_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::regression as rg;
+        let eps = T::EPSILON.to_f64();
+        for r in tsv_text(text) {
+            let (x, y) = (list::<T>(&r[1])?, list::<T>(&r[2])?);
+            let parts: Vec<&str> = r[3].split([',', '|']).collect();
+            let at = |i: usize| {
+                parts
+                    .get(i)
+                    .and_then(|v| v.parse::<f64>().ok())
+                    .unwrap_or(f64::NAN)
+            };
+            let degree = parts
+                .first()
+                .and_then(|d| d.parse::<usize>().ok())
+                .unwrap_or(0);
+            let line = |f: &rg::LineFit<T>| {
+                vec![
+                    ("slope", f.slope),
+                    ("intercept", f.intercept),
+                    ("slope_se", f.slope_se),
+                    ("intercept_se", f.intercept_se),
+                    ("covariance", f.covariance),
+                    ("r_squared", f.r_squared),
+                    ("residual_sd", f.residual_sd),
+                    ("t_slope", f.t_slope),
+                    ("p_slope", f.p_slope),
+                    ("df", f.df),
+                ]
+            };
+            let qr = |s: &rg::FitSummary<T>, c: &[T], se: &[T]| {
+                let names = [
+                    ("c0", "se0"),
+                    ("c1", "se1"),
+                    ("c2", "se2"),
+                    ("c3", "se3"),
+                    ("c4", "se4"),
+                ];
+                let mut out = Vec::new();
+                for (i, (a, b)) in names.iter().enumerate().take(c.len()) {
+                    out.push((*a, c[i]));
+                    out.push((*b, se[i]));
+                }
+                out.extend([
+                    ("r_squared", s.r_squared),
+                    ("residual_sd", s.residual_sd),
+                    ("df", s.df),
+                ]);
+                out
+            };
+            let name = r[0].as_str();
+            let got: Result<Vec<(&str, T)>, Error> = match name {
+                "linear_fit" => rg::linear_fit(&x, &y).map(|f| line(&f)),
+                "linear_fit_weighted" => {
+                    rg::linear_fit_weighted(&x, &y, &list::<T>(&r[3])?).map(|f| line(&f))
+                }
+                "linear_fit_origin" => rg::linear_fit_origin(&x, &y).map(|f| {
+                    vec![
+                        ("slope", f.slope),
+                        ("slope_se", f.slope_se),
+                        ("r_squared", f.r_squared),
+                        ("residual_sd", f.residual_sd),
+                        ("t_slope", f.t_slope),
+                        ("p_slope", f.p_slope),
+                        ("df", f.df),
+                    ]
+                }),
+                "linear_band" => rg::linear_band(&x, &y, T::from_f64(at(0)), T::from_f64(at(1)))
+                    .map(|b| {
+                        vec![
+                            ("estimate", b.estimate),
+                            ("conf_lower", b.conf_lower),
+                            ("conf_upper", b.conf_upper),
+                            ("pred_lower", b.pred_lower),
+                            ("pred_upper", b.pred_upper),
+                        ]
+                    }),
+                "poly_fit" => {
+                    let p = degree + 1;
+                    let mut work = vec![T::ZERO; rg::fit_work_len(x.len(), p)];
+                    let (mut c, mut se) = (vec![T::ZERO; p], vec![T::ZERO; p]);
+                    rg::poly_fit(
+                        &x,
+                        &y,
+                        degree,
+                        T::from_f64(at(1)),
+                        &mut work,
+                        &mut c,
+                        &mut se,
+                    )
+                    .map(|s| qr(&s, &c, &se))
+                }
+                "multi_fit" => {
+                    let (cols, flat) = r[3].split_once('|').unwrap_or(("0", "-"));
+                    let p = cols.parse::<usize>().unwrap_or(0);
+                    let design = list::<T>(flat)?;
+                    let mut work = vec![T::ZERO; rg::fit_work_len(y.len(), p)];
+                    let (mut c, mut se) = (vec![T::ZERO; p], vec![T::ZERO; p]);
+                    rg::multi_fit(&design, p, &y, &mut work, &mut c, &mut se)
+                        .map(|s| qr(&s, &c, &se))
+                }
+                "theil_sen" => {
+                    let mut work = vec![T::ZERO; rg::theil_sen_work_len(x.len())];
+                    rg::theil_sen(&x, &y, T::from_f64(at(0)), &mut work).map(|t| {
+                        vec![
+                            ("slope", t.slope),
+                            ("intercept", t.intercept),
+                            ("slope_lower", t.slope_lower),
+                            ("slope_upper", t.slope_upper),
+                        ]
+                    })
+                }
+                _ => continue,
+            };
+            if r[4] != "-" {
+                error_row(table, name, kind, &got, &r[4]);
+                continue;
+            }
+            let out = got?;
+            let a = entry(table, name, kind);
+            for item in r[5].split(';') {
+                let q: Vec<&str> = item.split(':').collect();
+                let (o, scale, k) = (num(q[1])?, num(q[2])?, num(q[3])?);
+                let v = out.iter().find(|(n, _)| *n == q[0]).ok_or("output name")?.1;
+                a.near(v.to_f64(), o, scale, k * eps * scale, eps, name);
+            }
+        }
+        Ok(())
+    }
+
+    fn correlation_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::correlation as c;
+        let eps = T::EPSILON.to_f64();
+        for r in tsv_text(text) {
+            let (x, y) = (list::<T>(&r[2])?, list::<T>(&r[3])?);
+            let alt = match r[1].as_str() {
+                "less" => Less,
+                "greater" => Greater,
+                _ => TwoSided,
+            };
+            let name = r[0].as_str();
+            let got = match name {
+                "pearson_test" => c::pearson_test(&x, &y, alt),
+                "spearman_test" => c::spearman_test(&x, &y, alt, &mut vec![T::ZERO; r[4].parse()?]),
+                _ => continue,
+            };
+            if r[5] != "-" {
+                let want = if r[5] == "NoValue" {
+                    r[5].clone()
+                } else {
+                    format!("InvalidInput:{}", r[5])
+                };
+                error_row(table, name, kind, &got, &want);
+                continue;
+            }
+            let got = got?;
+            let (scale, k) = (num(&r[8])?, num(&r[9])?);
+            let a = entry(table, name, kind);
+            a.near(
+                got.p_value.to_f64(),
+                T::from_f64(num(&r[7])?).to_f64(),
+                scale,
+                k * eps * scale,
+                eps,
+                name,
+            );
+            a.near(
+                got.statistic.to_f64(),
+                num(&r[6])?,
+                1.0,
+                64.0 * eps,
+                eps,
+                name,
+            );
+        }
+        Ok(())
+    }
+
+    fn kendall_merge_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> {
+        let eps = T::EPSILON.to_f64();
+        for r in tsv_text(text) {
+            let (x, y) = (list::<T>(&r[1])?, list::<T>(&r[2])?);
+            let mut scratch = vec![T::NAN; r[3].parse()?];
+            let got =
+                ricemath_descriptive_stats::correlation::kendall_tau_b_merge(&x, &y, &mut scratch);
+            if r[4] != "-" {
+                error_row(table, &r[0], kind, &got, &r[4]);
+                continue;
+            }
+            let (oracle, scale, k) = (num(&r[5])?, num(&r[6])?, num(&r[7])?);
+            entry(table, &r[0], kind).near(
+                got?.to_f64(),
+                oracle,
+                scale,
+                k * eps * scale,
+                eps,
+                &r[1],
+            );
+        }
+        Ok(())
+    }
+
+    /// Rows of `p_adjust_cases.tsv`: `P` lists, `R` rejection sets and `H` exact adjusted values.
+    fn p_adjust_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::{AdjustMethod as M, p_adjust, reject};
+        let method = |name: &str| -> Fallible<M> {
+            Ok(match name {
+                "bonferroni" => M::Bonferroni,
+                "sidak" => M::Sidak,
+                "holm" => M::Holm,
+                "holm_sidak" => M::HolmSidak,
+                "hochberg" => M::Hochberg,
+                "bh" => M::BenjaminiHochberg,
+                "by" => M::BenjaminiYekutieli,
+                _ => return Err("unknown method".into()),
+            })
+        };
+        let parse = |t: &str| -> Fallible<Vec<f64>> {
+            t.split_whitespace().map(|v| Ok(v.parse()?)).collect()
+        };
+        let eps = f64::EPSILON;
+        let mut lists: Vec<Vec<f64>> = Vec::new();
+        for f in tsv(&fixtures.join("p_adjust_cases.tsv"))? {
+            match f[0].as_str() {
+                "P" => lists.push(parse(&f[2])?),
+                "R" => {
+                    let p = &lists[f[1].parse::<usize>()?];
+                    let (m, alpha) = (method(&f[2])?, num(&f[3])?);
+                    let want: Vec<bool> = f[4].bytes().map(|b| b == b'1').collect();
+                    let (mut adj, mut work) = (vec![0.0; p.len()], vec![0_usize; p.len()]);
+                    p_adjust(p, m, &mut adj, &mut work)?;
+                    let set: Vec<bool> = adj.iter().map(|&a| a <= alpha).collect();
+                    assert_eq!(set, want, "p_adjust set {}", f[2]);
+                    let mut flags = vec![false; p.len()];
+                    let count = reject(p, alpha, m, &mut flags, &mut work)?;
+                    assert_eq!(flags, want, "reject set {}", f[2]);
+                    assert_eq!(count, want.iter().filter(|&&b| b).count());
+                    entry(table, "p_adjust", "f64");
+                    entry(table, "reject", "f64");
+                }
+                "H" => {
+                    let p = [0.01_f64, 0.04, 0.03, 0.005];
+                    let (mut out, mut work) = ([0.0; 4], [0_usize; 4]);
+                    p_adjust(&p, method(&f[1])?, &mut out, &mut work)?;
+                    let a = entry(table, "p_adjust", "f64");
+                    for (g, w) in out.iter().zip(parse(&f[2])?) {
+                        a.near(*g, w, 1.0, 1e-12, eps, &f[1]);
+                    }
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// Mean, interval and log-rank rows of `censored.tsv`, and the exact Kolmogorov rows.
+    fn censored_more_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::{self as stats, CensoredWeight, Censoring};
+        let eps = f64::EPSILON;
+        let rows = tsv(&fixtures.join("censored.tsv"))?;
+        let pairs = |s: &str| -> Fallible<(Vec<f64>, Vec<bool>)> {
+            let mut out = (Vec::new(), Vec::new());
+            for p in s.split(',') {
+                let (v, f) = p.split_once(':').ok_or("pair")?;
+                out.0.push(v.parse()?);
+                out.1.push(f == "1");
+            }
+            Ok(out)
+        };
+        let cens = |s: &str| {
+            if s.starts_with("left") {
+                Censoring::Left
+            } else {
+                Censoring::Right
+            }
+        };
+        let field = |kind: &str, r: &[String], name: &str| -> Fallible<f64> {
+            let q = rows
+                .iter()
+                .find(|q| q[0] == kind && q[1] == r[1] && q[2] == r[2] && q[5] == name)
+                .ok_or("field")?;
+            num(&q[6])
+        };
+        let mut seen: Vec<String> = Vec::new();
+        for r in rows.iter().filter(|r| r[0] == "km") {
+            if seen.contains(&r[1]) {
+                continue;
+            }
+            seen.push(r[1].clone());
+            let (v, d) = pairs(&r[3])?;
+            let mut o = vec![0; v.len()];
+            let m = stats::kaplan_meier_mean(&v, &d, cens(&r[2]), &mut o)?;
+            let a = entry(table, "kaplan_meier_mean", "f64");
+            for (got, name) in [(m.mean, "mean"), (m.variance, "mean_var")] {
+                let w = field("km", r, name)?;
+                a.near(got, w, 1.0 + w.abs(), 1e-13 * (1.0 + w.abs()), eps, &r[1]);
+            }
+            assert_eq!(
+                m.restricted,
+                field("km", r, "restricted")? > 0.5,
+                "{}",
+                r[1]
+            );
+        }
+        for r in rows.iter().filter(|r| r[0] == "iv") {
+            let (c, level) = r[2].split_once('|').ok_or("options")?;
+            let i = stats::kaplan_meier_interval(num(&r[3])?, num(&r[4])?, cens(c), num(level)?)?;
+            let w = num(&r[6])?;
+            let got = if r[5] == "low" { i.low } else { i.high };
+            entry(table, "kaplan_meier_interval", "f64").near(
+                got,
+                w,
+                1.0 + w.abs(),
+                1e-12 * (1.0 + w.abs()),
+                eps,
+                &r[1],
+            );
+        }
+        for r in rows.iter().filter(|r| r[0] == "lr" && r[5] == "score") {
+            let (x, xd) = pairs(&r[3])?;
+            let (y, yd) = pairs(&r[4])?;
+            let weight = if r[2].ends_with("gehan") {
+                CensoredWeight::Gehan
+            } else {
+                CensoredWeight::Logrank
+            };
+            let run = |alt| {
+                stats::logrank_test(
+                    &x,
+                    &xd,
+                    &y,
+                    &yd,
+                    cens(&r[2]),
+                    weight,
+                    alt,
+                    &mut vec![0; x.len() + y.len()],
+                )
+            };
+            let t = run(TwoSided)?;
+            let a = entry(table, "logrank_test", "f64");
+            for (got, name, bound) in [
+                (t.score, "score", 1e-13),
+                (t.variance, "variance", 1e-13),
+                (t.statistic, "statistic", 1e-13),
+                (t.p_value, "p_two", 1e-12),
+                (run(Less)?.p_value, "p_less", 1e-12),
+                (run(Greater)?.p_value, "p_greater", 1e-12),
+            ] {
+                let w = field("lr", r, name)?;
+                a.near(got, w, 1.0 + w.abs(), bound * (1.0 + w.abs()), eps, &r[1]);
+            }
+        }
+        for r in tsv(&fixtures.join("ecdf_tests.tsv"))? {
+            if r[0] != "ks_volume" {
+                continue;
+            }
+            let n: usize = r[1].parse()?;
+            let (a, b) = r[2].split_once('/').ok_or("fraction")?;
+            let d = num(a)? / num(b)?;
+            let mut scratch = vec![0.0_f64; stats::ecdf_tests::ks_one_sample_work_len(n)];
+            let p = stats::ecdf_tests::kolmogorov_exact_sf(n, d, &mut scratch)?;
+            entry(table, "kolmogorov_exact_sf", "f64").near(
+                1.0 - p,
+                num(&r[3])?,
+                1.0,
+                1e-12,
+                eps,
+                &r[2],
+            );
+        }
+        Ok(())
+    }
+
+    /// Rows of the Kruskal-Wallis, Ljung-Box, `McNemar`, phi and Levene functions.
+    fn test_rows(fixtures: &Path, data: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::{self as stats, categorical as c, variance_tests::Centre};
+        let eps = f64::EPSILON;
+        for r in tsv(&fixtures.join("anova.tsv"))? {
+            if r[0] != "kruskal_wallis" {
+                continue;
+            }
+            let g = groups64(&r[1])?;
+            let refs: Vec<&[f64]> = g.iter().map(Vec::as_slice).collect();
+            let n: usize = g.iter().map(Vec::len).sum();
+            let got = stats::kruskal_wallis(&refs, &mut vec![0.0; 2 * n], &mut vec![0; n])?;
+            let a = entry(table, "kruskal_wallis", "f64");
+            let (h, tc, p) = (num(&r[2])?, num(&r[3])?, num(&r[4])?);
+            // The test also accepts an exact zero statistic and an absolute 1e-14 on the p value.
+            a.near(
+                got.h,
+                h,
+                h.abs(),
+                if got.h == 0.0 {
+                    f64::INFINITY
+                } else {
+                    1e-11 * h.abs()
+                },
+                eps,
+                &r[1],
+            );
+            a.near(
+                got.tie_correction,
+                tc,
+                tc.abs(),
+                1e-11 * tc.abs(),
+                eps,
+                &r[1],
+            );
+            a.near(
+                got.p_value,
+                p,
+                p.abs().max(1.0),
+                (1e-9 * p.abs()).max(1e-14),
+                eps,
+                &r[1],
+            );
+        }
+        ljung_rows::<f64>(data, 1e-12, "f64", table)?;
+        ljung_rows::<f32>(data, 2e-6, "f32", table)?;
+        for r in tsv(&fixtures.join("categorical.tsv"))? {
+            match r[0].as_str() {
+                "phi" => {
+                    let t = counts(&r[1])?;
+                    let got = c::phi_coefficient::<f64>(t[0], t[1], t[2], t[3])?;
+                    let w = num(&r[2])?;
+                    entry(table, "phi_coefficient", "f64").rel(got, w, 1e-12, 1e-300, eps, &r[1]);
+                }
+                "mcnemar" => {
+                    let a = counts(&r[1])?;
+                    let got = c::mcnemar::<f64>(a[0], a[1], a[2] == 1)?;
+                    let e = entry(table, "mcnemar", "f64");
+                    e.rel(got.statistic, num(&r[2])?, 1e-12, 1e-300, eps, &r[1]);
+                    let tol = if a[0] + a[1] > 1000 { 1e-10 } else { 1e-12 };
+                    let w = num(&r[4])?;
+                    e.near(got.p_value, w, w.abs(), tol * w.abs() + 1e-300, eps, &r[1]);
+                }
+                _ => {}
+            }
+        }
+        for r in tsv(&fixtures.join("variance_tests.tsv"))? {
+            if r[0] != "levene" {
+                continue;
+            }
+            let centre = match r[1].as_str() {
+                "mean" => Centre::Mean,
+                "median" => Centre::Median,
+                "trim:1/4" => Centre::Trimmed(0.25),
+                "trim:1/10" => Centre::Trimmed(0.1),
+                _ => return Err("centre".into()),
+            };
+            let g = groups64(&r[2])?;
+            let refs: Vec<&[f64]> = g.iter().map(Vec::as_slice).collect();
+            let mut work = vec![0.0; g.iter().map(Vec::len).sum()];
+            let got = stats::levene(&refs, centre, &mut work)?;
+            let a = entry(table, "levene", "f64");
+            a.rel(
+                got.statistic,
+                num(&r[3])?,
+                1e-11,
+                f64::MIN_POSITIVE,
+                eps,
+                &r[2],
+            );
+            a.rel(got.df1, num(&r[4])?, 0.0, f64::MIN_POSITIVE, eps, &r[2]);
+            a.rel(got.df2, num(&r[5])?, 0.0, f64::MIN_POSITIVE, eps, &r[2]);
+            a.rel(got.p, num(&r[6])?, 1e-9, f64::MIN_POSITIVE, eps, &r[2]);
+        }
+        Ok(())
+    }
+
+    fn ljung_rows<T: Float>(data: &Path, rel: f64, kind: &str, table: &mut Table) -> Fallible<()> {
+        let eps = T::EPSILON.to_f64();
+        for r in tsv(&data.join("autocorr.tsv"))? {
+            if r[0] != "ljung_box" {
+                continue;
+            }
+            let lag: usize = r[2].strip_prefix("max_lag=").ok_or("lag")?.parse()?;
+            let q = ricemath_descriptive_stats::autocorr::ljung_box(&list::<T>(&r[1])?, lag)?;
+            entry(table, "ljung_box", kind).rel(q.to_f64(), num(&r[3])?, rel, 1.0, eps, &r[1]);
+        }
+        Ok(())
+    }
+
+    /// The functions that part 2 of the report added.
+    const PART_TWO: &[&str] = &[
+        "kruskal_wallis",
+        "ljung_box",
+        "mcnemar",
+        "phi_coefficient",
+        "kaplan_meier_interval",
+        "kaplan_meier_mean",
+        "logrank_test",
+        "kendall_tau_b_merge",
+        "pearson_test",
+        "spearman_test",
+        "kolmogorov_exact_sf",
+        "kde_gaussian",
+        "kde_gaussian_cdf",
+        "weighted_variance_frequency",
+        "weighted_variance_reliability",
+        "p_adjust",
+        "reject",
+        "weighted_median",
+        "weighted_quantile",
+        "weighted_quantile_sorted",
+        "linear_band",
+        "linear_fit",
+        "linear_fit_origin",
+        "linear_fit_weighted",
+        "multi_fit",
+        "poly_fit",
+        "theil_sen",
+        "t_test_one_sample",
+        "t_test_one_sample_from_summary",
+        "t_test_paired",
+        "t_test_two_sample",
+        "t_test_two_sample_from_summary",
+        "levene",
+    ];
+
     /// Entries for the functions added after the first release. They follow the old entries,
     /// so no old line of the report moves.
-    pub(super) fn extra(fixtures: &Path) -> Fallible<Table> {
+    pub(super) fn extra(fixtures: &Path) -> Fallible<(Table, Table)> {
         let data = fixtures.parent().ok_or("tests folder")?.join("data");
         let mut table = Table::new();
         anova_rows(fixtures, &mut table)?;
@@ -810,6 +1489,41 @@ mod more {
         variance_rows(fixtures, &mut table)?;
         t_rows(&data, &mut table)?;
         ad_rows(fixtures, &mut table)?;
+        let rd = |name: &str| fs::read_to_string(data.join(name));
+        correlation_rows::<f64>(&rd("correlation_tests.tsv")?, "f64", &mut table)?;
+        correlation_rows::<f32>(&rd("correlation_tests_f32.tsv")?, "f32", &mut table)?;
+        kendall_merge_rows::<f64>(&rd("kendall_merge.tsv")?, "f64", &mut table)?;
+        kendall_merge_rows::<f32>(&rd("kendall_merge_f32.tsv")?, "f32", &mut table)?;
+        regression_rows::<f64>(&rd("regression.tsv")?, "f64", &mut table)?;
+        regression_rows::<f32>(&rd("regression.tsv")?, "f32", &mut table)?;
+        p_adjust_rows(fixtures, &mut table)?;
+        censored_more_rows(fixtures, &mut table)?;
+        test_rows(fixtures, &data, &mut table)?;
+        t_test_rows(&data, &mut table)?;
+        weighted_rows::<f64>(
+            &fs::read_to_string(data.join("weighted_quantile.tsv"))?,
+            "f64",
+            true,
+            &mut table,
+        )?;
+        weighted_rows::<f32>(
+            &fs::read_to_string(data.join("weighted_quantile_f32.tsv"))?,
+            "f32",
+            true,
+            &mut table,
+        )?;
+        weighted_rows::<f64>(
+            &fs::read_to_string(data.join("weighted_variance.tsv"))?,
+            "f64",
+            false,
+            &mut table,
+        )?;
+        weighted_rows::<f32>(
+            &fs::read_to_string(data.join("weighted_variance_f32.tsv"))?,
+            "f32",
+            false,
+            &mut table,
+        )?;
         censored_rows(fixtures, &mut table)?;
         autocorr_rows::<f64>(&data, 1e-12, "f64", &mut table)?;
         autocorr_rows::<f32>(&data, 2e-6, "f32", &mut table)?;
@@ -820,7 +1534,19 @@ mod more {
         hl_rows::<f32>(&read("hl_shift_f32.tsv")?, "f32", &mut table)?;
         fisher_rows::<f64>(&read("odds_ratio.tsv")?, "f64", &mut table)?;
         fisher_rows::<f32>(&read("odds_ratio_f32.tsv")?, "f32", &mut table)?;
-        Ok(table)
+        // The entries of part 2 follow all the older ones, so no old line of the report moves.
+        let mut later = Table::new();
+        let keys: Vec<String> = table
+            .keys()
+            .filter(|k| PART_TWO.contains(&k.rsplit_once('.').map_or("", |(n, _)| n)))
+            .cloned()
+            .collect();
+        for key in keys {
+            if let Some(v) = table.remove(&key) {
+                later.insert(key, v);
+            }
+        }
+        Ok((table, later))
     }
 }
 use more::extra;
@@ -831,10 +1557,15 @@ fn generate(root: &Path) -> Fallible<String> {
     replay::<f64>(root, "values.tsv", &samples, &mut report, "f64")?;
     replay::<f32>(root, "values_f32.tsv", &samples, &mut report, "f32")?;
     assert_eq!(report.len(), 50, "25 functions and two types");
-    let added = extra(root)?;
-    let total = report.len() + added.len();
+    let (added, later) = extra(root)?;
+    let total = report.len() + added.len() + later.len();
     let mut json = String::from("{\n");
-    for (i, (key, r)) in report.iter().chain(added.iter()).enumerate() {
+    for (i, (key, r)) in report
+        .iter()
+        .chain(added.iter())
+        .chain(later.iter())
+        .enumerate()
+    {
         // Scientific notation with two fractional digits gives three significant digits.
         write!(
             json,

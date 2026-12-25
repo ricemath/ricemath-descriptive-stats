@@ -15,7 +15,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["order", "quantile", "moments", "location", "scale", "mann_whitney", "wilcoxon",
            "fisher", "correlation", "regression", "histogram", "autocorr", "t_tests", "anova",
-           "categorical", "censored", "ecdf_tests", "variance_tests"]
+           "categorical", "censored", "ecdf_tests", "variance_tests", "p_adjust"]
 # Fixture files whose first column names a kind of row, not a function: kind -> functions.
 KINDS = {
     "categorical.tsv": {
@@ -28,6 +28,7 @@ KINDS = {
     "ecdf_tests.tsv": {
         "ad_sf": ["anderson_darling_sf", "anderson_darling_sf_at"],
         "ks_volume": ["kolmogorov_exact_sf"]},
+    "p_adjust_cases.tsv": {"P": [], "R": ["p_adjust", "reject"], "H": ["p_adjust"]},
     "censored.tsv": {
         "km": ["kaplan_meier", "kaplan_meier_at", "kaplan_meier_quantile", "kaplan_meier_mean"],
         "iv": ["kaplan_meier_interval"], "lr": ["logrank_test"], "gk": ["generalized_kendall"]},
