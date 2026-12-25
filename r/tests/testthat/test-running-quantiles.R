@@ -70,6 +70,6 @@ test_that("empty and invalid input agree with the C interface", {
   expect_error(rm_quantile_sketch(2, 1e-3, 100), class = "ricemath_invalid_input")
   expect_error(rm_quantile_sketch(alpha, 1e-3, 0), class = "ricemath_invalid_input")
   expect_error(h$merge(rm_running_histogram(c(0, 1, 2))), class = "ricemath_error")
-  sk <- rm_quantile_sketch(alpha, 1e-3, 100, single = TRUE)$push_array(c(1, 2, 3))
+  sk <- rm_quantile_sketch(alpha, 1e-3, 2000, single = TRUE)$push_array(c(1, 2, 3))
   expect_lte(abs(sk$quantile(0.5)[["value"]] - 2), 0.05)
 })

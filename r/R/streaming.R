@@ -134,7 +134,7 @@ rm_quantile_sketch <- function(relative_error, min_abs, length = 2048, single = 
   .quant_object("rm_quantile_sketch", handle, single, list(
     quantile = function(q) {
       out <- .quant_call("quantile", single, handle, a = .one(q, "q"))
-      c(value = out[[1L]], bound_holds = out[[2L]] == 1)
+      list(value = out[[1L]], bound_holds = out[[2L]] == 1)
     }
   ))
 }
