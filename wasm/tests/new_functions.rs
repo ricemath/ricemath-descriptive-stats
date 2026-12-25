@@ -58,6 +58,7 @@ fn key<'a>(aux: &'a str, name: &str) -> &'a str {
 }
 
 fn with_len(v: &[f64]) -> Vec<f64> {
+    #[expect(clippy::cast_precision_loss, reason = "test lengths are tiny")]
     let mut out = vec![v.len() as f64];
     out.extend_from_slice(v);
     out
@@ -123,8 +124,7 @@ fn regression_args(f: &[String]) -> Vec<f64> {
     match f[0].as_str() {
         "linear_fit" | "linear_fit_origin" => [with_len(&x), y].concat(),
         "linear_fit_weighted" => [with_len(&x), with_len(&y), list(aux)].concat(),
-        "linear_band" | "theil_sen" => [with_len(&x), y, list(aux)].concat(),
-        "poly_fit" => [with_len(&x), y, list(aux)].concat(),
+        "linear_band" | "theil_sen" | "poly_fit" => [with_len(&x), y, list(aux)].concat(),
         _ => {
             let (columns, design) = aux.split_once('|').expect("columns|design");
             [with_len(&list(design)), y, list(columns)].concat()

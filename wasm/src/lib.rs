@@ -114,10 +114,11 @@ fn split_slices<T: Float>(args: &[f64], slices: usize, scalars: usize) -> Result
 }
 /// Largest workspace, in values, that the module allocates for one fit.
 const WORK_LIMIT: usize = 1 << 26;
-/// The numbered functions 48 to 60: histograms, line fits, polynomial and multiple fits, Theil-Sen.
-/// Slices come first (each but the last led by its length), then the scalars; the result is flat.
+#[rustfmt::skip]
 /// A least-squares fit run: workspace, coefficients and standard errors in.
 type FitRun<'a, T> = &'a dyn Fn(&mut [T], &mut [T], &mut [T]) -> Result<ricemath_descriptive_stats::regression::FitSummary<T>, ricemath_descriptive_stats::Error>;
+/// The numbered functions 48 to 60: histograms, line fits, polynomial and multiple fits, Theil-Sen.
+/// Slices come first (each but the last led by its length), then the scalars; the result is flat.
 #[rustfmt::skip]
 #[expect(clippy::cast_precision_loss, reason = "bin counts are far below 2^52")]
 fn extra<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
