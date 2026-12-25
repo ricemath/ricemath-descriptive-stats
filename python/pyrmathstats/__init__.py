@@ -54,7 +54,6 @@ else:
     )
     __version__ = _native.LIB.rm_stats_version().decode()
 
-<<<<<<< HEAD
 try:
     from . import _hypothesis as _tests
 except OSError:  # the C library is absent: the t, ANOVA and variance tests are not offered
@@ -64,8 +63,6 @@ else:
         _tests.HYPOTHESIS, **_tests.RECORDS, __all__=[*globals()["__all__"], *_tests.HYPOTHESIS]
     )
 
-_STREAMING = ("ExponentialMoments", "RunningCovariance", "RunningMoments", "RunningWeighted")
-=======
 _STREAMING = (
     "ExponentialMoments",
     "QuantileSketch",
@@ -74,7 +71,6 @@ _STREAMING = (
     "RunningMoments",
     "RunningWeighted",
 )
->>>>>>> origin/dev-001
 try:
     from ._streaming import (
         ExponentialMoments as ExponentialMoments,
