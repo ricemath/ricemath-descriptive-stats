@@ -8,9 +8,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-import pytest
-
 import pyrmathstats as stats
+import pytest
 from pyrmathstats import _ratio
 from pyrmathstats._ratio import RatioResult
 
@@ -159,3 +158,9 @@ def test_errors_raise_the_package_error() -> None:
             ) as info:  # the class differs by form
                 form[name](*args)
             assert type(info.value).__name__ == error
+
+
+def test_result_carries_df_and_t_quantile() -> None:
+    """The result exposes the degrees of freedom and the t quantile as floats."""
+    result = RatioResult(1.0, 2.0, 3.0, "bounded", 0.5, 1.5, None, None)
+    assert (result.df, result.t_quantile) == (2.0, 3.0)
