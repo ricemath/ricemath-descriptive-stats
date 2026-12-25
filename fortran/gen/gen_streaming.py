@@ -163,7 +163,7 @@ IFACE = """    integer(c_int32_t) function c_histogram_init@S@(state, edges, edg
       import
       type(rm_sketch@S@), intent(in) :: state
       real(@W@), value :: q
-      type(rm_sketch_quantile@S@), intent(out) :: out
+      type(rm_sketch_value@S@), intent(out) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
 """
@@ -284,7 +284,7 @@ PROCEDURES = """  subroutine rm_histogram_init@S@(state, edges, counts, stat)
     integer(c_int32_t), intent(out), optional :: stat
     real(@W@) :: res
     type(rm_error_detail) :: detail
-    type(rm_sketch_quantile@S@) :: out
+    type(rm_sketch_value@S@) :: out
     integer(c_int32_t) :: rc
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_sketch_quantile@S@(state, q, out, detail)
@@ -303,8 +303,8 @@ def quantile_part() -> tuple[list[str], str, str, list[str]]:
         for name, words in (("histogram", 8), ("sketch", 16)):
             types += [f"  type, bind(c) :: rm_{name}{sfx}", f"    integer(c_int64_t) :: words({words}) = 0", f"  end type rm_{name}{sfx}", ""]
             names.append(f"rm_{name}{sfx}")
-        types += [f"  type, bind(c) :: rm_sketch_quantile{sfx}", f"    real({wp}) :: value = 0", "    integer(c_int32_t) :: bound_holds = 0",
-                  f"  end type rm_sketch_quantile{sfx}", ""]
+        types += [f"  type, bind(c) :: rm_sketch_value{sfx}", f"    real({wp}) :: value = 0", "    integer(c_int32_t) :: bound_holds = 0",
+                  f"  end type rm_sketch_value{sfx}", ""]
         ifaces.append(IFACE.replace("@S@", sfx).replace("@W@", wp))
         procs.append(PROCEDURES.replace("@S@", sfx).replace("@W@", wp))
         names += [f"rm_{n}{sfx}" for n in PROCS]

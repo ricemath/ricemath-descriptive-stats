@@ -148,10 +148,10 @@ module ricemath_stats_streaming
     integer(c_int64_t) :: words(16) = 0
   end type rm_sketch
 
-  type, bind(c) :: rm_sketch_quantile
+  type, bind(c) :: rm_sketch_value
     real(c_double) :: value = 0
     integer(c_int32_t) :: bound_holds = 0
-  end type rm_sketch_quantile
+  end type rm_sketch_value
 
   type, bind(c) :: rm_histogram_f32
     integer(c_int64_t) :: words(8) = 0
@@ -161,10 +161,10 @@ module ricemath_stats_streaming
     integer(c_int64_t) :: words(16) = 0
   end type rm_sketch_f32
 
-  type, bind(c) :: rm_sketch_quantile_f32
+  type, bind(c) :: rm_sketch_value_f32
     real(c_float) :: value = 0
     integer(c_int32_t) :: bound_holds = 0
-  end type rm_sketch_quantile_f32
+  end type rm_sketch_value_f32
   interface
     integer(c_int32_t) function c_moments_init(state, detail) &
         bind(c, name='rm_stats_running_moments_init')
@@ -796,7 +796,7 @@ module ricemath_stats_streaming
       import
       type(rm_sketch), intent(in) :: state
       real(c_double), value :: q
-      type(rm_sketch_quantile), intent(out) :: out
+      type(rm_sketch_value), intent(out) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
     integer(c_int32_t) function c_histogram_init_f32(state, edges, edges_len, counts, counts_len, detail) &
@@ -879,7 +879,7 @@ module ricemath_stats_streaming
       import
       type(rm_sketch_f32), intent(in) :: state
       real(c_float), value :: q
-      type(rm_sketch_quantile_f32), intent(out) :: out
+      type(rm_sketch_value_f32), intent(out) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
   end interface
@@ -1785,7 +1785,7 @@ contains
     integer(c_int32_t), intent(out), optional :: stat
     real(c_double) :: res
     type(rm_error_detail) :: detail
-    type(rm_sketch_quantile) :: out
+    type(rm_sketch_value) :: out
     integer(c_int32_t) :: rc
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_sketch_quantile(state, q, out, detail)
@@ -1909,7 +1909,7 @@ contains
     integer(c_int32_t), intent(out), optional :: stat
     real(c_float) :: res
     type(rm_error_detail) :: detail
-    type(rm_sketch_quantile_f32) :: out
+    type(rm_sketch_value_f32) :: out
     integer(c_int32_t) :: rc
     res = ieee_value(res, ieee_quiet_nan)
     rc = c_sketch_quantile_f32(state, q, out, detail)

@@ -31,3 +31,8 @@ main = "test_streaming.f90"
 name = "test_counts"
 source-dir = "test"
 main = "test_counts.f90"
+
+[[test]]
+name = "test_running_quantiles"
+source-dir = "test"
+main = "test_running_quantiles.f90"
