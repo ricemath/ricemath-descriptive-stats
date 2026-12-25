@@ -50,7 +50,7 @@ func closeP(t *testing.T, got, want float64, what string) {
 
 func tableArgs(t *testing.T, a string) (int, int, []uint64) {
 	v := countList(t, a)
-	return int(v[0]&0xffff), int(v[1]&0xffff), v[2:]
+	return int(v[0] & 0xffff), int(v[1] & 0xffff), v[2:]
 }
 
 func gofArgs(t *testing.T, a string) (int, []uint64, []float64) {
@@ -100,54 +100,66 @@ func TestCategoricalReplay(t *testing.T) {
 				t.Fatal(err)
 			}
 			closeStat(t, got, want[0], r[1])
-		case "phi":
-			c := countList(t, r[1])
-			got, err := PhiCoefficient[float64](c[0], c[1], c[2], c[3])
-			if err != nil {
-				t.Fatal(err)
-			}
-			closeStat(t, got, want[0], r[1])
-		case "gof":
-			par, o, e := gofArgs(t, r[1])
-			got, err := ChiSquareGof(o, e, par)
-			if err != nil {
-				t.Fatal(err)
-			}
-			closeStat(t, got.Statistic, want[0], r[1])
-			if got.DF != want[1] {
-				t.Errorf("%s df %v", r[1], got.DF)
-			}
-			closeP(t, got.PValue, want[2], r[1])
-			closeStat(t, got.MinExpected, want[3], r[1])
-		case "ggof":
-			par, o, e := gofArgs(t, r[1])
-			got, err := GTestGof(o, e, par)
-			if err != nil {
-				t.Fatal(err)
-			}
-			closeStat(t, got.Statistic, want[0], r[1])
-			closeP(t, got.PValue, want[2], r[1])
-		case "mcnemar":
-			a := countList(t, r[1])
-			got, err := McNemar[float64](a[0], a[1], a[2] == 1)
-			if err != nil {
-				t.Fatal(err)
-			}
-			closeStat(t, got.Statistic, want[0], r[1])
-			tol := 1e-12
-			if a[0]+a[1] > 1000 {
-				tol = 1e-10
-			}
-			if math.Abs(got.PValue-want[2]) > tol*want[2]+1e-300 {
-				t.Errorf("%s: %v vs %v", r[1], got.PValue, want[2])
-			}
 		default:
-			t.Fatalf("unknown kind %s", r[0])
+			replayOther(t, r, want)
 		}
 	}
 	for kind, min := range map[string]int{"indep": 40, "gindep": 40, "cramer": 40, "phi": 7, "gof": 8, "ggof": 8, "mcnemar": 28} {
 		if seen[kind] < min {
 			t.Errorf("kind %s: %d rows", kind, seen[kind])
+		}
+	}
+}
+
+func replayOther(t *testing.T, r []string, want [4]float64) {
+	t.Helper()
+	{
+		{
+			switch r[0] {
+			case "phi":
+				c := countList(t, r[1])
+				got, err := PhiCoefficient[float64](c[0], c[1], c[2], c[3])
+				if err != nil {
+					t.Fatal(err)
+				}
+				closeStat(t, got, want[0], r[1])
+			case "gof":
+				par, o, e := gofArgs(t, r[1])
+				got, err := ChiSquareGof(o, e, par)
+				if err != nil {
+					t.Fatal(err)
+				}
+				closeStat(t, got.Statistic, want[0], r[1])
+				if got.DF != want[1] {
+					t.Errorf("%s df %v", r[1], got.DF)
+				}
+				closeP(t, got.PValue, want[2], r[1])
+				closeStat(t, got.MinExpected, want[3], r[1])
+			case "ggof":
+				par, o, e := gofArgs(t, r[1])
+				got, err := GTestGof(o, e, par)
+				if err != nil {
+					t.Fatal(err)
+				}
+				closeStat(t, got.Statistic, want[0], r[1])
+				closeP(t, got.PValue, want[2], r[1])
+			case "mcnemar":
+				a := countList(t, r[1])
+				got, err := McNemar[float64](a[0], a[1], a[2] == 1)
+				if err != nil {
+					t.Fatal(err)
+				}
+				closeStat(t, got.Statistic, want[0], r[1])
+				tol := 1e-12
+				if a[0]+a[1] > 1000 {
+					tol = 1e-10
+				}
+				if math.Abs(got.PValue-want[2]) > tol*want[2]+1e-300 {
+					t.Errorf("%s: %v vs %v", r[1], got.PValue, want[2])
+				}
+			default:
+				t.Fatalf("unknown kind %s", r[0])
+			}
 		}
 	}
 }
