@@ -1440,7 +1440,7 @@ fmt.Printf("%.6g\n", result)
 
 **Method:** Sort paired values and count reversed pairs with merge sorting.
 
-Not in this language: isfinite isnan totalcmp from_number number from_f64 to_f64 abs min max floor mul_add sqrt exp ln ln_gamma erfc kaplan_meier kaplan_meier_at kaplan_meier_quantile kaplan_meier_mean kaplan_meier_interval logrank_test generalized_kendall chi_square_independence expected_counts chi_square_gof chi_square_gof_uniform g_test_gof g_test_independence cramers_v phi_coefficient mcnemar f_test_variances levene brown_forsythe bartlett bartlett_from_summary
+Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar
 
 ## Errors
 
