@@ -12,40 +12,12 @@ recurrence of the exponential moments equals the direct weighted sums.
 """
 
 import argparse
-import math
+import random
 import struct
 from fractions import Fraction as Fr
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-class Rng:
-    """A small deterministic generator (splitmix64); the data only need to be reproducible."""
-
-    def __init__(self, seed: int) -> None:
-        """Start from an integer seed."""
-        self.state = seed
-
-    def unit(self) -> float:
-        """Return a double in [0, 1)."""
-        self.state = (self.state + 0x9E3779B97F4A7C15) % 2**64
-        z = self.state
-        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) % 2**64
-        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) % 2**64
-        return ((z ^ (z >> 31)) >> 11) / 2**53
-
-    def uniform(self, lo: float, hi: float) -> float:
-        """Return a double in [lo, hi)."""
-        return lo + (hi - lo) * self.unit()
-
-    def gauss(self) -> float:
-        """Return an approximately standard normal double (12 uniforms)."""
-        return sum(self.unit() for _ in range(12)) - 6
-
-    def expo(self) -> float:
-        """Return an exponential double with mean 1."""
-        return -math.log(1 - self.unit())
 
 
 def to_f32(v: float) -> float:
@@ -57,7 +29,8 @@ def central(xs: list[Fr]) -> tuple[int, Fr, Fr, Fr, Fr]:
     """Count, mean and the central sums M2, M3, M4."""
     n = len(xs)
     mean = sum(xs, Fr(0)) / n
-    return (n, mean, *(sum(((x - mean) ** k for x in xs), Fr(0)) for k in (2, 3, 4)))
+    m2, m3, m4 = (sum(((x - mean) ** k for x in xs), Fr(0)) for k in (2, 3, 4))
+    return n, mean, m2, m3, m4
 
 
 def merge(a: tuple, b: tuple) -> tuple:
@@ -72,12 +45,7 @@ def merge(a: tuple, b: tuple) -> tuple:
     return n, ma + p, m2, m3, m4
 
 
-def num(v: Fr) -> str:
-    """Return the correctly rounded double of an exact fraction."""
-    return repr(float(v))
-
-
-def values(rng: Rng, kind: str, n: int, *, f32: bool) -> list[float]:
+def values(rng: random.Random, kind: str, n: int, *, f32: bool) -> list[float]:
     """Make one data set; every value is a double (or an f32) that the reader parses exactly."""
     if kind == "uniform":
         raw = [rng.uniform(-5, 5) for _ in range(n)]
@@ -86,9 +54,9 @@ def values(rng: Rng, kind: str, n: int, *, f32: bool) -> list[float]:
     elif kind == "equal":
         raw = [rng.uniform(-3, 3)] * n
     elif kind == "skewed":
-        raw = [rng.expo() for _ in range(n)]
+        raw = [rng.expovariate(1) for _ in range(n)]
     else:
-        raw = [rng.gauss() ** 3 for _ in range(n)]
+        raw = [rng.gauss(0, 1) ** 3 for _ in range(n)]
     return [to_f32(v) if f32 else v for v in raw]
 
 
@@ -102,7 +70,7 @@ def moments_row(idx: int, xs: list[float]) -> str:
         if 0 < s < n:
             assert merge(central(fr[:s]), central(fr[s:])) == whole
             assert merge(central(fr[s:]), central(fr[:s])) == whole
-    cols = [str(n), *(num(v) for v in whole[1:])]
+    cols = [str(n), *(repr(float(v)) for v in whole[1:])]
     cols += [repr(min(xs)), repr(max(xs)), ",".join(map(str, splits))]
     return "\t".join(["moments", str(idx), ",".join(map(repr, xs)), *cols])
 
@@ -119,9 +87,9 @@ def weighted_row(idx: int, xs: list[float], ws: list[float]) -> str:
             str(idx),
             ",".join(map(repr, xs)),
             ",".join(map(repr, ws)),
-            num(sw),
-            num(mean),
-            num(m2),
+            repr(float(sw)),
+            repr(float(mean)),
+            repr(float(m2)),
         ]
     )
 
@@ -140,7 +108,7 @@ def cov_row(idx: int, xs: list[float], ys: list[float]) -> str:
             str(idx),
             ",".join(map(repr, xs)),
             ",".join(map(repr, ys)),
-            *(num(v) for v in (mx, my, sxx, syy, sxy)),
+            *(repr(float(v)) for v in (mx, my, sxx, syy, sxy)),
         ]
     )
 
@@ -161,12 +129,12 @@ def ewm_row(idx: int, alpha: float, xs: list[float]) -> str:
         rm = rm + a * d
         rv = (1 - a) * (rv + a * d * d)
     assert (rm, rv) == (mean, var)
-    return "\t".join(["ewm", str(idx), repr(alpha), ",".join(map(repr, xs)), num(mean), num(var)])
+    return "\t".join(["ewm", str(idx), repr(alpha), ",".join(map(repr, xs)), repr(float(mean)), repr(float(var))])
 
 
 def build(*, f32: bool) -> list[str]:
     """All rows of one file."""
-    rng = Rng(20261224 + int(f32))
+    rng = random.Random(20261224 + int(f32))
     rows = []
     if f32:
         for i, kind in enumerate(["uniform", "uniform", "skewed", "skewed", "heavy", "heavy"]):
