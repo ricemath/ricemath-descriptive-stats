@@ -71,19 +71,18 @@ for my $public ( Math::RiceMath::Stats::Analysis::names() ) {
     *{$public} = \&{ 'Math::RiceMath::Stats::Analysis::' . $public };
 }
 
-<<<<<<< HEAD
 require Math::RiceMath::Stats::Counts;
 for my $public ( Math::RiceMath::Stats::Counts::names() ) {
     push @EXPORT_OK, $public;
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the count functions.
     *{$public} = \&{ 'Math::RiceMath::Stats::Counts::' . $public };
-=======
+}
+
 require Math::RiceMath::Stats::Samples;
 for my $public ( Math::RiceMath::Stats::Samples::names() ) {
     push @EXPORT_OK, $public;
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the sample-test functions.
     *{$public} = \&{ 'Math::RiceMath::Stats::Samples::' . $public };
->>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
 }
 
 sub library_names {
@@ -2233,7 +2232,6 @@ Call form:
 
 Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
 
-<<<<<<< HEAD
 =head2 chi_square_gof
 
 Chi-square goodness of fit of counts to expected counts.
@@ -2695,7 +2693,7 @@ Example:
 
     use Math::RiceMath::Stats qw(reject_f32);
     my $r = reject_f32([ 0.01, 0.04, 0.03, 0.005 ], 0.05, 'bh');
-=======
+
 =head2 kolmogorov_sf
 
 Tail probability of the Kolmogorov limit law.
@@ -3055,7 +3053,6 @@ Call form:
     generalized_kendall_f32($x, $x_detected, $x_censoring, $y, $y_detected, $y_censoring, $alternative)
 
 Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
->>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
 
 =head1 NATIVE LIBRARY
 
