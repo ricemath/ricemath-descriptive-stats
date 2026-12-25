@@ -471,6 +471,168 @@ Option choices:
 
 **Method:** Adjust the weighted variance denominator using the sum of squared weights.
 
+## Running statistics for values that arrive one at a time
+
+These types live in the module `streaming`. Each holds a few numbers, allocates nothing, and takes one value at a time.
+
+### RunningMoments
+
+**In plain words:** Keep the count, mean, spread, skewness and kurtosis of values that arrive one at a time. Use this when you cannot store every value, for example on a logger.
+
+**More detail:** The state holds the count, the mean, the smallest and largest value and the central sums of the second, third and fourth power of the distance to the mean. Each new value updates them in constant time and fixed memory, and two states from separate parts can be joined with `merge`. The results follow the batch [variance](https://en.wikipedia.org/wiki/Variance) rules of this crate, with the divisor n - 1. The state of `f64` is 64 bytes.
+
+**How it fits:** Use [`variance`](#variance), [`skewness`](#skewness) and [`kurtosis`](#kurtosis) when you hold the whole sample. This type gives the same results one value at a time.
+
+**Inputs:**
+
+- `x`: a finite value in U, given to `push`; `push_slice` takes a slice and `merge` takes another state.
+- `bias`: `Bias::Biased` or `Bias::Corrected`, for `skewness` and `kurtosis`.
+
+**Result:** `mean`, `min`, `max`, `standard_deviation` and `standard_error` in U; `variance` and `variance_population` in U squared; `skewness` and `kurtosis` without unit; `count` as a number.
+
+**It fails when:** A pushed value is NaN or infinite, or the count passes the exact limit of the type. A result needs more values than the state holds (variance 2, corrected skewness 3, corrected kurtosis 4). The spread is zero for a skewness or a kurtosis. The result is not finite.
+
+**Method:** Update the central sums with the derived rules in `spec/derivations/streaming.md`, and join states with two shifts of the mean.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::RunningMoments;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut m = RunningMoments::<f64>::new();
+    m.push_slice(&[1.0, 2.0, 4.0, 8.0])?;
+    println!("{} {}", m.count(), m.mean()?);
+    println!("{}", m.variance()?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+4 3.75
+9.583333333333334
+```
+
+### RunningWeighted
+
+**In plain words:** Keep a weighted mean and weighted variance of values that arrive one at a time with a weight each. Use this when each reading has its own positive weight.
+
+**More detail:** The state holds the sum of weights, the sum of squared weights, the weighted mean and the weighted sum of squared distances. The variance has the meaning of the [weighted variance](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean#Weighted_sample_variance) of this crate, the weighted sum divided by the total weight. `variance_reliability` gives the corrected form for reliability weights. Two states can be joined with `merge`.
+
+**How it fits:** It is the running form of [`weighted_variance`](#weighted_variance). Use [`weighted_variance`](#weighted_variance) when you hold the whole sample.
+
+**Inputs:**
+
+- `x`: a finite value in U.
+- `w`: a finite weight above zero, without unit.
+
+**Result:** `mean` in U; `variance` and `variance_reliability` in U squared; `sum_of_weights` without unit.
+
+**It fails when:** A value is NaN or infinite, a weight is not finite or not above zero, or the sum of weights is not finite. The state is empty when a result is read. The corrected denominator of `variance_reliability` is not above zero.
+
+**Method:** Update the weighted mean and the weighted central sum with the weight of the new value; join states with the shift of the means.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::RunningWeighted;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut r = RunningWeighted::<f64>::new();
+    r.push(1.0, 1.0)?;
+    r.push(3.0, 3.0)?;
+    println!("{} {}", r.mean()?, r.variance()?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2.5 0.75
+```
+
+### RunningCovariance
+
+**In plain words:** Keep the covariance, correlation and best-fit line of pairs that arrive one at a time. Use this to follow how two measurements move together without storing them.
+
+**More detail:** The state holds the count, both means and the sums of squared distances and of products of distances. The [covariance](https://en.wikipedia.org/wiki/Covariance) uses the divisor n - 1, the correlation is the Pearson coefficient, and the slope and intercept are the least-squares line of y on x. Two states can be joined with `merge`.
+
+**How it fits:** Use [`pearson`](#pearson) when you hold both whole samples. This type gives the same value one pair at a time.
+
+**Inputs:**
+
+- `x`: a finite value in the unit of x.
+- `y`: a finite value in the unit of y.
+
+**Result:** `covariance` in the unit of x times the unit of y; `correlation` without unit; `slope` in the unit of y per unit of x; `intercept` in the unit of y.
+
+**It fails when:** A value is NaN or infinite, or the count passes the exact limit of the type. Fewer than two pairs are in the state. A correlation needs x and y that both vary, and a slope needs x that varies.
+
+**Method:** Update the means and the sums of products with the distance to the old and the new mean; join states with the shift of the means.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::RunningCovariance;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut c = RunningCovariance::<f64>::new();
+    for (x, y) in [(1.0, 2.0), (2.0, 4.0), (3.0, 6.0)] {
+        c.push(x, y)?;
+    }
+    println!("{} {}", c.covariance()?, c.slope()?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2 2
+```
+
+### ExponentialMoments
+
+**In plain words:** Keep a mean and a variance that give more weight to recent values. Use this to follow a signal that drifts.
+
+**More detail:** The first value sets the mean to that value and the variance to zero. After that, with the distance d of a new value to the mean, the mean grows by alpha times d and the variance becomes (1 - alpha) times the old variance plus alpha d squared. The result equals the [exponential moving](https://en.wikipedia.org/wiki/Moving_average#Exponentially_weighted_moving_variance_and_standard_deviation) mean and variance with the weight alpha for the newest value.
+
+**How it fits:** Use [`mean`](#mean) and [`variance`](#variance) when every value must count the same. Alpha near 1 follows the last value, and alpha near 0 forgets slowly.
+
+**Inputs:**
+
+- `alpha`: a finite number above 0 and at most 1, without unit, given to `new`.
+- `x`: a finite value in U.
+
+**Result:** `mean` and `standard_deviation` in U; `variance` in U squared.
+
+**It fails when:** Alpha is not finite, not above 0 or above 1. A value is NaN or infinite. The state is empty when a result is read.
+
+**Method:** Apply the two update rules of the text to each new value.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::ExponentialMoments;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut e = ExponentialMoments::<f64>::new(0.5)?;
+    e.push(1.0)?;
+    e.push(3.0)?;
+    println!("{} {}", e.mean()?, e.variance()?);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+2 1
+```
+
 ## Typical values with less influence from extremes
 
 ### trimmed_mean
