@@ -62,7 +62,7 @@ await test("Given invalid input, when an Excel function runs, then it gives #NUM
   const bad: [string, () => unknown, string][] = [
     ["kolmogorovSf", (): unknown => functions.kolmogorovSf(Number.NaN), "x"],
     ["ksTwoSample", (): unknown => functions.ksTwoSample([[1]], [[2]], 7), "method"],
-    ["kaplanMeier", (): unknown => functions.kaplanMeier([[1, 2]], [[1, 2]], 0), "detected"],
+    ["kaplanMeier", (): unknown => functions.kaplanMeier([[1, Number.NaN]], [[1, 1]], 0), "values|data"],
     ["logrankTest", (): unknown => functions.logrankTest([[1]], [[1]], [[2]], [[1]], 3, 0, 0), "censoring"],
     ["generalizedKendall", (): unknown => functions.generalizedKendall([[1, 2]], [[1, 1]], 0, [[1, 2]], [[1, 1]], 0, 9), "alternative"],
   ];
