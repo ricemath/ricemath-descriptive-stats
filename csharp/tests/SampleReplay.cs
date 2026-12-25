@@ -34,6 +34,9 @@ internal static class SampleReplay
 
     private static int Side(string name) => name.StartsWith("left", StringComparison.Ordinal) ? 1 : 0;
 
+    private static readonly double[] Pooled = [1.0, 2.0, 3.5, 4.0, 5.0, 0.2, 6.0];
+    private static readonly nuint[] Sizes = [3, 4];
+
     internal static void Run()
     {
         int count = 0;
@@ -130,7 +133,7 @@ internal static class SampleReplay
         Program.Require(Stats.KuiperOneSample(cdf2).Statistic > 0, "kuiper one sample");
         double[] cdf3 = [0.1, 0.4, 0.8, 0.95];
         Program.Require(Stats.KsOneSample(cdf3, 1, sc).Statistic > 0, "ks one sample");
-        var ad = Stats.AndersonDarlingKSample(new double[] { 1.0, 2.0, 3.5, 4.0, 5.0, 0.2, 6.0 }, new nuint[] { 3, 4 }, new double[14]);
+        var ad = Stats.AndersonDarlingKSample(Pooled, Sizes, new double[14]);
         Program.Require(ad.Variance > 0, "ad k sample");
         Program.Require(Stats.KolmogorovSf(1.0) > 0 && Stats.KuiperSf(1.0) > 0, "limit laws");
         double[] stepV = [1.0, 2.0];
