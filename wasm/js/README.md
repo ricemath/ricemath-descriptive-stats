@@ -1997,7 +1997,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Method:** Sum the products of the pair orders over all ordered pairs, with the exact variance over all pairings and the normal tail. Time N squared, no work memory.
 
 ### `chiSquareIndependence`
-
 - **In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
 
 - **Call:** `m.f64.chiSquareIndependence(table, rows, cols, yates)` for double precision. `m.f32.chiSquareIndependence(table, rows, cols, yates)` takes the same arguments and rounds to single precision. **Inputs:** `table`: counts, row by row, `rows * cols` whole numbers, each row and column sum above 0 (unit-free). `rows`, `cols`: sizes, each at least 2. `yates`: true applies the continuity correction; for a 2 by 2 table only. A slice is a number array or a typed array.
@@ -2007,9 +2006,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.chiSquareIndependence([10, 20, 30, 40], 2, 2, false)));
   // => {"statistic":0.7936507936507936,"df":1,"p_value":0.37299848361348714,"min_expected":12}
   ```
-
 ### `expectedCounts`
-
 - **In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
 
 - **Call:** `m.f64.expectedCounts(table, rows, cols)` for double precision. `m.f32.expectedCounts(table, rows, cols)` takes the same arguments and rounds to single precision. **Inputs:** `table`: counts, row by row, `rows * cols` whole numbers (unit-free). `rows`, `cols`: sizes, each at least 2. A slice is a number array or a typed array.
@@ -2019,9 +2016,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.expectedCounts([10, 20, 30, 40], 2, 2)));
   // => [12,18,28,42]
   ```
-
 ### `chiSquareGof`
-
 - **In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
 
 - **Call:** `m.f64.chiSquareGof(observed, expected, estimatedParameters)` for double precision. `m.f32.chiSquareGof(observed, expected, estimatedParameters)` takes the same arguments and rounds to single precision. **Inputs:** `observed`: counts per class, whole numbers (unit-free). `expected`: expected counts, finite and above 0, same length (unit-free). `estimatedParameters`: how many parameters of the model were fitted, a whole number (unit-free). A slice is a number array or a typed array.
@@ -2031,9 +2026,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.chiSquareGof([6, 4], [5, 5], 0)));
   // => {"statistic":0.4,"df":1,"p_value":0.5270892568655381,"min_expected":5}
   ```
-
 ### `chiSquareGofUniform`
-
 - **In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
 
 - **Call:** `m.f64.chiSquareGofUniform(observed)` for double precision. `m.f32.chiSquareGofUniform(observed)` takes the same arguments and rounds to single precision. **Inputs:** `observed`: counts per class, at least two, whole numbers (unit-free). A slice is a number array or a typed array.
@@ -2043,9 +2036,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.chiSquareGofUniform([5, 5])));
   // => {"statistic":0,"df":1,"p_value":1,"min_expected":5}
   ```
-
 ### `gTestGof`
-
 - **In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
 
 - **Call:** `m.f64.gTestGof(observed, expected, estimatedParameters)` for double precision. `m.f32.gTestGof(observed, expected, estimatedParameters)` takes the same arguments and rounds to single precision. **Inputs:** `observed`: counts per class, whole numbers (unit-free). `expected`: expected counts, finite and above 0, same length (unit-free). `estimatedParameters`: how many parameters were fitted (unit-free). A slice is a number array or a typed array.
@@ -2055,9 +2046,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.gTestGof([5, 5], [5, 5], 0)));
   // => {"statistic":0,"df":1,"p_value":1,"min_expected":5}
   ```
-
 ### `gTestIndependence`
-
 - **In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
 
 - **Call:** `m.f64.gTestIndependence(table, rows, cols)` for double precision. `m.f32.gTestIndependence(table, rows, cols)` takes the same arguments and rounds to single precision. **Inputs:** `table`: counts, row by row, `rows * cols` whole numbers (unit-free). `rows`, `cols`: sizes, each at least 2. A slice is a number array or a typed array.
@@ -2067,9 +2056,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.gTestIndependence([10, 20, 30, 40], 2, 2)));
   // => {"statistic":0.8043486460964864,"df":1,"p_value":0.36979636792989545,"min_expected":12}
   ```
-
 ### `cramersV`
-
 - **In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
 
 - **Call:** `m.f64.cramersV(table, rows, cols)` for double precision. `m.f32.cramersV(table, rows, cols)` takes the same arguments and rounds to single precision. **Inputs:** `table`: counts, row by row, `rows * cols` whole numbers (unit-free). `rows`, `cols`: sizes, each at least 2. A slice is a number array or a typed array.
@@ -2079,9 +2066,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.cramersV([10, 20, 30, 40], 2, 2)));
   // => 0.0890870806374748
   ```
-
 ### `phiCoefficient`
-
 - **In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
 
 - **Call:** `m.f64.phiCoefficient(a, b, c, d)` for double precision. `m.f32.phiCoefficient(a, b, c, d)` takes the same arguments and rounds to single precision. **Inputs:** `a`, `b`, `c`, `d`: the four cells of a 2 by 2 table, row by row, whole numbers (unit-free). A slice is a number array or a typed array.
@@ -2091,9 +2076,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.phiCoefficient(10, 20, 30, 40)));
   // => -0.08908708063747481
   ```
-
 ### `mcnemar`
-
 - **In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
 
 - **Call:** `m.f64.mcnemar(b, c, exact)` for double precision. `m.f32.mcnemar(b, c, exact)` takes the same arguments and rounds to single precision. **Inputs:** `b`, `c`: the two discordant counts, whole numbers; b + c above 0 (unit-free). `exact`: true for the exact binomial p-value, false for the chi-square form. A slice is a number array or a typed array.
@@ -2103,9 +2086,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.mcnemar(3, 9, true)));
   // => {"statistic":3,"p_value":0.14599609375}
   ```
-
 ### `pAdjust`
-
 - **In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
 
 - **Call:** `m.f64.pAdjust(p, method)` for double precision. `m.f32.pAdjust(p, method)` takes the same arguments and rounds to single precision. **Inputs:** `p`: p-values, each in [0, 1], at least one (unit-free). `method`: `0` Bonferroni, `1` Sidak, `2` Holm, `3` Holm-Sidak, `4` Hochberg, `5` Benjamini-Hochberg, `6` Benjamini-Yekutieli. A slice is a number array or a typed array.
@@ -2115,9 +2096,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   console.log(JSON.stringify(m.f64.pAdjust([0.01, 0.04, 0.03, 0.005], 2)));
   // => [0.03,0.06,0.06,0.02]
   ```
-
 ### `reject`
-
 - **In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
 
 - **Call:** `m.f64.reject(p, alpha, method)` for double precision. `m.f32.reject(p, alpha, method)` takes the same arguments and rounds to single precision. **Inputs:** `p`: p-values, each in [0, 1], at least one (unit-free). `alpha`: the level, above 0 and below 1 (unit-free). `method`: the code of `pAdjust`, 0 to 6. A slice is a number array or a typed array.
