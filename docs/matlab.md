@@ -239,7 +239,7 @@ Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor
 
 ### t_test_one_sample
 
-**In plain words:** Test whether the mean of one sample differs from a chosen value. Use this to check a batch against a target.
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
 
 **Call:** `ricemath.stats.t_test_one_sample(x, mu0, confidence)`
 
@@ -271,7 +271,7 @@ disp(mat2str([r.statistic r.df r.p_two_sided], 12));
 
 ### t_test_two_sample
 
-**In plain words:** Test whether the means of two independent samples differ. Use this to compare two groups.
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
 
 **Call:** `ricemath.stats.t_test_two_sample(x, y, variances, confidence)`
 
@@ -304,7 +304,7 @@ disp(mat2str([r.statistic r.df r.p_two_sided], 12));
 
 ### t_test_paired
 
-**In plain words:** Test whether the mean difference of paired values is zero. Use this for before and after readings.
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
 
 **Call:** `ricemath.stats.t_test_paired(x, y, confidence)`
 
@@ -336,7 +336,7 @@ disp(mat2str([r.statistic r.df r.p_two_sided], 12));
 
 ### t_test_one_sample_from_summary
 
-**In plain words:** Run the one-sample t test from the mean, standard deviation and count. Use this when you have no raw data.
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
 
 **Call:** `ricemath.stats.t_test_one_sample_from_summary(mean, sd, n, mu0, confidence)`
 
@@ -370,7 +370,7 @@ disp(mat2str([r.statistic r.df r.p_two_sided], 12));
 
 ### t_test_two_sample_from_summary
 
-**In plain words:** Run the two-sample t test from the means, standard deviations and counts. Use this when you have no raw data.
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
 
 **Call:** `ricemath.stats.t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)`
 
@@ -404,7 +404,7 @@ disp(mat2str([r.statistic r.df r.p_two_sided], 12));
 
 ### cohen_d
 
-**In plain words:** Measure the size of the difference between two means in units of the pooled standard deviation.
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
 
 **Call:** `ricemath.stats.cohen_d(x, y)`
 
@@ -435,7 +435,7 @@ disp(mat2str(r, 12));
 
 ### hedges_g
 
-**In plain words:** Measure the size of the difference between two means, with the small-sample correction of Hedges.
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
 
 **Call:** `ricemath.stats.hedges_g(x, y)`
 
@@ -466,7 +466,7 @@ disp(mat2str(r, 12));
 
 ### f_test_variances
 
-**In plain words:** Test whether the variances of two samples are equal. Use this before you pool the variances.
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
 
 **Call:** `ricemath.stats.f_test_variances(x, y)`
 
