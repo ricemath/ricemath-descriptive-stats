@@ -36,8 +36,10 @@ def _call_args(
             call.append(f"({ctype}){src}")
     if "data" in names or "x_len" in names:
         body += [
-            f"    {real} *p = (({real} *)mxCalloc("
-            f"(na + nb) == 0 ? 1 : (na + nb), sizeof({real})));",
+            (
+                f"    {real} *p = (({real} *)mxCalloc("
+                f"(na + nb) == 0 ? 1 : (na + nb), sizeof({real})));"
+            ),
             "    for (size_t i = 0; i < na + nb; i++) { p[i] = (" + real + ")a[i]; }",
         ]
         call += ["p", "na"]
@@ -61,8 +63,10 @@ def wrapper(name: str, params: list[tuple[str, str]]) -> tuple[str, str]:
     state_t = params[0][0].replace("const ", "").replace(" *", "").strip()
     call, body, kind = _call_args(params, "float" if f32 else "double", state_t)
     lines = [
-        f"static int32_t rmx_s_{name}(void *st, const void *other, "
-        "const double *a, size_t na, size_t nb,",
+        (
+            f"static int32_t rmx_s_{name}(void *st, const void *other, "
+            "const double *a, size_t na, size_t nb,"
+        ),
         "    double *out, uint64_t *cnt, RmStatsErrorDetail *d)",
         "{",
         "    (void)other; (void)out; (void)cnt; (void)a; (void)na; (void)nb;",
@@ -96,15 +100,13 @@ def build() -> str:
         text, kind = wrapper(name, params)
         out += [text, ""]
         rows.append(f'    {{"{name}", rmx_s_{name}, RMX_{kind.upper()}}},')
-    out += (
-        [
-            "static const rmx_stream_entry rmx_stream_table[] = {",
-            *rows,
-            "};",
-            f"#define RMX_STREAM_COUNT {len(rows)}U",
-            "",
-        ]
-    )
+    out += [
+        "static const rmx_stream_entry rmx_stream_table[] = {",
+        *rows,
+        "};",
+        f"#define RMX_STREAM_COUNT {len(rows)}U",
+        "",
+    ]
     return "\n".join(out)
 
 
