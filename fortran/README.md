@@ -421,7 +421,11 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 ## Not in this language
 
+<<<<<<< HEAD
 Not in this language: abs, bartlett, bartlett_from_summary, brown_forsythe, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cohen_d, cramers_v, erfc, exp, expected_counts, f_test_variances, floor, from_f64, from_number, g_test_gof, g_test_independence, generalized_kendall, hedges_g, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, levene, ln, ln_gamma, logrank_test, max, mcnemar, min, mul_add, number, phi_coefficient, sqrt, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, to_f64, total_cmp
+=======
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, generalized_kendall, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, ln, ln_gamma, logrank_test, max, min, mul_add, number, p_adjust, reject, sqrt, to_f64, total_cmp, bartlett, bartlett_from_summary, brown_forsythe, f_test_variances, levene, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient
+>>>>>>> origin/dev-001
 
 The reason: the C library does not export these. They are Rust helpers or need a Rust type, so a program in this language cannot call them.
 

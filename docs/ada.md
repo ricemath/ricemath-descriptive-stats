@@ -626,7 +626,11 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ## Not in this language
 
+<<<<<<< HEAD
 Not in this language: abs, bartlett, bartlett_from_summary, brown_forsythe, cohen_d, erfc, exp, f_test_variances, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, generalized_kendall, hedges_g, histogram_counts, histogram_density, histogram_equal_counts, histogram_equal_density, histogram_weighted, histogram_weighted_density, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, kde_gaussian, kde_gaussian_cdf, levene, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, ln, ln_gamma, logrank_test, mann_whitney, max, mean, min, mul_add, multi_fit, number, poly_fit, sqrt, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, theil_sen, to_f64, total_cmp, variance, weighted_median, weighted_quantile, weighted_quantile_sorted, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient
+=======
+Not in this language: abs, erfc, exp, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, mann_whitney, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_median, weighted_quantile, weighted_quantile_sorted, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, histogram_counts, histogram_density, histogram_equal_counts, histogram_equal_density, histogram_weighted, histogram_weighted_density, kde_gaussian, kde_gaussian_cdf, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient
+>>>>>>> origin/dev-001
 
 ## Example
 

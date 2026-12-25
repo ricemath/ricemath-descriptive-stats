@@ -1,12 +1,20 @@
 # Release notes
 
+## Unreleased
+
+- P-value adjustments: `p_adjust` and `reject` for Bonferroni, Sidak, Holm, Holm-Sidak, Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli (Rust).
+
 Go, C, Perl, MATLAB and Octave, and Excel integrations are available in this checkout.
 They have no package-registry release. Build them from a checkout.
 For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
 Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
 
+<<<<<<< HEAD
 - Added `t_tests`: t tests for one sample, two samples (pooled or Welch) and pairs, from data or summary numbers, with confidence intervals, Cohen's d and Hedges' g (Rust only so far).
+=======
+- Python: a source package that builds with no prebuilt C library, and wheels for free-threaded Python 3.14t, both built by `wheels.yml` as `extra-` artifacts (not on PyPI).
+>>>>>>> origin/dev-001
 - Added `categorical`: chi-square and G tests for counts and tables, Cramer's V, phi and the McNemar test (Rust only so far).
 - Added to Fortran and COBOL: the autocorrelation, histogram, kernel and regression functions, tests of both folders in the gate, and a user page for each language.
 - C release: archives for Windows on ARM64, and for x86-64-v3 and x86-64-v4 on Linux and Windows (built with `-fma` off and replayed against the baseline results).
