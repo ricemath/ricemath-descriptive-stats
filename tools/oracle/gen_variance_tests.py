@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any
 
 # The oracle package is a runtime-only dependency, absent from the gate environment.
+MpF = Any
 mp: Any = importlib.import_module("mpmath")
 mp.mp.dps = 50
 _ = mp.mp.dps
@@ -36,18 +37,18 @@ def fsum(xs: Iterable[Fr]) -> Fr:
     return t
 
 
-def f_sf(w: Any, d1: int, d2: int) -> Any:
+def f_sf(w: MpF, d1: int, d2: int) -> MpF:
     """Upper tail of F: I_x(d2/2, d1/2) with x = d2 / (d2 + d1 w)."""
     x = mp.mpf(d2) / (d2 + d1 * w)
     return mp.betainc(mp.mpf(d2) / 2, mp.mpf(d1) / 2, 0, x, regularized=True)
 
 
-def chi_sf(t: Any, df: int) -> Any:
+def chi_sf(t: MpF, df: int) -> MpF:
     """Upper tail of chi-square: Q(df/2, t/2)."""
     return mp.gammainc(mp.mpf(df) / 2, t / 2, mp.inf, regularized=True)
 
 
-def t_two_sided(t: Any, df: int) -> Any:
+def t_two_sided(t: MpF, df: int) -> MpF:
     """Two-sided tail of Student t: I_x(df/2, 1/2) with x = df / (df + t^2)."""
     return mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True)
 
@@ -93,12 +94,12 @@ def svar(g: list[int]) -> Fr:
     return fsum((Fr(v) - m) ** 2 for v in g) / (len(g) - 1)
 
 
-def mpf_of(x: Fr) -> Any:
+def mpf_of(x: Fr) -> MpF:
     """Convert an exact fraction to an mpmath number."""
     return mp.mpf(x.numerator) / x.denominator
 
 
-def bartlett_t(groups: list[list[int]]) -> Any:
+def bartlett_t(groups: list[list[int]]) -> MpF:
     """Bartlett T with mpmath logarithms."""
     k = len(groups)
     n = sum(len(g) for g in groups)
