@@ -22,8 +22,10 @@ FUNC = re.compile(r"^int32_t rm_stats_(\w+)\((.*?)\); /\* (.*?) \*/$")
 STRUCT = re.compile(r"^typedef struct (\w+) \{ (.*?) \} \w+;")
 PARAM = re.compile(r"^(const )?([\w ]+?)\s*(\*?)(\w+)$")
 INTS = ("int32_t", "uint32_t", "int64_t", "uint64_t", "size_t")
-FN = ("int32_t (*rmx_fn)(int single, const uint64_t *table, "
-      "const double *s, const mxArray *v, double *o,")
+FN = (
+    "int32_t (*rmx_fn)(int single, const uint64_t *table, "
+    "const double *s, const mxArray *v, double *o,"
+)
 TYPEDEFS = f"""typedef {FN}
                           RmStatsErrorDetail *d);
 typedef size_t (*rmx_len)(const mxArray *v, const double *s);
@@ -45,112 +47,193 @@ typedef struct rmx_entry {{
 # "fields" the result fields (a star marks a group of values), "call" the C call arguments.
 SPECIAL: dict[str, Entry] = {
     "histogram_counts": {
-        "vectors": ["data", "edges"], "scalars": [], "fields": ["counts*", "inside"],
+        "vectors": ["data", "edges"],
+        "scalars": [],
+        "fields": ["counts*", "inside"],
         "len": "rmx_bins(edges_len) + 1",
         "decl": ["size_t *counts = rmx_alloc(bins, sizeof *counts);", "size_t inside = 0;"],
         "call": "data, data_len, edges, edges_len, counts, bins, &inside",
-        "out": ["o[i] = (double)counts[i];", "o[bins] = (double)inside;"], "free": ["counts"],
+        "out": ["o[i] = (double)counts[i];", "o[bins] = (double)inside;"],
+        "free": ["counts"],
     },
     "histogram_density": {
-        "vectors": ["data", "edges"], "scalars": [], "fields": [],
+        "vectors": ["data", "edges"],
+        "scalars": [],
+        "fields": [],
         "len": "rmx_bins(edges_len)",
-        "decl": ["size_t *counts = rmx_alloc(bins, sizeof *counts);",
-                 "{real} *density = rmx_alloc(bins, sizeof *density);"],
+        "decl": [
+            "size_t *counts = rmx_alloc(bins, sizeof *counts);",
+            "{real} *density = rmx_alloc(bins, sizeof *density);",
+        ],
         "call": "data, data_len, edges, edges_len, counts, bins, density, bins",
-        "out": ["o[i] = {cast}density[i];"], "free": ["counts", "density"],
+        "out": ["o[i] = {cast}density[i];"],
+        "free": ["counts", "density"],
     },
     "histogram_equal_counts": {
-        "vectors": ["data"], "scalars": [("lo", "double"), ("hi", "double"), ("bins", "size_t")],
-        "fields": ["counts*", "inside"], "len": "rmx_count(s[2]) + 1",
+        "vectors": ["data"],
+        "scalars": [("lo", "double"), ("hi", "double"), ("bins", "size_t")],
+        "fields": ["counts*", "inside"],
+        "len": "rmx_count(s[2]) + 1",
         "decl": ["size_t *counts = rmx_alloc(bins, sizeof *counts);", "size_t inside = 0;"],
         "call": "data, data_len, ({real})s[0], ({real})s[1], bins, counts, bins, &inside",
-        "out": ["o[i] = (double)counts[i];", "o[bins] = (double)inside;"], "free": ["counts"],
+        "out": ["o[i] = (double)counts[i];", "o[bins] = (double)inside;"],
+        "free": ["counts"],
     },
     "histogram_equal_density": {
-        "vectors": ["data"], "scalars": [("lo", "double"), ("hi", "double"), ("bins", "size_t")],
-        "fields": [], "len": "rmx_count(s[2])",
-        "decl": ["size_t *counts = rmx_alloc(bins, sizeof *counts);",
-                 "{real} *density = rmx_alloc(bins, sizeof *density);"],
+        "vectors": ["data"],
+        "scalars": [("lo", "double"), ("hi", "double"), ("bins", "size_t")],
+        "fields": [],
+        "len": "rmx_count(s[2])",
+        "decl": [
+            "size_t *counts = rmx_alloc(bins, sizeof *counts);",
+            "{real} *density = rmx_alloc(bins, sizeof *density);",
+        ],
         "call": "data, data_len, ({real})s[0], ({real})s[1], bins, counts, bins, density, bins",
-        "out": ["o[i] = {cast}density[i];"], "free": ["counts", "density"],
+        "out": ["o[i] = {cast}density[i];"],
+        "free": ["counts", "density"],
     },
     "histogram_weighted": {
-        "vectors": ["data", "weights", "edges"], "scalars": [], "fields": ["sums*", "total"],
+        "vectors": ["data", "weights", "edges"],
+        "scalars": [],
+        "fields": ["sums*", "total"],
         "len": "rmx_bins(edges_len) + 1",
         "decl": ["{real} *sums = rmx_alloc(bins, sizeof *sums);", "{real} total = 0;"],
         "call": "data, data_len, weights, weights_len, edges, edges_len, sums, bins, &total",
-        "out": ["o[i] = {cast}sums[i];", "o[bins] = {cast}total;"], "free": ["sums"],
+        "out": ["o[i] = {cast}sums[i];", "o[bins] = {cast}total;"],
+        "free": ["sums"],
     },
     "histogram_weighted_density": {
-        "vectors": ["data", "weights", "edges"], "scalars": [], "fields": [],
+        "vectors": ["data", "weights", "edges"],
+        "scalars": [],
+        "fields": [],
         "len": "rmx_bins(edges_len)",
         "decl": ["{real} *density = rmx_alloc(bins, sizeof *density);"],
         "call": "data, data_len, weights, weights_len, edges, edges_len, density, bins",
-        "out": ["o[i] = {cast}density[i];"], "free": ["density"],
+        "out": ["o[i] = {cast}density[i];"],
+        "free": ["density"],
     },
     "poly_fit": {
-        "vectors": ["x", "y"], "scalars": [("degree", "size_t"), ("center", "double")],
+        "vectors": ["x", "y"],
+        "scalars": [("degree", "size_t"), ("center", "double")],
         "fields": ["coef*", "se*", "r_squared", "residual_sd", "df"],
         "len": "2 * (rmx_count(s[0]) + 1) + 3",
-        "decl": ["const size_t p = rmx_count(s[0]) + 1;", "const size_t work_len = rm_stats_fit_work_len(x_len, p);",
-                 "{real} *work = rmx_alloc(work_len, sizeof *work);",
-                 "{real} *coef = rmx_alloc(p, sizeof *coef);", "{real} *se = rmx_alloc(p, sizeof *se);",
-                 "{fit} fit = {{0}};"],
+        "decl": [
+            "const size_t p = rmx_count(s[0]) + 1;",
+            "const size_t work_len = rm_stats_fit_work_len(x_len, p);",
+            "{real} *work = rmx_alloc(work_len, sizeof *work);",
+            "{real} *coef = rmx_alloc(p, sizeof *coef);",
+            "{real} *se = rmx_alloc(p, sizeof *se);",
+            "{fit} fit = {{0}};",
+        ],
         "call": "x, x_len, y, y_len, p - 1, ({real})s[1], work, work_len, coef, p, se, p, &fit",
         "out": ["o[i] = {cast}coef[i];", "o[p + i] = {cast}se[i];"],
-        "tail": ["o[2 * p] = {cast}fit.r_squared;", "o[2 * p + 1] = {cast}fit.residual_sd;", "o[2 * p + 2] = {cast}fit.df;"],
-        "loop": "p", "free": ["work", "coef", "se"],
+        "tail": [
+            "o[2 * p] = {cast}fit.r_squared;",
+            "o[2 * p + 1] = {cast}fit.residual_sd;",
+            "o[2 * p + 2] = {cast}fit.df;",
+        ],
+        "loop": "p",
+        "free": ["work", "coef", "se"],
     },
     "multi_fit": {
-        "vectors": ["design", "y"], "scalars": [("columns", "size_t")],
+        "vectors": ["design", "y"],
+        "scalars": [("columns", "size_t")],
         "fields": ["coef*", "se*", "r_squared", "residual_sd", "df"],
         "len": "2 * rmx_count(s[0]) + 3",
-        "decl": ["const size_t p = rmx_count(s[0]);", "const size_t work_len = rm_stats_fit_work_len(y_len, p);",
-                 "{real} *work = rmx_alloc(work_len, sizeof *work);",
-                 "{real} *coef = rmx_alloc(p, sizeof *coef);", "{real} *se = rmx_alloc(p, sizeof *se);",
-                 "{fit} fit = {{0}};"],
+        "decl": [
+            "const size_t p = rmx_count(s[0]);",
+            "const size_t work_len = rm_stats_fit_work_len(y_len, p);",
+            "{real} *work = rmx_alloc(work_len, sizeof *work);",
+            "{real} *coef = rmx_alloc(p, sizeof *coef);",
+            "{real} *se = rmx_alloc(p, sizeof *se);",
+            "{fit} fit = {{0}};",
+        ],
         "call": "design, design_len, p, y, y_len, work, work_len, coef, p, se, p, &fit",
         "out": ["o[i] = {cast}coef[i];", "o[p + i] = {cast}se[i];"],
-        "tail": ["o[2 * p] = {cast}fit.r_squared;", "o[2 * p + 1] = {cast}fit.residual_sd;", "o[2 * p + 2] = {cast}fit.df;"],
-        "loop": "p", "free": ["work", "coef", "se"],
+        "tail": [
+            "o[2 * p] = {cast}fit.r_squared;",
+            "o[2 * p + 1] = {cast}fit.residual_sd;",
+            "o[2 * p + 2] = {cast}fit.df;",
+        ],
+        "loop": "p",
+        "free": ["work", "coef", "se"],
     },
     "autocovariance_biased": {
-        "vectors": ["data"], "scalars": [("max_lag", "size_t")], "fields": [],
+        "vectors": ["data"],
+        "scalars": [("max_lag", "size_t")],
+        "fields": [],
         "len": "rmx_count(s[0]) + 1",
-        "decl": ["const size_t p = rmx_count(s[0]) + 1;", "{real} *res = rmx_alloc(p, sizeof *res);"],
+        "decl": [
+            "const size_t p = rmx_count(s[0]) + 1;",
+            "{real} *res = rmx_alloc(p, sizeof *res);",
+        ],
         "call": "data, data_len, p - 1, res, p",
-        "out": ["o[i] = {cast}res[i];"], "loop": "p", "free": ["res"],
+        "out": ["o[i] = {cast}res[i];"],
+        "loop": "p",
+        "free": ["res"],
     },
     "autocovariance_unbiased": {
-        "vectors": ["data"], "scalars": [("max_lag", "size_t")], "fields": [],
+        "vectors": ["data"],
+        "scalars": [("max_lag", "size_t")],
+        "fields": [],
         "len": "rmx_count(s[0]) + 1",
-        "decl": ["const size_t p = rmx_count(s[0]) + 1;", "{real} *res = rmx_alloc(p, sizeof *res);"],
+        "decl": [
+            "const size_t p = rmx_count(s[0]) + 1;",
+            "{real} *res = rmx_alloc(p, sizeof *res);",
+        ],
         "call": "data, data_len, p - 1, res, p",
-        "out": ["o[i] = {cast}res[i];"], "loop": "p", "free": ["res"],
+        "out": ["o[i] = {cast}res[i];"],
+        "loop": "p",
+        "free": ["res"],
     },
     "autocorrelation_biased": {
-        "vectors": ["data"], "scalars": [("max_lag", "size_t")], "fields": [],
+        "vectors": ["data"],
+        "scalars": [("max_lag", "size_t")],
+        "fields": [],
         "len": "rmx_count(s[0]) + 1",
-        "decl": ["const size_t p = rmx_count(s[0]) + 1;", "{real} *res = rmx_alloc(p, sizeof *res);"],
+        "decl": [
+            "const size_t p = rmx_count(s[0]) + 1;",
+            "{real} *res = rmx_alloc(p, sizeof *res);",
+        ],
         "call": "data, data_len, p - 1, res, p",
-        "out": ["o[i] = {cast}res[i];"], "loop": "p", "free": ["res"],
+        "out": ["o[i] = {cast}res[i];"],
+        "loop": "p",
+        "free": ["res"],
     },
     "autocorrelation_unbiased": {
-        "vectors": ["data"], "scalars": [("max_lag", "size_t")], "fields": [],
+        "vectors": ["data"],
+        "scalars": [("max_lag", "size_t")],
+        "fields": [],
         "len": "rmx_count(s[0]) + 1",
-        "decl": ["const size_t p = rmx_count(s[0]) + 1;", "{real} *res = rmx_alloc(p, sizeof *res);"],
+        "decl": [
+            "const size_t p = rmx_count(s[0]) + 1;",
+            "{real} *res = rmx_alloc(p, sizeof *res);",
+        ],
         "call": "data, data_len, p - 1, res, p",
-        "out": ["o[i] = {cast}res[i];"], "loop": "p", "free": ["res"],
+        "out": ["o[i] = {cast}res[i];"],
+        "loop": "p",
+        "free": ["res"],
     },
     "theil_sen": {
-        "vectors": ["x", "y"], "scalars": [("level", "double")],
-        "fields": ["slope", "intercept", "slope_lower", "slope_upper"], "len": "4",
-        "decl": ["const size_t work_len = rm_stats_theil_sen_work_len(x_len);",
-                 "{real} *work = rmx_alloc(work_len, sizeof *work);", "{theil} fit = {{0}};"],
+        "vectors": ["x", "y"],
+        "scalars": [("level", "double")],
+        "fields": ["slope", "intercept", "slope_lower", "slope_upper"],
+        "len": "4",
+        "decl": [
+            "const size_t work_len = rm_stats_theil_sen_work_len(x_len);",
+            "{real} *work = rmx_alloc(work_len, sizeof *work);",
+            "{theil} fit = {{0}};",
+        ],
         "call": "x, x_len, y, y_len, ({real})s[0], work, work_len, &fit",
-        "out": [], "tail": ["o[0] = {cast}fit.slope;", "o[1] = {cast}fit.intercept;",
-                            "o[2] = {cast}fit.slope_lower;", "o[3] = {cast}fit.slope_upper;"],
-        "loop": "0", "free": ["work"],
+        "out": [],
+        "tail": [
+            "o[0] = {cast}fit.slope;",
+            "o[1] = {cast}fit.intercept;",
+            "o[2] = {cast}fit.slope_lower;",
+            "o[3] = {cast}fit.slope_upper;",
+        ],
+        "loop": "0",
+        "free": ["work"],
     },
 }
 
@@ -188,7 +271,10 @@ def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, 
     if info["name"] in SPECIAL:
         sp = SPECIAL[info["name"]]
         return {
-            "doc": info["doc"], "table": False, "special": sp, "fields": sp["fields"],
+            "doc": info["doc"],
+            "table": False,
+            "special": sp,
+            "fields": sp["fields"],
             "vectors": [{"name": n, "type": "double", "ptr": True} for n in sp["vectors"]],
             "scalars": [{"name": n, "type": t, "ptr": False} for n, t in sp["scalars"]],
             "vector_out": False,
@@ -232,7 +318,7 @@ def bound_and_skipped() -> tuple[list[Entry], list[tuple[str, str]]]:
 def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx: str) -> list[str]:
     """C lines of the f32 or the f64 branch of one thunk."""
     if "special" in e:
-        return special_branch(e, structs, sfx)
+        return special_branch(e, sfx)
     twin = funcs[e["name"] + sfx]["params"]
     sort = e["name"] == "sort_values"
     out = ("float" if sfx else "double") if sort else twin[-2]["type"]
@@ -257,10 +343,14 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
             "qn": f"rmx_product({n}, {n} == 0 ? 0 : {n} - 1) / 2",
             "hodges_lehmann": f"rmx_product({n}, {n} + 1) / 2",
             "hodges_lehmann_shift": f"rmx_product({n}, {m})",
-            "mann_whitney": (f"fmax((double){n} + (double){m}, s[1] == 0.0 ? "
-                             f"(double)(rmx_product({n}, {m}) / 2 + 1) : 0.0)"),
-            "wilcoxon": (f"fmax((double){n}, s[2] == 0.0 ? "
-                         f"(double)(rmx_product({n}, {n} + 1) / 4 + 1) : 0.0)"),
+            "mann_whitney": (
+                f"fmax((double){n} + (double){m}, s[1] == 0.0 ? "
+                f"(double)(rmx_product({n}, {m}) / 2 + 1) : 0.0)"
+            ),
+            "wilcoxon": (
+                f"fmax((double){n}, s[2] == 0.0 ? "
+                f"(double)(rmx_product({n}, {n} + 1) / 4 + 1) : 0.0)"
+            ),
         }.get(e["name"], n)
         need = f"(size_t)({need})" if e["name"] in ("mann_whitney", "wilcoxon") else need
         body += [
@@ -307,13 +397,16 @@ def branch(e: Entry, funcs: dict[str, Entry], structs: dict[str, list[str]], sfx
     return ["        " + line for line in body]
 
 
-def special_branch(e: Entry, structs: dict[str, list[str]], sfx: str) -> list[str]:
+def special_branch(e: Entry, sfx: str) -> list[str]:
     """C lines of the f32 or the f64 branch of a function with caller output buffers."""
     sp = e["special"]
     real = "float" if sfx else "double"
-    kinds = {"cast": "(double)" if sfx else "", "real": real,
-             "fit": "RmStatsFitSummary" + ("F32" if sfx else ""),
-             "theil": "RmStatsTheilSen" + ("F32" if sfx else "")}
+    kinds = {
+        "cast": "(double)" if sfx else "",
+        "real": real,
+        "fit": "RmStatsFitSummary" + ("F32" if sfx else ""),
+        "theil": "RmStatsTheilSen" + ("F32" if sfx else ""),
+    }
     body = []
     for k, n in enumerate(sp["vectors"]):
         body += [
@@ -324,8 +417,14 @@ def special_branch(e: Entry, structs: dict[str, list[str]], sfx: str) -> list[st
         body.append("const size_t bins = rmx_bins(edges_len);")
     elif sp["scalars"] and sp["scalars"][-1][0] == "bins":
         body.append("const size_t bins = rmx_count(s[2]);")
-    body += [line.replace("{{", "\0").replace("}}", "\1").format(**kinds)
-             .replace("\0", "{").replace("\1", "}") for line in sp["decl"]]
+    body += [
+        line.replace("{{", "\0")
+        .replace("}}", "\1")
+        .format(**kinds)
+        .replace("\0", "{")
+        .replace("\1", "}")
+        for line in sp["decl"]
+    ]
     body.append(f"code = rm_stats_{e['name']}{sfx}({sp['call'].format(**kinds)}, d);")
     loop = sp.get("loop", "bins")
     body += ["if (code == 0) {"]
@@ -348,12 +447,20 @@ def length_functions(bound: list[Entry]) -> list[str]:
         lines += [f"static size_t rmx_len_{e['name']}(const mxArray *v, const double *s)", "{"]
         used = sp["len"]
         if "edges_len" in used:
-            lines.append(f"    const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, {sp['vectors'].index('edges')}));")
+            lines.append(
+                "    const size_t edges_len = mxGetNumberOfElements("
+                f"mxGetCell(v, {sp['vectors'].index('edges')}));"
+            )
         if "x_len" in used:
             lines.append("    const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));")
-        lines += ["    (void)v;" if "edges_len" not in used else "", "    (void)s;" if "s[" not in used else "",
-                  f"    return {used};", "}", ""]
-    return [line for line in lines if line != ""] 
+        lines += [
+            "    (void)v;" if "edges_len" not in used else "",
+            "    (void)s;" if "s[" not in used else "",
+            f"    return {used};",
+            "}",
+            "",
+        ]
+    return [line for line in lines if line != ""]
 
 
 def table_header(bound: list[Entry]) -> str:
@@ -379,7 +486,7 @@ def table_header(bound: list[Entry]) -> str:
         outlen = f"rmx_len_{n}" if "special" in e else "NULL"
         lines.append(
             f'    {{"{n}", rmx_{n}, {int(e["table"])}, {count}, "{kinds}", '
-            f'{nout}, {len(e["vectors"])}, {int(e["vector_out"])}, {outlen}}},'
+            f"{nout}, {len(e['vectors'])}, {int(e['vector_out'])}, {outlen}}},"
         )
     lines += ["};", "#define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])", "#endif", ""]
     return "\n".join(lines)
