@@ -39,7 +39,9 @@ fn check_p<T: Float>(p: &[T]) -> Result<(), Error> {
     if p.is_empty() {
         return Err(invalid("p", "has too few values"));
     }
-    if p.iter().all(|v| v.is_finite() && *v >= T::ZERO && *v <= T::ONE) {
+    if p.iter()
+        .all(|v| v.is_finite() && *v >= T::ZERO && *v <= T::ONE)
+    {
         Ok(())
     } else {
         Err(invalid("p", "must be finite, at least 0 and at most 1"))
@@ -56,6 +58,7 @@ fn check_alpha<T: Float>(alpha: T) -> Result<f64, Error> {
 }
 
 /// The harmonic number `c(m) = sum_{i=1..m} 1/i` of [`AdjustMethod::BenjaminiYekutieli`].
+#[allow(clippy::cast_precision_loss)]
 fn harmonic(m: usize) -> f64 {
     let mut sum = 0.0_f64;
     let mut i = 1_usize;
@@ -68,6 +71,8 @@ fn harmonic(m: usize) -> f64 {
 
 /// Fills `work[..m]` with the indices of `p` in ascending order. Ties keep their input order
 /// (the order is total: the index breaks ties), so the sort is stable.
+// Indices are below `p.len()`, which the callers check against `work.len()` first.
+#[allow(clippy::indexing_slicing)]
 fn sort_indices<T: Float>(p: &[T], work: &mut [usize]) {
     let m = p.len();
     for (i, w) in work[..m].iter_mut().enumerate() {
@@ -121,6 +126,8 @@ fn raw_adjusted(method: AdjustMethod, m: f64, j: f64, pv: f64, c_m: f64) -> f64 
 /// # See also
 /// [`reject`]; reading: [Holm-Bonferroni method](https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method),
 /// [False discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate).
+// Lengths of `out` and `work` are checked against `p.len()` before any index.
+#[allow(clippy::indexing_slicing, clippy::cast_precision_loss)]
 pub fn p_adjust<T: Float>(
     p: &[T],
     method: AdjustMethod,
@@ -150,7 +157,9 @@ pub fn p_adjust<T: Float>(
                 out[idx] = T::from_f64(running);
             }
         }
-        AdjustMethod::Hochberg | AdjustMethod::BenjaminiHochberg | AdjustMethod::BenjaminiYekutieli => {
+        AdjustMethod::Hochberg
+        | AdjustMethod::BenjaminiHochberg
+        | AdjustMethod::BenjaminiYekutieli => {
             let mut running = 1.0_f64;
             for i in (0..m).rev() {
                 let idx = work[i];
@@ -207,6 +216,8 @@ pub fn p_adjust<T: Float>(
 ///
 /// # See also
 /// [`p_adjust`]; reading: [False discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate).
+// Lengths of `out_flags` and `work` are checked against `p.len()` before any index.
+#[allow(clippy::indexing_slicing, clippy::cast_precision_loss)]
 pub fn reject<T: Float>(
     p: &[T],
     alpha: T,

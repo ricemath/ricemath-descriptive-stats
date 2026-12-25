@@ -3,7 +3,10 @@
 
 use ricemath_descriptive_stats::{AdjustMethod, Error, p_adjust, reject};
 
-const CASES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/p_adjust_cases.tsv");
+const CASES: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/tests/fixtures/p_adjust_cases.tsv"
+);
 
 const TOL: f64 = 1e-12;
 
@@ -47,7 +50,11 @@ fn rejection_sets_match_exact_step_rules() {
                 let (mut adj, mut work) = (vec![0.0_f64; m], vec![0_usize; m]);
                 p_adjust(p, method, &mut adj, &mut work).unwrap();
                 let by_adjusted: Vec<bool> = adj.iter().map(|&a| a <= alpha).collect();
-                assert_eq!(by_adjusted, want, "adjusted set, method {}, alpha {alpha}", f[2]);
+                assert_eq!(
+                    by_adjusted, want,
+                    "adjusted set, method {}, alpha {alpha}",
+                    f[2]
+                );
 
                 // The step rule itself, applied to the p-values.
                 let mut flags = vec![false; m];
@@ -59,7 +66,10 @@ fn rejection_sets_match_exact_step_rules() {
             _ => {}
         }
     }
-    assert!(checked > 6000, "most lists, methods and alphas are checked: {checked}");
+    assert!(
+        checked > 6000,
+        "most lists, methods and alphas are checked: {checked}"
+    );
 }
 
 #[test]
@@ -102,10 +112,30 @@ fn one_invalid_input_per_limited_argument() {
     let empty: [f64; 0] = [];
     let is_invalid = |e: Result<(), Error>| matches!(e, Err(Error::InvalidInput { name: "p", .. }));
 
-    assert!(is_invalid(p_adjust(&empty, AdjustMethod::Holm, &mut out, &mut work)));
-    assert!(is_invalid(p_adjust(&[f64::NAN, 0.2], AdjustMethod::Holm, &mut out, &mut work)));
-    assert!(is_invalid(p_adjust(&[-0.1_f64, 0.2], AdjustMethod::Holm, &mut out, &mut work)));
-    assert!(is_invalid(p_adjust(&[1.5_f64, 0.2], AdjustMethod::Holm, &mut out, &mut work)));
+    assert!(is_invalid(p_adjust(
+        &empty,
+        AdjustMethod::Holm,
+        &mut out,
+        &mut work
+    )));
+    assert!(is_invalid(p_adjust(
+        &[f64::NAN, 0.2],
+        AdjustMethod::Holm,
+        &mut out,
+        &mut work
+    )));
+    assert!(is_invalid(p_adjust(
+        &[-0.1_f64, 0.2],
+        AdjustMethod::Holm,
+        &mut out,
+        &mut work
+    )));
+    assert!(is_invalid(p_adjust(
+        &[1.5_f64, 0.2],
+        AdjustMethod::Holm,
+        &mut out,
+        &mut work
+    )));
     assert!(matches!(
         p_adjust(&good, AdjustMethod::Holm, &mut out[..1], &mut work),
         Err(Error::InvalidInput { name: "out", .. })
@@ -122,6 +152,9 @@ fn one_invalid_input_per_limited_argument() {
     }
     assert!(matches!(
         reject(&good, 0.05, AdjustMethod::Holm, &mut flags[..1], &mut work),
-        Err(Error::InvalidInput { name: "out_flags", .. })
+        Err(Error::InvalidInput {
+            name: "out_flags",
+            ..
+        })
     ));
 }
