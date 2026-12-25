@@ -902,7 +902,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 `double LjungBox(ReadOnlySpan<double> data, nuint maxLag)` Ljung-Box statistic for lags 1 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
-<<<<<<< HEAD
 ### ChiSquareGof
 
 `ChiSquareGof(ReadOnlySpan<ulong> observed, ReadOnlySpan<double> expected, nuint estimatedParameters = 0)`
@@ -1093,7 +1092,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 **It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
 
 **Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
-=======
+
 **In plain words:** Test whether a series has autocorrelation at any of the first lags. Use this to check that residuals look like noise.
 
 ### KolmogorovSf
@@ -1203,7 +1202,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 `CensoredKendall GeneralizedKendall(ReadOnlySpan<double> x, ReadOnlySpan<byte> xDetected, int xCensoring, ReadOnlySpan<double> y, ReadOnlySpan<byte> yDetected, int yCensoring, int alternative)` Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 **In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
->>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
 
 ## C function coverage
 
@@ -1333,7 +1331,6 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_autocorrelation_unbiased_f32` | `AutocorrelationUnbiased` |
 | `rm_stats_ljung_box` | `LjungBox` |
 | `rm_stats_ljung_box_f32` | `LjungBox` |
-<<<<<<< HEAD
 | `rm_stats_chi_square_gof` | `ChiSquareGof` |
 | `rm_stats_chi_square_gof_f32` | `ChiSquareGof` (`float` overload) |
 | `rm_stats_chi_square_gof_uniform` | `ChiSquareGofUniform` |
@@ -1356,7 +1353,6 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_p_adjust_f32` | `PAdjust` (`float` overload) |
 | `rm_stats_reject` | `Reject` |
 | `rm_stats_reject_f32` | `Reject` (`float` overload) |
-=======
 | `rm_stats_kolmogorov_sf` | `KolmogorovSf` |
 | `rm_stats_kolmogorov_sf_f32` | `KolmogorovSf` |
 | `rm_stats_kuiper_sf` | `KuiperSf` |
@@ -1393,13 +1389,13 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_logrank_test_f32` | `LogrankTest` |
 | `rm_stats_generalized_kendall` | `GeneralizedKendall` |
 | `rm_stats_generalized_kendall_f32` | `GeneralizedKendall` |
->>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
 | `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |
 | `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |
 | `rm_stats_version` | `Stats.Version()` |
 | `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |
 | `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |
-<<<<<<< HEAD
+| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |
+
 ## Count tests and p-value adjustments
 
 These methods take counts and p-values. The plain call comes first. `double` and `float` overloads exist for each; the `float` forms of the tests that return no value end in `F32`.
@@ -1428,10 +1424,6 @@ Output:
 10 2
 0.03 0.06 0.06 0.02
 ```
-
-=======
-| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |
->>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
 
 ## Release notes
 

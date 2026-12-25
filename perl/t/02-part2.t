@@ -99,11 +99,7 @@ close $pod or croak "POD close: $!";
 for my $name (@Math::RiceMath::Stats::EXPORT_OK) {
     like( $text, qr/^\s+[^\n]*\b\Q$name\E\b/xms, "$name POD" );
 }
-<<<<<<< HEAD
-is( scalar @Math::RiceMath::Stats::EXPORT_OK, 144, 'all functions exportable' );
-=======
-is( scalar @Math::RiceMath::Stats::EXPORT_OK, 158, 'all functions exportable' );
->>>>>>> 7c731abc39979d821feb96113ca3f53982c48f0d
+is( scalar @Math::RiceMath::Stats::EXPORT_OK, 180, 'all functions exportable' );
 {
     local $ENV{RICEMATH_STATS_LIB} = '/absent/ricemath-descriptive-stats-library.so';
     is( system(
