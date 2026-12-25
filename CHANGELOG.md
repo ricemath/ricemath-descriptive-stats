@@ -15,6 +15,7 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 - Added to the C library and to C#, Java, Python, Perl, MATLAB and Octave, R, Fortran and COBOL: the running statistics of `streaming` (state struct owned by the caller; `init`, `push`, `push_array`, `merge`, getters). Not in Excel: a cell holds no state.
 - Added to Rust: module `streaming` with `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments` (running mean, variance, skewness, kurtosis, covariance; merge of parts).
 - Python: a source package that builds with no prebuilt C library, and wheels for free-threaded Python 3.14t, both built by `wheels.yml` as `extra-` artifacts (not on PyPI).
+- Added `t_tests`: t tests for one sample, two samples (pooled or Welch) and pairs, from data or summary numbers, with confidence intervals, Cohen's d and Hedges' g (Rust only so far).
 - Added `categorical`: chi-square and G tests for counts and tables, Cramer's V, phi and the McNemar test (Rust only so far).
 - Added to Fortran and COBOL: the autocorrelation, histogram, kernel and regression functions, tests of both folders in the gate, and a user page for each language.
 - C release: archives for Windows on ARM64, and for x86-64-v3 and x86-64-v4 on Linux and Windows (built with `-fma` off and replayed against the baseline results).

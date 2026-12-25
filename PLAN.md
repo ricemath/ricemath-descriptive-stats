@@ -87,6 +87,8 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
     taken out of the later list; see `docs/expansion/histogram-density-autocorrelation-rs.md`.
     Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests (Rust, module `ecdf_tests`) were taken out
     of the later list; see `docs/expansion/two-sample-tests-rs.md`.
+    t tests for one sample, two samples and pairs, with Cohen's d and Hedges' g (Rust, module `t_tests`),
+    were taken out of the later list; see `docs/expansion/t-tests-rs.md`.
     Statistics for data with limits (Rust, module `censored`: Kaplan-Meier estimate, mean, interval,
     log-rank and Gehan test, generalized Kendall) were taken out of the later list; see
     `docs/expansion/censored-data-rs.md`.

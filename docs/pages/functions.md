@@ -838,6 +838,319 @@ Printed result:
 
 **Method:** Rank absolute differences, add positive ranks, and use exact sign counts or a tie-adjusted normal approximation.
 
+### t_test_one_sample
+
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
+
+**More detail:** The result holds the t statistic, the degrees of freedom, three p-values and a confidence interval for the mean. The test is the one-sample [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test). The interval is more useful than the p-value when you need the size of the gap.
+
+**How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
+
+**Inputs:**
+
+- `x`: finite measurements, at least 2, under the common count limit.
+- `mu0`: the mean that the null hypothesis states; finite.
+- `confidence`: the level of the interval: finite, above 0 and below 1.
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is the mean.
+
+**It fails when:** `x` has fewer than 2 values or a value that is not finite (name `x`). `mu0` is not finite (name `mu0`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All values of `x` are equal, so the statistic is not defined (`NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{t_test_one_sample};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [4.8_f64, 5.1, 5.3, 4.9, 5.2, 5.0];
+    let r = t_test_one_sample(&x, 5.0, 0.95)?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = 0.6547
+df = 5.0000
+p = 0.5416
+interval = (4.8537, 5.2463)
+```
+
+**Method:** t = (mean - mu0) / (s / sqrt(n)) with s the sample standard deviation (divisor n - 1) and df = n - 1. The p-values come from the Student t distribution; the interval is the mean plus and minus the t quantile at (1 + confidence) / 2 times s / sqrt(n).
+
+### t_test_paired
+
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
+
+**More detail:** The result is the one-sample [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test) applied to the differences of the pairs. It holds the t statistic, three p-values and a confidence interval for the mean change. Use it only when each value of the first list belongs to the same item as the value of the second list.
+
+**How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
+
+**Inputs:**
+
+- `x`: finite values, at least 2.
+- `y`: finite values with the length of `x`.
+- `confidence`: the level of the interval: finite, above 0 and below 1.
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is the mean of x_i - y_i.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `y` has another length than `x` (name `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All differences are equal (`NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{t_test_paired};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [12.1_f64, 11.4, 13.0, 12.7, 11.9];
+    let y = [11.2_f64, 11.0, 12.1, 12.5, 11.1];
+    let r = t_test_paired(&x, &y, 0.95)?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = 4.4591
+df = 4.0000
+p = 0.0112
+interval = (0.2415, 1.0385)
+```
+
+**Method:** The one-sample test of the differences x_i - y_i against 0.
+
+### t_test_two_sample
+
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
+
+**More detail:** The result holds the t statistic, the degrees of freedom, three p-values and a confidence interval for the difference of means. The Welch form is [Welch's t-test](https://en.wikipedia.org/wiki/Welch%27s_t-test) and does not assume equal variances. The pooled form is the classic [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test).
+
+**How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
+
+**Inputs:**
+
+- `x`: finite values of the first group, at least 2.
+- `y`: finite values of the second group, at least 2.
+- `variances`: `Pooled` for equal variances, `Welch` for unequal variances.
+- `confidence`: the level of the interval: finite, above 0 and below 1.
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is mean(x) - mean(y). `df` is a float; the Welch value is not a whole number in general.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both groups have zero variance, so the statistic is not defined (`NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Variances, t_test_two_sample};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [5.1_f64, 4.9, 5.6, 5.2, 5.0];
+    let y = [6.0, 6.4, 5.8, 6.9, 6.1, 6.5];
+    let r = t_test_two_sample(&x, &y, Variances::Welch, 0.95)?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = -5.5560
+df = 8.7306
+p = 0.0004
+interval = (-1.5829, -0.6638)
+```
+
+**Method:** Welch: t = (m1 - m2) / sqrt(s1^2/n1 + s2^2/n2) with the Welch-Satterthwaite degrees of freedom. Pooled: sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2), t = (m1 - m2) / (sp sqrt(1/n1 + 1/n2)), df = n1 + n2 - 2. Source: NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.3.
+
+### t_test_one_sample_from_summary
+
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
+
+**More detail:** The result is the same as `t_test_one_sample` would give for data with this mean, standard deviation and count. The test is the one-sample [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test). Use it when only the summary numbers of a paper are known.
+
+**How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
+
+**Inputs:**
+
+- `mean`: the sample mean; finite.
+- `sd`: the sample standard deviation with divisor n - 1; finite, not negative.
+- `n`: the count, at least 2.
+- `mu0`: the mean that the null hypothesis states; finite.
+- `confidence`: the level of the interval: finite, above 0 and below 1.
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data.
+
+**It fails when:** `mean`, `sd` or `mu0` is not finite, or `sd` is negative (names `mean`, `sd`, `mu0`). `n` is below 2 (name `n`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). `sd` is 0 (`NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{t_test_one_sample_from_summary};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = t_test_one_sample_from_summary(5.2_f64, 0.8, 25, 5.0, 0.95)?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = 1.2500
+df = 24.0000
+p = 0.2234
+interval = (4.8698, 5.5302)
+```
+
+**Method:** The formulas of `t_test_one_sample` with the given mean, standard deviation and count.
+
+### t_test_two_sample_from_summary
+
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**More detail:** The result is the same as `t_test_two_sample` would give for data with these summary numbers. The test is the two-sample [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test), in the pooled or the [Welch's t-test](https://en.wikipedia.org/wiki/Welch%27s_t-test) form. Use it when only the summary numbers of a paper are known.
+
+**How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
+
+**Inputs:**
+
+- `mean1`: mean of the first group; finite.
+- `sd1`: standard deviation (divisor n - 1) of the first group; finite, not negative.
+- `n1`: count of the first group, at least 2.
+- `mean2`: mean of the second group; finite.
+- `sd2`: standard deviation of the second group; finite, not negative.
+- `n2`: count of the second group, at least 2.
+- `variances`: `Pooled` or `Welch`.
+- `confidence`: the level of the interval: finite, above 0 and below 1.
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data.
+
+**It fails when:** A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`). A count is below 2 (names `n1`, `n2`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both standard deviations are 0 (`NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{Variances, t_test_two_sample_from_summary};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = t_test_two_sample_from_summary(
+        20.14458_f64, 6.4147, 249, 30.48101, 6.10771, 79, Variances::Pooled, 0.95,
+    )?;
+    println!("t = {:.4}", r.statistic);
+    println!("df = {:.4}", r.df);
+    println!("p = {:.4}", r.p_two_sided);
+    println!("interval = ({:.4}, {:.4})", r.ci_low, r.ci_high);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+t = -12.6206
+df = 326.0000
+p = 0.0000
+interval = (-11.9476, -8.7252)
+```
+
+**Method:** The formulas of `t_test_two_sample` with the given summary numbers.
+
+### cohen_d
+
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
+
+**More detail:** The result is the difference of the two means divided by the pooled standard deviation. It is an [effect size](https://en.wikipedia.org/wiki/Effect_size) that does not depend on the unit of the data. The definition is in common use and was not read from a source.
+
+**How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
+
+**Inputs:**
+
+- `x`: finite values of the first group, at least 2.
+- `y`: finite values of the second group, at least 2.
+
+**Result:** Cohen's d, unit-free: (mean(x) - mean(y)) / sp with the pooled standard deviation sp. This is a definition in common use; it was not read from a source.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{cohen_d};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [5.1_f64, 4.9, 5.6, 5.2, 5.0];
+    let y = [6.0, 6.4, 5.8, 6.9, 6.1, 6.5];
+    let d = cohen_d(&x, &y)?;
+    println!("d = {:.4}", d);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+d = -3.2423
+```
+
+**Method:** (m1 - m2) / sp with sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2).
+
+### hedges_g
+
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
+
+**More detail:** The result is Cohen's d times a factor that is a little below 1 and removes most of the bias of d in small samples. It is an [effect size](https://en.wikipedia.org/wiki/Effect_size) that does not depend on the unit of the data. The definition is in common use and was not read from a source.
+
+**How it fits:** Compare with [`mann_whitney`](#mann_whitney) and [`wilcoxon`](#wilcoxon), the rank tests that need no bell-shaped distribution. Intervals and p-values use the Student t distribution.
+
+**Inputs:**
+
+- `x`: finite values of the first group, at least 2.
+- `y`: finite values of the second group, at least 2.
+
+**Result:** Hedges' g, unit-free: `cohen_d` times (1 - 3 / (4 (n1 + n2) - 9)). This is a definition in common use; it was not read from a source.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{hedges_g};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let x = [5.1_f64, 4.9, 5.6, 5.2, 5.0];
+    let y = [6.0, 6.4, 5.8, 6.9, 6.1, 6.5];
+    let g = hedges_g(&x, &y)?;
+    println!("g = {:.4}", g);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+g = -2.9644
+```
+
+**Method:** cohen_d * (1 - 3 / (4 (n1 + n2) - 9)).
+
 ### anova_one_way
 
 **In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
