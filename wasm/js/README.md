@@ -2005,12 +2005,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Result:** `CategoricalTest`. A `CategoricalTest` with `statistic`, `df`, `p_value` in [0, 1] and `min_expected`, all unit-free. An independent table gives 0 and 1.
 - **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. The table has the wrong length, a zero row or column sum, a zero total, or a total above 2^32 - 1 (the module has 32-bit sizes); `rows` or `cols` is below 2; `yates` is set for a table that is not 2 by 2. Read `e.input` and `e.reason`, then change that input.
 - **Example:**
-
   ```js
   console.log(JSON.stringify(m.f64.chiSquareIndependence([10, 20, 30, 40], 2, 2, false)));
   // => {"statistic":0.7936507936507936,"df":1,"p_value":0.37299848361348714,"min_expected":12}
   ```
-
 - **Method:** Form each expected count from the integer margins, sum (O - E)^2 / E, and take the upper tail of the chi-square distribution.
 
 ### `expectedCounts`
@@ -2022,12 +2020,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Result:** `number[]`. The expected counts, row by row, `rows * cols` unit-free values.
 - **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. The table is rejected for the reasons of `chiSquareIndependence`. Read `e.input` and `e.reason`, then change that input.
 - **Example:**
-
   ```js
   console.log(JSON.stringify(m.f64.expectedCounts([10, 20, 30, 40], 2, 2)));
   // => [12,18,28,42]
   ```
-
 - **Method:** Each value is the row sum times the column sum divided by the total.
 
 ### `chiSquareGof`
@@ -2039,12 +2035,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Result:** `CategoricalTest`. The statistic, the degrees of freedom, the p-value in [0, 1] and the smallest expected count.
 - **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. `observed` and `expected` differ in length or are too short, an expected count is not above 0, or the degrees of freedom are below 1. Read `e.input` and `e.reason`, then change that input.
 - **Example:**
-
   ```js
   console.log(JSON.stringify(m.f64.chiSquareGof([6, 4], [5, 5], 0)));
   // => {"statistic":0.4,"df":1,"p_value":0.5270892568655381,"min_expected":5}
   ```
-
 - **Method:** Sum (O - E)^2 / E over the classes and take the chi-square upper tail.
 
 ### `chiSquareGofUniform`
@@ -2056,12 +2050,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Result:** `CategoricalTest`. The statistic, the degrees of freedom, the p-value in [0, 1] and the smallest expected count.
 - **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. There are fewer than two classes or the total is 0. Read `e.input` and `e.reason`, then change that input.
 - **Example:**
-
   ```js
   console.log(JSON.stringify(m.f64.chiSquareGofUniform([5, 5])));
   // => {"statistic":0,"df":1,"p_value":1,"min_expected":5}
   ```
-
 - **Method:** Use the mean count as every expected count, then run the chi-square test.
 
 ### `gTestGof`
@@ -2073,12 +2065,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Result:** `CategoricalTest`. The G statistic, the degrees of freedom, the p-value in [0, 1] and the smallest expected count.
 - **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. The lengths differ, an expected count is not above 0, or the degrees of freedom are below 1. Read `e.input` and `e.reason`, then change that input.
 - **Example:**
-
   ```js
   console.log(JSON.stringify(m.f64.gTestGof([5, 5], [5, 5], 0)));
   // => {"statistic":0,"df":1,"p_value":1,"min_expected":5}
   ```
-
 - **Method:** Sum 2 O ln(O / E) over the classes, with the sum of (O - E) added back, and take the chi-square upper tail.
 
 ### `gTestIndependence`
@@ -2090,12 +2080,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Result:** `CategoricalTest`. The G statistic, the degrees of freedom (rows - 1)(cols - 1), the p-value in [0, 1] and the smallest expected count.
 - **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. The table is rejected for the reasons of `chiSquareIndependence`. Read `e.input` and `e.reason`, then change that input.
 - **Example:**
-
   ```js
   console.log(JSON.stringify(m.f64.gTestIndependence([10, 20, 30, 40], 2, 2)));
   // => {"statistic":0.8043486460964864,"df":1,"p_value":0.36979636792989545,"min_expected":12}
   ```
-
 - **Method:** Sum 2 O ln(O / E) over the cells and take the chi-square upper tail.
 
 ### `cramersV`
@@ -2107,12 +2095,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Result:** `number`. A unit-free value in [0, 1].
 - **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. The table is rejected for the reasons of `chiSquareIndependence`. Read `e.input` and `e.reason`, then change that input.
 - **Example:**
-
   ```js
   console.log(JSON.stringify(m.f64.cramersV([10, 20, 30, 40], 2, 2)));
   // => 0.0890870806374748
   ```
-
 - **Method:** Take the square root of chi-square / (N min(rows - 1, cols - 1)).
 
 ### `phiCoefficient`
@@ -2124,12 +2110,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Result:** `number`. A unit-free value in [-1, 1], with the sign of a d - b c.
 - **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. A row or column sum is 0, or a count is negative or not a whole number. Read `e.input` and `e.reason`, then change that input.
 - **Example:**
-
   ```js
   console.log(JSON.stringify(m.f64.phiCoefficient(10, 20, 30, 40)));
   // => -0.08908708063747481
   ```
-
 - **Method:** Compute (a d - b c) / sqrt((a + b)(c + d)(a + c)(b + d)) from exact integers.
 
 ### `mcnemar`
@@ -2141,12 +2125,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Result:** `TestResult`. The unit-free `statistic` and the `p_value` in [0, 1].
 - **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. b + c is 0, a count is negative or not a whole number, or b + c is too large for the type. Read `e.input` and `e.reason`, then change that input.
 - **Example:**
-
   ```js
   console.log(JSON.stringify(m.f64.mcnemar(3, 9, true)));
   // => {"statistic":3,"p_value":0.14599609375}
   ```
-
 - **Method:** The plain form uses (b - c)^2 / (b + c) with 1 degree of freedom; the exact form sums the binomial law with probability 1/2.
 
 ### `pAdjust`
@@ -2158,12 +2140,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Result:** `number[]`. The adjusted p-values in the input order, each in [0, 1].
 - **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. `p` is empty or holds a NaN, an infinite value or a value outside [0, 1], or `method` is not a code from 0 to 6. Read `e.input` and `e.reason`, then change that input.
 - **Example:**
-
   ```js
   console.log(JSON.stringify(m.f64.pAdjust([0.01, 0.04, 0.03, 0.005], 2)));
   // => [0.03,0.06,0.06,0.02]
   ```
-
 - **Method:** Bonferroni and Sidak use the count of tests; the step methods take running maxima or minima over the sorted p-values.
 
 ### `reject`
@@ -2175,12 +2155,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - **Result:** `RejectResult`. `count`, the number of rejected tests, and `rejected`, one boolean for each p-value in the input order.
 - **Errors:** The call throws a `StatsError` with the code `invalid_input` or `bad_call` when a rule is broken. `p` is empty or has a bad value, `alpha` is not in (0, 1), or `method` is not a code from 0 to 6. Read `e.input` and `e.reason`, then change that input.
 - **Example:**
-
   ```js
   console.log(JSON.stringify(m.f64.reject([0.01, 0.04, 0.03, 0.005], 0.05, 5)));
   // => {"count":4,"rejected":[true,true,true,true]}
   ```
-
 - **Method:** Apply the step rule of the method at the level alpha.
 
 The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Interval`, `KaplanMeier`, `KaplanMeierMean`,
