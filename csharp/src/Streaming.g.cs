@@ -328,6 +328,7 @@ public sealed class RunningMoments
     }
 
     /// <summary>Start a running mean, variance, skewness and kurtosis. Call it before the first push.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
     public RunningMoments()
     {
         var detail = default(ErrorDetail);
@@ -456,6 +457,7 @@ public sealed class RunningWeighted
     }
 
     /// <summary>Start a running weighted mean and variance. Call it before the first push.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
     public RunningWeighted()
     {
         var detail = default(ErrorDetail);
@@ -548,6 +550,7 @@ public sealed class RunningCovariance
     }
 
     /// <summary>Start a running covariance and correlation of pairs. Call it before the first push.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
     public RunningCovariance()
     {
         var detail = default(ErrorDetail);
@@ -680,6 +683,7 @@ public sealed class RunningMomentsF32
     }
 
     /// <summary>Start a running mean, variance, skewness and kurtosis. Call it before the first push.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
     public RunningMomentsF32()
     {
         var detail = default(ErrorDetail);
@@ -808,6 +812,7 @@ public sealed class RunningWeightedF32
     }
 
     /// <summary>Start a running weighted mean and variance. Call it before the first push.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
     public RunningWeightedF32()
     {
         var detail = default(ErrorDetail);
@@ -900,6 +905,7 @@ public sealed class RunningCovarianceF32
     }
 
     /// <summary>Start a running covariance and correlation of pairs. Call it before the first push.</summary>
+    /// <exception cref="StatsException">The library rejects the call.</exception>
     public RunningCovarianceF32()
     {
         var detail = default(ErrorDetail);
