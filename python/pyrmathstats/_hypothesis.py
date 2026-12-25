@@ -61,7 +61,9 @@ class _Binding:
         sizes = [len(g) for g in groups]
         return [self.array(self.scalar, values), len(values), self.array(_Z, sizes), len(sizes)]
 
-    def run(self, base: str, record: str | None, kinds: list[type], arguments: list[object]):
+    def run(
+        self, base: str, record: str | None, kinds: list[type], arguments: list[object]
+    ) -> object:
         """Call one C function with a fresh result and detail; a failure raises."""
         fields = [(f, self.scalar) for f in _RECORDS[record].split()] if record else None
         out = type(record, (ct.Structure,), {"_fields_": fields})() if record else self.scalar()
@@ -86,29 +88,39 @@ class _Binding:
         return self.run("t_test_one_sample", "TTestResult", kinds, arguments)
 
     def t_test_two_sample(
-        self, x: Sequence[float], y: Sequence[float], variances: object = "welch", confidence=0.95
-    ):
+        self,
+        x: Sequence[float],
+        y: Sequence[float],
+        variances: object = "welch",
+        confidence: float = 0.95,
+    ) -> object:
         kinds = [self.pointer, _Z, self.pointer, _Z, _I, self.scalar]
         arguments = [self.array(self.scalar, x), len(x), self.array(self.scalar, y), len(y)]
         arguments += [_code(_VARIANCES, variances, "variances"), confidence]
         return self.run("t_test_two_sample", "TTestResult", kinds, arguments)
 
-    def t_test_paired(self, x: Sequence[float], y: Sequence[float], confidence: float = 0.95):
+    def t_test_paired(
+        self, x: Sequence[float], y: Sequence[float], confidence: float = 0.95
+    ) -> object:
         kinds = [self.pointer, _Z, self.pointer, _Z, self.scalar]
         arguments = [self.array(self.scalar, x), len(x), self.array(self.scalar, y), len(y)]
         return self.run("t_test_paired", "TTestResult", kinds, [*arguments, confidence])
 
     def t_test_one_sample_from_summary(
         self, summary: Summary, mu0: float, confidence: float = 0.95
-    ):
+    ) -> object:
         kinds = [self.scalar, self.scalar, _Z, self.scalar, self.scalar]
         return self.run(
             "t_test_one_sample_from_summary", "TTestResult", kinds, [*summary, mu0, confidence]
         )
 
     def t_test_two_sample_from_summary(
-        self, first: Summary, second: Summary, variances: object = "welch", confidence=0.95
-    ):
+        self,
+        first: Summary,
+        second: Summary,
+        variances: object = "welch",
+        confidence: float = 0.95,
+    ) -> object:
         kinds = [self.scalar, self.scalar, _Z, self.scalar, self.scalar, _Z, _I, self.scalar]
         arguments = [*first, *second, _code(_VARIANCES, variances, "variances"), confidence]
         return self.run("t_test_two_sample_from_summary", "TTestResult", kinds, arguments)
@@ -119,22 +131,22 @@ class _Binding:
     def hedges_g(self, x: Sequence[float], y: Sequence[float]) -> float:
         return self.xy("hedges_g", None, x, y)
 
-    def f_test_variances(self, x: Sequence[float], y: Sequence[float]):
+    def f_test_variances(self, x: Sequence[float], y: Sequence[float]) -> object:
         return self.xy("f_test_variances", "FTestResult", x, y)
 
-    def anova_one_way(self, groups: Groups):
+    def anova_one_way(self, groups: Groups) -> object:
         kinds = [self.pointer, _Z, _S, _Z]
         return self.run("anova_one_way", "AnovaResult", kinds, self.flat(groups))
 
     def anova_one_way_from_summary(
         self, n: Sequence[int], mean: Sequence[float], sd: Sequence[float]
-    ):
+    ) -> object:
         arguments = [self.array(_Z, n), self.array(self.scalar, mean)]
         arguments += [self.array(self.scalar, sd), len(n)]
         kinds = [_S, self.pointer, self.pointer, _Z]
         return self.run("anova_one_way_from_summary", "AnovaResult", kinds, arguments)
 
-    def kruskal_wallis(self, groups: Groups):
+    def kruskal_wallis(self, groups: Groups) -> object:
         values, count, sizes, k = self.flat(groups)
         scratch = self.array(self.scalar, [0.0] * (2 * count))
         order = self.array(_Z, [0] * count)
@@ -142,14 +154,14 @@ class _Binding:
         arguments = [values, count, sizes, k, scratch, 2 * count, order, count]
         return self.run("kruskal_wallis", "KruskalWallisResult", kinds, arguments)
 
-    def levene(self, groups: Groups, centre: object = "mean", trim: float = 0.0):
+    def levene(self, groups: Groups, centre: object = "mean", trim: float = 0.0) -> object:
         values, count, sizes, k = self.flat(groups)
         work = self.array(self.scalar, [0.0] * count)
         kinds = [self.pointer, _Z, _S, _Z, _I, self.scalar, self.pointer, _Z]
         arguments = [values, count, sizes, k, _code(_CENTRES, centre, "centre"), trim, work, count]
         return self.run("levene", "LeveneResult", kinds, arguments)
 
-    def brown_forsythe(self, groups: Groups):
+    def brown_forsythe(self, groups: Groups) -> object:
         values, count, sizes, k = self.flat(groups)
         work = self.array(self.scalar, [0.0] * count)
         kinds = [self.pointer, _Z, _S, _Z, self.pointer, _Z]
