@@ -74,7 +74,12 @@ def test_pyo3_package_manifest_is_pinned_and_linted() -> None:
     pyo3 = manifest["dependencies"]["pyo3"]
     assert pyo3["version"].startswith("=")
     assert pyo3["version"].count(".") == 2
-    assert sorted(pyo3["features"]) == ["abi3-py311", "extension-module"]
+    assert pyo3["features"] == ["extension-module"]
+    assert manifest["features"] == {
+        "default": ["abi3"],
+        "abi3": ["pyo3/abi3-py311"],
+        "free-threaded": [],
+    }
     assert manifest["dependencies"]["ricemath-descriptive-stats"] == {"path": "../.."}
     assert manifest["lints"] == {"workspace": True}
     assert manifest["workspace"]["lints"] == root["workspace"]["lints"]
