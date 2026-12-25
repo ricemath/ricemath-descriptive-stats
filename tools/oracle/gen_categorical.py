@@ -19,23 +19,24 @@ from pathlib import Path
 from typing import Any
 
 # The oracle package is a runtime-only dependency, absent from the gate environment.
-mp = importlib.import_module("mpmath")
+mp: Any = importlib.import_module("mpmath")
 mp.mp.dps = 50
 _ = mp.mp.dps
+MP = Any
 
 
-def chi2_sf(x: object, df: int) -> Any:
+def chi2_sf(x: object, df: int) -> MP:
     """Upper tail of chi-square: regularized upper incomplete gamma."""
     return mp.gammainc(mp.mpf(df) / 2, mp.mpf(x) / 2, mp.inf, regularized=True)
 
 
-def f_sf(x: object, d1: int, d2: int) -> Any:
+def f_sf(x: object, d1: int, d2: int) -> MP:
     """Upper tail of F: regularized incomplete beta in d2 / (d2 + d1 x)."""
     z = mp.mpf(d2) / (d2 + d1 * mp.mpf(x))
     return mp.betainc(mp.mpf(d2) / 2, mp.mpf(d1) / 2, 0, z, regularized=True)
 
 
-def t_two_sided(t: object, df: int) -> Any:
+def t_two_sided(t: object, df: int) -> MP:
     """Two-sided tail of Student t: regularized incomplete beta in df / (df + t^2)."""
     z = mp.mpf(df) / (df + mp.mpf(t) ** 2)
     return mp.betainc(mp.mpf(df) / 2, mp.mpf(1) / 2, 0, z, regularized=True)
@@ -73,7 +74,7 @@ def expected(table: list[int], r: int, c: int) -> list[Fr]:
     return [Fr(rs[i] * cs[j], n) for i in range(r) for j in range(c)]
 
 
-def g_stat(obs: list[int], exp: list[Fr]) -> Any:
+def g_stat(obs: list[int], exp: list[Fr]) -> MP:
     """G = 2 sum O ln(O/E) at 50 digits."""
     s = mp.mpf(0)
     for o, e in zip(obs, exp, strict=True):
