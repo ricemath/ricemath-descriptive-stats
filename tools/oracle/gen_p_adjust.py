@@ -105,6 +105,26 @@ def adjusted(p, method):
     return out
 
 
+def near_boundary(p, alpha, method):
+    """True when an adjusted value lies within 1e-12 of alpha (the row is then skipped, so that
+    rounding cannot change the set). Sidak forms use float; the other forms are exact."""
+    m = len(p)
+    if method in ("sidak", "holm_sidak"):
+        order = sorted(range(m), key=lambda i: (p[i], i))
+        vals = []
+        for j in range(1, m + 1):
+            n = m if method == "sidak" else m - j + 1
+            vals.append(1.0 - (1.0 - p[order[j - 1]]) ** n)
+        if method == "holm_sidak":
+            run = 0.0
+            for i, v in enumerate(vals):
+                run = max(run, v)
+                vals[i] = run
+        return any(abs(v - alpha) < 1e-12 for v in vals)
+    adj = adjusted(p, method)
+    return any(abs(float(v) - alpha) < 1e-12 for v in adj)
+
+
 def random_list(rng):
     m = rng.randint(1, 60)
     pool = [0.0, 1.0, 0.05, 0.01, 0.2, 0.001]
@@ -120,6 +140,9 @@ def random_list(rng):
     return vals
 
 
+SKIPPED = []
+
+
 def main():
     rng = random.Random(20261224)
     lines = [
@@ -133,6 +156,9 @@ def main():
         lines.append("P\t%d\t%s" % (lid, " ".join(repr(float(v)) for v in p)))
         for method in METHODS:
             for alpha in ALPHAS:
+                if near_boundary(p, alpha, method):
+                    SKIPPED.append((lid, method, alpha))
+                    continue
                 flags = rule_set(p, alpha, method)
                 bits = "".join("1" if f else "0" for f in flags)
                 lines.append("R\t%d\t%s\t%r\t%s" % (lid, method, alpha, bits))
@@ -155,7 +181,7 @@ def main():
             if "tests/fixtures/p_adjust_cases.tsv" not in ln]
     kept.append(entry)
     MANIFEST.write_text("".join(kept), encoding="ascii")
-    print("wrote", OUT, "rows", rows)
+    print("wrote", OUT, "rows", rows, "skipped at alpha boundary", len(SKIPPED))
 
 
 if __name__ == "__main__":
