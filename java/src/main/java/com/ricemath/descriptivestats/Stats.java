@@ -205,6 +205,8 @@ public final class Stats {
      * @param p p component
      */
     public record BartlettResultF32(float statistic, float df, float p) { }
+    /** Immutable native result.
+     * @param statistic statistic component
      * @param mean mean component
      * @param variance variance component
      * @param pValue pValue component
@@ -2815,6 +2817,8 @@ public final class Stats {
                 new MemoryLayout[] {P, P, SIZE, P, P},
                 nBuffer, varianceBuffer, Native.size(group_count), outBuffer, c.detail));
             return new BartlettResultF32(outBuffer.get(F, 0), outBuffer.get(F, 4), outBuffer.get(F, 8));
+        }
+    }
     /** Kolmogorov limit-law tail probability, unitless.
      * @param x option code or value, as described in the user page
      * @return Kolmogorov limit-law tail probability, unitless.
