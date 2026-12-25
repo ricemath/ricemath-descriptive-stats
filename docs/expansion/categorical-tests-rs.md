@@ -71,4 +71,4 @@ transpose symmetry, McNemar exact `(0, n)` gives `2^(1 - n)`, G and chi-square w
 
 These functions, and `p_adjust` and `reject` of `p-value-adjustments-rs.md`, are now in the C library (`capi/`, `double` and `float`), in Python (ctypes, `python/pyrmathstats/_counts.py`), in C# (`csharp/src/Counts.g.cs`), in Java (`Stats.java`) and in Perl (`Math::RiceMath::Stats::Counts`). Every other language folder lists them under "Not in this language". A later task binds them one language at a time.
 
-Go (`go/categorical.go`, `go/p_adjust.go`) and Ada (`Categorical` and `P_Adjust` packages) have the same functions now. JavaScript (`wasm/`) and the Excel add-in do not have them yet.
+Go (`go/categorical.go`, `go/p_adjust.go`) and Ada (`Categorical` and `P_Adjust` packages) have the same functions now. JavaScript (`wasm/`, numbers 79 to 89 of the module) has them too. The Excel add-in does not have them yet.
