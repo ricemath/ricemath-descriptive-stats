@@ -1,15 +1,16 @@
-classdef RunningMoments < ricemath.stats.StreamingBase
-    % RUNNINGMOMENTS Running mean, variance, skewness, kurtosis, minimum and maximum. Values arrive one at a time; the object owns the state.
+classdef running_moments < ricemath.stats.streaming_base
+    % RUNNINGMOMENTS Running mean, variance, skewness, kurtosis, minimum and maximum.
+    %   Values arrive one at a time; the object owns the state.
     %
-    %   m = ricemath.stats.RunningMoments()
-    %   m = ricemath.stats.RunningMoments(..., 'single') uses float precision.
+    %   m = ricemath.stats.running_moments()
+    %   m = ricemath.stats.running_moments(..., 'single') uses float precision.
     % Errors: ricemath:stats:<kind name> with the field and reason.
     % Copyright (c) 2026 Kevin J. Rice
     methods
 
-        function self = RunningMoments(varargin)
+        function self = running_moments(varargin)
             use_single = ~isempty(varargin) && strcmp(varargin{1}, 'single');
-            self@ricemath.stats.StreamingBase('running_moments', use_single);
+            self@ricemath.stats.streaming_base('running_moments', use_single);
         end
 
         function self = push(self, x)

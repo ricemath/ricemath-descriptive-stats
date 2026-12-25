@@ -1,15 +1,16 @@
-classdef RunningCovariance < ricemath.stats.StreamingBase
-    % RUNNINGCOVARIANCE Running covariance, correlation and line of pairs. Values arrive one at a time; the object owns the state.
+classdef running_covariance < ricemath.stats.streaming_base
+    % RUNNINGCOVARIANCE Running covariance, correlation and line of pairs.
+    %   Values arrive one at a time; the object owns the state.
     %
-    %   m = ricemath.stats.RunningCovariance()
-    %   m = ricemath.stats.RunningCovariance(..., 'single') uses float precision.
+    %   m = ricemath.stats.running_covariance()
+    %   m = ricemath.stats.running_covariance(..., 'single') uses float precision.
     % Errors: ricemath:stats:<kind name> with the field and reason.
     % Copyright (c) 2026 Kevin J. Rice
     methods
 
-        function self = RunningCovariance(varargin)
+        function self = running_covariance(varargin)
             use_single = ~isempty(varargin) && strcmp(varargin{1}, 'single');
-            self@ricemath.stats.StreamingBase('running_covariance', use_single);
+            self@ricemath.stats.streaming_base('running_covariance', use_single);
         end
 
         function self = push(self, x, y)

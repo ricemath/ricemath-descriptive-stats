@@ -1,4 +1,4 @@
-classdef StreamingBase < handle
+classdef streaming_base < handle
     % STREAMINGBASE Shared state and call of the running statistics classes.
     %
     % The state is a row of 8 uint64 words that the object owns (a C struct of 64 bytes).
@@ -10,7 +10,7 @@ classdef StreamingBase < handle
     end
     methods (Access = protected)
 
-        function self = StreamingBase(prefix, use_single, varargin)
+        function self = streaming_base(prefix, use_single, varargin)
             self.prefix = prefix;
             self.suffix = '';
             if use_single

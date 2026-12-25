@@ -27,13 +27,13 @@ end
 %!   row = rows{k};
 %!   xs = streaming_list(row{3});
 %!   n = str2double(row{4});
-%!   one = ricemath.stats.RunningMoments();
+%!   one = ricemath.stats.running_moments();
 %!   for x = xs
 %!     one.push(x);
 %!   end
 %!   half = floor(numel(xs) / 2);
-%!   left = ricemath.stats.RunningMoments().push_array(xs(1:half));
-%!   right = ricemath.stats.RunningMoments().push_array(xs(half + 1:end));
+%!   left = ricemath.stats.running_moments().push_array(xs(1:half));
+%!   right = ricemath.stats.running_moments().push_array(xs(half + 1:end));
 %!   left.merge(right);
 %!   for m = {one, left}
 %!     assert(m{1}.count(), n);
@@ -50,7 +50,7 @@ end
 %! rows = streaming_rows('weighted');
 %! for k = 1:numel(rows)
 %!   row = rows{k};
-%!   w = ricemath.stats.RunningWeighted();
+%!   w = ricemath.stats.running_weighted();
 %!   w.push_array(streaming_list(row{3}), streaming_list(row{4}));
 %!   assert(w.sum_of_weights(), str2double(row{5}), 1e-13 * abs(str2double(row{5})));
 %!   assert(w.mean(), str2double(row{6}), 1e-13 * max(abs(str2double(row{6})), 1e-300));
@@ -58,7 +58,7 @@ end
 %! rows = streaming_rows('cov');
 %! for k = 1:numel(rows)
 %!   row = rows{k};
-%!   c = ricemath.stats.RunningCovariance();
+%!   c = ricemath.stats.running_covariance();
 %!   c.push_array(streaming_list(row{3}), streaming_list(row{4}));
 %!   want = str2double(row{9}) / str2double(row{7});
 %!   assert(c.slope(), want, 1e-12 * max(abs(want), 1));
@@ -66,18 +66,18 @@ end
 %! rows = streaming_rows('ewm');
 %! for k = 1:numel(rows)
 %!   row = rows{k};
-%!   e = ricemath.stats.ExponentialMoments(str2double(row{3})).push_array(streaming_list(row{4}));
+%!   e = ricemath.stats.exponential_moments(str2double(row{3})).push_array(streaming_list(row{4}));
 %!   assert(e.mean(), str2double(row{5}), 1e-13 * max(abs(str2double(row{5})), 1));
 %! end
 
 %!test
 %! % Given float precision, when four values are pushed, then the mean is 2.5.
-%! m = ricemath.stats.RunningMoments('single').push_array([1 2 3 4]);
+%! m = ricemath.stats.running_moments('single').push_array([1 2 3 4]);
 %! assert(m.mean(), 2.5, 1e-6);
 
 %!error <ricemath:stats:invalid_input|has too few|finite|nan> ...
-%! ricemath.stats.RunningMoments().push(NaN);
+%! ricemath.stats.running_moments().push(NaN);
 
-%!error <has too few values> ricemath.stats.RunningMoments().mean();
+%!error <has too few values> ricemath.stats.running_moments().mean();
 
-%!error <alpha> ricemath.stats.ExponentialMoments(0);
+%!error <alpha> ricemath.stats.exponential_moments(0);

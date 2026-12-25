@@ -1,15 +1,16 @@
-classdef RunningWeighted < ricemath.stats.StreamingBase
-    % RUNNINGWEIGHTED Running weighted mean and variance. Values arrive one at a time; the object owns the state.
+classdef running_weighted < ricemath.stats.streaming_base
+    % RUNNINGWEIGHTED Running weighted mean and variance.
+    %   Values arrive one at a time; the object owns the state.
     %
-    %   m = ricemath.stats.RunningWeighted()
-    %   m = ricemath.stats.RunningWeighted(..., 'single') uses float precision.
+    %   m = ricemath.stats.running_weighted()
+    %   m = ricemath.stats.running_weighted(..., 'single') uses float precision.
     % Errors: ricemath:stats:<kind name> with the field and reason.
     % Copyright (c) 2026 Kevin J. Rice
     methods
 
-        function self = RunningWeighted(varargin)
+        function self = running_weighted(varargin)
             use_single = ~isempty(varargin) && strcmp(varargin{1}, 'single');
-            self@ricemath.stats.StreamingBase('running_weighted', use_single);
+            self@ricemath.stats.streaming_base('running_weighted', use_single);
         end
 
         function self = push(self, x, y)

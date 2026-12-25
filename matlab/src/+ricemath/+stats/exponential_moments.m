@@ -1,15 +1,16 @@
-classdef ExponentialMoments < ricemath.stats.StreamingBase
-    % EXPONENTIALMOMENTS Exponentially weighted mean and variance. Values arrive one at a time; the object owns the state.
+classdef exponential_moments < ricemath.stats.streaming_base
+    % EXPONENTIALMOMENTS Exponentially weighted mean and variance.
+    %   Values arrive one at a time; the object owns the state.
     %
-    %   m = ricemath.stats.ExponentialMoments(alpha)
-    %   m = ricemath.stats.ExponentialMoments(..., 'single') uses float precision.
+    %   m = ricemath.stats.exponential_moments(alpha)
+    %   m = ricemath.stats.exponential_moments(..., 'single') uses float precision.
     % Errors: ricemath:stats:<kind name> with the field and reason.
     % Copyright (c) 2026 Kevin J. Rice
     methods
 
-        function self = ExponentialMoments(alpha, varargin)
+        function self = exponential_moments(alpha, varargin)
             use_single = ~isempty(varargin) && strcmp(varargin{1}, 'single');
-            self@ricemath.stats.StreamingBase('exponential_moments', use_single, alpha);
+            self@ricemath.stats.streaming_base('exponential_moments', use_single, alpha);
         end
 
         function self = push(self, x)
