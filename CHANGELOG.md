@@ -4,6 +4,7 @@
 
 - t tests, one-way ANOVA, Kruskal-Wallis and variance tests in the C library, Python, C#, Java and R (15 functions, `double` and `float`).
 - P-value adjustments: `p_adjust` and `reject` for Bonferroni, Sidak, Holm, Holm-Sidak, Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli (Rust).
+- C library and Python: exports and ctypes functions for the chi-square, G and McNemar count tests, `cramers_v`, `phi_coefficient`, `expected_counts`, `p_adjust` and `reject`. C#, Java, Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet; each language page names them under "Not in this language".
 
 Go, C, Perl, MATLAB and Octave, and Excel integrations are available in this checkout.
 They have no package-registry release. Build them from a checkout.
