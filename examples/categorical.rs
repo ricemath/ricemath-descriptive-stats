@@ -1,6 +1,9 @@
 //! Examples of the functions of `categorical`: the same programs as the user pages.
 
-use ricemath_descriptive_stats::{Error, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient};
+use ricemath_descriptive_stats::{
+    Error, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v,
+    expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient,
+};
 
 fn chi_square_independence_example() -> Result<(), Error> {
     let table = [10_u64, 20, 30, 40];
