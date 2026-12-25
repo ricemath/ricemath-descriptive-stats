@@ -418,6 +418,7 @@ macro_rules! packed {
 }
 #[rustfmt::skip]
 mod counts {
+    #[allow(clippy::wildcard_imports)]
     use super::*;
     use ricemath_descriptive_stats::{AdjustMethod, CategoricalTest, categorical as ca, p_adjust as pa};
     impl<T> From<CategoricalTest<T>> for RmStatsCategorical<T> {
@@ -544,7 +545,7 @@ export!("G test of goodness of fit of counts to expected counts.", rm_stats_g_te
 export!("G test of independence of a row-major table.", rm_stats_g_test_independence, rm_stats_g_test_independence_f32, (table: table, rows: len, cols: len, out: cat), g_independence);
 export!("Cramer's V of a row-major table, unitless.", rm_stats_cramers_v, rm_stats_cramers_v_f32, (table: table, rows: len, cols: len, out: out), cramers);
 export!("Phi coefficient of a 2 by 2 table given as a, b, c, d counts, unitless.", rm_stats_phi_coefficient, rm_stats_phi_coefficient_f32, (a: count, b: count, c: count, d: count, out: out), phi);
-export!("McNemar test of the discordant counts b and c; exact is 0 or 1.", rm_stats_mcnemar, rm_stats_mcnemar_f32, (b: count, c: count, exact: option, out: output), mcnemar);
+export!("Paired-count test of the discordant counts b and c; exact is 0 or 1.", rm_stats_mcnemar, rm_stats_mcnemar_f32, (b: count, c: count, exact: option, out: output), mcnemar);
 export!("Adjusted p-values; method is a code 0 to 6: bonferroni, sidak, holm, holm-sidak, hochberg, bh, by.", rm_stats_p_adjust, rm_stats_p_adjust_f32, (p: input, p_len: len, method: option, out: scratch, out_len: len, work: index, work_len: len), p_adjust_x);
 export!("Rejection flags (0 or 1 bytes) at level alpha; count is the number rejected.", rm_stats_reject, rm_stats_reject_f32, (p: input, p_len: len, alpha: scalar, method: option, flags: flags, flags_len: len, work: index, work_len: len, count: index), reject_x);
 use ricemath_descriptive_stats::{Bias, Method, correlation as co, moments as mo};
