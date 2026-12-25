@@ -416,7 +416,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Fisher_Conditional_Odds_Ratio
 
-**In plain words:** Estimate the odds ratio of a two by two table with the table totals held fixed. Use this to describe the size of an association next to Fisher's test.
+**In plain words:** Estimate how much the odds differ between two groups while keeping the table totals fixed. Use this when you need the estimate that matches a conditional table analysis.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Fisher`: `function Fisher_Conditional_Odds_Ratio (Cells : Table) return Estimate_Result`
 
@@ -434,7 +434,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Fisher_Odds_Ratio_Interval
 
-**In plain words:** Find lower and upper confidence bounds for the odds ratio of a two by two table. Use this to show how uncertain the association is.
+**In plain words:** Find bounds for the odds ratio between two groups. Use these bounds to show uncertainty in a table-based comparison.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Fisher`: `function Fisher_Odds_Ratio_Interval (Cells : Table; Confidence : Real; Alt : Alternative) return Interval_Result`
 
@@ -470,7 +470,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Mann_Whitney
 
-**In plain words:** Check whether one of two independent samples tends to have larger values. Use this when you do not want to assume a normal distribution.
+**In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Wilcoxon`: `function Mann_Whitney (X, Y : Vector; Alt : Alternative; How : Method; Continuity : Boolean; Scratch : in out Vector) return Outcome`
 
@@ -834,7 +834,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Kaplan_Meier
 
-**In plain words:** Estimate a distribution from values where some are only limits. Use this for survival or detection-limit data.
+**In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier (Values : Vector; Detected : Flags; Kind : Censoring; Order : in out Order_Array; Out_Values, Out_Cdf, Out_Variance : in out Vector) return Step_Result`
 
@@ -852,7 +852,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Kaplan_Meier_At
 
-**In plain words:** Read the estimate at one point from the steps of `Kaplan_Meier`.
+**In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier_At (T : Real; Steps_Values, Steps_Cdf : Vector; Below_First : Real) return Value_Result`
 
@@ -870,7 +870,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Kaplan_Meier_Quantile
 
-**In plain words:** Find the smallest step value where the estimate reaches a probability.
+**In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier_Quantile (P : Real; Steps_Values, Steps_Cdf : Vector; Below_First : Real) return Value_Result`
 
@@ -888,7 +888,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Kaplan_Meier_Mean
 
-**In plain words:** Find the mean of the Kaplan-Meier estimate, with its variance.
+**In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier_Mean (Values : Vector; Detected : Flags; Kind : Censoring; Order : in out Order_Array) return Mean_Result`
 
@@ -906,7 +906,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Kaplan_Meier_Interval
 
-**In plain words:** Find a confidence interval for one Kaplan-Meier estimate.
+**In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier_Interval (Cdf, Variance : Real; Kind : Censoring; Level : Real) return Interval_Result`
 
@@ -924,7 +924,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Logrank_Test
 
-**In plain words:** Compare the survival of two groups when some values are limits.
+**In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Logrank_Test (X, Y : Vector; X_Detected, Y_Detected : Flags; Kind : Censoring; How : Weight; Alt : Alternative; Order : in out Order_Array) return Logrank_Result`
 
@@ -942,7 +942,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Generalized_Kendall
 
-**In plain words:** Measure the rank association of two variables when some values are limits.
+**In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Generalized_Kendall (X, Y : Vector; X_Detected, Y_Detected : Flags; X_Kind, Y_Kind : Censoring; Alt : Alternative) return Kendall_Result`
 

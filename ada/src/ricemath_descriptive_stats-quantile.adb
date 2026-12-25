@@ -153,12 +153,16 @@ is
       Total := 0.0;
       E := (Kind => Ok);
       if Weights'Length /= Data'Length then
-         E := Invalid ("weights", "must match data and be finite and nonnegative");
+         E :=
+           Invalid
+             ("weights", "must match data and be finite and nonnegative");
          return;
       end if;
       for W of Weights loop
          if not Ops.Is_Finite (W) or else W < 0.0 then
-            E := Invalid ("weights", "must match data and be finite and nonnegative");
+            E :=
+           Invalid
+             ("weights", "must match data and be finite and nonnegative");
             return;
          end if;
          Sums.Add (S, W);
