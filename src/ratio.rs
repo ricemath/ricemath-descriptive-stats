@@ -42,14 +42,10 @@ pub enum RatioKind<T> {
     Unlimited,
 }
 
+#[cfg(test)]
 impl<T: Float> RatioKind<T> {
-    /// Whether the ratio `r` is in the set. Use it to check a ratio against the limits without reading the shape yourself.
-    ///
-    /// # See also
-    ///
-    /// [`ratio_of_means`]; reading: [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem).
-    #[must_use]
-    pub fn contains(&self, r: T) -> bool {
+    /// Whether the ratio `r` is in the set (test helper; not public API).
+    fn contains(&self, r: T) -> bool {
         match *self {
             Self::Bounded { lower, upper } => r >= lower && r <= upper,
             Self::Outside { up_to, from } => r <= up_to || r >= from,
@@ -268,7 +264,7 @@ fn mean_sd<T: Float>(v: &[T], n: T) -> (T, T) {
 /// let control = [6.1_f64, 5.8, 6.4, 6.0, 5.7];
 /// let r = ratio_of_means(&treated, &control, Variances::Pooled, 0.95)?;
 /// assert!(matches!(r.kind, RatioKind::Bounded { .. }));
-/// assert!(r.kind.contains(r.ratio));
+/// assert!(matches!(r.kind, RatioKind::Bounded { lower, upper } if lower <= r.ratio && r.ratio <= upper));
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
 pub fn ratio_of_means<T: Float>(

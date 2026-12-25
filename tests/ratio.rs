@@ -225,7 +225,7 @@ fn paired_test_accepts_inside_and_refuses_outside() -> Res {
         lower + width * 1e-6,
     ] {
         assert!(test(q)?, "inside {q}");
-        assert!(r.kind.contains(q));
+        assert!(contains(&r.kind, q));
     }
     for q in [
         lower - width / 20.0,
@@ -234,7 +234,7 @@ fn paired_test_accepts_inside_and_refuses_outside() -> Res {
         upper + width,
     ] {
         assert!(!test(q)?, "outside {q}");
-        assert!(!r.kind.contains(q));
+        assert!(!contains(&r.kind, q));
     }
     Ok(())
 }
@@ -355,7 +355,7 @@ fn seeded_coverage_for_normal_data() {
             let Ok(r) = ratio_of_means(&x, &y, Variances::Pooled, 0.95) else {
                 continue;
             };
-            hit += u32::from(r.kind.contains(2.0));
+            hit += u32::from(contains(&r.kind, 2.0));
             open += u32::from(!matches!(r.kind, RatioKind::Bounded { .. }));
         }
         let cover = f64::from(hit) / f64::from(runs);
@@ -364,5 +364,16 @@ fn seeded_coverage_for_normal_data() {
             "coverage {cover} for mean {my}"
         );
         assert_eq!(open > 0, expect_open, "unbounded sets: {open}");
+    }
+}
+
+/// Whether `r` is in the set of the limits (the public type has no such method).
+fn contains(kind: &RatioKind<f64>, r: f64) -> bool {
+    match *kind {
+        RatioKind::Bounded { lower, upper } => r >= lower && r <= upper,
+        RatioKind::Outside { up_to, from } => r <= up_to || r >= from,
+        RatioKind::AtMost(v) => r <= v,
+        RatioKind::AtLeast(v) => r >= v,
+        RatioKind::Unlimited => true,
     }
 }
