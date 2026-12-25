@@ -5,6 +5,8 @@ import itertools
 import os
 import sys
 from pathlib import Path
+from collections.abc import Mapping
+from typing import Any
 
 import pyrmathstats as stats
 import pytest
@@ -24,13 +26,14 @@ def _compiled() -> dict:
     name = "pyrmathstats._native_pyo3"
     if name not in sys.modules:
         spec = importlib.util.spec_from_file_location(name, path)
+        assert spec is not None and spec.loader is not None
         module = importlib.util.module_from_spec(spec)
         sys.modules[name] = module
         spec.loader.exec_module(module)
     return vars(sys.modules[name])
 
 
-FORMS = {"ctypes": _ratio.RATIO, "public": vars(stats)}
+FORMS: dict[str, Mapping[str, Any]] = {"ctypes": _ratio.RATIO, "public": vars(stats)}
 if _compiled():
     FORMS["compiled"] = _compiled()
 
@@ -40,7 +43,7 @@ def numbers(text: str) -> list[float]:
     return [float(p) for p in text.split(",")]
 
 
-def call(table: dict, fields: list[str], suffix: str = "") -> object:
+def call(table: Mapping[str, Any], fields: list[str], suffix: str = "") -> Any:
     """Call the function of the row in one form."""
     x, y = numbers(fields[1]), numbers(fields[2])
     confidence, variances = float(fields[4]), int(fields[3] == "welch")
@@ -52,7 +55,7 @@ def call(table: dict, fields: list[str], suffix: str = "") -> object:
     return table[name](x[0], x[1], int(x[2]), y[0], y[1], int(y[2]), variances, confidence)
 
 
-def check(got: object, fields: list[str], tol: float) -> None:
+def check(got: Any, fields: list[str], tol: float) -> None:
     """Compare kind and limits with the oracle row."""
     assert got.kind == fields[5]
     ratio = float(fields[6])

@@ -8,6 +8,7 @@ import ctypes as ct
 from collections.abc import Callable
 from dataclasses import make_dataclass
 from enum import IntEnum
+from typing import Any
 
 from ._analysis import _array, _call
 
@@ -33,13 +34,13 @@ _N, _I = ct.c_size_t, ct.c_int32
 
 def _result(scalar: type) -> type:
     """Return the C result record of the float type."""
-    fields = [*((f, scalar) for f in _FIELDS), ("kind", _I)]
+    fields: list[Any] = [*((f, scalar) for f in _FIELDS), ("kind", _I)]
     return type("RatioC", (ct.Structure,), {"_fields_": fields})
 
 
 def _wrap(out: ct.Structure) -> object:
     """Return the public result; a NaN limit becomes None."""
-    value = {f: getattr(out, f) for f, _ in out._fields_}
+    value = {f: getattr(out, f) for f in _FIELDS}
     limit = {f: None if value[f] != value[f] else value[f] for f in _FIELDS[3:]}
     return RatioResult(
         value["ratio"],
@@ -53,11 +54,11 @@ def _wrap(out: ct.Structure) -> object:
     )
 
 
-def _make(base: str, suffix: str, scalar: type) -> Callable[..., object]:
+def _make(base: str, suffix: str, scalar: type) -> Callable[..., Any]:
     """Return the public function `base` with `suffix` ("" or "_f32") over `scalar`."""
     name, pointer, record = f"rm_stats_{base}{suffix}", ct.POINTER(scalar), _result(scalar)
 
-    def public(*args: object) -> object:
+    def public(*args: Any) -> Any:
         out = record()
         if base == "ratio_of_means_from_summary":
             m1, s1, n1, m2, s2, n2, variances, confidence = args
