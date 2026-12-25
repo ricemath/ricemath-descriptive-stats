@@ -766,8 +766,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **It fails when:** `x` has fewer than 2 values or a value that is not finite (name `x`). `mu0` is not finite (name `mu0`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All values of `x` are equal, so the statistic is not defined (`NoValue`). The method throws `StatsException`.
 
-**Method:** The same method as the Rust function `t_test_one_sample`; see the function reference.
-
 ### TTestTwoSample
 
 `TTestResult TTestTwoSample(ReadOnlySpan<double> x, ReadOnlySpan<double> y, int variances, double confidence)`
@@ -779,8 +777,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 **Result:** A `TTestResult` record with `statistic`, `df`, `pTwoSided`, `pLess`, `pGreater`, `estimate`, `standardError`, `ciLow`, `ciHigh`. The `float` overload gives a `TTestResultF32` result.
 
 **It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both groups have zero variance, so the statistic is not defined (`NoValue`). The method throws `StatsException`.
-
-**Method:** The same method as the Rust function `t_test_two_sample`; see the function reference.
 
 ### TTestPaired
 
@@ -794,8 +790,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `y` has another length than `x` (name `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All differences are equal (`NoValue`). The method throws `StatsException`.
 
-**Method:** The same method as the Rust function `t_test_paired`; see the function reference.
-
 ### TTestOneSampleFromSummary
 
 `TTestResult TTestOneSampleFromSummary(double mean, double sd, nuint n, double mu0, double confidence)`
@@ -807,8 +801,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 **Result:** A `TTestResult` record with `statistic`, `df`, `pTwoSided`, `pLess`, `pGreater`, `estimate`, `standardError`, `ciLow`, `ciHigh`. The `float` overload gives a `TTestResultF32` result.
 
 **It fails when:** `mean`, `sd` or `mu0` is not finite, or `sd` is negative (names `mean`, `sd`, `mu0`). `n` is below 2 (name `n`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). `sd` is 0 (`NoValue`). The method throws `StatsException`.
-
-**Method:** The same method as the Rust function `t_test_one_sample_from_summary`; see the function reference.
 
 ### TTestTwoSampleFromSummary
 
@@ -822,8 +814,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **It fails when:** A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`). A count is below 2 (names `n1`, `n2`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both standard deviations are 0 (`NoValue`). The method throws `StatsException`.
 
-**Method:** The same method as the Rust function `t_test_two_sample_from_summary`; see the function reference.
-
 ### CohenD
 
 `double CohenD(ReadOnlySpan<double> x, ReadOnlySpan<double> y)`
@@ -835,8 +825,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 **Result:** A `double` effect size, unitless. The `float` overload gives a `float` result.
 
 **It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). The method throws `StatsException`.
-
-**Method:** The same method as the Rust function `cohen_d`; see the function reference.
 
 ### HedgesG
 
@@ -850,8 +838,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). The method throws `StatsException`.
 
-**Method:** The same method as the Rust function `hedges_g`; see the function reference.
-
 ### AnovaOneWay
 
 `AnovaResult AnovaOneWay(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount)`
@@ -863,8 +849,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 **Result:** A `AnovaResult` record with `ssBetween`, `ssWithin`, `ssTotal`, `dfBetween`, `dfWithin`, `msBetween`, `msWithin`, `f`, `pValue`, `etaSquared`, `omegaSquared`. The `float` overload gives a `AnovaResultF32` result.
 
 **It fails when:** A group count below 2, an empty group, a value that is not finite, or N not above k gives an input error named `groups`. All values equal gives a no-value error. The method throws `StatsException`.
-
-**Method:** The same method as the Rust function `anova_one_way`; see the function reference.
 
 ### AnovaOneWayFromSummary
 
@@ -878,8 +862,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **It fails when:** `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative. All values equal gives a no-value error. The method throws `StatsException`.
 
-**Method:** The same method as the Rust function `anova_one_way_from_summary`; see the function reference.
-
 ### KruskalWallis
 
 `KruskalWallisResult KruskalWallis(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount, Span<double> scratch, Span<nuint> order)`
@@ -891,8 +873,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 **Result:** A `KruskalWallisResult` record with `h`, `df`, `pValue`, `tieCorrection`. The `float` overload gives a `KruskalWallisResultF32` result.
 
 **It fails when:** A group count below 2, an empty group, or a value that is not finite gives an input error named `groups`; a short `scratch` or `order` gives an input error with that name. All values equal gives a no-value error. The method throws `StatsException`.
-
-**Method:** The same method as the Rust function `kruskal_wallis`; see the function reference.
 
 ### FTestVariances
 
@@ -906,8 +886,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **It fails when:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0. The method throws `StatsException`.
 
-**Method:** The same method as the Rust function `f_test_variances`; see the function reference.
-
 ### Levene
 
 `LeveneResult Levene(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount, int centre, double trim, Span<double> work)`
@@ -919,8 +897,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 **Result:** A `LeveneResult` record with `statistic`, `df1`, `df2`, `p`. The `float` overload gives a `LeveneResultF32` result.
 
 **It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal. The method throws `StatsException`.
-
-**Method:** The same method as the Rust function `levene`; see the function reference.
 
 ### BrownForsythe
 
@@ -934,8 +910,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **It fails when:** the inputs of `levene` are invalid. The method throws `StatsException`.
 
-**Method:** The same method as the Rust function `brown_forsythe`; see the function reference.
-
 ### Bartlett
 
 `BartlettResult Bartlett(ReadOnlySpan<double> values, ReadOnlySpan<nuint> sizes, nuint groupCount)`
@@ -948,8 +922,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 **It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance. The method throws `StatsException`.
 
-**Method:** The same method as the Rust function `bartlett`; see the function reference.
-
 ### BartlettFromSummary
 
 `BartlettResult BartlettFromSummary(ReadOnlySpan<nuint> n, ReadOnlySpan<double> variance, nuint groupCount)`
@@ -961,8 +933,6 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 **Result:** A `BartlettResult` record with `statistic`, `df`, `p`. The `float` overload gives a `BartlettResultF32` result.
 
 **It fails when:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0. The method throws `StatsException`.
-
-**Method:** The same method as the Rust function `bartlett_from_summary`; see the function reference.
 
 ### LinearFit
 

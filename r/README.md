@@ -607,8 +607,6 @@ rm_t_test_one_sample(x, mu = 0, conf.level = 0.95, alternative = "two.sided", si
 
 **It fails when:** `x` has fewer than 2 values or a value that is not finite (name `x`). `mu0` is not finite (name `mu0`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All values of `x` are equal, so the statistic is not defined (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
 
-**Method:** The same method as the Rust function `t_test_one_sample`; see the function reference.
-
 ### t_test_two_sample
 
 ```r
@@ -622,8 +620,6 @@ rm_t_test_two_sample(x, y, var.equal = FALSE, conf.level = 0.95, alternative = "
 **Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`, `conf.int`, `estimate` and `stderr`. `p.value` follows `alternative`.
 
 **It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both groups have zero variance, so the statistic is not defined (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
-
-**Method:** The same method as the Rust function `t_test_two_sample`; see the function reference.
 
 ### t_test_paired
 
@@ -639,8 +635,6 @@ rm_t_test_paired(x, y, conf.level = 0.95, alternative = "two.sided", single = FA
 
 **It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `y` has another length than `x` (name `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All differences are equal (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
 
-**Method:** The same method as the Rust function `t_test_paired`; see the function reference.
-
 ### t_test_one_sample_from_summary
 
 ```r
@@ -654,8 +648,6 @@ rm_t_test_one_sample_from_summary(mean, sd, n, mu = 0, conf.level = 0.95, altern
 **Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`, `conf.int`, `estimate` and `stderr`. `p.value` follows `alternative`.
 
 **It fails when:** `mean`, `sd` or `mu0` is not finite, or `sd` is negative (names `mean`, `sd`, `mu0`). `n` is below 2 (name `n`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). `sd` is 0 (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
-
-**Method:** The same method as the Rust function `t_test_one_sample_from_summary`; see the function reference.
 
 ### t_test_two_sample_from_summary
 
@@ -671,8 +663,6 @@ rm_t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, var.equal = FA
 
 **It fails when:** A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`). A count is below 2 (names `n1`, `n2`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both standard deviations are 0 (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
 
-**Method:** The same method as the Rust function `t_test_two_sample_from_summary`; see the function reference.
-
 ### cohen_d
 
 ```r
@@ -686,8 +676,6 @@ rm_cohen_d(x, y, single = FALSE)
 **Result:** A number, unitless.
 
 **It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
-
-**Method:** The same method as the Rust function `cohen_d`; see the function reference.
 
 ### hedges_g
 
@@ -703,8 +691,6 @@ rm_hedges_g(x, y, single = FALSE)
 
 **It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
 
-**Method:** The same method as the Rust function `hedges_g`; see the function reference.
-
 ### anova_one_way
 
 ```r
@@ -718,8 +704,6 @@ rm_anova_one_way(groups, single = FALSE)
 **Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`.
 
 **It fails when:** A group count below 2, an empty group, a value that is not finite, or N not above k gives an input error named `groups`. All values equal gives a no-value error. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
-
-**Method:** The same method as the Rust function `anova_one_way`; see the function reference.
 
 ### anova_one_way_from_summary
 
@@ -735,8 +719,6 @@ rm_anova_one_way_from_summary(n, mean, sd, single = FALSE)
 
 **It fails when:** `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative. All values equal gives a no-value error. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
 
-**Method:** The same method as the Rust function `anova_one_way_from_summary`; see the function reference.
-
 ### kruskal_wallis
 
 ```r
@@ -750,8 +732,6 @@ rm_kruskal_wallis(groups, single = FALSE)
 **Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`. `tie.correction` holds the tie correction.
 
 **It fails when:** A group count below 2, an empty group, or a value that is not finite gives an input error named `groups`; a short `scratch` or `order` gives an input error with that name. All values equal gives a no-value error. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
-
-**Method:** The same method as the Rust function `kruskal_wallis`; see the function reference.
 
 ### f_test_variances
 
@@ -767,8 +747,6 @@ rm_f_test_variances(x, y, alternative = "two.sided", single = FALSE)
 
 **It fails when:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
 
-**Method:** The same method as the Rust function `f_test_variances`; see the function reference.
-
 ### levene
 
 ```r
@@ -782,8 +760,6 @@ rm_levene(groups, center = "median", trim = 0.1, single = FALSE)
 **Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`.
 
 **It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
-
-**Method:** The same method as the Rust function `levene`; see the function reference.
 
 ### brown_forsythe
 
@@ -799,8 +775,6 @@ rm_brown_forsythe(groups, single = FALSE)
 
 **It fails when:** the inputs of `levene` are invalid. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
 
-**Method:** The same method as the Rust function `brown_forsythe`; see the function reference.
-
 ### bartlett
 
 ```r
@@ -815,8 +789,6 @@ rm_bartlett(groups, single = FALSE)
 
 **It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
 
-**Method:** The same method as the Rust function `bartlett`; see the function reference.
-
 ### bartlett_from_summary
 
 ```r
@@ -830,8 +802,6 @@ rm_bartlett_from_summary(n, variance, single = FALSE)
 **Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`.
 
 **It fails when:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
-
-**Method:** The same method as the Rust function `bartlett_from_summary`; see the function reference.
 
 ## Library information
 
