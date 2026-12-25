@@ -71,6 +71,7 @@ pub mod order;
 pub mod quantile;
 pub mod regression;
 pub mod scale;
+pub mod streaming;
 pub mod wilcoxon;
 
 pub use error::Error;
