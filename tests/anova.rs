@@ -42,7 +42,12 @@ fn anova_matches_the_generator() {
         assert!(close(got.ss_between, num(&r[2]), 1e-11), "ssb {r:?}");
         assert!(close(got.ss_within, num(&r[3]), 1e-11), "ssw {r:?}");
         assert!(close(got.f, num(&r[4]), 1e-11), "f {r:?}");
-        assert!(close(got.p_value, num(&r[5]), 1e-9), "p {} {}", got.p_value, r[5]);
+        assert!(
+            close(got.p_value, num(&r[5]), 1e-9),
+            "p {} {}",
+            got.p_value,
+            r[5]
+        );
     }
 }
 
@@ -53,7 +58,10 @@ fn summary_form_agrees_with_the_raw_form() {
         let groups: Vec<&[f64]> = data.iter().map(Vec::as_slice).collect();
         let raw = anova_one_way(&groups).unwrap();
         let n: Vec<usize> = data.iter().map(Vec::len).collect();
-        let mean: Vec<f64> = data.iter().map(|g| g.iter().sum::<f64>() / g.len() as f64).collect();
+        let mean: Vec<f64> = data
+            .iter()
+            .map(|g| g.iter().sum::<f64>() / g.len() as f64)
+            .collect();
         let sd: Vec<f64> = data
             .iter()
             .zip(&mean)
@@ -95,12 +103,30 @@ fn anova_errors() {
     bad(anova_one_way(&[&g[..]]).map(|_| ()), "groups");
     bad(anova_one_way(&[&g[..], &[]]).map(|_| ()), "groups");
     bad(anova_one_way(&[&g[..], &[f64::NAN]]).map(|_| ()), "groups");
-    bad(anova_one_way(&[&[1.0_f64][..], &[2.0]]).map(|_| ()), "groups");
-    bad(anova_one_way_from_summary(&[3_usize], &[1.0_f64], &[1.0]).map(|_| ()), "n");
-    bad(anova_one_way_from_summary(&[3_usize, 0], &[1.0_f64, 2.0], &[1.0, 1.0]).map(|_| ()), "n");
-    bad(anova_one_way_from_summary(&[1_usize, 1], &[1.0_f64, 2.0], &[1.0, 1.0]).map(|_| ()), "n");
-    bad(anova_one_way_from_summary(&[3_usize, 3], &[1.0_f64], &[1.0, 1.0]).map(|_| ()), "mean");
-    bad(anova_one_way_from_summary(&[3_usize, 3], &[1.0_f64, 2.0], &[1.0, -1.0]).map(|_| ()), "sd");
+    bad(
+        anova_one_way(&[&[1.0_f64][..], &[2.0]]).map(|_| ()),
+        "groups",
+    );
+    bad(
+        anova_one_way_from_summary(&[3_usize], &[1.0_f64], &[1.0]).map(|_| ()),
+        "n",
+    );
+    bad(
+        anova_one_way_from_summary(&[3_usize, 0], &[1.0_f64, 2.0], &[1.0, 1.0]).map(|_| ()),
+        "n",
+    );
+    bad(
+        anova_one_way_from_summary(&[1_usize, 1], &[1.0_f64, 2.0], &[1.0, 1.0]).map(|_| ()),
+        "n",
+    );
+    bad(
+        anova_one_way_from_summary(&[3_usize, 3], &[1.0_f64], &[1.0, 1.0]).map(|_| ()),
+        "mean",
+    );
+    bad(
+        anova_one_way_from_summary(&[3_usize, 3], &[1.0_f64, 2.0], &[1.0, -1.0]).map(|_| ()),
+        "sd",
+    );
     assert!(matches!(
         anova_one_way(&[&[2.0_f64, 2.0][..], &[2.0, 2.0]]),
         Err(Error::NoValue { .. })
@@ -132,7 +158,11 @@ fn kruskal_matches_the_generator() {
         let groups: Vec<&[f64]> = data.iter().map(Vec::as_slice).collect();
         let n: usize = data.iter().map(Vec::len).sum();
         let got = kruskal_wallis(&groups, &mut vec![0.0; 2 * n], &mut vec![0; n]).unwrap();
-        assert!(close(got.h, num(&r[2]), 1e-11) || got.h == 0.0, "h {r:?} {}", got.h);
+        assert!(
+            close(got.h, num(&r[2]), 1e-11) || got.h == 0.0,
+            "h {r:?} {}",
+            got.h
+        );
         assert!(close(got.tie_correction, num(&r[3]), 1e-11), "corr {r:?}");
         assert!(
             close(got.p_value, num(&r[4]), 1e-9) || (got.p_value - num(&r[4])).abs() < 1e-14,
@@ -151,9 +181,18 @@ fn kruskal_without_ties_and_errors() {
     assert_eq!(r.h, 7.2);
     assert_eq!(r.tie_correction, 1.0);
     let short = kruskal_wallis(&g, &mut [0.0; 17], &mut [0; 9]);
-    assert!(matches!(short, Err(Error::InvalidInput { name: "scratch", .. })));
+    assert!(matches!(
+        short,
+        Err(Error::InvalidInput {
+            name: "scratch",
+            ..
+        })
+    ));
     let short = kruskal_wallis(&g, &mut [0.0; 18], &mut [0; 8]);
-    assert!(matches!(short, Err(Error::InvalidInput { name: "order", .. })));
+    assert!(matches!(
+        short,
+        Err(Error::InvalidInput { name: "order", .. })
+    ));
     let one: [&[f64]; 1] = [&[1.0, 2.0]];
     assert!(matches!(
         kruskal_wallis(&one, &mut [0.0; 4], &mut [0; 2]),

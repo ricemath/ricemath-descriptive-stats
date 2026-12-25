@@ -231,12 +231,7 @@ pub fn anova_one_way_from_summary<T: Float>(
     finish_anova(ssb.value(), ssw.value(), k, total)
 }
 
-fn finish_anova<T: Float>(
-    ssb: T,
-    ssw: T,
-    k: usize,
-    total: usize,
-) -> Result<AnovaResult<T>, Error> {
+fn finish_anova<T: Float>(ssb: T, ssw: T, k: usize, total: usize) -> Result<AnovaResult<T>, Error> {
     let too_big = || invalid("groups", "has too many values for this type");
     let dfb = count_of::<T>(k - 1).ok_or_else(too_big)?;
     let dfw = count_of::<T>(total - k).ok_or_else(too_big)?;
