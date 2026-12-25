@@ -65,4 +65,12 @@ def inputs_text(c_name: str) -> str:
     params = [p for p in m[1].split(", ") if not re.search(r"(_len|detail|out)\b", p)]
     text = "; ".join(f"`{p.split()[-1].lstrip('*')}`" for p in params)
     note = f" {GROUP_NOTE}" if "sizes" in text else ""
+    extra = ""
+    if "variances" in text:
+        extra += " `variances`: 0 pooled, 1 Welch."
+    if "centre" in text:
+        extra += " `centre`: 0 mean, 1 median, 2 trimmed by the fraction `trim`."
+    if "scratch" in text or "work" in text:
+        extra += " `scratch`, `order` and `work` are buffers that you own; see the Rust page for their sizes."
+    return f"{text}. Units are those of your data; `confidence` is a fraction.{extra}{note}"
     return f"{text}. Units are those of your data; `confidence` is a fraction.{note}"
