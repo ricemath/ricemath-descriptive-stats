@@ -61,7 +61,7 @@ def join(v: list[Fraction]) -> str:
     return ",".join(repr(float(a)) for a in v)
 
 
-def solve(mx, my, sx2, sy2, c, df, conf):  # noqa: ANN001, ANN201
+def solve(mx: MPNum, my: MPNum, sx2: MPNum, sy2: MPNum, c: MPNum, df: MPNum, conf: str) -> tuple:
     """Return (kind, t, lower, upper, margin_ok) from the means and their variances."""
     t = quantile(conf, df)
     t2 = t * t
@@ -81,7 +81,9 @@ def solve(mx, my, sx2, sy2, c, df, conf):  # noqa: ANN001, ANN201
     return "outside", t, r[0], r[1], ok
 
 
-def line(function, x, y, variances, conf, res, ratio, df):  # noqa: ANN001, ANN201
+def line(
+    function: str, x: str, y: str, variances: str, conf: str, res: tuple, ratio: MPNum, df: MPNum
+) -> str:
     """Write one row."""
     kind, t, lo, hi, _ = res
     nums = [ratio, df, t] + ([lo, hi] if lo is not None else ["-", "-"])
@@ -92,14 +94,15 @@ def line(function, x, y, variances, conf, res, ratio, df):  # noqa: ANN001, ANN2
 def summary_text(v: list[Fraction]) -> tuple[str, tuple]:
     """Return the summary text of a sample and the float-rounded numbers the replay reads."""
     n, m, var = stats(v)
-    mean_s, sd_s = mp.nstr(mp.mpf(m.numerator) / m.denominator, 40), mp.nstr(
-        mp.sqrt(mp.mpf(var.numerator) / var.denominator), 40
+    mean_s, sd_s = (
+        mp.nstr(mp.mpf(m.numerator) / m.denominator, 40),
+        mp.nstr(mp.sqrt(mp.mpf(var.numerator) / var.denominator), 40),
     )
     mean_f, sd_f = float(mean_s), float(sd_s)
     return f"{mean_s},{sd_s},{n}", (mp.mpf(mean_f), mp.mpf(sd_f) ** 2, n)
 
 
-def two_core(s1, s2, variances, conf):  # noqa: ANN001, ANN201
+def two_core(s1: tuple, s2: tuple, variances: str, conf: str) -> tuple:
     """Return the solution of the two-sample case from (mean, variance, n) of each group."""
     (mx, v1, n1), (my, v2, n2) = s1, s2
     if variances == "pooled":
@@ -131,26 +134,53 @@ def two_rows() -> list[str]:
     """Two-sample rows from data, pooled and Welch."""
     out = []
     for i, (n1, n2) in enumerate(PAIRS):
-        for j, (kx, ky) in enumerate(((50, 40), (3, 6), (50, 0.3), (0.5, 0.3), (2, 1.2), (30, 0.5))):
+        for j, (kx, ky) in enumerate(
+            ((50, 40), (3, 6), (50, 0.3), (0.5, 0.3), (2, 1.2), (30, 0.5))
+        ):
             for scale in (1, BIG) if (n1 <= 35 and n2 <= 35 and j in (0, 2)) else (1,):
                 x = as_float([a * scale for a in offset(sample(n1, i, 1 + i % 3), kx, n1)])
-                y = as_float([a * scale for a in offset(sample(n2, i + 5, 1 + (i + j) % 2), ky, n2)])
+                y = as_float(
+                    [a * scale for a in offset(sample(n2, i + 5, 1 + (i + j) % 2), ky, n2)]
+                )
                 if sum(y) == 0:
                     continue
                 for v in ("pooled", "welch"):
                     res, ratio, df = two_core(exact(x), exact(y), v, CONFS[(i + j) % 4])
                     if res[4]:
                         out.append(
-                            line("ratio_of_means", join(x), join(y), v, CONFS[(i + j) % 4], res, ratio, df)
+                            line(
+                                "ratio_of_means",
+                                join(x),
+                                join(y),
+                                v,
+                                CONFS[(i + j) % 4],
+                                res,
+                                ratio,
+                                df,
+                            )
                         )
                     sx, px = summary_text(x)
                     sy, py = summary_text(y)
                     res, ratio, df = two_core(px, py, v, CONFS[(i + j) % 4])
                     if res[4]:
                         out.append(
-                            line("ratio_of_means_from_summary", sx, sy, v, CONFS[(i + j) % 4], res, ratio, df)
+                            line(
+                                "ratio_of_means_from_summary",
+                                sx,
+                                sy,
+                                v,
+                                CONFS[(i + j) % 4],
+                                res,
+                                ratio,
+                                df,
+                            )
                         )
     return out
+
+
+def real(q: Fraction) -> MPNum:
+    """Return an exact fraction as an mpmath number."""
+    return mp.mpf(q.numerator) / q.denominator
 
 
 def paired_rows() -> list[str]:
@@ -167,11 +197,29 @@ def paired_rows() -> list[str]:
             nn, mx, vx = stats(x)
             _, my, vy = stats(y)
             cov = sum((a - mx) * (b - my) for a, b in zip(x, y, strict=True)) / (nn - 1)
-            f = lambda q: mp.mpf(q.numerator) / q.denominator  # noqa: E731
             conf = CONFS[(i + j) % 4]
-            res = solve(f(mx), f(my), f(vx) / nn, f(vy) / nn, f(cov) / nn, mp.mpf(nn - 1), conf)
+            res = solve(
+                real(mx),
+                real(my),
+                real(vx) / nn,
+                real(vy) / nn,
+                real(cov) / nn,
+                mp.mpf(nn - 1),
+                conf,
+            )
             if res[4]:
-                out.append(line("ratio_of_means_paired", join(x), join(y), "-", conf, res, f(mx) / f(my), mp.mpf(nn - 1)))
+                out.append(
+                    line(
+                        "ratio_of_means_paired",
+                        join(x),
+                        join(y),
+                        "-",
+                        conf,
+                        res,
+                        real(mx) / real(my),
+                        mp.mpf(nn - 1),
+                    )
+                )
     return out
 
 

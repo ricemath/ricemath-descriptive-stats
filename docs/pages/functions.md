@@ -1077,7 +1077,7 @@ interval = (-11.9476, -8.7252)
 
 **In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
 
-**More detail:** The limits are every ratio r for which the t test of mean(x) - r mean(y) = 0 is not refused. When the mean of `y` is clearly not zero the limits are an ordinary interval. When it may be zero the true range is not symmetric and can have no end; the `kind` of the result says so (`Bounded`, `Outside`, `AtMost`, `AtLeast` or `Unlimited`). `Pooled` uses one variance and n1 + n2 - 2 degrees of freedom, exact for normal data; `Welch` uses the Welch degrees of freedom at the estimated ratio, which is an approximation.
+**More detail:** The limits are every ratio r for which the t test of mean(x) - r mean(y) = 0 is not refused (see [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem)). When the mean of `y` is clearly not zero the limits are an ordinary interval. When it may be zero the true range is not symmetric and can have no end; the `kind` of the result says so (`Bounded`, `Outside`, `AtMost`, `AtLeast` or `Unlimited`). `Pooled` uses one variance and n1 + n2 - 2 degrees of freedom, exact for normal data; `Welch` uses the Welch degrees of freedom at the estimated ratio, which is an approximation.
 
 **How it fits:** Compare with [`t_test_two_sample`](#t_test_two_sample), the test of a difference. Use [`ratio_of_means_paired`](#ratio_of_means_paired) when the values come in pairs.
 
@@ -1124,7 +1124,7 @@ between 1.9394 and 2.2696
 
 **In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
 
-**More detail:** The result is the same as `ratio_of_means` would give for data with these summary numbers. The limits are every ratio for which the t test of mean1 - r mean2 = 0 is not refused; the `kind` says whether they are an interval, two half-lines, one half-line or no limit.
+**More detail:** The result is the same as `ratio_of_means` would give for data with these summary numbers; for the method see [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem). The limits are every ratio for which the t test of mean1 - r mean2 = 0 is not refused; the `kind` says whether they are an interval, two half-lines, one half-line or no limit.
 
 **How it fits:** Compare with [`ratio_of_means`](#ratio_of_means), the form for raw data, and [`t_test_two_sample_from_summary`](#t_test_two_sample_from_summary).
 
@@ -1171,7 +1171,7 @@ between 1.9269 and 2.2509
 
 **In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
 
-**More detail:** The variance of each mean and their covariance come from the pairs, with n - 1 degrees of freedom (exact for normal data). The limits are every ratio r for which the paired t test of x - r y is not refused; the `kind` says whether they are an interval, two half-lines, one half-line or no limit.
+**More detail:** The variance of each mean and their covariance come from the pairs (see [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem)), with n - 1 degrees of freedom (exact for normal data). The limits are every ratio r for which the paired t test of x - r y is not refused; the `kind` says whether they are an interval, two half-lines, one half-line or no limit.
 
 **How it fits:** Compare with [`t_test_paired`](#t_test_paired), the test of the mean change, and [`ratio_of_means`](#ratio_of_means) for independent groups.
 

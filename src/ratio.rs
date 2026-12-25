@@ -44,6 +44,10 @@ pub enum RatioKind<T> {
 
 impl<T: Float> RatioKind<T> {
     /// Whether the ratio `r` is in the set. Use it to check a ratio against the limits without reading the shape yourself.
+    ///
+    /// # See also
+    ///
+    /// [`ratio_of_means`]; reading: [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem).
     #[must_use]
     pub fn contains(&self, r: T) -> bool {
         match *self {
@@ -244,7 +248,7 @@ fn mean_sd<T: Float>(v: &[T], n: T) -> (T, T) {
 ///
 /// # See also
 ///
-/// [`ratio_of_means_from_summary`], [`ratio_of_means_paired`], [`crate::t_test_two_sample`].
+/// [`ratio_of_means_from_summary`], [`ratio_of_means_paired`], [`crate::t_test_two_sample`]; reading: [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem).
 ///
 /// # References
 ///
@@ -292,7 +296,7 @@ pub fn ratio_of_means<T: Float>(
 ///
 /// # See also
 ///
-/// [`ratio_of_means`], [`ratio_of_means_paired`].
+/// [`ratio_of_means`], [`ratio_of_means_paired`]; reading: [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem).
 ///
 /// # References
 ///
@@ -338,7 +342,7 @@ pub fn ratio_of_means_from_summary<T: Float>(
 ///
 /// # See also
 ///
-/// [`ratio_of_means`], [`crate::t_test_paired`].
+/// [`ratio_of_means`], [`crate::t_test_paired`]; reading: [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem).
 ///
 /// # References
 ///
