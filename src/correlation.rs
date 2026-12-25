@@ -131,7 +131,7 @@ fn correlation_test<T: Float>(
     })
 }
 
-fn beta_lower(a: f64, b: f64, x: f64) -> Result<f64, Error> {
+pub(crate) fn beta_lower(a: f64, b: f64, x: f64) -> Result<f64, Error> {
     // Modified Lentz evaluation: alternating even/odd partial numerators of the
     // incomplete-beta fraction, with tiny denominators kept away from zero.
     let tiny = f64::MIN_POSITIVE / f64::EPSILON;

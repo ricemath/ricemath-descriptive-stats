@@ -57,6 +57,7 @@ mod generated {
     pub(crate) mod consts;
 }
 
+pub mod anova;
 pub mod autocorr;
 pub mod batch;
 pub mod censored;
@@ -80,6 +81,7 @@ pub use types::{Alternative, Bias, Method, QuantileType, TestResult, TieMethod, 
 
 // Root-level re-exports of the functions. A function row adds nothing here: the report row of
 // release 0.1 adds the re-exports of the functions that the other rows wrote.
+pub use anova::{anova_one_way, anova_one_way_from_summary, kruskal_wallis};
 pub use censored::CensoredWeight;
 pub use censored::Censoring;
 pub use censored::{generalized_kendall, kaplan_meier, kaplan_meier_at, kaplan_meier_interval};
