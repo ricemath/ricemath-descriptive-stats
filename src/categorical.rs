@@ -93,6 +93,34 @@ fn ln_1p<T: Float>(x: T) -> T {
     }
 }
 
+/// `ln(1 + x) - x`, by its series for a small `x` (no cancellation).
+fn ln_1p_minus_x<T: Float>(x: T) -> T {
+    if x.abs() >= T::from_f64(0.25) {
+        return ln_1p(x) - x;
+    }
+    let mut power = x * x;
+    let mut sum = Sum::new();
+    let mut sign = -T::ONE;
+    for k in 2..200_u32 {
+        let term = sign * power / T::from_f64(f64::from(k));
+        sum.add(term);
+        if term.abs() <= T::EPSILON * T::from_f64(0.01) * x.abs() * x.abs() {
+            break;
+        }
+        power = power * x;
+        sign = -sign;
+    }
+    sum.value()
+}
+
+/// `O ln(O / E) - (O - E)` from `dd = O - E`: `O (ln(1 + x) - x) + dd^2 / E`, `x = dd / E`.
+fn g_term<T: Float>(o: T, e: T, dd: T) -> T {
+    if o == T::ZERO {
+        return e;
+    }
+    o * ln_1p_minus_x(dd / e) + dd * dd / e
+}
+
 fn float_of<T: Float>(n: u64) -> Result<T, Error> {
     usize::try_from(n)
         .ok()
@@ -398,10 +426,9 @@ pub fn g_test_gof<T: Float>(
     let (df, min_expected) = check_gof(observed, expected, estimated_parameters)?;
     let mut sum = Sum::new();
     for (&o, &e) in observed.iter().zip(expected) {
-        if o > 0 {
-            let ot = float_of::<T>(o)?;
-            sum.add(ot * ln_1p((ot - e) / e));
-        }
+        let ot = float_of::<T>(o)?;
+        // The sum of (O - E) is added back: it is 0 when the sums agree exactly.
+        sum.add(g_term(ot, e, ot - e) + (ot - e));
     }
     let statistic = T::TWO * sum.value();
     Ok(CategoricalTest { statistic, df, p_value: chi_square_sf(statistic, df), min_expected })
@@ -432,13 +459,7 @@ pub fn g_test_independence<T: Float>(
     let df = independence_df::<T>(rows, cols)?;
     let cells = Cells { table, rows, cols, n: u128::from(n) };
     let mut sum = Sum::new();
-    cells.each::<T>(|o, e, d, rct, nt| {
-        if o > T::ZERO {
-            sum.add(o * ln_1p(d / rct) - d / nt);
-        } else {
-            sum.add(e);
-        }
-    });
+    cells.each::<T>(|o, e, d, _, nt| sum.add(g_term(o, e, d / nt)));
     let statistic = T::TWO * sum.value();
     Ok(CategoricalTest {
         statistic,
