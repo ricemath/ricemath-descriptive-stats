@@ -146,3 +146,14 @@ func ExampleAndersonDarlingKSample() {
 	fmt.Printf("%.4f %.4f %v\n", r.Statistic, r.PValue, err)
 	// Output: 2.3917 0.0408 <nil>
 }
+
+func ExampleRunningMoments() {
+	m := stats.NewRunningMoments[float64]()
+	for _, x := range []float64{1, 2, 4} {
+		_ = m.Push(x)
+	}
+	mean, _ := m.Mean()
+	v, err := m.Variance()
+	fmt.Printf("%d %.4f %.4f %v\n", m.Count(), mean, v, err)
+	// Output: 3 2.3333 2.3333 <nil>
+}

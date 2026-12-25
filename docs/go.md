@@ -205,6 +205,27 @@ reason: every value must be finite (no NaN, no infinity)
 error: invalid input data: every value must be finite (no NaN, no infinity)
 ```
 
+## Running statistics
+
+For values that arrive one at a time, `stats` has four types with fixed memory: `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`. Make one with `NewRunningMoments[float64]()` (and the same for the others; `NewExponentialMoments(alpha)` also returns an error). Each has `Push` for one value (a pair for the covariance), `Count`, the getters of the Rust type and `Reset`. `RunningMoments`, `RunningWeighted` and `RunningCovariance` have `Merge` to join two parts that were collected apart. `RunningMoments` has `PushSlice`, `Mean`, `Variance`, `VariancePopulation`, `StandardDeviation`, `StandardError`, `Skewness(bias)`, `Kurtosis(bias)`, `Min` and `Max`. `RunningWeighted` has `SumOfWeights`, `Mean` and `Variance`. `RunningCovariance` has `Covariance`, `Correlation`, `Slope` and `Intercept`. `ExponentialMoments` has `Mean`, `Variance` and `StandardDeviation`.
+
+Units: a mean, minimum, maximum and standard deviation are in the unit of the data; a variance is in the unit squared; a skewness, a kurtosis and a correlation have no unit. A pushed value must be finite; otherwise `Push` returns an `InvalidInputError` for `x` (or `y`, `w`, `alpha`) and the state stays. A result that needs more values returns `ErrInvalidInput`; zero spread returns `ErrNoValue`. The tests replay `tests/data/streaming.tsv` with the tolerance of the Rust test (`go/streaming_test.go`).
+
+```go
+m := stats.NewRunningMoments[float64]()
+for _, x := range []float64{1, 2, 4} {
+	_ = m.Push(x)
+}
+mean, _ := m.Mean()
+v, err := m.Variance()
+fmt.Printf("%d %.4f %.4f %v\n", m.Count(), mean, v, err)
+```
+
+<!-- expected output of ExampleRunningMoments -->
+```text
+3 2.3333 2.3333 <nil>
+```
+
 ## Regression, histograms, density estimates and autocorrelation
 
 These 27 functions have the Rust names in Go style: `LinearFit`, `LinearFitWeighted`, `LinearFitOrigin`, `LinearBand`, `PolyFit`, `MultiFit`, `TheilSen`, `FitWorkLen`, `TheilSenWorkLen`, `HistogramCounts`, `HistogramDensity`, `HistogramEqualCounts`, `HistogramEqualDensity`, `HistogramWeighted`, `HistogramWeightedDensity`, `BinWidthSturges`, `BinWidthScott`, `BinWidthFreedmanDiaconis`, `BandwidthScott`, `BandwidthSilverman`, `KDEGaussian`, `KDEGaussianCDF`, `AutocovarianceBiased`, `AutocovarianceUnbiased`, `AutocorrelationBiased`, `AutocorrelationUnbiased` and `LjungBox`. No function is left out. They take `float32` or `float64` slices.
