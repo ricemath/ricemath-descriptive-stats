@@ -60,7 +60,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: x_len
       real(c_double), intent(in) :: y(*)
       integer(c_size_t), value :: y_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_pearson
     end function c_rm_stats_pearson
@@ -70,7 +70,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: x_len
       real(c_float), intent(in) :: y(*)
       integer(c_size_t), value :: y_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_pearson_f32
     end function c_rm_stats_pearson_f32
@@ -82,7 +82,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: y_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_spearman
     end function c_rm_stats_spearman
@@ -94,7 +94,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: y_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_spearman_f32
     end function c_rm_stats_spearman_f32
@@ -104,7 +104,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: x_len
       real(c_double), intent(in) :: y(*)
       integer(c_size_t), value :: y_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kendall_tau_b
     end function c_rm_stats_kendall_tau_b
@@ -114,7 +114,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: x_len
       real(c_float), intent(in) :: y(*)
       integer(c_size_t), value :: y_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kendall_tau_b_f32
     end function c_rm_stats_kendall_tau_b_f32
@@ -126,7 +126,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: y_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kendall_tau_b_merge
     end function c_rm_stats_kendall_tau_b_merge
@@ -138,7 +138,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: y_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kendall_tau_b_merge_f32
     end function c_rm_stats_kendall_tau_b_merge_f32
@@ -161,14 +161,14 @@ module ricemath_stats_generated
     function c_rm_stats_fisher_conditional_odds_ratio(table, out, detail) bind(c, name='rm_stats_fisher_conditional_odds_ratio')
       import
       integer(c_int64_t), intent(in) :: table(*)
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_fisher_conditional_odds_ratio
     end function c_rm_stats_fisher_conditional_odds_ratio
     function c_rm_stats_fisher_conditional_odds_ratio_f32(table, out, detail) bind(c, name='rm_stats_fisher_conditional_odds_ratio_f32')
       import
       integer(c_int64_t), intent(in) :: table(*)
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_fisher_conditional_odds_ratio_f32
     end function c_rm_stats_fisher_conditional_odds_ratio_f32
@@ -224,7 +224,7 @@ module ricemath_stats_generated
       import
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_mean
     end function c_rm_stats_mean
@@ -232,7 +232,7 @@ module ricemath_stats_generated
       import
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_mean_f32
     end function c_rm_stats_mean_f32
@@ -241,7 +241,7 @@ module ricemath_stats_generated
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: bias
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_variance
     end function c_rm_stats_variance
@@ -250,7 +250,7 @@ module ricemath_stats_generated
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: bias
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_variance_f32
     end function c_rm_stats_variance_f32
@@ -259,7 +259,7 @@ module ricemath_stats_generated
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: bias
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_skewness
     end function c_rm_stats_skewness
@@ -268,7 +268,7 @@ module ricemath_stats_generated
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: bias
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_skewness_f32
     end function c_rm_stats_skewness_f32
@@ -277,7 +277,7 @@ module ricemath_stats_generated
       real(c_double), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: bias
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kurtosis
     end function c_rm_stats_kurtosis
@@ -286,7 +286,7 @@ module ricemath_stats_generated
       real(c_float), intent(in) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: bias
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_kurtosis_f32
     end function c_rm_stats_kurtosis_f32
@@ -296,7 +296,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_mean
     end function c_rm_stats_weighted_mean
@@ -306,7 +306,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_mean_f32
     end function c_rm_stats_weighted_mean_f32
@@ -316,7 +316,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_variance
     end function c_rm_stats_weighted_variance
@@ -326,7 +326,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_variance_f32
     end function c_rm_stats_weighted_variance_f32
@@ -336,7 +336,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_variance_frequency
     end function c_rm_stats_weighted_variance_frequency
@@ -346,7 +346,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_variance_frequency_f32
     end function c_rm_stats_weighted_variance_frequency_f32
@@ -356,7 +356,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_variance_reliability
     end function c_rm_stats_weighted_variance_reliability
@@ -366,7 +366,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_variance_reliability_f32
     end function c_rm_stats_weighted_variance_reliability_f32
@@ -388,7 +388,7 @@ module ricemath_stats_generated
       import
       real(c_double), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_median
     end function c_rm_stats_median
@@ -396,7 +396,7 @@ module ricemath_stats_generated
       import
       real(c_float), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_median_f32
     end function c_rm_stats_median_f32
@@ -429,7 +429,7 @@ module ricemath_stats_generated
       real(c_double), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
       real(c_double), value :: proportion
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_trimmed_mean
     end function c_rm_stats_trimmed_mean
@@ -438,7 +438,7 @@ module ricemath_stats_generated
       real(c_float), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
       real(c_float), value :: proportion
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_trimmed_mean_f32
     end function c_rm_stats_trimmed_mean_f32
@@ -447,7 +447,7 @@ module ricemath_stats_generated
       real(c_double), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
       real(c_double), value :: proportion
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_winsorized_mean
     end function c_rm_stats_winsorized_mean
@@ -456,7 +456,7 @@ module ricemath_stats_generated
       real(c_float), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
       real(c_float), value :: proportion
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_winsorized_mean_f32
     end function c_rm_stats_winsorized_mean_f32
@@ -466,7 +466,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_hodges_lehmann
     end function c_rm_stats_hodges_lehmann
@@ -476,7 +476,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_hodges_lehmann_f32
     end function c_rm_stats_hodges_lehmann_f32
@@ -488,7 +488,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: y_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_hodges_lehmann_shift
     end function c_rm_stats_hodges_lehmann_shift
@@ -500,7 +500,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: y_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_hodges_lehmann_shift_f32
     end function c_rm_stats_hodges_lehmann_shift_f32
@@ -510,7 +510,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), value :: p
       integer(c_int32_t), value :: kind
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_quantile
     end function c_rm_stats_quantile
@@ -520,7 +520,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), value :: p
       integer(c_int32_t), value :: kind
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_quantile_f32
     end function c_rm_stats_quantile_f32
@@ -530,7 +530,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: sorted_len
       real(c_double), value :: p
       integer(c_int32_t), value :: kind
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_quantile_sorted
     end function c_rm_stats_quantile_sorted
@@ -540,7 +540,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: sorted_len
       real(c_float), value :: p
       integer(c_int32_t), value :: kind
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_quantile_sorted_f32
     end function c_rm_stats_quantile_sorted_f32
@@ -549,7 +549,7 @@ module ricemath_stats_generated
       real(c_double), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: kind
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_iqr
     end function c_rm_stats_iqr
@@ -558,7 +558,7 @@ module ricemath_stats_generated
       real(c_float), intent(inout) :: data(*)
       integer(c_size_t), value :: data_len
       integer(c_int32_t), value :: kind
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_iqr_f32
     end function c_rm_stats_iqr_f32
@@ -569,7 +569,7 @@ module ricemath_stats_generated
       real(c_double), intent(inout) :: weights(*)
       integer(c_size_t), value :: weights_len
       real(c_double), value :: p
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_quantile
     end function c_rm_stats_weighted_quantile
@@ -580,7 +580,7 @@ module ricemath_stats_generated
       real(c_float), intent(inout) :: weights(*)
       integer(c_size_t), value :: weights_len
       real(c_float), value :: p
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_quantile_f32
     end function c_rm_stats_weighted_quantile_f32
@@ -591,7 +591,7 @@ module ricemath_stats_generated
       real(c_double), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
       real(c_double), value :: p
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_quantile_sorted
     end function c_rm_stats_weighted_quantile_sorted
@@ -602,7 +602,7 @@ module ricemath_stats_generated
       real(c_float), intent(in) :: weights(*)
       integer(c_size_t), value :: weights_len
       real(c_float), value :: p
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_quantile_sorted_f32
     end function c_rm_stats_weighted_quantile_sorted_f32
@@ -612,7 +612,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(inout) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_median
     end function c_rm_stats_weighted_median
@@ -622,7 +622,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(inout) :: weights(*)
       integer(c_size_t), value :: weights_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_weighted_median_f32
     end function c_rm_stats_weighted_median_f32
@@ -632,7 +632,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_mad
     end function c_rm_stats_mad
@@ -642,7 +642,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_mad_f32
     end function c_rm_stats_mad_f32
@@ -652,7 +652,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_mad_normal
     end function c_rm_stats_mad_normal
@@ -662,7 +662,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_mad_normal_f32
     end function c_rm_stats_mad_normal_f32
@@ -672,7 +672,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_sn
     end function c_rm_stats_sn
@@ -682,7 +682,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_sn_f32
     end function c_rm_stats_sn_f32
@@ -692,7 +692,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_double), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_double), intent(inout) :: out(*)
+      real(c_double), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_qn
     end function c_rm_stats_qn
@@ -702,7 +702,7 @@ module ricemath_stats_generated
       integer(c_size_t), value :: data_len
       real(c_float), intent(inout) :: scratch(*)
       integer(c_size_t), value :: scratch_len
-      real(c_float), intent(inout) :: out(*)
+      real(c_float), intent(inout) :: out
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_qn_f32
     end function c_rm_stats_qn_f32
@@ -734,11 +734,566 @@ module ricemath_stats_generated
       type(rm_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: c_rm_stats_wilcoxon_f32
     end function c_rm_stats_wilcoxon_f32
-    function c_rm_stats_error_kind(code) bind(c, name='rm_stats_error_kind')
+    function c_rm_stats_linear_fit(x, x_len, y, y_len, out, detail) bind(c, name='rm_stats_linear_fit')
       import
-      integer(c_int32_t), value :: code
-      integer(c_int32_t) :: c_rm_stats_error_kind
-    end function c_rm_stats_error_kind
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      type(rm_line_fit), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_linear_fit
+    end function c_rm_stats_linear_fit
+    function c_rm_stats_linear_fit_f32(x, x_len, y, y_len, out, detail) bind(c, name='rm_stats_linear_fit_f32')
+      import
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      type(rm_line_fit_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_linear_fit_f32
+    end function c_rm_stats_linear_fit_f32
+    function c_rm_stats_linear_fit_weighted(x, x_len, y, y_len, weights, weights_len, out, detail) bind(c, name='rm_stats_linear_fit_weighted')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_double), intent(in) :: weights(*)
+      integer(c_size_t), value :: weights_len
+      type(rm_line_fit), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_linear_fit_weighted
+    end function c_rm_stats_linear_fit_weighted
+    function c_rm_stats_linear_fit_weighted_f32(x, x_len, y, y_len, weights, weights_len, out, detail) bind(c, name='rm_stats_linear_fit_weighted_f32')
+      import
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_float), intent(in) :: weights(*)
+      integer(c_size_t), value :: weights_len
+      type(rm_line_fit_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_linear_fit_weighted_f32
+    end function c_rm_stats_linear_fit_weighted_f32
+    function c_rm_stats_linear_fit_origin(x, x_len, y, y_len, out, detail) bind(c, name='rm_stats_linear_fit_origin')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      type(rm_origin_fit), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_linear_fit_origin
+    end function c_rm_stats_linear_fit_origin
+    function c_rm_stats_linear_fit_origin_f32(x, x_len, y, y_len, out, detail) bind(c, name='rm_stats_linear_fit_origin_f32')
+      import
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      type(rm_origin_fit_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_linear_fit_origin_f32
+    end function c_rm_stats_linear_fit_origin_f32
+    function c_rm_stats_linear_band(x, x_len, y, y_len, at, level, out, detail) bind(c, name='rm_stats_linear_band')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_double), value :: at
+      real(c_double), value :: level
+      type(rm_band), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_linear_band
+    end function c_rm_stats_linear_band
+    function c_rm_stats_linear_band_f32(x, x_len, y, y_len, at, level, out, detail) bind(c, name='rm_stats_linear_band_f32')
+      import
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_float), value :: at
+      real(c_float), value :: level
+      type(rm_band_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_linear_band_f32
+    end function c_rm_stats_linear_band_f32
+    function c_rm_stats_poly_fit(x, x_len, y, y_len, degree, center, work, work_len, coef, coef_len, se, se_len, out, detail) bind(c, name='rm_stats_poly_fit')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      integer(c_size_t), value :: degree
+      real(c_double), value :: center
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_double), intent(inout) :: coef(*)
+      integer(c_size_t), value :: coef_len
+      real(c_double), intent(inout) :: se(*)
+      integer(c_size_t), value :: se_len
+      type(rm_fit_summary), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_poly_fit
+    end function c_rm_stats_poly_fit
+    function c_rm_stats_poly_fit_f32(x, x_len, y, y_len, degree, center, work, work_len, coef, coef_len, se, se_len, out, detail) bind(c, name='rm_stats_poly_fit_f32')
+      import
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      integer(c_size_t), value :: degree
+      real(c_float), value :: center
+      real(c_float), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_float), intent(inout) :: coef(*)
+      integer(c_size_t), value :: coef_len
+      real(c_float), intent(inout) :: se(*)
+      integer(c_size_t), value :: se_len
+      type(rm_fit_summary_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_poly_fit_f32
+    end function c_rm_stats_poly_fit_f32
+    function c_rm_stats_multi_fit(design, design_len, columns, y, y_len, work, work_len, coef, coef_len, se, se_len, out, detail) bind(c, name='rm_stats_multi_fit')
+      import
+      real(c_double), intent(in) :: design(*)
+      integer(c_size_t), value :: design_len
+      integer(c_size_t), value :: columns
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_double), intent(inout) :: coef(*)
+      integer(c_size_t), value :: coef_len
+      real(c_double), intent(inout) :: se(*)
+      integer(c_size_t), value :: se_len
+      type(rm_fit_summary), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_multi_fit
+    end function c_rm_stats_multi_fit
+    function c_rm_stats_multi_fit_f32(design, design_len, columns, y, y_len, work, work_len, coef, coef_len, se, se_len, out, detail) bind(c, name='rm_stats_multi_fit_f32')
+      import
+      real(c_float), intent(in) :: design(*)
+      integer(c_size_t), value :: design_len
+      integer(c_size_t), value :: columns
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_float), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      real(c_float), intent(inout) :: coef(*)
+      integer(c_size_t), value :: coef_len
+      real(c_float), intent(inout) :: se(*)
+      integer(c_size_t), value :: se_len
+      type(rm_fit_summary_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_multi_fit_f32
+    end function c_rm_stats_multi_fit_f32
+    function c_rm_stats_theil_sen(x, x_len, y, y_len, level, work, work_len, out, detail) bind(c, name='rm_stats_theil_sen')
+      import
+      real(c_double), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_double), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_double), value :: level
+      real(c_double), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_theil_sen_fit), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_theil_sen
+    end function c_rm_stats_theil_sen
+    function c_rm_stats_theil_sen_f32(x, x_len, y, y_len, level, work, work_len, out, detail) bind(c, name='rm_stats_theil_sen_f32')
+      import
+      real(c_float), intent(in) :: x(*)
+      integer(c_size_t), value :: x_len
+      real(c_float), intent(in) :: y(*)
+      integer(c_size_t), value :: y_len
+      real(c_float), value :: level
+      real(c_float), intent(inout) :: work(*)
+      integer(c_size_t), value :: work_len
+      type(rm_theil_sen_fit_f32), intent(out) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_theil_sen_f32
+    end function c_rm_stats_theil_sen_f32
+    function c_rm_stats_histogram_counts(data, data_len, edges, edges_len, counts, counts_len, inside, detail) bind(c, name='rm_stats_histogram_counts')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), intent(in) :: edges(*)
+      integer(c_size_t), value :: edges_len
+      integer(c_size_t), intent(inout) :: counts(*)
+      integer(c_size_t), value :: counts_len
+      integer(c_size_t), intent(inout) :: inside
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_histogram_counts
+    end function c_rm_stats_histogram_counts
+    function c_rm_stats_histogram_counts_f32(data, data_len, edges, edges_len, counts, counts_len, inside, detail) bind(c, name='rm_stats_histogram_counts_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), intent(in) :: edges(*)
+      integer(c_size_t), value :: edges_len
+      integer(c_size_t), intent(inout) :: counts(*)
+      integer(c_size_t), value :: counts_len
+      integer(c_size_t), intent(inout) :: inside
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_histogram_counts_f32
+    end function c_rm_stats_histogram_counts_f32
+    function c_rm_stats_histogram_density(data, data_len, edges, edges_len, counts, counts_len, density, density_len, detail) bind(c, name='rm_stats_histogram_density')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), intent(in) :: edges(*)
+      integer(c_size_t), value :: edges_len
+      integer(c_size_t), intent(inout) :: counts(*)
+      integer(c_size_t), value :: counts_len
+      real(c_double), intent(inout) :: density(*)
+      integer(c_size_t), value :: density_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_histogram_density
+    end function c_rm_stats_histogram_density
+    function c_rm_stats_histogram_density_f32(data, data_len, edges, edges_len, counts, counts_len, density, density_len, detail) bind(c, name='rm_stats_histogram_density_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), intent(in) :: edges(*)
+      integer(c_size_t), value :: edges_len
+      integer(c_size_t), intent(inout) :: counts(*)
+      integer(c_size_t), value :: counts_len
+      real(c_float), intent(inout) :: density(*)
+      integer(c_size_t), value :: density_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_histogram_density_f32
+    end function c_rm_stats_histogram_density_f32
+    function c_rm_stats_histogram_equal_counts(data, data_len, lo, hi, bins, counts, counts_len, inside, detail) bind(c, name='rm_stats_histogram_equal_counts')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), value :: lo
+      real(c_double), value :: hi
+      integer(c_size_t), value :: bins
+      integer(c_size_t), intent(inout) :: counts(*)
+      integer(c_size_t), value :: counts_len
+      integer(c_size_t), intent(inout) :: inside
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_histogram_equal_counts
+    end function c_rm_stats_histogram_equal_counts
+    function c_rm_stats_histogram_equal_counts_f32(data, data_len, lo, hi, bins, counts, counts_len, inside, detail) bind(c, name='rm_stats_histogram_equal_counts_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), value :: lo
+      real(c_float), value :: hi
+      integer(c_size_t), value :: bins
+      integer(c_size_t), intent(inout) :: counts(*)
+      integer(c_size_t), value :: counts_len
+      integer(c_size_t), intent(inout) :: inside
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_histogram_equal_counts_f32
+    end function c_rm_stats_histogram_equal_counts_f32
+    function c_rm_stats_histogram_equal_density(data, data_len, lo, hi, bins, counts, counts_len, density, density_len, detail) bind(c, name='rm_stats_histogram_equal_density')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), value :: lo
+      real(c_double), value :: hi
+      integer(c_size_t), value :: bins
+      integer(c_size_t), intent(inout) :: counts(*)
+      integer(c_size_t), value :: counts_len
+      real(c_double), intent(inout) :: density(*)
+      integer(c_size_t), value :: density_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_histogram_equal_density
+    end function c_rm_stats_histogram_equal_density
+    function c_rm_stats_histogram_equal_density_f32(data, data_len, lo, hi, bins, counts, counts_len, density, density_len, detail) bind(c, name='rm_stats_histogram_equal_density_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), value :: lo
+      real(c_float), value :: hi
+      integer(c_size_t), value :: bins
+      integer(c_size_t), intent(inout) :: counts(*)
+      integer(c_size_t), value :: counts_len
+      real(c_float), intent(inout) :: density(*)
+      integer(c_size_t), value :: density_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_histogram_equal_density_f32
+    end function c_rm_stats_histogram_equal_density_f32
+    function c_rm_stats_histogram_weighted(data, data_len, weights, weights_len, edges, edges_len, sums, sums_len, out, detail) bind(c, name='rm_stats_histogram_weighted')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), intent(in) :: weights(*)
+      integer(c_size_t), value :: weights_len
+      real(c_double), intent(in) :: edges(*)
+      integer(c_size_t), value :: edges_len
+      real(c_double), intent(inout) :: sums(*)
+      integer(c_size_t), value :: sums_len
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_histogram_weighted
+    end function c_rm_stats_histogram_weighted
+    function c_rm_stats_histogram_weighted_f32(data, data_len, weights, weights_len, edges, edges_len, sums, sums_len, out, detail) bind(c, name='rm_stats_histogram_weighted_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), intent(in) :: weights(*)
+      integer(c_size_t), value :: weights_len
+      real(c_float), intent(in) :: edges(*)
+      integer(c_size_t), value :: edges_len
+      real(c_float), intent(inout) :: sums(*)
+      integer(c_size_t), value :: sums_len
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_histogram_weighted_f32
+    end function c_rm_stats_histogram_weighted_f32
+    function c_rm_stats_histogram_weighted_density(data, data_len, weights, weights_len, edges, edges_len, density, density_len, detail) bind(c, name='rm_stats_histogram_weighted_density')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), intent(in) :: weights(*)
+      integer(c_size_t), value :: weights_len
+      real(c_double), intent(in) :: edges(*)
+      integer(c_size_t), value :: edges_len
+      real(c_double), intent(inout) :: density(*)
+      integer(c_size_t), value :: density_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_histogram_weighted_density
+    end function c_rm_stats_histogram_weighted_density
+    function c_rm_stats_histogram_weighted_density_f32(data, data_len, weights, weights_len, edges, edges_len, density, density_len, detail) bind(c, name='rm_stats_histogram_weighted_density_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), intent(in) :: weights(*)
+      integer(c_size_t), value :: weights_len
+      real(c_float), intent(in) :: edges(*)
+      integer(c_size_t), value :: edges_len
+      real(c_float), intent(inout) :: density(*)
+      integer(c_size_t), value :: density_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_histogram_weighted_density_f32
+    end function c_rm_stats_histogram_weighted_density_f32
+    function c_rm_stats_bin_width_sturges(data, data_len, out, detail) bind(c, name='rm_stats_bin_width_sturges')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_bin_width_sturges
+    end function c_rm_stats_bin_width_sturges
+    function c_rm_stats_bin_width_sturges_f32(data, data_len, out, detail) bind(c, name='rm_stats_bin_width_sturges_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_bin_width_sturges_f32
+    end function c_rm_stats_bin_width_sturges_f32
+    function c_rm_stats_bin_width_scott(data, data_len, out, detail) bind(c, name='rm_stats_bin_width_scott')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_bin_width_scott
+    end function c_rm_stats_bin_width_scott
+    function c_rm_stats_bin_width_scott_f32(data, data_len, out, detail) bind(c, name='rm_stats_bin_width_scott_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_bin_width_scott_f32
+    end function c_rm_stats_bin_width_scott_f32
+    function c_rm_stats_bin_width_freedman_diaconis(data, data_len, out, detail) bind(c, name='rm_stats_bin_width_freedman_diaconis')
+      import
+      real(c_double), intent(inout) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_bin_width_freedman_diaconis
+    end function c_rm_stats_bin_width_freedman_diaconis
+    function c_rm_stats_bin_width_freedman_diaconis_f32(data, data_len, out, detail) bind(c, name='rm_stats_bin_width_freedman_diaconis_f32')
+      import
+      real(c_float), intent(inout) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_bin_width_freedman_diaconis_f32
+    end function c_rm_stats_bin_width_freedman_diaconis_f32
+    function c_rm_stats_bandwidth_scott(data, data_len, out, detail) bind(c, name='rm_stats_bandwidth_scott')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_bandwidth_scott
+    end function c_rm_stats_bandwidth_scott
+    function c_rm_stats_bandwidth_scott_f32(data, data_len, out, detail) bind(c, name='rm_stats_bandwidth_scott_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_bandwidth_scott_f32
+    end function c_rm_stats_bandwidth_scott_f32
+    function c_rm_stats_bandwidth_silverman(data, data_len, out, detail) bind(c, name='rm_stats_bandwidth_silverman')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_bandwidth_silverman
+    end function c_rm_stats_bandwidth_silverman
+    function c_rm_stats_bandwidth_silverman_f32(data, data_len, out, detail) bind(c, name='rm_stats_bandwidth_silverman_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_bandwidth_silverman_f32
+    end function c_rm_stats_bandwidth_silverman_f32
+    function c_rm_stats_kde_gaussian(data, data_len, bandwidth, at, out, detail) bind(c, name='rm_stats_kde_gaussian')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), value :: bandwidth
+      real(c_double), value :: at
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kde_gaussian
+    end function c_rm_stats_kde_gaussian
+    function c_rm_stats_kde_gaussian_f32(data, data_len, bandwidth, at, out, detail) bind(c, name='rm_stats_kde_gaussian_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), value :: bandwidth
+      real(c_float), value :: at
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kde_gaussian_f32
+    end function c_rm_stats_kde_gaussian_f32
+    function c_rm_stats_kde_gaussian_cdf(data, data_len, bandwidth, at, out, detail) bind(c, name='rm_stats_kde_gaussian_cdf')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_double), value :: bandwidth
+      real(c_double), value :: at
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kde_gaussian_cdf
+    end function c_rm_stats_kde_gaussian_cdf
+    function c_rm_stats_kde_gaussian_cdf_f32(data, data_len, bandwidth, at, out, detail) bind(c, name='rm_stats_kde_gaussian_cdf_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      real(c_float), value :: bandwidth
+      real(c_float), value :: at
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_kde_gaussian_cdf_f32
+    end function c_rm_stats_kde_gaussian_cdf_f32
+    function c_rm_stats_autocovariance_biased(data, data_len, max_lag, out, out_len, detail) bind(c, name='rm_stats_autocovariance_biased')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), value :: max_lag
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_autocovariance_biased
+    end function c_rm_stats_autocovariance_biased
+    function c_rm_stats_autocovariance_biased_f32(data, data_len, max_lag, out, out_len, detail) bind(c, name='rm_stats_autocovariance_biased_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), value :: max_lag
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_autocovariance_biased_f32
+    end function c_rm_stats_autocovariance_biased_f32
+    function c_rm_stats_autocovariance_unbiased(data, data_len, max_lag, out, out_len, detail) bind(c, name='rm_stats_autocovariance_unbiased')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), value :: max_lag
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_autocovariance_unbiased
+    end function c_rm_stats_autocovariance_unbiased
+    function c_rm_stats_autocovariance_unbiased_f32(data, data_len, max_lag, out, out_len, detail) bind(c, name='rm_stats_autocovariance_unbiased_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), value :: max_lag
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_autocovariance_unbiased_f32
+    end function c_rm_stats_autocovariance_unbiased_f32
+    function c_rm_stats_autocorrelation_biased(data, data_len, max_lag, out, out_len, detail) bind(c, name='rm_stats_autocorrelation_biased')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), value :: max_lag
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_autocorrelation_biased
+    end function c_rm_stats_autocorrelation_biased
+    function c_rm_stats_autocorrelation_biased_f32(data, data_len, max_lag, out, out_len, detail) bind(c, name='rm_stats_autocorrelation_biased_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), value :: max_lag
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_autocorrelation_biased_f32
+    end function c_rm_stats_autocorrelation_biased_f32
+    function c_rm_stats_autocorrelation_unbiased(data, data_len, max_lag, out, out_len, detail) bind(c, name='rm_stats_autocorrelation_unbiased')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), value :: max_lag
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_autocorrelation_unbiased
+    end function c_rm_stats_autocorrelation_unbiased
+    function c_rm_stats_autocorrelation_unbiased_f32(data, data_len, max_lag, out, out_len, detail) bind(c, name='rm_stats_autocorrelation_unbiased_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), value :: max_lag
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_autocorrelation_unbiased_f32
+    end function c_rm_stats_autocorrelation_unbiased_f32
+    function c_rm_stats_ljung_box(data, data_len, max_lag, out, detail) bind(c, name='rm_stats_ljung_box')
+      import
+      real(c_double), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), value :: max_lag
+      real(c_double), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_ljung_box
+    end function c_rm_stats_ljung_box
+    function c_rm_stats_ljung_box_f32(data, data_len, max_lag, out, detail) bind(c, name='rm_stats_ljung_box_f32')
+      import
+      real(c_float), intent(in) :: data(*)
+      integer(c_size_t), value :: data_len
+      integer(c_size_t), value :: max_lag
+      real(c_float), intent(inout) :: out
+      type(rm_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: c_rm_stats_ljung_box_f32
+    end function c_rm_stats_ljung_box_f32
   end interface
   public :: rm_pearson_test
   public :: rm_pearson_test_f32
@@ -812,7 +1367,56 @@ module ricemath_stats_generated
   public :: rm_qn_f32
   public :: rm_wilcoxon
   public :: rm_wilcoxon_f32
-  public :: rm_error_kind
+  public :: rm_linear_fit
+  public :: rm_linear_fit_f32
+  public :: rm_linear_fit_weighted
+  public :: rm_linear_fit_weighted_f32
+  public :: rm_linear_fit_origin
+  public :: rm_linear_fit_origin_f32
+  public :: rm_linear_band
+  public :: rm_linear_band_f32
+  public :: rm_poly_fit
+  public :: rm_poly_fit_f32
+  public :: rm_multi_fit
+  public :: rm_multi_fit_f32
+  public :: rm_theil_sen
+  public :: rm_theil_sen_f32
+  public :: rm_histogram_counts
+  public :: rm_histogram_counts_f32
+  public :: rm_histogram_density
+  public :: rm_histogram_density_f32
+  public :: rm_histogram_equal_counts
+  public :: rm_histogram_equal_counts_f32
+  public :: rm_histogram_equal_density
+  public :: rm_histogram_equal_density_f32
+  public :: rm_histogram_weighted
+  public :: rm_histogram_weighted_f32
+  public :: rm_histogram_weighted_density
+  public :: rm_histogram_weighted_density_f32
+  public :: rm_bin_width_sturges
+  public :: rm_bin_width_sturges_f32
+  public :: rm_bin_width_scott
+  public :: rm_bin_width_scott_f32
+  public :: rm_bin_width_freedman_diaconis
+  public :: rm_bin_width_freedman_diaconis_f32
+  public :: rm_bandwidth_scott
+  public :: rm_bandwidth_scott_f32
+  public :: rm_bandwidth_silverman
+  public :: rm_bandwidth_silverman_f32
+  public :: rm_kde_gaussian
+  public :: rm_kde_gaussian_f32
+  public :: rm_kde_gaussian_cdf
+  public :: rm_kde_gaussian_cdf_f32
+  public :: rm_autocovariance_biased
+  public :: rm_autocovariance_biased_f32
+  public :: rm_autocovariance_unbiased
+  public :: rm_autocovariance_unbiased_f32
+  public :: rm_autocorrelation_biased
+  public :: rm_autocorrelation_biased_f32
+  public :: rm_autocorrelation_unbiased
+  public :: rm_autocorrelation_unbiased_f32
+  public :: rm_ljung_box
+  public :: rm_ljung_box_f32
 contains
   subroutine rm_pearson_test(x, y, alternative, res, status, detail)
     real(c_double), intent(in) :: x(:)
@@ -1636,13 +2240,598 @@ contains
     status = c_rm_stats_wilcoxon_f32(data, int(size(data), c_size_t), zero, alternative, method, continuity, scratch, int(size(scratch), c_size_t), res, local)
     if (present(detail)) detail = local
   end subroutine rm_wilcoxon_f32
-  subroutine rm_error_kind(code, status, detail)
-    integer(c_int32_t), intent(in) :: code
+  subroutine rm_linear_fit(x, y, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    type(rm_line_fit), intent(out) :: res
     integer(c_int32_t), intent(out) :: status
     type(rm_error_detail), intent(out), optional :: detail
     type(rm_error_detail) :: local
     local = rm_error_detail()
-    status = c_rm_stats_error_kind(code)
+    status = c_rm_stats_linear_fit(x, int(size(x), c_size_t), y, int(size(y), c_size_t), res, local)
     if (present(detail)) detail = local
-  end subroutine rm_error_kind
+  end subroutine rm_linear_fit
+  subroutine rm_linear_fit_f32(x, y, res, status, detail)
+    real(c_float), intent(in) :: x(:)
+    real(c_float), intent(in) :: y(:)
+    type(rm_line_fit_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_linear_fit_f32(x, int(size(x), c_size_t), y, int(size(y), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_linear_fit_f32
+  subroutine rm_linear_fit_weighted(x, y, weights, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    real(c_double), intent(in) :: weights(:)
+    type(rm_line_fit), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_linear_fit_weighted(x, int(size(x), c_size_t), y, int(size(y), c_size_t), weights, int(size(weights), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_linear_fit_weighted
+  subroutine rm_linear_fit_weighted_f32(x, y, weights, res, status, detail)
+    real(c_float), intent(in) :: x(:)
+    real(c_float), intent(in) :: y(:)
+    real(c_float), intent(in) :: weights(:)
+    type(rm_line_fit_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_linear_fit_weighted_f32(x, int(size(x), c_size_t), y, int(size(y), c_size_t), weights, int(size(weights), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_linear_fit_weighted_f32
+  subroutine rm_linear_fit_origin(x, y, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    type(rm_origin_fit), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_linear_fit_origin(x, int(size(x), c_size_t), y, int(size(y), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_linear_fit_origin
+  subroutine rm_linear_fit_origin_f32(x, y, res, status, detail)
+    real(c_float), intent(in) :: x(:)
+    real(c_float), intent(in) :: y(:)
+    type(rm_origin_fit_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_linear_fit_origin_f32(x, int(size(x), c_size_t), y, int(size(y), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_linear_fit_origin_f32
+  subroutine rm_linear_band(x, y, at, level, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    real(c_double), intent(in) :: at
+    real(c_double), intent(in) :: level
+    type(rm_band), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_linear_band(x, int(size(x), c_size_t), y, int(size(y), c_size_t), at, level, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_linear_band
+  subroutine rm_linear_band_f32(x, y, at, level, res, status, detail)
+    real(c_float), intent(in) :: x(:)
+    real(c_float), intent(in) :: y(:)
+    real(c_float), intent(in) :: at
+    real(c_float), intent(in) :: level
+    type(rm_band_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_linear_band_f32(x, int(size(x), c_size_t), y, int(size(y), c_size_t), at, level, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_linear_band_f32
+  subroutine rm_poly_fit(x, y, degree, center, work, coef, se, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    integer(c_size_t), intent(in) :: degree
+    real(c_double), intent(in) :: center
+    real(c_double), intent(inout) :: work(:)
+    real(c_double), intent(inout) :: coef(:)
+    real(c_double), intent(inout) :: se(:)
+    type(rm_fit_summary), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_poly_fit(x, int(size(x), c_size_t), y, int(size(y), c_size_t), degree, center, work, int(size(work), c_size_t), coef, int(size(coef), c_size_t), se, int(size(se), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_poly_fit
+  subroutine rm_poly_fit_f32(x, y, degree, center, work, coef, se, res, status, detail)
+    real(c_float), intent(in) :: x(:)
+    real(c_float), intent(in) :: y(:)
+    integer(c_size_t), intent(in) :: degree
+    real(c_float), intent(in) :: center
+    real(c_float), intent(inout) :: work(:)
+    real(c_float), intent(inout) :: coef(:)
+    real(c_float), intent(inout) :: se(:)
+    type(rm_fit_summary_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_poly_fit_f32(x, int(size(x), c_size_t), y, int(size(y), c_size_t), degree, center, work, int(size(work), c_size_t), coef, int(size(coef), c_size_t), se, int(size(se), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_poly_fit_f32
+  subroutine rm_multi_fit(design, columns, y, work, coef, se, res, status, detail)
+    real(c_double), intent(in) :: design(:)
+    integer(c_size_t), intent(in) :: columns
+    real(c_double), intent(in) :: y(:)
+    real(c_double), intent(inout) :: work(:)
+    real(c_double), intent(inout) :: coef(:)
+    real(c_double), intent(inout) :: se(:)
+    type(rm_fit_summary), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_multi_fit(design, int(size(design), c_size_t), columns, y, int(size(y), c_size_t), work, int(size(work), c_size_t), coef, int(size(coef), c_size_t), se, int(size(se), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_multi_fit
+  subroutine rm_multi_fit_f32(design, columns, y, work, coef, se, res, status, detail)
+    real(c_float), intent(in) :: design(:)
+    integer(c_size_t), intent(in) :: columns
+    real(c_float), intent(in) :: y(:)
+    real(c_float), intent(inout) :: work(:)
+    real(c_float), intent(inout) :: coef(:)
+    real(c_float), intent(inout) :: se(:)
+    type(rm_fit_summary_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_multi_fit_f32(design, int(size(design), c_size_t), columns, y, int(size(y), c_size_t), work, int(size(work), c_size_t), coef, int(size(coef), c_size_t), se, int(size(se), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_multi_fit_f32
+  subroutine rm_theil_sen(x, y, level, work, res, status, detail)
+    real(c_double), intent(in) :: x(:)
+    real(c_double), intent(in) :: y(:)
+    real(c_double), intent(in) :: level
+    real(c_double), intent(inout) :: work(:)
+    type(rm_theil_sen_fit), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_theil_sen(x, int(size(x), c_size_t), y, int(size(y), c_size_t), level, work, int(size(work), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_theil_sen
+  subroutine rm_theil_sen_f32(x, y, level, work, res, status, detail)
+    real(c_float), intent(in) :: x(:)
+    real(c_float), intent(in) :: y(:)
+    real(c_float), intent(in) :: level
+    real(c_float), intent(inout) :: work(:)
+    type(rm_theil_sen_fit_f32), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_theil_sen_f32(x, int(size(x), c_size_t), y, int(size(y), c_size_t), level, work, int(size(work), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_theil_sen_f32
+  subroutine rm_histogram_counts(data, edges, counts, inside, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(in) :: edges(:)
+    integer(c_size_t), intent(inout) :: counts(:)
+    integer(c_size_t), intent(inout) :: inside
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_histogram_counts(data, int(size(data), c_size_t), edges, int(size(edges), c_size_t), counts, int(size(counts), c_size_t), inside, local)
+    if (present(detail)) detail = local
+  end subroutine rm_histogram_counts
+  subroutine rm_histogram_counts_f32(data, edges, counts, inside, status, detail)
+    real(c_float), intent(in) :: data(:)
+    real(c_float), intent(in) :: edges(:)
+    integer(c_size_t), intent(inout) :: counts(:)
+    integer(c_size_t), intent(inout) :: inside
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_histogram_counts_f32(data, int(size(data), c_size_t), edges, int(size(edges), c_size_t), counts, int(size(counts), c_size_t), inside, local)
+    if (present(detail)) detail = local
+  end subroutine rm_histogram_counts_f32
+  subroutine rm_histogram_density(data, edges, counts, density, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(in) :: edges(:)
+    integer(c_size_t), intent(inout) :: counts(:)
+    real(c_double), intent(inout) :: density(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_histogram_density(data, int(size(data), c_size_t), edges, int(size(edges), c_size_t), counts, int(size(counts), c_size_t), density, int(size(density), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_histogram_density
+  subroutine rm_histogram_density_f32(data, edges, counts, density, status, detail)
+    real(c_float), intent(in) :: data(:)
+    real(c_float), intent(in) :: edges(:)
+    integer(c_size_t), intent(inout) :: counts(:)
+    real(c_float), intent(inout) :: density(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_histogram_density_f32(data, int(size(data), c_size_t), edges, int(size(edges), c_size_t), counts, int(size(counts), c_size_t), density, int(size(density), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_histogram_density_f32
+  subroutine rm_histogram_equal_counts(data, lo, hi, bins, counts, inside, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(in) :: lo
+    real(c_double), intent(in) :: hi
+    integer(c_size_t), intent(in) :: bins
+    integer(c_size_t), intent(inout) :: counts(:)
+    integer(c_size_t), intent(inout) :: inside
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_histogram_equal_counts(data, int(size(data), c_size_t), lo, hi, bins, counts, int(size(counts), c_size_t), inside, local)
+    if (present(detail)) detail = local
+  end subroutine rm_histogram_equal_counts
+  subroutine rm_histogram_equal_counts_f32(data, lo, hi, bins, counts, inside, status, detail)
+    real(c_float), intent(in) :: data(:)
+    real(c_float), intent(in) :: lo
+    real(c_float), intent(in) :: hi
+    integer(c_size_t), intent(in) :: bins
+    integer(c_size_t), intent(inout) :: counts(:)
+    integer(c_size_t), intent(inout) :: inside
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_histogram_equal_counts_f32(data, int(size(data), c_size_t), lo, hi, bins, counts, int(size(counts), c_size_t), inside, local)
+    if (present(detail)) detail = local
+  end subroutine rm_histogram_equal_counts_f32
+  subroutine rm_histogram_equal_density(data, lo, hi, bins, counts, density, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(in) :: lo
+    real(c_double), intent(in) :: hi
+    integer(c_size_t), intent(in) :: bins
+    integer(c_size_t), intent(inout) :: counts(:)
+    real(c_double), intent(inout) :: density(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_histogram_equal_density(data, int(size(data), c_size_t), lo, hi, bins, counts, int(size(counts), c_size_t), density, int(size(density), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_histogram_equal_density
+  subroutine rm_histogram_equal_density_f32(data, lo, hi, bins, counts, density, status, detail)
+    real(c_float), intent(in) :: data(:)
+    real(c_float), intent(in) :: lo
+    real(c_float), intent(in) :: hi
+    integer(c_size_t), intent(in) :: bins
+    integer(c_size_t), intent(inout) :: counts(:)
+    real(c_float), intent(inout) :: density(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_histogram_equal_density_f32(data, int(size(data), c_size_t), lo, hi, bins, counts, int(size(counts), c_size_t), density, int(size(density), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_histogram_equal_density_f32
+  subroutine rm_histogram_weighted(data, weights, edges, sums, res, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(in) :: weights(:)
+    real(c_double), intent(in) :: edges(:)
+    real(c_double), intent(inout) :: sums(:)
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_histogram_weighted(data, int(size(data), c_size_t), weights, int(size(weights), c_size_t), edges, int(size(edges), c_size_t), sums, int(size(sums), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_histogram_weighted
+  subroutine rm_histogram_weighted_f32(data, weights, edges, sums, res, status, detail)
+    real(c_float), intent(in) :: data(:)
+    real(c_float), intent(in) :: weights(:)
+    real(c_float), intent(in) :: edges(:)
+    real(c_float), intent(inout) :: sums(:)
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_histogram_weighted_f32(data, int(size(data), c_size_t), weights, int(size(weights), c_size_t), edges, int(size(edges), c_size_t), sums, int(size(sums), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_histogram_weighted_f32
+  subroutine rm_histogram_weighted_density(data, weights, edges, density, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(in) :: weights(:)
+    real(c_double), intent(in) :: edges(:)
+    real(c_double), intent(inout) :: density(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_histogram_weighted_density(data, int(size(data), c_size_t), weights, int(size(weights), c_size_t), edges, int(size(edges), c_size_t), density, int(size(density), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_histogram_weighted_density
+  subroutine rm_histogram_weighted_density_f32(data, weights, edges, density, status, detail)
+    real(c_float), intent(in) :: data(:)
+    real(c_float), intent(in) :: weights(:)
+    real(c_float), intent(in) :: edges(:)
+    real(c_float), intent(inout) :: density(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_histogram_weighted_density_f32(data, int(size(data), c_size_t), weights, int(size(weights), c_size_t), edges, int(size(edges), c_size_t), density, int(size(density), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_histogram_weighted_density_f32
+  subroutine rm_bin_width_sturges(data, res, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_bin_width_sturges(data, int(size(data), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_bin_width_sturges
+  subroutine rm_bin_width_sturges_f32(data, res, status, detail)
+    real(c_float), intent(in) :: data(:)
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_bin_width_sturges_f32(data, int(size(data), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_bin_width_sturges_f32
+  subroutine rm_bin_width_scott(data, res, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_bin_width_scott(data, int(size(data), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_bin_width_scott
+  subroutine rm_bin_width_scott_f32(data, res, status, detail)
+    real(c_float), intent(in) :: data(:)
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_bin_width_scott_f32(data, int(size(data), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_bin_width_scott_f32
+  subroutine rm_bin_width_freedman_diaconis(data, res, status, detail)
+    real(c_double), intent(inout) :: data(:)
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_bin_width_freedman_diaconis(data, int(size(data), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_bin_width_freedman_diaconis
+  subroutine rm_bin_width_freedman_diaconis_f32(data, res, status, detail)
+    real(c_float), intent(inout) :: data(:)
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_bin_width_freedman_diaconis_f32(data, int(size(data), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_bin_width_freedman_diaconis_f32
+  subroutine rm_bandwidth_scott(data, res, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_bandwidth_scott(data, int(size(data), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_bandwidth_scott
+  subroutine rm_bandwidth_scott_f32(data, res, status, detail)
+    real(c_float), intent(in) :: data(:)
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_bandwidth_scott_f32(data, int(size(data), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_bandwidth_scott_f32
+  subroutine rm_bandwidth_silverman(data, res, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_bandwidth_silverman(data, int(size(data), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_bandwidth_silverman
+  subroutine rm_bandwidth_silverman_f32(data, res, status, detail)
+    real(c_float), intent(in) :: data(:)
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_bandwidth_silverman_f32(data, int(size(data), c_size_t), res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_bandwidth_silverman_f32
+  subroutine rm_kde_gaussian(data, bandwidth, at, res, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(in) :: bandwidth
+    real(c_double), intent(in) :: at
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kde_gaussian(data, int(size(data), c_size_t), bandwidth, at, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kde_gaussian
+  subroutine rm_kde_gaussian_f32(data, bandwidth, at, res, status, detail)
+    real(c_float), intent(in) :: data(:)
+    real(c_float), intent(in) :: bandwidth
+    real(c_float), intent(in) :: at
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kde_gaussian_f32(data, int(size(data), c_size_t), bandwidth, at, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kde_gaussian_f32
+  subroutine rm_kde_gaussian_cdf(data, bandwidth, at, res, status, detail)
+    real(c_double), intent(in) :: data(:)
+    real(c_double), intent(in) :: bandwidth
+    real(c_double), intent(in) :: at
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kde_gaussian_cdf(data, int(size(data), c_size_t), bandwidth, at, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kde_gaussian_cdf
+  subroutine rm_kde_gaussian_cdf_f32(data, bandwidth, at, res, status, detail)
+    real(c_float), intent(in) :: data(:)
+    real(c_float), intent(in) :: bandwidth
+    real(c_float), intent(in) :: at
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_kde_gaussian_cdf_f32(data, int(size(data), c_size_t), bandwidth, at, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_kde_gaussian_cdf_f32
+  subroutine rm_autocovariance_biased(data, max_lag, out, status, detail)
+    real(c_double), intent(in) :: data(:)
+    integer(c_size_t), intent(in) :: max_lag
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_autocovariance_biased(data, int(size(data), c_size_t), max_lag, out, int(size(out), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_autocovariance_biased
+  subroutine rm_autocovariance_biased_f32(data, max_lag, out, status, detail)
+    real(c_float), intent(in) :: data(:)
+    integer(c_size_t), intent(in) :: max_lag
+    real(c_float), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_autocovariance_biased_f32(data, int(size(data), c_size_t), max_lag, out, int(size(out), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_autocovariance_biased_f32
+  subroutine rm_autocovariance_unbiased(data, max_lag, out, status, detail)
+    real(c_double), intent(in) :: data(:)
+    integer(c_size_t), intent(in) :: max_lag
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_autocovariance_unbiased(data, int(size(data), c_size_t), max_lag, out, int(size(out), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_autocovariance_unbiased
+  subroutine rm_autocovariance_unbiased_f32(data, max_lag, out, status, detail)
+    real(c_float), intent(in) :: data(:)
+    integer(c_size_t), intent(in) :: max_lag
+    real(c_float), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_autocovariance_unbiased_f32(data, int(size(data), c_size_t), max_lag, out, int(size(out), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_autocovariance_unbiased_f32
+  subroutine rm_autocorrelation_biased(data, max_lag, out, status, detail)
+    real(c_double), intent(in) :: data(:)
+    integer(c_size_t), intent(in) :: max_lag
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_autocorrelation_biased(data, int(size(data), c_size_t), max_lag, out, int(size(out), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_autocorrelation_biased
+  subroutine rm_autocorrelation_biased_f32(data, max_lag, out, status, detail)
+    real(c_float), intent(in) :: data(:)
+    integer(c_size_t), intent(in) :: max_lag
+    real(c_float), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_autocorrelation_biased_f32(data, int(size(data), c_size_t), max_lag, out, int(size(out), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_autocorrelation_biased_f32
+  subroutine rm_autocorrelation_unbiased(data, max_lag, out, status, detail)
+    real(c_double), intent(in) :: data(:)
+    integer(c_size_t), intent(in) :: max_lag
+    real(c_double), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_autocorrelation_unbiased(data, int(size(data), c_size_t), max_lag, out, int(size(out), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_autocorrelation_unbiased
+  subroutine rm_autocorrelation_unbiased_f32(data, max_lag, out, status, detail)
+    real(c_float), intent(in) :: data(:)
+    integer(c_size_t), intent(in) :: max_lag
+    real(c_float), intent(inout) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_autocorrelation_unbiased_f32(data, int(size(data), c_size_t), max_lag, out, int(size(out), c_size_t), local)
+    if (present(detail)) detail = local
+  end subroutine rm_autocorrelation_unbiased_f32
+  subroutine rm_ljung_box(data, max_lag, res, status, detail)
+    real(c_double), intent(in) :: data(:)
+    integer(c_size_t), intent(in) :: max_lag
+    real(c_double), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_ljung_box(data, int(size(data), c_size_t), max_lag, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_ljung_box
+  subroutine rm_ljung_box_f32(data, max_lag, res, status, detail)
+    real(c_float), intent(in) :: data(:)
+    integer(c_size_t), intent(in) :: max_lag
+    real(c_float), intent(out) :: res
+    integer(c_int32_t), intent(out) :: status
+    type(rm_error_detail), intent(out), optional :: detail
+    type(rm_error_detail) :: local
+    local = rm_error_detail()
+    status = c_rm_stats_ljung_box_f32(data, int(size(data), c_size_t), max_lag, res, local)
+    if (present(detail)) detail = local
+  end subroutine rm_ljung_box_f32
 end module ricemath_stats_generated

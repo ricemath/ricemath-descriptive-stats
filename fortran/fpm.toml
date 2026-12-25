@@ -16,3 +16,8 @@ link = ["ricemath_descriptive_stats_capi"]
 name = "test_replay"
 source-dir = "test"
 main = "test_replay.f90"
+
+[[test]]
+name = "test_functions"
+source-dir = "test"
+main = "test_functions.f90"
