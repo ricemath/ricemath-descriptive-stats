@@ -67,9 +67,9 @@ def test_weighted_covariance_exponential_replay() -> None:
 def test_invalid_input_raises() -> None:
     """A nonfinite value, an empty state and a bad alpha raise the library errors."""
     m = stats.RunningMoments()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="finite"):
         m.push(float("nan"))
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="too few"):
         m.mean()
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="alpha"):
         stats.ExponentialMoments(0.0)
