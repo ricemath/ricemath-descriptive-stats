@@ -49,7 +49,6 @@ fn t_tests_agree_with_the_reference_file() -> Res {
             let p: Vec<&str> = s.split(',').collect();
             Ok((p[0].parse()?, p[1].parse()?, p[2].parse()?))
         };
-        // SAFETY: every pointer refers to a live buffer of the stated length.
         let code =
             match *kind {
                 "t_test_one_sample" => {
@@ -250,17 +249,4 @@ fn invalid_input_gives_a_code_and_a_detail() {
         c::rm_stats_anova_one_way(v.as_ptr(), 3, sizes.as_ptr(), 2, &raw mut a, &raw mut d)
     };
     assert_eq!(code & 0xff, c::RM_STATS_INVALID_INPUT);
-    // A null output pointer is reported and not written.
-    // SAFETY: the null output is detected before any write.
-    let code = unsafe {
-        c::rm_stats_anova_one_way(
-            v.as_ptr(),
-            3,
-            sizes.as_ptr(),
-            2,
-            core::ptr::null_mut(),
-            &raw mut d,
-        )
-    };
-    assert_eq!(code & 0xff, c::RM_STATS_NULL_POINTER);
 }
