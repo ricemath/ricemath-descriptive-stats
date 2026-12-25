@@ -81,7 +81,11 @@ class _Binding:
     def __init__(self, base: str, suffix: str, scalar: type) -> None:
         """Remember the C name, the float type and its result records."""
         self.name = f"rm_stats_{base}{suffix}"
-        self.scalar, self.pointer, self.records = scalar, ct.POINTER(scalar), _structs(scalar)
+        self.scalar, self.pointer, self.records = (
+            scalar,
+            ct.POINTER(scalar),
+            _structs(scalar),
+        )
 
     def run(self, signature: list[type], arguments: list[object]) -> None:
         """Call the C function; a failure raises the package error."""
@@ -119,7 +123,12 @@ class _Binding:
 
     def counts(self, data: Sequence[float], edges: Sequence[float]) -> object:
         out, inside = (ct.c_size_t * max(len(edges) - 1, 1))(), ct.c_size_t()
-        args = [_array(self.scalar, data), len(data), _array(self.scalar, edges), len(edges)]
+        args = [
+            _array(self.scalar, data),
+            len(data),
+            _array(self.scalar, edges),
+            len(edges),
+        ]
         self.run(
             [
                 self.pointer,
@@ -164,7 +173,16 @@ class _Binding:
 
     def equal_counts(self, data: Sequence[float], lo: float, hi: float, bins: int) -> object:
         out, inside = (ct.c_size_t * max(bins, 1))(), ct.c_size_t()
-        args = [_array(self.scalar, data), len(data), lo, hi, bins, out, bins, ct.byref(inside)]
+        args = [
+            _array(self.scalar, data),
+            len(data),
+            lo,
+            hi,
+            bins,
+            out,
+            bins,
+            ct.byref(inside),
+        ]
         self.run(
             [
                 self.pointer,
@@ -182,7 +200,17 @@ class _Binding:
 
     def equal_density(self, data: Sequence[float], lo: float, hi: float, bins: int) -> object:
         out, dens = (ct.c_size_t * max(bins, 1))(), _array(self.scalar, [0.0] * bins)
-        args = [_array(self.scalar, data), len(data), lo, hi, bins, out, bins, dens, bins]
+        args = [
+            _array(self.scalar, data),
+            len(data),
+            lo,
+            hi,
+            bins,
+            out,
+            bins,
+            dens,
+            bins,
+        ]
         self.run(
             [
                 self.pointer,
@@ -204,7 +232,12 @@ class _Binding:
     ) -> object:
         bins, total = max(len(edges) - 1, 0), self.scalar()
         sums = _array(self.scalar, [0.0] * bins)
-        args = [_array(self.scalar, data), len(data), _array(self.scalar, weights), len(weights)]
+        args = [
+            _array(self.scalar, data),
+            len(data),
+            _array(self.scalar, weights),
+            len(weights),
+        ]
         args += [_array(self.scalar, edges), len(edges), sums, bins, ct.byref(total)]
         self.run(
             [
@@ -227,7 +260,12 @@ class _Binding:
     ) -> list[float]:
         bins = max(len(edges) - 1, 0)
         dens = _array(self.scalar, [0.0] * bins)
-        args = [_array(self.scalar, data), len(data), _array(self.scalar, weights), len(weights)]
+        args = [
+            _array(self.scalar, data),
+            len(data),
+            _array(self.scalar, weights),
+            len(weights),
+        ]
         args += [_array(self.scalar, edges), len(edges), dens, bins]
         self.run(
             [
@@ -248,7 +286,13 @@ class _Binding:
         out = self.records[record]()
         self.run(
             [self.pointer, ct.c_size_t, self.pointer, ct.c_size_t, self.pointer],
-            [_array(self.scalar, x), len(x), _array(self.scalar, y), len(y), ct.byref(out)],
+            [
+                _array(self.scalar, x),
+                len(x),
+                _array(self.scalar, y),
+                len(y),
+                ct.byref(out),
+            ],
         )
         return _RESULTS[record](*(getattr(out, f) for f in _RECORDS[record].split()))
 
@@ -331,10 +375,24 @@ class _Binding:
     def poly_fit(
         self, x: Sequence[float], y: Sequence[float], degree: int, center: float
     ) -> object:
-        inputs = [_array(self.scalar, x), len(x), _array(self.scalar, y), len(y), degree, center]
+        inputs = [
+            _array(self.scalar, x),
+            len(x),
+            _array(self.scalar, y),
+            len(y),
+            degree,
+            center,
+        ]
         return self.fitted(
             inputs,
-            [self.pointer, ct.c_size_t, self.pointer, ct.c_size_t, ct.c_size_t, self.scalar],
+            [
+                self.pointer,
+                ct.c_size_t,
+                self.pointer,
+                ct.c_size_t,
+                ct.c_size_t,
+                self.scalar,
+            ],
             degree + 1,
             len(x),
         )
@@ -342,7 +400,13 @@ class _Binding:
     def multi_fit(self, design: Sequence[Sequence[float]], y: Sequence[float]) -> object:
         columns = len(design[0]) if design else 0
         flat = list(chain.from_iterable(design))
-        inputs = [_array(self.scalar, flat), len(flat), columns, _array(self.scalar, y), len(y)]
+        inputs = [
+            _array(self.scalar, flat),
+            len(flat),
+            columns,
+            _array(self.scalar, y),
+            len(y),
+        ]
         return self.fitted(
             inputs,
             [self.pointer, ct.c_size_t, ct.c_size_t, self.pointer, ct.c_size_t],

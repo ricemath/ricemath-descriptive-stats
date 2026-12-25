@@ -60,5 +60,7 @@ except OSError:  # the C library is absent: the t, ANOVA and variance tests are 
     pass
 else:
     globals().update(
-        _tests.HYPOTHESIS, **_tests.RECORDS, __all__=[*globals()["__all__"], *_tests.HYPOTHESIS]
+        _tests.HYPOTHESIS,
+        **_tests.RECORDS,
+        __all__=[*globals()["__all__"], *_tests.HYPOTHESIS],
     )

@@ -80,7 +80,12 @@ def test_regression_rows_match_reference(suffix: str) -> None:
             bound = float(k) * EPS[suffix] * float(scale)
             if suffix == "_f32":
                 bound = max(bound, 1e-3 * max(abs(float(want)), 1.0))
-            assert abs(got[name] - float(want)) <= bound, (function, name, got[name], want)
+            assert abs(got[name] - float(want)) <= bound, (
+                function,
+                name,
+                got[name],
+                want,
+            )
         count += 1
     assert count > 40
 

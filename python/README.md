@@ -2226,7 +2226,8 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
   print(
       stats.multi_fit(
-          [[1.0, 1.0], [1.0, 2.0], [1.0, 3.0], [1.0, 4.0], [1.0, 5.0]], [2.1, 3.9, 6.2, 7.8, 10.1]
+          [[1.0, 1.0], [1.0, 2.0], [1.0, 3.0], [1.0, 4.0], [1.0, 5.0]],
+          [2.1, 3.9, 6.2, 7.8, 10.1],
       )
   )
   ```
@@ -2476,7 +2477,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  groups = [[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]]
+  groups = [
+      [6.9, 5.4, 5.8, 4.6, 4.0],
+      [8.3, 6.8, 7.8, 9.2, 6.5],
+      [8.0, 10.5, 8.1, 6.9, 9.3],
+  ]
   r = stats.anova_one_way(groups)
   print(round(r.f, 4), round(r.p_value, 4))
   ```
@@ -2529,7 +2534,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  groups = [[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]]
+  groups = [
+      [6.9, 5.4, 5.8, 4.6, 4.0],
+      [8.3, 6.8, 7.8, 9.2, 6.5],
+      [8.0, 10.5, 8.1, 6.9, 9.3],
+  ]
   r = stats.kruskal_wallis(groups)
   print(round(r.h, 4), round(r.p_value, 4))
   ```
@@ -2584,7 +2593,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  groups = [[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]]
+  groups = [
+      [6.9, 5.4, 5.8, 4.6, 4.0],
+      [8.3, 6.8, 7.8, 9.2, 6.5],
+      [8.0, 10.5, 8.1, 6.9, 9.3],
+  ]
   r = stats.levene(groups)
   print(round(r.statistic, 4), round(r.p, 4))
   ```
@@ -2611,7 +2624,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  groups = [[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]]
+  groups = [
+      [6.9, 5.4, 5.8, 4.6, 4.0],
+      [8.3, 6.8, 7.8, 9.2, 6.5],
+      [8.0, 10.5, 8.1, 6.9, 9.3],
+  ]
   r = stats.brown_forsythe(groups)
   print(round(r.statistic, 4), round(r.p, 4))
   ```
@@ -2638,7 +2655,11 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
   ```python
   import pyrmathstats as stats
 
-  groups = [[6.9, 5.4, 5.8, 4.6, 4.0], [8.3, 6.8, 7.8, 9.2, 6.5], [8.0, 10.5, 8.1, 6.9, 9.3]]
+  groups = [
+      [6.9, 5.4, 5.8, 4.6, 4.0],
+      [8.3, 6.8, 7.8, 9.2, 6.5],
+      [8.0, 10.5, 8.1, 6.9, 9.3],
+  ]
   r = stats.bartlett(groups)
   print(round(r.statistic, 4), round(r.p, 4))
   ```

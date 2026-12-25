@@ -184,7 +184,10 @@ def test_no_unsafe_and_no_numpy_crate() -> None:
 # New step: runs `import pyrmathstats` in a fresh interpreter (no step to reuse).
 def _import_module_name(*, hide: bool) -> str:
     """Return the module of pyrmathstats.mean, with the pyo3 module hidden or not."""
-    env = os.environ | {"PYTHONPATH": str(ROOT / "python"), "HIDE_PYO3": "1" if hide else ""}
+    env = os.environ | {
+        "PYTHONPATH": str(ROOT / "python"),
+        "HIDE_PYO3": "1" if hide else "",
+    }
     out = subprocess.check_output(
         [
             sys.executable,

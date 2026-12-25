@@ -87,7 +87,14 @@ class _Binding:
         """Return the types and values of groups plus a scratch buffer of the total size."""
         values, count, sizes, k = self.flat(groups)
         kinds = [self.pointer, _Z, _S, _Z, self.pointer, _Z]
-        return kinds, [values, count, sizes, k, _array(self.scalar, [0.0] * count), count]
+        return kinds, [
+            values,
+            count,
+            sizes,
+            k,
+            _array(self.scalar, [0.0] * count),
+            count,
+        ]
 
 
 def _one_sample(b: Dyn, x: Sequence[float], mu0: float, confidence: float = 0.95) -> Dyn:
@@ -115,7 +122,11 @@ def _one_summary(b: Dyn, summary: Summary, mu0: float, confidence: float = 0.95)
 
 
 def _two_summary(
-    b: Dyn, first: Summary, second: Summary, variances: Dyn = "welch", confidence: float = 0.95
+    b: Dyn,
+    first: Summary,
+    second: Summary,
+    variances: Dyn = "welch",
+    confidence: float = 0.95,
 ) -> Dyn:
     kinds = [b.scalar, b.scalar, _Z, b.scalar, b.scalar, _Z, _I, b.scalar]
     arguments = [*first, *second, _code(_VARIANCES, variances, "variances"), confidence]
