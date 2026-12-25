@@ -17,7 +17,7 @@
 //! of `x`. Every value that is pushed must be finite; `f32` and `f64` are supported through
 //! [`Float`]. A count must stay below `2^24` for `f32` and `2^53` for `f64`.
 //!
-//! Size: `RunningMoments<f64>` is 56 bytes (one count and six numbers of 8 bytes).
+//! Size: `RunningMoments<f64>` is 64 bytes (one count and seven numbers of 8 bytes; one of them keeps the low part of the mean).
 
 use crate::error::{Error, invalid, no_value, value};
 use crate::float::Float;
@@ -47,9 +47,22 @@ fn count_float<T: Float>(n: u64) -> Result<T, Error> {
         .ok_or_else(|| invalid("data", "has too many values for this type"))
 }
 
-fn need<T>(n: u64, min: u64) -> Result<(), Error> {
-    let _ = core::marker::PhantomData::<T>;
+fn need(n: u64, min: u64) -> Result<(), Error> {
     if n < min { Err(too_few()) } else { Ok(()) }
+}
+
+/// Exact sum of two floats as `(rounded sum, error)` (Knuth). Keeps the mean of a stream with a
+/// large offset to about twice the precision of the type.
+fn two_sum<T: Float>(a: T, b: T) -> (T, T) {
+    let s = a + b;
+    let bb = s - a;
+    (s, (a - (s - bb)) + (b - bb))
+}
+
+/// Adds `step` to the pair `(mean, lo)` and renormalises so that `lo` stays below one ulp.
+fn add_to_mean<T: Float>(mean: T, lo: T, step: T) -> (T, T) {
+    let (s, e) = two_sum(mean, step);
+    two_sum(s, lo + e)
 }
 
 /// Running count, mean, minimum, maximum and central sums `M2`, `M3`, `M4` of one stream.
@@ -69,6 +82,7 @@ fn need<T>(n: u64, min: u64) -> Result<(), Error> {
 pub struct RunningMoments<T: Float> {
     n: u64,
     mean: T,
+    lo: T,
     m2: T,
     m3: T,
     m4: T,
@@ -89,6 +103,7 @@ impl<T: Float> RunningMoments<T> {
         Self {
             n: 0,
             mean: T::ZERO,
+            lo: T::ZERO,
             m2: T::ZERO,
             m3: T::ZERO,
             m4: T::ZERO,
@@ -114,7 +129,7 @@ impl<T: Float> RunningMoments<T> {
             return Ok(());
         }
         let three = T::TWO + T::ONE;
-        let d = x - self.mean;
+        let d = (x - self.mean) - self.lo;
         let s = d / nf;
         let s2 = s * s;
         let term = d * s * (nf - T::ONE);
@@ -125,7 +140,7 @@ impl<T: Float> RunningMoments<T> {
             + term * s2 * (nf * nf - three * nf + three);
         self.m3 = self.m3 - three * s * m2_old + term * s * (nf - T::TWO);
         self.m2 = m2_old + term;
-        self.mean = self.mean + s;
+        (self.mean, self.lo) = add_to_mean(self.mean, self.lo, s);
         self.min = self.min.min(x);
         self.max = self.max.max(x);
         self.n = n;
@@ -169,7 +184,7 @@ impl<T: Float> RunningMoments<T> {
             .ok_or_else(|| invalid("data", "has too many values for this type"))?;
         let n = count_float::<T>(total)?;
         let (na, nb) = (count_float::<T>(self.n)?, count_float::<T>(other.n)?);
-        let delta = other.mean - self.mean;
+        let delta = (other.mean - self.mean) + (other.lo - self.lo);
         let (p, q) = (delta * (nb / n), delta * (na / n));
         let (p2, q2) = (p * p, q * q);
         let (four, six) = (T::TWO * T::TWO, T::TWO * (T::TWO + T::ONE));
@@ -183,7 +198,7 @@ impl<T: Float> RunningMoments<T> {
             + (na * p2 * p2 + nb * q2 * q2);
         self.m3 = a3 + b3 + three * (q * b2 - p * a2) + (nb * q2 * q - na * p2 * p);
         self.m2 = a2 + b2 + na * p2 + nb * q2;
-        self.mean = self.mean + p;
+        (self.mean, self.lo) = add_to_mean(self.mean, self.lo, p);
         self.min = self.min.min(other.min);
         self.max = self.max.max(other.max);
         self.n = total;
@@ -200,7 +215,7 @@ impl<T: Float> RunningMoments<T> {
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` for a nonfinite result.
     pub fn mean(&self) -> Result<T, Error> {
-        need::<T>(self.n, 1)?;
+        need(self.n, 1)?;
         value(self.mean)
     }
 
@@ -208,7 +223,7 @@ impl<T: Float> RunningMoments<T> {
     /// # Errors
     /// `InvalidInput` for fewer than two values; `NoValue` for a nonfinite result.
     pub fn variance(&self) -> Result<T, Error> {
-        need::<T>(self.n, 2)?;
+        need(self.n, 2)?;
         value(self.m2 / (count_float::<T>(self.n)? - T::ONE))
     }
 
@@ -216,7 +231,7 @@ impl<T: Float> RunningMoments<T> {
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` for a nonfinite result.
     pub fn variance_population(&self) -> Result<T, Error> {
-        need::<T>(self.n, 1)?;
+        need(self.n, 1)?;
         value(self.m2 / count_float::<T>(self.n)?)
     }
 
@@ -241,7 +256,7 @@ impl<T: Float> RunningMoments<T> {
     /// `InvalidInput` for fewer than one value (corrected: three); `NoValue` for zero spread
     /// or a nonfinite result.
     pub fn skewness(&self, bias: Bias) -> Result<T, Error> {
-        need::<T>(self.n, if bias == Bias::Corrected { 3 } else { 1 })?;
+        need(self.n, if bias == Bias::Corrected { 3 } else { 1 })?;
         if self.m2 <= T::ZERO {
             return Err(no_value("zero variance"));
         }
@@ -261,7 +276,7 @@ impl<T: Float> RunningMoments<T> {
     /// `InvalidInput` for fewer than one value (corrected: four); `NoValue` for zero spread
     /// or a nonfinite result.
     pub fn kurtosis(&self, bias: Bias) -> Result<T, Error> {
-        need::<T>(self.n, if bias == Bias::Corrected { 4 } else { 1 })?;
+        need(self.n, if bias == Bias::Corrected { 4 } else { 1 })?;
         if self.m2 <= T::ZERO {
             return Err(no_value("zero variance"));
         }
@@ -280,7 +295,7 @@ impl<T: Float> RunningMoments<T> {
     /// # Errors
     /// `InvalidInput` for an empty state.
     pub fn min(&self) -> Result<T, Error> {
-        need::<T>(self.n, 1)?;
+        need(self.n, 1)?;
         Ok(self.min)
     }
 
@@ -288,7 +303,7 @@ impl<T: Float> RunningMoments<T> {
     /// # Errors
     /// `InvalidInput` for an empty state.
     pub fn max(&self) -> Result<T, Error> {
-        need::<T>(self.n, 1)?;
+        need(self.n, 1)?;
         Ok(self.max)
     }
 
@@ -409,7 +424,7 @@ impl<T: Float> RunningWeighted<T> {
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` for a nonfinite result.
     pub fn mean(&self) -> Result<T, Error> {
-        need::<T>(self.n, 1)?;
+        need(self.n, 1)?;
         value(self.mean)
     }
 
@@ -417,7 +432,7 @@ impl<T: Float> RunningWeighted<T> {
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` for a nonfinite result.
     pub fn variance(&self) -> Result<T, Error> {
-        need::<T>(self.n, 1)?;
+        need(self.n, 1)?;
         value(self.m2 / self.sw)
     }
 
@@ -426,7 +441,7 @@ impl<T: Float> RunningWeighted<T> {
     /// `InvalidInput` for an empty state; `NoValue` when the denominator is not above zero
     /// or the result is not finite.
     pub fn variance_reliability(&self) -> Result<T, Error> {
-        need::<T>(self.n, 1)?;
+        need(self.n, 1)?;
         let den = self.sw - self.sw2 / self.sw;
         if den <= T::ZERO || !den.is_finite() {
             return Err(no_value(
@@ -540,7 +555,7 @@ impl<T: Float> RunningCovariance<T> {
     /// # Errors
     /// `InvalidInput` for fewer than two pairs; `NoValue` for a nonfinite result.
     pub fn covariance(&self) -> Result<T, Error> {
-        need::<T>(self.n, 2)?;
+        need(self.n, 2)?;
         value(self.sxy / (count_float::<T>(self.n)? - T::ONE))
     }
 
@@ -548,7 +563,7 @@ impl<T: Float> RunningCovariance<T> {
     /// # Errors
     /// `InvalidInput` for fewer than two pairs; `NoValue` when `x` or `y` is constant.
     pub fn correlation(&self) -> Result<T, Error> {
-        need::<T>(self.n, 2)?;
+        need(self.n, 2)?;
         if self.sxx <= T::ZERO || self.syy <= T::ZERO {
             return Err(no_value("a correlation needs two inputs that vary"));
         }
@@ -560,7 +575,7 @@ impl<T: Float> RunningCovariance<T> {
     /// # Errors
     /// `InvalidInput` for fewer than two pairs; `NoValue` when `x` is constant.
     pub fn slope(&self) -> Result<T, Error> {
-        need::<T>(self.n, 2)?;
+        need(self.n, 2)?;
         if self.sxx <= T::ZERO {
             return Err(no_value("a slope needs x values that vary"));
         }
@@ -652,7 +667,7 @@ impl<T: Float> ExponentialMoments<T> {
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` for a nonfinite result.
     pub fn mean(&self) -> Result<T, Error> {
-        need::<T>(self.n, 1)?;
+        need(self.n, 1)?;
         value(self.mean)
     }
 
@@ -660,7 +675,7 @@ impl<T: Float> ExponentialMoments<T> {
     /// # Errors
     /// `InvalidInput` for an empty state; `NoValue` for a nonfinite result.
     pub fn variance(&self) -> Result<T, Error> {
-        need::<T>(self.n, 1)?;
+        need(self.n, 1)?;
         value(self.var)
     }
 
