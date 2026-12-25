@@ -8,9 +8,9 @@ use pyo3::conversion::FromPyObjectOwned;
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyInt, PyList};
 use ricemath_descriptive_stats::{
-    Alternative, Bias, Error, Float, Method, QuantileType, TestResult, TieMethod, ZeroMethod,
-    Variances, correlation as co, fisher as fi, location as lo, mann_whitney as mw,
-    moments as mo, order as od, quantile as qu, ratio as ra, scale as sc, wilcoxon as wi,
+    Alternative, Bias, Error, Float, Method, QuantileType, TestResult, TieMethod, Variances,
+    ZeroMethod, correlation as co, fisher as fi, location as lo, mann_whitney as mw, moments as mo,
+    order as od, quantile as qu, ratio as ra, scale as sc, wilcoxon as wi,
 };
 
 use crate::raise;
@@ -399,8 +399,17 @@ fn ratio_summary<T: Num>(
         "confidence",
         "out",
     ];
-    let (m1, s1, m2, s2) = (scalar::<T>(m1)?, scalar::<T>(s1)?, scalar::<T>(m2)?, scalar::<T>(s2)?);
-    let (n1, n2, c) = (n1.extract::<usize>()?, n2.extract::<usize>()?, scalar::<T>(c)?);
+    let (m1, s1, m2, s2) = (
+        scalar::<T>(m1)?,
+        scalar::<T>(s1)?,
+        scalar::<T>(m2)?,
+        scalar::<T>(s2)?,
+    );
+    let (n1, n2, c) = (
+        n1.extract::<usize>()?,
+        n2.extract::<usize>()?,
+        scalar::<T>(c)?,
+    );
     let v = code(m, v, &VARIANCES, ("variances", NOT_A_CODE), P)?;
     let r = m
         .py()
@@ -619,8 +628,8 @@ mod py {
         DS, DW, Out, XY, XYS, biased, co, edit_scratch, fisher_exact_g, fisher_interval,
         fisher_odds, iqr_g, keep_scratch, lo, mann_whitney_g, median_g, mo, one, pair,
         pair_scratch, pearson_test_g, proportion_g, quantile_g, rank_g, ratio_pair, ratio_raw,
-        ratio_summary, sc, sort_values_g, spearman_test_g, weighted_median_g,
-        weighted_quantile_g, wilcoxon_g,
+        ratio_summary, sc, sort_values_g, spearman_test_g, weighted_median_g, weighted_quantile_g,
+        wilcoxon_g,
     };
     use pyo3::prelude::*;
 
@@ -1035,7 +1044,10 @@ pub(crate) fn add_types(module: &Bound<'_, PyModule>) -> PyResult<()> {
         class.setattr("__module__", "pyrmathstats._native_pyo3")?;
         module.add(name, class)?;
     }
-    let optional = py.import("typing")?.getattr("Optional")?.get_item(float.clone())?;
+    let optional = py
+        .import("typing")?
+        .getattr("Optional")?
+        .get_item(float.clone())?;
     let str_type = py.import("builtins")?.getattr("str")?;
     let ratio_fields: Vec<(&str, Bound<'_, PyAny>)> = vec![
         ("ratio", float.clone()),

@@ -89,7 +89,8 @@ fn oracle_rows_replay_through_the_c_exports() {
     for f in lines() {
         let (code, o) = replay(&f);
         assert_eq!(code, 0, "{f:?}");
-        forms[usize::from(f[0] != "ratio_of_means") + usize::from(f[0] == "ratio_of_means_paired")] += 1;
+        forms[usize::from(f[0] != "ratio_of_means")
+            + usize::from(f[0] == "ratio_of_means_paired")] += 1;
         let want_ratio: f64 = f[6].parse().unwrap();
         near(o.ratio, want_ratio, want_ratio.abs(), 1e-12, "ratio");
         let (a, b) = match f[5].as_str() {
@@ -105,7 +106,9 @@ fn oracle_rows_replay_through_the_c_exports() {
             }
             _ => {
                 assert_eq!(o.kind, c::RM_STATS_RATIO_UNLIMITED, "{f:?}");
-                assert!(o.lower.is_nan() && o.upper.is_nan() && o.up_to.is_nan() && o.from.is_nan());
+                assert!(
+                    o.lower.is_nan() && o.upper.is_nan() && o.up_to.is_nan() && o.from.is_nan()
+                );
                 absent += 1;
                 continue;
             }
@@ -115,7 +118,10 @@ fn oracle_rows_replay_through_the_c_exports() {
         near(a, wa, scale, 1e-9, "first limit");
         near(b, wb, scale, 1e-9, "second limit");
     }
-    assert!(forms.iter().all(|&n| n > 0), "every form is replayed: {forms:?}");
+    assert!(
+        forms.iter().all(|&n| n > 0),
+        "every form is replayed: {forms:?}"
+    );
     assert!(absent > 0, "a case without limits is replayed");
 }
 
@@ -136,8 +142,17 @@ fn raw_and_summary_forms_give_the_same_limits() {
         let (_, b) = replay(&w[1]);
         assert_eq!(a.kind, b.kind, "{:?}", w[0]);
         let scale = a.ratio.abs().max(a.lower.abs()).max(a.upper.abs());
-        let scale = if scale.is_finite() { scale } else { a.ratio.abs() };
-        for (p, q) in [(a.lower, b.lower), (a.upper, b.upper), (a.up_to, b.up_to), (a.from, b.from)] {
+        let scale = if scale.is_finite() {
+            scale
+        } else {
+            a.ratio.abs()
+        };
+        for (p, q) in [
+            (a.lower, b.lower),
+            (a.upper, b.upper),
+            (a.up_to, b.up_to),
+            (a.from, b.from),
+        ] {
             assert_eq!(p.is_nan(), q.is_nan());
             if !p.is_nan() {
                 near(p, q, scale.max(p.abs()).max(q.abs()), 1e-7, "limit");
@@ -153,9 +168,31 @@ fn half_line_kinds_have_one_limit_and_nan() {
     // A constant-free case with the mean of y exactly on the edge is not in the oracle: the
     // kind helper is checked through a bounded row with `sd` 0, which has equal limits.
     let (code, o) = {
-        let mut out = Out { ratio: 0.0, df: 0.0, t_quantile: 0.0, lower: 0.0, upper: 0.0, up_to: 0.0, from: 0.0, kind: -1 };
+        let mut out = Out {
+            ratio: 0.0,
+            df: 0.0,
+            t_quantile: 0.0,
+            lower: 0.0,
+            upper: 0.0,
+            up_to: 0.0,
+            from: 0.0,
+            kind: -1,
+        };
         // SAFETY: the output is valid; the detail is null.
-        let code = unsafe { c::rm_stats_ratio_of_means_from_summary(6.0, 0.0, 4, 3.0, 0.0, 4, 0, 0.95, &raw mut out, null_mut()) };
+        let code = unsafe {
+            c::rm_stats_ratio_of_means_from_summary(
+                6.0,
+                0.0,
+                4,
+                3.0,
+                0.0,
+                4,
+                0,
+                0.95,
+                &raw mut out,
+                null_mut(),
+            )
+        };
         (code, out)
     };
     assert_eq!(code, 0);
@@ -165,23 +202,92 @@ fn half_line_kinds_have_one_limit_and_nan() {
 
 #[test]
 fn invalid_input_gives_codes_and_leaves_the_output() {
-    let mut out = Out { ratio: 7.0, df: 0.0, t_quantile: 0.0, lower: 0.0, upper: 0.0, up_to: 0.0, from: 0.0, kind: -1 };
+    let mut out = Out {
+        ratio: 7.0,
+        df: 0.0,
+        t_quantile: 0.0,
+        lower: 0.0,
+        upper: 0.0,
+        up_to: 0.0,
+        from: 0.0,
+        kind: -1,
+    };
     let mut d = c::RmStatsErrorDetail::default();
     // SAFETY: the output and the detail are valid.
-    let zero = unsafe { c::rm_stats_ratio_of_means_from_summary(1.0, 1.0, 5, 0.0, 1.0, 5, 0, 0.95, &raw mut out, &raw mut d) };
+    let zero = unsafe {
+        c::rm_stats_ratio_of_means_from_summary(
+            1.0,
+            1.0,
+            5,
+            0.0,
+            1.0,
+            5,
+            0,
+            0.95,
+            &raw mut out,
+            &raw mut d,
+        )
+    };
     assert_eq!(zero & 0xff, c::RM_STATS_NO_VALUE);
     // SAFETY: as above.
-    let bad = unsafe { c::rm_stats_ratio_of_means_from_summary(1.0, 1.0, 5, 2.0, 1.0, 5, 9, 0.95, &raw mut out, &raw mut d) };
+    let bad = unsafe {
+        c::rm_stats_ratio_of_means_from_summary(
+            1.0,
+            1.0,
+            5,
+            2.0,
+            1.0,
+            5,
+            9,
+            0.95,
+            &raw mut out,
+            &raw mut d,
+        )
+    };
     assert_eq!(bad & 0xff, c::RM_STATS_INVALID_INPUT);
     // SAFETY: as above.
-    let few = unsafe { c::rm_stats_ratio_of_means_from_summary(1.0, 1.0, 1, 2.0, 1.0, 5, 0, 0.95, &raw mut out, null_mut()) };
+    let few = unsafe {
+        c::rm_stats_ratio_of_means_from_summary(
+            1.0,
+            1.0,
+            1,
+            2.0,
+            1.0,
+            5,
+            0,
+            0.95,
+            &raw mut out,
+            null_mut(),
+        )
+    };
     assert_eq!(few & 0xff, c::RM_STATS_INVALID_INPUT);
     let x = [1.0_f64, 2.0, 3.0];
     // SAFETY: the null pointer is the case under test; lengths are not read.
-    let null = unsafe { c::rm_stats_ratio_of_means(core::ptr::null(), 3, x.as_ptr(), 3, 0, 0.95, &raw mut out, null_mut()) };
+    let null = unsafe {
+        c::rm_stats_ratio_of_means(
+            core::ptr::null(),
+            3,
+            x.as_ptr(),
+            3,
+            0,
+            0.95,
+            &raw mut out,
+            null_mut(),
+        )
+    };
     assert_eq!(null & 0xff, c::RM_STATS_NULL_POINTER);
     // SAFETY: the buffers are valid.
-    let len = unsafe { c::rm_stats_ratio_of_means_paired(x.as_ptr(), 3, x.as_ptr(), 2, 0.95, &raw mut out, null_mut()) };
+    let len = unsafe {
+        c::rm_stats_ratio_of_means_paired(
+            x.as_ptr(),
+            3,
+            x.as_ptr(),
+            2,
+            0.95,
+            &raw mut out,
+            null_mut(),
+        )
+    };
     assert_eq!(len & 0xff, c::RM_STATS_INVALID_INPUT);
     assert_eq!(out.ratio, 7.0);
 }

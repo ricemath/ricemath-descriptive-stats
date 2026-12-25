@@ -1854,7 +1854,11 @@ unsafe fn gkendall<T: Float>((x, xn, xd, xc, y, yn, yd, yc, a, out): (*const T, 
 }
 export!("Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value.", rm_stats_generalized_kendall, rm_stats_generalized_kendall_f32, (x: input, x_len: len, x_detected: flags, x_censoring: option, y: input, y_len: len, y_detected: flags, y_censoring: option, alternative: option, out: ck), gkendall);
 mod ratio_of_means {
-    use super::{Fault, Float, Params, RM_STATS_RATIO_AT_LEAST, RM_STATS_RATIO_AT_MOST, RM_STATS_RATIO_BOUNDED, RM_STATS_RATIO_OUTSIDE, RM_STATS_RATIO_UNLIMITED, RmStatsRatio, choice, fault_of, put, view};
+    use super::{
+        Fault, Float, Params, RM_STATS_RATIO_AT_LEAST, RM_STATS_RATIO_AT_MOST,
+        RM_STATS_RATIO_BOUNDED, RM_STATS_RATIO_OUTSIDE, RM_STATS_RATIO_UNLIMITED, RmStatsRatio,
+        choice, fault_of, put, view,
+    };
     use ricemath_descriptive_stats::ratio::{RatioKind, RatioResult};
     use ricemath_descriptive_stats::{Error, Variances};
     pub(super) fn shape<T: Float>(r: RatioResult<T>) -> RmStatsRatio<T> {
@@ -1866,18 +1870,41 @@ mod ratio_of_means {
             RatioKind::AtLeast(v) => (RM_STATS_RATIO_AT_LEAST, v, n, n, n),
             _ => (RM_STATS_RATIO_UNLIMITED, n, n, n, n),
         };
-        RmStatsRatio { ratio: r.ratio, df: r.df, t_quantile: r.t_quantile, lower, upper, up_to, from, kind }
+        RmStatsRatio {
+            ratio: r.ratio,
+            df: r.df,
+            t_quantile: r.t_quantile,
+            lower,
+            upper,
+            up_to,
+            from,
+            kind,
+        }
     }
     pub(super) fn variances(v: i32, params: Params) -> Result<Variances, Fault> {
-        choice(v, &[Variances::Pooled, Variances::Welch], "variances", params)
+        choice(
+            v,
+            &[Variances::Pooled, Variances::Welch],
+            "variances",
+            params,
+        )
     }
-    pub(super) fn finish<T: Float>(r: Result<RatioResult<T>, Error>, out: *mut RmStatsRatio<T>, params: Params) -> Result<(), Fault> {
+    pub(super) fn finish<T: Float>(
+        r: Result<RatioResult<T>, Error>,
+        out: *mut RmStatsRatio<T>,
+        params: Params,
+    ) -> Result<(), Fault> {
         let r = r.map_err(|e| fault_of(&e, params))?;
         // SAFETY: the export contract: nonnull, distinct, writable output.
         unsafe { put(out, shape(r)) };
         Ok(())
     }
-    pub(super) unsafe fn slices<'a, T>(x: *const T, xn: usize, y: *const T, yn: usize) -> (&'a [T], &'a [T]) {
+    pub(super) unsafe fn slices<'a, T>(
+        x: *const T,
+        xn: usize,
+        y: *const T,
+        yn: usize,
+    ) -> (&'a [T], &'a [T]) {
         // SAFETY: the export contract: nonnull inputs valid for their lengths.
         unsafe { (view(x, xn), view(y, yn)) }
     }
