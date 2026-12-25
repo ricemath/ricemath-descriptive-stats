@@ -1,2 +1,4 @@
 - Plan: resolve 18 conflicted files by keeping both sides (HEAD + dev-001 base 02cb27b).
 - Method: inspect each conflict block, merge both intents, remove markers, verify with grep, commit.
+- Resolved 13 list lines (3-way token merge vs 02cb): kept branch p_adjust/reject, added dev-001 variance names.
+- Counts: doc index 50 (43+2+5), rustdoc inventory 111 (104+2+5). MANIFEST and check_fixtures: both generators/fixtures kept.
