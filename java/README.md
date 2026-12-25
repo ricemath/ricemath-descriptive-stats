@@ -955,3 +955,13 @@ with records for test and interval results and caller-owned error details.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Streaming classes
+
+Four classes hold a running state that the object owns (a C struct of 64 bytes, no handle): `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`, each with an `F32` twin for `float`. The constructor calls `init`; `push`, `pushArray`, `merge` and one getter per result follow. They are made by `java/generate_streaming.py`. A bad value throws `StatsException`.
+
+```java
+RunningMoments m = new RunningMoments();
+m.pushArray(new double[] {1, 2, 3, 4});
+System.out.println(m.mean()); // 2.5
+```
