@@ -61,6 +61,25 @@ The package is unit-neutral. In the table, U is the input data unit, U² is its 
 | `sn` | `Sn` | U; scratch 2n, asymptotic constant |
 | `qn` | `Qn` | U; scratch n(n−1)/2, asymptotic constant |
 | `mann_whitney` | `MannWhitney` | 1; U of x and p-value |
+| `kaplan_meier` | `KaplanMeier` | steps, U and 1; product-limit estimate with Greenwood variance, order len(values) |
+| `kaplan_meier_at` | `KaplanMeierAt` | 1; estimate at one point |
+| `kaplan_meier_quantile` | `KaplanMeierQuantile` | U; smallest step value with estimate at least p |
+| `kaplan_meier_mean` | `KaplanMeierMean` | U and U²; mean, variance and a restricted flag |
+| `kaplan_meier_interval` | `KaplanMeierInterval` | 1; interval of ln(-ln P) kept inside [0, 1] |
+| `logrank_test` | `LogrankTest` | 1; log-rank or Gehan test of two samples with limits, order len(x)+len(y) |
+| `generalized_kendall` | `GeneralizedKendall` | 1; Kendall association when x, y or both have limits |
+| `kolmogorov_sf` | `KolmogorovSF` | 1; upper tail of the Kolmogorov limit law |
+| `kuiper_sf` | `KuiperSF` | 1; upper tail of the Kuiper limit law |
+| `kolmogorov_exact_sf` | `KolmogorovExactSF` | 1; exact upper tail for n values, scratch 3(2k−1)² |
+| `ks_one_sample_work_len` | `KSOneSampleWorkLen` | count; scratch length for the exact one-sample test |
+| `ks_one_sample` | `KSOneSample` | 1; Kolmogorov-Smirnov test of model CDF values, sorts in place |
+| `ks_two_sample` | `KSTwoSample` | 1; Kolmogorov-Smirnov test of two samples, scratch m+n (exact: m+2n+1) |
+| `kuiper_one_sample` | `KuiperOneSample` | 1; Kuiper test of model CDF values, sorts in place |
+| `kuiper_two_sample` | `KuiperTwoSample` | 1; Kuiper test of two samples, scratch m+n |
+| `anderson_darling_sf` | `AndersonDarlingSF` | 1; upper tail of the Anderson-Darling limit law, copies 1 to 1000 |
+| `anderson_darling_sf_at` | `AndersonDarlingSFAt` | 1; same with the contour position c given |
+| `anderson_darling_one_sample` | `AndersonDarlingOneSample` | 1; Anderson-Darling test of model CDF values in (0, 1) |
+| `anderson_darling_k_sample` | `AndersonDarlingKSample` | 1; k-sample Anderson-Darling test, scratch 2N, four values |
 | `wilcoxon` | `Wilcoxon` | 1; positive rank sum T+ and p-value |
 | `fisher_exact` | `FisherExact` | 1; sample odds ratio and p-value of a 2×2 uint64 table |
 | `fisher_conditional_odds_ratio` | `FisherConditionalOddsRatio` | 1; conditional odds estimate |

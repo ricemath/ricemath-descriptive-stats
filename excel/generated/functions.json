@@ -1,6 +1,98 @@
 {
   "functions": [
     {
+      "id": "ANDERSON_DARLING_K_SAMPLE",
+      "name": "ANDERSON_DARLING_K_SAMPLE",
+      "description": "Anderson-Darling test of k samples.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "All samples one after the other, in the data unit. Finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sizes",
+          "description": "Size of each sample, unitless whole numbers; at least two samples; the sizes add up to the count of data.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANDERSON_DARLING_ONE_SAMPLE",
+      "name": "ANDERSON_DARLING_ONE_SAMPLE",
+      "description": "Anderson-Darling test of one sample against a fixed model.",
+      "parameters": [
+        {
+          "name": "cdf_values",
+          "description": "Model distribution function values, unitless, strictly between 0 and 1. At least one value.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANDERSON_DARLING_SF",
+      "name": "ANDERSON_DARLING_SF",
+      "description": "Tail probability of the Anderson-Darling limit law.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Statistic value, unitless. Finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "copies",
+          "description": "Number of copies of the limit law, unitless. A whole number, 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANDERSON_DARLING_SF_AT",
+      "name": "ANDERSON_DARLING_SF_AT",
+      "description": "Tail probability of the Anderson-Darling limit law with a chosen contour position.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Statistic value, unitless. Finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "copies",
+          "description": "Number of copies of the limit law, unitless. A whole number, 1 to 1000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Position of the integration contour, unitless, between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "AUTOCORRELATION_BIASED",
       "name": "AUTOCORRELATION_BIASED",
       "description": "Biased autocorrelation for lags 0 to max_lag. One row of max_lag + 1 values, unitless.",
@@ -237,6 +329,59 @@
         {
           "name": "alternative",
           "description": "Unitless code: 0 two-sided, 1 less, 2 greater.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GENERALIZED_KENDALL",
+      "name": "GENERALIZED_KENDALL",
+      "description": "Association of two variables with limits (generalized Kendall).",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "First variable in the data unit. Finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_detected",
+          "description": "One flag for each value of x: 1 measured, 0 limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_censoring",
+          "description": "Side of the limits of x, unitless: 0 right, 1 left.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "y",
+          "description": "Second variable in the data unit. Finite. Same length as x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y_detected",
+          "description": "One flag for each value of y: 1 measured, 0 limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y_censoring",
+          "description": "Side of the limits of y, unitless: 0 right, 1 left.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alternative",
+          "description": "Alternative, unitless: 0 two-sided, 1 less, 2 greater.",
           "type": "number",
           "dimensionality": "scalar"
         }
@@ -496,6 +641,169 @@
       }
     },
     {
+      "id": "KAPLAN_MEIER",
+      "name": "KAPLAN_MEIER",
+      "description": "Kaplan-Meier estimate of the distribution function for data with limits.",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "Measured values in the data unit. Finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "detected",
+          "description": "One flag for each value: 1 if the value was measured, 0 if it is a limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "censoring",
+          "description": "Side of the limits, unitless: 0 right, 1 left.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KAPLAN_MEIER_AT",
+      "name": "KAPLAN_MEIER_AT",
+      "description": "Estimate of the distribution function at a point, from the steps of KAPLAN_MEIER.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Point in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "steps_values",
+          "description": "Step values from KAPLAN_MEIER, in the data unit, increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "steps_cdf",
+          "description": "Step estimates from KAPLAN_MEIER, unitless. One for each step value.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "below_first",
+          "description": "Estimate below the first step, unitless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KAPLAN_MEIER_INTERVAL",
+      "name": "KAPLAN_MEIER_INTERVAL",
+      "description": "Confidence interval of a Kaplan-Meier estimate.",
+      "parameters": [
+        {
+          "name": "cdf",
+          "description": "Estimate, unitless, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "variance",
+          "description": "Variance of the estimate, unitless, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "censoring",
+          "description": "Side of the limits, unitless: 0 right, 1 left.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "level",
+          "description": "Confidence level, unitless, between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KAPLAN_MEIER_MEAN",
+      "name": "KAPLAN_MEIER_MEAN",
+      "description": "Mean of the Kaplan-Meier estimate for data with limits, with its variance.",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "Measured values in the data unit. Finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "detected",
+          "description": "One flag for each value: 1 if the value was measured, 0 if it is a limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "censoring",
+          "description": "Side of the limits, unitless: 0 right, 1 left.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KAPLAN_MEIER_QUANTILE",
+      "name": "KAPLAN_MEIER_QUANTILE",
+      "description": "Quantile of the Kaplan-Meier estimate, from the steps of KAPLAN_MEIER.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Probability, unitless, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "steps_values",
+          "description": "Step values from KAPLAN_MEIER, in the data unit, increasing.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "steps_cdf",
+          "description": "Step estimates from KAPLAN_MEIER, unitless. One for each step value.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "below_first",
+          "description": "Estimate below the first step, unitless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "KDE_GAUSSIAN",
       "name": "KDE_GAUSSIAN",
       "description": "Gaussian kernel density at one point, in 1 per data unit.",
@@ -603,6 +911,155 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KOLMOGOROV_EXACT_SF",
+      "name": "KOLMOGOROV_EXACT_SF",
+      "description": "Exact tail probability of the one-sample Kolmogorov distance for a sample of n values.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Sample size, unitless. A whole number, 1 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Largest gap, unitless, 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KOLMOGOROV_SF",
+      "name": "KOLMOGOROV_SF",
+      "description": "Tail probability of the Kolmogorov limit law.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Scaled distance, unitless. Zero or more and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KS_ONE_SAMPLE",
+      "name": "KS_ONE_SAMPLE",
+      "description": "Kolmogorov-Smirnov test of one sample against a fixed model.",
+      "parameters": [
+        {
+          "name": "cdf_values",
+          "description": "Model distribution function values, unitless, 0 to 1. At least one value.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "method",
+          "description": "Method, unitless: 0 exact, 1 asymptotic.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KS_TWO_SAMPLE",
+      "name": "KS_TWO_SAMPLE",
+      "description": "Kolmogorov-Smirnov test of two independent samples.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit. Nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values in the data unit. Nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "method",
+          "description": "Method, unitless: 0 exact, 1 asymptotic.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KUIPER_ONE_SAMPLE",
+      "name": "KUIPER_ONE_SAMPLE",
+      "description": "Kuiper test of one sample against a fixed model.",
+      "parameters": [
+        {
+          "name": "cdf_values",
+          "description": "Model distribution function values, unitless, 0 to 1. At least one value.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "KUIPER_SF",
+      "name": "KUIPER_SF",
+      "description": "Tail probability of the Kuiper limit law.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Scaled distance, unitless. Zero or more and finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "KUIPER_TWO_SAMPLE",
+      "name": "KUIPER_TWO_SAMPLE",
+      "description": "Kuiper test of two independent samples.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit. Nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Sample values in the data unit. Nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -759,6 +1216,59 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOGRANK_TEST",
+      "name": "LOGRANK_TEST",
+      "description": "Log-rank or Gehan test of two samples with limits.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "First sample in the data unit. Finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x_detected",
+          "description": "One flag for each value of x: 1 measured, 0 limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Second sample in the data unit. Finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y_detected",
+          "description": "One flag for each value of y: 1 measured, 0 limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "censoring",
+          "description": "Side of the limits, unitless: 0 right, 1 left.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "weight",
+          "description": "Weight, unitless: 0 log-rank, 1 Gehan.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alternative",
+          "description": "Alternative, unitless: 0 two-sided, 1 less, 2 greater.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -937,7 +1447,7 @@
     {
       "id": "PEARSON_TEST",
       "name": "PEARSON_TEST",
-      "description": "Names of the wrapper's alternative codes: 0 two-sided, 1 less, 2 greater. */ const ALTERNATIVES: readonly string[] = Object.freeze([\"two-sided\", \"less\", \"greater\"]);  function cells(range: number[][]): number[] { const values: number[] = []; for (const row of range) { for (const value of row) { values.push(value); } } return values; }  function cellCount(range: number[][]): number { let count = 0; for (const row of range) { count += row.length; } return count; }  /** Finite, whole, and inside the wrapper's alternative table, before the module call. */ function requireAlternative(value: number): number { return option(value, ALTERNATIVES, \"alternative\"); }  /** The wrapper allocates scratch; Excel still checks the Rust caller's required size. */ function requireScratch(xCount: number, scratch: number[][]): void { workspace(xCount * 3, scratch); }  function row(result: TestResult): number[][] { return [[result.statistic, result.p_value]]; }  /** Pearson's coefficient and its Student-t p-value with n - 2 degrees of freedom.",
+      "description": "Names of the wrapper's alternative codes: 0 two-sided, 1 less, 2 greater. */ const ALTERNATIVES: readonly string[] = Object.freeze([\"two-sided\", \"less\", \"greater\"]); /** Names of the censoring codes: 0 right, 1 left. */ const CENSORING: readonly string[] = Object.freeze([\"right\", \"left\"]);  function cells(range: number[][]): number[] { const values: number[] = []; for (const row of range) { for (const value of row) { values.push(value); } } return values; }  function cellCount(range: number[][]): number { let count = 0; for (const row of range) { count += row.length; } return count; }  /** Finite, whole, and inside the wrapper's alternative table, before the module call. */ function requireAlternative(value: number): number { return option(value, ALTERNATIVES, \"alternative\"); }  /** The wrapper allocates scratch; Excel still checks the Rust caller's required size. */ function requireScratch(xCount: number, scratch: number[][]): void { workspace(xCount * 3, scratch); }  function row(result: TestResult): number[][] { return [[result.statistic, result.p_value]]; }  /** Pearson's coefficient and its Student-t p-value with n - 2 degrees of freedom.",
       "parameters": [
         {
           "name": "x",
