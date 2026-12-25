@@ -108,7 +108,8 @@ fn anova_and_kruskal_wallis_agree_with_the_reference_file() -> Res {
     let (mut a, mut k) = (0, 0);
     for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
         let f: Vec<&str> = line.split('\t').collect();
-        let w: Vec<f64> = f[2..].iter().map(|s| s.parse()).collect::<Result<_, _>>()?;
+        // A column that holds no number (a dash) becomes NaN and is not compared.
+        let w: Vec<f64> = f[2..].iter().map(|s| s.parse().unwrap_or(f64::NAN)).collect();
         let mut d = detail();
         match f[0] {
             "anova_one_way" => {
