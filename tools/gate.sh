@@ -618,8 +618,9 @@ python3 -I tools/gen_keep.py --check
   SDIST_DIR=target/sdist
   rm -rf "$SDIST_DIR" target/sdist-env
   mkdir -p "$SDIST_DIR"
-  # The licence files come from the repository root: maturin adds them itself.
-  (cd python && CARGO_NET_OFFLINE=true maturin sdist -q --out ../"$SDIST_DIR")
+  # The licence files come from the repository root: maturin adds them itself, so drop the copies of the wheel step.
+  rm -f python/LICENSE-MIT python/LICENSE-APACHE
+  (cd python && CARGO_NET_OFFLINE=true maturin sdist --out ../"$SDIST_DIR")
   python3 -I - "$SDIST_DIR" <<'PY'
 import sys
 import tarfile
