@@ -54,19 +54,30 @@ is
       end loop;
    end Sort_Indices;
 
+   function Log1p (X : F64) return F64;
+   function Log1p (X : F64) return F64 is
+      U : constant F64 := 1.0 + X;
+   begin
+      return (if U = 1.0 then X else Ops64.Ln (U) * X / (U - 1.0));
+   end Log1p;
+   function Expm1 (X : F64) return F64;
+   function Expm1 (X : F64) return F64 is
+      U : constant F64 := Ops64.Exp (X);
+   begin
+      if U = 1.0 then
+         return X;
+      elsif U - 1.0 = -1.0 then
+         return -1.0;
+      end if;
+      return (U - 1.0) * X / Ops64.Ln (U);
+   end Expm1;
+
    function Raw
      (How : Adjust_Method; M, J, Pv, Cm : F64) return F64;
    function Raw
      (How : Adjust_Method; M, J, Pv, Cm : F64) return F64
    is
       function Capped (V : F64) return F64 is (Ops64.Min (V, 1.0));
-      function Log1p (X : F64) return F64
-      is (if abs X < 1.0E-4
-          then X - X * X / 2.0 + X * X * X / 3.0
-          else Ops64.Ln (1.0 + X));
-      function Expm1 (X : F64) return F64
-      is (if abs X < 1.0E-5 then X + X * X / 2.0 + X * X * X / 6.0
-          else Ops64.Exp (X) - 1.0);
    begin
       return
         (case How is
@@ -150,9 +161,9 @@ is
            (case How is
               when Bonferroni => A / Mf,
               when Sidak =>
-                -(Ops64.Exp (Ops64.Ln (1.0 - A) / Mf) - 1.0),
+                -Expm1 (Log1p (-A) / Mf),
               when Holm_Sidak =>
-                -(Ops64.Exp (Ops64.Ln (1.0 - A) / (Mf + 1.0 - Kf)) - 1.0),
+                -Expm1 (Log1p (-A) / (Mf + 1.0 - Kf)),
               when Holm | Hochberg => A / (Mf + 1.0 - Kf),
               when Benjamini_Hochberg => Kf * A / Mf,
               when Benjamini_Yekutieli => Kf * A / (Mf * Harmonic (M)));
