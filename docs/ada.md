@@ -414,6 +414,42 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **Example:** `R := Fisher_Exact ([12, 5, 3, 10], Two_Sided);`
 
+### Fisher_Conditional_Odds_Ratio
+
+**In plain words:** Estimate the odds ratio of a two by two table with the table totals held fixed. Use this to describe the size of an association next to Fisher's test.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Fisher`: `function Fisher_Conditional_Odds_Ratio (Cells : Table) return Estimate_Result`
+
+**Inputs:** `Cells`: the counts a, b, c, d, row by row.
+
+**Units:** The odds ratio has no unit. The solver works in `Long_Float`; the result is rounded once to the type.
+
+**Result:** `Estimate_Result.Value` is the odds ratio. It is zero or infinity at the end of the support, and NaN when a margin is zero.
+
+**It fails when:** The total of the counts overflows or is too large for the type.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Fisher_Conditional_Odds_Ratio ([8, 2, 1, 5]);`
+
+### Fisher_Odds_Ratio_Interval
+
+**In plain words:** Find lower and upper confidence bounds for the odds ratio of a two by two table. Use this to show how uncertain the association is.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Fisher`: `function Fisher_Odds_Ratio_Interval (Cells : Table; Confidence : Real; Alt : Alternative) return Interval_Result`
+
+**Inputs:** `Cells`: the counts a, b, c, d. `Confidence`: a level above 0 and below 1. `Alt`: `Two_Sided`, `Less` or `Greater`.
+
+**Units:** Bounds have no unit.
+
+**Result:** `Interval_Result.Lower` and `Interval_Result.Upper`. `Less` starts at zero. `Greater` ends at infinity.
+
+**It fails when:** The table is not valid, or `Confidence` is not finite and strictly between 0 and 1 (the error names `confidence`).
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Fisher_Odds_Ratio_Interval ([8, 2, 1, 5], 0.95, Two_Sided);`
+
 ### Wilcoxon
 
 **In plain words:** Check whether paired measurements tend to increase or decrease. Use this for before-and-after differences from the same subjects.
@@ -431,6 +467,24 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 **Method:** see `docs/pages/functions.md` for the formula.
 
 **Example:** `O := Wilcoxon (D, Wilcox, Two_Sided, Exact, False, Scratch);`
+
+### Mann_Whitney
+
+**In plain words:** Check whether one of two independent samples tends to have larger values. Use this when you do not want to assume a normal distribution.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Wilcoxon`: `function Mann_Whitney (X, Y : Vector; Alt : Alternative; How : Method; Continuity : Boolean; Scratch : in out Vector) return Outcome`
+
+**Inputs:** `X`, `Y`: the two samples. `How`: `Exact` or `Asymptotic`. `Scratch`: at least m+n slots; `Exact` also needs floor(m n / 2) + 1.
+
+**Units:** Data unit for the samples; the statistic U is a count of pairs.
+
+**Result:** `Outcome.Value.Statistic` is U of `X`; `Outcome.Value.P_Value` is in [0, 1].
+
+**It fails when:** A sample or `Scratch` is not valid, `Exact` is asked for pooled ties or too many arrangements, or the variance is zero.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `O := Mann_Whitney (X, Y, Two_Sided, Exact, False, Scratch);`
 
 ### Normal_Sf
 
@@ -778,6 +832,132 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **It fails when:** Same as `Kde_Gaussian`.
 
+### Kaplan_Meier
+
+**In plain words:** Estimate a distribution from values where some are only limits. Use this for survival or detection-limit data.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier (Values : Vector; Detected : Flags; Kind : Censoring; Order : in out Order_Array; Out_Values, Out_Cdf, Out_Variance : in out Vector) return Step_Result`
+
+**Inputs:** `Values`: the values. `Detected`: `True` for an exact value, `False` for a limit. `Kind`: `Right` or `Left`. `Order`: n work slots. The three output vectors: one slot per step.
+
+**Units:** `Out_Values` has the data unit; `Out_Cdf` and `Out_Variance` have no unit.
+
+**Result:** `Step_Result.Steps` is the number of steps; the outputs hold the step values, estimates and Greenwood variances. `Below_First` and `Below_First_Variance` are the estimate and variance before the first step.
+
+**It fails when:** An input is not valid, a buffer is too short, or no value is detected.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kaplan_Meier (V, D, Right, Order, Ov, Oc, Oa);`
+
+### Kaplan_Meier_At
+
+**In plain words:** Read the estimate at one point from the steps of `Kaplan_Meier`.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier_At (T : Real; Steps_Values, Steps_Cdf : Vector; Below_First : Real) return Value_Result`
+
+**Inputs:** `T`: the point. `Steps_Values`, `Steps_Cdf`: the steps. `Below_First`: the estimate before the first step.
+
+**Units:** No unit.
+
+**Result:** `Value_Result.Value`.
+
+**It fails when:** `T` or `Below_First` is not finite, or the steps are not valid.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kaplan_Meier_At (3.0, Sv, Sc, 0.0);`
+
+### Kaplan_Meier_Quantile
+
+**In plain words:** Find the smallest step value where the estimate reaches a probability.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier_Quantile (P : Real; Steps_Values, Steps_Cdf : Vector; Below_First : Real) return Value_Result`
+
+**Inputs:** `P`: above 0 and below 1. The steps as for `Kaplan_Meier_At`.
+
+**Units:** Data unit.
+
+**Result:** `Value_Result.Value`.
+
+**It fails when:** `P` is not valid, the steps are not valid, or the estimate does not reach `P` (`No_Value`).
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kaplan_Meier_Quantile (0.5, Sv, Sc, 0.0);`
+
+### Kaplan_Meier_Mean
+
+**In plain words:** Find the mean of the Kaplan-Meier estimate, with its variance.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier_Mean (Values : Vector; Detected : Flags; Kind : Censoring; Order : in out Order_Array) return Mean_Result`
+
+**Inputs:** As for `Kaplan_Meier`.
+
+**Units:** Data unit for the mean; the variance has the square of that unit.
+
+**Result:** `Mean_Result.Mean`, `Variance` and `Restricted`; `Restricted` is `True` when the last estimate is above zero.
+
+**It fails when:** An input is not valid, or no value is detected.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kaplan_Meier_Mean (V, D, Right, Order);`
+
+### Kaplan_Meier_Interval
+
+**In plain words:** Find a confidence interval for one Kaplan-Meier estimate.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier_Interval (Cdf, Variance : Real; Kind : Censoring; Level : Real) return Interval_Result`
+
+**Inputs:** `Cdf`: the estimate in [0, 1]. `Variance`: not negative. `Level`: above 0 and below 1.
+
+**Units:** No unit.
+
+**Result:** `Interval_Result.Low` and `High`.
+
+**It fails when:** An input is not valid, or the estimate is 0 or 1 for the kind (`No_Value`).
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kaplan_Meier_Interval (0.4, 0.02, Right, 0.95);`
+
+### Logrank_Test
+
+**In plain words:** Compare the survival of two groups when some values are limits.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Logrank_Test (X, Y : Vector; X_Detected, Y_Detected : Flags; Kind : Censoring; How : Weight; Alt : Alternative; Order : in out Order_Array) return Logrank_Result`
+
+**Inputs:** The two samples with their flags. `How`: `Logrank` or `Gehan`. `Order`: m+n slots.
+
+**Units:** Score and variance have no unit.
+
+**Result:** `Logrank_Result.Score`, `Variance`, `Statistic` and `P_Value`.
+
+**It fails when:** An input is not valid, or no value is detected or the variance is zero.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Logrank_Test (X, Y, Xd, Yd, Right, Logrank, Two_Sided, Order);`
+
+### Generalized_Kendall
+
+**In plain words:** Measure the rank association of two variables when some values are limits.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Generalized_Kendall (X, Y : Vector; X_Detected, Y_Detected : Flags; X_Kind, Y_Kind : Censoring; Alt : Alternative) return Kendall_Result`
+
+**Inputs:** The two samples (at least 3 pairs) with their flags and kinds.
+
+**Units:** No unit.
+
+**Result:** `Kendall_Result.Tau`, `Score`, `Variance`, `Statistic` and `P_Value`.
+
+**It fails when:** An input is not valid, no pair has a known order, or the variance is zero.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Generalized_Kendall (X, Y, Xd, Yd, Right, Right, Two_Sided);`
+
 ### Kolmogorov_Sf
 
 **In plain words:** Find the tail probability of the Kolmogorov limit law.
@@ -924,7 +1104,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ## Not in this language
 
-Not in this language: abs, erfc, exp, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, mann_whitney, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, p_adjust, reject, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
 
 ## Example
 
