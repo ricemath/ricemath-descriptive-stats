@@ -158,9 +158,7 @@ is
    function Ln_1P (X : F64) return F64 is
       U : constant F64 := 1.0 + X;
    begin
-      if U = 1.0 then
-         return X;
-      elsif U <= 0.0 then
+      if U = 1.0 or else U <= 0.0 then
          return X;
       end if;
       return Ops64.Ln (U) * X / (U - 1.0);
@@ -465,8 +463,6 @@ is
 
    function Chi_Square_Gof_Uniform (Observed : Counts) return Test is
       Total : Interfaces.Unsigned_64 := 0;
-      S     : Sums64.Sum;
-      Mean  : F64;
    begin
       if Observed'Length < 2 then
          return Bad ("observed", "needs at least 2 classes");
@@ -482,11 +478,12 @@ is
       elsif Total = 0 then
          return Bad ("observed", "total is 0");
       end if;
-      Mean := To_F (Total) / F64 (Observed'Length);
-      for V of Observed loop
-         Sums64.Add (S, (To_F (V) - Mean) * (To_F (V) - Mean) / Mean);
-      end loop;
-      return Make (Sums64.Value (S), F64 (Observed'Length - 1), Mean);
+      declare
+         Mean : constant Real := Real (To_F (Total) / F64 (Observed'Length));
+         E    : constant Reals (Observed'Range) := [others => Mean];
+      begin
+         return Gof_Test (Observed, E, 0, False);
+      end;
    end Chi_Square_Gof_Uniform;
 
    function G_Test_Gof

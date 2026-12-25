@@ -160,7 +160,8 @@ procedure Check_Categorical with SPARK_Mode => Off is  --  Test input.
    type List_Array is array (0 .. 255) of Vector_Access;
 
    procedure Check_Adjust is
-      File  : Ada.Text_IO.File_Type;
+      Rows  : constant Read_Result :=
+        Read ("tests/fixtures/p_adjust_cases.tsv");
       Lists : List_Array := [others => null];
       Done  : Natural := 0;
       procedure One (Row : Field_Vectors.Vector) is
@@ -211,20 +212,10 @@ procedure Check_Categorical with SPARK_Mode => Off is  --  Test input.
          end if;
       end One;
    begin
-      Ada.Text_IO.Open
-        (File, Ada.Text_IO.In_File, "tests/fixtures/p_adjust_cases.tsv");
-      while not Ada.Text_IO.End_Of_File (File) loop
-         declare
-            Line : constant String := Ada.Text_IO.Get_Line (File);
-         begin
-            if Line'Length > 0 and then Line (Line'First) /= '#'
-              and then Line (Line'First .. Line'First + 3) /= "kind"
-            then
-               One (Split (Line));
-            end if;
-         end;
+      pragma Assert (Rows.Status = Read_Ok);
+      for Row of Rows.Data.Rows loop
+         One (Row);
       end loop;
-      Ada.Text_IO.Close (File);
       pragma Assert (Done > 6000);
    end Check_Adjust;
 
