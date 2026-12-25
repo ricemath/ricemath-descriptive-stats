@@ -3,6 +3,7 @@ package stats
 import (
 	"errors"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -302,5 +303,14 @@ func TestStreamingFloat32CountLimit(t *testing.T) {
 	var e *InvalidInputError
 	if err := a.Merge(&c); !errors.As(err, &e) || e.Name != "data" || a.Count() != 1<<23 {
 		t.Errorf("limit %v", err)
+	}
+}
+
+func TestStreamingDocsHoldTheExample(t *testing.T) {
+	doc := string(repoFile(t, "docs/go.md"))
+	for _, want := range []string{"stats.NewRunningMoments[float64]()", "3 2.3333 2.3333 <nil>"} {
+		if !strings.Contains(doc, want) {
+			t.Errorf("docs/go.md lacks %q", want)
+		}
 	}
 }
