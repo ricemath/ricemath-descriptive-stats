@@ -28,5 +28,4 @@ def test_import_keeps_gil_state() -> None:
         "import pyrmathstats\n"
         "assert sys._is_gil_enabled() == before, 'import changed the GIL state'\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], check=False)
-    assert done.returncode == 0
+    subprocess.check_output([sys.executable, "-c", code])
