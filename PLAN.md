@@ -94,6 +94,8 @@ Decisions of the seed session (2026-12-01), each one the owner can change:
     One-way analysis of variance and the Kruskal-Wallis test (Rust, module `anova`) were taken out of
     the later list; see `docs/expansion/anova-kruskal-wallis-rs.md`.
     Exact numbers of those files are fractions and the gate checks it; see `docs/expansion/exact-numbers-rs.md`.
+    Chi-square and G tests, association measures and the McNemar test (Rust, module `categorical`) were taken out
+    of the later list; see `docs/expansion/categorical-tests-rs.md`.
 
 ## Design points
 

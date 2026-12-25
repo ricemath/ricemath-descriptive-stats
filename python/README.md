@@ -96,7 +96,7 @@ The unit `U` means the unit of your data, for example seconds. A table gives the
 
 The Rust library also has helper functions for its own float types. Python does not need them.
 
-Not in this language: anova_one_way anova_one_way_from_summary kruskal_wallis from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall f_test_variances levene brown_forsythe bartlett bartlett_from_summary
+Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
 
 ### Result classes
 
