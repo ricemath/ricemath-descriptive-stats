@@ -56,7 +56,11 @@ fn oracle_rows_agree_and_absent_limits_are_nan() {
             .iter()
             .position(|k| *k == f[5])
             .expect("kind");
-        assert_eq!(out[3].to_bits(), f64::from(u8::try_from(want_kind).expect("kind")).to_bits(), "{f:?}");
+        assert_eq!(
+            out[3].to_bits(),
+            f64::from(u8::try_from(want_kind).expect("kind")).to_bits(),
+            "{f:?}"
+        );
         kinds[want_kind] += 1;
         if want_kind == 4 {
             assert!(out[4].is_nan() && out[5].is_nan(), "{f:?}");
