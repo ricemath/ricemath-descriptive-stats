@@ -4,8 +4,8 @@ import importlib.util
 import itertools
 import os
 import sys
-from pathlib import Path
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 import pyrmathstats as stats
