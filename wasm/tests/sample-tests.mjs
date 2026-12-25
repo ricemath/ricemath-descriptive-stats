@@ -12,9 +12,9 @@ const data = (s) => { const p = s.split(",").map((t) => t.split(":")); return [p
 const close = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol * (1 + Math.abs(b)), `${what}: ${a} vs ${b}`);
 
 for (const f of [m.f64, m.f32]) {
-  const tol = f === m.f64 ? 1 : 1e4;
-  for (const r of await rows("ecdf_tests.tsv", "ks_volume")) close(1 - f.kolmogorovExactSf(Number(r[1]), frac(r[2])), Number(r[3]), 1e-12 * tol, "ks_volume");
-  for (const r of await rows("ecdf_tests.tsv", "ad_sf")) close(f.andersonDarlingSf(Number(r[2]), Number(r[1])), Number(r[3]), 1e-8 * tol, "ad_sf");
+  const [t1, t2] = f === m.f64 ? [1e-12, 1e-8] : [1e-5, 1e-5]; // f32 rounds the inputs
+  for (const r of await rows("ecdf_tests.tsv", "ks_volume")) close(1 - f.kolmogorovExactSf(Number(r[1]), frac(r[2])), Number(r[3]), t1, "ks_volume");
+  for (const r of await rows("ecdf_tests.tsv", "ad_sf")) close(f.andersonDarlingSf(Number(r[2]), Number(r[1])), Number(r[3]), t2, "ad_sf");
 }
 const cens = await rows("censored.tsv", "lr");
 for (const r of cens.filter((q) => q[5] === "score")) {

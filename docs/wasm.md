@@ -292,5 +292,7 @@ median f32: 4.75
 pearson: 0.9610252410055729
 mannWhitney: {"statistic":12,"p_value":0.5827341886445356}
 fisherExact: {"statistic":0.6666666666666666,"p_value":0.8333333333333334}
+ksTwoSample: {"statistic":0.2,"p_value":1}
+logrankTest: {"score":0.37777777777777777,"variance":1.7091358024691359,"statistic":-0.288966915182209,"p_value":0.7726066958553212}
 error: status=257 code=invalid_input input=data reason=every value must be finite (no NaN, no infinity)
 ```
