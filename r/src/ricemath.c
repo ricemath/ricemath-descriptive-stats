@@ -90,7 +90,10 @@ static SEXP rm_kind_name_call(SEXP code) {
     return Rf_mkString(rm_stats_error_kind_name(Rf_asInteger(code)));
 }
 
+SEXP rm_counts_call(SEXP, SEXP, SEXP, SEXP, SEXP, SEXP);
+
 static const R_CallMethodDef methods[] = {
+    {"rm_counts_call", (DL_FUNC)&rm_counts_call, 6},
     {"rm_call", (DL_FUNC)&rm_call, 11},
     {"rm_version_call", (DL_FUNC)&rm_version_call, 0},
     {"rm_kind_call", (DL_FUNC)&rm_kind_call, 1},
