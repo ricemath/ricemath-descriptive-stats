@@ -558,6 +558,10 @@ CALL STATIC "rm_stats_running_moments_mean" USING
 
 The test `cobol/tests/streaming.cob` replays `tests/data/streaming.tsv` and tests invalid input.
 
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+
 ## Release notes
 
 The series, histogram, kernel and regression functions are in this release.

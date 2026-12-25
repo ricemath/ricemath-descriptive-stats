@@ -210,7 +210,11 @@ def _import_module_name(*, hide: bool) -> str:
 def test_init_selects_pyo3_then_falls_back_to_ctypes() -> None:
     """Scenario: init selects pyo3 then falls back to ctypes."""
     _pyo3()
+<<<<<<< HEAD
     extra = len(_analysis.ANALYSIS) + len(_hypothesis.HYPOTHESIS) + len(_counts.COUNTS) + 4
+=======
+    extra = len(_analysis.ANALYSIS) + len(_counts.COUNTS) + 6
+>>>>>>> origin/dev-001
     assert _import_module_name(hide=False) == f"pyrmathstats._native_pyo3 {len(CTYPES) + extra}"
     assert _import_module_name(hide=True) == f"pyrmathstats._functions {len(CTYPES) + extra}"
 

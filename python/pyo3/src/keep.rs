@@ -8,7 +8,11 @@ use ricemath_descriptive_stats_capi as capi;
 
 /// Pointers to the exported C functions; `used` keeps the static and what it points to.
 #[used]
+<<<<<<< HEAD
 pub(crate) static KEEP: [AtomicPtr<()>; 292] = [
+=======
+pub(crate) static KEEP: [AtomicPtr<()>; 282] = [
+>>>>>>> origin/dev-001
     AtomicPtr::new(capi::rm_stats_anderson_darling_k_sample as *mut ()),
     AtomicPtr::new(capi::rm_stats_anderson_darling_k_sample_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_anderson_darling_one_sample as *mut ()),
@@ -211,6 +215,16 @@ pub(crate) static KEEP: [AtomicPtr<()>; 292] = [
     AtomicPtr::new(capi::rm_stats_running_covariance_push_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_running_covariance_slope as *mut ()),
     AtomicPtr::new(capi::rm_stats_running_covariance_slope_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_histogram_init as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_histogram_init_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_histogram_merge as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_histogram_merge_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_histogram_push_array as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_histogram_push_array_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_histogram_push_array_skipping as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_histogram_push_array_skipping_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_histogram_quantile_bins as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_histogram_quantile_bins_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_running_moments_count as *mut ()),
     AtomicPtr::new(capi::rm_stats_running_moments_count_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_running_moments_init as *mut ()),
@@ -239,6 +253,16 @@ pub(crate) static KEEP: [AtomicPtr<()>; 292] = [
     AtomicPtr::new(capi::rm_stats_running_moments_variance_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_running_moments_variance_population as *mut ()),
     AtomicPtr::new(capi::rm_stats_running_moments_variance_population_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_sketch_init as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_sketch_init_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_sketch_merge as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_sketch_merge_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_sketch_push_array as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_sketch_push_array_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_sketch_push_array_skipping as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_sketch_push_array_skipping_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_sketch_quantile as *mut ()),
+    AtomicPtr::new(capi::rm_stats_running_sketch_quantile_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_running_weighted_count as *mut ()),
     AtomicPtr::new(capi::rm_stats_running_weighted_count_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_running_weighted_init as *mut ()),

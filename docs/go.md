@@ -232,6 +232,28 @@ fmt.Printf("%d %.4f %.4f %v\n", m.Count(), mean, v, err)
 
 `PushSliceSkipping` (also on `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`) adds the finite values, skips the others and returns how many it skipped. The tests are in `go/streaming_quantiles_test.go`.
 
+```go
+data := make([]float64, 100)
+for i := range data {
+	data[i] = float64(i + 1)
+}
+whole, _ := stats.NewQuantileSketch[float64](0.01, 1, 512)
+left, _ := stats.NewQuantileSketch[float64](0.01, 1, 512)
+right, _ := stats.NewQuantileSketch[float64](0.01, 1, 512)
+_ = whole.PushSlice(data)
+_ = left.PushSlice(data[:40])
+_ = right.PushSlice(data[40:])
+_ = left.Merge(right)
+a, _ := whole.Quantile(0.5)
+b, _ := left.Quantile(0.5)
+fmt.Println(left.Count(), a.BoundHolds, a == b)
+```
+
+<!-- expected output of ExampleQuantileSketch -->
+```text
+100 true true
+```
+
 ## Regression, histograms, density estimates and autocorrelation
 
 These 27 functions have the Rust names in Go style: `LinearFit`, `LinearFitWeighted`, `LinearFitOrigin`, `LinearBand`, `PolyFit`, `MultiFit`, `TheilSen`, `FitWorkLen`, `TheilSenWorkLen`, `HistogramCounts`, `HistogramDensity`, `HistogramEqualCounts`, `HistogramEqualDensity`, `HistogramWeighted`, `HistogramWeightedDensity`, `BinWidthSturges`, `BinWidthScott`, `BinWidthFreedmanDiaconis`, `BandwidthScott`, `BandwidthSilverman`, `KDEGaussian`, `KDEGaussianCDF`, `AutocovarianceBiased`, `AutocovarianceUnbiased`, `AutocorrelationBiased`, `AutocorrelationUnbiased` and `LjungBox`. No function is left out. They take `float32` or `float64` slices.

@@ -1,0 +1,93 @@
+//! Documents agree on the running percentiles and histograms in Go and JavaScript:
+//! the function page, README, CHANGELOG, the two user pages and the lists of missing functions.
+
+use std::fs;
+
+const NAMES: [&str; 3] = ["RunningHistogram", "QuantileSketch", "push_slice_skipping"];
+
+fn read(path: &str) -> String {
+    fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+#[test]
+fn function_page_lists_the_new_names() {
+    let page = read("docs/pages/functions.md");
+    for (n, go, js) in [
+        (
+            "RunningHistogram",
+            "NewRunningHistogram",
+            "RunningHistogram",
+        ),
+        ("QuantileSketch", "NewQuantileSketch", "QuantileSketch"),
+        (
+            "push_slice_skipping",
+            "PushSliceSkipping",
+            "pushSliceSkipping",
+        ),
+    ] {
+        assert!(page.contains(n), "{n}");
+        assert!(page.contains(go) && page.contains(js), "{go} {js}");
+    }
+}
+
+#[test]
+fn readme_and_changelog_name_the_new_types() {
+    for path in ["README.md", "CHANGELOG.md"] {
+        let t = read(path);
+        assert!(
+            t.contains("Go and JavaScript") || (t.contains("Go (") && t.contains("JavaScript (")),
+            "{path}"
+        );
+        assert!(
+            t.contains("RunningHistogram") && t.contains("QuantileSketch"),
+            "{path}"
+        );
+    }
+}
+
+#[test]
+fn user_pages_have_the_example() {
+    for (path, out) in [
+        ("docs/go.md", "ExampleQuantileSketch"),
+        ("docs/wasm.md", "the running quantile example"),
+    ] {
+        let t = read(path);
+        assert!(
+            t.contains(&format!(
+                "<!-- expected output of {out} -->\n```text\n100 true true\n```"
+            )),
+            "{path}"
+        );
+    }
+}
+
+#[test]
+fn missing_lists_agree_with_the_languages() {
+    for path in [
+        "docs/ada.md",
+        "docs/excel.md",
+        "docs/c-api.md",
+        "docs/matlab.md",
+        "docs/perl.md",
+        "docs/python.md",
+        "cobol/README.md",
+        "fortran/README.md",
+        "csharp/README.md",
+        "java/README.md",
+        "r/README.md",
+    ] {
+        let t = read(path);
+        let (_, list) = t
+            .split_once("## Missing: running percentiles and histograms")
+            .unwrap_or_else(|| panic!("{path}"));
+        for n in NAMES {
+            assert!(list.contains(n), "{path} {n}");
+        }
+    }
+    for path in ["docs/go.md", "docs/wasm.md"] {
+        assert!(
+            !read(path).contains("## Missing: running percentiles"),
+            "{path}"
+        );
+    }
+}
