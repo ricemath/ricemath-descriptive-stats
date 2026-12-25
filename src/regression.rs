@@ -215,7 +215,7 @@ fn solve_decreasing<T: Float>(f: impl Fn(T) -> T, target: T) -> T {
 }
 
 /// The `t` with `P(|T| >= t) = alpha` for `alpha = 1 - level`.
-fn student_quantile<T: Float>(df: T, level: T) -> T {
+pub(crate) fn student_quantile<T: Float>(df: T, level: T) -> T {
     solve_decreasing(|t| student_two_sided_p(t, df), T::ONE - level)
 }
 
