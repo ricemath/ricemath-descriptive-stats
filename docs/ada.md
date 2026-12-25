@@ -1128,9 +1128,185 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 **Example:** after `S.Push (M, 1.0, F)`, `S.Push (M, 2.0, F)` and `S.Push (M, 4.0, F)`, `S.Mean (M).Value` gives 2.333333 and `S.Variance (M).Value` gives 2.333333; the test checks both values.
 
+### Chi_Square_Independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Chi_Square_Independence (Table : Counts; Rows, Cols : Natural; Yates : Boolean) return Test`
+
+**Inputs:** `Table`: counts row by row; `Rows`, `Cols`: sizes of at least 2; `Yates`: the continuity correction, 2 x 2 only.
+
+**Result:** A `CategoricalTest` with the unit-free statistic, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. An independent table gives 0 and 1.
+
+**It fails when:** The table has the wrong length, a zero row or column sum, a zero total or a count the type cannot hold; rows or cols is below 2; yates is set for a table that is not 2 x 2. The error is returned as a value in `Fault`.
+
+**Method:** Form each expected count from the integer margins and each difference from exact integers, sum the terms, and take the upper tail of the chi-square distribution with the incomplete gamma function.
+
+**Example:** `R := Chi_Square_Independence ([10, 20, 30, 40], 2, 2, False);` gives `R.Statistic` 0.793651 and `R.DF` 1.
+
+### Expected_Counts
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Expected_Counts (Table : Counts; Rows, Cols : Natural; Out_Values : in out Reals) return Error`
+
+**Inputs:** `Table`, `Rows`, `Cols` as above; `Out_Values`: space for `Rows * Cols` values.
+
+**Result:** Nothing; the first `rows * cols` values of `out` hold the expected counts, row by row.
+
+**It fails when:** The table has the wrong length, a zero row or column sum or a zero total; out is shorter than rows * cols. The error is returned as a value in `Fault`.
+
+**Method:** Divide the product of the integer margins by the total in the type T.
+
+**Example:** `E := Expected_Counts ([10, 20, 30, 40], 2, 2, Values);` fills `Values` with 12, 18, 28, 42.
+
+### Chi_Square_Gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Chi_Square_Gof (Observed : Counts; Expected : Reals; Estimated : Natural) return Test`
+
+**Inputs:** `Observed`: counts per class; `Expected`: expected counts above 0; `Estimated`: number of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with the statistic, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** An expected value is not above 0 or not finite; the lengths differ; the sums differ by more than 1e-8 relative; the degrees of freedom are below 1. The error is returned as a value in `Fault`.
+
+**Method:** Sum the terms with compensation and take the upper tail of the chi-square distribution.
+
+**Example:** `R := Chi_Square_Gof ([6, 4], [5.0, 5.0], 0);` gives `R.Statistic` 0.4.
+
+### Chi_Square_Gof_Uniform
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Chi_Square_Gof_Uniform (Observed : Counts) return Test`
+
+**Inputs:** `Observed`: counts per class, at least 2 classes.
+
+**Result:** A `CategoricalTest` with the statistic, k - 1 degrees of freedom, the upper-tail p-value in [0, 1] and the expected count N / k.
+
+**It fails when:** There are fewer than 2 classes, the total is 0, or the total overflows or is too large for the type. The error is returned as a value in `Fault`.
+
+**Method:** Set E = N / k for every class, sum (O - E)^2 / E and take the chi-square tail.
+
+**Example:** `R := Chi_Square_Gof_Uniform ([6, 4]);` gives `R.Min_Expected` 5.
+
+### G_Test_Gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function G_Test_Gof (Observed : Counts; Expected : Reals; Estimated : Natural) return Test`
+
+**Inputs:** The inputs of `Chi_Square_Gof`.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** The same inputs as `chi_square_gof` are rejected. The error is returned as a value in `Fault`.
+
+**Method:** Sum each term as O (ln(1 + x) - x) + (O - E)^2 / E with x = (O - E) / E, which is equal and does not cancel, add back the sum of O - E, and take the chi-square tail.
+
+**Example:** `R := G_Test_Gof ([6, 4], [5.0, 5.0], 0);` gives `R.Statistic` 0.40271.
+
+### G_Test_Independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function G_Test_Independence (Table : Counts; Rows, Cols : Natural) return Test`
+
+**Inputs:** The inputs of `Chi_Square_Independence`, without `Yates`.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`. The error is returned as a value in `Fault`.
+
+**Method:** Sum each cell as O ln(O / E) - (O - E), which has the same total because the sums of O and E are equal, double it and take the chi-square tail.
+
+**Example:** `R := G_Test_Independence ([10, 20, 30, 40], 2, 2);` gives `R.Statistic` 0.804349.
+
+### Cramers_V
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Cramers_V (Table : Counts; Rows, Cols : Natural) return Value_Result`
+
+**Inputs:** The inputs of `G_Test_Independence`.
+
+**Result:** A unit-free value in [0, 1].
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`. The error is returned as a value in `Fault`.
+
+**Method:** Divide the chi-square statistic by N times min(rows - 1, cols - 1) and take the square root.
+
+**Example:** `R := Cramers_V ([10, 0, 0, 10], 2, 2);` gives `R.Value` 1.
+
+### Phi_Coefficient
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Phi_Coefficient (A, B, C, D : Interfaces.Unsigned_64) return Value_Result`
+
+**Inputs:** `A`, `B`, `C`, `D`: the four cells of a two by two table.
+
+**Result:** A unit-free value in [-1, 1].
+
+**It fails when:** A margin of the table is 0 (no value), or a product of counts is too large. The error is returned as a value in `Fault`.
+
+**Method:** Form a d - b c from exact integers and divide by the root of the product of the margins.
+
+**Example:** `R := Phi_Coefficient (5, 0, 0, 5);` gives `R.Value` 1.
+
+### McNemar
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function McNemar (B, C : Interfaces.Unsigned_64; Exact : Boolean) return Pair_Result`
+
+**Inputs:** `B`, `C`: the two discordant counts; `Exact`: the binomial form.
+
+**Result:** A TestResult with the unit-free statistic ((b - c)^2 / (b + c), or min(b, c) when exact) and the p-value in [0, 1].
+
+**It fails when:** b + c is 0, or it overflows or is too large for the type. The error is returned as a value in `Fault`.
+
+**Method:** Exact: p = min(1, 2 P(X <= min(b, c))) with X binomial(b + c, 1/2); beyond 1000 use the regularised incomplete beta function.
+
+**Example:** `R := McNemar (0, 3, True);` gives `R.P_Value` 0.25.
+
+### P_Adjust
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.P_Adjust`: `function Adjust (P : Vector; How : Adjust_Method; Result : in out Vector; Work : in out Index_Vector) return Error`
+
+**Inputs:** `P`: p-values in [0, 1]; `How`: one of seven methods; `Result` and `Work`: space for as many values as `P`.
+
+**Result:** `p_adjust` writes the adjusted p-values, in the input order, each in [0, 1]. `reject` writes the flags and returns the number of rejections.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`. The error is returned as a value in `Fault`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+**Example:** `E := Adjust ([0.01, 0.04, 0.03, 0.005], Holm, Result, Work);` fills `Result` with 0.03, 0.06, 0.06, 0.02.
+
+### Reject
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.P_Adjust`: `function Reject (P : Vector; Alpha : Real; How : Adjust_Method; Result : in out Flags; Work : in out Index_Vector; Count : out Natural) return Error`
+
+**Inputs:** `P` and `How` as above; `Alpha`: a level above 0 and below 1; `Result`: one flag per test.
+
+**Result:** `reject` writes one flag per p-value, in the input order: 1 for a rejected test, 0 otherwise; it returns the number of rejections.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`. The error is returned as a value in `Fault`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+**Example:** `E := Reject ([0.01, 0.04, 0.03, 0.005], 0.05, Benjamini_Hochberg, Flags, Work, Count);` gives `Count` 4.
+
 ## Not in this language
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, p_adjust, reject, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
 
 ## Example
 
@@ -1192,6 +1368,10 @@ median=5.0000
 r=0.7918 p=0.0605
 error: invalid input data: has too few values
 ```
+
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
 
 ## Release notes
 
