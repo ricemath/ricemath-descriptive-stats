@@ -60,7 +60,7 @@ class Fn:
 
     def __init__(self, name: str, params: list[tuple[str, str]], doc: str) -> None:
         """Read the C name, the parameters and the doc of one declaration."""
-        self.c_name, self.doc = name, doc
+        self.c_name, self.doc = name, doc.replace("<", "&lt;")
         self.f32 = name.endswith("_f32")
         base = name.removesuffix("_f32")
         self.method = pascal(base) + ("F32" if self.f32 and base in F32_SUFFIX else "")
@@ -124,7 +124,9 @@ class Fn:
             elif n == "out_len":
                 call.append("(nuint)" + ("output" if self.vector else "outValues") + ".Length")
             elif n.endswith("_len"):
-                call.append(f"(nuint){self.pname(n[:-4])}.Length")
+                names = [m for _, m in self.params]
+                base = n[:-4] if n[:-4] in names else next(m for m in names if m.startswith(n[:-3]))
+                call.append(f"(nuint){self.pname(base)}.Length")
             elif "*" in t:
                 helper = "Nn" if t.startswith("const") else "NnW"
                 call.append(f"{helper}({self.pname(n)})")

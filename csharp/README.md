@@ -904,7 +904,7 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 ### KaplanMeierAt
 
-`double KaplanMeierAt(double t, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, double belowFirst)` Product-limit estimate of P(X < t), unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
+`double KaplanMeierAt(double t, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, double belowFirst)` Product-limit estimate of P(X &lt; t), unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
 ### KaplanMeierQuantile
 

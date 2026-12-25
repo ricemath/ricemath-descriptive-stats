@@ -1723,27 +1723,27 @@ public static partial class Stats
     /// <exception cref="StatsException">The library rejects the call.</exception>
     public static KaplanMeierF32 KaplanMeier(float[] values, byte[] detected, int censoring, nuint[] order, float[] outValues, float[] outCdf, float[] outVariance) => KaplanMeier((ReadOnlySpan<float>)values, (ReadOnlySpan<byte>)detected, censoring, (Span<nuint>)order, (Span<float>)outValues, (Span<float>)outCdf, (Span<float>)outVariance);
 
-    /// <summary>Product-limit estimate of P(X < t), unitless.</summary>
+    /// <summary>Product-limit estimate of P(X &lt; t), unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
     public static double KaplanMeierAt(double t, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, double belowFirst)
     {
         var detail = default(ErrorDetail);
-        Check(Native.KaplanMeierAt(t, Nn(stepsValues), Nn(stepsCdf), (nuint)steps.Length, belowFirst, out double result, ref detail), ref detail);
+        Check(Native.KaplanMeierAt(t, Nn(stepsValues), Nn(stepsCdf), (nuint)stepsValues.Length, belowFirst, out double result, ref detail), ref detail);
         return result;
     }
-    /// <summary>Product-limit estimate of P(X < t), unitless. This form takes arrays.</summary>
+    /// <summary>Product-limit estimate of P(X &lt; t), unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
     public static double KaplanMeierAt(double t, double[] stepsValues, double[] stepsCdf, double belowFirst) => KaplanMeierAt(t, (ReadOnlySpan<double>)stepsValues, (ReadOnlySpan<double>)stepsCdf, belowFirst);
 
-    /// <summary>Product-limit estimate of P(X < t), unitless.</summary>
+    /// <summary>Product-limit estimate of P(X &lt; t), unitless.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
     public static float KaplanMeierAt(float t, ReadOnlySpan<float> stepsValues, ReadOnlySpan<float> stepsCdf, float belowFirst)
     {
         var detail = default(ErrorDetail);
-        Check(Native.KaplanMeierAt(t, Nn(stepsValues), Nn(stepsCdf), (nuint)steps.Length, belowFirst, out float result, ref detail), ref detail);
+        Check(Native.KaplanMeierAt(t, Nn(stepsValues), Nn(stepsCdf), (nuint)stepsValues.Length, belowFirst, out float result, ref detail), ref detail);
         return result;
     }
-    /// <summary>Product-limit estimate of P(X < t), unitless. This form takes arrays.</summary>
+    /// <summary>Product-limit estimate of P(X &lt; t), unitless. This form takes arrays.</summary>
     /// <exception cref="StatsException">The library rejects the call.</exception>
     public static float KaplanMeierAt(float t, float[] stepsValues, float[] stepsCdf, float belowFirst) => KaplanMeierAt(t, (ReadOnlySpan<float>)stepsValues, (ReadOnlySpan<float>)stepsCdf, belowFirst);
 
@@ -1752,7 +1752,7 @@ public static partial class Stats
     public static double KaplanMeierQuantile(double p, ReadOnlySpan<double> stepsValues, ReadOnlySpan<double> stepsCdf, double belowFirst)
     {
         var detail = default(ErrorDetail);
-        Check(Native.KaplanMeierQuantile(p, Nn(stepsValues), Nn(stepsCdf), (nuint)steps.Length, belowFirst, out double result, ref detail), ref detail);
+        Check(Native.KaplanMeierQuantile(p, Nn(stepsValues), Nn(stepsCdf), (nuint)stepsValues.Length, belowFirst, out double result, ref detail), ref detail);
         return result;
     }
     /// <summary>Quantile of the product-limit estimate, in the unit of the data. This form takes arrays.</summary>
@@ -1764,7 +1764,7 @@ public static partial class Stats
     public static float KaplanMeierQuantile(float p, ReadOnlySpan<float> stepsValues, ReadOnlySpan<float> stepsCdf, float belowFirst)
     {
         var detail = default(ErrorDetail);
-        Check(Native.KaplanMeierQuantile(p, Nn(stepsValues), Nn(stepsCdf), (nuint)steps.Length, belowFirst, out float result, ref detail), ref detail);
+        Check(Native.KaplanMeierQuantile(p, Nn(stepsValues), Nn(stepsCdf), (nuint)stepsValues.Length, belowFirst, out float result, ref detail), ref detail);
         return result;
     }
     /// <summary>Quantile of the product-limit estimate, in the unit of the data. This form takes arrays.</summary>
