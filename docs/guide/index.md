@@ -22,6 +22,7 @@ Tests:
 
 - [Compare samples with Mann-Whitney U and Wilcoxon signed-rank tests](mann-whitney-and-wilcoxon-tests.md): rank tests for independent and paired samples.
 - [Test contingency tables with Fisher's exact test](fisher-exact-test.md): odds ratio and p-value of a 2x2 table.
+- [Give honest limits for the ratio of two means](ratio-of-means.md): treated against control, with limits that can be two half-lines or have no end.
 
 Correlation:
 
@@ -47,6 +48,7 @@ Correlation:
 | Mann-Whitney U; Wilcoxon rank-sum; two independent samples | `mann_whitney` | [rank tests](mann-whitney-and-wilcoxon-tests.md) |
 | Wilcoxon signed-rank; paired samples; matched pairs | `wilcoxon` | [rank tests](mann-whitney-and-wilcoxon-tests.md) |
 | Fisher exact; 2x2 table; odds ratio | `fisher_exact` | [Fisher](fisher-exact-test.md) |
+| Ratio of means; fold change; treated over control; Fieller | `ratio_of_means`, `ratio_of_means_from_summary`, `ratio_of_means_paired` | [ratio of means](ratio-of-means.md) |
 | Pearson r; linear correlation | `pearson` | [correlations](pearson-spearman-kendall-correlations.md) |
 | Spearman rho; rank correlation | `spearman` | [correlations](pearson-spearman-kendall-correlations.md) |
 | Kendall tau-b; concordance | `kendall_tau_b` | [correlations](pearson-spearman-kendall-correlations.md) |

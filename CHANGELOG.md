@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added `ratio`: `ratio_of_means`, `ratio_of_means_from_summary` and `ratio_of_means_paired` give honest limits for the ratio of two sample means (Fieller's method). The result says if the limits are an interval, two half-lines, one half-line or no limit at all (Rust only so far). See the [guide](docs/guide/ratio-of-means.md).
 - P-value adjustments: `p_adjust` and `reject` for Bonferroni, Sidak, Holm, Holm-Sidak, Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli (Rust).
 - C library, Python, C#, Java and Perl: exports and wrapper functions for the chi-square, G and McNemar count tests, `cramers_v`, `phi_coefficient`, `expected_counts`, `p_adjust` and `reject`. MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet; each language page names them under "Not in this language".
 
