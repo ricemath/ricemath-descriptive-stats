@@ -678,7 +678,9 @@ Option choices:
 
 **In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
 
-**More detail:** Pass the p-values of one family of tests and one method. The adjusted values keep the input order, and each is cut at 1.
+**More detail:** Pass the p-values of one family of tests and one method. The adjusted values keep the input order, and each is cut at 1. The methods are the [Holm-Bonferroni method](https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method) and the [false discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate) of the Wikipedia articles.
+
+**How it fits:** Call it once for the whole family of tests, after every p-value of the family is known. Use [`reject`](#reject) when you need only the decisions at a level alpha.
 
 **Inputs:**
 
@@ -706,7 +708,9 @@ p_adjust(&p, AdjustMethod::Holm, &mut out, &mut work).unwrap();
 
 **In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
 
-**More detail:** The rule is the step rule of the method (for example `alpha / m` for Bonferroni, or the largest `k` with `p_(k) <= k alpha / m` for Benjamini-Hochberg); the flags follow the input order.
+**More detail:** The rule is the step rule of the method (for example `alpha / m` for Bonferroni, or the largest `k` with `p_(k) <= k alpha / m` for Benjamini-Hochberg); the flags follow the input order. The rules are those of the [false discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate) article and of the [Holm-Bonferroni method](https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method) article.
+
+**How it fits:** Use [`reject`](#reject) for the decisions, and [`p_adjust`](#p_adjust) when you need the corrected p-values themselves.
 
 **Inputs:**
 
