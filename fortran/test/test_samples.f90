@@ -190,13 +190,13 @@ contains
       call rm_kaplan_meier_mean(x(:nx), xd(:nx), side(f(3)), order(:nx), kmm, status)
       if (status /= RM_OK) call fail('kaplan_meier_mean status')
       if (f(6)(1:6) == 'value[') then
-        read (f(6)(7:), *) k
+        read (f(6)(7:index(f(6), ']') - 1), *) k
         if (k + 1 <= km%steps) call check(ov(k + 1), number(f(7)), 1.0e-13_c_double, 'km value')
       else if (f(6)(1:4) == 'cdf[') then
-        read (f(6)(5:), *) k
+        read (f(6)(5:index(f(6), ']') - 1), *) k
         if (k + 1 <= km%steps) call check(oc(k + 1), number(f(7)), 1.0e-13_c_double, 'km cdf')
       else if (f(6)(1:4) == 'var[') then
-        read (f(6)(5:), *) k
+        read (f(6)(5:index(f(6), ']') - 1), *) k
         if (k + 1 <= km%steps) call check(ow(k + 1), number(f(7)), 1.0e-13_c_double, 'km variance')
       else if (trim(f(6)) == 'below') then
         call check(km%below_first, number(f(7)), 1.0e-13_c_double, 'km below')
