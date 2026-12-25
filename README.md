@@ -4602,6 +4602,8 @@ does not hold. Both use slices of counts that you own, allocate nothing, join pa
 give equal results for equal data in any order. `push_slice_skipping` on each running type adds the
 finite values of a slice, skips the others and returns how many it skipped.
 
+Go (`NewRunningHistogram`, `NewQuantileSketch`) and JavaScript (`RunningHistogram`, `QuantileSketch`) have the running percentiles and histograms too, with the same skip forms and merge. The other languages do not have them yet.
+
 ```rust
 use ricemath_descriptive_stats::streaming::QuantileSketch;
 

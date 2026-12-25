@@ -281,3 +281,7 @@ mad: 1
 fisher_exact: 0.0303030303030303 0.00275945618522008
 error: code=1025 kind=1 name=invalid_input position=3 field=kind reason=is not a valid code
 ```
+
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
