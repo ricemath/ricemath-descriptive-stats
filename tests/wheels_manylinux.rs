@@ -82,9 +82,10 @@ fn c_library_goes_into_the_wheel_before_maturin_runs() -> TestResult {
     assert_eq!(
         text.matches(r#"mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib""#)
             .count(),
-        2
+        3,
+        "the build job twice and the free-threaded job once; the sdist job copies no C library"
     );
-    assert_eq!(text.matches("maturin build --release --locked").count(), 2);
+    assert_eq!(text.matches("maturin build --release --locked").count(), 3);
     Ok(())
 }
 
@@ -92,7 +93,7 @@ fn c_library_goes_into_the_wheel_before_maturin_runs() -> TestResult {
 fn replay_step_runs_this_librarys_own_replay_test() -> TestResult {
     let text = workflow()?;
     assert!(text.contains("LIB_REPLAY_EXAMPLE: fixture_results"));
-    assert_eq!(text.matches("python/tests/test_replay.py").count(), 2);
+    assert_eq!(text.matches("python/tests/test_replay.py").count(), 3);
     assert!(!text.contains("catalog"));
     assert!(!text.contains("wheel_replay.py"));
     Ok(())
@@ -181,5 +182,16 @@ fn workflow_library_names_come_from_env() -> TestResult {
     ] {
         assert!(doc.contains(value), "missing document value {value}");
     }
+    Ok(())
+}
+
+#[test]
+fn sdist_and_free_threaded_jobs_upload_extra_artifacts_only() -> TestResult {
+    let text = workflow()?;
+    assert!(text.contains("name: extra-sdist"));
+    assert!(text.contains("name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}"));
+    assert!(text.contains("pattern: wheels-*"));
+    assert!(text.contains("tools/python/sdist_install_check.sh sdist-out"));
+    assert!(text.contains("--no-default-features --features free-threaded"));
     Ok(())
 }

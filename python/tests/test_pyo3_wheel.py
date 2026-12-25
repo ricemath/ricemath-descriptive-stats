@@ -65,7 +65,8 @@ def test_wheel_holds_both_layers() -> None:
 def test_wheel_workflow_builds_and_publishes_on_py_tag() -> None:
     """Given wheels.yml, when it is read, then it builds every platform and publishes on py-v*."""
     text = WORKFLOW.read_text()
-    assert text.count("-m maturin build --release --locked") == 2
+    # The build job twice (Linux image and runner) and the free-threaded job once.
+    assert text.count("-m maturin build --release --locked") == 3
     assert "cibuildwheel" not in text
     assert dict(re.findall(r"- \{ name: ([^,]+), os: ([^,]+),", text)) == PLATFORMS
     assert 'tags: ["py-v*"]' in text

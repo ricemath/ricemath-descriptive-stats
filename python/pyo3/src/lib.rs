@@ -4,6 +4,7 @@
 //! (module `functions`). The two functions with a leading underscore are private test hooks.
 
 mod functions;
+mod keep;
 
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
@@ -170,7 +171,11 @@ fn make_class<'py>(
 }
 
 /// The module `pyrmathstats._native_pyo3`.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let builtins = py.import("builtins")?;
