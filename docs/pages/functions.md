@@ -635,6 +635,130 @@ Printed result:
 2 1
 ```
 
+## Data that does not fit in memory
+
+Two types in the module `streaming` give counts, percentiles and densities of data that you cannot hold in memory. You give them the memory (slices of counts), they allocate nothing, and each takes one value or one block of values at a time. Read the data in chunks, push each chunk, and read the answer at the end:
+
+```rust
+use ricemath_descriptive_stats::streaming::QuantileSketch;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut pos = [0u64; 2000];
+    let mut neg = [0u64; 2000];
+    let mut sketch = QuantileSketch::<f64>::new(0.01, 1e-3, &mut pos, &mut neg)?;
+    let mut chunk = [0.0f64; 4];
+    for start in 0..3u32 {
+        // Replace this loop body by a read of the next block of your file.
+        for (slot, k) in chunk.iter_mut().zip(1..) {
+            *slot = f64::from(start * 4 + k);
+        }
+        let skipped = sketch.push_slice_skipping(&chunk)?;
+        assert_eq!(skipped, 0);
+    }
+    let median = sketch.quantile(0.5)?;
+    println!("{:.1} {}", median.value, median.bound_holds);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+5.9 true
+```
+
+Each running type also has `push_slice_skipping`: it adds the finite values of a slice, skips the others and returns how many it skipped. The strict `push_slice` still fails on the first NaN or infinite value.
+
+### RunningHistogram
+
+**In plain words:** Count how many values fall in each bin of a fixed list of bin edges, one value or one block at a time. Use this when the data is too large for memory and you want a histogram, a density or the bin that holds a percentile.
+
+**More detail:** You give the edges and a slice for the counts. A value goes to the bin from its lower edge up to, but not including, its upper edge, and the last bin also holds its upper edge. Values under the first edge and over the last edge are counted apart, so no value is lost. Two histograms with equal edges join by adding their counts, and the result equals one pass over all data; see [Histogram](https://en.wikipedia.org/wiki/Histogram).
+
+**How it fits:** Use [`histogram_counts`](#histogram_counts) and [`histogram_density`](#histogram_density) when you hold the whole sample. This type gives the same counts one block at a time.
+
+**Inputs:**
+
+- `edges`: finite values in U, strictly increasing, one more than the bins.
+- `counts`: a slice of counts, one for each bin, owned by you.
+- `x`: a finite value in U, given to `push`; `push_slice` and `push_slice_skipping` take a slice and `merge` takes another histogram with equal edges.
+- `q`: a number from 0 to 1, without unit, for `quantile_bins`.
+
+**Result:** `counts`, `below`, `above` and `count` as numbers; `density` in the inverse of U (count divided by the total and the bin width); `quantile_bins` as the two edges in U of the bin that holds the quantile.
+
+**It fails when:** The edges are not finite, not increasing or the wrong number. A pushed value is NaN or infinite (not for `push_slice_skipping`). The edges differ in a merge. The density is read with no value pushed or with a slice that is too short. The quantile lies under the first edge or over the last edge.
+
+**Method:** Find the bin with a binary search over the edges and add 1 to its count.
+
+**Sources:** No paper was read for this method; it is the definition of a histogram. The sources are listed in `spec/derivations/streaming_quantiles.md`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::RunningHistogram;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let edges = [0.0, 10.0, 20.0];
+    let mut counts = [0u64; 2];
+    let mut h = RunningHistogram::new(&edges, &mut counts)?;
+    h.push_slice(&[1.0, 5.0, 12.0, 30.0])?;
+    println!("{:?} {} {}", h.counts(), h.above(), h.count());
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+[2, 1] 1 4
+```
+
+### QuantileSketch
+
+**In plain words:** Find a percentile, such as the median or the 95th percentile, of data that is too large for memory, with a stated largest relative error such as 1 %. Use this when you cannot sort the data.
+
+**More detail:** The sketch counts values in bins whose width grows by a constant factor, so a bin is as wide as a fixed fraction of the values in it. It has bins for positive values, for negative values and a count of zeros. A percentile is the bin where the running count reaches the wanted rank, and the bin gives a value within the stated relative error of the exact percentile. If your values need more range than your memory covers, the result says that the bound does not hold; see [Quantile](https://en.wikipedia.org/wiki/Quantile).
+
+**How it fits:** Use [`quantile`](#quantile) when you hold the whole sample. Use [`RunningHistogram`](#RunningHistogram) when you know good bin edges and want counts or a density.
+
+**Inputs:**
+
+- `relative_error`: a number above 0 and under 1, without unit, for example 0.01.
+- `min_abs`: the smallest absolute value that you want covered, finite and above 0, in U.
+- `pos` and `neg`: two slices of counts of equal length, owned by you. The covered range is `min_abs` up to `min_abs` times the growth factor to the power of the length minus one.
+- `x`: a finite value in U, given to `push`; `push_slice` and `push_slice_skipping` take a slice and `merge` takes another sketch with the same error, `min_abs` and length.
+- `q`: a number from 0 to 1, without unit.
+
+**Result:** `quantile` gives a value in U and a mark `bound_holds`. When the mark is true, the value is within `relative_error` of the exact quantile, measured relative to the exact quantile. When it is false, the quantile lies in a value outside the covered range and the value is the nearest end of the range. `outside_count` says how many values were outside the range.
+
+**It fails when:** The error is not in (0, 1), `min_abs` is not above 0, the slices differ in length or the range is too large for the type. A pushed value is NaN or infinite (not for `push_slice_skipping`). A merge has different settings. A quantile is read with no value pushed.
+
+**Method:** Give each value to the bin whose range holds it, with bin limits that grow by the factor (1 + error) / (1 - error), and read the bin where the running count reaches the rank. No random number is used, so equal data in any order gives equal results. The derivation is in `docs/expansion/quantile-sketch-rs.md`.
+
+**Sources:** The method is derived in the repository; the paper below was not read and is named only as a method of the same kind. Masson, C., Rim, J. E. and Lee, H. K. (2019). DDSketch. Proceedings of the VLDB Endowment 12(12), 2195-2205. doi:10.14778/3352063.3352135. The update and merge rules of the running moments follow the derivation in `spec/derivations/streaming.md`; Welford (1962), doi:10.1080/00401706.1962.10490022, and Chan, Golub and LeVeque (1983), doi:10.1080/00031305.1983.10483115, are named for those rules only. No page or equation of these works was read.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::QuantileSketch;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut pos = [0u64; 100];
+    let mut neg = [0u64; 100];
+    let mut s = QuantileSketch::<f64>::new(0.01, 1.0, &mut pos, &mut neg)?;
+    s.push_slice(&[1.0, 2.0, 3.0, 4.0, 5.0])?;
+    let m = s.quantile(0.5)?;
+    println!("{:.1} {}", m.value, m.bound_holds);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+3.0 true
+```
+
 ## Typical values with less influence from extremes
 
 ### trimmed_mean

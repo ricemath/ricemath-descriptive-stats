@@ -4593,6 +4593,37 @@ let count = reject(&p, 0.05, AdjustMethod::BenjaminiHochberg, &mut flags, &mut w
 ```
 
 
+### Data that does not fit in memory (module `streaming`)
+
+`RunningHistogram` counts values in fixed bins and gives a density and the bin that holds a percentile.
+`QuantileSketch` gives a percentile of data that you cannot sort, with a stated largest relative error
+(for example 1 %); when your memory cannot hold the range of the data, the result says that the bound
+does not hold. Both use slices of counts that you own, allocate nothing, join parts with `merge`, and
+give equal results for equal data in any order. `push_slice_skipping` on each running type adds the
+finite values of a slice, skips the others and returns how many it skipped.
+
+```rust
+use ricemath_descriptive_stats::streaming::QuantileSketch;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut pos = [0u64; 100];
+    let mut neg = [0u64; 100];
+    let mut s = QuantileSketch::<f64>::new(0.01, 1.0, &mut pos, &mut neg)?;
+    s.push_slice(&[1.0, 2.0, 3.0, 4.0, 5.0])?;
+    let m = s.quantile(0.5)?;
+    println!("{:.1} {}", m.value, m.bound_holds);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+3.0 true
+```
+
+The page [functions](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/functions.md) has a chunk loop in "Data that does not fit in memory".
+
 ## Errors
 
 `Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`.
