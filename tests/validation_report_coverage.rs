@@ -1,6 +1,5 @@
 //! Given the functions that `docs/pages/functions.md` documents, when the report is read, then
-//! each of them is in `docs/validation-report.json`, in `NOT_IN_REPORT` with a reason, or (until
-//! the next part is done) in `NEXT_PART`; and the sentences about the report are true.
+//! each of them is in `docs/validation-report.json`, in `NOT_IN_REPORT` with a reason; and the sentences about the report are true.
 use std::collections::BTreeSet;
 use std::fs;
 
@@ -23,53 +22,16 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
         "anderson_darling_k_sample",
         "no reference rows: checked by properties and error cases",
     ),
-];
-
-/// Functions that the next part of the row adds to the report.
-const NEXT_PART: &[&str] = &[
-    "weighted_quantile",
-    "weighted_quantile_sorted",
-    "weighted_median",
-    "weighted_variance_frequency",
-    "weighted_variance_reliability",
-    "t_test_one_sample",
-    "t_test_paired",
-    "t_test_two_sample",
-    "t_test_one_sample_from_summary",
-    "t_test_two_sample_from_summary",
-    "kruskal_wallis",
-    "p_adjust",
-    "reject",
-    "phi_coefficient",
-    "mcnemar",
-    "kendall_tau_b_merge",
-    "pearson_test",
-    "spearman_test",
-    "linear_fit",
-    "linear_fit_weighted",
-    "linear_fit_origin",
-    "linear_band",
-    "poly_fit",
-    "multi_fit",
-    "fit_work_len",
-    "theil_sen",
-    "theil_sen_work_len",
-    "kde_gaussian",
-    "kde_gaussian_cdf",
-    "ljung_box",
-    "kaplan_meier_quantile",
-    "kaplan_meier_mean",
-    "kaplan_meier_interval",
-    "logrank_test",
-    "levene",
-    "kolmogorov_sf",
-    "kuiper_sf",
-    "kolmogorov_exact_sf",
-    "ks_one_sample_work_len",
-    "ks_one_sample",
-    "ks_two_sample",
-    "kuiper_one_sample",
-    "kuiper_two_sample",
+    ("kolmogorov_sf", "no reference rows: checked against direct series sums in the test"),
+    ("kuiper_sf", "no reference rows: checked against direct series sums in the test"),
+    ("ks_one_sample", "no reference rows: checked by exact cases and enumeration"),
+    ("ks_two_sample", "no reference rows: checked by enumeration of all orders"),
+    ("kuiper_one_sample", "no reference rows: checked by phase invariance and exact cases"),
+    ("kuiper_two_sample", "no reference rows: checked by enumeration and ties"),
+    ("ks_one_sample_work_len", "helper: returns a buffer length, no reference values"),
+    ("kaplan_meier_quantile", "no reference rows: checked by hand cases on the estimate"),
+    ("fit_work_len", "helper: returns a buffer length, no reference values"),
+    ("theil_sen_work_len", "helper: returns a buffer length, no reference values"),
 ];
 
 fn text(path: &str) -> String {
@@ -115,25 +77,23 @@ fn every_documented_function_is_reported_or_listed_with_a_reason() {
     let (report, docs) = (reported(), documented());
     assert!(docs.len() > 100, "the page has the function sections");
     let not_in: BTreeSet<&str> = NOT_IN_REPORT.iter().map(|(n, _)| *n).collect();
-    let next: BTreeSet<&str> = NEXT_PART.iter().copied().collect();
     for (name, reason) in NOT_IN_REPORT {
         assert!(reason.len() >= 10, "{name}: a reason is required");
     }
     for name in &docs {
         let n = name.as_str();
         let places = usize::from(report.contains(n))
-            + usize::from(not_in.contains(n))
-            + usize::from(next.contains(n));
+            + usize::from(not_in.contains(n));
         assert!(
             places >= 1,
-            "{name} is not in the report, NOT_IN_REPORT or NEXT_PART"
+            "{name} is not in the report or NOT_IN_REPORT"
         );
         assert!(
             places == 1,
-            "{name} is in more than one of the report and the two lists"
+            "{name} is in the report and in NOT_IN_REPORT"
         );
     }
-    for name in not_in.iter().chain(&next) {
+    for name in not_in.iter() {
         assert!(
             docs.contains(*name),
             "{name} is listed but has no section on the page"
