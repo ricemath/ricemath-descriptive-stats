@@ -7,6 +7,7 @@ copied to row-major C arrays. A failure raises the package error.
 import ctypes as ct
 from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
+from itertools import chain
 
 from ._errors import check
 from ._native import LIB, ErrorDetail
@@ -59,7 +60,7 @@ def _grid(table: Sequence[Sequence[int]]) -> tuple[ct.Array, int, int]:
     if any(len(r) != cols for r in rows):
         message = "table rows must have the same length"
         raise ValueError(message)
-    return _counts([v for r in rows for v in r]), len(rows), cols
+    return _counts(list(chain.from_iterable(rows))), len(rows), cols
 
 
 def _call(name: str, args: list, argtypes: list) -> None:
@@ -134,7 +135,7 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
             t,
             r,
             c,
-            *([int(bool(yates))] if base == "chi_square_independence" else []),
+            *([int(yates)] if base == "chi_square_independence" else []),
         ]
         types = [ct.POINTER(_U64), _SIZE, _SIZE]
         types += [_I32] if base == "chi_square_independence" else []
@@ -173,7 +174,7 @@ def _make(base: str, suffix: str, scalar: type) -> Callable:
         out = struct()
         _call(
             name,
-            [b, c, int(bool(exact)), ct.byref(out)],
+            [b, c, int(exact), ct.byref(out)],
             [_U64, _U64, _I32, pointer],
         )
         return TestResult(out.statistic, out.p_value)
