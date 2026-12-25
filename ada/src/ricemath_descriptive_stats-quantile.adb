@@ -177,7 +177,7 @@ is
       Lo : constant Real := Ops.Mul_Add (P, Total, -Hi);
       S  : Sums.Sum;
       C  : Real;
-      Last : Real := Ops.NaN;
+      Last : Real := 0.0;  --  always set: the total is positive
    begin
       for I in Sorted'Range loop
          declare
