@@ -1374,7 +1374,9 @@ type TOut<T> = *mut RmStatsTTestResult<T>;
 unsafe fn t_one<T: Float>((x, xn, mu0, confidence, out): (*const T, usize, T, T, TOut<T>), params: Params) -> Result<(), Fault> {
     // SAFETY: the export contract.
     // SAFETY: the export contract.
-    unsafe { emit_from(out, rm::t_test_one_sample(view(x, xn), mu0, confidence), params) }
+    let x = unsafe { view(x, xn) };
+    // SAFETY: the export contract.
+    unsafe { emit_from(out, rm::t_test_one_sample(x, mu0, confidence), params) }
 }
 #[rustfmt::skip]
 unsafe fn t_two<T: Float>((x, xn, y, yn, variances, confidence, out): (*const T, usize, *const T, usize, i32, T, TOut<T>), params: Params) -> Result<(), Fault> {
