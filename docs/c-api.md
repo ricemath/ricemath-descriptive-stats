@@ -1836,6 +1836,10 @@ caller must not modify or free.
 - The largest error: 0. Every result bit equals the Rust result.
 - Exact tests can reject ties or counts beyond the exact range of the selected type.
 
+### Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/CHANGELOG.md).

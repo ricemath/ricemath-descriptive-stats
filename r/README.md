@@ -593,6 +593,13 @@ rm_spearman_test(x, y, alternative = "two.sided", single = FALSE)
 
 **Result:** A list: `statistic` and `p_value` (from 0 to 1), both without a unit.
 
+## Running histogram and quantile sketch
+
+- `rm_running_histogram(edges, single = FALSE)` makes a histogram with fixed bin edges (strictly increasing).
+- `rm_quantile_sketch(relative_error, min_abs, length = 2048, single = FALSE)` makes a sketch of percentiles with a stated relative error.
+- Both objects have `push_array(x)` (one call for a whole vector), `push_array_skipping(x)` (adds the finite values and returns how many were skipped) and `merge(other)`. The histogram has `quantile_bins(q)` (the two edges of the bin that holds the quantile) and `counts()`. The sketch has `quantile(q)` (a list with `value` and `bound_holds`).
+- The state lives in C memory behind the object, because it points to its count buffers. A bad input raises the same error classes as the other functions.
+
 ## Library information
 
 - `rm_version()` gives the version of the C library.
@@ -600,6 +607,10 @@ rm_spearman_test(x, y, alternative = "two.sided", single = FALSE)
 - `rm_error_kind_name(code)` gives the name of that kind.
 
 Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
 
 ## Release notes
 

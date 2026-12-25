@@ -475,7 +475,7 @@ Option choices:
 
 These types live in the module `streaming`. Each holds a few numbers, allocates nothing, and takes one value at a time.
 
-Go (`NewRunningMoments[T]()` and the other three types, with methods), Ada (the generic package `Streaming`) and JavaScript (the classes of `wasm/js/streaming.js`) offer the same four types, with the results and errors of this page. The Excel add-in does not: a worksheet cell holds no state. The C library and Python offer the same four types. In C each type is a plain struct that the caller owns, with `init`, `push`, `push_array`, `merge` (not for the exponential type) and one getter for each result, for example `rm_stats_running_moments_push` and `rm_stats_running_moments_mean`; each call returns a status code and fills an error detail. In Python the classes `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments` have the same method names as in Rust. The same types are in C#, Java, Perl, MATLAB and Octave, R, Fortran and COBOL, with the same method names (in Fortran and COBOL as derived types and records with subroutines named after the C exports; see their pages). The Excel add-in does not have them: a worksheet cell holds no state.
+Go (`NewRunningMoments[T]()` and the other three types, with methods; also `NewRunningHistogram` and `NewQuantileSketch` with `PushSliceSkipping` and `Merge`) and JavaScript (the classes `RunningHistogram` and `QuantileSketch` with `pushSliceSkipping` and `merge`) offer the running histogram and the running percentiles of the sections below; the other languages do not have these two types yet. Go, Ada (the generic package `Streaming`) and JavaScript (the classes of `wasm/js/streaming.js`) offer the same four types, with the results and errors of this page. The Excel add-in does not: a worksheet cell holds no state. The C library and Python offer the same four types. In C each type is a plain struct that the caller owns, with `init`, `push`, `push_array`, `merge` (not for the exponential type) and one getter for each result, for example `rm_stats_running_moments_push` and `rm_stats_running_moments_mean`; each call returns a status code and fills an error detail. In Python the classes `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments` have the same method names as in Rust. The same types are in C#, Java, Perl, MATLAB and Octave, R, Fortran and COBOL, with the same method names (in Fortran and COBOL as derived types and records with subroutines named after the C exports; see their pages). The Excel add-in does not have them: a worksheet cell holds no state.
 
 ### RunningMoments
 
@@ -675,7 +675,7 @@ Each running type also has `push_slice_skipping`: it adds the finite values of a
 
 **More detail:** You give the edges and a slice for the counts. A value goes to the bin from its lower edge up to, but not including, its upper edge, and the last bin also holds its upper edge. Values under the first edge and over the last edge are counted apart, so no value is lost. Two histograms with equal edges join by adding their counts, and the result equals one pass over all data; see [Histogram](https://en.wikipedia.org/wiki/Histogram).
 
-**How it fits:** Use [`histogram_counts`](#histogram_counts) and [`histogram_density`](#histogram_density) when you hold the whole sample. This type gives the same counts one block at a time.
+**How it fits:** Use [`histogram_counts`](#histogram_counts) and [`histogram_density`](#histogram_density) when you hold the whole sample. This type gives the same counts one block at a time. Python, R, Java and C# call it over the C library with one call for a whole array (`RunningHistogram`; `rm_running_histogram` in R); the skip form is `push_array_skipping` there.
 
 **Inputs:**
 
@@ -719,7 +719,7 @@ Printed result:
 
 **More detail:** The sketch counts values in bins whose width grows by a constant factor, so a bin is as wide as a fixed fraction of the values in it. It has bins for positive values, for negative values and a count of zeros. A percentile is the bin where the running count reaches the wanted rank, and the bin gives a value within the stated relative error of the exact percentile. If your values need more range than your memory covers, the result says that the bound does not hold; see [Quantile](https://en.wikipedia.org/wiki/Quantile).
 
-**How it fits:** Use [`quantile`](#quantile) when you hold the whole sample. Use [`RunningHistogram`](#RunningHistogram) when you know good bin edges and want counts or a density.
+**How it fits:** Use [`quantile`](#quantile) when you hold the whole sample. Use [`RunningHistogram`](#RunningHistogram) when you know good bin edges and want counts or a density. Python, R, Java and C# call it over the C library with one call for a whole array (`QuantileSketch`; `rm_quantile_sketch` in R).
 
 **Inputs:**
 
