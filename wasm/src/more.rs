@@ -65,7 +65,7 @@ impl<'a> Args<'a> {
 fn conv<T: Float>(v: &[f64]) -> Vec<T> { v.iter().map(|x| T::from_f64(*x)).collect() }
 #[rustfmt::skip]
 fn flags(v: &[f64]) -> Result<Vec<bool>, Fault> {
-    v.iter().map(|x| if *x == 0.0 { Ok(false) } else if *x == 1.0 { Ok(true) } else { bad("a detected flag is 0 or 1") }).collect()
+    v.iter().map(|x| if x.to_bits() == 0 { Ok(false) } else if x.to_bits() == 1.0_f64.to_bits() { Ok(true) } else { bad("a detected flag is 0 or 1") }).collect()
 }
 #[rustfmt::skip]
 fn zeros<T: Float>(n: usize) -> Result<Vec<T>, Fault> {
