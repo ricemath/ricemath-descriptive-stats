@@ -151,9 +151,9 @@ func censoredOption(s string) Censoring {
 	return CensoringRight
 }
 
-func censoredField(rows [][]string, name, field string) float64 {
+func censoredField(rows [][]string, name, opt, field string) float64 {
 	for _, f := range rows {
-		if f[1] == name && f[5] == field {
+		if f[1] == name && f[2] == opt && f[5] == field {
 			return num(f[6])
 		}
 	}
@@ -183,12 +183,12 @@ func TestLogrankReplay(t *testing.T) {
 			return r
 		}
 		r := run(AlternativeTwoSided)
-		closeRel(t, f[1]+" score", r.Score, censoredField(rows, f[1], "score"), 1e-13)
-		closeRel(t, f[1]+" variance", r.Variance, censoredField(rows, f[1], "variance"), 1e-13)
-		closeRel(t, f[1]+" statistic", r.Statistic, censoredField(rows, f[1], "statistic"), 1e-13)
-		closeRel(t, f[1]+" p_two", r.PValue, censoredField(rows, f[1], "p_two"), 1e-12)
-		closeRel(t, f[1]+" p_less", run(AlternativeLess).PValue, censoredField(rows, f[1], "p_less"), 1e-12)
-		closeRel(t, f[1]+" p_greater", run(AlternativeGreater).PValue, censoredField(rows, f[1], "p_greater"), 1e-12)
+		closeRel(t, f[1]+" score", r.Score, censoredField(rows, f[1], f[2], "score"), 1e-13)
+		closeRel(t, f[1]+" variance", r.Variance, censoredField(rows, f[1], f[2], "variance"), 1e-13)
+		closeRel(t, f[1]+" statistic", r.Statistic, censoredField(rows, f[1], f[2], "statistic"), 1e-13)
+		closeRel(t, f[1]+" p_two", r.PValue, censoredField(rows, f[1], f[2], "p_two"), 1e-12)
+		closeRel(t, f[1]+" p_less", run(AlternativeLess).PValue, censoredField(rows, f[1], f[2], "p_less"), 1e-12)
+		closeRel(t, f[1]+" p_greater", run(AlternativeGreater).PValue, censoredField(rows, f[1], f[2], "p_greater"), 1e-12)
 	}
 }
 
@@ -212,13 +212,13 @@ func TestGeneralizedKendallReplay(t *testing.T) {
 			return r
 		}
 		r := run(AlternativeTwoSided)
-		closeRel(t, f[1]+" score", r.Score, censoredField(rows, f[1], "score"), 1e-13)
-		closeRel(t, f[1]+" variance", r.Variance, censoredField(rows, f[1], "variance"), 1e-13)
-		closeRel(t, f[1]+" tau", r.Tau, censoredField(rows, f[1], "tau"), 1e-13)
-		closeRel(t, f[1]+" statistic", r.Statistic, censoredField(rows, f[1], "statistic"), 1e-13)
-		closeRel(t, f[1]+" p_two", r.PValue, censoredField(rows, f[1], "p_two"), 1e-12)
-		closeRel(t, f[1]+" p_less", run(AlternativeLess).PValue, censoredField(rows, f[1], "p_less"), 1e-12)
-		closeRel(t, f[1]+" p_greater", run(AlternativeGreater).PValue, censoredField(rows, f[1], "p_greater"), 1e-12)
+		closeRel(t, f[1]+" score", r.Score, censoredField(rows, f[1], f[2], "score"), 1e-13)
+		closeRel(t, f[1]+" variance", r.Variance, censoredField(rows, f[1], f[2], "variance"), 1e-13)
+		closeRel(t, f[1]+" tau", r.Tau, censoredField(rows, f[1], f[2], "tau"), 1e-13)
+		closeRel(t, f[1]+" statistic", r.Statistic, censoredField(rows, f[1], f[2], "statistic"), 1e-13)
+		closeRel(t, f[1]+" p_two", r.PValue, censoredField(rows, f[1], f[2], "p_two"), 1e-12)
+		closeRel(t, f[1]+" p_less", run(AlternativeLess).PValue, censoredField(rows, f[1], f[2], "p_less"), 1e-12)
+		closeRel(t, f[1]+" p_greater", run(AlternativeGreater).PValue, censoredField(rows, f[1], f[2], "p_greater"), 1e-12)
 	}
 }
 

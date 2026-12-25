@@ -483,7 +483,7 @@ func LogrankTest[T Float](x []T, xDetected []bool, y []T, yDetected []bool, cens
 		}
 		score.add(T(w * (d1 - T(d*n1/n))))
 		if n > 1 {
-			variance.add(T(T(T(T(T(T(w*w)*d)*T(n1/n))*T(n2/n))*(n-d))/(n-1)))
+			variance.add(T(T(T(T(T(T(w*w)*d)*T(n1/n))*T(n2/n))*(n-d)) / (n - 1)))
 		}
 	})
 	l, v := score.value(), variance.value()
