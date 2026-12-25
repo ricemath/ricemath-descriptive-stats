@@ -818,6 +818,8 @@ This helper is useful when you also call the C interface directly.
 
 **It fails when:** `x` has fewer than 2 values or a value that is not finite (name `x`). `mu0` is not finite (name `mu0`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All values of `x` are equal, so the statistic is not defined (`NoValue`). The method throws `StatsException`.
 
+**Method:** The same method as the Rust function `t_test_one_sample`; see the function reference.
+
 ### tTestTwoSample
 
 `tTestTwoSample(double[] x, double[] y, int variances, double confidence)`
@@ -829,6 +831,8 @@ This helper is useful when you also call the C interface directly.
 **Result:** A `TTestResult` record with `statistic`, `df`, `pTwoSided`, `pLess`, `pGreater`, `estimate`, `standardError`, `ciLow`, `ciHigh`. The `float` overload gives a `TTestResultF32` result.
 
 **It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both groups have zero variance, so the statistic is not defined (`NoValue`). The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `t_test_two_sample`; see the function reference.
 
 ### tTestPaired
 
@@ -842,6 +846,8 @@ This helper is useful when you also call the C interface directly.
 
 **It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `y` has another length than `x` (name `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All differences are equal (`NoValue`). The method throws `StatsException`.
 
+**Method:** The same method as the Rust function `t_test_paired`; see the function reference.
+
 ### tTestOneSampleFromSummary
 
 `tTestOneSampleFromSummary(double mean, double sd, long n, double mu0, double confidence)`
@@ -853,6 +859,8 @@ This helper is useful when you also call the C interface directly.
 **Result:** A `TTestResult` record with `statistic`, `df`, `pTwoSided`, `pLess`, `pGreater`, `estimate`, `standardError`, `ciLow`, `ciHigh`. The `float` overload gives a `TTestResultF32` result.
 
 **It fails when:** `mean`, `sd` or `mu0` is not finite, or `sd` is negative (names `mean`, `sd`, `mu0`). `n` is below 2 (name `n`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). `sd` is 0 (`NoValue`). The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `t_test_one_sample_from_summary`; see the function reference.
 
 ### tTestTwoSampleFromSummary
 
@@ -866,6 +874,8 @@ This helper is useful when you also call the C interface directly.
 
 **It fails when:** A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`). A count is below 2 (names `n1`, `n2`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both standard deviations are 0 (`NoValue`). The method throws `StatsException`.
 
+**Method:** The same method as the Rust function `t_test_two_sample_from_summary`; see the function reference.
+
 ### cohenD
 
 `cohenD(double[] x, double[] y)`
@@ -877,6 +887,8 @@ This helper is useful when you also call the C interface directly.
 **Result:** A `double` effect size, unitless. The `float` overload gives a `float` result.
 
 **It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `cohen_d`; see the function reference.
 
 ### hedgesG
 
@@ -890,6 +902,8 @@ This helper is useful when you also call the C interface directly.
 
 **It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). The method throws `StatsException`.
 
+**Method:** The same method as the Rust function `hedges_g`; see the function reference.
+
 ### anovaOneWay
 
 `anovaOneWay(double[] values, long[] sizes, long group_count)`
@@ -901,6 +915,8 @@ This helper is useful when you also call the C interface directly.
 **Result:** A `AnovaResult` record with `ssBetween`, `ssWithin`, `ssTotal`, `dfBetween`, `dfWithin`, `msBetween`, `msWithin`, `f`, `pValue`, `etaSquared`, `omegaSquared`. The `float` overload gives a `AnovaResultF32` result.
 
 **It fails when:** A group count below 2, an empty group, a value that is not finite, or N not above k gives an input error named `groups`. All values equal gives a no-value error. The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `anova_one_way`; see the function reference.
 
 ### anovaOneWayFromSummary
 
@@ -914,6 +930,8 @@ This helper is useful when you also call the C interface directly.
 
 **It fails when:** `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative. All values equal gives a no-value error. The method throws `StatsException`.
 
+**Method:** The same method as the Rust function `anova_one_way_from_summary`; see the function reference.
+
 ### kruskalWallis
 
 `kruskalWallis(double[] values, long[] sizes, long group_count, double[] scratch, long[] order)`
@@ -925,6 +943,8 @@ This helper is useful when you also call the C interface directly.
 **Result:** A `KruskalWallisResult` record with `h`, `df`, `pValue`, `tieCorrection`. The `float` overload gives a `KruskalWallisResultF32` result.
 
 **It fails when:** A group count below 2, an empty group, or a value that is not finite gives an input error named `groups`; a short `scratch` or `order` gives an input error with that name. All values equal gives a no-value error. The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `kruskal_wallis`; see the function reference.
 
 ### fTestVariances
 
@@ -938,6 +958,8 @@ This helper is useful when you also call the C interface directly.
 
 **It fails when:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0. The method throws `StatsException`.
 
+**Method:** The same method as the Rust function `f_test_variances`; see the function reference.
+
 ### levene
 
 `levene(double[] values, long[] sizes, long group_count, int centre, double trim, double[] work)`
@@ -949,6 +971,8 @@ This helper is useful when you also call the C interface directly.
 **Result:** A `LeveneResult` record with `statistic`, `df1`, `df2`, `p`. The `float` overload gives a `LeveneResultF32` result.
 
 **It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal. The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `levene`; see the function reference.
 
 ### brownForsythe
 
@@ -962,6 +986,8 @@ This helper is useful when you also call the C interface directly.
 
 **It fails when:** the inputs of `levene` are invalid. The method throws `StatsException`.
 
+**Method:** The same method as the Rust function `brown_forsythe`; see the function reference.
+
 ### bartlett
 
 `bartlett(double[] values, long[] sizes, long group_count)`
@@ -974,6 +1000,8 @@ This helper is useful when you also call the C interface directly.
 
 **It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance. The method throws `StatsException`.
 
+**Method:** The same method as the Rust function `bartlett`; see the function reference.
+
 ### bartlettFromSummary
 
 `bartlettFromSummary(long[] n, double[] variance, long group_count)`
@@ -985,6 +1013,8 @@ This helper is useful when you also call the C interface directly.
 **Result:** A `BartlettResult` record with `statistic`, `df`, `p`. The `float` overload gives a `BartlettResultF32` result.
 
 **It fails when:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0. The method throws `StatsException`.
+
+**Method:** The same method as the Rust function `bartlett_from_summary`; see the function reference.
 
 ## C function coverage
 

@@ -53,7 +53,8 @@ def block(heading: str, signature: str, c_name: str, result: str, error: str) ->
     return (f"### {heading}\n\n`{signature}`\n\n**In plain words:** {plain(c_name)}\n\n"
             f"**Inputs:** {inputs_text(c_name)}\n\n**Result:** {result}\n\n"
             f"**It fails when:** {fails(c_name)} "
-            f"{error}\n\n")
+            f"{error}\n\n**Method:** The same method as the Rust function `{c_name}`; "
+            "see the function reference.\n\n")
 
 
 def inputs_text(c_name: str) -> str:
