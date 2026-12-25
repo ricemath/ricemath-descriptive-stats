@@ -15,3 +15,4 @@ Plan: make tests that start cc/node/python3 skip with SKIP line when the tool is
 - last: gate running; 'version' ERROR lines are from embedded regression checks, not a failure. Stopping at time limit; result per gate log /tmp/kr_gate.log
 - 2026-12-25T13:44:32Z launcher: no commit for 60 s; 907 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/worker-notes/demand-39fca26bef4b420cb3b4fd54d3cfff80.md, tests/docs_rustdoc.rs, tests/tool_present/mod.rs, tools/gate.sh.
 - 2026-12-25T13:45:33Z launcher: no commit for 60 s; 968 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/worker-notes/demand-39fca26bef4b420cb3b4fd54d3cfff80.md, tests/docs_rustdoc.rs, tests/tool_present/mod.rs, tools/gate.sh.
+- 2026-12-25T13:46:33Z launcher: no commit for 60 s; 1028 s elapsed. Files changed so far: capi/tests/page_examples.rs, docs/worker-notes/demand-39fca26bef4b420cb3b4fd54d3cfff80.md, tests/docs_rustdoc.rs, tests/tool_present/mod.rs, tools/gate.sh.
