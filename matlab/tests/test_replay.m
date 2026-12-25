@@ -21,10 +21,15 @@ function test_replay()
     differences = 0;
     errors = 0;
     rows = 0;
+    listed_rows = 0;
     for k = 1:numel(lines) - 1
         row = strsplit(lines{k}, '\t');
         assert(numel(row) == 8 && strcmp(row{1}, 'R'), 'invalid R line %d', k);
         n = str2double(row{3}) + 1;
+        if n > numel(names)
+            listed_rows = listed_rows + 1;
+            continue  % later functions are replayed by test_new_functions and the other tests
+        end
         ty = 1 + strcmp(row{2}, 'f32');
         seen(ty, n) = true;
         rows = rows + 1;
@@ -44,14 +49,18 @@ function test_replay()
         end
     end
     fprintf('MATLAB replay: %d rows, %d errors, %d differences\n', rows, errors, differences);
-    assert(strcmp(lines{end}, sprintf('END %d', rows)), 'END count differs');
+    assert(strcmp(lines{end}, sprintf('END %d', rows + listed_rows)), 'END count differs');
     bound = ricemath_descriptive_stats_mex('functions');
     % These bound functions are replayed from tests/data by the other languages; here they are
     % only listed, so that a change of the gateway catalog is noticed.
     listed = {'linear_fit', 'linear_fit_weighted', 'linear_fit_origin', 'linear_band', ...
               'bin_width_sturges', 'bin_width_scott', 'bin_width_freedman_diaconis', ...
               'bandwidth_scott', 'bandwidth_silverman', 'kde_gaussian', 'kde_gaussian_cdf', ...
-              'ljung_box'};
+              'ljung_box', 'autocovariance_biased', 'autocovariance_unbiased', ...
+              'autocorrelation_biased', 'autocorrelation_unbiased', 'histogram_counts', ...
+              'histogram_density', 'histogram_equal_counts', 'histogram_equal_density', ...
+              'histogram_weighted', 'histogram_weighted_density', 'poly_fit', 'multi_fit', ...
+              'theil_sen'};
     assert(isequal(sort(bound), sort([names listed])), 'bound function catalog differs');
     assert(all(seen(:)), 'a bound function or precision has no fixture row');
     assert(differences == 0, '%d fixture differences', differences);

@@ -22,7 +22,7 @@ require_target() {
   [ "$found" -eq 1 ] || fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown; do
@@ -355,6 +355,8 @@ done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
 # Other gate runs on this machine can hold the golangci-lint lock; wait for it instead of failing.
+# The default cache folder can be unwritable for this user; use a writable one.
+if ! mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/golangci-lint/00" 2>/dev/null; then export GOLANGCI_LINT_CACHE="${TMPDIR:-/tmp}/golangci-lint-cache-$(id -u)"; mkdir -p "$GOLANGCI_LINT_CACHE"; fi
 (cd go && golangci-lint run --allow-serial-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
@@ -424,6 +426,10 @@ python3 -I tools/gen_capi.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-descriptive-stats-capi
 mkdir -p target/capi
+step "Fortran: build and run all tests of fortran/ against the C library (fpm)"
+bash fortran/test/run.sh
+step "COBOL: build and run all tests of cobol/ against the C library (cobc)"
+bash cobol/run-tests.sh
 step "C library: header names equal the exported symbols"
 grep -oE 'rm_stats_[a-z0-9_]+\(' capi/include/ricemath_descriptive_stats.h | tr -d '(' | sort > target/capi/declared.txt
 nm -D --defined-only target/release/libricemath_descriptive_stats_capi.so | awk '{print $NF}' | grep '^rm_stats_' | sort > target/capi/exported.txt
@@ -548,7 +554,7 @@ npm_wasm=$(sed -n 's|^cp \(target/wasm32-unknown-unknown/release/[^ ]*\.wasm\) .
 mkdir -p target/wasm
 cp target/wasm32-unknown-unknown/release/ricemath_descriptive_stats_wasm.wasm target/wasm/ricemath_descriptive_stats_wasm.wasm
 node wasm/tests/check-types.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
-cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results -- all > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
 
@@ -702,7 +708,7 @@ step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-descriptive-stats-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_descriptive_stats_mex.mex
-cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/matlab/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results -- all > target/matlab/fixture_results.tsv
 RICEMATH_STATS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB steps: $((SECONDS - matlab_start)) seconds"
 

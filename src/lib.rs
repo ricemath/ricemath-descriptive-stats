@@ -60,6 +60,7 @@ mod generated {
 pub mod anova;
 pub mod autocorr;
 pub mod batch;
+pub mod categorical;
 pub mod censored;
 pub mod correlation;
 pub mod ecdf_tests;
@@ -72,6 +73,7 @@ pub mod order;
 pub mod quantile;
 pub mod regression;
 pub mod scale;
+pub mod variance_tests;
 pub mod wilcoxon;
 
 pub use error::Error;
@@ -82,6 +84,10 @@ pub use types::{Alternative, Bias, Method, QuantileType, TestResult, TieMethod, 
 // Root-level re-exports of the functions. A function row adds nothing here: the report row of
 // release 0.1 adds the re-exports of the functions that the other rows wrote.
 pub use anova::{anova_one_way, anova_one_way_from_summary, kruskal_wallis};
+pub use categorical::CategoricalTest;
+pub use categorical::{chi_square_gof, chi_square_gof_uniform, chi_square_independence};
+pub use categorical::{cramers_v, expected_counts, g_test_gof, g_test_independence};
+pub use categorical::{mcnemar, phi_coefficient};
 pub use censored::CensoredWeight;
 pub use censored::Censoring;
 pub use censored::{generalized_kendall, kaplan_meier, kaplan_meier_at, kaplan_meier_interval};
@@ -97,6 +103,8 @@ pub use order::{median, rank, sort_values};
 pub use quantile::{iqr, quantile, quantile_sorted};
 pub use quantile::{weighted_median, weighted_quantile, weighted_quantile_sorted};
 pub use scale::{mad, mad_normal, qn, sn};
+pub use variance_tests::{bartlett, bartlett_from_summary, brown_forsythe};
+pub use variance_tests::{f_test_variances, levene};
 pub use wilcoxon::wilcoxon;
 
 /// The crate version, from `Cargo.toml`.
