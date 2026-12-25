@@ -214,6 +214,7 @@ internal static class DataReplay
         int histogram = Histograms();
         int autocorr = Autocorrelation();
         Invalid();
+        StreamingReplay.Run();
         Program.Require(regression > 20 && histogram > 100 && autocorr == 40, $"data rows {regression} {histogram} {autocorr}");
         Console.WriteLine($"tests/data: {regression} regression, {histogram} histogram, {autocorr} autocorrelation rows checked");
     }
