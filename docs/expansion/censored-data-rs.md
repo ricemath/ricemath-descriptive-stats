@@ -67,3 +67,7 @@ exchange of samples, the shift of the data, the Gehan score `m n - 2 U` without 
   relative accuracy for a variance that is much smaller than the squared mean times epsilon.
 - The C library, Go, Python and the other languages: later tasks (the pages list these
   functions in `Not in this language:`).
+
+## Languages that have these functions now
+
+Go has all the functions of this note (`go/censored.go`). Ada, WebAssembly and JavaScript, and the Excel add-in do not have them yet; the C library and Python are not part of this step.

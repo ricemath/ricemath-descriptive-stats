@@ -6,7 +6,7 @@ For Go, run `go build ./...` inside `go/`; `go get` does not work yet.
 Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 [MATLAB and Octave](docs/matlab.md), and [Excel](docs/excel.md).
 
-- Added to Go: `KaplanMeier`, `KaplanMeierAt`, `KaplanMeierQuantile`, `KaplanMeierMean` and `KaplanMeierInterval`, `LogrankTest` and `GeneralizedKendall` for data with upper or lower limits. Go, Ada, WebAssembly and Excel also have the 12 `ecdf_tests` functions (Kolmogorov-Smirnov, Kuiper and Anderson-Darling tests). Ada, WebAssembly and Excel still lack the `censored` and `ecdf_tests` functions.
+- Added to Go: `KaplanMeier`, `KaplanMeierAt`, `KaplanMeierQuantile`, `KaplanMeierMean`, `KaplanMeierInterval`, `LogrankTest` and `GeneralizedKendall` for data with upper or lower limits, and the 12 Kolmogorov-Smirnov, Kuiper and Anderson-Darling functions (`KSTwoSample`, `AndersonDarlingKSample` and others). Ada, WebAssembly and Excel do not have these functions yet.
 - C release: archives for Windows on ARM64, and for x86-64-v3 and x86-64-v4 on Linux and Windows (built with `-fma` off and replayed against the baseline results).
 - Added to Ada: `weighted_mean`, three weighted variances, `skewness`, `kurtosis`, three bin-width rules and two kernel bandwidths. Ada still lacks histograms, kernel density, regression fits, `mann_whitney` and the Fisher odds-ratio functions.
 - Exact numbers of `ecdf_tests` and `censored` are fractions, not rounded decimal text; the gate checks it with `tools/check_exact_numbers.py`.
