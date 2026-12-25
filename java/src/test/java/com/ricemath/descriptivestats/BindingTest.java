@@ -40,12 +40,14 @@ public final class BindingTest {
 
     private static Method method(String name, boolean f32) {
         for (Method m : Stats.class.getDeclaredMethods()) {
-            if (!m.getName().equals(methodName(name, f32))) { continue; }
+            String base = camel(name); boolean named = m.getName().equals(methodName(name, f32)) || (f32 && m.getName().equals(base + "F32"));
+            if (!named) { continue; }
             boolean isFloat = m.getReturnType() == float.class
                 || m.getReturnType() == Stats.TestResultF32.class
                 || m.getReturnType() == Stats.IntervalF32.class
                 || m.getReturnType().getSimpleName().endsWith("F32")
                 || Arrays.asList(m.getParameterTypes()).contains(float.class)
+                || m.getReturnType() == Stats.CategoricalF32.class
                 || Arrays.asList(m.getParameterTypes()).contains(float[].class);
             if (isFloat == f32) { return m; }
         }
@@ -156,11 +158,6 @@ public final class BindingTest {
         System.out.println(file + ": " + count + " rows within bounds");
     }
 
-    /** Count tests and p-value adjustments: the Java binding is a later row, so the header check skips them. */
-    private static final List<String> PENDING_COUNT_FUNCTIONS = List.of("chi_square_gof", "chi_square_gof_uniform",
-        "chi_square_independence", "cramers_v", "expected_counts", "g_test_gof", "g_test_independence", "mcnemar",
-        "p_adjust", "phi_coefficient", "reject");
-
     private static void coverage() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_descriptive_stats.h"));
         String readme = Files.readString(Path.of("java/README.md"));
@@ -168,7 +165,6 @@ public final class BindingTest {
         int count = 0;
         while (matcher.find()) {
             String name = matcher.group(1);
-            if (PENDING_COUNT_FUNCTIONS.contains(name.replaceFirst("_f32$", ""))) { continue; }
             if (List.of("version", "error_kind", "error_kind_name").contains(name)) {
                 require(Arrays.stream(Stats.class.getDeclaredMethods()).anyMatch(m -> m.getName().equals(camel(name))), name);
             } else if (!name.startsWith("running_") && !name.startsWith("exponential_moments_")) {
