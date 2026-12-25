@@ -381,12 +381,51 @@ fn ratio_raw<T: Num>(
     ratio_result(m, r, P)
 }
 
+/// The names of the arguments of `ratio_of_means_from_summary`, in order.
+const SUMMARY: [&str; 8] = [
+    "mean1",
+    "sd1",
+    "n1",
+    "mean2",
+    "sd2",
+    "n2",
+    "variances",
+    "confidence",
+];
+
+/// Binds positional and keyword arguments to `SUMMARY` (the function has eight parameters).
+fn bind<'py>(
+    args: &Bound<'py, pyo3::types::PyTuple>,
+    kwargs: Option<&Bound<'py, PyDict>>,
+) -> PyResult<Vec<Bound<'py, PyAny>>> {
+    use pyo3::exceptions::PyTypeError;
+    let mut slots: Vec<Option<Bound<'py, PyAny>>> = vec![None; SUMMARY.len()];
+    if args.len() > SUMMARY.len() {
+        return Err(PyTypeError::new_err("too many positional arguments"));
+    }
+    for (slot, item) in slots.iter_mut().zip(args.iter()) {
+        *slot = Some(item);
+    }
+    for (key, value) in kwargs.into_iter().flat_map(PyDict::iter) {
+        let key: String = key.extract()?;
+        let at = SUMMARY.iter().position(|n| *n == key);
+        match at.and_then(|i| slots.get_mut(i)) {
+            Some(slot @ None) => *slot = Some(value),
+            _ => return Err(PyTypeError::new_err(format!("bad argument '{key}'"))),
+        }
+    }
+    slots
+        .into_iter()
+        .zip(SUMMARY)
+        .map(|(v, n)| v.ok_or_else(|| PyTypeError::new_err(format!("missing argument '{n}'"))))
+        .collect()
+}
+
 /// `ratio_of_means_from_summary`: the same from means, standard deviations and counts.
 fn ratio_summary<T: Num>(
     m: Module<'_, '_>,
-    (m1, s1, n1): (Arg<'_, '_>, Arg<'_, '_>, Arg<'_, '_>),
-    (m2, s2, n2): (Arg<'_, '_>, Arg<'_, '_>, Arg<'_, '_>),
-    (v, c): (Arg<'_, '_>, Arg<'_, '_>),
+    args: &Bound<'_, pyo3::types::PyTuple>,
+    kwargs: Option<&Bound<'_, PyDict>>,
 ) -> Out {
     const P: Params = &[
         "mean1",
@@ -399,6 +438,10 @@ fn ratio_summary<T: Num>(
         "confidence",
         "out",
     ];
+    let a = bind(args, kwargs)?;
+    let (m1, s1, n1, m2, s2, n2, v, c) = (
+        &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6], &a[7],
+    );
     let (m1, s1, m2, s2) = (
         scalar::<T>(m1)?,
         scalar::<T>(s1)?,
