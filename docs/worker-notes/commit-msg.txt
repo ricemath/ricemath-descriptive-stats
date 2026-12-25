@@ -1,5 +1,0 @@
-gen_anova: reuse gen_regression.randint, fix pyright typing, use chain.from_iterable
-
-The fixture file is unchanged; only the MANIFEST hash of the script moves.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
