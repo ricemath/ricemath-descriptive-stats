@@ -114,6 +114,8 @@ procedure Check_Fisher with SPARK_Mode => Off is  --  Test arithmetic and input.
          end Row_Check;
       begin
          pragma Assert (Rows.Status = Read_Ok);
+         --  The file has no header line: the reader takes the first data row as columns.
+         Row_Check (Rows.Data.Columns);
          for Row of Rows.Data.Rows loop Row_Check (Row); end loop;
          pragma Assert (Counts = [10, 10, 2, 5]);
       end Odds_Replay;
