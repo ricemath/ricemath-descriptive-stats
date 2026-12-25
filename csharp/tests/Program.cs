@@ -242,6 +242,7 @@ internal static class Program
             ReplayFile(false);
             ReplayFile(true);
             DataReplay.Run();
+            CountsReplay.Run();
             Errors();
             Threads();
         }
