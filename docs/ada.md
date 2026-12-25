@@ -1124,8 +1124,6 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 **Inputs:** `Table`: counts row by row; `Rows`, `Cols`: sizes of at least 2; `Yates`: the continuity correction, 2 x 2 only.
 
-**Units:** Statistics, degrees of freedom, p-values and levels have no unit; counts have no unit.
-
 **Result:** A `CategoricalTest` with the unit-free statistic, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. An independent table gives 0 and 1.
 
 **It fails when:** The table has the wrong length, a zero row or column sum, a zero total or a count the type cannot hold; rows or cols is below 2; yates is set for a table that is not 2 x 2. The error is returned as a value in `Fault`.
@@ -1141,8 +1139,6 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 **Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Expected_Counts (Table : Counts; Rows, Cols : Natural; Out_Values : in out Reals) return Error`
 
 **Inputs:** `Table`, `Rows`, `Cols` as above; `Out_Values`: space for `Rows * Cols` values.
-
-**Units:** Statistics, degrees of freedom, p-values and levels have no unit; counts have no unit.
 
 **Result:** Nothing; the first `rows * cols` values of `out` hold the expected counts, row by row.
 
@@ -1160,8 +1156,6 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 **Inputs:** `Observed`: counts per class; `Expected`: expected counts above 0; `Estimated`: number of parameters estimated from the data.
 
-**Units:** Statistics, degrees of freedom, p-values and levels have no unit; counts have no unit.
-
 **Result:** A `CategoricalTest` with the statistic, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
 
 **It fails when:** An expected value is not above 0 or not finite; the lengths differ; the sums differ by more than 1e-8 relative; the degrees of freedom are below 1. The error is returned as a value in `Fault`.
@@ -1177,8 +1171,6 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 **Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Chi_Square_Gof_Uniform (Observed : Counts) return Test`
 
 **Inputs:** `Observed`: counts per class, at least 2 classes.
-
-**Units:** Statistics, degrees of freedom, p-values and levels have no unit; counts have no unit.
 
 **Result:** A `CategoricalTest` with the statistic, k - 1 degrees of freedom, the upper-tail p-value in [0, 1] and the expected count N / k.
 
@@ -1196,8 +1188,6 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 **Inputs:** The inputs of `Chi_Square_Gof`.
 
-**Units:** Statistics, degrees of freedom, p-values and levels have no unit; counts have no unit.
-
 **Result:** A `CategoricalTest` with G, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
 
 **It fails when:** The same inputs as `chi_square_gof` are rejected. The error is returned as a value in `Fault`.
@@ -1213,8 +1203,6 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 **Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function G_Test_Independence (Table : Counts; Rows, Cols : Natural) return Test`
 
 **Inputs:** The inputs of `Chi_Square_Independence`, without `Yates`.
-
-**Units:** Statistics, degrees of freedom, p-values and levels have no unit; counts have no unit.
 
 **Result:** A `CategoricalTest` with G, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count.
 
@@ -1232,8 +1220,6 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 **Inputs:** The inputs of `G_Test_Independence`.
 
-**Units:** Statistics, degrees of freedom, p-values and levels have no unit; counts have no unit.
-
 **Result:** A unit-free value in [0, 1].
 
 **It fails when:** The table is rejected for the reasons of `chi_square_independence`. The error is returned as a value in `Fault`.
@@ -1249,8 +1235,6 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 **Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Phi_Coefficient (A, B, C, D : Interfaces.Unsigned_64) return Value_Result`
 
 **Inputs:** `A`, `B`, `C`, `D`: the four cells of a two by two table.
-
-**Units:** Statistics, degrees of freedom, p-values and levels have no unit; counts have no unit.
 
 **Result:** A unit-free value in [-1, 1].
 
@@ -1268,8 +1252,6 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 **Inputs:** `B`, `C`: the two discordant counts; `Exact`: the binomial form.
 
-**Units:** Statistics, degrees of freedom, p-values and levels have no unit; counts have no unit.
-
 **Result:** A TestResult with the unit-free statistic ((b - c)^2 / (b + c), or min(b, c) when exact) and the p-value in [0, 1].
 
 **It fails when:** b + c is 0, or it overflows or is too large for the type. The error is returned as a value in `Fault`.
@@ -1286,8 +1268,6 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 **Inputs:** `P`: p-values in [0, 1]; `How`: one of seven methods; `Result` and `Work`: space for as many values as `P`.
 
-**Units:** Statistics, degrees of freedom, p-values and levels have no unit; counts have no unit.
-
 **Result:** `p_adjust` writes the adjusted p-values, in the input order, each in [0, 1]. `reject` writes the flags and returns the number of rejections.
 
 **It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`. The error is returned as a value in `Fault`.
@@ -1303,8 +1283,6 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 **Ada call:** in `Ricemath_Descriptive_Stats.P_Adjust`: `function Reject (P : Vector; Alpha : Real; How : Adjust_Method; Result : in out Flags; Work : in out Index_Vector; Count : out Natural) return Error`
 
 **Inputs:** `P` and `How` as above; `Alpha`: a level above 0 and below 1; `Result`: one flag per test.
-
-**Units:** Statistics, degrees of freedom, p-values and levels have no unit; counts have no unit.
 
 **Result:** `reject` writes one flag per p-value, in the input order: 1 for a rejected test, 0 otherwise; it returns the number of rejections.
 
