@@ -741,7 +741,7 @@ Option choices:
 
 **More detail:** The result is Pearson's chi-square statistic, the sum of (observed - expected)^2 / expected over the cells, with its [chi-square](https://en.wikipedia.org/wiki/Chi-squared_test) p-value. Each expected count is the row sum times the column sum divided by the total. The optional Yates correction applies to a two-by-two table only. The definition is in common use; no source text was read for it.
 
-**How it fits:** It tests counts in a table. For small tables with fixed margins use [`fisher_exact`](#fisher_exact). For a measure of the strength of the association, use [`cramers_v`](#cramers_v). Compare `min_expected` with 5 to judge the approximation.
+**How it fits:** It tests counts in a table. For small tables with fixed margins use [`fisher_exact`](#fisher_exact). For the strength of the association, use [`cramers_v`](#cramers_v); `min_expected` under 5 warns of a weak approximation.
 
 **Inputs:**
 
@@ -759,7 +759,7 @@ Option choices:
 
 **In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
 
-**More detail:** Each expected count is the row sum times the column sum divided by the total. The values are the ones that [`chi_square_independence`](#chi_square_independence) uses. The caller gives the output slice, so no memory is allocated.
+**More detail:** Each expected count is the row sum times the column sum divided by the total. The values are the ones that [`chi_square_independence`](#chi_square_independence) uses for the [chi-square test](https://en.wikipedia.org/wiki/Chi-squared_test). The caller gives the output slice, so no memory is allocated.
 
 **How it fits:** It gives the cell values behind [`chi_square_independence`](#chi_square_independence) and [`g_test_independence`](#g_test_independence).
 
@@ -856,7 +856,7 @@ Option choices:
 
 **In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
 
-**More detail:** Cramer's V is the square root of chi-square divided by N times the smaller of (rows - 1) and (cols - 1), with chi-square taken without the Yates correction. It lies in [0, 1]: 0 means independent and 1 means complete association. The definition is in common use; no source text was read for it.
+**More detail:** [Cramer's V](https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V) is the square root of chi-square divided by N times the smaller of (rows - 1) and (cols - 1), with chi-square taken without the Yates correction. It lies in [0, 1]: 0 means independent and 1 means complete association. The definition is in common use; no source text was read for it.
 
 **How it fits:** It scales the statistic of [`chi_square_independence`](#chi_square_independence). For a 2 x 2 table [`phi_coefficient`](#phi_coefficient) also gives the sign.
 
@@ -875,7 +875,7 @@ Option choices:
 
 **In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
 
-**More detail:** For the table [[a, b], [c, d]] the coefficient is (a d - b c) divided by the square root of the product of the four margins. It lies in [-1, 1] and equals the Pearson correlation of two 0/1 variables. The definition is in common use; no source text was read for it.
+**More detail:** For the table [[a, b], [c, d]] the coefficient is (a d - b c) divided by the square root of the product of the four margins. It lies in [-1, 1] and equals the Pearson correlation of two 0/1 variables (the [phi coefficient](https://en.wikipedia.org/wiki/Phi_coefficient)). The definition is in common use; no source text was read for it.
 
 **How it fits:** It has the size of [`cramers_v`](#cramers_v) for a 2 x 2 table, plus a sign.
 
