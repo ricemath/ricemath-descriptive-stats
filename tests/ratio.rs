@@ -375,5 +375,6 @@ fn contains(kind: &RatioKind<f64>, r: f64) -> bool {
         RatioKind::AtMost(v) => r <= v,
         RatioKind::AtLeast(v) => r >= v,
         RatioKind::Unlimited => true,
+        _ => false,
     }
 }

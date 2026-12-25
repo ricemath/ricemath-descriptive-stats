@@ -30,7 +30,7 @@ With a control group of mean 0.37 and a standard deviation near 1.16, the contro
 | `AtLeast(v)` | `r >= v` |
 | `Unlimited` | every ratio |
 
-`kind.contains(r)` tells whether a ratio is accepted. When the t test of `mean(y) = 0` is not refused at the same confidence, the kind is never `Bounded`.
+Read the `kind` to see which ratios are accepted. When the t test of `mean(y) = 0` is not refused at the same confidence, the kind is never `Bounded`.
 
 ## Choose the variance model
 
