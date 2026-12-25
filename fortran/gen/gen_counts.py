@@ -56,7 +56,7 @@ def wrapper(n, s, w, cat, tr):
             "    type(rm_error_detail) :: local",
             "    local = rm_error_detail()"]
     end = ["    if (present(detail)) detail = local", f"  end subroutine {nm}"]
-    gof = (f"observed, expected, estimated_parameters, res", [
+    gof = ("observed, expected, estimated_parameters, res", [
         "integer(c_int64_t), intent(in) :: observed(:)", f"real({w}), intent(in) :: expected(:)",
         "integer, intent(in) :: estimated_parameters", f"type({cat}), intent(out) :: res"],
         "c_{n}{s}(observed, int(size(observed), c_size_t), expected, int(size(expected), c_size_t), int(estimated_parameters, c_size_t), res, local)")

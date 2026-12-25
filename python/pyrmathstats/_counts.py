@@ -7,6 +7,7 @@ copied to row-major C arrays. A failure raises the package error.
 import ctypes as ct
 from collections.abc import Callable, Sequence
 from dataclasses import make_dataclass
+from typing import Any
 
 from ._errors import check
 from ._native import LIB, ErrorDetail
@@ -39,7 +40,7 @@ def method_code(method: str) -> int:
     return _METHODS[key]
 
 
-def _array(kind: type, values: Sequence) -> ct.Array:
+def _array(kind: Any, values: Sequence) -> ct.Array:
     """Return a per-call C copy of a sequence; an empty one still gives a valid pointer."""
     return (kind * max(len(values), 1))(*values)
 
