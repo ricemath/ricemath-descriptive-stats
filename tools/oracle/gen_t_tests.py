@@ -5,10 +5,10 @@ import importlib
 import platform
 from fractions import Fraction
 from pathlib import Path
-from typing import Any, SupportsFloat
+from typing import Any
 
 mp: Any = importlib.import_module("mpmath")
-mp.mp.dps = 50
+mp.mp.dps = 50  # noqa: V107
 CONFS = ["0.9", "0.95", "0.99", "0.5"]
 SIZES = [2, 3, 5, 8, 12, 20, 35, 60, 100, 200]
 PAIRS = [
@@ -27,27 +27,27 @@ PAIRS = [
 ]
 
 
-def real(f: Fraction) -> SupportsFloat:
+def real(f: Fraction) -> Any:
     """Return an exact fraction as an mpmath number."""
     return mp.mpf(f.numerator) / f.denominator
 
 
-def two_sided(t: SupportsFloat, df: SupportsFloat) -> SupportsFloat:
+def two_sided(t: Any, df: Any) -> Any:
     """P(|T| >= |t|) from the regularized incomplete beta I_{df/(df+t^2)}(df/2, 1/2)."""
     t, df = mp.mpf(t), mp.mpf(df)
     return mp.betainc(df / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True)
 
 
 def tails(
-    t: SupportsFloat, df: SupportsFloat
-) -> tuple[SupportsFloat, SupportsFloat, SupportsFloat]:
+    t: Any, df: Any
+) -> tuple[Any, Any, Any]:
     """Return p_two_sided, p_less and p_greater without subtracting a tiny tail from 1."""
     half = two_sided(t, df) / 2
     less, greater = (half, 1 - half) if t < 0 else (1 - half, half)
     return 2 * min(less, greater), less, greater
 
 
-def quantile(conf: str, df: SupportsFloat) -> SupportsFloat:
+def quantile(conf: str, df: Any) -> Any:
     """Return the t quantile at (1 + conf)/2 by root finding on the two-sided tail."""
     target = 1 - mp.mpf(conf)
     return mp.findroot(
@@ -63,10 +63,10 @@ def confirm_handbook() -> None:
     """Check the identities against the NIST/SEMATECH values read on 2026-12-24."""
     assert abs(quantile("0.95", 326) - mp.mpf("1.9673")) < 5e-5
 
-    def chi2_cdf(x: SupportsFloat, k: int) -> SupportsFloat:
+    def chi2_cdf(x: Any, k: int) -> Any:
         return mp.gammainc(mp.mpf(k) / 2, 0, mp.mpf(x) / 2, regularized=True)
 
-    def f_cdf(x: SupportsFloat, a: int, b: int) -> SupportsFloat:
+    def f_cdf(x: Any, a: int, b: int) -> Any:
         x = mp.mpf(x)
         return mp.betainc(mp.mpf(a) / 2, mp.mpf(b) / 2, 0, a * x / (a * x + b), regularized=True)
 
@@ -77,7 +77,7 @@ def confirm_handbook() -> None:
     assert abs(chi - mp.mpf("16.919")) < 5e-4
     assert abs(f1 - mp.mpf("1.9855")) < 1e-4
     assert abs(f2 - mp.mpf("3.89")) < 5e-3
-    assert abs((1 - f_cdf("9.59", 2, 12)) - mp.mpf("0.00325")) < 5e-6
+    assert abs((1 - f_cdf(mp.mpf("9.59"), 2, 12)) - mp.mpf("0.00325")) < 5e-6
 
 
 def sample(n: int, seed: int, spread: int, shift: int) -> list[Fraction]:
@@ -85,7 +85,7 @@ def sample(n: int, seed: int, spread: int, shift: int) -> list[Fraction]:
     return [Fraction(((i * 37 + seed * 11) % 61 - 30) * spread + shift * 16, 16) for i in range(n)]
 
 
-def stats(v: list[Fraction]) -> tuple[int, Fraction, Fraction]:
+def stats(v: list[Fraction]) -> tuple[int, Any, Any]:
     """Return the count, the mean and the variance with divisor n - 1, as exact fractions."""
     n = len(v)
     m = sum(v) / n
@@ -120,14 +120,14 @@ def row(function: str, inputs: tuple[str, str, str, str], conf: str, out: dict) 
     return "\t".join(fields)
 
 
-def one(x: list[Fraction], mu0: SupportsFloat) -> dict:
+def one(x: list[Fraction], mu0: Any) -> dict:
     """Return the reference values of the one-sample test."""
     n, m, v = stats(x)
     se = mp.sqrt(real(v) / n)
     return {"t": (real(m) - mu0) / se, "df": mp.mpf(n - 1), "est": real(m), "se": se}
 
 
-def pooled_sd(x: list[Fraction], y: list[Fraction]) -> SupportsFloat:
+def pooled_sd(x: list[Fraction], y: list[Fraction]) -> Any:
     """Return the pooled standard deviation."""
     n1, _, v1 = stats(x)
     n2, _, v2 = stats(y)
@@ -202,8 +202,12 @@ def two_rows() -> list[str]:
             ]
             d = (real(stats(x)[1]) - real(stats(y)[1])) / pooled_sd(x, y)
             g = d * (1 - mp.mpf(3) / (4 * (n1 + n2) - 9))
-            out.append(row("cohen_d", (join(x), join(y), "0.0", "-"), "0.95", {"value": d}))
-            out.append(row("hedges_g", (join(x), join(y), "0.0", "-"), "0.95", {"value": g}))
+            out.extend(
+                (
+                    row("cohen_d", (join(x), join(y), "0.0", "-"), "0.95", {"value": d}),
+                    row("hedges_g", (join(x), join(y), "0.0", "-"), "0.95", {"value": g}),
+                )
+            )
     return out
 
 
