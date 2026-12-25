@@ -69,11 +69,7 @@ Build with `cargo build --offline --locked --release --target wasm32-unknown-unk
 `rm_stats_wasm_args(count) -> address` allocates arguments (zero above 16777216).
 `rm_stats_wasm_call(function) -> status` computes in f64; `rm_stats_wasm_call_f32(function) -> status` computes in f32.
 `rm_stats_wasm_result_ptr() -> address`, `rm_stats_wasm_result_len() -> count`, and `rm_stats_wasm_error_ptr() -> address` expose buffers.
-<<<<<<< HEAD
-`rm_stats_wasm_function_count() -> 54` returns the count (numbers 0 to 35 follow the C exports; numbers 36 to 53 exist only in this module). `rm_stats_wasm_function_name(function) -> address` (zero if unknown), `rm_stats_wasm_status_name(status) -> address`, and `rm_stats_wasm_version() -> address` return static NUL-terminated strings.
-=======
-`rm_stats_wasm_function_count() -> 61` returns the count. `rm_stats_wasm_function_name(function) -> address` (zero if unknown), `rm_stats_wasm_status_name(status) -> address`, and `rm_stats_wasm_version() -> address` return static NUL-terminated strings.
->>>>>>> origin/dev-001
+`rm_stats_wasm_function_count() -> 79` returns the count (numbers 0 to 47 follow the C exports; numbers 48 to 60 are appended in C export order; numbers 61 to 78 exist only in this module). `rm_stats_wasm_function_name(function) -> address` (zero if unknown), `rm_stats_wasm_status_name(status) -> address`, and `rm_stats_wasm_version() -> address` return static NUL-terminated strings.
 Call order: allocate arguments, refresh the memory view, write argument slots, call a precision entry point, then read status and results or detail. Refresh views after any call that can grow memory. Buffers belong to the module and may be reallocated on the next allocation or call. Calls on one instance are synchronous; consume the result before another call. Failure clears the result list. Status zero clears the entire error record.
 Inputs follow Rust parameter order, omitting scratch, order and output buffers. A single slice consumes the remaining slots before trailing scalars. For two slices, encode `length(first), first..., second..., trailing scalars...`. Scalar options use the zero-based C codes in [the C API](c-api.md). Scratch is allocated internally; an unrepresentable workspace or failed reservation is a bad call. Each table count is a u64 bit pattern in an f64 slot, including small integers: use a DataView or BigUint64Array to write bits, rather than numeric conversion. The f32 call preserves table bits and length/option metadata. Results are widened exactly to f64; records follow core field order. Sorting returns sorted values; ranking returns ranks in input order.
 Status is zero, the full C error code (including the C parameter position), or 100 (`bad_call`). Wrong fixed counts, missing options, invalid slice lengths, unknown function numbers and argument lists above 16777216 slots are bad calls. Invalid options are C invalid-input errors. An empty statistical slice reaches core validation. A failed oversized allocation returns zero.
@@ -208,7 +204,6 @@ Each named member uses the following argument order (scratch is module-owned):
 | `sn` | data |
 | `qn` | data |
 | `wilcoxon` | data, zero, alternative, method, continuity |
-<<<<<<< HEAD
 | `kolmogorovSf` | x |
 | `kuiperSf` | x |
 | `kolmogorovExactSf` | n, d |
@@ -227,15 +222,6 @@ Each named member uses the following argument order (scratch is module-owned):
 | `kaplanMeierInterval` | cdf, variance, censoring, level |
 | `logrankTest` | x, xDetected, y, yDetected, censoring, weight, alternative |
 | `generalizedKendall` | x, xDetected, xCensoring, y, yDetected, yCensoring, alternative |
-
-The last 18 members (numbers 36 to 53) cover two-sample tests and statistics for data with upper limits.
-They take whole-number codes (method 0 exact and 1 asymptotic; censoring 0 right and 1 left; weight 0 log-rank
-and 1 Gehan; alternative as above). The member packs its slices with their lengths; `call` takes the packed
-slots: `kaplan_meier` is `n, values, detected, censoring`; `ks_two_sample` is `n, x, m, y, method`. Their
-results are frozen records, for example `{steps, below_first, below_first_variance, values, cdf, variance}`.
-The Rust test `more::tests` and `wasm/tests/sample-tests.mjs` compare them with `tests/fixtures/ecdf_tests.tsv`
-and `tests/fixtures/censored.tsv`.
-=======
 | `binWidthSturges` | data |
 | `binWidthScott` | data |
 | `binWidthFreedmanDiaconis` | data |
@@ -261,7 +247,14 @@ and `tests/fixtures/censored.tsv`.
 | `histogramEqualDensity` | data, lo, hi, bins |
 | `histogramWeighted` | data, weights, edges |
 | `histogramWeightedDensity` | data, weights, edges |
->>>>>>> origin/dev-001
+
+The 18 members from `kolmogorovSf` to `generalizedKendall` (numbers 61 to 78) cover two-sample tests and statistics for data with upper limits.
+They take whole-number codes (method 0 exact and 1 asymptotic; censoring 0 right and 1 left; weight 0 log-rank
+and 1 Gehan; alternative as above). The member packs its slices with their lengths; `call` takes the packed
+slots: `kaplan_meier` is `n, values, detected, censoring`; `ks_two_sample` is `n, x, m, y, method`. Their
+results are frozen records, for example `{steps, below_first, below_first_variance, values, cdf, variance}`.
+The Rust test `more::tests` and `wasm/tests/sample-tests.mjs` compare them with `tests/fixtures/ecdf_tests.tsv`
+and `tests/fixtures/censored.tsv`.
 
 Scalar results are numbers; sorting and ranking return independent number arrays.
 Test results are frozen `{statistic, p_value}` objects; intervals are frozen
