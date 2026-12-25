@@ -73,8 +73,7 @@ def fn_exists(root, name):
 
 def slug(heading):
     s = heading.strip().lower()
-    s = re.sub(r"[^\w\- ]", "", s)
-    return s.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", s).replace(" ", "-")
 
 
 def method_section(root, ref):
@@ -144,80 +143,90 @@ def spec_citation_faults(root, works):
     return faults
 
 
-def check(root):
-    works, funcs, gaps, first = load(root)
-    faults = []
-    pub = public_functions(root)
-    for name in sorted(pub):
-        if name not in funcs and name not in gaps:
-            faults.append(
-                f"{name}: public function has no entry; add it to docs/bibliography/functions.toml "
-                f"or to docs/missing-citations.txt"
+def _ref_faults(name, r, works):
+    w = r.get("work")
+    rd = r.get("read")
+    out = []
+    if w not in works:
+        out.append(f"{name}: ref names work '{w}', which is not in works.toml")
+    if rd not in READ_STATES:
+        out.append(f"{name}: ref to {w} needs read = direct, via or none")
+    if rd == "via" and r.get("via") not in works:
+        out.append(
+            f"{name}: ref to {w} has read via; write 'via' = the key of the work that was read"
+        )
+    if rd in ("direct", "via"):
+        if r.get("locator", "missing") in ("", "missing"):
+            out.append(
+                f"{name}: ref to {w} is {rd} and needs a locator (page, section or equation)"
             )
-    for name, entry in funcs.items():
-        if not fn_exists(root, name):
-            faults.append(
-                f"{name}: name does not exist in src/; remove the entry or fix the name"
+        if w in works and works[w].get("read_state", "none") == "none":
+            out.append(f"{name}: ref to {w} says read {rd}; the register says none")
+    return out
+
+
+def _kind_faults(root, name, entry, funcs):
+    kind = entry.get("kind")
+    out = []
+    if kind not in KINDS:
+        out.append(f"{name}: kind must be one of {', '.join(KINDS)}")
+    if kind == "same-as":
+        if entry.get("of") not in funcs:
+            out.append(
+                f"{name}: same-as needs 'of' = the plain function that has an entry"
             )
-        kind = entry.get("kind")
-        if kind not in KINDS:
-            faults.append(f"{name}: kind must be one of {', '.join(KINDS)}")
-        if kind == "same-as":
-            if entry.get("of") not in funcs:
-                faults.append(
-                    f"{name}: same-as needs 'of' = the plain function that has an entry"
-                )
-        else:
-            m = entry.get("method", "")
-            if method_section(root, m) is None:
-                faults.append(
-                    f"{name}: method section '{m}' is missing; write the heading in docs/methods/"
-                )
-        for r in entry.get("refs", []):
-            w = r.get("work")
-            if w not in works:
-                faults.append(
-                    f"{name}: ref names work '{w}', which is not in works.toml"
-                )
-            rd = r.get("read")
-            if rd not in READ_STATES:
-                faults.append(f"{name}: ref to {w} needs read = direct, via or none")
-            if rd == "via" and r.get("via") not in works:
-                faults.append(
-                    f"{name}: ref to {w} has read via; write 'via' = the key of the work that was read"
-                )
-            if rd in ("direct", "via") and r.get("locator", "missing") in (
-                "",
-                "missing",
-            ):
-                faults.append(
-                    f"{name}: ref to {w} is {rd} and needs a locator (page, section or equation)"
-                )
-            if (
-                rd in ("direct", "via")
-                and w in works
-                and works[w].get("read_state", "none") == "none"
-            ):
-                faults.append(
-                    f"{name}: ref to {w} says read {rd}; the register says none"
-                )
-        done = is_complete(root, name, entry, funcs)
-        if done and name in gaps:
-            faults.append(
-                f"{name}: complete function is in docs/missing-citations.txt; remove the line"
+    else:
+        m = entry.get("method", "")
+        if method_section(root, m) is None:
+            out.append(
+                f"{name}: method section '{m}' is missing; write the heading in docs/methods/"
             )
-        if not done and name not in gaps:
-            faults.append(
-                f"{name}: not complete and not in docs/missing-citations.txt; "
-                f"add 'name<TAB>reason' or write the missing locator or derivation"
-            )
+    return out
+
+
+def _entry_faults(root, name, entry, funcs, works, gaps):
+    out = []
+    if not fn_exists(root, name):
+        out.append(f"{name}: name does not exist in src/; remove the entry or fix the name")
+    out += _kind_faults(root, name, entry, funcs)
+    for r in entry.get("refs", []):
+        out += _ref_faults(name, r, works)
+    done = is_complete(root, name, entry, funcs)
+    if done and name in gaps:
+        out.append(
+            f"{name}: complete function is in docs/missing-citations.txt; remove the line"
+        )
+    if not done and name not in gaps:
+        out.append(
+            f"{name}: not complete and not in docs/missing-citations.txt; "
+            f"add 'name<TAB>reason' or write the missing locator or derivation"
+        )
+    return out
+
+
+def _gap_faults(root, gaps, first):
+    out = []
     for name in gaps:
         if name not in first:
-            faults.append(
+            out.append(
                 f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the list only gets shorter)"
             )
         if not fn_exists(root, name):
-            faults.append(f"{name}: gap name does not exist in src/")
+            out.append(f"{name}: gap name does not exist in src/")
+    return out
+
+
+def check(root):
+    works, funcs, gaps, first = load(root)
+    faults = [
+        f"{name}: public function has no entry; add it to docs/bibliography/functions.toml "
+        f"or to docs/missing-citations.txt"
+        for name in sorted(public_functions(root))
+        if name not in funcs and name not in gaps
+    ]
+    for name, entry in funcs.items():
+        faults += _entry_faults(root, name, entry, funcs, works, gaps)
+    faults += _gap_faults(root, gaps, first)
     faults += spec_citation_faults(root, works)
     for rel, text in generated(root, works, funcs, gaps).items():
         p = root / rel
@@ -231,7 +240,7 @@ def check(root):
 def work_line(key, w):
     authors = "; ".join(w.get("authors", []))
     parts = [
-        f"{authors}",
+        str(authors),
         f"({w['year']})" if "year" in w else "",
         f"{w.get('title', '')}.",
     ]
@@ -297,7 +306,7 @@ def apply_refs(text, funcs_here, works):
         )
         if idx is None:
             continue
-        indent = re.match(r"^\s*", lines[idx]).group(0)
+        indent = lines[idx][: len(lines[idx]) - len(lines[idx].lstrip())]
         top = idx
         while top > 0 and (
             lines[top - 1].strip().startswith("#[")
