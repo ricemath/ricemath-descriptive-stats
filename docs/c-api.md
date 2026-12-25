@@ -210,7 +210,7 @@ Rules for all functions:
 - Each section gives its own minimum length. The unit `U` of the data stays the unit of the result, unless the section says otherwise.
 - Each section names its function without the prefix `rm_stats_`. The Call line gives the full C declaration.
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, t_test_one_sample, t_test_two_sample, t_test_paired, t_test_one_sample_from_summary, t_test_two_sample_from_summary, cohen_d, hedges_g
+Not in this language: abs, cohen_d, erfc, exp, floor, from_f64, from_number, generalized_kendall, generalized_kendall f_test_variances levene brown_forsythe bartlett bartlett_from_summary, hedges_g, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, ln, ln_gamma, logrank_test, max, min, mul_add, number, sqrt, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, to_f64, total_cmp
 
 | Function | Double precision | Single precision |
 |---|---|---|

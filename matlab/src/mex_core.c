@@ -38,6 +38,22 @@ static float *rmx_load_f(const mxArray *a, size_t n)
     return r;
 }
 
+/* Count argument of a buffer length; a negative or fractional value is not a count. */
+static size_t rmx_count(double v)
+{
+    if (!(v >= 0.0 && v <= 2147483647.0) || v != floor(v)) {
+        mexErrMsgIdAndTxt("ricemath:stats:invalid_input", "a count argument is not a non-negative integer");
+        return 0;
+    }
+    return (size_t)v;
+}
+
+/* Number of bins of an edge list; no edges give no bins. */
+static size_t rmx_bins(size_t edges_len)
+{
+    return edges_len == 0 ? 0 : edges_len - 1;
+}
+
 #include "ricemath_descriptive_stats_mex_table.h"
 
 static void rmx_fail(const char *text)
@@ -117,6 +133,27 @@ static mxArray *rmx_detail(const RmStatsErrorDetail *d)
     return r;
 }
 
+static size_t rmx_out_length(const rmx_entry *e, const mxArray *prhs[], const double *s0)
+{
+    if (e->outlen != NULL) {
+        return e->outlen(prhs[3], s0);
+    }
+    return e->vector_out != 0 ? mxGetNumberOfElements(mxGetCell(prhs[3], 0)) : e->nout;
+}
+
+static void rmx_check_column(const rmx_entry *e, const mxArray *prhs[], const double *col, size_t nout)
+{
+    for (size_t k = 0; k < e->nscalar; k++) {
+        const double v = col[k];
+        if (e->kinds[k] == 'i' && (!(v >= -2147483648.0 && v <= 2147483647.0) || v != floor(v))) {
+            rmx_fail("an integer argument is not an integer or is out of range");
+        }
+    }
+    if (e->outlen != NULL && e->outlen(prhs[3], col) != nout) {
+        rmx_fail("the output length differs between the broadcast columns");
+    }
+}
+
 static mxArray *rmx_call(const mxArray *prhs[], mxArray **detail)
 {
     const rmx_entry *e = rmx_find(prhs[1]);
@@ -125,19 +162,15 @@ static mxArray *rmx_call(const mxArray *prhs[], mxArray **detail)
     }
     const uint64_t *table = e->has_table != 0 ? (const uint64_t *)mxGetData(prhs[3]) : NULL;
     const size_t n = mxGetN(prhs[4]);
-    const size_t nout = e->vector_out != 0
-        ? mxGetNumberOfElements(mxGetCell(prhs[3], 0)) : e->nout;
+    const size_t n0 = e->nscalar == 0 || n == 0 ? 0 : e->nscalar;
+    const double *s0 = n0 == 0 ? NULL : mxGetPr(prhs[4]);
+    const size_t nout = rmx_out_length(e, prhs, s0);
     mxArray *res = mxCreateDoubleMatrix((mwSize)nout, (mwSize)n, mxREAL);
     double empty = 0.0;
     const double *s = e->nscalar == 0 ? &empty : mxGetPr(prhs[4]);
     double *o = nout == 0 ? &empty : mxGetPr(res);
     for (size_t j = 0; j < n; j++) {
-        for (size_t k = 0; k < e->nscalar; k++) {
-            const double v = s[(j * e->nscalar) + k];
-            if (e->kinds[k] == 'i' && (!(v >= -2147483648.0 && v <= 2147483647.0) || v != floor(v))) {
-                rmx_fail("an integer argument is not an integer or is out of range");
-            }
-        }
+        rmx_check_column(e, prhs, s + j * e->nscalar, nout);
         RmStatsErrorDetail d;
         (void)memset(&d, 0, sizeof d);
         const int single = mxGetScalar(prhs[2]) != 0.0;

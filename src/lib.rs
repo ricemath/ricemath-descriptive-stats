@@ -72,6 +72,7 @@ pub mod quantile;
 pub mod regression;
 pub mod scale;
 pub mod t_tests;
+pub mod variance_tests;
 pub mod wilcoxon;
 
 pub use error::Error;
@@ -100,6 +101,8 @@ pub use t_tests::TTestResult;
 pub use t_tests::Variances;
 pub use t_tests::{cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary};
 pub use t_tests::{t_test_paired, t_test_two_sample, t_test_two_sample_from_summary};
+pub use variance_tests::{bartlett, bartlett_from_summary, brown_forsythe};
+pub use variance_tests::{f_test_variances, levene};
 pub use wilcoxon::wilcoxon;
 
 /// The crate version, from `Cargo.toml`.
