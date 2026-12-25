@@ -42,4 +42,88 @@ module ricemath_stats_types
     real(c_float) :: lower = 0
     real(c_float) :: upper = 0
   end type rm_interval_f32
+
+  type, bind(c) :: rm_line_fit
+    real(c_double) :: slope = 0
+    real(c_double) :: intercept = 0
+    real(c_double) :: slope_se = 0
+    real(c_double) :: intercept_se = 0
+    real(c_double) :: covariance = 0
+    real(c_double) :: r_squared = 0
+    real(c_double) :: residual_sd = 0
+    real(c_double) :: t_slope = 0
+    real(c_double) :: p_slope = 0
+    real(c_double) :: df = 0
+  end type rm_line_fit
+
+  type, bind(c) :: rm_line_fit_f32
+    real(c_float) :: slope = 0
+    real(c_float) :: intercept = 0
+    real(c_float) :: slope_se = 0
+    real(c_float) :: intercept_se = 0
+    real(c_float) :: covariance = 0
+    real(c_float) :: r_squared = 0
+    real(c_float) :: residual_sd = 0
+    real(c_float) :: t_slope = 0
+    real(c_float) :: p_slope = 0
+    real(c_float) :: df = 0
+  end type rm_line_fit_f32
+  type, bind(c) :: rm_origin_fit
+    real(c_double) :: slope = 0
+    real(c_double) :: slope_se = 0
+    real(c_double) :: r_squared = 0
+    real(c_double) :: residual_sd = 0
+    real(c_double) :: t_slope = 0
+    real(c_double) :: p_slope = 0
+    real(c_double) :: df = 0
+  end type rm_origin_fit
+
+  type, bind(c) :: rm_origin_fit_f32
+    real(c_float) :: slope = 0
+    real(c_float) :: slope_se = 0
+    real(c_float) :: r_squared = 0
+    real(c_float) :: residual_sd = 0
+    real(c_float) :: t_slope = 0
+    real(c_float) :: p_slope = 0
+    real(c_float) :: df = 0
+  end type rm_origin_fit_f32
+  type, bind(c) :: rm_band
+    real(c_double) :: estimate = 0
+    real(c_double) :: conf_lower = 0
+    real(c_double) :: conf_upper = 0
+    real(c_double) :: pred_lower = 0
+    real(c_double) :: pred_upper = 0
+  end type rm_band
+
+  type, bind(c) :: rm_band_f32
+    real(c_float) :: estimate = 0
+    real(c_float) :: conf_lower = 0
+    real(c_float) :: conf_upper = 0
+    real(c_float) :: pred_lower = 0
+    real(c_float) :: pred_upper = 0
+  end type rm_band_f32
+  type, bind(c) :: rm_fit_summary
+    real(c_double) :: r_squared = 0
+    real(c_double) :: residual_sd = 0
+    real(c_double) :: df = 0
+  end type rm_fit_summary
+
+  type, bind(c) :: rm_fit_summary_f32
+    real(c_float) :: r_squared = 0
+    real(c_float) :: residual_sd = 0
+    real(c_float) :: df = 0
+  end type rm_fit_summary_f32
+  type, bind(c) :: rm_theil_sen_fit
+    real(c_double) :: slope = 0
+    real(c_double) :: intercept = 0
+    real(c_double) :: slope_lower = 0
+    real(c_double) :: slope_upper = 0
+  end type rm_theil_sen_fit
+
+  type, bind(c) :: rm_theil_sen_fit_f32
+    real(c_float) :: slope = 0
+    real(c_float) :: intercept = 0
+    real(c_float) :: slope_lower = 0
+    real(c_float) :: slope_upper = 0
+  end type rm_theil_sen_fit_f32
 end module ricemath_stats_types
