@@ -16,7 +16,7 @@ Adjusted values agree within 1e-12.
 
 - No `_u` (uncertainty) form: the adjusted values are probabilities, with no first-order propagation rule here.
 - No `_f32` form beyond the generic `T: Float` signature, which already accepts `f32`.
-- The language folders are not changed; later tasks port the functions.
+- C, Python, C#, Java and Perl have these functions; other language folders are ported by later tasks.
 
 ## Sources
 
