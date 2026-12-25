@@ -260,6 +260,21 @@ def read_header() -> tuple[dict[str, Entry], dict[str, list[str]]]:
     return funcs, structs
 
 
+# Count tests and p-value adjustments: their table, count and flag arguments need gateway cases
+# that are not written yet, so the generator binds none of them (a wrong binding is worse).
+COUNT_EXPORTS = (
+    "chi_square_gof",
+    "chi_square_gof_uniform",
+    "chi_square_independence",
+    "expected_counts",
+    "g_test_gof",
+    "g_test_independence",
+    "cramers_v",
+    "phi_coefficient",
+    "mcnemar",
+    "p_adjust",
+    "reject",
+)
 BUFFERS = ("counts", "inside", "density", "sums", "work", "coef", "se")
 
 
@@ -308,6 +323,8 @@ def bound_and_skipped() -> tuple[list[Entry], list[tuple[str, str]]]:
     skipped: list[tuple[str, str]] = []
     for name, info in funcs.items():
         entry, why = (None, "") if name.endswith("_f32") else classify(info, structs)
+        if name in COUNT_EXPORTS:
+            entry, why = None, "count tests: gateway cases not written"
         if entry is not None:
             bound.append({**entry, "name": name})
         elif why:
