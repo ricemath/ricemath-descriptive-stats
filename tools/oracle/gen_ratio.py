@@ -12,6 +12,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from gen_t_tests import quantile
+
 MPNum = Any  # mpmath numbers are untyped
 
 mp: Any = importlib.import_module("mpmath")
@@ -19,24 +21,6 @@ mp.mp.__setattr__("dps", 50)
 CONFS = ["0.9", "0.95", "0.99", "0.5"]
 PAIRS = [(2, 2), (3, 7), (7, 3), (10, 10), (20, 35), (50, 50), (5, 60), (12, 12)]
 BIG = 10**150
-
-
-def two_sided(t: MPNum, df: MPNum) -> MPNum:
-    """P(|T| >= t) from the regularized incomplete beta."""
-    t, df = mp.mpf(t), mp.mpf(df)
-    return mp.betainc(df / 2, mp.mpf(1) / 2, 0, df / (df + t * t), regularized=True)
-
-
-def quantile(conf: str, df: MPNum) -> MPNum:
-    """Return the t quantile at (1 + conf)/2 by root finding on the two-sided tail."""
-    target = 1 - mp.mpf(conf)
-    return mp.findroot(
-        lambda q: two_sided(q, df) - target,
-        (mp.mpf(0), mp.mpf(10) ** 6),
-        solver="illinois",
-        tol=mp.mpf(10) ** -40,
-        maxsteps=500,
-    )
 
 
 def sample(n: int, seed: int, spread: int) -> list[Fraction]:
@@ -47,8 +31,8 @@ def sample(n: int, seed: int, spread: int) -> list[Fraction]:
 def stats(v: list[Fraction]) -> tuple[int, Fraction, Fraction]:
     """Return the count, the mean and the variance (divisor n - 1) as exact fractions."""
     n = len(v)
-    m = sum(v) / n
-    return n, m, sum((a - m) ** 2 for a in v) / (n - 1)
+    m = Fraction(sum(v, Fraction(0)), n)
+    return n, m, Fraction(sum(((a - m) ** 2 for a in v), Fraction(0)), n - 1)
 
 
 def as_float(v: list[Fraction]) -> list[Fraction]:
@@ -193,7 +177,9 @@ def paired_rows() -> list[str]:
                 continue
             nn, mx, vx = stats(x)
             _, my, vy = stats(y)
-            cov = sum((a - mx) * (b - my) for a, b in zip(x, y, strict=True)) / (nn - 1)
+            cov = Fraction(
+                sum(((a - mx) * (b - my) for a, b in zip(x, y, strict=True)), Fraction(0)), nn - 1
+            )
             conf = CONFS[(i + j) % 4]
             res = solve(
                 (real(mx), real(my)),
