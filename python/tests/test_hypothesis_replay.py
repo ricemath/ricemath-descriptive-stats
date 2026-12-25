@@ -63,20 +63,20 @@ def test_anova_and_kruskal_wallis_replay_the_reference_rows() -> None:
     """Given the ANOVA rows, when each function runs, then it agrees with the oracle."""
     for kind, groups, *rest in _lines("tests/fixtures/anova.tsv")[1:]:
         want = [float(v) if v != "-" else float("nan") for v in rest]
+        if kind == "kruskal_wallis":
+            kw = stats.kruskal_wallis([_list(g) for g in groups.split(";")])
+            assert abs(kw.h - want[0]) <= 1e-11 * abs(want[0]) or kw.h == 0.0
+            _near(kw.tie_correction, want[1], 1e-11)
+            assert abs(kw.p_value - want[2]) <= 1e-9 * abs(want[2]) + 1e-14
+            continue
         if kind == "anova_one_way_from_summary":
             n, mean, sd = (_list(p) for p in groups.split(";"))
             got = stats.anova_one_way_from_summary([int(v) for v in n], mean, sd)
         else:
-            data = [_list(g) for g in groups.split(";")]
-            got = (stats.anova_one_way if kind == "anova_one_way" else stats.kruskal_wallis)(data)
-        if kind == "kruskal_wallis":
-            assert abs(got.h - want[0]) <= 1e-11 * abs(want[0]) or got.h == 0.0
-            _near(got.tie_correction, want[1], 1e-11)
-            assert abs(got.p_value - want[2]) <= 1e-9 * abs(want[2]) + 1e-14
-        else:
-            _near(got.ss_between, want[0], 1e-11)
-            _near(got.f, want[2], 1e-11)
-            _near(got.p_value, want[3], 1e-9)
+            got = stats.anova_one_way([_list(g) for g in groups.split(";")])
+        _near(got.ss_between, want[0], 1e-11)
+        _near(got.f, want[2], 1e-11)
+        _near(got.p_value, want[3], 1e-9)
 
 
 def test_variance_tests_replay_the_reference_rows() -> None:
