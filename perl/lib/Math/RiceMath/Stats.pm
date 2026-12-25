@@ -71,6 +71,13 @@ for my $public ( Math::RiceMath::Stats::Analysis::names() ) {
     *{$public} = \&{ 'Math::RiceMath::Stats::Analysis::' . $public };
 }
 
+require Math::RiceMath::Stats::Samples;
+for my $public ( Math::RiceMath::Stats::Samples::names() ) {
+    push @EXPORT_OK, $public;
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the sample-test functions.
+    *{$public} = \&{ 'Math::RiceMath::Stats::Samples::' . $public };
+}
+
 sub library_names {
     my ($os) = @_;
     return qw(ricemath_descriptive_stats_capi.dll libricemath_descriptive_stats_capi.dll)
@@ -2217,6 +2224,366 @@ Call form:
     theil_sen_f32($x, $y, $level)
 
 Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kolmogorov_sf
+
+Tail probability of the Kolmogorov limit law.
+
+Call form:
+
+    kolmogorov_sf($x)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kolmogorov_sf_f32
+
+Tail probability of the Kolmogorov limit law. This is the single-precision form of L</kolmogorov_sf>.
+
+Call form:
+
+    kolmogorov_sf_f32($x)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kuiper_sf
+
+Tail probability of the Kuiper limit law.
+
+Call form:
+
+    kuiper_sf($x)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kuiper_sf_f32
+
+Tail probability of the Kuiper limit law. This is the single-precision form of L</kuiper_sf>.
+
+Call form:
+
+    kuiper_sf_f32($x)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kolmogorov_exact_sf
+
+Exact tail probability of the Kolmogorov statistic `d` for `n` values.
+
+Call form:
+
+    kolmogorov_exact_sf($n, $d)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kolmogorov_exact_sf_f32
+
+Exact tail probability of the Kolmogorov statistic `d` for `n` values. This is the single-precision form of L</kolmogorov_exact_sf>.
+
+Call form:
+
+    kolmogorov_exact_sf_f32($n, $d)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 anderson_darling_sf
+
+Tail probability of the Anderson-Darling limit law.
+
+Call form:
+
+    anderson_darling_sf($x, $copies)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 anderson_darling_sf_f32
+
+Tail probability of the Anderson-Darling limit law. This is the single-precision form of L</anderson_darling_sf>.
+
+Call form:
+
+    anderson_darling_sf_f32($x, $copies)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 anderson_darling_sf_at
+
+The same, with the contour position `c`.
+
+Call form:
+
+    anderson_darling_sf_at($x, $copies, $c)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 anderson_darling_sf_at_f32
+
+The same, with the contour position `c`. This is the single-precision form of L</anderson_darling_sf_at>.
+
+Call form:
+
+    anderson_darling_sf_at_f32($x, $copies, $c)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 ks_one_sample
+
+Kolmogorov-Smirnov test of CDF values; result `statistic`, `p_value`.
+
+Call form:
+
+    ks_one_sample($cdf, $method)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 ks_one_sample_f32
+
+Kolmogorov-Smirnov test of CDF values; result `statistic`, `p_value`. This is the single-precision form of L</ks_one_sample>.
+
+Call form:
+
+    ks_one_sample_f32($cdf, $method)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kuiper_one_sample
+
+Kuiper test of CDF values; result `statistic`, `p_value`.
+
+Call form:
+
+    kuiper_one_sample($cdf)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kuiper_one_sample_f32
+
+Kuiper test of CDF values; result `statistic`, `p_value`. This is the single-precision form of L</kuiper_one_sample>.
+
+Call form:
+
+    kuiper_one_sample_f32($cdf)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 anderson_darling_one_sample
+
+Anderson-Darling test of CDF values; result `statistic`, `p_value`.
+
+Call form:
+
+    anderson_darling_one_sample($cdf)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 anderson_darling_one_sample_f32
+
+Anderson-Darling test of CDF values; result `statistic`, `p_value`. This is the single-precision form of L</anderson_darling_one_sample>.
+
+Call form:
+
+    anderson_darling_one_sample_f32($cdf)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 ks_two_sample
+
+Kolmogorov-Smirnov test of two samples; result `statistic`, `p_value`.
+
+Call form:
+
+    ks_two_sample($x, $y, $method)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 ks_two_sample_f32
+
+Kolmogorov-Smirnov test of two samples; result `statistic`, `p_value`. This is the single-precision form of L</ks_two_sample>.
+
+Call form:
+
+    ks_two_sample_f32($x, $y, $method)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kuiper_two_sample
+
+Kuiper test of two samples; result `statistic`, `p_value`.
+
+Call form:
+
+    kuiper_two_sample($x, $y)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kuiper_two_sample_f32
+
+Kuiper test of two samples; result `statistic`, `p_value`. This is the single-precision form of L</kuiper_two_sample>.
+
+Call form:
+
+    kuiper_two_sample_f32($x, $y)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 anderson_darling_k_sample
+
+Anderson-Darling test of pooled data cut into samples by `sizes`; result `statistic`, `mean`, `variance`, `p_value`.
+
+Call form:
+
+    anderson_darling_k_sample($data, $sizes)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 anderson_darling_k_sample_f32
+
+Anderson-Darling test of pooled data cut into samples by `sizes`; result `statistic`, `mean`, `variance`, `p_value`. This is the single-precision form of L</anderson_darling_k_sample>.
+
+Call form:
+
+    anderson_darling_k_sample_f32($data, $sizes)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kaplan_meier
+
+Product-limit estimate for data with upper limits; result `values`, `cdf`, `variance`, `below_first`, `below_first_variance`.
+
+Call form:
+
+    kaplan_meier($values, $detected, $censoring)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kaplan_meier_f32
+
+Product-limit estimate for data with upper limits; result `values`, `cdf`, `variance`, `below_first`, `below_first_variance`. This is the single-precision form of L</kaplan_meier>.
+
+Call form:
+
+    kaplan_meier_f32($values, $detected, $censoring)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kaplan_meier_at
+
+Product-limit estimate of P(X < t).
+
+Call form:
+
+    kaplan_meier_at($t, $values, $cdf, $below_first)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kaplan_meier_at_f32
+
+Product-limit estimate of P(X < t). This is the single-precision form of L</kaplan_meier_at>.
+
+Call form:
+
+    kaplan_meier_at_f32($t, $values, $cdf, $below_first)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kaplan_meier_quantile
+
+Quantile of the product-limit estimate.
+
+Call form:
+
+    kaplan_meier_quantile($p, $values, $cdf, $below_first)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kaplan_meier_quantile_f32
+
+Quantile of the product-limit estimate. This is the single-precision form of L</kaplan_meier_quantile>.
+
+Call form:
+
+    kaplan_meier_quantile_f32($p, $values, $cdf, $below_first)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kaplan_meier_mean
+
+Mean of the estimate; result `mean`, `variance`, `restricted`.
+
+Call form:
+
+    kaplan_meier_mean($values, $detected, $censoring)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kaplan_meier_mean_f32
+
+Mean of the estimate; result `mean`, `variance`, `restricted`. This is the single-precision form of L</kaplan_meier_mean>.
+
+Call form:
+
+    kaplan_meier_mean_f32($values, $detected, $censoring)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kaplan_meier_interval
+
+Confidence interval; result `lower`, `upper`.
+
+Call form:
+
+    kaplan_meier_interval($cdf, $variance, $censoring, $level)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 kaplan_meier_interval_f32
+
+Confidence interval; result `lower`, `upper`. This is the single-precision form of L</kaplan_meier_interval>.
+
+Call form:
+
+    kaplan_meier_interval_f32($cdf, $variance, $censoring, $level)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 logrank_test
+
+Two-sample test with limits; result `score`, `variance`, `statistic`, `p_value`.
+
+Call form:
+
+    logrank_test($x, $x_detected, $y, $y_detected, $censoring, $weight, $alternative)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 logrank_test_f32
+
+Two-sample test with limits; result `score`, `variance`, `statistic`, `p_value`. This is the single-precision form of L</logrank_test>.
+
+Call form:
+
+    logrank_test_f32($x, $x_detected, $y, $y_detected, $censoring, $weight, $alternative)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 generalized_kendall
+
+Kendall test with limits; result `tau`, `score`, `variance`, `statistic`, `p_value`.
+
+Call form:
+
+    generalized_kendall($x, $x_detected, $x_censoring, $y, $y_detected, $y_censoring, $alternative)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 generalized_kendall_f32
+
+Kendall test with limits; result `tau`, `score`, `variance`, `statistic`, `p_value`. This is the single-precision form of L</generalized_kendall>.
+
+Call form:
+
+    generalized_kendall_f32($x, $x_detected, $x_censoring, $y, $y_detected, $y_censoring, $alternative)
+
+Returns the value or a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
 
 =head1 NATIVE LIBRARY
 

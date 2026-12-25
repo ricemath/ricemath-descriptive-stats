@@ -59,6 +59,21 @@ typedef struct RmStatsFitSummaryF32 { float r_squared; float residual_sd; float 
 /* Theil-Sen line: slope, intercept and a slope range. */
 typedef struct RmStatsTheilSen { double slope; double intercept; double slope_lower; double slope_upper; } RmStatsTheilSen;
 typedef struct RmStatsTheilSenF32 { float slope; float intercept; float slope_lower; float slope_upper; } RmStatsTheilSenF32;
+/* Statistic, mean, variance and approximate p-value of the Anderson-Darling k-sample test. */
+typedef struct RmStatsAdK { double statistic; double mean; double variance; double p_value; } RmStatsAdK;
+typedef struct RmStatsAdKF32 { float statistic; float mean; float variance; float p_value; } RmStatsAdKF32;
+/* Step count and mass below the first step of a product-limit estimate. */
+typedef struct RmStatsKaplanMeier { size_t steps; double below_first; double below_first_variance; } RmStatsKaplanMeier;
+typedef struct RmStatsKaplanMeierF32 { size_t steps; float below_first; float below_first_variance; } RmStatsKaplanMeierF32;
+/* Mean of a product-limit estimate and its variance. */
+typedef struct RmStatsKaplanMeierMean { double mean; double variance; int32_t restricted; } RmStatsKaplanMeierMean;
+typedef struct RmStatsKaplanMeierMeanF32 { float mean; float variance; int32_t restricted; } RmStatsKaplanMeierMeanF32;
+/* Score, variance, statistic and p-value of a two-sample test with limits. */
+typedef struct RmStatsLogrank { double score; double variance; double statistic; double p_value; } RmStatsLogrank;
+typedef struct RmStatsLogrankF32 { float score; float variance; float statistic; float p_value; } RmStatsLogrankF32;
+/* Coefficient, score, variance, statistic and p-value of the Kendall test with limits. */
+typedef struct RmStatsCensoredKendall { double tau; double score; double variance; double statistic; double p_value; } RmStatsCensoredKendall;
+typedef struct RmStatsCensoredKendallF32 { float tau; float score; float variance; float statistic; float p_value; } RmStatsCensoredKendallF32;
 int32_t rm_stats_pearson_test(const double *x, size_t x_len, const double *y, size_t y_len, int32_t alternative, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Pearson correlation and p-value, both unitless. */
 int32_t rm_stats_pearson_test_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t alternative, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Pearson correlation and p-value, both unitless. */
 int32_t rm_stats_chi_square_gof(const uint64_t *observed, size_t observed_len, const double *expected, size_t expected_len, size_t estimated_parameters, RmStatsCategorical *out, RmStatsErrorDetail *detail); /* Chi-square goodness of fit of counts to expected counts. */
@@ -203,11 +218,48 @@ int32_t rm_stats_autocorrelation_unbiased(const double *data, size_t data_len, s
 int32_t rm_stats_autocorrelation_unbiased_f32(const float *data, size_t data_len, size_t max_lag, float *out, size_t out_len, RmStatsErrorDetail *detail); /* Unbiased autocorrelation for lags 0 to `max_lag`, unitless. */
 int32_t rm_stats_ljung_box(const double *data, size_t data_len, size_t max_lag, double *out, RmStatsErrorDetail *detail); /* Ljung-Box statistic for lags 1 to `max_lag`, unitless. */
 int32_t rm_stats_ljung_box_f32(const float *data, size_t data_len, size_t max_lag, float *out, RmStatsErrorDetail *detail); /* Ljung-Box statistic for lags 1 to `max_lag`, unitless. */
+int32_t rm_stats_kolmogorov_sf(double x, double *out, RmStatsErrorDetail *detail); /* Kolmogorov limit-law tail probability, unitless. */
+int32_t rm_stats_kolmogorov_sf_f32(float x, float *out, RmStatsErrorDetail *detail); /* Kolmogorov limit-law tail probability, unitless. */
+int32_t rm_stats_kuiper_sf(double x, double *out, RmStatsErrorDetail *detail); /* Kuiper limit-law tail probability, unitless. */
+int32_t rm_stats_kuiper_sf_f32(float x, float *out, RmStatsErrorDetail *detail); /* Kuiper limit-law tail probability, unitless. */
+int32_t rm_stats_kolmogorov_exact_sf(size_t n, double d, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail); /* Exact Kolmogorov tail probability of n values at distance d, unitless. */
+int32_t rm_stats_kolmogorov_exact_sf_f32(size_t n, float d, float *scratch, size_t scratch_len, float *out, RmStatsErrorDetail *detail); /* Exact Kolmogorov tail probability of n values at distance d, unitless. */
+int32_t rm_stats_anderson_darling_sf(double x, size_t copies, double *out, RmStatsErrorDetail *detail); /* Anderson-Darling limit-law tail probability, unitless. */
+int32_t rm_stats_anderson_darling_sf_f32(float x, size_t copies, float *out, RmStatsErrorDetail *detail); /* Anderson-Darling limit-law tail probability, unitless. */
+int32_t rm_stats_anderson_darling_sf_at(double x, size_t copies, double c, double *out, RmStatsErrorDetail *detail); /* Anderson-Darling limit-law tail probability on a chosen contour position, unitless. */
+int32_t rm_stats_anderson_darling_sf_at_f32(float x, size_t copies, float c, float *out, RmStatsErrorDetail *detail); /* Anderson-Darling limit-law tail probability on a chosen contour position, unitless. */
+int32_t rm_stats_kuiper_one_sample(double *cdf_values, size_t cdf_values_len, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value. */
+int32_t rm_stats_kuiper_one_sample_f32(float *cdf_values, size_t cdf_values_len, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Kuiper one-sample test of CDF values (the input is reordered): statistic and p-value. */
+int32_t rm_stats_anderson_darling_one_sample(double *cdf_values, size_t cdf_values_len, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value. */
+int32_t rm_stats_anderson_darling_one_sample_f32(float *cdf_values, size_t cdf_values_len, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Anderson-Darling one-sample test of CDF values (the input is reordered): statistic and p-value. */
+int32_t rm_stats_ks_one_sample(double *cdf_values, size_t cdf_values_len, int32_t method, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value. */
+int32_t rm_stats_ks_one_sample_f32(float *cdf_values, size_t cdf_values_len, int32_t method, float *scratch, size_t scratch_len, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Kolmogorov-Smirnov one-sample test of CDF values (the input is reordered): statistic and p-value. */
+int32_t rm_stats_ks_two_sample(const double *x, size_t x_len, const double *y, size_t y_len, int32_t method, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Kolmogorov-Smirnov two-sample test: statistic and p-value. */
+int32_t rm_stats_ks_two_sample_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t method, float *scratch, size_t scratch_len, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Kolmogorov-Smirnov two-sample test: statistic and p-value. */
+int32_t rm_stats_kuiper_two_sample(const double *x, size_t x_len, const double *y, size_t y_len, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail); /* Kuiper two-sample test: statistic and p-value. */
+int32_t rm_stats_kuiper_two_sample_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *scratch, size_t scratch_len, RmStatsTestResultF32 *out, RmStatsErrorDetail *detail); /* Kuiper two-sample test: statistic and p-value. */
+int32_t rm_stats_anderson_darling_k_sample(const double *data, size_t data_len, const size_t *sizes, size_t sizes_len, double *scratch, size_t scratch_len, RmStatsAdK *out, RmStatsErrorDetail *detail); /* Anderson-Darling k-sample test of pooled data cut into samples by sizes. */
+int32_t rm_stats_anderson_darling_k_sample_f32(const float *data, size_t data_len, const size_t *sizes, size_t sizes_len, float *scratch, size_t scratch_len, RmStatsAdKF32 *out, RmStatsErrorDetail *detail); /* Anderson-Darling k-sample test of pooled data cut into samples by sizes. */
+int32_t rm_stats_kaplan_meier(const double *values, size_t values_len, const uint8_t *detected, int32_t censoring, size_t *order, size_t order_len, double *out_values, double *out_cdf, double *out_variance, size_t out_len, RmStatsKaplanMeier *out, RmStatsErrorDetail *detail); /* Product-limit estimate: steps written to the three output buffers and a summary. */
+int32_t rm_stats_kaplan_meier_f32(const float *values, size_t values_len, const uint8_t *detected, int32_t censoring, size_t *order, size_t order_len, float *out_values, float *out_cdf, float *out_variance, size_t out_len, RmStatsKaplanMeierF32 *out, RmStatsErrorDetail *detail); /* Product-limit estimate: steps written to the three output buffers and a summary. */
+int32_t rm_stats_kaplan_meier_at(double t, const double *steps_values, const double *steps_cdf, size_t steps_len, double below_first, double *out, RmStatsErrorDetail *detail); /* Product-limit estimate of P(X < t), unitless. */
+int32_t rm_stats_kaplan_meier_at_f32(float t, const float *steps_values, const float *steps_cdf, size_t steps_len, float below_first, float *out, RmStatsErrorDetail *detail); /* Product-limit estimate of P(X < t), unitless. */
+int32_t rm_stats_kaplan_meier_quantile(double p, const double *steps_values, const double *steps_cdf, size_t steps_len, double below_first, double *out, RmStatsErrorDetail *detail); /* Quantile of the product-limit estimate, in the unit of the data. */
+int32_t rm_stats_kaplan_meier_quantile_f32(float p, const float *steps_values, const float *steps_cdf, size_t steps_len, float below_first, float *out, RmStatsErrorDetail *detail); /* Quantile of the product-limit estimate, in the unit of the data. */
+int32_t rm_stats_kaplan_meier_mean(const double *values, size_t values_len, const uint8_t *detected, int32_t censoring, size_t *order, size_t order_len, RmStatsKaplanMeierMean *out, RmStatsErrorDetail *detail); /* Mean of the product-limit estimate and the variance of the mean. */
+int32_t rm_stats_kaplan_meier_mean_f32(const float *values, size_t values_len, const uint8_t *detected, int32_t censoring, size_t *order, size_t order_len, RmStatsKaplanMeierMeanF32 *out, RmStatsErrorDetail *detail); /* Mean of the product-limit estimate and the variance of the mean. */
+int32_t rm_stats_kaplan_meier_interval(double cdf, double variance, int32_t censoring, double level, RmStatsInterval *out, RmStatsErrorDetail *detail); /* Confidence interval of a product-limit value, unitless. */
+int32_t rm_stats_kaplan_meier_interval_f32(float cdf, float variance, int32_t censoring, float level, RmStatsIntervalF32 *out, RmStatsErrorDetail *detail); /* Confidence interval of a product-limit value, unitless. */
+int32_t rm_stats_logrank_test(const double *x, size_t x_len, const uint8_t *x_detected, const double *y, size_t y_len, const uint8_t *y_detected, int32_t censoring, int32_t weight, int32_t alternative, size_t *order, size_t order_len, RmStatsLogrank *out, RmStatsErrorDetail *detail); /* Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value. */
+int32_t rm_stats_logrank_test_f32(const float *x, size_t x_len, const uint8_t *x_detected, const float *y, size_t y_len, const uint8_t *y_detected, int32_t censoring, int32_t weight, int32_t alternative, size_t *order, size_t order_len, RmStatsLogrankF32 *out, RmStatsErrorDetail *detail); /* Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value. */
+int32_t rm_stats_generalized_kendall(const double *x, size_t x_len, const uint8_t *x_detected, int32_t x_censoring, const double *y, size_t y_len, const uint8_t *y_detected, int32_t y_censoring, int32_t alternative, RmStatsCensoredKendall *out, RmStatsErrorDetail *detail); /* Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. */
+int32_t rm_stats_generalized_kendall_f32(const float *x, size_t x_len, const uint8_t *x_detected, int32_t x_censoring, const float *y, size_t y_len, const uint8_t *y_detected, int32_t y_censoring, int32_t alternative, RmStatsCensoredKendallF32 *out, RmStatsErrorDetail *detail); /* Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. */
 size_t rm_stats_fit_work_len(size_t n, size_t p); /* Length in values of the work buffer of a polynomial or multiple fit of n points and p columns. */
 size_t rm_stats_theil_sen_work_len(size_t n); /* Length in values of the work buffer of a Theil-Sen fit of n points. */
 int32_t rm_stats_error_kind(int32_t code); /* Extract the error kind from an encoded code. */
 const char *rm_stats_error_kind_name(int32_t code); /* Static null-terminated name of an error kind. */
 const char *rm_stats_version(void); /* Static null-terminated crate version. */
+size_t rm_stats_ks_one_sample_work_len(size_t n); /* Scratch length that `rm_stats_ks_one_sample` needs for n values with the exact method. */
 #ifdef __cplusplus
 }
 #endif
