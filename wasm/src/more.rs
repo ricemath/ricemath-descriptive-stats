@@ -7,10 +7,10 @@ use ricemath_descriptive_stats::{Alternative, Error, Float, Method};
 use ricemath_descriptive_stats_capi as capi;
 
 /// First number handled here.
-pub const FIRST: u32 = 36;
+pub(crate) const FIRST: u32 = 36;
 /// Names of the numbers 36 to 53 in order.
 #[rustfmt::skip]
-pub const NAMES: [&core::ffi::CStr; 18] = [
+pub(crate) const NAMES: [&core::ffi::CStr; 18] = [
     c"kolmogorov_sf", c"kuiper_sf", c"kolmogorov_exact_sf", c"ks_one_sample", c"ks_two_sample", c"kuiper_one_sample",
     c"kuiper_two_sample", c"anderson_darling_sf", c"anderson_darling_sf_at", c"anderson_darling_one_sample",
     c"anderson_darling_k_sample", c"kaplan_meier", c"kaplan_meier_at", c"kaplan_meier_quantile", c"kaplan_meier_mean",
@@ -57,7 +57,7 @@ fn push_test<T: Float>(out: &mut Vec<f64>, r: ricemath_descriptive_stats::TestRe
 /// # Errors
 /// Returns `Fault::BadCall` for a malformed argument list and `Fault::Core` for a core error.
 #[rustfmt::skip]
-pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let mut a = Args { rest: args };
     match function {
         36 => { let x = T::from_f64(a.one()?); a.done()?; out.push(core(ecdf::kolmogorov_sf::<T>(x))?.to_f64()); }
