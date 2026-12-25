@@ -1205,9 +1205,6 @@ unsafe fn cut<'a, 'b, T>(values: In<T>, sizes: In<usize>, buf: &'b mut [&'a [T];
     }
     Ok(&buf[..sizes.len()])
 }
-fn one_slot<T: Copy>(v: &[T], params: Params) -> Result<T, Fault> {
-    v.first().copied().ok_or_else(|| bad(params, "sizes", "is empty"))
-}
 type TOut<T> = *mut RmStatsTTestResult<T>;
 #[rustfmt::skip]
 unsafe fn t_one<T: Float>((x, xn, mu0, confidence, out): (*const T, usize, T, T, TOut<T>), params: Params) -> Result<(), Fault> {
