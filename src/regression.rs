@@ -161,7 +161,7 @@ fn cf_value<T: Float>(a: T, b: T, x: T) -> T {
 
 /// The regularised incomplete beta function `I_x(a, b)`; `xc = 1 - x` is given separately so
 /// that a small `xc` keeps its digits.
-fn inc_beta<T: Float>(a: T, b: T, x: T, xc: T) -> T {
+pub(crate) fn inc_beta<T: Float>(a: T, b: T, x: T, xc: T) -> T {
     if x <= T::ZERO {
         return T::ZERO;
     }

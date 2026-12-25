@@ -4,6 +4,7 @@
 
 typedef int32_t (*rmx_fn)(int single, const uint64_t *table, const double *s, const mxArray *v, double *o,
                           RmStatsErrorDetail *d);
+typedef size_t (*rmx_len)(const mxArray *v, const double *s);
 typedef struct rmx_entry {
     const char *name;
     rmx_fn fn;
@@ -13,7 +14,79 @@ typedef struct rmx_entry {
     size_t nout;
     size_t nvector;
     int vector_out;
+    rmx_len outlen;
 } rmx_entry;
+
+static size_t rmx_len_poly_fit(const mxArray *v, const double *s)
+{
+    (void)v;
+    return 2 * (rmx_count(s[0]) + 1) + 3;
+}
+static size_t rmx_len_multi_fit(const mxArray *v, const double *s)
+{
+    (void)v;
+    return 2 * rmx_count(s[0]) + 3;
+}
+static size_t rmx_len_theil_sen(const mxArray *v, const double *s)
+{
+    (void)v;
+    (void)s;
+    return 4;
+}
+static size_t rmx_len_histogram_counts(const mxArray *v, const double *s)
+{
+    const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, 1));
+    (void)s;
+    return rmx_bins(edges_len) + 1;
+}
+static size_t rmx_len_histogram_density(const mxArray *v, const double *s)
+{
+    const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, 1));
+    (void)s;
+    return rmx_bins(edges_len);
+}
+static size_t rmx_len_histogram_equal_counts(const mxArray *v, const double *s)
+{
+    (void)v;
+    return rmx_count(s[2]) + 1;
+}
+static size_t rmx_len_histogram_equal_density(const mxArray *v, const double *s)
+{
+    (void)v;
+    return rmx_count(s[2]);
+}
+static size_t rmx_len_histogram_weighted(const mxArray *v, const double *s)
+{
+    const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, 2));
+    (void)s;
+    return rmx_bins(edges_len) + 1;
+}
+static size_t rmx_len_histogram_weighted_density(const mxArray *v, const double *s)
+{
+    const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, 2));
+    (void)s;
+    return rmx_bins(edges_len);
+}
+static size_t rmx_len_autocovariance_biased(const mxArray *v, const double *s)
+{
+    (void)v;
+    return rmx_count(s[0]) + 1;
+}
+static size_t rmx_len_autocovariance_unbiased(const mxArray *v, const double *s)
+{
+    (void)v;
+    return rmx_count(s[0]) + 1;
+}
+static size_t rmx_len_autocorrelation_biased(const mxArray *v, const double *s)
+{
+    (void)v;
+    return rmx_count(s[0]) + 1;
+}
+static size_t rmx_len_autocorrelation_unbiased(const mxArray *v, const double *s)
+{
+    (void)v;
+    return rmx_count(s[0]) + 1;
+}
 
 static int32_t rmx_pearson_test(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
@@ -1217,6 +1290,443 @@ static int32_t rmx_linear_band(int single, const uint64_t *table,
     return code;
 }
 
+static int32_t rmx_poly_fit(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *y = rmx_load_f(mxGetCell(v, 1), y_len);
+        const size_t p = rmx_count(s[0]) + 1;
+        const size_t work_len = rm_stats_fit_work_len(x_len, p);
+        float *work = rmx_alloc(work_len, sizeof *work);
+        float *coef = rmx_alloc(p, sizeof *coef);
+        float *se = rmx_alloc(p, sizeof *se);
+        RmStatsFitSummaryF32 fit = {0};
+        code = rm_stats_poly_fit_f32(x, x_len, y, y_len, p - 1, (float)s[1], work, work_len, coef, p, se, p, &fit, d);
+        if (code == 0) {
+            for (size_t i = 0; i < p; i++) {
+                o[i] = (double)coef[i];
+                o[p + i] = (double)se[i];
+            }
+            o[2 * p] = (double)fit.r_squared;
+            o[2 * p + 1] = (double)fit.residual_sd;
+            o[2 * p + 2] = (double)fit.df;
+        }
+        mxFree(work);
+        mxFree(coef);
+        mxFree(se);
+        mxFree(y);
+        mxFree(x);
+    } else {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *x = rmx_load_d(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *y = rmx_load_d(mxGetCell(v, 1), y_len);
+        const size_t p = rmx_count(s[0]) + 1;
+        const size_t work_len = rm_stats_fit_work_len(x_len, p);
+        double *work = rmx_alloc(work_len, sizeof *work);
+        double *coef = rmx_alloc(p, sizeof *coef);
+        double *se = rmx_alloc(p, sizeof *se);
+        RmStatsFitSummary fit = {0};
+        code = rm_stats_poly_fit(x, x_len, y, y_len, p - 1, (double)s[1], work, work_len, coef, p, se, p, &fit, d);
+        if (code == 0) {
+            for (size_t i = 0; i < p; i++) {
+                o[i] = coef[i];
+                o[p + i] = se[i];
+            }
+            o[2 * p] = fit.r_squared;
+            o[2 * p + 1] = fit.residual_sd;
+            o[2 * p + 2] = fit.df;
+        }
+        mxFree(work);
+        mxFree(coef);
+        mxFree(se);
+        mxFree(y);
+        mxFree(x);
+    }
+    return code;
+}
+
+static int32_t rmx_multi_fit(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t design_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *design = rmx_load_f(mxGetCell(v, 0), design_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *y = rmx_load_f(mxGetCell(v, 1), y_len);
+        const size_t p = rmx_count(s[0]);
+        const size_t work_len = rm_stats_fit_work_len(y_len, p);
+        float *work = rmx_alloc(work_len, sizeof *work);
+        float *coef = rmx_alloc(p, sizeof *coef);
+        float *se = rmx_alloc(p, sizeof *se);
+        RmStatsFitSummaryF32 fit = {0};
+        code = rm_stats_multi_fit_f32(design, design_len, p, y, y_len, work, work_len, coef, p, se, p, &fit, d);
+        if (code == 0) {
+            for (size_t i = 0; i < p; i++) {
+                o[i] = (double)coef[i];
+                o[p + i] = (double)se[i];
+            }
+            o[2 * p] = (double)fit.r_squared;
+            o[2 * p + 1] = (double)fit.residual_sd;
+            o[2 * p + 2] = (double)fit.df;
+        }
+        mxFree(work);
+        mxFree(coef);
+        mxFree(se);
+        mxFree(y);
+        mxFree(design);
+    } else {
+        const size_t design_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *design = rmx_load_d(mxGetCell(v, 0), design_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *y = rmx_load_d(mxGetCell(v, 1), y_len);
+        const size_t p = rmx_count(s[0]);
+        const size_t work_len = rm_stats_fit_work_len(y_len, p);
+        double *work = rmx_alloc(work_len, sizeof *work);
+        double *coef = rmx_alloc(p, sizeof *coef);
+        double *se = rmx_alloc(p, sizeof *se);
+        RmStatsFitSummary fit = {0};
+        code = rm_stats_multi_fit(design, design_len, p, y, y_len, work, work_len, coef, p, se, p, &fit, d);
+        if (code == 0) {
+            for (size_t i = 0; i < p; i++) {
+                o[i] = coef[i];
+                o[p + i] = se[i];
+            }
+            o[2 * p] = fit.r_squared;
+            o[2 * p + 1] = fit.residual_sd;
+            o[2 * p + 2] = fit.df;
+        }
+        mxFree(work);
+        mxFree(coef);
+        mxFree(se);
+        mxFree(y);
+        mxFree(design);
+    }
+    return code;
+}
+
+static int32_t rmx_theil_sen(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *y = rmx_load_f(mxGetCell(v, 1), y_len);
+        const size_t work_len = rm_stats_theil_sen_work_len(x_len);
+        float *work = rmx_alloc(work_len, sizeof *work);
+        RmStatsTheilSenF32 fit = {0};
+        code = rm_stats_theil_sen_f32(x, x_len, y, y_len, (float)s[0], work, work_len, &fit, d);
+        if (code == 0) {
+            o[0] = (double)fit.slope;
+            o[1] = (double)fit.intercept;
+            o[2] = (double)fit.slope_lower;
+            o[3] = (double)fit.slope_upper;
+        }
+        mxFree(work);
+        mxFree(y);
+        mxFree(x);
+    } else {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *x = rmx_load_d(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *y = rmx_load_d(mxGetCell(v, 1), y_len);
+        const size_t work_len = rm_stats_theil_sen_work_len(x_len);
+        double *work = rmx_alloc(work_len, sizeof *work);
+        RmStatsTheilSen fit = {0};
+        code = rm_stats_theil_sen(x, x_len, y, y_len, (double)s[0], work, work_len, &fit, d);
+        if (code == 0) {
+            o[0] = fit.slope;
+            o[1] = fit.intercept;
+            o[2] = fit.slope_lower;
+            o[3] = fit.slope_upper;
+        }
+        mxFree(work);
+        mxFree(y);
+        mxFree(x);
+    }
+    return code;
+}
+
+static int32_t rmx_histogram_counts(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)s;
+    if (single != 0) {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *data = rmx_load_f(mxGetCell(v, 0), data_len);
+        const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *edges = rmx_load_f(mxGetCell(v, 1), edges_len);
+        const size_t bins = rmx_bins(edges_len);
+        size_t *counts = rmx_alloc(bins, sizeof *counts);
+        size_t inside = 0;
+        code = rm_stats_histogram_counts_f32(data, data_len, edges, edges_len, counts, bins, &inside, d);
+        if (code == 0) {
+            for (size_t i = 0; i < bins; i++) {
+                o[i] = (double)counts[i];
+                o[bins] = (double)inside;
+            }
+        }
+        mxFree(counts);
+        mxFree(edges);
+        mxFree(data);
+    } else {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *data = rmx_load_d(mxGetCell(v, 0), data_len);
+        const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *edges = rmx_load_d(mxGetCell(v, 1), edges_len);
+        const size_t bins = rmx_bins(edges_len);
+        size_t *counts = rmx_alloc(bins, sizeof *counts);
+        size_t inside = 0;
+        code = rm_stats_histogram_counts(data, data_len, edges, edges_len, counts, bins, &inside, d);
+        if (code == 0) {
+            for (size_t i = 0; i < bins; i++) {
+                o[i] = (double)counts[i];
+                o[bins] = (double)inside;
+            }
+        }
+        mxFree(counts);
+        mxFree(edges);
+        mxFree(data);
+    }
+    return code;
+}
+
+static int32_t rmx_histogram_density(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)s;
+    if (single != 0) {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *data = rmx_load_f(mxGetCell(v, 0), data_len);
+        const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *edges = rmx_load_f(mxGetCell(v, 1), edges_len);
+        const size_t bins = rmx_bins(edges_len);
+        size_t *counts = rmx_alloc(bins, sizeof *counts);
+        float *density = rmx_alloc(bins, sizeof *density);
+        code = rm_stats_histogram_density_f32(data, data_len, edges, edges_len, counts, bins, density, bins, d);
+        if (code == 0) {
+            for (size_t i = 0; i < bins; i++) {
+                o[i] = (double)density[i];
+            }
+        }
+        mxFree(counts);
+        mxFree(density);
+        mxFree(edges);
+        mxFree(data);
+    } else {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *data = rmx_load_d(mxGetCell(v, 0), data_len);
+        const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *edges = rmx_load_d(mxGetCell(v, 1), edges_len);
+        const size_t bins = rmx_bins(edges_len);
+        size_t *counts = rmx_alloc(bins, sizeof *counts);
+        double *density = rmx_alloc(bins, sizeof *density);
+        code = rm_stats_histogram_density(data, data_len, edges, edges_len, counts, bins, density, bins, d);
+        if (code == 0) {
+            for (size_t i = 0; i < bins; i++) {
+                o[i] = density[i];
+            }
+        }
+        mxFree(counts);
+        mxFree(density);
+        mxFree(edges);
+        mxFree(data);
+    }
+    return code;
+}
+
+static int32_t rmx_histogram_equal_counts(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *data = rmx_load_f(mxGetCell(v, 0), data_len);
+        const size_t bins = rmx_count(s[2]);
+        size_t *counts = rmx_alloc(bins, sizeof *counts);
+        size_t inside = 0;
+        code = rm_stats_histogram_equal_counts_f32(data, data_len, (float)s[0], (float)s[1], bins, counts, bins, &inside, d);
+        if (code == 0) {
+            for (size_t i = 0; i < bins; i++) {
+                o[i] = (double)counts[i];
+                o[bins] = (double)inside;
+            }
+        }
+        mxFree(counts);
+        mxFree(data);
+    } else {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *data = rmx_load_d(mxGetCell(v, 0), data_len);
+        const size_t bins = rmx_count(s[2]);
+        size_t *counts = rmx_alloc(bins, sizeof *counts);
+        size_t inside = 0;
+        code = rm_stats_histogram_equal_counts(data, data_len, (double)s[0], (double)s[1], bins, counts, bins, &inside, d);
+        if (code == 0) {
+            for (size_t i = 0; i < bins; i++) {
+                o[i] = (double)counts[i];
+                o[bins] = (double)inside;
+            }
+        }
+        mxFree(counts);
+        mxFree(data);
+    }
+    return code;
+}
+
+static int32_t rmx_histogram_equal_density(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *data = rmx_load_f(mxGetCell(v, 0), data_len);
+        const size_t bins = rmx_count(s[2]);
+        size_t *counts = rmx_alloc(bins, sizeof *counts);
+        float *density = rmx_alloc(bins, sizeof *density);
+        code = rm_stats_histogram_equal_density_f32(data, data_len, (float)s[0], (float)s[1], bins, counts, bins, density, bins, d);
+        if (code == 0) {
+            for (size_t i = 0; i < bins; i++) {
+                o[i] = (double)density[i];
+            }
+        }
+        mxFree(counts);
+        mxFree(density);
+        mxFree(data);
+    } else {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *data = rmx_load_d(mxGetCell(v, 0), data_len);
+        const size_t bins = rmx_count(s[2]);
+        size_t *counts = rmx_alloc(bins, sizeof *counts);
+        double *density = rmx_alloc(bins, sizeof *density);
+        code = rm_stats_histogram_equal_density(data, data_len, (double)s[0], (double)s[1], bins, counts, bins, density, bins, d);
+        if (code == 0) {
+            for (size_t i = 0; i < bins; i++) {
+                o[i] = density[i];
+            }
+        }
+        mxFree(counts);
+        mxFree(density);
+        mxFree(data);
+    }
+    return code;
+}
+
+static int32_t rmx_histogram_weighted(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)s;
+    if (single != 0) {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *data = rmx_load_f(mxGetCell(v, 0), data_len);
+        const size_t weights_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *weights = rmx_load_f(mxGetCell(v, 1), weights_len);
+        const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, 2));
+        float *edges = rmx_load_f(mxGetCell(v, 2), edges_len);
+        const size_t bins = rmx_bins(edges_len);
+        float *sums = rmx_alloc(bins, sizeof *sums);
+        float total = 0;
+        code = rm_stats_histogram_weighted_f32(data, data_len, weights, weights_len, edges, edges_len, sums, bins, &total, d);
+        if (code == 0) {
+            for (size_t i = 0; i < bins; i++) {
+                o[i] = (double)sums[i];
+                o[bins] = (double)total;
+            }
+        }
+        mxFree(sums);
+        mxFree(edges);
+        mxFree(weights);
+        mxFree(data);
+    } else {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *data = rmx_load_d(mxGetCell(v, 0), data_len);
+        const size_t weights_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *weights = rmx_load_d(mxGetCell(v, 1), weights_len);
+        const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, 2));
+        double *edges = rmx_load_d(mxGetCell(v, 2), edges_len);
+        const size_t bins = rmx_bins(edges_len);
+        double *sums = rmx_alloc(bins, sizeof *sums);
+        double total = 0;
+        code = rm_stats_histogram_weighted(data, data_len, weights, weights_len, edges, edges_len, sums, bins, &total, d);
+        if (code == 0) {
+            for (size_t i = 0; i < bins; i++) {
+                o[i] = sums[i];
+                o[bins] = total;
+            }
+        }
+        mxFree(sums);
+        mxFree(edges);
+        mxFree(weights);
+        mxFree(data);
+    }
+    return code;
+}
+
+static int32_t rmx_histogram_weighted_density(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    (void)s;
+    if (single != 0) {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *data = rmx_load_f(mxGetCell(v, 0), data_len);
+        const size_t weights_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *weights = rmx_load_f(mxGetCell(v, 1), weights_len);
+        const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, 2));
+        float *edges = rmx_load_f(mxGetCell(v, 2), edges_len);
+        const size_t bins = rmx_bins(edges_len);
+        float *density = rmx_alloc(bins, sizeof *density);
+        code = rm_stats_histogram_weighted_density_f32(data, data_len, weights, weights_len, edges, edges_len, density, bins, d);
+        if (code == 0) {
+            for (size_t i = 0; i < bins; i++) {
+                o[i] = (double)density[i];
+            }
+        }
+        mxFree(density);
+        mxFree(edges);
+        mxFree(weights);
+        mxFree(data);
+    } else {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *data = rmx_load_d(mxGetCell(v, 0), data_len);
+        const size_t weights_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *weights = rmx_load_d(mxGetCell(v, 1), weights_len);
+        const size_t edges_len = mxGetNumberOfElements(mxGetCell(v, 2));
+        double *edges = rmx_load_d(mxGetCell(v, 2), edges_len);
+        const size_t bins = rmx_bins(edges_len);
+        double *density = rmx_alloc(bins, sizeof *density);
+        code = rm_stats_histogram_weighted_density(data, data_len, weights, weights_len, edges, edges_len, density, bins, d);
+        if (code == 0) {
+            for (size_t i = 0; i < bins; i++) {
+                o[i] = density[i];
+            }
+        }
+        mxFree(density);
+        mxFree(edges);
+        mxFree(weights);
+        mxFree(data);
+    }
+    return code;
+}
+
 static int32_t rmx_bin_width_sturges(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
 {
@@ -1383,6 +1893,146 @@ static int32_t rmx_kde_gaussian_cdf(int single, const uint64_t *table,
     return code;
 }
 
+static int32_t rmx_autocovariance_biased(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *data = rmx_load_f(mxGetCell(v, 0), data_len);
+        const size_t p = rmx_count(s[0]) + 1;
+        float *res = rmx_alloc(p, sizeof *res);
+        code = rm_stats_autocovariance_biased_f32(data, data_len, p - 1, res, p, d);
+        if (code == 0) {
+            for (size_t i = 0; i < p; i++) {
+                o[i] = (double)res[i];
+            }
+        }
+        mxFree(res);
+        mxFree(data);
+    } else {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *data = rmx_load_d(mxGetCell(v, 0), data_len);
+        const size_t p = rmx_count(s[0]) + 1;
+        double *res = rmx_alloc(p, sizeof *res);
+        code = rm_stats_autocovariance_biased(data, data_len, p - 1, res, p, d);
+        if (code == 0) {
+            for (size_t i = 0; i < p; i++) {
+                o[i] = res[i];
+            }
+        }
+        mxFree(res);
+        mxFree(data);
+    }
+    return code;
+}
+
+static int32_t rmx_autocovariance_unbiased(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *data = rmx_load_f(mxGetCell(v, 0), data_len);
+        const size_t p = rmx_count(s[0]) + 1;
+        float *res = rmx_alloc(p, sizeof *res);
+        code = rm_stats_autocovariance_unbiased_f32(data, data_len, p - 1, res, p, d);
+        if (code == 0) {
+            for (size_t i = 0; i < p; i++) {
+                o[i] = (double)res[i];
+            }
+        }
+        mxFree(res);
+        mxFree(data);
+    } else {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *data = rmx_load_d(mxGetCell(v, 0), data_len);
+        const size_t p = rmx_count(s[0]) + 1;
+        double *res = rmx_alloc(p, sizeof *res);
+        code = rm_stats_autocovariance_unbiased(data, data_len, p - 1, res, p, d);
+        if (code == 0) {
+            for (size_t i = 0; i < p; i++) {
+                o[i] = res[i];
+            }
+        }
+        mxFree(res);
+        mxFree(data);
+    }
+    return code;
+}
+
+static int32_t rmx_autocorrelation_biased(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *data = rmx_load_f(mxGetCell(v, 0), data_len);
+        const size_t p = rmx_count(s[0]) + 1;
+        float *res = rmx_alloc(p, sizeof *res);
+        code = rm_stats_autocorrelation_biased_f32(data, data_len, p - 1, res, p, d);
+        if (code == 0) {
+            for (size_t i = 0; i < p; i++) {
+                o[i] = (double)res[i];
+            }
+        }
+        mxFree(res);
+        mxFree(data);
+    } else {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *data = rmx_load_d(mxGetCell(v, 0), data_len);
+        const size_t p = rmx_count(s[0]) + 1;
+        double *res = rmx_alloc(p, sizeof *res);
+        code = rm_stats_autocorrelation_biased(data, data_len, p - 1, res, p, d);
+        if (code == 0) {
+            for (size_t i = 0; i < p; i++) {
+                o[i] = res[i];
+            }
+        }
+        mxFree(res);
+        mxFree(data);
+    }
+    return code;
+}
+
+static int32_t rmx_autocorrelation_unbiased(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *data = rmx_load_f(mxGetCell(v, 0), data_len);
+        const size_t p = rmx_count(s[0]) + 1;
+        float *res = rmx_alloc(p, sizeof *res);
+        code = rm_stats_autocorrelation_unbiased_f32(data, data_len, p - 1, res, p, d);
+        if (code == 0) {
+            for (size_t i = 0; i < p; i++) {
+                o[i] = (double)res[i];
+            }
+        }
+        mxFree(res);
+        mxFree(data);
+    } else {
+        const size_t data_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *data = rmx_load_d(mxGetCell(v, 0), data_len);
+        const size_t p = rmx_count(s[0]) + 1;
+        double *res = rmx_alloc(p, sizeof *res);
+        code = rm_stats_autocorrelation_unbiased(data, data_len, p - 1, res, p, d);
+        if (code == 0) {
+            for (size_t i = 0; i < p; i++) {
+                o[i] = res[i];
+            }
+        }
+        mxFree(res);
+        mxFree(data);
+    }
+    return code;
+}
+
 static int32_t rmx_ljung_box(int single, const uint64_t *table,
     const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
 {
@@ -1407,54 +2057,67 @@ static int32_t rmx_ljung_box(int single, const uint64_t *table,
 }
 
 static const rmx_entry rmx_table[] = {
-    {"pearson_test", rmx_pearson_test, 0, 1, "i", 2, 2, 0},
-    {"spearman_test", rmx_spearman_test, 0, 1, "i", 2, 2, 0},
-    {"pearson", rmx_pearson, 0, 0, "", 1, 2, 0},
-    {"spearman", rmx_spearman, 0, 0, "", 1, 2, 0},
-    {"kendall_tau_b", rmx_kendall_tau_b, 0, 0, "", 1, 2, 0},
-    {"kendall_tau_b_merge", rmx_kendall_tau_b_merge, 0, 0, "", 1, 2, 0},
-    {"fisher_exact", rmx_fisher_exact, 1, 1, "i", 2, 0, 0},
-    {"fisher_conditional_odds_ratio", rmx_fisher_conditional_odds_ratio, 1, 0, "", 1, 0, 0},
-    {"fisher_odds_ratio_interval", rmx_fisher_odds_ratio_interval, 1, 2, "fi", 2, 0, 0},
-    {"mann_whitney", rmx_mann_whitney, 0, 3, "iii", 2, 2, 0},
-    {"mean", rmx_mean, 0, 0, "", 1, 1, 0},
-    {"variance", rmx_variance, 0, 1, "i", 1, 1, 0},
-    {"skewness", rmx_skewness, 0, 1, "i", 1, 1, 0},
-    {"kurtosis", rmx_kurtosis, 0, 1, "i", 1, 1, 0},
-    {"weighted_mean", rmx_weighted_mean, 0, 0, "", 1, 2, 0},
-    {"weighted_variance", rmx_weighted_variance, 0, 0, "", 1, 2, 0},
-    {"weighted_variance_frequency", rmx_weighted_variance_frequency, 0, 0, "", 1, 2, 0},
-    {"weighted_variance_reliability", rmx_weighted_variance_reliability, 0, 0, "", 1, 2, 0},
-    {"sort_values", rmx_sort_values, 0, 0, "", 1, 1, 1},
-    {"median", rmx_median, 0, 0, "", 1, 1, 0},
-    {"rank", rmx_rank, 0, 1, "i", 1, 1, 1},
-    {"trimmed_mean", rmx_trimmed_mean, 0, 1, "f", 1, 1, 0},
-    {"winsorized_mean", rmx_winsorized_mean, 0, 1, "f", 1, 1, 0},
-    {"hodges_lehmann", rmx_hodges_lehmann, 0, 0, "", 1, 1, 0},
-    {"hodges_lehmann_shift", rmx_hodges_lehmann_shift, 0, 0, "", 1, 2, 0},
-    {"quantile", rmx_quantile, 0, 2, "fi", 1, 1, 0},
-    {"quantile_sorted", rmx_quantile_sorted, 0, 2, "fi", 1, 1, 0},
-    {"iqr", rmx_iqr, 0, 1, "i", 1, 1, 0},
-    {"weighted_quantile", rmx_weighted_quantile, 0, 1, "f", 1, 2, 0},
-    {"weighted_quantile_sorted", rmx_weighted_quantile_sorted, 0, 1, "f", 1, 2, 0},
-    {"weighted_median", rmx_weighted_median, 0, 0, "", 1, 2, 0},
-    {"mad", rmx_mad, 0, 0, "", 1, 1, 0},
-    {"mad_normal", rmx_mad_normal, 0, 0, "", 1, 1, 0},
-    {"sn", rmx_sn, 0, 0, "", 1, 1, 0},
-    {"qn", rmx_qn, 0, 0, "", 1, 1, 0},
-    {"wilcoxon", rmx_wilcoxon, 0, 4, "iiii", 2, 1, 0},
-    {"linear_fit", rmx_linear_fit, 0, 0, "", 10, 2, 0},
-    {"linear_fit_weighted", rmx_linear_fit_weighted, 0, 0, "", 10, 3, 0},
-    {"linear_fit_origin", rmx_linear_fit_origin, 0, 0, "", 7, 2, 0},
-    {"linear_band", rmx_linear_band, 0, 2, "ff", 5, 2, 0},
-    {"bin_width_sturges", rmx_bin_width_sturges, 0, 0, "", 1, 1, 0},
-    {"bin_width_scott", rmx_bin_width_scott, 0, 0, "", 1, 1, 0},
-    {"bin_width_freedman_diaconis", rmx_bin_width_freedman_diaconis, 0, 0, "", 1, 1, 0},
-    {"bandwidth_scott", rmx_bandwidth_scott, 0, 0, "", 1, 1, 0},
-    {"bandwidth_silverman", rmx_bandwidth_silverman, 0, 0, "", 1, 1, 0},
-    {"kde_gaussian", rmx_kde_gaussian, 0, 2, "ff", 1, 1, 0},
-    {"kde_gaussian_cdf", rmx_kde_gaussian_cdf, 0, 2, "ff", 1, 1, 0},
-    {"ljung_box", rmx_ljung_box, 0, 1, "i", 1, 1, 0},
+    {"pearson_test", rmx_pearson_test, 0, 1, "i", 2, 2, 0, NULL},
+    {"spearman_test", rmx_spearman_test, 0, 1, "i", 2, 2, 0, NULL},
+    {"pearson", rmx_pearson, 0, 0, "", 1, 2, 0, NULL},
+    {"spearman", rmx_spearman, 0, 0, "", 1, 2, 0, NULL},
+    {"kendall_tau_b", rmx_kendall_tau_b, 0, 0, "", 1, 2, 0, NULL},
+    {"kendall_tau_b_merge", rmx_kendall_tau_b_merge, 0, 0, "", 1, 2, 0, NULL},
+    {"fisher_exact", rmx_fisher_exact, 1, 1, "i", 2, 0, 0, NULL},
+    {"fisher_conditional_odds_ratio", rmx_fisher_conditional_odds_ratio, 1, 0, "", 1, 0, 0, NULL},
+    {"fisher_odds_ratio_interval", rmx_fisher_odds_ratio_interval, 1, 2, "fi", 2, 0, 0, NULL},
+    {"mann_whitney", rmx_mann_whitney, 0, 3, "iii", 2, 2, 0, NULL},
+    {"mean", rmx_mean, 0, 0, "", 1, 1, 0, NULL},
+    {"variance", rmx_variance, 0, 1, "i", 1, 1, 0, NULL},
+    {"skewness", rmx_skewness, 0, 1, "i", 1, 1, 0, NULL},
+    {"kurtosis", rmx_kurtosis, 0, 1, "i", 1, 1, 0, NULL},
+    {"weighted_mean", rmx_weighted_mean, 0, 0, "", 1, 2, 0, NULL},
+    {"weighted_variance", rmx_weighted_variance, 0, 0, "", 1, 2, 0, NULL},
+    {"weighted_variance_frequency", rmx_weighted_variance_frequency, 0, 0, "", 1, 2, 0, NULL},
+    {"weighted_variance_reliability", rmx_weighted_variance_reliability, 0, 0, "", 1, 2, 0, NULL},
+    {"sort_values", rmx_sort_values, 0, 0, "", 1, 1, 1, NULL},
+    {"median", rmx_median, 0, 0, "", 1, 1, 0, NULL},
+    {"rank", rmx_rank, 0, 1, "i", 1, 1, 1, NULL},
+    {"trimmed_mean", rmx_trimmed_mean, 0, 1, "f", 1, 1, 0, NULL},
+    {"winsorized_mean", rmx_winsorized_mean, 0, 1, "f", 1, 1, 0, NULL},
+    {"hodges_lehmann", rmx_hodges_lehmann, 0, 0, "", 1, 1, 0, NULL},
+    {"hodges_lehmann_shift", rmx_hodges_lehmann_shift, 0, 0, "", 1, 2, 0, NULL},
+    {"quantile", rmx_quantile, 0, 2, "fi", 1, 1, 0, NULL},
+    {"quantile_sorted", rmx_quantile_sorted, 0, 2, "fi", 1, 1, 0, NULL},
+    {"iqr", rmx_iqr, 0, 1, "i", 1, 1, 0, NULL},
+    {"weighted_quantile", rmx_weighted_quantile, 0, 1, "f", 1, 2, 0, NULL},
+    {"weighted_quantile_sorted", rmx_weighted_quantile_sorted, 0, 1, "f", 1, 2, 0, NULL},
+    {"weighted_median", rmx_weighted_median, 0, 0, "", 1, 2, 0, NULL},
+    {"mad", rmx_mad, 0, 0, "", 1, 1, 0, NULL},
+    {"mad_normal", rmx_mad_normal, 0, 0, "", 1, 1, 0, NULL},
+    {"sn", rmx_sn, 0, 0, "", 1, 1, 0, NULL},
+    {"qn", rmx_qn, 0, 0, "", 1, 1, 0, NULL},
+    {"wilcoxon", rmx_wilcoxon, 0, 4, "iiii", 2, 1, 0, NULL},
+    {"linear_fit", rmx_linear_fit, 0, 0, "", 10, 2, 0, NULL},
+    {"linear_fit_weighted", rmx_linear_fit_weighted, 0, 0, "", 10, 3, 0, NULL},
+    {"linear_fit_origin", rmx_linear_fit_origin, 0, 0, "", 7, 2, 0, NULL},
+    {"linear_band", rmx_linear_band, 0, 2, "ff", 5, 2, 0, NULL},
+    {"poly_fit", rmx_poly_fit, 0, 2, "if", 5, 2, 0, rmx_len_poly_fit},
+    {"multi_fit", rmx_multi_fit, 0, 1, "i", 5, 2, 0, rmx_len_multi_fit},
+    {"theil_sen", rmx_theil_sen, 0, 1, "f", 4, 2, 0, rmx_len_theil_sen},
+    {"histogram_counts", rmx_histogram_counts, 0, 0, "", 2, 2, 0, rmx_len_histogram_counts},
+    {"histogram_density", rmx_histogram_density, 0, 0, "", 1, 2, 0, rmx_len_histogram_density},
+    {"histogram_equal_counts", rmx_histogram_equal_counts, 0, 3, "ffi", 2, 1, 0, rmx_len_histogram_equal_counts},
+    {"histogram_equal_density", rmx_histogram_equal_density, 0, 3, "ffi", 1, 1, 0, rmx_len_histogram_equal_density},
+    {"histogram_weighted", rmx_histogram_weighted, 0, 0, "", 2, 3, 0, rmx_len_histogram_weighted},
+    {"histogram_weighted_density", rmx_histogram_weighted_density, 0, 0, "", 1, 3, 0, rmx_len_histogram_weighted_density},
+    {"bin_width_sturges", rmx_bin_width_sturges, 0, 0, "", 1, 1, 0, NULL},
+    {"bin_width_scott", rmx_bin_width_scott, 0, 0, "", 1, 1, 0, NULL},
+    {"bin_width_freedman_diaconis", rmx_bin_width_freedman_diaconis, 0, 0, "", 1, 1, 0, NULL},
+    {"bandwidth_scott", rmx_bandwidth_scott, 0, 0, "", 1, 1, 0, NULL},
+    {"bandwidth_silverman", rmx_bandwidth_silverman, 0, 0, "", 1, 1, 0, NULL},
+    {"kde_gaussian", rmx_kde_gaussian, 0, 2, "ff", 1, 1, 0, NULL},
+    {"kde_gaussian_cdf", rmx_kde_gaussian_cdf, 0, 2, "ff", 1, 1, 0, NULL},
+    {"autocovariance_biased", rmx_autocovariance_biased, 0, 1, "i", 1, 1, 0, rmx_len_autocovariance_biased},
+    {"autocovariance_unbiased", rmx_autocovariance_unbiased, 0, 1, "i", 1, 1, 0, rmx_len_autocovariance_unbiased},
+    {"autocorrelation_biased", rmx_autocorrelation_biased, 0, 1, "i", 1, 1, 0, rmx_len_autocorrelation_biased},
+    {"autocorrelation_unbiased", rmx_autocorrelation_unbiased, 0, 1, "i", 1, 1, 0, rmx_len_autocorrelation_unbiased},
+    {"ljung_box", rmx_ljung_box, 0, 1, "i", 1, 1, 0, NULL},
 };
 #define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])
 #endif

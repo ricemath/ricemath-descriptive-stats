@@ -20,6 +20,8 @@ enum Kind {
     Odds,
     WeightedQuantile,
     WeightedVariance,
+    Series,
+    Fit,
 }
 struct Spec {
     function: u32,
@@ -50,6 +52,15 @@ fn number_of(name: &str) -> Option<u32> {
 }
 fn count_bits(v: f64) -> f64 {
     f64::from_bits(format!("{v}").parse::<u64>().unwrap_or(u64::MAX))
+}
+/// Options of a `key=value;key=value` column, in the order of the call; `-` has none.
+fn series_options(s: &str) -> Vec<f64> {
+    if s == "-" {
+        return Vec::new();
+    }
+    s.split(';')
+        .map(|p| num(p.split('=').nth(1).unwrap_or("")))
+        .collect()
 }
 fn alternative(s: &str) -> f64 {
     match s {
@@ -137,12 +148,69 @@ fn value_spec(f: &[&str], case: String, samples: &HashMap<String, Vec<f64>>) -> 
     })
 }
 
+fn with_len(v: &[f64]) -> Vec<f64> {
+    let mut out = vec![f64::from(u32::try_from(v.len()).unwrap_or(u32::MAX))];
+    out.extend_from_slice(v);
+    out
+}
+/// Value of `key` in a `key=value;key=value` column; empty when missing.
+fn keyed<'a>(aux: &'a str, name: &str) -> &'a str {
+    aux.split(';')
+        .find_map(|p| p.strip_prefix(name).and_then(|r| r.strip_prefix('=')))
+        .unwrap_or("-")
+}
+/// Arguments of the functions 48 to 60: slices (each but the last led by its length), then scalars.
+fn extra_args(function: u32, f: &[&str], kind: Kind) -> Vec<f64> {
+    let at = |i: usize| f.get(i).copied().unwrap_or("-");
+    if matches!(kind, Kind::Series) {
+        let (data, aux) = (list(at(1)), at(2));
+        return match function {
+            55 | 56 => [with_len(&data), list(keyed(aux, "edges"))].concat(),
+            59 | 60 => [
+                with_len(&data),
+                with_len(&list(keyed(aux, "weights"))),
+                list(keyed(aux, "edges")),
+            ]
+            .concat(),
+            _ => [
+                data,
+                ["lo", "hi", "bins"].map(|k| num(keyed(aux, k))).to_vec(),
+            ]
+            .concat(),
+        };
+    }
+    let (x, y, aux) = (list(at(1)), list(at(2)), at(3));
+    match function {
+        48 | 50 => [with_len(&x), y].concat(),
+        49 => [with_len(&x), with_len(&y), list(aux)].concat(),
+        53 => {
+            let (columns, design) = aux.split_once('|').unwrap_or(("0", "-"));
+            [with_len(&list(design)), y, list(columns)].concat()
+        }
+        _ => [with_len(&x), y, list(aux)].concat(),
+    }
+}
+
 fn data_spec(kind: Kind, f: &[&str], case: String) -> Option<Spec> {
     let at = |i: usize| f.get(i).copied().unwrap_or("-");
     let function = number_of(at(0))?;
+    if function >= 48 {
+        let error = if matches!(kind, Kind::Fit) {
+            at(4)
+        } else {
+            "-"
+        };
+        return Some(Spec {
+            function,
+            args: extra_args(function, f, kind),
+            error: error.to_string(),
+            case,
+        });
+    }
     let (x, y, options, error) = match kind {
         Kind::Corr => (list(at(2)), list(at(3)), vec![alternative(at(1))], at(5)),
         Kind::XyPair => (list(at(1)), list(at(2)), vec![], at(4)),
+        Kind::Series => (list(at(1)), vec![], series_options(at(2)), "-"),
         Kind::Odds => (
             vec![],
             vec![],
@@ -261,6 +329,9 @@ fn run<T: Float>(ty: &str, s: &Spec, out: &mut String, failures: &mut Vec<String
 
 fn main() -> ExitCode {
     let samples = samples();
+    // Rows of the series and fit functions go out only with the argument `all`; the Python and
+    // Perl replays know the older functions only.
+    let all = std::env::args().nth(1).as_deref() == Some("all");
     let files = fixtures! {
         "fixtures"/"values" => Kind::Values, false; "fixtures"/"values_f32" => Kind::Values, true;
         "data"/"correlation_tests" => Kind::Corr, false; "data"/"correlation_tests_f32" => Kind::Corr, true;
@@ -268,12 +339,20 @@ fn main() -> ExitCode {
         "data"/"kendall_merge" => Kind::XyPair, false; "data"/"kendall_merge_f32" => Kind::XyPair, true;
         "data"/"odds_ratio" => Kind::Odds, false; "data"/"odds_ratio_f32" => Kind::Odds, true;
         "data"/"weighted_quantile" => Kind::WeightedQuantile, false; "data"/"weighted_quantile_f32" => Kind::WeightedQuantile, true;
+        "data"/"autocorr" => Kind::Series, false; "data"/"histogram" => Kind::Series, false;
+        "data"/"regression" => Kind::Fit, false;
         "data"/"weighted_variance" => Kind::WeightedVariance, false; "data"/"weighted_variance_f32" => Kind::WeightedVariance, true;
     };
     let (mut out, mut failures, mut lines) = (String::new(), Vec::new(), 0_usize);
     for (name, text, kind, single) in files {
         for (index, f) in rows(text).enumerate() {
             let case = format!("{name}:{index}");
+            // Rows of functions without a wasm number (the work length helpers) are not replayed.
+            if matches!(kind, Kind::Series | Kind::Fit)
+                && number_of(f.first().copied().unwrap_or("")).is_none()
+            {
+                continue;
+            }
             let spec = if matches!(kind, Kind::Values) {
                 value_spec(&f, case, &samples)
             } else {
@@ -283,6 +362,9 @@ fn main() -> ExitCode {
                 failures.push(format!("{name}:{index}: unknown function"));
                 continue;
             };
+            if !all && (spec.function >= 48 || matches!(kind, Kind::Series | Kind::Fit)) {
+                continue;
+            }
             if spec.error.ends_with("scratch") {
                 continue;
             }
