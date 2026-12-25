@@ -252,7 +252,7 @@ class _Sample:
         ]
         return self._result("lower upper", slots, Interval)
 
-    def logrank_test(
+    def logrank_test(  # noqa: PLR0913, PLR0917
         self,
         x: Sequence[float],
         x_detected: Sequence[int],
@@ -272,7 +272,7 @@ class _Sample:
         ]
         return self._result("score variance statistic p_value", slots, LogrankResult)
 
-    def generalized_kendall(
+    def generalized_kendall(  # noqa: PLR0913, PLR0917
         self,
         x: Sequence[float],
         x_detected: Sequence[int],

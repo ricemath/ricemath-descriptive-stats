@@ -33,9 +33,7 @@ def close(got: list[float], want: list[float], rel: float) -> None:
         assert abs(g - w) <= rel * max(abs(w), 1.0), (g, w)
 
 
-def fit_fields(
-    function: str, x: list[float], y: list[float], aux: str, suffix: str
-) -> dict:
+def fit_fields(function: str, x: list[float], y: list[float], aux: str, suffix: str) -> dict:
     """Run one regression row and return its named outputs."""
     parts = aux.replace("|", ",").split(",")
     call = getattr(stats, function + suffix)
@@ -49,20 +47,14 @@ def fit_fields(
         columns, flat = aux.split("|")
         values = numbers(flat)
         width = int(columns)
-        design = (
-            [values[i : i + width] for i in range(0, len(values), width)]
-            if width
-            else []
-        )
+        design = [values[i : i + width] for i in range(0, len(values), width)] if width else []
         got = call(design, y)
     elif function == "theil_sen":
         got = call(x, y, float(parts[0]))
     else:
         got = call(x, y)
     fields = {k: v for k, v in vars(got).items() if not isinstance(v, list)}
-    for i, (c, s) in enumerate(
-        zip(getattr(got, "coef", []), getattr(got, "se", []), strict=True)
-    ):
+    for i, (c, s) in enumerate(zip(getattr(got, "coef", []), getattr(got, "se", []), strict=True)):
         fields |= {f"c{i}": c, f"se{i}": s}
     return fields
 
@@ -77,9 +69,7 @@ def test_regression_rows_match_reference(suffix: str) -> None:
         x, y = numbers(xs), numbers(ys)
         if error != "-":
             with pytest.raises(
-                stats.InvalidInputError
-                if error.startswith("Inv")
-                else stats.NoValueError
+                stats.InvalidInputError if error.startswith("Inv") else stats.NoValueError
             ):
                 fit_fields(function, x, y, aux, suffix)
             count += 1
@@ -90,19 +80,12 @@ def test_regression_rows_match_reference(suffix: str) -> None:
             bound = float(k) * EPS[suffix] * float(scale)
             if suffix == "_f32":
                 bound = max(bound, 1e-3 * max(abs(float(want)), 1.0))
-            assert abs(got[name] - float(want)) <= bound, (
-                function,
-                name,
-                got[name],
-                want,
-            )
+            assert abs(got[name] - float(want)) <= bound, (function, name, got[name], want)
         count += 1
     assert count > 40
 
 
-def histogram_result(
-    function: str, values: list[float], opt: dict[str, str]
-) -> list[float]:
+def histogram_result(function: str, values: list[float], opt: dict[str, str]) -> list[float]:
     """Run one histogram-file row and flatten its result to a list of numbers."""
     call = getattr(stats, function)
     edges, weights = numbers(opt.get("edges", "-")), numbers(opt.get("weights", "-"))

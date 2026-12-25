@@ -79,10 +79,7 @@ def equal_result_bits(actual: tuple[str, ...], expected: tuple[str, ...]) -> boo
         return False
     return all(
         left == right
-        or all(
-            math.isnan(struct.unpack(">d", bytes.fromhex(word))[0])
-            for word in (left, right)
-        )
+        or all(math.isnan(struct.unpack(">d", bytes.fromhex(word))[0]) for word in (left, right))
         for left, right in zip(actual, expected, strict=True)
     )
 
@@ -110,9 +107,7 @@ def read_rows() -> tuple[list[ReplayRow], int]:
     lines = Path(path).read_text(encoding="utf-8").splitlines()
     assert lines, "empty Rust replay"
     assert lines[-1].startswith("END "), "missing END count in Rust replay"
-    return [decode_line(line) for line in lines[:-1]], int(
-        lines[-1].removeprefix("END ")
-    )
+    return [decode_line(line) for line in lines[:-1]], int(lines[-1].removeprefix("END "))
 
 
 def decode_arguments(row: ReplayRow) -> tuple[str, dict[str, object]]:
@@ -167,9 +162,7 @@ def compare_call(row: ReplayRow, module: ModuleType = stats) -> str | None:
         status, field = error.status, error.name or "-"
     actual = status, field, bits
     expected = row.status, row.field, row.results
-    if (status, field) != (row.status, row.field) or not equal_result_bits(
-        bits, row.results
-    ):
+    if (status, field) != (row.status, row.field) or not equal_result_bits(bits, row.results):
         return f"{row.case} {name}: Rust {expected}; Python {actual}"
     return None
 
@@ -182,9 +175,7 @@ def test_fixture_rows_replay() -> None:
         difference = compare_call(row)
         if difference is not None:
             differences.append(difference)
-    assert not differences, (
-        "\n".join(differences[:10]) + f"\n{len(differences)} differences"
-    )
+    assert not differences, "\n".join(differences[:10]) + f"\n{len(differences)} differences"
 
 
 def pyo3_module() -> ModuleType:
@@ -197,12 +188,8 @@ def test_fixture_rows_replay_pyo3() -> None:
     module = pyo3_module()
     rows, _ = read_rows()
     assert {row.precision for row in rows} == {"f32", "f64"}
-    differences = [
-        d for d in (compare_call(row, module) for row in rows) if d is not None
-    ]
-    assert not differences, (
-        "\n".join(differences[:10]) + f"\n{len(differences)} differences"
-    )
+    differences = [d for d in (compare_call(row, module) for row in rows) if d is not None]
+    assert not differences, "\n".join(differences[:10]) + f"\n{len(differences)} differences"
 
 
 def test_every_function_covered() -> None:
@@ -212,9 +199,7 @@ def test_every_function_covered() -> None:
     assert count > 0, "Rust replay contains no R lines"
     # Check both precisions, including functions that return only error rows.
     expected = {
-        (precision, number)
-        for precision in ("f32", "f64")
-        for number in range(len(FUNCTIONS))
+        (precision, number) for precision in ("f32", "f64") for number in range(len(FUNCTIONS))
     }
     assert {(row.precision, row.number) for row in rows} == expected
     for name in FUNCTIONS:
@@ -240,20 +225,13 @@ def test_fisher_exact_nan_rows() -> None:
         for row in rows
         if tuple(FUNCTIONS)[row.number] == "fisher_exact"
         and row.status == 0
-        and any(
-            math.isnan(struct.unpack(">d", bytes.fromhex(word))[0])
-            for word in row.results
-        )
+        and any(math.isnan(struct.unpack(">d", bytes.fromhex(word))[0]) for word in row.results)
     ]
     for precision in ("f32", "f64"):
-        cases = [
-            row.case for row in fisher_exact_nan_rows if row.precision == precision
-        ]
+        cases = [row.case for row in fisher_exact_nan_rows if row.precision == precision]
         assert len(cases) == 9, f"fisher_exact NaN rows for {precision}: {cases}"
     for row in fisher_exact_nan_rows:
-        assert compare_call(row) is None, (
-            f"fisher_exact NaN row: {row.precision} {row.case}"
-        )
+        assert compare_call(row) is None, f"fisher_exact NaN row: {row.precision} {row.case}"
 
 
 @pytest.mark.parametrize(

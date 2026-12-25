@@ -3,6 +3,7 @@
 The tolerances are those of the Rust tests (tests/ecdf_tests.rs, tests/censored.rs).
 """
 
+from collections.abc import Callable
 from pathlib import Path
 
 import pyrmathstats as stats
@@ -30,21 +31,25 @@ def data(text: str) -> tuple[list[float], list[int]]:
 
 
 def side(name: str) -> int:
+    """Return 1 for a left option, else 0."""
     return 1 if name.startswith("left") else 0
 
 
 def close(got: float, want: float, tol: float) -> None:
+    """Check the relative-plus-absolute bound."""
     assert abs(got - want) <= tol * (1.0 + abs(want)), (got, want)
 
 
 @pytest.mark.parametrize("row", rows("ecdf_tests.tsv", "ks_volume"))
 def test_ks_volume(row: list[str]) -> None:
+    """Given a reference row, when the exact law runs, then it matches the volume."""
     n = int(row[1])
     close(1.0 - stats.kolmogorov_exact_sf(n, frac(row[2])), float(row[3]), 1e-12)
 
 
 @pytest.mark.parametrize("row", rows("ecdf_tests.tsv", "ad_sf"))
 def test_ad_sf(row: list[str]) -> None:
+    """Given a reference row, when the limit law runs, then it matches the integral."""
     close(stats.anderson_darling_sf(float(row[2]), int(row[1])), float(row[3]), 1e-8)
     close(
         stats.anderson_darling_sf_at(float(row[2]), int(row[1]), 0.5),
@@ -55,6 +60,7 @@ def test_ad_sf(row: list[str]) -> None:
 
 @pytest.mark.parametrize("row", rows("censored.tsv", "iv"))
 def test_interval(row: list[str]) -> None:
+    """Given a reference row, when the interval runs, then it matches the bound."""
     option, level = row[2].split("|")
     got = stats.kaplan_meier_interval(float(row[3]), float(row[4]), side(option), float(level))
     close(got.lower if row[5] == "low" else got.upper, float(row[6]), 1e-12)
@@ -70,6 +76,7 @@ def groups(kind: str) -> dict[str, list[list[str]]]:
 
 @pytest.mark.parametrize("group", list(groups("km").values()))
 def test_kaplan_meier(group: list[list[str]]) -> None:
+    """Given a data set, when the estimate runs, then steps and mean match."""
     want = {r[5]: float(r[6]) for r in group}
     values, flags = data(group[0][3])
     censoring = side(group[0][2])
@@ -89,6 +96,7 @@ def test_kaplan_meier(group: list[list[str]]) -> None:
 
 @pytest.mark.parametrize("group", list(groups("lr").values()))
 def test_logrank(group: list[list[str]]) -> None:
+    """Given two samples, when the test runs, then it matches and a bad flag fails."""
     want = {r[5]: float(r[6]) for r in group}
     x, xd = data(group[0][3])
     y, yd = data(group[0][4])
@@ -106,6 +114,7 @@ def test_logrank(group: list[list[str]]) -> None:
 
 @pytest.mark.parametrize("group", list(groups("gk").values()))
 def test_generalized_kendall(group: list[list[str]]) -> None:
+    """Given two samples, when the test runs, then it matches the reference."""
     want = {r[5]: float(r[6]) for r in group}
     x, xd = data(group[0][3])
     y, yd = data(group[0][4])
@@ -118,6 +127,7 @@ def test_generalized_kendall(group: list[list[str]]) -> None:
 
 
 def test_tests_and_limits() -> None:
+    """Given small samples, when each test runs, then the result is sensible."""
     a, b = [1.0, 2.0, 2.5], [3.0, 4.0, 0.5, 2.2]
     assert 0 < stats.ks_two_sample(a, b, 1).p_value <= 1
     assert 0 < stats.ks_two_sample(a, b, 0).p_value <= 1
@@ -142,6 +152,7 @@ def test_tests_and_limits() -> None:
         lambda: stats.kaplan_meier_interval(0.4, 0.02, 7, 0.5),
     ],
 )
-def test_invalid_input(call) -> None:
+def test_invalid_input(call: Callable[[], object]) -> None:
+    """Given an invalid input, when the call runs, then InvalidInputError is raised."""
     with pytest.raises(stats.InvalidInputError):
         call()
