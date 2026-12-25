@@ -151,6 +151,7 @@ sub replay {
         isa_ok( $err, ['Math::RiceMath::Stats::Error::InvalidInput'], "$case->[0] invalid input" );
     }
 
+    return;
 }
 
 # The documented example runs and prints the documented output.
@@ -178,6 +179,7 @@ sub documented {
     my $got = do { local $/ = undef; <$run> };
     ok( close($run), 'documented example runs' );
     is( $got, $want, 'documented output equals the real output' );
+    return;
 }
 replay();
 documented();
