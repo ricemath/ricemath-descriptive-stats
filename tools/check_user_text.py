@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail when text that a user reads has words from the work on the library.
 
 Checked: README.md, CHANGELOG.md, */README.md, docs/*.md, docs/pages/, docs/guide/,
@@ -74,7 +73,7 @@ def doc_comment_lines(path: Path):
     fenced = False
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         stripped = line.lstrip()
-        if not (stripped.startswith("//!") or stripped.startswith("///")):
+        if not stripped.startswith(("//!", "///")):
             continue
         text = stripped[3:]
         if FENCE.match(text):
@@ -84,27 +83,28 @@ def doc_comment_lines(path: Path):
             yield number, text
 
 
-def user_files() -> list[tuple[Path, str]]:
-    """Return (path, kind) for each file that a user reads."""
-    found: list[tuple[Path, str]] = []
-    for name in ("README.md", "CHANGELOG.md"):
-        if (ROOT / name).is_file():
-            found.append((ROOT / name, "markdown"))
-    for path in sorted(ROOT.glob("*/README.md")):
-        found.append((path, "markdown"))
-    for path in sorted(ROOT.glob("docs/*.md")):
-        found.append((path, "markdown"))
+def _markdown_files() -> list[Path]:
+    """Return the top-level and docs/ markdown files, and the text in the page folders."""
+    found = [ROOT / n for n in ("README.md", "CHANGELOG.md") if (ROOT / n).is_file()]
+    found += sorted(ROOT.glob("*/README.md"))
+    found += sorted(ROOT.glob("docs/*.md"))
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
         base = ROOT / folder
         if base.is_dir():
-            for path in sorted(base.rglob("*")):
-                if path.is_file() and path.suffix in TEXT_SUFFIXES:
-                    found.append((path, "markdown"))
-    for path in sorted((ROOT / "spec").rglob("*.yaml")):
-        found.append((path, "citation"))
-    for path in sorted((ROOT / "src").rglob("*.rs")):
-        found.append((path, "doc"))
-    return [(p, kind) for p, kind in found if not is_excluded(p) and p.relative_to(ROOT).as_posix() not in WORK_NOTES]
+            found += sorted(p for p in base.rglob("*") if p.is_file() and p.suffix in TEXT_SUFFIXES)
+    return found
+
+
+def user_files() -> list[tuple[Path, str]]:
+    """Return (path, kind) for each file that a user reads."""
+    found = [(p, "markdown") for p in _markdown_files()]
+    found += [(p, "citation") for p in sorted((ROOT / "spec").rglob("*.yaml"))]
+    found += [(p, "doc") for p in sorted((ROOT / "src").rglob("*.rs"))]
+    return [
+        (p, kind)
+        for p, kind in found
+        if not is_excluded(p) and p.relative_to(ROOT).as_posix() not in WORK_NOTES
+    ]
 
 
 def scan() -> list[str]:
