@@ -465,6 +465,76 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 **It fails when:** A common data rule is broken. The calculated result is not finite. The cut proportion is invalid.
 
+### linear_band
+
+**In plain words:** Give the range around the line at one `x`. Use this to show where the line, or a new observation, is likely to fall.
+
+**Call:** `CALL STATIC "rm_stats_linear_band" USING ... RETURNING RC`; arguments: x, x length, y, y length, BY VALUE at, level; RM-BAND. The result records are in the copybook `RMSTATS-REGRESSION`.
+
+**Result:** `RM-BAND`: the fitted value and the confidence and prediction limits, in the unit of y.
+
+**It fails when:** A common data rule is broken, the arguments do not fit (for example unequal lengths or a level outside 0 to 1), or the fit has no value (for example all x equal). `RM-DETAIL-FIELD` names the argument.
+
+### linear_fit
+
+**In plain words:** Draw the best straight line through paired points, with how sure the line is. Use this for a trend of `y` against `x`.
+
+**Call:** `CALL STATIC "rm_stats_linear_fit" USING ... RETURNING RC`; arguments: x, x length, y, y length; RM-LINE-FIT. The result records are in the copybook `RMSTATS-REGRESSION`.
+
+**Result:** `RM-LINE-FIT`: slope, intercept, their errors, covariance, r squared, residual sd, t, p and df.
+
+**It fails when:** A common data rule is broken, the arguments do not fit (for example unequal lengths or a level outside 0 to 1), or the fit has no value (for example all x equal). `RM-DETAIL-FIELD` names the argument.
+
+### linear_fit_origin
+
+**In plain words:** Fit a straight line that must pass through the point (0, 0). Use this when zero input must give zero output.
+
+**Call:** `CALL STATIC "rm_stats_linear_fit_origin" USING ... RETURNING RC`; arguments: x, x length, y, y length; RM-ORIGIN-FIT. The result records are in the copybook `RMSTATS-REGRESSION`.
+
+**Result:** `RM-ORIGIN-FIT`: slope, its error, r squared, residual sd, t, p and df.
+
+**It fails when:** A common data rule is broken, the arguments do not fit (for example unequal lengths or a level outside 0 to 1), or the fit has no value (for example all x equal). `RM-DETAIL-FIELD` names the argument.
+
+### linear_fit_weighted
+
+**In plain words:** Fit the best straight line when some points count more than others. Use this when each point has its own reliability.
+
+**Call:** `CALL STATIC "rm_stats_linear_fit_weighted" USING ... RETURNING RC`; arguments: x, x length, y, y length, weights, weights length; RM-LINE-FIT. The result records are in the copybook `RMSTATS-REGRESSION`.
+
+**Result:** `RM-LINE-FIT`, as for `linear_fit`; df is the number of positive weights minus 2.
+
+**It fails when:** A common data rule is broken, the arguments do not fit (for example unequal lengths or a level outside 0 to 1), or the fit has no value (for example all x equal). `RM-DETAIL-FIELD` names the argument.
+
+### multi_fit
+
+**In plain words:** Fit several predictors at once. Use this when `y` depends on more than one measurement.
+
+**Call:** `CALL STATIC "rm_stats_multi_fit" USING ... RETURNING RC`; arguments: design, design length, columns, y, y length, work, work length, coef, coef length, se, se length; RM-FIT-SUMMARY. The result records are in the copybook `RMSTATS-REGRESSION`.
+
+**Result:** The coefficients in the coefficient array, their errors in the error array, and `RM-FIT-SUMMARY` (r squared, residual sd, df). Call `rm_stats_fit_work_len` for the work length.
+
+**It fails when:** A common data rule is broken, the arguments do not fit (for example unequal lengths or a level outside 0 to 1), or the fit has no value (for example all x equal). `RM-DETAIL-FIELD` names the argument.
+
+### poly_fit
+
+**In plain words:** Fit a curve of chosen degree through paired points. Use this for a curved trend.
+
+**Call:** `CALL STATIC "rm_stats_poly_fit" USING ... RETURNING RC`; arguments: x, x length, y, y length, degree, center, work, work length, coef, coef length, se, se length; RM-FIT-SUMMARY. The result records are in the copybook `RMSTATS-REGRESSION`.
+
+**Result:** The degree plus 1 coefficients and errors, and `RM-FIT-SUMMARY` (r squared, residual sd, df). Call `rm_stats_fit_work_len` for the work length.
+
+**It fails when:** A common data rule is broken, the arguments do not fit (for example unequal lengths or a level outside 0 to 1), or the fit has no value (for example all x equal). `RM-DETAIL-FIELD` names the argument.
+
+### theil_sen
+
+**In plain words:** Fit a line that outliers hardly move, with a range for the slope. Use this when some points may be wrong.
+
+**Call:** `CALL STATIC "rm_stats_theil_sen" USING ... RETURNING RC`; arguments: x, x length, y, y length, level, work, work length; RM-THEIL-SEN. The result records are in the copybook `RMSTATS-REGRESSION`.
+
+**Result:** `RM-THEIL-SEN`: slope, intercept and the slope range. Call `rm_stats_theil_sen_work_len` for the work length; the work array is overwritten.
+
+**It fails when:** A common data rule is broken, the arguments do not fit (for example unequal lengths or a level outside 0 to 1), or the fit has no value (for example all x equal). `RM-DETAIL-FIELD` names the argument.
+
 ## Not in this language
 
 Not in this language: abs, erfc, exp, floor, from_f64, from_number, generalized_kendall, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, ln, ln_gamma, logrank_test, max, min, mul_add, number, p_adjust, reject, sqrt, to_f64, total_cmp, bartlett, bartlett_from_summary, brown_forsythe, f_test_variances, levene, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
