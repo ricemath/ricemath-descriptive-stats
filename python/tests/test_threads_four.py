@@ -22,10 +22,15 @@ def test_import_keeps_gil_state() -> None:
     """Given a GIL state before the import, when pyrmathstats loads, then the state is the same."""
     if not hasattr(sys, "_is_gil_enabled"):
         return
-    code = (
-        "import sys\n"
-        "before = sys._is_gil_enabled()\n"
-        "import pyrmathstats\n"
-        "assert sys._is_gil_enabled() == before, 'import changed the GIL state'\n"
+    subprocess.check_output(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys\n"
+                "before = sys._is_gil_enabled()\n"
+                "import pyrmathstats\n"
+                "assert sys._is_gil_enabled() == before, 'import changed the GIL state'\n"
+            ),
+        ]
     )
-    subprocess.check_output([sys.executable, "-c", code])
