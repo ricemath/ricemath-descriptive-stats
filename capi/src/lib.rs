@@ -1159,22 +1159,43 @@ impl<T> From<rm::anova::AnovaResult<T>> for RmStatsAnovaResult<T> {
 }
 impl<T> From<rm::anova::KruskalWallisResult<T>> for RmStatsKruskalWallisResult<T> {
     fn from(r: rm::anova::KruskalWallisResult<T>) -> Self {
-        Self { h: r.h, df: r.df, p_value: r.p_value, tie_correction: r.tie_correction }
+        Self {
+            h: r.h,
+            df: r.df,
+            p_value: r.p_value,
+            tie_correction: r.tie_correction,
+        }
     }
 }
 impl<T> From<rm::variance_tests::FTestResult<T>> for RmStatsFTestResult<T> {
     fn from(r: rm::variance_tests::FTestResult<T>) -> Self {
-        Self { statistic: r.statistic, df1: r.df1, df2: r.df2, p_less: r.p_less, p_greater: r.p_greater, p_two_sided: r.p_two_sided }
+        Self {
+            statistic: r.statistic,
+            df1: r.df1,
+            df2: r.df2,
+            p_less: r.p_less,
+            p_greater: r.p_greater,
+            p_two_sided: r.p_two_sided,
+        }
     }
 }
 impl<T> From<rm::variance_tests::LeveneResult<T>> for RmStatsLeveneResult<T> {
     fn from(r: rm::variance_tests::LeveneResult<T>) -> Self {
-        Self { statistic: r.statistic, df1: r.df1, df2: r.df2, p: r.p }
+        Self {
+            statistic: r.statistic,
+            df1: r.df1,
+            df2: r.df2,
+            p: r.p,
+        }
     }
 }
 impl<T> From<rm::variance_tests::BartlettResult<T>> for RmStatsBartlettResult<T> {
     fn from(r: rm::variance_tests::BartlettResult<T>) -> Self {
-        Self { statistic: r.statistic, df: r.df, p: r.p }
+        Self {
+            statistic: r.statistic,
+            df: r.df,
+            p: r.p,
+        }
     }
 }
 /// The most groups that one C call takes (the boundary allocates nothing).
