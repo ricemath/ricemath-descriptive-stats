@@ -51,7 +51,7 @@ classdef quantile_base < handle
         function delete(self)
             % DELETE Free the buffers.
             if any(self.bufs)
-                ricemath_quantiles_mex('release', self.state, zeros(1, 16, 'uint64'), self.bufs, []);
+                [~, ~, ~, ~] = ricemath_quantiles_mex('release', self.state, zeros(1, 16, 'uint64'), self.bufs, []);
                 self.bufs = zeros(1, 4, 'uint64');
             end
         end

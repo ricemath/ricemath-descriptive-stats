@@ -4,6 +4,16 @@ function test_running_quantiles()
     % Copyright (c) 2026 Kevin J. Rice
 end
 
+%!function assert_error(f)
+%!  failed = false;
+%!  try
+%!    f();
+%!  catch err
+%!    failed = strncmp(err.identifier, 'ricemath:stats:', 15);
+%!  end
+%!  assert(failed);
+%!endfunction
+
 %!function x = quantile_data(n)
 %!  k = (1:n)';
 %!  x = mod(k * 7919 + 13, 10007) / 10007 * 999 - 400;
@@ -78,13 +88,3 @@ end
 %! assert_error(@() ricemath.stats.quantile_sketch(2, 1e-3, 8));
 %! s = ricemath.stats.quantile_sketch(0.01, 1e-3, 8);
 %! assert_error(@() s.quantile(0.5));
-
-%!function assert_error(f)
-%!  failed = false;
-%!  try
-%!    f();
-%!  catch err
-%!    failed = strncmp(err.identifier, 'ricemath:stats:', 15);
-%!  end
-%!  assert(failed);
-%!endfunction

@@ -135,7 +135,7 @@ static int32_t rmq_run(rmq_call *c, int sketch, RmStatsErrorDetail *d)
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char cmd[32];
-    if (nrhs != 5 || nlhs > 4 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], cmd, sizeof cmd) != 0
+    if (nrhs != 5 || nlhs != 4 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], cmd, sizeof cmd) != 0
         || !mxIsUint64(prhs[1]) || mxGetNumberOfElements(prhs[1]) != (size_t)STATE_WORDS || !mxIsUint64(prhs[2])
         || !mxIsUint64(prhs[3]) || mxGetNumberOfElements(prhs[3]) != (size_t)BUF_WORDS || !mxIsDouble(prhs[4])) {
         rmq_fail("usage: [state, value, err, bufs] = ricemath_quantiles_mex(command, state, other, bufs, a)");
