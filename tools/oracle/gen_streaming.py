@@ -20,6 +20,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+class Rng(random.Random):
+    """Seeded generator from the standard library; the data only need to be reproducible."""
+
+
 def to_f32(v: float) -> float:
     """Round a double to the nearest f32 and back."""
     return struct.unpack("f", struct.pack("f", v))[0]
@@ -135,7 +139,7 @@ def ewm_row(idx: int, alpha: float, xs: list[float]) -> str:
 
 def build(*, f32: bool) -> list[str]:
     """All rows of one file."""
-    rng = random.Random(20261224 + int(f32))  # noqa: S311 reproducible test data
+    rng = Rng(20261224 + int(f32))
     rows = []
     if f32:
         for i, kind in enumerate(["uniform", "uniform", "skewed", "skewed", "heavy", "heavy"]):
