@@ -1567,6 +1567,7 @@ unsafe fn held_put<S: Held>(p: *mut S, core: S::Core) {
     unsafe { p.cast::<S::Core>().write(core) };
     // SAFETY: the last word is inside the state and aligned for a word.
     let last = p.cast::<u64>().wrapping_add(S::WORDS - 1);
+    // SAFETY: `last` is the final word of the writable state.
     unsafe { last.write(HELD_TAG) };
 }
 #[rustfmt::skip]
