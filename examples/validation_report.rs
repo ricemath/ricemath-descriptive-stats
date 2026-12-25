@@ -245,544 +245,585 @@ fn replay<T: Float>(
     Ok(())
 }
 
-type Table = BTreeMap<String, Agreement>;
-
-impl Agreement {
-    /// Compare one value. `scale` is the size the unit of the error is taken against
-    /// (the error is reported in multiples of `eps * scale`); `bound` is the absolute limit
-    /// that the test of the function uses.
-    fn near(&mut self, got: f64, want: f64, scale: f64, bound: f64, eps: f64, what: &str) {
-        let error = (got - want).abs();
-        assert!(error <= bound, "{what}: got {got}, want {want}");
-        if scale > 0.0 && eps > 0.0 {
-            self.max_error = self.max_error.max(error / (eps * scale));
-        }
-    }
-    /// Compare with the relative rule `|got - want| <= tol * max(|want|, floor)`.
-    fn rel(&mut self, got: f64, want: f64, tol: f64, floor: f64, eps: f64, what: &str) {
-        let scale = want.abs().max(floor);
-        self.near(got, want, scale, tol * scale, eps, what);
-    }
-}
-
-fn entry<'a>(table: &'a mut Table, name: &str, kind: &str) -> &'a mut Agreement {
-    let a = table.entry(format!("{name}.{kind}")).or_default();
-    a.value_rows += 1;
-    a
-}
-
-fn tsv(path: &Path) -> Fallible<Vec<Vec<String>>> {
-    Ok(fs::read_to_string(path)?
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-        .map(|l| l.split('\t').map(str::to_owned).collect())
-        .collect())
-}
-
-fn list<T: Float>(text: &str) -> Fallible<Vec<T>> {
-    if text == "-" || text.is_empty() {
-        return Ok(Vec::new());
-    }
-    text.split(',')
-        .map(|v| Ok(T::from_f64(v.parse()?)))
-        .collect()
-}
-fn list64(text: &str) -> Fallible<Vec<f64>> {
-    list::<f64>(text)
-}
-fn groups64(text: &str) -> Fallible<Vec<Vec<f64>>> {
-    text.split(';').map(list64).collect()
-}
-fn num(text: &str) -> Fallible<f64> {
-    Ok(text.parse()?)
-}
-fn counts(text: &str) -> Fallible<Vec<u64>> {
-    text.split(',').map(|v| Ok(v.parse()?)).collect()
-}
-
-fn anova_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
-    use ricemath_descriptive_stats as stats;
-    let eps = f64::EPSILON;
-    for r in tsv(&fixtures.join("anova.tsv"))? {
-        let got = match r[0].as_str() {
-            "anova_one_way" => {
-                let data = groups64(&r[1])?;
-                let refs: Vec<&[f64]> = data.iter().map(Vec::as_slice).collect();
-                stats::anova_one_way(&refs)?
-            }
-            "anova_one_way_from_summary" => {
-                let parts: Vec<&str> = r[1].split(';').collect();
-                let n: Vec<usize> = counts(parts[0])?.iter().map(|&v| v as usize).collect();
-                stats::anova_one_way_from_summary(&n, &list64(parts[1])?, &list64(parts[2])?)?
-            }
-            _ => continue,
-        };
-        let a = entry(table, &r[0], "f64");
-        a.rel(got.ss_between, num(&r[2])?, 1e-11, 0.0, eps, &r[1]);
-        a.rel(got.ss_within, num(&r[3])?, 1e-11, 0.0, eps, &r[1]);
-        a.rel(got.f, num(&r[4])?, 1e-11, 0.0, eps, &r[1]);
-        a.rel(got.p_value, num(&r[5])?, 1e-9, 0.0, eps, &r[1]);
-    }
-    Ok(())
-}
-
-fn autocorr_rows<T: Float>(data: &Path, rel: f64, kind: &str, table: &mut Table) -> Fallible<()> {
-    use ricemath_descriptive_stats::autocorr as ac;
-    type Series<T> = fn(&[T], usize, &mut [T]) -> Result<(), Error>;
-    let eps = T::EPSILON.to_f64();
-    for r in tsv(&data.join("autocorr.tsv"))? {
-        let f: Series<T> = match r[0].as_str() {
-            "autocovariance_biased" => ac::autocovariance_biased,
-            "autocovariance_unbiased" => ac::autocovariance_unbiased,
-            "autocorrelation_biased" => ac::autocorrelation_biased,
-            "autocorrelation_unbiased" => ac::autocorrelation_unbiased,
-            _ => continue,
-        };
-        let lag: usize = r[2].strip_prefix("max_lag=").ok_or("lag")?.parse()?;
-        let mut out = vec![T::ZERO; lag + 1];
-        f(&list(&r[1])?, lag, &mut out)?;
-        let a = entry(table, &r[0], kind);
-        for (g, w) in out.iter().zip(list64(&r[3])?) {
-            a.rel(g.to_f64(), w, rel, 1.0, eps, &r[0]);
-        }
-    }
-    Ok(())
-}
-
-fn categorical_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
-    use ricemath_descriptive_stats::categorical as c;
-    let eps = f64::EPSILON;
-    let split = |a: &str| -> Fallible<(usize, usize, Vec<u64>)> {
-        let v = counts(a)?;
-        Ok((v[0] as usize, v[1] as usize, v[2..].to_vec()))
+/// Replay of the reference files of the functions added after the first release.
+#[expect(
+    clippy::indexing_slicing,
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::too_many_lines,
+    reason = "report code over rows of fixed shape; a bad row stops the run, and counts are small"
+)]
+mod more {
+    use super::{Agreement, Fallible};
+    use ricemath_descriptive_stats::{
+        Alternative::{Greater, Less, TwoSided},
+        Error, Float,
     };
-    for r in tsv(&fixtures.join("categorical.tsv"))? {
-        let (name, got) = match r[0].as_str() {
-            "indep" => {
-                let (nr, nc, rest) = split(&r[1])?;
-                let (yates, t) = (rest[rest.len() - 1] == 1, &rest[..rest.len() - 1]);
-                (
-                    "chi_square_independence",
-                    c::chi_square_independence::<f64>(t, nr, nc, yates)?,
-                )
+    use std::collections::BTreeMap;
+    use std::{fs, path::Path};
+
+    pub(super) type Table = BTreeMap<String, Agreement>;
+
+    impl Agreement {
+        /// Compare one value. `scale` is the size the unit of the error is taken against
+        /// (the error is reported in multiples of `eps * scale`); `bound` is the absolute limit
+        /// that the test of the function uses.
+        fn near(&mut self, got: f64, want: f64, scale: f64, bound: f64, eps: f64, what: &str) {
+            let error = (got - want).abs();
+            assert!(error <= bound, "{what}: got {got}, want {want}");
+            if scale > 0.0 && eps > 0.0 {
+                self.max_error = self.max_error.max(error / (eps * scale));
             }
-            "gindep" => {
-                let (nr, nc, t) = split(&r[1])?;
-                (
-                    "g_test_independence",
-                    c::g_test_independence::<f64>(&t, nr, nc)?,
-                )
-            }
-            "gof" | "ggof" => {
-                let p: Vec<&str> = r[1].split(';').collect();
-                let (par, o, e) = (p[0].parse()?, counts(p[1])?, list64(p[2])?);
-                if r[0] == "gof" {
-                    ("chi_square_gof", c::chi_square_gof::<f64>(&o, &e, par)?)
-                } else {
-                    ("g_test_gof", c::g_test_gof::<f64>(&o, &e, par)?)
+        }
+        /// Compare with the relative rule `|got - want| <= tol * max(|want|, floor)`.
+        fn rel(&mut self, got: f64, want: f64, tol: f64, floor: f64, eps: f64, what: &str) {
+            let scale = want.abs().max(floor);
+            self.near(got, want, scale, tol * scale, eps, what);
+        }
+    }
+
+    fn entry<'a>(table: &'a mut Table, name: &str, kind: &str) -> &'a mut Agreement {
+        let a = table.entry(format!("{name}.{kind}")).or_default();
+        a.value_rows += 1;
+        a
+    }
+
+    fn tsv(path: &Path) -> Fallible<Vec<Vec<String>>> {
+        Ok(fs::read_to_string(path)?
+            .lines()
+            .filter(|l| !l.starts_with('#'))
+            .map(|l| l.split('\t').map(str::to_owned).collect())
+            .collect())
+    }
+
+    fn list<T: Float>(text: &str) -> Fallible<Vec<T>> {
+        if text == "-" || text.is_empty() {
+            return Ok(Vec::new());
+        }
+        text.split(',')
+            .map(|v| Ok(T::from_f64(v.parse()?)))
+            .collect()
+    }
+    fn list64(text: &str) -> Fallible<Vec<f64>> {
+        list::<f64>(text)
+    }
+    fn groups64(text: &str) -> Fallible<Vec<Vec<f64>>> {
+        text.split(';').map(list64).collect()
+    }
+    fn num(text: &str) -> Fallible<f64> {
+        Ok(text.parse()?)
+    }
+    fn counts(text: &str) -> Fallible<Vec<u64>> {
+        text.split(',').map(|v| Ok(v.parse()?)).collect()
+    }
+
+    fn anova_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats as stats;
+        let eps = f64::EPSILON;
+        for r in tsv(&fixtures.join("anova.tsv"))? {
+            let got = match r[0].as_str() {
+                "anova_one_way" => {
+                    let data = groups64(&r[1])?;
+                    let refs: Vec<&[f64]> = data.iter().map(Vec::as_slice).collect();
+                    stats::anova_one_way(&refs)?
                 }
+                "anova_one_way_from_summary" => {
+                    let parts: Vec<&str> = r[1].split(';').collect();
+                    let n: Vec<usize> = counts(parts[0])?.iter().map(|&v| v as usize).collect();
+                    stats::anova_one_way_from_summary(&n, &list64(parts[1])?, &list64(parts[2])?)?
+                }
+                _ => continue,
+            };
+            let a = entry(table, &r[0], "f64");
+            a.rel(got.ss_between, num(&r[2])?, 1e-11, 0.0, eps, &r[1]);
+            a.rel(got.ss_within, num(&r[3])?, 1e-11, 0.0, eps, &r[1]);
+            a.rel(got.f, num(&r[4])?, 1e-11, 0.0, eps, &r[1]);
+            a.rel(got.p_value, num(&r[5])?, 1e-9, 0.0, eps, &r[1]);
+        }
+        Ok(())
+    }
+
+    fn autocorr_rows<T: Float>(
+        data: &Path,
+        rel: f64,
+        kind: &str,
+        table: &mut Table,
+    ) -> Fallible<()> {
+        use ricemath_descriptive_stats::autocorr as ac;
+        type Series<T> = fn(&[T], usize, &mut [T]) -> Result<(), Error>;
+        let eps = T::EPSILON.to_f64();
+        for r in tsv(&data.join("autocorr.tsv"))? {
+            let f: Series<T> = match r[0].as_str() {
+                "autocovariance_biased" => ac::autocovariance_biased,
+                "autocovariance_unbiased" => ac::autocovariance_unbiased,
+                "autocorrelation_biased" => ac::autocorrelation_biased,
+                "autocorrelation_unbiased" => ac::autocorrelation_unbiased,
+                _ => continue,
+            };
+            let lag: usize = r[2].strip_prefix("max_lag=").ok_or("lag")?.parse()?;
+            let mut out = vec![T::ZERO; lag + 1];
+            f(&list(&r[1])?, lag, &mut out)?;
+            let a = entry(table, &r[0], kind);
+            for (g, w) in out.iter().zip(list64(&r[3])?) {
+                a.rel(g.to_f64(), w, rel, 1.0, eps, &r[0]);
             }
-            "cramer" => {
-                let (nr, nc, t) = split(&r[1])?;
-                let v = c::cramers_v::<f64>(&t, nr, nc)?;
-                entry(table, "cramers_v", "f64").rel(v, num(&r[2])?, 1e-12, 1e-300, eps, &r[1]);
+        }
+        Ok(())
+    }
+
+    fn categorical_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::categorical as c;
+        let eps = f64::EPSILON;
+        let split = |a: &str| -> Fallible<(usize, usize, Vec<u64>)> {
+            let v = counts(a)?;
+            Ok((v[0] as usize, v[1] as usize, v[2..].to_vec()))
+        };
+        for r in tsv(&fixtures.join("categorical.tsv"))? {
+            let (name, got) = match r[0].as_str() {
+                "indep" => {
+                    let (nr, nc, rest) = split(&r[1])?;
+                    let (yates, t) = (rest[rest.len() - 1] == 1, &rest[..rest.len() - 1]);
+                    (
+                        "chi_square_independence",
+                        c::chi_square_independence::<f64>(t, nr, nc, yates)?,
+                    )
+                }
+                "gindep" => {
+                    let (nr, nc, t) = split(&r[1])?;
+                    (
+                        "g_test_independence",
+                        c::g_test_independence::<f64>(&t, nr, nc)?,
+                    )
+                }
+                "gof" | "ggof" => {
+                    let p: Vec<&str> = r[1].split(';').collect();
+                    let (par, o, e) = (p[0].parse()?, counts(p[1])?, list64(p[2])?);
+                    if r[0] == "gof" {
+                        ("chi_square_gof", c::chi_square_gof::<f64>(&o, &e, par)?)
+                    } else {
+                        ("g_test_gof", c::g_test_gof::<f64>(&o, &e, par)?)
+                    }
+                }
+                "cramer" => {
+                    let (nr, nc, t) = split(&r[1])?;
+                    let v = c::cramers_v::<f64>(&t, nr, nc)?;
+                    entry(table, "cramers_v", "f64").rel(v, num(&r[2])?, 1e-12, 1e-300, eps, &r[1]);
+                    continue;
+                }
+                _ => continue,
+            };
+            let a = entry(table, name, "f64");
+            a.rel(got.statistic, num(&r[2])?, 1e-12, 1e-300, eps, &r[1]);
+            a.rel(got.p_value, num(&r[4])?, 1e-10, 1e-300, eps, &r[1]);
+        }
+        Ok(())
+    }
+
+    fn variance_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats as stats;
+        let eps = f64::EPSILON;
+        for r in tsv(&fixtures.join("variance_tests.tsv"))? {
+            if r[0] == "kind" {
                 continue;
             }
-            _ => continue,
-        };
-        let a = entry(table, name, "f64");
-        a.rel(got.statistic, num(&r[2])?, 1e-12, 1e-300, eps, &r[1]);
-        a.rel(got.p_value, num(&r[4])?, 1e-10, 1e-300, eps, &r[1]);
-    }
-    Ok(())
-}
-
-fn variance_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
-    use ricemath_descriptive_stats as stats;
-    let eps = f64::EPSILON;
-    for r in tsv(&fixtures.join("variance_tests.tsv"))? {
-        if r[0] == "kind" {
-            continue;
-        }
-        let data = groups64(&r[2])?;
-        let refs: Vec<&[f64]> = data.iter().map(Vec::as_slice).collect();
-        match r[0].as_str() {
-            "levene" if r[1] == "median" => {
-                let mut work = vec![0.0; data.iter().map(Vec::len).sum()];
-                let got = stats::brown_forsythe(&refs, &mut work)?;
-                entry(table, "brown_forsythe", "f64").rel(
-                    got.statistic,
-                    num(&r[3])?,
-                    1e-11,
-                    1e-300,
-                    eps,
-                    &r[2],
-                );
-            }
-            "bartlett" => {
-                let got = stats::bartlett(&refs)?;
-                let a = entry(table, "bartlett", "f64");
-                a.rel(got.statistic, num(&r[3])?, 1e-11, 1e-300, eps, &r[2]);
-                a.rel(got.p, num(&r[6])?, 1e-9, 1e-300, eps, &r[2]);
-                let n: Vec<usize> = data.iter().map(Vec::len).collect();
-                let v: Vec<f64> = data
-                    .iter()
-                    .map(|g| {
-                        let m = g.iter().sum::<f64>() / g.len() as f64;
-                        g.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (g.len() - 1) as f64
-                    })
-                    .collect();
-                let s = stats::bartlett_from_summary(&n, &v)?;
-                entry(table, "bartlett_from_summary", "f64").rel(
-                    s.statistic,
-                    num(&r[3])?,
-                    1e-10,
-                    1e-300,
-                    eps,
-                    &r[2],
-                );
-            }
-            "ftest" => {
-                let got = stats::f_test_variances(&data[0], &data[1])?;
-                let a = entry(table, "f_test_variances", "f64");
-                a.rel(got.statistic, num(&r[3])?, 1e-11, 1e-300, eps, &r[2]);
-                a.rel(got.p_less, num(&r[6])?, 1e-9, 1e-300, eps, &r[2]);
-                a.rel(got.p_greater, num(&r[7])?, 1e-9, 1e-300, eps, &r[2]);
-            }
-            _ => {}
-        }
-    }
-    Ok(())
-}
-
-fn hl_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> {
-    let eps = T::EPSILON.to_f64();
-    for line in text.lines().filter(|l| !l.starts_with('#')) {
-        let f: Vec<&str> = line.split('\t').collect();
-        let (x, y) = (list::<T>(f[1])?, list::<T>(f[2])?);
-        let got = ricemath_descriptive_stats::hodges_lehmann_shift(
-            &x,
-            &y,
-            &mut vec![T::ZERO; f[3].parse()?],
-        );
-        let a = table
-            .entry(format!("hodges_lehmann_shift.{kind}"))
-            .or_default();
-        if f[4] == "-" {
-            a.value_rows += 1;
-            let (oracle, scale, k) = (num(f[5])?, num(f[6])?, num(f[7])?);
-            a.near(got?.to_f64(), oracle, scale, k * eps * scale, eps, line);
-        } else {
-            a.error_rows += 1;
-            let ok = match got {
-                Err(Error::InvalidInput { name, .. }) => f[4] == format!("InvalidInput:{name}"),
-                Err(Error::NoValue { .. }) => f[4] == "NoValue",
-                _ => false,
-            };
-            a.errors_matched += usize::from(ok);
-            assert!(ok, "{line}");
-        }
-    }
-    Ok(())
-}
-
-fn fisher_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> {
-    use ricemath_descriptive_stats::fisher as fi;
-    let eps = T::EPSILON.to_f64();
-    for line in text.lines().filter(|l| !l.starts_with('#')) {
-        let f: Vec<&str> = line.split('\t').collect();
-        let t = [
-            [f[1].parse()?, f[2].parse()?],
-            [f[3].parse()?, f[4].parse()?],
-        ];
-        let alt = match f[6] {
-            "less" => Less,
-            "greater" => Greater,
-            _ => TwoSided,
-        };
-        let estimate = f[0] == "fisher_conditional_odds_ratio";
-        let got = if estimate {
-            fi::fisher_conditional_odds_ratio::<T>(t).map(|v| (v, T::NAN))
-        } else {
-            fi::fisher_odds_ratio_interval(t, T::from_f64(num(f[5])?), alt)
-        };
-        let a = table.entry(format!("{}.{kind}", f[0])).or_default();
-        if f[7] == "ok" {
-            a.value_rows += 1;
-            let (l, u) = got?;
-            let mut one = |g: T, o: &str, s: &str, x: &str| -> Fallible<()> {
-                let (o, s, x) = (num(o)?, num(s)?, num(x)?);
-                let g = g.to_f64();
-                if o.is_finite() {
-                    let bound = 64.0 * eps * s;
-                    a.near(g, o, s, bound, eps, line);
-                    assert!((g - x).abs() <= bound + (o - x).abs(), "{line}: route X");
-                    a.route_x_rows += 1;
-                } else {
-                    assert!(
-                        g.to_bits() == o.to_bits() || (g.is_nan() && o.is_nan()),
-                        "{line}"
+            let data = groups64(&r[2])?;
+            let refs: Vec<&[f64]> = data.iter().map(Vec::as_slice).collect();
+            match r[0].as_str() {
+                "levene" if r[1] == "median" => {
+                    let mut work = vec![0.0; data.iter().map(Vec::len).sum()];
+                    let got = stats::brown_forsythe(&refs, &mut work)?;
+                    entry(table, "brown_forsythe", "f64").rel(
+                        got.statistic,
+                        num(&r[3])?,
+                        1e-11,
+                        1e-300,
+                        eps,
+                        &r[2],
                     );
                 }
-                Ok(())
-            };
-            one(l, f[8], f[9], f[12])?;
-            if !estimate {
-                one(u, f[10], f[11], f[13])?;
+                "bartlett" => {
+                    let got = stats::bartlett(&refs)?;
+                    let a = entry(table, "bartlett", "f64");
+                    a.rel(got.statistic, num(&r[3])?, 1e-11, 1e-300, eps, &r[2]);
+                    a.rel(got.p, num(&r[6])?, 1e-9, 1e-300, eps, &r[2]);
+                    let n: Vec<usize> = data.iter().map(Vec::len).collect();
+                    let v: Vec<f64> = data
+                        .iter()
+                        .map(|g| {
+                            let m = g.iter().sum::<f64>() / g.len() as f64;
+                            g.iter().map(|x| (x - m) * (x - m)).sum::<f64>() / (g.len() - 1) as f64
+                        })
+                        .collect();
+                    let s = stats::bartlett_from_summary(&n, &v)?;
+                    entry(table, "bartlett_from_summary", "f64").rel(
+                        s.statistic,
+                        num(&r[3])?,
+                        1e-10,
+                        1e-300,
+                        eps,
+                        &r[2],
+                    );
+                }
+                "ftest" => {
+                    let got = stats::f_test_variances(&data[0], &data[1])?;
+                    let a = entry(table, "f_test_variances", "f64");
+                    a.rel(got.statistic, num(&r[3])?, 1e-11, 1e-300, eps, &r[2]);
+                    a.rel(got.p_less, num(&r[6])?, 1e-9, 1e-300, eps, &r[2]);
+                    a.rel(got.p_greater, num(&r[7])?, 1e-9, 1e-300, eps, &r[2]);
+                }
+                _ => {}
             }
-        } else {
-            a.error_rows += 1;
-            let ok = matches!(got, Err(Error::InvalidInput { name, .. }) if name == f[7]);
-            a.errors_matched += usize::from(ok);
-            assert!(ok, "{line}");
         }
+        Ok(())
     }
-    Ok(())
-}
 
-fn t_rows(data: &Path, table: &mut Table) -> Fallible<()> {
-    use ricemath_descriptive_stats as stats;
-    for r in tsv(&data.join("t_tests.tsv"))? {
-        if r[0] != "cohen_d" && r[0] != "hedges_g" {
-            continue;
+    fn hl_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> {
+        let eps = T::EPSILON.to_f64();
+        for line in text.lines().filter(|l| !l.starts_with('#')) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let (x, y) = (list::<T>(f[1])?, list::<T>(f[2])?);
+            let got = ricemath_descriptive_stats::hodges_lehmann_shift(
+                &x,
+                &y,
+                &mut vec![T::ZERO; f[3].parse()?],
+            );
+            let a = table
+                .entry(format!("hodges_lehmann_shift.{kind}"))
+                .or_default();
+            if f[4] == "-" {
+                a.value_rows += 1;
+                let (oracle, scale, k) = (num(f[5])?, num(f[6])?, num(f[7])?);
+                a.near(got?.to_f64(), oracle, scale, k * eps * scale, eps, line);
+            } else {
+                a.error_rows += 1;
+                let ok = match got {
+                    Err(Error::InvalidInput { name, .. }) => f[4] == format!("InvalidInput:{name}"),
+                    Err(Error::NoValue { .. }) => f[4] == "NoValue",
+                    _ => false,
+                };
+                a.errors_matched += usize::from(ok);
+                assert!(ok, "{line}");
+            }
         }
-        let (x, y) = (list64(&r[1])?, list64(&r[2])?);
-        let got = if r[0] == "cohen_d" {
-            stats::cohen_d(&x, &y)?
-        } else {
-            stats::hedges_g(&x, &y)?
+        Ok(())
+    }
+
+    fn fisher_rows<T: Float>(text: &str, kind: &str, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats::fisher as fi;
+        let eps = T::EPSILON.to_f64();
+        for line in text.lines().filter(|l| !l.starts_with('#')) {
+            let f: Vec<&str> = line.split('\t').collect();
+            let t = [
+                [f[1].parse()?, f[2].parse()?],
+                [f[3].parse()?, f[4].parse()?],
+            ];
+            let alt = match f[6] {
+                "less" => Less,
+                "greater" => Greater,
+                _ => TwoSided,
+            };
+            let estimate = f[0] == "fisher_conditional_odds_ratio";
+            let got = if estimate {
+                fi::fisher_conditional_odds_ratio::<T>(t).map(|v| (v, T::NAN))
+            } else {
+                fi::fisher_odds_ratio_interval(t, T::from_f64(num(f[5])?), alt)
+            };
+            let a = table.entry(format!("{}.{kind}", f[0])).or_default();
+            if f[7] == "ok" {
+                a.value_rows += 1;
+                let (l, u) = got?;
+                let mut one = |g: T, o: &str, s: &str, x: &str| -> Fallible<()> {
+                    let (o, s, x) = (num(o)?, num(s)?, num(x)?);
+                    let g = g.to_f64();
+                    if o.is_finite() {
+                        let bound = 64.0 * eps * s;
+                        a.near(g, o, s, bound, eps, line);
+                        assert!((g - x).abs() <= bound + (o - x).abs(), "{line}: route X");
+                        a.route_x_rows += 1;
+                    } else {
+                        assert!(
+                            g.to_bits() == o.to_bits() || (g.is_nan() && o.is_nan()),
+                            "{line}"
+                        );
+                    }
+                    Ok(())
+                };
+                one(l, f[8], f[9], f[12])?;
+                if !estimate {
+                    one(u, f[10], f[11], f[13])?;
+                }
+            } else {
+                a.error_rows += 1;
+                let ok = matches!(got, Err(Error::InvalidInput { name, .. }) if name == f[7]);
+                a.errors_matched += usize::from(ok);
+                assert!(ok, "{line}");
+            }
+        }
+        Ok(())
+    }
+
+    fn t_rows(data: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats as stats;
+        for r in tsv(&data.join("t_tests.tsv"))? {
+            if r[0] != "cohen_d" && r[0] != "hedges_g" {
+                continue;
+            }
+            let (x, y) = (list64(&r[1])?, list64(&r[2])?);
+            let got = if r[0] == "cohen_d" {
+                stats::cohen_d(&x, &y)?
+            } else {
+                stats::hedges_g(&x, &y)?
+            };
+            entry(table, &r[0], "f64").rel(got, num(&r[6])?, 1e-12, 0.0, f64::EPSILON, &r[1]);
+        }
+        Ok(())
+    }
+
+    fn ad_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats as stats;
+        for r in tsv(&fixtures.join("ecdf_tests.tsv"))? {
+            if r[0] != "ad_sf" {
+                continue;
+            }
+            let (copies, x, want) = (r[1].parse()?, num(&r[2])?, num(&r[3])?);
+            let a = entry(table, "anderson_darling_sf", "f64");
+            a.near(
+                stats::ecdf_tests::anderson_darling_sf(x, copies)?,
+                want,
+                1.0,
+                1e-8,
+                f64::EPSILON,
+                &r[2],
+            );
+            let a = entry(table, "anderson_darling_sf_at", "f64");
+            a.near(
+                stats::ecdf_tests::anderson_darling_sf_at(x, copies, 0.5)?,
+                want,
+                1.0,
+                1e-8,
+                f64::EPSILON,
+                &r[2],
+            );
+        }
+        Ok(())
+    }
+
+    fn censored_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
+        use ricemath_descriptive_stats as stats;
+        use ricemath_descriptive_stats::Censoring;
+        let eps = f64::EPSILON;
+        let rows = tsv(&fixtures.join("censored.tsv"))?;
+        let pairs = |s: &str| -> Fallible<(Vec<f64>, Vec<bool>)> {
+            let mut out = (Vec::new(), Vec::new());
+            for p in s.split(',') {
+                let (v, f) = p.split_once(':').ok_or("pair")?;
+                out.0.push(v.parse()?);
+                out.1.push(f == "1");
+            }
+            Ok(out)
         };
-        entry(table, &r[0], "f64").rel(got, num(&r[6])?, 1e-12, 0.0, f64::EPSILON, &r[1]);
-    }
-    Ok(())
-}
-
-fn ad_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
-    use ricemath_descriptive_stats as stats;
-    for r in tsv(&fixtures.join("ecdf_tests.tsv"))? {
-        if r[0] != "ad_sf" {
-            continue;
-        }
-        let (copies, x, want) = (r[1].parse()?, num(&r[2])?, num(&r[3])?);
-        let a = entry(table, "anderson_darling_sf", "f64");
-        a.near(
-            stats::ecdf_tests::anderson_darling_sf(x, copies)?,
-            want,
-            1.0,
-            1e-8,
-            f64::EPSILON,
-            &r[2],
-        );
-        let a = entry(table, "anderson_darling_sf_at", "f64");
-        a.near(
-            stats::ecdf_tests::anderson_darling_sf_at(x, copies, 0.5)?,
-            want,
-            1.0,
-            1e-8,
-            f64::EPSILON,
-            &r[2],
-        );
-    }
-    Ok(())
-}
-
-fn censored_rows(fixtures: &Path, table: &mut Table) -> Fallible<()> {
-    use ricemath_descriptive_stats as stats;
-    use ricemath_descriptive_stats::Censoring;
-    let eps = f64::EPSILON;
-    let rows = tsv(&fixtures.join("censored.tsv"))?;
-    let pairs = |s: &str| -> Fallible<(Vec<f64>, Vec<bool>)> {
-        let mut out = (Vec::new(), Vec::new());
-        for p in s.split(',') {
-            let (v, f) = p.split_once(':').ok_or("pair")?;
-            out.0.push(v.parse()?);
-            out.1.push(f == "1");
-        }
-        Ok(out)
-    };
-    let cens = |s: &str| {
-        if s.starts_with("left") {
-            Censoring::Left
-        } else {
-            Censoring::Right
-        }
-    };
-    let field = |case: &str, kind: &str, name: &str| -> Fallible<f64> {
-        let r = rows
-            .iter()
-            .find(|r| r[0] == kind && r[1] == case && r[5] == name)
-            .ok_or("field")?;
-        num(&r[6])
-    };
-    let mut seen: Vec<(String, String)> = Vec::new();
-    for r in rows.iter().filter(|r| r[0] == "km" || r[0] == "gk") {
-        if seen.contains(&(r[0].clone(), r[1].clone())) {
-            continue;
-        }
-        seen.push((r[0].clone(), r[1].clone()));
-        let tol = |a: f64, b: f64| 1e-13 * (1.0 + b.abs()) + 0.0 * a;
-        if r[0] == "km" {
-            let (v, d) = pairs(&r[3])?;
-            let c = cens(&r[2]);
-            let n = v.len();
-            let (mut o, mut ov, mut of, mut va) =
-                (vec![0; n], vec![0.0; n], vec![0.0; n], vec![0.0; n]);
-            let k = stats::kaplan_meier(&v, &d, c, &mut o, &mut ov, &mut of, &mut va)?;
-            let a = entry(table, "kaplan_meier", "f64");
-            for j in 0..k.steps {
-                let (wc, wv) = (
-                    field(&r[1], "km", &format!("cdf[{j}]"))?,
-                    field(&r[1], "km", &format!("var[{j}]"))?,
-                );
+        let cens = |s: &str| {
+            if s.starts_with("left") {
+                Censoring::Left
+            } else {
+                Censoring::Right
+            }
+        };
+        let field = |case: &str, kind: &str, name: &str| -> Fallible<f64> {
+            let r = rows
+                .iter()
+                .find(|r| r[0] == kind && r[1] == case && r[5] == name)
+                .ok_or("field")?;
+            num(&r[6])
+        };
+        let mut seen: Vec<(String, String)> = Vec::new();
+        for r in rows.iter().filter(|r| r[0] == "km" || r[0] == "gk") {
+            if seen.contains(&(r[0].clone(), r[1].clone())) {
+                continue;
+            }
+            seen.push((r[0].clone(), r[1].clone()));
+            let tol = |a: f64, b: f64| 1e-13 * (1.0 + b.abs()) + 0.0 * a;
+            if r[0] == "km" {
+                let (v, d) = pairs(&r[3])?;
+                let c = cens(&r[2]);
+                let n = v.len();
+                let (mut o, mut ov, mut of, mut va) =
+                    (vec![0; n], vec![0.0; n], vec![0.0; n], vec![0.0; n]);
+                let k = stats::kaplan_meier(&v, &d, c, &mut o, &mut ov, &mut of, &mut va)?;
+                let a = entry(table, "kaplan_meier", "f64");
+                for j in 0..k.steps {
+                    let (wc, wv) = (
+                        field(&r[1], "km", &format!("cdf[{j}]"))?,
+                        field(&r[1], "km", &format!("var[{j}]"))?,
+                    );
+                    a.near(
+                        ov[j],
+                        field(&r[1], "km", &format!("value[{j}]"))?,
+                        1.0,
+                        0.0,
+                        eps,
+                        &r[1],
+                    );
+                    a.near(of[j], wc, 1.0 + wc.abs(), tol(of[j], wc), eps, &r[1]);
+                    a.near(va[j], wv, 1.0 + wv.abs(), tol(va[j], wv), eps, &r[1]);
+                }
+                let wb = field(&r[1], "km", "below")?;
                 a.near(
-                    ov[j],
-                    field(&r[1], "km", &format!("value[{j}]"))?,
-                    1.0,
-                    0.0,
+                    k.below_first,
+                    wb,
+                    1.0 + wb.abs(),
+                    tol(k.below_first, wb),
                     eps,
                     &r[1],
                 );
-                a.near(of[j], wc, 1.0 + wc.abs(), tol(of[j], wc), eps, &r[1]);
-                a.near(va[j], wv, 1.0 + wv.abs(), tol(va[j], wv), eps, &r[1]);
-            }
-            let wb = field(&r[1], "km", "below")?;
-            a.near(
-                k.below_first,
-                wb,
-                1.0 + wb.abs(),
-                tol(k.below_first, wb),
-                eps,
-                &r[1],
-            );
-            let at = entry(table, "kaplan_meier_at", "f64");
-            for j in 0..k.steps {
-                let want = field(&r[1], "km", &format!("cdf[{j}]"))?;
-                let got =
-                    stats::kaplan_meier_at(ov[j], &ov[..k.steps], &of[..k.steps], k.below_first)?;
-                at.near(got, want, 1.0 + want.abs(), tol(got, want), eps, &r[1]);
-            }
-        } else {
-            let (x, xd) = pairs(&r[3])?;
-            let (y, yd) = pairs(&r[4])?;
-            let (xc, yc) = r[2].split_once('|').ok_or("options")?;
-            let run = |alt| stats::generalized_kendall(&x, &xd, cens(xc), &y, &yd, cens(yc), alt);
-            let t = run(TwoSided)?;
-            let a = entry(table, "generalized_kendall", "f64");
-            for (got, name, bound) in [
-                (t.score, "score", 1e-13),
-                (t.variance, "variance", 1e-13),
-                (t.tau, "tau", 1e-13),
-                (t.statistic, "statistic", 1e-13),
-                (t.p_value, "p_two", 1e-12),
-                (run(Less)?.p_value, "p_less", 1e-12),
-                (run(Greater)?.p_value, "p_greater", 1e-12),
-            ] {
-                let w = field(&r[1], "gk", name)?;
-                a.near(got, w, 1.0 + w.abs(), bound * (1.0 + w.abs()), eps, &r[1]);
-            }
-        }
-    }
-    Ok(())
-}
-
-/// Histogram rows: `rel` is the relative tolerance of the test, counts are exact.
-fn histogram_rows<T: Float>(data: &Path, rel: f64, kind: &str, table: &mut Table) -> Fallible<()> {
-    use ricemath_descriptive_stats::histogram as h;
-    let eps = T::EPSILON.to_f64();
-    for r in tsv(&data.join("histogram.tsv"))? {
-        if r.len() < 4 {
-            continue;
-        }
-        let aux: BTreeMap<&str, &str> = r[2]
-            .split(';')
-            .filter_map(|kv| kv.split_once('='))
-            .collect();
-        let get = |k: &str| -> Fallible<Vec<T>> { list(aux.get(k).ok_or("aux key")?) };
-        let one = |k: &str| -> Fallible<T> { Ok(get(k)?[0]) };
-        let bins = || -> Fallible<usize> { Ok(aux.get("bins").ok_or("bins")?.parse()?) };
-        let d = list::<T>(&r[1])?;
-        let want = list64(&r[3])?;
-        let (got, exact): (Vec<f64>, bool) = match r[0].as_str() {
-            "histogram_counts" => {
-                let e = get("edges")?;
-                let mut c = vec![0_usize; e.len() - 1];
-                let inside = h::histogram_counts(&d, &e, &mut c)?;
-                (c.iter().chain([&inside]).map(|&v| v as f64).collect(), true)
-            }
-            "histogram_density" => {
-                let e = get("edges")?;
-                let (mut c, mut out) = (vec![0_usize; e.len() - 1], vec![T::ZERO; e.len() - 1]);
-                h::histogram_density(&d, &e, &mut c, &mut out)?;
-                (out.iter().map(|v| v.to_f64()).collect(), false)
-            }
-            "histogram_equal_counts" => {
-                let mut c = vec![0_usize; bins()?];
-                let inside =
-                    h::histogram_equal_counts(&d, one("lo")?, one("hi")?, bins()?, &mut c)?;
-                (c.iter().chain([&inside]).map(|&v| v as f64).collect(), true)
-            }
-            "histogram_equal_density" => {
-                let (mut c, mut out) = (vec![0_usize; bins()?], vec![T::ZERO; bins()?]);
-                h::histogram_equal_density(&d, one("lo")?, one("hi")?, bins()?, &mut c, &mut out)?;
-                (out.iter().map(|v| v.to_f64()).collect(), false)
-            }
-            "histogram_weighted" => {
-                let e = get("edges")?;
-                let mut sums = vec![T::ZERO; e.len() - 1];
-                let t = h::histogram_weighted(&d, &get("weights")?, &e, &mut sums)?;
-                (sums.iter().chain([&t]).map(|v| v.to_f64()).collect(), false)
-            }
-            "histogram_weighted_density" => {
-                let e = get("edges")?;
-                let mut out = vec![T::ZERO; e.len() - 1];
-                h::histogram_weighted_density(&d, &get("weights")?, &e, &mut out)?;
-                (out.iter().map(|v| v.to_f64()).collect(), false)
-            }
-            "bin_width_sturges" => (vec![h::bin_width_sturges(&d)?.to_f64()], false),
-            "bin_width_scott" => (vec![h::bin_width_scott(&d)?.to_f64()], false),
-            "bin_width_freedman_diaconis" => (
-                vec![h::bin_width_freedman_diaconis(&mut d.clone())?.to_f64()],
-                false,
-            ),
-            "bandwidth_scott" => (vec![h::bandwidth_scott(&d)?.to_f64()], false),
-            "bandwidth_silverman" => (vec![h::bandwidth_silverman(&d)?.to_f64()], false),
-            _ => continue,
-        };
-        assert_eq!(got.len(), want.len(), "{}: length", r[0]);
-        let a = entry(table, &r[0], kind);
-        for (g, w) in got.iter().zip(&want) {
-            if exact {
-                assert_eq!(g, w, "{}: counts are exact", r[0]);
+                let at = entry(table, "kaplan_meier_at", "f64");
+                for j in 0..k.steps {
+                    let want = field(&r[1], "km", &format!("cdf[{j}]"))?;
+                    let got = stats::kaplan_meier_at(
+                        ov[j],
+                        &ov[..k.steps],
+                        &of[..k.steps],
+                        k.below_first,
+                    )?;
+                    at.near(got, want, 1.0 + want.abs(), tol(got, want), eps, &r[1]);
+                }
             } else {
-                a.rel(*g, *w, rel, 1.0, eps, &r[0]);
+                let (x, xd) = pairs(&r[3])?;
+                let (y, yd) = pairs(&r[4])?;
+                let (xc, yc) = r[2].split_once('|').ok_or("options")?;
+                let run =
+                    |alt| stats::generalized_kendall(&x, &xd, cens(xc), &y, &yd, cens(yc), alt);
+                let t = run(TwoSided)?;
+                let a = entry(table, "generalized_kendall", "f64");
+                for (got, name, bound) in [
+                    (t.score, "score", 1e-13),
+                    (t.variance, "variance", 1e-13),
+                    (t.tau, "tau", 1e-13),
+                    (t.statistic, "statistic", 1e-13),
+                    (t.p_value, "p_two", 1e-12),
+                    (run(Less)?.p_value, "p_less", 1e-12),
+                    (run(Greater)?.p_value, "p_greater", 1e-12),
+                ] {
+                    let w = field(&r[1], "gk", name)?;
+                    a.near(got, w, 1.0 + w.abs(), bound * (1.0 + w.abs()), eps, &r[1]);
+                }
             }
         }
+        Ok(())
     }
-    Ok(())
-}
 
-/// Entries for the functions added after the first release. They follow the old entries,
-/// so no old line of the report moves.
-fn extra(fixtures: &Path) -> Fallible<Table> {
-    let data = fixtures.parent().ok_or("tests folder")?.join("data");
-    let mut table = Table::new();
-    anova_rows(fixtures, &mut table)?;
-    categorical_rows(fixtures, &mut table)?;
-    variance_rows(fixtures, &mut table)?;
-    t_rows(&data, &mut table)?;
-    ad_rows(fixtures, &mut table)?;
-    censored_rows(fixtures, &mut table)?;
-    autocorr_rows::<f64>(&data, 1e-12, "f64", &mut table)?;
-    autocorr_rows::<f32>(&data, 2e-6, "f32", &mut table)?;
-    histogram_rows::<f64>(&data, 1e-12, "f64", &mut table)?;
-    histogram_rows::<f32>(&data, 2e-6, "f32", &mut table)?;
-    let read = |name: &str| fs::read_to_string(data.join(name));
-    hl_rows::<f64>(&read("hl_shift.tsv")?, "f64", &mut table)?;
-    hl_rows::<f32>(&read("hl_shift_f32.tsv")?, "f32", &mut table)?;
-    fisher_rows::<f64>(&read("odds_ratio.tsv")?, "f64", &mut table)?;
-    fisher_rows::<f32>(&read("odds_ratio_f32.tsv")?, "f32", &mut table)?;
-    Ok(table)
+    /// Histogram rows: `rel` is the relative tolerance of the test, counts are exact.
+    fn histogram_rows<T: Float>(
+        data: &Path,
+        rel: f64,
+        kind: &str,
+        table: &mut Table,
+    ) -> Fallible<()> {
+        use ricemath_descriptive_stats::histogram as h;
+        let eps = T::EPSILON.to_f64();
+        for r in tsv(&data.join("histogram.tsv"))? {
+            if r.len() < 4 {
+                continue;
+            }
+            let aux: BTreeMap<&str, &str> = r[2]
+                .split(';')
+                .filter_map(|kv| kv.split_once('='))
+                .collect();
+            let get = |k: &str| -> Fallible<Vec<T>> { list(aux.get(k).ok_or("aux key")?) };
+            let one = |k: &str| -> Fallible<T> { Ok(get(k)?[0]) };
+            let bins = || -> Fallible<usize> { Ok(aux.get("bins").ok_or("bins")?.parse()?) };
+            let d = list::<T>(&r[1])?;
+            let want = list64(&r[3])?;
+            let (got, exact): (Vec<f64>, bool) = match r[0].as_str() {
+                "histogram_counts" => {
+                    let e = get("edges")?;
+                    let mut c = vec![0_usize; e.len() - 1];
+                    let inside = h::histogram_counts(&d, &e, &mut c)?;
+                    (c.iter().chain([&inside]).map(|&v| v as f64).collect(), true)
+                }
+                "histogram_density" => {
+                    let e = get("edges")?;
+                    let (mut c, mut out) = (vec![0_usize; e.len() - 1], vec![T::ZERO; e.len() - 1]);
+                    h::histogram_density(&d, &e, &mut c, &mut out)?;
+                    (out.iter().map(|v| v.to_f64()).collect(), false)
+                }
+                "histogram_equal_counts" => {
+                    let mut c = vec![0_usize; bins()?];
+                    let inside =
+                        h::histogram_equal_counts(&d, one("lo")?, one("hi")?, bins()?, &mut c)?;
+                    (c.iter().chain([&inside]).map(|&v| v as f64).collect(), true)
+                }
+                "histogram_equal_density" => {
+                    let (mut c, mut out) = (vec![0_usize; bins()?], vec![T::ZERO; bins()?]);
+                    h::histogram_equal_density(
+                        &d,
+                        one("lo")?,
+                        one("hi")?,
+                        bins()?,
+                        &mut c,
+                        &mut out,
+                    )?;
+                    (out.iter().map(|v| v.to_f64()).collect(), false)
+                }
+                "histogram_weighted" => {
+                    let e = get("edges")?;
+                    let mut sums = vec![T::ZERO; e.len() - 1];
+                    let t = h::histogram_weighted(&d, &get("weights")?, &e, &mut sums)?;
+                    (sums.iter().chain([&t]).map(|v| v.to_f64()).collect(), false)
+                }
+                "histogram_weighted_density" => {
+                    let e = get("edges")?;
+                    let mut out = vec![T::ZERO; e.len() - 1];
+                    h::histogram_weighted_density(&d, &get("weights")?, &e, &mut out)?;
+                    (out.iter().map(|v| v.to_f64()).collect(), false)
+                }
+                "bin_width_sturges" => (vec![h::bin_width_sturges(&d)?.to_f64()], false),
+                "bin_width_scott" => (vec![h::bin_width_scott(&d)?.to_f64()], false),
+                "bin_width_freedman_diaconis" => (
+                    vec![h::bin_width_freedman_diaconis(&mut d.clone())?.to_f64()],
+                    false,
+                ),
+                "bandwidth_scott" => (vec![h::bandwidth_scott(&d)?.to_f64()], false),
+                "bandwidth_silverman" => (vec![h::bandwidth_silverman(&d)?.to_f64()], false),
+                _ => continue,
+            };
+            assert_eq!(got.len(), want.len(), "{}: length", r[0]);
+            let a = entry(table, &r[0], kind);
+            for (g, w) in got.iter().zip(&want) {
+                if exact {
+                    assert_eq!(g, w, "{}: counts are exact", r[0]);
+                } else {
+                    a.rel(*g, *w, rel, 1.0, eps, &r[0]);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Entries for the functions added after the first release. They follow the old entries,
+    /// so no old line of the report moves.
+    pub(super) fn extra(fixtures: &Path) -> Fallible<Table> {
+        let data = fixtures.parent().ok_or("tests folder")?.join("data");
+        let mut table = Table::new();
+        anova_rows(fixtures, &mut table)?;
+        categorical_rows(fixtures, &mut table)?;
+        variance_rows(fixtures, &mut table)?;
+        t_rows(&data, &mut table)?;
+        ad_rows(fixtures, &mut table)?;
+        censored_rows(fixtures, &mut table)?;
+        autocorr_rows::<f64>(&data, 1e-12, "f64", &mut table)?;
+        autocorr_rows::<f32>(&data, 2e-6, "f32", &mut table)?;
+        histogram_rows::<f64>(&data, 1e-12, "f64", &mut table)?;
+        histogram_rows::<f32>(&data, 2e-6, "f32", &mut table)?;
+        let read = |name: &str| fs::read_to_string(data.join(name));
+        hl_rows::<f64>(&read("hl_shift.tsv")?, "f64", &mut table)?;
+        hl_rows::<f32>(&read("hl_shift_f32.tsv")?, "f32", &mut table)?;
+        fisher_rows::<f64>(&read("odds_ratio.tsv")?, "f64", &mut table)?;
+        fisher_rows::<f32>(&read("odds_ratio_f32.tsv")?, "f32", &mut table)?;
+        Ok(table)
+    }
 }
+use more::extra;
 
 fn generate(root: &Path) -> Fallible<String> {
     let samples = samples(root)?;
