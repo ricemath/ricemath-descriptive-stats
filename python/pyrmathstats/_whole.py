@@ -111,13 +111,17 @@ def _two(
     scalar: type,
     record: type,
     shape: tuple[type, Sequence[str], Sequence[str]],
+    names: tuple[str, str],
 ) -> Callable[..., object]:
     """Return a function of two lists and a confidence; `shape` is (result, fields, counts)."""
     result, fields, counts = shape
     pointer = ct.POINTER(scalar)
 
-    def public(first: Sequence[float], second: Sequence[float], confidence: float) -> object:
+    def public(*, confidence: float, **lists: Sequence[float]) -> object:
         """Compare two lists; see the record."""
+        if sorted(lists) != sorted(names):
+            raise TypeError(f"expected keyword arguments {names[0]}, {names[1]} and confidence")
+        first, second = lists[names[0]], lists[names[1]]
         out = record()
         kinds = [pointer, _N, pointer, _N, scalar, ct.c_void_p]
         args = [
@@ -143,10 +147,10 @@ def _make(base: str, suffix: str, scalar: type) -> Callable[..., object]:
     elif base == "compare_two_groups":
         counts = ["count_x", "count_y"]
         record = _record("GroupsC", scalar, counts, list(_GROUPS), flags=False)
-        function = _two(name, scalar, record, (GroupComparison, _GROUPS, counts))
+        function = _two(name, scalar, record, (GroupComparison, _GROUPS, counts), ("x", "y"))
     else:
         record = _record("PairedC", scalar, ["count"], list(_PAIRED), flags=False)
-        function = _two(name, scalar, record, (PairedComparison, _PAIRED, ["count"]))
+        function = _two(name, scalar, record, (PairedComparison, _PAIRED, ["count"]), ("before", "after"))
     function.__name__ = base + suffix
     return function
 
