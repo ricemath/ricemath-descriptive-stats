@@ -201,7 +201,8 @@ PROCS = (
 )
 
 # Interface blocks of the C exports of the running histogram and the sketch. @S@ is the name suffix, @W@ the real kind.
-IFACE = """    integer(c_int32_t) function c_histogram_init@S@(state, edges, edges_len, counts, counts_len, detail) &
+IFACE = """    integer(c_int32_t) function c_histogram_init@S@(state, edges, edges_len, counts, \
+counts_len, detail) &
         bind(c, name='rm_stats_running_histogram_init@S@')
       import
       type(rm_histogram@S@), intent(inout) :: state
@@ -243,7 +244,8 @@ IFACE = """    integer(c_int32_t) function c_histogram_init@S@(state, edges, edg
       type(rm_interval@S@), intent(out) :: out
       type(rm_error_detail), intent(inout) :: detail
     end function
-    integer(c_int32_t) function c_sketch_init@S@(state, relative_error, min_abs, pos, pos_len, neg, neg_len, detail) &
+    integer(c_int32_t) function c_sketch_init@S@(state, relative_error, min_abs, pos, pos_len, \
+neg, neg_len, detail) &
         bind(c, name='rm_stats_running_sketch_init@S@')
       import
       type(rm_sketch@S@), intent(inout) :: state
@@ -294,7 +296,8 @@ PROCEDURES = """  subroutine rm_histogram_init@S@(state, edges, counts, stat)
     integer(c_int32_t), intent(out), optional :: stat
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
-    rc = c_histogram_init@S@(state, edges, int(size(edges), c_size_t), counts, int(size(counts), c_size_t), detail)
+    rc = c_histogram_init@S@(state, edges, int(size(edges), c_size_t), counts, int(size(counts), \
+c_size_t), detail)
     if (present(stat)) stat = rc
   end subroutine rm_histogram_init@S@
 
@@ -357,7 +360,8 @@ PROCEDURES = """  subroutine rm_histogram_init@S@(state, edges, counts, stat)
     integer(c_int32_t), intent(out), optional :: stat
     type(rm_error_detail) :: detail
     integer(c_int32_t) :: rc
-    rc = c_sketch_init@S@(state, relative_error, min_abs, pos, int(size(pos), c_size_t), neg, int(size(neg), c_size_t), detail)
+    rc = c_sketch_init@S@(state, relative_error, min_abs, pos, int(size(pos), c_size_t), neg, \
+int(size(neg), c_size_t), detail)
     if (present(stat)) stat = rc
   end subroutine rm_sketch_init@S@
 

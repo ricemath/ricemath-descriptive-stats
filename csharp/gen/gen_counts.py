@@ -82,10 +82,12 @@ def block(t: str, sfx: str, cname: str) -> tuple[str, str]:
     /// <param name="estimatedParameters">The number of parameters estimated from the data.</param>
     /// <returns>Statistic, degrees of freedom, p-value and smallest expected count.</returns>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static CategoricalTest{sfx} ChiSquareGof(ReadOnlySpan<ulong> observed, ReadOnlySpan<{t}> expected, nuint estimatedParameters = 0)
+    public static CategoricalTest{sfx} ChiSquareGof(ReadOnlySpan<ulong> observed, \
+ReadOnlySpan<{t}> expected, nuint estimatedParameters = 0)
     {{
         var detail = default(ErrorDetail);
-        Check(Native.ChiSquareGof{sfx}(Nn(observed), (nuint)observed.Length, Nn(expected), (nuint)expected.Length, estimatedParameters, out var result, ref detail), ref detail);
+        Check(Native.ChiSquareGof{sfx}(Nn(observed), (nuint)observed.Length, Nn(expected), \
+(nuint)expected.Length, estimatedParameters, out var result, ref detail), ref detail);
         return result;
     }}
 
@@ -96,7 +98,8 @@ def block(t: str, sfx: str, cname: str) -> tuple[str, str]:
     public static CategoricalTest{sfx} ChiSquareGofUniform{sfx}(ReadOnlySpan<ulong> observed)
     {{
         var detail = default(ErrorDetail);
-        Check(Native.ChiSquareGofUniform{sfx}(Nn(observed), (nuint)observed.Length, out var result, ref detail), ref detail);
+        Check(Native.ChiSquareGofUniform{sfx}(Nn(observed), (nuint)observed.Length, out var \
+result, ref detail), ref detail);
         return result;
     }}
 
@@ -107,10 +110,12 @@ def block(t: str, sfx: str, cname: str) -> tuple[str, str]:
     /// <param name="yates">True for the Yates correction.</param>
     /// <returns>Statistic, degrees of freedom, p-value and smallest expected count.</returns>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static CategoricalTest{sfx} ChiSquareIndependence{sfx}(ReadOnlySpan<ulong> table, nuint rows, nuint cols, bool yates = false)
+    public static CategoricalTest{sfx} ChiSquareIndependence{sfx}(ReadOnlySpan<ulong> table, nuint \
+rows, nuint cols, bool yates = false)
     {{
         var detail = default(ErrorDetail);
-        Check(Native.ChiSquareIndependence{sfx}(Nn(table), rows, cols, yates ? 1 : 0, out var result, ref detail), ref detail);
+        Check(Native.ChiSquareIndependence{sfx}(Nn(table), rows, cols, yates ? 1 : 0, out var \
+result, ref detail), ref detail);
         return result;
     }}
 
@@ -120,10 +125,12 @@ def block(t: str, sfx: str, cname: str) -> tuple[str, str]:
     /// <param name="estimatedParameters">The number of parameters estimated from the data.</param>
     /// <returns>Statistic, degrees of freedom, p-value and smallest expected count.</returns>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static CategoricalTest{sfx} GTestGof(ReadOnlySpan<ulong> observed, ReadOnlySpan<{t}> expected, nuint estimatedParameters = 0)
+    public static CategoricalTest{sfx} GTestGof(ReadOnlySpan<ulong> observed, ReadOnlySpan<{t}> \
+expected, nuint estimatedParameters = 0)
     {{
         var detail = default(ErrorDetail);
-        Check(Native.GTestGof{sfx}(Nn(observed), (nuint)observed.Length, Nn(expected), (nuint)expected.Length, estimatedParameters, out var result, ref detail), ref detail);
+        Check(Native.GTestGof{sfx}(Nn(observed), (nuint)observed.Length, Nn(expected), \
+(nuint)expected.Length, estimatedParameters, out var result, ref detail), ref detail);
         return result;
     }}
 
@@ -133,10 +140,12 @@ def block(t: str, sfx: str, cname: str) -> tuple[str, str]:
     /// <param name="cols">The number of columns.</param>
     /// <returns>Statistic, degrees of freedom, p-value and smallest expected count.</returns>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static CategoricalTest{sfx} GTestIndependence{sfx}(ReadOnlySpan<ulong> table, nuint rows, nuint cols)
+    public static CategoricalTest{sfx} GTestIndependence{sfx}(ReadOnlySpan<ulong> table, nuint \
+rows, nuint cols)
     {{
         var detail = default(ErrorDetail);
-        Check(Native.GTestIndependence{sfx}(Nn(table), rows, cols, out var result, ref detail), ref detail);
+        Check(Native.GTestIndependence{sfx}(Nn(table), rows, cols, out var result, ref detail), \
+ref detail);
         return result;
     }}
 
@@ -146,10 +155,12 @@ def block(t: str, sfx: str, cname: str) -> tuple[str, str]:
     /// <param name="cols">The number of columns.</param>
     /// <param name="output">Receives rows times cols values, row by row.</param>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static void ExpectedCounts{sfx}(ReadOnlySpan<ulong> table, nuint rows, nuint cols, Span<{t}> output)
+    public static void ExpectedCounts{sfx}(ReadOnlySpan<ulong> table, nuint rows, nuint cols, \
+Span<{t}> output)
     {{
         var detail = default(ErrorDetail);
-        Check(Native.ExpectedCounts{sfx}(Nn(table), rows, cols, NnW(output), (nuint)output.Length, ref detail), ref detail);
+        Check(Native.ExpectedCounts{sfx}(Nn(table), rows, cols, NnW(output), (nuint)output.Length, \
+ref detail), ref detail);
     }}
 
     /// <summary>Cramer's V of a row-major table, unitless ({t}).</summary>
@@ -201,7 +212,8 @@ def block(t: str, sfx: str, cname: str) -> tuple[str, str]:
     {{
         var detail = default(ErrorDetail);
         var work = new nuint[p.Length];
-        Check(Native.PAdjust{sfx}(Nn(p), (nuint)p.Length, (int)method, NnW(output), (nuint)output.Length, work, (nuint)work.Length, ref detail), ref detail);
+        Check(Native.PAdjust{sfx}(Nn(p), (nuint)p.Length, (int)method, NnW(output), \
+(nuint)output.Length, work, (nuint)work.Length, ref detail), ref detail);
     }}
 
     /// <summary>Rejection flags of many tests at level alpha ({t}).</summary>
@@ -211,11 +223,13 @@ def block(t: str, sfx: str, cname: str) -> tuple[str, str]:
     /// <param name="flags">Receives 1 for a rejected test and 0 otherwise, as many as p.</param>
     /// <returns>The number of rejected tests.</returns>
     /// <exception cref="StatsException">The library rejects the call.</exception>
-    public static nuint Reject{sfx}(ReadOnlySpan<{t}> p, {t} alpha, AdjustMethod method, Span<byte> flags)
+    public static nuint Reject{sfx}(ReadOnlySpan<{t}> p, {t} alpha, AdjustMethod method, \
+Span<byte> flags)
     {{
         var detail = default(ErrorDetail);
         var work = new nuint[p.Length];
-        Check(Native.Reject{sfx}(Nn(p), (nuint)p.Length, alpha, (int)method, NnW(flags), (nuint)flags.Length, work, (nuint)work.Length, out var count, ref detail), ref detail);
+        Check(Native.Reject{sfx}(Nn(p), (nuint)p.Length, alpha, (int)method, NnW(flags), \
+(nuint)flags.Length, work, (nuint)work.Length, out var count, ref detail), ref detail);
         return count;
     }}
 """
@@ -240,21 +254,25 @@ using System.Runtime.InteropServices;
 
 namespace RiceMath.DescriptiveStats;
 
-/// <summary>Statistic, degrees of freedom, p-value and smallest expected count of a count test. Double precision.</summary>
+/// <summary>Statistic, degrees of freedom, p-value and smallest expected count of a count test. \
+Double precision.</summary>
 /// <param name="Statistic">The test statistic.</param>
 /// <param name="Df">The degrees of freedom.</param>
 /// <param name="PValue">The p-value.</param>
 /// <param name="MinExpected">The smallest expected count.</param>
 [StructLayout(LayoutKind.Sequential)]
-public readonly record struct CategoricalTest(double Statistic, double Df, double PValue, double MinExpected);
+public readonly record struct CategoricalTest(double Statistic, double Df, double PValue, double \
+MinExpected);
 
-/// <summary>Statistic, degrees of freedom, p-value and smallest expected count of a count test. Single precision.</summary>
+/// <summary>Statistic, degrees of freedom, p-value and smallest expected count of a count test. \
+Single precision.</summary>
 /// <param name="Statistic">The test statistic.</param>
 /// <param name="Df">The degrees of freedom.</param>
 /// <param name="PValue">The p-value.</param>
 /// <param name="MinExpected">The smallest expected count.</param>
 [StructLayout(LayoutKind.Sequential)]
-public readonly record struct CategoricalTestF32(float Statistic, float Df, float PValue, float MinExpected);
+public readonly record struct CategoricalTestF32(float Statistic, float Df, float PValue, float \
+MinExpected);
 
 /// <summary>Method of the adjustment of p-values; the value is the code of the C library.</summary>
 public enum AdjustMethod
