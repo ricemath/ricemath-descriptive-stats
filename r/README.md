@@ -593,6 +593,53 @@ rm_spearman_test(x, y, alternative = "two.sided", single = FALSE)
 
 **Result:** A list: `statistic` and `p_value` (from 0 to 1), both without a unit.
 
+### ratio_of_means
+
+```r
+rm_ratio_of_means(x, y, variances = "pooled", confidence = 0.95, single = FALSE)
+```
+
+**In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
+
+**Inputs:**
+
+- `x`, `y`: numeric vectors of at least 2 finite values each.
+- `variances`: `"pooled"` or `"welch"`.
+- `confidence`: above 0 and below 1.
+
+**Result:** A list: `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` and `kind` (`"bounded"`, `"outside"`, `"at_most"`, `"at_least"` or `"unlimited"`). A limit that does not exist is `NA`, never a number. `bounded` gives `lower` and `upper`; `outside` gives the half-lines `up_to` and `from`.
+
+### ratio_of_means_from_summary
+
+```r
+rm_ratio_of_means_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances = "pooled", confidence = 0.95, single = FALSE)
+```
+
+**In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Inputs:**
+
+- `mean1`, `sd1`, `n1`, `mean2`, `sd2`, `n2`: mean, standard deviation and count of each group.
+- `variances`: `"pooled"` or `"welch"`.
+- `confidence`: above 0 and below 1.
+
+**Result:** A list: `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` and `kind` (`"bounded"`, `"outside"`, `"at_most"`, `"at_least"` or `"unlimited"`). A limit that does not exist is `NA`, never a number. `bounded` gives `lower` and `upper`; `outside` gives the half-lines `up_to` and `from`.
+
+### ratio_of_means_paired
+
+```r
+rm_ratio_of_means_paired(x, y, confidence = 0.95, single = FALSE)
+```
+
+**In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
+
+**Inputs:**
+
+- `x`, `y`: numeric vectors of the same length, at least 2 pairs.
+- `confidence`: above 0 and below 1.
+
+**Result:** A list: `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` and `kind` (`"bounded"`, `"outside"`, `"at_most"`, `"at_least"` or `"unlimited"`). A limit that does not exist is `NA`, never a number. `bounded` gives `lower` and `upper`; `outside` gives the half-lines `up_to` and `from`.
+
 ## Running histogram and quantile sketch
 
 - `rm_running_histogram(edges, single = FALSE)` makes a histogram with fixed bin edges (strictly increasing).

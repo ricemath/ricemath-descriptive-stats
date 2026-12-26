@@ -422,6 +422,36 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 **It fails when:** A common data rule is broken. The probability is invalid. The input is not in increasing order.
 
+### ratio_of_means
+
+**In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
+
+**Call:** `call rm_ratio_of_means(x, y, variances, confidence, res, status, detail)`
+
+**Result:** `res` is an `rm_ratio_result` (`rm_ratio_result_f32` for the `_f32` form) with `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` and `kind`. `kind` is `RM_RATIO_BOUNDED`, `RM_RATIO_OUTSIDE`, `RM_RATIO_AT_MOST`, `RM_RATIO_AT_LEAST` or `RM_RATIO_UNLIMITED`. A limit that does not exist is NaN; `rm_limit_exists(limit)` is false for it.
+
+**It fails when:** A common data rule is broken, a group has fewer than 2 values, `confidence` is outside (0, 1), or the mean of the second group is 0.
+
+### ratio_of_means_from_summary
+
+**In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Call:** `call rm_ratio_of_means_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence, res, status, detail)`
+
+**Result:** `res` is an `rm_ratio_result` (`rm_ratio_result_f32` for the `_f32` form) with `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` and `kind`. `kind` is `RM_RATIO_BOUNDED`, `RM_RATIO_OUTSIDE`, `RM_RATIO_AT_MOST`, `RM_RATIO_AT_LEAST` or `RM_RATIO_UNLIMITED`. A limit that does not exist is NaN; `rm_limit_exists(limit)` is false for it.
+
+**It fails when:** A common data rule is broken, a group has fewer than 2 values, `confidence` is outside (0, 1), or the mean of the second group is 0.
+
+### ratio_of_means_paired
+
+**In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
+
+**Call:** `call rm_ratio_of_means_paired(x, y, confidence, res, status, detail)`
+
+**Result:** `res` is an `rm_ratio_result` (`rm_ratio_result_f32` for the `_f32` form) with `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from` and `kind`. `kind` is `RM_RATIO_BOUNDED`, `RM_RATIO_OUTSIDE`, `RM_RATIO_AT_MOST`, `RM_RATIO_AT_LEAST` or `RM_RATIO_UNLIMITED`. A limit that does not exist is NaN; `rm_limit_exists(limit)` is false for it.
+
+**It fails when:** A common data rule is broken, a group has fewer than 2 values, `confidence` is outside (0, 1), or the mean of the second group is 0.
+
 ### rank
 
 **In plain words:** Find where each measurement stands in a sorted list. Choose how equal values share their positions.
