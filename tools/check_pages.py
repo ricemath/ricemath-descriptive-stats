@@ -37,6 +37,9 @@ BANNED = (
     "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
     "route O", "route X", "not yet published", "names no overlap",
 )
+# These pages must cover every function section of docs/pages/functions.md, not only the
+# functions that the Rust root re-exports: each has a section or is on a "Not in this language" line.
+STRICT_PAGES = frozenset(("docs/c-api.md", "r/README.md", "cobol/README.md", "docs/ada.md"))
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -163,6 +166,10 @@ def self_test() -> None:
     assert not check_page(
         "README.md", text.replace(FOOTER, "## Technical notes\n\nfixture\n\n" + FOOTER), expected
     )
+    wider = {**expected, "ljung_box": "Test lags."}
+    assert any("ljung_box" in f for f in check_page("README.md", text, wider))
+    omitted = text.replace(body, body + "Not in this language: ljung_box\n\n")
+    assert not check_page("README.md", omitted, wider)
     assert normalize("weighted_mean") == normalize("WeightedMean")
     assert {"from_number", "number", "sqrt", "to_f64"} <= public_names(ROOT)
     print("pages self-test: ok")
@@ -177,6 +184,7 @@ def main() -> None:
     bodies = sections(text)
     canonical = {normalize(n): plain(bodies.get(normalize(n), [""])[0]) for n in public_names(ROOT)}
     faults = check_page("docs/pages/functions.md", text, canonical, reference=True)
+    every = {n: plain(b[0]) for n, b in bodies.items() if plain(b[0])}
     paths = {
         ROOT / p
         for p in (
@@ -195,9 +203,12 @@ def main() -> None:
     paths.update((ROOT / "docs/pages").glob("*.md"))
     for path in sorted(paths - {reference}):
         if path.exists():
+            rel = path.relative_to(ROOT).as_posix()
             faults.extend(
                 check_page(
-                    path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8"), canonical
+                    rel,
+                    path.read_text(encoding="utf-8"),
+                    every if rel in STRICT_PAGES else canonical,
                 )
             )
     if faults:
