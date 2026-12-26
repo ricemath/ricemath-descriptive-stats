@@ -4,9 +4,9 @@
 use std::fs;
 use std::path::PathBuf;
 
-fn repo_file(rel: &str) -> String {
+fn repo_file(rel: &str) -> std::io::Result<String> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
-    fs::read_to_string(root.join(rel)).unwrap_or_else(|e| panic!("cannot read {rel}: {e}"))
+    fs::read_to_string(root.join(rel))
 }
 
 // Returns the lines of the table [target.<name>] up to the next table header.
@@ -37,7 +37,7 @@ const JOB_TARGETS: [&str; 5] = [
 
 #[test]
 fn every_emulated_target_has_a_table_in_cross_toml() {
-    let toml = repo_file(".github/cross.toml");
+    let toml = repo_file(".github/cross.toml").expect("repository file is readable");
     for t in JOB_TARGETS {
         assert!(table_body(&toml, t).is_some(), "missing [target.{t}]");
     }
@@ -45,7 +45,7 @@ fn every_emulated_target_has_a_table_in_cross_toml() {
 
 #[test]
 fn s390x_and_powerpc64le_run_native_under_the_runner_qemu() {
-    let toml = repo_file(".github/cross.toml");
+    let toml = repo_file(".github/cross.toml").expect("repository file is readable");
     for t in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
         let body = table_body(&toml, t).expect("table present");
         assert!(
@@ -57,7 +57,7 @@ fn s390x_and_powerpc64le_run_native_under_the_runner_qemu() {
 
 #[test]
 fn emulated_job_points_cross_at_the_config_after_installing_qemu() {
-    let wf = repo_file(".github/workflows/release-ci.yml");
+    let wf = repo_file(".github/workflows/release-ci.yml").expect("repository file is readable");
     let job_start = wf.find("\n  emulated:").expect("emulated job present");
     let job = &wf[job_start..];
     let install = job
