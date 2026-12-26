@@ -101,3 +101,9 @@ sub install {
 install();
 
 1;
+__END__
+=head1 NAME
+
+Math::RiceMath::Stats::Ratio - Internal ratio-of-means bindings
+
+=cut
