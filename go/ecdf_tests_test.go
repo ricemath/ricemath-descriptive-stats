@@ -90,7 +90,9 @@ func TestAndersonDarlingSFReplay(t *testing.T) {
 			t.Errorf("contour at %v: %v %v", x, a, b)
 		}
 	}
-	if v, _ := AndersonDarlingSF(0.0, 1); v != 1 {
+	if v, e := AndersonDarlingSF(0.0, 1); e != nil {
+		t.Fatal(e)
+	} else if v != 1 {
 		t.Errorf("sf(0) = %v", v)
 	}
 }

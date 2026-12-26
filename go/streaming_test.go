@@ -70,31 +70,45 @@ func checkMomentsRow(t *testing.T, r []string, tag string, m *RunningMoments[flo
 	if float64(m.Count()) != n {
 		t.Fatalf("%s %s count", r[1], tag)
 	}
-	if v, _ := m.Mean(); !sClose(v, meanO, 1e-12, 0) {
+	if v, e := m.Mean(); e != nil {
+		t.Fatal(e)
+	} else if !sClose(v, meanO, 1e-12, 0) {
 		t.Errorf("%s %s mean %v %v", r[1], tag, v, meanO)
 	}
-	if v, _ := m.VariancePopulation(); !sClose(v, m2/n, 1e-12, 0) {
+	if v, e := m.VariancePopulation(); e != nil {
+		t.Fatal(e)
+	} else if !sClose(v, m2/n, 1e-12, 0) {
 		t.Errorf("%s %s varp", r[1], tag)
 	}
 	if n >= 2 {
-		if v, _ := m.Variance(); !sClose(v, m2/(n-1), 1e-12, 0) {
+		if v, e := m.Variance(); e != nil {
+			t.Fatal(e)
+		} else if !sClose(v, m2/(n-1), 1e-12, 0) {
 			t.Errorf("%s %s var", r[1], tag)
 		}
 	}
 	if m2 > 0 {
 		p2, p3, p4 := m2/n, m3/n, m4/n
 		g1, g2 := p3/(p2*math.Sqrt(p2)), p4/p2/p2-3
-		if s, _ := m.Skewness(BiasBiased); !sClose(s, g1, tolR, 1) {
+		if s, e := m.Skewness(BiasBiased); e != nil {
+			t.Fatal(e)
+		} else if !sClose(s, g1, tolR, 1) {
 			t.Errorf("%s %s skew %v %v", r[1], tag, s, g1)
 		}
-		if k, _ := m.Kurtosis(BiasBiased); !sClose(k, g2, tolR, 1) {
+		if k, e := m.Kurtosis(BiasBiased); e != nil {
+			t.Fatal(e)
+		} else if !sClose(k, g2, tolR, 1) {
 			t.Errorf("%s %s kurt %v %v", r[1], tag, k, g2)
 		}
 	}
-	if v, _ := m.Min(); v != num(r[8]) {
+	if v, e := m.Min(); e != nil {
+		t.Fatal(e)
+	} else if v != num(r[8]) {
 		t.Errorf("%s min", r[1])
 	}
-	if v, _ := m.Max(); v != num(r[9]) {
+	if v, e := m.Max(); e != nil {
+		t.Fatal(e)
+	} else if v != num(r[9]) {
 		t.Errorf("%s max", r[1])
 	}
 }
@@ -133,7 +147,9 @@ func TestStreamingMomentsFloat32(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if v, _ := m.Mean(); !sClose(float64(v), 7.0/3, 1e-6, 0) {
+	if v, e := m.Mean(); e != nil {
+		t.Fatal(e)
+	} else if !sClose(float64(v), 7.0/3, 1e-6, 0) {
 		t.Errorf("mean %v", v)
 	}
 }
@@ -201,10 +217,14 @@ func TestStreamingWeightedReplay(t *testing.T) {
 			t.Fatal(err1)
 		}
 		for tag, s := range map[string]*RunningWeighted[float64]{"push": w, "merge": a} {
-			if v, _ := s.Mean(); !sClose(v, meanO, 1e-13, 0) {
+			if v, e := s.Mean(); e != nil {
+				t.Fatal(e)
+			} else if !sClose(v, meanO, 1e-13, 0) {
 				t.Errorf("%s %s mean", r[1], tag)
 			}
-			if v, _ := s.Variance(); !sClose(v, m2/sw, 1e-12, 0) || !sClose(v, batch, 1e-12, 0) {
+			if v, e := s.Variance(); e != nil {
+				t.Fatal(e)
+			} else if !sClose(v, m2/sw, 1e-12, 0) || !sClose(v, batch, 1e-12, 0) {
 				t.Errorf("%s %s var", r[1], tag)
 			}
 		}
@@ -248,16 +268,24 @@ func TestStreamingCovarianceReplay(t *testing.T) {
 			t.Fatal(err)
 		}
 		for tag, c := range map[string]*RunningCovariance[float64]{"push": whole, "merge": a} {
-			if v, _ := c.Covariance(); !sClose(v, sxy/(n-1), 1e-12, 0) {
+			if v, e := c.Covariance(); e != nil {
+				t.Fatal(e)
+			} else if !sClose(v, sxy/(n-1), 1e-12, 0) {
 				t.Errorf("%s %s cov", r[1], tag)
 			}
-			if v, _ := c.Correlation(); !sClose(v, sxy/(math.Sqrt(sxx)*math.Sqrt(syy)), 1e-12, 0) {
+			if v, e := c.Correlation(); e != nil {
+				t.Fatal(e)
+			} else if !sClose(v, sxy/(math.Sqrt(sxx)*math.Sqrt(syy)), 1e-12, 0) {
 				t.Errorf("%s %s corr", r[1], tag)
 			}
-			if v, _ := c.Slope(); !sClose(v, sxy/sxx, 1e-12, 0) {
+			if v, e := c.Slope(); e != nil {
+				t.Fatal(e)
+			} else if !sClose(v, sxy/sxx, 1e-12, 0) {
 				t.Errorf("%s %s slope", r[1], tag)
 			}
-			if v, _ := c.Intercept(); !sClose(v, my-sxy/sxx*mx, 1e-10, 1) {
+			if v, e := c.Intercept(); e != nil {
+				t.Fatal(e)
+			} else if !sClose(v, my-sxy/sxx*mx, 1e-10, 1) {
 				t.Errorf("%s %s intercept", r[1], tag)
 			}
 		}
@@ -298,11 +326,15 @@ func TestStreamingExponentialReplay(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if v, _ := e.Mean(); !sClose(v, num(r[4]), 1e-13, 1) {
+		if v, e := e.Mean(); e != nil {
+			t.Fatal(e)
+		} else if !sClose(v, num(r[4]), 1e-13, 1) {
 			t.Errorf("%s mean", r[1])
 		}
 		want := num(r[5])
-		if v, _ := e.Variance(); math.Abs(v-want) > 1e-12*math.Max(want, 1e-3) {
+		if v, e := e.Variance(); e != nil {
+			t.Fatal(e)
+		} else if math.Abs(v-want) > 1e-12*math.Max(want, 1e-3) {
 			t.Errorf("%s var", r[1])
 		}
 	}

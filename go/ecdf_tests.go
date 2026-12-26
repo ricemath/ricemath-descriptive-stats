@@ -309,7 +309,7 @@ func normalize[T Float](m []T) float64 {
 
 // twoSampleWalk returns max(up, down), up and down of the scaled difference of
 // two sorted samples: up = max(i n - j m), down = max(j m - i n).
-func twoSampleWalk[T Float](xs, ys []T) (uint64, uint64, uint64) {
+func twoSampleWalk[T Float](xs, ys []T) (a, b, c uint64) {
 	m, n := uint64(len(xs)), uint64(len(ys))
 	i, j := 0, 0
 	var up, down uint64
@@ -505,7 +505,7 @@ func KuiperTwoSample[T Float](x, y, scratch []T) (TestResult[T], error) {
 	return TestResult[T]{Statistic: v, PValue: p}, nil
 }
 
-func csqrt(re, im float64) (float64, float64) {
+func csqrt(re, im float64) (outRe, outIm float64) {
 	r := math.Hypot(re, im)
 	a := math.Sqrt((r + re) / 2)
 	b := math.Sqrt((r - re) / 2)

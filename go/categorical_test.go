@@ -41,12 +41,12 @@ func closeStat(t *testing.T, got, want float64, what string) {
 	}
 }
 
-func tableArgs(t *testing.T, a string) (int, int, []uint64) {
+func tableArgs(t *testing.T, a string) (rows, cols int, counts []uint64) {
 	v := countList(t, a)
 	return int(v[0] & 0xffff), int(v[1] & 0xffff), v[2:]
 }
 
-func gofArgs(t *testing.T, a string) (int, []uint64, []float64) {
+func gofArgs(t *testing.T, a string) (df int, obs []uint64, exp []float64) {
 	p := strings.Split(a, ";")
 	par, err1 := strconv.Atoi(p[0])
 	if err1 != nil {

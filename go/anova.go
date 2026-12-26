@@ -316,10 +316,12 @@ func KruskalWallis[T Float](groups [][]T, scratch []T, order []int) (KruskalWall
 	if !ok {
 		return zero, invalid("groups", "has too many groups")
 	}
-	if err = checkLen("scratch", len(scratch), 2*total); err != nil {
+	err = checkLen("scratch", len(scratch), 2*total)
+	if err != nil {
 		return zero, err
 	}
-	if err = checkLen("order", len(order), total); err != nil {
+	err = checkLen("order", len(order), total)
+	if err != nil {
 		return zero, err
 	}
 	pooled, ranks := scratch[:total], scratch[total:2*total]
@@ -328,7 +330,8 @@ func KruskalWallis[T Float](groups [][]T, scratch []T, order []int) (KruskalWall
 		copy(pooled[at:], g)
 		at += len(g)
 	}
-	if err = Rank(pooled, TieMethodAverage, order, ranks); err != nil {
+	err = Rank(pooled, TieMethodAverage, order, ranks)
+	if err != nil {
 		return zero, err
 	}
 	mid := (nAll + 1) * 0.5

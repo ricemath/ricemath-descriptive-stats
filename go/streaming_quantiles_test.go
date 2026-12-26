@@ -200,7 +200,9 @@ func TestSketchOutsideRangeAndReset(t *testing.T) {
 	if s.OutsideCount() != 3 || s.Count() != 4 {
 		t.Fatalf("outside %d count %d", s.OutsideCount(), s.Count())
 	}
-	if q, _ := s.Quantile(1); q.BoundHolds {
+	if q, e := s.Quantile(1); e != nil {
+		t.Fatal(e)
+	} else if q.BoundHolds {
 		t.Error("a quantile in the outside range must not claim the bound")
 	}
 	s.Reset()
