@@ -1,6 +1,0 @@
-- Task: resolve merge conflicts in CHANGELOG.md and fortran/fpm.toml (merge of origin/dev-001), keeping both sides' intent.
-- Plan: read the conflict markers, merge both sides, no git commands that change state.
-- CHANGELOG.md: kept the head's Fortran/MATLAB running-histogram line and the base's Fortran/COBOL two-sample line. For ratio, kept the base's longer lines (JavaScript and Excel added). Dropped the head's older ratio lines and the base's older running-histogram line, because the head's newer running-histogram line is already there.
-- fortran/fpm.toml: kept both test blocks (test_running_quantiles and test_samples), each with its own [[test]] header.
-- Checked that no conflict markers remain in either file. No tests run: both files are docs and config only.
-- Done.
