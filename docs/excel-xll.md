@@ -18,7 +18,7 @@ load only one of them in Excel.
 
 ## Functions
 
-All 36 registered functions use double precision. `U` denotes the data unit;
+All 79 registered functions use double precision. `U` denotes the data unit;
 variance has units U². Probabilities, correlations, ranks, proportions, weights
 and option codes are unitless. Ranges are flattened row by row, and paired
 ranges must have matching cell counts. Only numeric cells are accepted as data;
@@ -99,8 +99,28 @@ the XLL, not by worksheet formulas. See the [C API](https://github.com/ricemath/
 | `STATS.THEIL_SEN` | `x`, `y`: equal length; `level`: confidence in (0, 1). One row: slope, intercept, slope_lower, slope_upper. | `rm_stats_theil_sen` |
 | `STATS.POLY_FIT` | `x`, `y`: equal length; `degree`: whole number; `center`: x offset. One row: degree + 1 coefficients, degree + 1 standard errors, r_squared, residual_sd, df. | `rm_stats_poly_fit` |
 | `STATS.MULTI_FIT` | `design`: one row per y, one column per term; `y`: one value per design row. One row: coefficients, standard errors, r_squared, residual_sd, df. | `rm_stats_multi_fit` |
+| `STATS.KOLMOGOROV_SF` | `x`: scaled distance, zero or more. Unitless tail probability. | `rm_stats_kolmogorov_sf` |
+| `STATS.KUIPER_SF` | `x`: scaled distance, zero or more. Unitless tail probability. | `rm_stats_kuiper_sf` |
+| `STATS.KOLMOGOROV_EXACT_SF` | `n`: whole sample size, 1 or more; `d`: largest gap, zero or more. Unitless tail probability. | `rm_stats_kolmogorov_exact_sf` |
+| `STATS.ANDERSON_DARLING_SF` | `x`: scaled distance, zero or more; `copies`: whole number, 1 to 1000. Unitless tail probability. | `rm_stats_anderson_darling_sf` |
+| `STATS.ANDERSON_DARLING_SF_AT` | `x`, `copies`: as above; `c`: contour position. Unitless tail probability. | `rm_stats_anderson_darling_sf_at` |
+| `STATS.KS_ONE_SAMPLE` | `cdf_values`: model distribution values in [0, 1]; `method`: 0 exact, 1 asymptotic. One row: statistic, p_value, unitless. | `rm_stats_ks_one_sample` |
+| `STATS.KS_TWO_SAMPLE` | `x`, `y`: nonempty finite samples in the data unit; `method`: 0 exact, 1 asymptotic. One row: statistic, p_value, unitless. | `rm_stats_ks_two_sample` |
+| `STATS.KUIPER_ONE_SAMPLE` | `cdf_values`: model distribution values in [0, 1]. One row: statistic, p_value, unitless. | `rm_stats_kuiper_one_sample` |
+| `STATS.KUIPER_TWO_SAMPLE` | `x`, `y`: nonempty finite samples in the data unit. One row: statistic, p_value, unitless. | `rm_stats_kuiper_two_sample` |
+| `STATS.ANDERSON_DARLING_ONE_SAMPLE` | `cdf_values`: model distribution values in [0, 1]. One row: statistic, p_value, unitless. | `rm_stats_anderson_darling_one_sample` |
+| `STATS.ANDERSON_DARLING_K_SAMPLE` | `data`: all samples one after the other; `sizes`: whole size of each sample, adding up to the count of data. One row: statistic, mean, variance, p_value, unitless. | `rm_stats_anderson_darling_k_sample` |
+| `STATS.KAPLAN_MEIER` | `values`: measured values or limits in the data unit; `detected`: one flag per value, 1 measured, 0 limit; `censoring`: 0 right, 1 left. First row: steps, below_first, its variance; then one row per step: value (U), cdf, variance. Three columns. | `rm_stats_kaplan_meier` |
+| `STATS.KAPLAN_MEIER_AT` | `t`: point in the data unit; `steps_values`, `steps_cdf`: equal length, from KAPLAN_MEIER; `below_first`: unitless. Unitless estimate. | `rm_stats_kaplan_meier_at` |
+| `STATS.KAPLAN_MEIER_QUANTILE` | `p`: probability in [0, 1]; `steps_values`, `steps_cdf`: equal length, from KAPLAN_MEIER; `below_first`: unitless. Quantile in U. | `rm_stats_kaplan_meier_quantile` |
+| `STATS.KAPLAN_MEIER_MEAN` | `values`, `detected`, `censoring`: as KAPLAN_MEIER. One row: mean (U), variance (U²), restricted (0 or 1). | `rm_stats_kaplan_meier_mean` |
+| `STATS.KAPLAN_MEIER_INTERVAL` | `cdf`: estimate in [0, 1]; `variance`: 0 or more; `censoring`: 0 right, 1 left; `level`: confidence in (0, 1). One row: low, high, unitless. | `rm_stats_kaplan_meier_interval` |
+| `STATS.LOGRANK_TEST` | `x`, `x_detected`, `y`, `y_detected`: samples and flags of equal length each; `censoring`: 0 right, 1 left; `weight`: 0 log-rank, 1 Gehan; `alternative`: 0 two-sided, 1 less, 2 greater. One row: score, variance, statistic, p_value. | `rm_stats_logrank_test` |
+| `STATS.GENERALIZED_KENDALL` | `x`, `x_detected`, `x_censoring`, `y`, `y_detected`, `y_censoring`: two variables of equal length with flags and sides; `alternative`: 0 two-sided, 1 less, 2 greater. One row: tau, score, variance, statistic, p_value. | `rm_stats_generalized_kendall` |
 
 The 25 functions from `STATS.AUTOCORRELATION_BIASED` to `STATS.MULTI_FIT` return one row of numbers. Histogram counts return one value per bin; the count of values inside the edges is not returned. Lags, bins and degree are whole unitless numbers. Invalid input gives `#NUM!`; a text cell gives `#VALUE!`. Example: `STATS.LJUNG_BOX(data, 6)` gives one unitless number.
+
+The 18 functions from `STATS.KOLMOGOROV_SF` to `STATS.GENERALIZED_KENDALL` are the two-sample tests and the statistics for data with limits. Each returns one number or one row, except `STATS.KAPLAN_MEIER`, which returns a block of three columns. A flag range must have the length of its value range; a flag other than 0 or 1 gives `#NUM!`. Invalid input gives `#NUM!`; a text cell gives `#VALUE!`.
 
 Locations, quantiles and robust scales return U; variances return U².
 Skewness, excess kurtosis, correlations, odds ratios and test outputs are

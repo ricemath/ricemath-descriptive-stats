@@ -76,6 +76,54 @@
 #define MF_PARAMS XLOPER12 *x, XLOPER12 *y
 #define MF_TYPE "QQQ$"
 #define MF_ARGS "design,y"
+#define D1_PARAMS double a
+#define D1_TYPE "QB$"
+#define D1_ARGS "x"
+#define KE_PARAMS double a, double b
+#define KE_TYPE "QBB$"
+#define KE_ARGS "n,d"
+#define AS_PARAMS double a, double b
+#define AS_TYPE "QBB$"
+#define AS_ARGS "x,copies"
+#define ASC_PARAMS double a, double b, double c
+#define ASC_TYPE "QBBB$"
+#define ASC_ARGS "x,copies,c"
+#define CV_PARAMS XLOPER12 *x
+#define CV_TYPE "QQ$"
+#define CV_ARGS "cdf_values"
+#define KS1_PARAMS XLOPER12 *x, double a
+#define KS1_TYPE "QQB$"
+#define KS1_ARGS "cdf_values,method"
+#define KS2_PARAMS XLOPER12 *x, XLOPER12 *y, double a
+#define KS2_TYPE "QQQB$"
+#define KS2_ARGS "x,y,method"
+#define KU2_PARAMS XLOPER12 *x, XLOPER12 *y
+#define KU2_TYPE "QQQ$"
+#define KU2_ARGS "x,y"
+#define ADK_PARAMS XLOPER12 *x, XLOPER12 *y
+#define ADK_TYPE "QQQ$"
+#define ADK_ARGS "data,sizes"
+#define KM_PARAMS XLOPER12 *x, XLOPER12 *y, double a
+#define KM_TYPE "QQQB$"
+#define KM_ARGS "values,detected,censoring"
+#define KMM_PARAMS KM_PARAMS
+#define KMM_TYPE KM_TYPE
+#define KMM_ARGS KM_ARGS
+#define KMA_PARAMS double a, XLOPER12 *x, XLOPER12 *y, double b
+#define KMA_TYPE "QBQQB$"
+#define KMA_ARGS "t,steps_values,steps_cdf,below_first"
+#define KMQ_PARAMS KMA_PARAMS
+#define KMQ_TYPE KMA_TYPE
+#define KMQ_ARGS "p,steps_values,steps_cdf,below_first"
+#define KMI_PARAMS double a, double b, double c, double d
+#define KMI_TYPE "QBBBB$"
+#define KMI_ARGS "cdf,variance,censoring,level"
+#define LR_PARAMS XLOPER12 *x, XLOPER12 *xd, XLOPER12 *y, XLOPER12 *yd, double a, double b, double c
+#define LR_TYPE "QQQQQBBB$"
+#define LR_ARGS "x,x_detected,y,y_detected,censoring,weight,alternative"
+#define GK_PARAMS XLOPER12 *x, XLOPER12 *xd, double a, XLOPER12 *y, XLOPER12 *yd, double b, double c
+#define GK_TYPE "QQQBQQBB$"
+#define GK_ARGS "x,x_detected,x_censoring,y,y_detected,y_censoring,alternative"
 #define HD_TYPE HC_TYPE
 #define HD_ARGS HC_ARGS
 #define HEC_TYPE HE_TYPE
@@ -151,3 +199,21 @@ UDF(linear_band, LINEAR_BAND, LB, "Fit at one x with limits in y units. One row:
 UDF(theil_sen, THEIL_SEN, TS, "Theil-Sen line. One row: slope, intercept, slope_lower, slope_upper. level in (0,1).")
 UDF(poly_fit, POLY_FIT, PF, "Polynomial fit in powers of x minus center. One row: degree + 1 coefficients, degree + 1 standard errors, r_squared, residual_sd, df.")
 UDF(multi_fit, MULTI_FIT, MF, "Multiple linear fit; design has one column per term and one row per y. One row: coefficients, standard errors, r_squared, residual_sd, df.")
+UDF(kolmogorov_sf, KOLMOGOROV_SF, D1, "Kolmogorov limit-law tail probability. Unitless.")
+UDF(kuiper_sf, KUIPER_SF, D1, "Kuiper limit-law tail probability. Unitless.")
+UDF(kolmogorov_exact_sf, KOLMOGOROV_EXACT_SF, KE, "Exact Kolmogorov tail probability of n values at distance d. Unitless.")
+UDF(anderson_darling_sf, ANDERSON_DARLING_SF, AS, "Anderson-Darling limit-law tail probability. Unitless.")
+UDF(anderson_darling_sf_at, ANDERSON_DARLING_SF_AT, ASC, "Anderson-Darling tail probability on contour position c. Unitless.")
+UDF(ks_one_sample, KS_ONE_SAMPLE, KS1, "Kolmogorov-Smirnov one-sample test of model CDF values. One row: statistic, p_value, both unitless. method: 0 exact, 1 asymptotic.")
+UDF(ks_two_sample, KS_TWO_SAMPLE, KS2, "Kolmogorov-Smirnov two-sample test. One row: statistic, p_value, both unitless. method: 0 exact, 1 asymptotic.")
+UDF(kuiper_one_sample, KUIPER_ONE_SAMPLE, CV, "Kuiper one-sample test of model CDF values. One row: statistic, p_value, both unitless.")
+UDF(kuiper_two_sample, KUIPER_TWO_SAMPLE, KU2, "Kuiper two-sample test. One row: statistic, p_value, both unitless.")
+UDF(anderson_darling_one_sample, ANDERSON_DARLING_ONE_SAMPLE, CV, "Anderson-Darling one-sample test of model CDF values. One row: statistic, p_value, both unitless.")
+UDF(anderson_darling_k_sample, ANDERSON_DARLING_K_SAMPLE, ADK, "Anderson-Darling k-sample test of pooled data cut by sizes. One row: statistic, mean, variance, p_value, all unitless.")
+UDF(kaplan_meier, KAPLAN_MEIER, KM, "Product-limit estimate. First row: steps, below_first, its variance. Then one row per step: value (data unit), cdf, variance. censoring: 0 right, 1 left.")
+UDF(kaplan_meier_at, KAPLAN_MEIER_AT, KMA, "Product-limit estimate at t. Unitless.")
+UDF(kaplan_meier_quantile, KAPLAN_MEIER_QUANTILE, KMQ, "Quantile of the product-limit estimate, in data units.")
+UDF(kaplan_meier_mean, KAPLAN_MEIER_MEAN, KMM, "Mean of the product-limit estimate. One row: mean (data unit), variance (squared data unit), restricted (0 or 1). censoring: 0 right, 1 left.")
+UDF(kaplan_meier_interval, KAPLAN_MEIER_INTERVAL, KMI, "Confidence interval of a product-limit value. One row: low, high, unitless. censoring: 0 right, 1 left.")
+UDF(logrank_test, LOGRANK_TEST, LR, "Two-sample test with limits. One row: score, variance, statistic, p_value. censoring: 0 right, 1 left; weight: 0 log-rank, 1 Gehan; alternative: 0 two-sided, 1 less, 2 greater.")
+UDF(generalized_kendall, GENERALIZED_KENDALL, GK, "Generalized Kendall test with limits in both variables. One row: tau, score, variance, statistic, p_value. censoring: 0 right, 1 left; alternative: 0 two-sided, 1 less, 2 greater.")
