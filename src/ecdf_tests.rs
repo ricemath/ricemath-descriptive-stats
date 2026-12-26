@@ -773,7 +773,8 @@ pub fn anderson_darling_sf<T: Float>(x: T, copies: usize) -> Result<T, Error> {
         c = c.min(0.3);
     }
     let mut best = ad_sf_at(xf, copies, c);
-    while !(best.1 <= (1e-9 * libm::fabs(best.0)).max(1e-12) && (-1e-9..=1.0 + 1e-9).contains(&best.0))
+    while !(best.1 <= (1e-9 * libm::fabs(best.0)).max(1e-12)
+        && (-1e-9..=1.0 + 1e-9).contains(&best.0))
         && c > 2.0 * AD_C_MIN * 5.0
     {
         c *= 0.5;
@@ -830,7 +831,8 @@ fn ad_sf_at(x: f64, copies: usize, c: f64) -> (f64, f64) {
         let arg = -y * x - half * phase - libm::atan2(y, c);
         let f = env * libm::cos(arg);
         sum += if k == 0 { 0.5 * f } else { f };
-        rough += env * (1.0 + libm::fabs(half * phase) + libm::fabs(y * x) + libm::fabs(half * ln_p));
+        rough +=
+            env * (1.0 + libm::fabs(half * phase) + libm::fabs(y * x) + libm::fabs(half * ln_p));
         if k == 0 {
             env0 = env;
         } else if env < env0 / 1e18 && y > 1.0 {
