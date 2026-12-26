@@ -442,6 +442,18 @@ COUNT_EXPORTS = (
 BUFFERS = ("counts", "inside", "density", "sums", "work", "coef", "se")
 
 
+def unbound_reason(params: list[Entry]) -> str:
+    """Return why a parameter list cannot be bound, or an empty string."""
+    if any(
+        p["name"] in BUFFERS or (p["name"] == "out_len" and params[-2]["name"] != "out")
+        for p in params
+    ):
+        return "caller output buffers"
+    if any(p["ptr"] and p["type"] == "size_t" and p["name"] in ("sizes", "n") for p in params):
+        return "group sizes array of size_t"
+    return ""
+
+
 def _special_entry(info: Entry) -> Entry:
     """Return the bound entry of a function with a hand-written shape."""
     sp = SPECIAL[info["name"]]
@@ -479,11 +491,9 @@ def classify(info: Entry, structs: dict[str, list[str]]) -> tuple[Entry | None, 
         return _special_entry(info), ""
     if not params or params[-1]["name"] != "detail":
         return None, "no out argument"
-    if any(
-        p["name"] in BUFFERS or (p["name"] == "out_len" and params[-2]["name"] != "out")
-        for p in params
-    ):
-        return None, "caller output buffers"
+    reason = unbound_reason(params)
+    if reason:
+        return None, reason
     entry = {"doc": info["doc"], "table": False, "scalars": [], "vectors": []}
     inputs = params[:-2] if params[-2]["name"] == "out" else params[:-1]
     _sort_inputs(entry, inputs)

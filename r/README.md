@@ -1087,6 +1087,246 @@ rm_generalized_kendall(c(1.25, 2.5, 4.75, 8.125, 9), c(TRUE, TRUE, FALSE, TRUE, 
                        c(1, 3, 6, 7, 10), c(TRUE, FALSE, TRUE, TRUE, TRUE), "right")
 ```
 
+### t_test_one_sample
+
+```r
+rm_t_test_one_sample(x, mu = 0, conf.level = 0.95, alternative = "two.sided", single = FALSE)
+```
+
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
+
+**Inputs:** `x`; `mu0`; `confidence`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`, `conf.int`, `estimate` and `stderr`. `p.value` follows `alternative`.
+
+**It fails when:** `x` has fewer than 2 values or a value that is not finite (name `x`). `mu0` is not finite (name `mu0`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All values of `x` are equal, so the statistic is not defined (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `t_test_one_sample`; see the function reference.
+
+### t_test_two_sample
+
+```r
+rm_t_test_two_sample(x, y, var.equal = FALSE, conf.level = 0.95, alternative = "two.sided", single = FALSE)
+```
+
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
+
+**Inputs:** `x`; `y`; `variances`; `confidence`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`, `conf.int`, `estimate` and `stderr`. `p.value` follows `alternative`.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both groups have zero variance, so the statistic is not defined (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `t_test_two_sample`; see the function reference.
+
+### t_test_paired
+
+```r
+rm_t_test_paired(x, y, conf.level = 0.95, alternative = "two.sided", single = FALSE)
+```
+
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
+
+**Inputs:** `x`; `y`; `confidence`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`, `conf.int`, `estimate` and `stderr`. `p.value` follows `alternative`.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `y` has another length than `x` (name `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All differences are equal (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `t_test_paired`; see the function reference.
+
+### t_test_one_sample_from_summary
+
+```r
+rm_t_test_one_sample_from_summary(mean, sd, n, mu = 0, conf.level = 0.95, alternative = "two.sided", single = FALSE)
+```
+
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
+
+**Inputs:** `mean`; `sd`; `n`; `mu0`; `confidence`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`, `conf.int`, `estimate` and `stderr`. `p.value` follows `alternative`.
+
+**It fails when:** `mean`, `sd` or `mu0` is not finite, or `sd` is negative (names `mean`, `sd`, `mu0`). `n` is below 2 (name `n`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). `sd` is 0 (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `t_test_one_sample_from_summary`; see the function reference.
+
+### t_test_two_sample_from_summary
+
+```r
+rm_t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, var.equal = FALSE, conf.level = 0.95, alternative = "two.sided", single = FALSE)
+```
+
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Inputs:** `mean1`; `sd1`; `n1`; `mean2`; `sd2`; `n2`; `variances`; `confidence`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`, `conf.int`, `estimate` and `stderr`. `p.value` follows `alternative`.
+
+**It fails when:** A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`). A count is below 2 (names `n1`, `n2`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both standard deviations are 0 (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `t_test_two_sample_from_summary`; see the function reference.
+
+### cohen_d
+
+```r
+rm_cohen_d(x, y, single = FALSE)
+```
+
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
+
+**Inputs:** `x`; `y`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A number, unitless.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `cohen_d`; see the function reference.
+
+### hedges_g
+
+```r
+rm_hedges_g(x, y, single = FALSE)
+```
+
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
+
+**Inputs:** `x`; `y`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A number, unitless.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `hedges_g`; see the function reference.
+
+### anova_one_way
+
+```r
+rm_anova_one_way(groups, single = FALSE)
+```
+
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+**Inputs:** `values`; `sizes`; `group_count`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`.
+
+**It fails when:** A group count below 2, an empty group, a value that is not finite, or N not above k gives an input error named `groups`. All values equal gives a no-value error. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `anova_one_way`; see the function reference.
+
+### anova_one_way_from_summary
+
+```r
+rm_anova_one_way_from_summary(n, mean, sd, single = FALSE)
+```
+
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+**Inputs:** `n`; `mean`; `sd`; `group_count`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`.
+
+**It fails when:** `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative. All values equal gives a no-value error. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `anova_one_way_from_summary`; see the function reference.
+
+### kruskal_wallis
+
+```r
+rm_kruskal_wallis(groups, single = FALSE)
+```
+
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+**Inputs:** `values`; `sizes`; `group_count`; `scratch`; `order`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`. `tie.correction` holds the tie correction.
+
+**It fails when:** A group count below 2, an empty group, or a value that is not finite gives an input error named `groups`; a short `scratch` or `order` gives an input error with that name. All values equal gives a no-value error. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `kruskal_wallis`; see the function reference.
+
+### f_test_variances
+
+```r
+rm_f_test_variances(x, y, alternative = "two.sided", single = FALSE)
+```
+
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
+
+**Inputs:** `x`; `y`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`.
+
+**It fails when:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `f_test_variances`; see the function reference.
+
+### levene
+
+```r
+rm_levene(groups, center = "median", trim = 0.1, single = FALSE)
+```
+
+**In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+**Inputs:** `values`; `sizes`; `group_count`; `centre`; `trim`; `work`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`.
+
+**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `levene`; see the function reference.
+
+### brown_forsythe
+
+```r
+rm_brown_forsythe(groups, single = FALSE)
+```
+
+**In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
+
+**Inputs:** `values`; `sizes`; `group_count`; `work`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`.
+
+**It fails when:** the inputs of `levene` are invalid. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `brown_forsythe`; see the function reference.
+
+### bartlett
+
+```r
+rm_bartlett(groups, single = FALSE)
+```
+
+**In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
+
+**Inputs:** `values`; `sizes`; `group_count`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`.
+
+**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `bartlett`; see the function reference.
+
+### bartlett_from_summary
+
+```r
+rm_bartlett_from_summary(n, variance, single = FALSE)
+```
+
+**In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+**Inputs:** `n`; `variance`; `group_count`. Units are those of your data. Groups are a list of numeric vectors.
+
+**Result:** A list of class "htest" with `statistic`, `parameter`, `p.value`.
+
+**It fails when:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0. The function stops with an error of class `ricemath_invalid_input` or `ricemath_no_value`.
+
+**Method:** The same method as the Rust function `bartlett_from_summary`; see the function reference.
+
 ## Running histogram and quantile sketch
 
 - `rm_running_histogram(edges, single = FALSE)` makes a histogram with fixed bin edges (strictly increasing).
@@ -1100,7 +1340,7 @@ rm_generalized_kendall(c(1.25, 2.5, 4.75, 8.125, 9), c(TRUE, TRUE, FALSE, TRUE, 
 - `rm_error_kind(code)` gives the error kind number of a C library code.
 - `rm_error_kind_name(code)` gives the name of that kind.
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, p_adjust, reject, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar
 
 ## Missing: running percentiles and histograms
 
