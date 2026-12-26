@@ -48,7 +48,6 @@ for (const r of await lines("categorical.tsv")) {
   seen[r[0]] = (seen[r[0]] ?? 0) + 1;
   const w = r.slice(2).map(Number), a = r[1].includes(";") ? null : nums(r[1]);
   let t;
-  try {
   if (r[0] === "indep") t = m.f64.chiSquareIndependence(a.slice(2, -1), a[0], a[1], a.at(-1));
   else if (r[0] === "gindep") t = m.f64.gTestIndependence(a.slice(2), a[0], a[1]);
   else if (r[0] === "gof") t = m.f64.chiSquareGof(...gof(r[1]));
@@ -57,9 +56,6 @@ for (const r of await lines("categorical.tsv")) {
   else if (r[0] === "phi") { stat(m.f64.phiCoefficient(...a), w[0], r[1]); continue; }
   else if (r[0] === "mcnemar") { const q = m.f64.mcnemar(a[0], a[1], a[2]); stat(q.statistic, w[0], r[1]); pval(q.p_value, w[2], r[1]); continue; }
   else assert.fail(`unknown kind ${r[0]}`);
-  } catch (e) {
-    throw e;
-  }
   stat(t.statistic, w[0], r[1]); assert.equal(t.df, w[1]); pval(t.p_value, w[2], r[1]); stat(t.min_expected, w[3], r[1]);
 }
 for (const [kind, min] of Object.entries({ indep: 40, gindep: 40, cramer: 40, phi: 7, gof: 8, ggof: 8, mcnemar: 28 })) assert.ok(seen[kind] >= min, `kind ${kind}: ${seen[kind]} rows`);
