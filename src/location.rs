@@ -66,6 +66,10 @@ use crate::support::{Sum, floor_product, midpoint};
 ///
 /// # See also
 /// [`crate::winsorized_mean()`]; reading: [Truncated mean](https://en.wikipedia.org/wiki/Truncated_mean).
+///
+/// # References
+///
+/// Method: `docs/methods/location.md#trimmed_mean`.
 pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error> {
     let n = check_data("data", data, 1)?;
     check_proportion("proportion", proportion)?;
@@ -101,6 +105,10 @@ pub fn trimmed_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error>
 ///
 /// # See also
 /// [`crate::trimmed_mean()`]; reading: [Winsorized mean](https://en.wikipedia.org/wiki/Winsorized_mean).
+///
+/// # References
+///
+/// Method: `docs/methods/location.md#winsorized_mean`.
 pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Error> {
     let n = check_data("data", data, 1)?;
     check_proportion("proportion", proportion)?;
@@ -142,6 +150,11 @@ pub fn winsorized_mean<T: Float>(data: &mut [T], proportion: T) -> Result<T, Err
 ///
 /// # See also
 /// [`crate::median()`]; reading: [Hodges–Lehmann estimator](https://en.wikipedia.org/wiki/Hodges%E2%80%93Lehmann_estimator).
+///
+/// # References
+///
+/// Method: `docs/methods/location.md#hodges_lehmann`.
+/// - Hodges, J. L. (1963), Estimates of Location Based on Rank Tests; locator: missing; not read.
 pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 1)?;
     let n = data.len();
@@ -194,6 +207,11 @@ pub fn hodges_lehmann<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Erro
 ///
 /// # See also
 /// [`crate::mann_whitney()`]; reading: [Hodges–Lehmann estimator](https://en.wikipedia.org/wiki/Hodges%E2%80%93Lehmann_estimator).
+///
+/// # References
+///
+/// Method: `docs/methods/location.md#hodges_lehmann_shift`.
+/// - Hodges, J. L. (1963), Estimates of Location Based on Rank Tests; locator: missing; not read.
 pub fn hodges_lehmann_shift<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("x", x, 1)?;
     check_data("y", y, 1)?;

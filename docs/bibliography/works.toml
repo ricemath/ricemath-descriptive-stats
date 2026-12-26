@@ -67,3 +67,55 @@ authors = ["Request text of the function"]
 title = "The request text that named the NIST handbook section (not a published work)"
 checked = "no"
 read_state = "direct"
+
+[hodges1963]
+kind = "paper"
+authors = ["Hodges, J. L.", "Lehmann, E. L."]
+title = "Estimates of Location Based on Rank Tests"
+year = 1963
+container = "The Annals of Mathematical Statistics"
+volume = "34"
+issue = "2"
+pages = "598-611"
+doi = "10.1214/aoms/1177704172"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[mann1947]
+kind = "paper"
+authors = ["Mann, H. B.", "Whitney, D. R."]
+title = "On a Test of Whether one of Two Random Variables is Stochastically Larger than the Other"
+year = 1947
+container = "The Annals of Mathematical Statistics"
+volume = "18"
+issue = "1"
+pages = "50-60"
+doi = "10.1214/aoms/1177730491"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[hyndman1996]
+kind = "paper"
+authors = ["Hyndman, R. J.", "Fan, Y."]
+title = "Sample Quantiles in Statistical Packages"
+year = 1996
+container = "The American Statistician"
+volume = "50"
+issue = "4"
+pages = "361-365"
+doi = "10.1080/00031305.1996.10473566"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[rousseeuw1993]
+kind = "paper"
+authors = ["Rousseeuw, P. J.", "Croux, C."]
+title = "Alternatives to the Median Absolute Deviation"
+year = 1993
+container = "Journal of the American Statistical Association"
+volume = "88"
+issue = "424"
+pages = "1273-1283"
+doi = "10.1080/01621459.1993.10476408"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"

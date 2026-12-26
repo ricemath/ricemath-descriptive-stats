@@ -237,3 +237,320 @@ refs = []
 kind = "algorithm"
 method = "docs/methods/fisher.md#fisher_odds_ratio_interval"
 refs = []
+
+# Part 2 of 3: histogram, location, mann_whitney, moments, order, p_adjust, quantile, regression, scale, streaming, t_tests, types.
+
+["histogram_counts"]
+kind = "definition"
+method = "docs/methods/histogram.md#histogram_counts"
+refs = []
+
+["histogram_density"]
+kind = "definition"
+method = "docs/methods/histogram.md#histogram_density"
+refs = []
+
+["histogram_equal_counts"]
+kind = "definition"
+method = "docs/methods/histogram.md#histogram_equal_counts"
+refs = []
+
+["histogram_equal_density"]
+kind = "definition"
+method = "docs/methods/histogram.md#histogram_equal_density"
+refs = []
+
+["histogram_weighted"]
+kind = "definition"
+method = "docs/methods/histogram.md#histogram_weighted"
+refs = []
+
+["histogram_weighted_density"]
+kind = "definition"
+method = "docs/methods/histogram.md#histogram_weighted_density"
+refs = []
+
+["bin_width_sturges"]
+kind = "published"
+method = "docs/methods/histogram.md#bin_width_sturges"
+refs = []
+
+["bin_width_scott"]
+kind = "published"
+method = "docs/methods/histogram.md#bin_width_scott"
+refs = []
+
+["bin_width_freedman_diaconis"]
+kind = "published"
+method = "docs/methods/histogram.md#bin_width_freedman_diaconis"
+refs = []
+
+["bandwidth_scott"]
+kind = "published"
+method = "docs/methods/histogram.md#bandwidth_scott"
+refs = []
+
+["bandwidth_silverman"]
+kind = "published"
+method = "docs/methods/histogram.md#bandwidth_silverman"
+refs = []
+
+["kde_gaussian"]
+kind = "definition"
+method = "docs/methods/histogram.md#kde_gaussian"
+refs = []
+
+["kde_gaussian_cdf"]
+kind = "definition"
+method = "docs/methods/histogram.md#kde_gaussian_cdf"
+refs = []
+
+["trimmed_mean"]
+kind = "definition"
+method = "docs/methods/location.md#trimmed_mean"
+refs = []
+
+["winsorized_mean"]
+kind = "definition"
+method = "docs/methods/location.md#winsorized_mean"
+refs = []
+
+["hodges_lehmann"]
+kind = "published"
+method = "docs/methods/location.md#hodges_lehmann"
+refs = [{work = "hodges1963", locator = "missing", read = "none", role = "formula"}]
+
+["hodges_lehmann_shift"]
+kind = "published"
+method = "docs/methods/location.md#hodges_lehmann_shift"
+refs = [{work = "hodges1963", locator = "missing", read = "none", role = "formula"}]
+
+["mann_whitney"]
+kind = "published"
+method = "docs/methods/mann_whitney.md#mann_whitney"
+refs = [{work = "mann1947", locator = "missing", read = "none", role = "formula"}]
+
+["mean"]
+kind = "definition"
+method = "docs/methods/moments.md#mean"
+refs = []
+
+["variance"]
+kind = "definition"
+method = "docs/methods/moments.md#variance"
+refs = []
+
+["skewness"]
+kind = "textbook"
+method = "docs/methods/moments.md#skewness"
+refs = []
+
+["kurtosis"]
+kind = "textbook"
+method = "docs/methods/moments.md#kurtosis"
+refs = []
+
+["weighted_mean"]
+kind = "definition"
+method = "docs/methods/moments.md#weighted_mean"
+refs = []
+
+["weighted_variance"]
+kind = "definition"
+method = "docs/methods/moments.md#weighted_variance"
+refs = []
+
+["weighted_variance_frequency"]
+kind = "definition"
+method = "docs/methods/moments.md#weighted_variance_frequency"
+refs = []
+
+["weighted_variance_reliability"]
+kind = "textbook"
+method = "docs/methods/moments.md#weighted_variance_reliability"
+refs = []
+
+["sort_values"]
+kind = "definition"
+method = "docs/methods/order.md#sort_values"
+refs = []
+
+["median"]
+kind = "definition"
+method = "docs/methods/order.md#median"
+refs = []
+
+["rank"]
+kind = "definition"
+method = "docs/methods/order.md#rank"
+refs = []
+
+["p_adjust"]
+kind = "published"
+method = "docs/methods/p_adjust.md#p_adjust"
+refs = []
+
+["reject"]
+kind = "published"
+method = "docs/methods/p_adjust.md#reject"
+refs = []
+
+["quantile"]
+kind = "published"
+method = "docs/methods/quantile.md#quantile"
+refs = [{work = "hyndman1996", locator = "missing", read = "none", role = "formula"}]
+
+["quantile_sorted"]
+kind = "published"
+method = "docs/methods/quantile.md#quantile_sorted"
+refs = [{work = "hyndman1996", locator = "missing", read = "none", role = "formula"}]
+
+["iqr"]
+kind = "published"
+method = "docs/methods/quantile.md#iqr"
+refs = [{work = "hyndman1996", locator = "missing", read = "none", role = "formula"}]
+
+["weighted_quantile"]
+kind = "definition"
+method = "docs/methods/quantile.md#weighted_quantile"
+refs = []
+
+["weighted_quantile_sorted"]
+kind = "definition"
+method = "docs/methods/quantile.md#weighted_quantile_sorted"
+refs = []
+
+["weighted_median"]
+kind = "definition"
+method = "docs/methods/quantile.md#weighted_median"
+refs = []
+
+["linear_fit"]
+kind = "textbook"
+method = "docs/methods/regression.md#linear_fit"
+refs = []
+
+["linear_fit_weighted"]
+kind = "textbook"
+method = "docs/methods/regression.md#linear_fit_weighted"
+refs = []
+
+["linear_fit_origin"]
+kind = "textbook"
+method = "docs/methods/regression.md#linear_fit_origin"
+refs = []
+
+["linear_band"]
+kind = "textbook"
+method = "docs/methods/regression.md#linear_band"
+refs = []
+
+["fit_work_len"]
+kind = "definition"
+method = "docs/methods/regression.md#fit_work_len"
+refs = []
+
+["poly_fit"]
+kind = "textbook"
+method = "docs/methods/regression.md#poly_fit"
+refs = []
+
+["multi_fit"]
+kind = "textbook"
+method = "docs/methods/regression.md#multi_fit"
+refs = []
+
+["theil_sen_work_len"]
+kind = "definition"
+method = "docs/methods/regression.md#theil_sen_work_len"
+refs = []
+
+["theil_sen"]
+kind = "published"
+method = "docs/methods/regression.md#theil_sen"
+refs = []
+
+["mad"]
+kind = "definition"
+method = "docs/methods/scale.md#mad"
+refs = []
+
+["mad_normal"]
+kind = "constants"
+method = "docs/methods/scale.md#mad_normal"
+refs = []
+
+["sn"]
+kind = "published"
+method = "docs/methods/scale.md#sn"
+refs = [{work = "rousseeuw1993", locator = "missing", read = "none", role = "formula"}]
+
+["qn"]
+kind = "published"
+method = "docs/methods/scale.md#qn"
+refs = [{work = "rousseeuw1993", locator = "missing", read = "none", role = "formula"}]
+
+["RunningMoments::*"]
+kind = "definition"
+method = "docs/methods/streaming.md#runningmoments"
+refs = []
+
+["RunningWeighted::*"]
+kind = "definition"
+method = "docs/methods/streaming.md#runningweighted"
+refs = []
+
+["RunningCovariance::*"]
+kind = "definition"
+method = "docs/methods/streaming.md#runningcovariance"
+refs = []
+
+["ExponentialMoments::*"]
+kind = "definition"
+method = "docs/methods/streaming.md#exponentialmoments"
+refs = []
+
+["t_test_one_sample"]
+kind = "textbook"
+method = "docs/methods/t_tests.md#t_test_one_sample"
+refs = []
+
+["t_test_paired"]
+kind = "textbook"
+method = "docs/methods/t_tests.md#t_test_paired"
+refs = []
+
+["t_test_one_sample_from_summary"]
+kind = "textbook"
+method = "docs/methods/t_tests.md#t_test_one_sample_from_summary"
+refs = []
+
+["t_test_two_sample"]
+kind = "textbook"
+method = "docs/methods/t_tests.md#t_test_two_sample"
+refs = []
+
+["t_test_two_sample_from_summary"]
+kind = "textbook"
+method = "docs/methods/t_tests.md#t_test_two_sample_from_summary"
+refs = []
+
+["cohen_d"]
+kind = "textbook"
+method = "docs/methods/t_tests.md#cohen_d"
+refs = []
+
+["hedges_g"]
+kind = "published"
+method = "docs/methods/t_tests.md#hedges_g"
+refs = []
+
+["QuantileType::from_number"]
+kind = "definition"
+method = "docs/methods/types.md#quantiletypefrom_number"
+refs = []
+
+["QuantileType::number"]
+kind = "definition"
+method = "docs/methods/types.md#quantiletypenumber"
+refs = []
