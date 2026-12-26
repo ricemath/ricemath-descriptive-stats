@@ -3111,6 +3111,66 @@ C<reason>, C<position>, C<expected>, C<found>, C<index>, C<expected_value>
 and C<found_value>. Unset numeric fields return C<undef>. The C<throw>
 method dies with the object.
 
+=head2 ratio_of_means
+
+Limits of the ratio of two sample means (Fieller set) from raw samples; result `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from`, `kind`. A limit that does not exist is undef, never a number; `kind` names which limits exist.
+
+Call form:
+
+    ratio_of_means($x, $y, $variances, $confidence)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 ratio_of_means_f32
+
+Limits of the ratio of two sample means (Fieller set) from raw samples; result as in L</ratio_of_means>. This is the single-precision form of L</ratio_of_means>.
+
+Call form:
+
+    ratio_of_means_f32($x, $y, $variances, $confidence)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 ratio_of_means_from_summary
+
+Limits of the ratio of two sample means from means, standard deviations and counts; result `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from`, `kind`. A limit that does not exist is undef, never a number; `kind` names which limits exist.
+
+Call form:
+
+    ratio_of_means_from_summary($mean1, $sd1, $n1, $mean2, $sd2, $n2, $variances, $confidence)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 ratio_of_means_from_summary_f32
+
+Limits of the ratio of two sample means from means, standard deviations and counts; result as in L</ratio_of_means_from_summary>. This is the single-precision form of L</ratio_of_means_from_summary>.
+
+Call form:
+
+    ratio_of_means_from_summary_f32($mean1, $sd1, $n1, $mean2, $sd2, $n2, $variances, $confidence)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 ratio_of_means_paired
+
+Limits of the ratio of the means of paired samples; result `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from`, `kind`. A limit that does not exist is undef, never a number; `kind` names which limits exist.
+
+Call form:
+
+    ratio_of_means_paired($x, $y, $confidence)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 ratio_of_means_paired_f32
+
+Limits of the ratio of the means of paired samples; result as in L</ratio_of_means_paired>. This is the single-precision form of L</ratio_of_means_paired>.
+
+Call form:
+
+    ratio_of_means_paired_f32($x, $y, $confidence)
+
+Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
 =head1 NUMBER TYPES AND ACCURACY
 
 Inputs are Perl numbers and must be finite. Counts in a table are unsigned

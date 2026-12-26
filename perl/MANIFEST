@@ -28,3 +28,4 @@ t/04-analysis.t
 t/05-streaming.t
 lib/Math/RiceMath/Stats/Streaming.pm
 t/05-samples.t
+t/06-ratio.t
