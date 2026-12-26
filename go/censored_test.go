@@ -29,7 +29,7 @@ func closeRel(t *testing.T, name string, got, want, tol float64) {
 	}
 }
 
-func parseData(t *testing.T, s string) ([]float64, []bool) {
+func parseData(t *testing.T, s string) (vals []float64, flags []bool) {
 	t.Helper()
 	v := make([]float64, 0, 16)
 	d := make([]bool, 0, 16)

@@ -118,7 +118,7 @@ func PAdjust[T Float](p []T, method AdjustMethod) ([]T, error) {
 // Reject applies the step rule of the method at level alpha. It returns a flag per test (true
 // for a rejected test) and the number of rejections. InvalidInputError names p and method as
 // PAdjust does, and alpha when it is not finite or not in (0,1).
-func Reject[T Float](p []T, alpha T, method AdjustMethod) ([]bool, int, error) {
+func Reject[T Float](p []T, alpha T, method AdjustMethod) (flags []bool, count int, failure error) {
 	if err := checkP(p); err != nil {
 		return nil, 0, err
 	}
@@ -151,7 +151,7 @@ func Reject[T Float](p []T, alpha T, method AdjustMethod) ([]bool, int, error) {
 		return kf * a / (mf * harmonic(m))
 	}
 	stepDown := method == AdjustHolm || method == AdjustHolmSidak
-	count := 0
+	count = 0
 	for k := 1; k <= m; k++ {
 		if toF64(p[idx[k-1]]) <= threshold(k) {
 			count = k
@@ -159,7 +159,7 @@ func Reject[T Float](p []T, alpha T, method AdjustMethod) ([]bool, int, error) {
 			break
 		}
 	}
-	flags := make([]bool, m)
+	flags = make([]bool, m)
 	for r, k := range idx {
 		flags[k] = r < count
 	}

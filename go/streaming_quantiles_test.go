@@ -105,8 +105,14 @@ func TestSketchMergeEqualsOnePass(t *testing.T) {
 			}
 			for i := 0; i <= 100; i++ {
 				q := float64(i) / 100
-				g, _ := a.Quantile(q)
-				w, _ := whole.Quantile(q)
+				g, err1 := a.Quantile(q)
+				if err1 != nil {
+					t.Fatal(err1)
+				}
+				w, err2 := whole.Quantile(q)
+				if err2 != nil {
+					t.Fatal(err2)
+				}
 				if g != w {
 					t.Fatalf("%s cut %d q=%v: %v vs %v", kind, cut, q, g, w)
 				}
@@ -134,8 +140,14 @@ func TestSketchSkipFormIgnoresSkippedValues(t *testing.T) {
 	}
 	for i := 0; i <= 20; i++ {
 		q := float64(i) / 20
-		g, _ := skipping.Quantile(q)
-		w, _ := clean.Quantile(q)
+		g, err1 := skipping.Quantile(q)
+		if err1 != nil {
+			t.Fatal(err1)
+		}
+		w, err2 := clean.Quantile(q)
+		if err2 != nil {
+			t.Fatal(err2)
+		}
 		if g != w {
 			t.Fatalf("q=%v: %v vs %v", q, g, w)
 		}
@@ -156,8 +168,14 @@ func TestSketchReportsInvalidParameters(t *testing.T) {
 			t.Errorf("%+v: got %v", c, err)
 		}
 	}
-	a, _ := NewQuantileSketch[float64](0.01, 1, 10)
-	b, _ := NewQuantileSketch[float64](0.01, 1, 11)
+	a, err1 := NewQuantileSketch[float64](0.01, 1, 10)
+	if err1 != nil {
+		t.Fatal(err1)
+	}
+	b, err2 := NewQuantileSketch[float64](0.01, 1, 11)
+	if err2 != nil {
+		t.Fatal(err2)
+	}
 	if err := a.Merge(b); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("merge of different memory: %v", err)
 	}
@@ -174,12 +192,17 @@ func TestSketchReportsInvalidParameters(t *testing.T) {
 }
 
 func TestSketchOutsideRangeAndReset(t *testing.T) {
-	s, _ := NewQuantileSketch[float64](0.05, 1, 10)
+	s, err1 := NewQuantileSketch[float64](0.05, 1, 10)
+	if err1 != nil {
+		t.Fatal(err1)
+	}
 	mustNil(t, s.PushSlice([]float64{1e-9, 1e9, -1e9, 0}))
 	if s.OutsideCount() != 3 || s.Count() != 4 {
 		t.Fatalf("outside %d count %d", s.OutsideCount(), s.Count())
 	}
-	if q, _ := s.Quantile(1); q.BoundHolds {
+	if q, e := s.Quantile(1); e != nil {
+		t.Fatal(e)
+	} else if q.BoundHolds {
 		t.Error("a quantile in the outside range must not claim the bound")
 	}
 	s.Reset()
@@ -248,9 +271,18 @@ func TestHistogramReplayAgainstDirectCount(t *testing.T) {
 func TestHistogramMergeEqualsOnePass(t *testing.T) {
 	xs := histData()
 	for _, cut := range []int{1500, 0, len(xs), 1, len(xs) - 1} {
-		whole, _ := NewRunningHistogram(histEdges())
-		a, _ := NewRunningHistogram(histEdges())
-		b, _ := NewRunningHistogram(histEdges())
+		whole, err1 := NewRunningHistogram(histEdges())
+		if err1 != nil {
+			t.Fatal(err1)
+		}
+		a, err2 := NewRunningHistogram(histEdges())
+		if err2 != nil {
+			t.Fatal(err2)
+		}
+		b, err3 := NewRunningHistogram(histEdges())
+		if err3 != nil {
+			t.Fatal(err3)
+		}
 		mustNil(t, whole.PushSlice(xs))
 		mustNil(t, a.PushSlice(xs[:cut]))
 		mustNil(t, b.PushSlice(xs[cut:]))
@@ -265,8 +297,14 @@ func TestHistogramSkipFormAndInvalid(t *testing.T) {
 	xs := histData()
 	dirty := append([]float64{math.NaN()}, xs...)
 	dirty = append(dirty, math.Inf(1), math.Inf(-1))
-	clean, _ := NewRunningHistogram(histEdges())
-	skipping, _ := NewRunningHistogram(histEdges())
+	clean, err1 := NewRunningHistogram(histEdges())
+	if err1 != nil {
+		t.Fatal(err1)
+	}
+	skipping, err2 := NewRunningHistogram(histEdges())
+	if err2 != nil {
+		t.Fatal(err2)
+	}
 	mustNil(t, clean.PushSlice(xs))
 	n, err := skipping.PushSliceSkipping(dirty)
 	if err != nil || n != 3 || !slices.Equal(skipping.Counts(), clean.Counts()) || skipping.Count() != clean.Count() {
@@ -280,11 +318,17 @@ func TestHistogramSkipFormAndInvalid(t *testing.T) {
 			t.Errorf("edges %v: %v", e, err)
 		}
 	}
-	other, _ := NewRunningHistogram([]float64{0, 1, 2})
+	other, err3 := NewRunningHistogram([]float64{0, 1, 2})
+	if err3 != nil {
+		t.Fatal(err3)
+	}
 	if err := clean.Merge(other); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("merge of different edges: %v", err)
 	}
-	empty, _ := NewRunningHistogram(histEdges())
+	empty, err4 := NewRunningHistogram(histEdges())
+	if err4 != nil {
+		t.Fatal(err4)
+	}
 	if _, err := empty.Density(); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("empty density: %v", err)
 	}
@@ -326,8 +370,10 @@ func TestSkipFormsOfOlderRunningTypes(t *testing.T) {
 	if _, err := cb.PushSliceSkipping(xs, ys[:2]); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("covariance length: %v", err)
 	}
-	ea, _ := NewExponentialMoments[float64](0.3)
-	eb, _ := NewExponentialMoments[float64](0.3)
+	ea, err1 := NewExponentialMoments[float64](0.3)
+	mustNil(t, err1)
+	eb, err2 := NewExponentialMoments[float64](0.3)
+	mustNil(t, err2)
 	mustNil(t, func() error {
 		for _, x := range xs {
 			if err := ea.Push(x); err != nil {

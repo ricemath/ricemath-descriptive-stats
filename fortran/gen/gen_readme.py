@@ -7,6 +7,7 @@ The example output files come from running the example of each language.
 import importlib
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path.cwd()
@@ -22,7 +23,9 @@ def reference() -> dict[str, tuple[str, str]]:
     """Map a normalised name to its title and the text of its function section."""
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     found = {}
-    for m in re.finditer(r"^### +`?(\w+)`?[^\n]*\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL):
+    for m in re.finditer(
+        r"^### +`?(\w+)`?[^\n]*\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL
+    ):
         found[cp.normalize(m[1])] = (m[1], m[2])
     return found
 
@@ -58,7 +61,7 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         if lang == "Fortran":
             names = [a.strip("*") for a in args if not a.endswith("_len") and a != "detail"]
             names = ["res" if a == "out" else a for a in names]
-            call = f"call rm_{cname}({', '.join(names + ['status'])})"
+            call = f"call rm_{cname}({', '.join([*names, 'status'])})"
         else:
             call = f'CALL STATIC "rm_stats_{cname}" USING ... RETURNING RC'
         lines = [f"### {title}", "", f"**In plain words:** {plain}", "", f"**Call:** `{call}`"]
@@ -68,7 +71,9 @@ def build(lang: str, example_code: str, example_out: str) -> str:
                 lines += ["", f"**{label}:** {text}"]
         sections.append("\n".join(lines))
     page = [
-        f"# {lang} package ricemath_stats" if lang == "Fortran" else "# COBOL copybooks for ricemath",
+        f"# {lang} package ricemath_stats"
+        if lang == "Fortran"
+        else "# COBOL copybooks for ricemath",
         "",
         cp.LANGUAGES,
         "",
@@ -100,7 +105,8 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         "## Not in this language",
         "",
         (
-            "Not in this language: " + ", ".join(sorted(set(missing)))
+            "Not in this language: "
+            + ", ".join(sorted(set(missing)))
             + "\n\nThe reason: the C library does not export these. They are Rust helpers or "
             "need a Rust type, so a program in this language cannot call them."
         )
@@ -138,8 +144,30 @@ TEXT = {
             "`rm_error_kind_name(status)` gives its name. `rm_detail_field(detail)` names the "
             "input at fault and `rm_detail_reason(detail)` says why."
         ),
-        "streaming": "## Running statistics for values that arrive one at a time\n\nThe module `ricemath_stats_streaming` holds four derived types, each with an `_f32` twin: `rm_moments`, `rm_weighted`, `rm_covariance` and `rm_exponential`. A type is a plain record of 64 bytes that you own. There is no handle and no allocation. The code of the module is written by `fortran/gen/gen_streaming.py`.\n\nStart a state with `call rm_moments_init(m)`. Add values with `rm_moments_push(m, x)` or `rm_moments_push_array(m, xs)`. Join two states with `rm_moments_merge(m, other)` (not for `rm_exponential`, which also takes `alpha` in its `init`). Each result has a getter: `rm_moments_mean(m)`, `rm_moments_variance(m)`, `rm_moments_skewness(m, bias)` and so on, with the names of the Rust methods. Results are in the unit of the data. A subroutine or getter takes an optional `stat`. A bad value (not finite) or an empty state gives a nonzero `stat`, and a getter then returns NaN. The count is `rm_moments_count(m)`.\n\n```fortran\ntype(rm_moments) :: m\ncall rm_moments_init(m)\ncall rm_moments_push_array(m, [1d0, 2d0, 4d0])\nprint *, rm_moments_mean(m)\n```\n\nThe test `fortran/test/test_streaming.f90` replays `tests/data/streaming.tsv` and tests invalid input.\n",
-        "notes": "The series, histogram, kernel and regression functions and the running statistics are new in this release.",
+        "streaming": "## Running statistics for values that arrive one at a time\n\nThe "
+        "module `ricemath_stats_streaming` holds four derived types, "
+        "each with an `_f32` twin: `rm_moments`, `rm_weighted`, "
+        "`rm_covariance` and `rm_exponential`. A type is a plain "
+        "record of 64 bytes that you own. There is no handle and "
+        "no allocation. The code of the module is written by "
+        "`fortran/gen/gen_streaming.py`.\n\nStart "
+        "a state with `call rm_moments_init(m)`. Add values with "
+        "`rm_moments_push(m, x)` or `rm_moments_push_array(m, xs)`. "
+        "Join two states with `rm_moments_merge(m, other)` (not "
+        "for `rm_exponential`, which also takes `alpha` in its `init`). "
+        "Each result has a getter: `rm_moments_mean(m)`, `rm_moments_variance(m)`, "
+        "`rm_moments_skewness(m, bias)` and so on, with the names "
+        "of the Rust methods. Results are in the unit of the data. "
+        "A subroutine or getter takes an optional `stat`. A bad "
+        "value (not finite) or an empty state gives a nonzero `stat`, "
+        "and a getter then returns NaN. The count is `rm_moments_count(m)`."
+        "\n\n```fortran\ntype(rm_moments) "
+        ":: m\ncall rm_moments_init(m)\ncall rm_moments_push_array(m, "
+        "[1d0, 2d0, 4d0])\nprint *, rm_moments_mean(m)\n```\n\nThe "
+        "test `fortran/test/test_streaming.f90` replays `tests/data/streaming.tsv` "
+        "and tests invalid input.\n",
+        "notes": "The series, histogram, kernel and regression functions and "
+        "the running statistics are new in this release.",
     },
     "COBOL": {
         "what": (
@@ -157,16 +185,41 @@ TEXT = {
             "`rm_stats_error_kind_name` for its name. `RM-DETAIL-FIELD` names the input at "
             "fault and `RM-DETAIL-REASON` says why."
         ),
-        "streaming": '## Running statistics for values that arrive one at a time\n\nThe copybook `RMSTATS-STREAMING` gives the states of the four types as records of 64 bytes (`RM-MOMENTS`, `RM-WEIGHTED`, `RM-COVARIANCE`, `RM-EXPONENTIAL`, and the `-F32` records for the `_f32` functions). The program owns them. There is no handle and no allocation.\n\nCall `rm_stats_running_moments_init` with the record BY REFERENCE. Then call `rm_stats_running_moments_push` with the record BY REFERENCE and the value BY VALUE (COMP-2), or `rm_stats_running_moments_push_array` with the table BY REFERENCE and the count BY VALUE. `rm_stats_running_moments_merge` joins two records (the exponential type has no merge; its `init` takes `alpha` BY VALUE). Each result has a getter, for example `rm_stats_running_moments_mean`, that fills a COMP-2 and returns the status in `RC`. Results are in the unit of the data. A value that is not finite, an empty state or an `alpha` out of range gives a nonzero status, and the program goes on.\n\n```cobol\nCALL STATIC "rm_stats_running_moments_init" USING\n    BY REFERENCE RM-MOMENTS RM-ERROR-DETAIL RETURNING RC\nCALL STATIC "rm_stats_running_moments_push" USING\n    BY REFERENCE RM-MOMENTS BY VALUE X BY REFERENCE RM-ERROR-DETAIL RETURNING RC\nCALL STATIC "rm_stats_running_moments_mean" USING\n    BY REFERENCE RM-MOMENTS RES BY REFERENCE RM-ERROR-DETAIL RETURNING RC\n```\n\nThe test `cobol/tests/streaming.cob` replays `tests/data/streaming.tsv` and tests invalid input.\n',
-        "notes": "The series, histogram, kernel and regression functions and the running statistics are in this release.",
+        "streaming": "## Running statistics for values that arrive one at a time\n\nThe "
+        "copybook `RMSTATS-STREAMING` gives the states of the four "
+        "types as records of 64 bytes (`RM-MOMENTS`, `RM-WEIGHTED`, "
+        "`RM-COVARIANCE`, `RM-EXPONENTIAL`, and the `-F32` records "
+        "for the `_f32` functions). The program owns them. There "
+        "is no handle and no allocation.\n\nCall `rm_stats_running_moments_init` "
+        "with the record BY REFERENCE. Then call `rm_stats_running_moments_push` "
+        "with the record BY REFERENCE and the value BY VALUE (COMP-2), "
+        "or `rm_stats_running_moments_push_array` with the table "
+        "BY REFERENCE and the count BY VALUE. `rm_stats_running_moments_merge` "
+        "joins two records (the exponential type has no merge; its "
+        "`init` takes `alpha` BY VALUE). Each result has a getter, "
+        "for example `rm_stats_running_moments_mean`, that fills "
+        "a COMP-2 and returns the status in `RC`. Results are in "
+        "the unit of the data. A value that is not finite, an empty "
+        "state or an `alpha` out of range gives a nonzero status, "
+        'and the program goes on.\n\n```cobol\nCALL STATIC "rm_stats_running_moments_init" '
+        "USING\n    BY REFERENCE RM-MOMENTS RM-ERROR-DETAIL RETURNING "
+        'RC\nCALL STATIC "rm_stats_running_moments_push" USING\n '
+        "   BY REFERENCE RM-MOMENTS BY VALUE X BY REFERENCE RM-ERROR-DETAIL "
+        'RETURNING RC\nCALL STATIC "rm_stats_running_moments_mean" '
+        "USING\n    BY REFERENCE RM-MOMENTS RES BY REFERENCE RM-ERROR-DETAIL "
+        "RETURNING RC\n```\n\nThe test `cobol/tests/streaming.cob` "
+        "replays `tests/data/streaming.tsv` and tests invalid input.\n",
+        "notes": "The series, histogram, kernel and regression functions and "
+        "the running statistics are in this release.",
     },
 }
 
 
 def main() -> None:
     """Write both pages."""
-    f_out = Path("/tmp/ex.out").read_text(encoding="utf-8")
-    c_out = Path("/tmp/cb/ex.out").read_text(encoding="utf-8")
+    tmp = Path(tempfile.gettempdir())
+    f_out = (tmp / "ex.out").read_text(encoding="utf-8")
+    c_out = (tmp / "cb" / "ex.out").read_text(encoding="utf-8")
     f_code = (ROOT / "fortran/examples/example.f90").read_text(encoding="utf-8")
     c_code = (ROOT / "cobol/examples/example.cob").read_text(encoding="utf-8")
     (ROOT / "fortran/README.md").write_text(build("Fortran", f_code, f_out), encoding="utf-8")

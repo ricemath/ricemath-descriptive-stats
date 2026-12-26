@@ -70,10 +70,14 @@ def split(args: str) -> list[tuple[str, str]]:
     return pairs
 
 
-def raw_decl(ctype: str, name: str, scalar: bool = False) -> str:
+def raw_decl(ctype: str, name: str, *, scalar: bool = False) -> str:
     """Return the declaration of one argument of the bind(c) interface."""
     if scalar and ctype in ("double*", "float*", "size_t*"):
-        base = {"double*": "real(c_double)", "float*": "real(c_float)", "size_t*": "integer(c_size_t)"}
+        base = {
+            "double*": "real(c_double)",
+            "float*": "real(c_float)",
+            "size_t*": "integer(c_size_t)",
+        }
         return f"{base[ctype]}, intent(inout) :: {name}"
     if ctype in RAW:
         return RAW[ctype].format(n=name)
@@ -81,15 +85,13 @@ def raw_decl(ctype: str, name: str, scalar: bool = False) -> str:
 
 
 def one_param(
-    params: list[tuple[str, str]], i: int, wp: str, has_out_len: bool
+    params: list[tuple[str, str]], i: int, wp: str, *, has_out_len: bool
 ) -> tuple[int, list[str], list[str], list[str]]:
-    """Return the next index, the arguments, the declarations and the call items of one parameter."""
+    """Return the next index, the arguments, the declarations and the call items of a parameter."""
     t, n = params[i]
     nxt = params[i + 1][1] if i + 1 < len(params) else ""
-    if n == "detail":
-        return i + 1, [], [], ["local"]
-    if n == "out_len" and has_out_len:
-        return i + 1, [], [], ["int(size(ranks), c_size_t)"]
+    if n == "detail" or (n == "out_len" and has_out_len):
+        return i + 1, [], [], ["local" if n == "detail" else "int(size(ranks), c_size_t)"]
     if nxt == n + "_len":
         intent = "in" if t.startswith("const") else "inout"
         base = "integer(c_size_t)" if t.endswith("size_t*") else f"real({wp})"
@@ -102,12 +104,14 @@ def one_param(
         else:
             decl = raw_decl(t, "res")
         return i + 1, ["res"], [decl], ["res"]
-    if t == "const uint8_t*":
-        return i + 1, [n], [f"integer(c_int8_t), intent(in) :: {n}(:)"], [n]
-    if t == "const uint64_t*":
-        return i + 1, [n], [f"integer(c_int64_t), intent(in) :: {n}(4)"], [n]
+    fixed = {
+        "const uint8_t*": f"integer(c_int8_t), intent(in) :: {n}(:)",
+        "const uint64_t*": f"integer(c_int64_t), intent(in) :: {n}(4)",
+    }
+    if t in fixed:
+        return i + 1, [n], [fixed[t]], [n]
     scalar = n == "inside" and "inside_len" not in [m for _, m in params]
-    decl = raw_decl(t, n, scalar).replace(", value", ", intent(in)")
+    decl = raw_decl(t, n, scalar=scalar).replace(", value", ", intent(in)")
     return i + 1, [n], [decl], [n]
 
 
@@ -135,7 +139,7 @@ def wrapper(cname: str, params: list[tuple[str, str]]) -> tuple[str, str]:
     args, decls, call = [], [], []
     i = 0
     while i < len(params):
-        i, a, d, c = one_param(params, i, wp, has_out_len)
+        i, a, d, c = one_param(params, i, wp, has_out_len=has_out_len)
         args += a
         decls += d
         call += c
@@ -188,7 +192,7 @@ def main() -> None:
         )
         names = [n for _, n in params]
         out += [
-            "      " + raw_decl(t, n, n in ("out", "inside") and n + "_len" not in names)
+            "      " + raw_decl(t, n, scalar=n in ("out", "inside") and n + "_len" not in names)
             for t, n in params
         ]
         out.extend(

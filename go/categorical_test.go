@@ -41,14 +41,17 @@ func closeStat(t *testing.T, got, want float64, what string) {
 	}
 }
 
-func tableArgs(t *testing.T, a string) (int, int, []uint64) {
+func tableArgs(t *testing.T, a string) (rows, cols int, counts []uint64) {
 	v := countList(t, a)
 	return int(v[0] & 0xffff), int(v[1] & 0xffff), v[2:]
 }
 
-func gofArgs(t *testing.T, a string) (int, []uint64, []float64) {
+func gofArgs(t *testing.T, a string) (df int, obs []uint64, exp []float64) {
 	p := strings.Split(a, ";")
-	par, _ := strconv.Atoi(p[0])
+	par, err1 := strconv.Atoi(p[0])
+	if err1 != nil {
+		t.Fatal(err1)
+	}
 	parts := strings.Split(p[2], ",")
 	e := make([]float64, 0, len(parts))
 	for _, s := range parts {
@@ -139,7 +142,10 @@ func TestCategoricalHandCaseAndExpected(t *testing.T) {
 		t.Fatal(e, err)
 	}
 	for n := uint64(1); n <= 60; n++ {
-		p, _ := McNemar[float64](0, n, true)
+		p, err1 := McNemar[float64](0, n, true)
+		if err1 != nil {
+			t.Fatal(err1)
+		}
 		want := math.Pow(0.5, float64(n)-1)
 		if p.PValue != want {
 			t.Errorf("n=%d: %v", n, p.PValue)

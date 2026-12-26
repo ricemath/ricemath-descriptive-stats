@@ -150,9 +150,14 @@ func ExampleAndersonDarlingKSample() {
 func ExampleRunningMoments() {
 	m := stats.NewRunningMoments[float64]()
 	for _, x := range []float64{1, 2, 4} {
-		_ = m.Push(x)
+		if err := m.Push(x); err != nil {
+			panic(err)
+		}
 	}
-	mean, _ := m.Mean()
+	mean, err1 := m.Mean()
+	if err1 != nil {
+		panic(err1)
+	}
 	v, err := m.Variance()
 	fmt.Printf("%d %.4f %.4f %v\n", m.Count(), mean, v, err)
 	// Output: 3 2.3333 2.3333 <nil>
@@ -163,15 +168,38 @@ func ExampleQuantileSketch() {
 	for i := range data {
 		data[i] = float64(i + 1)
 	}
-	whole, _ := stats.NewQuantileSketch[float64](0.01, 1, 512)
-	left, _ := stats.NewQuantileSketch[float64](0.01, 1, 512)
-	right, _ := stats.NewQuantileSketch[float64](0.01, 1, 512)
-	_ = whole.PushSlice(data)
-	_ = left.PushSlice(data[:40])
-	_ = right.PushSlice(data[40:])
-	_ = left.Merge(right)
-	a, _ := whole.Quantile(0.5)
-	b, _ := left.Quantile(0.5)
+	whole, err1 := stats.NewQuantileSketch[float64](0.01, 1, 512)
+	if err1 != nil {
+		panic(err1)
+	}
+	left, err2 := stats.NewQuantileSketch[float64](0.01, 1, 512)
+	if err2 != nil {
+		panic(err2)
+	}
+	right, err3 := stats.NewQuantileSketch[float64](0.01, 1, 512)
+	if err3 != nil {
+		panic(err3)
+	}
+	if err := whole.PushSlice(data); err != nil {
+		panic(err)
+	}
+	if err := left.PushSlice(data[:40]); err != nil {
+		panic(err)
+	}
+	if err := right.PushSlice(data[40:]); err != nil {
+		panic(err)
+	}
+	if err := left.Merge(right); err != nil {
+		panic(err)
+	}
+	a, err4 := whole.Quantile(0.5)
+	if err4 != nil {
+		panic(err4)
+	}
+	b, err5 := left.Quantile(0.5)
+	if err5 != nil {
+		panic(err5)
+	}
 	fmt.Println(left.Count(), a.BoundHolds, a == b)
 	// Output: 100 true true
 }

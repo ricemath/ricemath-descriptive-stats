@@ -31,13 +31,13 @@ func need(n, least uint64) error {
 	return nil
 }
 
-func twoSum[T Float](a, b T) (T, T) {
+func twoSum[T Float](a, b T) (hi, lo T) {
 	s := T(a + b)
 	bb := T(s - a)
 	return s, T(T(a-T(s-bb)) + T(b-bb))
 }
 
-func addToMean[T Float](mean, lo, step T) (T, T) {
+func addToMean[T Float](mean, lo, step T) (newMean, newLo T) {
 	s, e := twoSum(mean, step)
 	return twoSum(s, T(lo+e))
 }
@@ -115,8 +115,14 @@ func (r *RunningMoments[T]) Merge(other *RunningMoments[T]) error {
 	if err != nil {
 		return err
 	}
-	na, _ := countFloat[T](r.n)
-	nb, _ := countFloat[T](other.n)
+	na, err := countFloat[T](r.n)
+	if err != nil {
+		return err
+	}
+	nb, err := countFloat[T](other.n)
+	if err != nil {
+		return err
+	}
 	delta := T(T(other.mean-r.mean) + T(other.lo-r.lo))
 	p, q := T(delta*T(nb/n)), T(delta*T(na/n))
 	p2, q2 := T(p*p), T(q*q)
@@ -387,8 +393,14 @@ func (r *RunningCovariance[T]) Merge(other *RunningCovariance[T]) error {
 	if err != nil {
 		return err
 	}
-	na, _ := countFloat[T](r.n)
-	nb, _ := countFloat[T](other.n)
+	na, err := countFloat[T](r.n)
+	if err != nil {
+		return err
+	}
+	nb, err := countFloat[T](other.n)
+	if err != nil {
+		return err
+	}
 	dx, dy := T(other.mx-r.mx), T(other.my-r.my)
 	f := T(na * T(nb/n))
 	r.sxx = T(T(r.sxx+other.sxx) + T(T(dx*dx)*f))

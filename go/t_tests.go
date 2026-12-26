@@ -42,7 +42,7 @@ func tCheckSD[T Float](name string, sd T) error {
 }
 
 // tMeanVar returns the mean and the sample variance of n values; at(i) gives value i.
-func tMeanVar[T Float](n int, at func(int) T, nf T) (T, T) {
+func tMeanVar[T Float](n int, at func(int) T, nf T) (mean, variance T) {
 	var s sum[T]
 	for i := 0; i < n; i++ {
 		s.add(at(i))
@@ -200,10 +200,12 @@ func TTestTwoSampleFromSummary[T Float](mean1, sd1 T, n1 int, mean2, sd2 T, n2 i
 	if err != nil {
 		return zero, err
 	}
-	if err := tCheckFinite("mean2", mean2); err != nil {
+	err = tCheckFinite("mean2", mean2)
+	if err != nil {
 		return zero, err
 	}
-	if err := tCheckSD("sd2", sd2); err != nil {
+	err = tCheckSD("sd2", sd2)
+	if err != nil {
 		return zero, err
 	}
 	b, err := tCheckCount[T]("n2", n2)

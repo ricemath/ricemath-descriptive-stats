@@ -259,7 +259,7 @@ func (h *RunningHistogram[T]) Density() ([]T, error) {
 
 // QuantileBins returns the two edges of the bin that holds the quantile q (the smallest value whose cumulative count reaches q*count).
 // InvalidInput (q) outside [0, 1]; InvalidInput (data) when no value was pushed; NoValue when the quantile is under the first edge or over the last edge.
-func (h *RunningHistogram[T]) QuantileBins(q T) (T, T, error) {
+func (h *RunningHistogram[T]) QuantileBins(q T) (lo, hi T, err error) {
 	if !inUnit(q) {
 		return 0, 0, invalid("q", "must be in [0, 1]")
 	}
@@ -483,7 +483,7 @@ func (s *QuantileSketch[T]) Count() uint64 {
 func (s *QuantileSketch[T]) RelativeError() T { return s.alpha }
 
 // CoveredRange returns the smallest and largest absolute value that the bins cover.
-func (s *QuantileSketch[T]) CoveredRange() (T, T, error) {
+func (s *QuantileSketch[T]) CoveredRange() (lo, hi T, failure error) {
 	hi, err := s.bound(len(s.pos) - 1)
 	return s.minAbs, hi, err
 }

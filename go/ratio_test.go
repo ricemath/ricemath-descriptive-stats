@@ -59,7 +59,10 @@ func TestRatioOracleRows(t *testing.T) {
 	k64, k32 := map[string]int{}, map[string]int{}
 	for _, f := range dataRows(t, "ratio.tsv") {
 		ratioCheck[float64](t, f, 1e-9, k64)
-		got, _ := ratioRun[float64](f)
+		got, err1 := ratioRun[float64](f)
+		if err1 != nil {
+			t.Fatal(err1)
+		}
 		if w := num(f[6]); !(math.Abs(got.Ratio-w) <= 1e-12*math.Abs(w)) {
 			t.Errorf("%v: ratio %v want %v", f[:5], got.Ratio, w)
 		}

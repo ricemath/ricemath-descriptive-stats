@@ -39,9 +39,13 @@ func TestStreamingMomentsReplay(t *testing.T) {
 				t.Fatal(err)
 			}
 			if i < len(xs)/2 {
-				_ = a.Push(x)
+				if err := a.Push(x); err != nil {
+					t.Fatal(err)
+				}
 			} else {
-				_ = b.Push(x)
+				if err := b.Push(x); err != nil {
+					t.Fatal(err)
+				}
 			}
 		}
 		if err := a.Merge(b); err != nil {
@@ -66,31 +70,45 @@ func checkMomentsRow(t *testing.T, r []string, tag string, m *RunningMoments[flo
 	if float64(m.Count()) != n {
 		t.Fatalf("%s %s count", r[1], tag)
 	}
-	if v, _ := m.Mean(); !sClose(v, meanO, 1e-12, 0) {
+	if v, e := m.Mean(); e != nil {
+		t.Fatal(e)
+	} else if !sClose(v, meanO, 1e-12, 0) {
 		t.Errorf("%s %s mean %v %v", r[1], tag, v, meanO)
 	}
-	if v, _ := m.VariancePopulation(); !sClose(v, m2/n, 1e-12, 0) {
+	if v, e := m.VariancePopulation(); e != nil {
+		t.Fatal(e)
+	} else if !sClose(v, m2/n, 1e-12, 0) {
 		t.Errorf("%s %s varp", r[1], tag)
 	}
 	if n >= 2 {
-		if v, _ := m.Variance(); !sClose(v, m2/(n-1), 1e-12, 0) {
+		if v, e := m.Variance(); e != nil {
+			t.Fatal(e)
+		} else if !sClose(v, m2/(n-1), 1e-12, 0) {
 			t.Errorf("%s %s var", r[1], tag)
 		}
 	}
 	if m2 > 0 {
 		p2, p3, p4 := m2/n, m3/n, m4/n
 		g1, g2 := p3/(p2*math.Sqrt(p2)), p4/p2/p2-3
-		if s, _ := m.Skewness(BiasBiased); !sClose(s, g1, tolR, 1) {
+		if s, e := m.Skewness(BiasBiased); e != nil {
+			t.Fatal(e)
+		} else if !sClose(s, g1, tolR, 1) {
 			t.Errorf("%s %s skew %v %v", r[1], tag, s, g1)
 		}
-		if k, _ := m.Kurtosis(BiasBiased); !sClose(k, g2, tolR, 1) {
+		if k, e := m.Kurtosis(BiasBiased); e != nil {
+			t.Fatal(e)
+		} else if !sClose(k, g2, tolR, 1) {
 			t.Errorf("%s %s kurt %v %v", r[1], tag, k, g2)
 		}
 	}
-	if v, _ := m.Min(); v != num(r[8]) {
+	if v, e := m.Min(); e != nil {
+		t.Fatal(e)
+	} else if v != num(r[8]) {
 		t.Errorf("%s min", r[1])
 	}
-	if v, _ := m.Max(); v != num(r[9]) {
+	if v, e := m.Max(); e != nil {
+		t.Fatal(e)
+	} else if v != num(r[9]) {
 		t.Errorf("%s max", r[1])
 	}
 }
@@ -99,7 +117,9 @@ func TestStreamingMomentsMatchBatch(t *testing.T) {
 	data := []float64{1, 2, 4, 8}
 	for n := 0; n <= 4; n++ {
 		m := NewRunningMoments[float64]()
-		_ = m.PushSlice(data[:n])
+		if err := m.PushSlice(data[:n]); err != nil {
+			t.Fatal(err)
+		}
 		mv, merr := m.Mean()
 		bv, berr := Mean(data[:n])
 		if (merr == nil) != (berr == nil) || (merr == nil && !sClose(mv, bv, 1e-13, 0)) {
@@ -127,14 +147,18 @@ func TestStreamingMomentsFloat32(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if v, _ := m.Mean(); !sClose(float64(v), 7.0/3, 1e-6, 0) {
+	if v, e := m.Mean(); e != nil {
+		t.Fatal(e)
+	} else if !sClose(float64(v), 7.0/3, 1e-6, 0) {
 		t.Errorf("mean %v", v)
 	}
 }
 
 func TestStreamingMomentsInvalid(t *testing.T) {
 	m := NewRunningMoments[float64]()
-	_ = m.Push(1)
+	if err := m.Push(1); err != nil {
+		t.Fatal(err)
+	}
 	for _, bad := range []float64{math.NaN(), math.Inf(1)} {
 		var e *InvalidInputError
 		if err := m.Push(bad); !errors.As(err, &e) || e.Name != "x" {
@@ -151,7 +175,9 @@ func TestStreamingMomentsInvalid(t *testing.T) {
 		t.Error("empty mean")
 	}
 	c := NewRunningMoments[float64]()
-	_ = c.PushSlice([]float64{5, 5, 5, 5})
+	if err := c.PushSlice([]float64{5, 5, 5, 5}); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := c.Skewness(BiasBiased); !errors.Is(err, ErrNoValue) {
 		t.Error("zero spread")
 	}
@@ -171,9 +197,13 @@ func TestStreamingWeightedReplay(t *testing.T) {
 				t.Fatal(err)
 			}
 			if i < len(xs)/2 {
-				_ = a.Push(xs[i], ws[i])
+				if err := a.Push(xs[i], ws[i]); err != nil {
+					t.Fatal(err)
+				}
 			} else {
-				_ = b.Push(xs[i], ws[i])
+				if err := b.Push(xs[i], ws[i]); err != nil {
+					t.Fatal(err)
+				}
 			}
 		}
 		if err := a.Merge(b); err != nil {
@@ -182,12 +212,19 @@ func TestStreamingWeightedReplay(t *testing.T) {
 		if !sClose(w.SumOfWeights(), sw, 1e-13, 0) {
 			t.Errorf("%s sw", r[1])
 		}
-		batch, _ := WeightedVariance(xs, ws)
+		batch, err1 := WeightedVariance(xs, ws)
+		if err1 != nil {
+			t.Fatal(err1)
+		}
 		for tag, s := range map[string]*RunningWeighted[float64]{"push": w, "merge": a} {
-			if v, _ := s.Mean(); !sClose(v, meanO, 1e-13, 0) {
+			if v, e := s.Mean(); e != nil {
+				t.Fatal(e)
+			} else if !sClose(v, meanO, 1e-13, 0) {
 				t.Errorf("%s %s mean", r[1], tag)
 			}
-			if v, _ := s.Variance(); !sClose(v, m2/sw, 1e-12, 0) || !sClose(v, batch, 1e-12, 0) {
+			if v, e := s.Variance(); e != nil {
+				t.Fatal(e)
+			} else if !sClose(v, m2/sw, 1e-12, 0) || !sClose(v, batch, 1e-12, 0) {
 				t.Errorf("%s %s var", r[1], tag)
 			}
 		}
@@ -214,27 +251,41 @@ func TestStreamingCovarianceReplay(t *testing.T) {
 		n := float64(len(xs))
 		whole, a, b := NewRunningCovariance[float64](), NewRunningCovariance[float64](), NewRunningCovariance[float64]()
 		for i := range xs {
-			_ = whole.Push(xs[i], ys[i])
+			if err := whole.Push(xs[i], ys[i]); err != nil {
+				t.Fatal(err)
+			}
 			if i < len(xs)/2 {
-				_ = a.Push(xs[i], ys[i])
+				if err := a.Push(xs[i], ys[i]); err != nil {
+					t.Fatal(err)
+				}
 			} else {
-				_ = b.Push(xs[i], ys[i])
+				if err := b.Push(xs[i], ys[i]); err != nil {
+					t.Fatal(err)
+				}
 			}
 		}
 		if err := a.Merge(b); err != nil {
 			t.Fatal(err)
 		}
 		for tag, c := range map[string]*RunningCovariance[float64]{"push": whole, "merge": a} {
-			if v, _ := c.Covariance(); !sClose(v, sxy/(n-1), 1e-12, 0) {
+			if v, e := c.Covariance(); e != nil {
+				t.Fatal(e)
+			} else if !sClose(v, sxy/(n-1), 1e-12, 0) {
 				t.Errorf("%s %s cov", r[1], tag)
 			}
-			if v, _ := c.Correlation(); !sClose(v, sxy/(math.Sqrt(sxx)*math.Sqrt(syy)), 1e-12, 0) {
+			if v, e := c.Correlation(); e != nil {
+				t.Fatal(e)
+			} else if !sClose(v, sxy/(math.Sqrt(sxx)*math.Sqrt(syy)), 1e-12, 0) {
 				t.Errorf("%s %s corr", r[1], tag)
 			}
-			if v, _ := c.Slope(); !sClose(v, sxy/sxx, 1e-12, 0) {
+			if v, e := c.Slope(); e != nil {
+				t.Fatal(e)
+			} else if !sClose(v, sxy/sxx, 1e-12, 0) {
 				t.Errorf("%s %s slope", r[1], tag)
 			}
-			if v, _ := c.Intercept(); !sClose(v, my-sxy/sxx*mx, 1e-10, 1) {
+			if v, e := c.Intercept(); e != nil {
+				t.Fatal(e)
+			} else if !sClose(v, my-sxy/sxx*mx, 1e-10, 1) {
 				t.Errorf("%s %s intercept", r[1], tag)
 			}
 		}
@@ -250,8 +301,12 @@ func TestStreamingCovarianceInvalid(t *testing.T) {
 	if err := c.Push(math.NaN(), 1); !errors.As(err, &e) || e.Name != "x" {
 		t.Error("x")
 	}
-	_ = c.Push(1, 2)
-	_ = c.Push(1, 3)
+	if err := c.Push(1, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Push(1, 3); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := c.Slope(); !errors.Is(err, ErrNoValue) {
 		t.Error("slope")
 	}
@@ -267,13 +322,19 @@ func TestStreamingExponentialReplay(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, x := range parseList[float64](r[3]) {
-			_ = e.Push(x)
+			if err := e.Push(x); err != nil {
+				t.Fatal(err)
+			}
 		}
-		if v, _ := e.Mean(); !sClose(v, num(r[4]), 1e-13, 1) {
+		if v, e := e.Mean(); e != nil {
+			t.Fatal(e)
+		} else if !sClose(v, num(r[4]), 1e-13, 1) {
 			t.Errorf("%s mean", r[1])
 		}
 		want := num(r[5])
-		if v, _ := e.Variance(); math.Abs(v-want) > 1e-12*math.Max(want, 1e-3) {
+		if v, e := e.Variance(); e != nil {
+			t.Fatal(e)
+		} else if math.Abs(v-want) > 1e-12*math.Max(want, 1e-3) {
 			t.Errorf("%s var", r[1])
 		}
 	}
@@ -286,7 +347,10 @@ func TestStreamingExponentialInvalid(t *testing.T) {
 			t.Errorf("alpha %v", bad)
 		}
 	}
-	e, _ := NewExponentialMoments(0.5)
+	e, err1 := NewExponentialMoments(0.5)
+	if err1 != nil {
+		t.Fatal(err1)
+	}
 	if _, err := e.Mean(); !errors.Is(err, ErrInvalidInput) {
 		t.Error("empty")
 	}
@@ -297,7 +361,9 @@ func TestStreamingExponentialInvalid(t *testing.T) {
 
 func TestStreamingFloat32CountLimit(t *testing.T) {
 	a := NewRunningMoments[float32]()
-	_ = a.Push(1)
+	if err := a.Push(1); err != nil {
+		t.Fatal(err)
+	}
 	for i := 0; i < 23; i++ {
 		c := *a
 		if err := a.Merge(&c); err != nil {
