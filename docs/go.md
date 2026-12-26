@@ -64,6 +64,21 @@ The package is unit-neutral. In the table, U is the input data unit, U² is its 
 | `ratio_of_means` | `RatioOfMeans` | `RatioResult`; ratio, df, t quantile are 1; limits of mean(x)/mean(y); an absent limit is NaN |
 | `ratio_of_means_from_summary` | `RatioOfMeansFromSummary` | `RatioResult`; same, from mean, sd and count of each group |
 | `ratio_of_means_paired` | `RatioOfMeansPaired` | `RatioResult`; same, for paired samples |
+| `t_test_one_sample` | `TTestOneSample` | `TTestResult`; statistic, df, three p-values, estimate, standard error and interval |
+| `t_test_two_sample` | `TTestTwoSample` | `TTestResult`; `VariancesPooled` or `VariancesWelch` |
+| `t_test_paired` | `TTestPaired` | `TTestResult`; test of x - y against 0 |
+| `t_test_one_sample_from_summary` | `TTestOneSampleFromSummary` | `TTestResult`; from mean, sd and count |
+| `t_test_two_sample_from_summary` | `TTestTwoSampleFromSummary` | `TTestResult`; from mean, sd and count of each group |
+| `cohen_d` | `CohenD` | 1; standardized mean difference |
+| `hedges_g` | `HedgesG` | 1; Cohen's d with the small-sample correction |
+| `anova_one_way` | `AnovaOneWay` | `AnovaResult`; sums of squares, df, F, p-value, eta and omega squared |
+| `anova_one_way_from_summary` | `AnovaOneWayFromSummary` | `AnovaResult`; from count, mean and sd of each group |
+| `kruskal_wallis` | `KruskalWallis` | `KruskalWallisResult`; H, df, p-value, tie correction; scratch 2N and order N |
+| `f_test_variances` | `FTestVariances` | `FTestResult`; F and three p-values |
+| `levene` | `Levene` | `LeveneResult`; `Centre` picks mean, median or trimmed mean; work N |
+| `brown_forsythe` | `BrownForsythe` | `LeveneResult`; Levene with the median; work N |
+| `bartlett` | `Bartlett` | `BartlettResult`; statistic, df, p-value |
+| `bartlett_from_summary` | `BartlettFromSummary` | `BartlettResult`; from count and variance of each group |
 | `kaplan_meier` | `KaplanMeier` | steps, U and 1; product-limit estimate with Greenwood variance, order len(values) |
 | `kaplan_meier_at` | `KaplanMeierAt` | 1; estimate at one point |
 | `kaplan_meier_quantile` | `KaplanMeierQuantile` | U; smallest step value with estimate at least p |

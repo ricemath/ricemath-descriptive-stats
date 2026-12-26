@@ -144,6 +144,21 @@ Each name in the index links to its section. Every function takes slices of `flo
 | [`RatioOfMeans`](#ratio-of-means-functions) | `RatioResult`; limits of mean(x)/mean(y); an absent limit is NaN |
 | [`RatioOfMeansFromSummary`](#ratio-of-means-functions) | `RatioResult`; the same from mean, sd and count |
 | [`RatioOfMeansPaired`](#ratio-of-means-functions) | `RatioResult`; the same for paired samples |
+| [`TTestOneSample`](#ttestonesample) | `TTestResult`; statistic, df, three p-values, estimate, standard error and interval |
+| [`TTestTwoSample`](#ttesttwosample) | `TTestResult`; `VariancesPooled` or `VariancesWelch` |
+| [`TTestPaired`](#ttestpaired) | `TTestResult`; test of x - y against 0 |
+| [`TTestOneSampleFromSummary`](#ttestonesamplefromsummary) | `TTestResult`; from mean, sd and count |
+| [`TTestTwoSampleFromSummary`](#ttesttwosamplefromsummary) | `TTestResult`; from mean, sd and count of each group |
+| [`CohenD`](#cohend) | 1; standardized mean difference |
+| [`HedgesG`](#hedgesg) | 1; Cohen's d with the small-sample correction |
+| [`AnovaOneWay`](#anovaoneway) | `AnovaResult`; sums of squares, df, F, p-value, eta and omega squared |
+| [`AnovaOneWayFromSummary`](#anovaonewayfromsummary) | `AnovaResult`; from count, mean and sd of each group |
+| [`KruskalWallis`](#kruskalwallis) | `KruskalWallisResult`; H, df, p-value, tie correction; scratch 2N and order N |
+| [`FTestVariances`](#ftestvariances) | `FTestResult`; F and three p-values |
+| [`Levene`](#levene) | `LeveneResult`; `Centre` picks mean, median or trimmed mean; work N |
+| [`BrownForsythe`](#brownforsythe) | `LeveneResult`; Levene with the median; work N |
+| [`Bartlett`](#bartlett) | `BartlettResult`; statistic, df, p-value |
+| [`BartlettFromSummary`](#bartlettfromsummary) | `BartlettResult`; from count and variance of each group |
 | [`Wilcoxon`](#wilcoxon) | 1; positive rank sum T+ and p-value |
 | [`FisherExact`](#fisherexact) | 1; sample odds ratio and p-value of a 2×2 uint64 table |
 | [`FisherConditionalOddsRatio`](#fisherconditionaloddsratio) | 1; conditional odds estimate |
@@ -1062,6 +1077,549 @@ fmt.Printf("%.6g\n", result)
 
 A limit that does not exist is NaN. `Kind` names the shape: `RatioBounded`, `RatioOutside`, `RatioAtMost` (no `Lower`), `RatioAtLeast` (no `Upper`) or `RatioUnlimited` (neither). `HasLower()` and `HasUpper()` tell if a limit is a number.
 
+### `TTestOneSample`
+
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
+
+**Call:** `func TTestOneSample[T Float](x []T, mu0, confidence T) (TTestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see the call | U or none | finite measurements, at least 2, under the common count limit. | common input rules |
+| `mu0` | see the call | U or none | the mean that the null hypothesis states; finite. | common input rules |
+| `confidence` | see the call | U or none | the level of the interval: finite, above 0 and below 1. | common input rules |
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is the mean.
+
+**Errors:** `x` has fewer than 2 values or a value that is not finite (name `x`). `mu0` is not finite (name `mu0`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All values of `x` are equal, so the statistic is not defined (`NoValue`). An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+r, err := stats.TTestOneSample([]float64{4.8, 5.1, 5.3, 4.9, 5.2, 5.0}, 5.0, 0.95)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
+```
+
+```text
+t = 0.6547
+df = 5.0000
+p = 0.5416
+```
+
+**Method:** t = (mean - mu0) / (s / sqrt(n)) with s the sample standard deviation (divisor n - 1) and df = n - 1. The p-values come from the Student t distribution; the interval is the mean plus and minus the t quantile at (1 + confidence) / 2 times s / sqrt(n).
+
+### `TTestTwoSample`
+
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
+
+**Call:** `func TTestTwoSample[T Float](x, y []T, v Variances, confidence T) (TTestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see the call | U or none | finite values of the first group, at least 2. | common input rules |
+| `y` | see the call | U or none | finite values of the second group, at least 2. | common input rules |
+| `variances` | see the call | U or none | `Pooled` for equal variances, `Welch` for unequal variances. | common input rules |
+| `confidence` | see the call | U or none | the level of the interval: finite, above 0 and below 1. | common input rules |
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is mean(x) - mean(y). `df` is a float; the Welch value is not a whole number in general.
+
+**Errors:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both groups have zero variance, so the statistic is not defined (`NoValue`). An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+r, err := stats.TTestTwoSample([]float64{4.8, 5.1, 5.3, 4.9, 5.2, 5.0}, []float64{5.6, 5.9, 5.4, 6.1, 5.8, 6.0}, stats.VariancesWelch, 0.95)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
+```
+
+```text
+t = -5.7242
+df = 9.0691
+p = 0.0003
+```
+
+**Method:** Welch: t = (m1 - m2) / sqrt(s1^2/n1 + s2^2/n2) with the Welch-Satterthwaite degrees of freedom. Pooled: sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2), t = (m1 - m2) / (sp sqrt(1/n1 + 1/n2)), df = n1 + n2 - 2. Source: NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.3.
+
+### `TTestPaired`
+
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
+
+**Call:** `func TTestPaired[T Float](x, y []T, confidence T) (TTestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see the call | U or none | finite values, at least 2. | common input rules |
+| `y` | see the call | U or none | finite values with the length of `x`. | common input rules |
+| `confidence` | see the call | U or none | the level of the interval: finite, above 0 and below 1. | common input rules |
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data. The estimate is the mean of x_i - y_i.
+
+**Errors:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `y` has another length than `x` (name `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All differences are equal (`NoValue`). An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+r, err := stats.TTestPaired([]float64{5.6, 5.9, 5.4, 6.1, 5.8, 6.0}, []float64{4.8, 5.1, 5.3, 4.9, 5.2, 5.0}, 0.95)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
+```
+
+```text
+t = 4.8581
+df = 5.0000
+p = 0.0046
+```
+
+**Method:** The one-sample test of the differences x_i - y_i against 0.
+
+### `TTestOneSampleFromSummary`
+
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
+
+**Call:** `func TTestOneSampleFromSummary[T Float](mean, sd T, n int, mu0, confidence T) (TTestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean` | see the call | U or none | the sample mean; finite. | common input rules |
+| `sd` | see the call | U or none | the sample standard deviation with divisor n - 1; finite, not negative. | common input rules |
+| `n` | see the call | U or none | the count, at least 2. | common input rules |
+| `mu0` | see the call | U or none | the mean that the null hypothesis states; finite. | common input rules |
+| `confidence` | see the call | U or none | the level of the interval: finite, above 0 and below 1. | common input rules |
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data.
+
+**Errors:** `mean`, `sd` or `mu0` is not finite, or `sd` is negative (names `mean`, `sd`, `mu0`). `n` is below 2 (name `n`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). `sd` is 0 (`NoValue`). An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+r, err := stats.TTestOneSampleFromSummary[float64](5.08, 0.19, 6, 5.0, 0.95)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
+```
+
+```text
+t = 1.0314
+df = 5.0000
+p = 0.3497
+```
+
+**Method:** The formulas of `t_test_one_sample` with the given mean, standard deviation and count.
+
+### `TTestTwoSampleFromSummary`
+
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Call:** `func TTestTwoSampleFromSummary[T Float](mean1, sd1 T, n1 int, mean2, sd2 T, n2 int, v Variances, confidence T) (TTestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean1` | see the call | U or none | mean of the first group; finite. | common input rules |
+| `sd1` | see the call | U or none | standard deviation (divisor n - 1) of the first group; finite, not negative. | common input rules |
+| `n1` | see the call | U or none | count of the first group, at least 2. | common input rules |
+| `mean2` | see the call | U or none | mean of the second group; finite. | common input rules |
+| `sd2` | see the call | U or none | standard deviation of the second group; finite, not negative. | common input rules |
+| `n2` | see the call | U or none | count of the second group, at least 2. | common input rules |
+| `variances` | see the call | U or none | `Pooled` or `Welch`. | common input rules |
+| `confidence` | see the call | U or none | the level of the interval: finite, above 0 and below 1. | common input rules |
+
+**Result:** A `TTestResult`: unit-free `statistic`, `df` and the three p-values (each in [0, 1]) `p_two_sided`, `p_less`, `p_greater`; `estimate`, `standard_error`, `ci_low` and `ci_high` in the unit U of the data.
+
+**Errors:** A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`). A count is below 2 (names `n1`, `n2`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both standard deviations are 0 (`NoValue`). An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+r, err := stats.TTestTwoSampleFromSummary[float64](5.08, 0.19, 6, 5.80, 0.25, 6, stats.VariancesPooled, 0.95)
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
+```
+
+```text
+t = -5.6166
+df = 10.0000
+p = 0.0002
+```
+
+**Method:** The formulas of `t_test_two_sample` with the given summary numbers.
+
+### `CohenD`
+
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
+
+**Call:** `func CohenD[T Float](x, y []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see the call | U or none | finite values of the first group, at least 2. | common input rules |
+| `y` | see the call | U or none | finite values of the second group, at least 2. | common input rules |
+
+**Result:** Cohen's d, unit-free: (mean(x) - mean(y)) / sp with the pooled standard deviation sp. This is a definition in common use; it was not read from a source.
+
+**Errors:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+d, err := stats.CohenD([]float64{4.8, 5.1, 5.3, 4.9, 5.2, 5.0}, []float64{5.6, 5.9, 5.4, 6.1, 5.8, 6.0})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("d = %.4f\n", d)
+```
+
+```text
+d = -3.3049
+```
+
+**Method:** (m1 - m2) / sp with sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2).
+
+### `HedgesG`
+
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
+
+**Call:** `func HedgesG[T Float](x, y []T) (T, error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see the call | U or none | finite values of the first group, at least 2. | common input rules |
+| `y` | see the call | U or none | finite values of the second group, at least 2. | common input rules |
+
+**Result:** Hedges' g, unit-free: `cohen_d` times (1 - 3 / (4 (n1 + n2) - 9)). This is a definition in common use; it was not read from a source.
+
+**Errors:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+g, err := stats.HedgesG([]float64{4.8, 5.1, 5.3, 4.9, 5.2, 5.0}, []float64{5.6, 5.9, 5.4, 6.1, 5.8, 6.0})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("g = %.4f\n", g)
+```
+
+```text
+g = -3.0507
+```
+
+**Method:** cohen_d * (1 - 3 / (4 (n1 + n2) - 9)).
+
+### `AnovaOneWay`
+
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+**Call:** `func AnovaOneWay[T Float](groups [][]T) (AnovaResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `groups` | see the call | U or none | a slice of k slices; unit U; k at least 2, each group at least one finite value, and the total count N above k. | common input rules |
+
+**Result:** An `AnovaResult`: `ss_between`, `ss_within` and `ss_total` in U squared; `df_between` = k - 1 and `df_within` = N - k; `ms_between`, `ms_within`, `f`, `p_value` in [0, 1], `eta_squared` and `omega_squared`, all unit-free except the sums and mean squares. When the within variance is zero and the means differ, `f` is infinity and `p_value` is 0. Inputs stay unchanged. The p-value is computed in `f64`.
+
+**Errors:** A group count below 2, an empty group, a value that is not finite, or N not above k gives an input error named `groups`. All values equal gives a no-value error. An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+r, err := stats.AnovaOneWay([][]float64{{6.9, 5.4, 5.8, 4.6, 4.0}, {8.3, 6.8, 7.8, 9.2, 6.5}, {8.0, 10.5, 8.1, 6.9, 9.3}})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("F = %.4f\np = %.5f\n", r.F, r.PValue)
+```
+
+```text
+F = 9.5911
+p = 0.00325
+```
+
+**Method:** Shift the data by one of their values, sum the mean-centred squares in two passes, and take the upper F tail.
+
+### `AnovaOneWayFromSummary`
+
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+**Call:** `func AnovaOneWayFromSummary[T Float](n []int, mean, sd []T) (AnovaResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | see the call | U or none | group counts, at least 2 groups, each at least 1, total above k. | common input rules |
+| `mean` | see the call | U or none | group averages in U, finite, one for each group. | common input rules |
+| `sd` | see the call | U or none | group sample standard deviations in U, finite and at least 0, one for each group. | common input rules |
+
+**Result:** An `AnovaResult`, as for `anova_one_way`.
+
+**Errors:** `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative. All values equal gives a no-value error. An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+r, err := stats.AnovaOneWayFromSummary([]int{5, 5, 5}, []float64{5.34, 7.68, 8.56}, []float64{1.0, 1.1, 1.5})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("F = %.4f\np = %.5f\n", r.F, r.PValue)
+```
+
+```text
+F = 9.3152
+p = 0.00362
+```
+
+**Method:** Combine the weighted averages for the grand mean, then sum the between and within squares from the summaries.
+
+### `KruskalWallis`
+
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
+
+**Call:** `func KruskalWallis[T Float](groups [][]T, scratch []T, order []int) (KruskalWallisResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `groups` | see the call | U or none | a slice of k slices; unit U; k at least 2, each group at least one finite value. | common input rules |
+| `scratch` | see the call | U or none | writable work space, at least 2 N elements of U, where N is the total count. | common input rules |
+| `order` | see the call | U or none | writable index storage, at least N elements. | common input rules |
+
+**Result:** A `KruskalWallisResult`: unit-free `h`, `df` = k - 1, `p_value` in [0, 1] and `tie_correction` (1 without ties). Inputs stay unchanged.
+
+**Errors:** A group count below 2, an empty group, or a value that is not finite gives an input error named `groups`; a short `scratch` or `order` gives an input error with that name. All values equal gives a no-value error. An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+g := [][]float64{{6.9, 5.4, 5.8, 4.6, 4.0}, {8.3, 6.8, 7.8, 9.2, 6.5}, {8.0, 10.5, 8.1, 6.9, 9.3}}
+r, err := stats.KruskalWallis(g, make([]float64, 30), make([]int, 15))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("H = %.4f\np = %.4f\n", r.H, r.PValue)
+```
+
+```text
+H = 8.3900
+p = 0.0151
+```
+
+**Method:** Rank all values with mid-ranks, compare each group's mean rank with (N + 1) / 2, divide by the rank spread, and take the upper chi-square tail.
+
+### `FTestVariances`
+
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
+
+**Call:** `func FTestVariances[T Float](x, y []T) (FTestResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | see the call | U or none | type `&[T]`; unit U; at least 2 finite values. | common input rules |
+| `y` | see the call | U or none | type `&[T]`; unit U; at least 2 finite values, not all equal. | common input rules |
+
+**Result:** `FTestResult` with `statistic` F = s1^2/s2^2 (no unit), `df1`, `df2`, `p_less` (lower tail), `p_greater` (upper tail) and `p_two_sided = min(1, 2 min(p_less, p_greater))`. The test is a definition, not read from a source.
+
+**Errors:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0. An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+r, err := stats.FTestVariances([]float64{1, 2, 4, 8}, []float64{1, 2, 3, 4})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("F = %.4f\np = %.4f\n", r.Statistic, r.PTwoSided)
+```
+
+```text
+F = 5.7500
+p = 0.1848
+```
+
+**Method:** Divide the two sample variances and read both tails of the F distribution with `n1 - 1` and `n2 - 1` degrees of freedom.
+
+### `Levene`
+
+**In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
+
+**Call:** `func Levene[T Float](groups [][]T, centre Centre[T], work []T) (LeveneResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `groups` | see the call | U or none | type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values. | common input rules |
+| `centre` | see the call | U or none | type `Centre<T>`; `Mean`, `Median` or `Trimmed(fraction)` with fraction in [0, 1/2). | common input rules |
+| `work` | see the call | U or none | type `&mut [T]`; at least N elements, N the total number of values. | common input rules |
+
+**Result:** `LeveneResult` with `statistic` W, `df1 = k - 1`, `df2 = N - k` and `p`, the upper tail of F. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.10.
+
+**Errors:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, `work` is too short, the trim fraction is invalid, or all Z values are equal. An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+r, err := stats.Levene([][]float64{{6.9, 5.4, 5.8, 4.6, 4.0}, {8.3, 6.8, 7.8, 9.2, 6.5}, {8.0, 10.5, 8.1, 6.9, 9.3}}, stats.Centre[float64]{Kind: stats.CentreMean}, make([]float64, 15))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("W = %.4f\np = %.4f\n", r.Statistic, r.P)
+```
+
+```text
+W = 0.2288
+p = 0.7989
+```
+
+**Method:** Replace each value by its distance from the centre of its group, then run a one-way analysis of variance on these distances and read the upper tail of F.
+
+### `BrownForsythe`
+
+**In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
+
+**Call:** `func BrownForsythe[T Float](groups [][]T, work []T) (LeveneResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `groups` | see the call | U or none | type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values. | common input rules |
+| `work` | see the call | U or none | type `&mut [T]`; at least N elements, N the total number of values. | common input rules |
+
+**Result:** The same `LeveneResult` as `levene` with the median centre. No unit.
+
+**Errors:** the inputs of `levene` are invalid. An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+r, err := stats.BrownForsythe([][]float64{{6.9, 5.4, 5.8, 4.6, 4.0}, {8.3, 6.8, 7.8, 9.2, 6.5}, {8.0, 10.5, 8.1, 6.9, 9.3}}, make([]float64, 15))
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("W = %.4f\np = %.4f\n", r.Statistic, r.P)
+```
+
+```text
+W = 0.0664
+p = 0.9361
+```
+
+**Method:** Run `levene` with the median as the centre.
+
+### `Bartlett`
+
+**In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
+
+**Call:** `func Bartlett[T Float](groups [][]T) (BartlettResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `groups` | see the call | U or none | type `&[&[T]]`; unit U; at least 2 groups of at least 2 finite values, none constant. | common input rules |
+
+**Result:** `BartlettResult` with `statistic` T, `df = k - 1` and `p`, the upper tail of chi-square. No unit. Source: NIST/SEMATECH e-Handbook, section 1.3.5.7.
+
+**Errors:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance. An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+r, err := stats.Bartlett([][]float64{{6.9, 5.4, 5.8, 4.6, 4.0}, {8.3, 6.8, 7.8, 9.2, 6.5}, {8.0, 10.5, 8.1, 6.9, 9.3}})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("T = %.4f\np = %.4f\n", r.Statistic, r.P)
+```
+
+```text
+T = 0.2337
+p = 0.8897
+```
+
+**Method:** Compare the pooled log variance with the log variances of the groups, divide by the correction term, and read the upper tail of chi-square with `k - 1` degrees of freedom.
+
+### `BartlettFromSummary`
+
+**In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+**Call:** `func BartlettFromSummary[T Float](n []int, variance []T) (BartlettResult[T], error)`. For single precision, pass `float32` values: the result is then a `float32`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | see the call | U or none | type `&[usize]`; the size of each group, at least 2. | common input rules |
+| `variance` | see the call | U or none | type `&[T]`; unit U squared; the sample variance of each group (divisor n - 1), finite and above 0. | common input rules |
+
+**Result:** The same `BartlettResult` as `bartlett`. No unit.
+
+**Errors:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0. An input error satisfies `errors.Is(err, stats.ErrInvalidInput)` and a missing value satisfies `errors.Is(err, stats.ErrNoValue)`.
+
+**Example:**
+
+```go
+r, err := stats.BartlettFromSummary([]int{5, 5, 5}, []float64{1.0, 1.21, 2.25})
+if err != nil {
+	fmt.Println("error:", err)
+	return
+}
+fmt.Printf("T = %.4f\np = %.4f\n", r.Statistic, r.P)
+```
+
+```text
+T = 0.6770
+p = 0.7128
+```
+
+**Method:** The same as `bartlett`, from the sizes and variances.
+
 ### `MannWhitney`
 
 **In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
@@ -1852,7 +2410,7 @@ fmt.Println(flags, count)
 
 **Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
 
-Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, t_test_one_sample, t_test_two_sample, t_test_paired, t_test_one_sample_from_summary, t_test_two_sample_from_summary, cohen_d, hedges_g, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
 
 ## Errors
 
