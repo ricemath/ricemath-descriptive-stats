@@ -119,3 +119,29 @@ pages = "1273-1283"
 doi = "10.1080/01621459.1993.10476408"
 checked = "Crossref register, 2026-12-25"
 read_state = "none"
+
+[wilcoxon1945]
+kind = "paper"
+authors = ["Wilcoxon, F."]
+title = "Individual Comparisons by Ranking Methods"
+year = 1945
+container = "Biometrics Bulletin"
+volume = "1"
+issue = "6"
+pages = "80"
+doi = "10.2307/3001968"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[pratt1959]
+kind = "paper"
+authors = ["Pratt, J. W."]
+title = "Remarks on Zeros and Ties in the Wilcoxon Signed Rank Procedures"
+year = 1959
+container = "Journal of the American Statistical Association"
+volume = "54"
+issue = "287"
+pages = "655-667"
+doi = "10.1080/01621459.1959.10501526"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
