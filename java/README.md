@@ -1233,6 +1233,30 @@ This helper is useful when you also call the C interface directly.
 **Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
 
 
+### ratioOfMeans
+
+`Ratio ratioOfMeans(double[] x, double[] y, int variances, double confidence)`
+
+**In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
+
+**Result:** A `Ratio` with `ratio`, `df`, `tQuantile`, `lower`, `upper`, `upTo`, `from` and `kind` (`0` bounded, `1` outside, `2` at most, `3` at least, `4` unlimited). The methods `lowerLimit()`, `upperLimit()`, `upToLimit()` and `fromLimit()` return an `OptionalDouble`: empty when the limit does not exist, never NaN. The `float` overload gives a `RatioF32`.
+
+### ratioOfMeansFromSummary
+
+`Ratio ratioOfMeansFromSummary(double mean1, double sd1, long n1, double mean2, double sd2, long n2, int variances, double confidence)`
+
+**In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Result:** A `Ratio` with `ratio`, `df`, `tQuantile`, `lower`, `upper`, `upTo`, `from` and `kind` (`0` bounded, `1` outside, `2` at most, `3` at least, `4` unlimited). The methods `lowerLimit()`, `upperLimit()`, `upToLimit()` and `fromLimit()` return an `OptionalDouble`: empty when the limit does not exist, never NaN. The `float` overload gives a `RatioF32`.
+
+### ratioOfMeansPaired
+
+`Ratio ratioOfMeansPaired(double[] x, double[] y, double confidence)`
+
+**In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
+
+**Result:** A `Ratio` with `ratio`, `df`, `tQuantile`, `lower`, `upper`, `upTo`, `from` and `kind` (`0` bounded, `1` outside, `2` at most, `3` at least, `4` unlimited). The methods `lowerLimit()`, `upperLimit()`, `upToLimit()` and `fromLimit()` return an `OptionalDouble`: empty when the limit does not exist, never NaN. The `float` overload gives a `RatioF32`.
+
 ## C function coverage
 
 Every header function is callable. There are no omitted C functions and no callbacks in this header.

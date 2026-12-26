@@ -2,6 +2,7 @@ package com.ricemath.descriptivestats;
 
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;
+import java.util.OptionalDouble;
 import static com.ricemath.descriptivestats.Native.*;
 
 /** Statistics with native precision and caller-owned Java arrays. */
@@ -31,7 +32,32 @@ public final class Stats {
      * @param from from component
      * @param kind kind component
      */
-    public record Ratio(double ratio, double df, double tQuantile, double lower, double upper, double upTo, double from, int kind) { }
+    public record Ratio(double ratio, double df, double tQuantile, double lower, double upper, double upTo, double from, int kind) {
+        /** The lower limit.
+         * @return the limit, or an empty value when it does not exist
+         */
+        public OptionalDouble lowerLimit() {
+            return Double.isNaN(lower) ? OptionalDouble.empty() : OptionalDouble.of(lower);
+        }
+        /** The upper limit.
+         * @return the limit, or an empty value when it does not exist
+         */
+        public OptionalDouble upperLimit() {
+            return Double.isNaN(upper) ? OptionalDouble.empty() : OptionalDouble.of(upper);
+        }
+        /** The end of the lower half-line.
+         * @return the limit, or an empty value when it does not exist
+         */
+        public OptionalDouble upToLimit() {
+            return Double.isNaN(upTo) ? OptionalDouble.empty() : OptionalDouble.of(upTo);
+        }
+        /** The start of the upper half-line.
+         * @return the limit, or an empty value when it does not exist
+         */
+        public OptionalDouble fromLimit() {
+            return Double.isNaN(from) ? OptionalDouble.empty() : OptionalDouble.of(from);
+        }
+    }
     /** Immutable native result.
      * @param ratio ratio component
      * @param df df component
@@ -42,7 +68,32 @@ public final class Stats {
      * @param from from component
      * @param kind kind component
      */
-    public record RatioF32(float ratio, float df, float tQuantile, float lower, float upper, float upTo, float from, int kind) { }
+    public record RatioF32(float ratio, float df, float tQuantile, float lower, float upper, float upTo, float from, int kind) {
+        /** The lower limit.
+         * @return the limit, or an empty value when it does not exist
+         */
+        public OptionalDouble lowerLimit() {
+            return Double.isNaN(lower) ? OptionalDouble.empty() : OptionalDouble.of(lower);
+        }
+        /** The upper limit.
+         * @return the limit, or an empty value when it does not exist
+         */
+        public OptionalDouble upperLimit() {
+            return Double.isNaN(upper) ? OptionalDouble.empty() : OptionalDouble.of(upper);
+        }
+        /** The end of the lower half-line.
+         * @return the limit, or an empty value when it does not exist
+         */
+        public OptionalDouble upToLimit() {
+            return Double.isNaN(upTo) ? OptionalDouble.empty() : OptionalDouble.of(upTo);
+        }
+        /** The start of the upper half-line.
+         * @return the limit, or an empty value when it does not exist
+         */
+        public OptionalDouble fromLimit() {
+            return Double.isNaN(from) ? OptionalDouble.empty() : OptionalDouble.of(from);
+        }
+    }
     /** Immutable native result.
      * @param slope slope component
      * @param intercept intercept component
@@ -131,6 +182,16 @@ public final class Stats {
      * @param slopeUpper slopeUpper component
      */
     public record TheilSenF32(float slope, float intercept, float slopeLower, float slopeUpper) { }
+    /** Immutable native result.
+     * @param value value component
+     * @param boundHolds boundHolds component
+     */
+    public record SketchQuantile(double value, int boundHolds) { }
+    /** Immutable native result.
+     * @param value value component
+     * @param boundHolds boundHolds component
+     */
+    public record SketchQuantileF32(float value, int boundHolds) { }
     /** Immutable native result.
      * @param statistic statistic component
      * @param df df component

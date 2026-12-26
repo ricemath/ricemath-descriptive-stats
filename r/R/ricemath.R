@@ -551,3 +551,27 @@ rm_bartlett_from_summary <- function(n, variance, single = FALSE) {
   .htest(c("Bartlett's K-squared" = v[1L]), c(df = v[2L]), v[3L], "Bartlett test of homogeneity of variances",
          "summary numbers")
 }
+
+# The limits of the ratio of two means. A limit that does not exist is NA, not a number.
+.ratio <- function(value) {
+  kinds <- c("bounded", "outside", "at_most", "at_least", "unlimited")
+  limit <- function(i) if (is.nan(value[i])) NA_real_ else value[i]
+  list(ratio = value[1L], df = value[2L], t_quantile = value[3L], lower = limit(4L),
+       upper = limit(5L), up_to = limit(6L), from = limit(7L), kind = kinds[value[8L] + 1L])
+}
+.variances <- c("pooled", "welch")
+rm_ratio_of_means <- function(x, y, variances = "pooled", confidence = 0.95, single = FALSE) {
+  .ratio(.run("ratio_of_means", x, y, scalar = .one(confidence, "confidence"),
+              opt = .choice(variances, .variances), single = single))
+}
+rm_ratio_of_means_from_summary <- function(mean1, sd1, n1, mean2, sd2, n2, variances = "pooled",
+                                           confidence = 0.95, single = FALSE) {
+  .ratio(.run("ratio_of_means_from_summary", c(.one(mean1, "mean1"), .one(sd1, "sd1")),
+              c(.one(mean2, "mean2"), .one(sd2, "sd2")), z = c(.one(n1, "n1"), .one(n2, "n2")),
+              scalar = .one(confidence, "confidence"), opt = .choice(variances, .variances),
+              single = single))
+}
+rm_ratio_of_means_paired <- function(x, y, confidence = 0.95, single = FALSE) {
+  .ratio(.run("ratio_of_means_paired", x, y, scalar = .one(confidence, "confidence"),
+              single = single))
+}

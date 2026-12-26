@@ -41,3 +41,8 @@ main = "test_running_quantiles.f90"
 name = "test_samples"
 source-dir = "test"
 main = "test_samples.f90"
+
+[[test]]
+name = "test_ratio"
+source-dir = "test"
+main = "test_ratio.f90"

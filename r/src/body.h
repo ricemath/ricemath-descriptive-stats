@@ -315,6 +315,24 @@ static int32_t DISPATCH(const char *f, const Args *a, double *res, size_t *res_l
         *res_len = 5;
         return code;
     }
+    if (IS(ratio_of_means) || IS(ratio_of_means_from_summary) || IS(ratio_of_means_paired)) {
+        /* opt = variances, scalar = confidence; the summary form reads (mean, sd) in x and y and the counts in z. */
+        RAT rr;
+        memset(&rr, 0, sizeof rr);
+        if (IS(ratio_of_means)) {
+            code = N(ratio_of_means)(x, nx, y, ny, o[0], p, &rr, d);
+        } else if (IS(ratio_of_means_paired)) {
+            code = N(ratio_of_means_paired)(x, nx, y, ny, p, &rr, d);
+        } else {
+            code = N(ratio_of_means_from_summary)(x[0], x[1], (size_t)a->z[0], y[0], y[1],
+                                                  (size_t)a->z[1], o[0], p, &rr, d);
+        }
+        res[0] = (double)rr.ratio; res[1] = (double)rr.df; res[2] = (double)rr.t_quantile;
+        res[3] = (double)rr.lower; res[4] = (double)rr.upper; res[5] = (double)rr.up_to;
+        res[6] = (double)rr.from; res[7] = (double)rr.kind;
+        *res_len = 8;
+        return code;
+    }
     if (IS(kaplan_meier_at)) VALUE(N(kaplan_meier_at)(p, x, y, nx, p2, &v, d));
     if (IS(kaplan_meier_quantile)) VALUE(N(kaplan_meier_quantile)(p, x, y, nx, p2, &v, d));
     if (IS(kaplan_meier_interval)) {

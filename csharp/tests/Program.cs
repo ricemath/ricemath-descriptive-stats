@@ -285,6 +285,7 @@ internal static class Program
             DataReplay.Run();
             CountsReplay.Run();
             SampleReplay.Run();
+            RatioReplay.Run();
             QuantileReplay.Run();
             Errors();
             Threads();

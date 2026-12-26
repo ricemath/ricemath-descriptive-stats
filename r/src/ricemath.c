@@ -28,6 +28,7 @@ typedef struct {
 #define LRK RmStatsLogrank
 #define GKT RmStatsCensoredKendall
 #define ADK RmStatsAdK
+#define RAT RmStatsRatio
 #define DISPATCH dispatch_f64
 #define TTR RmStatsTTestResult
 #define ANV RmStatsAnovaResult
@@ -56,6 +57,7 @@ typedef struct {
 #undef LRK
 #undef GKT
 #undef ADK
+#undef RAT
 #undef DISPATCH
 
 #define T float
@@ -72,6 +74,7 @@ typedef struct {
 #define LRK RmStatsLogrankF32
 #define GKT RmStatsCensoredKendallF32
 #define ADK RmStatsAdKF32
+#define RAT RmStatsRatioF32
 #define DISPATCH dispatch_f32
 #define TTR RmStatsTTestResultF32
 #define ANV RmStatsAnovaResultF32
