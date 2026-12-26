@@ -7,14 +7,14 @@ use std::path::PathBuf;
 fn workflow() -> String {
     let path =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/release-ci.yml");
-    fs::read_to_string(path).expect("release-ci.yml")
+    fs::read_to_string(path).unwrap_or_default()
 }
 
 /// The text of one job: from its key to the next job key.
 fn job(text: &str, name: &str) -> String {
-    let start = text
-        .find(&format!("\n  {name}:\n"))
-        .unwrap_or_else(|| panic!("job {name}"));
+    let Some(start) = text.find(&format!("\n  {name}:\n")) else {
+        return String::new();
+    };
     let rest = &text[start + 1..];
     // The next key at the indent of a job ends this job.
     let end = rest
@@ -41,6 +41,7 @@ fn tests_the_unpacked_package(body: &str) {
 #[test]
 fn each_job_tests_the_unpacked_package() {
     let text = workflow();
+    assert!(!text.is_empty(), "release-ci.yml is read");
     for name in ["native", "musl", "emulated"] {
         tests_the_unpacked_package(&job(&text, name));
     }
