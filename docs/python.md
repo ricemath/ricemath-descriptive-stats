@@ -205,6 +205,21 @@ suffix as its Python function.
 | `poly_fit` / `poly_fit_f32` | `rm_stats_poly_fit` / `rm_stats_poly_fit_f32` | `PolyFit` |
 | `multi_fit` / `multi_fit_f32` | `rm_stats_multi_fit` / `rm_stats_multi_fit_f32` | `PolyFit` |
 | `theil_sen` / `theil_sen_f32` | `rm_stats_theil_sen` / `rm_stats_theil_sen_f32` | `TheilSen` |
+| `t_test_one_sample` / `t_test_one_sample_f32` | `rm_stats_t_test_one_sample` / `rm_stats_t_test_one_sample_f32` | `TTestResult` |
+| `t_test_two_sample` / `t_test_two_sample_f32` | `rm_stats_t_test_two_sample` / `rm_stats_t_test_two_sample_f32` | `TTestResult` |
+| `t_test_paired` / `t_test_paired_f32` | `rm_stats_t_test_paired` / `rm_stats_t_test_paired_f32` | `TTestResult` |
+| `t_test_one_sample_from_summary` / `t_test_one_sample_from_summary_f32` | `rm_stats_t_test_one_sample_from_summary` / `rm_stats_t_test_one_sample_from_summary_f32` | `TTestResult` |
+| `t_test_two_sample_from_summary` / `t_test_two_sample_from_summary_f32` | `rm_stats_t_test_two_sample_from_summary` / `rm_stats_t_test_two_sample_from_summary_f32` | `TTestResult` |
+| `cohen_d` / `cohen_d_f32` | `rm_stats_cohen_d` / `rm_stats_cohen_d_f32` | `float` |
+| `hedges_g` / `hedges_g_f32` | `rm_stats_hedges_g` / `rm_stats_hedges_g_f32` | `float` |
+| `anova_one_way` / `anova_one_way_f32` | `rm_stats_anova_one_way` / `rm_stats_anova_one_way_f32` | `AnovaResult` |
+| `anova_one_way_from_summary` / `anova_one_way_from_summary_f32` | `rm_stats_anova_one_way_from_summary` / `rm_stats_anova_one_way_from_summary_f32` | `AnovaResult` |
+| `kruskal_wallis` / `kruskal_wallis_f32` | `rm_stats_kruskal_wallis` / `rm_stats_kruskal_wallis_f32` | `KruskalWallisResult` |
+| `f_test_variances` / `f_test_variances_f32` | `rm_stats_f_test_variances` / `rm_stats_f_test_variances_f32` | `FTestResult` |
+| `levene` / `levene_f32` | `rm_stats_levene` / `rm_stats_levene_f32` | `LeveneResult` |
+| `brown_forsythe` / `brown_forsythe_f32` | `rm_stats_brown_forsythe` / `rm_stats_brown_forsythe_f32` | `LeveneResult` |
+| `bartlett` / `bartlett_f32` | `rm_stats_bartlett` / `rm_stats_bartlett_f32` | `BartlettResult` |
+| `bartlett_from_summary` / `bartlett_from_summary_f32` | `rm_stats_bartlett_from_summary` / `rm_stats_bartlett_from_summary_f32` | `BartlettResult` |
 
 Options use zero-based C codes:
 

@@ -10,6 +10,7 @@
     <Compile Include="../tests/Program.cs" />
     <Compile Include="../tests/Replay.g.cs" />
     <Compile Include="../tests/DataReplay.cs" />
+    <Compile Include="../tests/Hypothesis.cs" />
     <Compile Include="../tests/CountsReplay.cs" />
     <Compile Include="../tests/SampleReplay.cs" />
     <Compile Include="../tests/QuantileReplay.cs" />

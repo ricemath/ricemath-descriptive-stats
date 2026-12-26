@@ -187,8 +187,18 @@ Inputs stay unchanged. Use fewer than 2^24 values with single or 2^53 with doubl
 
 </details>
 
-Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+The functions that take groups as one flat array plus an array of group sizes (analysis of variance, Kruskal-Wallis, Levene, Brown-Forsythe and Bartlett) are not in this language, because the MEX gateway cannot pass an integer size array.
 
+Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+
+- [`cohen_d`](#cohen_d)
+- [`f_test_variances`](#f_test_variances)
+- [`hedges_g`](#hedges_g)
+- [`t_test_one_sample`](#t_test_one_sample)
+- [`t_test_one_sample_from_summary`](#t_test_one_sample_from_summary)
+- [`t_test_paired`](#t_test_paired)
+- [`t_test_two_sample`](#t_test_two_sample)
+- [`t_test_two_sample_from_summary`](#t_test_two_sample_from_summary)
 - [`fisher_conditional_odds_ratio`](#fisher_conditional_odds_ratio)
 - [`fisher_exact`](#fisher_exact)
 - [`fisher_odds_ratio_interval`](#fisher_odds_ratio_interval)
@@ -229,6 +239,264 @@ Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor
 - [`wilcoxon`](#wilcoxon)
 - [`winsorized_mean`](#winsorized_mean)
 - [`version`](#version)
+
+### t_test_one_sample
+
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
+
+**Call:** `ricemath.stats.t_test_one_sample(x, mu0, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | data units | Sample values | At least 2 finite values. |
+| `mu0` | real numeric scalar | data units | Mean under the null hypothesis | Finite. |
+| `confidence` | real numeric scalar | none | Confidence level of the interval | Fraction in (0, 1). |
+
+**Result:** A struct with the `statistic`, `df`, `p_two_sided`, `p_less`, `p_greater`, `estimate`, `standard_error`, `ci_low` and `ci_high` fields. Each numeric field or value is double, or single if any input is single.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.t_test_one_sample([5.1 4.9 5.6 5.8 6.1 5.4], 5, 0.95);
+disp(mat2str([r.statistic r.df r.p_two_sided], 12));
+```
+
+```text
+[2.662904879 5 0.0447276552712]
+```
+
+**Method:** Student t statistic of the sample mean against `mu0`; the three p-values are all in the result.
+
+### t_test_two_sample
+
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
+
+**Call:** `ricemath.stats.t_test_two_sample(x, y, variances, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | data units | First sample | At least 2 finite values. |
+| `y` | real numeric vector | data units | Second sample | At least 2 finite values. |
+| `variances` | integer code | none | Variance model | 0 pooled, 1 Welch. |
+| `confidence` | real numeric scalar | none | Confidence level of the interval | Fraction in (0, 1). |
+
+**Result:** A struct with the `statistic`, `df`, `p_two_sided`, `p_less`, `p_greater`, `estimate`, `standard_error`, `ci_low` and `ci_high` fields. Each numeric field or value is double, or single if any input is single.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.t_test_two_sample([5.1 4.9 5.6 5.8 6.1], [4.2 4.8 5.0 4.4 4.9], 1, 0.95);
+disp(mat2str([r.statistic r.df r.p_two_sided], 12));
+```
+
+```text
+[3.11753239991 7.12756088656 0.016516379209]
+```
+
+**Method:** Pooled or Welch t statistic for the difference of the means.
+
+### t_test_paired
+
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
+
+**Call:** `ricemath.stats.t_test_paired(x, y, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | data units | First value of each pair | At least 2 finite values. |
+| `y` | real numeric vector | data units | Second value of each pair | At least 2 finite values. |
+| `confidence` | real numeric scalar | none | Confidence level of the interval | Fraction in (0, 1). |
+
+**Result:** A struct with the `statistic`, `df`, `p_two_sided`, `p_less`, `p_greater`, `estimate`, `standard_error`, `ci_low` and `ci_high` fields. The estimate is the mean of x minus y. Each numeric field or value is double, or single if any input is single.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.t_test_paired([5.1 4.9 5.6 5.8 6.1], [4.2 4.8 5.0 4.4 4.9], 0.95);
+disp(mat2str([r.statistic r.df r.p_two_sided], 12));
+```
+
+```text
+[3.66257404965 4 0.0215314261281]
+```
+
+**Method:** One-sample t test of the pair differences.
+
+### t_test_one_sample_from_summary
+
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
+
+**Call:** `ricemath.stats.t_test_one_sample_from_summary(mean, sd, n, mu0, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean` | real numeric scalar | data units | Sample mean | Finite. |
+| `sd` | real numeric scalar | data units | Sample standard deviation | Positive. |
+| `n` | integer scalar | none | Sample count | At least 2. |
+| `mu0` | real numeric scalar | data units | Mean under the null hypothesis | Finite. |
+| `confidence` | real numeric scalar | none | Confidence level of the interval | Fraction in (0, 1). |
+
+**Result:** A struct with the `statistic`, `df`, `p_two_sided`, `p_less`, `p_greater`, `estimate`, `standard_error`, `ci_low` and `ci_high` fields. Each numeric field or value is double, or single if any input is single.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.t_test_one_sample_from_summary(5.15, 0.4, 16, 5, 0.95);
+disp(mat2str([r.statistic r.df r.p_two_sided], 12));
+```
+
+```text
+[1.5 15 0.154366660382]
+```
+
+**Method:** The t statistic is (mean - mu0) / (sd / sqrt(n)).
+
+### t_test_two_sample_from_summary
+
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Call:** `ricemath.stats.t_test_two_sample_from_summary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `mean1`, `mean2` | real numeric scalars | data units | Sample means | Finite. |
+| `sd1`, `sd2` | real numeric scalars | data units | Sample standard deviations | Positive. |
+| `n1`, `n2` | integer scalars | none | Sample counts | At least 2. |
+| `variances` | integer code | none | Variance model | 0 pooled, 1 Welch. |
+| `confidence` | real numeric scalar | none | Confidence level of the interval | Fraction in (0, 1). |
+
+**Result:** A struct with the `statistic`, `df`, `p_two_sided`, `p_less`, `p_greater`, `estimate`, `standard_error`, `ci_low` and `ci_high` fields. Each numeric field or value is double, or single if any input is single.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.t_test_two_sample_from_summary(5.5, 0.5, 10, 4.9, 0.6, 12, 1, 0.95);
+disp(mat2str([r.statistic r.df r.p_two_sided], 12));
+```
+
+```text
+[2.55840859627 19.9983305509 0.0187355173939]
+```
+
+**Method:** Pooled or Welch t statistic for the difference of the means.
+
+### cohen_d
+
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
+
+**Call:** `ricemath.stats.cohen_d(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | data units | First sample | At least 2 finite values. |
+| `y` | real numeric vector | data units | Second sample | At least 2 finite values. |
+
+**Result:** A number: the unit-free effect size. Each numeric field or value is double, or single if any input is single.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.cohen_d([5.1 4.9 5.6 5.8 6.1], [4.2 4.8 5.0 4.4 4.9]);
+disp(mat2str(r, 12));
+```
+
+```text
+1.97170061261
+```
+
+**Method:** Difference of the means divided by the pooled standard deviation.
+
+### hedges_g
+
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
+
+**Call:** `ricemath.stats.hedges_g(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | data units | First sample | At least 2 finite values. |
+| `y` | real numeric vector | data units | Second sample | At least 2 finite values. |
+
+**Result:** A number: the unit-free effect size. Each numeric field or value is double, or single if any input is single.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.hedges_g([5.1 4.9 5.6 5.8 6.1], [4.2 4.8 5.0 4.4 4.9]);
+disp(mat2str(r, 12));
+```
+
+```text
+1.78089087591
+```
+
+**Method:** Cohen d times the small-sample correction factor.
+
+### f_test_variances
+
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
+
+**Call:** `ricemath.stats.f_test_variances(x, y)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | real numeric vector | data units | First sample | At least 2 finite values. |
+| `y` | real numeric vector | data units | Second sample | At least 2 finite values. |
+
+**Result:** A struct with the `statistic`, `df1`, `df2`, `p_less`, `p_greater` and `p_two_sided` fields. Each numeric field or value is double, or single if any input is single.
+
+**Errors:** `ricemath:stats:invalid_input`: correct the input limits above. Use `try/catch`, or request `[value, err]` for a C error. Gateway shape errors always throw.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.f_test_variances([5.1 4.9 5.6 5.8 6.1], [4.2 4.8 5.0 4.4 4.9]);
+disp(mat2str([r.statistic r.df1 r.df2], 12));
+```
+
+```text
+[2.07627118644 4 4]
+```
+
+**Method:** Ratio of the sample variances against the F distribution.
 
 ### ratio_of_means
 

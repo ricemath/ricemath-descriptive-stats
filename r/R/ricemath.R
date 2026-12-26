@@ -410,3 +410,144 @@ rm_generalized_kendall <- function(x, x_detected, x_censoring, y, y_detected, y_
 rm_version <- function() .Call(rm_version_call)
 rm_error_kind <- function(code) .Call(rm_kind_call, as.integer(code))
 rm_error_kind_name <- function(code) .Call(rm_kind_name_call, as.integer(code))
+
+# t tests, analysis of variance and tests of equal variances.
+# Each returns a list of class "htest": statistic, parameter, p.value, conf.int, estimate.
+
+.alts <- c("two.sided", "less", "greater")
+
+.groups <- function(groups) {
+  if (!is.list(groups) || length(groups) < 1L) stop("groups must be a list of numeric vectors", call. = FALSE)
+  list(values = unlist(lapply(groups, .numbers, "groups"), use.names = FALSE),
+       sizes = vapply(groups, length, 1))
+}
+
+.htest <- function(statistic, parameter, p.value, method, data.name, conf.int = NULL,
+                   estimate = NULL, extra = list()) {
+  out <- list(statistic = statistic, parameter = parameter, p.value = p.value)
+  if (!is.null(conf.int)) out$conf.int <- conf.int
+  if (!is.null(estimate)) out$estimate <- estimate
+  out$method <- method
+  out$data.name <- data.name
+  out <- c(out, extra)
+  class(out) <- "htest"
+  out
+}
+
+.ttest <- function(v, alternative, conf.level, estimate_name, method, data.name) {
+  p <- c(v[3L], v[4L], v[5L])[.choice(alternative, .alts) + 1L]
+  ci <- c(v[8L], v[9L])
+  attr(ci, "conf.level") <- conf.level
+  .htest(c(t = v[1L]), c(df = v[2L]), p, method, data.name, ci, setNames(v[6L], estimate_name),
+         list(stderr = v[7L], alternative = alternative))
+}
+
+rm_t_test_one_sample <- function(x, mu = 0, conf.level = 0.95, alternative = "two.sided",
+                                 single = FALSE) {
+  v <- .run("t_test_one_sample", x, scalar = mu, scalar2 = conf.level, single = single)
+  .ttest(v, alternative, conf.level, "mean of x", "One Sample t-test", deparse1(substitute(x)))
+}
+
+rm_t_test_two_sample <- function(x, y, var.equal = FALSE, conf.level = 0.95,
+                                 alternative = "two.sided", single = FALSE) {
+  v <- .run("t_test_two_sample", x, y, scalar2 = conf.level, opt = if (isTRUE(var.equal)) 0L else 1L,
+            single = single)
+  .ttest(v, alternative, conf.level, "difference in means",
+         if (isTRUE(var.equal)) "Two Sample t-test" else "Welch Two Sample t-test",
+         paste(deparse1(substitute(x)), "and", deparse1(substitute(y))))
+}
+
+rm_t_test_paired <- function(x, y, conf.level = 0.95, alternative = "two.sided", single = FALSE) {
+  v <- .run("t_test_paired", x, y, scalar2 = conf.level, single = single)
+  .ttest(v, alternative, conf.level, "mean difference", "Paired t-test",
+         paste(deparse1(substitute(x)), "and", deparse1(substitute(y))))
+}
+
+rm_t_test_one_sample_from_summary <- function(mean, sd, n, mu = 0, conf.level = 0.95,
+                                              alternative = "two.sided", single = FALSE) {
+  v <- .run("t_test_one_sample_from_summary", c(.one(mean, "mean"), .one(sd, "sd"), .one(n, "n")),
+            scalar = mu, scalar2 = conf.level, single = single)
+  .ttest(v, alternative, conf.level, "mean of x", "One Sample t-test from summary numbers",
+         "summary numbers")
+}
+
+rm_t_test_two_sample_from_summary <- function(mean1, sd1, n1, mean2, sd2, n2, var.equal = FALSE,
+                                              conf.level = 0.95, alternative = "two.sided",
+                                              single = FALSE) {
+  s <- c(.one(mean1, "mean1"), .one(sd1, "sd1"), .one(n1, "n1"),
+         .one(mean2, "mean2"), .one(sd2, "sd2"), .one(n2, "n2"))
+  v <- .run("t_test_two_sample_from_summary", s, scalar2 = conf.level,
+            opt = if (isTRUE(var.equal)) 0L else 1L, single = single)
+  .ttest(v, alternative, conf.level, "difference in means",
+         if (isTRUE(var.equal)) "Two Sample t-test from summary numbers" else "Welch Two Sample t-test from summary numbers",
+         "summary numbers")
+}
+
+rm_cohen_d <- function(x, y, single = FALSE) .run("cohen_d", x, y, single = single)
+
+rm_hedges_g <- function(x, y, single = FALSE) .run("hedges_g", x, y, single = single)
+
+.anova <- function(v, method, data.name) {
+  .htest(c(F = v[8L]), c("num df" = v[4L], "denom df" = v[5L]), v[9L], method, data.name,
+         extra = list(table = c(ss_between = v[1L], ss_within = v[2L], ss_total = v[3L],
+                                ms_between = v[6L], ms_within = v[7L], eta_squared = v[10L],
+                                omega_squared = v[11L])))
+}
+
+rm_anova_one_way <- function(groups, single = FALSE) {
+  g <- .groups(groups)
+  .anova(.run("anova_one_way", g$values, z = g$sizes, single = single), "One-way analysis of variance",
+         deparse1(substitute(groups)))
+}
+
+rm_anova_one_way_from_summary <- function(n, mean, sd, single = FALSE) {
+  .anova(.run("anova_one_way_from_summary", .numbers(mean, "mean"), .numbers(sd, "sd"),
+              z = .numbers(n, "n"), single = single),
+         "One-way analysis of variance from summary numbers", "summary numbers")
+}
+
+rm_kruskal_wallis <- function(groups, single = FALSE) {
+  g <- .groups(groups)
+  v <- .run("kruskal_wallis", g$values, z = g$sizes, single = single)
+  .htest(c("Kruskal-Wallis chi-squared" = v[1L]), c(df = v[2L]), v[3L],
+         "Kruskal-Wallis rank sum test", deparse1(substitute(groups)),
+         extra = list(tie.correction = v[4L]))
+}
+
+rm_f_test_variances <- function(x, y, alternative = "two.sided", single = FALSE) {
+  v <- .run("f_test_variances", x, y, single = single)
+  p <- c(v[6L], v[4L], v[5L])[.choice(alternative, .alts) + 1L]
+  .htest(c(F = v[1L]), c("num df" = v[2L], "denom df" = v[3L]), p, "F test to compare two variances",
+         paste(deparse1(substitute(x)), "and", deparse1(substitute(y))),
+         extra = list(alternative = alternative))
+}
+
+.levene <- function(v, method, data.name) {
+  .htest(c(W = v[1L]), c("num df" = v[2L], "denom df" = v[3L]), v[4L], method, data.name)
+}
+
+rm_levene <- function(groups, center = "median", trim = 0.1, single = FALSE) {
+  g <- .groups(groups)
+  centre <- .choice(center, c("mean", "median", "trimmed"))
+  .levene(.run("levene", g$values, z = g$sizes, scalar = trim, opt = centre, single = single),
+          paste("Levene's test (centre:", center, ")"), deparse1(substitute(groups)))
+}
+
+rm_brown_forsythe <- function(groups, single = FALSE) {
+  g <- .groups(groups)
+  .levene(.run("brown_forsythe", g$values, z = g$sizes, single = single),
+          "Brown-Forsythe test", deparse1(substitute(groups)))
+}
+
+rm_bartlett <- function(groups, single = FALSE) {
+  g <- .groups(groups)
+  v <- .run("bartlett", g$values, z = g$sizes, single = single)
+  .htest(c("Bartlett's K-squared" = v[1L]), c(df = v[2L]), v[3L], "Bartlett test of homogeneity of variances",
+         deparse1(substitute(groups)))
+}
+
+rm_bartlett_from_summary <- function(n, variance, single = FALSE) {
+  v <- .run("bartlett_from_summary", .numbers(variance, "variance"), z = .numbers(n, "n"), single = single)
+  .htest(c("Bartlett's K-squared" = v[1L]), c(df = v[2L]), v[3L], "Bartlett test of homogeneity of variances",
+         "summary numbers")
+}

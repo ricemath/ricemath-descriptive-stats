@@ -63,3 +63,7 @@ df = 136.8749900936937, both to 1e-9.
 - No one-sided confidence bounds and no `alternative` argument: the three p-values are in the result.
 - C, Go, Python, R, WebAssembly and the other languages: later tasks (the pages list the names under
   `Not in this language:`).
+
+## Languages that have these functions now
+
+C (`rm_stats_*`), Python, C#, Java and R have all of them. MATLAB and Octave have the t tests and effect sizes. The pages of the other languages (Perl, Fortran, COBOL, Excel) still list the names under `Not in this language:`; a later task adds them.
