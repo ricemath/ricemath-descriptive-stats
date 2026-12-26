@@ -22,6 +22,62 @@ static int32_t DISPATCH(const char *f, const Args *a, double *res, size_t *res_l
 #define VALUE(call) do { code = (call); res[0] = (double)v; return code; } while (0)
 #define TEST(call) do { code = (call); res[0] = (double)t.statistic; res[1] = (double)t.p_value; \
                         *res_len = 2; return code; } while (0)
+    {
+        size_t *sz = (size_t *)R_alloc(nz + 1, sizeof(size_t));
+        for (size_t i = 0; i < nz; i++) sz[i] = (size_t)a->z[i];
+        size_t *ord = (size_t *)R_alloc(nx + 1, sizeof(size_t));
+        T *wk = (T *)R_alloc(2 * nx + 1, sizeof(T));
+#define TT(call) do { TTR r; code = (call); res[0] = (double)r.statistic; res[1] = (double)r.df; \
+        res[2] = (double)r.p_two_sided; res[3] = (double)r.p_less; res[4] = (double)r.p_greater; \
+        res[5] = (double)r.estimate; res[6] = (double)r.standard_error; res[7] = (double)r.ci_low; \
+        res[8] = (double)r.ci_high; *res_len = 9; return code; } while (0)
+        if (IS(t_test_one_sample)) TT(N(t_test_one_sample)(x, nx, p, p2, &r, d));
+        if (IS(t_test_two_sample)) TT(N(t_test_two_sample)(x, nx, y, ny, o[0], p2, &r, d));
+        if (IS(t_test_paired)) TT(N(t_test_paired)(x, nx, y, ny, p2, &r, d));
+        if (IS(t_test_one_sample_from_summary) && nx >= 3)
+            TT(N(t_test_one_sample_from_summary)(x[0], x[1], (size_t)a->x[2], p, p2, &r, d));
+        if (IS(t_test_two_sample_from_summary) && nx >= 6)
+            TT(N(t_test_two_sample_from_summary)(x[0], x[1], (size_t)a->x[2], x[3], x[4], (size_t)a->x[5], o[0], p2, &r, d));
+        if (IS(cohen_d)) VALUE(N(cohen_d)(x, nx, y, ny, &v, d));
+        if (IS(hedges_g)) VALUE(N(hedges_g)(x, nx, y, ny, &v, d));
+#define AN(call) do { ANV r; code = (call); res[0] = (double)r.ss_between; res[1] = (double)r.ss_within; \
+        res[2] = (double)r.ss_total; res[3] = (double)r.df_between; res[4] = (double)r.df_within; \
+        res[5] = (double)r.ms_between; res[6] = (double)r.ms_within; res[7] = (double)r.f; \
+        res[8] = (double)r.p_value; res[9] = (double)r.eta_squared; res[10] = (double)r.omega_squared; \
+        *res_len = 11; return code; } while (0)
+        if (IS(anova_one_way)) AN(N(anova_one_way)(x, nx, sz, nz, &r, d));
+        if (IS(anova_one_way_from_summary)) AN(N(anova_one_way_from_summary)(sz, x, y, nz, &r, d));
+        if (IS(kruskal_wallis)) {
+            KWR r;
+            code = N(kruskal_wallis)(x, nx, sz, nz, wk, 2 * nx, ord, nx, &r, d);
+            res[0] = (double)r.h; res[1] = (double)r.df; res[2] = (double)r.p_value;
+            res[3] = (double)r.tie_correction; *res_len = 4;
+            return code;
+        }
+        if (IS(f_test_variances)) {
+            FTR r;
+            code = N(f_test_variances)(x, nx, y, ny, &r, d);
+            res[0] = (double)r.statistic; res[1] = (double)r.df1; res[2] = (double)r.df2;
+            res[3] = (double)r.p_less; res[4] = (double)r.p_greater; res[5] = (double)r.p_two_sided;
+            *res_len = 6;
+            return code;
+        }
+        if (IS(levene) || IS(brown_forsythe)) {
+            LVR r;
+            code = IS(levene) ? N(levene)(x, nx, sz, nz, o[0], p, wk, nx, &r, d)
+                              : N(brown_forsythe)(x, nx, sz, nz, wk, nx, &r, d);
+            res[0] = (double)r.statistic; res[1] = (double)r.df1; res[2] = (double)r.df2;
+            res[3] = (double)r.p; *res_len = 4;
+            return code;
+        }
+        if (IS(bartlett) || IS(bartlett_from_summary)) {
+            BTR r;
+            code = IS(bartlett) ? N(bartlett)(x, nx, sz, nz, &r, d)
+                                : N(bartlett_from_summary)(sz, x, nz, &r, d);
+            res[0] = (double)r.statistic; res[1] = (double)r.df; res[2] = (double)r.p; *res_len = 3;
+            return code;
+        }
+    }
     if (IS(pearson_test)) TEST(N(pearson_test)(x, nx, y, ny, o[0], &t, d));
     if (IS(spearman_test)) TEST(N(spearman_test)(x, nx, y, ny, o[0], s, ns, &t, d));
     if (IS(pearson)) VALUE(N(pearson)(x, nx, y, ny, &v, d));

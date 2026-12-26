@@ -309,3 +309,51 @@ public static partial class Stats
     /// <returns>The length in values.</returns>
     public static nuint TheilSenWorkLen(nuint n) => Native.TheilSenWorkLen(n);
 }
+
+/// <summary>Result of TTestResult, double precision. Fields are in the order of the C struct.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct TTestResult(double Statistic, double Df, double PTwoSided, double PLess, double PGreater, double Estimate, double StandardError, double CiLow, double CiHigh);
+
+/// <summary>Result of TTestResult, single precision. Fields are in the order of the C struct.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct TTestResultF32(float Statistic, float Df, float PTwoSided, float PLess, float PGreater, float Estimate, float StandardError, float CiLow, float CiHigh);
+
+/// <summary>Result of AnovaResult, double precision. Fields are in the order of the C struct.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct AnovaResult(double SsBetween, double SsWithin, double SsTotal, double DfBetween, double DfWithin, double MsBetween, double MsWithin, double F, double PValue, double EtaSquared, double OmegaSquared);
+
+/// <summary>Result of AnovaResult, single precision. Fields are in the order of the C struct.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct AnovaResultF32(float SsBetween, float SsWithin, float SsTotal, float DfBetween, float DfWithin, float MsBetween, float MsWithin, float F, float PValue, float EtaSquared, float OmegaSquared);
+
+/// <summary>Result of KruskalWallisResult, double precision. Fields are in the order of the C struct.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct KruskalWallisResult(double H, double Df, double PValue, double TieCorrection);
+
+/// <summary>Result of KruskalWallisResult, single precision. Fields are in the order of the C struct.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct KruskalWallisResultF32(float H, float Df, float PValue, float TieCorrection);
+
+/// <summary>Result of FTestResult, double precision. Fields are in the order of the C struct.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct FTestResult(double Statistic, double Df1, double Df2, double PLess, double PGreater, double PTwoSided);
+
+/// <summary>Result of FTestResult, single precision. Fields are in the order of the C struct.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct FTestResultF32(float Statistic, float Df1, float Df2, float PLess, float PGreater, float PTwoSided);
+
+/// <summary>Result of LeveneResult, double precision. Fields are in the order of the C struct.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct LeveneResult(double Statistic, double Df1, double Df2, double P);
+
+/// <summary>Result of LeveneResult, single precision. Fields are in the order of the C struct.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct LeveneResultF32(float Statistic, float Df1, float Df2, float P);
+
+/// <summary>Result of BartlettResult, double precision. Fields are in the order of the C struct.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct BartlettResult(double Statistic, double Df, double P);
+
+/// <summary>Result of BartlettResult, single precision. Fields are in the order of the C struct.</summary>
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct BartlettResultF32(float Statistic, float Df, float P);

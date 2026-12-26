@@ -15,7 +15,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from pyrmathstats import _analysis, _counts, _functions
+from pyrmathstats import _analysis, _counts, _functions, _hypothesis
 from test_bdd_pyo3_errors import _native
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -212,7 +212,7 @@ def _import_module_name(*, hide: bool) -> str:
 def test_init_selects_pyo3_then_falls_back_to_ctypes() -> None:
     """Scenario: init selects pyo3 then falls back to ctypes."""
     _pyo3()
-    extra = len(_analysis.ANALYSIS) + len(_counts.COUNTS) + 6
+    extra = len(_analysis.ANALYSIS) + len(_hypothesis.HYPOTHESIS) + len(_counts.COUNTS) + 6
     assert _import_module_name(hide=False) == f"pyrmathstats._native_pyo3 {len(CTYPES) + extra}"
     assert _import_module_name(hide=True) == f"pyrmathstats._functions {len(CTYPES) + extra}"
 

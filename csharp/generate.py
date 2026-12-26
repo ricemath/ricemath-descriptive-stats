@@ -2,11 +2,15 @@
 
 Standard library only. Reads capi/include/ricemath_descriptive_stats.h and java/README.md.
 """
+import importlib
 import re
+import sys
 from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+page_text = importlib.import_module("page_text")
 # The count tests and p-value adjustments are not bound in this language yet.
 _NOT_YET = re.compile(
     r"^.*(?:\brm_stats_(?:chi_square_|g_test_|cramers_v|phi_coefficient|mcnemar|p_adjust|reject|expected_counts)|RmStatsCategorical).*\n",
@@ -30,9 +34,14 @@ STRUCTS = {**{f"RmStats{n}{s}": n + s for n in NEW_STRUCTS for s in ("", "F32")}
            "RmStatsInterval": "Interval", "RmStatsIntervalF32": "IntervalF32",
            **{f"RmStats{n}{s}": n + s for n in ("LineFit", "OriginFit", "Band", "FitSummary",
                                                          "TheilSen")
+              for s in ("", "F32")},
+           **{f"RmStats{n}{s}": n + s for n in ("TTestResult", "AnovaResult", "KruskalWallisResult",
+                                                "FTestResult", "LeveneResult", "BartlettResult")
               for s in ("", "F32")}}
 # Functions that the replay of tests/data/*.tsv checks (csharp/tests/DataReplay.cs), not values.tsv.
-DATA_REPLAY = ("linear_", "poly_fit", "multi_fit", "theil_sen", "histogram_", "bin_width_",
+DATA_REPLAY = ("t_test_", "cohen_d", "hedges_g", "anova_", "kruskal_", "f_test_", "levene",
+               "brown_forsythe", "bartlett",
+               "linear_", "poly_fit", "multi_fit", "theil_sen", "histogram_", "bin_width_",
                "bandwidth_", "kde_", "autocovariance_", "autocorrelation_", "ljung_box")
 # Sample tests and limits: replayed by csharp/tests/SampleReplay.cs from tests/fixtures/*.tsv.
 SAMPLE_REPLAY = ("kolmogorov_", "kuiper_", "anderson_darling_", "ks_", "kaplan_meier", "logrank_",
@@ -60,7 +69,7 @@ def prototypes() -> list[tuple[str, list[tuple[str, str]], str]]:
     for m in re.finditer(r"int32_t rm_stats_(\w+)\(([^;]+)\); /\* (.*?) \*/", HEADER):
         name, args, doc = m.groups()
         if name == "error_kind" or name.startswith(("running_", "exponential_moments_")):
-            continue  # the streaming accumulators come from generate_streaming.py
+            continue  # the streaming functions are written by csharp/generate_streaming.py
         params = []
         for arg in args.split(", "):
             pm = re.fullmatch(r"(.+?)(\w+)", arg)
@@ -156,7 +165,7 @@ class Fn:
         if self.result != "void":
             lines += ["        return result;"]
         lines += ["    }", ""]
-        if spans:
+        if spans and not self.c_name.startswith(page_text.NEW):
             arr = re.sub(r"(?:ReadOnlySpan|Span)<(\w+)>", r"\1[]", self.signature())
             names = ", ".join(f"({self.cs_type(t)}){self.pname(n)}" if "*" in t else self.pname(n)
                               for t, n in self.args)
@@ -306,6 +315,15 @@ def write_readme(fns: list[Fn]) -> None:
     done = {o.split("\n", 1)[0][4:].lower() for o in out}
     for f in fns:
         if f.f32 or f.method.lower() in done:
+            continue
+        if f.c_name.startswith(page_text.NEW):
+            sn = page_text.struct_name(f.c_name)
+            fields = [pascal(x) for x in page_text.struct_fields(f.c_name)]
+            res = (f"A `{sn}` record with `" + "`, `".join(fields) + "`." if fields
+                   else "A `double` effect size, unitless.")
+            out.append(page_text.block(f.method, f.signature(), f.c_name,
+                                       res + " The `float` overload gives single precision.",
+                                       "The method throws `StatsException`.").rstrip() + "\n")
             continue
         plain = plain_words(f.c_name)
         extra = f"\n**In plain words:** {plain}\n" if plain else ""

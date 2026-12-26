@@ -499,6 +499,7 @@ require_tool javadoc
 mkdir -p target/java/classes target/java/doc
 javac --release 22 -Xlint:all -Werror -parameters -d target/java/classes $(find java/src -name '*.java' | sort)
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.BindingTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.HypothesisTest
 cc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include java/src/test/c/reference.c -L target/release -lricemath_descriptive_stats_capi -Wl,-rpath,"$PWD/target/release" -o target/java/reference
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.AdditionalTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.SampleTest
@@ -830,7 +831,7 @@ else
   # shellcheck disable=SC2086
   "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_descriptive_stats.xll
   # shellcheck disable=SC2086
-  "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c excel-xll/tests/limits.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+  "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c excel-xll/tests/limits.c excel-xll/tests/ratio.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 fi
 
 step "XLL: clang-tidy and cppcheck"
@@ -838,8 +839,8 @@ xll_why=$(xll_missing clang-tidy cppcheck)
 if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
 else
   XLL_INCLUDE=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
-  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c excel-xll/tests/limits.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
-  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c excel-xll/tests/limits.c
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c excel-xll/tests/limits.c excel-xll/tests/ratio.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c excel-xll/tests/limits.c excel-xll/tests/ratio.c
 fi
 
 step "XLL: UDF harness under wine"

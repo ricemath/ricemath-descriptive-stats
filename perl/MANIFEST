@@ -22,8 +22,10 @@ t/01-smoke.t
 lib/Math/RiceMath/Stats/Analysis.pm
 lib/Math/RiceMath/Stats/Counts.pm
 t/05-counts.t
+lib/Math/RiceMath/Stats/Ratio.pm
 lib/Math/RiceMath/Stats/Samples.pm
 t/04-analysis.t
 t/05-streaming.t
 lib/Math/RiceMath/Stats/Streaming.pm
 t/05-samples.t
+t/06-ratio.t
