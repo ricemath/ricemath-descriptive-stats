@@ -86,6 +86,13 @@ for my $public ( Math::RiceMath::Stats::Samples::names() ) {
     *{$public} = \&{ 'Math::RiceMath::Stats::Samples::' . $public };
 }
 
+require Math::RiceMath::Stats::Ratio;
+for my $public ( Math::RiceMath::Stats::Ratio::names() ) {
+    push @EXPORT_OK, $public;
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the ratio functions.
+    *{$public} = \&{ 'Math::RiceMath::Stats::Ratio::' . $public };
+}
+
 sub library_names {
     my ($os) = @_;
     return qw(ricemath_descriptive_stats_capi.dll libricemath_descriptive_stats_capi.dll)
