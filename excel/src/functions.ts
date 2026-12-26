@@ -1,6 +1,7 @@
 import { STATUS, StatsError } from "../../wasm/js/stats.js";
 import type { Table, TestResult } from "../../wasm/js/stats.js";
-import { call, engine } from "./engine.ts";
+import { absent, call, engine } from "./engine.ts";
+import type { RatioOfMeansResult } from "../../wasm/js/stats.js";
 
 /** Names of the wrapper's alternative codes: 0 two-sided, 1 less, 2 greater. */
 const ALTERNATIVES: readonly string[] = Object.freeze(["two-sided", "less", "greater"]);
@@ -857,6 +858,72 @@ export function generalizedKendall(
     const r = engine().f64.generalizedKendall(cells(x), cells(x_detected), x_censoring, cells(y), cells(y_detected), y_censoring, alternative);
     return [[r.tau, r.score, r.variance, r.statistic, r.p_value]];
   });
+}
+
+// Names of the variances codes: 0 pooled, 1 welch.
+const VARIANCES: readonly string[] = Object.freeze(["pooled", "welch"]);
+
+/** One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is
+ * the #N/A error in its cell, and the last cell names the status. */
+function ratioRow(r: RatioOfMeansResult): number[][] {
+  const cell = (value: number | null): number => (value === null ? (absent() as unknown as number) : value);
+  return [[r.ratio, r.df, r.t_quantile, cell(r.lower), cell(r.upper), cell(r.up_to), cell(r.from), r.status as unknown as number]];
+}
+
+/** Limits of the ratio of two sample means, from raw samples (Fieller set).
+ * @customfunction RATIO_OF_MEANS
+ * @param x First sample in the data unit U. At least two finite values.
+ * @param y Second sample in the data unit V. At least two finite values.
+ * @param variances Variances, unitless: 0 pooled, 1 welch.
+ * @param confidence Confidence level, unitless, between 0 and 1.
+ * @returns One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is #N/A; status is bounded, outside, at_most, at_least or unlimited.
+ */
+export function ratioOfMeans(x: number[][], y: number[][], variances: number, confidence: number): number[][] {
+  call((): void => {
+    option(variances, VARIANCES, "variances");
+  });
+  return call((): number[][] => ratioRow(engine().f64.ratioOfMeans(cells(x), cells(y), variances, confidence)));
+}
+
+/** Limits of the ratio of two means, from means, standard deviations and counts (Fieller set).
+ * @customfunction RATIO_OF_MEANS_FROM_SUMMARY
+ * @param mean1 Mean of the first sample, in the data unit U.
+ * @param sd1 Standard deviation of the first sample, in U, 0 or more.
+ * @param n1 Count of the first sample, at least 2.
+ * @param mean2 Mean of the second sample, in the data unit V. Not zero.
+ * @param sd2 Standard deviation of the second sample, in V, 0 or more.
+ * @param n2 Count of the second sample, at least 2.
+ * @param variances Variances, unitless: 0 pooled, 1 welch.
+ * @param confidence Confidence level, unitless, between 0 and 1.
+ * @returns One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is #N/A; status is bounded, outside, at_most, at_least or unlimited.
+ */
+export function ratioOfMeansFromSummary(
+  mean1: number,
+  sd1: number,
+  n1: number,
+  mean2: number,
+  sd2: number,
+  n2: number,
+  variances: number,
+  confidence: number,
+): number[][] {
+  call((): void => {
+    option(variances, VARIANCES, "variances");
+  });
+  return call((): number[][] =>
+    ratioRow(engine().f64.ratioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)),
+  );
+}
+
+/** Limits of the ratio of two means of paired samples (Fieller set).
+ * @customfunction RATIO_OF_MEANS_PAIRED
+ * @param x First sample in the data unit U. At least two finite values.
+ * @param y Second sample in the data unit V. Same length as x.
+ * @param confidence Confidence level, unitless, between 0 and 1.
+ * @returns One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is #N/A; status is bounded, outside, at_most, at_least or unlimited.
+ */
+export function ratioOfMeansPaired(x: number[][], y: number[][], confidence: number): number[][] {
+  return call((): number[][] => ratioRow(engine().f64.ratioOfMeansPaired(cells(x), cells(y), confidence)));
 }
 
 function fitRow(fit: { coef: number[]; se: number[]; r_squared: number; residual_sd: number; df: number }): number[] {

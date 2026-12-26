@@ -129,6 +129,9 @@ const extras = [
   ["generalizedKendall", "generalized_kendall", a => { const x = list(a[0], "x"), y = list(a[3], "y");
     return [...withLength(x), ...flags(a[1], "x_detected", x.length), ...withLength(y), ...flags(a[4], "y_detected", y.length), Number(a[2]), Number(a[5]), Number(a[6])]; }
     , v => record(v, ["tau", "score", "variance", "statistic", "p_value"])],
+  ["ratioOfMeans", "ratio_of_means", a => [...withLength(list(a[0], "x")), ...withLength(list(a[1], "y")), variancesCode(a[2]), Number(a[3])], ratioResult],
+  ["ratioOfMeansFromSummary", "ratio_of_means_from_summary", a => [Number(a[0]), Number(a[1]), Number(a[2]), Number(a[3]), Number(a[4]), Number(a[5]), variancesCode(a[6]), Number(a[7])], ratioResult],
+  ["ratioOfMeansPaired", "ratio_of_means_paired", a => [...withLength(list(a[0], "x")), ...withLength(list(a[1], "y")), Number(a[2])], ratioResult],
   ["chiSquareIndependence", "chi_square_independence", a => [Number(a[1]), Number(a[2]), Number(a[3]), ...list(a[0], "table")], v => categorical(v)],
   ["expectedCounts", "expected_counts", a => [Number(a[1]), Number(a[2]), ...list(a[0], "table")], v => v],
   ["chiSquareGof", "chi_square_gof", a => { const o = list(a[0], "observed"); return [...withLength(o), ...list(a[1], "expected"), Number(a[2])]; }, v => categorical(v)],
@@ -141,6 +144,22 @@ const extras = [
   ["pAdjust", "p_adjust", a => [...withLength(list(a[0], "p")), Number(a[1])], v => v],
   ["reject", "reject", a => [...withLength(list(a[0], "p")), Number(a[1]), Number(a[2])], v => Object.freeze({count: v[0], rejected: v.slice(1).map(f => f === 1)})],
 ];
+/** Variances code: 0 pooled, 1 welch (a name is accepted). @param {unknown} v */
+const variancesCode = v => (v === "pooled" ? 0 : v === "welch" ? 1 : Number(v));
+/** Kind names of the ratio result, in the order of the module's kind codes. */
+const RATIO_KINDS = Object.freeze(["bounded", "outside", "at_most", "at_least", "unlimited"]);
+/** A limit that does not exist is null, never a number; `kind` names which limits exist.
+ * @param {number[]} v [ratio, df, t, kind code, a, b] */
+function ratioResult(v) {
+  const kind = RATIO_KINDS[v[3]];
+  const some = /** @param {number} x */ x => (Number.isNaN(x) ? null : x);
+  const bounded = kind === "bounded";
+  return Object.freeze({ratio: v[0], df: v[1], t_quantile: v[2], kind, status: kind,
+    lower: kind === "bounded" || kind === "at_least" ? some(v[4]) : null,
+    upper: kind === "bounded" || kind === "at_most" ? some(v[5]) : null,
+    up_to: kind === "outside" ? some(v[4]) : null, from: kind === "outside" ? some(v[5]) : null,
+    has_lower: bounded || kind === "at_least", has_upper: bounded || kind === "at_most"});
+}
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new StatsError(STATUS.BAD_CALL, "bad_call", "", reason); }
 /** File name of the module that wasm/build-npm.sh puts next to this file. */

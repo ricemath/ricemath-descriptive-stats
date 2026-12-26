@@ -591,6 +591,7 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results -- all > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm target/wasm/fixture_results.tsv
 node wasm/tests/sample-tests.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
+node wasm/tests/ratio.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
 node wasm/tests/streaming.mjs
 node wasm/tests/streaming_quantiles.mjs
 node --test wasm/tests/readme.mjs
