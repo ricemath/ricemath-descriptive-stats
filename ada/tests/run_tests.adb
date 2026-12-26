@@ -201,17 +201,25 @@ procedure Run_Tests is
       Check_Helpers;
    end Run_Test;
 
+   Version_Instance : aliased Version_Case;
+   Error_Instance : aliased Error_Case;
+   Result_Instance : aliased Result_Case;
+   Constant_Instance : aliased Constant_Case;
+   Reader_Instance : aliased Reader_Case;
+   Bad_Row_Instance : aliased Bad_Row_Case;
+   Float_Instance : aliased Float_Case;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       S : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      S.Add_Test (Test_Case_Access'(new Version_Case));
-      S.Add_Test (Test_Case_Access'(new Error_Case));
-      S.Add_Test (Test_Case_Access'(new Result_Case));
-      S.Add_Test (Test_Case_Access'(new Constant_Case));
-      S.Add_Test (Test_Case_Access'(new Reader_Case));
-      S.Add_Test (Test_Case_Access'(new Bad_Row_Case));
-      S.Add_Test (Test_Case_Access'(new Float_Case));
+      S.Add_Test (Version_Instance'Unchecked_Access);
+      S.Add_Test (Error_Instance'Unchecked_Access);
+      S.Add_Test (Result_Instance'Unchecked_Access);
+      S.Add_Test (Constant_Instance'Unchecked_Access);
+      S.Add_Test (Reader_Instance'Unchecked_Access);
+      S.Add_Test (Bad_Row_Instance'Unchecked_Access);
+      S.Add_Test (Float_Instance'Unchecked_Access);
       return S;
    end Suite;
 
