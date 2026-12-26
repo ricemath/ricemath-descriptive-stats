@@ -5,3 +5,4 @@ examples/validation_report.rs 4
 src/float.rs 1
 src/lib.rs 1
 src/p_adjust.rs 6
+wasm/src/inference.rs 1
