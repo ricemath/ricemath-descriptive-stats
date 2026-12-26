@@ -2993,7 +2993,7 @@ The three helper functions have no `detail` parameter:
   The program prints:
 
   ```text
-  @@1
+  8 5 0.8184875533568 1
   ```
 
 - **Method:** Moments, the t interval of the mean, quartiles of type 7 and the standard shape measures.
@@ -3036,7 +3036,7 @@ The three helper functions have no `detail` parameter:
   The program prints:
 
   ```text
-  @@2
+  1.04666666666667 0.00418611475896202 2.61926728302242
   ```
 
 - **Method:** Welch t test, Cohen d, Hedges g and a large-sample interval of g.
@@ -3086,7 +3086,7 @@ The three helper functions have no `detail` parameter:
 
 ## Errors
 
-The 75 statistical entry points return an `int32_t` code. Zero (`RM_STATS_OK`)
+The 78 statistical entry points return an `int32_t` code. Zero (`RM_STATS_OK`)
 means success. For an error, the low 8 bits are the kind; when associated with a
 parameter at zero-based position `p` in the C signature, the code is
 `kind + 256 * (p + 1)`. Thus `code / 256 - 1` recovers its position; -1 means no
