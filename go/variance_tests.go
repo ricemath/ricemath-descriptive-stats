@@ -1,6 +1,6 @@
 package stats
 
-// CentreKind names the centre that Levene's test subtracts from each group.
+// CentreKind names the center that Levene's test subtracts from each group.
 type CentreKind int
 
 const (
@@ -12,7 +12,7 @@ const (
 	CentreTrimmed
 )
 
-// Centre picks the centre of Levene's test. Trim is used only for CentreTrimmed
+// Centre picks the center of Levene's test. Trim is used only for CentreTrimmed
 // (a fraction from 0 to below 1/2 cut at each end).
 type Centre[T Float] struct {
 	Kind CentreKind
@@ -136,8 +136,8 @@ func FTestVariances[T Float](x, y []T) (FTestResult[T], error) {
 	return FTestResult[T]{stat, df1, df2, pl, pg, fmin(2*fmin(pl, pg), 1)}, nil
 }
 
-// leveneDeviations writes the absolute deviation from the centre of each group into work.
-func leveneDeviations[T Float](groups [][]T, centre Centre[T], work []T) error {
+// leveneDeviations writes the absolute deviation from the center of each group into work.
+func leveneDeviations[T Float](groups [][]T, center Centre[T], work []T) error {
 	rest := work
 	for _, g := range groups {
 		slot := rest[:len(g)]
@@ -145,15 +145,15 @@ func leveneDeviations[T Float](groups [][]T, centre Centre[T], work []T) error {
 		copy(slot, g)
 		var c T
 		var err error
-		switch centre.Kind {
+		switch center.Kind {
 		case CentreMean:
 			c, err = Mean(slot)
 		case CentreMedian:
 			c, err = Median(slot)
 		case CentreTrimmed:
-			c, err = TrimmedMean(slot, centre.Trim)
+			c, err = TrimmedMean(slot, center.Trim)
 		default:
-			err = invalid("centre", "unknown centre")
+			err = invalid("center", "unknown center")
 		}
 		if err != nil {
 			return err
@@ -217,7 +217,7 @@ func leveneStatistic[T Float](groups [][]T, zs []T) (LeveneResult[T], error) {
 // Levene runs Levene's test of equal variances on at least 2 groups of at
 // least 2 finite values each. work holds the absolute deviations and needs N
 // values (N is the total count); the function allocates nothing.
-func Levene[T Float](groups [][]T, centre Centre[T], work []T) (LeveneResult[T], error) {
+func Levene[T Float](groups [][]T, center Centre[T], work []T) (LeveneResult[T], error) {
 	var zero LeveneResult[T]
 	if len(groups) < 2 {
 		return zero, invalid("groups", "needs at least 2 groups")
@@ -232,13 +232,13 @@ func Levene[T Float](groups [][]T, centre Centre[T], work []T) (LeveneResult[T],
 	if len(work) < total {
 		return zero, invalid("work", "is too short")
 	}
-	if err := leveneDeviations(groups, centre, work[:total]); err != nil {
+	if err := leveneDeviations(groups, center, work[:total]); err != nil {
 		return zero, err
 	}
 	return leveneStatistic(groups, work[:total])
 }
 
-// BrownForsythe is Levene with the median as the centre. Use it for data with heavy tails or skew.
+// BrownForsythe is Levene with the median as the center. Use it for data with heavy tails or skew.
 func BrownForsythe[T Float](groups [][]T, work []T) (LeveneResult[T], error) {
 	return Levene(groups, Centre[T]{Kind: CentreMedian}, work)
 }

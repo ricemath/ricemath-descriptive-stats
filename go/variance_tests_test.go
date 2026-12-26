@@ -27,7 +27,7 @@ func vtCentre(t *testing.T, name string) Centre[float64] {
 	case "trim:1/10":
 		return Centre[float64]{Kind: CentreTrimmed, Trim: 0.1}
 	}
-	t.Fatalf("centre %s", name)
+	t.Fatalf("center %s", name)
 	return Centre[float64]{}
 }
 

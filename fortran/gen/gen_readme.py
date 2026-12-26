@@ -60,7 +60,7 @@ def build(lang: str, example_code: str, example_out: str) -> str:
             names = ["res" if a == "out" else a for a in names]
             call = f"call rm_{cname}({', '.join(names + ['status'])})"
         else:
-            call = f"CALL STATIC \"rm_stats_{cname}\" USING ... RETURNING RC"
+            call = f'CALL STATIC "rm_stats_{cname}" USING ... RETURNING RC'
         lines = [f"### {title}", "", f"**In plain words:** {plain}", "", f"**Call:** `{call}`"]
         for label in KEEP:
             text = field(body, label)
@@ -138,7 +138,7 @@ TEXT = {
             "`rm_error_kind_name(status)` gives its name. `rm_detail_field(detail)` names the "
             "input at fault and `rm_detail_reason(detail)` says why."
         ),
-        "streaming": '## Running statistics for values that arrive one at a time\n\nThe module `ricemath_stats_streaming` holds four derived types, each with an `_f32` twin: `rm_moments`, `rm_weighted`, `rm_covariance` and `rm_exponential`. A type is a plain record of 64 bytes that you own. There is no handle and no allocation. The code of the module is written by `fortran/gen/gen_streaming.py`.\n\nStart a state with `call rm_moments_init(m)`. Add values with `rm_moments_push(m, x)` or `rm_moments_push_array(m, xs)`. Join two states with `rm_moments_merge(m, other)` (not for `rm_exponential`, which also takes `alpha` in its `init`). Each result has a getter: `rm_moments_mean(m)`, `rm_moments_variance(m)`, `rm_moments_skewness(m, bias)` and so on, with the names of the Rust methods. Results are in the unit of the data. A subroutine or getter takes an optional `stat`. A bad value (not finite) or an empty state gives a nonzero `stat`, and a getter then returns NaN. The count is `rm_moments_count(m)`.\n\n```fortran\ntype(rm_moments) :: m\ncall rm_moments_init(m)\ncall rm_moments_push_array(m, [1d0, 2d0, 4d0])\nprint *, rm_moments_mean(m)\n```\n\nThe test `fortran/test/test_streaming.f90` replays `tests/data/streaming.tsv` and tests invalid input.\n',
+        "streaming": "## Running statistics for values that arrive one at a time\n\nThe module `ricemath_stats_streaming` holds four derived types, each with an `_f32` twin: `rm_moments`, `rm_weighted`, `rm_covariance` and `rm_exponential`. A type is a plain record of 64 bytes that you own. There is no handle and no allocation. The code of the module is written by `fortran/gen/gen_streaming.py`.\n\nStart a state with `call rm_moments_init(m)`. Add values with `rm_moments_push(m, x)` or `rm_moments_push_array(m, xs)`. Join two states with `rm_moments_merge(m, other)` (not for `rm_exponential`, which also takes `alpha` in its `init`). Each result has a getter: `rm_moments_mean(m)`, `rm_moments_variance(m)`, `rm_moments_skewness(m, bias)` and so on, with the names of the Rust methods. Results are in the unit of the data. A subroutine or getter takes an optional `stat`. A bad value (not finite) or an empty state gives a nonzero `stat`, and a getter then returns NaN. The count is `rm_moments_count(m)`.\n\n```fortran\ntype(rm_moments) :: m\ncall rm_moments_init(m)\ncall rm_moments_push_array(m, [1d0, 2d0, 4d0])\nprint *, rm_moments_mean(m)\n```\n\nThe test `fortran/test/test_streaming.f90` replays `tests/data/streaming.tsv` and tests invalid input.\n",
         "notes": "The series, histogram, kernel and regression functions and the running statistics are new in this release.",
     },
     "COBOL": {
