@@ -109,4 +109,7 @@ func ExampleTTestOneSample() {
 	r, _ := TTestOneSample([]float64{4.8, 5.1, 5.3, 4.9, 5.2, 5.0}, 5.0, 0.95)
 	fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
 	// Output:
+	// t = 0.6547
+	// df = 5.0000
+	// p = 0.5416
 }

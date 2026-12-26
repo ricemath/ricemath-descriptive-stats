@@ -1088,9 +1088,12 @@ r, _ := stats.TTestOneSample([]float64{4.8, 5.1, 5.3, 4.9, 5.2, 5.0}, 5.0, 0.95)
 fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
 ```
 
-<!-- expected output of go/t_tests_test.go -->
+Printed result (checked by `ExampleTTestOneSample` in `go/t_tests_test.go`):
+
 ```text
-OUT
+t = 0.6547
+df = 5.0000
+p = 0.5416
 ```
 
 ### `MannWhitney`
