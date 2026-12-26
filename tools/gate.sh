@@ -325,6 +325,12 @@ try:
     env.pop("RICEMATH_REPO_TESTS", None)
     cargo_dir = shutil.which("cargo", path=search)
     env.setdefault("HOME", str(Path.home()))
+    # The unpacked files keep the times of the archive and the folder is new each time: drop the old
+    # build of the crate itself so no test binary points to a folder that is gone.
+    subprocess.run(
+        [cargo_dir, "clean", "--offline", "-p", LIB], cwd=unpacked[0], env=env,
+        capture_output=True, text=True, check=False,
+    )
     run = subprocess.run(
         [cargo_dir, "test", "--offline"], cwd=unpacked[0], env=env,
         capture_output=True, text=True, check=False,
