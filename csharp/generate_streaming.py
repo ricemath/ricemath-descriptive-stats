@@ -36,10 +36,12 @@ DECL = re.compile(r"^int32_t (rm_stats_(\w+?))\((.*?)\); /\* (.*?) \*/$")
 
 
 def pascal(name: str) -> str:
+    """Return the PascalCase name of a snake_case name."""
     return "".join(p.capitalize() for p in name.split("_"))
 
 
 def parse() -> dict[str, tuple[str, list[tuple[str, str]], str]]:
+    """Return the exports of the C header with their parameters and docs."""
     found = {}
     for line in HEADER.read_text().splitlines():
         m = DECL.match(line)
@@ -55,7 +57,8 @@ def parse() -> dict[str, tuple[str, list[tuple[str, str]], str]]:
     return found
 
 
-def cs(t: str, f32: bool) -> str:
+def cs(t: str, *, f32: bool) -> str:
+    """Return the C# type of a C type name."""
     real = "float" if f32 else "double"
     return {
         "double": real,
@@ -66,7 +69,7 @@ def cs(t: str, f32: bool) -> str:
     }[t]
 
 
-def _native_param(t: str, n: str, real: str, f32: bool) -> str:
+def _native_param(t: str, n: str, real: str, *, f32: bool) -> str:
     """Render one parameter of the native import."""
     if t.endswith("ErrorDetail *"):
         return "ref ErrorDetail detail"
@@ -77,12 +80,12 @@ def _native_param(t: str, n: str, real: str, f32: bool) -> str:
     if t.startswith("const"):
         return f"ReadOnlySpan<{real}> {n}"
     if t.endswith("*"):
-        return f"out {cs(t.split(maxsplit=1)[0], f32)} result"
-    return f"{cs(t, f32)} {n}"
+        return f"out {cs(t.split(maxsplit=1)[0], f32=f32)} result"
+    return f"{cs(t, f32=f32)} {n}"
 
 
 def _wrapper_args(
-    params: list, cname: str, real: str, f32: bool
+    params: list, cname: str, real: str, *, f32: bool
 ) -> tuple[list[str], list[str], str | None]:
     """Return the wrapper arguments, the native call arguments and the result type."""
     args, call, res = [], [], None
@@ -96,17 +99,16 @@ def _wrapper_args(
             args.append(f"ReadOnlySpan<{real}> {n}")
             call += [f"Stats.NonNull({n})", f"(nuint){n}.Length"]
         elif t.endswith("*"):
-            res = cs(t.split()[0], f32)
+            res = cs(t.split()[0], f32=f32)
         else:
-            args.append(f"{cs(t, f32)} {n}")
+            args.append(f"{cs(t, f32=f32)} {n}")
             call.append(n)
     return args, call, res
 
 
-def _member(
-    cname: str, short: str, nname: str, cdoc: str, args: list, call: list, res: str | None
-) -> list[str]:
-    """Render the constructor or the method of one export."""
+def _member(names: tuple[str, str, str, str], args: list, call: list, res: str | None) -> list[str]:
+    """Render the constructor or the method of one export; names is cname, short, nname, cdoc."""
+    cname, short, nname, cdoc = names
     mid = ", ".join(["state", *call])
     exc = '    /// <exception cref="StatsException">The library rejects the call.</exception>'
     if short == "init":
@@ -136,7 +138,9 @@ def _member(
     return body + (["        return result;"] if res else []) + ["    }", ""]
 
 
-def _class(name: str, prefix: str, doc: str, f32: bool, decls: dict) -> tuple[list[str], list[str]]:
+def _class(
+    name: str, prefix: str, doc: str, decls: dict, *, f32: bool
+) -> tuple[list[str], list[str]]:
     """Render the native imports and the class of one stream kind."""
     real = "float" if f32 else "double"
     cname = name + ("F32" if f32 else "")
@@ -152,7 +156,7 @@ def _class(name: str, prefix: str, doc: str, f32: bool, decls: dict) -> tuple[li
         if not (cfull.startswith(f"rm_stats_{prefix}_") and cfull.endswith("_f32") == f32):
             continue
         short = cfull[len(f"rm_stats_{prefix}_") :].removesuffix("_f32")
-        nparams = [_native_param(t, n, real, f32) for t, n in params]
+        nparams = [_native_param(t, n, real, f32=f32) for t, n in params]
         nname = (
             "Streaming"
             + pascal(cfull[len("rm_stats_") :].replace("_f32", ""))
@@ -167,8 +171,8 @@ def _class(name: str, prefix: str, doc: str, f32: bool, decls: dict) -> tuple[li
             f"    internal static partial int {nname}({', '.join(nparams)});",
             "",
         ]
-        args, call, res = _wrapper_args(params, cname, real, f32)
-        body += _member(cname, short, nname, cdoc, args, call, res)
+        args, call, res = _wrapper_args(params, cname, real, f32=f32)
+        body += _member((cname, short, nname, cdoc), args, call, res)
     return nat, [*body, "}", ""]
 
 
@@ -187,7 +191,7 @@ def build() -> str:
     nat, cls = ["internal static partial class Native", "{"], []
     for f32 in (False, True):
         for name, prefix, doc in CLASSES:
-            n, c = _class(name, prefix, doc, f32, decls)
+            n, c = _class(name, prefix, doc, decls, f32=f32)
             nat += n
             cls += c
     return "\n".join([*out, *nat, "}", "", *cls]) + "\n"
