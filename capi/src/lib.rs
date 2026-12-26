@@ -256,6 +256,8 @@ macro_rules! abi {
     (f64, exp) => { *mut RmStatsExponential }; (f32, exp) => { *mut RmStatsExponentialF32 };
     (f64, expc) => { *const RmStatsExponential }; (f32, expc) => { *const RmStatsExponentialF32 };
     ($t:ty, ratio) => { *mut RmStatsRatio<$t> };
+    ($t:ty, sample) => { *mut RmStatsSampleSummary<$t> }; ($t:ty, groups) => { *mut RmStatsGroupComparison<$t> };
+    ($t:ty, paired) => { *mut RmStatsPairedComparison<$t> };
     (f64, hist) => { *mut RmStatsHistogram }; (f32, hist) => { *mut RmStatsHistogramF32 };
     (f64, histc) => { *const RmStatsHistogram }; (f32, histc) => { *const RmStatsHistogramF32 };
     (f64, sketch) => { *mut RmStatsSketch }; (f32, sketch) => { *mut RmStatsSketchF32 };
@@ -306,6 +308,9 @@ macro_rules! call {
     (t_one; $($rest:tt)*) => { call!(@tuple t_one; $($rest)*) };
     (t_two; $($rest:tt)*) => { call!(@tuple t_two; $($rest)*) };
     (t_paired; $($rest:tt)*) => { call!(@tuple t_paired; $($rest)*) };
+    (describe_x; $($rest:tt)*) => { call!(@tuple describe_x; $($rest)*) };
+    (groups_x; $($rest:tt)*) => { call!(@tuple groups_x; $($rest)*) };
+    (paired_x; $($rest:tt)*) => { call!(@tuple paired_x; $($rest)*) };
     (t_one_summary; $($rest:tt)*) => { call!(@tuple t_one_summary; $($rest)*) };
     (t_two_summary; $($rest:tt)*) => { call!(@tuple t_two_summary; $($rest)*) };
     (anova_run; $($rest:tt)*) => { call!(@tuple anova_run; $($rest)*) };
@@ -2523,6 +2528,171 @@ unsafe fn ratio_summary<T: Float>((m1, s1, n1, m2, s2, n2, v, confidence, out): 
 export!("Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which.", rm_stats_ratio_of_means, rm_stats_ratio_of_means_f32, (x: input, x_len: len, y: input, y_len: len, variances: option, confidence: scalar, out: ratio), ratio_h);
 export!("Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which.", rm_stats_ratio_of_means_from_summary, rm_stats_ratio_of_means_from_summary_f32, (mean1: scalar, sd1: scalar, n1: len, mean2: scalar, sd2: scalar, n2: len, variances: option, confidence: scalar, out: ratio), ratio_summary);
 export!("Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which.", rm_stats_ratio_of_means_paired, rm_stats_ratio_of_means_paired_f32, (x: input, x_len: len, y: input, y_len: len, confidence: scalar, out: ratio), ratio_paired);
+/// A description of one sample: moments, t interval of the mean, quartiles and shape. An absent
+/// field is NaN with its `has_` flag 0. The units of the data apply, except the shape fields (none).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsSampleSummary<T = f64> {
+    /// Number of values.
+    pub count: u64,
+    /// Mean, in the unit of the data.
+    pub mean: T,
+    /// Sample variance, in the square of the unit of the data.
+    pub variance: T,
+    /// Sample standard deviation, in the unit of the data.
+    pub std_dev: T,
+    /// Standard error of the mean, in the unit of the data.
+    pub std_error: T,
+    /// Lower end of the interval of the mean.
+    pub mean_low: T,
+    /// Upper end of the interval of the mean.
+    pub mean_high: T,
+    /// Smallest value.
+    pub smallest: T,
+    /// First quartile.
+    pub q1: T,
+    /// Median.
+    pub median: T,
+    /// Third quartile.
+    pub q3: T,
+    /// Largest value.
+    pub largest: T,
+    /// Interquartile range.
+    pub iqr: T,
+    /// Skewness, unitless; NaN when absent.
+    pub skewness: T,
+    /// 1 when skewness holds a value, else 0.
+    pub has_skewness: i32,
+    /// Excess kurtosis, unitless; NaN when absent.
+    pub kurtosis: T,
+    /// 1 when kurtosis holds a value, else 0.
+    pub has_kurtosis: i32,
+}
+/// Comparison of two independent groups: Welch t test, interval and effect sizes.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsGroupComparison<T = f64> {
+    /// Number of values of x.
+    pub count_x: u64,
+    /// Number of values of y.
+    pub count_y: u64,
+    /// Mean of x.
+    pub mean_x: T,
+    /// Mean of y.
+    pub mean_y: T,
+    /// Mean of x minus mean of y, in the unit of the data.
+    pub difference: T,
+    /// The t statistic.
+    pub t: T,
+    /// Degrees of freedom.
+    pub df: T,
+    /// Two-sided p-value.
+    pub p_two_sided: T,
+    /// Lower end of the interval of the difference.
+    pub difference_low: T,
+    /// Upper end of the interval of the difference.
+    pub difference_high: T,
+    /// Cohen d, unitless.
+    pub cohen_d: T,
+    /// Hedges g, unitless.
+    pub hedges_g: T,
+    /// Lower end of the interval of g.
+    pub g_low: T,
+    /// Upper end of the interval of g.
+    pub g_high: T,
+}
+/// Comparison of paired values: t test of the differences, interval and effect size dz.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsPairedComparison<T = f64> {
+    /// Number of pairs.
+    pub count: u64,
+    /// Mean of the differences, in the unit of the data.
+    pub mean_difference: T,
+    /// Standard deviation of the differences, in the unit of the data.
+    pub sd_difference: T,
+    /// The t statistic.
+    pub t: T,
+    /// Degrees of freedom.
+    pub df: T,
+    /// Two-sided p-value.
+    pub p_two_sided: T,
+    /// Lower end of the interval of the mean difference.
+    pub difference_low: T,
+    /// Upper end of the interval of the mean difference.
+    pub difference_high: T,
+    /// Effect size dz, unitless.
+    pub effect_dz: T,
+    /// Lower end of the interval of dz.
+    pub dz_low: T,
+    /// Upper end of the interval of dz.
+    pub dz_high: T,
+}
+/// Single-precision sample summary.
+pub type RmStatsSampleSummaryF32 = RmStatsSampleSummary<f32>;
+/// Single-precision group comparison.
+pub type RmStatsGroupComparisonF32 = RmStatsGroupComparison<f32>;
+/// Single-precision paired comparison.
+pub type RmStatsPairedComparisonF32 = RmStatsPairedComparison<f32>;
+fn wide(n: usize) -> u64 {
+    u64::try_from(n).unwrap_or(u64::MAX)
+}
+#[rustfmt::skip]
+impl<T: Float> From<rm::whole_task::SampleSummary<T>> for RmStatsSampleSummary<T> {
+    fn from(r: rm::whole_task::SampleSummary<T>) -> Self {
+        Self { count: wide(r.count), mean: r.mean, variance: r.variance, std_dev: r.std_dev, std_error: r.std_error,
+            mean_low: r.mean_low, mean_high: r.mean_high, smallest: r.smallest, q1: r.q1, median: r.median, q3: r.q3,
+            largest: r.largest, iqr: r.iqr,
+            skewness: r.skewness.unwrap_or(T::NAN), has_skewness: i32::from(r.skewness.is_some()),
+            kurtosis: r.kurtosis.unwrap_or(T::NAN), has_kurtosis: i32::from(r.kurtosis.is_some()) }
+    }
+}
+#[rustfmt::skip]
+impl<T> From<rm::whole_task::GroupComparison<T>> for RmStatsGroupComparison<T> {
+    fn from(r: rm::whole_task::GroupComparison<T>) -> Self {
+        Self { count_x: wide(r.count_x), count_y: wide(r.count_y), mean_x: r.mean_x, mean_y: r.mean_y,
+            difference: r.difference, t: r.t, df: r.df, p_two_sided: r.p_two_sided, difference_low: r.difference_low,
+            difference_high: r.difference_high, cohen_d: r.cohen_d, hedges_g: r.hedges_g, g_low: r.g_low, g_high: r.g_high }
+    }
+}
+#[rustfmt::skip]
+impl<T> From<rm::whole_task::PairedComparison<T>> for RmStatsPairedComparison<T> {
+    fn from(r: rm::whole_task::PairedComparison<T>) -> Self {
+        Self { count: wide(r.count), mean_difference: r.mean_difference, sd_difference: r.sd_difference, t: r.t, df: r.df,
+            p_two_sided: r.p_two_sided, difference_low: r.difference_low, difference_high: r.difference_high,
+            effect_dz: r.effect_dz, dz_low: r.dz_low, dz_high: r.dz_high }
+    }
+}
+#[rustfmt::skip]
+unsafe fn describe_x<T: Float>((x, xn, confidence, work, wn, out): (*const T, usize, T, *mut T, usize, *mut RmStatsSampleSummary<T>), params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, work) = (unsafe { view(x, xn) }, unsafe { view_mut(work, wn) });
+    let v = rm::whole_task::describe_sample(x, confidence, work).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn groups_x<T: Float>((x, xn, y, yn, confidence, out): (*const T, usize, *const T, usize, T, *mut RmStatsGroupComparison<T>), params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    let v = rm::whole_task::compare_two_groups(x, y, confidence).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn paired_x<T: Float>((x, xn, y, yn, confidence, out): (*const T, usize, *const T, usize, T, *mut RmStatsPairedComparison<T>), params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y) = (unsafe { view(x, xn) }, unsafe { view(y, yn) });
+    let v = rm::whole_task::compare_paired(x, y, confidence).map_err(|e| fault_of(&e, params))?;
+    // SAFETY: the export contract.
+    unsafe { put(out, v.into()) };
+    Ok(())
+}
+export!("Describe one sample in one record; work has the length of data or more; confidence is a fraction.", rm_stats_describe_sample, rm_stats_describe_sample_f32, (data: input, data_len: len, confidence: scalar, work: scratch, work_len: len, out: sample), describe_x);
+export!("Compare two independent groups in one record (Welch); confidence is a fraction.", rm_stats_compare_two_groups, rm_stats_compare_two_groups_f32, (x: input, x_len: len, y: input, y_len: len, confidence: scalar, out: groups), groups_x);
+export!("Compare paired values (before, after) in one record; confidence is a fraction.", rm_stats_compare_paired, rm_stats_compare_paired_f32, (before: input, before_len: len, after: input, after_len: len, confidence: scalar, out: paired), paired_x);
 #[cfg(test)]
 mod tests {
     use super::*;
