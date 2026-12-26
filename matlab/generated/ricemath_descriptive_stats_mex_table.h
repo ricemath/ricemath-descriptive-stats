@@ -3157,6 +3157,110 @@ static int32_t rmx_ratio_of_means_paired(int single, const uint64_t *table,
     return code;
 }
 
+static int32_t rmx_compare_two_groups(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *x = rmx_load_f(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *y = rmx_load_f(mxGetCell(v, 1), y_len);
+        RmStatsGroupComparisonF32 r = {0};
+        code = rm_stats_compare_two_groups_f32(x, x_len, y, y_len, (float)s[0], &r, d);
+        o[0] = (double)r.count_x;
+        o[1] = (double)r.count_y;
+        o[2] = (double)r.mean_x;
+        o[3] = (double)r.mean_y;
+        o[4] = (double)r.difference;
+        o[5] = (double)r.t;
+        o[6] = (double)r.df;
+        o[7] = (double)r.p_two_sided;
+        o[8] = (double)r.difference_low;
+        o[9] = (double)r.difference_high;
+        o[10] = (double)r.cohen_d;
+        o[11] = (double)r.hedges_g;
+        o[12] = (double)r.g_low;
+        o[13] = (double)r.g_high;
+        mxFree(x);
+        mxFree(y);
+    } else {
+        const size_t x_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *x = rmx_load_d(mxGetCell(v, 0), x_len);
+        const size_t y_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *y = rmx_load_d(mxGetCell(v, 1), y_len);
+        RmStatsGroupComparison r = {0};
+        code = rm_stats_compare_two_groups(x, x_len, y, y_len, s[0], &r, d);
+        o[0] = r.count_x;
+        o[1] = r.count_y;
+        o[2] = r.mean_x;
+        o[3] = r.mean_y;
+        o[4] = r.difference;
+        o[5] = r.t;
+        o[6] = r.df;
+        o[7] = r.p_two_sided;
+        o[8] = r.difference_low;
+        o[9] = r.difference_high;
+        o[10] = r.cohen_d;
+        o[11] = r.hedges_g;
+        o[12] = r.g_low;
+        o[13] = r.g_high;
+        mxFree(x);
+        mxFree(y);
+    }
+    return code;
+}
+
+static int32_t rmx_compare_paired(int single, const uint64_t *table,
+    const double *s, const mxArray *v, double *o, RmStatsErrorDetail *d)
+{
+    int32_t code;
+    (void)table;
+    if (single != 0) {
+        const size_t before_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        float *before = rmx_load_f(mxGetCell(v, 0), before_len);
+        const size_t after_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        float *after = rmx_load_f(mxGetCell(v, 1), after_len);
+        RmStatsPairedComparisonF32 r = {0};
+        code = rm_stats_compare_paired_f32(before, before_len, after, after_len, (float)s[0], &r, d);
+        o[0] = (double)r.count;
+        o[1] = (double)r.mean_difference;
+        o[2] = (double)r.sd_difference;
+        o[3] = (double)r.t;
+        o[4] = (double)r.df;
+        o[5] = (double)r.p_two_sided;
+        o[6] = (double)r.difference_low;
+        o[7] = (double)r.difference_high;
+        o[8] = (double)r.effect_dz;
+        o[9] = (double)r.dz_low;
+        o[10] = (double)r.dz_high;
+        mxFree(before);
+        mxFree(after);
+    } else {
+        const size_t before_len = mxGetNumberOfElements(mxGetCell(v, 0));
+        double *before = rmx_load_d(mxGetCell(v, 0), before_len);
+        const size_t after_len = mxGetNumberOfElements(mxGetCell(v, 1));
+        double *after = rmx_load_d(mxGetCell(v, 1), after_len);
+        RmStatsPairedComparison r = {0};
+        code = rm_stats_compare_paired(before, before_len, after, after_len, s[0], &r, d);
+        o[0] = r.count;
+        o[1] = r.mean_difference;
+        o[2] = r.sd_difference;
+        o[3] = r.t;
+        o[4] = r.df;
+        o[5] = r.p_two_sided;
+        o[6] = r.difference_low;
+        o[7] = r.difference_high;
+        o[8] = r.effect_dz;
+        o[9] = r.dz_low;
+        o[10] = r.dz_high;
+        mxFree(before);
+        mxFree(after);
+    }
+    return code;
+}
+
 static const rmx_entry rmx_table[] = {
     {"pearson_test", rmx_pearson_test, 0, 1, "i", 2, 2, 0, NULL},
     {"spearman_test", rmx_spearman_test, 0, 1, "i", 2, 2, 0, NULL},
@@ -3248,6 +3352,8 @@ static const rmx_entry rmx_table[] = {
     {"ratio_of_means", rmx_ratio_of_means, 0, 2, "if", 8, 2, 0, NULL},
     {"ratio_of_means_from_summary", rmx_ratio_of_means_from_summary, 0, 8, "ffiffiif", 8, 0, 0, NULL},
     {"ratio_of_means_paired", rmx_ratio_of_means_paired, 0, 1, "f", 8, 2, 0, NULL},
+    {"compare_two_groups", rmx_compare_two_groups, 0, 1, "f", 14, 2, 0, NULL},
+    {"compare_paired", rmx_compare_paired, 0, 1, "f", 11, 2, 0, NULL},
 };
 #define RMX_COUNT (sizeof rmx_table / sizeof rmx_table[0])
 #endif
