@@ -685,9 +685,9 @@ rm_theil_sen(x, y, level = 0.95, single = FALSE)
 
 **In plain words:** Fit a line that outliers hardly move, with a range for the slope. Use this when some points may be wrong.
 
-**Inputs:** `x`, `y`: finite, equal length, at least 2 points. `level`: above 0 and below 1. `work`: at least `theil_sen_work_len(n)` values. `single = TRUE` uses the single-precision functions.
+**Inputs:** `x`, `y`: finite, equal length, at least 2 points. `level`: above 0 and below 1. R makes the work space itself. `single = TRUE` uses the single-precision functions.
 
-**Result:** A `TheilSen` with `slope`, `intercept`, `slope_lower` and `slope_upper`.
+**Result:** A list with `slope`, `intercept`, `slope_lower` and `slope_upper`.
 
 **It fails when:** A common data rule is broken. All `x` are equal. `level` is outside (0, 1). `work` is too short. A slope is not finite. R stops with an error that names the kind.
 
