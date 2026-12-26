@@ -3192,8 +3192,8 @@ static int32_t rmx_compare_two_groups(int single, const uint64_t *table,
         double *y = rmx_load_d(mxGetCell(v, 1), y_len);
         RmStatsGroupComparison r = {0};
         code = rm_stats_compare_two_groups(x, x_len, y, y_len, s[0], &r, d);
-        o[0] = r.count_x;
-        o[1] = r.count_y;
+        o[0] = (double)r.count_x;
+        o[1] = (double)r.count_y;
         o[2] = r.mean_x;
         o[3] = r.mean_y;
         o[4] = r.difference;
@@ -3244,7 +3244,7 @@ static int32_t rmx_compare_paired(int single, const uint64_t *table,
         double *after = rmx_load_d(mxGetCell(v, 1), after_len);
         RmStatsPairedComparison r = {0};
         code = rm_stats_compare_paired(before, before_len, after, after_len, s[0], &r, d);
-        o[0] = r.count;
+        o[0] = (double)r.count;
         o[1] = r.mean_difference;
         o[2] = r.sd_difference;
         o[3] = r.t;
