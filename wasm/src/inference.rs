@@ -81,15 +81,9 @@ fn split<'a, T>(flat: &'a [T], sizes: &[usize]) -> Vec<&'a [T]> {
         })
         .collect()
 }
-
-/// Run number `function` (0 to 14 here; public 93 to 107) on the packed arguments.
-///
-/// # Errors
-/// Returns `Fault::BadCall` for a malformed argument list and `Fault::Core` for a core error.
-#[expect(clippy::too_many_lines, reason = "one flat dispatch over the 15 calls")]
-pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+/// Run the t-test and effect-size calls (0 to 6) on the packed arguments.
+fn call_t_tests<T: Float>(function: u32, mut a: Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     use ricemath_descriptive_stats as rm;
-    let mut a = Args { rest: args };
     let one = |a: &mut Args<'_>| a.one().map(T::from_f64);
     match function {
         0 => {
@@ -151,26 +145,65 @@ pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) ->
                 ))?,
             );
         }
+        _ => return bad("unknown function"),
+    }
+    Ok(())
+}
+
+/// Push the 11 fields of a one-way ANOVA result.
+fn push_anova<T: Float>(out: &mut Vec<f64>, r: &ricemath_descriptive_stats::anova::AnovaResult<T>) {
+    out.extend(
+        [
+            r.ss_between,
+            r.ss_within,
+            r.ss_total,
+            r.df_between,
+            r.df_within,
+            r.ms_between,
+            r.ms_within,
+            r.f,
+            r.p_value,
+            r.eta_squared,
+            r.omega_squared,
+        ]
+        .map(Float::to_f64),
+    );
+}
+
+/// Levene (11) or Brown-Forsythe (12) on grouped arguments.
+fn call_spread<T: Float>(function: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    use ricemath_descriptive_stats as rm;
+    let one = |a: &mut Args<'_>| a.one().map(T::from_f64);
+    let (flat, sizes) = groups::<T>(a)?;
+    let mut work = zeros::<T>(flat.len())?;
+    let g = split(&flat, &sizes);
+    let r = if function == 12 {
+        a.done()?;
+        core(rm::variance_tests::brown_forsythe::<T>(&g, &mut work))?
+    } else {
+        let code = a.one()?;
+        let trim = one(a)?;
+        a.done()?;
+        let centre = match choice(code, &[0_u8, 1, 2], "centre", PARAMS)? {
+            0 => Centre::Mean,
+            1 => Centre::Median,
+            _ => Centre::Trimmed(trim),
+        };
+        core(rm::variance_tests::levene::<T>(&g, centre, &mut work))?
+    };
+    out.extend([r.statistic, r.df1, r.df2, r.p].map(Float::to_f64));
+    Ok(())
+}
+
+/// Run the variance-analysis calls (7 to 14) on the packed arguments.
+fn call_groups<T: Float>(function: u32, mut a: Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    use ricemath_descriptive_stats as rm;
+    match function {
         7 => {
             let (flat, sizes) = groups::<T>(&mut a)?;
             a.done()?;
             let r = core(rm::anova_one_way::<T>(&split(&flat, &sizes)))?;
-            out.extend(
-                [
-                    r.ss_between,
-                    r.ss_within,
-                    r.ss_total,
-                    r.df_between,
-                    r.df_within,
-                    r.ms_between,
-                    r.ms_within,
-                    r.f,
-                    r.p_value,
-                    r.eta_squared,
-                    r.omega_squared,
-                ]
-                .map(Float::to_f64),
-            );
+            push_anova(out, &r);
         }
         8 => {
             let k = a.len()?;
@@ -182,22 +215,7 @@ pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) ->
             let sd = conv::<T>(a.slice(k)?);
             a.done()?;
             let r = core(rm::anova_one_way_from_summary::<T>(&n, &mean, &sd))?;
-            out.extend(
-                [
-                    r.ss_between,
-                    r.ss_within,
-                    r.ss_total,
-                    r.df_between,
-                    r.df_within,
-                    r.ms_between,
-                    r.ms_within,
-                    r.f,
-                    r.p_value,
-                    r.eta_squared,
-                    r.omega_squared,
-                ]
-                .map(Float::to_f64),
-            );
+            push_anova(out, &r);
         }
         9 => {
             let (flat, sizes) = groups::<T>(&mut a)?;
@@ -231,26 +249,7 @@ pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) ->
                 .map(Float::to_f64),
             );
         }
-        11 | 12 => {
-            let (flat, sizes) = groups::<T>(&mut a)?;
-            let mut work = zeros::<T>(flat.len())?;
-            let g = split(&flat, &sizes);
-            let r = if function == 12 {
-                a.done()?;
-                core(rm::variance_tests::brown_forsythe::<T>(&g, &mut work))?
-            } else {
-                let code = a.one()?;
-                let trim = one(&mut a)?;
-                a.done()?;
-                let centre = match choice(code, &[0_u8, 1, 2], "centre", PARAMS)? {
-                    0 => Centre::Mean,
-                    1 => Centre::Median,
-                    _ => Centre::Trimmed(trim),
-                };
-                core(rm::variance_tests::levene::<T>(&g, centre, &mut work))?
-            };
-            out.extend([r.statistic, r.df1, r.df2, r.p].map(Float::to_f64));
-        }
+        11 | 12 => call_spread::<T>(function, &mut a, out)?,
         13 => {
             let (flat, sizes) = groups::<T>(&mut a)?;
             a.done()?;
@@ -271,4 +270,17 @@ pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) ->
         _ => return bad("unknown function"),
     }
     Ok(())
+}
+
+/// Run number `function` (0 to 14 here; public 93 to 107) on the packed arguments.
+///
+/// # Errors
+/// Returns `Fault::BadCall` for a malformed argument list and `Fault::Core` for a core error.
+pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let a = Args { rest: args };
+    match function {
+        0..=6 => call_t_tests::<T>(function, a, out),
+        7..=14 => call_groups::<T>(function, a, out),
+        _ => bad("unknown function"),
+    }
 }

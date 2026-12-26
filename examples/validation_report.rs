@@ -251,7 +251,7 @@ fn replay<T: Float>(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
     clippy::too_many_lines,
-    reason = "report code over rows of fixed shape; a bad row stops the run, and counts are small"
+    reason = "stays: 1300 lines of indexed report rows; a rewrite of 330 sites is out of one row and a bad row must stop the run"
 )]
 mod more {
     use super::{Agreement, Fallible};

@@ -58,32 +58,52 @@ fn check_alpha<T: Float>(alpha: T) -> Result<f64, Error> {
 }
 
 /// The harmonic number `c(m) = sum_{i=1..m} 1/i` of [`AdjustMethod::BenjaminiYekutieli`].
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "a count of tests is small enough to be exact in f64"
-)]
 fn harmonic(m: usize) -> f64 {
     let mut sum = 0.0_f64;
     let mut i = 1_usize;
+    let mut x = 1.0_f64;
     while i <= m {
-        sum += 1.0 / (i as f64);
+        sum += 1.0 / x;
         i += 1;
+        x += 1.0;
     }
     sum
 }
 
+/// A count as `f64`, rounded once like an `as` cast (two exact 32-bit halves, one rounding).
+fn count_f64(n: usize) -> f64 {
+    let v = u64::try_from(n).unwrap_or(u64::MAX);
+    let hi = u32::try_from(v >> 32).unwrap_or(u32::MAX);
+    let lo = u32::try_from(v & 0xFFFF_FFFF).unwrap_or(u32::MAX);
+    f64::from(hi) * 4_294_967_296.0 + f64::from(lo)
+}
+
+/// The p-value at `idx` as `f64`; `idx` is below `p.len()` by construction.
+fn p_at<T: Float>(p: &[T], idx: usize) -> f64 {
+    p.get(idx).map_or(0.0, |v| v.to_f64())
+}
+
+/// Stores `v` at `idx` when `idx` is in range (it is, by construction).
+fn put<V>(out: &mut [V], idx: usize, v: V) {
+    if let Some(s) = out.get_mut(idx) {
+        *s = v;
+    }
+}
+
 /// Fills `work[..m]` with the indices of `p` in ascending order. Ties keep their input order
 /// (the order is total: the index breaks ties), so the sort is stable.
-#[expect(
-    clippy::indexing_slicing,
-    reason = "checked lengths: the indices are below p.len()"
-)]
 fn sort_indices<T: Float>(p: &[T], work: &mut [usize]) {
     let m = p.len();
-    for (i, w) in work[..m].iter_mut().enumerate() {
-        *w = i;
+    let Some(w) = work.get_mut(..m) else {
+        return;
+    };
+    for (i, slot) in w.iter_mut().enumerate() {
+        *slot = i;
     }
-    work[..m].sort_unstable_by(|&a, &b| p[a].total_cmp(&p[b]).then(a.cmp(&b)));
+    w.sort_unstable_by(|&a, &b| match (p.get(a), p.get(b)) {
+        (Some(x), Some(y)) => x.total_cmp(y).then(a.cmp(&b)),
+        _ => a.cmp(&b),
+    });
 }
 
 /// The unrounded adjusted value of sorted position `j` (1-based) for a step-up or step-down
@@ -100,11 +120,6 @@ fn raw_adjusted(method: AdjustMethod, m: f64, j: f64, pv: f64, c_m: f64) -> f64 
     }
 }
 
-#[expect(
-    clippy::indexing_slicing,
-    clippy::cast_precision_loss,
-    reason = "checked lengths: the indices are below p.len()"
-)]
 /// Writes the adjusted p-values, in the order of the input, to `out`. Use it when many tests
 /// need a corrected p-value each.
 ///
@@ -151,7 +166,8 @@ pub fn p_adjust<T: Float>(
     check_len("out", out.len(), m)?;
     check_len("work", work.len(), m)?;
     sort_indices(p, work);
-    let mf = m as f64;
+    let order = work.get(..m).ok_or_else(|| invalid("work", "too short"))?;
+    let mf = count_f64(m);
     let c_m = if matches!(method, AdjustMethod::BenjaminiYekutieli) {
         harmonic(m)
     } else {
@@ -160,41 +176,36 @@ pub fn p_adjust<T: Float>(
     match method {
         AdjustMethod::Holm | AdjustMethod::HolmSidak => {
             let mut running = 0.0_f64;
-            for (i, &idx) in work[..m].iter().enumerate() {
-                let raw = raw_adjusted(method, mf, (i + 1) as f64, p[idx].to_f64(), c_m);
+            for (i, &idx) in order.iter().enumerate() {
+                let raw = raw_adjusted(method, mf, count_f64(i + 1), p_at(p, idx), c_m);
                 if raw > running {
                     running = raw;
                 }
-                out[idx] = T::from_f64(running);
+                put(out, idx, T::from_f64(running));
             }
         }
         AdjustMethod::Hochberg
         | AdjustMethod::BenjaminiHochberg
         | AdjustMethod::BenjaminiYekutieli => {
             let mut running = 1.0_f64;
-            for (i, &idx) in work[..m].iter().enumerate().rev() {
-                let raw = raw_adjusted(method, mf, (i + 1) as f64, p[idx].to_f64(), c_m);
+            for (i, &idx) in order.iter().enumerate().rev() {
+                let raw = raw_adjusted(method, mf, count_f64(i + 1), p_at(p, idx), c_m);
                 if raw < running {
                     running = raw;
                 }
-                out[idx] = T::from_f64(running);
+                put(out, idx, T::from_f64(running));
             }
         }
         AdjustMethod::Bonferroni | AdjustMethod::Sidak => {
             for idx in 0..m {
-                let raw = raw_adjusted(method, mf, 1.0, p[idx].to_f64(), c_m);
-                out[idx] = T::from_f64(raw);
+                let raw = raw_adjusted(method, mf, 1.0, p_at(p, idx), c_m);
+                put(out, idx, T::from_f64(raw));
             }
         }
     }
     Ok(())
 }
 
-#[expect(
-    clippy::indexing_slicing,
-    clippy::cast_precision_loss,
-    reason = "checked lengths: the indices are below p.len()"
-)]
 /// Use it to decide which tests are rejected at level `alpha`. It applies the step rule of the
 /// method and writes the rejections to `out_flags` (true for a rejected test, in the order of the
 /// input). It returns the number of rejections and uses the p-values directly, not the adjusted ones.
@@ -248,9 +259,10 @@ pub fn reject<T: Float>(
     check_len("out_flags", out_flags.len(), m)?;
     check_len("work", work.len(), m)?;
     sort_indices(p, work);
-    let mf = m as f64;
+    let order = work.get(..m).ok_or_else(|| invalid("work", "too short"))?;
+    let mf = count_f64(m);
     let threshold = |k: usize| -> f64 {
-        let kf = k as f64;
+        let kf = count_f64(k);
         match method {
             AdjustMethod::Bonferroni => a / mf,
             AdjustMethod::Sidak => -libm::expm1(libm::log1p(-a) / mf),
@@ -263,14 +275,15 @@ pub fn reject<T: Float>(
     let step_down = matches!(method, AdjustMethod::Holm | AdjustMethod::HolmSidak);
     let mut count = 0_usize;
     for k in 1..=m {
-        if p[work[k - 1]].to_f64() <= threshold(k) {
+        let idx = order.get(k - 1).copied().unwrap_or(0);
+        if p_at(p, idx) <= threshold(k) {
             count = k;
         } else if step_down {
             break;
         }
     }
-    for (r, &idx) in work[..m].iter().enumerate() {
-        out_flags[idx] = r < count;
+    for (r, &idx) in order.iter().enumerate() {
+        put(out_flags, idx, r < count);
     }
     Ok(count)
 }
