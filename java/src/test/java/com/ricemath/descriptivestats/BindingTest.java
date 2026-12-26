@@ -168,13 +168,18 @@ public final class BindingTest {
             String name = matcher.group(1);
             if (List.of("version", "error_kind", "error_kind_name").contains(name)) {
                 require(Arrays.stream(Stats.class.getDeclaredMethods()).anyMatch(m -> m.getName().equals(camel(name))), name);
+            } else if (List.of("describe_sample", "compare_two_groups", "compare_paired")
+                    .contains(name.replaceFirst("_f32$", ""))) {
+                // It gives a record of several results; the single functions that it joins are in this language.
+                require(readme.contains("It gives a record of several results; the single functions that it joins are in this language."),
+                    "Missing reason for " + name);
             } else if (!name.startsWith("running_") && !name.startsWith("exponential_moments_")) {
                 method(name.replaceFirst("_f32$", ""), name.endsWith("_f32"));
             }
             require(readme.contains("`rm_stats_" + name + "`"), "Missing C mapping " + name);
             count++;
         }
-        require(count == 318, "Unexpected declaration count " + count);
+        require(count == 324, "Unexpected declaration count " + count);
         System.out.println("Header coverage: " + count + " functions");
     }
 
