@@ -26,9 +26,7 @@ def _dataclass(name: str, text: str, counts: list[str], floats: Sequence[str], o
     """Return the frozen record `name` with the docstring `text`; a field in `optional` may be None."""
     fields: list[Any] = [(c, int) for c in counts]
     fields += [(f, float | None if f in optional else float) for f in floats]
-    cls = make_dataclass(name, fields, frozen=True)
-    cls.__doc__ = text
-    return cls
+    return make_dataclass(name, fields, frozen=True, namespace={"__doc__": text})
 
 
 SampleSummary = _dataclass(
