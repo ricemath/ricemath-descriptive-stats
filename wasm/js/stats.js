@@ -132,6 +132,21 @@ const extras = [
   ["ratioOfMeans", "ratio_of_means", a => [...withLength(list(a[0], "x")), ...withLength(list(a[1], "y")), variancesCode(a[2]), Number(a[3])], ratioResult],
   ["ratioOfMeansFromSummary", "ratio_of_means_from_summary", a => [Number(a[0]), Number(a[1]), Number(a[2]), Number(a[3]), Number(a[4]), Number(a[5]), variancesCode(a[6]), Number(a[7])], ratioResult],
   ["ratioOfMeansPaired", "ratio_of_means_paired", a => [...withLength(list(a[0], "x")), ...withLength(list(a[1], "y")), Number(a[2])], ratioResult],
+  ["tTestOneSample", "t_test_one_sample", a => [...withLength(list(a[0], "x")), Number(a[1]), Number(a[2])], tResult],
+  ["tTestTwoSample", "t_test_two_sample", a => [...withLength(list(a[0], "x")), ...withLength(list(a[1], "y")), variancesCode(a[2]), Number(a[3])], tResult],
+  ["tTestPaired", "t_test_paired", a => [...withLength(list(a[0], "x")), ...withLength(list(a[1], "y")), Number(a[2])], tResult],
+  ["tTestOneSampleFromSummary", "t_test_one_sample_from_summary", a => a.map(Number), tResult],
+  ["tTestTwoSampleFromSummary", "t_test_two_sample_from_summary", a => [Number(a[0]), Number(a[1]), Number(a[2]), Number(a[3]), Number(a[4]), Number(a[5]), variancesCode(a[6]), Number(a[7])], tResult],
+  ["cohenD", "cohen_d", a => [...withLength(list(a[0], "x")), ...withLength(list(a[1], "y"))], v => v[0]],
+  ["hedgesG", "hedges_g", a => [...withLength(list(a[0], "x")), ...withLength(list(a[1], "y"))], v => v[0]],
+  ["anovaOneWay", "anova_one_way", a => groupArgs(a[0]), anovaResult],
+  ["anovaOneWayFromSummary", "anova_one_way_from_summary", a => [...withLength(list(a[0], "n")), ...list(a[1], "mean"), ...list(a[2], "sd")], anovaResult],
+  ["kruskalWallis", "kruskal_wallis", a => groupArgs(a[0]), v => record(v, ["h", "df", "p_value", "tie_correction"])],
+  ["fTestVariances", "f_test_variances", a => [...withLength(list(a[0], "x")), ...withLength(list(a[1], "y"))], v => record(v, ["statistic", "df1", "df2", "p_less", "p_greater", "p_two_sided"])],
+  ["levene", "levene", a => [...groupArgs(a[0]), centreCode(a[1]), Number(a[2] ?? 0)], v => record(v, ["statistic", "df1", "df2", "p"])],
+  ["brownForsythe", "brown_forsythe", a => groupArgs(a[0]), v => record(v, ["statistic", "df1", "df2", "p"])],
+  ["bartlett", "bartlett", a => groupArgs(a[0]), v => record(v, ["statistic", "df", "p"])],
+  ["bartlettFromSummary", "bartlett_from_summary", a => [...withLength(list(a[0], "n")), ...list(a[1], "variance")], v => record(v, ["statistic", "df", "p"])],
   ["chiSquareIndependence", "chi_square_independence", a => [Number(a[1]), Number(a[2]), Number(a[3]), ...list(a[0], "table")], v => categorical(v)],
   ["expectedCounts", "expected_counts", a => [Number(a[1]), Number(a[2]), ...list(a[0], "table")], v => v],
   ["chiSquareGof", "chi_square_gof", a => { const o = list(a[0], "observed"); return [...withLength(o), ...list(a[1], "expected"), Number(a[2])]; }, v => categorical(v)],
@@ -145,6 +160,18 @@ const extras = [
   ["reject", "reject", a => [...withLength(list(a[0], "p")), Number(a[1]), Number(a[2])], v => Object.freeze({count: v[0], rejected: v.slice(1).map(f => f === 1)})],
 ];
 /** Variances code: 0 pooled, 1 welch (a name is accepted). @param {unknown} v */
+/** The group count, the sizes, then all values. @param {unknown} g @returns {number[]} */
+function groupArgs(g) {
+  if (!Array.isArray(g)) return bad("groups must be an array of arrays or typed arrays");
+  const parts = g.map(x => Array.from(list(x, "groups")));
+  return [parts.length, ...parts.map(x => x.length), ...parts.flat()];
+}
+/** Levene centre: "mean", "median", "trimmed" or the code 0, 1, 2. @param {unknown} c */
+function centreCode(c) { return c === "mean" ? 0 : c === "median" ? 1 : c === "trimmed" ? 2 : Number(c); }
+/** @param {number[]} v */
+function tResult(v) { return record(v, ["statistic", "df", "p_two_sided", "p_less", "p_greater", "estimate", "standard_error", "ci_low", "ci_high"]); }
+/** @param {number[]} v */
+function anovaResult(v) { return record(v, ["ss_between", "ss_within", "ss_total", "df_between", "df_within", "ms_between", "ms_within", "f", "p_value", "eta_squared", "omega_squared"]); }
 const variancesCode = v => (v === "pooled" ? 0 : v === "welch" ? 1 : Number(v));
 /** Kind names of the ratio result, in the order of the module's kind codes. */
 const RATIO_KINDS = Object.freeze(["bounded", "outside", "at_most", "at_least", "unlimited"]);
