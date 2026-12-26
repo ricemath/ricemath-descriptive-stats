@@ -246,13 +246,6 @@ fn replay<T: Float>(
 }
 
 /// Replay of the reference files of the functions added after the first release.
-#[expect(
-    clippy::indexing_slicing,
-    clippy::cast_precision_loss,
-    clippy::cast_possible_truncation,
-    clippy::too_many_lines,
-    reason = "report code over rows of fixed shape; a bad row stops the run, and counts are small"
-)]
 mod more {
     use super::{Agreement, Fallible};
     use ricemath_descriptive_stats::{
