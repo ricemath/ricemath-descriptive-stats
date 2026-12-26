@@ -281,7 +281,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### anova_one_way_from_summary
 
-**In plain words:** Run the one-way analysis of variance when you only have the count, the mean and the standard deviation of each group.
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
 
 **Call:** `=STATS.ANOVA_ONE_WAY_FROM_SUMMARY(n, mean, sd)`
 
@@ -311,7 +311,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### anova_one_way
 
-**In plain words:** Check whether the averages of two to six groups differ. Each group is one range; leave unused group arguments out.
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
 
 **Call:** `=STATS.ANOVA_ONE_WAY(g1, g2, g3, g4, g5, g6)`
 
@@ -516,7 +516,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### bartlett_from_summary
 
-**In plain words:** Run the Bartlett test when you only have the count and the variance of each group.
+**In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
 
 **Call:** `=STATS.BARTLETT_FROM_SUMMARY(n, variance)`
 
@@ -545,7 +545,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### bartlett
 
-**In plain words:** Check whether the variances of two to six groups are equal when the data are close to normal.
+**In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
 
 **Call:** `=STATS.BARTLETT(g1, g2, g3, g4, g5, g6)`
 
@@ -662,7 +662,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### t_test_two_sample_from_summary
 
-**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group.
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
 
 **Call:** `=STATS.T_TEST_TWO_SAMPLE_FROM_SUMMARY(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)`
 
@@ -697,7 +697,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### t_test_two_sample
 
-**In plain words:** Check whether the averages of two independent groups differ. Use pooled variances (0) when both groups have the same spread, and Welch (1) when they may not.
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
 
 **Call:** `=STATS.T_TEST_TWO_SAMPLE(x, y, variances, confidence)`
 
@@ -728,7 +728,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### t_test_paired
 
-**In plain words:** Check whether paired measurements changed on average. Each value of the first range belongs to the same item as the value of the second range.
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
 
 **Call:** `=STATS.T_TEST_PAIRED(x, y, confidence)`
 
@@ -758,7 +758,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### t_test_one_sample_from_summary
 
-**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count.
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
 
 **Call:** `=STATS.T_TEST_ONE_SAMPLE_FROM_SUMMARY(mean, sd, n, mu0, confidence)`
 
@@ -790,7 +790,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### t_test_one_sample
 
-**In plain words:** Check whether the average of one sample differs from a target value. The result also gives the size of the difference and its confidence interval.
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
 
 **Call:** `=STATS.T_TEST_ONE_SAMPLE(x, mu0, confidence)`
 
@@ -820,7 +820,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### levene
 
-**In plain words:** Check whether the variances of two to six groups are equal. The centre code picks the mean, the median or a trimmed mean.
+**In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
 
 **Call:** `=STATS.LEVENE(centre, trim, g1, g2, g3, g4, g5, g6)`
 
@@ -855,7 +855,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### kruskal_wallis
 
-**In plain words:** Check whether two to six groups differ in location without assuming a normal distribution. The test uses ranks.
+**In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
 
 **Call:** `=STATS.KRUSKAL_WALLIS(g1, g2, g3, g4, g5, g6)`
 
@@ -888,7 +888,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### hedges_g
 
-**In plain words:** Measure the size of the difference of two group averages like Cohen's d, with a correction for small samples.
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
 
 **Call:** `=STATS.HEDGES_G(x, y)`
 
@@ -917,7 +917,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### f_test_variances
 
-**In plain words:** Check whether the variances of two samples differ.
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
 
 **Call:** `=STATS.F_TEST_VARIANCES(x, y)`
 
@@ -946,7 +946,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### cohen_d
 
-**In plain words:** Measure the size of the difference of two group averages in units of the pooled standard deviation.
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
 
 **Call:** `=STATS.COHEN_D(x, y)`
 
@@ -975,7 +975,7 @@ The input tables give all numeric options. The two corrected weighted variances 
 
 ### brown_forsythe
 
-**In plain words:** Check whether the variances of two to six groups are equal. This is the Levene test about the median, which resists outliers.
+**In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
 
 **Call:** `=STATS.BROWN_FORSYTHE(g1, g2, g3, g4, g5, g6)`
 

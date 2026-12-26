@@ -1304,37 +1304,197 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 **Example:** `E := Reject ([0.01, 0.04, 0.03, 0.005], 0.05, Benjamini_Hochberg, Flags, Work, Count);` gives `Count` 4.
 
-### T_Test_One_Sample, T_Test_Two_Sample, T_Test_Paired, their From_Summary forms, Cohen_D and Hedges_G
+### T_Test_One_Sample
 
-**In plain words:** Check whether the mean of one sample differs from a value, whether the means of two groups differ, or whether paired measurements changed. `Cohen_D` and `Hedges_G` give the size of the difference of two groups.
+**In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
 
-**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function T_Test_One_Sample (X : Vector; Mu0, Confidence : Real) return T_Result`, `function T_Test_Two_Sample (X, Y : Vector; How : Variances; Confidence : Real) return T_Result`, `function T_Test_Paired (X, Y : Vector; Confidence : Real) return T_Result`, `function T_Test_One_Sample_From_Summary (Mean, SD : Real; N : Natural; Mu0, Confidence : Real) return T_Result`, `function T_Test_Two_Sample_From_Summary (Mean1, SD1 : Real; N1 : Natural; Mean2, SD2 : Real; N2 : Natural; How : Variances; Confidence : Real) return T_Result`, `function Cohen_D (X, Y : Vector) return Value_Result` and `function Hedges_G (X, Y : Vector) return Value_Result`. `Variances` is `Pooled` or `Welch`.
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function T_Test_One_Sample (X : Vector; Mu0, Confidence : Real) return T_Result`.
 
-**Inputs:** Samples in the unit of your data, each with at least 2 finite values; `Confidence` above 0 and below 1.
+**Inputs:** Values in the unit of your data; `Confidence` is above 0 and below 1. `Variances` is `Pooled` or `Welch`. 
 
-**Result:** `T_Result` holds `Statistic`, `DF`, `P_Two_Sided`, `P_Less`, `P_Greater`, `Estimate`, `Standard_Error`, `CI_Low` and `CI_High`. Statistic, df and p-values have no unit; the estimate, the error and the interval have the unit of the data. `Cohen_D` and `Hedges_G` have no unit.
+**Result:** T_Result. The error is a value in `Fault`.
 
-**It fails when:** A sample has fewer than 2 values or a value that is not finite, `Confidence` is not in (0, 1), the paired samples differ in length, or there is no spread (`No_Value`). The error is a value in `Fault`.
+**It fails when:** `x` has fewer than 2 values or a value that is not finite (name `x`). `mu0` is not finite (name `mu0`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All values of `x` are equal, so the statistic is not defined (`NoValue`). The error is returned as a value in `Fault`.
 
-**Method:** The same as the Rust functions of the same names; see the function reference.
+**Method:** The same method as the Rust function `t_test_one_sample`; see the function reference.
 
-**Example:** `R := T_Test_One_Sample ([5.1, 4.9, 5.3, 5.0, 4.8, 5.2], 5.0, 0.95);` gives `R.Statistic` 0.654653670708 and `R.P_Two_Sided` 0.541604560793. The test `ada/tests/check_hypothesis.adb` replays the reference rows of `tests/data/t_tests.tsv`.
+**Example:** `R := T_Test_One_Sample ([5.1, 4.9, 5.3, 5.0, 4.8, 5.2], 5.0, 0.95);` gives `R.Statistic` 0.654653670708 and `R.P_Two_Sided` 0.541604560793. The test `ada/tests/check_hypothesis.adb` replays the reference rows.
 
-### Anova_One_Way, Anova_One_Way_From_Summary, F_Test_Variances, Bartlett and Bartlett_From_Summary
+### T_Test_Two_Sample
 
-**In plain words:** Check whether the means of several groups differ (ANOVA), whether the variances of two samples differ (F test), or whether the variances of several groups are equal (Bartlett).
+**In plain words:** Check whether the averages of two independent groups differ. Use this to compare two batches, and read the interval for the size of the difference.
 
-**Ada call:** in `Ricemath_Descriptive_Stats.Hypothesis`: `function Anova_One_Way (Values : Vector; Group_Sizes : Sizes) return Anova_Result`, `function Anova_One_Way_From_Summary (N : Sizes; Mean, SD : Vector) return Anova_Result`, `function F_Test_Variances (X, Y : Vector) return F_Result`, `function Bartlett (Values : Vector; Group_Sizes : Sizes) return Bartlett_Result` and `function Bartlett_From_Summary (N : Sizes; Variance : Vector) return Bartlett_Result`.
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function T_Test_Two_Sample (X, Y : Vector; How : Variances; Confidence : Real) return T_Result`.
 
-**Inputs:** The groups are one array `Values` with all groups end to end and an array `Group_Sizes` with the length of each group; Ada has no array of arrays of different lengths without access types. At least 2 groups, none empty.
+**Inputs:** Values in the unit of your data; `Confidence` is above 0 and below 1. `Variances` is `Pooled` or `Welch`. 
 
-**Result:** `Anova_Result` holds the sums of squares (squared data unit), degrees of freedom, mean squares, `F`, `P_Value`, `Eta_Squared` and `Omega_Squared`. `F_Result` holds `Statistic`, `DF1`, `DF2` and three p-values. `Bartlett_Result` holds `Statistic`, `DF` and `P_Value`.
+**Result:** T_Result. The error is a value in `Fault`.
 
-**It fails when:** There are fewer than 2 groups, a group is empty or too short, a value is not finite, the sizes do not add up to `Values`, all values are equal, or a variance is zero. The error is a value in `Fault`.
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both groups have zero variance, so the statistic is not defined (`NoValue`). The error is returned as a value in `Fault`.
 
-**Method:** The same as the Rust functions of the same names; see the function reference.
+**Method:** The same method as the Rust function `t_test_two_sample`; see the function reference.
 
-**Example:** `R := Anova_One_Way (Values, [4, 4, 4]);` with 12 values in 3 groups gives `R.F` and `R.P_Value`. The test `ada/tests/check_hypothesis.adb` replays the rows of `tests/fixtures/anova.tsv` and `tests/fixtures/variance_tests.tsv`.
+**Example:** `R := T_Test_Two_Sample (X, Y, Welch, 0.95);` compares the means of `X` and `Y` with Welch variances; `Variances` is `Pooled` or `Welch`. The test `ada/tests/check_hypothesis.adb` replays the reference rows.
+
+### T_Test_Paired
+
+**In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
+
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function T_Test_Paired (X, Y : Vector; Confidence : Real) return T_Result`.
+
+**Inputs:** Values in the unit of your data; `Confidence` is above 0 and below 1. `Variances` is `Pooled` or `Welch`. 
+
+**Result:** T_Result. The error is a value in `Fault`.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `y` has another length than `x` (name `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). All differences are equal (`NoValue`). The error is returned as a value in `Fault`.
+
+**Method:** The same method as the Rust function `t_test_paired`; see the function reference.
+
+**Example:** `R := T_Test_Paired (Before, After, 0.95);` tests the mean of `Before - After` against 0; both have the same length. The test `ada/tests/check_hypothesis.adb` replays the reference rows.
+
+### T_Test_One_Sample_From_Summary
+
+**In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
+
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function T_Test_One_Sample_From_Summary (Mean, SD : Real; N : Natural; Mu0, Confidence : Real) return T_Result`.
+
+**Inputs:** Values in the unit of your data; `Confidence` is above 0 and below 1. `Variances` is `Pooled` or `Welch`. 
+
+**Result:** T_Result. The error is a value in `Fault`.
+
+**It fails when:** `mean`, `sd` or `mu0` is not finite, or `sd` is negative (names `mean`, `sd`, `mu0`). `n` is below 2 (name `n`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). `sd` is 0 (`NoValue`). The error is returned as a value in `Fault`.
+
+**Method:** The same method as the Rust function `t_test_one_sample_from_summary`; see the function reference.
+
+**Example:** `R := T_Test_One_Sample_From_Summary (5.05, 0.18, 6, 5.0, 0.95);` gives `R.Statistic` 0.680413817440. The test `ada/tests/check_hypothesis.adb` replays the reference rows.
+
+### T_Test_Two_Sample_From_Summary
+
+**In plain words:** Run the two-sample t test when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function T_Test_Two_Sample_From_Summary (Mean1, SD1 : Real; N1 : Natural; Mean2, SD2 : Real; N2 : Natural; How : Variances; Confidence : Real) return T_Result`.
+
+**Inputs:** Values in the unit of your data; `Confidence` is above 0 and below 1. `Variances` is `Pooled` or `Welch`. 
+
+**Result:** T_Result. The error is a value in `Fault`.
+
+**It fails when:** A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`). A count is below 2 (names `n1`, `n2`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). Both standard deviations are 0 (`NoValue`). The error is returned as a value in `Fault`.
+
+**Method:** The same method as the Rust function `t_test_two_sample_from_summary`; see the function reference.
+
+**Example:** `R := T_Test_Two_Sample_From_Summary (5.05, 0.18, 6, 5.72, 0.27, 6, Welch, 0.95);` gives `R.Statistic` -5.05750408585. The test `ada/tests/check_hypothesis.adb` replays the reference rows.
+
+### Cohen_D
+
+**In plain words:** Measure how big the difference between two groups is, in units of their spread. Use this next to a p-value, which does not say how large an effect is.
+
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function Cohen_D (X, Y : Vector) return Value_Result`.
+
+**Inputs:** Values in the unit of your data; `Confidence` is above 0 and below 1. `Variances` is `Pooled` or `Welch`. 
+
+**Result:** Value_Result with the field `Value`; no unit. The error is a value in `Fault`.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). The error is returned as a value in `Fault`.
+
+**Method:** The same method as the Rust function `cohen_d`; see the function reference.
+
+**Example:** `R := Cohen_D (X, Y);` gives `R.Value`, the difference of the means over the pooled standard deviation. The test `ada/tests/check_hypothesis.adb` replays the reference rows.
+
+### Hedges_G
+
+**In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
+
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function Hedges_G (X, Y : Vector) return Value_Result`.
+
+**Inputs:** Values in the unit of your data; `Confidence` is above 0 and below 1. `Variances` is `Pooled` or `Welch`. 
+
+**Result:** Value_Result with the field `Value`; no unit. The error is a value in `Fault`.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). Both groups have zero variance (`NoValue`). The error is returned as a value in `Fault`.
+
+**Method:** The same method as the Rust function `hedges_g`; see the function reference.
+
+**Example:** `R := Hedges_G (X, Y);` gives `R.Value`, Cohen's d times the small-sample correction. The test `ada/tests/check_hypothesis.adb` replays the reference rows.
+
+### Anova_One_Way
+
+**In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
+
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function Anova_One_Way (Values : Vector; Group_Sizes : Sizes) return Anova_Result`.
+
+**Inputs:** Values in the unit of your data; `Confidence` is above 0 and below 1. `Variances` is `Pooled` or `Welch`. The groups are one array `Values` with all groups end to end and an array `Group_Sizes` (or `N`) with the length of each group; Ada has no array of arrays of different lengths without access types. At least 2 groups, none empty.
+
+**Result:** Anova_Result: sums of squares (squared data unit), degrees of freedom, mean squares, `F`, `P_Value`, `Eta_Squared` and `Omega_Squared`. The error is a value in `Fault`.
+
+**It fails when:** A group count below 2, an empty group, a value that is not finite, or N not above k gives an input error named `groups`. All values equal gives a no-value error. The error is returned as a value in `Fault`.
+
+**Method:** The same method as the Rust function `anova_one_way`; see the function reference.
+
+**Example:** `R := Anova_One_Way (Values, [4, 4, 4]);` with 12 values in 3 groups gives `R.F` and `R.P_Value`. The test `ada/tests/check_hypothesis.adb` replays the reference rows.
+
+### Anova_One_Way_From_Summary
+
+**In plain words:** Check whether three or more groups share the same average when you only have each group's count, average and spread. Use this when the raw measurements are not at hand.
+
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function Anova_One_Way_From_Summary (N : Sizes; Mean, SD : Vector) return Anova_Result`.
+
+**Inputs:** Values in the unit of your data; `Confidence` is above 0 and below 1. `Variances` is `Pooled` or `Welch`. 
+
+**Result:** Anova_Result as for `Anova_One_Way`. The error is a value in `Fault`.
+
+**It fails when:** `n` has fewer than 2 groups, a zero count, or a total not above k; `mean` or `sd` differ in length from `n`, are not finite, or `sd` is negative. All values equal gives a no-value error. The error is returned as a value in `Fault`.
+
+**Method:** The same method as the Rust function `anova_one_way_from_summary`; see the function reference.
+
+**Example:** `R := Anova_One_Way_From_Summary ([4, 4, 4], Means, SDs);` gives `R.F` and `R.P_Value`. The test `ada/tests/check_hypothesis.adb` replays the reference rows.
+
+### F_Test_Variances
+
+**In plain words:** Compare the spread of two samples with the F test. Use it when you want to know whether two groups have the same variance; it is sensitive to data that are not bell-shaped.
+
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function F_Test_Variances (X, Y : Vector) return F_Result`.
+
+**Inputs:** Values in the unit of your data; `Confidence` is above 0 and below 1. `Variances` is `Pooled` or `Welch`. 
+
+**Result:** F_Result: `Statistic`, `DF1`, `DF2`, `P_Less`, `P_Greater` and `P_Two_Sided`; no unit. The error is a value in `Fault`.
+
+**It fails when:** a sample has fewer than 2 values, a value is not finite, or the variance of `y` is 0. The error is returned as a value in `Fault`.
+
+**Method:** The same method as the Rust function `f_test_variances`; see the function reference.
+
+**Example:** `R := F_Test_Variances (X, Y);` gives `R.Statistic` = var (X) / var (Y). The test `ada/tests/check_hypothesis.adb` replays the reference rows.
+
+### Bartlett
+
+**In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
+
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function Bartlett (Values : Vector; Group_Sizes : Sizes) return Bartlett_Result`.
+
+**Inputs:** Values in the unit of your data; `Confidence` is above 0 and below 1. `Variances` is `Pooled` or `Welch`. The groups are one array `Values` with all groups end to end and an array `Group_Sizes` (or `N`) with the length of each group; Ada has no array of arrays of different lengths without access types. At least 2 groups, none empty.
+
+**Result:** Bartlett_Result: `Statistic`, `DF` and `P_Value`; no unit. The error is a value in `Fault`.
+
+**It fails when:** there are fewer than 2 groups, a group has fewer than 2 values, a value is not finite, or a group has zero variance. The error is returned as a value in `Fault`.
+
+**Method:** The same method as the Rust function `bartlett`; see the function reference.
+
+**Example:** `R := Bartlett (Values, [4, 4, 4]);` gives `R.Statistic` and `R.P_Value`. The test `ada/tests/check_hypothesis.adb` replays the reference rows.
+
+### Bartlett_From_Summary
+
+**In plain words:** Run Bartlett's test when you have only the size and the variance of each group.
+
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function Bartlett_From_Summary (N : Sizes; Variance : Vector) return Bartlett_Result`.
+
+**Inputs:** Values in the unit of your data; `Confidence` is above 0 and below 1. `Variances` is `Pooled` or `Welch`. 
+
+**Result:** Bartlett_Result as for `Bartlett`. The error is a value in `Fault`.
+
+**It fails when:** there are fewer than 2 groups, `n` and `variance` differ in length, a size is below 2, or a variance is not finite and above 0. The error is returned as a value in `Fault`.
+
+**Method:** The same method as the Rust function `bartlett_from_summary`; see the function reference.
+
+**Example:** `R := Bartlett_From_Summary ([4, 4, 4], Variances);` gives `R.Statistic` and `R.P_Value`. The test `ada/tests/check_hypothesis.adb` replays the reference rows.
 
 ## Not in this language
 
