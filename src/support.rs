@@ -33,7 +33,10 @@ mod count_tests {
     fn f64_limits_are_exact_or_refused() {
         assert_eq!(count_u64::<f64>(4_294_967_295), Some(4_294_967_295.0));
         assert_eq!(count_u64::<f64>(4_294_967_296), Some(4_294_967_296.0));
-        assert_eq!(count_u64::<f64>((1 << 53) - 1), Some(9_007_199_254_740_991.0));
+        assert_eq!(
+            count_u64::<f64>((1 << 53) - 1),
+            Some(9_007_199_254_740_991.0)
+        );
         assert_eq!(count_u64::<f64>(1 << 53), None);
         assert_eq!(count_u64::<f64>((1 << 53) + 1), None);
         assert_eq!(count_u64::<f64>(5_000_000_000), Some(5_000_000_000.0));
@@ -49,7 +52,10 @@ mod count_tests {
 
     #[test]
     fn usize_wrapper_agrees_with_u64_path() {
-        assert_eq!(count_of::<f64>(4_294_967_296), count_u64::<f64>(4_294_967_296));
+        assert_eq!(
+            count_of::<f64>(4_294_967_296),
+            count_u64::<f64>(4_294_967_296)
+        );
         assert_eq!(count_of::<f32>((1 << 24) + 1), None);
     }
 }
