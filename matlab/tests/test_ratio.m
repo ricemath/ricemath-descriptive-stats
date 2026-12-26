@@ -17,8 +17,8 @@ function test_ratio()
         b = str2double(strsplit(f{3}, ','));
         switch f{1}
             case 'ratio_of_means_from_summary'
-                r = ricemath.stats.ratio_of_means_from_summary( ...
-                    a(1), a(2), a(3), b(1), b(2), b(3), v, conf);
+                args = num2cell([a(1:3), b(1:3), v, conf]);
+                r = ricemath.stats.ratio_of_means_from_summary(args{:});
             case 'ratio_of_means_paired'
                 r = ricemath.stats.ratio_of_means_paired(a, b, conf);
             otherwise
