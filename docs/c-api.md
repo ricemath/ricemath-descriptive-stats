@@ -1786,6 +1786,24 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A common data rule is broken. The lengths differ. All `x` are equal. `y` is constant, so `r_squared` has no value. A result is not finite.
 
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  RmStatsLineFit out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_linear_fit(x, 6, y, 6, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", out.slope, out.intercept, out.r_squared);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.02 -0.0199999999999987 0.9982106661075
+  ```
+
 ### `linear_fit_weighted`
 
 - **In plain words:** Fit the best straight line when some points count more than others. Use this when each point has its own reliability.
@@ -1797,6 +1815,25 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `LineFit`, as for [`linear_fit`](#linear_fit), with `df` equal to the number of positive weights minus 2.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A common data rule or a weight rule is broken. Fewer than 3 weights are positive. All `x` are equal. `y` is constant.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  double w[] = {1.0, 1.0, 2.0, 2.0, 1.0, 1.0};
+  RmStatsLineFit out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_linear_fit_weighted(x, 6, y, 6, w, 6, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.slope, out.intercept);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.00833333333333 0.00833333333333286
+  ```
 
 ### `linear_fit_origin`
 
@@ -1810,6 +1847,24 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A common data rule is broken. All `x` are zero. All `y` are zero. A result is not finite.
 
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  RmStatsOriginFit out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_linear_fit_origin(x, 6, y, 6, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.slope, out.r_squared);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.01538461538462 0.999652571904093
+  ```
+
 ### `linear_band`
 
 - **In plain words:** Give the range around the line at one `x`. Use this to show where the line, or a new observation, is likely to fall.
@@ -1821,6 +1876,24 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `Band` with `estimate`, `conf_lower`, `conf_upper`, `pred_lower` and `pred_upper`, in Y.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A data rule of the line is broken. `at` is not finite. `level` is outside (0, 1).
+
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  RmStatsBand out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_linear_band(x, 6, y, 6, 3.5, 0.95, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", out.estimate, out.conf_lower, out.conf_upper);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  7.05 6.84723711816112 7.25276288183888
+  ```
 
 ### `poly_fit`
 
@@ -1834,6 +1907,27 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A common data rule is broken. Too few points. `center` is not finite. A slice is too short. The design is rank deficient. `y` is constant.
 
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  double work[64] = {0.0};
+  double coef[3] = {0.0};
+  double se[3] = {0.0};
+  RmStatsFitSummary out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_poly_fit(x, 6, y, 6, 2, 0.0, work, 64, coef, 3, se, 3, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g %.15g\n", coef[0], coef[1], coef[2], out.r_squared);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.229999999999999 1.8325 0.0267857142857142 0.998585108188799
+  ```
+
 ### `multi_fit`
 
 - **In plain words:** Fit several predictors at once. Use this when `y` depends on more than one measurement.
@@ -1845,6 +1939,28 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `FitSummary`; `coef` and `se` hold the coefficients and standard errors.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. The design size is not `n * columns`. A data rule is broken. A slice is too short. The design is rank deficient. `y` is constant.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  double design[] = {1.0, 1.0, 1.0, 2.0, 1.0, 3.0, 1.0, 4.0, 1.0, 5.0, 1.0, 6.0};
+  double work[64] = {0.0};
+  double coef[2] = {0.0};
+  double se[2] = {0.0};
+  RmStatsFitSummary out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_multi_fit(design, 12, 2, y, 6, work, 64, coef, 2, se, 2, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", coef[0], coef[1], out.r_squared);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  -0.0200000000000004 2.02 0.9982106661075
+  ```
 
 ### `theil_sen`
 
@@ -1858,6 +1974,25 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A common data rule is broken. All `x` are equal. `level` is outside (0, 1). `work` is too short. A slope is not finite.
 
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  double work[64] = {0.0};
+  RmStatsTheilSen out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_theil_sen(x, 6, y, 6, 0.9, work, 64, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.slope, out.intercept);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.02 0.0399999999999991
+  ```
+
 ### `histogram_counts`
 
 - **In plain words:** Count how many values fall in each interval you choose. Use this to see how data spread over your own bins.
@@ -1869,6 +2004,26 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. The number of values inside the edges. `counts` holds one whole number per bin.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty or not finite. `edges` has fewer than 2 values or does not increase. `counts` is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double edges[] = {0.0, 4.0, 8.0, 12.0};
+  size_t counts[3] = {0};
+  double dens[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  size_t inside = 0;
+  if (rm_stats_histogram_counts(d, 10, edges, 4, counts, 3, &inside, &detail) == RM_STATS_OK) {
+      printf("%zu %zu %zu %zu\n", counts[0], counts[1], counts[2], inside);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  3 3 4 10
+  ```
 
 ### `histogram_density`
 
@@ -1882,6 +2037,25 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. An input rule of `histogram_counts` is broken, `density` is too short, or no value lies inside the edges.
 
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double edges[] = {0.0, 4.0, 8.0, 12.0};
+  size_t counts[3] = {0};
+  double dens[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_histogram_density(d, 10, edges, 4, counts, 3, dens, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", dens[0], dens[1], dens[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.075 0.075 0.1
+  ```
+
 ### `histogram_equal_counts`
 
 - **In plain words:** Count values in bins of equal width between two limits. Use this for a quick histogram of a known range.
@@ -1893,6 +2067,26 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. The number of values inside `[lo, hi]`. `counts` holds one whole number per bin.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty or not finite. `lo` is not finite. `hi` is not above `lo`. `bins` is 0. `counts` is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double edges[] = {0.0, 4.0, 8.0, 12.0};
+  size_t counts[3] = {0};
+  double dens[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  size_t inside = 0;
+  if (rm_stats_histogram_equal_counts(d, 10, 0.0, 12.0, 3, counts, 3, &inside, &detail) == RM_STATS_OK) {
+      printf("%zu %zu %zu %zu\n", counts[0], counts[1], counts[2], inside);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  3 3 4 10
+  ```
 
 ### `histogram_equal_density`
 
@@ -1906,6 +2100,25 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. An input rule of `histogram_equal_counts` is broken, `density` is too short, or no value lies in `[lo, hi]`.
 
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double edges[] = {0.0, 4.0, 8.0, 12.0};
+  size_t counts[3] = {0};
+  double dens[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_histogram_equal_density(d, 10, 0.0, 12.0, 3, counts, 3, dens, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", dens[0], dens[1], dens[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.075 0.075 0.1
+  ```
+
 ### `histogram_weighted`
 
 - **In plain words:** Add up the weights of the values in each interval. Use this when every value stands for several observations.
@@ -1917,6 +2130,26 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. The total weight inside the edges. `sums` holds one total per bin.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data`, `weights` or `edges` break an input rule, the lengths differ, or `sums` is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double edges[] = {0.0, 4.0, 8.0, 12.0};
+  double w[] = {1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0};
+  double sums[3] = {0.0};
+  double total = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_histogram_weighted(d, 10, w, 10, edges, 4, sums, 3, &total, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g %.15g\n", sums[0], sums[1], sums[2], total);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  3 5 5 13
+  ```
 
 ### `histogram_weighted_density`
 
@@ -1930,6 +2163,25 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. An input rule of `histogram_weighted` is broken, or the weight inside the edges is 0.
 
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double edges[] = {0.0, 4.0, 8.0, 12.0};
+  double w[] = {1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0};
+  double dens[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_histogram_weighted_density(d, 10, w, 10, edges, 4, dens, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", dens[0], dens[1], dens[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.0576923076923077 0.0961538461538462 0.0961538461538462
+  ```
+
 ### `bin_width_sturges`
 
 - **In plain words:** Suggest a bin width from the number of values. Use this for a first look at roughly normal data.
@@ -1941,6 +2193,21 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A bin width in X.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty or not finite. All values are equal.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_bin_width_sturges(d, 10, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  2
+  ```
 
 ### `bin_width_scott`
 
@@ -1954,6 +2221,21 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` has fewer than 2 values or is not finite. All values are equal.
 
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_bin_width_scott(d, 10, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  5.14443431445181
+  ```
+
 ### `bin_width_freedman_diaconis`
 
 - **In plain words:** Suggest a bin width from the interquartile range. Use this when outliers may be present.
@@ -1965,6 +2247,21 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A bin width in X.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` has fewer than 2 values or is not finite. The interquartile range is 0.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_bin_width_freedman_diaconis(d, 10, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  4.40950939193214
+  ```
 
 ### `bandwidth_scott`
 
@@ -1978,6 +2275,21 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` has fewer than 2 values or is not finite. All values are equal.
 
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_bandwidth_scott(d, 10, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  2.0032826684793
+  ```
+
 ### `bandwidth_silverman`
 
 - **In plain words:** Choose how much to smooth a density estimate, by the normal-reference rule. Use this for smooth, roughly normal data.
@@ -1989,6 +2301,21 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A bandwidth in X.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` has fewer than 2 values or is not finite. All values are equal.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_bandwidth_silverman(d, 10, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  2.12192476281316
+  ```
 
 ### `kde_gaussian`
 
@@ -2002,6 +2329,21 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty or not finite. `bandwidth` is not above 0. `at` is not finite.
 
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_kde_gaussian(d, 10, 1.5, 6.0, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.100332957697011
+  ```
+
 ### `kde_gaussian_cdf`
 
 - **In plain words:** Estimate the share of the data below a point, smoothed. Use this for a smooth cumulative curve.
@@ -2013,6 +2355,21 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A value in [0, 1].
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty or not finite. `bandwidth` is not above 0. `at` is not finite.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_kde_gaussian_cdf(d, 10, 1.5, 6.0, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.44324886841211
+  ```
 
 ### `autocovariance_biased`
 
@@ -2026,6 +2383,23 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
 
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double out[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_autocovariance_biased(d, 10, 2, out, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", out[0], out[1], out[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  9.0725 4.82725 4.1745
+  ```
+
 ### `autocovariance_unbiased`
 
 - **In plain words:** How a series moves with its own past, dividing by `n - k`. Use this for short lags when bias matters more than a positive semidefinite result.
@@ -2037,6 +2411,23 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double out[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_autocovariance_unbiased(d, 10, 2, out, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", out[0], out[1], out[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  9.0725 5.36361111111111 5.218125
+  ```
 
 ### `autocorrelation_biased`
 
@@ -2050,6 +2441,23 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
 
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double out[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_autocorrelation_biased(d, 10, 2, out, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", out[0], out[1], out[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1 0.532074951777349 0.460126756682282
+  ```
+
 ### `autocorrelation_unbiased`
 
 - **In plain words:** How strongly a series follows its own past, with divisor `n - k`. Use this when the lag is a large share of the length.
@@ -2061,6 +2469,23 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double out[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_autocorrelation_unbiased(d, 10, 2, out, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", out[0], out[1], out[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1 0.591194390863721 0.575158445852852
+  ```
 
 ### `ljung_box`
 
@@ -2074,24 +2499,19 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty, not finite or constant. `max_lag` is 0 or not below the length.
 
-- **Example:** This example covers the group of series functions: `autocovariance_biased`, `autocorrelation_biased` and `ljung_box` use the same data and `max_lag`.
+- **Example:**
 
   ```c
-  double series[] = {1.0, 3.0, 2.0, 5.0, 4.0, 7.0, 6.0, 9.0};
-  double acf[3] = {0.0};
-  double q = 0.0;
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
   RmStatsErrorDetail detail = {0};
-  int32_t c1 = rm_stats_autocorrelation_biased(series, 8, 2, acf, 3, &detail);
-  int32_t c2 = rm_stats_ljung_box(series, 8, 2, &q, &detail);
-  if (c1 == RM_STATS_OK && c2 == RM_STATS_OK) {
-      printf("%.15g %.15g\n", acf[1], q);
-  }
+  if (rm_stats_ljung_box(d, 10, 2, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
   ```
 
   The program prints:
 
   ```text
-  0
+  6.95046620734258
   ```
 
 ### `kolmogorov_sf`
@@ -2106,6 +2526,20 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `x` is negative, NaN or infinite.
 
+- **Example:**
+
+  ```c
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_kolmogorov_sf(1.2, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.112249666670725
+  ```
+
 ### `kuiper_sf`
 
 - **In plain words:** Find the tail probability of the Kuiper limit law.
@@ -2117,6 +2551,20 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A unit-free probability in [0, 1]; accuracy near the type epsilon.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `x` is negative, NaN or infinite.
+
+- **Example:**
+
+  ```c
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_kuiper_sf(1.2, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.534840635293514
+  ```
 
 ### `kolmogorov_exact_sf`
 
@@ -2130,6 +2578,21 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `n` is 0, `d` is not finite or is negative, or scratch is too short.
 
+- **Example:**
+
+  ```c
+  double scratch[128] = {0.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_kolmogorov_exact_sf(10, 0.4, scratch, 128, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  
+  ```
+
 ### `ks_one_sample`
 
 - **In plain words:** Test one sample against a fixed model with the Kolmogorov-Smirnov test.
@@ -2141,6 +2604,23 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `TestResult`: unit-free D and a p-value in [0, 1].
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A value is outside 0 to 1 or not finite, the slice is empty, or scratch is too short. The exact p-value has a small absolute error.
+
+- **Example:**
+
+  ```c
+  double c[] = {0.1, 0.25, 0.4, 0.55, 0.7, 0.9};
+  double scratch[128] = {0.0};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_ks_one_sample(c, 6, 0, scratch, 128, &out, &detail);
+  if (code == RM_STATS_OK) { printf("%.15g %.15g\n", out.statistic, out.p_value); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.133333333333333 0.99928
+  ```
 
 ### `ks_two_sample`
 
@@ -2154,6 +2634,24 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A data rule is broken or scratch is too short. `Exact` rejects pooled ties and C(m + n, m) above 2^(precision bits - 2).
 
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double y[] = {1.5, 2.5, 4.5, 6.5, 8.5, 11.0};
+  double scratch[128] = {0.0};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_ks_two_sample(d, 10, y, 6, 0, scratch, 128, &out, &detail);
+  if (code == RM_STATS_OK) { printf("%.15g %.15g\n", out.statistic, out.p_value); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.233333333333333 0.95954045954046
+  ```
+
 ### `kuiper_one_sample`
 
 - **In plain words:** Test one sample against a fixed model with the Kuiper test.
@@ -2165,6 +2663,23 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `TestResult`: unit-free V and a p-value in [0, 1].
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. The slice is empty or has a value outside 0 to 1.
+
+- **Example:**
+
+  ```c
+  double c[] = {0.1, 0.25, 0.4, 0.55, 0.7, 0.9};
+  double scratch[128] = {0.0};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_kuiper_one_sample(c, 6, &out, &detail);
+  if (code == RM_STATS_OK) { printf("%.15g %.15g\n", out.statistic, out.p_value); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.233333333333333 0.99996356266236
+  ```
 
 ### `kuiper_two_sample`
 
@@ -2178,6 +2693,24 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A data rule is broken or scratch is too short.
 
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double y[] = {1.5, 2.5, 4.5, 6.5, 8.5, 11.0};
+  double scratch[128] = {0.0};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_kuiper_two_sample(d, 10, y, 6, scratch, 128, &out, &detail);
+  if (code == RM_STATS_OK) { printf("%.15g %.15g\n", out.statistic, out.p_value); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.3 0.999943651401654
+  ```
+
 ### `anderson_darling_sf`
 
 - **In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
@@ -2189,6 +2722,20 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A unit-free probability in [0, 1]; the checks in `tests/ecdf_tests.rs` agree with an independent mpmath integral to 1e-8.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `x` is NaN or infinite, or `copies` is outside 1 to 1000.
+
+- **Example:**
+
+  ```c
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_anderson_darling_sf(1.5, 1, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.17647537284205
+  ```
 
 ### `anderson_darling_sf_at`
 
@@ -2202,6 +2749,20 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. An argument is outside its range.
 
+- **Example:**
+
+  ```c
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_anderson_darling_sf_at(1.5, 1, 0.5, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.176475372842049
+  ```
+
 ### `anderson_darling_one_sample`
 
 - **In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
@@ -2214,6 +2775,23 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. The slice is empty or has a value that is not above 0 and below 1.
 
+- **Example:**
+
+  ```c
+  double c[] = {0.1, 0.25, 0.4, 0.55, 0.7, 0.9};
+  double scratch[128] = {0.0};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_anderson_darling_one_sample(c, 6, &out, &detail);
+  if (code == RM_STATS_OK) { printf("%.15g %.15g\n", out.statistic, out.p_value); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.137957781070547 0.999284575366019
+  ```
+
 ### `anderson_darling_k_sample`
 
 - **In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
@@ -2225,6 +2803,25 @@ The three helper functions have no `detail` parameter:
 - **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. An `AdKSampleResult` with unit-free `statistic`, `mean`, `variance` and `p_value`. Inputs stay unchanged.
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A data rule is broken, `sizes` is wrong or scratch is too short. `NoValue` means all values are equal.
+
+- **Example:**
+
+  ```c
+  double pool[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0, 1.5, 2.5, 4.5, 6.5, 8.5, 11.0};
+  size_t sizes[] = {10, 6};
+  double scratch[128] = {0.0};
+  RmStatsAdK out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_anderson_darling_k_sample(pool, 16, sizes, 2, scratch, 128, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.statistic, out.p_value);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.382920782920783 0.930212330051759
+  ```
 
 ### `ratio_of_means`
 
