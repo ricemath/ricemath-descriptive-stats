@@ -47,9 +47,17 @@ fn generator_gives_the_same_bytes_twice() {
 #[test]
 fn committed_notebook_is_current_and_its_outputs_agree() {
     let stale = run_tool(&["tools/gen_notebook.py", "--check"]);
-    assert!(stale.status.success(), "{}", String::from_utf8_lossy(&stale.stderr));
+    assert!(
+        stale.status.success(),
+        "{}",
+        String::from_utf8_lossy(&stale.stderr)
+    );
     let check = run_tool(&["tools/check_notebook.py"]);
-    assert!(check.status.success(), "{}", String::from_utf8_lossy(&check.stderr));
+    assert!(
+        check.status.success(),
+        "{}",
+        String::from_utf8_lossy(&check.stderr)
+    );
     assert!(String::from_utf8_lossy(&check.stdout).contains("agree"));
 }
 
