@@ -82,6 +82,11 @@ use crate::types::{Alternative, Method, TestResult};
 ///
 /// # See also
 /// [`crate::hodges_lehmann_shift()`]; reading: [Mann–Whitney U test](https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test).
+///
+/// # References
+///
+/// Method: `docs/methods/mann_whitney.md#mann_whitney`.
+/// - Mann, H. B. (1947), On a Test of Whether one of Two Random Variables is Stochastically Larger than the Other; locator: missing; not read.
 pub fn mann_whitney<T: Float>(
     x: &[T],
     y: &[T],

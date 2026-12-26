@@ -170,6 +170,10 @@ fn one_sample_core<T: Float>(
 /// assert!((r.df - 3.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/t_tests.md#t_test_one_sample`.
 pub fn t_test_one_sample<T: Float>(
     x: &[T],
     mu0: T,
@@ -202,6 +206,10 @@ pub fn t_test_one_sample<T: Float>(
 /// assert!(r.estimate > 0.0);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/t_tests.md#t_test_paired`.
 pub fn t_test_paired<T: Float>(x: &[T], y: &[T], confidence: T) -> Result<TTestResult<T>, Error> {
     let n = check_data("x", x, 2)?;
     check_data("y", y, 2)?;
@@ -232,6 +240,10 @@ pub fn t_test_paired<T: Float>(x: &[T], y: &[T], confidence: T) -> Result<TTestR
 /// assert!((r.statistic - 2.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/t_tests.md#t_test_one_sample_from_summary`.
 pub fn t_test_one_sample_from_summary<T: Float>(
     mean: T,
     sd: T,
@@ -295,6 +307,10 @@ fn two_core<T: Float>(
 /// assert!(r.statistic < 0.0);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/t_tests.md#t_test_two_sample`.
 pub fn t_test_two_sample<T: Float>(
     x: &[T],
     y: &[T],
@@ -328,6 +344,10 @@ pub fn t_test_two_sample<T: Float>(
 /// assert!((r.statistic + 12.620585).abs() < 1e-5);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/t_tests.md#t_test_two_sample_from_summary`.
 pub fn t_test_two_sample_from_summary<T: Float>(
     mean1: T,
     sd1: T,
@@ -386,6 +406,10 @@ fn pooled_parts<T: Float>(x: &[T], y: &[T]) -> Result<(T, T, T, T), Error> {
 /// assert!((d + 1.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/t_tests.md#cohen_d`.
 pub fn cohen_d<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     let (diff, sp, _, _) = pooled_parts(x, y)?;
     Ok(diff / sp)
@@ -410,6 +434,10 @@ pub fn cohen_d<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
 /// assert!(g > -1.0 && g < 0.0);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/t_tests.md#hedges_g`.
 pub fn hedges_g<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     let (diff, sp, n1, n2) = pooled_parts(x, y)?;
     let four = T::from_f64(4.0);

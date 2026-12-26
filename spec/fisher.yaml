@@ -15,6 +15,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Fisher, R. A. (1922). On the interpretation of chi-squared from contingency tables, and the calculation of P. J. Roy. Statist. Soc. 85 (paper; not read)"
+    work: fisher1922
     locator: "missing"
     read: none
   - source: "scipy 1.18.1 scipy.stats.fisher_exact (BSD-3-Clause)"

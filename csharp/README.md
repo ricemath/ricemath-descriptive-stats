@@ -1667,7 +1667,7 @@ Output:
 
 ## Streaming classes
 
-Four classes hold a running state that the object owns (a C struct of 64 bytes, no handle): `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`, each with an `F32` twin for `float`. The constructor calls `init`; `Push`, `PushArray`, `Merge` and one getter per result follow. They are made by `csharp/generate_streaming.py`. A bad value raises `StatsException`.
+Four classes hold a running state that the object owns (a C struct of 64 bytes, no handle): `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`, each with an `F32` twin for `float`. The constructor calls `init`; `Push`, `PushArray`, `Merge` and one getter per result follow. They are made by `csharp/generate_streaming.py`. A bad value raises `StatsException`. Two more classes keep a running histogram and a quantile sketch: `RunningHistogram` and `QuantileSketch`, each with an `F32` twin. They are written by hand, not generated, because the state points to count buffers that the object owns and keeps alive. `PushArray` adds a whole array, `PushArraySkipping` adds the finite values and returns how many it skipped, `merge` joins two objects with equal setup, and `QuantileBins` and `Quantile` read a percentile.
 
 - `rm_stats_running_moments_init`
 - `rm_stats_running_moments_init_f32`

@@ -8,6 +8,10 @@ use ricemath_descriptive_stats_capi as capi;
 
 /// First public number handled here.
 pub(crate) const FIRST: u32 = 79;
+/// First public number (the numbers 61 to 81 belong to `more`).
+pub(crate) const PUBLIC: u32 = 82;
+/// Difference between a public number and the local number 79 to 89.
+pub(crate) const SHIFT: u32 = PUBLIC - FIRST;
 /// Names of the public numbers 79 to 89 in order.
 pub(crate) const NAMES: [&core::ffi::CStr; 11] = [
     c"chi_square_independence",

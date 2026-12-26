@@ -60,6 +60,10 @@ use crate::types::{Alternative, TestResult};
 ///
 /// # See also
 /// [`crate::pearson()`]; reading: [Pearson correlation coefficient](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient).
+///
+/// # References
+///
+/// Method: `docs/methods/correlation.md#pearson_test`.
 pub fn pearson_test<T: Float>(
     x: &[T],
     y: &[T],
@@ -90,6 +94,10 @@ pub fn pearson_test<T: Float>(
 ///
 /// # See also
 /// [`crate::spearman()`]; reading: [Spearman's rank correlation coefficient](https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient).
+///
+/// # References
+///
+/// Method: `docs/methods/correlation.md#spearman_test`.
 pub fn spearman_test<T: Float>(
     x: &[T],
     y: &[T],
@@ -182,6 +190,10 @@ pub(crate) fn beta_lower(a: f64, b: f64, x: f64) -> Result<f64, Error> {
 ///
 /// # See also
 /// [`crate::pearson_test()`]; reading: [Pearson correlation coefficient](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient).
+///
+/// # References
+///
+/// Method: `docs/methods/correlation.md#pearson`.
 pub fn pearson<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     let n = check_pair(x, y)?;
     let mx = center(x, n);
@@ -254,6 +266,10 @@ fn bounded<T: Float>(r: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`crate::spearman_test()`]; reading: [Spearman's rank correlation coefficient](https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient).
+///
+/// # References
+///
+/// Method: `docs/methods/correlation.md#spearman`.
 pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_pair(x, y)?;
     let n = x.len();
@@ -295,6 +311,11 @@ pub fn spearman<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Erro
 ///
 /// # See also
 /// [`crate::kendall_tau_b_merge()`]; reading: [Kendall rank correlation coefficient](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient).
+///
+/// # References
+///
+/// Method: `docs/methods/correlation.md#kendall_tau_b`.
+/// - Kendall, M. G. (1945), The treatment of ties in ranking problems; locator: missing; not read.
 pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     check_pair(x, y)?;
     let n = x.len();
@@ -351,6 +372,11 @@ pub fn kendall_tau_b<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
 ///
 /// # See also
 /// [`crate::kendall_tau_b()`]; reading: [Kendall rank correlation coefficient](https://en.wikipedia.org/wiki/Kendall_rank_correlation_coefficient).
+///
+/// # References
+///
+/// Method: `docs/methods/correlation.md#kendall_tau_b_merge`.
+/// - Knight, W. R. (1966), A Computer Method for Calculating Kendall's Tau with Ungrouped Data; locator: missing; not read.
 pub fn kendall_tau_b_merge<T: Float>(x: &[T], y: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_pair(x, y)?;
     let n = x.len();
