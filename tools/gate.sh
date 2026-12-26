@@ -829,7 +829,7 @@ else
   # shellcheck disable=SC2086
   "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_descriptive_stats.xll
   # shellcheck disable=SC2086
-  "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+  "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c excel-xll/tests/limits.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 fi
 
 step "XLL: clang-tidy and cppcheck"
@@ -837,8 +837,8 @@ xll_why=$(xll_missing clang-tidy cppcheck)
 if [ -n "$xll_why" ]; then echo "SKIPPED: $xll_why"
 else
   XLL_INCLUDE=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
-  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
-  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c excel-xll/tests/limits.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
+  cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/docs.c excel-xll/tests/missing.c excel-xll/tests/replay.c excel-xll/tests/limits.c
 fi
 
 step "XLL: UDF harness under wine"

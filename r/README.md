@@ -593,6 +593,453 @@ rm_spearman_test(x, y, alternative = "two.sided", single = FALSE)
 
 **Result:** A list: `statistic` and `p_value` (from 0 to 1), both without a unit.
 
+### kolmogorov_sf
+
+```r
+rm_kolmogorov_sf(x, single = FALSE)
+```
+
+**In plain words:** Find the tail probability of the Kolmogorov limit law.
+
+**Inputs:**
+
+- `x`: a number, 0 or more, without a unit.
+
+**Result:** A number from 0 to 1, without a unit.
+
+**Errors:** An error stops the call when `x` is negative or not finite.
+
+**Example:**
+
+```r
+rm_kolmogorov_sf(1.2)
+```
+
+### kuiper_sf
+
+```r
+rm_kuiper_sf(x, single = FALSE)
+```
+
+**In plain words:** Find the tail probability of the Kuiper limit law.
+
+**Inputs:**
+
+- `x`: a number, 0 or more, without a unit.
+
+**Result:** A number from 0 to 1, without a unit.
+
+**Errors:** An error stops the call when `x` is negative or not finite.
+
+**Example:**
+
+```r
+rm_kuiper_sf(1.2)
+```
+
+### kolmogorov_exact_sf
+
+```r
+rm_kolmogorov_exact_sf(n, d, single = FALSE)
+```
+
+**In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
+
+**Inputs:**
+
+- `n`: the sample size, a whole number of 1 or more.
+- `d`: the largest gap, a number from 0 up, without a unit.
+
+**Result:** A number from 0 to 1, without a unit.
+
+**Errors:** An error stops the call when `n` is 0 or `d` is negative or not finite.
+
+**Example:**
+
+```r
+rm_kolmogorov_exact_sf(5, 0.4)
+```
+
+### ks_one_sample_work_len
+
+```r
+rm_ks_one_sample_work_len(n)
+```
+
+**In plain words:** Find the scratch length that the exact one-sample Kolmogorov-Smirnov test needs for every statistic.
+
+**Inputs:**
+
+- `n`: the sample size, a whole number from 0.
+
+**Result:** A whole number of cells, without a unit.
+
+**Errors:** An error stops the call when `n` is not a whole number from 0.
+
+**Example:**
+
+```r
+rm_ks_one_sample_work_len(5)
+```
+
+### ks_one_sample
+
+```r
+rm_ks_one_sample(cdf_values, method = "exact", single = FALSE)
+```
+
+**In plain words:** Test one sample against a fixed model with the Kolmogorov-Smirnov test.
+
+**Inputs:**
+
+- `cdf_values`: model distribution function values from 0 to 1, without a unit. At least one value.
+- `method`: `"exact"` or `"asymptotic"`.
+
+**Result:** A list: `statistic` and `p_value` (from 0 to 1), both without a unit.
+
+**Errors:** An error stops the call when a value is outside 0 to 1 or the vector is empty.
+
+**Example:**
+
+```r
+rm_ks_one_sample(c(0.1, 0.35, 0.4, 0.8, 0.95))
+```
+
+### ks_two_sample
+
+```r
+rm_ks_two_sample(x, y, method = "exact", single = FALSE)
+```
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
+
+**Inputs:**
+
+- `x`, `y`: two independent numeric vectors in the same unit. Each has at least one finite value.
+- `method`: `"exact"` or `"asymptotic"`.
+
+**Result:** A list: `statistic` and `p_value` (from 0 to 1), both without a unit.
+
+**Errors:** An error stops the call when a vector is empty or has a value that is not finite.
+
+**Example:**
+
+```r
+rm_ks_two_sample(c(1.25, 2.5, 4.75, 8.125, 9), c(1, 3, 6, 7, 10))
+```
+
+### kuiper_one_sample
+
+```r
+rm_kuiper_one_sample(cdf_values, single = FALSE)
+```
+
+**In plain words:** Test one sample against a fixed model with the Kuiper test.
+
+**Inputs:**
+
+- `cdf_values`: model distribution function values from 0 to 1, without a unit. At least one value.
+
+**Result:** A list: `statistic` and `p_value` (from 0 to 1), both without a unit.
+
+**Errors:** An error stops the call when a value is outside 0 to 1 or the vector is empty.
+
+**Example:**
+
+```r
+rm_kuiper_one_sample(c(0.1, 0.35, 0.4, 0.8, 0.95))
+```
+
+### kuiper_two_sample
+
+```r
+rm_kuiper_two_sample(x, y, single = FALSE)
+```
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
+
+**Inputs:**
+
+- `x`, `y`: two independent numeric vectors in the same unit. Each has at least one finite value.
+
+**Result:** A list: `statistic` and `p_value` (from 0 to 1), both without a unit.
+
+**Errors:** An error stops the call when a vector is empty or has a value that is not finite.
+
+**Example:**
+
+```r
+rm_kuiper_two_sample(c(1.25, 2.5, 4.75, 8.125, 9), c(1, 3, 6, 7, 10))
+```
+
+### anderson_darling_sf
+
+```r
+rm_anderson_darling_sf(x, copies = 1, single = FALSE)
+```
+
+**In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
+
+**Inputs:**
+
+- `x`: a number, 0 or more, without a unit.
+- `copies`: a whole number from 1 to 1000.
+
+**Result:** A number from 0 to 1, without a unit.
+
+**Errors:** An error stops the call when `x` is negative or `copies` is outside 1 to 1000.
+
+**Example:**
+
+```r
+rm_anderson_darling_sf(1.5)
+```
+
+### anderson_darling_sf_at
+
+```r
+rm_anderson_darling_sf_at(x, copies, c, single = FALSE)
+```
+
+**In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
+
+**Inputs:**
+
+- `x`: a number, 0 or more, without a unit.
+- `copies`: a whole number from 1 to 1000.
+- `c`: the position of the integration contour, a number, without a unit.
+
+**Result:** A number from 0 to 1, without a unit.
+
+**Errors:** An error stops the call when `x` is negative, `copies` is outside 1 to 1000 or `c` is not valid.
+
+**Example:**
+
+```r
+rm_anderson_darling_sf_at(1.5, 3, 0.5)
+```
+
+### anderson_darling_one_sample
+
+```r
+rm_anderson_darling_one_sample(cdf_values, single = FALSE)
+```
+
+**In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
+
+**Inputs:**
+
+- `cdf_values`: model distribution function values from 0 to 1, without a unit. At least one value.
+
+**Result:** A list: `statistic` and `p_value` (from 0 to 1), both without a unit.
+
+**Errors:** An error stops the call when a value is outside 0 to 1 or the vector is empty.
+
+**Example:**
+
+```r
+rm_anderson_darling_one_sample(c(0.1, 0.35, 0.4, 0.8, 0.95))
+```
+
+### anderson_darling_k_sample
+
+```r
+rm_anderson_darling_k_sample(data, sizes, single = FALSE)
+```
+
+**In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
+
+**Inputs:**
+
+- `data`: all samples one after the other, in one unit.
+- `sizes`: the size of each sample, whole numbers. At least two samples; the sizes add up to `length(data)`.
+
+**Result:** A list: `statistic`, `mean`, `variance` and `p_value`, all without a unit.
+
+**Errors:** An error stops the call when the sizes do not add up to the count of data or a value is not finite.
+
+**Example:**
+
+```r
+rm_anderson_darling_k_sample(c(1.25, 2.5, 4.75, 8.125, 9, 1, 3, 6, 7, 10), c(5, 5))
+```
+
+### kaplan_meier
+
+```r
+rm_kaplan_meier(values, detected, censoring = "right", single = FALSE)
+```
+
+**In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
+
+**Inputs:**
+
+- `values`: numeric vector in one unit. A limit is also a value.
+- `detected`: one flag for each value: `TRUE` (or 1) if it was measured, `FALSE` (or 0) if it is a limit.
+- `censoring`: `"right"` for lower limits or `"left"` for upper limits.
+
+**Result:** A list: `values`, `cdf` and `variance` (one entry for each distinct measured value), and `below_first` and `below_first_variance` (the estimate below the first value and its variance). `cdf` and the variances have no unit.
+
+**Errors:** An error stops the call when `detected` has another length than `values` or no value is measured.
+
+**Example:**
+
+```r
+rm_kaplan_meier(c(1.25, 2.5, 4.75, 8.125, 9), c(TRUE, TRUE, FALSE, TRUE, TRUE))
+```
+
+### kaplan_meier_at
+
+```r
+rm_kaplan_meier_at(t, steps_values, steps_cdf, below_first = 0, single = FALSE)
+```
+
+**In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
+
+**Inputs:**
+
+- `t`: a point, in the unit of the data.
+- `steps_values`, `steps_cdf`: the `values` and `cdf` of `rm_kaplan_meier`, of the same length.
+- `below_first`: the estimate below the first step, from 0 to 1.
+
+**Result:** A number from 0 to 1, without a unit.
+
+**Errors:** An error stops the call when the two vectors differ in length or the values are not increasing.
+
+**Example:**
+
+```r
+est <- rm_kaplan_meier(c(1.25, 2.5, 4.75, 8.125, 9), c(TRUE, TRUE, FALSE, TRUE, TRUE))
+rm_kaplan_meier_at(3, est$values, est$cdf, est$below_first)
+```
+
+### kaplan_meier_quantile
+
+```r
+rm_kaplan_meier_quantile(p, steps_values, steps_cdf, below_first = 0, single = FALSE)
+```
+
+**In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
+
+**Inputs:**
+
+- `p`: a probability from 0 to 1.
+- `steps_values`, `steps_cdf`: the `values` and `cdf` of `rm_kaplan_meier`, of the same length.
+- `below_first`: the estimate below the first step, from 0 to 1.
+
+**Result:** A number in the unit of the data.
+
+**Errors:** An error stops the call when `p` is outside 0 to 1, the vectors differ in length, or the quantile lies among the limits.
+
+**Example:**
+
+```r
+est <- rm_kaplan_meier(c(1.25, 2.5, 4.75, 8.125, 9), c(TRUE, TRUE, FALSE, TRUE, TRUE))
+rm_kaplan_meier_quantile(0.4, est$values, est$cdf, est$below_first)
+```
+
+### kaplan_meier_mean
+
+```r
+rm_kaplan_meier_mean(values, detected, censoring = "right", single = FALSE)
+```
+
+**In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
+
+**Inputs:**
+
+- `values`: numeric vector in one unit.
+- `detected`: one flag for each value: `TRUE` (or 1) if it was measured, `FALSE` (or 0) if it is a limit.
+- `censoring`: `"right"` for lower limits or `"left"` for upper limits.
+
+**Result:** A list: `mean` (in the unit of the data), `variance` (in the unit squared) and `restricted` (`TRUE` when the largest value is a limit).
+
+**Errors:** An error stops the call when `detected` has another length than `values`, no value is measured, or a result is not finite.
+
+**Example:**
+
+```r
+rm_kaplan_meier_mean(c(1.25, 2.5, 4.75, 8.125, 9), c(TRUE, TRUE, FALSE, TRUE, TRUE))
+```
+
+### kaplan_meier_interval
+
+```r
+rm_kaplan_meier_interval(cdf, variance, censoring = "right", level = 0.95, single = FALSE)
+```
+
+**In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
+
+**Inputs:**
+
+- `cdf`: an estimate from 0 to 1.
+- `variance`: its variance, 0 or more.
+- `censoring`: `"right"` for lower limits or `"left"` for upper limits.
+- `level`: the confidence level, between 0 and 1.
+
+**Result:** A list: `lower` and `upper`, both without a unit.
+
+**Errors:** An error stops the call when `cdf` is outside 0 to 1, `variance` is negative or `level` is not between 0 and 1.
+
+**Example:**
+
+```r
+rm_kaplan_meier_interval(0.4, 0.02, "right", 0.9)
+```
+
+### logrank_test
+
+```r
+rm_logrank_test(x, x_detected, y, y_detected, censoring = "right", weight = "logrank", alternative = "two.sided", single = FALSE)
+```
+
+**In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
+
+**Inputs:**
+
+- `x`, `y`: the two samples, in the same unit.
+- `x_detected`, `y_detected`: one flag for each value: `TRUE` (or 1) if it was measured, `FALSE` (or 0) if it is a limit.
+- `censoring`: `"right"` for lower limits or `"left"` for upper limits.
+- `weight`: `"logrank"` or `"gehan"`.
+- `alternative`: `"two.sided"`, `"less"` or `"greater"`.
+
+**Result:** A list: `score`, `variance`, `statistic` and `p_value` (from 0 to 1), all without a unit. The statistic is positive when the first sample has larger values.
+
+**Errors:** An error stops the call when a flag vector has another length than its sample, or no value is measured.
+
+**Example:**
+
+```r
+rm_logrank_test(c(1.25, 2.5, 4.75, 8.125, 9), c(TRUE, TRUE, FALSE, TRUE, TRUE),
+                c(1, 3, 6, 7, 10), c(TRUE, FALSE, TRUE, TRUE, TRUE))
+```
+
+### generalized_kendall
+
+```r
+rm_generalized_kendall(x, x_detected, x_censoring, y, y_detected, y_censoring, alternative = "two.sided", single = FALSE)
+```
+
+**In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
+
+**Inputs:**
+
+- `x`, `y`: two numeric vectors of the same length, each in its own unit.
+- `x_detected`, `y_detected`: one flag for each value: `TRUE` (or 1) if it was measured, `FALSE` (or 0) if it is a limit.
+- `x_censoring`, `y_censoring`: `"right"` for lower limits or `"left"` for upper limits, for each variable.
+- `alternative`: `"two.sided"`, `"less"` or `"greater"`.
+
+**Result:** A list: `tau` (from -1 to 1), `score`, `variance`, `statistic` and `p_value` (from 0 to 1), all without a unit.
+
+**Errors:** An error stops the call when a flag vector has another length than its values, or a variance is 0.
+
+**Example:**
+
+```r
+rm_generalized_kendall(c(1.25, 2.5, 4.75, 8.125, 9), c(TRUE, TRUE, FALSE, TRUE, TRUE), "right",
+                       c(1, 3, 6, 7, 10), c(TRUE, FALSE, TRUE, TRUE, TRUE), "right")
+```
+
 ## Running histogram and quantile sketch
 
 - `rm_running_histogram(edges, single = FALSE)` makes a histogram with fixed bin edges (strictly increasing).
@@ -606,7 +1053,7 @@ rm_spearman_test(x, y, alternative = "two.sided", single = FALSE)
 - `rm_error_kind(code)` gives the error kind number of a C library code.
 - `rm_error_kind_name(code)` gives the name of that kind.
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, ln, ln_gamma, max, min, mul_add, number, sqrt, to_f64, total_cmp, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
 
 ## Missing: running percentiles and histograms
 
