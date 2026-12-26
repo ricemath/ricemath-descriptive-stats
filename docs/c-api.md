@@ -1943,7 +1943,6 @@ The three helper functions have no `detail` parameter:
 - **Example:**
 
   ```c
-  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
   double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
   double design[] = {1.0, 1.0, 1.0, 2.0, 1.0, 3.0, 1.0, 4.0, 1.0, 5.0, 1.0, 6.0};
   double work[64] = {0.0};
@@ -2011,7 +2010,6 @@ The three helper functions have no `detail` parameter:
   double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
   double edges[] = {0.0, 4.0, 8.0, 12.0};
   size_t counts[3] = {0};
-  double dens[3] = {0.0};
   RmStatsErrorDetail detail = {0};
   size_t inside = 0;
   if (rm_stats_histogram_counts(d, 10, edges, 4, counts, 3, &inside, &detail) == RM_STATS_OK) {
@@ -2072,9 +2070,7 @@ The three helper functions have no `detail` parameter:
 
   ```c
   double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
-  double edges[] = {0.0, 4.0, 8.0, 12.0};
   size_t counts[3] = {0};
-  double dens[3] = {0.0};
   RmStatsErrorDetail detail = {0};
   size_t inside = 0;
   if (rm_stats_histogram_equal_counts(d, 10, 0.0, 12.0, 3, counts, 3, &inside, &detail) == RM_STATS_OK) {
@@ -2104,7 +2100,6 @@ The three helper functions have no `detail` parameter:
 
   ```c
   double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
-  double edges[] = {0.0, 4.0, 8.0, 12.0};
   size_t counts[3] = {0};
   double dens[3] = {0.0};
   RmStatsErrorDetail detail = {0};
@@ -2499,19 +2494,24 @@ The three helper functions have no `detail` parameter:
 
 - **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty, not finite or constant. `max_lag` is 0 or not below the length.
 
-- **Example:**
+- **Example:** This example covers the group of series functions: `autocovariance_biased`, `autocorrelation_biased` and `ljung_box` use the same data and `max_lag`.
 
   ```c
-  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
-  double v = 0.0;
+  double series[] = {1.0, 3.0, 2.0, 5.0, 4.0, 7.0, 6.0, 9.0};
+  double acf[3] = {0.0};
+  double q = 0.0;
   RmStatsErrorDetail detail = {0};
-  if (rm_stats_ljung_box(d, 10, 2, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  int32_t c1 = rm_stats_autocorrelation_biased(series, 8, 2, acf, 3, &detail);
+  int32_t c2 = rm_stats_ljung_box(series, 8, 2, &q, &detail);
+  if (c1 == RM_STATS_OK && c2 == RM_STATS_OK) {
+      printf("%.15g %.15g\n", acf[1], q);
+  }
   ```
 
   The program prints:
 
   ```text
-  6.95046620734258
+  0.335526315789474 3.64337901981353
   ```
 
 ### `kolmogorov_sf`
@@ -2668,7 +2668,6 @@ The three helper functions have no `detail` parameter:
 
   ```c
   double c[] = {0.1, 0.25, 0.4, 0.55, 0.7, 0.9};
-  double scratch[128] = {0.0};
   RmStatsTestResult out = {0.0, 0.0};
   RmStatsErrorDetail detail = {0};
   int32_t code = rm_stats_kuiper_one_sample(c, 6, &out, &detail);
@@ -2779,7 +2778,6 @@ The three helper functions have no `detail` parameter:
 
   ```c
   double c[] = {0.1, 0.25, 0.4, 0.55, 0.7, 0.9};
-  double scratch[128] = {0.0};
   RmStatsTestResult out = {0.0, 0.0};
   RmStatsErrorDetail detail = {0};
   int32_t code = rm_stats_anderson_darling_one_sample(c, 6, &out, &detail);

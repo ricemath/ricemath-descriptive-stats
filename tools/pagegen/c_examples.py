@@ -26,8 +26,12 @@ SAMPLE_Y = "double y[] = {1.5, 2.5, 4.5, 6.5, 8.5, 11.0};\n"
 
 
 def hist(call: str, tail: str) -> str:
-    """Build a histogram example."""
-    return DATA + EDGES + "size_t counts[3] = {0};\ndouble dens[3] = {0.0};\n" + HEAD + call + tail
+    """Build a histogram example; declare only what the call names."""
+    decl = DATA
+    decl += EDGES if "edges" in call else ""
+    decl += "size_t counts[3] = {0};\n"
+    decl += "double dens[3] = {0.0};\n" if "dens" in call else ""
+    return decl + HEAD + call + tail
 
 
 def one(fn: str, args: str, fmt: str = "%.15g") -> str:
@@ -58,7 +62,8 @@ def test2(call: str) -> str:
 def cdf1(call: str, need_scratch: bool) -> str:
     """Build a one-sample ECDF test example."""
     return (
-        CDF + "double scratch[128] = {0.0};\nRmStatsTestResult out = {0.0, 0.0};\n" + HEAD
+        CDF + ("double scratch[128] = {0.0};\n" if need_scratch else "")
+        + "RmStatsTestResult out = {0.0, 0.0};\n" + HEAD
         + call + 'if (code == RM_STATS_OK) { printf("%.15g %.15g\\n", out.statistic, out.p_value); }\n'
     )
 
@@ -79,7 +84,8 @@ EXAMPLES = {
     "poly_fit": XY + "double work[64] = {0.0};\ndouble coef[3] = {0.0};\ndouble se[3] = {0.0};\nRmStatsFitSummary out;\n" + HEAD
     + "if (rm_stats_poly_fit(x, 6, y, 6, 2, 0.0, work, 64, coef, 3, se, 3, &out, &detail) == RM_STATS_OK) {\n"
     + '    printf("%.15g %.15g %.15g %.15g\\n", coef[0], coef[1], coef[2], out.r_squared);\n}\n',
-    "multi_fit": XY + "double design[] = {1.0, 1.0, 1.0, 2.0, 1.0, 3.0, 1.0, 4.0, 1.0, 5.0, 1.0, 6.0};\n"
+    "multi_fit": XY.split("double y")[0].replace(XY.split("double y")[0], "") + "double y" + XY.split("double y")[1]
+    + "double design[] = {1.0, 1.0, 1.0, 2.0, 1.0, 3.0, 1.0, 4.0, 1.0, 5.0, 1.0, 6.0};\n"
     + "double work[64] = {0.0};\ndouble coef[2] = {0.0};\ndouble se[2] = {0.0};\nRmStatsFitSummary out;\n" + HEAD
     + "if (rm_stats_multi_fit(design, 12, 2, y, 6, work, 64, coef, 2, se, 2, &out, &detail) == RM_STATS_OK) {\n"
     + '    printf("%.15g %.15g %.15g\\n", coef[0], coef[1], out.r_squared);\n}\n',
