@@ -1040,6 +1040,13 @@ rm_generalized_kendall(c(1.25, 2.5, 4.75, 8.125, 9), c(TRUE, TRUE, FALSE, TRUE, 
                        c(1, 3, 6, 7, 10), c(TRUE, FALSE, TRUE, TRUE, TRUE), "right")
 ```
 
+## Running histogram and quantile sketch
+
+- `rm_running_histogram(edges, single = FALSE)` makes a histogram with fixed bin edges (strictly increasing).
+- `rm_quantile_sketch(relative_error, min_abs, length = 2048, single = FALSE)` makes a sketch of percentiles with a stated relative error.
+- Both objects have `push_array(x)` (one call for a whole vector), `push_array_skipping(x)` (adds the finite values and returns how many were skipped) and `merge(other)`. The histogram has `quantile_bins(q)` (the two edges of the bin that holds the quantile) and `counts()`. The sketch has `quantile(q)` (a list with `value` and `bound_holds`).
+- The state lives in C memory behind the object, because it points to its count buffers. A bad input raises the same error classes as the other functions.
+
 ## Library information
 
 - `rm_version()` gives the version of the C library.

@@ -4601,6 +4601,7 @@ let count = reject(&p, 0.05, AdjustMethod::BenjaminiHochberg, &mut flags, &mut w
 does not hold. Both use slices of counts that you own, allocate nothing, join parts with `merge`, and
 give equal results for equal data in any order. `push_slice_skipping` on each running type adds the
 finite values of a slice, skips the others and returns how many it skipped.
+Python, R, Java and C# have both types over the C library (`RunningHistogram`, `QuantileSketch`; in R `rm_running_histogram` and `rm_quantile_sketch`); one call adds a whole array.
 
 Go (`NewRunningHistogram`, `NewQuantileSketch`) and JavaScript (`RunningHistogram`, `QuantileSketch`) have the running percentiles and histograms too, with the same skip forms and merge. The other languages do not have them yet.
 
@@ -4744,6 +4745,9 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 ## Help
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-descriptive-stats/issues).
+
+<!-- bibliography-line -->
+Sources: 54 of 116 public functions show a complete source and method; 62 are in [docs/missing-citations.txt](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/missing-citations.txt); 14 works are listed in [docs/pages/bibliography.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/bibliography.md).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -80,6 +80,10 @@ fn series<T: Float>(term: impl Fn(T) -> T, alternate: bool) -> T {
 ///
 /// # See also
 /// [`kolmogorov_exact_sf`]; reading: [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
+///
+/// # References
+///
+/// Method: `docs/methods/ecdf_tests.md#kolmogorov_sf`.
 pub fn kolmogorov_sf<T: Float>(x: T) -> Result<T, Error> {
     check_x(x)?;
     if x == T::ZERO {
@@ -127,6 +131,10 @@ pub fn kolmogorov_sf<T: Float>(x: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`kolmogorov_sf`]; reading: [Kuiper's test](https://en.wikipedia.org/wiki/Kuiper%27s_test).
+///
+/// # References
+///
+/// Method: `docs/methods/ecdf_tests.md#kuiper_sf`.
 pub fn kuiper_sf<T: Float>(x: T) -> Result<T, Error> {
     check_x(x)?;
     if x == T::ZERO {
@@ -206,6 +214,10 @@ fn one_sample_d<T: Float>(u: &[T], n: T) -> (T, T) {
 ///
 /// # See also
 /// [`ks_one_sample`]; reading: [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
+///
+/// # References
+///
+/// Method: `docs/methods/ecdf_tests.md#ks_one_sample_work_len`.
 #[must_use]
 pub fn ks_one_sample_work_len(n: usize) -> usize {
     matrix_len(n)
@@ -248,6 +260,10 @@ fn matrix_len(k: usize) -> usize {
 ///
 /// # See also
 /// [`ks_two_sample`]; reading: [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
+///
+/// # References
+///
+/// Method: `docs/methods/ecdf_tests.md#ks_one_sample`.
 pub fn ks_one_sample<T: Float>(
     cdf_values: &mut [T],
     method: Method,
@@ -288,6 +304,10 @@ pub fn ks_one_sample<T: Float>(
 ///
 /// # See also
 /// [`ks_one_sample`]; reading: [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
+///
+/// # References
+///
+/// Method: `docs/methods/ecdf_tests.md#kolmogorov_exact_sf`.
 pub fn kolmogorov_exact_sf<T: Float>(len: usize, d: T, scratch: &mut [T]) -> Result<T, Error> {
     if len == 0 {
         return Err(invalid("n", "must be at least 1"));
@@ -527,6 +547,10 @@ fn load_two<'a, T: Float>(
 ///
 /// # See also
 /// [`ks_one_sample`]; reading: [Kolmogorov–Smirnov test](https://en.wikipedia.org/wiki/Kolmogorov%E2%80%93Smirnov_test).
+///
+/// # References
+///
+/// Method: `docs/methods/ecdf_tests.md#ks_two_sample`.
 pub fn ks_two_sample<T: Float>(
     x: &[T],
     y: &[T],
@@ -627,6 +651,10 @@ fn exact_orders<T: Float>(m: usize, n: usize) -> Result<T, Error> {
 ///
 /// # See also
 /// [`kuiper_two_sample`]; reading: [Kuiper's test](https://en.wikipedia.org/wiki/Kuiper%27s_test).
+///
+/// # References
+///
+/// Method: `docs/methods/ecdf_tests.md#kuiper_one_sample`.
 pub fn kuiper_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>, Error> {
     let n = prepare_cdf(cdf_values)?;
     let (dp, dm) = one_sample_d(cdf_values, n);
@@ -658,6 +686,10 @@ pub fn kuiper_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>
 ///
 /// # See also
 /// [`kuiper_one_sample`]; reading: [Kuiper's test](https://en.wikipedia.org/wiki/Kuiper%27s_test).
+///
+/// # References
+///
+/// Method: `docs/methods/ecdf_tests.md#kuiper_two_sample`.
 pub fn kuiper_two_sample<T: Float>(
     x: &[T],
     y: &[T],
@@ -715,6 +747,10 @@ fn csqrt(z: Cx) -> Cx {
 ///
 /// # See also
 /// [`anderson_darling_one_sample`]; reading: [Anderson–Darling test](https://en.wikipedia.org/wiki/Anderson%E2%80%93Darling_test).
+///
+/// # References
+///
+/// Method: `docs/methods/ecdf_tests.md#anderson_darling_sf`.
 pub fn anderson_darling_sf<T: Float>(x: T, copies: usize) -> Result<T, Error> {
     if !x.is_finite() {
         return Err(invalid("x", "must be finite"));
@@ -803,6 +839,10 @@ fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
 ///
 /// # See also
 /// [`anderson_darling_sf`]; reading: [Anderson–Darling test](https://en.wikipedia.org/wiki/Anderson%E2%80%93Darling_test).
+///
+/// # References
+///
+/// Method: `docs/methods/ecdf_tests.md#anderson_darling_sf_at`.
 pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, Error> {
     if !x.is_finite() || x <= T::ZERO || x.to_f64() > 700.0 {
         return Err(invalid("x", "must be above 0 and at most 700"));
@@ -838,6 +878,10 @@ pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, 
 ///
 /// # See also
 /// [`anderson_darling_k_sample`]; reading: [Anderson–Darling test](https://en.wikipedia.org/wiki/Anderson%E2%80%93Darling_test).
+///
+/// # References
+///
+/// Method: `docs/methods/ecdf_tests.md#anderson_darling_one_sample`.
 pub fn anderson_darling_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<TestResult<T>, Error> {
     let n = check_data("cdf_values", cdf_values, 1)?;
     if !cdf_values.iter().all(|&v| v > T::ZERO && v < T::ONE) {
@@ -893,6 +937,10 @@ pub fn anderson_darling_one_sample<T: Float>(cdf_values: &mut [T]) -> Result<Tes
 ///
 /// # See also
 /// [`anderson_darling_one_sample`]; reading: [Anderson–Darling test](https://en.wikipedia.org/wiki/Anderson%E2%80%93Darling_test).
+///
+/// # References
+///
+/// Method: `docs/methods/ecdf_tests.md#anderson_darling_k_sample`.
 pub fn anderson_darling_k_sample<T: Float>(
     data: &[T],
     sizes: &[usize],

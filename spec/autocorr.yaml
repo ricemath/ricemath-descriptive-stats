@@ -19,6 +19,7 @@ citations:
     locator: "missing"
     read: none
   - source: "Ljung, G. M. and Box, G. E. P. (1978), On a measure of lack of fit in time series models (paper; not read)"
+    work: ljung1978
     locator: "missing"
     read: none
 validation:

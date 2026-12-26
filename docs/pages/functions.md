@@ -675,7 +675,7 @@ Each running type also has `push_slice_skipping`: it adds the finite values of a
 
 **More detail:** You give the edges and a slice for the counts. A value goes to the bin from its lower edge up to, but not including, its upper edge, and the last bin also holds its upper edge. Values under the first edge and over the last edge are counted apart, so no value is lost. Two histograms with equal edges join by adding their counts, and the result equals one pass over all data; see [Histogram](https://en.wikipedia.org/wiki/Histogram).
 
-**How it fits:** Use [`histogram_counts`](#histogram_counts) and [`histogram_density`](#histogram_density) when you hold the whole sample. This type gives the same counts one block at a time.
+**How it fits:** Use [`histogram_counts`](#histogram_counts) and [`histogram_density`](#histogram_density) when you hold the whole sample. This type gives the same counts one block at a time. Python, R, Java and C# call it over the C library with one call for a whole array (`RunningHistogram`; `rm_running_histogram` in R); the skip form is `push_array_skipping` there.
 
 **Inputs:**
 
@@ -719,7 +719,7 @@ Printed result:
 
 **More detail:** The sketch counts values in bins whose width grows by a constant factor, so a bin is as wide as a fixed fraction of the values in it. It has bins for positive values, for negative values and a count of zeros. A percentile is the bin where the running count reaches the wanted rank, and the bin gives a value within the stated relative error of the exact percentile. If your values need more range than your memory covers, the result says that the bound does not hold; see [Quantile](https://en.wikipedia.org/wiki/Quantile).
 
-**How it fits:** Use [`quantile`](#quantile) when you hold the whole sample. Use [`RunningHistogram`](#RunningHistogram) when you know good bin edges and want counts or a density.
+**How it fits:** Use [`quantile`](#quantile) when you hold the whole sample. Use [`RunningHistogram`](#RunningHistogram) when you know good bin edges and want counts or a density. Python, R, Java and C# call it over the C library with one call for a whole array (`QuantileSketch`; `rm_quantile_sketch` in R).
 
 **Inputs:**
 
@@ -1336,6 +1336,8 @@ between 1.9090 and 2.0477
 **Method:** The roots of (my^2 - t^2 vy) r^2 - 2 (mx my - t^2 c) r + (mx^2 - t^2 vx) = 0, with the discriminant written so that the large terms cancel by algebra.
 
 **Sources:** Fieller, E. C. (1954), Some Problems in Interval Estimation, Journal of the Royal Statistical Society Series B 16(2), 175-185, doi:10.1111/j.2517-6161.1954.tb00159.x (the method of the interval). The derivation of the quadratic and of its discriminant is in `docs/expansion/ratio-of-means-rs.md`. These works were not read for this function (locator missing, `read: none`); see `spec/ratio.yaml`.
+
+**In other languages:** The three forms are in Go (`RatioOfMeans`, `RatioOfMeansFromSummary`, `RatioOfMeansPaired`), Ada (`Ratio_Of_Means`, `Ratio_Of_Means_From_Summary`, `Ratio_Of_Means_Paired`, in the generic package `Ratio`), JavaScript (`ratioOfMeans`, `ratioOfMeansFromSummary`, `ratioOfMeansPaired`) and Excel (`STATS.RATIO_OF_MEANS`, `STATS.RATIO_OF_MEANS_FROM_SUMMARY`, `STATS.RATIO_OF_MEANS_PAIRED`). A limit that does not exist is shown as NaN in Go, as a missing record component in Ada (read `Kind`), as `null` in JavaScript and as `#N/A` in an Excel cell; the kind or status name (`bounded`, `outside`, `at_most`, `at_least`, `unlimited`) tells the shape. The XLL does not have these functions.
 
 ### cohen_d
 

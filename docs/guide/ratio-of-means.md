@@ -36,6 +36,18 @@ Read the `kind` to see which ratios are accepted. When the t test of `mean(y) = 
 
 `Variances::Pooled` uses one variance and `n1 + n2 - 2` degrees of freedom (exact for normal data). `Variances::Welch` uses the Welch degrees of freedom at the estimated ratio; this is an approximation. `ratio_of_means_paired` uses the covariance of the pairs and `n - 1` degrees of freedom (exact for normal data). `ratio_of_means_from_summary` takes the mean, standard deviation and count of each group.
 
+## In other languages
+
+The three forms exist in Go, Ada, JavaScript and Excel.
+
+| Form | Go | Ada | JavaScript | Excel |
+|---|---|---|---|---|
+| Raw samples | `RatioOfMeans` | `Ratio_Of_Means` | `ratioOfMeans` | `STATS.RATIO_OF_MEANS` |
+| Summary numbers | `RatioOfMeansFromSummary` | `Ratio_Of_Means_From_Summary` | `ratioOfMeansFromSummary` | `STATS.RATIO_OF_MEANS_FROM_SUMMARY` |
+| Paired samples | `RatioOfMeansPaired` | `Ratio_Of_Means_Paired` | `ratioOfMeansPaired` | `STATS.RATIO_OF_MEANS_PAIRED` |
+
+The absent-limit rule: a limit that does not exist is never a number. In Go it is NaN (`HasLower`, `HasUpper`). In Ada the record has no component for it; read `Kind`. In JavaScript it is `null`, and `status` names the shape. In an Excel cell it is `#N/A`, and the last cell names the status. Always read the kind first.
+
 ## Errors
 
 `InvalidInput` for fewer than 2 values, a value that is not finite, a negative standard deviation, unequal lengths of paired data, or a `confidence` outside (0, 1). `NoValue` when the mean below the line is 0. When both variances are 0 the limits equal the ratio.

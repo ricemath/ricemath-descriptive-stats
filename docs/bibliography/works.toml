@@ -1,0 +1,173 @@
+# One table for each work. `read_state` is what the authors of this repository read:
+# direct, via (taken from another text) or none. `checked` says where the publication data were checked.
+
+[ljung1978]
+kind = "paper"
+authors = ["Ljung, G. M.", "Box, G. E. P."]
+title = "On a measure of lack of fit in time series models"
+year = 1978
+container = "Biometrika"
+volume = "65"
+issue = "2"
+pages = "297-303"
+doi = "10.1093/biomet/65.2.297"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[kendall1945]
+kind = "paper"
+authors = ["Kendall, M. G."]
+title = "The treatment of ties in ranking problems"
+year = 1945
+container = "Biometrika"
+volume = "33"
+issue = "3"
+pages = "239-251"
+doi = "10.1093/biomet/33.3.239"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[knight1966]
+kind = "paper"
+authors = ["Knight, W. R."]
+title = "A Computer Method for Calculating Kendall's Tau with Ungrouped Data"
+year = 1966
+container = "Journal of the American Statistical Association"
+volume = "61"
+issue = "314"
+pages = "436-439"
+doi = "10.1080/01621459.1966.10480879"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[fisher1922]
+kind = "paper"
+authors = ["Fisher, R. A."]
+title = "On the Interpretation of chi-squared from Contingency Tables, and the Calculation of P"
+year = 1922
+container = "Journal of the Royal Statistical Society"
+volume = "85"
+issue = "1"
+pages = "87"
+doi = "10.2307/2340521"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[nisthandbook]
+kind = "web"
+authors = ["NIST/SEMATECH"]
+title = "e-Handbook of Statistical Methods, section 7.4.3.3, The ANOVA table and tests of hypotheses about means"
+url = "https://www.itl.nist.gov/div898/handbook/prc/section4/prc433.htm"
+checked = "no"
+read_state = "via"
+
+[requestnote]
+kind = "report"
+authors = ["Request text of the function"]
+title = "The request text that named the NIST handbook section (not a published work)"
+checked = "no"
+read_state = "direct"
+
+[hodges1963]
+kind = "paper"
+authors = ["Hodges, J. L.", "Lehmann, E. L."]
+title = "Estimates of Location Based on Rank Tests"
+year = 1963
+container = "The Annals of Mathematical Statistics"
+volume = "34"
+issue = "2"
+pages = "598-611"
+doi = "10.1214/aoms/1177704172"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[mann1947]
+kind = "paper"
+authors = ["Mann, H. B.", "Whitney, D. R."]
+title = "On a Test of Whether one of Two Random Variables is Stochastically Larger than the Other"
+year = 1947
+container = "The Annals of Mathematical Statistics"
+volume = "18"
+issue = "1"
+pages = "50-60"
+doi = "10.1214/aoms/1177730491"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[hyndman1996]
+kind = "paper"
+authors = ["Hyndman, R. J.", "Fan, Y."]
+title = "Sample Quantiles in Statistical Packages"
+year = 1996
+container = "The American Statistician"
+volume = "50"
+issue = "4"
+pages = "361-365"
+doi = "10.1080/00031305.1996.10473566"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[rousseeuw1993]
+kind = "paper"
+authors = ["Rousseeuw, P. J.", "Croux, C."]
+title = "Alternatives to the Median Absolute Deviation"
+year = 1993
+container = "Journal of the American Statistical Association"
+volume = "88"
+issue = "424"
+pages = "1273-1283"
+doi = "10.1080/01621459.1993.10476408"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[wilcoxon1945]
+kind = "paper"
+authors = ["Wilcoxon, F."]
+title = "Individual Comparisons by Ranking Methods"
+year = 1945
+container = "Biometrics Bulletin"
+volume = "1"
+issue = "6"
+pages = "80"
+doi = "10.2307/3001968"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[pratt1959]
+kind = "paper"
+authors = ["Pratt, J. W."]
+title = "Remarks on Zeros and Ties in the Wilcoxon Signed Rank Procedures"
+year = 1959
+container = "Journal of the American Statistical Association"
+volume = "54"
+issue = "287"
+pages = "655-667"
+doi = "10.1080/01621459.1959.10501526"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[fieller1954]
+kind = "paper"
+authors = ["Fieller, E. C."]
+title = "Some Problems in Interval Estimation"
+year = 1954
+container = "Journal of the Royal Statistical Society Series B"
+volume = "16"
+issue = "2"
+pages = "175-185"
+doi = "10.1111/j.2517-6161.1954.tb00159.x"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[welch1947]
+kind = "paper"
+authors = ["Welch, B. L."]
+title = "The generalization of 'Student's' problem when several different population variances are involved"
+year = 1947
+container = "Biometrika"
+volume = "34"
+issue = "1-2"
+pages = "28-35"
+doi = "10.1093/biomet/34.1-2.28"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"

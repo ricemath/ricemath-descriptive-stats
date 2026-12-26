@@ -136,6 +136,10 @@ fn raw_adjusted(method: AdjustMethod, m: f64, j: f64, pv: f64, c_m: f64) -> f64 
 /// # See also
 /// [`reject`]; reading: [Holm-Bonferroni method](https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method),
 /// [False discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate).
+///
+/// # References
+///
+/// Method: `docs/methods/p_adjust.md#p_adjust`.
 pub fn p_adjust<T: Float>(
     p: &[T],
     method: AdjustMethod,
@@ -227,6 +231,10 @@ pub fn p_adjust<T: Float>(
 ///
 /// # See also
 /// [`p_adjust`]; reading: [False discovery rate](https://en.wikipedia.org/wiki/False_discovery_rate).
+///
+/// # References
+///
+/// Method: `docs/methods/p_adjust.md#reject`.
 pub fn reject<T: Float>(
     p: &[T],
     alpha: T,

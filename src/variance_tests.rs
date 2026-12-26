@@ -161,6 +161,10 @@ fn chi_square_sf<T: Float>(x: T, df: T) -> T {
 ///
 /// # See also
 /// [`levene()`]; reading: [F-test of equality of variances](https://en.wikipedia.org/wiki/F-test_of_equality_of_variances).
+///
+/// # References
+///
+/// Method: `docs/methods/variance_tests.md#f_test_variances`.
 pub fn f_test_variances<T: Float>(x: &[T], y: &[T]) -> Result<FTestResult<T>, Error> {
     check_data("x", x, 2)?;
     check_data("y", y, 2)?;
@@ -208,6 +212,10 @@ pub fn f_test_variances<T: Float>(x: &[T], y: &[T]) -> Result<FTestResult<T>, Er
 ///
 /// # See also
 /// [`brown_forsythe()`], [`bartlett()`]; reading: [Levene's test](https://en.wikipedia.org/wiki/Levene%27s_test).
+///
+/// # References
+///
+/// Method: `docs/methods/variance_tests.md#levene`.
 pub fn levene<T: Float>(
     groups: &[&[T]],
     centre: Centre<T>,
@@ -350,6 +358,10 @@ fn bartlett_core<T: Float>(
 ///
 /// # See also
 /// [`bartlett_from_summary()`], [`levene()`]; reading: [Bartlett's test](https://en.wikipedia.org/wiki/Bartlett%27s_test).
+///
+/// # References
+///
+/// Method: `docs/methods/variance_tests.md#bartlett`.
 pub fn bartlett<T: Float>(groups: &[&[T]]) -> Result<BartlettResult<T>, Error> {
     for g in groups {
         check_data("groups", g, 2)?;

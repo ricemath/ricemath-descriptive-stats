@@ -98,6 +98,10 @@ fn covariances<T: Float>(
 ///
 /// # See also
 /// [`autocovariance_unbiased()`], [`autocorrelation_biased()`]; reading: [Autocovariance](https://en.wikipedia.org/wiki/Autocovariance).
+///
+/// # References
+///
+/// Method: `docs/methods/autocorr.md#autocovariance_biased`.
 pub fn autocovariance_biased<T: Float>(
     data: &[T],
     max_lag: usize,
@@ -126,6 +130,10 @@ pub fn autocovariance_biased<T: Float>(
 ///
 /// # See also
 /// [`autocovariance_biased()`], [`autocorrelation_unbiased()`]; reading: [Autocovariance](https://en.wikipedia.org/wiki/Autocovariance).
+///
+/// # References
+///
+/// Method: `docs/methods/autocorr.md#autocovariance_unbiased`.
 pub fn autocovariance_unbiased<T: Float>(
     data: &[T],
     max_lag: usize,
@@ -154,6 +162,10 @@ pub fn autocovariance_unbiased<T: Float>(
 ///
 /// # See also
 /// [`autocorrelation_unbiased()`], [`ljung_box()`]; reading: [Autocorrelation](https://en.wikipedia.org/wiki/Autocorrelation).
+///
+/// # References
+///
+/// Method: `docs/methods/autocorr.md#autocorrelation_biased`.
 pub fn autocorrelation_biased<T: Float>(
     data: &[T],
     max_lag: usize,
@@ -182,6 +194,10 @@ pub fn autocorrelation_biased<T: Float>(
 ///
 /// # See also
 /// [`autocorrelation_biased()`], [`autocovariance_unbiased()`]; reading: [Autocorrelation](https://en.wikipedia.org/wiki/Autocorrelation).
+///
+/// # References
+///
+/// Method: `docs/methods/autocorr.md#autocorrelation_unbiased`.
 pub fn autocorrelation_unbiased<T: Float>(
     data: &[T],
     max_lag: usize,
@@ -212,6 +228,11 @@ pub fn autocorrelation_unbiased<T: Float>(
 ///
 /// # See also
 /// [`autocorrelation_biased()`]; reading: [Ljung-Box test](https://en.wikipedia.org/wiki/Ljung%E2%80%93Box_test).
+///
+/// # References
+///
+/// Method: `docs/methods/autocorr.md#ljung_box`.
+/// - Ljung, G. M. (1978), On a measure of lack of fit in time series models; locator: missing; not read.
 pub fn ljung_box<T: Float>(data: &[T], max_lag: usize) -> Result<T, Error> {
     if max_lag == 0 {
         check_data("data", data, 1)?;

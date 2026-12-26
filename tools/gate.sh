@@ -51,6 +51,9 @@ step "exact numbers: no rounded decimal text in the files of tools/exact_scope.t
 python3 -I tools/check_exact_numbers.py --self-test
 python3 -I tools/check_exact_numbers.py
 
+step "bibliography: every public function has an entry or a gap line"
+python3 -I tools/bibliography.py --check
+
 # pin-check: start
 # A uses line is pinned only as: uses: OWNER/REPO[/PATH]@<40 hex> # TAG
 check_workflow_action_pins() {
@@ -502,6 +505,7 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/t
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.descriptivestats.LoaderTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.StreamingTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.QuantileTest
 case "$(uname -s)" in Linux) java_os=linux ;; Darwin) java_os=macos ;; *) java_os=windows ;; esac
 case "$(uname -m)" in x86_64|amd64) java_arch=x86_64 ;; *) java_arch=aarch64 ;; esac
 rm -f target/java/ricemath.jar
@@ -625,6 +629,9 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_PYO3_LIB="$PYO3_LIB" RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" RICEMATH_STATS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: first-steps notebook is current and its stored outputs agree"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" python3 tools/gen_notebook.py --check
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so" python3 tools/check_notebook.py
 step "Python: wheel build with maturin (pyo3 abi3), install and replay"
 # Named steps never skip a missing tool (gate-prerequisites.mjs), so maturin is required.
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"

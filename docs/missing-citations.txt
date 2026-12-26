@@ -1,0 +1,62 @@
+anderson_darling_k_sample	published method or limit law; no source text read
+anderson_darling_one_sample	published method or limit law; no source text read
+anderson_darling_sf	published method or limit law; no source text read
+anderson_darling_sf_at	published method or limit law; no source text read
+bandwidth_scott	published method; no source text read
+bandwidth_silverman	published method; no source text read
+bartlett	NIST handbook section 1.3.5.7 named in the doc; no source text read
+bartlett_from_summary	same as bartlett; no source text read
+bin_width_freedman_diaconis	published method; no source text read
+bin_width_scott	published method; no source text read
+bin_width_sturges	published method; no source text read
+brown_forsythe	same as levene; no source text read
+cohen_d	textbook estimator; no source text read
+fisher_odds_ratio_interval	no text read for the interval inversion
+generalized_kendall	published method or limit law; no source text read
+hedges_g	published method; no source text read
+hodges_lehmann	published method; no source text read
+hodges_lehmann_shift	published method; no source text read
+iqr	published method; no source text read
+kaplan_meier	published method or limit law; no source text read
+kaplan_meier_at	published method or limit law; no source text read
+kaplan_meier_interval	published method or limit law; no source text read
+kaplan_meier_mean	published method or limit law; no source text read
+kaplan_meier_quantile	published method or limit law; no source text read
+kendall_tau_b	Kendall 1945 not read
+kendall_tau_b_merge	Knight 1966 not read
+kolmogorov_exact_sf	published method or limit law; no source text read
+kolmogorov_sf	published method or limit law; no source text read
+kruskal_wallis	published test; tie form derived but no text read
+ks_one_sample	published method or limit law; no source text read
+ks_two_sample	published method or limit law; no source text read
+kuiper_one_sample	published method or limit law; no source text read
+kuiper_sf	published method or limit law; no source text read
+kuiper_two_sample	published method or limit law; no source text read
+kurtosis	textbook estimator; no source text read
+levene	NIST handbook section 1.3.5.10 named in the doc; no source text read
+linear_band	textbook estimator; no source text read
+linear_fit	textbook estimator; no source text read
+linear_fit_origin	textbook estimator; no source text read
+linear_fit_weighted	textbook estimator; no source text read
+ljung_box	publication of the statistic not read
+logrank_test	published method or limit law; no source text read
+mad_normal	constant from the normal quantile; no source text read
+mann_whitney	published method; no source text read
+mcnemar	published test; no text read
+multi_fit	textbook estimator; no source text read
+p_adjust	published method; no source text read
+poly_fit	textbook estimator; no source text read
+qn	published method; no source text read
+quantile	published method; no source text read
+quantile_sorted	published method; no source text read
+reject	published method; no source text read
+skewness	textbook estimator; no source text read
+sn	published method; no source text read
+t_test_one_sample	textbook estimator; no source text read
+t_test_one_sample_from_summary	textbook estimator; no source text read
+t_test_paired	textbook estimator; no source text read
+t_test_two_sample	textbook estimator; no source text read
+t_test_two_sample_from_summary	textbook estimator; no source text read
+theil_sen	published method; no source text read
+weighted_variance_reliability	textbook estimator; no source text read
+wilcoxon	Wilcoxon 1945 and Pratt 1959 not read
