@@ -69,10 +69,29 @@ def flush(cells: list[tuple[str, str]], prose: list[str]) -> None:
 def execute(
     sources: list[tuple[int, str]],
 ) -> tuple[dict[int, tuple[str, str | None]], dict[str, Any]]:
-    """Run the code sources in one namespace.
+    """Run the code sources in one namespace, with matplotlib hidden.
 
-    Return the outputs as {index: (printed text, repr of the last value or None)} and the namespace.
+    The stored text must not depend on the computer: matplotlib counts as absent here,
+    so the cells always print "not available". Return the outputs as
+    {index: (printed text, repr of the last value or None)} and the namespace.
     """
+    # A None entry in sys.modules makes `import matplotlib` raise ImportError.
+    had = "matplotlib" in sys.modules
+    saved = sys.modules.get("matplotlib")
+    sys.modules["matplotlib"] = None
+    try:
+        return run_cells(sources)
+    finally:
+        if had:
+            sys.modules["matplotlib"] = saved
+        else:
+            sys.modules.pop("matplotlib", None)
+
+
+def run_cells(
+    sources: list[tuple[int, str]],
+) -> tuple[dict[int, tuple[str, str | None]], dict[str, Any]]:
+    """Run the code sources in one namespace (see execute)."""
     namespace: dict[str, Any] = {"__name__": "__notebook__"}
     outputs: dict[int, tuple[str, str | None]] = {}
     interpreter = code.InteractiveInterpreter(locals=namespace)
