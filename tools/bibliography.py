@@ -257,7 +257,7 @@ def work_line(w: Dict) -> str:
     """Return the one line that names a work."""
     authors = "; ".join(w.get("authors", []))
     parts = [
-        str(authors),
+        authors,
         f"({w['year']})" if "year" in w else "",
         f"{w.get('title', '')}.",
     ]
@@ -329,8 +329,7 @@ def apply_refs(text: str, funcs_here: list[Entry], works: Dict) -> str:
         indent = lines[idx][: len(lines[idx]) - len(lines[idx].lstrip())]
         top = idx
         while top > 0 and (
-            lines[top - 1].strip().startswith("#[")
-            or lines[top - 1].strip().startswith("///")
+            lines[top - 1].strip().startswith(("#[", "///"))
         ):
             top -= 1
         # drop an old block
@@ -392,12 +391,14 @@ def generated(root: Path, works: Dict, funcs: Dict) -> dict[str, str]:
             "",
         ]
         names = sorted({n for n, _ in use.get(key, [])})
-        page.append(
-            "Used by: "
-            + (", ".join(f"`{n}`" for n in names) if names else "no function")
-            + "."
+        page.extend(
+            (
+                "Used by: "
+                + (", ".join(f"`{n}`" for n in names) if names else "no function")
+                + ".",
+                "",
+            )
         )
-        page.append("")
     out["docs/pages/bibliography.md"] = "\n".join(page)
     for p, text in src_text(root).items():
         mine = [
