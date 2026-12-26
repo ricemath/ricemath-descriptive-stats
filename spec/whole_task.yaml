@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: whole_task
+module: whole_task
+status: implemented
+row: STATS-WHOLE-DESCRIBE-AND-COMPARE-1-RS
+functions: [describe_sample, compare_two_groups, compare_paired]
+no_rows: [describe_sample, compare_two_groups, compare_paired]
+signatures: |
+  pub fn describe_sample<T: Float>(data: &[T], confidence: T, work: &mut [T]) -> Result<SampleSummary<T>, Error>
+  pub fn compare_two_groups<T: Float>(x: &[T], y: &[T], confidence: T) -> Result<GroupComparison<T>, Error>
+  pub fn compare_paired<T: Float>(before: &[T], after: &[T], confidence: T) -> Result<PairedComparison<T>, Error>
+summary: "Describe one sample, compare two groups (Welch) and compare pairs, each in one record that calls the existing functions of the crate"
+fixture: ../data/t_tests.tsv t_test_one_sample
+formula: "each field is the result of the named function (t_test_one_sample, t_test_two_sample Welch, t_test_paired of after and before, quantile type 7, skewness and kurtosis corrected, cohen_d, hedges_g); effect-size interval e -+ z s with z the normal quantile at (1 + confidence)/2; g: s^2 = (n1 + n2)/(n1 n2) + g^2/(2 (n1 + n2)); dz: s^2 = 1/n + dz^2/(2 n); the interval is approximate, more so below 20 values in a group"
+range_note: "data, x, y, before, after: at least 2 finite values, pairs of equal length (InvalidInput with the argument name); confidence finite in (0, 1), a fraction such as 0.95 (InvalidInput confidence); work at least as long as data (InvalidInput work); zero spread where a test needs it: NoValue; no _u form: the record holds the standard error and the intervals"
+citations:
+  - source: "Hedges, L. V. (1981), Distribution Theory for Glass's Estimator of Effect size and Related Estimators, Journal of Educational Statistics 6(2), 107-128, doi:10.3102/10769986006002107 (related work; not read)"
+    locator: missing
+    read: none
+  - source: "large-sample interval of an effect size by the delta method: derived in docs/methods/whole_task.md; not read from a source"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "worked examples calculated apart from this crate; relative tolerance 1e-9 (1e-8 for skewness and kurtosis)"
+    test: tests/whole_task.rs
+  - route: X
+    what: "none; scipy was not called for these rows"
+    test: tests/whole_task.rs
+  - route: P
+    what: "each field equals the direct call of its function (same bits); one bad input for each limited argument gives the named InvalidInput"
+    test: tests/whole_task.rs
+types: [f32, f64]

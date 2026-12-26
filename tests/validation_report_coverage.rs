@@ -7,6 +7,18 @@ use std::fs;
 /// calls them checked against reference values.
 const NOT_IN_REPORT: &[(&str, &str)] = &[
     (
+        "compare_two_groups",
+        "no reference rows: checked by worked examples and by equality with the direct calls",
+    ),
+    (
+        "describe_sample",
+        "no reference rows: checked by worked examples and by equality with the direct calls",
+    ),
+    (
+        "compare_paired",
+        "no reference rows: checked by worked examples and by equality with the direct calls",
+    ),
+    (
         "expected_counts",
         "no reference rows: checked by the row and column sums",
     ),

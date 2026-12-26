@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added the module `whole_task` (Rust only): `describe_sample`, `compare_two_groups` and `compare_paired` give a whole answer in one record (moments, interval, quartiles, Welch test, effect sizes with approximate intervals). They are not re-exported at the crate root.
 - Ada: the gate puts `$HOME/.local/opt/gnatcheck/gate-bin` at the front of PATH when it exists, so gnatcheck runs there (SKIPPED stays only where the tool is missing); the rules file uses the form `+RMetrics_Cyclomatic_Complexity:20`, the rules path is absolute, and the 6 findings are repaired (Erfc without recursion; Wilcoxon and Mann_Whitney split into private helpers, same calculations).
 - Anderson-Darling tail: the integration step of `anderson_darling_sf_at` depends on the distance `c` to the pole at 0 (it was only the distance to 1), the function returns `InvalidInput "c"` for `c < 0.001`, for `c > 0.5` with 10 or more copies and when the rounding error is above 1e-9, and never returns a value outside 0 to 1; `anderson_darling_sf` picks `c` by the same estimate (for 24 copies at `x = 30` the p-value was 0.06461, now 0.0645944). The measured error is in `docs/methods/ecdf_tests.md`.
 - Package: the gate and the platform run (`release-ci.yml`) test the core crate from the unpacked `.crate` package; tests of the repository itself (documents, lint, notebook, language folders) are left out of the package and still run in the gate.
