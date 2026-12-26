@@ -111,7 +111,7 @@ unsigned check_ratio(HMODULE dll) {
     char *at = ratio_text;
     while (*at != '\0') {
         char *end = strchr(at, '\n'); if (end != NULL) { *end = '\0'; }
-        if (*at != '#' && *at != '\0') { ratio_row(at, rows, &rx, &ry, raw, summary, paired); }
+        if (*at != '#' && strlen(at) > 0U) { ratio_row(at, rows, &rx, &ry, raw, summary, paired); }
         if (end == NULL) { break; }
         at = end + 1;
     }
