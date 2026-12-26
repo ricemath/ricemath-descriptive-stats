@@ -8,12 +8,12 @@ State: count, mean (with a low part kept by two-sum), min, max and central sums 
 
 ## RunningWeighted
 
-Count, sum of weights, weighted mean and weighted `M2`, updated by the weighted form of the same one-pass rule; `merge` combines two states. `mean` and `variance` as for weights that are reliability weights. Derived in `spec/streaming.yaml`.
+State: count, sum of weights `sw`, sum of squared weights, weighted mean and `M2`. A push needs finite `x` and a weight above 0 (a zero weight is rejected here). Update: `sw += w`, `d = x - mean`, `mean += d w / sw`, `M2 += w d (x - mean_new)`. `merge` combines two states. Derived in `spec/streaming.yaml`.
 
 ## RunningCovariance
 
-Count, both means, `Cxx`, `Cyy`, `Cxy` updated one pair at a time (centred cross sum with the old and new mean); `merge` combines two states. `covariance` = `Cxy / (n - 1)`, `correlation` = `Cxy / sqrt(Cxx Cyy)`, `slope` = `Cxy / Cxx`, `intercept` = `mean y - slope mean x`. Derived in `spec/streaming.yaml`.
+State: count, means `mx`, `my`, and sums `sxx`, `syy`, `sxy`. Push: `dx = x - mx`, `dy = y - my`, `mx += dx / n`, `my += dy / n`, `sxx += dx (x - mx)`, `syy += dy (y - my)`, `sxy += dx (y - my)`. Results (need 2 pairs): `covariance = sxy / (n - 1)`; `correlation = sxy / (sqrt(sxx) sqrt(syy))` cut to `[-1, 1]` (`NoValue` if `sxx` or `syy` is 0); `slope = sxy / sxx`; `intercept = my - slope mx`. `merge` combines two states. Derived in `spec/streaming.yaml`.
 
 ## ExponentialMoments
 
-Exponentially weighted mean and variance with `alpha` in `(0, 1]`: each push moves the mean by `alpha (x - mean)` and updates the variance with the matching recursion. `new` rejects a bad `alpha`. Derived in `spec/streaming.yaml`.
+`alpha` in `(0, 1]` (`new` rejects other values). First push: `mean = x`, `var = 0`. Later pushes: `d = x - mean`, `mean += alpha d`, `var = (1 - alpha) (var + alpha d^2)`. Derived in `spec/streaming.yaml`.

@@ -2,36 +2,27 @@ anderson_darling_k_sample	published method or limit law; no source text read
 anderson_darling_one_sample	published method or limit law; no source text read
 anderson_darling_sf	published method or limit law; no source text read
 anderson_darling_sf_at	published method or limit law; no source text read
-bandwidth_scott	next part
-bandwidth_silverman	next part
+bandwidth_scott	published method; no source text read
+bandwidth_silverman	published method; no source text read
 bartlett	next part
 bartlett_from_summary	next part
-bin_width_freedman_diaconis	next part
-bin_width_scott	next part
-bin_width_sturges	next part
+bin_width_freedman_diaconis	published method; no source text read
+bin_width_scott	published method; no source text read
+bin_width_sturges	published method; no source text read
 brown_forsythe	next part
-cohen_d	next part
+cohen_d	textbook estimator; no source text read
 f_test_variances	next part
 fisher_odds_ratio_interval	no text read for the interval inversion
-fit_work_len	next part
 generalized_kendall	published method or limit law; no source text read
-hedges_g	next part
-histogram_counts	next part
-histogram_density	next part
-histogram_equal_counts	next part
-histogram_equal_density	next part
-histogram_weighted	next part
-histogram_weighted_density	next part
-hodges_lehmann	next part
-hodges_lehmann_shift	next part
-iqr	next part
+hedges_g	published method; no source text read
+hodges_lehmann	published method; no source text read
+hodges_lehmann_shift	published method; no source text read
+iqr	published method; no source text read
 kaplan_meier	published method or limit law; no source text read
 kaplan_meier_at	published method or limit law; no source text read
 kaplan_meier_interval	published method or limit law; no source text read
 kaplan_meier_mean	published method or limit law; no source text read
 kaplan_meier_quantile	published method or limit law; no source text read
-kde_gaussian	next part
-kde_gaussian_cdf	next part
 kendall_tau_b	Kendall 1945 not read
 kendall_tau_b_merge	Knight 1966 not read
 kolmogorov_exact_sf	published method or limit law; no source text read
@@ -42,52 +33,37 @@ ks_two_sample	published method or limit law; no source text read
 kuiper_one_sample	published method or limit law; no source text read
 kuiper_sf	published method or limit law; no source text read
 kuiper_two_sample	published method or limit law; no source text read
-kurtosis	next part
+kurtosis	textbook estimator; no source text read
 levene	next part
-linear_band	next part
-linear_fit	next part
-linear_fit_origin	next part
-linear_fit_weighted	next part
+linear_band	textbook estimator; no source text read
+linear_fit	textbook estimator; no source text read
+linear_fit_origin	textbook estimator; no source text read
+linear_fit_weighted	textbook estimator; no source text read
 ljung_box	publication of the statistic not read
 logrank_test	published method or limit law; no source text read
-mad	next part
-mad_normal	next part
-mann_whitney	next part
+mad_normal	constant from the normal quantile; no source text read
+mann_whitney	published method; no source text read
 mcnemar	published test; no text read
-mean	next part
 mean_batch	next part
-median	next part
-multi_fit	next part
-p_adjust	next part
+multi_fit	textbook estimator; no source text read
+p_adjust	published method; no source text read
 pearson_batch	next part
-poly_fit	next part
-qn	next part
-quantile	next part
-quantile_sorted	next part
-rank	next part
+poly_fit	textbook estimator; no source text read
+qn	published method; no source text read
+quantile	published method; no source text read
+quantile_sorted	published method; no source text read
 ratio_of_means	next part
 ratio_of_means_from_summary	next part
 ratio_of_means_paired	next part
-reject	next part
-skewness	next part
-sn	next part
-sort_values	next part
-t_test_one_sample	next part
-t_test_one_sample_from_summary	next part
-t_test_paired	next part
-t_test_two_sample	next part
-t_test_two_sample_from_summary	next part
-theil_sen	next part
-theil_sen_work_len	next part
-trimmed_mean	next part
-variance	next part
-weighted_mean	next part
+reject	published method; no source text read
+skewness	textbook estimator; no source text read
+sn	published method; no source text read
+t_test_one_sample	textbook estimator; no source text read
+t_test_one_sample_from_summary	textbook estimator; no source text read
+t_test_paired	textbook estimator; no source text read
+t_test_two_sample	textbook estimator; no source text read
+t_test_two_sample_from_summary	textbook estimator; no source text read
+theil_sen	published method; no source text read
 weighted_mean_batch	next part
-weighted_median	next part
-weighted_quantile	next part
-weighted_quantile_sorted	next part
-weighted_variance	next part
-weighted_variance_frequency	next part
-weighted_variance_reliability	next part
+weighted_variance_reliability	textbook estimator; no source text read
 wilcoxon	next part
-winsorized_mean	next part
