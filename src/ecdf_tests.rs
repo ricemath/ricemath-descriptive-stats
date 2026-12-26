@@ -765,12 +765,27 @@ pub fn anderson_darling_sf<T: Float>(x: T, copies: usize) -> Result<T, Error> {
     if xf > 700.0 {
         return Ok(T::ZERO);
     }
-    let c = 1.0 - 1.0 / (2.0 + libm::sqrt(xf));
-    Ok(clamp01(T::from_f64(ad_sf_at(xf, copies, c))))
+    // Start near 1 for a relative accuracy of the far tail. For many copies the integrand grows
+    // large and cancels, so `c` is halved until the estimated rounding error is small
+    // against the value; the smallest `c` is kept when none is good.
+    let mut c = 1.0 - 1.0 / (2.0 + libm::sqrt(xf));
+    let mut best = ad_sf_at(xf, copies, c);
+    while !(best.1 <= 1e-9 * libm::fabs(best.0).max(1e-300) && (-1e-9..=1.0 + 1e-9).contains(&best.0))
+        && c > 2.0 * AD_C_MIN * 5.0
+    {
+        c *= 0.5;
+        best = ad_sf_at(xf, copies, c);
+    }
+    Ok(clamp01(T::from_f64(best.0)))
 }
 
+/// Smallest accepted contour abscissa of [`anderson_darling_sf_at`].
+const AD_C_MIN: f64 = 1e-3;
+/// Largest estimated rounding error accepted by [`anderson_darling_sf_at`].
+const AD_C_MAX_ERR: f64 = 1e-9;
+
 /// The integral with a given `c` (used by tests through [`anderson_darling_sf_at`]).
-fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
+fn ad_sf_at(x: f64, copies: usize, c: f64) -> (f64, f64) {
     let half = count_f64(copies) * 0.5;
     // The aliasing error of the trapezoidal rule is about exp(-2 pi (1 - c) / h).
     let h = (PI * c.min(1.0 - c) / 20.0).min(1.0 / 10.0);
@@ -778,6 +793,7 @@ fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
     let mut sum = 0.0;
     let mut prev_phase = 0.0_f64;
     let mut env0 = 0.0_f64;
+    let mut rough = 0.0_f64;
     for k in 0..4_000_000_u32 {
         let y = f64::from(k) * h;
         let w = csqrt(Cx(1.0 + 8.0 * c, 8.0 * y));
@@ -811,13 +827,14 @@ fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
         let arg = -y * x - half * phase - libm::atan2(y, c);
         let f = env * libm::cos(arg);
         sum += if k == 0 { 0.5 * f } else { f };
+        rough += env * (1.0 + libm::fabs(half * phase) + libm::fabs(y * x) + libm::fabs(half * ln_p));
         if k == 0 {
             env0 = env;
         } else if env < env0 / 1e18 && y > 1.0 {
             break;
         }
     }
-    sum * h / PI
+    (sum * h / PI, 2.3e-16 * rough * h / PI)
 }
 
 /// The Anderson-Darling tail integral with an explicit contour abscissa `c` (0 < c < 1), for
@@ -853,7 +870,17 @@ pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, 
     if !(c > T::ZERO && c < T::ONE) {
         return Err(invalid("c", "must be above 0 and below 1"));
     }
-    Ok(T::from_f64(ad_sf_at(x.to_f64(), copies, c.to_f64())))
+    let (v, err) = ad_sf_at(x.to_f64(), copies, c.to_f64());
+    if !(err <= AD_C_MAX_ERR) || c.to_f64() < AD_C_MIN {
+        return Err(invalid(
+            "c",
+            "too near 0 or too large for this x and copies: the rounding error of the integral is above 1e-9",
+        ));
+    }
+    if !(-1e-9..=1.0 + 1e-9).contains(&v) {
+        return Err(invalid("c", "the integral is outside 0 to 1 for this c"));
+    }
+    Ok(T::from_f64(v.clamp(0.0, 1.0)))
 }
 
 /// Anderson-Darling test of one sample against a fixed model.

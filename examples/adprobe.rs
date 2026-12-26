@@ -1,8 +1,7 @@
 //! probe
-use ricemath_descriptive_stats::ecdf_tests::anderson_darling_sf_at;
-fn main(){
- for &(x,k) in &[(0.49,24usize),(2.0,1),(2.0,24),(30.0,24),(30.0,1),(0.49,1)]{
-  for &c in &[1e-8,1e-3,0.01,0.05,0.1,0.2,0.3,0.5,0.7,0.9]{
-   println!("x={x} k={k} c={c} {:?}",anderson_darling_sf_at(x,k,c));
-  }}
-}
+use ricemath_descriptive_stats::ecdf_tests::{anderson_darling_sf, anderson_darling_sf_at};
+fn main(){ for &k in &[1usize,2,5,24,100,1000]{ for &x in &[0.05,0.49,2.0,10.0,30.0,100.0,300.0,700.0]{
+ let p=anderson_darling_sf(x,k).unwrap();
+ let b=anderson_darling_sf_at(x,k,0.05).map_err(|_|());
+ let d=anderson_darling_sf_at(x,k,0.01).map_err(|_|());
+ println!("{k} {x} p={p:e} c.05={b:?} c.01={d:?}");}}}
