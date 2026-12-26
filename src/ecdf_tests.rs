@@ -876,10 +876,10 @@ pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, 
         return Err(invalid("c", "must be above 0 and below 1"));
     }
     let (v, err) = ad_sf_at(x.to_f64(), copies, c.to_f64());
-    if !(err <= AD_C_MAX_ERR) || c.to_f64() < AD_C_MIN {
+    if !(err <= AD_C_MAX_ERR) || c.to_f64() < AD_C_MIN || (copies >= 10 && c.to_f64() > 0.5) {
         return Err(invalid(
             "c",
-            "too near 0 or too large for this x and copies: the rounding error of the integral is above 1e-9",
+            "must be at least 0.001, at most 0.5 for 10 or more copies, and small enough that the rounding error of the integral stays below 1e-9",
         ));
     }
     if !(-1e-9..=1.0 + 1e-9).contains(&v) {
