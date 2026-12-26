@@ -2,15 +2,10 @@
 
 pyrmathstats gives descriptive statistics, robust scale estimates and rank correlations for Python. Each function takes a list of numbers. The units are yours. A mean has your unit U. A variance has U squared.
 
-Install the package first. Run this cell once.
+Install the package first. Run this cell once. Then import the package as `ps`.
 
 ```python
 %pip install -q pyrmathstats==0.1.2
-```
-
-Import the package. Use the short name `ps` in the rest of this notebook.
-
-```python
 import pyrmathstats as ps
 print("imported", ps.mean.__name__)
 ```
@@ -31,13 +26,6 @@ Use `Bias.BIASED` to divide by n. Use `Bias.CORRECTED` to divide by n - 1. The b
 population = ps.variance(data, ps.Bias.BIASED)
 sample_variance = ps.variance(data, ps.Bias.CORRECTED)
 print("variance", population, "biased;", sample_variance, "corrected")
-```
-
-A weighted mean uses one weight for each value. Equal weights give the plain mean.
-
-```python
-weighted = ps.weighted_mean(data, [1.0] * len(data))
-print("weighted mean", weighted, "U")
 ```
 
 ## Robust spread with an outlier
