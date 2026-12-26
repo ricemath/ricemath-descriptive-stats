@@ -144,21 +144,6 @@ Each name in the index links to its section. Every function takes slices of `flo
 | [`RatioOfMeans`](#ratio-of-means-functions) | `RatioResult`; limits of mean(x)/mean(y); an absent limit is NaN |
 | [`RatioOfMeansFromSummary`](#ratio-of-means-functions) | `RatioResult`; the same from mean, sd and count |
 | [`RatioOfMeansPaired`](#ratio-of-means-functions) | `RatioResult`; the same for paired samples |
-| [`TTestOneSample`](#t-tests-anova-and-variance-test-functions) | `TTestResult`; statistic, df, three p-values, estimate, standard error and interval |
-| [`TTestTwoSample`](#t-tests-anova-and-variance-test-functions) | `TTestResult`; `VariancesPooled` or `VariancesWelch` |
-| [`TTestPaired`](#t-tests-anova-and-variance-test-functions) | `TTestResult`; test of x - y against 0 |
-| [`TTestOneSampleFromSummary`](#t-tests-anova-and-variance-test-functions) | `TTestResult`; from mean, sd and count |
-| [`TTestTwoSampleFromSummary`](#t-tests-anova-and-variance-test-functions) | `TTestResult`; from mean, sd and count of each group |
-| [`CohenD`](#t-tests-anova-and-variance-test-functions) | 1; standardized mean difference |
-| [`HedgesG`](#t-tests-anova-and-variance-test-functions) | 1; Cohen's d with the small-sample correction |
-| [`AnovaOneWay`](#t-tests-anova-and-variance-test-functions) | `AnovaResult`; sums of squares, df, F, p-value, eta and omega squared |
-| [`AnovaOneWayFromSummary`](#t-tests-anova-and-variance-test-functions) | `AnovaResult`; from count, mean and sd of each group |
-| [`KruskalWallis`](#t-tests-anova-and-variance-test-functions) | `KruskalWallisResult`; H, df, p-value, tie correction; scratch 2N and order N |
-| [`FTestVariances`](#t-tests-anova-and-variance-test-functions) | `FTestResult`; F and three p-values |
-| [`Levene`](#t-tests-anova-and-variance-test-functions) | `LeveneResult`; `Centre` picks mean, median or trimmed mean; work N |
-| [`BrownForsythe`](#t-tests-anova-and-variance-test-functions) | `LeveneResult`; Levene with the median; work N |
-| [`Bartlett`](#t-tests-anova-and-variance-test-functions) | `BartlettResult`; statistic, df, p-value |
-| [`BartlettFromSummary`](#t-tests-anova-and-variance-test-functions) | `BartlettResult`; from count and variance of each group |
 | [`TTestOneSample`](#ttestonesample) | `TTestResult`; statistic, df, three p-values, estimate, standard error and interval |
 | [`TTestTwoSample`](#ttesttwosample) | `TTestResult`; `VariancesPooled` or `VariancesWelch` |
 | [`TTestPaired`](#ttestpaired) | `TTestResult`; test of x - y against 0 |
@@ -1092,25 +1077,6 @@ fmt.Printf("%.6g\n", result)
 
 A limit that does not exist is NaN. `Kind` names the shape: `RatioBounded`, `RatioOutside`, `RatioAtMost` (no `Lower`), `RatioAtLeast` (no `Upper`) or `RatioUnlimited` (neither). `HasLower()` and `HasUpper()` tell if a limit is a number.
 
-### T tests, ANOVA and variance test functions
-
-The plain call comes first: `TTestOneSample(x, mu0, confidence)`, `TTestTwoSample(x, y, v, confidence)`, `TTestPaired(x, y, confidence)`, the two `...FromSummary` forms, `CohenD(x, y)` and `HedgesG(x, y)`; `AnovaOneWay(groups)`, `AnovaOneWayFromSummary(n, mean, sd)` and `KruskalWallis(groups, scratch, order)`; `FTestVariances(x, y)`, `Levene(groups, centre, work)`, `BrownForsythe(groups, work)`, `Bartlett(groups)` and `BartlettFromSummary(n, variance)`. Groups are a `[][]T`. Each returns a result struct (`TTestResult`, `AnovaResult`, `KruskalWallisResult`, `FTestResult`, `LeveneResult`, `BartlettResult`) and an error; the effect sizes return a `T` and an error. `v` is `VariancesPooled` or `VariancesWelch`. `centre` is `Centre[T]{Kind: CentreMean}`, `CentreMedian` or `CentreTrimmed` with `Trim`. `scratch` needs 2 N values, `order` N indexes and `work` N values, where N is the total count of the groups.
-
-Inputs must be finite. An input that breaks a rule gives an error that satisfies `errors.Is(err, stats.ErrInvalidInput)`; a result that does not exist (all values equal, or a group without spread) gives `errors.Is(err, stats.ErrNoValue)`. The sums of squares and mean squares have the squared unit of the data; statistics, degrees of freedom and p-values have no unit.
-
-```go
-r, _ := stats.TTestOneSample([]float64{4.8, 5.1, 5.3, 4.9, 5.2, 5.0}, 5.0, 0.95)
-fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
-```
-
-Printed result (checked by `ExampleTTestOneSample` in `go/t_tests_test.go`):
-
-```text
-t = 0.6547
-df = 5.0000
-p = 0.5416
-```
-
 ### `TTestOneSample`
 
 **In plain words:** Check whether the average of one group of measurements differs from a value that you expected. Use this to compare a batch against a target, and read the interval for the size of the gap.
@@ -1141,7 +1107,9 @@ fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
 ```
 
 ```text
-TBD
+t = 0.6547
+df = 5.0000
+p = 0.5416
 ```
 
 **Method:** t = (mean - mu0) / (s / sqrt(n)) with s the sample standard deviation (divisor n - 1) and df = n - 1. The p-values come from the Student t distribution; the interval is the mean plus and minus the t quantile at (1 + confidence) / 2 times s / sqrt(n).
@@ -1177,7 +1145,9 @@ fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
 ```
 
 ```text
-TBD
+t = -5.7242
+df = 9.0691
+p = 0.0003
 ```
 
 **Method:** Welch: t = (m1 - m2) / sqrt(s1^2/n1 + s2^2/n2) with the Welch-Satterthwaite degrees of freedom. Pooled: sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2), t = (m1 - m2) / (sp sqrt(1/n1 + 1/n2)), df = n1 + n2 - 2. Source: NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.3.
@@ -1212,7 +1182,9 @@ fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
 ```
 
 ```text
-TBD
+t = 4.8581
+df = 5.0000
+p = 0.0046
 ```
 
 **Method:** The one-sample test of the differences x_i - y_i against 0.
@@ -1249,7 +1221,9 @@ fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
 ```
 
 ```text
-TBD
+t = 1.0314
+df = 5.0000
+p = 0.3497
 ```
 
 **Method:** The formulas of `t_test_one_sample` with the given mean, standard deviation and count.
@@ -1289,7 +1263,9 @@ fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
 ```
 
 ```text
-TBD
+t = -5.6166
+df = 10.0000
+p = 0.0002
 ```
 
 **Method:** The formulas of `t_test_two_sample` with the given summary numbers.
@@ -1323,7 +1299,7 @@ fmt.Printf("d = %.4f\n", d)
 ```
 
 ```text
-TBD
+d = -3.3049
 ```
 
 **Method:** (m1 - m2) / sp with sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2).
@@ -1357,7 +1333,7 @@ fmt.Printf("g = %.4f\n", g)
 ```
 
 ```text
-TBD
+g = -3.0507
 ```
 
 **Method:** cohen_d * (1 - 3 / (4 (n1 + n2) - 9)).
@@ -1390,7 +1366,8 @@ fmt.Printf("F = %.4f\np = %.5f\n", r.F, r.PValue)
 ```
 
 ```text
-TBD
+F = 9.5911
+p = 0.00325
 ```
 
 **Method:** Shift the data by one of their values, sum the mean-centred squares in two passes, and take the upper F tail.
@@ -1425,7 +1402,8 @@ fmt.Printf("F = %.4f\np = %.5f\n", r.F, r.PValue)
 ```
 
 ```text
-TBD
+F = 9.3152
+p = 0.00362
 ```
 
 **Method:** Combine the weighted averages for the grand mean, then sum the between and within squares from the summaries.
@@ -1461,7 +1439,8 @@ fmt.Printf("H = %.4f\np = %.4f\n", r.H, r.PValue)
 ```
 
 ```text
-TBD
+H = 8.3900
+p = 0.0151
 ```
 
 **Method:** Rank all values with mid-ranks, compare each group's mean rank with (N + 1) / 2, divide by the rank spread, and take the upper chi-square tail.
@@ -1495,7 +1474,8 @@ fmt.Printf("F = %.4f\np = %.4f\n", r.Statistic, r.PTwoSided)
 ```
 
 ```text
-TBD
+F = 5.7500
+p = 0.1848
 ```
 
 **Method:** Divide the two sample variances and read both tails of the F distribution with `n1 - 1` and `n2 - 1` degrees of freedom.
@@ -1530,7 +1510,8 @@ fmt.Printf("W = %.4f\np = %.4f\n", r.Statistic, r.P)
 ```
 
 ```text
-TBD
+W = 0.2288
+p = 0.7989
 ```
 
 **Method:** Replace each value by its distance from the centre of its group, then run a one-way analysis of variance on these distances and read the upper tail of F.
@@ -1564,7 +1545,8 @@ fmt.Printf("W = %.4f\np = %.4f\n", r.Statistic, r.P)
 ```
 
 ```text
-TBD
+W = 0.0664
+p = 0.9361
 ```
 
 **Method:** Run `levene` with the median as the centre.
@@ -1597,7 +1579,8 @@ fmt.Printf("T = %.4f\np = %.4f\n", r.Statistic, r.P)
 ```
 
 ```text
-TBD
+T = 0.2337
+p = 0.8897
 ```
 
 **Method:** Compare the pooled log variance with the log variances of the groups, divide by the correction term, and read the upper tail of chi-square with `k - 1` degrees of freedom.
@@ -1631,7 +1614,8 @@ fmt.Printf("T = %.4f\np = %.4f\n", r.Statistic, r.P)
 ```
 
 ```text
-TBD
+T = 0.6770
+p = 0.7128
 ```
 
 **Method:** The same as `bartlett`, from the sizes and variances.
