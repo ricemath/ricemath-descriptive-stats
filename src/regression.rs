@@ -220,7 +220,7 @@ pub(crate) fn student_quantile<T: Float>(df: T, level: T) -> T {
 }
 
 /// The `z` with `P(|Z| >= z) = 1 - level` for the standard normal distribution.
-fn normal_quantile<T: Float>(level: T) -> T {
+pub(crate) fn normal_quantile<T: Float>(level: T) -> T {
     solve_decreasing(|z| normal_sf(z) * T::TWO, T::ONE - level)
 }
 

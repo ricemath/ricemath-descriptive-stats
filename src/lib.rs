@@ -78,6 +78,7 @@ pub mod scale;
 pub mod streaming;
 pub mod t_tests;
 pub mod variance_tests;
+pub mod whole_task;
 pub mod wilcoxon;
 
 pub use error::Error;
