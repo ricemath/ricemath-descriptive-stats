@@ -2,6 +2,7 @@
 
 import importlib.util
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,12 +36,13 @@ CLASSES = [
 DECL = re.compile(r"^int32_t rm_stats_(\w+?)\((.*?)\); /\* (.*?) \*/$", re.MULTILINE)
 
 
-def _load_camel():
+def _load_camel() -> Callable[[str], str]:
     """Take `camel` from java/generate.py (loaded by path: the script runs isolated)."""
     spec = importlib.util.spec_from_file_location(
         "java_generate", Path(__file__).with_name("generate.py")
     )
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.camel
@@ -82,10 +84,10 @@ def _param(
     return f"{jt} {n}", {"int32_t": "I", "double": layout, "float": layout}[t], n, None, None
 
 
-def _method(
-    name: str, params: list, cdoc: str, short: str, cls: str, real: str, layout: str
-) -> list[str]:
-    """Render one method or constructor."""
+def _method(export: tuple[str, str, str], params: list, kind: tuple[str, str, str]) -> list[str]:
+    """Render one method or constructor; export is name, cdoc, short; kind is cls, real, layout."""
+    name, cdoc, short = export
+    cls, real, layout = kind
     args, layouts, values, pre, result = [], [], [], [], None
     for t, n in params:
         arg, lay, val, stmt, res = _param(t, n, cls, real, layout)
@@ -116,7 +118,7 @@ def _method(
     return [*out, "        }", "    }", ""]
 
 
-def build(cname: str, prefix: str, doc: str, f32: bool, decls: dict) -> str:
+def build(cname: str, prefix: str, doc: str, decls: dict, *, f32: bool) -> str:
     """Render one class."""
     real = "float" if f32 else "double"
     layout = "F" if f32 else "D"
@@ -137,7 +139,7 @@ def build(cname: str, prefix: str, doc: str, f32: bool, decls: dict) -> str:
     for name, (params, cdoc) in sorted(decls.items()):
         if name.startswith(prefix + "_") and name.endswith("_f32") == f32:
             short = name[len(prefix) + 1 :].removesuffix("_f32")
-            out += _method(name, params, cdoc, short, cls, real, layout)
+            out += _method((name, cdoc, short), params, (cls, real, layout))
     out[-1] = "}"
     return "\n".join(out) + "\n"
 
@@ -148,7 +150,7 @@ def generate() -> None:
     for cname, prefix, doc in CLASSES:
         for f32 in (False, True):
             cls = cname + ("F32" if f32 else "")
-            (PACKAGE / f"{cls}.java").write_text(build(cname, prefix, doc, f32, decls))
+            (PACKAGE / f"{cls}.java").write_text(build(cname, prefix, doc, decls, f32=f32))
 
 
 if __name__ == "__main__":
