@@ -550,54 +550,6 @@ internal static partial class Replay
                 var r = Stats.Wilcoxon(data, zero, alternative, method, continuity, scratch);
                 return f => f == "statistic" ? r.Statistic : r.PValue;
             }
-            case "describe_sample":
-            {
-                var data = c.D();
-                var confidence = c.Opt();
-                var work = c.D();
-                var r = Stats.DescribeSample(data, confidence, work);
-                return f => f == "lower" ? r.Lower : r.Upper;
-            }
-            case "describe_sample_f32":
-            {
-                var data = c.F();
-                var confidence = (float)c.Opt();
-                var work = c.F();
-                var r = Stats.DescribeSample(data, confidence, work);
-                return f => f == "lower" ? r.Lower : r.Upper;
-            }
-            case "compare_two_groups":
-            {
-                var x = c.D();
-                var y = c.D();
-                var confidence = c.Opt();
-                var r = Stats.CompareTwoGroups(x, y, confidence);
-                return f => f == "lower" ? r.Lower : r.Upper;
-            }
-            case "compare_two_groups_f32":
-            {
-                var x = c.F();
-                var y = c.F();
-                var confidence = (float)c.Opt();
-                var r = Stats.CompareTwoGroups(x, y, confidence);
-                return f => f == "lower" ? r.Lower : r.Upper;
-            }
-            case "compare_paired":
-            {
-                var before = c.D();
-                var after = c.D();
-                var confidence = c.Opt();
-                var r = Stats.ComparePaired(before, after, confidence);
-                return f => f == "lower" ? r.Lower : r.Upper;
-            }
-            case "compare_paired_f32":
-            {
-                var before = c.F();
-                var after = c.F();
-                var confidence = (float)c.Opt();
-                var r = Stats.ComparePaired(before, after, confidence);
-                return f => f == "lower" ? r.Lower : r.Upper;
-            }
             default:
                 throw new InvalidOperationException("No replay entry for " + function);
         }

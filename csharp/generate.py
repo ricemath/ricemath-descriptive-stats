@@ -109,6 +109,9 @@ SAMPLE_REPLAY = (
     "logrank_",
     "generalized_kendall",
     "ratio_of_means",
+    "describe_sample",
+    "compare_two_groups",
+    "compare_paired",
 )
 EXC_DOC = '    /// <exception cref="StatsException">The library rejects the call.</exception>'
 READ_OUT = "                return f => output[int.Parse(f, CultureInfo.InvariantCulture)];"

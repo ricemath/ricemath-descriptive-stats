@@ -186,6 +186,7 @@ function describeResult(v) {
 function groupsResult(v) { return record(v, ["count_x", "count_y", "mean_x", "mean_y", "difference", "t", "df", "p_two_sided", "difference_low", "difference_high", "cohen_d", "hedges_g", "g_low", "g_high"]); }
 /** @param {number[]} v */
 function pairedResult(v) { return record(v, ["count", "mean_difference", "sd_difference", "t", "df", "p_two_sided", "difference_low", "difference_high", "effect_dz", "dz_low", "dz_high"]); }
+/** @param {unknown} v */
 const variancesCode = v => (v === "pooled" ? 0 : v === "welch" ? 1 : Number(v));
 /** Kind names of the ratio result, in the order of the module's kind codes. */
 const RATIO_KINDS = Object.freeze(["bounded", "outside", "at_most", "at_least", "unlimited"]);
