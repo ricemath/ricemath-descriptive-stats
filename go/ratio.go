@@ -45,7 +45,7 @@ func (r RatioResult[T]) HasUpper() bool { return !isNaN(r.Upper) }
 
 type ratioParts[T Float] struct{ mx, my, sx, sy, rho, df T }
 
-func ratioRoots[T Float](a, b, c, rootD T) (T, T) {
+func ratioRoots[T Float](a, b, c, rootD T) (small, large T) {
 	q := b + rootD
 	if b < 0 {
 		q = b - rootD
@@ -146,7 +146,7 @@ func ratioSummaryCore[T Float](m1, sd1, n1, m2, sd2, n2 T, v Variances, confiden
 	return ratioFieller(ratioParts[T]{mx: m1, my: m2, sx: sx, sy: sy, df: df}, confidence)
 }
 
-func ratioMeanSD[T Float](v []T, n T) (T, T) {
+func ratioMeanSD[T Float](v []T, n T) (mean, sd T) {
 	var s sum[T]
 	for _, a := range v {
 		s.add(a)

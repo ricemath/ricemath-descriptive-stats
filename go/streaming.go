@@ -31,13 +31,13 @@ func need(n, least uint64) error {
 	return nil
 }
 
-func twoSum[T Float](a, b T) (T, T) {
+func twoSum[T Float](a, b T) (hi, lo T) {
 	s := T(a + b)
 	bb := T(s - a)
 	return s, T(T(a-T(s-bb)) + T(b-bb))
 }
 
-func addToMean[T Float](mean, lo, step T) (T, T) {
+func addToMean[T Float](mean, lo, step T) (newMean, newLo T) {
 	s, e := twoSum(mean, step)
 	return twoSum(s, T(lo+e))
 }

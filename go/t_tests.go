@@ -42,7 +42,7 @@ func tCheckSD[T Float](name string, sd T) error {
 }
 
 // tMeanVar returns the mean and the sample variance of n values; at(i) gives value i.
-func tMeanVar[T Float](n int, at func(int) T, nf T) (T, T) {
+func tMeanVar[T Float](n int, at func(int) T, nf T) (mean, variance T) {
 	var s sum[T]
 	for i := 0; i < n; i++ {
 		s.add(at(i))
