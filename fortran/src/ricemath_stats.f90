@@ -39,7 +39,24 @@ module ricemath_stats
     end function c_ks_one_sample_work_len
   end interface
 
+  interface rm_limit_exists
+    module procedure rm_limit_exists_f64, rm_limit_exists_f32
+  end interface rm_limit_exists
+
 contains
+
+  ! True when a limit of the ratio of two means exists; false when the library gives NaN for it.
+  pure function rm_limit_exists_f64(limit) result(exists)
+    real(c_double), intent(in) :: limit
+    logical :: exists
+    exists = limit == limit
+  end function rm_limit_exists_f64
+
+  pure function rm_limit_exists_f32(limit) result(exists)
+    real(c_float), intent(in) :: limit
+    logical :: exists
+    exists = limit == limit
+  end function rm_limit_exists_f32
 
   ! The length of the scratch array of rm_ks_one_sample (exact method) and rm_kolmogorov_exact_sf for n values.
   function rm_ks_one_sample_work_len(n) result(length)

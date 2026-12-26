@@ -11,6 +11,14 @@ module ricemath_stats_types
   integer(c_int32_t), parameter :: RM_PANIC = 4
   integer(c_int32_t), parameter :: RM_UNKNOWN_ERROR = 5
 
+  ! The kind of the limits of the ratio of two means (field kind of rm_ratio_result).
+  ! A limit that the kind does not give is NaN; test it with rm_limit_exists.
+  integer(c_int32_t), parameter :: RM_RATIO_BOUNDED = 0
+  integer(c_int32_t), parameter :: RM_RATIO_OUTSIDE = 1
+  integer(c_int32_t), parameter :: RM_RATIO_AT_MOST = 2
+  integer(c_int32_t), parameter :: RM_RATIO_AT_LEAST = 3
+  integer(c_int32_t), parameter :: RM_RATIO_UNLIMITED = 4
+
   type, bind(c) :: rm_error_detail
     integer(c_int32_t) :: code = 0
     integer(c_int32_t) :: set = 0
