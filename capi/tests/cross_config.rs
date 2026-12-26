@@ -1,3 +1,4 @@
+//! Checks the cross settings and the emulated job of release-ci.yml.
 // Checks that the emulated job of release-ci.yml uses .github/cross.toml, and that
 // the s390x and powerpc64le targets keep runner = "native" (QEMU 5.1.0 fault).
 use std::fs;
