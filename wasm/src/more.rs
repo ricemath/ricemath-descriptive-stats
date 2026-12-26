@@ -55,26 +55,26 @@ const PARAMS: Params = &[
 #[rustfmt::skip]
 fn core<R>(r: Result<R, Error>) -> Result<R, Fault> { r.map_err(|e| Fault::Core(capi::fault_of(&e, PARAMS))) }
 #[rustfmt::skip]
-pub(crate) fn bad<R>(reason: &'static str) -> Result<R, Fault> { Err(Fault::BadCall(reason)) }
+fn bad<R>(reason: &'static str) -> Result<R, Fault> { Err(Fault::BadCall(reason)) }
 /// Cursor over the packed arguments.
-pub(crate) struct Args<'a> {
-    pub(crate) rest: &'a [f64],
+struct Args<'a> {
+    rest: &'a [f64],
 }
 #[rustfmt::skip]
 impl<'a> Args<'a> {
-    pub(crate) fn one(&mut self) -> Result<f64, Fault> { let (v, r) = self.rest.split_first().ok_or(Fault::BadCall("missing arguments"))?; self.rest = r; Ok(*v) }
-    pub(crate) fn slice(&mut self, n: usize) -> Result<&'a [f64], Fault> { if n > self.rest.len() { return bad("short slice"); } let (a, b) = self.rest.split_at(n); self.rest = b; Ok(a) }
-    pub(crate) fn len(&mut self) -> Result<usize, Fault> { count(self.one()?) }
-    pub(crate) fn done(&self) -> Result<(), Fault> { if self.rest.is_empty() { Ok(()) } else { bad("too many arguments") } }
+    fn one(&mut self) -> Result<f64, Fault> { let (v, r) = self.rest.split_first().ok_or(Fault::BadCall("missing arguments"))?; self.rest = r; Ok(*v) }
+    fn slice(&mut self, n: usize) -> Result<&'a [f64], Fault> { if n > self.rest.len() { return bad("short slice"); } let (a, b) = self.rest.split_at(n); self.rest = b; Ok(a) }
+    fn len(&mut self) -> Result<usize, Fault> { count(self.one()?) }
+    fn done(&self) -> Result<(), Fault> { if self.rest.is_empty() { Ok(()) } else { bad("too many arguments") } }
 }
 #[rustfmt::skip]
-pub(crate) fn conv<T: Float>(v: &[f64]) -> Vec<T> { v.iter().map(|x| T::from_f64(*x)).collect() }
+fn conv<T: Float>(v: &[f64]) -> Vec<T> { v.iter().map(|x| T::from_f64(*x)).collect() }
 #[rustfmt::skip]
 fn flags(v: &[f64]) -> Result<Vec<bool>, Fault> {
     v.iter().map(|x| if x.to_bits() == 0 { Ok(false) } else if x.to_bits() == 1.0_f64.to_bits() { Ok(true) } else { bad("a detected flag is 0 or 1") }).collect()
 }
 #[rustfmt::skip]
-pub(crate) fn zeros<T: Float>(n: usize) -> Result<Vec<T>, Fault> {
+fn zeros<T: Float>(n: usize) -> Result<Vec<T>, Fault> {
     let mut v = Vec::new(); v.try_reserve_exact(n).map_err(|_| Fault::BadCall("workspace allocation failed"))?; v.resize(n, T::ZERO); Ok(v)
 }
 #[rustfmt::skip]

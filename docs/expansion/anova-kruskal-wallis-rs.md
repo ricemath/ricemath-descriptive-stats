@@ -55,4 +55,4 @@ Check (b), H = 13.678421052631577 from the handbook rank sums, passes in a unit 
 
 ## Languages that have these functions now
 
-Go, JavaScript and TypeScript, the Excel add-in (Office add-in only), C (`rm_stats_*`), Python, C#, Java and R have all of them. Ada has `anova_one_way` and `anova_one_way_from_summary` but not `kruskal_wallis` yet. The pages of Perl, MATLAB and Octave, Fortran and COBOL still list the names under `Not in this language:`; a later task adds them.
+Go, C (`rm_stats_*`), Python, C#, Java and R have all of them. Ada has `anova_one_way` and `anova_one_way_from_summary` but not `kruskal_wallis` yet. The pages of Perl, MATLAB and Octave, Fortran, COBOL, JavaScript and Excel still list the names under `Not in this language:`; a later task adds them.

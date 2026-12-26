@@ -23,12 +23,10 @@ function metadata(check) {
       const description = lines.slice(0, lines.findIndex(line => line.startsWith('@'))).join(' ').trim();
       if (!description) fail(`${id}: missing description`);
       const parameters = signature.split(',').map(p => p.trim()).filter(Boolean).map(param => {
-        const [written, type] = param.split(/\s*:\s*/);
-        const optional = written.endsWith('?');
-        const parameter = optional ? written.slice(0, -1) : written;
+        const [parameter, type] = param.split(/\s*:\s*/);
         const doc = lines.find(line => line.startsWith(`@param ${parameter} `))?.slice(parameter.length + 8).trim();
         if (!doc) fail(`${id}: @param ${parameter} needs text`);
-        return { name: parameter, description: doc, ...shape(type), ...(optional ? { optional: true } : {}) };
+        return { name: parameter, description: doc, ...shape(type) };
       });
       functions.push({ id, name: id, description, parameters, result: shape(result) });
     }
