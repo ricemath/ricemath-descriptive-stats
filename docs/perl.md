@@ -2664,6 +2664,38 @@ print join( q{ }, map { ref $r->{$_} ? q{[} . join( q{,}, @{ $r->{$_} } ) . q{]}
 
 **Method:** Sum of pair scores that are decided by the data; the variance counts the ties and the limits.
 
+## Ratio of two sample means
+
+These functions give the limits of mean(x) / mean(y) (the Fieller set). A limit that does not exist is `undef` in the result hash, never a number; the key `kind` names which limits exist: `bounded` (`lower` and `upper` exist), `outside` (`up_to` and `from` exist), `at_most` (only `upper`), `at_least` (only `lower`) or `unlimited` (no limit). The three forms below also have a single-precision form with the suffix `_f32`.
+
+| Function | Arguments | Result |
+|---|---|---|
+| `ratio_of_means` / `ratio_of_means_f32` | `x, y, variances, confidence` | `ratio`, `df`, `t_quantile`, `lower`, `upper`, `up_to`, `from`, `kind`. |
+| `ratio_of_means_from_summary` / `ratio_of_means_from_summary_f32` | `mean1, sd1, n1, mean2, sd2, n2, variances, confidence` | The same keys. |
+| `ratio_of_means_paired` / `ratio_of_means_paired_f32` | `x, y, confidence` | The same keys. |
+
+### `ratio_of_means`
+
+**Call:** `use Math::RiceMath::Stats qw(ratio_of_means);` then `ratio_of_means( $x, $y, $variances, $confidence )`. `variances` is 0 for pooled and 1 for Welch; `confidence` is in (0, 1).
+
+**Result:** a hash ref. `ratio`, `df` and `t_quantile` are numbers. `lower`, `upper`, `up_to` and `from` are numbers or `undef`. `kind` is a text.
+
+**Errors:** a mean of y that is zero, a value that is not finite, a count that is too small or a confidence outside (0, 1) throws `Math::RiceMath::Stats::Error::InvalidInput` or `Math::RiceMath::Stats::Error::NoValue`.
+
+```perl
+use Math::RiceMath::Stats qw(ratio_of_means);
+my $r = ratio_of_means([12, 13.5, 11.8, 12.9, 13.1], [6.1, 5.8, 6.4, 6, 5.7], 0, 0.95);
+print defined $r->{up_to} ? 'outside' : 'no half-line', q{ }, $r->{kind}, "\n";
+```
+
+### `ratio_of_means_from_summary`
+
+**Call:** `use Math::RiceMath::Stats qw(ratio_of_means_from_summary);` then `ratio_of_means_from_summary( $mean1, $sd1, $n1, $mean2, $sd2, $n2, $variances, $confidence )`. The result is as for `ratio_of_means`.
+
+### `ratio_of_means_paired`
+
+**Call:** `use Math::RiceMath::Stats qw(ratio_of_means_paired);` then `ratio_of_means_paired( $x, $y, $confidence )`. `x` and `y` have equal length. The result is as for `ratio_of_means`.
+
 ## Errors
 
 A failed call throws a `Math::RiceMath::Stats::Error` object. Catch it with `eval`, then test it with `->isa` or `->kind`. Do not match the explanation text. The subclasses are `InvalidInput`, `NoValue`, `NullPointer`, `Panic`, `UnknownError` and `LibraryNotFound`, all under `Math::RiceMath::Stats::Error::`.
