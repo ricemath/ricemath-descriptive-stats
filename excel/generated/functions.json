@@ -93,6 +93,86 @@
       }
     },
     {
+      "id": "ANOVA_ONE_WAY",
+      "name": "ANOVA_ONE_WAY",
+      "description": "One-way analysis of variance of two to six groups; each group is one range.",
+      "parameters": [
+        {
+          "name": "g1",
+          "description": "Group of finite values in the data unit, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g2",
+          "description": "Group of finite values in the data unit, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g3",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g4",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g5",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g6",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANOVA_ONE_WAY_FROM_SUMMARY",
+      "name": "ANOVA_ONE_WAY_FROM_SUMMARY",
+      "description": "One-way analysis of variance from the count, mean and standard deviation of each group.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Counts of the groups, one range, each at least 1; at least two groups.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mean",
+          "description": "Means of the groups, one range, same length as n.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sd",
+          "description": "Standard deviations of the groups, one range, same length as n, 0 or more.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "AUTOCORRELATION_BIASED",
       "name": "AUTOCORRELATION_BIASED",
       "description": "Biased autocorrelation for lags 0 to max_lag. One row of max_lag + 1 values, unitless.",
@@ -219,6 +299,80 @@
       }
     },
     {
+      "id": "BARTLETT",
+      "name": "BARTLETT",
+      "description": "Bartlett test of equal variances of two to six groups; each group is one range.",
+      "parameters": [
+        {
+          "name": "g1",
+          "description": "Group of finite values in the data unit, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g2",
+          "description": "Group of finite values in the data unit, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g3",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g4",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g5",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g6",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BARTLETT_FROM_SUMMARY",
+      "name": "BARTLETT_FROM_SUMMARY",
+      "description": "Bartlett test of equal variances from the count and variance of each group.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Counts of the groups, one range, each at least 2; at least two groups.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "variance",
+          "description": "Variances of the groups, one range, same length as n, in the squared data unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "BIN_WIDTH_FREEDMAN_DIACONIS",
       "name": "BIN_WIDTH_FREEDMAN_DIACONIS",
       "description": "Freedman-Diaconis bin width in data units.",
@@ -267,6 +421,57 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BROWN_FORSYTHE",
+      "name": "BROWN_FORSYTHE",
+      "description": "Brown-Forsythe test of equal variances (Levene about the median) of two to six groups.",
+      "parameters": [
+        {
+          "name": "g1",
+          "description": "Group of finite values in the data unit, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g2",
+          "description": "Group of finite values in the data unit, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g3",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g4",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g5",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g6",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -336,6 +541,29 @@
       "result": {
         "type": "number",
         "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COHEN_D",
+      "name": "COHEN_D",
+      "description": "Cohen's d: difference of means over the pooled standard deviation.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "First sample in the data unit. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Second sample in the data unit. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -442,6 +670,29 @@
       }
     },
     {
+      "id": "F_TEST_VARIANCES",
+      "name": "F_TEST_VARIANCES",
+      "description": "F test of the ratio of the variances of two samples.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "First sample in the data unit. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Second sample in the data unit. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "GENERALIZED_KENDALL",
       "name": "GENERALIZED_KENDALL",
       "description": "Association of two variables with limits (generalized Kendall).",
@@ -538,6 +789,29 @@
       "result": {
         "type": "number",
         "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HEDGES_G",
+      "name": "HEDGES_G",
+      "description": "Hedges' g: Cohen's d with the small-sample correction.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "First sample in the data unit. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Second sample in the data unit. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -1103,6 +1377,57 @@
       }
     },
     {
+      "id": "KRUSKAL_WALLIS",
+      "name": "KRUSKAL_WALLIS",
+      "description": "Kruskal-Wallis rank test of two to six groups; each group is one range.",
+      "parameters": [
+        {
+          "name": "g1",
+          "description": "Group of finite values in the data unit, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g2",
+          "description": "Group of finite values in the data unit, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g3",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g4",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g5",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g6",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "KS_ONE_SAMPLE",
       "name": "KS_ONE_SAMPLE",
       "description": "Kolmogorov-Smirnov test of one sample against a fixed model.",
@@ -1232,6 +1557,69 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LEVENE",
+      "name": "LEVENE",
+      "description": "Levene test of equal variances of two to six groups; each group is one range.",
+      "parameters": [
+        {
+          "name": "centre",
+          "description": "Centre, unitless: 0 mean, 1 median, 2 trimmed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "trim",
+          "description": "Trimmed fraction in [0, 0.5), unitless; used for centre 2 only.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g1",
+          "description": "Group of finite values in the data unit, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g2",
+          "description": "Group of finite values in the data unit, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g3",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g4",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g5",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        },
+        {
+          "name": "g6",
+          "description": "Group of finite values in the data unit, one range. Leave out when there is no such group.",
+          "type": "number",
+          "dimensionality": "matrix",
+          "optional": true
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -2189,6 +2577,199 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "T_TEST_ONE_SAMPLE",
+      "name": "T_TEST_ONE_SAMPLE",
+      "description": "The groups given as ranges, in order; a range left out by Excel is skipped. */ function groupList(ranges: (number[][] | null | undefined)[]): number[][] { const out: number[][] = []; for (const r of ranges) { if (Array.isArray(r)) out.push(cells(r)); } return out; }  const CENTRES: readonly string[] = Object.freeze([\"mean\", \"median\", \"trimmed\"]);  /** One-sample Student t test of the mean against mu0, with a confidence interval.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Sample values in the data unit. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "mu0",
+          "description": "Mean under the null hypothesis, in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "confidence",
+          "description": "Confidence level, unitless, between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "T_TEST_ONE_SAMPLE_FROM_SUMMARY",
+      "name": "T_TEST_ONE_SAMPLE_FROM_SUMMARY",
+      "description": "One-sample t test from the mean, standard deviation and count.",
+      "parameters": [
+        {
+          "name": "mean",
+          "description": "Sample mean, in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd",
+          "description": "Sample standard deviation, in the data unit, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Count of values, at least 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mu0",
+          "description": "Mean under the null hypothesis, in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "confidence",
+          "description": "Confidence level, unitless, between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "T_TEST_PAIRED",
+      "name": "T_TEST_PAIRED",
+      "description": "Paired t test of the mean of the differences x minus y.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "First sample in the data unit. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Second sample in the data unit. Same length as x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "confidence",
+          "description": "Confidence level, unitless, between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "T_TEST_TWO_SAMPLE",
+      "name": "T_TEST_TWO_SAMPLE",
+      "description": "Two-sample t test of the difference of means, pooled or Welch.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "First sample in the data unit. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Second sample in the data unit. At least two finite values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "variances",
+          "description": "Variances, unitless: 0 pooled, 1 welch.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "confidence",
+          "description": "Confidence level, unitless, between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "T_TEST_TWO_SAMPLE_FROM_SUMMARY",
+      "name": "T_TEST_TWO_SAMPLE_FROM_SUMMARY",
+      "description": "Two-sample t test from the means, standard deviations and counts.",
+      "parameters": [
+        {
+          "name": "mean1",
+          "description": "Mean of the first sample, in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd1",
+          "description": "Standard deviation of the first sample, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n1",
+          "description": "Count of the first sample, at least 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mean2",
+          "description": "Mean of the second sample, in the data unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sd2",
+          "description": "Standard deviation of the second sample, 0 or more.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n2",
+          "description": "Count of the second sample, at least 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "variances",
+          "description": "Variances, unitless: 0 pooled, 1 welch.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "confidence",
+          "description": "Confidence level, unitless, between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
