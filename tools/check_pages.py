@@ -38,7 +38,8 @@ BANNED = (
     "route O", "route X", "not yet published", "names no overlap",
 )
 # These pages must cover every function section of docs/pages/functions.md, not only the
-# functions that the Rust root re-exports: each has a section or is on a "Not in this language" line.
+# functions that the Rust root re-exports: each has a section or is on a "Not in this language"
+# line.
 STRICT_PAGES = frozenset(("docs/c-api.md", "r/README.md", "cobol/README.md", "docs/ada.md"))
 # Functions of the series, histogram, kernel, regression and ECDF-test groups, spelled without "_".
 STRICT_NAMES = frozenset(
