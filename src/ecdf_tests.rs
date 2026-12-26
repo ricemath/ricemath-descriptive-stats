@@ -770,11 +770,11 @@ pub fn anderson_darling_sf<T: Float>(x: T, copies: usize) -> Result<T, Error> {
     // against the value; the smallest `c` is kept when none is good.
     let mut c = 1.0 - 1.0 / (2.0 + libm::sqrt(xf));
     if copies >= 10 {
-        c = c.min(0.3);
+        c = c.min(0.3); // exact-ok: numerical tolerance, not a data value
     }
     let mut best = ad_sf_at(xf, copies, c);
-    while !(best.1 <= (1e-9 * libm::fabs(best.0)).max(1e-12)
-        && (-1e-9..=1.0 + 1e-9).contains(&best.0))
+    while !(best.1 <= (1e-9 * libm::fabs(best.0)).max(1e-12) // exact-ok: numerical tolerance, not a data value
+        && (-1e-9..=1.0 + 1e-9).contains(&best.0)) // exact-ok: numerical tolerance, not a data value
         && c > 2.0 * AD_C_MIN * 5.0
     {
         c *= 0.5;
@@ -784,9 +784,9 @@ pub fn anderson_darling_sf<T: Float>(x: T, copies: usize) -> Result<T, Error> {
 }
 
 /// Smallest accepted contour abscissa of [`anderson_darling_sf_at`].
-const AD_C_MIN: f64 = 1e-3;
+const AD_C_MIN: f64 = 1e-3; // exact-ok: numerical tolerance, not a data value
 /// Largest estimated rounding error accepted by [`anderson_darling_sf_at`].
-const AD_C_MAX_ERR: f64 = 1e-9;
+const AD_C_MAX_ERR: f64 = 1e-9; // exact-ok: numerical tolerance, not a data value
 
 /// The integral with a given `c` (used by tests through [`anderson_darling_sf_at`]).
 fn ad_sf_at(x: f64, copies: usize, c: f64) -> (f64, f64) {
@@ -839,7 +839,7 @@ fn ad_sf_at(x: f64, copies: usize, c: f64) -> (f64, f64) {
             break;
         }
     }
-    (sum * h / PI, 2.3e-16 * rough * h / PI)
+    (sum * h / PI, 2.3e-16 * rough * h / PI) // exact-ok: numerical tolerance, not a data value
 }
 
 /// The Anderson-Darling tail integral with an explicit contour abscissa `c` (0 < c < 1), for
@@ -880,13 +880,18 @@ pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, 
         return Err(invalid("c", "must be above 0 and below 1"));
     }
     let (v, err) = ad_sf_at(x.to_f64(), copies, c.to_f64());
-    if err.is_nan() || err > AD_C_MAX_ERR || c.to_f64() < AD_C_MIN || (copies >= 10 && c.to_f64() > 0.5) {
+    if err.is_nan()
+        || err > AD_C_MAX_ERR
+        || c.to_f64() < AD_C_MIN
+        || (copies >= 10 && c.to_f64() > 0.5)
+    {
         return Err(invalid(
             "c",
             "must be at least 0.001, at most 0.5 for 10 or more copies, and small enough that the rounding error of the integral stays below 1e-9",
         ));
     }
     if !(-1e-9..=1.0 + 1e-9).contains(&v) {
+        // exact-ok: numerical tolerance, not a data value
         return Err(invalid("c", "the integral is outside 0 to 1 for this c"));
     }
     Ok(T::from_f64(v.clamp(0.0, 1.0)))
