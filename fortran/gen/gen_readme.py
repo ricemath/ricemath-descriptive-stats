@@ -7,6 +7,7 @@ The example output files come from running the example of each language.
 import importlib
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path.cwd()
@@ -216,8 +217,9 @@ TEXT = {
 
 def main() -> None:
     """Write both pages."""
-    f_out = Path("/tmp/ex.out").read_text(encoding="utf-8")
-    c_out = Path("/tmp/cb/ex.out").read_text(encoding="utf-8")
+    tmp = Path(tempfile.gettempdir())
+    f_out = (tmp / "ex.out").read_text(encoding="utf-8")
+    c_out = (tmp / "cb" / "ex.out").read_text(encoding="utf-8")
     f_code = (ROOT / "fortran/examples/example.f90").read_text(encoding="utf-8")
     c_code = (ROOT / "cobol/examples/example.cob").read_text(encoding="utf-8")
     (ROOT / "fortran/README.md").write_text(build("Fortran", f_code, f_out), encoding="utf-8")
