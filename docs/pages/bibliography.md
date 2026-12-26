@@ -66,6 +66,14 @@ Read state: taken from another text; the work itself was not read. Checked: no.
 
 Used by: `anova_one_way`, `anova_one_way_from_summary`.
 
+## pratt1959
+
+Pratt, J. W. (1959) Remarks on Zeros and Ties in the Wilcoxon Signed Rank Procedures. Journal of the American Statistical Association 54(287), 655-667. doi:10.1080/01621459.1959.10501526
+
+Read state: not read. Checked: Crossref register, 2026-12-25.
+
+Used by: `wilcoxon`.
+
 ## requestnote
 
 Request text of the function The request text that named the NIST handbook section (not a published work).
@@ -81,3 +89,11 @@ Rousseeuw, P. J.; Croux, C. (1993) Alternatives to the Median Absolute Deviation
 Read state: not read. Checked: Crossref register, 2026-12-25.
 
 Used by: `qn`, `sn`.
+
+## wilcoxon1945
+
+Wilcoxon, F. (1945) Individual Comparisons by Ranking Methods. Biometrics Bulletin 1(6), 80. doi:10.2307/3001968
+
+Read state: not read. Checked: Crossref register, 2026-12-25.
+
+Used by: `wilcoxon`.
