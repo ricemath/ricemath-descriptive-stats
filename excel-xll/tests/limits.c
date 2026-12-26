@@ -117,15 +117,15 @@ static size_t parse_pairs(const char *text, double *v, double *d) {
     }
     return n;
 }
-static const char *field(const char *kind, const char *cname, const char *name) {
+static const char *field(const char *kind, const char *cname, const char *options, const char *name) {
     for (size_t i = 0; i < line_count; ++i) {
         const Line *l = &lines[i];
-        if (l->f[6] != NULL && strcmp(l->f[0], kind) == 0 && strcmp(l->f[1], cname) == 0 && strcmp(l->f[5], name) == 0) { return l->f[6]; }
+        if (l->f[6] != NULL && strcmp(l->f[0], kind) == 0 && strcmp(l->f[1], cname) == 0 && strcmp(l->f[2], options) == 0 && strcmp(l->f[5], name) == 0) { return l->f[6]; }
     }
     return NULL;
 }
 static double want_of(const Line *l, const char *kind, const char *name) {
-    const char *t = field(kind, l->f[1], name); if (t == NULL) { flag(0, "missing field", name); return 0; }
+    const char *t = field(kind, l->f[1], l->f[2], name); if (t == NULL) { flag(0, "missing field", name); return 0; }
     return strtod(t, NULL);
 }
 static double side(const char *s) { return strncmp(s, "left", 4) == 0 ? 1.0 : 0.0; }
@@ -150,7 +150,7 @@ static void check_km(HMODULE dll, const Line *l) {
             (void)snprintf(name, sizeof name, "cdf[%u]", (unsigned)j); flag(close_to(g[3 * (j + 1) + 1], want_of(l, "km", name), 1e-13), "kaplan_meier cdf", l->f[1]);
             (void)snprintf(name, sizeof name, "var[%u]", (unsigned)j); flag(close_to(g[3 * (j + 1) + 2], want_of(l, "km", name), 1e-13), "kaplan_meier var", l->f[1]);
         }
-        flag(field("km", l->f[1], steps < 100 ? "value[99]" : "") == NULL, "kaplan_meier steps", l->f[1]);
+        flag(field("km", l->f[1], l->f[2], steps < 100 ? "value[99]" : "") == NULL, "kaplan_meier steps", l->f[1]);
     }
     flag(flat(mean(&rv.op, &rd.op, c), m, 3) == 3 && close_to(m[0], want_of(l, "km", "mean"), 1e-13) &&
          close_to(m[1], want_of(l, "km", "mean_var"), 1e-13) && (m[2] > 0.5) == (want_of(l, "km", "restricted") > 0.5), "kaplan_meier_mean", l->f[1]);
