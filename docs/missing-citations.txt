@@ -1,0 +1,93 @@
+anderson_darling_k_sample	published method or limit law; no source text read
+anderson_darling_one_sample	published method or limit law; no source text read
+anderson_darling_sf	published method or limit law; no source text read
+anderson_darling_sf_at	published method or limit law; no source text read
+bandwidth_scott	next part
+bandwidth_silverman	next part
+bartlett	next part
+bartlett_from_summary	next part
+bin_width_freedman_diaconis	next part
+bin_width_scott	next part
+bin_width_sturges	next part
+brown_forsythe	next part
+cohen_d	next part
+f_test_variances	next part
+fisher_odds_ratio_interval	no text read for the interval inversion
+fit_work_len	next part
+generalized_kendall	published method or limit law; no source text read
+hedges_g	next part
+histogram_counts	next part
+histogram_density	next part
+histogram_equal_counts	next part
+histogram_equal_density	next part
+histogram_weighted	next part
+histogram_weighted_density	next part
+hodges_lehmann	next part
+hodges_lehmann_shift	next part
+iqr	next part
+kaplan_meier	published method or limit law; no source text read
+kaplan_meier_at	published method or limit law; no source text read
+kaplan_meier_interval	published method or limit law; no source text read
+kaplan_meier_mean	published method or limit law; no source text read
+kaplan_meier_quantile	published method or limit law; no source text read
+kde_gaussian	next part
+kde_gaussian_cdf	next part
+kendall_tau_b	Kendall 1945 not read
+kendall_tau_b_merge	Knight 1966 not read
+kolmogorov_exact_sf	published method or limit law; no source text read
+kolmogorov_sf	published method or limit law; no source text read
+kruskal_wallis	published test; tie form derived but no text read
+ks_one_sample	published method or limit law; no source text read
+ks_two_sample	published method or limit law; no source text read
+kuiper_one_sample	published method or limit law; no source text read
+kuiper_sf	published method or limit law; no source text read
+kuiper_two_sample	published method or limit law; no source text read
+kurtosis	next part
+levene	next part
+linear_band	next part
+linear_fit	next part
+linear_fit_origin	next part
+linear_fit_weighted	next part
+ljung_box	publication of the statistic not read
+logrank_test	published method or limit law; no source text read
+mad	next part
+mad_normal	next part
+mann_whitney	next part
+mcnemar	published test; no text read
+mean	next part
+mean_batch	next part
+median	next part
+multi_fit	next part
+p_adjust	next part
+pearson_batch	next part
+poly_fit	next part
+qn	next part
+quantile	next part
+quantile_sorted	next part
+rank	next part
+ratio_of_means	next part
+ratio_of_means_from_summary	next part
+ratio_of_means_paired	next part
+reject	next part
+skewness	next part
+sn	next part
+sort_values	next part
+t_test_one_sample	next part
+t_test_one_sample_from_summary	next part
+t_test_paired	next part
+t_test_two_sample	next part
+t_test_two_sample_from_summary	next part
+theil_sen	next part
+theil_sen_work_len	next part
+trimmed_mean	next part
+variance	next part
+weighted_mean	next part
+weighted_mean_batch	next part
+weighted_median	next part
+weighted_quantile	next part
+weighted_quantile_sorted	next part
+weighted_variance	next part
+weighted_variance_frequency	next part
+weighted_variance_reliability	next part
+wilcoxon	next part
+winsorized_mean	next part

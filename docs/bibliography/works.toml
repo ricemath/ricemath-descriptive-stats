@@ -1,0 +1,69 @@
+# One table for each work. `read_state` is what the authors of this repository read:
+# direct, via (taken from another text) or none. `checked` says where the publication data were checked.
+
+[ljung1978]
+kind = "paper"
+authors = ["Ljung, G. M.", "Box, G. E. P."]
+title = "On a measure of lack of fit in time series models"
+year = 1978
+container = "Biometrika"
+volume = "65"
+issue = "2"
+pages = "297-303"
+doi = "10.1093/biomet/65.2.297"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[kendall1945]
+kind = "paper"
+authors = ["Kendall, M. G."]
+title = "The treatment of ties in ranking problems"
+year = 1945
+container = "Biometrika"
+volume = "33"
+issue = "3"
+pages = "239-251"
+doi = "10.1093/biomet/33.3.239"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[knight1966]
+kind = "paper"
+authors = ["Knight, W. R."]
+title = "A Computer Method for Calculating Kendall's Tau with Ungrouped Data"
+year = 1966
+container = "Journal of the American Statistical Association"
+volume = "61"
+issue = "314"
+pages = "436-439"
+doi = "10.1080/01621459.1966.10480879"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[fisher1922]
+kind = "paper"
+authors = ["Fisher, R. A."]
+title = "On the Interpretation of chi-squared from Contingency Tables, and the Calculation of P"
+year = 1922
+container = "Journal of the Royal Statistical Society"
+volume = "85"
+issue = "1"
+pages = "87"
+doi = "10.2307/2340521"
+checked = "Crossref register, 2026-12-25"
+read_state = "none"
+
+[nisthandbook]
+kind = "web"
+authors = ["NIST/SEMATECH"]
+title = "e-Handbook of Statistical Methods, section 7.4.3.3, The ANOVA table and tests of hypotheses about means"
+url = "https://www.itl.nist.gov/div898/handbook/prc/section4/prc433.htm"
+checked = "no"
+read_state = "via"
+
+[requestnote]
+kind = "report"
+authors = ["Request text of the function"]
+title = "The request text that named the NIST handbook section (not a published work)"
+checked = "no"
+read_state = "direct"

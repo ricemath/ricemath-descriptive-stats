@@ -1,0 +1,239 @@
+# One table for each public function of the finished parts.
+
+["anova_one_way"]
+kind = "textbook"
+method = "docs/methods/anova.md#anova_one_way"
+refs = [{work = "nisthandbook", locator = "section 7.4.3.3", read = "via", via = "requestnote", role = "formula"}]
+note = "The spec says the handbook text was not read; the locator comes from the request text."
+
+["anova_one_way_from_summary"]
+kind = "textbook"
+method = "docs/methods/anova.md#anova_one_way_from_summary"
+refs = [{work = "nisthandbook", locator = "section 7.4.3.3", read = "via", via = "requestnote", role = "formula"}]
+note = "The spec says the handbook text was not read; the locator comes from the request text."
+
+["kruskal_wallis"]
+kind = "algorithm"
+method = "docs/methods/anova.md#kruskal_wallis"
+refs = []
+
+["autocovariance_biased"]
+kind = "definition"
+method = "docs/methods/autocorr.md#autocovariance_biased"
+refs = []
+
+["autocovariance_unbiased"]
+kind = "definition"
+method = "docs/methods/autocorr.md#autocovariance_unbiased"
+refs = []
+
+["autocorrelation_biased"]
+kind = "definition"
+method = "docs/methods/autocorr.md#autocorrelation_biased"
+refs = []
+
+["autocorrelation_unbiased"]
+kind = "definition"
+method = "docs/methods/autocorr.md#autocorrelation_unbiased"
+refs = []
+
+["ljung_box"]
+kind = "published"
+method = "docs/methods/autocorr.md#ljung_box"
+refs = [{work = "ljung1978", locator = "missing", read = "none", role = "formula"}]
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch_kernel.md#batch_kernel"
+refs = []
+
+["force_scalar_kernel"]
+kind = "definition"
+method = "docs/methods/batch_kernel.md#force_scalar_kernel"
+refs = []
+
+["chi_square_independence"]
+kind = "definition"
+method = "docs/methods/categorical.md#chi_square_independence"
+refs = []
+
+["expected_counts"]
+kind = "definition"
+method = "docs/methods/categorical.md#expected_counts"
+refs = []
+
+["chi_square_gof"]
+kind = "definition"
+method = "docs/methods/categorical.md#chi_square_gof"
+refs = []
+
+["chi_square_gof_uniform"]
+kind = "definition"
+method = "docs/methods/categorical.md#chi_square_gof_uniform"
+refs = []
+
+["g_test_gof"]
+kind = "definition"
+method = "docs/methods/categorical.md#g_test_gof"
+refs = []
+
+["g_test_independence"]
+kind = "definition"
+method = "docs/methods/categorical.md#g_test_independence"
+refs = []
+
+["cramers_v"]
+kind = "definition"
+method = "docs/methods/categorical.md#cramers_v"
+refs = []
+
+["phi_coefficient"]
+kind = "definition"
+method = "docs/methods/categorical.md#phi_coefficient"
+refs = []
+
+["mcnemar"]
+kind = "algorithm"
+method = "docs/methods/categorical.md#mcnemar"
+refs = []
+
+["kaplan_meier"]
+kind = "algorithm"
+method = "docs/methods/censored.md#kaplan_meier"
+refs = []
+
+["kaplan_meier_at"]
+kind = "algorithm"
+method = "docs/methods/censored.md#kaplan_meier_at"
+refs = []
+
+["kaplan_meier_quantile"]
+kind = "algorithm"
+method = "docs/methods/censored.md#kaplan_meier_quantile"
+refs = []
+
+["kaplan_meier_mean"]
+kind = "algorithm"
+method = "docs/methods/censored.md#kaplan_meier_mean"
+refs = []
+
+["kaplan_meier_interval"]
+kind = "algorithm"
+method = "docs/methods/censored.md#kaplan_meier_interval"
+refs = []
+
+["logrank_test"]
+kind = "algorithm"
+method = "docs/methods/censored.md#logrank_test"
+refs = []
+
+["generalized_kendall"]
+kind = "algorithm"
+method = "docs/methods/censored.md#generalized_kendall"
+refs = []
+
+["pearson_test"]
+kind = "definition"
+method = "docs/methods/correlation.md#pearson_test"
+refs = []
+
+["spearman_test"]
+kind = "definition"
+method = "docs/methods/correlation.md#spearman_test"
+refs = []
+
+["pearson"]
+kind = "definition"
+method = "docs/methods/correlation.md#pearson"
+refs = []
+
+["spearman"]
+kind = "definition"
+method = "docs/methods/correlation.md#spearman"
+refs = []
+
+["kendall_tau_b"]
+kind = "published"
+method = "docs/methods/correlation.md#kendall_tau_b"
+refs = [{work = "kendall1945", locator = "missing", read = "none", role = "formula"}]
+
+["kendall_tau_b_merge"]
+kind = "algorithm"
+method = "docs/methods/correlation.md#kendall_tau_b_merge"
+refs = [{work = "knight1966", locator = "missing", read = "none", role = "algorithm"}]
+
+["kolmogorov_sf"]
+kind = "algorithm"
+method = "docs/methods/ecdf_tests.md#kolmogorov_sf"
+refs = []
+
+["kuiper_sf"]
+kind = "algorithm"
+method = "docs/methods/ecdf_tests.md#kuiper_sf"
+refs = []
+
+["ks_one_sample_work_len"]
+kind = "definition"
+method = "docs/methods/ecdf_tests.md#ks_one_sample_work_len"
+refs = []
+
+["ks_one_sample"]
+kind = "algorithm"
+method = "docs/methods/ecdf_tests.md#ks_one_sample"
+refs = []
+
+["kolmogorov_exact_sf"]
+kind = "algorithm"
+method = "docs/methods/ecdf_tests.md#kolmogorov_exact_sf"
+refs = []
+
+["ks_two_sample"]
+kind = "algorithm"
+method = "docs/methods/ecdf_tests.md#ks_two_sample"
+refs = []
+
+["kuiper_one_sample"]
+kind = "algorithm"
+method = "docs/methods/ecdf_tests.md#kuiper_one_sample"
+refs = []
+
+["kuiper_two_sample"]
+kind = "algorithm"
+method = "docs/methods/ecdf_tests.md#kuiper_two_sample"
+refs = []
+
+["anderson_darling_sf"]
+kind = "algorithm"
+method = "docs/methods/ecdf_tests.md#anderson_darling_sf"
+refs = []
+
+["anderson_darling_sf_at"]
+kind = "algorithm"
+method = "docs/methods/ecdf_tests.md#anderson_darling_sf_at"
+refs = []
+
+["anderson_darling_one_sample"]
+kind = "algorithm"
+method = "docs/methods/ecdf_tests.md#anderson_darling_one_sample"
+refs = []
+
+["anderson_darling_k_sample"]
+kind = "algorithm"
+method = "docs/methods/ecdf_tests.md#anderson_darling_k_sample"
+refs = []
+
+["fisher_exact"]
+kind = "definition"
+method = "docs/methods/fisher.md#fisher_exact"
+refs = [{work = "fisher1922", locator = "missing", read = "none", role = "see-also"}]
+note = "The p-value sum is the definition; Fisher 1922 is the publication and was not read."
+
+["fisher_conditional_odds_ratio"]
+kind = "definition"
+method = "docs/methods/fisher.md#fisher_conditional_odds_ratio"
+refs = []
+
+["fisher_odds_ratio_interval"]
+kind = "algorithm"
+method = "docs/methods/fisher.md#fisher_odds_ratio_interval"
+refs = []

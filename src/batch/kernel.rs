@@ -12,6 +12,10 @@ const LANES: usize = 64;
 ///
 /// # See also
 /// [`crate::batch::mean_batch()`]; reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
+/// # References
+///
+/// Method: `docs/methods/batch_kernel.md#batch_kernel`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -30,6 +34,10 @@ pub fn batch_kernel() -> &'static str {
 ///
 /// # See also
 /// [`crate::batch::batch_kernel()`]; reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
+/// # References
+///
+/// Method: `docs/methods/batch_kernel.md#force_scalar_kernel`.
 #[doc(hidden)]
 pub fn force_scalar_kernel(on: bool) {
     #[cfg(feature = "simd")]
