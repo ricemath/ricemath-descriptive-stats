@@ -2,7 +2,6 @@
  * through the three ratio-of-means functions. A limit that does not exist must be the #N/A error in its
  * cell and never a number. No reference value is typed here. */
 #include "xll_abi.h"
-#include "ricemath_descriptive_stats.h"
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -74,13 +73,36 @@ static void ratio_compare(const XLOPER12 *r, char **f, const char *id) {
     ratio_flag(ratio_absent(&c[other]) && ratio_absent(&c[other + 1]), id, "unused limits are not #N/A");
     (void)outside;
 }
+static void ratio_row(char *at, unsigned *rows, RRange *rx, RRange *ry, Fn_ratio_of_means raw,
+                      Fn_ratio_of_means_from_summary summary, Fn_ratio_of_means_paired paired) {
+    char *f[11]; size_t k = 0; char *p = at; f[k++] = p;
+    while (k < 11 && (p = strchr(p, '\t')) != NULL) { *p++ = '\0'; f[k++] = p; }
+    if (k != 11) { return; }
+    double conf = strtod(f[4], NULL);
+    double u[RCAP]; double w[RCAP]; size_t nu = ratio_list(f[1], u, RCAP); size_t nw = ratio_list(f[2], w, RCAP);
+    double welch = strcmp(f[3], "welch") == 0 ? 1.0 : 0.0;
+    if (nu == 0 || nw == 0) { ratio_flag(0, f[0], "row not read"); return; }
+    if (strcmp(f[0], "ratio_of_means_from_summary") == 0) {
+        ++rows[1];
+        ratio_compare(summary(u[0], u[1], u[2], w[0], w[1], w[2], welch, conf), f, f[0]);
+        return;
+    }
+    ratio_range(rx, u, nu); ratio_range(ry, w, nw);
+    if (strcmp(f[0], "ratio_of_means_paired") == 0) {
+        ++rows[2];
+        ratio_compare(paired(&rx->op, &ry->op, conf), f, f[0]);
+    } else {
+        ++rows[0];
+        ratio_compare(raw(&rx->op, &ry->op, welch, conf), f, f[0]);
+    }
+}
 unsigned check_ratio(HMODULE dll);
 unsigned check_ratio(HMODULE dll) {
     Fn_ratio_of_means raw; LOAD_PROC(raw, dll, "xll_ratio_of_means");
     Fn_ratio_of_means_from_summary summary; LOAD_PROC(summary, dll, "xll_ratio_of_means_from_summary");
     Fn_ratio_of_means_paired paired; LOAD_PROC(paired, dll, "xll_ratio_of_means_paired");
     FILE *file = fopen("tests/data/ratio.tsv", "r");
-    if (raw == NULL || summary == NULL || paired == NULL || file == NULL) { return 1; }
+    if (file == NULL) { return 1; }
     size_t len = fread(ratio_text, 1, sizeof ratio_text - 1, file); (void)fclose(file);
     ratio_text[len] = '\0';
     static RRange rx; static RRange ry;
@@ -88,26 +110,7 @@ unsigned check_ratio(HMODULE dll) {
     char *at = ratio_text;
     while (*at != '\0') {
         char *end = strchr(at, '\n'); if (end != NULL) { *end = '\0'; }
-        if (*at != '#' && *at != '\0') {
-            char *f[11]; size_t k = 0; char *p = at; f[k++] = p;
-            while (k < 11 && (p = strchr(p, '\t')) != NULL) { *p++ = '\0'; f[k++] = p; }
-            if (k == 11) {
-                double conf = strtod(f[4], NULL);
-                double u[RCAP]; double w[RCAP]; size_t nu = ratio_list(f[1], u, RCAP); size_t nw = ratio_list(f[2], w, RCAP);
-                int welch = strcmp(f[3], "welch") == 0;
-                if (nu == 0 || nw == 0) { ratio_flag(0, f[0], "row not read"); }
-                else if (strcmp(f[0], "ratio_of_means_from_summary") == 0) {
-                    ++rows[1];
-                    ratio_compare(summary(u[0], u[1], u[2], w[0], w[1], w[2], welch ? 1.0 : 0.0, conf), f, f[0]);
-                } else if (strcmp(f[0], "ratio_of_means_paired") == 0) {
-                    ++rows[2]; ratio_range(&rx, u, nu); ratio_range(&ry, w, nw);
-                    ratio_compare(paired(&rx.op, &ry.op, conf), f, f[0]);
-                } else {
-                    ++rows[0]; ratio_range(&rx, u, nu); ratio_range(&ry, w, nw);
-                    ratio_compare(raw(&rx.op, &ry.op, welch ? 1.0 : 0.0, conf), f, f[0]);
-                }
-            }
-        }
+        if (*at != '#' && *at != '\0') { ratio_row(at, rows, &rx, &ry, raw, summary, paired); }
         if (end == NULL) { break; }
         at = end + 1;
     }
