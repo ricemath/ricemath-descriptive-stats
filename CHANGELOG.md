@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The gate's gnatcheck step now prints each finding (file, line, column and rule text) from `gnatcheck.out` when it fails, and deletes an old `gnatcheck.out` before it runs.
 - C library and Python (ctypes): running histogram and quantile sketch (`rm_stats_running_histogram_*`, `rm_stats_running_sketch_*`, with `_f32` twins and skip forms; `RunningHistogram` and `QuantileSketch` in Python). One call adds a whole array. The compiled Python form, R, Java, C#, Fortran and MATLAB do not have them yet.
 - Added `ratio`: `ratio_of_means`, `ratio_of_means_from_summary` and `ratio_of_means_paired` give honest limits for the ratio of two sample means (Fieller's method). The result says if the limits are an interval, two half-lines, one half-line or no limit at all (Rust only so far). See the [guide](docs/guide/ratio-of-means.md).
 - Go and Ada: `RatioOfMeans`, `RatioOfMeansFromSummary`, `RatioOfMeansPaired` (Go) and `Ratio_Of_Means`, `Ratio_Of_Means_From_Summary`, `Ratio_Of_Means_Paired` (Ada). A limit that does not exist is NaN in Go and has no component in Ada; the kind names the shape. Both replay `tests/data/ratio.tsv`.
