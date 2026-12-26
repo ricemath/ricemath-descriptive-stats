@@ -1455,6 +1455,10 @@ Output:
 ```
 
 
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+
 ## Release notes
 
 Version 0.1.2 provides all 36 statistical operations in double and float precision,
