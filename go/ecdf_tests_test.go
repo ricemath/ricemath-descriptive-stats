@@ -196,11 +196,8 @@ func TestEcdfTestsBasics(t *testing.T) {
 	if err != nil || a.Mean != 1 || a.Variance <= 0 || a.PValue < 0 || a.PValue > 1 {
 		t.Errorf("ad k sample %+v %v", a, err)
 	}
-	b, err1 := AndersonDarlingKSample([]float64{5, 6, 7, 8, 9, 1, 2, 3, 4, 5}, []int{5, 5}, make([]float64, 20))
-	if err1 != nil {
-		t.Fatal(err1)
-	}
-	_ = b
+	_, err = AndersonDarlingKSample([]float64{5, 6, 7, 8, 9, 1, 2, 3, 4, 5}, []int{5, 5}, make([]float64, 20))
+	mustNil(t, err)
 }
 
 func TestEcdfTestsErrors(t *testing.T) {

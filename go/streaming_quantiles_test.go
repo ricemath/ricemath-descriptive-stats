@@ -371,13 +371,9 @@ func TestSkipFormsOfOlderRunningTypes(t *testing.T) {
 		t.Errorf("covariance length: %v", err)
 	}
 	ea, err1 := NewExponentialMoments[float64](0.3)
-	if err1 != nil {
-		t.Fatal(err1)
-	}
+	mustNil(t, err1)
 	eb, err2 := NewExponentialMoments[float64](0.3)
-	if err2 != nil {
-		t.Fatal(err2)
-	}
+	mustNil(t, err2)
 	mustNil(t, func() error {
 		for _, x := range xs {
 			if err := ea.Push(x); err != nil {
