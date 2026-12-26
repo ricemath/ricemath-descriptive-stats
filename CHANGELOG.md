@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Package: the gate and the platform run (`release-ci.yml`) test the core crate from the unpacked `.crate` package; tests of the repository itself (documents, lint, notebook, language folders) are left out of the package and still run in the gate.
 - CI: the `gate` workflow runs on pushes only to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are no longer gated on GitHub, and runs of the same ref are cancelled when a newer push arrives.
 - MATLAB, COBOL, Excel XLL and Perl: the ratio of two sample means over the C library (raw samples, summary numbers and paired samples, with `_f32` forms where the language has them). A limit that does not exist is NaN in MATLAB and COBOL (with a kind or status field), the `#N/A` error in the XLL and `undef` in Perl. Each language replays the oracle rows of `tests/data/ratio.tsv`.
 - Excel XLL and R page: the XLL has the 18 worksheet functions for the two-sample tests and the statistics for data with upper limits (`STATS.KS_TWO_SAMPLE`, `STATS.KAPLAN_MEIER`, `STATS.LOGRANK_TEST` and the others of `docs/excel.md`); the R page `r/README.md` has a section for each of these R functions.

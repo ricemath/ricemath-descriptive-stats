@@ -13,13 +13,11 @@ fn workflow() -> String {
 fn job(text: &str, name: &str) -> String {
     let start = text.find(&format!("\n  {name}:\n")).unwrap_or_else(|| panic!("job {name}"));
     let rest = &text[start + 1..];
-    let end = rest[1..]
-        .find("\n  ")
-        .and_then(|_| {
-            rest.match_indices("\n  ")
-                .map(|(i, _)| i)
-                .find(|&i| rest[i + 3..].chars().next().is_some_and(|c| c != ' ') && i > 0)
-        })
+    // The next key at the indent of a job ends this job.
+    let end = rest
+        .match_indices("\n  ")
+        .map(|(at, _)| at)
+        .find(|&at| rest[at + 3..].starts_with(|c: char| c != ' ' && c != '\n'))
         .unwrap_or(rest.len());
     rest[..end].to_string()
 }
