@@ -69,9 +69,11 @@ def flush(cells: list[tuple[str, str]], prose: list[str]) -> None:
 class _CellRunner(code.InteractiveInterpreter):
     """Run cell code the way Jupyter does: errors propagate, values go to the display hook."""
 
-    def showtraceback(self, *args: Any, **kwargs: Any) -> None:
+    def showtraceback(self, *_args: object, **_kwargs: object) -> None:
         """Re-raise the error of the running cell instead of printing it."""
-        raise
+        error = sys.exc_info()[1]
+        if error is not None:
+            raise error
 
 
 def execute(

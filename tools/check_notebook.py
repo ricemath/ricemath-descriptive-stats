@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Run the stored notebook in plain Python and compare each stored output.
 
 Numbers agree to a relative 1e-12; other text must be equal. The guide values
@@ -14,6 +13,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -33,25 +33,25 @@ GUIDE = {
 }
 
 
-def close(stored, fresh):
+def close(stored: float, fresh: float) -> bool:
     """Return True when two numbers agree to the relative tolerance."""
     return stored == fresh or abs(stored - fresh) <= TOLERANCE * max(abs(stored), abs(fresh))
 
 
-def same_text(stored, fresh):
+def same_text(stored: str, fresh: str) -> str | None:
     """Return None when the texts agree, else the reason they differ."""
     if stored == fresh:
         return None
     if NUMBER.sub("#", stored) != NUMBER.sub("#", fresh):
         return "text differs"
-    pairs = zip(NUMBER.findall(stored), NUMBER.findall(fresh))
+    pairs = zip(NUMBER.findall(stored), NUMBER.findall(fresh), strict=True)
     for left, right in pairs:
         if not close(float(left), float(right)):
             return f"number {left} is not {right}"
     return None
 
 
-def stored_text(cell):
+def stored_text(cell: dict[str, Any]) -> str:
     """Return the output text stored in a code cell, as a stream and results joined."""
     parts = []
     for output in cell.get("outputs", []):
@@ -62,15 +62,14 @@ def stored_text(cell):
     return "".join(parts)
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the notebook; return the exit status."""
     path = Path(argv[0]) if argv else gen_notebook.TARGET
     cells = json.loads(path.read_text(encoding="utf-8"))["cells"]
-    sources = [(i, "".join(cell["source"])) for i, cell in enumerate(cells) if cell["cell_type"] == "code"]
-    try:
-        outputs, namespace = gen_notebook.execute(sources)
-    except Exception as error:  # report the failing cell and stop
-        print(f"notebook check: a cell raised {type(error).__name__}: {error}", file=sys.stderr)
-        return 1
+    sources = [
+        (i, "".join(cell["source"])) for i, cell in enumerate(cells) if cell["cell_type"] == "code"
+    ]
+    outputs, namespace = gen_notebook.execute(sources)
     failures = []
     for index, cell in enumerate(cells):
         if cell["cell_type"] != "code":
