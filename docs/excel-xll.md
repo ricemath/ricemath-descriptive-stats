@@ -18,7 +18,7 @@ load only one of them in Excel.
 
 ## Functions
 
-All 79 registered functions use double precision. `U` denotes the data unit;
+All 82 registered functions use double precision. `U` denotes the data unit;
 variance has units U². Probabilities, correlations, ranks, proportions, weights
 and option codes are unitless. Ranges are flattened row by row, and paired
 ranges must have matching cell counts. Only numeric cells are accepted as data;
@@ -117,6 +117,9 @@ the XLL, not by worksheet formulas. See the [C API](https://github.com/ricemath/
 | `STATS.KAPLAN_MEIER_INTERVAL` | `cdf`: estimate in [0, 1]; `variance`: 0 or more; `censoring`: 0 right, 1 left; `level`: confidence in (0, 1). One row: low, high, unitless. | `rm_stats_kaplan_meier_interval` |
 | `STATS.LOGRANK_TEST` | `x`, `x_detected`, `y`, `y_detected`: samples and flags of equal length each; `censoring`: 0 right, 1 left; `weight`: 0 log-rank, 1 Gehan; `alternative`: 0 two-sided, 1 less, 2 greater. One row: score, variance, statistic, p_value. | `rm_stats_logrank_test` |
 | `STATS.GENERALIZED_KENDALL` | `x`, `x_detected`, `x_censoring`, `y`, `y_detected`, `y_censoring`: two variables of equal length with flags and sides; `alternative`: 0 two-sided, 1 less, 2 greater. One row: tau, score, variance, statistic, p_value. | `rm_stats_generalized_kendall` |
+| `STATS.RATIO_OF_MEANS` | `x`, `y`: samples of two or more finite values; `variances`: 0 pooled, 1 Welch; `confidence`: in (0, 1). One row of eight cells: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is the `#N/A` error in its cell, never a number; the status text (`bounded`, `outside`, `at_most`, `at_least`, `unlimited`) says which limits exist. | `rm_stats_ratio_of_means` |
+| `STATS.RATIO_OF_MEANS_FROM_SUMMARY` | `mean1`, `sd1`, `n1`, `mean2`, `sd2`, `n2`: means, standard deviations and counts; `variances`, `confidence`: as above. Same row of eight cells and the same `#N/A` rule. | `rm_stats_ratio_of_means_from_summary` |
+| `STATS.RATIO_OF_MEANS_PAIRED` | `x`, `y`: paired samples of equal length; `confidence`: in (0, 1). Same row of eight cells and the same `#N/A` rule. | `rm_stats_ratio_of_means_paired` |
 
 The 25 functions from `STATS.AUTOCORRELATION_BIASED` to `STATS.MULTI_FIT` return one row of numbers. Histogram counts return one value per bin; the count of values inside the edges is not returned. Lags, bins and degree are whole unitless numbers. Invalid input gives `#NUM!`; a text cell gives `#VALUE!`. Example: `STATS.LJUNG_BOX(data, 6)` gives one unitless number.
 

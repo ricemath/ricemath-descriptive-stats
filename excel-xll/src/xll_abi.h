@@ -31,7 +31,7 @@ _Static_assert(sizeof(XLOPER12) == 32, "Excel record size");
 /* xlFree, xlCoerce and xlGetName are special numbers: the bit xlSpecial is set. */
 enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
        xltypeInt = 2048, xlbitXLFree = 4096, xlbitDLLFree = 16384,
-       xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
+       xlerrValue = 15, xlerrNum = 36, xlerrNA = 42, xlretSuccess = 0,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
 typedef int (WINAPI *ExcelCallback)(int, int, XLOPER12 **, XLOPER12 *);

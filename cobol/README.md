@@ -750,6 +750,10 @@ The test `cobol/tests/streaming.cob` replays `tests/data/streaming.tsv` and test
 
 This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
 
+## Ratio of two sample means
+
+Call `rm_stats_ratio_of_means`, `rm_stats_ratio_of_means_from_summary` or `rm_stats_ratio_of_means_paired` (and the `_f32` forms) with `COPY RMSTATS-RATIO.` for the result record `RM-RATIO`. `variances` is 0 pooled or 1 Welch. A limit that does not exist is NaN, and the status field `RM-RATIO-KIND` says which limits exist: `RM-RATIO-BOUNDED` (`RM-RATIO-LOWER` and `RM-RATIO-UPPER`), `RM-RATIO-OUTSIDE` (`RM-RATIO-UP-TO` and `RM-RATIO-FROM`), `RM-RATIO-AT-MOST` (only upper), `RM-RATIO-AT-LEAST` (only lower) or `RM-RATIO-UNLIMITED` (none). Read the kind before you use a limit; an absent limit is never a number. The test `cobol/tests/ratio.cob` replays `tests/data/ratio.tsv`.
+
 ## Release notes
 
 The series, histogram, kernel and regression functions are in this release.

@@ -48,6 +48,16 @@ The three forms exist in Go, Ada, JavaScript and Excel.
 
 The absent-limit rule: a limit that does not exist is never a number. In Go it is NaN (`HasLower`, `HasUpper`). In Ada the record has no component for it; read `Kind`. In JavaScript it is `null`, and `status` names the shape. In an Excel cell it is `#N/A`, and the last cell names the status. Always read the kind first.
 
+The same three forms exist in MATLAB, COBOL, the Excel XLL and Perl.
+
+| Form | MATLAB | COBOL | Excel XLL | Perl |
+|---|---|---|---|---|
+| Raw samples | `ricemath.stats.ratio_of_means` | `rm_stats_ratio_of_means` | `STATS.RATIO_OF_MEANS` | `ratio_of_means` |
+| Summary numbers | `ricemath.stats.ratio_of_means_from_summary` | `rm_stats_ratio_of_means_from_summary` | `STATS.RATIO_OF_MEANS_FROM_SUMMARY` | `ratio_of_means_from_summary` |
+| Paired samples | `ricemath.stats.ratio_of_means_paired` | `rm_stats_ratio_of_means_paired` | `STATS.RATIO_OF_MEANS_PAIRED` | `ratio_of_means_paired` |
+
+In MATLAB a limit that does not exist is NaN and `kind` says which. In COBOL it is NaN and the status field `RM-RATIO-KIND` says which. In the XLL it is the `#N/A` error in its cell. In Perl it is `undef`.
+
 ## Errors
 
 `InvalidInput` for fewer than 2 values, a value that is not finite, a negative standard deviation, unequal lengths of paired data, or a `confidence` outside (0, 1). `NoValue` when the mean below the line is 0. When both variances are 0 the limits equal the ratio.

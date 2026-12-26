@@ -68,7 +68,7 @@ static int read_code(double value, int32_t *code) {
 typedef struct { Cells x; Cells y; Cells s; Cells o; size_t *order; int32_t alt;
     RmStatsLineFit lf; RmStatsOriginFit of; RmStatsBand band; RmStatsTheilSen ts; RmStatsFitSummary fs;
     Cells c1; Cells c2; uint8_t *fx; uint8_t *fy; size_t *sizes; RmStatsAdK adk; RmStatsKaplanMeier km; RmStatsKaplanMeierMean kmm;
-    RmStatsLogrank lr; RmStatsCensoredKendall gk; } Inputs;
+    RmStatsLogrank lr; RmStatsCensoredKendall gk; RmStatsRatio ratio; } Inputs;
 static void release(Inputs *in) { free(in->x.data); free(in->y.data); free(in->s.data); free(in->o.data); free(in->order);
     free(in->c1.data); free(in->c2.data); free(in->fx); free(in->fy); free(in->sizes); }
 static int load(Inputs *in, XLOPER12 *x, XLOPER12 *y, XLOPER12 *scratch, int has_scratch) {
@@ -343,6 +343,27 @@ static XLOPER12 *km_answer(Inputs *in) {
     in.c1.len == in.x.len && in.c2.len == in.y.len && flag_array(&in.c1, &in.fx) && flag_array(&in.c2, &in.fy) && read_code(a, &ca) && read_code(b, &cb) && read_code(c, &cc), \
     rm_stats_##name(DX, in.fx, ca, DY, in.fy, cb, cc, &in.gk, NULL), \
     row_of((const double[]){in.gk.tau, in.gk.score, in.gk.variance, in.gk.statistic, in.gk.p_value}, 5))
+/* Ratio of means: one row of eight cells. A limit that does not exist is #N/A; the last cell names the kind. */
+static XLOPER12 *ratio_answer(const RmStatsRatio *r) {
+    static _Thread_local XLOPER12 cells[8];
+    static _Thread_local XCHAR name[16];
+    static const char *const kinds[] = {"bounded", "outside", "at_most", "at_least", "unlimited"};
+    const double v[7] = {r->ratio, r->df, r->t_quantile, r->lower, r->upper, r->up_to, r->from};
+    if (r->kind < 0 || r->kind > 4) { return error_result(xlerrValue); }
+    for (size_t i = 0; i < 7; ++i) {
+        if (i >= 3 && isnan(v[i])) { cells[i].xltype = xltypeErr; cells[i].val.err = xlerrNA; }
+        else { cells[i].xltype = xltypeNum; cells[i].val.num = clean(v[i]); }
+    }
+    const char *text = kinds[r->kind]; size_t len = strlen(text);
+    name[0] = (XCHAR)len;
+    for (size_t i = 0; i < len; ++i) { name[i + 1] = (unsigned char)text[i]; }
+    cells[7].xltype = xltypeStr; cells[7].val.str = name;
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = 1; result.val.array.columns = 8; return &result;
+}
+#define MAKE_RM(name) WRAP(name, RM, LXY, read_code(a, &ca), rm_stats_##name(DX, DY, ca, b, &in.ratio, NULL), ratio_answer(&in.ratio))
+#define MAKE_RS(name) WRAP(name, RS, 1, read_size(n1, &sa) && read_size(n2, &sb) && read_code(a, &ca), rm_stats_##name(m1, s1, sa, m2, s2, sb, ca, b, &in.ratio, NULL), ratio_answer(&in.ratio))
+#define MAKE_RP(name) WRAP(name, RP, LXY, 1, rm_stats_##name(DX, DY, a, &in.ratio, NULL), ratio_answer(&in.ratio))
 #define UDF(name, id, shape, help) MAKE_##shape(name)
 #include "udf_list.h"
 #undef UDF

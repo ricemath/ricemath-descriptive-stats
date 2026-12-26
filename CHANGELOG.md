@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- MATLAB, COBOL, Excel XLL and Perl: the ratio of two sample means over the C library (raw samples, summary numbers and paired samples, with `_f32` forms where the language has them). A limit that does not exist is NaN in MATLAB and COBOL (with a kind or status field), the `#N/A` error in the XLL and `undef` in Perl. Each language replays the oracle rows of `tests/data/ratio.tsv`.
 - Excel XLL and R page: the XLL has the 18 worksheet functions for the two-sample tests and the statistics for data with upper limits (`STATS.KS_TWO_SAMPLE`, `STATS.KAPLAN_MEIER`, `STATS.LOGRANK_TEST` and the others of `docs/excel.md`); the R page `r/README.md` has a section for each of these R functions.
 - t tests, one-way ANOVA, Kruskal-Wallis and variance tests in the C library, Python, C#, Java and R (15 functions, `double` and `float`).
 - Fortran and MATLAB: running histogram and quantile sketch over the C library (`rm_histogram_*` and `rm_sketch_*` with `_f32` twins in Fortran; `ricemath.stats.running_histogram` and `ricemath.stats.quantile_sketch`, double precision, in MATLAB), with merge, the skip form `push_array_skipping` and one call for a whole array.
