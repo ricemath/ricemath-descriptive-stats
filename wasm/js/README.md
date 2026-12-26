@@ -175,6 +175,9 @@ Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, i
 | [`ratioOfMeans`](#ratioofmeans) | `m.f64.ratioOfMeans(x, y, variances, confidence)` | `RatioOfMeansResult` |
 | [`ratioOfMeansFromSummary`](#ratioofmeansfromsummary) | `m.f64.ratioOfMeansFromSummary(mean1, sd1, n1, mean2, sd2, n2, variances, confidence)` | `RatioOfMeansResult` |
 | [`ratioOfMeansPaired`](#ratioofmeanspaired) | `m.f64.ratioOfMeansPaired(x, y, confidence)` | `RatioOfMeansResult` |
+| [`describeSample`](#describesample) | `m.f64.describeSample(data, confidence)` | `SampleSummary` |
+| [`compareTwoGroups`](#comparetwogroups) | `m.f64.compareTwoGroups(x, y, confidence)` | `GroupComparison` |
+| [`comparePaired`](#comparepaired) | `m.f64.comparePaired(before, after, confidence)` | `PairedComparison` |
 | [`tTestOneSample`](#ttestonesample) | `m.f64.tTestOneSample(x, mu0, confidence)` | `TTestResult` |
 | [`tTestTwoSample`](#ttesttwosample) | `m.f64.tTestTwoSample(x, y, variances, confidence)` | `TTestResult` |
 | [`tTestPaired`](#ttestpaired) | `m.f64.tTestPaired(x, y, confidence)` | `TTestResult` |
@@ -2076,6 +2079,69 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
   ```
 
 - **Method:** Fieller set: the ratios that a t test does not refuse, from the roots of a quadratic in the ratio. Time N, no work memory.
+
+### `describeSample`
+
+- **In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape. A measured input needs no other form: the record has the standard error and the intervals.
+
+- **Call:** `m.f64.describeSample(data, confidence)` for double precision. `m.f32.describeSample(data, confidence)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `data`: at least two finite values (unit U). `confidence`: between 0 and 1 (unit-free).
+
+- **Result:** `SampleSummary`: `count`, `mean`, `variance`, `std_dev`, `std_error`, `mean_low`, `mean_high`, `smallest`, `q1`, `median`, `q3`, `largest`, `iqr`, `skewness` and `kurtosis`. Unit U, except `count`, `skewness` and `kurtosis` (none) and `variance` (U squared). An absent `skewness` or `kurtosis` is `null`.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` when a rule is broken. `data` has fewer than 2 values or a value that is not finite (name `data`), or `confidence` is outside (0, 1) (name `confidence`). Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.describeSample([2, 4, 4, 4, 5, 5, 7, 9], 0.95)));
+  // => {"count":8,"mean":5,"variance":4.571428571428571,"std_dev":2.138089935299395,"std_error":0.7559289460184544,"mean_low":3.2125120817637898,"mean_high":6.78748791823621,"smallest":2,"q1":4,"median":4.5,"q3":5.5,"largest":9,"iqr":1.5,"skewness":0.8184875533567997,"kurtosis":0.940625}
+  ```
+
+- **Method:** Moments, the t interval of the mean, quartiles of type 7 and the standard shape measures. Time N log N; the module allocates the sorted copy.
+
+### `compareTwoGroups`
+
+- **In plain words:** Compare two independent groups in one record: the Welch test, the interval of the difference and the effect sizes. A measured input needs no other form: the record has the standard error and the intervals.
+
+- **Call:** `m.f64.compareTwoGroups(x, y, confidence)` for double precision. `m.f32.compareTwoGroups(x, y, confidence)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `x` and `y`: at least two finite values each (unit U). `confidence`: between 0 and 1 (unit-free).
+
+- **Result:** `GroupComparison`: `count_x`, `count_y`, `mean_x`, `mean_y`, `difference` (x minus y), `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `cohen_d`, `hedges_g`, `g_low` and `g_high`. Unit U for the means and the difference; the rest has none.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` when a rule is broken. A group has fewer than 2 values or a value that is not finite (name `x` or `y`), or `confidence` is outside (0, 1). Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.compareTwoGroups([5.1, 4.9, 5.6, 5.8, 6.0], [4.2, 4.4, 4.8, 4.1, 4.6, 4.5], 0.95)));
+  // => {"count_x":5,"count_y":6,"mean_x":5.4799999999999995,"mean_y":4.433333333333334,"difference":1.046666666666666,"t":4.482970449621655,"df":5.995910028600902,"p_two_sided":0.004186114758962022,"difference_low":0.475276639536823,"difference_high":1.6180566937965088,"cohen_d":2.8648235908057735,"hedges_g":2.6192672830224213,"g_low":1.004810848006253,"g_high":4.23372371803859}
+  ```
+
+- **Method:** Welch t test, Cohen d, Hedges g and a large-sample interval of g. Time N.
+
+### `comparePaired`
+
+- **In plain words:** Compare paired values (before and after) in one record: the mean change, the t test, the interval and the effect size dz. A measured input needs no other form: the record has the standard error and the intervals.
+
+- **Call:** `m.f64.comparePaired(before, after, confidence)` for double precision. `m.f32.comparePaired(before, after, confidence)` takes the same arguments and rounds to single precision.
+
+- **Inputs:** `before`: at least two finite values (unit U). `after`: as many finite values as `before`. `confidence`: between 0 and 1 (unit-free).
+
+- **Result:** `PairedComparison`: `count`, `mean_difference` (after minus before), `sd_difference`, `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `effect_dz`, `dz_low` and `dz_high`. Unit U for the mean and the spread of the changes; the rest has none.
+
+- **Errors:** The call throws a `StatsError` with the code `invalid_input` when a rule is broken. A list has fewer than 2 values or a value that is not finite, the lists differ in length (name `after`), or `confidence` is outside (0, 1). Read `e.input` and `e.reason`, then change that input.
+
+- **Example:**
+
+  ```js
+  console.log(JSON.stringify(m.f64.comparePaired([120, 132, 128, 141, 135], [115, 128, 127, 133, 130], 0.95)));
+  // => {"count":5,"mean_difference":-4.6,"sd_difference":2.5099800796022267,"t":-4.09800570932384,"df":4,"p_two_sided":0.0148772915627785,"difference_low":-7.716551901050703,"difference_high":-1.4834480989492964,"effect_dz":-1.8326838676460702,"dz_low":-3.2674431239665718,"dz_high":-0.39792461132556856}
+  ```
+
+- **Method:** Paired t test of the changes and the effect size dz. Time N.
 
 ### `tTestOneSample`
 
