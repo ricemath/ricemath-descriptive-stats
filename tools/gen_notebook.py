@@ -76,16 +76,17 @@ def execute(
     {index: (printed text, repr of the last value or None)} and the namespace.
     """
     # A None entry in sys.modules makes `import matplotlib` raise ImportError.
-    had = "matplotlib" in sys.modules
-    saved = sys.modules.get("matplotlib")
-    sys.modules["matplotlib"] = None
+    modules: dict[str, Any] = sys.modules
+    had = "matplotlib" in modules
+    saved = modules.get("matplotlib")
+    modules["matplotlib"] = None
     try:
         return run_cells(sources)
     finally:
         if had:
-            sys.modules["matplotlib"] = saved
+            modules["matplotlib"] = saved
         else:
-            sys.modules.pop("matplotlib", None)
+            modules.pop("matplotlib", None)
 
 
 def run_cells(
