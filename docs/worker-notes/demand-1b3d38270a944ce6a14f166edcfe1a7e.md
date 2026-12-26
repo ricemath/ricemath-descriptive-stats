@@ -1,3 +1,0 @@
-- Plan: fix vulture unused showtraceback (tools/gen_notebook.py:72) and refurb FURB123 list(tree.body) -> tree.body.copy() (line 93). Reduce complexity. Run notebook tests only.
-- Removed _CellRunner (vulture) and list() -> copy() (refurb); verified generator source compiles. Notebook run needs built lib; checking.
-- Notebook gen --check and check_notebook pass. Committing. Last line: fixes done, no full gate run (time).
