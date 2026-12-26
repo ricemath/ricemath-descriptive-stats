@@ -22,13 +22,13 @@ function edit(dir: string, path: string, before: string, after: string): void {
   assert.ok(source.includes(before), before);
   writeFileSync(file, source.replace(before, after));
 }
-await test("Given JSDoc, when checked, then 93 functions have matching registration ids", (): void => {
+await test("Given JSDoc, when checked, then 108 functions have matching registration ids", (): void => {
   const result = run(root, "functions-json", "--check");
   assert.equal(result.status, 0, String(result.stderr));
   const metadata = JSON.parse(readFileSync(join(root, "excel/generated/functions.json"), "utf8")) as {
     functions: { id: string; name: string; parameters: { dimensionality: string }[] }[];
   };
-  assert.equal(metadata.functions.length, 93);
+  assert.equal(metadata.functions.length, 108);
   const registration = readFileSync(join(root, "excel/src/register.ts"), "utf8");
   const ids = [...registration.matchAll(/^  ([A-Z_]+): functions\./gm)].map((m): string => m[1] ?? "");
   assert.deepEqual(ids.sort(), metadata.functions.map((f): string => f.id).sort());

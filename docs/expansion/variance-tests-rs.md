@@ -47,4 +47,4 @@ exact fractions and mpmath at 50 digits: statistics within 1e-11 relative, p-val
 
 ## Languages that have these functions now
 
-Go, C (`rm_stats_*`), Python, C#, Java and R have all of them. Ada has `f_test_variances`, `bartlett` and `bartlett_from_summary` but not `levene` and `brown_forsythe` yet. MATLAB and Octave have the F test only. The pages of Perl, Fortran, COBOL, JavaScript and Excel still list the names under `Not in this language:`; a later task adds them.
+Go, JavaScript and TypeScript, the Excel add-in (Office add-in only), C (`rm_stats_*`), Python, C#, Java and R have all of them. Ada has `f_test_variances`, `bartlett` and `bartlett_from_summary` but not `levene` and `brown_forsythe` yet. MATLAB and Octave have the F test only. The pages of Perl, Fortran and COBOL still list the names under `Not in this language:`; a later task adds them.

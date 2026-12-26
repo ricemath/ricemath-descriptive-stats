@@ -1,0 +1,2 @@
+- Plan: port t-test, ANOVA/KW, variance tests to wasm/ and excel/ from commit 8891726d if present, else write them.
+- Step 1: check whether the commit exists in the clone.
