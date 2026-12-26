@@ -51,11 +51,37 @@ public readonly record struct LogrankF32(float Score, float Variance, float Stat
 
 /// <summary>Result of Ratio, double precision; a limit that does not exist is NaN and Kind says which; the fields follow the C structure.</summary>
 [StructLayout(LayoutKind.Sequential)]
-public readonly record struct Ratio(double Value, double Df, double TQuantile, double Lower, double Upper, double UpTo, double From, int Kind);
+public readonly record struct Ratio(double Value, double Df, double TQuantile, double Lower, double Upper, double UpTo, double From, int Kind)
+{
+    /// <summary>The lower limit, or null when it does not exist.</summary>
+    public double? LowerLimit => double.IsNaN(Lower) ? null : Lower;
+
+    /// <summary>The upper limit, or null when it does not exist.</summary>
+    public double? UpperLimit => double.IsNaN(Upper) ? null : Upper;
+
+    /// <summary>The end of the lower half-line, or null when it does not exist.</summary>
+    public double? UpToLimit => double.IsNaN(UpTo) ? null : UpTo;
+
+    /// <summary>The start of the upper half-line, or null when it does not exist.</summary>
+    public double? FromLimit => double.IsNaN(From) ? null : From;
+}
 
 /// <summary>Result of RatioF32, single precision; a limit that does not exist is NaN and Kind says which; the fields follow the C structure.</summary>
 [StructLayout(LayoutKind.Sequential)]
-public readonly record struct RatioF32(float Value, float Df, float TQuantile, float Lower, float Upper, float UpTo, float From, int Kind);
+public readonly record struct RatioF32(float Value, float Df, float TQuantile, float Lower, float Upper, float UpTo, float From, int Kind)
+{
+    /// <summary>The lower limit, or null when it does not exist.</summary>
+    public float? LowerLimit => float.IsNaN(Lower) ? null : Lower;
+
+    /// <summary>The upper limit, or null when it does not exist.</summary>
+    public float? UpperLimit => float.IsNaN(Upper) ? null : Upper;
+
+    /// <summary>The end of the lower half-line, or null when it does not exist.</summary>
+    public float? UpToLimit => float.IsNaN(UpTo) ? null : UpTo;
+
+    /// <summary>The start of the upper half-line, or null when it does not exist.</summary>
+    public float? FromLimit => float.IsNaN(From) ? null : From;
+}
 
 /// <summary>Result of CensoredKendall, double precision; the fields follow the C structure.</summary>
 [StructLayout(LayoutKind.Sequential)]
