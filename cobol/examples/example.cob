@@ -1,4 +1,4 @@
-*> Delivery times in minutes: the mean, the median, a quantile and the MAD, then an error.
+*> Delivery times in minutes: the mean, the median, a quantile, the MAD and a Kolmogorov tail probability, then an error.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. EXAMPLE.
 DATA DIVISION.
@@ -15,6 +15,7 @@ COPY RMSTATS-DETAIL.
 01 P                            COMP-2.
 01 KIND-TYPE                    BINARY-LONG VALUE 6.
 01 RESULT                       COMP-2.
+01 X-ARG                        COMP-2.
 01 RC                           BINARY-LONG.
 01 KIND                         BINARY-LONG.
 01 TEXT-PTR                     POINTER.
@@ -53,6 +54,12 @@ PROCEDURE DIVISION.
         BY REFERENCE RESULT RM-ERROR-DETAIL RETURNING RC
     COMPUTE SHOWN ROUNDED = RESULT
     DISPLAY "mad      " SHOWN
+
+    MOVE 1.0 TO X-ARG
+    CALL STATIC "rm_stats_kolmogorov_sf" USING BY VALUE X-ARG
+        BY REFERENCE RESULT RM-ERROR-DETAIL RETURNING RC
+    COMPUTE SHOWN ROUNDED = RESULT
+    DISPLAY "kolmo    " SHOWN
 
 *> A proportion of 2 is not allowed. The call returns a status; the program goes on.
     MOVE 2.0 TO P

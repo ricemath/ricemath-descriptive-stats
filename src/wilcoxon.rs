@@ -83,6 +83,12 @@ use crate::types::{Alternative, Method, TestResult, ZeroMethod};
 ///
 /// # See also
 /// [`crate::mann_whitney()`]; reading: [Wilcoxon signed-rank test](https://en.wikipedia.org/wiki/Wilcoxon_signed-rank_test).
+///
+/// # References
+///
+/// Method: `docs/methods/wilcoxon.md#wilcoxon`.
+/// - Wilcoxon, F. (1945), Individual Comparisons by Ranking Methods; locator: missing; not read.
+/// - Pratt, J. W. (1959), Remarks on Zeros and Ties in the Wilcoxon Signed Rank Procedures; locator: missing; not read.
 pub fn wilcoxon<T: Float>(
     data: &[T],
     zero: ZeroMethod,

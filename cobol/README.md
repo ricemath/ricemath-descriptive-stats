@@ -11,7 +11,7 @@ This folder lets a GnuCOBOL 3 program call the Ricemath C library. A call return
 Build the C library with `cargo build --release -p ricemath-descriptive-stats-capi`. Compile with `cobc -x -free -I cobol/copy` and link the library of `target/release`. The copybooks in `cobol/copy` give the codes, the error detail and the result records. Pass an array BY REFERENCE and a length BY VALUE.
 
 ```cobol
-*> Delivery times in minutes: the mean, the median, a quantile and the MAD, then an error.
+*> Delivery times in minutes: the mean, the median, a quantile, the MAD and a Kolmogorov tail probability, then an error.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. EXAMPLE.
 DATA DIVISION.
@@ -28,6 +28,7 @@ COPY RMSTATS-DETAIL.
 01 P                            COMP-2.
 01 KIND-TYPE                    BINARY-LONG VALUE 6.
 01 RESULT                       COMP-2.
+01 X-ARG                        COMP-2.
 01 RC                           BINARY-LONG.
 01 KIND                         BINARY-LONG.
 01 TEXT-PTR                     POINTER.
@@ -67,6 +68,12 @@ PROCEDURE DIVISION.
     COMPUTE SHOWN ROUNDED = RESULT
     DISPLAY "mad      " SHOWN
 
+    MOVE 1.0 TO X-ARG
+    CALL STATIC "rm_stats_kolmogorov_sf" USING BY VALUE X-ARG
+        BY REFERENCE RESULT RM-ERROR-DETAIL RETURNING RC
+    COMPUTE SHOWN ROUNDED = RESULT
+    DISPLAY "kolmo    " SHOWN
+
 *> A proportion of 2 is not allowed. The call returns a status; the program goes on.
     MOVE 2.0 TO P
     CALL STATIC "rm_stats_quantile" USING BY REFERENCE WORK-TBL BY VALUE LEN
@@ -92,6 +99,7 @@ mean          39.4286
 median        31.0000
 quantile      57.0000
 mad            2.0000
+kolmo          0.2700
 error kind +0000000001 invalid_input
 field p
 reason must be finite, at least 0 and at most 1
@@ -104,6 +112,56 @@ The kind of an error is `FUNCTION MOD (RC, 256)`. Call `rm_stats_error_kind_name
 ## Functions
 
 Every function has a single-precision twin with the suffix `_f32`.
+
+### chi_square_gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**Call:** `CALL STATIC "rm_stats_chi_square_gof" USING ... RETURNING RC`
+
+**Result:** A `CategoricalTest` with the statistic, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** An expected value is not above 0 or not finite; the lengths differ; the sums differ by more than 1e-8 relative; the degrees of freedom are below 1.
+
+### chi_square_gof_uniform
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**Call:** `CALL STATIC "rm_stats_chi_square_gof_uniform" USING ... RETURNING RC`
+
+**Result:** A `CategoricalTest` with the statistic, k - 1 degrees of freedom, the upper-tail p-value in [0, 1] and the expected count N / k.
+
+**It fails when:** There are fewer than 2 classes, the total is 0, or the total overflows or is too large for the type.
+
+### chi_square_independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**Call:** `CALL STATIC "rm_stats_chi_square_independence" USING ... RETURNING RC`
+
+**Result:** A `CategoricalTest` with the unit-free statistic, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. An independent table gives 0 and 1.
+
+**It fails when:** The table has the wrong length, a zero row or column sum, a zero total or a count the type cannot hold; rows or cols is below 2; yates is set for a table that is not 2 x 2.
+
+### cramers_v
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**Call:** `CALL STATIC "rm_stats_cramers_v" USING ... RETURNING RC`
+
+**Result:** A unit-free value in [0, 1].
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`.
+
+### expected_counts
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**Call:** `CALL STATIC "rm_stats_expected_counts" USING ... RETURNING RC`
+
+**Result:** Nothing; the first `rows * cols` values of `out` hold the expected counts, row by row.
+
+**It fails when:** The table has the wrong length, a zero row or column sum or a zero total; out is shorter than rows * cols.
 
 ### fisher_conditional_odds_ratio
 
@@ -135,6 +193,36 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 **It fails when:** The table total overflows or exceeds its permitted range. Confidence is invalid.
 
+### generalized_kendall
+
+**In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
+
+**Call:** `CALL STATIC "rm_stats_generalized_kendall" USING ... RETURNING RC`
+
+**Result:** A `CensoredKendall`: `tau` in [-1, 1], `score`, `variance`, `statistic` and `p_value` in [0, 1].
+
+**It fails when:** A common data rule is broken, the lengths differ, fewer than three pairs are given, no order is known in one variable, or the variance is zero.
+
+### g_test_gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:** `CALL STATIC "rm_stats_g_test_gof" USING ... RETURNING RC`
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** The same inputs as `chi_square_gof` are rejected.
+
+### g_test_independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:** `CALL STATIC "rm_stats_g_test_independence" USING ... RETURNING RC`
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`.
+
 ### hodges_lehmann
 
 **In plain words:** Find a typical value from the centres of pairs of observations. Use this as an alternative to the mean when extremes are a concern.
@@ -164,6 +252,56 @@ Every function has a single-precision twin with the suffix `_f32`.
 **Result:** The interquartile range in U; it sorts `data` in place.
 
 **It fails when:** A common data rule is broken. The calculated result is not finite.
+
+### kaplan_meier
+
+**In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
+
+**Call:** `CALL STATIC "rm_stats_kaplan_meier" USING ... RETURNING RC`
+
+**Result:** A `KaplanMeier`: `steps` (the count of distinct measured values), `below_first` (the estimate of P(X < first value): 0 for `Right`) and its variance. `values` and `detected` stay unchanged.
+
+**It fails when:** A common data rule is broken, `detected` has another length than `values`, `order` or an output is too short, or no value is measured.
+
+### kaplan_meier_at
+
+**In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
+
+**Call:** `CALL STATIC "rm_stats_kaplan_meier_at" USING ... RETURNING RC`
+
+**Result:** The estimate at `t`, a unit-free number in [0, 1].
+
+**It fails when:** `t` is not finite, a slice is empty or not finite, the two slices differ in length, or `below_first` is not finite.
+
+### kaplan_meier_interval
+
+**In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
+
+**Call:** `CALL STATIC "rm_stats_kaplan_meier_interval" USING ... RETURNING RC`
+
+**Result:** A `CensoredInterval` with `low` and `high`, unit-free numbers with 0 < low < cdf < high < 1 when the variance is positive.
+
+**It fails when:** `cdf` is outside [0, 1], `variance` is negative or not finite, `level` is outside (0, 1), or the product estimate is 0 or 1.
+
+### kaplan_meier_mean
+
+**In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
+
+**Call:** `CALL STATIC "rm_stats_kaplan_meier_mean" USING ... RETURNING RC`
+
+**Result:** A `KaplanMeierMean`: `mean` in unit U, `variance` in unit U squared and `restricted`.
+
+**It fails when:** A common data rule is broken, `detected` has another length, `order` is too short, no value is measured, or a result is not finite.
+
+### kaplan_meier_quantile
+
+**In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
+
+**Call:** `CALL STATIC "rm_stats_kaplan_meier_quantile" USING ... RETURNING RC`
+
+**Result:** A value of the data in unit U.
+
+**It fails when:** `p` is outside (0, 1), an input is not valid, `p` is at or below `below_first`, or no estimate reaches `p`.
 
 ### kendall_tau_b
 
@@ -195,6 +333,16 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 **It fails when:** A common data rule is broken. The calculated result is not finite. Zero spread prevents this result.
 
+### logrank_test
+
+**In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
+
+**Call:** `CALL STATIC "rm_stats_logrank_test" USING ... RETURNING RC`
+
+**Result:** A `LogrankResult`: `score`, `variance`, `statistic` (positive when the first sample has larger values) and `p_value` in [0, 1].
+
+**It fails when:** A common data rule is broken, a flag slice has another length, `order` is too short, no value is measured, or the variance is zero.
+
 ### mad
 
 **In plain words:** Measure a typical distance from the middle of your observations. Use this for spread when a few extreme values could dominate variance.
@@ -225,6 +373,16 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 **It fails when:** A common data rule is broken. The pooled count is not exact, storage sizes overflow, or scratch is too short. Exact rejects pooled ties and a combination count C(m + n, m) above 2^(precision bits - 2), with 24 bits for f32 and 53 for f64. The approximation fails if rank variance is zero.
 
+### mcnemar
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**Call:** `CALL STATIC "rm_stats_mcnemar" USING ... RETURNING RC`
+
+**Result:** A TestResult with the unit-free statistic ((b - c)^2 / (b + c), or min(b, c) when exact) and the p-value in [0, 1].
+
+**It fails when:** b + c is 0, or it overflows or is too large for the type.
+
 ### mean
 
 **In plain words:** Find the average measurement. Use this to describe the overall level when all observations should count equally.
@@ -245,6 +403,16 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 **It fails when:** A common data rule is broken.
 
+### p_adjust
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**Call:** `CALL STATIC "rm_stats_p_adjust" USING ... RETURNING RC`
+
+**Result:** `p_adjust` writes the adjusted p-values, in the input order, each in [0, 1]. `reject` writes the flags and returns the number of rejections.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
+
 ### pearson
 
 **In plain words:** Measure how closely two measurements follow a straight-line relation. Use this for paired values such as temperature and length.
@@ -264,6 +432,16 @@ Every function has a single-precision twin with the suffix `_f32`.
 **Result:** A TestResult with a unit-free coefficient in [-1, 1] and p-value in [0, 1]. Positive means agreement, negative means opposite directions. Inputs stay unchanged.
 
 **It fails when:** A common data rule is broken. Lengths differ, an input is constant, or the result is nonfinite.
+
+### phi_coefficient
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**Call:** `CALL STATIC "rm_stats_phi_coefficient" USING ... RETURNING RC`
+
+**Result:** A unit-free value in [-1, 1].
+
+**It fails when:** A margin of the table is 0 (no value), or a product of counts is too large.
 
 ### qn
 
@@ -304,6 +482,16 @@ Every function has a single-precision twin with the suffix `_f32`.
 **Result:** No return value; `out[..n]` holds unit-free ranks starting at 1, and `order[..n]` holds sorted input positions. Data stay unchanged. Average shares the mean rank; Min and Max share the end ranks; Dense uses consecutive group ranks; Ordinal breaks ties by input position.
 
 **It fails when:** A common data rule is broken. Either output buffer is too short.
+
+### reject
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**Call:** `CALL STATIC "rm_stats_reject" USING ... RETURNING RC`
+
+**Result:** `reject` writes one flag per p-value, in the input order: 1 for a rejected test, 0 otherwise; it returns the number of rejections.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
 
 ### skewness
 
@@ -537,7 +725,7 @@ Every function has a single-precision twin with the suffix `_f32`.
 
 ## Not in this language
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, generalized_kendall, is_finite, is_nan, kaplan_meier, kaplan_meier_at, kaplan_meier_interval, kaplan_meier_mean, kaplan_meier_quantile, ln, ln_gamma, logrank_test, max, min, mul_add, number, p_adjust, reject, sqrt, to_f64, total_cmp, bartlett, bartlett_from_summary, brown_forsythe, f_test_variances, levene, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: abs, anova_one_way, anova_one_way_from_summary, bartlett, bartlett_from_summary, brown_forsythe, cohen_d, erfc, exp, f_test_variances, floor, from_f64, from_number, hedges_g, is_finite, is_nan, kruskal_wallis, levene, ln, ln_gamma, max, min, mul_add, number, sqrt, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, to_f64, total_cmp
 
 The reason: the C library does not export these. They are Rust helpers or need a Rust type, so a program in this language cannot call them.
 
