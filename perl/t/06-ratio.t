@@ -14,13 +14,17 @@ plan skip_all => 'repository reference data required' if !-f $path;
 
 # Given the oracle rows of tests/data/ratio.tsv, when replayed, then the limits agree and absent limits are undef.
 open my $file, '<', $path or croak "Cannot open $path: $!";
-my @rows = map { [ split /\t/xms, $_, -1 ] } grep { length && !/\A\#/xms } split /\r?\n/xms, do { local $/ = undef; <$file> };
+my @rows = map { [ split /\t/xms, $_, -1 ] } grep { length && !/\A\#/xms } split /\r?\n/xms,
+    do { local $/ = undef; <$file> };
 close $file or croak "Cannot close $path: $!";
 
-sub nums { my ($t) = @_; return [ map { $_ + 0 } split /,/xms, $t ]; }
+sub nums {
+    my ($t) = @_;
+    return [ map { $_ + 0 } split /,/xms, $t ];
+}
 
 my %seen;
-for my $f ( @rows ) {
+for my $f (@rows) {
     my ( $name, $xs, $ys, $var, $conf, $kind, $ratio, $df, $t, $a, $b ) = @{$f};
     my $v = $var eq 'welch' ? 1 : 0;
     my $got;
@@ -37,7 +41,7 @@ for my $f ( @rows ) {
     $seen{$kind}++;
     is( $got->{kind}, $kind, "$name $kind kind" );
     my @present = $kind eq 'bounded' ? qw(lower upper) : $kind eq 'outside' ? qw(up_to from) : ();
-    my %is = map { $_ => 1 } @present;
+    my %is      = map { $_ => 1 } @present;
     for my $limit (qw(lower upper up_to from)) {
         next if $is{$limit};
         ok( !defined $got->{$limit}, "$name $kind $limit is undef" );
@@ -52,8 +56,16 @@ for my $f ( @rows ) {
 ok( $seen{unlimited} && $seen{bounded} && $seen{outside}, 'every kind has rows' );
 
 # Given the single-precision form, when called, then the kind is the same.
-my $one = Math::RiceMath::Stats::ratio_of_means_f32( [ 12, 13.5, 11.8, 12.9, 13.1 ], [ 6.1, 5.8, 6.4, 6, 5.7 ], 0, 0.95 );
-my $two = Math::RiceMath::Stats::ratio_of_means( [ 12, 13.5, 11.8, 12.9, 13.1 ], [ 6.1, 5.8, 6.4, 6, 5.7 ], 0, 0.95 );
+my $one = Math::RiceMath::Stats::ratio_of_means_f32(
+    [ 12,  13.5, 11.8, 12.9, 13.1 ],
+    [ 6.1, 5.8,  6.4,  6,    5.7 ],
+    0, 0.95
+);
+my $two = Math::RiceMath::Stats::ratio_of_means(
+    [ 12,  13.5, 11.8, 12.9, 13.1 ],
+    [ 6.1, 5.8,  6.4,  6,    5.7 ],
+    0, 0.95
+);
 is( $one->{kind}, $two->{kind}, 'f32 kind equals f64 kind' );
 
 # Given a short sample, when called, then an error is thrown.
