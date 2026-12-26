@@ -1774,6 +1774,1053 @@ The three helper functions have no `detail` parameter:
 | `rm_stats_error_kind_name` | `int32_t code` | `const char *`: the kind name. Do not modify or free it. |
 | `rm_stats_version` | `void` | `const char *`: the package version. Do not modify or free it. |
 
+### `linear_fit`
+
+- **In plain words:** Draw the best straight line through paired points, with how sure the line is. Use this for a trend of `y` against `x`.
+
+- **Call:** `int32_t rm_stats_linear_fit(const double *x, size_t x_len, const double *y, size_t y_len, RmStatsLineFit *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_linear_fit_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `x`, `x_len`, `y`, `y_len`, `out`, `detail`. `x`, `y`: values in X and Y; equal length, finite, at least 3 points. The result is in Y per X for the slope, and in Y for the intercept. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `LineFit` with the slope, intercept, `slope_se`, `intercept_se`, `covariance`, `r_squared`, `residual_sd`, `t_slope`, `p_slope` and `df` (`n - 2`).
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A common data rule is broken. The lengths differ. All `x` are equal. `y` is constant, so `r_squared` has no value. A result is not finite.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  RmStatsLineFit out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_linear_fit(x, 6, y, 6, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", out.slope, out.intercept, out.r_squared);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.02 -0.0199999999999987 0.9982106661075
+  ```
+
+### `linear_fit_weighted`
+
+- **In plain words:** Fit the best straight line when some points count more than others. Use this when each point has its own reliability.
+
+- **Call:** `int32_t rm_stats_linear_fit_weighted(const double *x, size_t x_len, const double *y, size_t y_len, const double *weights, size_t weights_len, RmStatsLineFit *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_linear_fit_weighted_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `x`, `x_len`, `y`, `y_len`, `weights`, `weights_len`, `out`, `detail`. `x`, `y`: values in X and Y; equal length, finite, at least 3 points. `weights`: unit-free, one per point; finite and not negative, with a positive sum and at least 3 positive values. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `LineFit`, as for [`linear_fit`](#linear_fit), with `df` equal to the number of positive weights minus 2.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A common data rule or a weight rule is broken. Fewer than 3 weights are positive. All `x` are equal. `y` is constant.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  double w[] = {1.0, 1.0, 2.0, 2.0, 1.0, 1.0};
+  RmStatsLineFit out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_linear_fit_weighted(x, 6, y, 6, w, 6, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.slope, out.intercept);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.00833333333333 0.00833333333333286
+  ```
+
+### `linear_fit_origin`
+
+- **In plain words:** Fit a straight line that must pass through the point (0, 0). Use this when zero input must give zero output.
+
+- **Call:** `int32_t rm_stats_linear_fit_origin(const double *x, size_t x_len, const double *y, size_t y_len, RmStatsOriginFit *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_linear_fit_origin_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `x`, `x_len`, `y`, `y_len`, `out`, `detail`. `x`, `y`: values in X and Y; equal length, finite, at least 2 points. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. An `OriginFit` with `slope`, `slope_se`, `r_squared`, `residual_sd`, `t_slope`, `p_slope` and `df`.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A common data rule is broken. All `x` are zero. All `y` are zero. A result is not finite.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  RmStatsOriginFit out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_linear_fit_origin(x, 6, y, 6, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.slope, out.r_squared);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.01538461538462 0.999652571904093
+  ```
+
+### `linear_band`
+
+- **In plain words:** Give the range around the line at one `x`. Use this to show where the line, or a new observation, is likely to fall.
+
+- **Call:** `int32_t rm_stats_linear_band(const double *x, size_t x_len, const double *y, size_t y_len, double at, double level, RmStatsBand *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_linear_band_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `x`, `x_len`, `y`, `y_len`, `at`, `level`, `out`, `detail`. `x`, `y`: values in X and Y; equal length, finite, at least 3 points. `at`: the `x` where the band is wanted; finite. `level`: a probability above 0 and below 1, for example 0.95. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `Band` with `estimate`, `conf_lower`, `conf_upper`, `pred_lower` and `pred_upper`, in Y.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A data rule of the line is broken. `at` is not finite. `level` is outside (0, 1).
+
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  RmStatsBand out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_linear_band(x, 6, y, 6, 3.5, 0.95, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", out.estimate, out.conf_lower, out.conf_upper);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  7.05 6.84723711816112 7.25276288183888
+  ```
+
+### `poly_fit`
+
+- **In plain words:** Fit a curve of chosen degree through paired points. Use this for a curved trend.
+
+- **Call:** `int32_t rm_stats_poly_fit(const double *x, size_t x_len, const double *y, size_t y_len, size_t degree, double center, double *work, size_t work_len, double *coef, size_t coef_len, double *se, size_t se_len, RmStatsFitSummary *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_poly_fit_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `x`, `x_len`, `y`, `y_len`, `degree`, `center`, `work`, `work_len`, `coef`, `coef_len`, `se`, `se_len`, `out`, `detail`. `x`, `y`: finite, equal length, more than `degree + 1` points. `degree`: the highest power. `center`: finite shift of `x`. `work`, `coef`, `se`: caller slices; `work` has at least `fit_work_len(n, degree + 1)` values and `coef` and `se` have at least `degree + 1`. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `FitSummary` with `r_squared`, `residual_sd` and `df`; `coef` and `se` hold the coefficients and their standard errors.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A common data rule is broken. Too few points. `center` is not finite. A slice is too short. The design is rank deficient. `y` is constant.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  double work[64] = {0.0};
+  double coef[3] = {0.0};
+  double se[3] = {0.0};
+  RmStatsFitSummary out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_poly_fit(x, 6, y, 6, 2, 0.0, work, 64, coef, 3, se, 3, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g %.15g\n", coef[0], coef[1], coef[2], out.r_squared);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.229999999999999 1.8325 0.0267857142857142 0.998585108188799
+  ```
+
+### `multi_fit`
+
+- **In plain words:** Fit several predictors at once. Use this when `y` depends on more than one measurement.
+
+- **Call:** `int32_t rm_stats_multi_fit(const double *design, size_t design_len, size_t columns, const double *y, size_t y_len, double *work, size_t work_len, double *coef, size_t coef_len, double *se, size_t se_len, RmStatsFitSummary *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_multi_fit_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `design`, `design_len`, `columns`, `y`, `y_len`, `work`, `work_len`, `coef`, `coef_len`, `se`, `se_len`, `out`, `detail`. `design`: row-major matrix with `y.len()` rows and `columns` columns; finite. `columns`: at least 1. `y`: finite, more than `columns` values. `work`, `coef`, `se`: caller slices; `work` has at least `fit_work_len(n, columns)` values. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `FitSummary`; `coef` and `se` hold the coefficients and standard errors.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. The design size is not `n * columns`. A data rule is broken. A slice is too short. The design is rank deficient. `y` is constant.
+
+- **Example:**
+
+  ```c
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  double design[] = {1.0, 1.0, 1.0, 2.0, 1.0, 3.0, 1.0, 4.0, 1.0, 5.0, 1.0, 6.0};
+  double work[64] = {0.0};
+  double coef[2] = {0.0};
+  double se[2] = {0.0};
+  RmStatsFitSummary out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_multi_fit(design, 12, 2, y, 6, work, 64, coef, 2, se, 2, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", coef[0], coef[1], out.r_squared);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  -0.0200000000000004 2.02 0.9982106661075
+  ```
+
+### `theil_sen`
+
+- **In plain words:** Fit a line that outliers hardly move, with a range for the slope. Use this when some points may be wrong.
+
+- **Call:** `int32_t rm_stats_theil_sen(const double *x, size_t x_len, const double *y, size_t y_len, double level, double *work, size_t work_len, RmStatsTheilSen *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_theil_sen_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `x`, `x_len`, `y`, `y_len`, `level`, `work`, `work_len`, `out`, `detail`. `x`, `y`: finite, equal length, at least 2 points. `level`: above 0 and below 1. `work`: at least `theil_sen_work_len(n)` values. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `TheilSen` with `slope`, `intercept`, `slope_lower` and `slope_upper`.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A common data rule is broken. All `x` are equal. `level` is outside (0, 1). `work` is too short. A slope is not finite.
+
+- **Example:**
+
+  ```c
+  double x[] = {1.0, 2.0, 3.0, 4.0, 5.0, 6.0};
+  double y[] = {2.1, 3.9, 6.2, 7.8, 10.1, 12.2};
+  double work[64] = {0.0};
+  RmStatsTheilSen out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_theil_sen(x, 6, y, 6, 0.9, work, 64, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.slope, out.intercept);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  2.02 0.0399999999999991
+  ```
+
+### `histogram_counts`
+
+- **In plain words:** Count how many values fall in each interval you choose. Use this to see how data spread over your own bins.
+
+- **Call:** `int32_t rm_stats_histogram_counts(const double *data, size_t data_len, const double *edges, size_t edges_len, size_t *counts, size_t counts_len, size_t *inside, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_histogram_counts_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `edges`, `edges_len`, `counts`, `counts_len`, `inside`, `detail`. `data`: values in X; finite, not empty. `edges`: bin limits in X; finite, strictly increasing, at least 2. `counts`: work slice of `edges.len() - 1` whole numbers; the function overwrites it. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. The number of values inside the edges. `counts` holds one whole number per bin.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty or not finite. `edges` has fewer than 2 values or does not increase. `counts` is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double edges[] = {0.0, 4.0, 8.0, 12.0};
+  size_t counts[3] = {0};
+  RmStatsErrorDetail detail = {0};
+  size_t inside = 0;
+  if (rm_stats_histogram_counts(d, 10, edges, 4, counts, 3, &inside, &detail) == RM_STATS_OK) {
+      printf("%zu %zu %zu %zu\n", counts[0], counts[1], counts[2], inside);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  3 3 4 10
+  ```
+
+### `histogram_density`
+
+- **In plain words:** Turn bin counts into a density that adds up to 1. Use this to compare data with a density curve.
+
+- **Call:** `int32_t rm_stats_histogram_density(const double *data, size_t data_len, const double *edges, size_t edges_len, size_t *counts, size_t counts_len, double *density, size_t density_len, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_histogram_density_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `edges`, `edges_len`, `counts`, `counts_len`, `density`, `density_len`, `detail`. `data`: values in X; finite, not empty. `edges`: bin limits in X; finite, strictly increasing. `counts`: work slice of `edges.len() - 1` whole numbers. `density`: output slice of `edges.len() - 1` values, in 1 per X. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. `density` holds one value per bin.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. An input rule of `histogram_counts` is broken, `density` is too short, or no value lies inside the edges.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double edges[] = {0.0, 4.0, 8.0, 12.0};
+  size_t counts[3] = {0};
+  double dens[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_histogram_density(d, 10, edges, 4, counts, 3, dens, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", dens[0], dens[1], dens[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.075 0.075 0.1
+  ```
+
+### `histogram_equal_counts`
+
+- **In plain words:** Count values in bins of equal width between two limits. Use this for a quick histogram of a known range.
+
+- **Call:** `int32_t rm_stats_histogram_equal_counts(const double *data, size_t data_len, double lo, double hi, size_t bins, size_t *counts, size_t counts_len, size_t *inside, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_histogram_equal_counts_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `lo`, `hi`, `bins`, `counts`, `counts_len`, `inside`, `detail`. `data`: values in X; finite, not empty. `lo`, `hi`: limits in X; finite, `hi` above `lo`. `bins`: number of bins, at least 1. `counts`: work slice of at least `bins` whole numbers. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. The number of values inside `[lo, hi]`. `counts` holds one whole number per bin.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty or not finite. `lo` is not finite. `hi` is not above `lo`. `bins` is 0. `counts` is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  size_t counts[3] = {0};
+  RmStatsErrorDetail detail = {0};
+  size_t inside = 0;
+  if (rm_stats_histogram_equal_counts(d, 10, 0.0, 12.0, 3, counts, 3, &inside, &detail) == RM_STATS_OK) {
+      printf("%zu %zu %zu %zu\n", counts[0], counts[1], counts[2], inside);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  3 3 4 10
+  ```
+
+### `histogram_equal_density`
+
+- **In plain words:** Turn counts in equal bins into a density that adds up to 1. Use this to plot a density from a known range.
+
+- **Call:** `int32_t rm_stats_histogram_equal_density(const double *data, size_t data_len, double lo, double hi, size_t bins, size_t *counts, size_t counts_len, double *density, size_t density_len, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_histogram_equal_density_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `lo`, `hi`, `bins`, `counts`, `counts_len`, `density`, `density_len`, `detail`. `data`: values in X; finite, not empty. `lo`, `hi`: limits in X; finite, `hi` above `lo`. `bins`: number of bins, at least 1. `counts`: work slice of `bins` whole numbers. `density`: output slice of `bins` values. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. `density` holds one value per bin.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. An input rule of `histogram_equal_counts` is broken, `density` is too short, or no value lies in `[lo, hi]`.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  size_t counts[3] = {0};
+  double dens[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_histogram_equal_density(d, 10, 0.0, 12.0, 3, counts, 3, dens, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", dens[0], dens[1], dens[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.075 0.075 0.1
+  ```
+
+### `histogram_weighted`
+
+- **In plain words:** Add up the weights of the values in each interval. Use this when every value stands for several observations.
+
+- **Call:** `int32_t rm_stats_histogram_weighted(const double *data, size_t data_len, const double *weights, size_t weights_len, const double *edges, size_t edges_len, double *sums, size_t sums_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_histogram_weighted_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `weights`, `weights_len`, `edges`, `edges_len`, `sums`, `sums_len`, `out`, `detail`. `data`: values in X; finite, not empty. `weights`: finite, not negative, same length as `data`. `edges`: bin limits in X; finite, strictly increasing. `sums`: output slice of `edges.len() - 1` values, in the unit of the weights. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. The total weight inside the edges. `sums` holds one total per bin.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data`, `weights` or `edges` break an input rule, the lengths differ, or `sums` is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double edges[] = {0.0, 4.0, 8.0, 12.0};
+  double w[] = {1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0};
+  double sums[3] = {0.0};
+  double total = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_histogram_weighted(d, 10, w, 10, edges, 4, sums, 3, &total, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g %.15g\n", sums[0], sums[1], sums[2], total);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  3 5 5 13
+  ```
+
+### `histogram_weighted_density`
+
+- **In plain words:** Turn weighted bin totals into a density that adds up to 1. Use this for weighted data and a density plot.
+
+- **Call:** `int32_t rm_stats_histogram_weighted_density(const double *data, size_t data_len, const double *weights, size_t weights_len, const double *edges, size_t edges_len, double *density, size_t density_len, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_histogram_weighted_density_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `weights`, `weights_len`, `edges`, `edges_len`, `density`, `density_len`, `detail`. `data`: values in X; finite, not empty. `weights`: finite, not negative, same length as `data`. `edges`: bin limits in X; finite, strictly increasing. `density`: output slice of `edges.len() - 1` values. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. `density` holds one value per bin.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. An input rule of `histogram_weighted` is broken, or the weight inside the edges is 0.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double edges[] = {0.0, 4.0, 8.0, 12.0};
+  double w[] = {1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0};
+  double dens[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_histogram_weighted_density(d, 10, w, 10, edges, 4, dens, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", dens[0], dens[1], dens[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.0576923076923077 0.0961538461538462 0.0961538461538462
+  ```
+
+### `bin_width_sturges`
+
+- **In plain words:** Suggest a bin width from the number of values. Use this for a first look at roughly normal data.
+
+- **Call:** `int32_t rm_stats_bin_width_sturges(const double *data, size_t data_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_bin_width_sturges_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `out`, `detail`. `data`: values in X; finite, not empty. The result is in X. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A bin width in X.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty or not finite. All values are equal.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_bin_width_sturges(d, 10, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  2
+  ```
+
+### `bin_width_scott`
+
+- **In plain words:** Suggest a bin width from the spread of the data. Use this for smooth, roughly normal data.
+
+- **Call:** `int32_t rm_stats_bin_width_scott(const double *data, size_t data_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_bin_width_scott_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `out`, `detail`. `data`: values in X; finite, at least 2. The result is in X. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A bin width in X.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` has fewer than 2 values or is not finite. All values are equal.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_bin_width_scott(d, 10, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  5.14443431445181
+  ```
+
+### `bin_width_freedman_diaconis`
+
+- **In plain words:** Suggest a bin width from the interquartile range. Use this when outliers may be present.
+
+- **Call:** `int32_t rm_stats_bin_width_freedman_diaconis(double *data, size_t data_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_bin_width_freedman_diaconis_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `out`, `detail`. `data`: values in X; finite, at least 2; sorted in place. The result is in X. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A bin width in X.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` has fewer than 2 values or is not finite. The interquartile range is 0.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_bin_width_freedman_diaconis(d, 10, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  4.40950939193214
+  ```
+
+### `bandwidth_scott`
+
+- **In plain words:** Choose how much to smooth a density estimate, by the rule of Scott. Use this as the default smoothing.
+
+- **Call:** `int32_t rm_stats_bandwidth_scott(const double *data, size_t data_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_bandwidth_scott_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `out`, `detail`. `data`: values in X; finite, at least 2. The result is in X. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A bandwidth in X.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` has fewer than 2 values or is not finite. All values are equal.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_bandwidth_scott(d, 10, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  2.0032826684793
+  ```
+
+### `bandwidth_silverman`
+
+- **In plain words:** Choose how much to smooth a density estimate, by the normal-reference rule. Use this for smooth, roughly normal data.
+
+- **Call:** `int32_t rm_stats_bandwidth_silverman(const double *data, size_t data_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_bandwidth_silverman_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `out`, `detail`. `data`: values in X; finite, at least 2. The result is in X. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A bandwidth in X.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` has fewer than 2 values or is not finite. All values are equal.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_bandwidth_silverman(d, 10, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  2.12192476281316
+  ```
+
+### `kde_gaussian`
+
+- **In plain words:** Estimate the density of the data at a point with a smooth bump on every value. Use this for a smooth density curve.
+
+- **Call:** `int32_t rm_stats_kde_gaussian(const double *data, size_t data_len, double bandwidth, double at, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_kde_gaussian_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `bandwidth`, `at`, `out`, `detail`. `data`: values in X; finite, not empty. `bandwidth`: in X; finite, above 0. `at`: the point in X; finite. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. The density at `at`, in 1 per X.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty or not finite. `bandwidth` is not above 0. `at` is not finite.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_kde_gaussian(d, 10, 1.5, 6.0, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.100332957697011
+  ```
+
+### `kde_gaussian_cdf`
+
+- **In plain words:** Estimate the share of the data below a point, smoothed. Use this for a smooth cumulative curve.
+
+- **Call:** `int32_t rm_stats_kde_gaussian_cdf(const double *data, size_t data_len, double bandwidth, double at, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_kde_gaussian_cdf_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `bandwidth`, `at`, `out`, `detail`. `data`: values in X; finite, not empty. `bandwidth`: in X; finite, above 0. `at`: the point in X; finite. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A value in [0, 1].
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty or not finite. `bandwidth` is not above 0. `at` is not finite.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_kde_gaussian_cdf(d, 10, 1.5, 6.0, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.44324886841211
+  ```
+
+### `autocovariance_biased`
+
+- **In plain words:** How a series moves with its own past, dividing by `n`. Use this for the usual autocovariance function.
+
+- **Call:** `int32_t rm_stats_autocovariance_biased(const double *data, size_t data_len, size_t max_lag, double *out, size_t out_len, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_autocovariance_biased_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `max_lag`, `out`, `out_len`, `detail`. `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (values in X squared). A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double out[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_autocovariance_biased(d, 10, 2, out, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", out[0], out[1], out[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  9.0725 4.82725 4.1745
+  ```
+
+### `autocovariance_unbiased`
+
+- **In plain words:** How a series moves with its own past, dividing by `n - k`. Use this for short lags when bias matters more than a positive semidefinite result.
+
+- **Call:** `int32_t rm_stats_autocovariance_unbiased(const double *data, size_t data_len, size_t max_lag, double *out, size_t out_len, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_autocovariance_unbiased_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `max_lag`, `out`, `out_len`, `detail`. `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (values in X squared). A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double out[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_autocovariance_unbiased(d, 10, 2, out, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", out[0], out[1], out[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  9.0725 5.36361111111111 5.218125
+  ```
+
+### `autocorrelation_biased`
+
+- **In plain words:** How strongly a series follows its own past, from -1 to 1. Use this for the usual autocorrelation function.
+
+- **Call:** `int32_t rm_stats_autocorrelation_biased(const double *data, size_t data_len, size_t max_lag, double *out, size_t out_len, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_autocorrelation_biased_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `max_lag`, `out`, `out_len`, `detail`. `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (unit-free values). A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double out[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_autocorrelation_biased(d, 10, 2, out, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", out[0], out[1], out[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1 0.532074951777349 0.460126756682282
+  ```
+
+### `autocorrelation_unbiased`
+
+- **In plain words:** How strongly a series follows its own past, with divisor `n - k`. Use this when the lag is a large share of the length.
+
+- **Call:** `int32_t rm_stats_autocorrelation_unbiased(const double *data, size_t data_len, size_t max_lag, double *out, size_t out_len, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_autocorrelation_unbiased_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `max_lag`, `out`, `out_len`, `detail`. `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (unit-free values). A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double out[3] = {0.0};
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_autocorrelation_unbiased(d, 10, 2, out, 3, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g %.15g\n", out[0], out[1], out[2]);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  1 0.591194390863721 0.575158445852852
+  ```
+
+### `ljung_box`
+
+- **In plain words:** Test whether a series has autocorrelation at any of the first lags. Use this to check that residuals look like noise.
+
+- **Call:** `int32_t rm_stats_ljung_box(const double *data, size_t data_len, size_t max_lag, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_ljung_box_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `max_lag`, `out`, `detail`. `data`: the series in X; finite, not constant. `max_lag`: the number of lags; at least 1 and below the length of `data`. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. The statistic `Q`; it has no unit.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `data` is empty, not finite or constant. `max_lag` is 0 or not below the length.
+
+- **Example:** This example covers the group of series functions: `autocovariance_biased`, `autocorrelation_biased` and `ljung_box` use the same data and `max_lag`.
+
+  ```c
+  double series[] = {1.0, 3.0, 2.0, 5.0, 4.0, 7.0, 6.0, 9.0};
+  double acf[3] = {0.0};
+  double q = 0.0;
+  RmStatsErrorDetail detail = {0};
+  int32_t c1 = rm_stats_autocorrelation_biased(series, 8, 2, acf, 3, &detail);
+  int32_t c2 = rm_stats_ljung_box(series, 8, 2, &q, &detail);
+  if (c1 == RM_STATS_OK && c2 == RM_STATS_OK) {
+      printf("%.15g %.15g\n", acf[1], q);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.335526315789474 3.64337901981353
+  ```
+
+### `kolmogorov_sf`
+
+- **In plain words:** Find the tail probability of the Kolmogorov limit law.
+
+- **Call:** `int32_t rm_stats_kolmogorov_sf(double x, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_kolmogorov_sf_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `x`, `out`, `detail`. `x`: a unit-free finite number, 0 or more. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A unit-free probability in [0, 1]; accuracy near the type epsilon.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `x` is negative, NaN or infinite.
+
+- **Example:**
+
+  ```c
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_kolmogorov_sf(1.2, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.112249666670725
+  ```
+
+### `kuiper_sf`
+
+- **In plain words:** Find the tail probability of the Kuiper limit law.
+
+- **Call:** `int32_t rm_stats_kuiper_sf(double x, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_kuiper_sf_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `x`, `out`, `detail`. `x`: a unit-free finite number, 0 or more. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A unit-free probability in [0, 1]; accuracy near the type epsilon.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `x` is negative, NaN or infinite.
+
+- **Example:**
+
+  ```c
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_kuiper_sf(1.2, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.534840635293514
+  ```
+
+### `kolmogorov_exact_sf`
+
+- **In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
+
+- **Call:** `int32_t rm_stats_kolmogorov_exact_sf(size_t n, double d, double *scratch, size_t scratch_len, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_kolmogorov_exact_sf_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `n`, `d`, `scratch`, `scratch_len`, `out`, `detail`. `n`: the number of values, 1 or more. `d`: a unit-free statistic from 0 up; 1 or more gives 0. `scratch`: writable work space; 3 (2k - 1)^2 elements with k = floor(n d) + 1, at most `ks_one_sample_work_len(n)`. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A unit-free probability in [0, 1].
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `n` is 0, `d` is not finite or is negative, or scratch is too short.
+
+- **Example:**
+
+  ```c
+  double scratch[256] = {0.0};
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_kolmogorov_exact_sf(10, 0.4, scratch, 256, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.0589892452000029
+  ```
+
+### `ks_one_sample`
+
+- **In plain words:** Test one sample against a fixed model with the Kolmogorov-Smirnov test.
+
+- **Call:** `int32_t rm_stats_ks_one_sample(double *cdf_values, size_t cdf_values_len, int32_t method, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_ks_one_sample_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `cdf_values`, `cdf_values_len`, `method`, `scratch`, `scratch_len`, `out`, `detail`. `cdf_values`: model distribution function values from 0 to 1 (unit-free), any order; sorted in place. `method`: `Exact` or `Asymptotic`. `scratch`: writable work space, used by `Exact` only; see `ks_one_sample_work_len`. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `TestResult`: unit-free D and a p-value in [0, 1].
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A value is outside 0 to 1 or not finite, the slice is empty, or scratch is too short. The exact p-value has a small absolute error.
+
+- **Example:**
+
+  ```c
+  double c[] = {0.1, 0.25, 0.4, 0.55, 0.7, 0.9};
+  double scratch[128] = {0.0};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_ks_one_sample(c, 6, 0, scratch, 128, &out, &detail);
+  if (code == RM_STATS_OK) { printf("%.15g %.15g\n", out.statistic, out.p_value); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.133333333333333 0.99928
+  ```
+
+### `ks_two_sample`
+
+- **In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
+
+- **Call:** `int32_t rm_stats_ks_two_sample(const double *x, size_t x_len, const double *y, size_t y_len, int32_t method, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_ks_two_sample_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `x`, `x_len`, `y`, `y_len`, `method`, `scratch`, `scratch_len`, `out`, `detail`. `x`, `y`: nonempty finite samples in the same unit. `method`: `Exact` or `Asymptotic`. `scratch`: m + n elements; `Exact` also n + 1. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `TestResult`: unit-free D and a p-value in [0, 1]. Inputs stay unchanged.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A data rule is broken or scratch is too short. `Exact` rejects pooled ties and C(m + n, m) above 2^(precision bits - 2).
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double y[] = {1.5, 2.5, 4.5, 6.5, 8.5, 11.0};
+  double scratch[128] = {0.0};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_ks_two_sample(d, 10, y, 6, 0, scratch, 128, &out, &detail);
+  if (code == RM_STATS_OK) { printf("%.15g %.15g\n", out.statistic, out.p_value); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.233333333333333 0.95954045954046
+  ```
+
+### `kuiper_one_sample`
+
+- **In plain words:** Test one sample against a fixed model with the Kuiper test.
+
+- **Call:** `int32_t rm_stats_kuiper_one_sample(double *cdf_values, size_t cdf_values_len, RmStatsTestResult *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_kuiper_one_sample_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `cdf_values`, `cdf_values_len`, `out`, `detail`. `cdf_values`: model distribution function values from 0 to 1 (unit-free); sorted in place. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `TestResult`: unit-free V and a p-value in [0, 1].
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. The slice is empty or has a value outside 0 to 1.
+
+- **Example:**
+
+  ```c
+  double c[] = {0.1, 0.25, 0.4, 0.55, 0.7, 0.9};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_kuiper_one_sample(c, 6, &out, &detail);
+  if (code == RM_STATS_OK) { printf("%.15g %.15g\n", out.statistic, out.p_value); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.233333333333333 0.99996356266236
+  ```
+
+### `kuiper_two_sample`
+
+- **In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
+
+- **Call:** `int32_t rm_stats_kuiper_two_sample(const double *x, size_t x_len, const double *y, size_t y_len, double *scratch, size_t scratch_len, RmStatsTestResult *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_kuiper_two_sample_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `x`, `x_len`, `y`, `y_len`, `scratch`, `scratch_len`, `out`, `detail`. `x`, `y`: nonempty finite samples in the same unit. `scratch`: m + n elements. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `TestResult`: unit-free V and a p-value in [0, 1]. Inputs stay unchanged.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A data rule is broken or scratch is too short.
+
+- **Example:**
+
+  ```c
+  double d[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0};
+  double y[] = {1.5, 2.5, 4.5, 6.5, 8.5, 11.0};
+  double scratch[128] = {0.0};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_kuiper_two_sample(d, 10, y, 6, scratch, 128, &out, &detail);
+  if (code == RM_STATS_OK) { printf("%.15g %.15g\n", out.statistic, out.p_value); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.3 0.999943651401654
+  ```
+
+### `anderson_darling_sf`
+
+- **In plain words:** Find the tail probability of the limit law of the Anderson-Darling statistic.
+
+- **Call:** `int32_t rm_stats_anderson_darling_sf(double x, size_t copies, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_anderson_darling_sf_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `x`, `copies`, `out`, `detail`. `x`: a unit-free finite number; 0 or less gives 1, above 700 gives 0. `copies`: a whole number from 1 to 1000. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A unit-free probability in [0, 1]; the checks in `tests/ecdf_tests.rs` agree with an independent mpmath integral to 1e-8.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. `x` is NaN or infinite, or `copies` is outside 1 to 1000.
+
+- **Example:**
+
+  ```c
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_anderson_darling_sf(1.5, 1, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.17647537284205
+  ```
+
+### `anderson_darling_sf_at`
+
+- **In plain words:** Find the Anderson-Darling tail probability with a chosen contour position.
+
+- **Call:** `int32_t rm_stats_anderson_darling_sf_at(double x, size_t copies, double c, double *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_anderson_darling_sf_at_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `x`, `copies`, `c`, `out`, `detail`. `x`: above 0 and at most 700. `copies`: from 1 to 1000. `c`: above 0 and below 1. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A unit-free number near a probability (not clamped).
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. An argument is outside its range.
+
+- **Example:**
+
+  ```c
+  double v = 0.0;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_anderson_darling_sf_at(1.5, 1, 0.5, &v, &detail) == RM_STATS_OK) { printf("%.15g\n", v); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.176475372842049
+  ```
+
+### `anderson_darling_one_sample`
+
+- **In plain words:** Test one sample against a fixed model with the Anderson-Darling test.
+
+- **Call:** `int32_t rm_stats_anderson_darling_one_sample(double *cdf_values, size_t cdf_values_len, RmStatsTestResult *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_anderson_darling_one_sample_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `cdf_values`, `cdf_values_len`, `out`, `detail`. `cdf_values`: model distribution function values above 0 and below 1 (unit-free); sorted in place. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. A `TestResult`: unit-free A2 and a limit-law p-value in [0, 1].
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. The slice is empty or has a value that is not above 0 and below 1.
+
+- **Example:**
+
+  ```c
+  double c[] = {0.1, 0.25, 0.4, 0.55, 0.7, 0.9};
+  RmStatsTestResult out = {0.0, 0.0};
+  RmStatsErrorDetail detail = {0};
+  int32_t code = rm_stats_anderson_darling_one_sample(c, 6, &out, &detail);
+  if (code == RM_STATS_OK) { printf("%.15g %.15g\n", out.statistic, out.p_value); }
+  ```
+
+  The program prints:
+
+  ```text
+  0.137957781070547 0.999284575366019
+  ```
+
+### `anderson_darling_k_sample`
+
+- **In plain words:** Test whether k samples come from the same distribution with the Anderson-Darling test.
+
+- **Call:** `int32_t rm_stats_anderson_darling_k_sample(const double *data, size_t data_len, const size_t *sizes, size_t sizes_len, double *scratch, size_t scratch_len, RmStatsAdK *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_anderson_darling_k_sample_f32`. It uses `float` for data, scalars and numeric results.
+
+- **Inputs:** Arguments in order: `data`, `data_len`, `sizes`, `sizes_len`, `scratch`, `scratch_len`, `out`, `detail`. `data`: the samples one after the other, finite, in the same unit. `sizes`: the length of each sample, k of 2 or more, each 1 or more, adding up to the length of `data`, at least 4. `scratch`: 2 N elements. A length argument counts elements, not bytes. `detail` may be null.
+
+- **Result:** The function returns an `int32_t` code. `RM_STATS_OK` (0) means success and `out` holds the result. An `AdKSampleResult` with unit-free `statistic`, `mean`, `variance` and `p_value`. Inputs stay unchanged.
+
+- **Errors:** The code is not zero when the call fails; its low 8 bits are the error kind. A data rule is broken, `sizes` is wrong or scratch is too short. `NoValue` means all values are equal.
+
+- **Example:**
+
+  ```c
+  double pool[] = {2.0, 3.5, 3.0, 6.0, 5.5, 8.0, 7.0, 9.5, 9.0, 12.0, 1.5, 2.5, 4.5, 6.5, 8.5, 11.0};
+  size_t sizes[] = {10, 6};
+  double scratch[128] = {0.0};
+  RmStatsAdK out;
+  RmStatsErrorDetail detail = {0};
+  if (rm_stats_anderson_darling_k_sample(pool, 16, sizes, 2, scratch, 128, &out, &detail) == RM_STATS_OK) {
+      printf("%.15g %.15g\n", out.statistic, out.p_value);
+  }
+  ```
+
+  The program prints:
+
+  ```text
+  0.382920782920783 0.930212330051759
+  ```
+
 ### `ratio_of_means`
 
 - **In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
@@ -1820,7 +2867,7 @@ The three helper functions have no `detail` parameter:
 
 ### `ratio_of_means_from_summary`
 
-- **In plain words:** Give honest limits for the ratio of two means when you have only each group's mean, standard deviation and count. Use it when the raw values are not at hand.
+- **In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
 
 - **Call:** `int32_t rm_stats_ratio_of_means_from_summary(double mean1, double sd1, size_t n1, double mean2, double sd2, size_t n2, int32_t variances, double confidence, RmStatsRatio *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_ratio_of_means_from_summary_f32`. It uses `float` for data, scalars and numeric results, and the `F32` result struct `RmStatsRatioF32`.
 
@@ -1864,7 +2911,7 @@ The three helper functions have no `detail` parameter:
 
 ### `ratio_of_means_paired`
 
-- **In plain words:** Give honest limits for the ratio of the means of paired values, for example before and after on the same subjects. Use it when each value of the first sample pairs with one value of the second.
+- **In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
 
 - **Call:** `int32_t rm_stats_ratio_of_means_paired(const double *x, size_t x_len, const double *y, size_t y_len, double confidence, RmStatsRatio *out, RmStatsErrorDetail *detail);` The single-precision twin is `rm_stats_ratio_of_means_paired_f32`. It uses `float` for data, scalars and numeric results, and the `F32` result struct `RmStatsRatioF32`.
 

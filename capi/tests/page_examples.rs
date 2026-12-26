@@ -157,7 +157,7 @@ fn every_function_example_prints_the_output_on_the_page() -> Check<()> {
         );
         examples.push((name, found[0].0.clone(), found[0].1.clone()));
     }
-    assert_eq!(examples.len(), 39, "each of the 39 functions has a section");
+    assert_eq!(examples.len(), 75, "each of the 75 functions has a section");
     let mut program = String::from(
         "#include \"ricemath_descriptive_stats.h\"\n#include <stdio.h>\n\nint main(void)\n{\n",
     );

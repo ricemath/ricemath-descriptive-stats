@@ -37,6 +37,52 @@ BANNED = (
     "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
     "route O", "route X", "not yet published", "names no overlap",
 )
+# These pages must cover every function section of docs/pages/functions.md, not only the
+# functions that the Rust root re-exports: each has a section or is on a "Not in this language"
+# line.
+STRICT_PAGES = frozenset(("docs/c-api.md", "r/README.md", "cobol/README.md", "docs/ada.md"))
+# Functions of the series, histogram, kernel, regression and ECDF-test groups, spelled without "_".
+STRICT_NAMES = frozenset(
+    n.replace("_", "")
+    for n in (
+        "anderson_darling_k_sample",
+        "anderson_darling_one_sample",
+        "anderson_darling_sf",
+        "anderson_darling_sf_at",
+        "autocorrelation_biased",
+        "autocorrelation_unbiased",
+        "autocovariance_biased",
+        "autocovariance_unbiased",
+        "bandwidth_scott",
+        "bandwidth_silverman",
+        "bin_width_freedman_diaconis",
+        "bin_width_scott",
+        "bin_width_sturges",
+        "histogram_counts",
+        "histogram_density",
+        "histogram_equal_counts",
+        "histogram_equal_density",
+        "histogram_weighted",
+        "histogram_weighted_density",
+        "kde_gaussian",
+        "kde_gaussian_cdf",
+        "kolmogorov_exact_sf",
+        "kolmogorov_sf",
+        "ks_one_sample",
+        "ks_two_sample",
+        "kuiper_one_sample",
+        "kuiper_sf",
+        "kuiper_two_sample",
+        "linear_band",
+        "linear_fit",
+        "linear_fit_origin",
+        "linear_fit_weighted",
+        "ljung_box",
+        "multi_fit",
+        "poly_fit",
+        "theil_sen",
+    )
+)
 FIELDS = ("In plain words", "Inputs", "Result", "It fails when", "Method")
 
 
@@ -163,6 +209,10 @@ def self_test() -> None:
     assert not check_page(
         "README.md", text.replace(FOOTER, "## Technical notes\n\nfixture\n\n" + FOOTER), expected
     )
+    wider = expected | {"ljungbox": "Test lags."}
+    assert any("ljungbox" in f for f in check_page("README.md", text, wider))
+    omitted = text.replace(body, body + "Not in this language: ljung_box\n\n")
+    assert not check_page("README.md", omitted, wider)
     assert normalize("weighted_mean") == normalize("WeightedMean")
     assert {"from_number", "number", "sqrt", "to_f64"} <= public_names(ROOT)
     print("pages self-test: ok")
@@ -177,6 +227,8 @@ def main() -> None:
     bodies = sections(text)
     canonical = {normalize(n): plain(bodies.get(normalize(n), [""])[0]) for n in public_names(ROOT)}
     faults = check_page("docs/pages/functions.md", text, canonical, reference=True)
+    every = {n: plain(b[0]) for n, b in bodies.items() if n in STRICT_NAMES and plain(b[0])}
+    every.update(canonical)
     paths = {
         ROOT / p
         for p in (
@@ -195,9 +247,12 @@ def main() -> None:
     paths.update((ROOT / "docs/pages").glob("*.md"))
     for path in sorted(paths - {reference}):
         if path.exists():
+            rel = path.relative_to(ROOT).as_posix()
             faults.extend(
                 check_page(
-                    path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8"), canonical
+                    rel,
+                    path.read_text(encoding="utf-8"),
+                    every if rel in STRICT_PAGES else canonical,
                 )
             )
     if faults:

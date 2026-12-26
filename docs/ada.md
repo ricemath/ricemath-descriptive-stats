@@ -618,7 +618,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Bin_Width_Sturges
 
-**In plain words:** Pick a histogram bin width from the number of values. Use this for a first look at roughly normal data.
+**In plain words:** Suggest a bin width from the number of values. Use this for a first look at roughly normal data.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Bin_Width_Sturges (Data : Vector) return Result`
 
@@ -634,7 +634,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Bin_Width_Scott
 
-**In plain words:** Pick a bin width from the standard deviation. Use this for smooth, roughly normal data.
+**In plain words:** Suggest a bin width from the spread of the data. Use this for smooth, roughly normal data.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Bin_Width_Scott (Data : Vector) return Result`
 
@@ -650,7 +650,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Bin_Width_Freedman_Diaconis
 
-**In plain words:** Pick a bin width from the interquartile range. Use this when outliers may be present.
+**In plain words:** Suggest a bin width from the interquartile range. Use this when outliers may be present.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Bin_Width_Freedman_Diaconis (Data : in out Vector) return Result`
 
@@ -666,7 +666,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Bandwidth_Scott
 
-**In plain words:** Pick a kernel smoothing width by the rule of Scott.
+**In plain words:** Choose how much to smooth a density estimate, by the rule of Scott. Use this as the default smoothing.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Bandwidth_Scott (Data : Vector) return Result`
 
@@ -682,7 +682,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Bandwidth_Silverman
 
-**In plain words:** Pick a kernel smoothing width by the normal-reference rule of Silverman.
+**In plain words:** Choose how much to smooth a density estimate, by the normal-reference rule. Use this for smooth, roughly normal data.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Bandwidth_Silverman (Data : Vector) return Result`
 
@@ -740,7 +740,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Histogram_Counts
 
-**In plain words:** Count the values in each bin between the edges. The last bin includes its upper edge.
+**In plain words:** Count how many values fall in each interval you choose. Use this to see how data spread over your own bins.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Counts (Data, Edges : Vector; Counts : in out Count_Vector; Inside : out Natural; Fault : out Error)`
 
@@ -754,7 +754,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Histogram_Density
 
-**In plain words:** Give the share of the inside values for each bin, divided by the bin width.
+**In plain words:** Turn bin counts into a density that adds up to 1. Use this to compare data with a density curve.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Density (Data, Edges : Vector; Counts : in out Count_Vector; Density : in out Vector; Fault : out Error)`
 
@@ -768,7 +768,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Histogram_Equal_Counts
 
-**In plain words:** Count the values in `Bins` bins of equal width from `Lo` to `Hi`.
+**In plain words:** Count values in bins of equal width between two limits. Use this for a quick histogram of a known range.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Equal_Counts (Data : Vector; Lo, Hi : Real; Bins : Natural; Counts : in out Count_Vector; Inside : out Natural; Fault : out Error)`
 
@@ -782,7 +782,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Histogram_Equal_Density
 
-**In plain words:** Give the density for `Bins` bins of equal width.
+**In plain words:** Turn counts in equal bins into a density that adds up to 1. Use this to plot a density from a known range.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Equal_Density (Data : Vector; Lo, Hi : Real; Bins : Natural; Counts : in out Count_Vector; Density : in out Vector; Fault : out Error)`
 
@@ -796,7 +796,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Histogram_Weighted
 
-**In plain words:** Add the weights of the values in each bin. `Total` is the weight inside the edges.
+**In plain words:** Add up the weights of the values in each interval. Use this when every value stands for several observations.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Weighted (Data, Weights, Edges : Vector; Sums : in out Vector; Total : out Real; Fault : out Error)`
 
@@ -810,7 +810,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Histogram_Weighted_Density
 
-**In plain words:** Give the weighted share of each bin, divided by the bin width.
+**In plain words:** Turn weighted bin totals into a density that adds up to 1. Use this for weighted data and a density plot.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Weighted_Density (Data, Weights, Edges : Vector; Density : in out Vector; Fault : out Error)`
 
@@ -824,7 +824,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Kde_Gaussian
 
-**In plain words:** Estimate the density at `X` with a Gaussian kernel.
+**In plain words:** Estimate the density of the data at a point with a smooth bump on every value. Use this for a smooth density curve.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Kde_Gaussian (Data : Vector; Bandwidth, X : Real) return Result`
 
@@ -838,7 +838,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Kde_Gaussian_Cdf
 
-**In plain words:** Estimate the distribution function at `X` with a Gaussian kernel.
+**In plain words:** Estimate the share of the data below a point, smoothed. Use this for a smooth cumulative curve.
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Kde_Gaussian_Cdf (Data : Vector; Bandwidth, X : Real) return Result`
 
@@ -849,6 +849,66 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 **Result:** `Result.Value`; on failure `Result.Fault` holds the error.
 
 **It fails when:** Same as `Kde_Gaussian`.
+
+### Autocovariance_Biased
+
+**In plain words:** How a series moves with its own past, dividing by `n`. Use this for the usual autocovariance function.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocovariance_Biased (Data : Vector; Max_Lag : Natural; Output : in out Vector; Fault : out Error)`
+
+**Inputs:** `Data`: the series in X; finite, not constant. `Max_Lag`: the largest lag; below the length of `Data`. `Output`: at least `Max_Lag + 1` items (values in X squared).
+
+**Result:** `Output (Output'First + K)` holds the value at lag `K`, for `K` from 0 to `Max_Lag`; on failure `Fault` holds the error.
+
+**It fails when:** `Data` is empty, not finite or constant. `Max_Lag` is not below the length. `Output` is too short.
+
+### Autocovariance_Unbiased
+
+**In plain words:** How a series moves with its own past, dividing by `n - k`. Use this for short lags when bias matters more than a positive semidefinite result.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocovariance_Unbiased (Data : Vector; Max_Lag : Natural; Output : in out Vector; Fault : out Error)`
+
+**Inputs:** `Data`: the series in X; finite, not constant. `Max_Lag`: the largest lag; below the length of `Data`. `Output`: at least `Max_Lag + 1` items (values in X squared).
+
+**Result:** `Output (Output'First + K)` holds the value at lag `K`, for `K` from 0 to `Max_Lag`; on failure `Fault` holds the error.
+
+**It fails when:** `Data` is empty, not finite or constant. `Max_Lag` is not below the length. `Output` is too short.
+
+### Autocorrelation_Biased
+
+**In plain words:** How strongly a series follows its own past, from -1 to 1. Use this for the usual autocorrelation function.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocorrelation_Biased (Data : Vector; Max_Lag : Natural; Output : in out Vector; Fault : out Error)`
+
+**Inputs:** `Data`: the series in X; finite, not constant. `Max_Lag`: the largest lag; below the length of `Data`. `Output`: at least `Max_Lag + 1` items (unit-free values).
+
+**Result:** `Output (Output'First + K)` holds the value at lag `K`, for `K` from 0 to `Max_Lag`; on failure `Fault` holds the error.
+
+**It fails when:** `Data` is empty, not finite or constant. `Max_Lag` is not below the length. `Output` is too short.
+
+### Autocorrelation_Unbiased
+
+**In plain words:** How strongly a series follows its own past, with divisor `n - k`. Use this when the lag is a large share of the length.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocorrelation_Unbiased (Data : Vector; Max_Lag : Natural; Output : in out Vector; Fault : out Error)`
+
+**Inputs:** `Data`: the series in X; finite, not constant. `Max_Lag`: the largest lag; below the length of `Data`. `Output`: at least `Max_Lag + 1` items (unit-free values).
+
+**Result:** `Output (Output'First + K)` holds the value at lag `K`, for `K` from 0 to `Max_Lag`; on failure `Fault` holds the error.
+
+**It fails when:** `Data` is empty, not finite or constant. `Max_Lag` is not below the length. `Output` is too short.
+
+### Ljung_Box
+
+**In plain words:** Test whether a series has autocorrelation at any of the first lags. Use this to check that residuals look like noise.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `function Ljung_Box (Data : Vector; Max_Lag : Natural) return Result`
+
+**Inputs:** `Data`: the series in X; finite, not constant. `Max_Lag`: the number of lags; at least 1 and below the length of `Data`.
+
+**Result:** `Result.Value` is the statistic `Q`; it has no unit. On failure `Result.Fault` holds the error.
+
+**It fails when:** `Data` is empty, not finite or constant. `Max_Lag` is 0 or not below the length.
 
 ### Kaplan_Meier
 
@@ -1498,7 +1558,7 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 ## Not in this language
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, levene, brown_forsythe, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, levene, brown_forsythe, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample, linear_fit, linear_fit_weighted, linear_fit_origin, linear_band, poly_fit, multi_fit, theil_sen, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample, linear_fit, linear_fit_weighted, linear_fit_origin, linear_band, poly_fit, multi_fit, theil_sen, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
 
 `kruskal_wallis`, `levene` and `brown_forsythe` have no Ada code yet. They need the rank and median routines of the Order and Quantile packages with a caller-owned work array, and the Ada port of these three is the task that follows this one.
 
