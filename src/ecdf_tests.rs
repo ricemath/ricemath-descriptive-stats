@@ -890,8 +890,7 @@ pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, 
             "must be at least 0.001, at most 0.5 for 10 or more copies, and small enough that the rounding error of the integral stays below 1e-9",
         ));
     }
-    if !(-1e-9..=1.0 + 1e-9).contains(&v) {
-        // exact-ok: numerical tolerance, not a data value
+    if !(-AD_C_MAX_ERR..=1.0 + AD_C_MAX_ERR).contains(&v) {
         return Err(invalid("c", "the integral is outside 0 to 1 for this c"));
     }
     Ok(T::from_f64(v.clamp(0.0, 1.0)))
