@@ -1244,6 +1244,9 @@ between 1.9394 and 2.2696
 
 **Sources:** Fieller, E. C. (1954), Some Problems in Interval Estimation, Journal of the Royal Statistical Society Series B 16(2), 175-185, doi:10.1111/j.2517-6161.1954.tb00159.x (the method of the interval) and Welch, B. L. (1947), The generalization of 'Student's' problem when several different population variances are involved, Biometrika 34(1-2), 28-35, doi:10.1093/biomet/34.1-2.28 (the degrees of freedom of the `Welch` form). The derivation of the quadratic and of its discriminant is in `docs/expansion/ratio-of-means-rs.md`. These works were not read for this function (locator missing, `read: none`); see `spec/ratio.yaml`.
 
+
+**In MATLAB, COBOL, the Excel XLL and Perl:** `ricemath.stats.ratio_of_means`, `ricemath.stats.ratio_of_means_from_summary` and `ricemath.stats.ratio_of_means_paired` (MATLAB); `rm_stats_ratio_of_means`, `rm_stats_ratio_of_means_from_summary` and `rm_stats_ratio_of_means_paired` (COBOL); `STATS.RATIO_OF_MEANS`, `STATS.RATIO_OF_MEANS_FROM_SUMMARY` and `STATS.RATIO_OF_MEANS_PAIRED` (Excel XLL); `ratio_of_means`, `ratio_of_means_from_summary` and `ratio_of_means_paired` (Perl). A limit that does not exist is NaN in MATLAB and COBOL (read `kind` first), `#N/A` in the XLL and `undef` in Perl; it is never a number.
+
 ### ratio_of_means_from_summary
 
 **In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
