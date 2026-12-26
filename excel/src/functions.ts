@@ -860,7 +860,7 @@ export function generalizedKendall(
   });
 }
 
-/** Names of the variances codes: 0 pooled, 1 welch. */
+// Names of the variances codes: 0 pooled, 1 welch.
 const VARIANCES: readonly string[] = Object.freeze(["pooled", "welch"]);
 
 /** One row: ratio, df, t_quantile, lower, upper, up_to, from, status. A limit that does not exist is
