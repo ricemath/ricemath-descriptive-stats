@@ -385,8 +385,10 @@ def generated(root: Path, works: Dict, funcs: Dict) -> dict[str, str]:
             "",
             work_line(w),
             "",
-            f"Read state: {READ_WORDS[w.get('read_state', 'none')]}. "
-            f"Checked: {w.get('checked', 'no')}.",
+            (
+                f"Read state: {READ_WORDS[w.get('read_state', 'none')]}. "
+                f"Checked: {w.get('checked', 'no')}."
+            ),
             "",
         ]
         names = sorted({n for n, _ in use.get(key, [])})
@@ -425,10 +427,11 @@ def counts(root: Path) -> tuple[int, int, int, int]:
 def readme_line(root: Path) -> str:
     """Return the README line."""
     total, done, gap, nworks = counts(root)
+    base = "https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/"
     return (
-        f"Sources: {done} of {total} public functions show a complete source and method; {gap} are in "
-        f"[docs/missing-citations.txt](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/missing-citations.txt); {nworks} works are listed in "
-        f"[docs/pages/bibliography.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/bibliography.md)."
+        f"Sources: {done} of {total} public functions show a complete source and method; "
+        f"{gap} are in [docs/missing-citations.txt]({base}missing-citations.txt); "
+        f"{nworks} works are listed in [docs/pages/bibliography.md]({base}pages/bibliography.md)."
     )
 
 
