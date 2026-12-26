@@ -854,31 +854,31 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **In plain words:** How a series moves with its own past, dividing by `n`. Use this for the usual autocovariance function.
 
-**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocovariance_Biased (Data : Vector;`
+**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocovariance_Biased (Data : Vector; Max_Lag : Natural; Output : in out Vector; Fault : out Error)`
 
-**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (values in X squared).
+**Inputs:** `Data`: the series in X; finite, not constant. `Max_Lag`: the largest lag; below the length of `Data`. `Output`: at least `Max_Lag + 1` items (values in X squared).
 
-**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+**Result:** `Output (Output'First + K)` holds the value at lag `K`, for `K` from 0 to `Max_Lag`; on failure `Fault` holds the error.
 
-**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+**It fails when:** `Data` is empty, not finite or constant. `Max_Lag` is not below the length. `Output` is too short.
 
 ### Autocovariance_Unbiased
 
 **In plain words:** How a series moves with its own past, dividing by `n - k`. Use this for short lags when bias matters more than a positive semidefinite result.
 
-**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocovariance_Unbiased (Data : Vector;`
+**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocovariance_Unbiased (Data : Vector; Max_Lag : Natural; Output : in out Vector; Fault : out Error)`
 
-**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (values in X squared).
+**Inputs:** `Data`: the series in X; finite, not constant. `Max_Lag`: the largest lag; below the length of `Data`. `Output`: at least `Max_Lag + 1` items (values in X squared).
 
-**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+**Result:** `Output (Output'First + K)` holds the value at lag `K`, for `K` from 0 to `Max_Lag`; on failure `Fault` holds the error.
 
-**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+**It fails when:** `Data` is empty, not finite or constant. `Max_Lag` is not below the length. `Output` is too short.
 
 ### Autocorrelation_Biased
 
 **In plain words:** How strongly a series follows its own past, from -1 to 1. Use this for the usual autocorrelation function.
 
-**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocorrelation_Biased (Data : Vector;`
+**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocorrelation_Biased (Data : Vector; Max_Lag : Natural; Output : in out Vector; Fault : out Error)`
 
 **Inputs:** `Data`: the series in X; finite, not constant. `Max_Lag`: the largest lag; below the length of `Data`. `Output`: at least `Max_Lag + 1` items (unit-free values).
 
@@ -890,7 +890,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **In plain words:** How strongly a series follows its own past, with divisor `n - k`. Use this when the lag is a large share of the length.
 
-**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocorrelation_Unbiased (Data : Vector;`
+**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocorrelation_Unbiased (Data : Vector; Max_Lag : Natural; Output : in out Vector; Fault : out Error)`
 
 **Inputs:** `Data`: the series in X; finite, not constant. `Max_Lag`: the largest lag; below the length of `Data`. `Output`: at least `Max_Lag + 1` items (unit-free values).
 
@@ -902,13 +902,13 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **In plain words:** Test whether a series has autocorrelation at any of the first lags. Use this to check that residuals look like noise.
 
-**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `function Ljung_Box (Data : Vector;`
+**Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `function Ljung_Box (Data : Vector; Max_Lag : Natural) return Result`
 
-**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the number of lags; at least 1 and below the length of `data`.
+**Inputs:** `Data`: the series in X; finite, not constant. `Max_Lag`: the number of lags; at least 1 and below the length of `Data`.
 
-**Result:** The statistic `Q`; it has no unit.
+**Result:** `Result.Value` is the statistic `Q`; it has no unit. On failure `Result.Fault` holds the error.
 
-**It fails when:** `data` is empty, not finite or constant. `max_lag` is 0 or not below the length.
+**It fails when:** `Data` is empty, not finite or constant. `Max_Lag` is 0 or not below the length.
 
 ### Kaplan_Meier
 
