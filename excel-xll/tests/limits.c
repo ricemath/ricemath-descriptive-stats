@@ -15,6 +15,7 @@
 #define UDF(name, id, shape, help)
 #include "udf_list.h"
 #undef UDF
+/* NOLINTNEXTLINE(bugprone-macro-parentheses) */
 #define FN(name, shape) typedef XLOPER12 *(WINAPI *Fn_##name)(shape##_PARAMS)
 FN(kolmogorov_sf, D1); FN(kuiper_sf, D1); FN(kolmogorov_exact_sf, KE); FN(anderson_darling_sf, AS);
 FN(anderson_darling_sf_at, ASC); FN(ks_one_sample, KS1); FN(ks_two_sample, KS2); FN(kuiper_one_sample, CV);
@@ -51,7 +52,8 @@ static size_t flat(const XLOPER12 *r, double *out, size_t cap) {
 }
 static int same_bits(double a, double b) {
     if (isnan(a) && isnan(b)) { return 1; }
-    return memcmp(&a, &b, sizeof a) == 0;
+    uint64_t ua = 0; uint64_t ub = 0;
+    memcpy(&ua, &a, sizeof ua); memcpy(&ub, &b, sizeof ub); return ua == ub;
 }
 static int same_all(const XLOPER12 *r, const double *want, size_t n) {
     double got[64]; if (flat(r, got, 64) != n) { return 0; }
@@ -146,7 +148,7 @@ static void check_km(HMODULE dll, const Line *l) {
         flag(close_to(g[1], want_of(l, "km", "below"), 1e-13) && close_to(g[2], want_of(l, "km", "below_var"), 1e-13), "kaplan_meier below", l->f[1]);
         for (size_t j = 0; j < steps; ++j) {
             char name[32];
-            (void)snprintf(name, sizeof name, "value[%u]", (unsigned)j); flag(close_to(g[3 * (j + 1)], want_of(l, "km", name), 0.0), "kaplan_meier value", l->f[1]);
+            (void)snprintf(name, sizeof name, "value[%u]", (unsigned)j); flag(close_to(g[3 * (size_t)(j + 1)], want_of(l, "km", name), 0.0), "kaplan_meier value", l->f[1]);
             (void)snprintf(name, sizeof name, "cdf[%u]", (unsigned)j); flag(close_to(g[3 * (j + 1) + 1], want_of(l, "km", name), 1e-13), "kaplan_meier cdf", l->f[1]);
             (void)snprintf(name, sizeof name, "var[%u]", (unsigned)j); flag(close_to(g[3 * (j + 1) + 2], want_of(l, "km", name), 1e-13), "kaplan_meier var", l->f[1]);
         }
@@ -154,6 +156,17 @@ static void check_km(HMODULE dll, const Line *l) {
     }
     flag(flat(mean(&rv.op, &rd.op, c), m, 3) == 3 && close_to(m[0], want_of(l, "km", "mean"), 1e-13) &&
          close_to(m[1], want_of(l, "km", "mean_var"), 1e-13) && (m[2] > 0.5) == (want_of(l, "km", "restricted") > 0.5), "kaplan_meier_mean", l->f[1]);
+}
+/* One result row of the log-rank or Kendall function against the reference fields. */
+static void compare_row(const Line *l, const char *kind, int alt, const double *got, int is_kendall) {
+    static const char *const palt[3] = {"p_two", "p_less", "p_greater"};
+    size_t k = is_kendall ? 1 : 0;
+    flag(close_to(got[k + 3], want_of(l, kind, palt[alt]), 1e-12), kind, palt[alt]);
+    if (alt != 0) { return; }
+    flag(close_to(got[k], want_of(l, kind, "score"), 1e-13), kind, "score");
+    flag(close_to(got[k + 1], want_of(l, kind, "variance"), 1e-13), kind, "variance");
+    flag(close_to(got[k + 2], want_of(l, kind, "statistic"), 1e-13), kind, "statistic");
+    if (is_kendall) { flag(close_to(got[0], want_of(l, kind, "tau"), 1e-13), kind, "tau"); }
 }
 static void check_tests(HMODULE dll, const Line *l, int is_kendall) {
     Fn_logrank_test lr; LOAD_PROC(lr, dll, "xll_logrank_test");
@@ -163,38 +176,34 @@ static void check_tests(HMODULE dll, const Line *l, int is_kendall) {
     size_t nx = parse_pairs(l->f[3], x, xd); size_t ny = parse_pairs(l->f[4], y, yd);
     range_set(&rx, x, nx); range_set(&rxd, xd, nx); range_set(&ry, y, ny); range_set(&ryd, yd, ny);
     const char *bar = strchr(l->f[2], '|'); if (bar == NULL) { ++bad; return; }
-    const char *kind = is_kendall ? "gk" : "lr"; const char *palt[3] = {"p_two", "p_less", "p_greater"};
+    const char *kind = is_kendall ? "gk" : "lr";
     for (int alt = 0; alt < 3; ++alt) {
         double got[5]; size_t want_n = is_kendall ? 5 : 4;
         size_t n = is_kendall ? flat(gk(&rx.op, &rxd.op, side(l->f[2]), &ry.op, &ryd.op, side(bar + 1), alt), got, 5)
                               : flat(lr(&rx.op, &rxd.op, &ry.op, &ryd.op, side(l->f[2]), strcmp(bar + 1, "gehan") == 0 ? 1.0 : 0.0, alt), got, 5);
-        flag(n == want_n, kind, l->f[1]); if (n != want_n) { continue; }
-        double pv = got[want_n - 1];
-        flag(close_to(pv, want_of(l, kind, palt[alt]), 1e-12), kind, palt[alt]);
-        if (alt == 0) {
-            flag(close_to(got[is_kendall ? 1 : 0], want_of(l, kind, "score"), 1e-13), kind, "score");
-            flag(close_to(got[is_kendall ? 2 : 1], want_of(l, kind, "variance"), 1e-13), kind, "variance");
-            flag(close_to(got[is_kendall ? 3 : 2], want_of(l, kind, "statistic"), 1e-13), kind, "statistic");
-            if (is_kendall) { flag(close_to(got[0], want_of(l, kind, "tau"), 1e-13), kind, "tau"); }
-        }
+        flag(n == want_n, kind, l->f[1]);
+        if (n == want_n) { compare_row(l, kind, alt, got, is_kendall); }
     }
+}
+static void check_interval(Fn_kaplan_meier_interval iv, const Line *l) {
+    const char *bar = strchr(l->f[2], '|'); double got[2];
+    if (bar == NULL || flat(iv(strtod(l->f[3], NULL), strtod(l->f[4], NULL), side(l->f[2]), strtod(bar + 1, NULL)), got, 2) != 2) { ++bad; return; }
+    flag(close_to(got[strcmp(l->f[5], "high") == 0 ? 1 : 0], strtod(l->f[6], NULL), 1e-12), "kaplan_meier_interval", l->f[3]);
 }
 static void check_censored(HMODULE dll) {
     Fn_kaplan_meier_interval iv; LOAD_PROC(iv, dll, "xll_kaplan_meier_interval");
     if (iv == NULL || !split_file("tests/fixtures/censored.tsv")) { ++bad; return; }
-    unsigned ivrows = 0, kms = 0, lrs = 0, gks = 0;
+    unsigned ivrows = 0;
+    unsigned kms = 0;
+    unsigned lrs = 0;
+    unsigned gks = 0;
     for (size_t i = 0; i < line_count; ++i) {
         const Line *l = &lines[i];
         if (l->f[6] == NULL) { continue; }
         if (strcmp(l->f[0], "km") == 0 && first_of_case(i, "km")) { ++kms; check_km(dll, l); }
         else if (strcmp(l->f[0], "lr") == 0 && strcmp(l->f[5], "score") == 0) { ++lrs; check_tests(dll, l, 0); }
         else if (strcmp(l->f[0], "gk") == 0 && strcmp(l->f[5], "score") == 0) { ++gks; check_tests(dll, l, 1); }
-        else if (strcmp(l->f[0], "iv") == 0) {
-            const char *bar = strchr(l->f[2], '|'); double got[2];
-            ++ivrows;
-            if (bar == NULL || flat(iv(strtod(l->f[3], NULL), strtod(l->f[4], NULL), side(l->f[2]), strtod(bar + 1, NULL)), got, 2) != 2) { ++bad; continue; }
-            flag(close_to(got[strcmp(l->f[5], "high") == 0 ? 1 : 0], strtod(l->f[6], NULL), 1e-12), "kaplan_meier_interval", l->f[3]);
-        }
+        else if (strcmp(l->f[0], "iv") == 0) { ++ivrows; check_interval(iv, l); }
     }
     flag(ivrows >= 40 && kms >= 5 && lrs >= 5 && gks >= 5, "censored rows", "missing");
 }
@@ -221,10 +230,11 @@ static void check_parity(HMODULE dll) {
     if (!ksf || !usf || !ks1 || !ks2 || !ku1 || !ku2 || !ad1 || !adk || !kma || !kmq || !kmf || !kmm || !kmi || !lrf || !gkf || !kes || !adsf || !adat) { ++bad; return; }
     /* Caller examples, not reference fixtures. */
     double cdf[5] = {0.5, 0.125, 0.75, 0.25, 0.875}; double xs[5] = {1.5, 2.25, 4, 8, 9.5}; double ys[6] = {1, 3, 6, 7, 10, 11};
-    double fl[5] = {1, 1, 0, 1, 1}; double fy[6] = {1, 0, 1, 1, 1, 1}; double sizes[2] = {5, 6}; double pooled[11];
+    const double fl[5] = {1, 1, 0, 1, 1}; const double fy[6] = {1, 0, 1, 1, 1, 1}; double sizes[2] = {5, 6}; double pooled[11];
     memcpy(pooled, xs, sizeof xs); memcpy(pooled + 5, ys, sizeof ys);
-    double sv[3] = {1, 2, 3}; double sc[3] = {0.25, 0.5, 0.875};
-    static Range rc, rx, ry, rf, rg, rs, rp, rv, rw; double one[1]; double two[2]; RmStatsTestResult t; double scratch[512]; double cdf2[5];
+    const double sv[3] = {1, 2, 3}; const double sc[3] = {0.25, 0.5, 0.875};
+    static Range rc; static Range rx; static Range ry; static Range rf; static Range rg; static Range rs; static Range rp; static Range rv; static Range rw;
+    double one[1]; double two[2]; RmStatsTestResult t; double scratch[512]; double cdf2[5];
     range_set(&rc, cdf, 5); range_set(&rx, xs, 5); range_set(&ry, ys, 6); range_set(&rf, fl, 5); range_set(&rg, fy, 6);
     range_set(&rs, sizes, 2); range_set(&rp, pooled, 11); range_set(&rv, sv, 3); range_set(&rw, sc, 3);
     flag(rm_stats_kolmogorov_sf(0.8, one, NULL) == 0 && same_all(ksf(0.8), one, 1), "kolmogorov_sf", "parity");
@@ -239,7 +249,7 @@ static void check_parity(HMODULE dll) {
     memcpy(cdf2, cdf, sizeof cdf);
     flag(rm_stats_anderson_darling_one_sample(cdf2, 5, &t, NULL) == 0 && (two[0] = t.statistic, two[1] = t.p_value, same_all(ad1(&rc.op), two, 2)), "anderson_darling_one_sample", "parity");
     flag(rm_stats_kuiper_two_sample(xs, 5, ys, 6, scratch, 512, &t, NULL) == 0 && (two[0] = t.statistic, two[1] = t.p_value, same_all(ku2(&rx.op, &ry.op), two, 2)), "kuiper_two_sample", "parity");
-    { RmStatsAdK a; size_t sz[2] = {5, 6}; double w[4];
+    { RmStatsAdK a; const size_t sz[2] = {5, 6}; double w[4];
       flag(rm_stats_anderson_darling_k_sample(pooled, 11, sz, 2, scratch, 512, &a, NULL) == 0 && (w[0] = a.statistic, w[1] = a.mean, w[2] = a.variance, w[3] = a.p_value, same_all(adk(&rp.op, &rs.op), w, 4)), "anderson_darling_k_sample", "parity"); }
     flag(rm_stats_kaplan_meier_at(2.5, sv, sc, 3, 0, one, NULL) == 0 && same_all(kma(2.5, &rv.op, &rw.op, 0), one, 1), "kaplan_meier_at", "parity");
     flag(rm_stats_kaplan_meier_quantile(0.4, sv, sc, 3, 0, one, NULL) == 0 && same_all(kmq(0.4, &rv.op, &rw.op, 0), one, 1), "kaplan_meier_quantile", "parity");

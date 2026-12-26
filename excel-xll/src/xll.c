@@ -303,7 +303,7 @@ static XLOPER12 *km_answer(Inputs *in) {
     XLOPER12 *next = realloc(grid, 3 * rows * sizeof *next);
     if (next == NULL) { return error_result(xlerrValue); }
     grid = next;
-    double head[3] = {(double)in->km.steps, in->km.below_first, in->km.below_first_variance};
+    const double head[3] = {(double)in->km.steps, in->km.below_first, in->km.below_first_variance};
     for (size_t c = 0; c < 3; ++c) { grid[c].xltype = xltypeNum; grid[c].val.num = clean(head[c]); }
     for (size_t r = 1; r < rows; ++r) {
         for (size_t c = 0; c < 3; ++c) {
