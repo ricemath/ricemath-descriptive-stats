@@ -101,3 +101,4 @@ Build instructions are available for [C](docs/c-api.md), [Perl](docs/perl.md),
 - Build without the Rust standard library by disabling the default `std` feature.
 - Use the library under the MIT licence or the Apache Licence 2.0.
 - Added `histogram` and `autocorr`: histograms, bin-width rules, Gaussian kernel density, autocovariance, autocorrelation and Ljung-Box (Rust and Go; Ada, WebAssembly and Excel not yet).
+- t tests, one-way ANOVA, Kruskal-Wallis and variance tests in Go, JavaScript, the Excel add-in (Office add-in) and Ada (Ada: no Kruskal-Wallis, Levene or Brown-Forsythe yet).

@@ -1304,9 +1304,43 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 **Example:** `E := Reject ([0.01, 0.04, 0.03, 0.005], 0.05, Benjamini_Hochberg, Flags, Work, Count);` gives `Count` 4.
 
+### T_Test_One_Sample, T_Test_Two_Sample, T_Test_Paired, their From_Summary forms, Cohen_D and Hedges_G
+
+**In plain words:** Check whether the mean of one sample differs from a value, whether the means of two groups differ, or whether paired measurements changed. `Cohen_D` and `Hedges_G` give the size of the difference of two groups.
+
+**Ada call:** in the generic package `Ricemath_Descriptive_Stats.Hypothesis`: `function T_Test_One_Sample (X : Vector; Mu0, Confidence : Real) return T_Result`, `function T_Test_Two_Sample (X, Y : Vector; How : Variances; Confidence : Real) return T_Result`, `function T_Test_Paired (X, Y : Vector; Confidence : Real) return T_Result`, `function T_Test_One_Sample_From_Summary (Mean, SD : Real; N : Natural; Mu0, Confidence : Real) return T_Result`, `function T_Test_Two_Sample_From_Summary (Mean1, SD1 : Real; N1 : Natural; Mean2, SD2 : Real; N2 : Natural; How : Variances; Confidence : Real) return T_Result`, `function Cohen_D (X, Y : Vector) return Value_Result` and `function Hedges_G (X, Y : Vector) return Value_Result`. `Variances` is `Pooled` or `Welch`.
+
+**Inputs:** Samples in the unit of your data, each with at least 2 finite values; `Confidence` above 0 and below 1.
+
+**Result:** `T_Result` holds `Statistic`, `DF`, `P_Two_Sided`, `P_Less`, `P_Greater`, `Estimate`, `Standard_Error`, `CI_Low` and `CI_High`. Statistic, df and p-values have no unit; the estimate, the error and the interval have the unit of the data. `Cohen_D` and `Hedges_G` have no unit.
+
+**It fails when:** A sample has fewer than 2 values or a value that is not finite, `Confidence` is not in (0, 1), the paired samples differ in length, or there is no spread (`No_Value`). The error is a value in `Fault`.
+
+**Method:** The same as the Rust functions of the same names; see the function reference.
+
+**Example:** `R := T_Test_One_Sample ([5.1, 4.9, 5.3, 5.0, 4.8, 5.2], 5.0, 0.95);` gives `R.Statistic` 0.654653670708 and `R.P_Two_Sided` 0.541604560793. The test `ada/tests/check_hypothesis.adb` replays the reference rows of `tests/data/t_tests.tsv`.
+
+### Anova_One_Way, Anova_One_Way_From_Summary, F_Test_Variances, Bartlett and Bartlett_From_Summary
+
+**In plain words:** Check whether the means of several groups differ (ANOVA), whether the variances of two samples differ (F test), or whether the variances of several groups are equal (Bartlett).
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Hypothesis`: `function Anova_One_Way (Values : Vector; Group_Sizes : Sizes) return Anova_Result`, `function Anova_One_Way_From_Summary (N : Sizes; Mean, SD : Vector) return Anova_Result`, `function F_Test_Variances (X, Y : Vector) return F_Result`, `function Bartlett (Values : Vector; Group_Sizes : Sizes) return Bartlett_Result` and `function Bartlett_From_Summary (N : Sizes; Variance : Vector) return Bartlett_Result`.
+
+**Inputs:** The groups are one array `Values` with all groups end to end and an array `Group_Sizes` with the length of each group; Ada has no array of arrays of different lengths without access types. At least 2 groups, none empty.
+
+**Result:** `Anova_Result` holds the sums of squares (squared data unit), degrees of freedom, mean squares, `F`, `P_Value`, `Eta_Squared` and `Omega_Squared`. `F_Result` holds `Statistic`, `DF1`, `DF2` and three p-values. `Bartlett_Result` holds `Statistic`, `DF` and `P_Value`.
+
+**It fails when:** There are fewer than 2 groups, a group is empty or too short, a value is not finite, the sizes do not add up to `Values`, all values are equal, or a variance is zero. The error is a value in `Fault`.
+
+**Method:** The same as the Rust functions of the same names; see the function reference.
+
+**Example:** `R := Anova_One_Way (Values, [4, 4, 4]);` with 12 values in 3 groups gives `R.F` and `R.P_Value`. The test `ada/tests/check_hypothesis.adb` replays the rows of `tests/fixtures/anova.tsv` and `tests/fixtures/variance_tests.tsv`.
+
 ## Not in this language
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, levene, brown_forsythe, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
+
+`kruskal_wallis`, `levene` and `brown_forsythe` have no Ada code yet. They need the rank and median routines of the Order and Quantile packages with a caller-owned work array, and the Ada port of these three is the task that follows this one.
 
 ## Example
 
