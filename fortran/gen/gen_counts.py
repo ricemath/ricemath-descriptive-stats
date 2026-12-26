@@ -23,7 +23,7 @@ TEMPLATE_IFACE = """    function c_{n}{s}({args}) bind(c, name='rm_stats_{n}{s}'
     end function c_{n}{s}"""
 
 
-def iface(n, s, w, cat, tr):
+def iface(n: str, s: str, w: str, cat: str, tr: str) -> str:
     """Return the bind(c) interfaces of one variant."""
     d = "      "
     det = d + "type(rm_error_detail), intent(inout) :: detail"
@@ -126,7 +126,7 @@ def iface(n, s, w, cat, tr):
     )
 
 
-def wrapper(n, s, w, cat, tr):
+def wrapper(n: str, s: str, w: str, cat: str, tr: str) -> tuple[str, str]:
     """Return the Fortran subroutine that calls one C function."""
     nm = f"rm_{n}{s}"
     tail = [
