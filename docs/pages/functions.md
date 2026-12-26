@@ -1615,6 +1615,10 @@ These functions are in Rust now, in the module `whole_task` (`ricemath_descripti
 
 **In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
 
+**More detail:** The record holds the mean, the spread and a t interval of the mean, as in a [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test). The quartiles use quantile type 7. Skewness and kurtosis use the bias-corrected form.
+
+**How it fits:** It calls [`t_test_one_sample`](#t_test_one_sample) for the interval of the mean. For two groups use [`compare_two_groups`](#compare_two_groups).
+
 **Inputs:** `data` (2 or more finite values), `confidence` (a fraction such as 0.95), `work` (a slice as long as `data` or longer, used for the sorted copy).
 
 **Result:** count, mean, variance, std_dev, std_error, mean_low, mean_high, smallest, q1, median, q3, largest, iqr, skewness and kurtosis (both None for too few values or equal values).
@@ -1627,6 +1631,10 @@ These functions are in Rust now, in the module `whole_task` (`ricemath_descripti
 
 **In plain words:** Compare the means of two groups with the Welch test, with the effect sizes of Cohen and Hedges.
 
+**More detail:** The test is [Welch's t-test](https://en.wikipedia.org/wiki/Welch%27s_t-test), which does not need equal variances. The effect sizes are Cohen's d and Hedges' g. The interval of g is a large-sample normal interval and is approximate.
+
+**How it fits:** It joins the Welch test and the effect sizes in one record. For matched items use [`compare_paired`](#compare_paired).
+
 **Inputs:** `x`, `y` (2 or more finite values each), `confidence`.
 
 **Result:** counts, means, difference, t, df, p_two_sided, interval of the difference, cohen_d, hedges_g and an approximate interval of g.
@@ -1638,6 +1646,10 @@ These functions are in Rust now, in the module `whole_task` (`ricemath_descripti
 ### compare_paired
 
 **In plain words:** Compare before and after values of the same items in one record.
+
+**More detail:** The test is a [paired t-test](https://en.wikipedia.org/wiki/Student%27s_t-test#Dependent_t-test_for_paired_samples) on the differences after minus before. The effect size dz is the mean difference divided by its standard deviation. The interval of dz is approximate.
+
+**How it fits:** It is the paired form of [`compare_two_groups`](#compare_two_groups). One sample is described by [`describe_sample`](#describe_sample).
 
 **Inputs:** `before`, `after` (equal length, 2 or more finite values), `confidence`.
 
