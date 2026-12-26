@@ -268,6 +268,79 @@ print(f"crates.io package: ok, {len(paths)} files, archive {size} bytes")
 PY
 # package-check: end
 
+step "crates.io package: tests run from the unpacked package, with no python3, node or git"
+python3 -I - <<'PY'
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+LIB = "ricemath-descriptive-stats"
+TOOLS = ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar")
+STUBS = ("python3", "node", "git")
+
+
+def fail(message):
+    raise SystemExit(f"gate: ERROR: package test: {message}")
+
+
+repo = Path.cwd().resolve()
+package_dir = repo / "target" / "package"
+for old in package_dir.glob(f"{LIB}-*.crate"):
+    old.unlink()
+packed = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if packed.returncode != 0:
+    fail(f"cargo package failed: {packed.stderr.strip()}")
+crates = sorted(package_dir.glob(f"{LIB}-*.crate"))
+if len(crates) != 1:
+    fail(f"expected exactly one .crate file, found {len(crates)}")
+work = Path(tempfile.mkdtemp(prefix="package-test-"))
+try:
+    shutil.unpack_archive(str(crates[0]), str(work), "gztar")
+    unpacked = [d for d in work.iterdir() if d.is_dir() and d.name.startswith(LIB + "-")]
+    if len(unpacked) != 1:
+        fail("the .crate file does not hold one folder")
+    bin_dir = work / "bin"
+    bin_dir.mkdir()
+    search = os.environ.get("PATH", "")
+    for name in TOOLS:
+        found = shutil.which(name, path=search)
+        if found is None:
+            fail(f"required tool {name} is not on PATH")
+        os.symlink(found, bin_dir / name)
+    for name in STUBS:
+        stub = bin_dir / name
+        stub.write_text(f"#!/bin/sh\necho '{name} is not available in the package test' >&2\nexit 127\n")
+        stub.chmod(0o755)
+    env = dict(os.environ)
+    env["PATH"] = str(bin_dir)
+    env["CARGO_TARGET_DIR"] = str(repo / "target" / "package-test")
+    env["CARGO_NET_OFFLINE"] = "true"
+    env.pop("RICEMATH_REPO_TESTS", None)
+    cargo_dir = shutil.which("cargo", path=search)
+    env.setdefault("HOME", str(Path.home()))
+    run = subprocess.run(
+        [cargo_dir, "test", "--offline"], cwd=unpacked[0], env=env,
+        capture_output=True, text=True, check=False,
+    )
+    if run.returncode != 0:
+        sys.stdout.write(run.stdout)
+        sys.stderr.write(run.stderr)
+        fail(f"cargo test failed in the unpacked package (exit {run.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        fail("no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY
+
 step "user pages: shared words and required content"
 python3 -I tools/check_pages.py --self-test
 
