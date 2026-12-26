@@ -9,6 +9,7 @@ Jupyter is not needed. Run with PYTHONPATH=python and RICEMATH_STATS_LIB set.
 Usage: python3 tools/check_notebook.py [PATH]
 """
 
+import importlib
 import json
 import re
 import sys
@@ -16,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import gen_notebook  # noqa: E402
+gen_notebook = importlib.import_module("gen_notebook")
 
 ROOT = gen_notebook.ROOT
 TOLERANCE = 1e-12
