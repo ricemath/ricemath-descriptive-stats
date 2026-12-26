@@ -17,17 +17,23 @@ _NOT_YET = re.compile(
     re.MULTILINE,
 )
 
-HEADER = _NOT_YET.sub("", (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text())
-COUNT_FUNCTIONS = ("chi_square_gof", "chi_square_gof_uniform", "chi_square_independence", "g_test_gof",
-                   "g_test_independence", "expected_counts", "cramers_v", "phi_coefficient", "mcnemar", "p_adjust", "reject")
+HEADER = _NOT_YET.sub(
+    "", (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text())
+COUNT_FUNCTIONS = (
+    "chi_square_gof", "chi_square_gof_uniform", "chi_square_independence", "g_test_gof",
+    "g_test_independence", "expected_counts", "cramers_v", "phi_coefficient", "mcnemar",
+    "p_adjust", "reject")
 SRC = ROOT / "csharp/src"
 TESTS = ROOT / "csharp/tests"
-SCALARS = {"int32_t": "int", "uint8_t": "byte", "float": "float", "double": "double", "size_t": "nuint"}
-NEW_STRUCTS = ("AdK", "KaplanMeier", "KaplanMeierMean", "Logrank", "CensoredKendall", "Ratio")
+SCALARS = {"int32_t": "int", "uint8_t": "byte", "float": "float", "double": "double",
+           "size_t": "nuint"}
+NEW_STRUCTS = ("AdK", "KaplanMeier", "KaplanMeierMean", "Logrank", "CensoredKendall",
+               "Ratio")
 STRUCTS = {**{f"RmStats{n}{s}": n + s for n in NEW_STRUCTS for s in ("", "F32")},
            "RmStatsTestResult": "TestResult", "RmStatsTestResultF32": "TestResultF32",
            "RmStatsInterval": "Interval", "RmStatsIntervalF32": "IntervalF32",
-           **{f"RmStats{n}{s}": n + s for n in ("LineFit", "OriginFit", "Band", "FitSummary", "TheilSen")
+           **{f"RmStats{n}{s}": n + s for n in ("LineFit", "OriginFit", "Band", "FitSummary",
+                                                         "TheilSen")
               for s in ("", "F32")},
            **{f"RmStats{n}{s}": n + s for n in ("TTestResult", "AnovaResult", "KruskalWallisResult",
                                                 "FTestResult", "LeveneResult", "BartlettResult")
@@ -282,7 +288,8 @@ def plain_words(c_name: str) -> str:
     page = (ROOT / "docs/pages/functions.md").read_text()
     found = re.search(rf"(?ms)^### `?{re.escape(c_name)}`?[^\n]*\n(.*?)(?=^#{{1,3}} |\Z)", page)
     para = found and re.search(
-        r"\*\*In plain words:\*\*[ \t]*\n?((?!\*\*)\S.*?)(?=\n\s*\n|\n\*\*|\Z)", found[1], re.DOTALL)
+        r"\*\*In plain words:\*\*[ \t]*\n?((?!\*\*)\S.*?)(?=\n\s*\n|\n\*\*|\Z)",
+        found[1], re.DOTALL)
     return para[1].strip() if para else ""
 
 
@@ -330,13 +337,17 @@ def write_readme(fns: list[Fn]) -> None:
         method = pascal(c_name)
         found = re.search(rf"public static \S+ {method}\(([^)]*)\)", counts)
         key = pascal(c_name).lower()
-        section = next(p for p in re.split(r"(?m)^(?=### )", body) if p.startswith("### ") and p.split("\n", 1)[0][4:].strip().lower() == key)
+        section = next(
+            p for p in re.split(r"(?m)^(?=### )", body)
+            if p.startswith("### ") and p.split("\n", 1)[0][4:].strip().lower() == key)
         rest = section.split("\n", 1)[1]
         assert found is not None, method
         text = f"`{method}({found.group(1)})`"
         sig = re.sub(r"(?m)^`.*`$", text.replace("\\", "\\\\"), rest, count=1)
         out.append(f"### {method}\n{sig.rstrip()}\n")
-        extra_rows += [f"| `rm_stats_{c_name}` | `{method}` |", f"| `rm_stats_{c_name}_f32` | `{method}` (`float` overload) |"]
+        extra_rows += [
+            f"| `rm_stats_{c_name}` | `{method}` |",
+            f"| `rm_stats_{c_name}_f32` | `{method}` (`float` overload) |"]
     table = ["| C function | C# |", "| --- | --- |"]
     table.extend(f"| `rm_stats_{f.c_name}` | `{f.method}` |" for f in fns)
     table.extend(extra_rows)

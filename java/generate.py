@@ -6,7 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "java/src/main/java/com/ricemath/descriptivestats"
 HEADER = (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text()
-# Functions of two precisions whose Java parameters are the same in both: the float form has a suffix.
+# Functions of two precisions whose Java parameters are the same in both: the float form
+# has a suffix.
 F32_SUFFIX = ("fisher_exact", "fisher_conditional_odds_ratio", "chi_square_gof_uniform",
               "chi_square_independence", "g_test_independence", "cramers_v", "phi_coefficient",
               "mcnemar")
@@ -56,7 +57,8 @@ def struct_layout(name: str) -> tuple[list[tuple[str, str, str, int]], int]:
     """Read the field types and offsets of a result struct (size_t is eight bytes)."""
     match = re.search(rf"typedef struct RmStats{name} \{{ (.*?) \}} RmStats{name};", HEADER)
     if match is None:
-        raise ValueError(f"no result struct RmStats{name} in the header")
+        message = f"no result struct RmStats{name} in the header"
+        raise ValueError(message)
     offset, fields = 0, []
     for part in match[1].split(";"):
         if not part.strip():
@@ -95,12 +97,16 @@ def result_records() -> list[str]:
             lines += ["     */", f"    public record {name}({components}) {{"]
             for accessor, field, what in (("lowerLimit", "lower", "The lower limit"),
                                           ("upperLimit", "upper", "The upper limit"),
-                                          ("upToLimit", "upTo", "The end of the lower half-line"),
-                                          ("fromLimit", "from", "The start of the upper half-line")):
-                lines += [f"        /** {what}.", "         * @return the limit, or an empty value when it does not exist",
+                                          ("upToLimit", "upTo",
+                                           "The end of the lower half-line"),
+                                          ("fromLimit", "from",
+                                           "The start of the upper half-line")):
+                lines += [f"        /** {what}.",
+                          "         * @return the limit, or an empty value when it does not exist",
                           "         */",
                           f"        public OptionalDouble {accessor}() {{",
-                          f"            return Double.isNaN({field}) ? OptionalDouble.empty() : OptionalDouble.of({field});",
+                          (f"            return Double.isNaN({field}) ? OptionalDouble.empty()"
+                           f" : OptionalDouble.of({field});"),
                           "        }"]
             lines += ["    }"]
         else:
@@ -216,7 +222,8 @@ def method_lines(name: str, params: list[tuple[str, str]], doc: str) -> list[str
     if f32 and base in F32_SUFFIX:
         method += "F32"
     outtype = next((t for t, n in params if n in ("out", "count")), None)
-    vector = any(n == "out_len" for _, n in params) and outtype is not None and "RmStats" not in outtype
+    vector = (any(n == "out_len" for _, n in params) and outtype is not None
+              and "RmStats" not in outtype)
     result = "void" if vector or outtype is None else outtype.replace("*", "").strip()
     result = result.replace("RmStats", "")
     inputs = [(t, n) for t, n in params if not n.endswith("_len")
