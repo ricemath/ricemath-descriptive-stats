@@ -12,9 +12,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <minwindef.h>
-#define UDF(name, id, shape, help) typedef XLOPER12 *(WINAPI *Fn_##name)(shape##_PARAMS);
-#include "udf_list.h"
-#undef UDF
+#define FN(name, shape) typedef XLOPER12 *(WINAPI *Fn_##name)(shape##_PARAMS)
+FN(kolmogorov_sf, D1); FN(kuiper_sf, D1); FN(kolmogorov_exact_sf, KE); FN(anderson_darling_sf, AS);
+FN(anderson_darling_sf_at, ASC); FN(ks_one_sample, KS1); FN(ks_two_sample, KS2); FN(kuiper_one_sample, CV);
+FN(kuiper_two_sample, KU2); FN(anderson_darling_one_sample, CV); FN(anderson_darling_k_sample, ADK);
+FN(kaplan_meier, KM); FN(kaplan_meier_at, KMA); FN(kaplan_meier_quantile, KMQ); FN(kaplan_meier_mean, KMM);
+FN(kaplan_meier_interval, KMI); FN(logrank_test, LR); FN(generalized_kendall, GK);
 
 #define MAXN 256u
 typedef struct { XLOPER12 cells[MAXN]; XLOPER12 op; } Range;
@@ -140,9 +143,9 @@ static void check_km(HMODULE dll, const Line *l) {
         flag(close_to(g[1], want_of(l, "km", "below"), 1e-13) && close_to(g[2], want_of(l, "km", "below_var"), 1e-13), "kaplan_meier below", l->f[1]);
         for (size_t j = 0; j < steps; ++j) {
             char name[32];
-            (void)snprintf(name, sizeof name, "value[%zu]", j); flag(close_to(g[3 * (j + 1)], want_of(l, "km", name), 0.0), "kaplan_meier value", l->f[1]);
-            (void)snprintf(name, sizeof name, "cdf[%zu]", j); flag(close_to(g[3 * (j + 1) + 1], want_of(l, "km", name), 1e-13), "kaplan_meier cdf", l->f[1]);
-            (void)snprintf(name, sizeof name, "var[%zu]", j); flag(close_to(g[3 * (j + 1) + 2], want_of(l, "km", name), 1e-13), "kaplan_meier var", l->f[1]);
+            (void)snprintf(name, sizeof name, "value[%u]", (unsigned)j); flag(close_to(g[3 * (j + 1)], want_of(l, "km", name), 0.0), "kaplan_meier value", l->f[1]);
+            (void)snprintf(name, sizeof name, "cdf[%u]", (unsigned)j); flag(close_to(g[3 * (j + 1) + 1], want_of(l, "km", name), 1e-13), "kaplan_meier cdf", l->f[1]);
+            (void)snprintf(name, sizeof name, "var[%u]", (unsigned)j); flag(close_to(g[3 * (j + 1) + 2], want_of(l, "km", name), 1e-13), "kaplan_meier var", l->f[1]);
         }
         flag(field("km", l->f[1], steps < 100 ? "value[99]" : "") == NULL, "kaplan_meier steps", l->f[1]);
     }
