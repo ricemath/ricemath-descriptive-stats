@@ -139,9 +139,9 @@ static void check_km(HMODULE dll, const Line *l) {
     Fn_kaplan_meier km; LOAD_PROC(km, dll, "xll_kaplan_meier");
     Fn_kaplan_meier_mean mean; LOAD_PROC(mean, dll, "xll_kaplan_meier_mean");
     if (km == NULL || mean == NULL) { ++bad; return; }
-    static double v[MAXN]; static double d[MAXN]; static Range rv; static Range rd; static double g[3 * (MAXN + 1)]; double m[3];
+    static double v[MAXN]; static double d[MAXN]; static Range rv; static Range rd; static double g[3u * (MAXN + 1u)]; double m[3];
     size_t n = parse_pairs(l->f[3], v, d); range_set(&rv, v, n); range_set(&rd, d, n);
-    double c = side(l->f[2]); size_t cnt = flat(km(&rv.op, &rd.op, c), g, 3 * (MAXN + 1));
+    double c = side(l->f[2]); size_t cnt = flat(km(&rv.op, &rd.op, c), g, (size_t)3 * (MAXN + 1u));
     size_t steps = cnt >= 3 ? (size_t)g[0] : 0;
     flag(cnt == 3 * (steps + 1) && steps > 0, "kaplan_meier shape", l->f[1]);
     if (cnt == 3 * (steps + 1)) {
