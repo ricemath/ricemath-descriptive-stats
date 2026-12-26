@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Anderson-Darling tail: the integration step of `anderson_darling_sf_at` depends on the distance `c` to the pole at 0 (it was only the distance to 1), the function returns `InvalidInput "c"` for `c < 0.001`, for `c > 0.5` with 10 or more copies and when the rounding error is above 1e-9, and never returns a value outside 0 to 1; `anderson_darling_sf` picks `c` by the same estimate (for 24 copies at `x = 30` the p-value was 0.06461, now 0.0645944). The measured error is in `docs/methods/ecdf_tests.md`.
 - Ada: the gate now finds `aunit.gpr` (it adds `/usr/share/gpr`, `/usr/local/share/gpr` and `$HOME/.local/share/gpr` to `GPR_PROJECT_PATH`), fails with the tool name when gprbuild or AUnit is missing, and runs the AUnit tests; the `Version` constant of the Ada library was wrong (0.1.1) and is now 0.1.2, and the test runner compiles.
 - CI: the `gate` workflow runs on pushes only to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are no longer gated on GitHub, and runs of the same ref are cancelled when a newer push arrives.
 - MATLAB, COBOL, Excel XLL and Perl: the ratio of two sample means over the C library (raw samples, summary numbers and paired samples, with `_f32` forms where the language has them). A limit that does not exist is NaN in MATLAB and COBOL (with a kind or status field), the `#N/A` error in the XLL and `undef` in Perl. Each language replays the oracle rows of `tests/data/ratio.tsv`.

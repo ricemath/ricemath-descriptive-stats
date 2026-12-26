@@ -52,7 +52,33 @@ freedom. Transform `M(s) = P(s)^(-copies/2)`, `P(s) = prod (1 - 2 s/(j (j+1)))
 
 ## anderson_darling_sf_at
 
-The same integral with an explicit contour abscissa `c` (`0 < c < 1`), to check that it does not depend on `c`.
+The same integral with an explicit contour abscissa `c`, to check that it does not depend on `c`.
+The step of the trapezoidal rule is `min(pi min(c, 1 - c)/20, 0.1)`: the pole of the integrand at 0 is at the
+distance `c`, the branch limit is at the distance `1 - c`. Earlier versions used only `1 - c` and gave
+16.4 for `x = 0.49`, 24 copies, `c = 0.001`. The function now returns `InvalidInput "c"` when `c < 0.001`,
+when `c > 0.5` for 10 or more copies (the integrand is large and cancels), or when the estimated rounding
+error (`2.3e-16` times the sum of the integrand sizes) is above 1e-9, or when the result is outside 0 to 1.
+A returned value is always a probability.
+
+### Measured error of `anderson_darling_sf`
+
+`anderson_darling_sf` starts at `c = 1 - 1/(2 + sqrt(x))` (at most 0.3 for 10 or more copies) and halves `c`
+while the estimated rounding error is above `max(1e-9 |p|, 1e-12)`. Measured (release build) against
+`anderson_darling_sf_at` with `c = 0.05` (an independent contour; no mpmath was available offline), for `x` in
+0.05, 0.2, 0.49, 1, 2, 5, 10, 30, 100:
+
+| copies | largest absolute difference | note |
+|---|---|---|
+| 1 | 2e-12 for `x <= 30` | relative 1e-6 at `x = 30` (1.6595e-14 against 1.6605e-14 at `c = 0.05`) |
+| 2 | 5e-13 for `x <= 30` | |
+| 5 | 1e-12 for `x <= 30` | relative 5e-7 at `x = 30` |
+| 24 | 1e-12 for `x <= 60` | `x = 30`: 0.0645943612079 for `c` from 0.01 to 0.5 (before: 0.06461, 2.6e-4 relative error) |
+| 100 | 1e-11 for `x <= 150` | `x = 100`: 0.484294955751 |
+| 1000 | not checkable | every `c` is refused by `anderson_darling_sf_at`; the public value is 1 within 1e-8 for `x <= 700`, which is the expected tail far below the mean |
+
+Below about 1e-17 an absolute floor of the small-`c` integral hides the tail; the public value uses a larger `c`
+for one copy (relative accuracy to `x = 700`), and for many copies the tail below 1e-18 is only a
+bound. The tolerance of the tests stays 1e-8 absolute.
 
 ## anderson_darling_one_sample
 

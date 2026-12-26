@@ -848,7 +848,11 @@ fn ad_sf_at(x: f64, copies: usize, c: f64) -> (f64, f64) {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"x"`, `"copies"` or `"c"`.
+/// [`Error::InvalidInput`] names `"x"`, `"copies"` or `"c"`. `c` is refused when it is below
+/// 0.001, when it is above 0.5 for 10 or more copies, or when the estimated rounding error of the
+/// integral is above 1e-9 (many copies make the integrand large, and it cancels). A returned
+/// value is always from 0 to 1. The step of the integration depends on the nearer of `c` and
+/// `1 - c`, so that the pole at 0 is resolved.
 ///
 /// # Example
 ///
