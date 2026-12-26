@@ -1,5 +1,13 @@
 //! The C exports of the running statistics replay the reference files and refuse bad input.
 #![cfg(test)]
+#![expect(
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::too_many_lines,
+    clippy::cognitive_complexity,
+    reason = "one test drives many FFI calls in one scope and counts as f64"
+)]
 use core::ptr::{null, null_mut};
 use ricemath_descriptive_stats_capi as c;
 
