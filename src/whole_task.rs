@@ -10,7 +10,7 @@
 
 use crate::error::{Error, check_data, check_len, invalid, no_value};
 use crate::float::Float;
-use crate::moments::{kurtosis, skewness, variance};
+use crate::moments::{kurtosis, mean, skewness, variance};
 use crate::order::sort_values;
 use crate::quantile::quantile_sorted;
 use crate::regression::normal_quantile;
@@ -120,9 +120,10 @@ fn from_count<T: Float>(n: usize) -> T {
     T::from_f64(n as f64)
 }
 
-/// The half width `z s` of the large-sample interval, `z` at `(1 + confidence) / 2`.
+/// The half width `z s` of the large-sample interval; `z` is the normal quantile at `(1 + confidence) / 2`
+/// (`normal_quantile` takes the two-sided level `confidence`).
 fn half_width<T: Float>(confidence: T, s2: T) -> T {
-    normal_quantile((T::ONE + confidence) * T::HALF) * s2.sqrt()
+    normal_quantile(confidence) * s2.sqrt()
 }
 
 /// Describes one sample in one record: moments, t interval of the mean, quartiles and shape.
@@ -247,11 +248,8 @@ pub fn compare_two_groups<T: Float>(
     let tot = n1 + n2;
     let s2 = tot / (n1 * n2) + g * g / (T::TWO * tot);
     let hw = half_width(confidence, s2);
-    let mean_y = t_test_one_sample(y, T::ZERO, confidence).map(|m| m.estimate);
-    let mean_x = t_test_one_sample(x, T::ZERO, confidence).map(|m| m.estimate);
-    // A constant group has no one-sample test result; its mean is any of its values.
-    let mean_x = mean_x.unwrap_or(x[0]);
-    let mean_y = mean_y.unwrap_or(y[0]);
+    let mean_x = mean(x)?;
+    let mean_y = mean(y)?;
     Ok(GroupComparison {
         count_x: x.len(),
         count_y: y.len(),
