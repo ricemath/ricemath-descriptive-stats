@@ -403,8 +403,8 @@ def readme_line(root):
     total, done, gap, nworks = counts(root)
     return (
         f"Sources: {done} of {total} public functions show a complete source and method; {gap} are in "
-        f"[docs/missing-citations.txt](docs/missing-citations.txt); {nworks} works are listed in "
-        f"[docs/pages/bibliography.md](docs/pages/bibliography.md)."
+        f"[docs/missing-citations.txt](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/missing-citations.txt); {nworks} works are listed in "
+        f"[docs/pages/bibliography.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/bibliography.md)."
     )
 
 
