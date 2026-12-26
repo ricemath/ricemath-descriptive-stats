@@ -653,9 +653,18 @@ print *, rm_moments_mean(m)
 
 The test `fortran/test/test_streaming.f90` replays `tests/data/streaming.tsv` and tests invalid input.
 
-## Missing: running percentiles and histograms
+## Running percentiles and histograms
 
-This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+The types `rm_histogram` and `rm_sketch` (and the `_f32` twins) are plain records that you own, like the types above. The state keeps the address of your edge and count arrays: they must be contiguous variables that stay unchanged until the last call. One call adds a whole array.
+
+```fortran
+type(rm_histogram) :: h
+integer(c_int64_t) :: counts(2)
+call rm_histogram_init(h, [0d0, 1d0, 2d0], counts)
+call rm_histogram_push_array(h, [0.5d0, 1.5d0, 1.7d0])
+```
+
+Use `rm_histogram_push_array_skipping(h, xs, skipped)` to skip values that are not finite, `rm_histogram_merge(h, other)` to join two histograms with equal edges and `rm_histogram_quantile_bins(h, q, lower, upper)` for the bin that holds a quantile. The sketch has `rm_sketch_init(s, relative_error, min_abs, pos, neg)` with two count arrays of equal size, the same push, skip and merge calls, and `rm_sketch_quantile(s, q, holds)`. A bad argument gives a nonzero `stat`; the result is then NaN. The test `fortran/test/test_running_quantiles.f90` covers these calls.
 
 ## Release notes
 

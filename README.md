@@ -4601,7 +4601,7 @@ let count = reject(&p, 0.05, AdjustMethod::BenjaminiHochberg, &mut flags, &mut w
 does not hold. Both use slices of counts that you own, allocate nothing, join parts with `merge`, and
 give equal results for equal data in any order. `push_slice_skipping` on each running type adds the
 finite values of a slice, skips the others and returns how many it skipped.
-Python, R, Java and C# have both types over the C library (`RunningHistogram`, `QuantileSketch`; in R `rm_running_histogram` and `rm_quantile_sketch`); one call adds a whole array.
+Python, R, Java, C#, Fortran and MATLAB have both types over the C library (`RunningHistogram`, `QuantileSketch`; in R `rm_running_histogram` and `rm_quantile_sketch`; in Fortran `rm_histogram` and `rm_sketch`; in MATLAB `ricemath.stats.running_histogram` and `ricemath.stats.quantile_sketch`); one call adds a whole array.
 
 Go (`NewRunningHistogram`, `NewQuantileSketch`) and JavaScript (`RunningHistogram`, `QuantileSketch`) have the running percentiles and histograms too, with the same skip forms and merge. The other languages do not have them yet.
 

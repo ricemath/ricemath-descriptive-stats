@@ -2789,9 +2789,16 @@ The same input precision, argument bits and data give the same result bits as th
 transcendental math goes through `libm`. A `single` input selects the binary32 path, which can differ from the binary64 result. See
 [the C API](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) for the bit contract.
 
-## Missing: running percentiles and histograms
+## Running percentiles and histograms
 
-This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+`ricemath.stats.running_histogram(edges)` and `ricemath.stats.quantile_sketch(relative_error, min_abs, length)` call the C library with one call for a whole array. They work in double precision. Methods: `push_array(x)`, `push_array_skipping(x)` (returns the number of skipped values), `merge(other)`, `counts()` and `quantile_bins(q)` for the histogram, and `[value, holds] = quantile(q)` for the sketch. A bad argument raises `ricemath:stats:<kind name>`.
+
+```matlab
+h = ricemath.stats.running_histogram([0 1 2]);
+h.push_array([0.5 1.5 1.7]);
+```
+
+The file `ricemath_quantiles_mex.c` holds the buffers that the C state points to; the object frees them. The test `matlab/tests/test_running_quantiles.m` covers these calls.
 
 ## Release notes
 
