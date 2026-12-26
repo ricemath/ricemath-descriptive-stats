@@ -66,8 +66,11 @@ static int read_code(double value, int32_t *code) {
     *code = (int32_t)value; return 1;
 }
 typedef struct { Cells x; Cells y; Cells s; Cells o; size_t *order; int32_t alt;
-    RmStatsLineFit lf; RmStatsOriginFit of; RmStatsBand band; RmStatsTheilSen ts; RmStatsFitSummary fs; } Inputs;
-static void release(Inputs *in) { free(in->x.data); free(in->y.data); free(in->s.data); free(in->o.data); free(in->order); }
+    RmStatsLineFit lf; RmStatsOriginFit of; RmStatsBand band; RmStatsTheilSen ts; RmStatsFitSummary fs;
+    Cells c1; Cells c2; uint8_t *fx; uint8_t *fy; size_t *sizes; RmStatsAdK adk; RmStatsKaplanMeier km; RmStatsKaplanMeierMean kmm;
+    RmStatsLogrank lr; RmStatsCensoredKendall gk; } Inputs;
+static void release(Inputs *in) { free(in->x.data); free(in->y.data); free(in->s.data); free(in->o.data); free(in->order);
+    free(in->c1.data); free(in->c2.data); free(in->fx); free(in->fy); free(in->sizes); }
 static int load(Inputs *in, XLOPER12 *x, XLOPER12 *y, XLOPER12 *scratch, int has_scratch) {
     int ok = read_cells(x, &in->x, 1) && read_cells(y, &in->y, 1);
     return ok && (!has_scratch || read_cells(scratch, &in->s, 0));
@@ -252,6 +255,94 @@ static int theil_buffers(Inputs *in) {
 #define MAKE_TS(name) WRAP(name, TS, LXY && theil_buffers(&in), 1, rm_stats_##name(DX, DY, a, in.s.data, in.s.len, &in.ts, NULL), sen_answer(&in.ts))
 #define MAKE_PF(name) WRAP(name, PF, LXY && SA && sa < 4096 && fit_buffers(&in, sa + 1), 1, rm_stats_##name(DX, DY, sa, b, DS, in.o.data, sa + 1, in.o.data + sa + 1, sa + 1, &in.fs, NULL), fit_answer(&in, sa + 1))
 #define MAKE_MF(name) WRAP(name, MF, LXY && fit_buffers(&in, in.x.cols), 1, rm_stats_##name(DX, in.x.cols, DY, DS, in.o.data, in.x.cols, in.o.data + in.x.cols, in.x.cols, &in.fs, NULL), fit_answer(&in, in.x.cols))
+/* Flag cells: whole numbers 0 to 255; the library judges which flags are valid. */
+static int flag_array(const Cells *cells, uint8_t **out) {
+    *out = calloc(cells->len + 1, sizeof **out);
+    if (*out == NULL) { return 0; }
+    for (size_t i = 0; i < cells->len; ++i) {
+        double v = cells->data[i];
+        if (!(v >= 0 && v <= 255) || floor(v) != v) { return 0; }
+        (*out)[i] = (uint8_t)v;
+    }
+    return 1;
+}
+/* Sample sizes: whole numbers 0 to MAX_CELLS. */
+static int size_array(const Cells *cells, size_t **out) {
+    *out = calloc(cells->len + 1, sizeof **out);
+    if (*out == NULL) { return 0; }
+    for (size_t i = 0; i < cells->len; ++i) {
+        if (!read_size(cells->data[i], &(*out)[i])) { return 0; }
+    }
+    return 1;
+}
+/* Work cells: a length over the cap becomes 0, so the library reports the short scratch. */
+static int scratch_alloc(Inputs *in, size_t n) {
+    if (n > 4 * MAX_CELLS) { n = 0; }
+    in->s.data = calloc(n + 1, sizeof(double)); in->s.len = n; return in->s.data != NULL;
+}
+static int order_alloc(Inputs *in, size_t n) {
+    in->order = calloc(n + 1, sizeof *in->order); return in->order != NULL;
+}
+/* Product-limit buffers: an order list and three output columns of one entry per value. */
+static int km_buffers(Inputs *in) {
+    size_t n = in->x.len;
+    in->o.data = calloc(3 * n + 1, sizeof(double)); in->o.len = 3 * n;
+    return order_alloc(in, n) && in->o.data != NULL;
+}
+/* A NaN result is canonical. */
+static double clean(double v) { return isnan(v) ? (double)NAN : v; }
+/* A row of n numbers. */
+static XLOPER12 *row_of(const double *values, size_t n) {
+    double copy[5];
+    for (size_t i = 0; i < n && i < 5; ++i) { copy[i] = clean(values[i]); }
+    return numbers(copy, n);
+}
+static XLOPER12 *km_answer(Inputs *in) {
+    static _Thread_local XLOPER12 *grid;
+    size_t n = in->x.len; size_t rows = in->km.steps < n ? in->km.steps + 1 : n + 1;
+    XLOPER12 *next = realloc(grid, 3 * rows * sizeof *next);
+    if (next == NULL) { return error_result(xlerrValue); }
+    grid = next;
+    double head[3] = {(double)in->km.steps, in->km.below_first, in->km.below_first_variance};
+    for (size_t c = 0; c < 3; ++c) { grid[c].xltype = xltypeNum; grid[c].val.num = clean(head[c]); }
+    for (size_t r = 1; r < rows; ++r) {
+        for (size_t c = 0; c < 3; ++c) {
+            double v = in->o.data[c * n + r - 1];
+            grid[3 * r + c].xltype = xltypeNum; grid[3 * r + c].val.num = clean(v);
+        }
+    }
+    result.xltype = xltypeMulti; result.val.array.lparray = grid;
+    result.val.array.rows = (int32_t)rows; result.val.array.columns = 3; return &result;
+}
+#define SB read_size(b, &sb)
+#define TESTROW row_of_two(test.statistic, test.p_value)
+#define MAKE_D1(name) WRAP(name, D1, 1, 1, rm_stats_##name(a, &value, NULL), number(value))
+#define MAKE_KE(name) WRAP(name, KE, 1, read_size(a, &sa) && scratch_alloc(&in, rm_stats_ks_one_sample_work_len(sa)), rm_stats_##name(sa, b, DS, &value, NULL), number(value))
+#define MAKE_AS(name) WRAP(name, AS, 1, SB, rm_stats_##name(a, sb, &value, NULL), number(value))
+#define MAKE_ASC(name) WRAP(name, ASC, 1, SB, rm_stats_##name(a, sb, c, &value, NULL), number(value))
+#define MAKE_CV(name) WRAP(name, CV, RX, 1, rm_stats_##name(DX, &test, NULL), TESTROW)
+#define MAKE_KS1(name) WRAP(name, KS1, RX, CA && scratch_alloc(&in, rm_stats_ks_one_sample_work_len(in.x.len)), rm_stats_##name(DX, ca, DS, &test, NULL), TESTROW)
+#define MAKE_KS2(name) WRAP(name, KS2, LXY, CA && scratch_alloc(&in, in.x.len + 2 * in.y.len + 1), rm_stats_##name(DX, DY, ca, DS, &test, NULL), TESTROW)
+#define MAKE_KU2(name) WRAP(name, KU2, LXY, scratch_alloc(&in, in.x.len + in.y.len), rm_stats_##name(DX, DY, DS, &test, NULL), TESTROW)
+#define MAKE_ADK(name) WRAP(name, ADK, LXY, size_array(&in.y, &in.sizes) && scratch_alloc(&in, 2 * in.x.len), rm_stats_##name(DX, in.sizes, in.y.len, DS, &in.adk, NULL), row_of((const double[]){in.adk.statistic, in.adk.mean, in.adk.variance, in.adk.p_value}, 4))
+#define KM_LOAD (RX && read_cells(y, &in.c1, 1) && km_buffers(&in))
+#define KM_CHECK (in.c1.len == in.x.len && flag_array(&in.c1, &in.fx) && CA)
+#define MAKE_KM(name) WRAP(name, KM, KM_LOAD, KM_CHECK, rm_stats_##name(DX, in.fx, ca, in.order, in.x.len, in.o.data, in.o.data + in.x.len, in.o.data + 2 * in.x.len, in.x.len, &in.km, NULL), km_answer(&in))
+#define MAKE_KMM(name) WRAP(name, KMM, KM_LOAD, KM_CHECK, rm_stats_kaplan_meier_mean(DX, in.fx, ca, in.order, in.x.len, &in.kmm, NULL), row_of((const double[]){in.kmm.mean, in.kmm.variance, (double)in.kmm.restricted}, 3))
+#define STEPS_LOAD (read_cells(x, &in.x, 1) && read_cells(y, &in.y, 1))
+#define MAKE_KMA(name) WRAP(name, KMA, STEPS_LOAD, in.x.len == in.y.len, rm_stats_##name(a, DX_P, DY_P, in.x.len, b, &value, NULL), number(value))
+#define DX_P in.x.data
+#define DY_P in.y.data
+#define MAKE_KMQ(name) MAKE_KMA(name)
+#define MAKE_KMI(name) WRAP(name, KMI, 1, read_code(c, &ca), rm_stats_##name(a, b, ca, d, &interval, NULL), row_of_two(interval.lower, interval.upper))
+#define MAKE_LR(name) WRAP(name, LR, read_cells(x, &in.x, 1) && read_cells(xd, &in.c1, 1) && read_cells(y, &in.y, 1) && read_cells(yd, &in.c2, 1) && order_alloc(&in, in.x.len + in.y.len), \
+    in.c1.len == in.x.len && in.c2.len == in.y.len && flag_array(&in.c1, &in.fx) && flag_array(&in.c2, &in.fy) && read_code(a, &ca) && read_code(b, &cb) && read_code(c, &cc), \
+    rm_stats_##name(DX, in.fx, DY, in.fy, ca, cb, cc, in.order, in.x.len + in.y.len, &in.lr, NULL), \
+    row_of((const double[]){in.lr.score, in.lr.variance, in.lr.statistic, in.lr.p_value}, 4))
+#define MAKE_GK(name) WRAP(name, GK, read_cells(x, &in.x, 1) && read_cells(xd, &in.c1, 1) && read_cells(y, &in.y, 1) && read_cells(yd, &in.c2, 1), \
+    in.c1.len == in.x.len && in.c2.len == in.y.len && flag_array(&in.c1, &in.fx) && flag_array(&in.c2, &in.fy) && read_code(a, &ca) && read_code(b, &cb) && read_code(c, &cc), \
+    rm_stats_##name(DX, in.fx, ca, DY, in.fy, cb, cc, &in.gk, NULL), \
+    row_of((const double[]){in.gk.tau, in.gk.score, in.gk.variance, in.gk.statistic, in.gk.p_value}, 5))
 #define UDF(name, id, shape, help) MAKE_##shape(name)
 #include "udf_list.h"
 #undef UDF
