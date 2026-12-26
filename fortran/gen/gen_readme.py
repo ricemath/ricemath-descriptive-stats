@@ -22,7 +22,9 @@ def reference() -> dict[str, tuple[str, str]]:
     """Map a normalised name to its title and the text of its function section."""
     text = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
     found = {}
-    for m in re.finditer(r"^### +`?(\w+)`?[^\n]*\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL):
+    for m in re.finditer(
+        r"^### +`?(\w+)`?[^\n]*\n(.*?)(?=^#{1,3} |\Z)", text, re.MULTILINE | re.DOTALL
+    ):
         found[cp.normalize(m[1])] = (m[1], m[2])
     return found
 
@@ -68,7 +70,9 @@ def build(lang: str, example_code: str, example_out: str) -> str:
                 lines += ["", f"**{label}:** {text}"]
         sections.append("\n".join(lines))
     page = [
-        f"# {lang} package ricemath_stats" if lang == "Fortran" else "# COBOL copybooks for ricemath",
+        f"# {lang} package ricemath_stats"
+        if lang == "Fortran"
+        else "# COBOL copybooks for ricemath",
         "",
         cp.LANGUAGES,
         "",
@@ -100,7 +104,8 @@ def build(lang: str, example_code: str, example_out: str) -> str:
         "## Not in this language",
         "",
         (
-            "Not in this language: " + ", ".join(sorted(set(missing)))
+            "Not in this language: "
+            + ", ".join(sorted(set(missing)))
             + "\n\nThe reason: the C library does not export these. They are Rust helpers or "
             "need a Rust type, so a program in this language cannot call them."
         )

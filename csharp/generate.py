@@ -2,6 +2,7 @@
 
 Standard library only. Reads capi/include/ricemath_descriptive_stats.h and java/README.md.
 """
+
 import importlib
 import re
 import sys
@@ -17,35 +18,88 @@ _NOT_YET = re.compile(
     re.MULTILINE,
 )
 
-HEADER = _NOT_YET.sub(
-    "", (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text())
+HEADER = _NOT_YET.sub("", (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text())
 COUNT_FUNCTIONS = (
-    "chi_square_gof", "chi_square_gof_uniform", "chi_square_independence", "g_test_gof",
-    "g_test_independence", "expected_counts", "cramers_v", "phi_coefficient", "mcnemar",
-    "p_adjust", "reject")
+    "chi_square_gof",
+    "chi_square_gof_uniform",
+    "chi_square_independence",
+    "g_test_gof",
+    "g_test_independence",
+    "expected_counts",
+    "cramers_v",
+    "phi_coefficient",
+    "mcnemar",
+    "p_adjust",
+    "reject",
+)
 SRC = ROOT / "csharp/src"
 TESTS = ROOT / "csharp/tests"
-SCALARS = {"int32_t": "int", "uint8_t": "byte", "float": "float", "double": "double",
-           "size_t": "nuint"}
-NEW_STRUCTS = ("AdK", "KaplanMeier", "KaplanMeierMean", "Logrank", "CensoredKendall",
-               "Ratio")
-STRUCTS = {**{f"RmStats{n}{s}": n + s for n in NEW_STRUCTS for s in ("", "F32")},
-           "RmStatsTestResult": "TestResult", "RmStatsTestResultF32": "TestResultF32",
-           "RmStatsInterval": "Interval", "RmStatsIntervalF32": "IntervalF32",
-           **{f"RmStats{n}{s}": n + s for n in ("LineFit", "OriginFit", "Band", "FitSummary",
-                                                         "TheilSen")
-              for s in ("", "F32")},
-           **{f"RmStats{n}{s}": n + s for n in ("TTestResult", "AnovaResult", "KruskalWallisResult",
-                                                "FTestResult", "LeveneResult", "BartlettResult")
-              for s in ("", "F32")}}
+SCALARS = {
+    "int32_t": "int",
+    "uint8_t": "byte",
+    "float": "float",
+    "double": "double",
+    "size_t": "nuint",
+}
+NEW_STRUCTS = ("AdK", "KaplanMeier", "KaplanMeierMean", "Logrank", "CensoredKendall", "Ratio")
+STRUCTS = {
+    **{f"RmStats{n}{s}": n + s for n in NEW_STRUCTS for s in ("", "F32")},
+    "RmStatsTestResult": "TestResult",
+    "RmStatsTestResultF32": "TestResultF32",
+    "RmStatsInterval": "Interval",
+    "RmStatsIntervalF32": "IntervalF32",
+    **{
+        f"RmStats{n}{s}": n + s
+        for n in ("LineFit", "OriginFit", "Band", "FitSummary", "TheilSen")
+        for s in ("", "F32")
+    },
+    **{
+        f"RmStats{n}{s}": n + s
+        for n in (
+            "TTestResult",
+            "AnovaResult",
+            "KruskalWallisResult",
+            "FTestResult",
+            "LeveneResult",
+            "BartlettResult",
+        )
+        for s in ("", "F32")
+    },
+}
 # Functions that the replay of tests/data/*.tsv checks (csharp/tests/DataReplay.cs), not values.tsv.
-DATA_REPLAY = ("t_test_", "cohen_d", "hedges_g", "anova_", "kruskal_", "f_test_", "levene",
-               "brown_forsythe", "bartlett",
-               "linear_", "poly_fit", "multi_fit", "theil_sen", "histogram_", "bin_width_",
-               "bandwidth_", "kde_", "autocovariance_", "autocorrelation_", "ljung_box")
+DATA_REPLAY = (
+    "t_test_",
+    "cohen_d",
+    "hedges_g",
+    "anova_",
+    "kruskal_",
+    "f_test_",
+    "levene",
+    "brown_forsythe",
+    "bartlett",
+    "linear_",
+    "poly_fit",
+    "multi_fit",
+    "theil_sen",
+    "histogram_",
+    "bin_width_",
+    "bandwidth_",
+    "kde_",
+    "autocovariance_",
+    "autocorrelation_",
+    "ljung_box",
+)
 # Sample tests and limits: replayed by csharp/tests/SampleReplay.cs from tests/fixtures/*.tsv.
-SAMPLE_REPLAY = ("kolmogorov_", "kuiper_", "anderson_darling_", "ks_", "kaplan_meier", "logrank_",
-                 "generalized_kendall", "ratio_of_means")
+SAMPLE_REPLAY = (
+    "kolmogorov_",
+    "kuiper_",
+    "anderson_darling_",
+    "ks_",
+    "kaplan_meier",
+    "logrank_",
+    "generalized_kendall",
+    "ratio_of_means",
+)
 EXC_DOC = '    /// <exception cref="StatsException">The library rejects the call.</exception>'
 READ_OUT = "                return f => output[int.Parse(f, CultureInfo.InvariantCulture)];"
 READ_DATA = "                return f => data[int.Parse(f, CultureInfo.InvariantCulture)];"
@@ -95,17 +149,28 @@ class Fn:
         self.result = "void" if self.vector or out is None else out.replace("*", "").strip()
         self.result = {"size_t": "nuint"}.get(self.result, self.result)
         self.result = STRUCTS.get(self.result, self.result)
-        self.args = [(t, n) for t, n in params if not n.endswith("_len") and n != "detail"
-                     and (n != self.outname or self.vector)]
+        self.args = [
+            (t, n)
+            for t, n in params
+            if not n.endswith("_len") and n != "detail" and (n != self.outname or self.vector)
+        ]
         self.has_out = out is not None and not self.vector
 
     def cs_type(self, t: str) -> str:
         """C# type of one public parameter."""
         if "*" not in t:
             return SCALARS[t]
-        elem = "byte" if "uint8_t" in t else "ulong" if "uint64_t" in t else \
-            "nuint" if "size_t" in t else \
-            "float" if "float" in t else "double"
+        elem = (
+            "byte"
+            if "uint8_t" in t
+            else "ulong"
+            if "uint64_t" in t
+            else "nuint"
+            if "size_t" in t
+            else "float"
+            if "float" in t
+            else "double"
+        )
         return ("ReadOnlySpan<" if t.startswith("const") else "Span<") + elem + ">"
 
     def pname(self, n: str) -> str:
@@ -131,9 +196,11 @@ class Fn:
                 ps.append(f"{self.cs_type(t)} output")
             else:
                 ps.append(f"{self.cs_type(t)} {self.pname(n)}")
-        return (f'    [LibraryImport(Lib, EntryPoint = "rm_stats_{self.c_name}")]\n'
-                f'    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]\n'
-                f'    internal static partial int {self.method}({", ".join(ps)});\n')
+        return (
+            f'    [LibraryImport(Lib, EntryPoint = "rm_stats_{self.c_name}")]\n'
+            f"    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]\n"
+            f"    internal static partial int {self.method}({', '.join(ps)});\n"
+        )
 
     def wrapper(self) -> list[str]:
         """Public method."""
@@ -155,23 +222,33 @@ class Fn:
                 call.append(f"{helper}({self.pname(n)})")
             else:
                 call.append(self.pname(n))
-        lines = [f"    /// <summary>{self.doc}</summary>",
-                 EXC_DOC,
-                 f"    public static {self.signature()}", "    {"]
+        lines = [
+            f"    /// <summary>{self.doc}</summary>",
+            EXC_DOC,
+            f"    public static {self.signature()}",
+            "    {",
+        ]
         if "table" in spans:
             lines += ["        RequireTable(table);"]
-        lines += ["        var detail = default(ErrorDetail);",
-                  f'        Check(Native.{self.method}({", ".join(call)}), ref detail);']
+        lines += [
+            "        var detail = default(ErrorDetail);",
+            f"        Check(Native.{self.method}({', '.join(call)}), ref detail);",
+        ]
         if self.result != "void":
             lines += ["        return result;"]
         lines += ["    }", ""]
         if spans and not self.c_name.startswith(page_text.NEW):
             arr = re.sub(r"(?:ReadOnlySpan|Span)<(\w+)>", r"\1[]", self.signature())
-            names = ", ".join(f"({self.cs_type(t)}){self.pname(n)}" if "*" in t else self.pname(n)
-                              for t, n in self.args)
-            lines[-1:] = [f"    /// <summary>{self.doc} This form takes arrays.</summary>",
-                          EXC_DOC,
-                          f"    public static {arr} => {self.method}({names});", ""]
+            names = ", ".join(
+                f"({self.cs_type(t)}){self.pname(n)}" if "*" in t else self.pname(n)
+                for t, n in self.args
+            )
+            lines[-1:] = [
+                f"    /// <summary>{self.doc} This form takes arrays.</summary>",
+                EXC_DOC,
+                f"    public static {arr} => {self.method}({names});",
+                "",
+            ]
         return lines
 
     def replay_declaration(self, t: str, n: str) -> str:
@@ -190,7 +267,7 @@ class Fn:
         elif "*" in t:
             init = f"c.{e}()"
         elif t == "int32_t":
-            init = f'c.Int({"true" if n == "kind" else "false"})'
+            init = f"c.Int({'true' if n == 'kind' else 'false'})"
         elif t == "float":
             init = "(float)c.Opt()"
         else:
@@ -205,18 +282,22 @@ class Fn:
             return [f"                {call};", READ_DATA]
         if self.result in ("double", "float"):
             return [f"                var r = {call};", "                return _ => r;"]
-        a, _b, upper_a, upper_b = (("statistic", "p_value", "Statistic", "PValue")
-                                   if "Test" in self.result
-                                   else ("lower", "upper", "Lower", "Upper"))
-        return [f"                var r = {call};",
-                f'                return f => f == "{a}" ? r.{upper_a} : r.{upper_b};']
+        a, _b, upper_a, upper_b = (
+            ("statistic", "p_value", "Statistic", "PValue")
+            if "Test" in self.result
+            else ("lower", "upper", "Lower", "Upper")
+        )
+        return [
+            f"                var r = {call};",
+            f'                return f => f == "{a}" ? r.{upper_a} : r.{upper_b};',
+        ]
 
     def replay(self) -> list[str]:
         """Replay table entry."""
         lines = [f'            case "{self.c_name}":', "            {"]
         lines += list(starmap(self.replay_declaration, self.args))
         names = [self.pname(n) for _, n in self.args]
-        call = f'Stats.{self.method}({", ".join(names)})'
+        call = f"Stats.{self.method}({', '.join(names)})"
         lines += self.replay_return(call)
         lines += ["            }"]
         return lines
@@ -224,36 +305,59 @@ class Fn:
 
 def write_stats(fns: list[Fn]) -> None:
     """Write Native.g.cs and Stats.g.cs."""
-    nat = ["// <auto-generated>csharp/generate.py</auto-generated>", "#nullable enable",
-           "using System;", "using System.Runtime.CompilerServices;",
-           "using System.Runtime.InteropServices;", "",
-           "namespace RiceMath.DescriptiveStats;", "",
-           "internal static partial class Native", "{",
-           '    internal const string Lib = "ricemath_descriptive_stats_capi";', ""]
+    nat = [
+        "// <auto-generated>csharp/generate.py</auto-generated>",
+        "#nullable enable",
+        "using System;",
+        "using System.Runtime.CompilerServices;",
+        "using System.Runtime.InteropServices;",
+        "",
+        "namespace RiceMath.DescriptiveStats;",
+        "",
+        "internal static partial class Native",
+        "{",
+        '    internal const string Lib = "ricemath_descriptive_stats_capi";',
+        "",
+    ]
     nat += [f.native() for f in fns]
-    nat += ['    [LibraryImport(Lib, EntryPoint = "rm_stats_error_kind")]',
-            "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
-            "    internal static partial int ErrorKind(int code);", "",
-            '    [LibraryImport(Lib, EntryPoint = "rm_stats_error_kind_name")]',
-            "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
-            "    internal static partial nint ErrorKindName(int code);", "",
-            '    [LibraryImport(Lib, EntryPoint = "rm_stats_version")]',
-            "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
-            "    internal static partial nint Version();", "",
-            '    [LibraryImport(Lib, EntryPoint = "rm_stats_fit_work_len")]',
-            "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
-            "    internal static partial nuint FitWorkLen(nuint n, nuint p);", "",
-            '    [LibraryImport(Lib, EntryPoint = "rm_stats_theil_sen_work_len")]',
-            "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
-            "    internal static partial nuint TheilSenWorkLen(nuint n);", "",
-            '    [LibraryImport(Lib, EntryPoint = "rm_stats_ks_one_sample_work_len")]',
-            "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
-            "    internal static partial nuint KsOneSampleWorkLen(nuint n);", "}"]
+    nat += [
+        '    [LibraryImport(Lib, EntryPoint = "rm_stats_error_kind")]',
+        "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
+        "    internal static partial int ErrorKind(int code);",
+        "",
+        '    [LibraryImport(Lib, EntryPoint = "rm_stats_error_kind_name")]',
+        "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
+        "    internal static partial nint ErrorKindName(int code);",
+        "",
+        '    [LibraryImport(Lib, EntryPoint = "rm_stats_version")]',
+        "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
+        "    internal static partial nint Version();",
+        "",
+        '    [LibraryImport(Lib, EntryPoint = "rm_stats_fit_work_len")]',
+        "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
+        "    internal static partial nuint FitWorkLen(nuint n, nuint p);",
+        "",
+        '    [LibraryImport(Lib, EntryPoint = "rm_stats_theil_sen_work_len")]',
+        "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
+        "    internal static partial nuint TheilSenWorkLen(nuint n);",
+        "",
+        '    [LibraryImport(Lib, EntryPoint = "rm_stats_ks_one_sample_work_len")]',
+        "    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]",
+        "    internal static partial nuint KsOneSampleWorkLen(nuint n);",
+        "}",
+    ]
     (SRC / "Native.g.cs").write_text("\n".join(nat) + "\n")
-    st = ["// <auto-generated>csharp/generate.py</auto-generated>", "#nullable enable",
-          "using System;", "", "namespace RiceMath.DescriptiveStats;", "",
-          "/// <summary>Descriptive statistics over spans of double or float values.</summary>",
-          "public static partial class Stats", "{"]
+    st = [
+        "// <auto-generated>csharp/generate.py</auto-generated>",
+        "#nullable enable",
+        "using System;",
+        "",
+        "namespace RiceMath.DescriptiveStats;",
+        "",
+        "/// <summary>Descriptive statistics over spans of double or float values.</summary>",
+        "public static partial class Stats",
+        "{",
+    ]
     for f in fns:
         st += f.wrapper()
     st += ["}"]
@@ -262,20 +366,34 @@ def write_stats(fns: list[Fn]) -> None:
 
 def write_replay(fns: list[Fn]) -> None:
     """Write the replay table of the tests."""
-    lines = ["// <auto-generated>csharp/generate.py</auto-generated>", "#nullable enable",
-             "using System;", "using System.Globalization;", "using RiceMath.DescriptiveStats;", "",
-             "namespace RiceMath.DescriptiveStats.Tests;", "",
-             "internal static partial class Replay", "{",
-             "    internal static Func<string, double> Run(string function, Context c)", "    {",
-             "        switch (function)", "        {"]
+    lines = [
+        "// <auto-generated>csharp/generate.py</auto-generated>",
+        "#nullable enable",
+        "using System;",
+        "using System.Globalization;",
+        "using RiceMath.DescriptiveStats;",
+        "",
+        "namespace RiceMath.DescriptiveStats.Tests;",
+        "",
+        "internal static partial class Replay",
+        "{",
+        "    internal static Func<string, double> Run(string function, Context c)",
+        "    {",
+        "        switch (function)",
+        "        {",
+    ]
     for f in fns:
         if not f.c_name.startswith(DATA_REPLAY + SAMPLE_REPLAY):
             lines += f.replay()
-    lines += ["            default:",
-              ('                throw new InvalidOperationException('
-               '"No replay entry for " + function);'),
-              "        }", "    }", "",
-              "    internal static readonly string[] Names =", "    ["]
+    lines += [
+        "            default:",
+        ('                throw new InvalidOperationException("No replay entry for " + function);'),
+        "        }",
+        "    }",
+        "",
+        "    internal static readonly string[] Names =",
+        "    [",
+    ]
     lines += [f'        "{f.c_name}",' for f in fns]
     lines += ["    ];", "", "    internal static readonly string[] Methods =", "    ["]
     lines += [f'        "{f.method}",' for f in fns]
@@ -288,8 +406,8 @@ def plain_words(c_name: str) -> str:
     page = (ROOT / "docs/pages/functions.md").read_text()
     found = re.search(rf"(?ms)^### `?{re.escape(c_name)}`?[^\n]*\n(.*?)(?=^#{{1,3}} |\Z)", page)
     para = found and re.search(
-        r"\*\*In plain words:\*\*[ \t]*\n?((?!\*\*)\S.*?)(?=\n\s*\n|\n\*\*|\Z)",
-        found[1], re.DOTALL)
+        r"\*\*In plain words:\*\*[ \t]*\n?((?!\*\*)\S.*?)(?=\n\s*\n|\n\*\*|\Z)", found[1], re.DOTALL
+    )
     return para[1].strip() if para else ""
 
 
@@ -319,17 +437,28 @@ def write_readme(fns: list[Fn]) -> None:
         if f.c_name.startswith(page_text.NEW):
             sn = page_text.struct_name(f.c_name)
             fields = [pascal(x) for x in page_text.struct_fields(f.c_name)]
-            res = (f"A `{sn}` record with `" + "`, `".join(fields) + "`." if fields
-                   else "A `double` effect size, unitless.")
-            out.append(page_text.block(f.method, f.signature(), f.c_name,
-                                       res + " The `float` overload gives single precision.",
-                                       "The method throws `StatsException`.").rstrip() + "\n")
+            res = (
+                f"A `{sn}` record with `" + "`, `".join(fields) + "`."
+                if fields
+                else "A `double` effect size, unitless."
+            )
+            out.append(
+                page_text.block(
+                    f.method,
+                    f.signature(),
+                    f.c_name,
+                    res + " The `float` overload gives single precision.",
+                    "The method throws `StatsException`.",
+                ).rstrip()
+                + "\n"
+            )
             continue
         plain = plain_words(f.c_name)
         extra = f"\n**In plain words:** {plain}\n" if plain else ""
-        out.append(f"### {f.method}\n\n`{f.signature()}` {f.doc} Throws `StatsException` when "
-                   "the library rejects the call; the `float` overload gives single precision.\n"
-                   + extra)
+        out.append(
+            f"### {f.method}\n\n`{f.signature()}` {f.doc} Throws `StatsException` when "
+            "the library rejects the call; the `float` overload gives single precision.\n" + extra
+        )
     assert len(out) == len(by_name), (len(out), len(by_name))
     counts = (ROOT / "csharp/src/Counts.g.cs").read_text()
     extra_rows = []
@@ -338,8 +467,10 @@ def write_readme(fns: list[Fn]) -> None:
         found = re.search(rf"public static \S+ {method}\(([^)]*)\)", counts)
         key = pascal(c_name).lower()
         section = next(
-            p for p in re.split(r"(?m)^(?=### )", body)
-            if p.startswith("### ") and p.split("\n", 1)[0][4:].strip().lower() == key)
+            p
+            for p in re.split(r"(?m)^(?=### )", body)
+            if p.startswith("### ") and p.split("\n", 1)[0][4:].strip().lower() == key
+        )
         rest = section.split("\n", 1)[1]
         assert found is not None, method
         text = f"`{method}({found.group(1)})`"
@@ -347,24 +478,32 @@ def write_readme(fns: list[Fn]) -> None:
         out.append(f"### {method}\n{sig.rstrip()}\n")
         extra_rows += [
             f"| `rm_stats_{c_name}` | `{method}` |",
-            f"| `rm_stats_{c_name}_f32` | `{method}` (`float` overload) |"]
+            f"| `rm_stats_{c_name}_f32` | `{method}` (`float` overload) |",
+        ]
     table = ["| C function | C# |", "| --- | --- |"]
     table.extend(f"| `rm_stats_{f.c_name}` | `{f.method}` |" for f in fns)
     table.extend(extra_rows)
-    table += ["| `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |",
-              "| `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |",
-              "| `rm_stats_version` | `Stats.Version()` |",
-              "| `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |",
-              "| `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |",
-              "| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |"]
+    table += [
+        "| `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |",
+        "| `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |",
+        "| `rm_stats_version` | `Stats.Version()` |",
+        "| `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |",
+        "| `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |",
+        "| `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |",
+    ]
     tpl = ROOT / "csharp/templates"
     languages = (tpl / "languages.txt").read_text().strip()
     head = (tpl / "head.md").read_text().replace("@@LANGUAGES@@", languages)
     footer = (ROOT / "java/README.md").read_text()
-    footer = footer[footer.rindex("\n---\n") + 1:]
-    page = (head + "\n".join(out) + "\n## C function coverage\n\n"
-            "Each function of the C header and its C# method. Every function has a method.\n\n"
-            + "\n".join(table) + "\n" + (tpl / "tail.md").read_text() + footer)
+    footer = footer[footer.rindex("\n---\n") + 1 :]
+    page = (
+        head + "\n".join(out) + "\n## C function coverage\n\n"
+        "Each function of the C header and its C# method. Every function has a method.\n\n"
+        + "\n".join(table)
+        + "\n"
+        + (tpl / "tail.md").read_text()
+        + footer
+    )
     (ROOT / "csharp/README.md").write_text(page)
 
 

@@ -73,7 +73,11 @@ def split(args: str) -> list[tuple[str, str]]:
 def raw_decl(ctype: str, name: str, scalar: bool = False) -> str:
     """Return the declaration of one argument of the bind(c) interface."""
     if scalar and ctype in ("double*", "float*", "size_t*"):
-        base = {"double*": "real(c_double)", "float*": "real(c_float)", "size_t*": "integer(c_size_t)"}
+        base = {
+            "double*": "real(c_double)",
+            "float*": "real(c_float)",
+            "size_t*": "integer(c_size_t)",
+        }
         return f"{base[ctype]}, intent(inout) :: {name}"
     if ctype in RAW:
         return RAW[ctype].format(n=name)

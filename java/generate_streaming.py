@@ -1,4 +1,5 @@
 """Generate the streaming classes of Java from the C header (standard library only)."""
+
 import importlib.util
 import re
 from pathlib import Path
@@ -7,17 +8,35 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "java/src/main/java/com/ricemath/descriptivestats"
 HEADER = (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text()
 CLASSES = [
-    ("RunningMoments", "running_moments", "Running mean, variance, skewness, kurtosis, minimum and maximum of values that arrive one at a time."),
-    ("RunningWeighted", "running_weighted", "Running weighted mean and variance of values that arrive one at a time."),
-    ("RunningCovariance", "running_covariance", "Running covariance, correlation and line of pairs that arrive one at a time."),
-    ("ExponentialMoments", "exponential_moments", "Exponentially weighted mean and variance of values that arrive one at a time."),
+    (
+        "RunningMoments",
+        "running_moments",
+        "Running mean, variance, skewness, kurtosis, minimum and maximum of values that arrive one at a time.",
+    ),
+    (
+        "RunningWeighted",
+        "running_weighted",
+        "Running weighted mean and variance of values that arrive one at a time.",
+    ),
+    (
+        "RunningCovariance",
+        "running_covariance",
+        "Running covariance, correlation and line of pairs that arrive one at a time.",
+    ),
+    (
+        "ExponentialMoments",
+        "exponential_moments",
+        "Exponentially weighted mean and variance of values that arrive one at a time.",
+    ),
 ]
 DECL = re.compile(r"^int32_t rm_stats_(\w+?)\((.*?)\); /\* (.*?) \*/$", re.MULTILINE)
 
 
 def _load_camel():
     """Take `camel` from java/generate.py (loaded by path: the script runs isolated)."""
-    spec = importlib.util.spec_from_file_location("java_generate", Path(__file__).with_name("generate.py"))
+    spec = importlib.util.spec_from_file_location(
+        "java_generate", Path(__file__).with_name("generate.py")
+    )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -41,7 +60,9 @@ def declarations() -> dict[str, tuple[list[tuple[str, str]], str]]:
     return found
 
 
-def _param(t: str, n: str, cls: str, real: str, layout: str) -> tuple[str | None, str, str, str | None, str | None]:
+def _param(
+    t: str, n: str, cls: str, real: str, layout: str
+) -> tuple[str | None, str, str, str | None, str | None]:
     """Map one C parameter to (java arg, layout, value, pre-statement, result type)."""
     if n in ("detail", "state"):
         return None, "P", "c.detail" if n == "detail" else "state", None, None
@@ -58,7 +79,9 @@ def _param(t: str, n: str, cls: str, real: str, layout: str) -> tuple[str | None
     return f"{jt} {n}", {"int32_t": "I", "double": layout, "float": layout}[t], n, None, None
 
 
-def _method(name: str, params: list, cdoc: str, short: str, cls: str, real: str, layout: str) -> list[str]:
+def _method(
+    name: str, params: list, cdoc: str, short: str, cls: str, real: str, layout: str
+) -> list[str]:
     """Render one method or constructor."""
     args, layouts, values, pre, result = [], [], [], [], None
     for t, n in params:
@@ -79,9 +102,11 @@ def _method(name: str, params: list, cdoc: str, short: str, cls: str, real: str,
     out += ["        try (Call c = new Call()) {"] + pre
     if result:
         out.append("            MemorySegment outBuffer = c.arena.allocate(16, 8);")
-    out += [f'            c.finish((int) Native.invoke("rm_stats_{name}", I,',
-            "                new MemoryLayout[] {" + ", ".join(layouts) + "},",
-            "                " + ", ".join(values) + "));"]
+    out += [
+        f'            c.finish((int) Native.invoke("rm_stats_{name}", I,',
+        "                new MemoryLayout[] {" + ", ".join(layouts) + "},",
+        "                " + ", ".join(values) + "));",
+    ]
     if result:
         get = "outBuffer.get(L, 0)" if result == "long" else f"outBuffer.get({layout}, 0)"
         out.append(f"            return {get};")
@@ -93,16 +118,22 @@ def build(cname: str, prefix: str, doc: str, f32: bool, decls: dict) -> str:
     real = "float" if f32 else "double"
     layout = "F" if f32 else "D"
     cls = cname + ("F32" if f32 else "")
-    out = ["package com.ricemath.descriptivestats;", "",
-           "import java.lang.foreign.Arena;", "import java.lang.foreign.MemoryLayout;",
-           "import java.lang.foreign.MemorySegment;",
-           "import static com.ricemath.descriptivestats.Native.*;", "",
-           f"/** {doc} The state is a C struct of 64 bytes that the object owns. */",
-           f"public final class {cls} {{",
-           "    private final MemorySegment state = Arena.ofAuto().allocate(64, 8);", ""]
+    out = [
+        "package com.ricemath.descriptivestats;",
+        "",
+        "import java.lang.foreign.Arena;",
+        "import java.lang.foreign.MemoryLayout;",
+        "import java.lang.foreign.MemorySegment;",
+        "import static com.ricemath.descriptivestats.Native.*;",
+        "",
+        f"/** {doc} The state is a C struct of 64 bytes that the object owns. */",
+        f"public final class {cls} {{",
+        "    private final MemorySegment state = Arena.ofAuto().allocate(64, 8);",
+        "",
+    ]
     for name, (params, cdoc) in sorted(decls.items()):
         if name.startswith(prefix + "_") and name.endswith("_f32") == f32:
-            short = name[len(prefix) + 1:].removesuffix("_f32")
+            short = name[len(prefix) + 1 :].removesuffix("_f32")
             out += _method(name, params, cdoc, short, cls, real, layout)
     out[-1] = "}"
     return "\n".join(out) + "\n"
