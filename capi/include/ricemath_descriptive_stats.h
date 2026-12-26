@@ -33,6 +33,11 @@ extern "C" {
 #define RM_STATS_DETAIL_INDEX 4u /* Index is present. */
 #define RM_STATS_DETAIL_EXPECTED_VALUE 8u /* Expected value is present. */
 #define RM_STATS_DETAIL_FOUND_VALUE 16u /* Found value is present. */
+#define RM_STATS_RATIO_BOUNDED 0 /* The limits are the interval `lower <= r <= upper`. */
+#define RM_STATS_RATIO_OUTSIDE 1 /* The limits are two half-lines: `r <= up_to` and `r >= from`. */
+#define RM_STATS_RATIO_AT_MOST 2 /* The limit is one half-line `r <= upper`; the lower limit is absent. */
+#define RM_STATS_RATIO_AT_LEAST 3 /* The limit is one half-line `r >= lower`; the upper limit is absent. */
+#define RM_STATS_RATIO_UNLIMITED 4 /* Every ratio is accepted; no limit exists. */
 /* Caller-owned error information; unset fields are zero. */
 typedef struct RmStatsErrorDetail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } RmStatsErrorDetail;
 /* Double-precision statistic and unitless p-value. */
@@ -44,6 +49,9 @@ typedef struct RmStatsCategoricalF32 { float statistic; float df; float p_value;
 /* Lower and upper bound of a confidence interval. */
 typedef struct RmStatsInterval { double lower; double upper; } RmStatsInterval;
 typedef struct RmStatsIntervalF32 { float lower; float upper; } RmStatsIntervalF32;
+/* Ratio of two means with Fieller limits. A limit that does not exist is NaN and `kind` says which. */
+typedef struct RmStatsRatio { double ratio; double df; double t_quantile; double lower; double upper; double up_to; double from; int32_t kind; } RmStatsRatio;
+typedef struct RmStatsRatioF32 { float ratio; float df; float t_quantile; float lower; float upper; float up_to; float from; int32_t kind; } RmStatsRatioF32;
 /* Straight-line fit: slope, intercept, their standard errors, covariance, fit quality and slope test. */
 typedef struct RmStatsLineFit { double slope; double intercept; double slope_se; double intercept_se; double covariance; double r_squared; double residual_sd; double t_slope; double p_slope; double df; } RmStatsLineFit;
 typedef struct RmStatsLineFitF32 { float slope; float intercept; float slope_se; float intercept_se; float covariance; float r_squared; float residual_sd; float t_slope; float p_slope; float df; } RmStatsLineFitF32;
@@ -377,6 +385,12 @@ int32_t rm_stats_logrank_test(const double *x, size_t x_len, const uint8_t *x_de
 int32_t rm_stats_logrank_test_f32(const float *x, size_t x_len, const uint8_t *x_detected, const float *y, size_t y_len, const uint8_t *y_detected, int32_t censoring, int32_t weight, int32_t alternative, size_t *order, size_t order_len, RmStatsLogrankF32 *out, RmStatsErrorDetail *detail); /* Two-sample test with limits (weight 0 log-rank, 1 Gehan): score, variance, statistic and p-value. */
 int32_t rm_stats_generalized_kendall(const double *x, size_t x_len, const uint8_t *x_detected, int32_t x_censoring, const double *y, size_t y_len, const uint8_t *y_detected, int32_t y_censoring, int32_t alternative, RmStatsCensoredKendall *out, RmStatsErrorDetail *detail); /* Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. */
 int32_t rm_stats_generalized_kendall_f32(const float *x, size_t x_len, const uint8_t *x_detected, int32_t x_censoring, const float *y, size_t y_len, const uint8_t *y_detected, int32_t y_censoring, int32_t alternative, RmStatsCensoredKendallF32 *out, RmStatsErrorDetail *detail); /* Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value. */
+int32_t rm_stats_ratio_of_means(const double *x, size_t x_len, const double *y, size_t y_len, int32_t variances, double confidence, RmStatsRatio *out, RmStatsErrorDetail *detail); /* Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which. */
+int32_t rm_stats_ratio_of_means_f32(const float *x, size_t x_len, const float *y, size_t y_len, int32_t variances, float confidence, RmStatsRatioF32 *out, RmStatsErrorDetail *detail); /* Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which. */
+int32_t rm_stats_ratio_of_means_from_summary(double mean1, double sd1, size_t n1, double mean2, double sd2, size_t n2, int32_t variances, double confidence, RmStatsRatio *out, RmStatsErrorDetail *detail); /* Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which. */
+int32_t rm_stats_ratio_of_means_from_summary_f32(float mean1, float sd1, size_t n1, float mean2, float sd2, size_t n2, int32_t variances, float confidence, RmStatsRatioF32 *out, RmStatsErrorDetail *detail); /* Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which. */
+int32_t rm_stats_ratio_of_means_paired(const double *x, size_t x_len, const double *y, size_t y_len, double confidence, RmStatsRatio *out, RmStatsErrorDetail *detail); /* Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which. */
+int32_t rm_stats_ratio_of_means_paired_f32(const float *x, size_t x_len, const float *y, size_t y_len, float confidence, RmStatsRatioF32 *out, RmStatsErrorDetail *detail); /* Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which. */
 size_t rm_stats_fit_work_len(size_t n, size_t p); /* Length in values of the work buffer of a polynomial or multiple fit of n points and p columns. */
 size_t rm_stats_theil_sen_work_len(size_t n); /* Length in values of the work buffer of a Theil-Sen fit of n points. */
 int32_t rm_stats_error_kind(int32_t code); /* Extract the error kind from an encoded code. */

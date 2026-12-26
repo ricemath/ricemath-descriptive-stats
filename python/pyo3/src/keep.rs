@@ -8,7 +8,7 @@ use ricemath_descriptive_stats_capi as capi;
 
 /// Pointers to the exported C functions; `used` keeps the static and what it points to.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 282] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 288] = [
     AtomicPtr::new(capi::rm_stats_anderson_darling_k_sample as *mut ()),
     AtomicPtr::new(capi::rm_stats_anderson_darling_k_sample_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_anderson_darling_one_sample as *mut ()),
@@ -171,6 +171,12 @@ pub(crate) static KEEP: [AtomicPtr<()>; 282] = [
     AtomicPtr::new(capi::rm_stats_quantile_sorted_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_rank as *mut ()),
     AtomicPtr::new(capi::rm_stats_rank_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_ratio_of_means as *mut ()),
+    AtomicPtr::new(capi::rm_stats_ratio_of_means_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_ratio_of_means_from_summary as *mut ()),
+    AtomicPtr::new(capi::rm_stats_ratio_of_means_from_summary_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_stats_ratio_of_means_paired as *mut ()),
+    AtomicPtr::new(capi::rm_stats_ratio_of_means_paired_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_reject as *mut ()),
     AtomicPtr::new(capi::rm_stats_reject_f32 as *mut ()),
     AtomicPtr::new(capi::rm_stats_running_covariance_correlation as *mut ()),

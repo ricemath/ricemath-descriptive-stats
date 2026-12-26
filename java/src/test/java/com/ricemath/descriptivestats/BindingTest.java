@@ -46,6 +46,7 @@ public final class BindingTest {
                 || m.getReturnType() == Stats.TestResultF32.class
                 || m.getReturnType() == Stats.IntervalF32.class
                 || m.getReturnType() == Stats.CategoricalF32.class
+                || m.getReturnType() == Stats.RatioF32.class
                 || Arrays.asList(m.getParameterTypes()).contains(float[].class);
             if (isFloat == f32) { return m; }
         }
@@ -171,7 +172,7 @@ public final class BindingTest {
             require(readme.contains("`rm_stats_" + name + "`"), "Missing C mapping " + name);
             count++;
         }
-        require(count == 282, "Unexpected declaration count " + count);
+        require(count == 288, "Unexpected declaration count " + count);
         System.out.println("Header coverage: " + count + " functions");
     }
 

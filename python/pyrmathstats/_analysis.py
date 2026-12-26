@@ -447,3 +447,6 @@ ANALYSIS = {
 _samples = importlib.import_module("._samples", __package__)
 ANALYSIS.update(_samples.SAMPLES)
 RECORDS.update(_samples.RECORDS)
+_ratio = importlib.import_module("._ratio", __package__)
+ANALYSIS.update(_ratio.RATIO)
+RECORDS.update(_ratio.RECORDS)

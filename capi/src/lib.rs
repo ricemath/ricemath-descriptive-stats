@@ -187,6 +187,39 @@ pub struct RmStatsInterval<T = f64> {
 }
 /// Single-precision interval.
 pub type RmStatsIntervalF32 = RmStatsInterval<f32>;
+/// The limits are the interval `lower <= r <= upper`.
+pub const RM_STATS_RATIO_BOUNDED: i32 = 0;
+/// The limits are two half-lines: `r <= up_to` and `r >= from`.
+pub const RM_STATS_RATIO_OUTSIDE: i32 = 1;
+/// The limit is one half-line `r <= upper`; the lower limit is absent.
+pub const RM_STATS_RATIO_AT_MOST: i32 = 2;
+/// The limit is one half-line `r >= lower`; the upper limit is absent.
+pub const RM_STATS_RATIO_AT_LEAST: i32 = 3;
+/// Every ratio is accepted; no limit exists.
+pub const RM_STATS_RATIO_UNLIMITED: i32 = 4;
+/// Ratio of two means with Fieller limits. A limit that does not exist is NaN and `kind` says which.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmStatsRatio<T = f64> {
+    /// Estimate: mean of x over mean of y, unitless.
+    pub ratio: T,
+    /// Degrees of freedom, unitless.
+    pub df: T,
+    /// Student quantile used, unitless.
+    pub t_quantile: T,
+    /// Lower limit, or NaN when the kind has none.
+    pub lower: T,
+    /// Upper limit, or NaN when the kind has none.
+    pub upper: T,
+    /// End of the first half-line (kind outside), else NaN.
+    pub up_to: T,
+    /// Start of the second half-line (kind outside), else NaN.
+    pub from: T,
+    /// One of the `RM_STATS_RATIO_*` kinds.
+    pub kind: i32,
+}
+/// Single-precision ratio result.
+pub type RmStatsRatioF32 = RmStatsRatio<f32>;
 /// Argument rules of every C function (the kinds of the `export!` lines):
 /// `f64` is `double`; the float type `T` gives an f64 function and an `_f32` twin with `float`;
 /// integers keep their width (`u64` is `uint64_t`, `usize` is `size_t`); a `bool` is `int32_t`, 0 or 1;
@@ -218,6 +251,7 @@ macro_rules! abi {
     (f64, covc) => { *const RmStatsCovariance }; (f32, covc) => { *const RmStatsCovarianceF32 };
     (f64, exp) => { *mut RmStatsExponential }; (f32, exp) => { *mut RmStatsExponentialF32 };
     (f64, expc) => { *const RmStatsExponential }; (f32, expc) => { *const RmStatsExponentialF32 };
+    ($t:ty, ratio) => { *mut RmStatsRatio<$t> };
     (f64, hist) => { *mut RmStatsHistogram }; (f32, hist) => { *mut RmStatsHistogramF32 };
     (f64, histc) => { *const RmStatsHistogram }; (f32, histc) => { *const RmStatsHistogramF32 };
     (f64, sketch) => { *mut RmStatsSketch }; (f32, sketch) => { *mut RmStatsSketchF32 };
@@ -255,6 +289,7 @@ macro_rules! call {
     (ad_k; $($rest:tt)*) => { call!(@tuple ad_k; $($rest)*) };
     (km; $($rest:tt)*) => { call!(@tuple km; $($rest)*) };
     (logrank; $($rest:tt)*) => { call!(@tuple logrank; $($rest)*) };
+    (ratio_summary; $($rest:tt)*) => { call!(@tuple ratio_summary; $($rest)*) };
     (gkendall; $($rest:tt)*) => { call!(@tuple gkendall; $($rest)*) };
     (rank_sum; $($rest:tt)*) => { call!(@tuple rank_sum; $($rest)*) };
     (signed_rank; $($rest:tt)*) => { call!(@tuple signed_rank; $($rest)*) };
@@ -2038,6 +2073,87 @@ unsafe fn gkendall<T: Float>((x, xn, xd, xc, y, yn, yd, yc, a, out): (*const T, 
     Ok(())
 }
 export!("Generalized Kendall test with limits in both variables: coefficient, score, variance, statistic and p-value.", rm_stats_generalized_kendall, rm_stats_generalized_kendall_f32, (x: input, x_len: len, x_detected: flags, x_censoring: option, y: input, y_len: len, y_detected: flags, y_censoring: option, alternative: option, out: ck), gkendall);
+mod ratio_of_means {
+    use super::{
+        Fault, Float, Params, RM_STATS_RATIO_AT_LEAST, RM_STATS_RATIO_AT_MOST,
+        RM_STATS_RATIO_BOUNDED, RM_STATS_RATIO_OUTSIDE, RM_STATS_RATIO_UNLIMITED, RmStatsRatio,
+        choice, fault_of, put, view,
+    };
+    use ricemath_descriptive_stats::ratio::{RatioKind, RatioResult};
+    use ricemath_descriptive_stats::{Error, Variances};
+    pub(super) fn shape<T: Float>(r: RatioResult<T>) -> RmStatsRatio<T> {
+        let n = T::NAN;
+        let (kind, lower, upper, up_to, from) = match r.kind {
+            RatioKind::Bounded { lower, upper } => (RM_STATS_RATIO_BOUNDED, lower, upper, n, n),
+            RatioKind::Outside { up_to, from } => (RM_STATS_RATIO_OUTSIDE, n, n, up_to, from),
+            RatioKind::AtMost(v) => (RM_STATS_RATIO_AT_MOST, n, v, n, n),
+            RatioKind::AtLeast(v) => (RM_STATS_RATIO_AT_LEAST, v, n, n, n),
+            _ => (RM_STATS_RATIO_UNLIMITED, n, n, n, n),
+        };
+        RmStatsRatio {
+            ratio: r.ratio,
+            df: r.df,
+            t_quantile: r.t_quantile,
+            lower,
+            upper,
+            up_to,
+            from,
+            kind,
+        }
+    }
+    pub(super) fn variances(v: i32, params: Params) -> Result<Variances, Fault> {
+        choice(
+            v,
+            &[Variances::Pooled, Variances::Welch],
+            "variances",
+            params,
+        )
+    }
+    pub(super) fn finish<T: Float>(
+        r: Result<RatioResult<T>, Error>,
+        out: *mut RmStatsRatio<T>,
+        params: Params,
+    ) -> Result<(), Fault> {
+        let r = r.map_err(|e| fault_of(&e, params))?;
+        // SAFETY: the export contract: nonnull, distinct, writable output.
+        unsafe { put(out, shape(r)) };
+        Ok(())
+    }
+    pub(super) unsafe fn slices<'a, T>(
+        x: *const T,
+        xn: usize,
+        y: *const T,
+        yn: usize,
+    ) -> (&'a [T], &'a [T]) {
+        // SAFETY: the export contract: nonnull input valid for its length.
+        let first = unsafe { view(x, xn) };
+        // SAFETY: the export contract: nonnull input valid for its length.
+        let second = unsafe { view(y, yn) };
+        (first, second)
+    }
+}
+#[rustfmt::skip]
+unsafe fn ratio_h<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, v: i32, confidence: T, out: *mut RmStatsRatio<T>, params: Params) -> Result<(), Fault> {
+    let v = ratio_of_means::variances(v, params)?;
+    // SAFETY: the export contract.
+    let (x, y) = unsafe { ratio_of_means::slices(x, xn, y, yn) };
+    ratio_of_means::finish(ricemath_descriptive_stats::ratio::ratio_of_means(x, y, v, confidence), out, params)
+}
+#[rustfmt::skip]
+unsafe fn ratio_paired<T: Float>(x: *const T, xn: usize, y: *const T, yn: usize, confidence: T, out: *mut RmStatsRatio<T>, params: Params) -> Result<(), Fault> {
+    // SAFETY: the export contract.
+    let (x, y) = unsafe { ratio_of_means::slices(x, xn, y, yn) };
+    ratio_of_means::finish(ricemath_descriptive_stats::ratio::ratio_of_means_paired(x, y, confidence), out, params)
+}
+type RatioSummaryArgs<T> = (T, T, usize, T, T, usize, i32, T, *mut RmStatsRatio<T>);
+#[rustfmt::skip]
+unsafe fn ratio_summary<T: Float>((m1, s1, n1, m2, s2, n2, v, confidence, out): RatioSummaryArgs<T>, params: Params) -> Result<(), Fault> {
+    let v = ratio_of_means::variances(v, params)?;
+    ratio_of_means::finish(ricemath_descriptive_stats::ratio::ratio_of_means_from_summary(m1, s1, n1, m2, s2, n2, v, confidence), out, params)
+}
+export!("Ratio of two sample means with Fieller limits (variances 0 pooled, 1 Welch); a missing limit is NaN and kind says which.", rm_stats_ratio_of_means, rm_stats_ratio_of_means_f32, (x: input, x_len: len, y: input, y_len: len, variances: option, confidence: scalar, out: ratio), ratio_h);
+export!("Ratio of two sample means from means, standard deviations and counts; a missing limit is NaN and kind says which.", rm_stats_ratio_of_means_from_summary, rm_stats_ratio_of_means_from_summary_f32, (mean1: scalar, sd1: scalar, n1: len, mean2: scalar, sd2: scalar, n2: len, variances: option, confidence: scalar, out: ratio), ratio_summary);
+export!("Ratio of the means of paired samples with Fieller limits; a missing limit is NaN and kind says which.", rm_stats_ratio_of_means_paired, rm_stats_ratio_of_means_paired_f32, (x: input, x_len: len, y: input, y_len: len, confidence: scalar, out: ratio), ratio_paired);
 #[cfg(test)]
 mod tests {
     use super::*;
