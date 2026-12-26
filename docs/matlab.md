@@ -189,6 +189,8 @@ Inputs stay unchanged. Use fewer than 2^24 values with single or 2^53 with doubl
 
 The functions that take groups as one flat array plus an array of group sizes (analysis of variance, Kruskal-Wallis, Levene, Brown-Forsythe and Bartlett) are not in this language, because the MEX gateway cannot pass an integer size array.
 
+`describe_sample` is not exposed: its C call requires a caller-owned `work` buffer, which this gateway does not bind. It gives a record of several results; the single functions that it joins are in this language. Use the moment, quantile and one-sample t-test functions for the individual results.
+
 Not in this language: abs, exp, max, is_finite, to_f64, erfc, ln, mul_add, floor, ln_gamma, from_f64, sqrt, total_cmp, from_number, number, is_nan, min, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, anova_one_way, anova_one_way_from_summary, kruskal_wallis
 
 - [`cohen_d`](#cohen_d)
@@ -3010,6 +3012,58 @@ printf('%.6g %.6g\n', r.tau, r.p_value);
 ```
 
 **Method:** Computed by the ricemath C library function `rm_stats_generalized_kendall`; the MATLAB name is `generalized_kendall`. The gateway allocates the work buffers of the C call. Flag and size vectors are checked before the call.
+
+### compare_two_groups
+
+**In plain words:** `compare_two_groups` describes the difference between two independent groups in one record.
+
+**Call:** `r = ricemath.stats.compare_two_groups(x, y, confidence)`.
+
+**Inputs:** `x` and `y` are finite real vectors with at least two values each. `confidence` is a fraction strictly between zero and one. A `single` input selects single precision.
+
+**Result:** A struct with `count_x`, `count_y`, `mean_x`, `mean_y`, `difference` (mean of x minus mean of y), `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `cohen_d`, `hedges_g`, `g_low` and `g_high`. The difference and its bounds have the data unit; the other real fields are unitless except the two means. The record contains the interval computed from the standard error; there is no separate measured-input form.
+
+**Errors:** Invalid vectors or confidence return the argument name. A group with zero variance cannot give the complete record. Use `[r, err]` to receive the error detail instead of throwing.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.compare_two_groups([10 12 14], [11 13 15 17], 0.90);
+printf('%g %g %g\n', r.count_x, r.count_y, r.difference);
+```
+
+```text
+3 4 -2
+```
+
+**Method:** Calls `rm_stats_compare_two_groups`, joining the Welch test with Cohen's d, Hedges' g and confidence intervals. The gateway calls the same Rust core through the C library.
+
+### compare_paired
+
+**In plain words:** `compare_paired` describes the change in measurements of the same items in one record.
+
+**Call:** `r = ricemath.stats.compare_paired(before, after, confidence)`.
+
+**Inputs:** `before` and `after` are finite real vectors of equal length, with at least two pairs. `confidence` is a fraction strictly between zero and one. A `single` input selects single precision.
+
+**Result:** A struct with `count`, `mean_difference` (after minus before), `sd_difference`, `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `effect_dz`, `dz_low` and `dz_high`. The mean difference, its standard deviation and its bounds have the data unit; the remaining real fields are unitless. The record contains the interval computed from the standard error; there is no separate measured-input form.
+
+**Errors:** Unequal lengths, nonfinite observations or invalid confidence return the argument name. Constant differences cannot give the complete record. Use `[r, err]` to receive the error detail instead of throwing.
+
+**Example:**
+
+<!-- checked-example -->
+```matlab
+r = ricemath.stats.compare_paired([1 2 3 4], [2 2 5 7], 0.90);
+printf('%g %g\n', r.count, r.mean_difference);
+```
+
+```text
+4 1.5
+```
+
+**Method:** Calls `rm_stats_compare_paired`, joining the paired t test with the standardized paired effect and confidence intervals. The gateway calls the same Rust core through the C library.
 
 ## Errors
 
