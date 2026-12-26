@@ -246,6 +246,13 @@ fn replay<T: Float>(
 }
 
 /// Replay of the reference files of the functions added after the first release.
+#[expect(
+    clippy::indexing_slicing,
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::too_many_lines,
+    reason = "stays: 1300 lines of indexed report rows; a rewrite of 330 sites is out of one row and a bad row must stop the run"
+)]
 mod more {
     use super::{Agreement, Fallible};
     use ricemath_descriptive_stats::{
