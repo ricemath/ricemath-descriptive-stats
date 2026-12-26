@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Excel XLL and R page: the XLL has the 18 worksheet functions for the two-sample tests and the statistics for data with upper limits (`STATS.KS_TWO_SAMPLE`, `STATS.KAPLAN_MEIER`, `STATS.LOGRANK_TEST` and the others of `docs/excel.md`); the R page `r/README.md` has a section for each of these R functions.
 - Fortran and COBOL: the two-sample tests (Kolmogorov-Smirnov, Kuiper, Anderson-Darling) and the statistics for data with upper limits (product-limit estimate, log-rank test, generalized Kendall test).
 - The gate's gnatcheck step now prints each finding (file, line, column and rule text) from `gnatcheck.out` when it fails, and deletes an old `gnatcheck.out` before it runs.
 - C library and Python (ctypes): running histogram and quantile sketch (`rm_stats_running_histogram_*`, `rm_stats_running_sketch_*`, with `_f32` twins and skip forms; `RunningHistogram` and `QuantileSketch` in Python). One call adds a whole array. The compiled Python form, R, Java, C#, Fortran and MATLAB do not have them yet.
