@@ -658,7 +658,8 @@ func AndersonDarlingKSample[T Float](data []T, sizes []int, scratch []T) (AdKSam
 	if err != nil {
 		return zero, err
 	}
-	if err := checkLen("scratch", len(scratch), 2*total); err != nil {
+	err = checkLen("scratch", len(scratch), 2*total)
+	if err != nil {
 		return zero, err
 	}
 	pooled, per := scratch[:total], scratch[total:2*total]
