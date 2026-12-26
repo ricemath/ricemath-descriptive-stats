@@ -769,8 +769,11 @@ pub fn anderson_darling_sf<T: Float>(x: T, copies: usize) -> Result<T, Error> {
     // large and cancels, so `c` is halved until the estimated rounding error is small
     // against the value; the smallest `c` is kept when none is good.
     let mut c = 1.0 - 1.0 / (2.0 + libm::sqrt(xf));
+    if copies >= 10 {
+        c = c.min(0.3);
+    }
     let mut best = ad_sf_at(xf, copies, c);
-    while !(best.1 <= 1e-9 * libm::fabs(best.0).max(1e-300) && (-1e-9..=1.0 + 1e-9).contains(&best.0))
+    while !(best.1 <= (1e-9 * libm::fabs(best.0)).max(1e-12) && (-1e-9..=1.0 + 1e-9).contains(&best.0))
         && c > 2.0 * AD_C_MIN * 5.0
     {
         c *= 0.5;
