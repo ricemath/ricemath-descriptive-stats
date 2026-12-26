@@ -91,6 +91,7 @@ The unit `U` means the unit of your data, for example seconds. A table gives the
 
 - Order and ranks: [`sort_values`](#sort_values), [`median`](#median), [`rank`](#rank)
 - Quantiles and middle spread: [`quantile`](#quantile), [`quantile_sorted`](#quantile_sorted), [`iqr`](#iqr), [`weighted_quantile`](#weighted_quantile), [`weighted_quantile_sorted`](#weighted_quantile_sorted), [`weighted_median`](#weighted_median)
+- Ratio of two means: [`ratio_of_means`](#ratio_of_means), [`ratio_of_means_from_summary`](#ratio_of_means_from_summary), [`ratio_of_means_paired`](#ratio_of_means_paired)
 - Means and moments: [`mean`](#mean), [`variance`](#variance), [`skewness`](#skewness), [`kurtosis`](#kurtosis), [`weighted_mean`](#weighted_mean), [`weighted_variance`](#weighted_variance), [`weighted_variance_frequency`](#weighted_variance_frequency), [`weighted_variance_reliability`](#weighted_variance_reliability)
 - Typical values with less influence from extremes: [`trimmed_mean`](#trimmed_mean), [`winsorized_mean`](#winsorized_mean), [`hodges_lehmann`](#hodges_lehmann), [`hodges_lehmann_shift`](#hodges_lehmann_shift)
 - Spread with less influence from extremes: [`mad`](#mad), [`mad_normal`](#mad_normal), [`sn`](#sn), [`qn`](#qn)
