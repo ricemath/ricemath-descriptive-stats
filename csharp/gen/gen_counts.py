@@ -13,7 +13,8 @@ def block(t: str, sfx: str, cname: str) -> tuple[str, str]:
     """Return the C# text of one precision; t is double or float, sfx is "" or "F32"."""
     c = "_f32" if sfx else ""
     ent = lambda n: (
-        f'    [LibraryImport(Lib, EntryPoint = "rm_stats_{n}{c}")]\n    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]\n'
+        f'    [LibraryImport(Lib, EntryPoint = "rm_stats_{n}{c}")]\n    [UnmanagedCallConv(CallConvs '
+        "= [typeof(CallConvCdecl)])]\n"
     )
     names = [
         "chi_square_gof",
@@ -32,27 +33,47 @@ def block(t: str, sfx: str, cname: str) -> tuple[str, str]:
         assert f"rm_stats_{n}{c}(" in HEADER, n
     native = (
         ent("chi_square_gof")
-        + f"    internal static partial int ChiSquareGof{sfx}(ReadOnlySpan<ulong> observed, nuint observed_len, ReadOnlySpan<{t}> expected, nuint expected_len, nuint estimated_parameters, out {cname} result, ref ErrorDetail detail);\n\n"
+        + f"    internal static partial int ChiSquareGof{sfx}(ReadOnlySpan<ulong> "
+        f"observed, nuint observed_len, ReadOnlySpan<{t}> expected, nuint expected_len, "
+        f"nuint estimated_parameters, out {cname} result, ref ErrorDetail detail);\n\n"
         + ent("chi_square_gof_uniform")
-        + f"    internal static partial int ChiSquareGofUniform{sfx}(ReadOnlySpan<ulong> observed, nuint observed_len, out {cname} result, ref ErrorDetail detail);\n\n"
+        + f"    internal static partial int ChiSquareGofUniform{sfx}(ReadOnlySpan<ulong> "
+        f"observed, nuint observed_len, out {cname} result, ref ErrorDetail "
+        "detail);\n\n"
         + ent("chi_square_independence")
-        + f"    internal static partial int ChiSquareIndependence{sfx}(ReadOnlySpan<ulong> table, nuint rows, nuint cols, int yates, out {cname} result, ref ErrorDetail detail);\n\n"
+        + f"    internal static partial int ChiSquareIndependence{sfx}(ReadOnlySpan<ulong> "
+        f"table, nuint rows, nuint cols, int yates, out {cname} result, ref "
+        "ErrorDetail detail);\n\n"
         + ent("g_test_gof")
-        + f"    internal static partial int GTestGof{sfx}(ReadOnlySpan<ulong> observed, nuint observed_len, ReadOnlySpan<{t}> expected, nuint expected_len, nuint estimated_parameters, out {cname} result, ref ErrorDetail detail);\n\n"
+        + f"    internal static partial int GTestGof{sfx}(ReadOnlySpan<ulong> "
+        f"observed, nuint observed_len, ReadOnlySpan<{t}> expected, nuint expected_len, "
+        f"nuint estimated_parameters, out {cname} result, ref ErrorDetail detail);\n\n"
         + ent("g_test_independence")
-        + f"    internal static partial int GTestIndependence{sfx}(ReadOnlySpan<ulong> table, nuint rows, nuint cols, out {cname} result, ref ErrorDetail detail);\n\n"
+        + f"    internal static partial int GTestIndependence{sfx}(ReadOnlySpan<ulong> "
+        f"table, nuint rows, nuint cols, out {cname} result, ref ErrorDetail "
+        "detail);\n\n"
         + ent("expected_counts")
-        + f"    internal static partial int ExpectedCounts{sfx}(ReadOnlySpan<ulong> table, nuint rows, nuint cols, Span<{t}> output, nuint out_len, ref ErrorDetail detail);\n\n"
+        + f"    internal static partial int ExpectedCounts{sfx}(ReadOnlySpan<ulong> "
+        f"table, nuint rows, nuint cols, Span<{t}> output, nuint out_len, ref "
+        "ErrorDetail detail);\n\n"
         + ent("cramers_v")
-        + f"    internal static partial int CramersV{sfx}(ReadOnlySpan<ulong> table, nuint rows, nuint cols, out {t} result, ref ErrorDetail detail);\n\n"
+        + f"    internal static partial int CramersV{sfx}(ReadOnlySpan<ulong> "
+        f"table, nuint rows, nuint cols, out {t} result, ref ErrorDetail detail);\n\n"
         + ent("phi_coefficient")
-        + f"    internal static partial int PhiCoefficient{sfx}(ulong a, ulong b, ulong c, ulong d, out {t} result, ref ErrorDetail detail);\n\n"
+        + f"    internal static partial int PhiCoefficient{sfx}(ulong a, ulong "
+        f"b, ulong c, ulong d, out {t} result, ref ErrorDetail detail);\n\n"
         + ent("mcnemar")
-        + f"    internal static partial int Mcnemar{sfx}(ulong b, ulong c, int exact, out TestResult{sfx} result, ref ErrorDetail detail);\n\n"
+        + f"    internal static partial int Mcnemar{sfx}(ulong b, ulong c, int "
+        f"exact, out TestResult{sfx} result, ref ErrorDetail detail);\n\n"
         + ent("p_adjust")
-        + f"    internal static partial int PAdjust{sfx}(ReadOnlySpan<{t}> p, nuint p_len, int method, Span<{t}> output, nuint out_len, Span<nuint> work, nuint work_len, ref ErrorDetail detail);\n\n"
+        + f"    internal static partial int PAdjust{sfx}(ReadOnlySpan<{t}> p, "
+        f"nuint p_len, int method, Span<{t}> output, nuint out_len, Span<nuint> "
+        "work, nuint work_len, ref ErrorDetail detail);\n\n"
         + ent("reject")
-        + f"    internal static partial int Reject{sfx}(ReadOnlySpan<{t}> p, nuint p_len, {t} alpha, int method, Span<byte> flags, nuint flags_len, Span<nuint> work, nuint work_len, out nuint count, ref ErrorDetail detail);\n\n"
+        + f"    internal static partial int Reject{sfx}(ReadOnlySpan<{t}> p, "
+        f"nuint p_len, {t} alpha, int method, Span<byte> flags, nuint flags_len, "
+        "Span<nuint> work, nuint work_len, out nuint count, ref ErrorDetail "
+        "detail);\n\n"
     )
     pub = f"""
     /// <summary>Chi-square goodness of fit of counts to expected counts ({t}).</summary>
