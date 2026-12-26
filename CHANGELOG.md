@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI: the `gate` workflow runs on pushes only to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are no longer gated on GitHub, and runs of the same ref are cancelled when a newer push arrives.
 - Excel XLL and R page: the XLL has the 18 worksheet functions for the two-sample tests and the statistics for data with upper limits (`STATS.KS_TWO_SAMPLE`, `STATS.KAPLAN_MEIER`, `STATS.LOGRANK_TEST` and the others of `docs/excel.md`); the R page `r/README.md` has a section for each of these R functions.
 - Fortran and MATLAB: running histogram and quantile sketch over the C library (`rm_histogram_*` and `rm_sketch_*` with `_f32` twins in Fortran; `ricemath.stats.running_histogram` and `ricemath.stats.quantile_sketch`, double precision, in MATLAB), with merge, the skip form `push_array_skipping` and one call for a whole array.
 - Fortran and COBOL: the two-sample tests (Kolmogorov-Smirnov, Kuiper, Anderson-Darling) and the statistics for data with upper limits (product-limit estimate, log-rank test, generalized Kendall test).

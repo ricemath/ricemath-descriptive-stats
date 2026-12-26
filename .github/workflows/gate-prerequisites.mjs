@@ -275,7 +275,7 @@ test('each creator ORCID and each citation owner field must be blank', () => {
 test('CI runs setup, prerequisite tests and the project gate for pushes and pull requests', () => {
   const source = readFileSync(join(repo, '.github/workflows/ci.yml'), 'utf8');
   assert.match(source, /^name: gate$/m);
-  assert.match(source, /^on: \[push, pull_request\]$/m);
+  assert.match(source, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
   assert.match(source, /^permissions:\n  contents: read$/m);
   assert.match(source, /runs-on: ubuntu-24\.04/);
   const commands = ['bash .github/workflows/gate-setup.sh',
