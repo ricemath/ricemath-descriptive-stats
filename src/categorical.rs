@@ -161,10 +161,17 @@ fn col_sum(table: &[u64], cols: usize, j: usize) -> u128 {
         .sum()
 }
 
+/// A `u64` as `f64`, rounded once like an `as` cast (two exact 32-bit halves, one rounding).
+fn u64_f64(v: u64) -> f64 {
+    let hi = u32::try_from(v >> 32).unwrap_or(u32::MAX);
+    let lo = u32::try_from(v & 0xFFFF_FFFF).unwrap_or(u32::MAX);
+    f64::from(hi) * 4_294_967_296.0 + f64::from(lo)
+}
+
 fn to_t<T: Float>(v: u128) -> T {
     #[expect(
         clippy::cast_precision_loss,
-        reason = "one rounding of an exact integer"
+        reason = "stays: no std u128-to-f64 conversion; a split would round twice and change bits"
     )]
     T::from_f64(v as f64)
 }
@@ -172,7 +179,7 @@ fn to_t<T: Float>(v: u128) -> T {
 fn signed_to_t<T: Float>(v: i128) -> T {
     #[expect(
         clippy::cast_precision_loss,
-        reason = "one rounding of an exact integer"
+        reason = "stays: no std u128-to-f64 conversion; a split would round twice and change bits"
     )]
     T::from_f64(v as f64)
 }
@@ -352,10 +359,7 @@ fn check_gof<T: Float>(observed: &[u64], expected: &[T], params: usize) -> Resul
             ));
         }
         float_of::<T>(o)?;
-        #[expect(clippy::cast_precision_loss, reason = "sum check only")]
-        {
-            so += o as f64;
-        }
+        so += u64_f64(o);
         se += e.to_f64();
         m = m.min(e);
     }
@@ -675,7 +679,7 @@ fn binomial_half_cdf_exact<T: Float>(n: u64, m: u64) -> T {
     };
     #[expect(
         clippy::cast_precision_loss,
-        reason = "one rounding of an exact integer"
+        reason = "stays: no std u128-to-f64 conversion; a split would round twice and change bits"
     )]
     let v = mant as f64;
     T::from_f64(libm::ldexp(v, shift - i32::try_from(n).unwrap_or(0)))
