@@ -68,6 +68,10 @@ use crate::order::median;
 ///
 /// # See also
 /// [`crate::mad_normal()`]; reading: [Median absolute deviation](https://en.wikipedia.org/wiki/Median_absolute_deviation).
+///
+/// # References
+///
+/// Method: `docs/methods/scale.md#mad`.
 pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 1)?;
     let n = data.len();
@@ -107,6 +111,10 @@ pub fn mad<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
 ///
 /// # See also
 /// [`crate::mad()`]; reading: [Median absolute deviation](https://en.wikipedia.org/wiki/Median_absolute_deviation).
+///
+/// # References
+///
+/// Method: `docs/methods/scale.md#mad_normal`.
 pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Error> {
     let raw = mad(data, scratch)?;
     value(T::from_f64(raw.to_f64() * crate::MAD_NORMAL))
@@ -139,6 +147,11 @@ pub fn mad_normal<T: Float>(data: &mut [T], scratch: &mut [T]) -> Result<T, Erro
 ///
 /// # See also
 /// [`crate::qn()`]; reading: [Robust measures of scale](https://en.wikipedia.org/wiki/Robust_measures_of_scale).
+///
+/// # References
+///
+/// Method: `docs/methods/scale.md#sn`.
+/// - Rousseeuw, P. J. (1993), Alternatives to the Median Absolute Deviation; locator: missing; not read.
 pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 2)?;
     let n = data.len();
@@ -186,6 +199,11 @@ pub fn sn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
 ///
 /// # See also
 /// [`crate::sn()`]; reading: [Robust measures of scale](https://en.wikipedia.org/wiki/Robust_measures_of_scale).
+///
+/// # References
+///
+/// Method: `docs/methods/scale.md#qn`.
+/// - Rousseeuw, P. J. (1993), Alternatives to the Median Absolute Deviation; locator: missing; not read.
 pub fn qn<T: Float>(data: &[T], scratch: &mut [T]) -> Result<T, Error> {
     check_data("data", data, 2)?;
     let n = data.len();

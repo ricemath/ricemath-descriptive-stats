@@ -547,10 +547,10 @@ refs = []
 
 ["QuantileType::from_number"]
 kind = "definition"
-method = "docs/methods/types.md#from_number"
+method = "docs/methods/types.md#quantiletypefrom_number"
 refs = []
 
 ["QuantileType::number"]
 kind = "definition"
-method = "docs/methods/types.md#number"
+method = "docs/methods/types.md#quantiletypenumber"
 refs = []
