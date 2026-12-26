@@ -13,6 +13,7 @@ _NOT_YET = re.compile(
     r"^.*(?:\brm_stats_(?:chi_square_|g_test_|cramers_v|phi_coefficient|mcnemar|p_adjust|reject|expected_counts)|RmStatsCategorical).*\n",
     re.MULTILINE,
 )
+STREAMING = re.compile(r"rm_stats_(running_|exponential_moments_|quantile_|histogram_)")
 OUT = Path("fortran/src/ricemath_stats_generated.f90")
 PROTO = re.compile(r"^int32_t (rm_stats_\w+)\((.*?)\); /\*", re.MULTILINE)
 RESULT_TYPES = {
@@ -40,6 +41,8 @@ RESULT_TYPES = {
     "RmStatsLogrankF32*": "rm_logrank_result_f32",
     "RmStatsCensoredKendall*": "rm_censored_kendall_result",
     "RmStatsCensoredKendallF32*": "rm_censored_kendall_result_f32",
+    "RmStatsRatio*": "rm_ratio_result",
+    "RmStatsRatioF32*": "rm_ratio_result_f32",
 }
 RAW = {
     "const double*": "real(c_double), intent(in) :: {n}(*)",
@@ -157,7 +160,10 @@ def main() -> None:
     text = _NOT_YET.sub("", HEADER.read_text(encoding="utf-8"))
     # rm_error_kind is written by hand in ricemath_stats.f90.
     funcs = [
-        (m[1], split(m[2])) for m in PROTO.finditer(text) if m[1] != "rm_stats_error_kind"
+        (m[1], split(m[2]))
+        for m in PROTO.finditer(text)
+        # The streaming accumulators and quantile sketches come from gen_streaming.py.
+        if m[1] != "rm_stats_error_kind" and not STREAMING.match(m[1])
     ]
     out = [
         (

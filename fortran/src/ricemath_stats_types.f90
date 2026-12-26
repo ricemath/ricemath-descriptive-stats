@@ -169,6 +169,16 @@ module ricemath_stats_types
     real(c_double) :: statistic = 0
     real(c_double) :: p_value = 0
   end type rm_censored_kendall_result
+  type, bind(c) :: rm_ratio_result
+    real(c_double) :: ratio = 0
+    real(c_double) :: df = 0
+    real(c_double) :: t_quantile = 0
+    real(c_double) :: lower = 0
+    real(c_double) :: upper = 0
+    real(c_double) :: up_to = 0
+    real(c_double) :: from = 0
+    integer(c_int32_t) :: kind = 0
+  end type rm_ratio_result
   type, bind(c) :: rm_ad_k_result_f32
     real(c_float) :: statistic = 0
     real(c_float) :: mean = 0
@@ -198,4 +208,14 @@ module ricemath_stats_types
     real(c_float) :: statistic = 0
     real(c_float) :: p_value = 0
   end type rm_censored_kendall_result_f32
+  type, bind(c) :: rm_ratio_result_f32
+    real(c_float) :: ratio = 0
+    real(c_float) :: df = 0
+    real(c_float) :: t_quantile = 0
+    real(c_float) :: lower = 0
+    real(c_float) :: upper = 0
+    real(c_float) :: up_to = 0
+    real(c_float) :: from = 0
+    integer(c_int32_t) :: kind = 0
+  end type rm_ratio_result_f32
 end module ricemath_stats_types
