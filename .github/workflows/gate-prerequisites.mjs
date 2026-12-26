@@ -122,7 +122,7 @@ test('named steps do not skip a missing tool or Rust target', () => {
   const skipped = source.split('\n').filter((line) => line.includes('SKIPPED'));
   assert.ok(skipped.length > 0);
   for (const line of skipped) {
-    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|\$xll_why|SKIPPED: (gprbuild|gnatformat|gnatcheck|gnatprove|aunit|qemu-aarch64)"$/);
+    assert.match(line, /no C files|no JavaScript files|excel\/manifest\.xml|excel\/tools\/addin\.mjs|\$xll_why|SKIPPED: (gprbuild|gnatformat|gnatcheck|gnatprove|qemu-aarch64)"$/);
   }
   const race = source.slice(
     source.indexOf('step "Go: tests with the race detector'),

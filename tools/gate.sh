@@ -473,6 +473,8 @@ rm -rf "$tmp"
 step "Ada: build with warnings as errors, format, gnatcheck, gnatprove, AUnit tests (ada/)"
 node --test ada/tests/gate.mjs
 export RICEMATH_ADA_BUILD="$PWD/target/ada"
+# gprls does not search the folder where the distribution installs aunit.gpr.
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
 if command -v gprbuild >/dev/null 2>&1; then
   gprbuild -q -j2 -P ada/ricemath_descriptive_stats.gpr
 else
@@ -512,7 +514,14 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; 
 else
   echo "SKIPPED: gnatprove"
 fi
-if command -v gprbuild >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1; then
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "gate: ERROR: the AUnit step needs gprbuild, and gprbuild is missing" >&2
+  exit 1
+elif ! gprls -P aunit >/dev/null 2>&1; then
+  echo "gate: ERROR: the AUnit step needs the AUnit project aunit.gpr, and AUnit is missing from GPR_PROJECT_PATH" >&2
+  exit 1
+else
+  rm -rf "$RICEMATH_ADA_BUILD/tests-obj" "$RICEMATH_ADA_BUILD/tests-bin"
   mkdir -p "$RICEMATH_ADA_BUILD"
   cat > "$RICEMATH_ADA_BUILD/tests.gpr" <<GPR
 with "aunit";
@@ -529,9 +538,8 @@ project Tests is
 end Tests;
 GPR
   gprbuild -q -j2 -p -P "$RICEMATH_ADA_BUILD/tests.gpr"
+  # Run from the repository root; set -e keeps the exit status of the test program.
   "$RICEMATH_ADA_BUILD/tests-bin/run_tests"
-else
-  echo "SKIPPED: aunit"
 fi
 unset RICEMATH_ADA_BUILD
 

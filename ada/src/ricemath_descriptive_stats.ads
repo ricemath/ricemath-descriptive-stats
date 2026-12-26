@@ -4,7 +4,7 @@
 package Ricemath_Descriptive_Stats
   with SPARK_Mode => On, Pure
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    Max_Text : constant := 96;
    subtype Text_Length is Natural range 0 .. Max_Text;
