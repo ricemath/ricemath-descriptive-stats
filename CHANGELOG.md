@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Ada: the gate puts `$HOME/.local/opt/gnatcheck/gate-bin` at the front of PATH when it exists, so gnatcheck runs there (SKIPPED stays only where the tool is missing); the rules file uses the form `+RMetrics_Cyclomatic_Complexity:20`, the rules path is absolute, and the 6 findings are repaired (Erfc without recursion; Wilcoxon and Mann_Whitney split into private helpers, same calculations).
+
 - Package: the gate and the platform run (`release-ci.yml`) test the core crate from the unpacked `.crate` package; tests of the repository itself (documents, lint, notebook, language folders) are left out of the package and still run in the gate.
 - Ada: the gate now finds `aunit.gpr` (it adds `/usr/share/gpr`, `/usr/local/share/gpr` and `$HOME/.local/share/gpr` to `GPR_PROJECT_PATH`), fails with the tool name when gprbuild or AUnit is missing, and runs the AUnit tests; the `Version` constant of the Ada library was wrong (0.1.1) and is now 0.1.2, and the test runner compiles.
 - CI: the `gate` workflow runs on pushes only to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are no longer gated on GitHub, and runs of the same ref are cancelled when a newer push arrives.
