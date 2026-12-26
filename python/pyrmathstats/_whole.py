@@ -6,88 +6,12 @@ input has the standard error and the intervals; there is no other form.
 
 import ctypes as ct
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import make_dataclass
 from typing import Any
 
 from ._analysis import _array, _call
 
 _N = ct.c_size_t
-
-
-@dataclass(frozen=True)
-class SampleSummary:
-    """One sample in one record. The unit of the data applies to every field except `count`, `skewness` and `kurtosis`.
-
-    `variance` is in the square of the unit. `mean_low` and `mean_high` are the t interval of the mean at
-    the given confidence. `skewness` and `kurtosis` are `None` when the sample is too small or has no spread.
-
-    Example: `describe_sample(data=[2, 4, 4, 4, 5, 5, 7, 9], confidence=0.95).mean` is 5.0 (unit of the data).
-    """
-
-    count: int
-    mean: float
-    variance: float
-    std_dev: float
-    std_error: float
-    mean_low: float
-    mean_high: float
-    smallest: float
-    q1: float
-    median: float
-    q3: float
-    largest: float
-    iqr: float
-    skewness: float | None
-    kurtosis: float | None
-
-
-@dataclass(frozen=True)
-class GroupComparison:
-    """Two independent groups in one record (Welch t test). Differences are x minus y, in the unit of the data.
-
-    `cohen_d`, `hedges_g`, `g_low` and `g_high` have no unit.
-
-    Example: `compare_two_groups(x=[5.1, 4.9, 5.6, 5.8, 6.0], y=[4.2, 4.4, 4.8, 4.1, 4.6, 4.5], confidence=0.95).difference`
-    is about 1.0467 (unit of the data).
-    """
-
-    count_x: int
-    count_y: int
-    mean_x: float
-    mean_y: float
-    difference: float
-    t: float
-    df: float
-    p_two_sided: float
-    difference_low: float
-    difference_high: float
-    cohen_d: float
-    hedges_g: float
-    g_low: float
-    g_high: float
-
-
-@dataclass(frozen=True)
-class PairedComparison:
-    """Paired values in one record. Differences are after minus before, in the unit of the data.
-
-    `effect_dz`, `dz_low` and `dz_high` have no unit.
-
-    Example: `compare_paired(before=[120, 132, 128, 141, 135], after=[115, 128, 127, 133, 130], confidence=0.95).mean_difference`
-    is -4.6 (unit of the data).
-    """
-
-    count: int
-    mean_difference: float
-    sd_difference: float
-    t: float
-    df: float
-    p_two_sided: float
-    difference_low: float
-    difference_high: float
-    effect_dz: float
-    dz_low: float
-    dz_high: float
 
 
 _SUMMARY = ("mean", "variance", "std_dev", "std_error", "mean_low", "mean_high", "smallest")
@@ -96,6 +20,22 @@ _GROUPS = ("mean_x", "mean_y", "difference", "t", "df", "p_two_sided", "differen
 _GROUPS += ("difference_high", "cohen_d", "hedges_g", "g_low", "g_high")
 _PAIRED = ("mean_difference", "sd_difference", "t", "df", "p_two_sided", "difference_low")
 _PAIRED += ("difference_high", "effect_dz", "dz_low", "dz_high")
+
+
+def _dataclass(name: str, text: str, counts: list[str], floats: Sequence[str], optional: Sequence[str] = ()) -> type:
+    """Return the frozen record `name` with the docstring `text`; a field in `optional` may be None."""
+    fields: list[Any] = [(c, int) for c in counts]
+    fields += [(f, float | None if f in optional else float) for f in floats]
+    cls = make_dataclass(name, fields, frozen=True)
+    cls.__doc__ = text
+    return cls
+
+
+SampleSummary = _dataclass(
+    "SampleSummary", 'One sample in one record. The unit of the data applies to every field except `count`, `skewness` and `kurtosis`.\n\n    `variance` is in the square of the unit. `mean_low` and `mean_high` are the t interval of the mean at\n    the given confidence. `skewness` and `kurtosis` are `None` when the sample is too small or has no spread.\n\n    Example: `describe_sample(data=[2, 4, 4, 4, 5, 5, 7, 9], confidence=0.95).mean` is 5.0 (unit of the data).\n    ', ["count"], [*_SUMMARY, "kurtosis"], ("skewness", "kurtosis")
+)
+GroupComparison = _dataclass("GroupComparison", 'Two independent groups in one record (Welch t test). Differences are x minus y, in the unit of the data.\n\n    `cohen_d`, `hedges_g`, `g_low` and `g_high` have no unit.\n\n    Example: `compare_two_groups(x=[5.1, 4.9, 5.6, 5.8, 6.0], y=[4.2, 4.4, 4.8, 4.1, 4.6, 4.5], confidence=0.95).difference`\n    is about 1.0467 (unit of the data).\n    ', ["count_x", "count_y"], _GROUPS)
+PairedComparison = _dataclass("PairedComparison", 'Paired values in one record. Differences are after minus before, in the unit of the data.\n\n    `effect_dz`, `dz_low` and `dz_high` have no unit.\n\n    Example: `compare_paired(before=[120, 132, 128, 141, 135], after=[115, 128, 127, 133, 130], confidence=0.95).mean_difference`\n    is -4.6 (unit of the data).\n    ', ["count"], _PAIRED)
 
 
 def _record(name: str, scalar: type, head: list[str], tail: list[str], flags: bool) -> type:
@@ -117,17 +57,17 @@ def _numbers(out: ct.Structure, names: Sequence[str]) -> dict[str, float | None]
     return value
 
 
-def _describe(name: str, scalar: type) -> Callable[..., SampleSummary]:
+def _describe(name: str, scalar: type) -> Callable[..., Any]:
     """Return `describe_sample` over `scalar` under the C name `name`."""
     record = _record("SummaryC", scalar, ["count"], [*_SUMMARY, "kurtosis"], flags=True)
 
-    def public(data: Sequence[float], confidence: float) -> SampleSummary:
+    def public(data: Sequence[float], confidence: float) -> Any:
         """Describe one sample; see `SampleSummary`."""
         out, work = record(), _array(scalar, [0.0] * len(data))
         pointer = ct.POINTER(scalar)
         kinds = [pointer, _N, scalar, pointer, _N, ct.c_void_p]
         _call(name, kinds, [_array(scalar, data), len(data), confidence, work, len(data), ct.byref(out)])
-        return SampleSummary(out.count, **_numbers(out, [*_SUMMARY, "kurtosis"]))  # type: ignore[arg-type]
+        return SampleSummary(out.count, **_numbers(out, [*_SUMMARY, "kurtosis"]))
 
     return public
 
@@ -150,23 +90,15 @@ def _two(name: str, scalar: type, record: type, result: type, fields: Sequence[s
 def _make(base: str, suffix: str, scalar: type) -> Callable[..., Any]:
     """Return the public function `base` with `suffix` ("" or "_f32") over `scalar`."""
     name = f"rm_stats_{base}{suffix}"
+    function: Callable[..., Any]
     if base == "describe_sample":
         function = _describe(name, scalar)
     elif base == "compare_two_groups":
         record = _record("GroupsC", scalar, ["count_x", "count_y"], list(_GROUPS), flags=False)
-        inner = _two(name, scalar, record, GroupComparison, _GROUPS, ["count_x", "count_y"])
-
-        def function(x: Sequence[float], y: Sequence[float], confidence: float) -> GroupComparison:
-            """Compare two independent groups; see `GroupComparison`."""
-            return inner(x, y, confidence)  # type: ignore[no-any-return]
+        function = _two(name, scalar, record, GroupComparison, _GROUPS, ["count_x", "count_y"])
     else:
         record = _record("PairedC", scalar, ["count"], list(_PAIRED), flags=False)
-        inner = _two(name, scalar, record, PairedComparison, _PAIRED, ["count"])
-
-        def function(before: Sequence[float], after: Sequence[float], confidence: float) -> PairedComparison:
-            """Compare paired values; see `PairedComparison`."""
-            return inner(before, after, confidence)  # type: ignore[no-any-return]
-
+        function = _two(name, scalar, record, PairedComparison, _PAIRED, ["count"])
     function.__name__ = base + suffix
     return function
 
