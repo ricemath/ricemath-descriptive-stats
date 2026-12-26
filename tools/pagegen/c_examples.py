@@ -5,7 +5,6 @@ It compiles the examples as one program (like capi/tests/page_examples.rs) and p
 on the page. It needs `cc`, the header and the built static library of the C package.
 """
 
-import re
 import subprocess
 import sys
 import tempfile

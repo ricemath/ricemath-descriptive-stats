@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from check_pages import STRICT_NAMES, normalize, plain  # noqa: E402
+from check_pages import STRICT_NAMES, normalize, plain
 
 SECTION = r"^### +`?(\w+)`?[^\n]*\n(.*?)(?=^#{1,3} |\Z)"
 
@@ -25,12 +25,11 @@ def shared() -> dict[str, tuple[str, str]]:
     return out
 
 
-def field(body: str, label: str) -> str:
+def labelled(body: str, label: str) -> str:
     """Return the text after a bold label up to the next bold label or example."""
-    m = re.search(
-        rf"\*\*{label}:\*\*[ \t]*\n?(.*?)(?=\n\*\*[A-Z][\w ]*:\*\*|\Z)", body, re.DOTALL
-    )
-    return m[1].strip() if m else ""
+    pattern = rf"\*\*{label}:\*\*[ \t]*\n?(.*?)(?=\n\*\*[A-Z][\w ]*:\*\*|\Z)"
+    found = re.search(pattern, body, re.DOTALL)
+    return found[1].strip() if found else ""
 
 
 def flat(text: str) -> str:
@@ -41,7 +40,7 @@ def flat(text: str) -> str:
 def c_decl(snake: str) -> str:
     """Find the C declaration of the double form."""
     for h in sorted((ROOT / "capi/include").glob("*.h")):
-        m = re.search(rf"^([^\n(]*\brm_stats_{snake}\([^;]*\));", h.read_text(encoding="utf-8"), re.M)
+        m = re.search(rf"^([^\n(]*\brm_stats_{snake}\([^;]*\));", h.read_text(encoding="utf-8"), re.MULTILINE)
         if m:
             return m[1].strip()
     return ""
@@ -51,7 +50,7 @@ def r_sig(snake: str) -> str:
     """Find the R function header."""
     for f in sorted((ROOT / "r/R").glob("*.R")):
         text = f.read_text(encoding="utf-8")
-        m = re.search(rf"^rm_{snake} <- function\(", text, re.M)
+        m = re.search(rf"^rm_{snake} <- function\(", text, re.MULTILINE)
         if m:
             depth, i = 1, m.end()
             while depth:
@@ -66,9 +65,10 @@ def ada_sig(snake: str) -> tuple[str, str]:
     ada = "_".join(w.capitalize() for w in snake.split("_"))
     for f in sorted((ROOT / "ada/src").glob("*.ads")):
         text = f.read_text(encoding="utf-8")
-        m = re.search(rf"^\s*((?:procedure|function) {ada}\b.*?;)", text, re.M | re.S)
+        m = re.search(rf"^\s*((?:procedure|function) {ada}\b.*?;)", text, re.MULTILINE | re.DOTALL)
         if m:
-            pkg = re.search(r"^(?:generic\s+.*?)?package ([\w.]+)", text, re.M | re.S)[1]
+            found = re.search(r"^(?:generic\s+.*?)?package ([\w.]+)", text, re.MULTILINE | re.DOTALL)
+            pkg = found[1] if found else ""
             return re.sub(r"\s+", " ", m[1]), pkg
     return "", ""
 
@@ -76,8 +76,8 @@ def ada_sig(snake: str) -> tuple[str, str]:
 def build(lang: str, snake: str, body: str) -> str | None:
     """Return the section text, or None when the source of the language lacks the function."""
     words = plain(body)
-    inputs, result = flat(field(body, "Inputs")), field(body, "Result")
-    fails = field(body, "It fails when")
+    inputs, result = flat(labelled(body, "Inputs")), labelled(body, "Result")
+    fails = labelled(body, "It fails when")
     if lang == "c":
         decl = c_decl(snake)
         if not decl:
@@ -171,9 +171,9 @@ def main() -> None:
                 text = insert(text, order, norm, sec)
         if absent:
             extra = ", ".join(absent)
-            if re.search(r"^Not in this language: .+$", text, re.M):
+            if re.search(r"^Not in this language: .+$", text, re.MULTILINE):
                 text = re.sub(
-                    r"^(Not in this language: .+)$", lambda k: f"{k[1]}, {extra}", text, 1, re.M
+                    r"^(Not in this language: .+)$", lambda k, extra=extra: f"{k[1]}, {extra}", text, 1, re.MULTILINE
                 )
             else:
                 text += f"\nNot in this language: {extra}\n"
