@@ -397,3 +397,58 @@ fn invalid_inputs_are_errors() {
     let other: Vec<f64> = (0..100).map(|v| f64::from(v) + 0.5).collect();
     assert!(ks_two_sample(&big, &other, Method::Exact, &mut vec![0.0; 400]).is_err());
 }
+
+#[test]
+fn anderson_darling_tail_is_a_probability_and_independent_of_c() {
+    // Inputs from the trial: each accepted c agrees, or the call is InvalidInput "c".
+    for &(x, copies) in &[
+        (0.49_f64, 1_usize),
+        (2.0, 1),
+        (30.0, 1),
+        (0.49, 24),
+        (2.0, 24),
+        (30.0, 24),
+    ] {
+        let mut accepted: Vec<f64> = Vec::new();
+        for &c in &[1e-8, 1e-3, 0.01, 0.05, 0.1, 0.2, 0.5, 0.9] {
+            match anderson_darling_sf_at(x, copies, c) {
+                Ok(v) => {
+                    assert!((0.0..=1.0).contains(&v), "x={x} copies={copies} c={c}: {v}");
+                    accepted.push(v);
+                }
+                Err(e) => assert!(format!("{e:?}").contains("\"c\""), "{e:?}"),
+            }
+        }
+        assert!(!accepted.is_empty(), "x={x} copies={copies}: no c accepted");
+        let first = accepted[0];
+        let tol = 1e-8_f64.max(1e-5 * first);
+        for v in &accepted {
+            assert!(
+                (v - first).abs() < tol,
+                "x={x} copies={copies}: {v} vs {first}"
+            );
+        }
+    }
+    // c near the pole at 0 and c near 1 with many copies are refused, not wrong.
+    assert!(anderson_darling_sf_at(0.49_f64, 24, 1e-8).is_err());
+    assert!(anderson_darling_sf_at(2.0_f64, 24, 0.9).is_err());
+    // The public tail is a probability for every copies and x, and agrees with a small c.
+    for &copies in &[1_usize, 2, 5, 24, 100, 1000] {
+        for &x in &[
+            0.01, 0.1, 0.49, 1.0, 2.0, 5.0, 10.0, 30.0, 100.0, 300.0, 700.0,
+        ] {
+            let p: f64 = anderson_darling_sf(x, copies).unwrap();
+            assert!((0.0..=1.0).contains(&p), "copies={copies} x={x}: {p}");
+            if let Ok(q) = anderson_darling_sf_at(x, copies, 0.05) {
+                assert!(
+                    (p - q).abs() < 1e-8 + 1e-5 * p,
+                    "copies={copies} x={x}: {p} vs {q}"
+                );
+            }
+        }
+    }
+    // f32 form.
+    assert!(anderson_darling_sf_at(2.0_f32, 24, 0.9).is_err());
+    let p32 = anderson_darling_sf(30.0_f32, 24).unwrap();
+    assert!((p32 - 0.064_594_36).abs() < 1e-5, "{p32}");
+}

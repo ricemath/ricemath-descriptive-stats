@@ -765,19 +765,39 @@ pub fn anderson_darling_sf<T: Float>(x: T, copies: usize) -> Result<T, Error> {
     if xf > 700.0 {
         return Ok(T::ZERO);
     }
-    let c = 1.0 - 1.0 / (2.0 + libm::sqrt(xf));
-    Ok(clamp01(T::from_f64(ad_sf_at(xf, copies, c))))
+    // Start near 1 for a relative accuracy of the far tail. For many copies the integrand grows
+    // large and cancels, so `c` is halved until the estimated rounding error is small
+    // against the value; the smallest `c` is kept when none is good.
+    let mut c = 1.0 - 1.0 / (2.0 + libm::sqrt(xf));
+    if copies >= 10 {
+        c = c.min(0.3); // exact-ok: numerical tolerance, not a data value
+    }
+    let mut best = ad_sf_at(xf, copies, c);
+    while !(best.1 <= (1e-9 * libm::fabs(best.0)).max(1e-12) // exact-ok: numerical tolerance, not a data value
+        && (-1e-9..=1.0 + 1e-9).contains(&best.0)) // exact-ok: numerical tolerance, not a data value
+        && c > 2.0 * AD_C_MIN * 5.0
+    {
+        c *= 0.5;
+        best = ad_sf_at(xf, copies, c);
+    }
+    Ok(clamp01(T::from_f64(best.0)))
 }
 
+/// Smallest accepted contour abscissa of [`anderson_darling_sf_at`].
+const AD_C_MIN: f64 = 1e-3; // exact-ok: numerical tolerance, not a data value
+/// Largest estimated rounding error accepted by [`anderson_darling_sf_at`].
+const AD_C_MAX_ERR: f64 = 1e-9; // exact-ok: numerical tolerance, not a data value
+
 /// The integral with a given `c` (used by tests through [`anderson_darling_sf_at`]).
-fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
+fn ad_sf_at(x: f64, copies: usize, c: f64) -> (f64, f64) {
     let half = count_f64(copies) * 0.5;
     // The aliasing error of the trapezoidal rule is about exp(-2 pi (1 - c) / h).
-    let h = (PI * (1.0 - c) / 20.0).min(1.0 / 10.0);
+    let h = (PI * c.min(1.0 - c) / 20.0).min(1.0 / 10.0);
     let ln_2pi = libm::log(2.0 * PI);
     let mut sum = 0.0;
     let mut prev_phase = 0.0_f64;
     let mut env0 = 0.0_f64;
+    let mut rough = 0.0_f64;
     for k in 0..4_000_000_u32 {
         let y = f64::from(k) * h;
         let w = csqrt(Cx(1.0 + 8.0 * c, 8.0 * y));
@@ -811,13 +831,15 @@ fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
         let arg = -y * x - half * phase - libm::atan2(y, c);
         let f = env * libm::cos(arg);
         sum += if k == 0 { 0.5 * f } else { f };
+        rough +=
+            env * (1.0 + libm::fabs(half * phase) + libm::fabs(y * x) + libm::fabs(half * ln_p));
         if k == 0 {
             env0 = env;
         } else if env < env0 / 1e18 && y > 1.0 {
             break;
         }
     }
-    sum * h / PI
+    (sum * h / PI, 2.3e-16 * rough * h / PI) // exact-ok: numerical tolerance, not a data value
 }
 
 /// The Anderson-Darling tail integral with an explicit contour abscissa `c` (0 < c < 1), for
@@ -826,7 +848,11 @@ fn ad_sf_at(x: f64, copies: usize, c: f64) -> f64 {
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"x"`, `"copies"` or `"c"`.
+/// [`Error::InvalidInput`] names `"x"`, `"copies"` or `"c"`. `c` is refused when it is below
+/// 0.001, when it is above 0.5 for 10 or more copies, or when the estimated rounding error of the
+/// integral is above 1e-9 (many copies make the integrand large, and it cancels). A returned
+/// value is always from 0 to 1. The step of the integration depends on the nearer of `c` and
+/// `1 - c`, so that the pole at 0 is resolved.
 ///
 /// # Example
 ///
@@ -853,7 +879,21 @@ pub fn anderson_darling_sf_at<T: Float>(x: T, copies: usize, c: T) -> Result<T, 
     if !(c > T::ZERO && c < T::ONE) {
         return Err(invalid("c", "must be above 0 and below 1"));
     }
-    Ok(T::from_f64(ad_sf_at(x.to_f64(), copies, c.to_f64())))
+    let (v, err) = ad_sf_at(x.to_f64(), copies, c.to_f64());
+    if err.is_nan()
+        || err > AD_C_MAX_ERR
+        || c.to_f64() < AD_C_MIN
+        || (copies >= 10 && c.to_f64() > 0.5)
+    {
+        return Err(invalid(
+            "c",
+            "must be at least 0.001, at most 0.5 for 10 or more copies, and small enough that the rounding error of the integral stays below 1e-9",
+        ));
+    }
+    if !(-AD_C_MAX_ERR..=1.0 + AD_C_MAX_ERR).contains(&v) {
+        return Err(invalid("c", "the integral is outside 0 to 1 for this c"));
+    }
+    Ok(T::from_f64(v.clamp(0.0, 1.0)))
 }
 
 /// Anderson-Darling test of one sample against a fixed model.
