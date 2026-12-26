@@ -200,10 +200,12 @@ func TTestTwoSampleFromSummary[T Float](mean1, sd1 T, n1 int, mean2, sd2 T, n2 i
 	if err != nil {
 		return zero, err
 	}
-	if err = tCheckFinite("mean2", mean2); err != nil {
+	err = tCheckFinite("mean2", mean2)
+	if err != nil {
 		return zero, err
 	}
-	if err = tCheckSD("sd2", sd2); err != nil {
+	err = tCheckSD("sd2", sd2)
+	if err != nil {
 		return zero, err
 	}
 	b, err := tCheckCount[T]("n2", n2)

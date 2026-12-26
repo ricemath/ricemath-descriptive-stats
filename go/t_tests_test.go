@@ -17,7 +17,7 @@ func tNear(t *testing.T, got, want, tol, scale float64, what, line string) {
 	}
 }
 
-func tSummary[T Float](s string) (T, T, int) {
+func tSummary[T Float](s string) (mean, sd T, n int) {
 	p := strings.Split(s, ",")
 	return fromF64[T](num(p[0])), fromF64[T](num(p[1])), int(num(p[2]))
 }
