@@ -413,7 +413,7 @@ export class QuantileSketch {
     const target = q * n;
     const [lo, hi] = this.coveredRange();
     let cum = 0;
-    const reached = (c) => { cum += c; return cum > 0 && cum >= target; };
+    const reached = /** @param {number} c */ (c) => { cum += c; return cum > 0 && cum >= target; };
     if (reached(this.negHigh)) return { value: -hi, boundHolds: false };
     for (let k = this.neg.length - 1; k >= 0; k--) if (reached(this.neg[k])) return { value: -this.estimate(k), boundHolds: true };
     if (reached(this.negLow)) return { value: -lo, boundHolds: false };
