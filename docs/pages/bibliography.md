@@ -2,6 +2,14 @@
 
 Each work, the functions that use it and whether its text was read.
 
+## fieller1954
+
+Fieller, E. C. (1954) Some Problems in Interval Estimation. Journal of the Royal Statistical Society Series B 16(2), 175-185. doi:10.1111/j.2517-6161.1954.tb00159.x
+
+Read state: not read. Checked: Crossref register, 2026-12-25.
+
+Used by: `ratio_of_means`, `ratio_of_means_from_summary`, `ratio_of_means_paired`.
+
 ## fisher1922
 
 Fisher, R. A. (1922) On the Interpretation of chi-squared from Contingency Tables, and the Calculation of P. Journal of the Royal Statistical Society 85(1), 87. doi:10.2307/2340521
@@ -66,6 +74,14 @@ Read state: taken from another text; the work itself was not read. Checked: no.
 
 Used by: `anova_one_way`, `anova_one_way_from_summary`.
 
+## pratt1959
+
+Pratt, J. W. (1959) Remarks on Zeros and Ties in the Wilcoxon Signed Rank Procedures. Journal of the American Statistical Association 54(287), 655-667. doi:10.1080/01621459.1959.10501526
+
+Read state: not read. Checked: Crossref register, 2026-12-25.
+
+Used by: `wilcoxon`.
+
 ## requestnote
 
 Request text of the function The request text that named the NIST handbook section (not a published work).
@@ -81,3 +97,19 @@ Rousseeuw, P. J.; Croux, C. (1993) Alternatives to the Median Absolute Deviation
 Read state: not read. Checked: Crossref register, 2026-12-25.
 
 Used by: `qn`, `sn`.
+
+## welch1947
+
+Welch, B. L. (1947) The generalization of 'Student's' problem when several different population variances are involved. Biometrika 34(1-2), 28-35. doi:10.1093/biomet/34.1-2.28
+
+Read state: not read. Checked: Crossref register, 2026-12-25.
+
+Used by: `ratio_of_means`, `ratio_of_means_from_summary`.
+
+## wilcoxon1945
+
+Wilcoxon, F. (1945) Individual Comparisons by Ranking Methods. Biometrics Bulletin 1(6), 80. doi:10.2307/3001968
+
+Read state: not read. Checked: Crossref register, 2026-12-25.
+
+Used by: `wilcoxon`.

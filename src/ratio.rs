@@ -246,17 +246,6 @@ fn mean_sd<T: Float>(v: &[T], n: T) -> (T, T) {
 ///
 /// [`ratio_of_means_from_summary`], [`ratio_of_means_paired`], [`crate::t_test_two_sample`]; reading: [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem).
 ///
-/// # References
-///
-/// Fieller, E. C. (1954). Some Problems in Interval Estimation. Journal of the Royal
-/// Statistical Society Series B 16(2), 175-185. doi:10.1111/j.2517-6161.1954.tb00159.x
-/// (cited for the method of the interval; not read, no locator).
-/// Welch, B. L. (1947). The generalization of 'Student's' problem when several different
-/// population variances are involved. Biometrika 34(1-2), 28-35. doi:10.1093/biomet/34.1-2.28
-/// (cited for the degrees of freedom of the unequal-variance form; not read, no locator).
-/// The quadratic and the form of its discriminant are derived in
-/// `docs/expansion/ratio-of-means-rs.md`.
-///
 /// # Examples
 /// ```
 /// use ricemath_descriptive_stats::{ratio_of_means, RatioKind, Variances};
@@ -267,6 +256,12 @@ fn mean_sd<T: Float>(v: &[T], n: T) -> (T, T) {
 /// assert!(matches!(r.kind, RatioKind::Bounded { lower, upper } if lower <= r.ratio && r.ratio <= upper));
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/ratio.md#ratio_of_means`.
+/// - Fieller, E. C. (1954), Some Problems in Interval Estimation; locator: missing; not read.
+/// - Welch, B. L. (1947), The generalization of 'Student's' problem when several different population variances are involved; locator: missing; not read.
 pub fn ratio_of_means<T: Float>(
     x: &[T],
     y: &[T],
@@ -294,11 +289,6 @@ pub fn ratio_of_means<T: Float>(
 ///
 /// [`ratio_of_means`], [`ratio_of_means_paired`]; reading: [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem).
 ///
-/// # References
-///
-/// As [`ratio_of_means`]: Fieller (1954), doi:10.1111/j.2517-6161.1954.tb00159.x, and
-/// Welch (1947), doi:10.1093/biomet/34.1-2.28; neither was read, no locator.
-///
 /// # Examples
 /// ```
 /// use ricemath_descriptive_stats::{ratio_of_means_from_summary, RatioKind, Variances};
@@ -306,6 +296,12 @@ pub fn ratio_of_means<T: Float>(
 /// assert!(matches!(r.kind, RatioKind::Bounded { .. }));
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/ratio.md#ratio_of_means_from_summary`.
+/// - Fieller, E. C. (1954), Some Problems in Interval Estimation; locator: missing; not read.
+/// - Welch, B. L. (1947), The generalization of 'Student's' problem when several different population variances are involved; locator: missing; not read.
 pub fn ratio_of_means_from_summary<T: Float>(
     mean1: T,
     sd1: T,
@@ -340,11 +336,6 @@ pub fn ratio_of_means_from_summary<T: Float>(
 ///
 /// [`ratio_of_means`], [`crate::t_test_paired`]; reading: [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem).
 ///
-/// # References
-///
-/// Fieller (1954), doi:10.1111/j.2517-6161.1954.tb00159.x, for the method (not read, no
-/// locator); the covariance form is derived in `docs/expansion/ratio-of-means-rs.md`.
-///
 /// # Examples
 /// ```
 /// use ricemath_descriptive_stats::{ratio_of_means_paired, RatioKind};
@@ -354,6 +345,11 @@ pub fn ratio_of_means_from_summary<T: Float>(
 /// assert!(matches!(r.kind, RatioKind::Bounded { .. }));
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/ratio.md#ratio_of_means_paired`.
+/// - Fieller, E. C. (1954), Some Problems in Interval Estimation; locator: missing; not read.
 pub fn ratio_of_means_paired<T: Float>(
     x: &[T],
     y: &[T],
