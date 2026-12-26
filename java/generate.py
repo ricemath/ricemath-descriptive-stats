@@ -91,7 +91,20 @@ def result_records() -> list[str]:
         lines += ["    /** Immutable native result."]
         lines += [f"     * @param {c} {c} component" for c in parts]
         components = ", ".join(f[1] + " " + f[0] for f in layout_fields)
-        lines += ["     */", f"    public record {name}({components}) {{ }}"]
+        if name.startswith("Ratio"):
+            lines += ["     */", f"    public record {name}({components}) {{"]
+            for accessor, field, what in (("lowerLimit", "lower", "The lower limit"),
+                                          ("upperLimit", "upper", "The upper limit"),
+                                          ("upToLimit", "upTo", "The end of the lower half-line"),
+                                          ("fromLimit", "from", "The start of the upper half-line")):
+                lines += [f"        /** {what}.", f"         * @return the limit, or an empty value when it does not exist",
+                          "         */",
+                          f"        public OptionalDouble {accessor}() {{",
+                          f"            return Double.isNaN({field}) ? OptionalDouble.empty() : OptionalDouble.of({field});",
+                          "        }"]
+            lines += ["    }"]
+        else:
+            lines += ["     */", f"    public record {name}({components}) {{ }}"]
     for name, fields, typ in (("TestResult", ["statistic", "pValue"], "double"),
                              ("TestResultF32", ["statistic", "pValue"], "float"),
                              ("Interval", ["lower", "upper"], "double"),
@@ -258,7 +271,7 @@ def generate() -> None:
     """Write typed methods; native buffers and output structs never escape."""
     lines = ["package com.ricemath.descriptivestats;", "",
              "import java.lang.foreign.MemoryLayout;",
-             "import java.lang.foreign.MemorySegment;",
+             "import java.lang.foreign.MemorySegment;", "import java.util.OptionalDouble;",
              "import static com.ricemath.descriptivestats.Native.*;", "",
              "/** Statistics with native precision and caller-owned Java arrays. */",
              "public final class Stats {", "    private Stats() { }"]
