@@ -117,7 +117,7 @@ unsigned check_ratio(HMODULE dll) {
     }
     ratio_flag(rows[0] > 10 && rows[1] > 10 && rows[2] > 10, "rows", "missing");
     /* An invalid input gives an error value, not a row. */
-    double one[1] = {1.0}; ratio_range(&rx, one, 1); ratio_range(&ry, one, 1);
+    const double one[1] = {1.0}; ratio_range(&rx, one, 1); ratio_range(&ry, one, 1);
     const XLOPER12 *bad = raw(&rx.op, &ry.op, 0.0, 0.9);
     ratio_flag(bad != NULL && bad->xltype == xltypeErr && bad->val.err == xlerrNum, "short samples", "not #NUM!");
     return ratio_bad;
