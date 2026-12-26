@@ -106,8 +106,8 @@ is
    function F_Test_Variances (X, Y : Vector) return F_Result;
 
    --  Bartlett test; each group has at least 2 values and a variance above 0.
-   function Bartlett (Values : Vector; Group_Sizes : Sizes)
-      return Bartlett_Result;
+   function Bartlett
+     (Values : Vector; Group_Sizes : Sizes) return Bartlett_Result;
    function Bartlett_From_Summary
      (N : Sizes; Variance : Vector) return Bartlett_Result;
 end Ricemath_Descriptive_Stats.Hypothesis;

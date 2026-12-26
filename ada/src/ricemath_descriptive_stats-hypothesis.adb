@@ -1,7 +1,8 @@
 with Ada.Numerics;
 with Ada.Numerics.Generic_Elementary_Functions;
 
-package body Ricemath_Descriptive_Stats.Hypothesis with
+package body Ricemath_Descriptive_Stats.Hypothesis
+  with
     SPARK_Mode => Off  --  Floating arithmetic is not modeled by proof tools.
 is
    subtype F64 is Long_Float;
@@ -50,15 +51,20 @@ is
       declare
          Y2     : constant F64 := Y * Y;
          Series : constant F64 :=
-           1.0 / (12.0 * Y)
+           1.0
+           / (12.0 * Y)
            - 1.0 / (360.0 * Y * Y2)
            + 1.0 / (1260.0 * Y * Y2 * Y2)
            - 1.0 / (1680.0 * Y * Y2 * Y2 * Y2)
            + 1.0 / (1188.0 * Y * Y2 * Y2 * Y2 * Y2);
       begin
          return
-           (Y - 0.5) * Math.Log (Y) - Y + 0.5 * Math.Log (2.0 * Pi)
-           + Series - Math.Log (Prod);
+           (Y - 0.5)
+           * Math.Log (Y)
+           - Y
+           + 0.5 * Math.Log (2.0 * Pi)
+           + Series
+           - Math.Log (Prod);
       end;
    end Ln_Gamma;
 
@@ -70,9 +76,9 @@ is
    function Inc_Beta (A, B, X, XC : F64) return F64 is
       function Fraction (P, Q, Z : F64) return F64;
       function Fraction (P, Q, Z : F64) return F64 is
-         C     : F64 := 1.0;
-         D     : F64 := 1.0 / Protect (1.0 - (P + Q) * Z / (P + 1.0));
-         H     : F64 := D;
+         C              : F64 := 1.0;
+         D              : F64 := 1.0 / Protect (1.0 - (P + Q) * Z / (P + 1.0));
+         H              : F64 := D;
          M, Twice, Term : F64;
       begin
          for K in 1 .. 100_000 loop
@@ -100,8 +106,11 @@ is
       end if;
       Front :=
         Math.Exp
-          (Ln_Gamma (A + B) - Ln_Gamma (A) - Ln_Gamma (B)
-           + A * Math.Log (X) + B * Math.Log (XC));
+          (Ln_Gamma (A + B)
+           - Ln_Gamma (A)
+           - Ln_Gamma (B)
+           + A * Math.Log (X)
+           + B * Math.Log (XC));
       if X < (A + 1.0) / (A + B + 2.0) then
          return Front / A * Fraction (A, B, X);
       else
@@ -187,9 +196,9 @@ is
       Front := Math.Exp (A * Math.Log (X) - X - Ln_Gamma (A));
       if X < A + 1.0 then
          declare
-            Term : F64 := 1.0 / A;
+            Term  : F64 := 1.0 / A;
             Total : F64 := Term;
-            N : F64 := 0.0;
+            N     : F64 := 0.0;
          begin
             for Unused in 1 .. 100_000 loop
                N := N + 1.0;
@@ -232,10 +241,9 @@ is
    is (F64'Min (F64'Max (V, 0.0), 1.0));
 
    function Check_Confidence (C : Real) return Error
-   is (if Finite (F64 (C)) and then C > 0.0 and then C < 1.0 then
-         (Kind => Ok)
-       else
-         Invalid ("confidence", "must be finite, above 0 and below 1"));
+   is (if Finite (F64 (C)) and then C > 0.0 and then C < 1.0
+       then (Kind => Ok)
+       else Invalid ("confidence", "must be finite, above 0 and below 1"));
 
    function Check_Values (Name : String; V : Vector) return Error;
    function Check_Values (Name : String; V : Vector) return Error is
@@ -277,7 +285,7 @@ is
    function Finish
      (Est, Se, Df : F64; Confidence : Real; Null_Value : F64) return T_Result
    is
-      T                    : constant F64 := (Est - Null_Value) / Se;
+      T                              : constant F64 := (Est - Null_Value) / Se;
       Half, P_Less, P_Greater, P2, Q : F64;
    begin
       if not (Finite (T) and then Finite (Df) and then Finite (Se)) then
@@ -336,8 +344,7 @@ is
       return One_Core (M, V, F64 (X'Length), F64 (Mu0), Confidence);
    end T_Test_One_Sample;
 
-   function T_Test_Paired (X, Y : Vector; Confidence : Real) return T_Result
-   is
+   function T_Test_Paired (X, Y : Vector; Confidence : Real) return T_Result is
       E    : Error := Check_Values ("x", X);
       M, V : F64;
    begin
@@ -357,18 +364,20 @@ is
          D : Vector (1 .. X'Length);
       begin
          for I in D'Range loop
-            D (I) := Real (F64 (X (X'First + I - 1))
-                           - F64 (Y (Y'First + I - 1)));
+            D (I) :=
+              Real (F64 (X (X'First + I - 1)) - F64 (Y (Y'First + I - 1)));
          end loop;
          Mean_Var (D, M, V);
       end;
       return One_Core (M, V, F64 (X'Length), 0.0, Confidence);
    end T_Test_Paired;
 
-   function Check_Summary (Name_Mean, Name_Sd, Name_N : String;
-                           Mean, SD : Real; N : Natural) return Error;
-   function Check_Summary (Name_Mean, Name_Sd, Name_N : String;
-                           Mean, SD : Real; N : Natural) return Error is
+   function Check_Summary
+     (Name_Mean, Name_Sd, Name_N : String; Mean, SD : Real; N : Natural)
+      return Error;
+   function Check_Summary
+     (Name_Mean, Name_Sd, Name_N : String; Mean, SD : Real; N : Natural)
+      return Error is
    begin
       if not Finite (F64 (Mean)) then
          return Invalid (Name_Mean, "must be finite");
@@ -427,7 +436,8 @@ is
          Df := N1 + N2 - 2.0;
          Se :=
            Math.Sqrt
-             (((N1 - 1.0) * V1 + (N2 - 1.0) * V2) / Df
+             (((N1 - 1.0) * V1 + (N2 - 1.0) * V2)
+              / Df
               * (1.0 / N1 + 1.0 / N2));
       end if;
       return Finish (M1 - M2, Se, Df, Confidence, 0.0);
@@ -476,14 +486,18 @@ is
       end if;
       return
         Two_Core
-          (F64 (Mean1), F64 (SD1) * F64 (SD1), F64 (N1),
-           F64 (Mean2), F64 (SD2) * F64 (SD2), F64 (N2), How, Confidence);
+          (F64 (Mean1),
+           F64 (SD1) * F64 (SD1),
+           F64 (N1),
+           F64 (Mean2),
+           F64 (SD2) * F64 (SD2),
+           F64 (N2),
+           How,
+           Confidence);
    end T_Test_Two_Sample_From_Summary;
 
-   procedure Pooled
-     (X, Y : Vector; Diff, Sp, N1, N2 : out F64; E : out Error);
-   procedure Pooled
-     (X, Y : Vector; Diff, Sp, N1, N2 : out F64; E : out Error)
+   procedure Pooled (X, Y : Vector; Diff, Sp, N1, N2 : out F64; E : out Error);
+   procedure Pooled (X, Y : Vector; Diff, Sp, N1, N2 : out F64; E : out Error)
    is
       M1, V1, M2, V2, Sp2 : F64;
    begin
@@ -543,11 +557,11 @@ is
    function Anova_Finish
      (Ssb0, Ssw0 : F64; K, Total : Natural) return Anova_Result
    is
-      Dfb : constant F64 := F64 (K - 1);
-      Dfw : constant F64 := F64 (Total - K);
-      Sst : constant F64 := Ssb0 + Ssw0;
-      Msb : constant F64 := Ssb0 / Dfb;
-      Msw : constant F64 := Ssw0 / Dfw;
+      Dfb  : constant F64 := F64 (K - 1);
+      Dfw  : constant F64 := F64 (Total - K);
+      Sst  : constant F64 := Ssb0 + Ssw0;
+      Msb  : constant F64 := Ssb0 / Dfb;
+      Msw  : constant F64 := Ssw0 / Dfw;
       F, P : F64;
    begin
       if not (Finite (Ssb0) and then Finite (Ssw0) and then Finite (Sst)) then
@@ -612,8 +626,8 @@ is
       if E.Kind /= Ok then
          return Anova_Fail (E);
       elsif Values'Length <= Group_Sizes'Length then
-         return Anova_Fail
-           (Invalid ("groups", "needs more values than groups"));
+         return
+           Anova_Fail (Invalid ("groups", "needs more values than groups"));
       end if;
       declare
          Shift        : constant F64 := F64 (Values (Values'First));
@@ -633,10 +647,10 @@ is
          Grand := Rough + Value (Fix) / N_All;
          for Size of Group_Sizes loop
             declare
-               G      : Vector renames
+               G            : Vector renames
                  Values (At_Index .. At_Index + Size - 1);
-               N      : constant F64 := F64 (Size);
-               Sg, Cg, Q : Sum;
+               N            : constant F64 := F64 (Size);
+               Sg, Cg, Q    : Sum;
                R, Mean_I, D : F64;
             begin
                for V of G loop
@@ -670,22 +684,25 @@ is
       Total : Natural := 0;
    begin
       if K < 2 then
-         return Anova_Fail
-           (Invalid ("n", "needs at least 2 groups, each with a value"));
+         return
+           Anova_Fail
+             (Invalid ("n", "needs at least 2 groups, each with a value"));
       end if;
       for C of N loop
          if C = 0 then
-            return Anova_Fail
-              (Invalid ("n", "needs at least 2 groups, each with a value"));
+            return
+              Anova_Fail
+                (Invalid ("n", "needs at least 2 groups, each with a value"));
          end if;
          Total := Total + C;
       end loop;
       if Mean'Length /= K then
-         return Anova_Fail
-           (Invalid ("mean", "must have the same length as n"));
+         return
+           Anova_Fail (Invalid ("mean", "must have the same length as n"));
       elsif SD'Length /= K then
-         return Anova_Fail
-           (Invalid ("sd", "must match n in length and be at least 0"));
+         return
+           Anova_Fail
+             (Invalid ("sd", "must match n in length and be at least 0"));
       end if;
       for I in 1 .. K loop
          if not Finite (F64 (Mean (Mean'First + I - 1))) then
@@ -695,8 +712,10 @@ is
             S : constant F64 := F64 (SD (SD'First + I - 1));
          begin
             if not Finite (S) or else S < 0.0 then
-               return Anova_Fail
-                 (Invalid ("sd", "must match n in length and be at least 0"));
+               return
+                 Anova_Fail
+                   (Invalid
+                      ("sd", "must match n in length and be at least 0"));
             end if;
          end;
       end loop;
@@ -710,8 +729,10 @@ is
          Grand, D : F64;
       begin
          for I in 1 .. K loop
-            Add (W, F64 (N (N'First + I - 1))
-                 * (F64 (Mean (Mean'First + I - 1)) - Shift));
+            Add
+              (W,
+               F64 (N (N'First + I - 1))
+               * (F64 (Mean (Mean'First + I - 1)) - Shift));
          end loop;
          Grand := Value (W) / F64 (Total);
          for I in 1 .. K loop
@@ -744,13 +765,13 @@ is
       Mean_Var (Y, M2, V2);
       if V2 <= 0.0 then
          return
-           (Fault => No_Value_Error ("the variance of y is zero"),
+           (Fault  => No_Value_Error ("the variance of y is zero"),
             others => <>);
       end if;
       Stat := V1 / V2;
       if not Finite (Stat) then
          return
-           (Fault => No_Value_Error ("the statistic is not finite"),
+           (Fault  => No_Value_Error ("the statistic is not finite"),
             others => <>);
       end if;
       D1 := F64 (X'Length) - 1.0;
@@ -763,18 +784,14 @@ is
          DF2         => Real (D2),
          P_Less      => Real (Lower),
          P_Greater   => Real (Upper),
-         P_Two_Sided =>
-           Real (F64'Min (2.0 * F64'Min (Lower, Upper), 1.0)));
+         P_Two_Sided => Real (F64'Min (2.0 * F64'Min (Lower, Upper), 1.0)));
    end F_Test_Variances;
 
-   function Bartlett_Core
-     (N : Sizes; Var : Vector) return Bartlett_Result;
-   function Bartlett_Core
-     (N : Sizes; Var : Vector) return Bartlett_Result
-   is
-      K                           : constant Natural := N'Length;
-      Total                       : Natural := 0;
-      Pooled_Sum, Logs, Recips    : Sum;
+   function Bartlett_Core (N : Sizes; Var : Vector) return Bartlett_Result;
+   function Bartlett_Core (N : Sizes; Var : Vector) return Bartlett_Result is
+      K                                   : constant Natural := N'Length;
+      Total                               : Natural := 0;
+      Pooled_Sum, Logs, Recips            : Sum;
       Dfi, Dfw, Numerator, Corr, Stat, Df : F64;
    begin
       for I in 1 .. K loop
@@ -790,7 +807,7 @@ is
       Stat := Numerator / Corr;
       if not Finite (Stat) then
          return
-           (Fault => No_Value_Error ("the statistic is not finite"),
+           (Fault  => No_Value_Error ("the statistic is not finite"),
             others => <>);
       end if;
       Stat := F64'Max (Stat, 0.0);
@@ -819,14 +836,14 @@ is
          for Size of Group_Sizes loop
             if Size < 2 then
                return
-                 (Fault =>
+                 (Fault  =>
                     Invalid ("groups", "has too few values (at least 2)"),
                   others => <>);
             end if;
             Mean_Var (Values (At_Index .. At_Index + Size - 1), M, V);
             if V <= 0.0 then
                return
-                 (Fault => No_Value_Error ("a group has zero variance"),
+                 (Fault  => No_Value_Error ("a group has zero variance"),
                   others => <>);
             end if;
             Index := Index + 1;
@@ -842,17 +859,17 @@ is
    begin
       if N'Length < 2 then
          return
-           (Fault => Invalid ("groups", "needs at least 2 groups"),
+           (Fault  => Invalid ("groups", "needs at least 2 groups"),
             others => <>);
       elsif N'Length /= Variance'Length then
          return
-           (Fault => Invalid ("variance", "must have the length of n"),
+           (Fault  => Invalid ("variance", "must have the length of n"),
             others => <>);
       end if;
       for I in 1 .. N'Length loop
          if N (N'First + I - 1) < 2 then
             return
-              (Fault => Invalid ("n", "every size must be at least 2"),
+              (Fault  => Invalid ("n", "every size must be at least 2"),
                others => <>);
          end if;
          declare
@@ -860,8 +877,7 @@ is
          begin
             if not (Finite (V) and then V > 0.0) then
                return
-                 (Fault =>
-                    Invalid ("variance", "must be finite and above 0"),
+                 (Fault  => Invalid ("variance", "must be finite and above 0"),
                   others => <>);
             end if;
          end;
