@@ -1,7 +1,8 @@
 function test_ratio()
     % TEST_RATIO Replay tests/data/ratio.tsv for the three ratio-of-means functions.
-    %   The limits agree within 1e-9 of the largest of the limits and the ratio. A limit that does not
-    %   exist must be NaN and kind must name the shape. The data file is read in place.
+    %   The limits agree within 1e-9 of the largest of the limits and the ratio.
+    %   A limit that does not exist must be NaN and kind must name the shape.
+    %   The data file is read in place.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     lines = strsplit(fileread(fullfile(root, 'tests', 'data', 'ratio.tsv')), "\n");
@@ -16,7 +17,8 @@ function test_ratio()
         b = str2double(strsplit(f{3}, ','));
         switch f{1}
             case 'ratio_of_means_from_summary'
-                r = ricemath.stats.ratio_of_means_from_summary(a(1), a(2), a(3), b(1), b(2), b(3), v, conf);
+                r = ricemath.stats.ratio_of_means_from_summary( ...
+                    a(1), a(2), a(3), b(1), b(2), b(3), v, conf);
             case 'ratio_of_means_paired'
                 r = ricemath.stats.ratio_of_means_paired(a, b, conf);
             otherwise
@@ -24,7 +26,9 @@ function test_ratio()
         end
         want_kind = find(strcmp(kinds, f{6})) - 1;
         assert(r.kind == want_kind, 'kind differs in row %d', k);
-        assert(abs(r.ratio - str2double(f{7})) <= 1e-12 * abs(str2double(f{7})), 'ratio differs in row %d', k);
+        want_ratio = str2double(f{7});
+        assert(abs(r.ratio - want_ratio) <= 1e-12 * abs(want_ratio), ...
+               'ratio differs in row %d', k);
         got = [r.lower r.upper r.up_to r.from];
         if strcmp(f{6}, 'bounded')
             present = 1:2;
