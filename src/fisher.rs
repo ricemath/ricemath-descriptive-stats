@@ -40,7 +40,7 @@
 //! The `x` column is scipy `fisher_exact`.
 
 use crate::error::invalid;
-use crate::support::{Sum, count_of};
+use crate::support::{Sum, count_u64};
 use crate::{Alternative, Error, Float, TestResult};
 
 /// Tests association in a table of counts with two rows and two columns. Use it when an exact test with fixed totals suits the question.
@@ -169,12 +169,7 @@ impl<T: Float> Hypergeometric<T> {
 
 /// Convert a checked table count without restricting it to the pointer width.
 fn table_count<T: Float>(n: u64) -> Option<T> {
-    if n >= 1_u64 << T::MANTISSA_DIGITS {
-        return None;
-    }
-    let hi = usize::try_from(n >> 32).ok()?;
-    let lo = usize::try_from(n & 0xFFFF_FFFF).ok()?;
-    Some(count_of::<T>(hi)? * T::from_f64(4_294_967_296.0) + count_of::<T>(lo)?)
+    count_u64::<T>(n)
 }
 
 /// Estimates the odds ratio with table totals held fixed. Use it to describe an association alongside Fisher's test.
