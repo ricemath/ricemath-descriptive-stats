@@ -1,0 +1,11 @@
+STATS-NOTEBOOK-IS-THE-SAME-WITH-AND-WITHOUT-MATPLOTLIB: hide matplotlib while notebook cells run
+
+The generator stored the text of the computer that ran it: the notebook cell
+prints "matplotlib is available" when matplotlib imports. gen_notebook.execute
+now sets sys.modules["matplotlib"] to None during the run, so both the generator
+and the checker see "not available". The stored bytes do not change.
+
+New test check_is_green_when_matplotlib_is_importable puts a false matplotlib
+package on PYTHONPATH and expects gen_notebook.py --check to stay green.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
