@@ -142,6 +142,10 @@ fn density_from_counts<T: Float>(
 ///
 /// # See also
 /// [`histogram_density()`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#histogram_counts`.
 pub fn histogram_counts<T: Float>(
     data: &[T],
     edges: &[T],
@@ -175,6 +179,10 @@ pub fn histogram_counts<T: Float>(
 ///
 /// # See also
 /// [`histogram_counts()`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#histogram_density`.
 pub fn histogram_density<T: Float>(
     data: &[T],
     edges: &[T],
@@ -217,6 +225,10 @@ pub fn histogram_density<T: Float>(
 ///
 /// # See also
 /// [`histogram_equal_density()`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#histogram_equal_counts`.
 pub fn histogram_equal_counts<T: Float>(
     data: &[T],
     lo: T,
@@ -262,6 +274,10 @@ fn equal_edge(lo: f64, hi: f64, bins: usize) -> impl Fn(usize) -> f64 {
 ///
 /// # See also
 /// [`histogram_equal_counts()`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#histogram_equal_density`.
 pub fn histogram_equal_density<T: Float>(
     data: &[T],
     lo: T,
@@ -336,6 +352,10 @@ fn weigh_into<T: Float>(
 ///
 /// # See also
 /// [`histogram_weighted_density()`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#histogram_weighted`.
 pub fn histogram_weighted<T: Float>(
     data: &[T],
     weights: &[T],
@@ -371,6 +391,10 @@ pub fn histogram_weighted<T: Float>(
 ///
 /// # See also
 /// [`histogram_weighted()`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#histogram_weighted_density`.
 pub fn histogram_weighted_density<T: Float>(
     data: &[T],
     weights: &[T],
@@ -436,6 +460,10 @@ fn std_dev<T: Float>(data: &[T]) -> Result<(f64, f64), Error> {
 ///
 /// # See also
 /// [`bin_width_scott()`], [`bin_width_freedman_diaconis()`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram#Sturges's_formula).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#bin_width_sturges`.
 pub fn bin_width_sturges<T: Float>(data: &[T]) -> Result<T, Error> {
     check_data("data", data, 1)?;
     let (mut lo, mut hi) = (f64::INFINITY, f64::NEG_INFINITY);
@@ -470,6 +498,10 @@ pub fn bin_width_sturges<T: Float>(data: &[T]) -> Result<T, Error> {
 ///
 /// # See also
 /// [`bin_width_sturges()`], [`bin_width_freedman_diaconis()`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram#Scott's_normal_reference_rule).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#bin_width_scott`.
 pub fn bin_width_scott<T: Float>(data: &[T]) -> Result<T, Error> {
     let (s, n) = std_dev(data)?;
     let c = libm::cbrt(24.0 * libm::sqrt(core::f64::consts::PI));
@@ -497,6 +529,10 @@ pub fn bin_width_scott<T: Float>(data: &[T]) -> Result<T, Error> {
 ///
 /// # See also
 /// [`bin_width_sturges()`], [`bin_width_scott()`]; reading: [Histogram](https://en.wikipedia.org/wiki/Histogram#Freedman%E2%80%93Diaconis'_rule).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#bin_width_freedman_diaconis`.
 pub fn bin_width_freedman_diaconis<T: Float>(data: &mut [T]) -> Result<T, Error> {
     let n = check_data("data", data, 2)?.to_f64();
     let q = iqr(data, QuantileType::Type7)?.to_f64();
@@ -526,6 +562,10 @@ pub fn bin_width_freedman_diaconis<T: Float>(data: &mut [T]) -> Result<T, Error>
 ///
 /// # See also
 /// [`bandwidth_silverman()`], [`kde_gaussian()`]; reading: [Kernel density estimation](https://en.wikipedia.org/wiki/Kernel_density_estimation#A_rule-of-thumb_bandwidth_estimator).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#bandwidth_scott`.
 pub fn bandwidth_scott<T: Float>(data: &[T]) -> Result<T, Error> {
     let (s, n) = std_dev(data)?;
     value(T::from_f64(s * libm::pow(n, -0.2)))
@@ -551,6 +591,10 @@ pub fn bandwidth_scott<T: Float>(data: &[T]) -> Result<T, Error> {
 ///
 /// # See also
 /// [`bandwidth_scott()`], [`kde_gaussian()`]; reading: [Kernel density estimation](https://en.wikipedia.org/wiki/Kernel_density_estimation#A_rule-of-thumb_bandwidth_estimator).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#bandwidth_silverman`.
 pub fn bandwidth_silverman<T: Float>(data: &[T]) -> Result<T, Error> {
     let (s, n) = std_dev(data)?;
     value(T::from_f64(
@@ -591,6 +635,10 @@ fn check_kde<T: Float>(data: &[T], bandwidth: T, at: T) -> Result<f64, Error> {
 ///
 /// # See also
 /// [`kde_gaussian_cdf()`], [`bandwidth_scott()`]; reading: [Kernel density estimation](https://en.wikipedia.org/wiki/Kernel_density_estimation).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#kde_gaussian`.
 pub fn kde_gaussian<T: Float>(data: &[T], bandwidth: T, at: T) -> Result<T, Error> {
     let n = check_kde(data, bandwidth, at)?;
     let (h, a) = (bandwidth.to_f64(), at.to_f64());
@@ -625,6 +673,10 @@ pub fn kde_gaussian<T: Float>(data: &[T], bandwidth: T, at: T) -> Result<T, Erro
 ///
 /// # See also
 /// [`kde_gaussian()`], [`bandwidth_silverman()`]; reading: [Kernel density estimation](https://en.wikipedia.org/wiki/Kernel_density_estimation).
+///
+/// # References
+///
+/// Method: `docs/methods/histogram.md#kde_gaussian_cdf`.
 pub fn kde_gaussian_cdf<T: Float>(data: &[T], bandwidth: T, at: T) -> Result<T, Error> {
     let n = check_kde(data, bandwidth, at)?;
     let (h, a) = (bandwidth.to_f64(), at.to_f64());

@@ -12,6 +12,7 @@ formula: "n0 = n (n - 1) / 2; n1, n2 count x, y ties; n3 counts joint ties; nd c
 range_note: "x then y: same checks as kendall_tau_b, including exact pair count (InvalidInput x); then scratch length at least 3 n (InvalidInput scratch); zero denominator: NoValue; signed zeros tie; result bounded to [-1, 1]"
 citations:
   - source: "Knight (1966); no source text read; method defined by the task"
+    work: knight1966
     locator: "missing"
     read: none
 validation:

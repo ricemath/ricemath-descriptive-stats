@@ -407,6 +407,10 @@ fn line_core<T: Float>(x: &[T], y: &[T], w: Option<&[T]>) -> Result<Line<T>, Err
 ///
 /// # See also
 /// [`linear_fit_weighted()`]; reading: [Simple linear regression](https://en.wikipedia.org/wiki/Simple_linear_regression).
+///
+/// # References
+///
+/// Method: `docs/methods/regression.md#linear_fit`.
 pub fn linear_fit<T: Float>(x: &[T], y: &[T]) -> Result<LineFit<T>, Error> {
     check_pair(x, y, 3)?;
     line_core(x, y, None).map(|l| l.fit)
@@ -437,6 +441,10 @@ pub fn linear_fit<T: Float>(x: &[T], y: &[T]) -> Result<LineFit<T>, Error> {
 ///
 /// # See also
 /// [`linear_fit()`]; reading: [Weighted least squares](https://en.wikipedia.org/wiki/Weighted_least_squares).
+///
+/// # References
+///
+/// Method: `docs/methods/regression.md#linear_fit_weighted`.
 pub fn linear_fit_weighted<T: Float>(x: &[T], y: &[T], weights: &[T]) -> Result<LineFit<T>, Error> {
     check_pair(x, y, 3)?;
     check_weights(x, weights)?;
@@ -465,6 +473,10 @@ pub fn linear_fit_weighted<T: Float>(x: &[T], y: &[T], weights: &[T]) -> Result<
 ///
 /// # See also
 /// [`linear_fit()`]; reading: [Regression through the origin](https://en.wikipedia.org/wiki/Regression_toward_the_mean).
+///
+/// # References
+///
+/// Method: `docs/methods/regression.md#linear_fit_origin`.
 pub fn linear_fit_origin<T: Float>(x: &[T], y: &[T]) -> Result<OriginFit<T>, Error> {
     let n = check_pair(x, y, 2)?;
     let (mut sxx, mut sxy, mut syy) = (Sum::new(), Sum::new(), Sum::new());
@@ -525,6 +537,10 @@ pub fn linear_fit_origin<T: Float>(x: &[T], y: &[T]) -> Result<OriginFit<T>, Err
 ///
 /// # See also
 /// [`linear_fit()`]; reading: [Confidence and prediction bands](https://en.wikipedia.org/wiki/Confidence_and_prediction_bands).
+///
+/// # References
+///
+/// Method: `docs/methods/regression.md#linear_band`.
 pub fn linear_band<T: Float>(x: &[T], y: &[T], at: T, level: T) -> Result<Band<T>, Error> {
     check_pair(x, y, 3)?;
     if !at.is_finite() {
@@ -565,6 +581,10 @@ pub fn linear_band<T: Float>(x: &[T], y: &[T], at: T, level: T) -> Result<Band<T
 ///
 /// # See also
 /// [`multi_fit()`]; reading: [QR decomposition](https://en.wikipedia.org/wiki/QR_decomposition).
+///
+/// # References
+///
+/// Method: `docs/methods/regression.md#fit_work_len`.
 #[must_use]
 pub fn fit_work_len(n: usize, p: usize) -> usize {
     n.checked_mul(p)
@@ -757,6 +777,10 @@ fn qr_solve<T: Float>(
 ///
 /// # See also
 /// [`multi_fit()`]; reading: [Polynomial regression](https://en.wikipedia.org/wiki/Polynomial_regression).
+///
+/// # References
+///
+/// Method: `docs/methods/regression.md#poly_fit`.
 pub fn poly_fit<T: Float>(
     x: &[T],
     y: &[T],
@@ -818,6 +842,10 @@ pub fn poly_fit<T: Float>(
 ///
 /// # See also
 /// [`poly_fit()`]; reading: [Linear regression](https://en.wikipedia.org/wiki/Linear_regression).
+///
+/// # References
+///
+/// Method: `docs/methods/regression.md#multi_fit`.
 pub fn multi_fit<T: Float>(
     design: &[T],
     columns: usize,
@@ -860,6 +888,10 @@ pub fn multi_fit<T: Float>(
 ///
 /// # See also
 /// [`theil_sen()`]; reading: [Theil-Sen estimator](https://en.wikipedia.org/wiki/Theil%E2%80%93Sen_estimator).
+///
+/// # References
+///
+/// Method: `docs/methods/regression.md#theil_sen_work_len`.
 #[must_use]
 pub fn theil_sen_work_len(n: usize) -> usize {
     n.checked_mul(n.saturating_sub(1))
@@ -909,6 +941,10 @@ fn floor_index<T: Float>(v: T, max: usize) -> usize {
 ///
 /// # See also
 /// [`linear_fit()`]; reading: [Theil-Sen estimator](https://en.wikipedia.org/wiki/Theil%E2%80%93Sen_estimator).
+///
+/// # References
+///
+/// Method: `docs/methods/regression.md#theil_sen`.
 pub fn theil_sen<T: Float>(
     x: &[T],
     y: &[T],

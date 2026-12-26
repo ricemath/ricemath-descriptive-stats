@@ -21,6 +21,8 @@ function argumentsOf(formula: string): unknown[] {
 
 function render(value: unknown): string {
   if (typeof value === "number") return value.toPrecision(12);
+  if (typeof value === "string") return value;
+  if (value instanceof Error) return "#N/A";
   assert.ok(Array.isArray(value));
   return "[" + value.map(render).join(", ") + "]";
 }
