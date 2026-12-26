@@ -28,7 +28,8 @@ NEW_STRUCTS = ("AdK", "KaplanMeier", "KaplanMeierMean", "Logrank", "CensoredKend
 STRUCTS = {**{f"RmStats{n}{s}": n + s for n in NEW_STRUCTS for s in ("", "F32")},
            "RmStatsTestResult": "TestResult", "RmStatsTestResultF32": "TestResultF32",
            "RmStatsInterval": "Interval", "RmStatsIntervalF32": "IntervalF32",
-           **{f"RmStats{n}{s}": n + s for n in ("LineFit", "OriginFit", "Band", "FitSummary", "TheilSen")
+           **{f"RmStats{n}{s}": n + s for n in ("LineFit", "OriginFit", "Band", "FitSummary",
+                                                         "TheilSen")
               for s in ("", "F32")}}
 # Functions that the replay of tests/data/*.tsv checks (csharp/tests/DataReplay.cs), not values.tsv.
 DATA_REPLAY = ("linear_", "poly_fit", "multi_fit", "theil_sen", "histogram_", "bin_width_",

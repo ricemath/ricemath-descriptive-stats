@@ -97,14 +97,16 @@ def result_records() -> list[str]:
             lines += ["     */", f"    public record {name}({components}) {{"]
             for accessor, field, what in (("lowerLimit", "lower", "The lower limit"),
                                           ("upperLimit", "upper", "The upper limit"),
-                                          ("upToLimit", "upTo", "The end of the lower half-line"),
-                                          ("fromLimit", "from", "The start of the upper half-line")):
+                                          ("upToLimit", "upTo",
+                                           "The end of the lower half-line"),
+                                          ("fromLimit", "from",
+                                           "The start of the upper half-line")):
                 lines += [f"        /** {what}.",
                           "         * @return the limit, or an empty value when it does not exist",
                           "         */",
                           f"        public OptionalDouble {accessor}() {{",
-                          f"            return Double.isNaN({field}) ? OptionalDouble.empty()"
-                          f" : OptionalDouble.of({field});",
+                          (f"            return Double.isNaN({field}) ? OptionalDouble.empty()"
+                           f" : OptionalDouble.of({field});"),
                           "        }"]
             lines += ["    }"]
         else:
