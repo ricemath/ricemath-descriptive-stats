@@ -52,9 +52,16 @@ mod count_tests {
 
     #[test]
     fn usize_wrapper_agrees_with_u64_path() {
+        // 2^32 does not fit a 32-bit usize, so this case runs on 64-bit systems only.
+        #[cfg(target_pointer_width = "64")]
         assert_eq!(
             count_of::<f64>(4_294_967_296),
             count_u64::<f64>(4_294_967_296)
+        );
+        // usize::MAX fits every usize, so this case runs on 32-bit systems too.
+        assert_eq!(
+            count_of::<f64>(usize::MAX),
+            count_u64::<f64>(u64::try_from(usize::MAX).unwrap())
         );
         assert_eq!(count_of::<f32>((1 << 24) + 1), None);
     }
