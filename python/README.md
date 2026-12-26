@@ -37,6 +37,8 @@ import pyrmathstats as stats
 
 More help is in the [install guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python-notes.md). The [Python guide](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/python.md) gives the technical details.
 
+Try it in a notebook: [first steps](https://colab.research.google.com/github/ricemath/ricemath-stats/blob/main/notebooks/first_steps.ipynb).
+
 ## Quick start
 
 This program finds a mean, a quantile, a median absolute deviation and a Fisher exact test.

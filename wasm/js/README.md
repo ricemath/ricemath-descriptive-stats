@@ -2062,8 +2062,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 - **Method:** Fieller set: the ratios that a t test does not refuse, from the roots of a quadratic in the ratio. Time N, no work memory.
 
-The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Interval`, `KaplanMeier`, `KaplanMeierMean`,
-`CensoredInterval`, `LogrankResult`, `CensoredKendall`, `RatioOfMeansResult`, `AdKSampleResult`, `Result`, `ErrorDetail` and `Functions`.
 ### `chiSquareIndependence`
 - **In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
 
@@ -2176,7 +2174,7 @@ The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Inte
   ```
 
 The file `stats.d.ts` also gives the types `Slice`, `Table`, `TestResult`, `Interval`, `KaplanMeier`, `KaplanMeierMean`,
-`CensoredInterval`, `LogrankResult`, `CensoredKendall`, `AdKSampleResult`, `CategoricalTest`, `RejectResult`, `Result`, `ErrorDetail` and `Functions`.
+`CensoredInterval`, `LogrankResult`, `CensoredKendall`, `RatioOfMeansResult`, `AdKSampleResult`, `CategoricalTest`, `RejectResult`, `Result`, `ErrorDetail` and `Functions`.
 
 ## Errors
 
