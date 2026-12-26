@@ -174,6 +174,8 @@ is
    is
       Slot : Natural := 0;
    begin
+      goto Here;
+      <<Here>>
       for V of Data loop
          if Zero /= Wilcox or else V /= 0.0 then
             Ranks (Ranks'First + Slot) := abs V;
