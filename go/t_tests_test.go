@@ -2,6 +2,7 @@ package stats
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"strings"
 	"testing"
@@ -102,4 +103,10 @@ func TestTTestsInvalidInput(t *testing.T) {
 	if _, err := CohenD([]float64{1, 2}, []float64{1, math.NaN()}); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("nan: %v", err)
 	}
+}
+
+func ExampleTTestOneSample() {
+	r, _ := TTestOneSample([]float64{4.8, 5.1, 5.3, 4.9, 5.2, 5.0}, 5.0, 0.95)
+	fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
+	// Output:
 }

@@ -144,6 +144,21 @@ Each name in the index links to its section. Every function takes slices of `flo
 | [`RatioOfMeans`](#ratio-of-means-functions) | `RatioResult`; limits of mean(x)/mean(y); an absent limit is NaN |
 | [`RatioOfMeansFromSummary`](#ratio-of-means-functions) | `RatioResult`; the same from mean, sd and count |
 | [`RatioOfMeansPaired`](#ratio-of-means-functions) | `RatioResult`; the same for paired samples |
+| [`TTestOneSample`](#t-tests-anova-and-variance-test-functions) | `TTestResult`; statistic, df, three p-values, estimate, standard error and interval |
+| [`TTestTwoSample`](#t-tests-anova-and-variance-test-functions) | `TTestResult`; `VariancesPooled` or `VariancesWelch` |
+| [`TTestPaired`](#t-tests-anova-and-variance-test-functions) | `TTestResult`; test of x - y against 0 |
+| [`TTestOneSampleFromSummary`](#t-tests-anova-and-variance-test-functions) | `TTestResult`; from mean, sd and count |
+| [`TTestTwoSampleFromSummary`](#t-tests-anova-and-variance-test-functions) | `TTestResult`; from mean, sd and count of each group |
+| [`CohenD`](#t-tests-anova-and-variance-test-functions) | 1; standardized mean difference |
+| [`HedgesG`](#t-tests-anova-and-variance-test-functions) | 1; Cohen's d with the small-sample correction |
+| [`AnovaOneWay`](#t-tests-anova-and-variance-test-functions) | `AnovaResult`; sums of squares, df, F, p-value, eta and omega squared |
+| [`AnovaOneWayFromSummary`](#t-tests-anova-and-variance-test-functions) | `AnovaResult`; from count, mean and sd of each group |
+| [`KruskalWallis`](#t-tests-anova-and-variance-test-functions) | `KruskalWallisResult`; H, df, p-value, tie correction; scratch 2N and order N |
+| [`FTestVariances`](#t-tests-anova-and-variance-test-functions) | `FTestResult`; F and three p-values |
+| [`Levene`](#t-tests-anova-and-variance-test-functions) | `LeveneResult`; `Centre` picks mean, median or trimmed mean; work N |
+| [`BrownForsythe`](#t-tests-anova-and-variance-test-functions) | `LeveneResult`; Levene with the median; work N |
+| [`Bartlett`](#t-tests-anova-and-variance-test-functions) | `BartlettResult`; statistic, df, p-value |
+| [`BartlettFromSummary`](#t-tests-anova-and-variance-test-functions) | `BartlettResult`; from count and variance of each group |
 | [`Wilcoxon`](#wilcoxon) | 1; positive rank sum T+ and p-value |
 | [`FisherExact`](#fisherexact) | 1; sample odds ratio and p-value of a 2×2 uint64 table |
 | [`FisherConditionalOddsRatio`](#fisherconditionaloddsratio) | 1; conditional odds estimate |
@@ -1062,6 +1077,22 @@ fmt.Printf("%.6g\n", result)
 
 A limit that does not exist is NaN. `Kind` names the shape: `RatioBounded`, `RatioOutside`, `RatioAtMost` (no `Lower`), `RatioAtLeast` (no `Upper`) or `RatioUnlimited` (neither). `HasLower()` and `HasUpper()` tell if a limit is a number.
 
+### T tests, ANOVA and variance test functions
+
+The plain call comes first: `TTestOneSample(x, mu0, confidence)`, `TTestTwoSample(x, y, v, confidence)`, `TTestPaired(x, y, confidence)`, the two `...FromSummary` forms, `CohenD(x, y)` and `HedgesG(x, y)`; `AnovaOneWay(groups)`, `AnovaOneWayFromSummary(n, mean, sd)` and `KruskalWallis(groups, scratch, order)`; `FTestVariances(x, y)`, `Levene(groups, centre, work)`, `BrownForsythe(groups, work)`, `Bartlett(groups)` and `BartlettFromSummary(n, variance)`. Groups are a `[][]T`. Each returns a result struct (`TTestResult`, `AnovaResult`, `KruskalWallisResult`, `FTestResult`, `LeveneResult`, `BartlettResult`) and an error; the effect sizes return a `T` and an error. `v` is `VariancesPooled` or `VariancesWelch`. `centre` is `Centre[T]{Kind: CentreMean}`, `CentreMedian` or `CentreTrimmed` with `Trim`. `scratch` needs 2 N values, `order` N indexes and `work` N values, where N is the total count of the groups.
+
+Inputs must be finite. An input that breaks a rule gives an error that satisfies `errors.Is(err, stats.ErrInvalidInput)`; a result that does not exist (all values equal, or a group without spread) gives `errors.Is(err, stats.ErrNoValue)`. The sums of squares and mean squares have the squared unit of the data; statistics, degrees of freedom and p-values have no unit.
+
+```go
+r, _ := stats.TTestOneSample([]float64{4.8, 5.1, 5.3, 4.9, 5.2, 5.0}, 5.0, 0.95)
+fmt.Printf("t = %.4f\ndf = %.4f\np = %.4f\n", r.Statistic, r.DF, r.PTwoSided)
+```
+
+<!-- expected output of go/t_tests_test.go -->
+```text
+OUT
+```
+
 ### `MannWhitney`
 
 **In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
@@ -1852,7 +1883,7 @@ fmt.Println(flags, count)
 
 **Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
 
-Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, t_test_one_sample, t_test_two_sample, t_test_paired, t_test_one_sample_from_summary, t_test_two_sample_from_summary, cohen_d, hedges_g, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall
 
 ## Errors
 

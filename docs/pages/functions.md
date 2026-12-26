@@ -1007,6 +1007,8 @@ interval = (4.8537, 5.2463)
 
 **Method:** t = (mean - mu0) / (s / sqrt(n)) with s the sample standard deviation (divisor n - 1) and df = n - 1. The p-values come from the Student t distribution; the interval is the mean plus and minus the t quantile at (1 + confidence) / 2 times s / sqrt(n).
 
+**In other languages:** Go has `TTestOneSample` (see the Go page).
+
 ### t_test_paired
 
 **In plain words:** Check whether paired measurements changed on average, for example before and after a treatment on the same samples. Use this when each value of one list belongs to the same item as the value of the other list.
@@ -1052,6 +1054,8 @@ interval = (0.2415, 1.0385)
 ```
 
 **Method:** The one-sample test of the differences x_i - y_i against 0.
+
+**In other languages:** Go has `TTestPaired` (see the Go page).
 
 ### t_test_two_sample
 
@@ -1100,6 +1104,8 @@ interval = (-1.5829, -0.6638)
 
 **Method:** Welch: t = (m1 - m2) / sqrt(s1^2/n1 + s2^2/n2) with the Welch-Satterthwaite degrees of freedom. Pooled: sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2), t = (m1 - m2) / (sp sqrt(1/n1 + 1/n2)), df = n1 + n2 - 2. Source: NIST/SEMATECH e-Handbook of Statistical Methods, section 1.3.5.3.
 
+**In other languages:** Go has `TTestTwoSample` (see the Go page).
+
 ### t_test_one_sample_from_summary
 
 **In plain words:** Run the one-sample t test when you only have the mean, the standard deviation and the count, as a paper often gives them.
@@ -1145,6 +1151,8 @@ interval = (4.8698, 5.5302)
 ```
 
 **Method:** The formulas of `t_test_one_sample` with the given mean, standard deviation and count.
+
+**In other languages:** Go has `TTestOneSampleFromSummary` (see the Go page).
 
 ### t_test_two_sample_from_summary
 
@@ -1196,6 +1204,8 @@ interval = (-11.9476, -8.7252)
 ```
 
 **Method:** The formulas of `t_test_two_sample` with the given summary numbers.
+
+**In other languages:** Go has `TTestTwoSampleFromSummary` (see the Go page).
 
 ### ratio_of_means
 
@@ -1381,6 +1391,8 @@ d = -3.2423
 
 **Method:** (m1 - m2) / sp with sp^2 = ((n1 - 1) s1^2 + (n2 - 1) s2^2) / (n1 + n2 - 2).
 
+**In other languages:** Go has `CohenD` (see the Go page).
+
 ### hedges_g
 
 **In plain words:** Measure the size of the difference between two groups in units of their spread, with a small-sample correction. Use this instead of Cohen's d when the groups are small.
@@ -1420,6 +1432,8 @@ g = -2.9644
 
 **Method:** cohen_d * (1 - 3 / (4 (n1 + n2) - 9)).
 
+**In other languages:** Go has `HedgesG` (see the Go page).
+
 ### anova_one_way
 
 **In plain words:** Check whether three or more groups share the same average. Use this after a two-group comparison when you have more groups.
@@ -1453,6 +1467,8 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
 ```text
 F = 31, p-value = 0.000687
 ```
+
+**In other languages:** Go has `AnovaOneWay` (see the Go page).
 
 ### anova_one_way_from_summary
 
@@ -1490,6 +1506,8 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
 F = 13.5
 ```
 
+**In other languages:** Go has `AnovaOneWayFromSummary` (see the Go page).
+
 ### kruskal_wallis
 
 **In plain words:** Check whether three or more groups tend to have larger or smaller values than each other, using ranks. Use this when the groups are not bell-shaped or the data are ordered.
@@ -1526,6 +1544,8 @@ fn main() -> Result<(), ricemath_descriptive_stats::Error> {
 ```text
 H = 7.2, p-value = 0.027324
 ```
+
+**In other languages:** Go has `KruskalWallis` (see the Go page).
 
 ### p_adjust
 
@@ -2991,6 +3011,8 @@ let r = ricemath_descriptive_stats::f_test_variances(&[1.0_f64, 2.0, 4.0, 8.0], 
 assert!(r.statistic > 1.0);
 ```
 
+**In other languages:** Go has `FTestVariances` (see the Go page).
+
 ### levene
 
 **In plain words:** Check whether several groups have the same spread. Choose the centre of each group: the mean, the median or a trimmed mean.
@@ -3026,6 +3048,8 @@ let r = levene(&[&a, &b], Centre::Median, &mut [0.0; 8]).unwrap();
 assert_eq!(r.df1, 1.0);
 ```
 
+**In other languages:** Go has `Levene` (see the Go page).
+
 ### brown_forsythe
 
 **In plain words:** Check whether several groups have the same spread, with the median as the centre of each group. It is the Levene test with the median.
@@ -3060,6 +3084,8 @@ let r = brown_forsythe(&[&a, &b], &mut [0.0; 8]).unwrap();
 assert!(r.statistic > 0.0);
 ```
 
+**In other languages:** Go has `BrownForsythe` (see the Go page).
+
 ### bartlett
 
 **In plain words:** Check whether several groups have the same variance with Bartlett's test. It is sensitive to data that are not bell-shaped.
@@ -3091,6 +3117,8 @@ let (a, b) = ([1.0_f64, 2.0, 3.0, 4.0], [1.0, 5.0, 9.0, 13.0]);
 let r = ricemath_descriptive_stats::bartlett(&[&a, &b]).unwrap();
 assert_eq!(r.df, 1.0);
 ```
+
+**In other languages:** Go has `Bartlett` (see the Go page).
 
 ### bartlett_from_summary
 
@@ -3125,6 +3153,8 @@ assert_eq!(r.p, 1.0);
 ```
 
 ## Choose a quantile rule
+
+**In other languages:** Go has `BartlettFromSummary` (see the Go page).
 
 ### from_number
 
