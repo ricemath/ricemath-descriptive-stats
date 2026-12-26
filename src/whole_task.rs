@@ -127,7 +127,7 @@ fn half_width<T: Float>(confidence: T, s2: T) -> T {
     normal_quantile(confidence) * s2.sqrt()
 }
 
-/// Describes one sample in one record: moments, t interval of the mean, quartiles and shape.
+/// Use to describe one sample in one record: moments, t interval of the mean, quartiles and shape.
 ///
 /// Units: the unit of the data for the location and spread fields; `skewness` and `kurtosis` have
 /// no unit. `data` needs 2 or more finite values; `confidence` is in (0, 1), a fraction such as
@@ -147,6 +147,10 @@ fn half_width<T: Float>(confidence: T, s2: T) -> T {
 /// assert!((s.mean - 5.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`t_test_one_sample`], [`compare_two_groups`]; reading: [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test).
 ///
 /// # References
 ///
@@ -209,7 +213,7 @@ pub fn describe_sample<T: Float>(
     })
 }
 
-/// Compares two independent groups in one record: Welch t test, interval of the difference,
+/// Use to compare two independent groups in one record: Welch t test, interval of the difference,
 /// Cohen's d, Hedges' g and an approximate interval of g.
 ///
 /// Units: the unit of the data for the means, difference and its interval; `t`, `df`, p-value and
@@ -231,6 +235,10 @@ pub fn describe_sample<T: Float>(
 /// assert!((c.difference + 2.0).abs() < 1e-12);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`t_test_two_sample`], [`compare_paired`]; reading: [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test).
 ///
 /// # References
 ///
@@ -270,7 +278,7 @@ pub fn compare_two_groups<T: Float>(
     })
 }
 
-/// Compares paired values in one record: t test of `after - before`, its interval, and the effect
+/// Use to compare paired values in one record: t test of `after - before`, its interval, and the effect
 /// size `dz` with an approximate interval.
 ///
 /// Units: the unit of the data for the mean difference, its standard deviation and interval; `t`,
@@ -292,6 +300,10 @@ pub fn compare_two_groups<T: Float>(
 /// assert!((c.mean_difference - 1.5).abs() < 1e-12);
 /// # Ok::<(), ricemath_descriptive_stats::Error>(())
 /// ```
+///
+/// # See also
+///
+/// [`t_test_paired`], [`compare_two_groups`]; reading: [Student's t-test](https://en.wikipedia.org/wiki/Student%27s_t-test).
 ///
 /// # References
 ///
