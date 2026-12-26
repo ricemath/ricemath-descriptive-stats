@@ -12,7 +12,7 @@ const end = source.indexOf('unset RICEMATH_ADA_BUILD', start);
 assert.ok(start >= 0 && end > start);
 const section = source.slice(start, end);
 
-test('without gprbuild every Ada step skips even if other tools exist', () => {
+test('without gprbuild the build steps skip and the AUnit step fails and names gprbuild', () => {
   const directory = mkdtempSync(join(tmpdir(), 'stats-ada-gate-'));
   try {
     for (const tool of ['gnatformat', 'gnatcheck', 'gnatprove', 'gprls']) {
@@ -24,11 +24,12 @@ test('without gprbuild every Ada step skips even if other tools exist', () => {
       env: { HOME: directory, PATH: directory }, encoding: 'utf8', timeout: 1000,
     });
     assert.ifError(result.error);
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.equal(result.stderr, '');
+    assert.notEqual(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stderr, /AUnit step needs gprbuild/);
+    assert.doesNotMatch(result.stdout, /SKIPPED: aunit|GATE GREEN/);
     assert.deepEqual(result.stdout.trim().split('\n'), [
       'SKIPPED: gprbuild', 'SKIPPED: gnatformat', 'SKIPPED: gnatcheck',
-      'SKIPPED: gnatprove', 'SKIPPED: aunit', 'GATE GREEN',
+      'SKIPPED: gnatprove',
     ]);
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -58,4 +59,24 @@ test('Ada reader, replay bounds, and float edge cases', { timeout: 55000 }, t =>
   assert.ifError(run.error);
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout, /Ada reader, replay, and float checks passed/);
+});
+
+test('without the AUnit project the AUnit step fails and names AUnit', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'stats-ada-gate-'));
+  try {
+    for (const [tool, code] of [['gprbuild', 0], ['gprls', 4]]) {
+      const path = join(directory, tool);
+      writeFileSync(path, `#!/bin/bash\nexit ${code}\n`);
+      chmodSync(path, 0o755);
+    }
+    const result = spawnSync('/bin/bash', ['-euc', `${section}\necho GATE GREEN`], {
+      env: { HOME: directory, PATH: directory }, encoding: 'utf8', timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.notEqual(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stderr, /AUnit is missing/);
+    assert.doesNotMatch(result.stdout, /SKIPPED: aunit|GATE GREEN/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
