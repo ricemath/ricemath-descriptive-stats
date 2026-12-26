@@ -36,10 +36,19 @@ func TestKolmogorovExactReplay(t *testing.T) {
 		t.Fatal("too few ks_volume rows")
 	}
 	for _, r := range rows {
-		n, _ := strconv.Atoi(r[1])
+		n, err1 := strconv.Atoi(r[1])
+		if err1 != nil {
+			t.Fatal(err1)
+		}
 		a, b, _ := strings.Cut(r[2], "/")
-		pa, _ := strconv.ParseFloat(a, 64)
-		pb, _ := strconv.ParseFloat(b, 64)
+		pa, err2 := strconv.ParseFloat(a, 64)
+		if err2 != nil {
+			t.Fatal(err2)
+		}
+		pb, err3 := strconv.ParseFloat(b, 64)
+		if err3 != nil {
+			t.Fatal(err3)
+		}
 		d := pa / pb
 		p, err := KolmogorovExactSF(n, d, make([]float64, KSOneSampleWorkLen(n)))
 		if err != nil {
@@ -57,7 +66,10 @@ func TestAndersonDarlingSFReplay(t *testing.T) {
 		t.Fatal("too few ad_sf rows")
 	}
 	for _, r := range rows {
-		copies, _ := strconv.Atoi(r[1])
+		copies, err1 := strconv.Atoi(r[1])
+		if err1 != nil {
+			t.Fatal(err1)
+		}
 		x := num(r[2])
 		got, err := AndersonDarlingSF(x, copies)
 		if err != nil {
@@ -66,8 +78,14 @@ func TestAndersonDarlingSFReplay(t *testing.T) {
 		if math.Abs(got-num(r[3])) >= 1e-8 {
 			t.Errorf("copies=%d x=%v: %v vs %v", copies, x, got, num(r[3]))
 		}
-		a, _ := AndersonDarlingSFAt(x, copies, 0.5)
-		b, _ := AndersonDarlingSFAt(x, copies, 0.8)
+		a, err2 := AndersonDarlingSFAt(x, copies, 0.5)
+		if err2 != nil {
+			t.Fatal(err2)
+		}
+		b, err3 := AndersonDarlingSFAt(x, copies, 0.8)
+		if err3 != nil {
+			t.Fatal(err3)
+		}
 		if math.Abs(a-b) >= 1e-9 {
 			t.Errorf("contour at %v: %v %v", x, a, b)
 		}
@@ -89,8 +107,14 @@ func TestLimitLawsAgree(t *testing.T) {
 		}
 	}
 	// the two series forms meet at x = 1
-	lo, _ := KolmogorovSF(math.Nextafter(1, 0))
-	hi, _ := KolmogorovSF(1.0)
+	lo, err1 := KolmogorovSF(math.Nextafter(1, 0))
+	if err1 != nil {
+		t.Fatal(err1)
+	}
+	hi, err2 := KolmogorovSF(1.0)
+	if err2 != nil {
+		t.Fatal(err2)
+	}
 	if math.Abs(lo-hi) > 1e-12 {
 		t.Errorf("kolmogorov forms: %v %v", lo, hi)
 	}
@@ -170,7 +194,10 @@ func TestEcdfTestsBasics(t *testing.T) {
 	if err != nil || a.Mean != 1 || a.Variance <= 0 || a.PValue < 0 || a.PValue > 1 {
 		t.Errorf("ad k sample %+v %v", a, err)
 	}
-	b, _ := AndersonDarlingKSample([]float64{5, 6, 7, 8, 9, 1, 2, 3, 4, 5}, []int{5, 5}, make([]float64, 20))
+	b, err1 := AndersonDarlingKSample([]float64{5, 6, 7, 8, 9, 1, 2, 3, 4, 5}, []int{5, 5}, make([]float64, 20))
+	if err1 != nil {
+		t.Fatal(err1)
+	}
 	_ = b
 }
 

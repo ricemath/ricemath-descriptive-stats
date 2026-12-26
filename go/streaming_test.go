@@ -39,9 +39,13 @@ func TestStreamingMomentsReplay(t *testing.T) {
 				t.Fatal(err)
 			}
 			if i < len(xs)/2 {
-				_ = a.Push(x)
+				if err := a.Push(x); err != nil {
+					t.Fatal(err)
+				}
 			} else {
-				_ = b.Push(x)
+				if err := b.Push(x); err != nil {
+					t.Fatal(err)
+				}
 			}
 		}
 		if err := a.Merge(b); err != nil {
@@ -99,7 +103,9 @@ func TestStreamingMomentsMatchBatch(t *testing.T) {
 	data := []float64{1, 2, 4, 8}
 	for n := 0; n <= 4; n++ {
 		m := NewRunningMoments[float64]()
-		_ = m.PushSlice(data[:n])
+		if err := m.PushSlice(data[:n]); err != nil {
+			t.Fatal(err)
+		}
 		mv, merr := m.Mean()
 		bv, berr := Mean(data[:n])
 		if (merr == nil) != (berr == nil) || (merr == nil && !sClose(mv, bv, 1e-13, 0)) {
@@ -134,7 +140,9 @@ func TestStreamingMomentsFloat32(t *testing.T) {
 
 func TestStreamingMomentsInvalid(t *testing.T) {
 	m := NewRunningMoments[float64]()
-	_ = m.Push(1)
+	if err := m.Push(1); err != nil {
+		t.Fatal(err)
+	}
 	for _, bad := range []float64{math.NaN(), math.Inf(1)} {
 		var e *InvalidInputError
 		if err := m.Push(bad); !errors.As(err, &e) || e.Name != "x" {
@@ -151,7 +159,9 @@ func TestStreamingMomentsInvalid(t *testing.T) {
 		t.Error("empty mean")
 	}
 	c := NewRunningMoments[float64]()
-	_ = c.PushSlice([]float64{5, 5, 5, 5})
+	if err := c.PushSlice([]float64{5, 5, 5, 5}); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := c.Skewness(BiasBiased); !errors.Is(err, ErrNoValue) {
 		t.Error("zero spread")
 	}
@@ -171,9 +181,13 @@ func TestStreamingWeightedReplay(t *testing.T) {
 				t.Fatal(err)
 			}
 			if i < len(xs)/2 {
-				_ = a.Push(xs[i], ws[i])
+				if err := a.Push(xs[i], ws[i]); err != nil {
+					t.Fatal(err)
+				}
 			} else {
-				_ = b.Push(xs[i], ws[i])
+				if err := b.Push(xs[i], ws[i]); err != nil {
+					t.Fatal(err)
+				}
 			}
 		}
 		if err := a.Merge(b); err != nil {
@@ -182,7 +196,10 @@ func TestStreamingWeightedReplay(t *testing.T) {
 		if !sClose(w.SumOfWeights(), sw, 1e-13, 0) {
 			t.Errorf("%s sw", r[1])
 		}
-		batch, _ := WeightedVariance(xs, ws)
+		batch, err1 := WeightedVariance(xs, ws)
+		if err1 != nil {
+			t.Fatal(err1)
+		}
 		for tag, s := range map[string]*RunningWeighted[float64]{"push": w, "merge": a} {
 			if v, _ := s.Mean(); !sClose(v, meanO, 1e-13, 0) {
 				t.Errorf("%s %s mean", r[1], tag)
@@ -214,11 +231,17 @@ func TestStreamingCovarianceReplay(t *testing.T) {
 		n := float64(len(xs))
 		whole, a, b := NewRunningCovariance[float64](), NewRunningCovariance[float64](), NewRunningCovariance[float64]()
 		for i := range xs {
-			_ = whole.Push(xs[i], ys[i])
+			if err := whole.Push(xs[i], ys[i]); err != nil {
+				t.Fatal(err)
+			}
 			if i < len(xs)/2 {
-				_ = a.Push(xs[i], ys[i])
+				if err := a.Push(xs[i], ys[i]); err != nil {
+					t.Fatal(err)
+				}
 			} else {
-				_ = b.Push(xs[i], ys[i])
+				if err := b.Push(xs[i], ys[i]); err != nil {
+					t.Fatal(err)
+				}
 			}
 		}
 		if err := a.Merge(b); err != nil {
@@ -250,8 +273,12 @@ func TestStreamingCovarianceInvalid(t *testing.T) {
 	if err := c.Push(math.NaN(), 1); !errors.As(err, &e) || e.Name != "x" {
 		t.Error("x")
 	}
-	_ = c.Push(1, 2)
-	_ = c.Push(1, 3)
+	if err := c.Push(1, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Push(1, 3); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := c.Slope(); !errors.Is(err, ErrNoValue) {
 		t.Error("slope")
 	}
@@ -267,7 +294,9 @@ func TestStreamingExponentialReplay(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, x := range parseList[float64](r[3]) {
-			_ = e.Push(x)
+			if err := e.Push(x); err != nil {
+				t.Fatal(err)
+			}
 		}
 		if v, _ := e.Mean(); !sClose(v, num(r[4]), 1e-13, 1) {
 			t.Errorf("%s mean", r[1])
@@ -286,7 +315,10 @@ func TestStreamingExponentialInvalid(t *testing.T) {
 			t.Errorf("alpha %v", bad)
 		}
 	}
-	e, _ := NewExponentialMoments(0.5)
+	e, err1 := NewExponentialMoments(0.5)
+	if err1 != nil {
+		t.Fatal(err1)
+	}
 	if _, err := e.Mean(); !errors.Is(err, ErrInvalidInput) {
 		t.Error("empty")
 	}
@@ -297,7 +329,9 @@ func TestStreamingExponentialInvalid(t *testing.T) {
 
 func TestStreamingFloat32CountLimit(t *testing.T) {
 	a := NewRunningMoments[float32]()
-	_ = a.Push(1)
+	if err := a.Push(1); err != nil {
+		t.Fatal(err)
+	}
 	for i := 0; i < 23; i++ {
 		c := *a
 		if err := a.Merge(&c); err != nil {

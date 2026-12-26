@@ -48,7 +48,10 @@ func tableArgs(t *testing.T, a string) (int, int, []uint64) {
 
 func gofArgs(t *testing.T, a string) (int, []uint64, []float64) {
 	p := strings.Split(a, ";")
-	par, _ := strconv.Atoi(p[0])
+	par, err1 := strconv.Atoi(p[0])
+	if err1 != nil {
+		t.Fatal(err1)
+	}
 	parts := strings.Split(p[2], ",")
 	e := make([]float64, 0, len(parts))
 	for _, s := range parts {
@@ -139,7 +142,10 @@ func TestCategoricalHandCaseAndExpected(t *testing.T) {
 		t.Fatal(e, err)
 	}
 	for n := uint64(1); n <= 60; n++ {
-		p, _ := McNemar[float64](0, n, true)
+		p, err1 := McNemar[float64](0, n, true)
+		if err1 != nil {
+			t.Fatal(err1)
+		}
 		want := math.Pow(0.5, float64(n)-1)
 		if p.PValue != want {
 			t.Errorf("n=%d: %v", n, p.PValue)

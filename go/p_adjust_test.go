@@ -37,7 +37,10 @@ func TestPAdjustReplay(t *testing.T) {
 		case "P":
 			lists = append(lists, pList(f[2]))
 		case "R":
-			id, _ := strconv.Atoi(f[1])
+			id, err1 := strconv.Atoi(f[1])
+			if err1 != nil {
+				t.Fatal(err1)
+			}
 			p, method, alpha := lists[id], adjustMethod(t, f[2]), num(f[3])
 			adj, err := PAdjust(p, method)
 			if err != nil {
