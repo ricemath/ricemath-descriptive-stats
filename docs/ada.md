@@ -494,7 +494,7 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 ### Ratio_Of_Means, Ratio_Of_Means_From_Summary and Ratio_Of_Means_Paired
 
-**In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
+**In plain words:** Give honest limits for the ratio of two sample means, mean(X) / mean(Y), from raw samples, from summary numbers or from paired samples. Use them when `ratio +/- error` could mislead.
 
 **Ada call:** in the generic package `Ricemath_Descriptive_Stats.Ratio`: `function Ratio_Of_Means (X, Y : Vector; Variance : Variances; Confidence : Real) return Result`, `function Ratio_Of_Means_From_Summary (Mean1, SD1 : Real; N1 : Natural; Mean2, SD2 : Real; N2 : Natural; Variance : Variances; Confidence : Real) return Result` and `function Ratio_Of_Means_Paired (X, Y : Vector; Confidence : Real) return Result`. `Variances` is `Pooled` or `Welch`.
 
@@ -880,11 +880,11 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocorrelation_Biased (Data : Vector;`
 
-**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (unit-free values).
+**Inputs:** `Data`: the series in X; finite, not constant. `Max_Lag`: the largest lag; below the length of `Data`. `Output`: at least `Max_Lag + 1` items (unit-free values).
 
-**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+**Result:** `Output (Output'First + K)` holds the value at lag `K`, for `K` from 0 to `Max_Lag`; on failure `Fault` holds the error.
 
-**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+**It fails when:** `Data` is empty, not finite or constant. `Max_Lag` is not below the length. `Output` is too short.
 
 ### Autocorrelation_Unbiased
 
@@ -892,11 +892,11 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **Ada call:** in `Ricemath_Descriptive_Stats.Autocorr`: `procedure Autocorrelation_Unbiased (Data : Vector;`
 
-**Inputs:** `data`: the series in X; finite, not constant. `max_lag`: the largest lag; below the length of `data`. `out`: output slice of at least `max_lag + 1` elements (unit-free values).
+**Inputs:** `Data`: the series in X; finite, not constant. `Max_Lag`: the largest lag; below the length of `Data`. `Output`: at least `Max_Lag + 1` items (unit-free values).
 
-**Result:** `out[k]` holds the value at lag `k`, for `k` from 0 to `max_lag`.
+**Result:** `Output (Output'First + K)` holds the value at lag `K`, for `K` from 0 to `Max_Lag`; on failure `Fault` holds the error.
 
-**It fails when:** `data` is empty, not finite or constant. `max_lag` is not below the length. `out` is too short.
+**It fails when:** `Data` is empty, not finite or constant. `Max_Lag` is not below the length. `Output` is too short.
 
 ### Ljung_Box
 
@@ -1558,7 +1558,7 @@ Units: a mean, minimum, maximum and standard deviation are in data units; a vari
 
 ## Not in this language
 
-Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, levene, brown_forsythe, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample, linear_fit, linear_fit_weighted, linear_fit_origin, linear_band, poly_fit, multi_fit, theil_sen, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, levene, brown_forsythe, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample, linear_fit, linear_fit_weighted, linear_fit_origin, linear_band, poly_fit, multi_fit, theil_sen, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample, linear_fit, linear_fit_weighted, linear_fit_origin, linear_band, poly_fit, multi_fit, theil_sen, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
 
 `kruskal_wallis`, `levene` and `brown_forsythe` have no Ada code yet. They need the rank and median routines of the Order and Quantile packages with a caller-owned work array, and the Ada port of these three is the task that follows this one.
 

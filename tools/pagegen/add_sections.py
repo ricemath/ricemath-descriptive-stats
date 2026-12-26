@@ -142,7 +142,7 @@ def fix_plain(text: str, canonical: dict[str, str]) -> str:
     """Set the In plain words paragraph of a present section to the shared words."""
     for m in list(re.finditer(SECTION, text, re.MULTILINE | re.DOTALL))[::-1]:
         n = normalize(m[1])
-        if n in canonical and plain(m[2]) and plain(m[2]) != canonical[n]:
+        if n in STRICT_NAMES and n in canonical and plain(m[2]) and plain(m[2]) != canonical[n]:
             body = m[2].replace(plain(m[2]), canonical[n], 1)
             text = text[: m.start(2)] + body + text[m.end(2) :]
     return text
