@@ -483,7 +483,7 @@ func (s *QuantileSketch[T]) Count() uint64 {
 func (s *QuantileSketch[T]) RelativeError() T { return s.alpha }
 
 // CoveredRange returns the smallest and largest absolute value that the bins cover.
-func (s *QuantileSketch[T]) CoveredRange() (lo, hi T, err error) {
+func (s *QuantileSketch[T]) CoveredRange() (lo, hi T, failure error) {
 	hi, err := s.bound(len(s.pos) - 1)
 	return s.minAbs, hi, err
 }
