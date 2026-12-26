@@ -62,6 +62,35 @@ fn committed_notebook_is_current_and_its_outputs_agree() {
 }
 
 #[test]
+fn check_is_green_when_matplotlib_is_importable() {
+    // A false matplotlib package on the path: the stored text must not depend on it.
+    let dir = scratch("fake-matplotlib");
+    let package = dir.parent().unwrap().join("fake-matplotlib-pkg");
+    fs::create_dir_all(package.join("matplotlib")).unwrap();
+    fs::write(package.join("matplotlib/__init__.py"), "").unwrap();
+    let lib = std::env::var("RICEMATH_STATS_LIB").unwrap_or_else(|_| {
+        root()
+            .join("target/release/libricemath_descriptive_stats_capi.so")
+            .display()
+            .to_string()
+    });
+    let path = format!("python:{}", package.display());
+    let check = Command::new("python3")
+        .args(["tools/gen_notebook.py", "--check"])
+        .current_dir(root())
+        .env("PYTHONPATH", path)
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .env("RICEMATH_STATS_LIB", lib)
+        .output()
+        .expect("python3 runs");
+    assert!(
+        check.status.success(),
+        "{}",
+        String::from_utf8_lossy(&check.stderr)
+    );
+}
+
+#[test]
 fn changed_stored_number_fails_and_names_the_cell() {
     let text = fs::read_to_string(root().join("notebooks/first_steps.ipynb")).unwrap();
     let changed = text.replacen(r"mean 5.0 U\n", r"mean 5.5 U\n", 1);
