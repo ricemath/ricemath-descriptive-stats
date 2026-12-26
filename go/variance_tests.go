@@ -165,28 +165,10 @@ func leveneDeviations[T Float](groups [][]T, centre Centre[T], work []T) error {
 	return nil
 }
 
-// Levene runs Levene's test of equal variances on at least 2 groups of at
-// least 2 finite values each. work holds the absolute deviations and needs N
-// values (N is the total count); the function allocates nothing.
-func Levene[T Float](groups [][]T, centre Centre[T], work []T) (LeveneResult[T], error) {
+// leveneStatistic computes the one-way F test on the deviations zs.
+func leveneStatistic[T Float](groups [][]T, zs []T) (LeveneResult[T], error) {
 	var zero LeveneResult[T]
-	if len(groups) < 2 {
-		return zero, invalid("groups", "needs at least 2 groups")
-	}
-	total := 0
-	for _, g := range groups {
-		if _, err := checkData("groups", g, 2); err != nil {
-			return zero, err
-		}
-		total += len(g)
-	}
-	if len(work) < total {
-		return zero, invalid("work", "is too short")
-	}
-	if err := leveneDeviations(groups, centre, work[:total]); err != nil {
-		return zero, err
-	}
-	zs := work[:total]
+	total := len(zs)
 	n, err := vtNum[T](total)
 	if err != nil {
 		return zero, err
@@ -230,6 +212,30 @@ func Levene[T Float](groups [][]T, centre Centre[T], work []T) (LeveneResult[T],
 	}
 	_, p := vtFTails(stat, df1, df2)
 	return LeveneResult[T]{stat, df1, df2, p}, nil
+}
+
+// Levene runs Levene's test of equal variances on at least 2 groups of at
+// least 2 finite values each. work holds the absolute deviations and needs N
+// values (N is the total count); the function allocates nothing.
+func Levene[T Float](groups [][]T, centre Centre[T], work []T) (LeveneResult[T], error) {
+	var zero LeveneResult[T]
+	if len(groups) < 2 {
+		return zero, invalid("groups", "needs at least 2 groups")
+	}
+	total := 0
+	for _, g := range groups {
+		if _, err := checkData("groups", g, 2); err != nil {
+			return zero, err
+		}
+		total += len(g)
+	}
+	if len(work) < total {
+		return zero, invalid("work", "is too short")
+	}
+	if err := leveneDeviations(groups, centre, work[:total]); err != nil {
+		return zero, err
+	}
+	return leveneStatistic(groups, work[:total])
 }
 
 // BrownForsythe is Levene with the median as the centre. Use it for data with heavy tails or skew.

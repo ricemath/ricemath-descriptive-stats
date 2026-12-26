@@ -34,7 +34,7 @@ func vtCentre(t *testing.T, name string) Centre[float64] {
 func vtBartlettSummary(t *testing.T, g [][]float64, want string) {
 	t.Helper()
 	n := make([]int, 0, len(g))
-	var v []float64
+	v := make([]float64, 0, len(g))
 	for _, x := range g {
 		n = append(n, len(x))
 		var m float64
@@ -55,6 +55,24 @@ func vtBartlettSummary(t *testing.T, g [][]float64, want string) {
 	vtClose(t, s.Statistic, want, 1e-10)
 }
 
+func vtCheckLevene(t *testing.T, r []string, g [][]float64, cols []string, total int) {
+	t.Helper()
+	got, err := Levene(g, vtCentre(t, r[1]), make([]float64, total))
+	if err != nil {
+		t.Fatal(err)
+	}
+	vtClose(t, got.Statistic, cols[0], 1e-11)
+	vtClose(t, got.DF1, cols[1], 0)
+	vtClose(t, got.DF2, cols[2], 0)
+	vtClose(t, got.P, cols[3], 1e-9)
+	if r[1] == "median" {
+		bf, err := BrownForsythe(g, make([]float64, total))
+		if err != nil || bf != got {
+			t.Errorf("brown_forsythe %+v vs %+v (%v)", bf, got, err)
+		}
+	}
+}
+
 func TestVarianceTestsOracleRows(t *testing.T) {
 	var nl, nb, nf int
 	for _, r := range fixtureRows(t, "variance_tests.tsv") {
@@ -69,20 +87,7 @@ func TestVarianceTestsOracleRows(t *testing.T) {
 		}
 		switch r[0] {
 		case "levene":
-			got, err := Levene(g, vtCentre(t, r[1]), make([]float64, total))
-			if err != nil {
-				t.Fatal(err)
-			}
-			vtClose(t, got.Statistic, cols[0], 1e-11)
-			vtClose(t, got.DF1, cols[1], 0)
-			vtClose(t, got.DF2, cols[2], 0)
-			vtClose(t, got.P, cols[3], 1e-9)
-			if r[1] == "median" {
-				bf, err := BrownForsythe(g, make([]float64, total))
-				if err != nil || bf != got {
-					t.Errorf("brown_forsythe %+v vs %+v (%v)", bf, got, err)
-				}
-			}
+			vtCheckLevene(t, r, g, cols, total)
 			nl++
 		case "bartlett":
 			got, err := Bartlett(g)
