@@ -3023,7 +3023,7 @@ printf('%.6g %.6g\n', r.tau, r.p_value);
 
 **Result:** A struct with `count_x`, `count_y`, `mean_x`, `mean_y`, `difference` (mean of x minus mean of y), `t`, `df`, `p_two_sided`, `difference_low`, `difference_high`, `cohen_d`, `hedges_g`, `g_low` and `g_high`. The difference and its bounds have the data unit; the other real fields are unitless except the two means. The record contains the interval computed from the standard error; there is no separate measured-input form.
 
-**Errors:** Invalid vectors or confidence return the argument name. A group with zero variance cannot give the complete record. Use `[r, err]` to receive the error detail instead of throwing.
+**Errors:** Invalid vectors or confidence return the argument name. Two constant groups cannot give the complete record. Use `[r, err]` to receive the error detail instead of throwing.
 
 **Example:**
 
