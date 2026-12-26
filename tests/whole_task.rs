@@ -27,16 +27,16 @@ fn describe_worked_example_one() {
     assert_eq!(s.count, 8);
     for (g, v, n) in [
         (s.mean, 5.0, "mean"),
-        (s.variance, 4.571428571, "variance"),
-        (s.std_dev, 2.138089935, "sd"),
-        (s.std_error, 0.755928946, "se"),
-        (s.mean_low, 3.212512082, "low"),
-        (s.mean_high, 6.787487918, "high"),
+        (s.variance, 4.571_428_571, "variance"),
+        (s.std_dev, 2.138_089_935, "sd"),
+        (s.std_error, 0.755_928_946, "se"),
+        (s.mean_low, 3.212_512_082, "low"),
+        (s.mean_high, 6.787_487_918, "high"),
         (s.q1, 4.0, "q1"),
         (s.median, 4.5, "median"),
         (s.q3, 5.5, "q3"),
-        (s.skewness.unwrap(), 0.818487553, "skew"),
-        (s.kurtosis.unwrap(), 0.940625, "kurt"),
+        (s.skewness.unwrap(), 0.818_487_553, "skew"),
+        (s.kurtosis.unwrap(), 0.940_625, "kurt"),
     ] {
         near(g, v, 1e-8, n);
     }
@@ -49,11 +49,11 @@ fn describe_worked_example_two_and_direct_calls() {
     let mut w = [0.0; 6];
     let s = describe_sample(&d, 0.90, &mut w).unwrap();
     near(s.mean, 12.16, 1e-9, "mean");
-    near(s.std_dev, 0.512835256, 1e-8, "sd");
-    near(s.mean_low, 11.671067551, 1e-9, "low");
-    near(s.mean_high, 12.648932449, 1e-9, "high");
-    near(s.skewness.unwrap(), 0.607225889, 1e-8, "skew");
-    near(s.kurtosis.unwrap(), -0.439936966, 1e-8, "kurt");
+    near(s.std_dev, 0.512_835_256, 1e-8, "sd");
+    near(s.mean_low, 11.671_067_551, 1e-9, "low");
+    near(s.mean_high, 12.648_932_449, 1e-9, "high");
+    near(s.skewness.unwrap(), 0.607_225_889, 1e-8, "skew");
+    near(s.kurtosis.unwrap(), -0.439_936_966, 1e-8, "kurt");
     let r = t_test_one_sample(&d, 0.0, 0.90).unwrap();
     assert_eq!(s.mean.to_bits(), r.estimate.to_bits());
     assert_eq!(s.std_error.to_bits(), r.standard_error.to_bits());
@@ -92,16 +92,16 @@ fn two_groups_examples() {
     let y = [4.2, 4.4, 4.8, 4.1, 4.6, 4.5];
     let c = compare_two_groups(&x, &y, 0.95).unwrap();
     for (g, v, n) in [
-        (c.difference, 1.046666667, "diff"),
-        (c.t, 4.482970450, "t"),
-        (c.df, 5.995910029, "df"),
-        (c.p_two_sided, 0.004186115, "p"),
-        (c.difference_low, 0.475276640, "lo"),
-        (c.difference_high, 1.618056694, "hi"),
-        (c.cohen_d, 2.864823591, "d"),
-        (c.hedges_g, 2.619267283, "g"),
-        (c.g_low, 1.004810848, "glo"),
-        (c.g_high, 4.233723718, "ghi"),
+        (c.difference, 1.046_666_667, "diff"),
+        (c.t, 4.482_970_450, "t"),
+        (c.df, 5.995_910_029, "df"),
+        (c.p_two_sided, 0.004_186_115, "p"),
+        (c.difference_low, 0.475_276_640, "lo"),
+        (c.difference_high, 1.618_056_694, "hi"),
+        (c.cohen_d, 2.864_823_591, "d"),
+        (c.hedges_g, 2.619_267_283, "g"),
+        (c.g_low, 1.004_810_848, "glo"),
+        (c.g_high, 4.233_723_718, "ghi"),
     ] {
         near(g, v, 1e-8, n);
     }
@@ -115,14 +115,14 @@ fn two_groups_examples() {
     let c = compare_two_groups(&[10.0, 12.0, 14.0], &[11.0, 13.0, 15.0, 17.0], 0.90).unwrap();
     for (g, v, n) in [
         (c.difference, -2.0, "diff"),
-        (c.t, -1.154700538, "t"),
-        (c.df, 4.959183674, "df"),
-        (c.p_two_sided, 0.300802707, "p"),
-        (c.difference_low, -5.496521636, "lo"),
-        (c.difference_high, 1.496521636, "hi"),
-        (c.hedges_g, -0.711708846, "g"),
-        (c.g_low, -2.006360180, "glo"),
-        (c.g_high, 0.582942488, "ghi"),
+        (c.t, -1.154_700_538, "t"),
+        (c.df, 4.959_183_674, "df"),
+        (c.p_two_sided, 0.300_802_707, "p"),
+        (c.difference_low, -5.496_521_636, "lo"),
+        (c.difference_high, 1.496_521_636, "hi"),
+        (c.hedges_g, -0.711_708_846, "g"),
+        (c.g_low, -2.006_360_180, "glo"),
+        (c.g_high, 0.582_942_488, "ghi"),
     ] {
         near(g, v, 1e-8, n);
     }
@@ -135,15 +135,15 @@ fn paired_examples() {
     let c = compare_paired(&b, &a, 0.95).unwrap();
     for (g, v, n) in [
         (c.mean_difference, -4.6, "mean"),
-        (c.sd_difference, 2.509980080, "sd"),
-        (c.t, -4.098005709, "t"),
+        (c.sd_difference, 2.509_980_080, "sd"),
+        (c.t, -4.098_005_709, "t"),
         (c.df, 4.0, "df"),
-        (c.p_two_sided, 0.014877292, "p"),
-        (c.difference_low, -7.716551901, "lo"),
-        (c.difference_high, -1.483448099, "hi"),
-        (c.effect_dz, -1.832683868, "dz"),
-        (c.dz_low, -3.267443124, "dzlo"),
-        (c.dz_high, -0.397924611, "dzhi"),
+        (c.p_two_sided, 0.014_877_292, "p"),
+        (c.difference_low, -7.716_551_901, "lo"),
+        (c.difference_high, -1.483_448_099, "hi"),
+        (c.effect_dz, -1.832_683_868, "dz"),
+        (c.dz_low, -3.267_443_124, "dzlo"),
+        (c.dz_high, -0.397_924_611, "dzhi"),
     ] {
         near(g, v, 1e-8, n);
     }
@@ -152,11 +152,11 @@ fn paired_examples() {
     assert_eq!(c.difference_low.to_bits(), r.ci_low.to_bits());
     let c = compare_paired(&[1.0, 2.0, 3.0, 4.0], &[2.0, 2.0, 5.0, 7.0], 0.90).unwrap();
     near(c.mean_difference, 1.5, 1e-9, "mean");
-    near(c.t, 2.323790008, 1e-8, "t");
-    near(c.p_two_sided, 0.102728079, 1e-8, "p");
-    near(c.effect_dz, 1.161895004, 1e-8, "dz");
-    near(c.dz_low, 0.097495492, 1e-8, "dzlo");
-    near(c.dz_high, 2.226294516, 1e-8, "dzhi");
+    near(c.t, 2.323_790_008, 1e-8, "t");
+    near(c.p_two_sided, 0.102_728_079, 1e-8, "p");
+    near(c.effect_dz, 1.161_895_004, 1e-8, "dz");
+    near(c.dz_low, 0.097_495_492, 1e-8, "dzlo");
+    near(c.dz_high, 2.226_294_516, 1e-8, "dzhi");
 }
 
 #[test]

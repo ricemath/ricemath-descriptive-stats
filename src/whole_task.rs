@@ -14,6 +14,7 @@ use crate::moments::{kurtosis, mean, skewness, variance};
 use crate::order::sort_values;
 use crate::quantile::quantile_sorted;
 use crate::regression::normal_quantile;
+use crate::support::count_of;
 use crate::t_tests::{
     Variances, check_confidence, cohen_d, hedges_g, t_test_one_sample, t_test_paired,
     t_test_two_sample,
@@ -116,8 +117,8 @@ pub struct PairedComparison<T> {
     pub dz_high: T,
 }
 
-fn from_count<T: Float>(n: usize) -> T {
-    T::from_f64(n as f64)
+fn from_count<T: Float>(n: usize) -> Result<T, Error> {
+    count_of(n).ok_or_else(|| invalid("data", "has too many values for this type"))
 }
 
 /// The half width `z s` of the large-sample interval; `z` is the normal quantile at `(1 + confidence) / 2`
@@ -158,7 +159,9 @@ pub fn describe_sample<T: Float>(
     check_data("data", data, 2)?;
     check_confidence(confidence)?;
     check_len("work", work.len(), data.len())?;
-    let work = &mut work[..data.len()];
+    let work = work
+        .get_mut(..data.len())
+        .ok_or_else(|| invalid("work", "is too short"))?;
     work.copy_from_slice(data);
     sort_values(work)?;
     let var = variance(data, Bias::Corrected)?;
@@ -166,10 +169,11 @@ pub fn describe_sample<T: Float>(
         let r = t_test_one_sample(data, T::ZERO, confidence)?;
         (r.estimate, r.standard_error, r.ci_low, r.ci_high)
     } else {
-        let m = work[0];
+        let m = mean(data)?;
         (m, T::ZERO, m, m)
     };
     let q = |p: f64| quantile_sorted(work, T::from_f64(p), QuantileType::Type7);
+    let (smallest, largest) = (q(0.0)?, q(1.0)?);
     let (q1, median, q3) = (q(0.25)?, q(0.5)?, q(0.75)?);
     let shape = |r: Result<T, Error>| match r {
         Ok(v) => Ok(Some(v)),
@@ -194,11 +198,11 @@ pub fn describe_sample<T: Float>(
         std_error,
         mean_low,
         mean_high,
-        smallest: work[0],
+        smallest,
         q1,
         median,
         q3,
-        largest: work[data.len() - 1],
+        largest,
         iqr: q3 - q1,
         skewness: skew,
         kurtosis: kurt,
@@ -242,7 +246,7 @@ pub fn compare_two_groups<T: Float>(
     let r = t_test_two_sample(x, y, Variances::Welch, confidence)?;
     let d = cohen_d(x, y)?;
     let g = hedges_g(x, y)?;
-    let (n1, n2) = (from_count::<T>(x.len()), from_count::<T>(y.len()));
+    let (n1, n2) = (from_count::<T>(x.len())?, from_count::<T>(y.len())?);
     let tot = n1 + n2;
     let s2 = tot / (n1 * n2) + g * g / (T::TWO * tot);
     let hw = half_width(confidence, s2);
@@ -304,10 +308,12 @@ pub fn compare_paired<T: Float>(
     }
     check_confidence(confidence)?;
     let r = t_test_paired(after, before, confidence)?;
-    let n = from_count::<T>(before.len());
+    let n = from_count::<T>(before.len())?;
     let sd = r.standard_error * n.sqrt();
-    if !(sd > T::ZERO) {
-        return Err(no_value("the standard deviation of the differences is zero"));
+    if sd.is_nan() || sd <= T::ZERO {
+        return Err(no_value(
+            "the standard deviation of the differences is zero",
+        ));
     }
     let dz = r.estimate / sd;
     let s2 = T::ONE / n + dz * dz / (T::TWO * n);
