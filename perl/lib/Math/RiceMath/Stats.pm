@@ -71,6 +71,14 @@ for my $public ( Math::RiceMath::Stats::Analysis::names() ) {
     *{$public} = \&{ 'Math::RiceMath::Stats::Analysis::' . $public };
 }
 
+require Math::RiceMath::Stats::Counts;
+for my $public ( Math::RiceMath::Stats::Counts::names() ) {
+    push @EXPORT_OK, $public;
+    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Re-export the count functions.
+    *{$public} = \&{ 'Math::RiceMath::Stats::Counts::' . $public };
+}
+
+require Math::RiceMath::Stats::Streaming;
 require Math::RiceMath::Stats::Samples;
 for my $public ( Math::RiceMath::Stats::Samples::names() ) {
     push @EXPORT_OK, $public;
@@ -2224,6 +2232,468 @@ Call form:
     theil_sen_f32($x, $y, $level)
 
 Returns a hash reference; see F<docs/perl.md> for the keys, units and an example. Errors throw L<Math::RiceMath::Stats::Error::InvalidInput> or L<Math::RiceMath::Stats::Error::NoValue>. See L</ERRORS>.
+
+=head2 chi_square_gof
+
+Chi-square goodness of fit of counts to expected counts.
+
+The L</chi_square_gof_f32> form is the single-precision variant.
+
+Call form:
+
+    chi_square_gof($observed, $expected, $estimated_parameters)
+
+Inputs: C<$observed> is an array reference of counts, C<$expected> an array reference of expected counts of the same length, and C<$estimated_parameters> (default 0) the number of parameters estimated from the data. Counts are non-negative integers.
+
+Returns a hash reference with the keys C<statistic>, C<df>, C<p_value> and C<min_expected>, all unitless.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(chi_square_gof);
+    my $r = chi_square_gof([ 10, 20, 30 ], [ 20, 20, 20 ], 0);
+
+=head2 chi_square_gof_f32
+
+Chi-square goodness of fit of counts to expected counts.
+
+This is the single-precision form of L</chi_square_gof>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    chi_square_gof_f32($observed, $expected, $estimated_parameters)
+
+Inputs: C<$observed> is an array reference of counts, C<$expected> an array reference of expected counts of the same length, and C<$estimated_parameters> (default 0) the number of parameters estimated from the data. Counts are non-negative integers.
+
+Returns a hash reference with the keys C<statistic>, C<df>, C<p_value> and C<min_expected>, all unitless.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(chi_square_gof_f32);
+    my $r = chi_square_gof_f32([ 10, 20, 30 ], [ 20, 20, 20 ], 0);
+
+=head2 chi_square_gof_uniform
+
+Chi-square goodness of fit of counts to equal expected counts.
+
+The L</chi_square_gof_uniform_f32> form is the single-precision variant.
+
+Call form:
+
+    chi_square_gof_uniform($observed)
+
+Inputs: C<$observed> is an array reference of counts. Counts are non-negative integers.
+
+Returns a hash reference with the keys C<statistic>, C<df>, C<p_value> and C<min_expected>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(chi_square_gof_uniform);
+    my $r = chi_square_gof_uniform([ 10, 20, 30 ]);
+
+=head2 chi_square_gof_uniform_f32
+
+Chi-square goodness of fit of counts to equal expected counts.
+
+This is the single-precision form of L</chi_square_gof_uniform>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    chi_square_gof_uniform_f32($observed)
+
+Inputs: C<$observed> is an array reference of counts. Counts are non-negative integers.
+
+Returns a hash reference with the keys C<statistic>, C<df>, C<p_value> and C<min_expected>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(chi_square_gof_uniform_f32);
+    my $r = chi_square_gof_uniform_f32([ 10, 20, 30 ]);
+
+=head2 chi_square_independence
+
+Chi-square test of independence of a table, with an optional Yates correction.
+
+The L</chi_square_independence_f32> form is the single-precision variant.
+
+Call form:
+
+    chi_square_independence($table, $yates)
+
+Inputs: C<$table> is an array reference of rows, each an array reference of counts; every row has the same length. C<$yates> is true to apply the correction. Counts are non-negative integers.
+
+Returns a hash reference with the keys C<statistic>, C<df>, C<p_value> and C<min_expected>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(chi_square_independence);
+    my $r = chi_square_independence([ [ 3, 8 ], [ 20, 1 ] ], 1);
+
+=head2 chi_square_independence_f32
+
+Chi-square test of independence of a table, with an optional Yates correction.
+
+This is the single-precision form of L</chi_square_independence>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    chi_square_independence_f32($table, $yates)
+
+Inputs: C<$table> is an array reference of rows, each an array reference of counts; every row has the same length. C<$yates> is true to apply the correction. Counts are non-negative integers.
+
+Returns a hash reference with the keys C<statistic>, C<df>, C<p_value> and C<min_expected>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(chi_square_independence_f32);
+    my $r = chi_square_independence_f32([ [ 3, 8 ], [ 20, 1 ] ], 1);
+
+=head2 g_test_gof
+
+G test of goodness of fit of counts to expected counts.
+
+The L</g_test_gof_f32> form is the single-precision variant.
+
+Call form:
+
+    g_test_gof($observed, $expected, $estimated_parameters)
+
+Inputs: The inputs are those of L</chi_square_gof>. Counts are non-negative integers.
+
+Returns a hash reference with the keys C<statistic>, C<df>, C<p_value> and C<min_expected>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(g_test_gof);
+    my $r = g_test_gof([ 10, 20, 30 ], [ 20, 20, 20 ], 0);
+
+=head2 g_test_gof_f32
+
+G test of goodness of fit of counts to expected counts.
+
+This is the single-precision form of L</g_test_gof>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    g_test_gof_f32($observed, $expected, $estimated_parameters)
+
+Inputs: The inputs are those of L</chi_square_gof>. Counts are non-negative integers.
+
+Returns a hash reference with the keys C<statistic>, C<df>, C<p_value> and C<min_expected>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(g_test_gof_f32);
+    my $r = g_test_gof_f32([ 10, 20, 30 ], [ 20, 20, 20 ], 0);
+
+=head2 g_test_independence
+
+G test of independence of a table.
+
+The L</g_test_independence_f32> form is the single-precision variant.
+
+Call form:
+
+    g_test_independence($table)
+
+Inputs: C<$table> is an array reference of rows of counts. Counts are non-negative integers.
+
+Returns a hash reference with the keys C<statistic>, C<df>, C<p_value> and C<min_expected>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(g_test_independence);
+    my $r = g_test_independence([ [ 3, 8 ], [ 20, 1 ] ]);
+
+=head2 g_test_independence_f32
+
+G test of independence of a table.
+
+This is the single-precision form of L</g_test_independence>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    g_test_independence_f32($table)
+
+Inputs: C<$table> is an array reference of rows of counts. Counts are non-negative integers.
+
+Returns a hash reference with the keys C<statistic>, C<df>, C<p_value> and C<min_expected>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(g_test_independence_f32);
+    my $r = g_test_independence_f32([ [ 3, 8 ], [ 20, 1 ] ]);
+
+=head2 expected_counts
+
+Expected counts of a table.
+
+The L</expected_counts_f32> form is the single-precision variant.
+
+Call form:
+
+    expected_counts($table)
+
+Inputs: C<$table> is an array reference of rows of counts. Counts are non-negative integers.
+
+Returns an array reference of rows with the expected counts.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(expected_counts);
+    my $e = expected_counts([ [ 10, 20 ], [ 30, 40 ] ]);
+
+=head2 expected_counts_f32
+
+Expected counts of a table.
+
+This is the single-precision form of L</expected_counts>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    expected_counts_f32($table)
+
+Inputs: C<$table> is an array reference of rows of counts. Counts are non-negative integers.
+
+Returns an array reference of rows with the expected counts.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(expected_counts_f32);
+    my $e = expected_counts_f32([ [ 10, 20 ], [ 30, 40 ] ]);
+
+=head2 cramers_v
+
+Cramer's V of a table, unitless.
+
+The L</cramers_v_f32> form is the single-precision variant.
+
+Call form:
+
+    cramers_v($table)
+
+Inputs: C<$table> is an array reference of rows of counts. Counts are non-negative integers.
+
+Returns the coefficient as a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(cramers_v);
+    my $v = cramers_v([ [ 3, 8 ], [ 20, 1 ] ]);
+
+=head2 cramers_v_f32
+
+Cramer's V of a table, unitless.
+
+This is the single-precision form of L</cramers_v>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    cramers_v_f32($table)
+
+Inputs: C<$table> is an array reference of rows of counts. Counts are non-negative integers.
+
+Returns the coefficient as a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(cramers_v_f32);
+    my $v = cramers_v_f32([ [ 3, 8 ], [ 20, 1 ] ]);
+
+=head2 phi_coefficient
+
+Phi coefficient of a 2 by 2 table given as four counts, unitless.
+
+The L</phi_coefficient_f32> form is the single-precision variant.
+
+Call form:
+
+    phi_coefficient($a, $b, $c, $d)
+
+Inputs: The four counts in row order. Counts are non-negative integers.
+
+Returns the coefficient as a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(phi_coefficient);
+    my $phi = phi_coefficient(3, 8, 20, 1);
+
+=head2 phi_coefficient_f32
+
+Phi coefficient of a 2 by 2 table given as four counts, unitless.
+
+This is the single-precision form of L</phi_coefficient>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    phi_coefficient_f32($a, $b, $c, $d)
+
+Inputs: The four counts in row order. Counts are non-negative integers.
+
+Returns the coefficient as a number.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(phi_coefficient_f32);
+    my $phi = phi_coefficient_f32(3, 8, 20, 1);
+
+=head2 mcnemar
+
+McNemar test of the discordant counts of paired data.
+
+The L</mcnemar_f32> form is the single-precision variant.
+
+Call form:
+
+    mcnemar($b, $c, $exact)
+
+Inputs: C<$b> and C<$c> are the discordant counts; C<$exact> is true for the exact binomial form. Counts are non-negative integers.
+
+Returns a hash reference with the keys C<statistic> and C<p_value>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(mcnemar);
+    my $r = mcnemar(3, 9, 1);
+
+=head2 mcnemar_f32
+
+McNemar test of the discordant counts of paired data.
+
+This is the single-precision form of L</mcnemar>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    mcnemar_f32($b, $c, $exact)
+
+Inputs: C<$b> and C<$c> are the discordant counts; C<$exact> is true for the exact binomial form. Counts are non-negative integers.
+
+Returns a hash reference with the keys C<statistic> and C<p_value>.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(mcnemar_f32);
+    my $r = mcnemar_f32(3, 9, 1);
+
+=head2 p_adjust
+
+Adjusted p-values for many tests.
+
+The L</p_adjust_f32> form is the single-precision variant.
+
+Call form:
+
+    p_adjust($p, $method)
+
+Inputs: C<$p> is an array reference of p-values in the range 0 to 1. C<$method> is a name: C<bonferroni>, C<sidak>, C<holm> (the default), C<holm-sidak>, C<hochberg>, C<bh> or C<by>. Capitals are accepted, so C<BH> and C<BY> work. Counts are non-negative integers.
+
+Returns an array reference of adjusted p-values in the input order.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(p_adjust);
+    my $adjusted = p_adjust([ 0.01, 0.04, 0.03, 0.005 ], 'holm');
+
+=head2 p_adjust_f32
+
+Adjusted p-values for many tests.
+
+This is the single-precision form of L</p_adjust>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    p_adjust_f32($p, $method)
+
+Inputs: C<$p> is an array reference of p-values in the range 0 to 1. C<$method> is a name: C<bonferroni>, C<sidak>, C<holm> (the default), C<holm-sidak>, C<hochberg>, C<bh> or C<by>. Capitals are accepted, so C<BH> and C<BY> work. Counts are non-negative integers.
+
+Returns an array reference of adjusted p-values in the input order.
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(p_adjust_f32);
+    my $adjusted = p_adjust_f32([ 0.01, 0.04, 0.03, 0.005 ], 'holm');
+
+=head2 reject
+
+Which tests are rejected at level alpha after the adjustment.
+
+The L</reject_f32> form is the single-precision variant.
+
+Call form:
+
+    reject($p, $alpha, $method)
+
+Inputs: C<$p> and C<$method> are those of L</p_adjust>; C<$alpha> is the level, above 0 and below 1. Counts are non-negative integers.
+
+Returns a hash reference with C<count> (the number of rejected tests) and C<flags> (an array reference of 1 or 0 in the input order).
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(reject);
+    my $r = reject([ 0.01, 0.04, 0.03, 0.005 ], 0.05, 'bh');
+
+=head2 reject_f32
+
+Which tests are rejected at level alpha after the adjustment.
+
+This is the single-precision form of L</reject>. It rounds inputs and outputs to single precision.
+
+Call form:
+
+    reject_f32($p, $alpha, $method)
+
+Inputs: C<$p> and C<$method> are those of L</p_adjust>; C<$alpha> is the level, above 0 and below 1. Counts are non-negative integers.
+
+Returns a hash reference with C<count> (the number of rejected tests) and C<flags> (an array reference of 1 or 0 in the input order).
+
+Errors: a broken input rule throws L<Math::RiceMath::Stats::Error::InvalidInput>; an unknown method name croaks. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::Stats qw(reject_f32);
+    my $r = reject_f32([ 0.01, 0.04, 0.03, 0.005 ], 0.05, 'bh');
 
 =head2 kolmogorov_sf
 

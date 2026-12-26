@@ -9,11 +9,26 @@ All calculations are in the static class `Stats`.
 
 ## Install
 
-Use .NET 10 or later. Add the package. It has no other package dependency and no library to install:
+Use .NET 10 or later.
+
+Until then, build it from the source. Run these steps in a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-descriptive-stats-capi
+dotnet build csharp/src/RiceMath.DescriptiveStats.csproj
+dotnet add reference csharp/src/RiceMath.DescriptiveStats.csproj
+export RICEMATH_DESCRIPTIVE_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so"
+```
+
+Run `dotnet add reference` inside your own project folder, and give the path of the project file in the copy. The environment variable `RICEMATH_DESCRIPTIVE_STATS_LIB` names the C library file.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.DescriptiveStats
 ```
+
+The package is not on NuGet yet.
 
 The package holds the C library for these platforms, in `runtimes/<rid>/native/`:
 linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
@@ -30,14 +45,6 @@ The loader looks for it in this order:
 When none works, the error names the variable and the file name to expect:
 `libricemath_descriptive_stats_capi.so` on Linux, `libricemath_descriptive_stats_capi.dylib` on macOS
 and `ricemath_descriptive_stats_capi.dll` on Windows.
-
-To build from the sources, build the native library and then the assembly:
-
-```sh
-cargo build --release -p ricemath-descriptive-stats-capi
-dotnet build csharp/src/RiceMath.DescriptiveStats.csproj
-export RICEMATH_DESCRIPTIVE_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so"
-```
 
 ## Complete example
 
@@ -131,7 +138,7 @@ These codes replace the Rust enum names used in the input descriptions below.
 NaN and infinity in data are rejected. Data counts must be below `2^24` for float
 and `2^53` for double. See each method for its minimum length and scratch size.
 
-Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, total_cmp, is_nan, is_finite, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
 
 ### PearsonTest
 
@@ -902,6 +909,197 @@ Not in this language: from_number, number, from_f64, to_f64, abs, min, max, floo
 
 `double LjungBox(ReadOnlySpan<double> data, nuint maxLag)` Ljung-Box statistic for lags 1 to `max_lag`, unitless. Throws `StatsException` when the library rejects the call; the `float` overload gives single precision.
 
+### ChiSquareGof
+
+`ChiSquareGof(ReadOnlySpan<ulong> observed, ReadOnlySpan<double> expected, nuint estimatedParameters = 0)`
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**Inputs:**
+
+- `observed`: counts per class, u64 values; total below 2^24 for f32 or 2^53 for f64.
+- `expected`: expected counts, finite values above 0, the length of `observed`, with the same sum within 1e-8 relative.
+- `estimated_parameters`: unit-free count of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with the statistic, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** An expected value is not above 0 or not finite; the lengths differ; the sums differ by more than 1e-8 relative; the degrees of freedom are below 1.
+
+**Method:** Sum the terms with compensation and take the upper tail of the chi-square distribution.
+
+### ChiSquareGofUniform
+
+`ChiSquareGofUniform(ReadOnlySpan<ulong> observed)`
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**Inputs:**
+
+- `observed`: counts per class, at least 2 u64 values with a total above 0; total below 2^24 for f32 or 2^53 for f64.
+
+**Result:** A `CategoricalTest` with the statistic, k - 1 degrees of freedom, the upper-tail p-value in [0, 1] and the expected count N / k.
+
+**It fails when:** There are fewer than 2 classes, the total is 0, or the total overflows or is too large for the type.
+
+**Method:** Set E = N / k for every class, sum (O - E)^2 / E and take the chi-square tail.
+
+### ChiSquareIndependence
+
+`ChiSquareIndependence(ReadOnlySpan<ulong> table, nuint rows, nuint cols, bool yates = false)`
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; each row and each column sum above 0; total below 2^24 for f32 or 2^53 for f64.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+- `yates`: true applies the continuity correction; allowed for 2 x 2 only.
+
+**Result:** A `CategoricalTest` with the unit-free statistic, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. An independent table gives 0 and 1.
+
+**It fails when:** The table has the wrong length, a zero row or column sum, a zero total or a count the type cannot hold; rows or cols is below 2; yates is set for a table that is not 2 x 2.
+
+**Method:** Form each expected count from the integer margins and each difference from exact integers, sum the terms, and take the upper tail of the chi-square distribution with the incomplete gamma function.
+
+### GTestGof
+
+`GTestGof(ReadOnlySpan<ulong> observed, ReadOnlySpan<double> expected, nuint estimatedParameters = 0)`
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Inputs:**
+
+- `observed`: counts per class, u64 values.
+- `expected`: expected counts, finite values above 0, with the same sum as `observed` within 1e-8 relative.
+- `estimated_parameters`: unit-free count of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** The same inputs as `chi_square_gof` are rejected.
+
+**Method:** Sum each term as O (ln(1 + x) - x) + (O - E)^2 / E with x = (O - E) / E, which is equal and does not cancel, add back the sum of O - E, and take the chi-square tail.
+
+### GTestIndependence
+
+`GTestIndependence(ReadOnlySpan<ulong> table, nuint rows, nuint cols)`
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum; total below 2^24 for f32 or 2^53 for f64.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`.
+
+**Method:** Sum each cell as O ln(O / E) - (O - E), which has the same total because the sums of O and E are equal, double it and take the chi-square tail.
+
+### ExpectedCounts
+
+`ExpectedCounts(ReadOnlySpan<ulong> table, nuint rows, nuint cols, Span<double> output)`
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum.
+- `rows`, `cols`: unit-free sizes, each at least 1.
+- `out`: output slice of at least `rows * cols` values of type T.
+
+**Result:** Nothing; the first `rows * cols` values of `out` hold the expected counts, row by row.
+
+**It fails when:** The table has the wrong length, a zero row or column sum or a zero total; out is shorter than rows * cols.
+
+**Method:** Divide the product of the integer margins by the total in the type T.
+
+### CramersV
+
+`CramersV(ReadOnlySpan<ulong> table, nuint rows, nuint cols)`
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+
+**Result:** A unit-free value in [0, 1].
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`.
+
+**Method:** Divide the chi-square statistic by N times min(rows - 1, cols - 1) and take the square root.
+
+### PhiCoefficient
+
+`PhiCoefficient(ulong a, ulong b, ulong c, ulong d)`
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**Inputs:**
+
+- `a`, `b`, `c`, `d`: the four cells of [[a, b], [c, d]], u64 counts; no margin is 0.
+
+**Result:** A unit-free value in [-1, 1].
+
+**It fails when:** A margin of the table is 0 (no value), or a product of counts is too large.
+
+**Method:** Form a d - b c from exact integers and divide by the root of the product of the margins.
+
+### Mcnemar
+
+`Mcnemar(ulong b, ulong c, bool exact = false)`
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**Inputs:**
+
+- `b`, `c`: the two discordant counts, u64; b + c above 0 and below 2^24 for f32 or 2^53 for f64.
+- `exact`: true for the exact binomial p-value, false for the chi-square form.
+
+**Result:** A TestResult with the unit-free statistic ((b - c)^2 / (b + c), or min(b, c) when exact) and the p-value in [0, 1].
+
+**It fails when:** b + c is 0, or it overflows or is too large for the type.
+
+**Method:** Exact: p = min(1, 2 P(X <= min(b, c))) with X binomial(b + c, 1/2); beyond 1000 use the regularised incomplete beta function.
+
+### PAdjust
+
+`PAdjust(ReadOnlySpan<double> p, AdjustMethod method, Span<double> output)`
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**Inputs:**
+
+- `p`: unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices.
+- `alpha` (for `reject` only): unit-free level, above 0 and below 1.
+- `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
+
+**Result:** `p_adjust` writes the adjusted p-values, in the input order, each in [0, 1]. `reject` writes the flags and returns the number of rejections.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+### Reject
+
+`Reject(ReadOnlySpan<double> p, double alpha, AdjustMethod method, Span<byte> flags)`
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**Inputs:**
+
+- `p`: unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices.
+- `alpha` (for `reject` only): unit-free level, above 0 and below 1.
+- `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
+
+**Result:** `reject` writes one flag per p-value, in the input order: 1 for a rejected test, 0 otherwise; it returns the number of rejections.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
 **In plain words:** Test whether a series has autocorrelation at any of the first lags. Use this to check that residuals look like noise.
 
 ### KolmogorovSf
@@ -1140,6 +1338,28 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_autocorrelation_unbiased_f32` | `AutocorrelationUnbiased` |
 | `rm_stats_ljung_box` | `LjungBox` |
 | `rm_stats_ljung_box_f32` | `LjungBox` |
+| `rm_stats_chi_square_gof` | `ChiSquareGof` |
+| `rm_stats_chi_square_gof_f32` | `ChiSquareGof` (`float` overload) |
+| `rm_stats_chi_square_gof_uniform` | `ChiSquareGofUniform` |
+| `rm_stats_chi_square_gof_uniform_f32` | `ChiSquareGofUniform` (`float` overload) |
+| `rm_stats_chi_square_independence` | `ChiSquareIndependence` |
+| `rm_stats_chi_square_independence_f32` | `ChiSquareIndependence` (`float` overload) |
+| `rm_stats_g_test_gof` | `GTestGof` |
+| `rm_stats_g_test_gof_f32` | `GTestGof` (`float` overload) |
+| `rm_stats_g_test_independence` | `GTestIndependence` |
+| `rm_stats_g_test_independence_f32` | `GTestIndependence` (`float` overload) |
+| `rm_stats_expected_counts` | `ExpectedCounts` |
+| `rm_stats_expected_counts_f32` | `ExpectedCounts` (`float` overload) |
+| `rm_stats_cramers_v` | `CramersV` |
+| `rm_stats_cramers_v_f32` | `CramersV` (`float` overload) |
+| `rm_stats_phi_coefficient` | `PhiCoefficient` |
+| `rm_stats_phi_coefficient_f32` | `PhiCoefficient` (`float` overload) |
+| `rm_stats_mcnemar` | `Mcnemar` |
+| `rm_stats_mcnemar_f32` | `Mcnemar` (`float` overload) |
+| `rm_stats_p_adjust` | `PAdjust` |
+| `rm_stats_p_adjust_f32` | `PAdjust` (`float` overload) |
+| `rm_stats_reject` | `Reject` |
+| `rm_stats_reject_f32` | `Reject` (`float` overload) |
 | `rm_stats_kolmogorov_sf` | `KolmogorovSf` |
 | `rm_stats_kolmogorov_sf_f32` | `KolmogorovSf` |
 | `rm_stats_kuiper_sf` | `KuiperSf` |
@@ -1182,6 +1402,140 @@ Each function of the C header and its C# method. Every function has a method.
 | `rm_stats_fit_work_len` | `Stats.FitWorkLen(nuint n, nuint p)` |
 | `rm_stats_theil_sen_work_len` | `Stats.TheilSenWorkLen(nuint n)` |
 | `rm_stats_ks_one_sample_work_len` | `Stats.KsOneSampleWorkLen(nuint n)` |
+
+## Count tests and p-value adjustments
+
+These methods take counts and p-values. The plain call comes first. `double` and `float` overloads exist for each; the `float` forms of the tests that return no value end in `F32`.
+
+- `Stats.ChiSquareGof(observed, expected, estimatedParameters)`, `Stats.ChiSquareGofUniform(observed)`, `Stats.ChiSquareIndependence(table, rows, cols, yates)`: chi-square tests of counts. Result: `CategoricalTest` with `Statistic`, `Df`, `PValue` and `MinExpected`, all unitless.
+- `Stats.GTestGof(observed, expected, estimatedParameters)`, `Stats.GTestIndependence(table, rows, cols)`: G tests, same result.
+- `Stats.ExpectedCounts(table, rows, cols, output)`: expected counts, written to `output` (rows times cols values).
+- `Stats.CramersV(table, rows, cols)`, `Stats.PhiCoefficient(a, b, c, d)`: association measures, unitless.
+- `Stats.Mcnemar(b, c, exact)`: McNemar test of the discordant counts. Result: `TestResult`.
+- `Stats.PAdjust(p, method, output)`: adjusted p-values. `method` is an `AdjustMethod`: `Bonferroni`, `Sidak`, `Holm`, `HolmSidak`, `Hochberg`, `BenjaminiHochberg`, `BenjaminiYekutieli`.
+- `Stats.Reject(p, alpha, method, flags)`: writes 1 or 0 to `flags` and returns the number of rejected tests.
+
+A table is a flat row-major `ulong` span with its row and column counts. Each method throws `StatsException` when the library rejects the call (for example a p-value above 1, or a table with one row).
+
+```csharp
+var t = Stats.ChiSquareGofUniform([10, 20, 30]);
+Console.WriteLine($"{t.Statistic:0.####} {t.Df:0.####}");
+var adjusted = new double[4];
+Stats.PAdjust([0.01, 0.04, 0.03, 0.005], AdjustMethod.Holm, adjusted);
+Console.WriteLine(string.Join(" ", adjusted.Select(a => a.ToString("0.####", CultureInfo.InvariantCulture))));
+```
+
+Output:
+
+```text
+10 2
+0.03 0.06 0.06 0.02
+```
+
+## Streaming classes
+
+Four classes hold a running state that the object owns (a C struct of 64 bytes, no handle): `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`, each with an `F32` twin for `float`. The constructor calls `init`; `Push`, `PushArray`, `Merge` and one getter per result follow. They are made by `csharp/generate_streaming.py`. A bad value raises `StatsException`.
+
+- `rm_stats_running_moments_init`
+- `rm_stats_running_moments_init_f32`
+- `rm_stats_running_moments_push`
+- `rm_stats_running_moments_push_f32`
+- `rm_stats_running_moments_push_array`
+- `rm_stats_running_moments_push_array_f32`
+- `rm_stats_running_moments_merge`
+- `rm_stats_running_moments_merge_f32`
+- `rm_stats_running_moments_count`
+- `rm_stats_running_moments_count_f32`
+- `rm_stats_running_moments_mean`
+- `rm_stats_running_moments_mean_f32`
+- `rm_stats_running_moments_variance`
+- `rm_stats_running_moments_variance_f32`
+- `rm_stats_running_moments_variance_population`
+- `rm_stats_running_moments_variance_population_f32`
+- `rm_stats_running_moments_standard_deviation`
+- `rm_stats_running_moments_standard_deviation_f32`
+- `rm_stats_running_moments_standard_error`
+- `rm_stats_running_moments_standard_error_f32`
+- `rm_stats_running_moments_min`
+- `rm_stats_running_moments_min_f32`
+- `rm_stats_running_moments_max`
+- `rm_stats_running_moments_max_f32`
+- `rm_stats_running_moments_skewness`
+- `rm_stats_running_moments_skewness_f32`
+- `rm_stats_running_moments_kurtosis`
+- `rm_stats_running_moments_kurtosis_f32`
+- `rm_stats_running_weighted_init`
+- `rm_stats_running_weighted_init_f32`
+- `rm_stats_running_weighted_push`
+- `rm_stats_running_weighted_push_f32`
+- `rm_stats_running_weighted_push_array`
+- `rm_stats_running_weighted_push_array_f32`
+- `rm_stats_running_weighted_merge`
+- `rm_stats_running_weighted_merge_f32`
+- `rm_stats_running_weighted_count`
+- `rm_stats_running_weighted_count_f32`
+- `rm_stats_running_weighted_sum_of_weights`
+- `rm_stats_running_weighted_sum_of_weights_f32`
+- `rm_stats_running_weighted_mean`
+- `rm_stats_running_weighted_mean_f32`
+- `rm_stats_running_weighted_variance`
+- `rm_stats_running_weighted_variance_f32`
+- `rm_stats_running_covariance_init`
+- `rm_stats_running_covariance_init_f32`
+- `rm_stats_running_covariance_push`
+- `rm_stats_running_covariance_push_f32`
+- `rm_stats_running_covariance_push_array`
+- `rm_stats_running_covariance_push_array_f32`
+- `rm_stats_running_covariance_merge`
+- `rm_stats_running_covariance_merge_f32`
+- `rm_stats_running_covariance_count`
+- `rm_stats_running_covariance_count_f32`
+- `rm_stats_running_covariance_covariance`
+- `rm_stats_running_covariance_covariance_f32`
+- `rm_stats_running_covariance_correlation`
+- `rm_stats_running_covariance_correlation_f32`
+- `rm_stats_running_covariance_slope`
+- `rm_stats_running_covariance_slope_f32`
+- `rm_stats_running_covariance_intercept`
+- `rm_stats_running_covariance_intercept_f32`
+- `rm_stats_exponential_moments_init`
+- `rm_stats_exponential_moments_init_f32`
+- `rm_stats_exponential_moments_push`
+- `rm_stats_exponential_moments_push_f32`
+- `rm_stats_exponential_moments_push_array`
+- `rm_stats_exponential_moments_push_array_f32`
+- `rm_stats_exponential_moments_count`
+- `rm_stats_exponential_moments_count_f32`
+- `rm_stats_exponential_moments_mean`
+- `rm_stats_exponential_moments_mean_f32`
+- `rm_stats_exponential_moments_variance`
+- `rm_stats_exponential_moments_variance_f32`
+- `rm_stats_exponential_moments_standard_deviation`
+- `rm_stats_exponential_moments_standard_deviation_f32`
+- `rm_stats_running_histogram_init`
+- `rm_stats_running_histogram_init_f32`
+- `rm_stats_running_histogram_merge`
+- `rm_stats_running_histogram_merge_f32`
+- `rm_stats_running_histogram_push_array`
+- `rm_stats_running_histogram_push_array_f32`
+- `rm_stats_running_histogram_push_array_skipping`
+- `rm_stats_running_histogram_push_array_skipping_f32`
+- `rm_stats_running_histogram_quantile_bins`
+- `rm_stats_running_histogram_quantile_bins_f32`
+- `rm_stats_running_sketch_init`
+- `rm_stats_running_sketch_init_f32`
+- `rm_stats_running_sketch_merge`
+- `rm_stats_running_sketch_merge_f32`
+- `rm_stats_running_sketch_push_array`
+- `rm_stats_running_sketch_push_array_f32`
+- `rm_stats_running_sketch_push_array_skipping`
+- `rm_stats_running_sketch_push_array_skipping_f32`
+- `rm_stats_running_sketch_quantile`
+- `rm_stats_running_sketch_quantile_f32`
+
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
 
 ## Release notes
 

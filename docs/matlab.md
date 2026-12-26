@@ -2691,7 +2691,7 @@ Table counts are nonnegative whole numbers. Their total must be below 2^24 for s
 The core results were compared with exact rational calculations, 60-digit mpmath
 calculations and a second independent method. NumPy and SciPy double-precision
 results were also compared where their definitions agree.
-The [accuracy report](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/validation-report.json) covers the original 25 functions.
+The [accuracy report](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/validation-report.json) covers each function that has reference rows; `tests/validation_report_coverage.rs` lists the functions that it leaves out, each with a reason.
 Its largest error is 1.12 times epsilon times the problem scale, for double-precision kurtosis.
 Epsilon is the spacing of stored numbers near one; scale uses the size and sensitivity of the inputs.
 The largest single-precision error in that report is 0.844 on this scale.
@@ -2701,6 +2701,10 @@ The binding replay compares results with the core at the same precision, bit for
 The same input precision, argument bits and data give the same result bits as the Rust core: the MEX file calls the C library, and
 transcendental math goes through `libm`. A `single` input selects the binary32 path, which can differ from the binary64 result. See
 [the C API](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/c-api.md) for the bit contract.
+
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
 
 ## Release notes
 

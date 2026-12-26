@@ -475,6 +475,8 @@ Option choices:
 
 These types live in the module `streaming`. Each holds a few numbers, allocates nothing, and takes one value at a time.
 
+Go (`NewRunningMoments[T]()` and the other three types, with methods; also `NewRunningHistogram` and `NewQuantileSketch` with `PushSliceSkipping` and `Merge`) and JavaScript (the classes `RunningHistogram` and `QuantileSketch` with `pushSliceSkipping` and `merge`) offer the running histogram and the running percentiles of the sections below; the other languages do not have these two types yet. Go, Ada (the generic package `Streaming`) and JavaScript (the classes of `wasm/js/streaming.js`) offer the same four types, with the results and errors of this page. The Excel add-in does not: a worksheet cell holds no state. The C library and Python offer the same four types. In C each type is a plain struct that the caller owns, with `init`, `push`, `push_array`, `merge` (not for the exponential type) and one getter for each result, for example `rm_stats_running_moments_push` and `rm_stats_running_moments_mean`; each call returns a status code and fills an error detail. In Python the classes `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments` have the same method names as in Rust. The same types are in C#, Java, Perl, MATLAB and Octave, R, Fortran and COBOL, with the same method names (in Fortran and COBOL as derived types and records with subroutines named after the C exports; see their pages). The Excel add-in does not have them: a worksheet cell holds no state.
+
 ### RunningMoments
 
 **In plain words:** Keep the count, mean, spread, skewness and kurtosis of values that arrive one at a time. Use this when you cannot store every value, for example on a logger.
@@ -631,6 +633,130 @@ Printed result:
 
 ```text
 2 1
+```
+
+## Data that does not fit in memory
+
+Two types in the module `streaming` give counts, percentiles and densities of data that you cannot hold in memory. You give them the memory (slices of counts), they allocate nothing, and each takes one value or one block of values at a time. Read the data in chunks, push each chunk, and read the answer at the end:
+
+```rust
+use ricemath_descriptive_stats::streaming::QuantileSketch;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut pos = [0u64; 2000];
+    let mut neg = [0u64; 2000];
+    let mut sketch = QuantileSketch::<f64>::new(0.01, 1e-3, &mut pos, &mut neg)?;
+    let mut chunk = [0.0f64; 4];
+    for start in 0..3u32 {
+        // Replace this loop body by a read of the next block of your file.
+        for (slot, k) in chunk.iter_mut().zip(1..) {
+            *slot = f64::from(start * 4 + k);
+        }
+        let skipped = sketch.push_slice_skipping(&chunk)?;
+        assert_eq!(skipped, 0);
+    }
+    let median = sketch.quantile(0.5)?;
+    println!("{:.1} {}", median.value, median.bound_holds);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+5.9 true
+```
+
+Each running type also has `push_slice_skipping`: it adds the finite values of a slice, skips the others and returns how many it skipped. The strict `push_slice` still fails on the first NaN or infinite value.
+
+### RunningHistogram
+
+**In plain words:** Count how many values fall in each bin of a fixed list of bin edges, one value or one block at a time. Use this when the data is too large for memory and you want a histogram, a density or the bin that holds a percentile.
+
+**More detail:** You give the edges and a slice for the counts. A value goes to the bin from its lower edge up to, but not including, its upper edge, and the last bin also holds its upper edge. Values under the first edge and over the last edge are counted apart, so no value is lost. Two histograms with equal edges join by adding their counts, and the result equals one pass over all data; see [Histogram](https://en.wikipedia.org/wiki/Histogram).
+
+**How it fits:** Use [`histogram_counts`](#histogram_counts) and [`histogram_density`](#histogram_density) when you hold the whole sample. This type gives the same counts one block at a time.
+
+**Inputs:**
+
+- `edges`: finite values in U, strictly increasing, one more than the bins.
+- `counts`: a slice of counts, one for each bin, owned by you.
+- `x`: a finite value in U, given to `push`; `push_slice` and `push_slice_skipping` take a slice and `merge` takes another histogram with equal edges.
+- `q`: a number from 0 to 1, without unit, for `quantile_bins`.
+
+**Result:** `counts`, `below`, `above` and `count` as numbers; `density` in the inverse of U (count divided by the total and the bin width); `quantile_bins` as the two edges in U of the bin that holds the quantile.
+
+**It fails when:** The edges are not finite, not increasing or the wrong number. A pushed value is NaN or infinite (not for `push_slice_skipping`). The edges differ in a merge. The density is read with no value pushed or with a slice that is too short. The quantile lies under the first edge or over the last edge.
+
+**Method:** Find the bin with a binary search over the edges and add 1 to its count.
+
+**Sources:** No paper was read for this method; it is the definition of a histogram. The sources are listed in `spec/derivations/streaming_quantiles.md`.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::RunningHistogram;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let edges = [0.0, 10.0, 20.0];
+    let mut counts = [0u64; 2];
+    let mut h = RunningHistogram::new(&edges, &mut counts)?;
+    h.push_slice(&[1.0, 5.0, 12.0, 30.0])?;
+    println!("{:?} {} {}", h.counts(), h.above(), h.count());
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+[2, 1] 1 4
+```
+
+### QuantileSketch
+
+**In plain words:** Find a percentile, such as the median or the 95th percentile, of data that is too large for memory, with a stated largest relative error such as 1 %. Use this when you cannot sort the data.
+
+**More detail:** The sketch counts values in bins whose width grows by a constant factor, so a bin is as wide as a fixed fraction of the values in it. It has bins for positive values, for negative values and a count of zeros. A percentile is the bin where the running count reaches the wanted rank, and the bin gives a value within the stated relative error of the exact percentile. If your values need more range than your memory covers, the result says that the bound does not hold; see [Quantile](https://en.wikipedia.org/wiki/Quantile).
+
+**How it fits:** Use [`quantile`](#quantile) when you hold the whole sample. Use [`RunningHistogram`](#RunningHistogram) when you know good bin edges and want counts or a density.
+
+**Inputs:**
+
+- `relative_error`: a number above 0 and under 1, without unit, for example 0.01.
+- `min_abs`: the smallest absolute value that you want covered, finite and above 0, in U.
+- `pos` and `neg`: two slices of counts of equal length, owned by you. The covered range is `min_abs` up to `min_abs` times the growth factor to the power of the length minus one.
+- `x`: a finite value in U, given to `push`; `push_slice` and `push_slice_skipping` take a slice and `merge` takes another sketch with the same error, `min_abs` and length.
+- `q`: a number from 0 to 1, without unit.
+
+**Result:** `quantile` gives a value in U and a mark `bound_holds`. When the mark is true, the value is within `relative_error` of the exact quantile, measured relative to the exact quantile. When it is false, the quantile lies in a value outside the covered range and the value is the nearest end of the range. `outside_count` says how many values were outside the range.
+
+**It fails when:** The error is not in (0, 1), `min_abs` is not above 0, the slices differ in length or the range is too large for the type. A pushed value is NaN or infinite (not for `push_slice_skipping`). A merge has different settings. A quantile is read with no value pushed.
+
+**Method:** Give each value to the bin whose range holds it, with bin limits that grow by the factor (1 + error) / (1 - error), and read the bin where the running count reaches the rank. No random number is used, so equal data in any order gives equal results. The derivation is in `docs/expansion/quantile-sketch-rs.md`.
+
+**Sources:** The method is derived in the repository; the paper below was not read and is named only as a method of the same kind. Masson, C., Rim, J. E. and Lee, H. K. (2019). DDSketch. Proceedings of the VLDB Endowment 12(12), 2195-2205. doi:10.14778/3352063.3352135. The update and merge rules of the running moments follow the derivation in `spec/derivations/streaming.md`; Welford (1962), doi:10.1080/00401706.1962.10490022, and Chan, Golub and LeVeque (1983), doi:10.1080/00031305.1983.10483115, are named for those rules only. No page or equation of these works was read.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::streaming::QuantileSketch;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut pos = [0u64; 100];
+    let mut neg = [0u64; 100];
+    let mut s = QuantileSketch::<f64>::new(0.01, 1.0, &mut pos, &mut neg)?;
+    s.push_slice(&[1.0, 2.0, 3.0, 4.0, 5.0])?;
+    let m = s.quantile(0.5)?;
+    println!("{:.1} {}", m.value, m.bound_holds);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+3.0 true
 ```
 
 ## Typical values with less influence from extremes
@@ -1070,6 +1196,146 @@ interval = (-11.9476, -8.7252)
 ```
 
 **Method:** The formulas of `t_test_two_sample` with the given summary numbers.
+
+### ratio_of_means
+
+**In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
+
+**More detail:** The limits are every ratio r for which the t test of mean(x) - r mean(y) = 0 is not refused (see [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem)). When the mean of `y` is clearly not zero the limits are an ordinary interval. When it may be zero the true range is not symmetric and can have no end; the `kind` of the result says so (`Bounded`, `Outside`, `AtMost`, `AtLeast` or `Unlimited`). `Pooled` uses one variance and n1 + n2 - 2 degrees of freedom, exact for normal data; `Welch` uses the Welch degrees of freedom at the estimated ratio, which is an approximation.
+
+**How it fits:** Compare with [`t_test_two_sample`](#t_test_two_sample), the test of a difference. Use [`ratio_of_means_paired`](#ratio_of_means_paired) when the values come in pairs.
+
+**Inputs:**
+
+- `x`: the first group (the numerator); finite values, at least 2.
+- `y`: the second group (the mean below the line); finite values, at least 2.
+- `variances`: `Pooled` or `Welch`.
+- `confidence`: the level of the limits: finite, above 0 and below 1.
+
+**Result:** A `RatioResult`: `ratio` (mean of x divided by mean of y), `df`, `t_quantile` (all unit-free) and `kind`, the shape of the limits: `Bounded { lower, upper }`, `Outside { up_to, from }` (two half-lines), `AtMost(v)`, `AtLeast(v)` or `Unlimited`. Read the limits only through `kind`; `kind.contains(r)` tells whether a ratio is inside.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). The mean of `y` is 0 (`NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{RatioKind, Variances, ratio_of_means};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let treated = [12.1_f64, 13.4, 11.8, 12.9, 13.1, 12.5];
+    let control = [6.1_f64, 5.8, 6.4, 6.0, 5.7, 6.2];
+    let r = ratio_of_means(&treated, &control, Variances::Pooled, 0.95)?;
+    println!("ratio = {:.4}", r.ratio);
+    if let RatioKind::Bounded { lower, upper } = r.kind {
+        println!("between {lower:.4} and {upper:.4}");
+    }
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+ratio = 2.0939
+between 1.9394 and 2.2696
+```
+
+**Method:** The roots of (my^2 - t^2 vy) r^2 - 2 (mx my - t^2 c) r + (mx^2 - t^2 vx) = 0, with the discriminant written so that the large terms cancel by algebra.
+
+**Sources:** Fieller, E. C. (1954), Some Problems in Interval Estimation, Journal of the Royal Statistical Society Series B 16(2), 175-185, doi:10.1111/j.2517-6161.1954.tb00159.x (the method of the interval) and Welch, B. L. (1947), The generalization of 'Student's' problem when several different population variances are involved, Biometrika 34(1-2), 28-35, doi:10.1093/biomet/34.1-2.28 (the degrees of freedom of the `Welch` form). The derivation of the quadratic and of its discriminant is in `docs/expansion/ratio-of-means-rs.md`. These works were not read for this function (locator missing, `read: none`); see `spec/ratio.yaml`.
+
+### ratio_of_means_from_summary
+
+**In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**More detail:** The result is the same as `ratio_of_means` would give for data with these summary numbers; for the method see [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem). The limits are every ratio for which the t test of mean1 - r mean2 = 0 is not refused; the `kind` says whether they are an interval, two half-lines, one half-line or no limit.
+
+**How it fits:** Compare with [`ratio_of_means`](#ratio_of_means), the form for raw data, and [`t_test_two_sample_from_summary`](#t_test_two_sample_from_summary).
+
+**Inputs:**
+
+- `mean1`, `sd1`, `n1`: mean, standard deviation (divisor n - 1) and count of the first group; finite, not negative, at least 2.
+- `mean2`, `sd2`, `n2`: the same for the second group (the mean below the line).
+- `variances`: `Pooled` or `Welch`.
+- `confidence`: finite, above 0 and below 1.
+
+**Result:** A `RatioResult`: `ratio` (mean of x divided by mean of y), `df`, `t_quantile` (all unit-free) and `kind`, the shape of the limits: `Bounded { lower, upper }`, `Outside { up_to, from }` (two half-lines), `AtMost(v)`, `AtLeast(v)` or `Unlimited`. Read the limits only through `kind`; `kind.contains(r)` tells whether a ratio is inside.
+
+**It fails when:** A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`). A count is below 2 (names `n1`, `n2`). `confidence` is outside (0, 1) (`InvalidInput`). `mean2` is 0 (`NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{RatioKind, Variances, ratio_of_means_from_summary};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = ratio_of_means_from_summary(12.5_f64, 0.7, 5, 6.0, 0.3, 5, Variances::Welch, 0.95)?;
+    println!("ratio = {:.4}", r.ratio);
+    println!("df = {:.2}", r.df);
+    if let RatioKind::Bounded { lower, upper } = r.kind {
+        println!("between {lower:.4} and {upper:.4}");
+    }
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+ratio = 2.0833
+df = 7.90
+between 1.9269 and 2.2509
+```
+
+**Method:** The roots of (my^2 - t^2 vy) r^2 - 2 (mx my - t^2 c) r + (mx^2 - t^2 vx) = 0, with the discriminant written so that the large terms cancel by algebra.
+
+**Sources:** Fieller, E. C. (1954), Some Problems in Interval Estimation, Journal of the Royal Statistical Society Series B 16(2), 175-185, doi:10.1111/j.2517-6161.1954.tb00159.x (the method of the interval) and Welch, B. L. (1947), The generalization of 'Student's' problem when several different population variances are involved, Biometrika 34(1-2), 28-35, doi:10.1093/biomet/34.1-2.28 (the degrees of freedom of the `Welch` form). The derivation of the quadratic and of its discriminant is in `docs/expansion/ratio-of-means-rs.md`. These works were not read for this function (locator missing, `read: none`); see `spec/ratio.yaml`.
+
+### ratio_of_means_paired
+
+**In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
+
+**More detail:** The variance of each mean and their covariance come from the pairs (see [Fieller's theorem](https://en.wikipedia.org/wiki/Fieller%27s_theorem)), with n - 1 degrees of freedom (exact for normal data). The limits are every ratio r for which the paired t test of x - r y is not refused; the `kind` says whether they are an interval, two half-lines, one half-line or no limit.
+
+**How it fits:** Compare with [`t_test_paired`](#t_test_paired), the test of the mean change, and [`ratio_of_means`](#ratio_of_means) for independent groups.
+
+**Inputs:**
+
+- `x`: finite values, at least 2 (the numerator).
+- `y`: finite values with the length of `x` (the mean below the line).
+- `confidence`: finite, above 0 and below 1.
+
+**Result:** A `RatioResult`: `ratio` (mean of x divided by mean of y), `df`, `t_quantile` (all unit-free) and `kind`, the shape of the limits: `Bounded { lower, upper }`, `Outside { up_to, from }` (two half-lines), `AtMost(v)`, `AtLeast(v)` or `Unlimited`. Read the limits only through `kind`; `kind.contains(r)` tells whether a ratio is inside.
+
+**It fails when:** `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `y` has another length than `x` (name `y`). `confidence` is outside (0, 1) (`InvalidInput`). The mean of `y` is 0 (`NoValue`).
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{RatioKind, ratio_of_means_paired};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let before = [10.0_f64, 12.0, 9.5, 11.0, 10.5, 12.5];
+    let after = [5.2_f64, 6.1, 4.6, 5.8, 5.1, 6.4];
+    let r = ratio_of_means_paired(&before, &after, 0.95)?;
+    println!("ratio = {:.4}", r.ratio);
+    if let RatioKind::Bounded { lower, upper } = r.kind {
+        println!("between {lower:.4} and {upper:.4}");
+    }
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+ratio = 1.9729
+between 1.9090 and 2.0477
+```
+
+**Method:** The roots of (my^2 - t^2 vy) r^2 - 2 (mx my - t^2 c) r + (mx^2 - t^2 vx) = 0, with the discriminant written so that the large terms cancel by algebra.
+
+**Sources:** Fieller, E. C. (1954), Some Problems in Interval Estimation, Journal of the Royal Statistical Society Series B 16(2), 175-185, doi:10.1111/j.2517-6161.1954.tb00159.x (the method of the interval). The derivation of the quadratic and of its discriminant is in `docs/expansion/ratio-of-means-rs.md`. These works were not read for this function (locator missing, `read: none`); see `spec/ratio.yaml`.
 
 ### cohen_d
 

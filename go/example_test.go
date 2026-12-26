@@ -146,3 +146,32 @@ func ExampleAndersonDarlingKSample() {
 	fmt.Printf("%.4f %.4f %v\n", r.Statistic, r.PValue, err)
 	// Output: 2.3917 0.0408 <nil>
 }
+
+func ExampleRunningMoments() {
+	m := stats.NewRunningMoments[float64]()
+	for _, x := range []float64{1, 2, 4} {
+		_ = m.Push(x)
+	}
+	mean, _ := m.Mean()
+	v, err := m.Variance()
+	fmt.Printf("%d %.4f %.4f %v\n", m.Count(), mean, v, err)
+	// Output: 3 2.3333 2.3333 <nil>
+}
+
+func ExampleQuantileSketch() {
+	data := make([]float64, 100)
+	for i := range data {
+		data[i] = float64(i + 1)
+	}
+	whole, _ := stats.NewQuantileSketch[float64](0.01, 1, 512)
+	left, _ := stats.NewQuantileSketch[float64](0.01, 1, 512)
+	right, _ := stats.NewQuantileSketch[float64](0.01, 1, 512)
+	_ = whole.PushSlice(data)
+	_ = left.PushSlice(data[:40])
+	_ = right.PushSlice(data[40:])
+	_ = left.Merge(right)
+	a, _ := whole.Quantile(0.5)
+	b, _ := left.Quantile(0.5)
+	fmt.Println(left.Count(), a.BoundHolds, a == b)
+	// Output: 100 true true
+}

@@ -4,11 +4,13 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>RiceMath.DescriptiveStats.Tests</RootNamespace>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);PACKAGE_TESTS</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../tests/Program.cs" />
     <Compile Include="../tests/Replay.g.cs" />
     <Compile Include="../tests/DataReplay.cs" />
+    <Compile Include="../tests/CountsReplay.cs" />
     <Compile Include="../tests/SampleReplay.cs" />
   </ItemGroup>
   <ItemGroup>

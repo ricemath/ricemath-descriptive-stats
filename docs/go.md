@@ -205,6 +205,55 @@ reason: every value must be finite (no NaN, no infinity)
 error: invalid input data: every value must be finite (no NaN, no infinity)
 ```
 
+## Running statistics
+
+For values that arrive one at a time, `stats` has four types with fixed memory: `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`. Make one with `NewRunningMoments[float64]()` (and the same for the others; `NewExponentialMoments(alpha)` also returns an error). Each has `Push` for one value (a pair for the covariance), `Count`, the getters of the Rust type and `Reset`. `RunningMoments`, `RunningWeighted` and `RunningCovariance` have `Merge` to join two parts that were collected apart. `RunningMoments` has `PushSlice`, `Mean`, `Variance`, `VariancePopulation`, `StandardDeviation`, `StandardError`, `Skewness(bias)`, `Kurtosis(bias)`, `Min` and `Max`. `RunningWeighted` has `SumOfWeights`, `Mean` and `Variance`. `RunningCovariance` has `Covariance`, `Correlation`, `Slope` and `Intercept`. `ExponentialMoments` has `Mean`, `Variance` and `StandardDeviation`.
+
+Units: a mean, minimum, maximum and standard deviation are in the unit of the data; a variance is in the unit squared; a skewness, a kurtosis and a correlation have no unit. A pushed value must be finite; otherwise `Push` returns an `InvalidInputError` for `x` (or `y`, `w`, `alpha`) and the state stays. A result that needs more values returns `ErrInvalidInput`; zero spread returns `ErrNoValue`. The tests replay `tests/data/streaming.tsv` with the tolerance of the Rust test (`go/streaming_test.go`).
+
+```go
+m := stats.NewRunningMoments[float64]()
+for _, x := range []float64{1, 2, 4} {
+	_ = m.Push(x)
+}
+mean, _ := m.Mean()
+v, err := m.Variance()
+fmt.Printf("%d %.4f %.4f %v\n", m.Count(), mean, v, err)
+```
+
+<!-- expected output of ExampleRunningMoments -->
+```text
+3 2.3333 2.3333 <nil>
+```
+
+### Running histogram, running quantiles and skip forms
+
+`NewRunningHistogram(edges)` counts values in fixed bins (strictly increasing finite edges, at least two). `NewQuantileSketch(relativeError, minAbs, bins)` keeps percentiles of data that is too large for memory with a stated relative error (`relativeError` in (0, 1), `minAbs` above 0, `bins` at least 1 for each sign). Both have `Push`, `PushSlice` (one call takes the whole slice and checks every value first), `PushSliceSkipping`, `Merge`, `Count` and `Reset`. The histogram also has `Below`, `Above`, `Counts`, `Density` and `QuantileBins`. The sketch also has `Quantile` (a `SketchQuantile` with `Value` and `BoundHolds`), `RelativeError`, `CoveredRange` and `OutsideCount`. A merge of parts equals one pass. A bad parameter returns an `InvalidInputError` and never panics.
+
+`PushSliceSkipping` (also on `RunningMoments`, `RunningWeighted`, `RunningCovariance` and `ExponentialMoments`) adds the finite values, skips the others and returns how many it skipped. The tests are in `go/streaming_quantiles_test.go`.
+
+```go
+data := make([]float64, 100)
+for i := range data {
+	data[i] = float64(i + 1)
+}
+whole, _ := stats.NewQuantileSketch[float64](0.01, 1, 512)
+left, _ := stats.NewQuantileSketch[float64](0.01, 1, 512)
+right, _ := stats.NewQuantileSketch[float64](0.01, 1, 512)
+_ = whole.PushSlice(data)
+_ = left.PushSlice(data[:40])
+_ = right.PushSlice(data[40:])
+_ = left.Merge(right)
+a, _ := whole.Quantile(0.5)
+b, _ := left.Quantile(0.5)
+fmt.Println(left.Count(), a.BoundHolds, a == b)
+```
+
+<!-- expected output of ExampleQuantileSketch -->
+```text
+100 true true
+```
+
 ## Regression, histograms, density estimates and autocorrelation
 
 These 27 functions have the Rust names in Go style: `LinearFit`, `LinearFitWeighted`, `LinearFitOrigin`, `LinearBand`, `PolyFit`, `MultiFit`, `TheilSen`, `FitWorkLen`, `TheilSenWorkLen`, `HistogramCounts`, `HistogramDensity`, `HistogramEqualCounts`, `HistogramEqualDensity`, `HistogramWeighted`, `HistogramWeightedDensity`, `BinWidthSturges`, `BinWidthScott`, `BinWidthFreedmanDiaconis`, `BandwidthScott`, `BandwidthSilverman`, `KDEGaussian`, `KDEGaussianCDF`, `AutocovarianceBiased`, `AutocovarianceUnbiased`, `AutocorrelationBiased`, `AutocorrelationUnbiased` and `LjungBox`. No function is left out. They take `float32` or `float64` slices.

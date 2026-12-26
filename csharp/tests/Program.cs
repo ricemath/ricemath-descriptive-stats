@@ -92,24 +92,41 @@ internal static class Program
         Samples["empty"] = [];
     }
 
+    private static readonly string[] StreamingClasses = ["running_moments", "running_weighted", "running_covariance", "exponential_moments"];
+
+    private static bool? StreamingMethod(string name)
+    {
+        foreach (string prefix in StreamingClasses)
+        {
+            if (!name.StartsWith(prefix + "_", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            bool single = name.EndsWith("_f32", StringComparison.Ordinal);
+            string member = name[(prefix.Length + 1)..^(single ? 4 : 0)];
+            string cls = string.Concat(prefix.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..])) + (single ? "F32" : string.Empty);
+            Type? type = typeof(Stats).Assembly.GetType("RiceMath.DescriptiveStats." + cls);
+            if (type == null)
+            {
+                return false;
+            }
+
+            string method = string.Concat(member.Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+            return member == "init" ? type.GetConstructors().Length > 0 : type.GetMethod(method) != null;
+        }
+
+        return null;
+    }
+
     private static void Coverage()
     {
         string text = File.ReadAllText(Header);
         string readme = File.ReadAllText("csharp/README.md");
         var declared = Regex.Matches(text, @"rm_stats_(\w+)\(").Select(m => m.Groups[1].Value).ToList();
-        // Count tests and p-value adjustments: the C# binding is a later row, so the header check skips them.
-        var pending = new[]
-        {
-            "chi_square_gof", "chi_square_gof_uniform", "chi_square_independence", "cramers_v", "expected_counts",
-            "g_test_gof", "g_test_independence", "mcnemar", "p_adjust", "phi_coefficient", "reject",
-        };
-        var exceptions = new HashSet<string>();
-        foreach (string p in pending)
-        {
-            exceptions.Add(p);
-            exceptions.Add(p + "_f32");
-        }
-
+        // Bound in a later part; the C names exist and the README lists them.
+        var exceptions = declared.Where(n => n.StartsWith("running_histogram_", StringComparison.Ordinal)
+            || n.StartsWith("running_sketch_", StringComparison.Ordinal)).ToHashSet();
         var helpers = new Dictionary<string, string>
         {
             ["version"] = "Version",
@@ -123,17 +140,30 @@ internal static class Program
         foreach (string name in declared)
         {
             string? method = helpers.GetValueOrDefault(name);
+            if (StreamingMethod(name) is { } streaming)
+            {
+                Require(streaming, "no streaming method for " + name);
+                Require(readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
+                continue;
+            }
+
             if (method == null)
             {
                 int at = Array.IndexOf(Replay.Names, name);
                 method = at >= 0 ? Replay.Methods[at] : null;
+                if (at < 0)
+                {
+                    // Count tests and adjustments are bound in Counts.g.cs, outside the replay table.
+                    string pascal = string.Concat(name.Replace("_f32", string.Empty).Split('_').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+                    method = methods.Contains(pascal) ? pascal : null;
+                }
             }
 
             Require(exceptions.Contains(name) || (method != null && methods.Contains(method)), "no method for " + name);
-            Require(exceptions.Contains(name) || readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
+            Require(readme.Contains("`rm_stats_" + name + "`", StringComparison.Ordinal), "README misses " + name);
         }
 
-        Require(declared.Count == 186, "declaration count " + declared.Count);
+        Require(declared.Count == 282, "declaration count " + declared.Count);
         Require(Replay.Names.Length == 158, "replay entries " + Replay.Names.Length);
         Console.WriteLine($"Header coverage: {declared.Count} functions");
     }
@@ -254,6 +284,7 @@ internal static class Program
             ReplayFile(false);
             ReplayFile(true);
             DataReplay.Run();
+            CountsReplay.Run();
             SampleReplay.Run();
             Errors();
             Threads();

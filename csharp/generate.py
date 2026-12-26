@@ -7,7 +7,15 @@ from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HEADER = (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text()
+# The count tests and p-value adjustments are not bound in this language yet.
+_NOT_YET = re.compile(
+    r"^.*(?:\brm_stats_(?:chi_square_|g_test_|cramers_v|phi_coefficient|mcnemar|p_adjust|reject|expected_counts)|RmStatsCategorical).*\n",
+    re.MULTILINE,
+)
+
+HEADER = _NOT_YET.sub("", (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text())
+COUNT_FUNCTIONS = ("chi_square_gof", "chi_square_gof_uniform", "chi_square_independence", "g_test_gof",
+                   "g_test_independence", "expected_counts", "cramers_v", "phi_coefficient", "mcnemar", "p_adjust", "reject")
 SRC = ROOT / "csharp/src"
 TESTS = ROOT / "csharp/tests"
 SCALARS = {"int32_t": "int", "uint8_t": "byte", "float": "float", "double": "double", "size_t": "nuint"}
@@ -298,8 +306,22 @@ def write_readme(fns: list[Fn]) -> None:
                    "the library rejects the call; the `float` overload gives single precision.\n"
                    + extra)
     assert len(out) == len(by_name), (len(out), len(by_name))
+    counts = (ROOT / "csharp/src/Counts.g.cs").read_text()
+    extra_rows = []
+    for c_name in COUNT_FUNCTIONS:
+        method = pascal(c_name)
+        found = re.search(rf"public static \S+ {method}\(([^)]*)\)", counts)
+        key = pascal(c_name).lower()
+        section = next(p for p in re.split(r"(?m)^(?=### )", body) if p.startswith("### ") and p.split("\n", 1)[0][4:].strip().lower() == key)
+        rest = section.split("\n", 1)[1]
+        assert found is not None, method
+        text = f"`{method}({found.group(1)})`"
+        sig = re.sub(r"(?m)^`.*`$", text.replace("\\", "\\\\"), rest, count=1)
+        out.append(f"### {method}\n{sig.rstrip()}\n")
+        extra_rows += [f"| `rm_stats_{c_name}` | `{method}` |", f"| `rm_stats_{c_name}_f32` | `{method}` (`float` overload) |"]
     table = ["| C function | C# |", "| --- | --- |"]
     table.extend(f"| `rm_stats_{f.c_name}` | `{f.method}` |" for f in fns)
+    table.extend(extra_rows)
     table += ["| `rm_stats_error_kind` | `Stats.ErrorKind(int code)` |",
               "| `rm_stats_error_kind_name` | `Stats.ErrorKindName(int code)` |",
               "| `rm_stats_version` | `Stats.Version()` |",

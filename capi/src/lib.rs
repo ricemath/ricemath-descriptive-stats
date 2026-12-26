@@ -201,6 +201,7 @@ macro_rules! abi {
     ($t:ty, input) => { *const $t }; ($t:ty, len) => { usize }; ($t:ty, option) => { i32 };
     ($t:ty, scalar) => { $t }; ($t:ty, out) => { *mut $t }; ($t:ty, scratch) => { *mut $t };
     ($t:ty, index) => { *mut usize };
+    ($t:ty, ocount) => { *mut u64 };
     ($t:ty, line) => { *mut RmStatsLineFit<$t> }; ($t:ty, origin) => { *mut RmStatsOriginFit<$t> };
     ($t:ty, band) => { *mut RmStatsBand<$t> }; ($t:ty, summary) => { *mut RmStatsFitSummary<$t> };
     ($t:ty, sen) => { *mut RmStatsTheilSen<$t> };
@@ -209,6 +210,19 @@ macro_rules! abi {
     ($t:ty, kmmean) => { *mut RmStatsKaplanMeierMean<$t> }; ($t:ty, lr) => { *mut RmStatsLogrank<$t> };
     ($t:ty, ck) => { *mut RmStatsCensoredKendall<$t> };
     ($t:ty, table) => { *const u64 }; ($t:ty, pair) => { *mut RmStatsInterval<$t> };
+    (f64, mom) => { *mut RmStatsMoments }; (f32, mom) => { *mut RmStatsMomentsF32 };
+    (f64, momc) => { *const RmStatsMoments }; (f32, momc) => { *const RmStatsMomentsF32 };
+    (f64, wgt) => { *mut RmStatsWeighted }; (f32, wgt) => { *mut RmStatsWeightedF32 };
+    (f64, wgtc) => { *const RmStatsWeighted }; (f32, wgtc) => { *const RmStatsWeightedF32 };
+    (f64, cov) => { *mut RmStatsCovariance }; (f32, cov) => { *mut RmStatsCovarianceF32 };
+    (f64, covc) => { *const RmStatsCovariance }; (f32, covc) => { *const RmStatsCovarianceF32 };
+    (f64, exp) => { *mut RmStatsExponential }; (f32, exp) => { *mut RmStatsExponentialF32 };
+    (f64, expc) => { *const RmStatsExponential }; (f32, expc) => { *const RmStatsExponentialF32 };
+    (f64, hist) => { *mut RmStatsHistogram }; (f32, hist) => { *mut RmStatsHistogramF32 };
+    (f64, histc) => { *const RmStatsHistogram }; (f32, histc) => { *const RmStatsHistogramF32 };
+    (f64, sketch) => { *mut RmStatsSketch }; (f32, sketch) => { *mut RmStatsSketchF32 };
+    (f64, sketchc) => { *const RmStatsSketch }; (f32, sketchc) => { *const RmStatsSketchF32 };
+    ($t:ty, skq) => { *mut RmStatsSketchQuantile<$t> };
     ($t:ty, count) => { u64 }; ($t:ty, flagsout) => { *mut u8 }; ($t:ty, cat) => { *mut RmStatsCategorical<$t> };
     (f64, output) => { *mut RmStatsTestResult }; (f32, output) => { *mut RmStatsTestResultF32 };
 }
@@ -248,6 +262,7 @@ macro_rules! call {
     (multi_fit_h; $($rest:tt)*) => { call!(@tuple multi_fit_h; $($rest)*) };
     (hist_equal_density; $($rest:tt)*) => { call!(@tuple hist_equal_density; $($rest)*) };
     (hist_weighted; $($rest:tt)*) => { call!(@tuple hist_weighted; $($rest)*) };
+    (sketch_init; $($rest:tt)*) => { call!(@tuple sketch_init; $($rest)*) };
     (@tuple $body:ident; $($a:ident),*; $names:expr) => { $body(($($a,)*), $names) };
     ($body:ident; $($a:ident),*; $names:expr) => { $body($($a,)* $names) };
 }
@@ -1137,6 +1152,532 @@ export!("Unbiased autocovariance for lags 0 to `max_lag`, in the squared unit of
 export!("Biased autocorrelation for lags 0 to `max_lag`, unitless.", rm_stats_autocorrelation_biased, rm_stats_autocorrelation_biased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acor_b_h);
 export!("Unbiased autocorrelation for lags 0 to `max_lag`, unitless.", rm_stats_autocorrelation_unbiased, rm_stats_autocorrelation_unbiased_f32, (data: input, data_len: len, max_lag: len, out: scratch, out_len: len), acor_u_h);
 export!("Ljung-Box statistic for lags 1 to `max_lag`, unitless.", rm_stats_ljung_box, rm_stats_ljung_box_f32, (data: input, data_len: len, max_lag: len, out: out), ljung_h);
+/// Caller-owned state of a running mean, variance, skewness and kurtosis of `double` values (64 bytes, plain data).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsMoments {
+    /// Opaque state words; set by `rm_stats_moments_init`.
+    pub words: [u64; 8],
+}
+/// Caller-owned state of a running mean, variance, skewness and kurtosis of `float` values (64 bytes, plain data).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsMomentsF32 {
+    /// Opaque state words; set by `rm_stats_moments_init_f32`.
+    pub words: [u64; 8],
+}
+/// Caller-owned state of a running weighted mean and variance of `double` values (plain data).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsWeighted {
+    /// Opaque state words; set by `rm_stats_weighted_init`.
+    pub words: [u64; 8],
+}
+/// Caller-owned state of a running weighted mean and variance of `float` values (plain data).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsWeightedF32 {
+    /// Opaque state words; set by `rm_stats_weighted_init_f32`.
+    pub words: [u64; 8],
+}
+/// Caller-owned state of a running covariance and correlation of `double` pairs (plain data).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsCovariance {
+    /// Opaque state words; set by `rm_stats_covariance_init`.
+    pub words: [u64; 8],
+}
+/// Caller-owned state of a running covariance and correlation of `float` pairs (plain data).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsCovarianceF32 {
+    /// Opaque state words; set by `rm_stats_covariance_init_f32`.
+    pub words: [u64; 8],
+}
+/// Caller-owned state of an exponentially weighted mean and variance of `double` values (plain data).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsExponential {
+    /// Opaque state words; set by `rm_stats_exponential_init`.
+    pub words: [u64; 8],
+}
+/// Caller-owned state of an exponentially weighted mean and variance of `float` values (plain data).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsExponentialF32 {
+    /// Opaque state words; set by `rm_stats_exponential_init_f32`.
+    pub words: [u64; 8],
+}
+/// Links a C state struct to the core state that lives in its words.
+trait Slot {
+    type Core: Copy;
+}
+macro_rules! slot {
+    ($s:ty, $core:ty) => {
+        impl Slot for $s {
+            type Core = $core;
+        }
+    };
+}
+use ricemath_descriptive_stats::streaming as sm;
+slot!(RmStatsMoments, sm::RunningMoments<f64>);
+slot!(RmStatsMomentsF32, sm::RunningMoments<f32>);
+slot!(RmStatsWeighted, sm::RunningWeighted<f64>);
+slot!(RmStatsWeightedF32, sm::RunningWeighted<f32>);
+slot!(RmStatsCovariance, sm::RunningCovariance<f64>);
+slot!(RmStatsCovarianceF32, sm::RunningCovariance<f32>);
+slot!(RmStatsExponential, sm::ExponentialMoments<f64>);
+slot!(RmStatsExponentialF32, sm::ExponentialMoments<f32>);
+unsafe fn core_ref<'a, S: Slot>(p: *const S) -> &'a S::Core {
+    const { assert!(size_of::<S::Core>() <= size_of::<S>() && align_of::<S::Core>() <= align_of::<S>()) };
+    // SAFETY: nonnull, the state is plain data of at least the size and alignment of the core state, and every bit pattern is valid.
+    unsafe { &*p.cast::<S::Core>() }
+}
+unsafe fn core_mut<'a, S: Slot>(p: *mut S) -> &'a mut S::Core {
+    const { assert!(size_of::<S::Core>() <= size_of::<S>() && align_of::<S::Core>() <= align_of::<S>()) };
+    // SAFETY: as `core_ref`, and the caller owns the state exclusively.
+    unsafe { &mut *p.cast::<S::Core>() }
+}
+fn mismatch(params: Params, name: &'static str) -> Fault {
+    Fault::new(
+        positioned(
+            RM_STATS_INVALID_INPUT,
+            params.iter().position(|n| n.contains(&name)),
+        ),
+        name,
+        "must have the same length as the other array",
+    )
+}
+macro_rules! stream_bodies {
+    ($core:ident, $init:ident, $push:ident, $arr:ident, $merge:ident) => {
+        unsafe fn $init<S: Slot<Core = sm::$core<N>>, N: Float>(
+            s: *mut S,
+            _p: Params,
+        ) -> Result<(), Fault> {
+            // SAFETY: nonnull, writable state; every bit pattern of the old content is ignored.
+            unsafe { put(s.cast::<sm::$core<N>>(), sm::$core::<N>::new()) };
+            Ok(())
+        }
+        unsafe fn $merge<S: Slot<Core = sm::$core<N>>, N: Float>(
+            s: *mut S,
+            other: *const S,
+            p: Params,
+        ) -> Result<(), Fault> {
+            // SAFETY: nonnull state.
+            let a = unsafe { core_mut(s) };
+            // SAFETY: nonnull state.
+            let r = unsafe { core_ref(other) };
+            let b = *r;
+            a.merge(&b).map_err(|e| fault_of(&e, p))
+        }
+    };
+}
+stream_bodies!(
+    RunningMoments,
+    moments_init,
+    moments_push,
+    moments_array,
+    moments_merge
+);
+stream_bodies!(
+    RunningWeighted,
+    weighted_init,
+    weighted_push,
+    weighted_array,
+    weighted_merge
+);
+stream_bodies!(
+    RunningCovariance,
+    covariance_init,
+    covariance_push,
+    covariance_array,
+    covariance_merge
+);
+#[rustfmt::skip]
+unsafe fn moments_push<S: Slot<Core = sm::RunningMoments<N>>, N: Float>(s: *mut S, x: N, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull state.
+    unsafe { core_mut(s) }.push(x).map_err(|e| fault_of(&e, p))
+}
+#[rustfmt::skip]
+unsafe fn moments_array<S: Slot<Core = sm::RunningMoments<N>>, N: Float>(s: *mut S, d: *const N, n: usize, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull state and input.
+    let c = unsafe { core_mut(s) };
+    // SAFETY: caller passes valid pointers.
+    let d = unsafe { view(d, n) };
+    c.push_slice(d).map_err(|e| fault_of(&e, p))
+}
+#[rustfmt::skip]
+unsafe fn weighted_push<S: Slot<Core = sm::RunningWeighted<N>>, N: Float>(s: *mut S, x: N, w: N, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull state.
+    unsafe { core_mut(s) }.push(x, w).map_err(|e| fault_of(&e, p))
+}
+#[rustfmt::skip]
+unsafe fn weighted_array<S: Slot<Core = sm::RunningWeighted<N>>, N: Float>(s: *mut S, x: *const N, xn: usize, w: *const N, wn: usize, p: Params) -> Result<(), Fault> {
+    if xn != wn { return Err(mismatch(p, "w")); }
+    // SAFETY: nonnull state and inputs.
+    let c = unsafe { core_mut(s) };
+    // SAFETY: caller passes valid pointers.
+    let x = unsafe { view(x, xn) };
+    // SAFETY: caller passes valid pointers.
+    let w = unsafe { view(w, wn) };
+    x.iter().zip(w).try_for_each(|(a, b)| c.push(*a, *b)).map_err(|e| fault_of(&e, p))
+}
+#[rustfmt::skip]
+unsafe fn covariance_push<S: Slot<Core = sm::RunningCovariance<N>>, N: Float>(s: *mut S, x: N, y: N, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull state.
+    unsafe { core_mut(s) }.push(x, y).map_err(|e| fault_of(&e, p))
+}
+#[rustfmt::skip]
+unsafe fn covariance_array<S: Slot<Core = sm::RunningCovariance<N>>, N: Float>(s: *mut S, x: *const N, xn: usize, y: *const N, yn: usize, p: Params) -> Result<(), Fault> {
+    if xn != yn { return Err(mismatch(p, "y")); }
+    // SAFETY: nonnull state and inputs.
+    let c = unsafe { core_mut(s) };
+    // SAFETY: caller passes valid pointers.
+    let x = unsafe { view(x, xn) };
+    // SAFETY: caller passes valid pointers.
+    let y = unsafe { view(y, yn) };
+    x.iter().zip(y).try_for_each(|(a, b)| c.push(*a, *b)).map_err(|e| fault_of(&e, p))
+}
+#[rustfmt::skip]
+unsafe fn exponential_init<S: Slot<Core = sm::ExponentialMoments<N>>, N: Float>(s: *mut S, alpha: N, p: Params) -> Result<(), Fault> {
+    let c = sm::ExponentialMoments::<N>::new(alpha).map_err(|e| fault_of(&e, p))?;
+    // SAFETY: nonnull, writable state.
+    unsafe { put(s.cast::<sm::ExponentialMoments<N>>(), c) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn exponential_push<S: Slot<Core = sm::ExponentialMoments<N>>, N: Float>(s: *mut S, x: N, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull state.
+    unsafe { core_mut(s) }.push(x).map_err(|e| fault_of(&e, p))
+}
+#[rustfmt::skip]
+unsafe fn exponential_array<S: Slot<Core = sm::ExponentialMoments<N>>, N: Float>(s: *mut S, d: *const N, n: usize, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull state and input.
+    let c = unsafe { core_mut(s) };
+    // SAFETY: caller passes valid pointers.
+    let d = unsafe { view(d, n) };
+    d.iter().try_for_each(|v| c.push(*v)).map_err(|e| fault_of(&e, p))
+}
+macro_rules! getter {
+    ($name:ident, $core:ident, $m:ident) => {
+        unsafe fn $name<S: Slot<Core = sm::$core<N>>, N: Float>(
+            s: *const S,
+            out: *mut N,
+            p: Params,
+        ) -> Result<(), Fault> {
+            // SAFETY: nonnull state and output.
+            unsafe { put(out, core_ref(s).$m().map_err(|e| fault_of(&e, p))?) };
+            Ok(())
+        }
+    };
+    (plain $name:ident, $core:ident, $m:ident) => {
+        unsafe fn $name<S: Slot<Core = sm::$core<N>>, N: Float>(
+            s: *const S,
+            out: *mut N,
+            _p: Params,
+        ) -> Result<(), Fault> {
+            // SAFETY: nonnull state and output.
+            unsafe { put(out, core_ref(s).$m()) };
+            Ok(())
+        }
+    };
+    (count $name:ident, $core:ident) => {
+        unsafe fn $name<S: Slot<Core = sm::$core<N>>, N: Float>(
+            s: *const S,
+            out: *mut u64,
+            _p: Params,
+        ) -> Result<(), Fault> {
+            // SAFETY: nonnull state and output.
+            unsafe { put(out, core_ref(s).count()) };
+            Ok(())
+        }
+    };
+    (bias $name:ident, $core:ident, $m:ident) => {
+        unsafe fn $name<S: Slot<Core = sm::$core<N>>, N: Float>(
+            s: *const S,
+            bias: i32,
+            out: *mut N,
+            p: Params,
+        ) -> Result<(), Fault> {
+            let bias = choice(bias, &[Bias::Biased, Bias::Corrected], "bias", p)?;
+            // SAFETY: nonnull state and output.
+            unsafe { put(out, core_ref(s).$m(bias).map_err(|e| fault_of(&e, p))?) };
+            Ok(())
+        }
+    };
+}
+getter!(count m_count, RunningMoments);
+getter!(m_mean, RunningMoments, mean);
+getter!(m_var, RunningMoments, variance);
+getter!(m_varp, RunningMoments, variance_population);
+getter!(m_sd, RunningMoments, standard_deviation);
+getter!(m_se, RunningMoments, standard_error);
+getter!(m_min, RunningMoments, min);
+getter!(m_max, RunningMoments, max);
+getter!(bias m_skew, RunningMoments, skewness);
+getter!(bias m_kurt, RunningMoments, kurtosis);
+getter!(count w_count, RunningWeighted);
+getter!(plain w_sum, RunningWeighted, sum_of_weights);
+getter!(w_mean, RunningWeighted, mean);
+getter!(w_var, RunningWeighted, variance);
+getter!(count c_count, RunningCovariance);
+getter!(c_cov, RunningCovariance, covariance);
+getter!(c_cor, RunningCovariance, correlation);
+getter!(c_slope, RunningCovariance, slope);
+getter!(c_icpt, RunningCovariance, intercept);
+getter!(count e_count, ExponentialMoments);
+getter!(e_mean, ExponentialMoments, mean);
+getter!(e_var, ExponentialMoments, variance);
+getter!(e_sd, ExponentialMoments, standard_deviation);
+export!("Start a running mean, variance, skewness and kurtosis. Call it before the first push.", rm_stats_running_moments_init, rm_stats_running_moments_init_f32, (state: mom), moments_init);
+export!("Add one finite value, in the unit of the data.", rm_stats_running_moments_push, rm_stats_running_moments_push_f32, (state: mom, x: scalar), moments_push);
+export!("Add `data_len` finite values in order. A failing value stops the call; earlier values stay in the state.", rm_stats_running_moments_push_array, rm_stats_running_moments_push_array_f32, (state: mom, data: input, data_len: len), moments_array);
+export!("Merge the state `other` into `state`, as if its values had been pushed.", rm_stats_running_moments_merge, rm_stats_running_moments_merge_f32, (state: mom, other: momc), moments_merge);
+export!("Number of values pushed.", rm_stats_running_moments_count, rm_stats_running_moments_count_f32, (state: momc, out: ocount), m_count);
+export!("Mean, in the unit of the data.", rm_stats_running_moments_mean, rm_stats_running_moments_mean_f32, (state: momc, out: out), m_mean);
+export!("Sample variance (divisor n - 1), in the squared unit.", rm_stats_running_moments_variance, rm_stats_running_moments_variance_f32, (state: momc, out: out), m_var);
+export!("Population variance (divisor n), in the squared unit.", rm_stats_running_moments_variance_population, rm_stats_running_moments_variance_population_f32, (state: momc, out: out), m_varp);
+export!("Sample standard deviation, in the unit of the data.", rm_stats_running_moments_standard_deviation, rm_stats_running_moments_standard_deviation_f32, (state: momc, out: out), m_sd);
+export!("Standard error of the mean, in the unit of the data.", rm_stats_running_moments_standard_error, rm_stats_running_moments_standard_error_f32, (state: momc, out: out), m_se);
+export!("Smallest value, in the unit of the data.", rm_stats_running_moments_min, rm_stats_running_moments_min_f32, (state: momc, out: out), m_min);
+export!("Largest value, in the unit of the data.", rm_stats_running_moments_max, rm_stats_running_moments_max_f32, (state: momc, out: out), m_max);
+export!("Skewness of the stream, unitless; `bias` 0 is biased, 1 is corrected.", rm_stats_running_moments_skewness, rm_stats_running_moments_skewness_f32, (state: momc, bias: option, out: out), m_skew);
+export!("Excess kurtosis of the stream, unitless; `bias` 0 is biased, 1 is corrected.", rm_stats_running_moments_kurtosis, rm_stats_running_moments_kurtosis_f32, (state: momc, bias: option, out: out), m_kurt);
+export!("Start a running weighted mean and variance. Call it before the first push.", rm_stats_running_weighted_init, rm_stats_running_weighted_init_f32, (state: wgt), weighted_init);
+export!("Add one finite value with a finite weight above or equal to zero.", rm_stats_running_weighted_push, rm_stats_running_weighted_push_f32, (state: wgt, x: scalar, w: scalar), weighted_push);
+export!("Add `x_len` values with their weights; the two lengths must be equal.", rm_stats_running_weighted_push_array, rm_stats_running_weighted_push_array_f32, (state: wgt, x: input, x_len: len, w: input, w_len: len), weighted_array);
+export!("Merge the state `other` into `state`.", rm_stats_running_weighted_merge, rm_stats_running_weighted_merge_f32, (state: wgt, other: wgtc), weighted_merge);
+export!("Number of values pushed.", rm_stats_running_weighted_count, rm_stats_running_weighted_count_f32, (state: wgtc, out: ocount), w_count);
+export!("Sum of the weights.", rm_stats_running_weighted_sum_of_weights, rm_stats_running_weighted_sum_of_weights_f32, (state: wgtc, out: out), w_sum);
+export!("Weighted mean, in the unit of the data.", rm_stats_running_weighted_mean, rm_stats_running_weighted_mean_f32, (state: wgtc, out: out), w_mean);
+export!("Weighted variance (weighted sum divided by the sum of weights), in the squared unit.", rm_stats_running_weighted_variance, rm_stats_running_weighted_variance_f32, (state: wgtc, out: out), w_var);
+export!("Start a running covariance and correlation of pairs. Call it before the first push.", rm_stats_running_covariance_init, rm_stats_running_covariance_init_f32, (state: cov), covariance_init);
+export!("Add one pair of finite values.", rm_stats_running_covariance_push, rm_stats_running_covariance_push_f32, (state: cov, x: scalar, y: scalar), covariance_push);
+export!("Add `x_len` pairs; the two lengths must be equal.", rm_stats_running_covariance_push_array, rm_stats_running_covariance_push_array_f32, (state: cov, x: input, x_len: len, y: input, y_len: len), covariance_array);
+export!("Merge the state `other` into `state`.", rm_stats_running_covariance_merge, rm_stats_running_covariance_merge_f32, (state: cov, other: covc), covariance_merge);
+export!("Number of pairs pushed.", rm_stats_running_covariance_count, rm_stats_running_covariance_count_f32, (state: covc, out: ocount), c_count);
+export!("Sample covariance, in the product of the units of x and y.", rm_stats_running_covariance_covariance, rm_stats_running_covariance_covariance_f32, (state: covc, out: out), c_cov);
+export!("Pearson correlation of the pairs, unitless.", rm_stats_running_covariance_correlation, rm_stats_running_covariance_correlation_f32, (state: covc, out: out), c_cor);
+export!("Least squares slope of y on x, in the unit of y per unit of x.", rm_stats_running_covariance_slope, rm_stats_running_covariance_slope_f32, (state: covc, out: out), c_slope);
+export!("Least squares intercept of y on x, in the unit of y.", rm_stats_running_covariance_intercept, rm_stats_running_covariance_intercept_f32, (state: covc, out: out), c_icpt);
+export!("Start an exponentially weighted mean and variance with the smoothing factor `alpha`, above 0 and at most 1.", rm_stats_exponential_moments_init, rm_stats_exponential_moments_init_f32, (state: exp, alpha: scalar), exponential_init);
+export!("Add one finite value.", rm_stats_exponential_moments_push, rm_stats_exponential_moments_push_f32, (state: exp, x: scalar), exponential_push);
+export!("Add `data_len` finite values in order.", rm_stats_exponential_moments_push_array, rm_stats_exponential_moments_push_array_f32, (state: exp, data: input, data_len: len), exponential_array);
+export!("Number of values pushed.", rm_stats_exponential_moments_count, rm_stats_exponential_moments_count_f32, (state: expc, out: ocount), e_count);
+export!("Exponentially weighted mean, in the unit of the data.", rm_stats_exponential_moments_mean, rm_stats_exponential_moments_mean_f32, (state: expc, out: out), e_mean);
+export!("Exponentially weighted variance, in the squared unit.", rm_stats_exponential_moments_variance, rm_stats_exponential_moments_variance_f32, (state: expc, out: out), e_var);
+export!("Exponentially weighted standard deviation, in the unit of the data.", rm_stats_exponential_moments_standard_deviation, rm_stats_exponential_moments_standard_deviation_f32, (state: expc, out: out), e_sd);
+/// Caller-owned state of a running histogram of `double` values (plain data). It keeps pointers to the edge and count buffers: those stay valid and unchanged until the last call that uses the state.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsHistogram {
+    /// Opaque state words; set by `rm_stats_running_histogram_init`.
+    pub words: [u64; 8],
+}
+/// Caller-owned state of a running histogram of `float` values (plain data). It keeps pointers to the edge and count buffers: those stay valid and unchanged until the last call that uses the state.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsHistogramF32 {
+    /// Opaque state words; set by `rm_stats_running_histogram_init_f32`.
+    pub words: [u64; 8],
+}
+/// Caller-owned state of a running quantile sketch of `double` values (plain data). It keeps pointers to the two count buffers: those stay valid and unchanged until the last call that uses the state.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsSketch {
+    /// Opaque state words; set by `rm_stats_running_sketch_init`.
+    pub words: [u64; 16],
+}
+/// Caller-owned state of a running quantile sketch of `float` values (plain data). It keeps pointers to the two count buffers: those stay valid and unchanged until the last call that uses the state.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsSketchF32 {
+    /// Opaque state words; set by `rm_stats_running_sketch_init_f32`.
+    pub words: [u64; 16],
+}
+/// A sketch quantile: the value, and 1 when the stated relative error holds for it, else 0.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct RmStatsSketchQuantile<T = f64> {
+    /// Quantile value, in the unit of the data.
+    pub value: T,
+    /// 1 when the relative error bound holds, else 0.
+    pub bound_holds: i32,
+}
+/// Single-precision sketch quantile.
+pub type RmStatsSketchQuantileF32 = RmStatsSketchQuantile<f32>;
+/// Marks a state that an init call wrote into its last word.
+const HELD_TAG: u64 = 0x524d_5354_4154_5331;
+/// Links a C state struct to the core state that lives in its first words; the last word holds `HELD_TAG`.
+trait Held {
+    type Core;
+    const WORDS: usize;
+}
+macro_rules! held {
+    ($s:ty, $core:ty, $words:expr) => {
+        impl Held for $s {
+            type Core = $core;
+            const WORDS: usize = $words;
+        }
+    };
+}
+held!(RmStatsHistogram, sm::RunningHistogram<'static, f64>, 8);
+held!(RmStatsHistogramF32, sm::RunningHistogram<'static, f32>, 8);
+held!(RmStatsSketch, sm::QuantileSketch<'static, f64>, 16);
+held!(RmStatsSketchF32, sm::QuantileSketch<'static, f32>, 16);
+fn not_started(params: Params) -> Fault {
+    Fault::new(
+        positioned(
+            RM_STATS_INVALID_INPUT,
+            params.iter().position(|n| n.contains(&"state")),
+        ),
+        "state",
+        "was not started with its init function",
+    )
+}
+unsafe fn held_ready<S: Held>(p: *const S) -> bool {
+    const {
+        assert!(
+            size_of::<S::Core>() <= (S::WORDS - 1) * 8
+                && align_of::<S::Core>() <= align_of::<u64>()
+                && size_of::<S>() == S::WORDS * 8
+        );
+    };
+    // SAFETY: nonnull, aligned state of `WORDS` plain words; every bit pattern of a word is valid.
+    let last = p.cast::<u64>().wrapping_add(S::WORDS - 1);
+    // SAFETY: `last` is the final word of the state.
+    let tag = unsafe { last.read() };
+    tag == HELD_TAG
+}
+unsafe fn held_ref<'a, S: Held>(p: *const S, params: Params) -> Result<&'a S::Core, Fault> {
+    // SAFETY: nonnull state.
+    if !unsafe { held_ready(p) } {
+        return Err(not_started(params));
+    }
+    // SAFETY: the tag says that init wrote a core state into the words; the caller keeps the buffers it gave.
+    Ok(unsafe { &*p.cast::<S::Core>() })
+}
+unsafe fn held_mut<'a, S: Held>(p: *mut S, params: Params) -> Result<&'a mut S::Core, Fault> {
+    // SAFETY: nonnull state.
+    if !unsafe { held_ready(p) } {
+        return Err(not_started(params));
+    }
+    // SAFETY: as `held_ref`, and the caller owns the state exclusively.
+    Ok(unsafe { &mut *p.cast::<S::Core>() })
+}
+unsafe fn held_put<S: Held>(p: *mut S, core: S::Core) {
+    // SAFETY: nonnull, writable, aligned state; the core fits in the words (see `held_ready`).
+    unsafe { p.cast::<S::Core>().write(core) };
+    // SAFETY: the last word is inside the state and aligned for a word.
+    let last = p.cast::<u64>().wrapping_add(S::WORDS - 1);
+    // SAFETY: `last` is the final word of the writable state.
+    unsafe { last.write(HELD_TAG) };
+}
+#[rustfmt::skip]
+unsafe fn histogram_init<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float + 'static>(s: *mut S, e: *const N, en: usize, c: *mut u64, cn: usize, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull buffers valid for their lengths; the caller keeps them while the state is in use.
+    let edges = unsafe { view(e, en) };
+    // SAFETY: nonnull buffer valid for its length.
+    let counts = unsafe { view_mut(c, cn) };
+    let core = sm::RunningHistogram::new(edges, counts).map_err(|e| fault_of(&e, p))?;
+    // SAFETY: nonnull, writable state.
+    unsafe { held_put(s, core) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn histogram_array<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float + 'static>(s: *mut S, d: *const N, n: usize, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull state and input.
+    let c = unsafe { held_mut(s, p)? };
+    // SAFETY: nonnull input valid for its length.
+    let d = unsafe { view(d, n) };
+    c.push_slice(d).map_err(|e| fault_of(&e, p))
+}
+#[rustfmt::skip]
+unsafe fn histogram_skip<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float + 'static>(s: *mut S, d: *const N, n: usize, skipped: *mut usize, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull state and input.
+    let c = unsafe { held_mut(s, p)? };
+    // SAFETY: nonnull input valid for its length.
+    let d = unsafe { view(d, n) };
+    let k = c.push_slice_skipping(d).map_err(|e| fault_of(&e, p))?;
+    // SAFETY: nonnull writable output.
+    unsafe { put(skipped, k) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn histogram_merge<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float + 'static>(s: *mut S, other: *const S, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull, distinct states.
+    let a = unsafe { held_mut(s, p)? };
+    // SAFETY: nonnull state.
+    let b = unsafe { held_ref(other, p)? };
+    a.merge(b).map_err(|e| fault_of(&e, p))
+}
+#[rustfmt::skip]
+unsafe fn histogram_quantile<S: Held<Core = sm::RunningHistogram<'static, N>>, N: Float + 'static>(s: *const S, q: N, out: *mut RmStatsInterval<N>, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull state.
+    let c = unsafe { held_ref(s, p)? };
+    let (lower, upper) = c.quantile_bins(q).map_err(|e| fault_of(&e, p))?;
+    // SAFETY: nonnull writable output.
+    unsafe { put(out, RmStatsInterval { lower, upper }) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn sketch_init<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float + 'static>(a: (*mut S, N, N, *mut u64, usize, *mut u64, usize), p: Params) -> Result<(), Fault> {
+    let (s, relative_error, min_abs, pos, pn, neg, nn) = a;
+    // SAFETY: nonnull buffers valid for their lengths, not overlapping; the caller keeps them while the state is in use.
+    let pos = unsafe { view_mut(pos, pn) };
+    // SAFETY: as above.
+    let neg = unsafe { view_mut(neg, nn) };
+    let core = sm::QuantileSketch::new(relative_error, min_abs, pos, neg).map_err(|e| fault_of(&e, p))?;
+    // SAFETY: nonnull, writable state.
+    unsafe { held_put(s, core) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn sketch_array<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float + 'static>(s: *mut S, d: *const N, n: usize, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull state and input.
+    let c = unsafe { held_mut(s, p)? };
+    // SAFETY: nonnull input valid for its length.
+    let d = unsafe { view(d, n) };
+    c.push_slice(d).map_err(|e| fault_of(&e, p))
+}
+#[rustfmt::skip]
+unsafe fn sketch_skip<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float + 'static>(s: *mut S, d: *const N, n: usize, skipped: *mut usize, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull state and input.
+    let c = unsafe { held_mut(s, p)? };
+    // SAFETY: nonnull input valid for its length.
+    let d = unsafe { view(d, n) };
+    let k = c.push_slice_skipping(d).map_err(|e| fault_of(&e, p))?;
+    // SAFETY: nonnull writable output.
+    unsafe { put(skipped, k) };
+    Ok(())
+}
+#[rustfmt::skip]
+unsafe fn sketch_merge<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float + 'static>(s: *mut S, other: *const S, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull, distinct states.
+    let a = unsafe { held_mut(s, p)? };
+    // SAFETY: nonnull state.
+    let b = unsafe { held_ref(other, p)? };
+    a.merge(b).map_err(|e| fault_of(&e, p))
+}
+#[rustfmt::skip]
+unsafe fn sketch_quantile<S: Held<Core = sm::QuantileSketch<'static, N>>, N: Float + 'static>(s: *const S, q: N, out: *mut RmStatsSketchQuantile<N>, p: Params) -> Result<(), Fault> {
+    // SAFETY: nonnull state.
+    let c = unsafe { held_ref(s, p)? };
+    let r = c.quantile(q).map_err(|e| fault_of(&e, p))?;
+    // SAFETY: nonnull writable output.
+    unsafe { put(out, RmStatsSketchQuantile { value: r.value, bound_holds: i32::from(r.bound_holds) }) };
+    Ok(())
+}
+export!("Start a running histogram with bin `edges` (strictly increasing, `edges_len` = `counts_len` + 1). The state keeps both pointers: do not free or change the buffers until the last call. `counts` receives the count of each bin.", rm_stats_running_histogram_init, rm_stats_running_histogram_init_f32, (state: hist, edges: input, edges_len: len, counts: ocount, counts_len: len), histogram_init);
+export!("Add `data_len` finite values to the histogram. A failing value stops the call before any change.", rm_stats_running_histogram_push_array, rm_stats_running_histogram_push_array_f32, (state: hist, data: input, data_len: len), histogram_array);
+export!("Add the finite values of `data_len` values to the histogram; `skipped` is the number of values that were not finite.", rm_stats_running_histogram_push_array_skipping, rm_stats_running_histogram_push_array_skipping_f32, (state: hist, data: input, data_len: len, skipped: index), histogram_skip);
+export!("Merge the histogram `other` into `state`; the edges must be equal.", rm_stats_running_histogram_merge, rm_stats_running_histogram_merge_f32, (state: hist, other: histc), histogram_merge);
+export!("Bin that holds the quantile `q` in [0, 1]: its lower and upper edge, in the unit of the data.", rm_stats_running_histogram_quantile_bins, rm_stats_running_histogram_quantile_bins_f32, (state: histc, q: scalar, out: pair), histogram_quantile);
+export!("Start a running quantile sketch with a relative error in (0, 1) and the smallest absolute value `min_abs` above 0; `pos` and `neg` are count buffers of the same length. The state keeps both pointers: do not free or change the buffers until the last call.", rm_stats_running_sketch_init, rm_stats_running_sketch_init_f32, (state: sketch, relative_error: scalar, min_abs: scalar, pos: ocount, pos_len: len, neg: ocount, neg_len: len), sketch_init);
+export!("Add `data_len` finite values to the sketch. A failing value stops the call before any change.", rm_stats_running_sketch_push_array, rm_stats_running_sketch_push_array_f32, (state: sketch, data: input, data_len: len), sketch_array);
+export!("Add the finite values of `data_len` values to the sketch; `skipped` is the number of values that were not finite.", rm_stats_running_sketch_push_array_skipping, rm_stats_running_sketch_push_array_skipping_f32, (state: sketch, data: input, data_len: len, skipped: index), sketch_skip);
+export!("Merge the sketch `other` into `state`; the error, range and length must be equal.", rm_stats_running_sketch_merge, rm_stats_running_sketch_merge_f32, (state: sketch, other: sketchc), sketch_merge);
+export!("Quantile `q` in [0, 1] of the values: the value, and whether the relative error bound holds for it.", rm_stats_running_sketch_quantile, rm_stats_running_sketch_quantile_f32, (state: sketchc, q: scalar, out: skq), sketch_quantile);
 /// Length in values of the work buffer of a polynomial or multiple fit of n points and p columns.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_stats_fit_work_len(n: usize, p: usize) -> usize {

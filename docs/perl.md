@@ -18,7 +18,14 @@ The module needs Perl 5.20 or newer and `FFI::Platypus` 2.00 or newer (the only 
 
 The module needs the C shared library. Get a prebuilt library from the releases page: `https://github.com/ricemath/ricemath-descriptive-stats/releases`. Or install it into a system path. Then set `RICEMATH_STATS_LIB` to the absolute path of the library file.
 
-Install the module from CPAN with `cpanm`:
+Until then, build it from the source. Build the C library with `cargo build --release -p ricemath-descriptive-stats-capi` in a copy of this repository. Add `perl/lib` to `PERL5LIB`. Set `RICEMATH_STATS_LIB` to the library file. For example:
+
+```sh
+export PERL5LIB="$PWD/perl/lib"
+export RICEMATH_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so"
+```
+
+The package is not on CPAN yet. When the package is on CPAN, this command installs it:
 
 ```sh
 cpanm Math::RiceMath::Stats
@@ -1377,7 +1384,199 @@ printf "%.6g\n", $result;
 
 **Method:** Sort paired values and count reversed pairs with merge sorting.
 
-Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, p_adjust, reject, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_independence, expected_counts, chi_square_gof, chi_square_gof_uniform, g_test_gof, g_test_independence, cramers_v, phi_coefficient, mcnemar, t_test_one_sample, t_test_two_sample, t_test_paired, t_test_one_sample_from_summary, t_test_two_sample_from_summary, cohen_d, hedges_g, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: isfinite, isnan, totalcmp, from_number, number, from_f64, to_f64, abs, min, max, floor, mul_add, sqrt, exp, ln, ln_gamma, erfc, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, t_test_one_sample, t_test_two_sample, t_test_paired, t_test_one_sample_from_summary, t_test_two_sample_from_summary, cohen_d, hedges_g, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+
+### `chi_square_gof`
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**Call:** `use Math::RiceMath::Stats qw(chi_square_gof);` then call `chi_square_gof` with the inputs below. For single precision, call `chi_square_gof_f32` with the same arguments.
+
+**Inputs:**
+
+- `observed`: counts per class, u64 values; total below 2^24 for f32 or 2^53 for f64.
+- `expected`: expected counts, finite values above 0, the length of `observed`, with the same sum within 1e-8 relative.
+- `estimated_parameters`: unit-free count of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with the statistic, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count. Tables are array references of row array references; a result list is an array reference; a record is a hash reference.
+
+**It fails when:** An expected value is not above 0 or not finite; the lengths differ; the sums differ by more than 1e-8 relative; the degrees of freedom are below 1. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object; a method name that p_adjust or reject does not know is a plain `croak` text.
+
+**Method:** Sum the terms with compensation and take the upper tail of the chi-square distribution.
+
+### `chi_square_gof_uniform`
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**Call:** `use Math::RiceMath::Stats qw(chi_square_gof_uniform);` then call `chi_square_gof_uniform` with the inputs below. For single precision, call `chi_square_gof_uniform_f32` with the same arguments.
+
+**Inputs:**
+
+- `observed`: counts per class, at least 2 u64 values with a total above 0; total below 2^24 for f32 or 2^53 for f64.
+
+**Result:** A `CategoricalTest` with the statistic, k - 1 degrees of freedom, the upper-tail p-value in [0, 1] and the expected count N / k. Tables are array references of row array references; a result list is an array reference; a record is a hash reference.
+
+**It fails when:** There are fewer than 2 classes, the total is 0, or the total overflows or is too large for the type. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object; a method name that p_adjust or reject does not know is a plain `croak` text.
+
+**Method:** Set E = N / k for every class, sum (O - E)^2 / E and take the chi-square tail.
+
+### `chi_square_independence`
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**Call:** `use Math::RiceMath::Stats qw(chi_square_independence);` then call `chi_square_independence` with the inputs below. For single precision, call `chi_square_independence_f32` with the same arguments.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; each row and each column sum above 0; total below 2^24 for f32 or 2^53 for f64.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+- `yates`: true applies the continuity correction; allowed for 2 x 2 only.
+
+**Result:** A `CategoricalTest` with the unit-free statistic, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. An independent table gives 0 and 1. Tables are array references of row array references; a result list is an array reference; a record is a hash reference.
+
+**It fails when:** The table has the wrong length, a zero row or column sum, a zero total or a count the type cannot hold; rows or cols is below 2; yates is set for a table that is not 2 x 2. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object; a method name that p_adjust or reject does not know is a plain `croak` text.
+
+**Method:** Form each expected count from the integer margins and each difference from exact integers, sum the terms, and take the upper tail of the chi-square distribution with the incomplete gamma function.
+
+### `g_test_gof`
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:** `use Math::RiceMath::Stats qw(g_test_gof);` then call `g_test_gof` with the inputs below. For single precision, call `g_test_gof_f32` with the same arguments.
+
+**Inputs:**
+
+- `observed`: counts per class, u64 values.
+- `expected`: expected counts, finite values above 0, with the same sum as `observed` within 1e-8 relative.
+- `estimated_parameters`: unit-free count of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count. Tables are array references of row array references; a result list is an array reference; a record is a hash reference.
+
+**It fails when:** The same inputs as `chi_square_gof` are rejected. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object; a method name that p_adjust or reject does not know is a plain `croak` text.
+
+**Method:** Sum each term as O (ln(1 + x) - x) + (O - E)^2 / E with x = (O - E) / E, which is equal and does not cancel, add back the sum of O - E, and take the chi-square tail.
+
+### `g_test_independence`
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Call:** `use Math::RiceMath::Stats qw(g_test_independence);` then call `g_test_independence` with the inputs below. For single precision, call `g_test_independence_f32` with the same arguments.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum; total below 2^24 for f32 or 2^53 for f64.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. Tables are array references of row array references; a result list is an array reference; a record is a hash reference.
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object; a method name that p_adjust or reject does not know is a plain `croak` text.
+
+**Method:** Sum each cell as O ln(O / E) - (O - E), which has the same total because the sums of O and E are equal, double it and take the chi-square tail.
+
+### `expected_counts`
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**Call:** `use Math::RiceMath::Stats qw(expected_counts);` then call `expected_counts` with the inputs below. For single precision, call `expected_counts_f32` with the same arguments.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum.
+- `rows`, `cols`: unit-free sizes, each at least 1.
+- `out`: output slice of at least `rows * cols` values of type T.
+
+**Result:** Nothing; the first `rows * cols` values of `out` hold the expected counts, row by row. Tables are array references of row array references; a result list is an array reference; a record is a hash reference.
+
+**It fails when:** The table has the wrong length, a zero row or column sum or a zero total; out is shorter than rows * cols. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object; a method name that p_adjust or reject does not know is a plain `croak` text.
+
+**Method:** Divide the product of the integer margins by the total in the type T.
+
+### `cramers_v`
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**Call:** `use Math::RiceMath::Stats qw(cramers_v);` then call `cramers_v` with the inputs below. For single precision, call `cramers_v_f32` with the same arguments.
+
+**Inputs:**
+
+- `table`: counts, row by row, `rows * cols` values of type u64; no zero row or column sum.
+- `rows`, `cols`: unit-free sizes, each at least 2.
+
+**Result:** A unit-free value in [0, 1]. Tables are array references of row array references; a result list is an array reference; a record is a hash reference.
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object; a method name that p_adjust or reject does not know is a plain `croak` text.
+
+**Method:** Divide the chi-square statistic by N times min(rows - 1, cols - 1) and take the square root.
+
+### `phi_coefficient`
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**Call:** `use Math::RiceMath::Stats qw(phi_coefficient);` then call `phi_coefficient` with the inputs below. For single precision, call `phi_coefficient_f32` with the same arguments.
+
+**Inputs:**
+
+- `a`, `b`, `c`, `d`: the four cells of [[a, b], [c, d]], u64 counts; no margin is 0.
+
+**Result:** A unit-free value in [-1, 1]. Tables are array references of row array references; a result list is an array reference; a record is a hash reference.
+
+**It fails when:** A margin of the table is 0 (no value), or a product of counts is too large. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object; a method name that p_adjust or reject does not know is a plain `croak` text.
+
+**Method:** Form a d - b c from exact integers and divide by the root of the product of the margins.
+
+### `mcnemar`
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**Call:** `use Math::RiceMath::Stats qw(mcnemar);` then call `mcnemar` with the inputs below. For single precision, call `mcnemar_f32` with the same arguments.
+
+**Inputs:**
+
+- `b`, `c`: the two discordant counts, u64; b + c above 0 and below 2^24 for f32 or 2^53 for f64.
+- `exact`: true for the exact binomial p-value, false for the chi-square form.
+
+**Result:** A TestResult with the unit-free statistic ((b - c)^2 / (b + c), or min(b, c) when exact) and the p-value in [0, 1]. Tables are array references of row array references; a result list is an array reference; a record is a hash reference.
+
+**It fails when:** b + c is 0, or it overflows or is too large for the type. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object; a method name that p_adjust or reject does not know is a plain `croak` text.
+
+**Method:** Exact: p = min(1, 2 P(X <= min(b, c))) with X binomial(b + c, 1/2); beyond 1000 use the regularised incomplete beta function.
+
+### `p_adjust`
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**Call:** `use Math::RiceMath::Stats qw(p_adjust);` then call `p_adjust` with the inputs below. For single precision, call `p_adjust_f32` with the same arguments.
+
+**Inputs:**
+
+- `p`: unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices.
+- `alpha` (for `reject` only): unit-free level, above 0 and below 1.
+- `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
+
+**Result:** `p_adjust` writes the adjusted p-values, in the input order, each in [0, 1]. `reject` writes the flags and returns the number of rejections. Tables are array references of row array references; a result list is an array reference; a record is a hash reference.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object; a method name that p_adjust or reject does not know is a plain `croak` text.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+### `reject`
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**Call:** `use Math::RiceMath::Stats qw(reject);` then call `reject` with the inputs below. For single precision, call `reject_f32` with the same arguments.
+
+**Inputs:**
+
+- `p`: unit-free p-values, each finite and in [0, 1], at least one; `method`: one of the seven unit-free `AdjustMethod` choices.
+- `alpha` (for `reject` only): unit-free level, above 0 and below 1.
+- `out` (or `out_flags`) and `work`: writable slices of at least `p.len()` elements each; the crate does not allocate.
+
+**Result:** `reject` writes one flag per p-value, in the input order: 1 for a rejected test, 0 otherwise; it returns the number of rejections. Tables are array references of row array references; a result list is an array reference; a record is a hash reference.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`. Perl throws a `Math::RiceMath::Stats::Error::InvalidInput` object; a method name that p_adjust or reject does not know is a plain `croak` text.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
 
 ### `autocovariance_biased`
 
@@ -2496,6 +2695,10 @@ Option codes:
 ## Accuracy
 
 The tests compared every result of the underlying library with a high-precision reference value. The largest error of all functions in the shared validation report is 1.12 times the unit of rounding of the number type, scaled for the case. The Perl module adds no arithmetic: the Perl tests replay the Rust results through the module and compare them.
+
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
 
 ## Release notes
 

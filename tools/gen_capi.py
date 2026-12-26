@@ -154,7 +154,8 @@ def emit_struct(name: str, tname: str, fields: list[tuple[str, str]], known: set
     for rust, field in fields:
         array = re.fullmatch(r"\[(\w+); (\d+)\]", rust)
         text = decl(c_type("u32" if array else rust, tname, known), field)
-        parts.append(f"char {field}[{array.group(2)}];" if array else text + ";")
+        element = "uint64_t" if array and array.group(1) == "u64" else "char"
+        parts.append(f"{element} {field}[{array.group(2)}];" if array else text + ";")
     return f"typedef struct {name} {{ {' '.join(parts)} }} {name};"
 
 

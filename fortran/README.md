@@ -608,6 +608,25 @@ Not in this language: abs, anova_one_way, anova_one_way_from_summary, bartlett, 
 
 The reason: the C library does not export these. They are Rust helpers or need a Rust type, so a program in this language cannot call them.
 
+## Running statistics for values that arrive one at a time
+
+The module `ricemath_stats_streaming` holds four derived types, each with an `_f32` twin: `rm_moments`, `rm_weighted`, `rm_covariance` and `rm_exponential`. A type is a plain record of 64 bytes that you own. There is no handle and no allocation. The code of the module is written by `fortran/gen/gen_streaming.py`.
+
+Start a state with `call rm_moments_init(m)`. Add values with `rm_moments_push(m, x)` or `rm_moments_push_array(m, xs)`. Join two states with `rm_moments_merge(m, other)` (not for `rm_exponential`, which also takes `alpha` in its `init`). Each result has a getter: `rm_moments_mean(m)`, `rm_moments_variance(m)`, `rm_moments_skewness(m, bias)` and so on, with the names of the Rust methods. Results are in the unit of the data. A subroutine or getter takes an optional `stat`. A bad value (not finite) or an empty state gives a nonzero `stat`, and a getter then returns NaN. The count is `rm_moments_count(m)`.
+
+```fortran
+type(rm_moments) :: m
+call rm_moments_init(m)
+call rm_moments_push_array(m, [1d0, 2d0, 4d0])
+print *, rm_moments_mean(m)
+```
+
+The test `fortran/test/test_streaming.f90` replays `tests/data/streaming.tsv` and tests invalid input.
+
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+
 ## Release notes
 
 The series, histogram, kernel and regression functions are new in this release.

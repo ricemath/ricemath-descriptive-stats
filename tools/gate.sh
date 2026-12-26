@@ -7,6 +7,8 @@ set -euo pipefail
 export PATH="$HOME/.local/go/bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export CARGO_NET_OFFLINE=true
+# Missing programs make the tests that start them fail, not skip (see tests/tool_present/mod.rs).
+export RICEMATH_REPO_TESTS=1
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
@@ -40,6 +42,10 @@ step() { printf '\n== %s\n' "$*"; }
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
+
+step "user text: no plan row, task name or Row/task STATS- word in the pages, citations and doc comments"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
 
 step "exact numbers: no rounded decimal text in the files of tools/exact_scope.txt"
 python3 -I tools/check_exact_numbers.py --self-test
@@ -268,6 +274,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user text: no plan row, task name or task name after Row or task (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -338,7 +348,6 @@ step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
@@ -393,7 +402,26 @@ else
   echo "SKIPPED: gnatformat"
 fi
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
-  gnatcheck -q -P ada/ricemath_descriptive_stats.gpr -rules -from=ada/gnatcheck.rules
+  # gnatcheck exits 1 and prints nothing when a rule is broken; its findings are in
+  # gnatcheck.out in the object folder. Delete an old report first, so no old finding is shown.
+  gnatcheck_out="$RICEMATH_ADA_BUILD/obj/gnatcheck.out"
+  rm -f "$gnatcheck_out"
+  gnatcheck_log=$(mktemp)
+  if ! gnatcheck -q -P ada/ricemath_descriptive_stats.gpr -rules -from=ada/gnatcheck.rules >"$gnatcheck_log" 2>&1; then
+    findings=""
+    if [ -f "$gnatcheck_out" ]; then
+      findings=$(grep -E '^[^[:space:]:]+:[0-9]+:[0-9]+:' "$gnatcheck_out" || true)
+    fi
+    if [ -n "$findings" ]; then
+      printf 'gate: gnatcheck findings (from %s):\n%s\n' "$gnatcheck_out" "$findings" >&2
+    else
+      printf 'gate: gnatcheck found no source line; it looked for %s\n' "$gnatcheck_out" >&2
+      cat "$gnatcheck_log" >&2
+    fi
+    rm -f "$gnatcheck_log"
+    fail "gnatcheck found rule violations (see the findings above)"
+  fi
+  rm -f "$gnatcheck_log"
 else
   echo "SKIPPED: gnatcheck"
 fi
@@ -473,6 +501,7 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/t
 java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.SampleTest
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java/doc $(find java/src/main/java -name '*.java' | sort)
 java --enable-native-access=ALL-UNNAMED -cp target/java/classes com.ricemath.descriptivestats.LoaderTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.descriptive-stats.lib="$PWD/target/release/libricemath_descriptive_stats_capi.so" -cp target/java/classes com.ricemath.descriptivestats.StreamingTest
 case "$(uname -s)" in Linux) java_os=linux ;; Darwin) java_os=macos ;; *) java_os=windows ;; esac
 case "$(uname -m)" in x86_64|amd64) java_arch=x86_64 ;; *) java_arch=aarch64 ;; esac
 rm -f target/java/ricemath.jar
@@ -562,6 +591,8 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results -- all > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm target/wasm/fixture_results.tsv
 node wasm/tests/sample-tests.mjs target/wasm/ricemath_descriptive_stats_wasm.wasm
+node wasm/tests/streaming.mjs
+node wasm/tests/streaming_quantiles.mjs
 node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
@@ -729,6 +760,7 @@ PYTHON
 matlab_start=$SECONDS
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
+python3 -I tools/matlab/gen_streaming.py --check || fail "matlab/generated/ricemath_streaming_table.h is out of date"
 
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 if grep -rn 'mh:ignore_style' matlab --include='*.m' | grep -v 'mh:ignore_style -- .\+'; then
@@ -751,6 +783,7 @@ step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-descriptive-stats-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_descriptive_stats_mex.mex
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/ricemath_streaming_mex.c target/release/libricemath_descriptive_stats_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_streaming_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-descriptive-stats-wasm --example fixture_results -- all > target/matlab/fixture_results.tsv
 RICEMATH_STATS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB steps: $((SECONDS - matlab_start)) seconds"

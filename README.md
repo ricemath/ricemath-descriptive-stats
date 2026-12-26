@@ -19,7 +19,7 @@ The function gives a result or tells you why it cannot give one.
 
 ## Install
 
-For Perl, run `cpanm Math::RiceMath::Stats`. See [docs/perl.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) for the C library setup.
+For Perl, the module is not on CPAN yet. Build it from the source: see [docs/perl.md](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/perl.md) for the C library setup.
 
 Run this command in your project:
 
@@ -252,6 +252,9 @@ All functions return `Result<_, Error>`. `()` means that the function returns no
 - [`t_test_two_sample`](#t_test_two_sample): returns TTestResult; inputs x, y, variances, confidence. Student t tests with confidence intervals.
 - [`t_test_one_sample_from_summary`](#t_test_one_sample_from_summary): returns TTestResult; inputs mean, sd, n, mu0, confidence. Student t tests with confidence intervals.
 - [`t_test_two_sample_from_summary`](#t_test_two_sample_from_summary): returns TTestResult; inputs mean1, sd1, n1, mean2, sd2, n2, variances, confidence. Student t tests with confidence intervals.
+- [`ratio_of_means`](#ratio_of_means): returns RatioResult; inputs x, y, variances, confidence. Honest limits for the ratio of two means (Fieller).
+- [`ratio_of_means_from_summary`](#ratio_of_means_from_summary): returns RatioResult; inputs mean1, sd1, n1, mean2, sd2, n2, variances, confidence. Honest limits for the ratio of two means (Fieller).
+- [`ratio_of_means_paired`](#ratio_of_means_paired): returns RatioResult; inputs x, y, confidence. Honest limits for the ratio of two means (Fieller).
 - [`cohen_d`](#cohen_d): returns a unit-free effect size; inputs x, y. Student t tests with confidence intervals.
 - [`hedges_g`](#hedges_g): returns a unit-free effect size; inputs x, y. Student t tests with confidence intervals.
 - [`anova_one_way`](#anova_one_way): returns AnovaResult: sums of squares (U squared), degrees of freedom, mean squares, F, p-value, effect sizes; inputs groups (same U). One-way analysis of variance; infinite F with zero within variance and different means.
@@ -1941,6 +1944,157 @@ interval = (-11.9476, -8.7252)
 ```
 
 **Method:** The formulas of `t_test_two_sample` with the given summary numbers.
+
+### `ratio_of_means`
+
+**In plain words:** Give honest limits for the ratio of the means of two independent groups, for example a treated and a control group. Use it when the usual `ratio +/- error` could mislead because the mean of the second group is uncertain.
+
+**Call:**
+
+```rust
+pub fn ratio_of_means<T: Float>(
+    x: &[T],
+    y: &[T],
+    variances: Variances,
+    confidence: T,
+) -> Result<RatioResult<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: the first group (the numerator); finite values, at least 2.
+- `y`: the second group (the mean below the line); finite values, at least 2.
+- `variances`: `Pooled` or `Welch`.
+- `confidence`: the level of the limits: finite, above 0 and below 1.
+
+**Result:** type `Result<RatioResult<T>, Error>`. A `RatioResult`: `ratio` (mean of x divided by mean of y), `df`, `t_quantile` (all unit-free) and `kind`, the shape of the limits: `Bounded { lower, upper }`, `Outside { up_to, from }` (two half-lines), `AtMost(v)`, `AtLeast(v)` or `Unlimited`. Read the limits only through `kind`; `kind.contains(r)` tells whether a ratio is inside.
+
+**Errors:**
+
+- `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `confidence` is outside (0, 1) or not finite (`InvalidInput`, name `confidence`). The mean of `y` is 0 (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{RatioKind, Variances, ratio_of_means};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let treated = [12.1_f64, 13.4, 11.8, 12.9, 13.1, 12.5];
+    let control = [6.1_f64, 5.8, 6.4, 6.0, 5.7, 6.2];
+    let r = ratio_of_means(&treated, &control, Variances::Pooled, 0.95)?;
+    println!("ratio = {:.4}", r.ratio);
+    if let RatioKind::Bounded { lower, upper } = r.kind {
+        println!("between {lower:.4} and {upper:.4}");
+    }
+    Ok(())
+}
+```
+
+**Method:** The roots of (my^2 - t^2 vy) r^2 - 2 (mx my - t^2 c) r + (mx^2 - t^2 vx) = 0, with the discriminant written so that the large terms cancel by algebra.
+
+**Sources:** Fieller, E. C. (1954), Some Problems in Interval Estimation, Journal of the Royal Statistical Society Series B 16(2), 175-185, doi:10.1111/j.2517-6161.1954.tb00159.x (the method of the interval) and Welch, B. L. (1947), The generalization of 'Student's' problem when several different population variances are involved, Biometrika 34(1-2), 28-35, doi:10.1093/biomet/34.1-2.28 (the degrees of freedom of the `Welch` form). The derivation of the quadratic and of its discriminant is in `docs/expansion/ratio-of-means-rs.md`. These works were not read for this function (locator missing, `read: none`); see `spec/ratio.yaml`.
+
+### `ratio_of_means_from_summary`
+
+**In plain words:** Give honest limits for the ratio of two means when you only have the mean, the standard deviation and the count of each group, as a paper often gives them.
+
+**Call:**
+
+```rust
+pub fn ratio_of_means_from_summary<T: Float>(
+    mean1: T,
+    sd1: T,
+    n1: usize,
+    mean2: T,
+    sd2: T,
+    n2: usize,
+    variances: Variances,
+    confidence: T,
+) -> Result<RatioResult<T>, Error>
+```
+
+**Inputs:**
+
+- `mean1`, `sd1`, `n1`: mean, standard deviation (divisor n - 1) and count of the first group; finite, not negative, at least 2.
+- `mean2`, `sd2`, `n2`: the same for the second group (the mean below the line).
+- `variances`: `Pooled` or `Welch`.
+- `confidence`: finite, above 0 and below 1.
+
+**Result:** type `Result<RatioResult<T>, Error>`. A `RatioResult`: `ratio` (mean of x divided by mean of y), `df`, `t_quantile` (all unit-free) and `kind`, the shape of the limits: `Bounded { lower, upper }`, `Outside { up_to, from }` (two half-lines), `AtMost(v)`, `AtLeast(v)` or `Unlimited`. Read the limits only through `kind`; `kind.contains(r)` tells whether a ratio is inside.
+
+**Errors:**
+
+- A mean or a standard deviation is not finite, or a standard deviation is negative (names `mean1`, `sd1`, `mean2`, `sd2`). A count is below 2 (names `n1`, `n2`). `confidence` is outside (0, 1) (`InvalidInput`). `mean2` is 0 (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{RatioKind, Variances, ratio_of_means_from_summary};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let r = ratio_of_means_from_summary(12.5_f64, 0.7, 5, 6.0, 0.3, 5, Variances::Welch, 0.95)?;
+    println!("ratio = {:.4}", r.ratio);
+    println!("df = {:.2}", r.df);
+    if let RatioKind::Bounded { lower, upper } = r.kind {
+        println!("between {lower:.4} and {upper:.4}");
+    }
+    Ok(())
+}
+```
+
+**Method:** The roots of (my^2 - t^2 vy) r^2 - 2 (mx my - t^2 c) r + (mx^2 - t^2 vx) = 0, with the discriminant written so that the large terms cancel by algebra.
+
+**Sources:** Fieller, E. C. (1954), Some Problems in Interval Estimation, Journal of the Royal Statistical Society Series B 16(2), 175-185, doi:10.1111/j.2517-6161.1954.tb00159.x (the method of the interval) and Welch, B. L. (1947), The generalization of 'Student's' problem when several different population variances are involved, Biometrika 34(1-2), 28-35, doi:10.1093/biomet/34.1-2.28 (the degrees of freedom of the `Welch` form). The derivation of the quadratic and of its discriminant is in `docs/expansion/ratio-of-means-rs.md`. These works were not read for this function (locator missing, `read: none`); see `spec/ratio.yaml`.
+
+### `ratio_of_means_paired`
+
+**In plain words:** Give honest limits for the ratio of the means of paired measurements, for example the same items before and after a treatment.
+
+**Call:**
+
+```rust
+pub fn ratio_of_means_paired<T: Float>(
+    x: &[T],
+    y: &[T],
+    confidence: T,
+) -> Result<RatioResult<T>, Error>
+```
+
+**Inputs:**
+
+- `x`: finite values, at least 2 (the numerator).
+- `y`: finite values with the length of `x` (the mean below the line).
+- `confidence`: finite, above 0 and below 1.
+
+**Result:** type `Result<RatioResult<T>, Error>`. A `RatioResult`: `ratio` (mean of x divided by mean of y), `df`, `t_quantile` (all unit-free) and `kind`, the shape of the limits: `Bounded { lower, upper }`, `Outside { up_to, from }` (two half-lines), `AtMost(v)`, `AtLeast(v)` or `Unlimited`. Read the limits only through `kind`; `kind.contains(r)` tells whether a ratio is inside.
+
+**Errors:**
+
+- `x` or `y` has fewer than 2 values or a value that is not finite (names `x`, `y`). `y` has another length than `x` (name `y`). `confidence` is outside (0, 1) (`InvalidInput`). The mean of `y` is 0 (`NoValue`).
+- The error message names the cause. Correct the input that it names, then call the function again.
+
+**Example:**
+
+```rust
+use ricemath_descriptive_stats::{RatioKind, ratio_of_means_paired};
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let before = [10.0_f64, 12.0, 9.5, 11.0, 10.5, 12.5];
+    let after = [5.2_f64, 6.1, 4.6, 5.8, 5.1, 6.4];
+    let r = ratio_of_means_paired(&before, &after, 0.95)?;
+    println!("ratio = {:.4}", r.ratio);
+    if let RatioKind::Bounded { lower, upper } = r.kind {
+        println!("between {lower:.4} and {upper:.4}");
+    }
+    Ok(())
+}
+```
+
+**Method:** The roots of (my^2 - t^2 vy) r^2 - 2 (mx my - t^2 c) r + (mx^2 - t^2 vx) = 0, with the discriminant written so that the large terms cancel by algebra.
+
+**Sources:** Fieller, E. C. (1954), Some Problems in Interval Estimation, Journal of the Royal Statistical Society Series B 16(2), 175-185, doi:10.1111/j.2517-6161.1954.tb00159.x (the method of the interval). The derivation of the quadratic and of its discriminant is in `docs/expansion/ratio-of-means-rs.md`. These works were not read for this function (locator missing, `read: none`); see `spec/ratio.yaml`.
 
 ### `cohen_d`
 
@@ -4439,6 +4593,39 @@ let count = reject(&p, 0.05, AdjustMethod::BenjaminiHochberg, &mut flags, &mut w
 ```
 
 
+### Data that does not fit in memory (module `streaming`)
+
+`RunningHistogram` counts values in fixed bins and gives a density and the bin that holds a percentile.
+`QuantileSketch` gives a percentile of data that you cannot sort, with a stated largest relative error
+(for example 1 %); when your memory cannot hold the range of the data, the result says that the bound
+does not hold. Both use slices of counts that you own, allocate nothing, join parts with `merge`, and
+give equal results for equal data in any order. `push_slice_skipping` on each running type adds the
+finite values of a slice, skips the others and returns how many it skipped.
+
+Go (`NewRunningHistogram`, `NewQuantileSketch`) and JavaScript (`RunningHistogram`, `QuantileSketch`) have the running percentiles and histograms too, with the same skip forms and merge. The other languages do not have them yet.
+
+```rust
+use ricemath_descriptive_stats::streaming::QuantileSketch;
+
+fn main() -> Result<(), ricemath_descriptive_stats::Error> {
+    let mut pos = [0u64; 100];
+    let mut neg = [0u64; 100];
+    let mut s = QuantileSketch::<f64>::new(0.01, 1.0, &mut pos, &mut neg)?;
+    s.push_slice(&[1.0, 2.0, 3.0, 4.0, 5.0])?;
+    let m = s.quantile(0.5)?;
+    println!("{:.1} {}", m.value, m.bound_holds);
+    Ok(())
+}
+```
+
+Printed result:
+
+```text
+3.0 true
+```
+
+The page [functions](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/pages/functions.md) has a chunk loop in "Data that does not fit in memory".
+
 ## Errors
 
 `Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`.
@@ -4468,9 +4655,9 @@ Sn and Qn use asymptotic normal constants without small-sample corrections.
 ## Accuracy
 
 The crate was compared with reference values that come from exact fractions or from the mpmath library at 60 digits.
-[The validation report](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/validation-report.json) records 2,670 `f32` and 2,849 `f64` value rows. All 396 `f32` and 228 `f64` rows that expect an error matched.
+[The validation report](https://github.com/ricemath/ricemath-descriptive-stats/blob/main/docs/validation-report.json) records 3,027 `f32` and 17,943 `f64` value rows. All 532 `f32` and 364 `f64` rows that expect an error matched.
 A second, independent method checked the reference values.
-The crate was also compared with numpy and scipy (`float64` values): 2,598 `f32` and 2,715 `f64` rows. Sn and Qn have no such reference, and the reports leave out jump cases where the rules differ.
+The crate was also compared with numpy and scipy (`float64` values): 2,619 `f32` and 2,736 `f64` rows. Sn and Qn have no such reference, and the reports leave out jump cases where the rules differ.
 Rust tests check properties too, for example that the result does not change when you permute the data, and that a shift or a scale changes the result as expected.
 The largest error is 0.844 for `f32` and 1.12 for `f64`. The error is measured as |result − reference| / (epsilon × scale), where epsilon is the smallest step of the float type.
 Scale and tolerance are specific to each comparison. Thus these numbers are measured agreements, not universal error bounds.

@@ -127,6 +127,11 @@ suffix as its Python function.
 | `mcnemar` / `mcnemar_f32` | `rm_stats_mcnemar` / `rm_stats_mcnemar_f32` | `TestResult` |
 | `p_adjust` / `p_adjust_f32` | `rm_stats_p_adjust` / `rm_stats_p_adjust_f32` | `list[float]` |
 | `reject` / `reject_f32` | `rm_stats_reject` / `rm_stats_reject_f32` | `list[bool]` |
+| `RunningMoments` | `rm_stats_running_*` / `rm_stats_exponential_moments_*` (state struct, `_f32` twin) | class |
+| `RunningWeighted` | `rm_stats_running_*` / `rm_stats_exponential_moments_*` (state struct, `_f32` twin) | class |
+| `RunningCovariance` | `rm_stats_running_*` / `rm_stats_exponential_moments_*` (state struct, `_f32` twin) | class |
+| `RunningHistogram`, `QuantileSketch` | `rm_stats_running_histogram_*` / `rm_stats_running_sketch_*` (state struct, buffers kept by the object) | class |
+| `ExponentialMoments` | `rm_stats_running_*` / `rm_stats_exponential_moments_*` (state struct, `_f32` twin) | class |
 | `mann_whitney` / `mann_whitney_f32` | `rm_stats_mann_whitney` / `rm_stats_mann_whitney_f32` | `TestResult` |
 | `mean` / `mean_f32` | `rm_stats_mean` / `rm_stats_mean_f32` | `float` |
 | `variance` / `variance_f32` | `rm_stats_variance` / `rm_stats_variance_f32` | `float` |
@@ -276,3 +281,7 @@ mad: 1
 fisher_exact: 0.0303030303030303 0.00275945618522008
 error: code=1025 kind=1 name=invalid_input position=3 field=kind reason=is not a valid code
 ```
+
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.

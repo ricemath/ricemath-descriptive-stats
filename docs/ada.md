@@ -8,13 +8,19 @@ This library describes measurements, compares groups and measures how values var
 
 ## Install
 
-With Alire:
+The library is not in the Alire index yet. Use a copy of this repository:
 
 ```sh
-alr with ricemath_descriptive_stats
+git clone https://github.com/ricemath/ricemath-descriptive-stats.git
 ```
 
-From a clone, build the project file `ada/ricemath_descriptive_stats.gpr` with `gprbuild`:
+Then, in your own crate, add the library with Alire and the path of the copy:
+
+```sh
+alr with ricemath_descriptive_stats --use=<path of the copy>/ada
+```
+
+Or build the project file `ada/ricemath_descriptive_stats.gpr` with `gprbuild` in the copy:
 
 ```sh
 gprbuild -P ada/ricemath_descriptive_stats.gpr
@@ -414,6 +420,42 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **Example:** `R := Fisher_Exact ([12, 5, 3, 10], Two_Sided);`
 
+### Fisher_Conditional_Odds_Ratio
+
+**In plain words:** Estimate how much the odds differ between two groups while keeping the table totals fixed. Use this when you need the estimate that matches a conditional table analysis.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Fisher`: `function Fisher_Conditional_Odds_Ratio (Cells : Table) return Estimate_Result`
+
+**Inputs:** `Cells`: the counts a, b, c, d, row by row.
+
+**Units:** The odds ratio has no unit. The solver works in `Long_Float`; the result is rounded once to the type.
+
+**Result:** `Estimate_Result.Value` is the odds ratio. It is zero or infinity at the end of the support, and NaN when a margin is zero.
+
+**It fails when:** The total of the counts overflows or is too large for the type.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Fisher_Conditional_Odds_Ratio ([8, 2, 1, 5]);`
+
+### Fisher_Odds_Ratio_Interval
+
+**In plain words:** Find bounds for the odds ratio between two groups. Use these bounds to show uncertainty in a table-based comparison.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Fisher`: `function Fisher_Odds_Ratio_Interval (Cells : Table; Confidence : Real; Alt : Alternative) return Interval_Result`
+
+**Inputs:** `Cells`: the counts a, b, c, d. `Confidence`: a level above 0 and below 1. `Alt`: `Two_Sided`, `Less` or `Greater`.
+
+**Units:** Bounds have no unit.
+
+**Result:** `Interval_Result.Lower` and `Interval_Result.Upper`. `Less` starts at zero. `Greater` ends at infinity.
+
+**It fails when:** The table is not valid, or `Confidence` is not finite and strictly between 0 and 1 (the error names `confidence`).
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Fisher_Odds_Ratio_Interval ([8, 2, 1, 5], 0.95, Two_Sided);`
+
 ### Wilcoxon
 
 **In plain words:** Check whether paired measurements tend to increase or decrease. Use this for before-and-after differences from the same subjects.
@@ -431,6 +473,24 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 **Method:** see `docs/pages/functions.md` for the formula.
 
 **Example:** `O := Wilcoxon (D, Wilcox, Two_Sided, Exact, False, Scratch);`
+
+### Mann_Whitney
+
+**In plain words:** Check whether values in one independent group tend to be larger than values in another. Use this to compare two groups without assuming a bell-shaped distribution.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Wilcoxon`: `function Mann_Whitney (X, Y : Vector; Alt : Alternative; How : Method; Continuity : Boolean; Scratch : in out Vector) return Outcome`
+
+**Inputs:** `X`, `Y`: the two samples. `How`: `Exact` or `Asymptotic`. `Scratch`: at least m+n slots; `Exact` also needs floor(m n / 2) + 1.
+
+**Units:** Data unit for the samples; the statistic U is a count of pairs.
+
+**Result:** `Outcome.Value.Statistic` is U of `X`; `Outcome.Value.P_Value` is in [0, 1].
+
+**It fails when:** A sample or `Scratch` is not valid, `Exact` is asked for pooled ties or too many arrangements, or the variance is zero.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `O := Mann_Whitney (X, Y, Two_Sided, Exact, False, Scratch);`
 
 ### Normal_Sf
 
@@ -624,9 +684,617 @@ A call returns a `Result` with a `Fault` of kind `Ok`, `Invalid_Input` or `No_Va
 
 **Example:** `R := Bandwidth_Silverman ([1.0, 2.0, 3.0, 4.0, 5.0]);` gives 1.213846.
 
+### Weighted_Quantile
+
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Quantile`: `function Weighted_Quantile (Data, Weights : in out Vector; P : Real) return Result`
+
+**Inputs:** `Data` and `Weights` of the same length; `P` from 0 to 1.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data or weights are empty, not finite, of different length or negative, the weights sum to 0, or `P` is outside 0 to 1. Both inputs stay unchanged then.
+
+### Weighted_Quantile_Sorted
+
+**In plain words:** Find a percentile when observations have different weights. Use this when some observations must count more than others.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Quantile`: `function Weighted_Quantile_Sorted (Sorted, Weights : Vector; P : Real) return Result`
+
+**Inputs:** `Sorted` in ascending order, `Weights`, `P` from 0 to 1.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Same as `Weighted_Quantile`, or `Sorted` is not in ascending order.
+
+### Weighted_Median
+
+**In plain words:** Find a middle value when observations have different weights. Use this when some observations must count more than others.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Quantile`: `function Weighted_Median (Data, Weights : in out Vector) return Result`
+
+**Inputs:** `Data` and `Weights` of the same length.
+
+**Units:** Data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Same as `Weighted_Quantile`, without the `P` rule.
+
+### Histogram_Counts
+
+**In plain words:** Count the values in each bin between the edges. The last bin includes its upper edge.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Counts (Data, Edges : Vector; Counts : in out Count_Vector; Inside : out Natural; Fault : out Error)`
+
+**Inputs:** `Edges` increase strictly, at least 2 values. `Counts` (at least one item for each bin), `Inside` gives the number of values inside the bins.
+
+**Units:** Counts have no unit.
+
+**Result:** `Counts` and `Inside`; on failure `Fault` holds the error.
+
+**It fails when:** Data or edges are empty or not finite, edges do not increase, or `Counts` is too short.
+
+### Histogram_Density
+
+**In plain words:** Give the share of the inside values for each bin, divided by the bin width.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Density (Data, Edges : Vector; Counts : in out Count_Vector; Density : in out Vector; Fault : out Error)`
+
+**Inputs:** Same as `Histogram_Counts`, and `Density` with one item for each bin.
+
+**Units:** 1 per data unit.
+
+**Result:** `Density`; on failure `Fault` holds the error.
+
+**It fails when:** Same as `Histogram_Counts`, `Density` is too short, or no value is inside the edges (no value).
+
+### Histogram_Equal_Counts
+
+**In plain words:** Count the values in `Bins` bins of equal width from `Lo` to `Hi`.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Equal_Counts (Data : Vector; Lo, Hi : Real; Bins : Natural; Counts : in out Count_Vector; Inside : out Natural; Fault : out Error)`
+
+**Inputs:** `Lo` below `Hi`, both finite; `Bins` at least 1.
+
+**Units:** Counts have no unit.
+
+**Result:** `Counts` and `Inside`; on failure `Fault` holds the error.
+
+**It fails when:** Data is empty or not finite, `Lo` or `Hi` is not finite, `Hi` is not above `Lo`, `Bins` is 0, or `Counts` is too short.
+
+### Histogram_Equal_Density
+
+**In plain words:** Give the density for `Bins` bins of equal width.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Equal_Density (Data : Vector; Lo, Hi : Real; Bins : Natural; Counts : in out Count_Vector; Density : in out Vector; Fault : out Error)`
+
+**Inputs:** Same as `Histogram_Equal_Counts`, and `Density`.
+
+**Units:** 1 per data unit.
+
+**Result:** `Density`; on failure `Fault` holds the error.
+
+**It fails when:** Same as `Histogram_Equal_Counts`, `Density` is too short, or no value is inside (no value).
+
+### Histogram_Weighted
+
+**In plain words:** Add the weights of the values in each bin. `Total` is the weight inside the edges.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Weighted (Data, Weights, Edges : Vector; Sums : in out Vector; Total : out Real; Fault : out Error)`
+
+**Inputs:** `Weights` of the length of `Data`, not negative; `Edges`; `Sums` with one item for each bin.
+
+**Units:** Weight unit.
+
+**Result:** `Sums` and `Total`; on failure `Fault` holds the error.
+
+**It fails when:** Data, weights or edges are not valid, a weight is negative, or `Sums` is too short.
+
+### Histogram_Weighted_Density
+
+**In plain words:** Give the weighted share of each bin, divided by the bin width.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `procedure Histogram_Weighted_Density (Data, Weights, Edges : Vector; Density : in out Vector; Fault : out Error)`
+
+**Inputs:** Same as `Histogram_Weighted`, and `Density`.
+
+**Units:** 1 per data unit.
+
+**Result:** `Density`; on failure `Fault` holds the error.
+
+**It fails when:** Same as `Histogram_Weighted`, or the weight inside the edges is not positive (no value).
+
+### Kde_Gaussian
+
+**In plain words:** Estimate the density at `X` with a Gaussian kernel.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Kde_Gaussian (Data : Vector; Bandwidth, X : Real) return Result`
+
+**Inputs:** `Bandwidth` finite and above 0; `X` finite.
+
+**Units:** 1 per data unit.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Data is empty or not finite, `Bandwidth` is not above 0, or `X` is not finite.
+
+### Kde_Gaussian_Cdf
+
+**In plain words:** Estimate the distribution function at `X` with a Gaussian kernel.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Histogram`: `function Kde_Gaussian_Cdf (Data : Vector; Bandwidth, X : Real) return Result`
+
+**Inputs:** Same as `Kde_Gaussian`.
+
+**Units:** No unit; the value is from 0 to 1.
+
+**Result:** `Result.Value`; on failure `Result.Fault` holds the error.
+
+**It fails when:** Same as `Kde_Gaussian`.
+
+### Kaplan_Meier
+
+**In plain words:** Estimate how the values of a set with limits are spread, when some values are only known to be above or below a limit. Use this for survival times, detection limits and similar data.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier (Values : Vector; Detected : Flags; Kind : Censoring; Order : in out Order_Array; Out_Values, Out_Cdf, Out_Variance : in out Vector) return Step_Result`
+
+**Inputs:** `Values`: the values. `Detected`: `True` for an exact value, `False` for a limit. `Kind`: `Right` or `Left`. `Order`: n work slots. The three output vectors: one slot per step.
+
+**Units:** `Out_Values` has the data unit; `Out_Cdf` and `Out_Variance` have no unit.
+
+**Result:** `Step_Result.Steps` is the number of steps; the outputs hold the step values, estimates and Greenwood variances. `Below_First` and `Below_First_Variance` are the estimate and variance before the first step.
+
+**It fails when:** An input is not valid, a buffer is too short, or no value is detected.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kaplan_Meier (V, D, Right, Order, Ov, Oc, Oa);`
+
+### Kaplan_Meier_At
+
+**In plain words:** Read the estimated share of the population at or below a point from the result of `kaplan_meier`.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier_At (T : Real; Steps_Values, Steps_Cdf : Vector; Below_First : Real) return Value_Result`
+
+**Inputs:** `T`: the point. `Steps_Values`, `Steps_Cdf`: the steps. `Below_First`: the estimate before the first step.
+
+**Units:** No unit.
+
+**Result:** `Value_Result.Value`.
+
+**It fails when:** `T` or `Below_First` is not finite, or the steps are not valid.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kaplan_Meier_At (3.0, Sv, Sc, 0.0);`
+
+### Kaplan_Meier_Quantile
+
+**In plain words:** Find the smallest measured value below which a chosen share of the population lies, from the result of `kaplan_meier`. Use 0.5 for the median.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier_Quantile (P : Real; Steps_Values, Steps_Cdf : Vector; Below_First : Real) return Value_Result`
+
+**Inputs:** `P`: above 0 and below 1. The steps as for `Kaplan_Meier_At`.
+
+**Units:** Data unit.
+
+**Result:** `Value_Result.Value`.
+
+**It fails when:** `P` is not valid, the steps are not valid, or the estimate does not reach `P` (`No_Value`).
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kaplan_Meier_Quantile (0.5, Sv, Sc, 0.0);`
+
+### Kaplan_Meier_Mean
+
+**In plain words:** Estimate the mean of a set of values with limits, with its variance. The mean is a bound when the largest values are limits.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier_Mean (Values : Vector; Detected : Flags; Kind : Censoring; Order : in out Order_Array) return Mean_Result`
+
+**Inputs:** As for `Kaplan_Meier`.
+
+**Units:** Data unit for the mean; the variance has the square of that unit.
+
+**Result:** `Mean_Result.Mean`, `Variance` and `Restricted`; `Restricted` is `True` when the last estimate is above zero.
+
+**It fails when:** An input is not valid, or no value is detected.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kaplan_Meier_Mean (V, D, Right, Order);`
+
+### Kaplan_Meier_Interval
+
+**In plain words:** Give a confidence interval for the estimated share at one point that always stays between 0 and 1.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Kaplan_Meier_Interval (Cdf, Variance : Real; Kind : Censoring; Level : Real) return Interval_Result`
+
+**Inputs:** `Cdf`: the estimate in [0, 1]. `Variance`: not negative. `Level`: above 0 and below 1.
+
+**Units:** No unit.
+
+**Result:** `Interval_Result.Low` and `High`.
+
+**It fails when:** An input is not valid, or the estimate is 0 or 1 for the kind (`No_Value`).
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kaplan_Meier_Interval (0.4, 0.02, Right, 0.95);`
+
+### Logrank_Test
+
+**In plain words:** Check whether two groups with limits differ in how their values are spread. Use this to compare survival times or measurements with detection limits.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Logrank_Test (X, Y : Vector; X_Detected, Y_Detected : Flags; Kind : Censoring; How : Weight; Alt : Alternative; Order : in out Order_Array) return Logrank_Result`
+
+**Inputs:** The two samples with their flags. `How`: `Logrank` or `Gehan`. `Order`: m+n slots.
+
+**Units:** Score and variance have no unit.
+
+**Result:** `Logrank_Result.Score`, `Variance`, `Statistic` and `P_Value`.
+
+**It fails when:** An input is not valid, or no value is detected or the variance is zero.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Logrank_Test (X, Y, Xd, Yd, Right, Logrank, Two_Sided, Order);`
+
+### Generalized_Kendall
+
+**In plain words:** Measure how two paired variables move together when some values are limits. Use this when one or both variables have detection limits.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Censored`: `function Generalized_Kendall (X, Y : Vector; X_Detected, Y_Detected : Flags; X_Kind, Y_Kind : Censoring; Alt : Alternative) return Kendall_Result`
+
+**Inputs:** The two samples (at least 3 pairs) with their flags and kinds.
+
+**Units:** No unit.
+
+**Result:** `Kendall_Result.Tau`, `Score`, `Variance`, `Statistic` and `P_Value`.
+
+**It fails when:** An input is not valid, no pair has a known order, or the variance is zero.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Generalized_Kendall (X, Y, Xd, Yd, Right, Right, Two_Sided);`
+
+### Kolmogorov_Sf
+
+**In plain words:** Find the tail probability of the Kolmogorov limit law.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Kolmogorov_Sf (X : Real) return Result`
+
+**Inputs:** `X`: at least 0, no unit.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Result.Value` is the upper tail P(K > x) of the Kolmogorov limit law.
+
+**It fails when:** Invalid input names `x` when it is negative or not finite.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kolmogorov_Sf (1.0);` gives about 0.27.
+
+### Kuiper_Sf
+
+**In plain words:** Find the tail probability of the Kuiper limit law.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Kuiper_Sf (X : Real) return Result`
+
+**Inputs:** `X`: at least 0, no unit.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Result.Value` is the upper tail of the Kuiper limit law.
+
+**It fails when:** Invalid input names `x` when it is negative or not finite.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kuiper_Sf (1.5);`
+
+### Kolmogorov_Exact_Sf
+
+**In plain words:** Find the exact tail probability of the one-sample Kolmogorov-Smirnov statistic for n values.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Kolmogorov_Exact_Sf (N : Natural; D : Real; Scratch : in out Vector) return Result`
+
+**Inputs:** `N`: the number of values. `D`: the distance, at least 0. `Scratch`: work space of 3 (2k - 1)^2 values.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Result.Value` is P(D_n >= d); 0 when d is at least 1.
+
+**It fails when:** Invalid input names `n`, `d` or `scratch`.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kolmogorov_Exact_Sf (1, 0.75, Work);` gives 0.5.
+
+### Ks_One_Sample_Work_Len
+
+**In plain words:** Find the scratch length that the exact one-sample Kolmogorov-Smirnov test needs for every statistic.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Ks_One_Sample_Work_Len (N : Natural) return Natural`
+
+**Inputs:** `N`: the number of values.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** The scratch length 3 (2n - 1)^2.
+
+**It fails when:** It does not fail.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `L := Ks_One_Sample_Work_Len (1);` gives 3.
+
+### Ks_One_Sample
+
+**In plain words:** Test one sample against a fixed model with the Kolmogorov-Smirnov test.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Ks_One_Sample (Cdf_Values : in out Vector; How : Method; Scratch : in out Vector) return Outcome`
+
+**Inputs:** `Cdf_Values`: model distribution values from 0 to 1, sorted in place. `How`: `Exact` or `Asymptotic`. `Scratch`: used by `Exact` only.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Outcome.Value` has the statistic D and the p-value, both without unit.
+
+**It fails when:** Invalid input names `cdf_values` or `scratch`.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Ks_One_Sample (U, Exact, Work);`
+
+### Ks_Two_Sample
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kolmogorov-Smirnov test.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Ks_Two_Sample (X, Y : Vector; How : Method; Scratch : in out Vector) return Outcome`
+
+**Inputs:** `X`, `Y`: the samples. `Scratch`: sorted copies; `Exact` needs Length (Y) + 1 more values and no pooled ties.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Outcome.Value` has the statistic D and the p-value.
+
+**It fails when:** Invalid input names `x`, `y`, `scratch` or `method`.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Ks_Two_Sample (A, B, Exact, Work);`
+
+### Kuiper_One_Sample
+
+**In plain words:** Test one sample against a fixed model with the Kuiper test.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Kuiper_One_Sample (Cdf_Values : in out Vector) return Outcome`
+
+**Inputs:** `Cdf_Values`: model distribution values from 0 to 1, sorted in place.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Outcome.Value` has the Kuiper statistic and the p-value.
+
+**It fails when:** Invalid input names `cdf_values`.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kuiper_One_Sample (U);`
+
+### Kuiper_Two_Sample
+
+**In plain words:** Test whether two independent samples come from the same distribution with the Kuiper test.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Ecdf`: `function Kuiper_Two_Sample (X, Y : Vector; Scratch : in out Vector) return Outcome`
+
+**Inputs:** `X`, `Y`: the samples. `Scratch`: Length (X) + Length (Y) values.
+
+**Units:** No unit, except that the samples keep the data unit.
+
+**Result:** `Outcome.Value` has the Kuiper statistic and the p-value.
+
+**It fails when:** Invalid input names `x`, `y` or `scratch`.
+
+**Method:** see `docs/pages/functions.md` for the formula.
+
+**Example:** `R := Kuiper_Two_Sample (A, B, Work);`
+
+## Running statistics
+
+The generic package `Ricemath_Descriptive_Stats.Streaming (Real)` holds four record types for values that arrive one at a time: `Running_Moments`, `Running_Weighted`, `Running_Covariance` and `Exponential_Moments`. A record has a default value that is an empty state. `Push (S, X, Fault)` adds one value (`X, Y` for the covariance, `X, W` for the weighted type) and sets `Fault`; a failed push leaves the state as it was. `Merge (S, Other, Fault)` joins two parts (not for the exponential type). `Create (S, Alpha, Fault)` makes an exponential state. The getters return a `Result`: `Size`, `Mean`, `Variance`, `Variance_Population`, `Standard_Deviation`, `Standard_Error`, `Skewness (S, Mode)`, `Kurtosis (S, Mode)`, `Minimum` and `Maximum` for `Running_Moments`; `Sum_Of_Weights`, `Mean` and `Variance` for `Running_Weighted`; `Covariance`, `Correlation`, `Slope` and `Intercept` for `Running_Covariance`; `Mean`, `Variance` and `Standard_Deviation` for `Exponential_Moments`. `Reset` empties a state.
+
+Units: a mean, minimum, maximum and standard deviation are in data units; a variance is in squared units; a skewness, a kurtosis and a correlation have no unit. Errors are values: `Invalid_Input` for a value that is not finite or too few values, `No_Value` for zero spread. The package has `SPARK_Mode => Off` because floating arithmetic is not modeled by the proof tools. `ada/tests/check_streaming.adb` replays `tests/data/streaming.tsv` and `tests/data/streaming_f32.tsv`.
+
+**Example:** after `S.Push (M, 1.0, F)`, `S.Push (M, 2.0, F)` and `S.Push (M, 4.0, F)`, `S.Mean (M).Value` gives 2.333333 and `S.Variance (M).Value` gives 2.333333; the test checks both values.
+
+### Chi_Square_Independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent. Use this to compare how a count splits across groups.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Chi_Square_Independence (Table : Counts; Rows, Cols : Natural; Yates : Boolean) return Test`
+
+**Inputs:** `Table`: counts row by row; `Rows`, `Cols`: sizes of at least 2; `Yates`: the continuity correction, 2 x 2 only.
+
+**Result:** A `CategoricalTest` with the unit-free statistic, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count. An independent table gives 0 and 1.
+
+**It fails when:** The table has the wrong length, a zero row or column sum, a zero total or a count the type cannot hold; rows or cols is below 2; yates is set for a table that is not 2 x 2. The error is returned as a value in `Fault`.
+
+**Method:** Form each expected count from the integer margins and each difference from exact integers, sum the terms, and take the upper tail of the chi-square distribution with the incomplete gamma function.
+
+**Example:** `R := Chi_Square_Independence ([10, 20, 30, 40], 2, 2, False);` gives `R.Statistic` 0.793651 and `R.DF` 1.
+
+### Expected_Counts
+
+**In plain words:** Compute the counts that a table would hold if its rows and columns were independent. Use this to see which cells differ most from independence.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Expected_Counts (Table : Counts; Rows, Cols : Natural; Out_Values : in out Reals) return Error`
+
+**Inputs:** `Table`, `Rows`, `Cols` as above; `Out_Values`: space for `Rows * Cols` values.
+
+**Result:** Nothing; the first `rows * cols` values of `out` hold the expected counts, row by row.
+
+**It fails when:** The table has the wrong length, a zero row or column sum or a zero total; out is shorter than rows * cols. The error is returned as a value in `Fault`.
+
+**Method:** Divide the product of the integer margins by the total in the type T.
+
+**Example:** `E := Expected_Counts ([10, 20, 30, 40], 2, 2, Values);` fills `Values` with 12, 18, 28, 42.
+
+### Chi_Square_Gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected. Use this to test a model for the shares of the classes.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Chi_Square_Gof (Observed : Counts; Expected : Reals; Estimated : Natural) return Test`
+
+**Inputs:** `Observed`: counts per class; `Expected`: expected counts above 0; `Estimated`: number of parameters estimated from the data.
+
+**Result:** A `CategoricalTest` with the statistic, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** An expected value is not above 0 or not finite; the lengths differ; the sums differ by more than 1e-8 relative; the degrees of freedom are below 1. The error is returned as a value in `Fault`.
+
+**Method:** Sum the terms with compensation and take the upper tail of the chi-square distribution.
+
+**Example:** `R := Chi_Square_Gof ([6, 4], [5.0, 5.0], 0);` gives `R.Statistic` 0.4.
+
+### Chi_Square_Gof_Uniform
+
+**In plain words:** Check whether counts in classes are spread evenly. Use this to test for equal shares, for example the faces of a die.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Chi_Square_Gof_Uniform (Observed : Counts) return Test`
+
+**Inputs:** `Observed`: counts per class, at least 2 classes.
+
+**Result:** A `CategoricalTest` with the statistic, k - 1 degrees of freedom, the upper-tail p-value in [0, 1] and the expected count N / k.
+
+**It fails when:** There are fewer than 2 classes, the total is 0, or the total overflows or is too large for the type. The error is returned as a value in `Fault`.
+
+**Method:** Set E = N / k for every class, sum (O - E)^2 / E and take the chi-square tail.
+
+**Example:** `R := Chi_Square_Gof_Uniform ([6, 4]);` gives `R.Min_Expected` 5.
+
+### G_Test_Gof
+
+**In plain words:** Check whether counts in classes match the counts that you expected, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function G_Test_Gof (Observed : Counts; Expected : Reals; Estimated : Natural) return Test`
+
+**Inputs:** The inputs of `Chi_Square_Gof`.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom k - 1 - estimated_parameters, the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** The same inputs as `chi_square_gof` are rejected. The error is returned as a value in `Fault`.
+
+**Method:** Sum each term as O (ln(1 + x) - x) + (O - E)^2 / E with x = (O - E) / E, which is equal and does not cancel, add back the sum of O - E, and take the chi-square tail.
+
+**Example:** `R := G_Test_Gof ([6, 4], [5.0, 5.0], 0);` gives `R.Statistic` 0.40271.
+
+### G_Test_Independence
+
+**In plain words:** Check whether the rows and the columns of a table of counts are independent, with the likelihood-ratio form. Use this when you prefer G to chi-square.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function G_Test_Independence (Table : Counts; Rows, Cols : Natural) return Test`
+
+**Inputs:** The inputs of `Chi_Square_Independence`, without `Yates`.
+
+**Result:** A `CategoricalTest` with G, the degrees of freedom (rows - 1)(cols - 1), the upper-tail p-value in [0, 1] and the smallest expected count.
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`. The error is returned as a value in `Fault`.
+
+**Method:** Sum each cell as O ln(O / E) - (O - E), which has the same total because the sums of O and E are equal, double it and take the chi-square tail.
+
+**Example:** `R := G_Test_Independence ([10, 20, 30, 40], 2, 2);` gives `R.Statistic` 0.804349.
+
+### Cramers_V
+
+**In plain words:** Measure how strongly the rows and the columns of a table of counts are associated. Use this to compare association across tables of different sizes.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Cramers_V (Table : Counts; Rows, Cols : Natural) return Value_Result`
+
+**Inputs:** The inputs of `G_Test_Independence`.
+
+**Result:** A unit-free value in [0, 1].
+
+**It fails when:** The table is rejected for the reasons of `chi_square_independence`. The error is returned as a value in `Fault`.
+
+**Method:** Divide the chi-square statistic by N times min(rows - 1, cols - 1) and take the square root.
+
+**Example:** `R := Cramers_V ([10, 0, 0, 10], 2, 2);` gives `R.Value` 1.
+
+### Phi_Coefficient
+
+**In plain words:** Measure the association of two yes/no variables, with a sign. Use this for a two-by-two table of counts.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function Phi_Coefficient (A, B, C, D : Interfaces.Unsigned_64) return Value_Result`
+
+**Inputs:** `A`, `B`, `C`, `D`: the four cells of a two by two table.
+
+**Result:** A unit-free value in [-1, 1].
+
+**It fails when:** A margin of the table is 0 (no value), or a product of counts is too large. The error is returned as a value in `Fault`.
+
+**Method:** Form a d - b c from exact integers and divide by the root of the product of the margins.
+
+**Example:** `R := Phi_Coefficient (5, 0, 0, 5);` gives `R.Value` 1.
+
+### McNemar
+
+**In plain words:** Check whether paired yes/no results changed in one direction more than in the other. Use this for before-and-after data on the same subjects.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.Categorical`: `function McNemar (B, C : Interfaces.Unsigned_64; Exact : Boolean) return Pair_Result`
+
+**Inputs:** `B`, `C`: the two discordant counts; `Exact`: the binomial form.
+
+**Result:** A TestResult with the unit-free statistic ((b - c)^2 / (b + c), or min(b, c) when exact) and the p-value in [0, 1].
+
+**It fails when:** b + c is 0, or it overflows or is too large for the type. The error is returned as a value in `Fault`.
+
+**Method:** Exact: p = min(1, 2 P(X <= min(b, c))) with X binomial(b + c, 1/2); beyond 1000 use the regularised incomplete beta function.
+
+**Example:** `R := McNemar (0, 3, True);` gives `R.P_Value` 0.25.
+
+### P_Adjust
+
+**In plain words:** Correct many p-values at once, so that false findings stay under control. Use Bonferroni, Sidak, Holm or Holm-Sidak to control the chance of any false finding; use Benjamini-Hochberg or Benjamini-Yekutieli to control the share of false findings.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.P_Adjust`: `function Adjust (P : Vector; How : Adjust_Method; Result : in out Vector; Work : in out Index_Vector) return Error`
+
+**Inputs:** `P`: p-values in [0, 1]; `How`: one of seven methods; `Result` and `Work`: space for as many values as `P`.
+
+**Result:** `p_adjust` writes the adjusted p-values, in the input order, each in [0, 1]. `reject` writes the flags and returns the number of rejections.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`. The error is returned as a value in `Fault`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+**Example:** `E := Adjust ([0.01, 0.04, 0.03, 0.005], Holm, Result, Work);` fills `Result` with 0.03, 0.06, 0.06, 0.02.
+
+### Reject
+
+**In plain words:** Decide which tests stay significant after the correction, at a level you choose. It uses the same methods as `p_adjust`, applied to the p-values directly, and returns how many tests are rejected.
+
+**Ada call:** in `Ricemath_Descriptive_Stats.P_Adjust`: `function Reject (P : Vector; Alpha : Real; How : Adjust_Method; Result : in out Flags; Work : in out Index_Vector; Count : out Natural) return Error`
+
+**Inputs:** `P` and `How` as above; `Alpha`: a level above 0 and below 1; `Result`: one flag per test.
+
+**Result:** `reject` writes one flag per p-value, in the input order: 1 for a rejected test, 0 otherwise; it returns the number of rejections.
+
+**It fails when:** `p` is empty, or holds a NaN, an infinite value or a value outside [0, 1]; `alpha` is not in (0, 1); an output or `work` slice is shorter than `p`. The error is returned as a value in `Fault`.
+
+**Method:** Bonferroni `min(1, m p_i)`; Sidak `1 - (1 - p_i)^m`; Holm and Holm-Sidak take running maxima over the sorted p-values; Hochberg, Benjamini-Hochberg and Benjamini-Yekutieli take running minima from the largest value. Hochberg needs independent tests or some positive dependence; Benjamini-Yekutieli works under any dependence. There is no `_u` form: the adjusted values are probabilities.
+
+**Example:** `E := Reject ([0.01, 0.04, 0.03, 0.005], 0.05, Benjamini_Hochberg, Flags, Work, Count);` gives `Count` 4.
+
 ## Not in this language
 
-Not in this language: abs, erfc, exp, fisher_conditional_odds_ratio, fisher_odds_ratio_interval, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, mann_whitney, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_median, weighted_quantile, weighted_quantile_sorted, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, kaplan_meier, kaplan_meier_at, kaplan_meier_quantile, kaplan_meier_mean, kaplan_meier_interval, logrank_test, generalized_kendall, p_adjust, reject, histogram_counts, histogram_density, histogram_equal_counts, histogram_equal_density, histogram_weighted, histogram_weighted_density, kde_gaussian, kde_gaussian_cdf, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, chi_square_gof, chi_square_gof_uniform, chi_square_independence, cramers_v, expected_counts, g_test_gof, g_test_independence, mcnemar, phi_coefficient, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis
+Not in this language: abs, erfc, exp, floor, from_f64, from_number, is_finite, is_nan, kurtosis, ln, ln_gamma, max, mean, min, mul_add, number, skewness, sqrt, to_f64, total_cmp, variance, weighted_mean, weighted_variance, weighted_variance_frequency, weighted_variance_reliability, linear_band, linear_fit, linear_fit_origin, linear_fit_weighted, multi_fit, poly_fit, theil_sen, f_test_variances, levene, brown_forsythe, bartlett, bartlett_from_summary, cohen_d, hedges_g, t_test_one_sample, t_test_one_sample_from_summary, t_test_paired, t_test_two_sample, t_test_two_sample_from_summary, anova_one_way, anova_one_way_from_summary, kruskal_wallis, anderson_darling_sf, anderson_darling_sf_at, anderson_darling_one_sample, anderson_darling_k_sample
 
 ## Example
 
@@ -689,9 +1357,14 @@ r=0.7918 p=0.0605
 error: invalid input data: has too few values
 ```
 
+## Missing: running percentiles and histograms
+
+This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
+
 ## Release notes
 
 - 0.1.1: the first Ada release. It has the order, quantile, location, scale, correlation, Fisher and Wilcoxon functions.
+- Unreleased: the `Ecdf` package. It has `Kolmogorov_Sf`, `Kuiper_Sf`, `Kolmogorov_Exact_Sf`, `Ks_One_Sample`, `Ks_Two_Sample`, `Kuiper_One_Sample` and `Kuiper_Two_Sample`. The four Anderson-Darling functions are not written yet.
 
 ## Licence
 

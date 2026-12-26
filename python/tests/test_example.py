@@ -57,4 +57,6 @@ def test_document_sections_and_api_table() -> None:
     for name in stats.__all__:
         matches = [line for line in rows if f"`{name}`" in line.split("|")[1]]
         assert len(matches) == 1, f"API table must name {name} once"
+        if name[0].isupper():  # a class over several C functions
+            continue
         assert f"`rm_stats_{name}`" in matches[0].split("|")[2]

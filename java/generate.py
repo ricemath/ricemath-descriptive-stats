@@ -6,6 +6,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "java/src/main/java/com/ricemath/descriptivestats"
 HEADER = (ROOT / "capi/include/ricemath_descriptive_stats.h").read_text()
+# Functions of two precisions whose Java parameters are the same in both: the float form has a suffix.
+F32_SUFFIX = ("fisher_exact", "fisher_conditional_odds_ratio", "chi_square_gof_uniform",
+              "chi_square_independence", "g_test_independence", "cramers_v", "phi_coefficient",
+              "mcnemar")
 
 
 def camel(name: str) -> str:
@@ -18,7 +22,7 @@ def prototypes() -> Iterator[tuple[str, list[tuple[str, str]], str]]:
     """Read declarations, including argument types and parameter names."""
     for match in re.finditer(r"int32_t rm_stats_(\w+)\(([^;]+)\); /\* (.*?) \*/", HEADER):
         name, args, doc = match.groups()
-        if name == "error_kind":
+        if name == "error_kind" or name.startswith(("running_", "exponential_moments")):
             continue
         params = []
         for arg in args.split(", "):
@@ -26,7 +30,10 @@ def prototypes() -> Iterator[tuple[str, list[tuple[str, str]], str]]:
             if m is None:
                 message = f"Unsupported C argument: {arg}"
                 raise ValueError(message)
-            params.append((m[1].strip(), "contour" if m[2] == "c" else m[2]))
+            params.append((m[1].strip(), m[2]))
+        # A lone "c" is the contour option; beside "b" it is a count cell (2 x 2 table), renamed cc.
+        has_b = any(n == "b" for _, n in params)
+        params = [(t, ("cc" if has_b else "contour") if n == "c" else n) for t, n in params]
         yield name, params, doc
 
 
@@ -37,7 +44,8 @@ def java_type(t: str) -> str:
             return "byte[]"
         return ("long" if "size_t" in t or "uint64_t" in t else
                 "float" if "float" in t else "double") + "[]"
-    return {"int32_t": "int", "float": "float", "double": "double", "size_t": "long"}[t]
+    return {"int32_t": "int", "float": "float", "double": "double", "size_t": "long",
+            "uint64_t": "long"}[t]
 
 
 SCALARS = {"double": (8, "D", "double"), "float": (4, "F", "float"),
@@ -121,7 +129,7 @@ def buffer_lines(inputs: list[tuple[str, str]], result: str) -> list[str]:
     lines = []
     for t, n in inputs:
         if "*" in t:
-            if n == "table":
+            if n == "table" and not any(m == "rows" for _, m in inputs):
                 lines += [
                     ("            if (table.length != 4) { throw new IllegalArgumentException("
                      '"table must have four counts"); }')
@@ -153,8 +161,9 @@ def call_lines(name: str, params: list[tuple[str, str]]) -> list[str]:
     layouts, values = [], []
     for t, n in params:
         layouts.append("P" if "*" in t else "SIZE" if t == "size_t" else
-                       {"int32_t": "I", "float": "F", "double": "D"}[t])
+                       {"int32_t": "I", "float": "F", "double": "D", "uint64_t": "L"}[t])
         values.append("c.detail" if n == "detail" else
+                      "outBuffer" if n == "count" else
                       f"Native.size({n})" if t == "size_t" and not n.endswith("_len") else
                       f"Native.size({length_of(n, params)}.length)" if n.endswith("_len") else
                       n + "Buffer" if "*" in t else n)
@@ -169,7 +178,9 @@ def return_lines(result: str, *, f32: bool) -> list[str]:
     lines = []
     if result != "void":
         layout = "F" if f32 else "D"
-        if result in ("double", "float"):
+        if result == "size_t":
+            expression = "outBuffer.get(L, 0)"
+        elif result in ("double", "float"):
             expression = f"outBuffer.get({layout}, 0)"
         elif result in struct_fields():
             fields, _ = struct_layout(result)
@@ -189,15 +200,15 @@ def method_lines(name: str, params: list[tuple[str, str]], doc: str) -> list[str
     f32 = name.endswith("_f32")
     base = name.removesuffix("_f32")
     method = camel(base)
-    if f32 and base in ("fisher_exact", "fisher_conditional_odds_ratio"):
+    if f32 and base in F32_SUFFIX:
         method += "F32"
-    outtype = next((t for t, n in params if n == "out"), None)
+    outtype = next((t for t, n in params if n in ("out", "count")), None)
     vector = any(n == "out_len" for _, n in params) and outtype is not None and "RmStats" not in outtype
     result = "void" if vector or outtype is None else outtype.replace("*", "").strip()
     result = result.replace("RmStats", "")
     inputs = [(t, n) for t, n in params if not n.endswith("_len")
-              and n != "detail" and (n != "out" or vector)]
-    lines = method_docs(doc, result, method, inputs)
+              and n != "detail" and (n not in ("out", "count") or vector)]
+    lines = method_docs(doc, "long" if result == "size_t" else result, method, inputs)
     lines += buffer_lines(inputs, result)
     lines += call_lines(name, params)
     lines += return_lines(result, f32=f32)
