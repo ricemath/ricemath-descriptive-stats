@@ -1625,6 +1625,17 @@ The C functions that the classes call:
 - `rm_stats_running_sketch_quantile`
 - `rm_stats_running_sketch_quantile_f32`
 
+## Whole-task records
+
+These C functions have no Java method. Each gives a record of several results; the single functions that it joins are in this language. A measured input has the standard error and the intervals in the record itself.
+
+- `rm_stats_describe_sample`
+- `rm_stats_describe_sample_f32`
+- `rm_stats_compare_two_groups`
+- `rm_stats_compare_two_groups_f32`
+- `rm_stats_compare_paired`
+- `rm_stats_compare_paired_f32`
+
 ## Missing: running percentiles and histograms
 
 This language does not have `RunningHistogram`, `QuantileSketch` or `push_slice_skipping` yet. Go and JavaScript have them.
