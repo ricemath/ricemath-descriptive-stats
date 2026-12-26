@@ -246,7 +246,7 @@ static void check_parity(HMODULE dll) {
     /* One invalid input for each function: an error value, never a crash. */
     flag(is_num_error(ksf(-1)), "kolmogorov_sf", "invalid");
     flag(is_num_error(usf(-1)), "kuiper_sf", "invalid");
-    flag(is_num_error(kes(0, 0.4)) && is_num_error(kes(5, 2)), "kolmogorov_exact_sf", "invalid");
+    flag(is_num_error(kes(0, 0.4)) && is_num_error(kes(5, -1)), "kolmogorov_exact_sf", "invalid");
     flag(is_num_error(adsf(1, 0)), "anderson_darling_sf", "invalid");
     flag(is_num_error(adat(1, 0, 0.5)), "anderson_darling_sf_at", "invalid");
     flag(is_num_error(ks1(&rc.op, 7)), "ks_one_sample", "invalid method");

@@ -101,7 +101,7 @@ the XLL, not by worksheet formulas. See the [C API](https://github.com/ricemath/
 | `STATS.MULTI_FIT` | `design`: one row per y, one column per term; `y`: one value per design row. One row: coefficients, standard errors, r_squared, residual_sd, df. | `rm_stats_multi_fit` |
 | `STATS.KOLMOGOROV_SF` | `x`: scaled distance, zero or more. Unitless tail probability. | `rm_stats_kolmogorov_sf` |
 | `STATS.KUIPER_SF` | `x`: scaled distance, zero or more. Unitless tail probability. | `rm_stats_kuiper_sf` |
-| `STATS.KOLMOGOROV_EXACT_SF` | `n`: whole sample size, 1 or more; `d`: largest gap in [0, 1]. Unitless tail probability. | `rm_stats_kolmogorov_exact_sf` |
+| `STATS.KOLMOGOROV_EXACT_SF` | `n`: whole sample size, 1 or more; `d`: largest gap, zero or more. Unitless tail probability. | `rm_stats_kolmogorov_exact_sf` |
 | `STATS.ANDERSON_DARLING_SF` | `x`: scaled distance, zero or more; `copies`: whole number, 1 to 1000. Unitless tail probability. | `rm_stats_anderson_darling_sf` |
 | `STATS.ANDERSON_DARLING_SF_AT` | `x`, `copies`: as above; `c`: contour position. Unitless tail probability. | `rm_stats_anderson_darling_sf_at` |
 | `STATS.KS_ONE_SAMPLE` | `cdf_values`: model distribution values in [0, 1]; `method`: 0 exact, 1 asymptotic. One row: statistic, p_value, unitless. | `rm_stats_ks_one_sample` |
