@@ -19,17 +19,15 @@ is
    function Failed (E : Error) return Outcome
    is (Fault => E, others => <>);
    --  erfc(x) in Long_Float: a series below 1/2, else a continued fraction.
-   function Erfc (X : Long_Float) return Long_Float;
-   function Erfc (X : Long_Float) return Long_Float is
+   function Erfc_Pos (X : Long_Float) return Long_Float;
+   function Erfc_Pos (X : Long_Float) return Long_Float is
       Root_Pi : constant Long_Float := Ops64.Sqrt (Ada.Numerics.Pi);
       X2      : constant Long_Float := X * X;
       Term    : Long_Float := X;
       Total   : Long_Float := X;
       T       : Long_Float := X;
    begin
-      if X < 0.0 then
-         return 2.0 - Erfc (-X);
-      elsif X > 40.0 then
+      if X > 40.0 then
          return 0.0;
       elsif X < 0.5 then
          for N in 0 .. 60 loop
@@ -42,7 +40,9 @@ is
          T := X + (Long_Float (K) / 2.0) / T;
       end loop;
       return Ops64.Exp (-X2) / Root_Pi / T;
-   end Erfc;
+   end Erfc_Pos;
+   function Erfc (X : Long_Float) return Long_Float
+   is (if X < 0.0 then 2.0 - Erfc_Pos (-X) else Erfc_Pos (X));
    function Normal_Sf (Z : Real) return Real
    is (0.5 * Real (Erfc (Long_Float (Z * Real (Ops64.Sqrt (2.0) / 2.0)))));
    --  Count of values of the sorted slice below V (or at most V).
@@ -167,6 +167,27 @@ is
          end;
       end if;
    end Approximate;
+   --  Copy the absolute values that take part (zeros dropped for Wilcox).
+   procedure Fill_Ranks
+     (Data : Vector; Zero : Zero_Method; Ranks : out Vector);
+   procedure Fill_Ranks (Data : Vector; Zero : Zero_Method; Ranks : out Vector)
+   is
+      Slot : Natural := 0;
+   begin
+      for V of Data loop
+         if Zero /= Wilcox or else V /= 0.0 then
+            Ranks (Ranks'First + Slot) := abs V;
+            Slot := Slot + 1;
+         end if;
+      end loop;
+   end Fill_Ranks;
+   --  True when the sorted ranks cannot give an exact test.
+   function Exact_Unfit (Ranks : Vector; R : Natural) return Boolean;
+   function Exact_Unfit (Ranks : Vector; R : Natural) return Boolean
+   is (R >= Real'Machine_Mantissa
+       or else Ranks (Ranks'First) = 0.0
+       or else (for some I in Ranks'First + 1 .. Ranks'First + (R - 1) =>
+                  Ranks (I - 1) = Ranks (I)));
    function Wilcoxon
      (Data       : Vector;
       Zero       : Zero_Method;
@@ -185,7 +206,6 @@ is
          then Long_Long_Integer (R) * (Long_Long_Integer (R) + 1) / 4 + 1
          else Long_Long_Integer (R));
       F     : constant Positive := Scratch'First;
-      Slot  : Natural := 0;
       Pos   : Sum;
       P     : Real;
       Good  : Boolean := True;
@@ -202,19 +222,9 @@ is
       declare
          Ranks : Vector renames Scratch (F .. F + (R - 1));
       begin
-         for V of Data loop
-            if Zero /= Wilcox or else V /= 0.0 then
-               Ranks (F + Slot) := abs V;
-               Slot := Slot + 1;
-            end if;
-         end loop;
+         Fill_Ranks (Data, Zero, Ranks);
          Sort (Ranks);
-         if How = Exact
-           and then (R >= Real'Machine_Mantissa
-                     or else Ranks (F) = 0.0
-                     or else (for some I in F + 1 .. F + (R - 1) =>
-                                Ranks (I - 1) = Ranks (I)))
-         then
+         if How = Exact and then Exact_Unfit (Ranks, R) then
             return
               Failed
                 (Invalid
@@ -307,6 +317,45 @@ is
       end loop;
       Total := Real (Count);
    end Exact_Total;
+   function Has_Ties (Pooled : Vector) return Boolean
+   is (for some I in Pooled'First + 1 .. Pooled'Last =>
+         Pooled (I - 1) = Pooled (I));
+   --  Exact P value; Freq is the scratch slice for the null counts.
+   function Exact_Mw_P
+     (Freq  : in out Vector;
+      M, N  : Natural;
+      Stat  : Real;
+      Total : Real;
+      Alt   : Alternative) return Real;
+   function Exact_Mw_P
+     (Freq  : in out Vector;
+      M, N  : Natural;
+      Stat  : Real;
+      Total : Real;
+      Alt   : Alternative) return Real
+   is
+      F                 : constant Positive := Freq'First;
+      Prod              : constant Real := Real (M) * Real (N);
+      Less_P, Greater_P : Real;
+   begin
+      Freq := [others => 0.0];
+      Freq (F) := 1.0;
+      for I in 1 .. M loop
+         for K in reverse F + N + I .. Freq'Last loop
+            Freq (K) := Freq (K) - Freq (K - N - I);
+         end loop;
+         for K in F + I .. Freq'Last loop
+            Freq (K) := Freq (K) + Freq (K - I);
+         end loop;
+      end loop;
+      Less_P := Mw_Cdf (Freq, Stat, Prod, Total);
+      Greater_P := Mw_Cdf (Freq, Prod - Stat, Prod, Total);
+      return
+        (case Alt is
+           when Less      => Less_P,
+           when Greater   => Greater_P,
+           when Two_Sided => Ops.Min (2.0 * Ops.Min (Less_P, Greater_P), 1.0));
+   end Exact_Mw_P;
    function Mann_Whitney
      (X, Y       : Vector;
       Alt        : Alternative;
@@ -347,9 +396,7 @@ is
          Pooled (F + M .. F + (Size - 1)) := Y;
          Sort (Pooled);
          if How = Exact then
-            if (for some I in F + 1 .. F + (Size - 1) =>
-                  Pooled (I - 1) = Pooled (I))
-            then
+            if Has_Ties (Pooled) then
                return
                  Failed
                    (Invalid ("method", "exact tests require no pooled ties"));
@@ -369,31 +416,14 @@ is
             Stat : constant Real := Value (Ranks) - RM * (RM + 1.0) * 0.5;
          begin
             if How = Exact then
-               declare
-                  Freq              : Vector renames
-                    Scratch (F .. F + (Natural (Half) - 1));
-                  Prod              : constant Real := RM * RN;
-                  Less_P, Greater_P : Real;
-               begin
-                  Freq := [others => 0.0];
-                  Freq (F) := 1.0;
-                  for I in 1 .. M loop
-                     for K in reverse F + N + I .. Freq'Last loop
-                        Freq (K) := Freq (K) - Freq (K - N - I);
-                     end loop;
-                     for K in F + I .. Freq'Last loop
-                        Freq (K) := Freq (K) + Freq (K - I);
-                     end loop;
-                  end loop;
-                  Less_P := Mw_Cdf (Freq, Stat, Prod, Total);
-                  Greater_P := Mw_Cdf (Freq, Prod - Stat, Prod, Total);
-                  P :=
-                    (case Alt is
-                       when Less      => Less_P,
-                       when Greater   => Greater_P,
-                       when Two_Sided =>
-                         Ops.Min (2.0 * Ops.Min (Less_P, Greater_P), 1.0));
-               end;
+               P :=
+                 Exact_Mw_P
+                   (Scratch (F .. F + (Natural (Half) - 1)),
+                    M,
+                    N,
+                    Stat,
+                    Total,
+                    Alt);
             else
                declare
                   RS       : constant Real := Real (Size);
