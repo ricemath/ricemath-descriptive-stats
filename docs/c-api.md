@@ -3079,7 +3079,7 @@ The three helper functions have no `detail` parameter:
   The program prints:
 
   ```text
-  @@3
+  -4.6 -4.09800570932384 -1.83268386764607
   ```
 
 - **Method:** Paired t test of the changes and the effect size dz.
