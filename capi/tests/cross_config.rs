@@ -63,11 +63,12 @@ fn emulated_job_points_cross_at_the_config_after_installing_qemu() {
     let install = job
         .find("Install QEMU handlers and cross")
         .expect("QEMU install step present");
-    let config = job
-        .find("CROSS_CONFIG=")
-        .expect("job sets CROSS_CONFIG");
+    let config = job.find("CROSS_CONFIG=").expect("job sets CROSS_CONFIG");
     let cross = job.find("cross test").expect("job runs cross test");
-    assert!(install < config && config < cross, "order: install, CROSS_CONFIG, cross test");
+    assert!(
+        install < config && config < cross,
+        "order: install, CROSS_CONFIG, cross test"
+    );
     assert!(
         job.contains("$GITHUB_WORKSPACE/.github/cross.toml"),
         "CROSS_CONFIG must point at the full path of .github/cross.toml"
