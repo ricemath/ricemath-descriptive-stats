@@ -1,3 +1,0 @@
-- Plan: port t-test, ANOVA/KW, variance tests to wasm/ and excel/ from commit 8891726d if present, else write them.
-- Step 1: check whether the commit exists in the clone.
-- Restored files from 83dc6b68; wasm inference/readme/check-types and excel node tests pass. Done.
