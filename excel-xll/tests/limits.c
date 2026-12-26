@@ -12,6 +12,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <minwindef.h>
+#define UDF(name, id, shape, help)
+#include "udf_list.h"
+#undef UDF
 #define FN(name, shape) typedef XLOPER12 *(WINAPI *Fn_##name)(shape##_PARAMS)
 FN(kolmogorov_sf, D1); FN(kuiper_sf, D1); FN(kolmogorov_exact_sf, KE); FN(anderson_darling_sf, AS);
 FN(anderson_darling_sf_at, ASC); FN(ks_one_sample, KS1); FN(ks_two_sample, KS2); FN(kuiper_one_sample, CV);
