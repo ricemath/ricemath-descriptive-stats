@@ -2,6 +2,14 @@
 
 Each work, the functions that use it and whether its text was read.
 
+## fieller1954
+
+Fieller, E. C. (1954) Some Problems in Interval Estimation. Journal of the Royal Statistical Society Series B 16(2), 175-185. doi:10.1111/j.2517-6161.1954.tb00159.x
+
+Read state: not read. Checked: Crossref register, 2026-12-25.
+
+Used by: `ratio_of_means`, `ratio_of_means_from_summary`, `ratio_of_means_paired`.
+
 ## fisher1922
 
 Fisher, R. A. (1922) On the Interpretation of chi-squared from Contingency Tables, and the Calculation of P. Journal of the Royal Statistical Society 85(1), 87. doi:10.2307/2340521
@@ -89,6 +97,14 @@ Rousseeuw, P. J.; Croux, C. (1993) Alternatives to the Median Absolute Deviation
 Read state: not read. Checked: Crossref register, 2026-12-25.
 
 Used by: `qn`, `sn`.
+
+## welch1947
+
+Welch, B. L. (1947) The generalization of 'Student's' problem when several different population variances are involved. Biometrika 34(1-2), 28-35. doi:10.1093/biomet/34.1-2.28
+
+Read state: not read. Checked: Crossref register, 2026-12-25.
+
+Used by: `ratio_of_means`, `ratio_of_means_from_summary`.
 
 ## wilcoxon1945
 

@@ -587,3 +587,35 @@ kind = "published"
 method = "docs/methods/wilcoxon.md#wilcoxon"
 refs = [{work = "wilcoxon1945", locator = "missing", read = "none", role = "formula"}, {work = "pratt1959", locator = "missing", read = "none", role = "formula"}]
 note = "Pratt 1959 is the source of the zero rules wilcox, pratt and zsplit only as the spec names it; neither paper was read."
+
+# Part 3 of 3 (continued): batch, ratio.
+
+["mean_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#mean_batch"
+refs = []
+
+["weighted_mean_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#weighted_mean_batch"
+refs = []
+
+["pearson_batch"]
+kind = "definition"
+method = "docs/methods/batch.md#pearson_batch"
+refs = []
+
+["ratio_of_means"]
+kind = "derived"
+method = "docs/methods/ratio.md#ratio_of_means"
+refs = [{work = "fieller1954", locator = "missing", read = "none", role = "see-also"}, {work = "welch1947", locator = "missing", read = "none", role = "see-also"}]
+
+["ratio_of_means_from_summary"]
+kind = "derived"
+method = "docs/methods/ratio.md#ratio_of_means_from_summary"
+refs = [{work = "fieller1954", locator = "missing", read = "none", role = "see-also"}, {work = "welch1947", locator = "missing", read = "none", role = "see-also"}]
+
+["ratio_of_means_paired"]
+kind = "derived"
+method = "docs/methods/ratio.md#ratio_of_means_paired"
+refs = [{work = "fieller1954", locator = "missing", read = "none", role = "see-also"}]

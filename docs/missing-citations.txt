@@ -43,17 +43,12 @@ logrank_test	published method or limit law; no source text read
 mad_normal	constant from the normal quantile; no source text read
 mann_whitney	published method; no source text read
 mcnemar	published test; no text read
-mean_batch	next part
 multi_fit	textbook estimator; no source text read
 p_adjust	published method; no source text read
-pearson_batch	next part
 poly_fit	textbook estimator; no source text read
 qn	published method; no source text read
 quantile	published method; no source text read
 quantile_sorted	published method; no source text read
-ratio_of_means	next part
-ratio_of_means_from_summary	next part
-ratio_of_means_paired	next part
 reject	published method; no source text read
 skewness	textbook estimator; no source text read
 sn	published method; no source text read
@@ -63,6 +58,5 @@ t_test_paired	textbook estimator; no source text read
 t_test_two_sample	textbook estimator; no source text read
 t_test_two_sample_from_summary	textbook estimator; no source text read
 theil_sen	published method; no source text read
-weighted_mean_batch	next part
 weighted_variance_reliability	textbook estimator; no source text read
 wilcoxon	Wilcoxon 1945 and Pratt 1959 not read
