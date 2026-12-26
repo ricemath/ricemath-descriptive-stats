@@ -46,14 +46,6 @@ When none works, the error names the variable and the file name to expect:
 `libricemath_descriptive_stats_capi.so` on Linux, `libricemath_descriptive_stats_capi.dylib` on macOS
 and `ricemath_descriptive_stats_capi.dll` on Windows.
 
-To build from the sources, build the native library and then the assembly:
-
-```sh
-cargo build --release -p ricemath-descriptive-stats-capi
-dotnet build csharp/src/RiceMath.DescriptiveStats.csproj
-export RICEMATH_DESCRIPTIVE_STATS_LIB="$PWD/target/release/libricemath_descriptive_stats_capi.so"
-```
-
 ## Complete example
 
 ```csharp
