@@ -120,7 +120,8 @@ def _two(
     def public(*, confidence: float, **lists: Sequence[float]) -> object:
         """Compare two lists; see the record."""
         if sorted(lists) != sorted(names):
-            raise TypeError(f"expected keyword arguments {names[0]}, {names[1]} and confidence")
+            msg = f"expected keyword arguments {names[0]}, {names[1]} and confidence"
+            raise TypeError(msg)
         first, second = lists[names[0]], lists[names[1]]
         out = record()
         kinds = [pointer, _N, pointer, _N, scalar, ct.c_void_p]
@@ -150,7 +151,9 @@ def _make(base: str, suffix: str, scalar: type) -> Callable[..., object]:
         function = _two(name, scalar, record, (GroupComparison, _GROUPS, counts), ("x", "y"))
     else:
         record = _record("PairedC", scalar, ["count"], list(_PAIRED), flags=False)
-        function = _two(name, scalar, record, (PairedComparison, _PAIRED, ["count"]), ("before", "after"))
+        function = _two(
+            name, scalar, record, (PairedComparison, _PAIRED, ["count"]), ("before", "after")
+        )
     function.__name__ = base + suffix
     return function
 
