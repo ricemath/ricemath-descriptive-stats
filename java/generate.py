@@ -97,7 +97,7 @@ def result_records() -> list[str]:
                                           ("upperLimit", "upper", "The upper limit"),
                                           ("upToLimit", "upTo", "The end of the lower half-line"),
                                           ("fromLimit", "from", "The start of the upper half-line")):
-                lines += [f"        /** {what}.", f"         * @return the limit, or an empty value when it does not exist",
+                lines += [f"        /** {what}.", "         * @return the limit, or an empty value when it does not exist",
                           "         */",
                           f"        public OptionalDouble {accessor}() {{",
                           f"            return Double.isNaN({field}) ? OptionalDouble.empty() : OptionalDouble.of({field});",
