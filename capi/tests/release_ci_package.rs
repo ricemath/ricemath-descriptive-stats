@@ -5,13 +5,16 @@ use std::fs;
 use std::path::PathBuf;
 
 fn workflow() -> String {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/release-ci.yml");
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/release-ci.yml");
     fs::read_to_string(path).expect("release-ci.yml")
 }
 
 /// The text of one job: from its key to the next job key.
 fn job(text: &str, name: &str) -> String {
-    let start = text.find(&format!("\n  {name}:\n")).unwrap_or_else(|| panic!("job {name}"));
+    let start = text
+        .find(&format!("\n  {name}:\n"))
+        .unwrap_or_else(|| panic!("job {name}"));
     let rest = &text[start + 1..];
     // The next key at the indent of a job ends this job.
     let end = rest
@@ -23,9 +26,15 @@ fn job(text: &str, name: &str) -> String {
 }
 
 fn tests_the_unpacked_package(body: &str) {
-    assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "packs the crate");
+    assert!(
+        body.contains("cargo package --no-verify --allow-dirty --locked"),
+        "packs the crate"
+    );
     assert!(body.contains("tar -xzf"), "unpacks the crate");
-    assert!(body.contains("\"$LIB_CRATE\"-*"), "uses the crate name variable");
+    assert!(
+        body.contains("\"$LIB_CRATE\"-*"),
+        "uses the crate name variable"
+    );
 }
 
 // Given release-ci.yml, when the three jobs are read, then each one tests the unpacked package.
@@ -35,7 +44,9 @@ fn each_job_tests_the_unpacked_package() {
     for name in ["native", "musl", "emulated"] {
         tests_the_unpacked_package(&job(&text, name));
     }
-    assert!(job(&text, "native").contains("CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\" cargo test --release)"));
+    assert!(job(&text, "native").contains(
+        "CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\" cargo test --release)"
+    ));
     assert!(job(&text, "musl").contains("cargo test --release)"));
     assert!(job(&text, "emulated").contains("cross test --release --target ${{ matrix.target }}"));
 }
@@ -45,7 +56,10 @@ fn each_job_tests_the_unpacked_package() {
 fn native_and_alpine_check_for_exactly_one_crate_file() {
     let text = workflow();
     for name in ["native", "musl"] {
-        assert!(job(&text, name).contains("expected exactly one .crate file"), "{name}");
+        assert!(
+            job(&text, name).contains("expected exactly one .crate file"),
+            "{name}"
+        );
     }
 }
 
@@ -53,5 +67,7 @@ fn native_and_alpine_check_for_exactly_one_crate_file() {
 #[test]
 fn windows_path_goes_through_cygpath() {
     let native = job(&workflow(), "native");
-    assert!(native.contains("if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"));
+    assert!(native.contains(
+        "if [ \"$RUNNER_OS\" = Windows ]; then pkg_dir=\"$(cygpath -u \"$pkg_dir\")\"; fi"
+    ));
 }
