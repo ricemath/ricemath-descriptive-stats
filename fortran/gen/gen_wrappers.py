@@ -13,7 +13,7 @@ _NOT_YET = re.compile(
     r"^.*(?:\brm_stats_(?:chi_square_|g_test_|cramers_v|phi_coefficient|mcnemar|p_adjust|reject|expected_counts)|RmStatsCategorical).*\n",
     re.MULTILINE,
 )
-STREAMING = re.compile(r"rm_stats_(running_|exponential_moments_|quantile_|histogram_)")
+STREAMING = re.compile(r"rm_stats_(running_|exponential_moments_|quantile_sketch_)")
 OUT = Path("fortran/src/ricemath_stats_generated.f90")
 PROTO = re.compile(r"^int32_t (rm_stats_\w+)\((.*?)\); /\*", re.MULTILINE)
 RESULT_TYPES = {
