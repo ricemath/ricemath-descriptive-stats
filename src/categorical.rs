@@ -165,20 +165,25 @@ fn u64_f64(v: u64) -> f64 {
     f64::from(hi) * 4_294_967_296.0 + f64::from(lo)
 }
 
+/// A `u128` as `f64`, rounded once to nearest even like an `as` cast: the dropped low bits fold into a sticky bit.
+fn u128_f64(v: u128) -> f64 {
+    let bits = 128 - v.leading_zeros();
+    if bits <= 64 {
+        return u64_f64(u64::try_from(v).unwrap_or(u64::MAX));
+    }
+    let shift = bits - 64;
+    let sticky = u64::from(v & ((1_u128 << shift) - 1) != 0);
+    let top = u64::try_from(v >> shift).unwrap_or(u64::MAX) | sticky;
+    libm::ldexp(u64_f64(top), i32::try_from(shift).unwrap_or(0))
+}
+
 fn to_t<T: Float>(v: u128) -> T {
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "stays: no std u128-to-f64 conversion; a split would round twice and change bits"
-    )]
-    T::from_f64(v as f64)
+    T::from_f64(u128_f64(v))
 }
 
 fn signed_to_t<T: Float>(v: i128) -> T {
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "stays: no std u128-to-f64 conversion; a split would round twice and change bits"
-    )]
-    T::from_f64(v as f64)
+    let m = u128_f64(v.unsigned_abs());
+    T::from_f64(if v < 0 { -m } else { m })
 }
 
 /// Per cell: `(O, E, d, rc)` with `d = O N - r c` exact, so `O - E = d / N`.
@@ -674,11 +679,7 @@ fn binomial_half_cdf_exact<T: Float>(n: u64, m: u64) -> T {
             64 * (i32::try_from(h).unwrap_or(0) - 1),
         )
     };
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "stays: no std u128-to-f64 conversion; a split would round twice and change bits"
-    )]
-    let v = mant as f64;
+    let v = u128_f64(mant);
     T::from_f64(libm::ldexp(v, shift - i32::try_from(n).unwrap_or(0)))
 }
 
