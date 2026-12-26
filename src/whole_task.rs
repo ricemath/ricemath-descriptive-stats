@@ -231,8 +231,6 @@ pub fn describe_sample<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/whole_task.md#compare_two_groups`.
-/// - Hedges, L. V. (1981), Distribution Theory for Glass's Estimator of Effect size and Related
-///   Estimators, Journal of Educational Statistics 6(2); locator: missing; not read.
 pub fn compare_two_groups<T: Float>(
     x: &[T],
     y: &[T],

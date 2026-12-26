@@ -619,3 +619,18 @@ refs = [{work = "fieller1954", locator = "missing", read = "none", role = "see-a
 kind = "derived"
 method = "docs/methods/ratio.md#ratio_of_means_paired"
 refs = [{work = "fieller1954", locator = "missing", read = "none", role = "see-also"}]
+
+["describe_sample"]
+kind = "definition"
+method = "docs/methods/whole_task.md#describe_sample"
+refs = []
+
+["compare_two_groups"]
+kind = "definition"
+method = "docs/methods/whole_task.md#compare_two_groups"
+refs = []
+
+["compare_paired"]
+kind = "definition"
+method = "docs/methods/whole_task.md#compare_paired"
+refs = []

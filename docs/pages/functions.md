@@ -1607,6 +1607,46 @@ let count = reject(&p, 0.05, AdjustMethod::BenjaminiHochberg, &mut flags, &mut w
 // count is 4
 ```
 
+## Whole tasks in one call
+
+These functions are in Rust now, in the module `whole_task` (`ricemath_descriptive_stats::whole_task`). The other languages do not have them yet. Each returns one record, so you do not select and join small functions. This library has no `Measured` type: the spread of the values is the uncertainty, and the record gives the standard error and the intervals. The interval of an effect size is a large-sample normal interval; it is approximate, and more so below 20 values in a group.
+
+### describe_sample
+
+**In plain words:** Describe one sample in one record: count, mean, spread, interval of the mean, quartiles and shape.
+
+**Inputs:** `data` (2 or more finite values), `confidence` (a fraction such as 0.95), `work` (a slice as long as `data` or longer, used for the sorted copy).
+
+**Result:** count, mean, variance, std_dev, std_error, mean_low, mean_high, smallest, q1, median, q3, largest, iqr, skewness and kurtosis (both None for too few values or equal values).
+
+**It fails when:** `data`, `confidence` or `work` is invalid (names the argument).
+
+**Method:** see `docs/methods/whole_task.md`.
+
+### compare_two_groups
+
+**In plain words:** Compare the means of two groups with the Welch test, with the effect sizes of Cohen and Hedges.
+
+**Inputs:** `x`, `y` (2 or more finite values each), `confidence`.
+
+**Result:** counts, means, difference, t, df, p_two_sided, interval of the difference, cohen_d, hedges_g and an approximate interval of g.
+
+**It fails when:** `x`, `y` or `confidence` is invalid (names the argument); both groups are constant (`NoValue`).
+
+**Method:** see `docs/methods/whole_task.md`.
+
+### compare_paired
+
+**In plain words:** Compare before and after values of the same items in one record.
+
+**Inputs:** `before`, `after` (equal length, 2 or more finite values), `confidence`.
+
+**Result:** count, mean_difference (after minus before), sd_difference, t, df, p_two_sided, interval, effect_dz and an approximate interval of dz.
+
+**It fails when:** `before`, `after` or `confidence` is invalid (names the argument); all differences are equal (`NoValue`).
+
+**Method:** see `docs/methods/whole_task.md`.
+
 ## Tables of counts and odds
 
 ### fisher_exact
