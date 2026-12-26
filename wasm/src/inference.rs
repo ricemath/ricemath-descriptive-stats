@@ -86,7 +86,7 @@ fn split<'a, T>(flat: &'a [T], sizes: &[usize]) -> Vec<&'a [T]> {
 ///
 /// # Errors
 /// Returns `Fault::BadCall` for a malformed argument list and `Fault::Core` for a core error.
-#[allow(clippy::too_many_lines, reason = "one flat dispatch over the 15 calls")]
+#[expect(clippy::too_many_lines, reason = "one flat dispatch over the 15 calls")]
 pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     use ricemath_descriptive_stats as rm;
     let mut a = Args { rest: args };
